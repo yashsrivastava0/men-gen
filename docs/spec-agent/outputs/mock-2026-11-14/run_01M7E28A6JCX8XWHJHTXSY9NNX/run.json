@@ -1,0 +1,151 @@
+{
+ "approved_hash": "c735443694dd82d80eaa14be11c1989cae347a1c1634c18f2cad444c33825389",
+ "banners": [
+  {
+   "code": "weak_inputs",
+   "message": "Weak inputs: part of Compass's own work fell back to a plain default (the design step). Every value that does not rest on your own words stays a default, and more things are left for you to confirm.",
+   "step": "intake"
+  }
+ ],
+ "checked_by": [
+  "self_check"
+ ],
+ "compass_id": "standard-produce-marketplace-nashik",
+ "compass_path": "/Users/yash/Desktop/untitled folder/men-gen/docs/compass/research-inputs/standard-produce-marketplace-nashik.json",
+ "consumer_profile": "weak-default",
+ "content_hash": "c735443694dd82d80eaa14be11c1989cae347a1c1634c18f2cad444c33825389",
+ "created_at": "2026-11-14T22:18:39.698642+00:00",
+ "critic_vendor": null,
+ "done_steps": [
+  "intake",
+  "plan",
+  "product+design",
+  "join",
+  "freeze",
+  "g15",
+  "gloss",
+  "screens+hero+behav",
+  "copyl",
+  "assemble",
+  "g2summary"
+ ],
+ "estimate": {
+  "high_micros": 253500,
+  "low_micros": 144250,
+  "minutes_high": 17,
+  "minutes_low": 9,
+  "priced": true
+ },
+ "flags": [
+  {
+   "banner": true,
+   "code": "weak_inputs",
+   "fix": "Read the confirm list closely, and ask Compass to run its checks again if this Brief matters.",
+   "kind": "input_note",
+   "risk": true,
+   "severity": "warning",
+   "where": "",
+   "why": "Weak inputs: part of Compass's own work fell back to a plain default (the design step). Every value that does not rest on your own words stays a default, and more things are left for you to confirm."
+  },
+  {
+   "banner": false,
+   "code": "payment_mismatch",
+   "fix": "Say whether people should really pay in the first release, and which payment service you want.",
+   "kind": "input_note",
+   "risk": true,
+   "severity": "warning",
+   "where": "",
+   "why": "Payments mismatch: the Brief has people paying inside the app, but payments is not listed among the outside services Compass recorded. The spec added the payment step and builds it with a stand-in first."
+  },
+  {
+   "banner": false,
+   "code": "signin_conflict",
+   "fix": "Say which kinds of user sign in which way.",
+   "kind": "input_note",
+   "risk": true,
+   "severity": "warning",
+   "where": "",
+   "why": "Sign-in conflict: the Brief says Manager signs in with email and password; Farmer and Local transport partner sign in with a phone code, but its sign-in setting names only email and password. The spec supports both, each for its own users."
+  },
+  {
+   "capability": "shared_element_transitions",
+   "expo_go": null,
+   "implied_by": [
+    "direction DIR-S003 (immersive ambition)"
+   ],
+   "kind": "capability_risk",
+   "label": "Shared-element transitions between screens",
+   "note": "Experimental, behind the feature flag enable_shared_element_transitions, and the page says it is not recommended for production. Native stack only (tab navigator not supported yet), no custom animation functions, not on web. Treat as Could-have with a plain-transition fallback.",
+   "production_recommended": false,
+   "tier": "B"
+  }
+ ],
+ "gates": {
+  "g15": null,
+  "g2": {
+   "at": "2026-11-14T22:18:44.641409+00:00",
+   "content_hash": "c735443694dd82d80eaa14be11c1989cae347a1c1634c18f2cad444c33825389",
+   "decision": "approved"
+  }
+ },
+ "id": "run_01M7E28A6JCX8XWHJHTXSY9NNX",
+ "input_hash": "25c5e8ef3330ce05593b09bee9fdd3853cbbf3766212a90152dc915abd6e01b6",
+ "offline": true,
+ "package_hash": "9def269bb6f967405ff78451f8b8cc8906e1e1971c3624041ac75f42cc79632c",
+ "partial_reason": null,
+ "preview": {
+  "calls_by_step": {
+   "behav": 1,
+   "design": 1,
+   "g2_summary": 1,
+   "gloss": 1,
+   "hero": 2,
+   "integrations": 1,
+   "journeys": 2,
+   "locales": 4,
+   "modules": 5,
+   "plan": 1,
+   "reasks": 2,
+   "screens": 10
+  },
+  "consent_required": false,
+  "consents": [],
+  "estimate": {
+   "high_micros": 253500,
+   "low_micros": 144250,
+   "minutes_high": 17,
+   "minutes_low": 9,
+   "priced": true
+  },
+  "inventory_count": 37,
+  "phases": [
+   {
+    "name": "Phase 1 (first release)",
+    "note": "What the first release needs: the screens Compass marked core, the parts the first release cannot work without, and the sign-in and settings screens the app stores require. 1 screen was pulled in (listed below).",
+    "screens": 37
+   },
+   {
+    "name": "Phase 2 (later)",
+    "note": "Nothing waits for a later release.",
+    "screens": 0
+   }
+  ],
+  "profile": {
+   "id": "standard",
+   "label": "Standard: a medium app",
+   "why": "The tier you chose sets the floor at standard. It was raised because it has several apps and it speaks several languages. Several parts, three design directions, every screen checked."
+  },
+  "refused": false,
+  "release_screens": 37,
+  "research": false,
+  "thin_input": false
+ },
+ "profile": "standard",
+ "program_id": "ses_01M72RE53CJJKA5HB19FR788ZJ",
+ "research_id": null,
+ "research_path": null,
+ "spend_micros": 0,
+ "status": "approved",
+ "step": "done",
+ "updated_at": "2026-11-14T22:18:44.642238+00:00"
+}

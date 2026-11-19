@@ -5,6 +5,9 @@ import { arr, textOf, texts, listOf } from "../lib/model.js";
 import { statusWord } from "../lib/format.js";
 import { banner, statusChip, problemBanner, problemOf, loading, pageHead, card, bullets, genericTable, facts } from "./shared.js";
 
+const WAIT_MS = 1500; // how often the page looks again while the structure is worked out
+const WAIT_ROUNDS = 400; // about ten minutes, then the person can reload
+
 export function mount(root, ctx, route) {
   const id = route.id;
   let gone = false;
@@ -46,6 +49,14 @@ export function mount(root, ctx, route) {
         return;
       }
       await load();
+      // the moves are being applied: the structure is worked out again, so this page waits and opens again by itself
+      // when the check is back (found in a real browser: the page stayed on "Running" and the buttons stayed off)
+      for (let i = 0; i < WAIT_ROUNDS && !gone && (snap.status === "queued" || snap.status === "running"); i++) {
+        busy = false;
+        draw();
+        await new Promise((resolve) => setTimeout(resolve, WAIT_MS));
+        await load();
+      }
     } catch (e) {
       result = { ok: false, problem: problemOf(e) };
     }
@@ -99,7 +110,9 @@ export function mount(root, ctx, route) {
                       h("td", { "data-label": "Item" }, untrusted(textOf(it && typeof it === "object" ? it.title || it.name || it.id : it))),
                       h("td", { "data-label": "Part" }, untrusted(textOf(it && it.module))),
                       h("td", { "data-label": "Release" }, untrusted(target || cur), target && target !== cur ? h("span", { class: "tone-warn" }, " (moved)") : null),
-                      open
+                      open && it && it.movable === false
+                        ? h("td", { "data-label": "Move to", class: "muted" }, "Required by the app stores: stays")
+                        : open
                         ? h("td", { "data-label": "Move to" }, h("select", { class: "text-input", "data-fk": "move-" + iid, onchange: (e) => { const v = e.target.value; if (!v || v === cur) moves.delete(iid); else moves.set(iid, v); draw(); } }, h("option", { value: "" }, "Leave"), names.filter((n) => n !== cur).map((n) => h("option", { value: n, selected: n === target }, n))))
                         : null
                     );

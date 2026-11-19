@@ -43,7 +43,7 @@
       "blocking_questions": 0,
       "criteria": 34,
       "fallback_calls": 0,
-      "read_tokens_max": 14582,
+      "read_tokens_max": 16487,
       "screens": 6
      },
      "+emotion": {
@@ -56,7 +56,7 @@
       "blocking_questions": 0,
       "criteria": 34,
       "fallback_calls": 0,
-      "read_tokens_max": 14582,
+      "read_tokens_max": 16487,
       "screens": 6
      },
      "+mock_assets": {
@@ -69,7 +69,7 @@
       "blocking_questions": 0,
       "criteria": 34,
       "fallback_calls": 0,
-      "read_tokens_max": 19203,
+      "read_tokens_max": 21108,
       "screens": 6
      },
      "+stories": {
@@ -82,7 +82,7 @@
       "blocking_questions": 0,
       "criteria": 34,
       "fallback_calls": 0,
-      "read_tokens_max": 14582,
+      "read_tokens_max": 16487,
       "screens": 6
      },
      "+usually": {
@@ -95,7 +95,7 @@
       "blocking_questions": 0,
       "criteria": 34,
       "fallback_calls": 0,
-      "read_tokens_max": 14582,
+      "read_tokens_max": 16487,
       "screens": 6
      },
      "must": {
@@ -108,7 +108,7 @@
       "blocking_questions": 0,
       "criteria": 34,
       "fallback_calls": 0,
-      "read_tokens_max": 14582,
+      "read_tokens_max": 16487,
       "screens": 6
      }
     },
@@ -312,7 +312,7 @@
      "within_app": {
       "fallback": false,
       "notes": [
-       "stub: mean word overlap across 9 records"
+       "stub: mean word overlap across 4 records"
       ],
       "owner_note": "",
       "score": 2
@@ -327,8 +327,8 @@
     },
     "note": "Deterministic code metrics (diversity and consistency measured separately, COULD off and on); the critic call is for the owner to sample. The packs were NOT written by a live lane: this proves the harness only.",
     "packs": [
-     "standard",
-     "quick"
+     "quick",
+     "standard"
     ],
     "packs_live": false,
     "single_run": true,
@@ -336,47 +336,59 @@
     "within_app": {
      "could_off": {
       "applicable": true,
-      "consistency": 0.9166666666666667,
+      "consistency": 0.4222222222222223,
       "could": false,
-      "intent_consistency": 0.8333333333333334,
+      "intent_consistency": 0.32222222222222224,
       "motion_consistency": null,
       "screens": [
+       "SCR-001",
+       "SCR-002",
+       "SCR-003",
+       "SCR-004",
        "SCR-005",
        "SCR-006",
        "SCR-007",
        "SCR-008",
+       "SCR-009",
        "SCR-010",
+       "SCR-011",
        "SCR-012",
-       "SCR-017",
-       "SCR-018",
-       "SCR-019",
-       "SCR-020",
-       "SCR-021",
-       "SCR-022"
+       "SCR-013",
+       "SCR-S001",
+       "SCR-S002",
+       "SCR-S003",
+       "SCR-S004",
+       "SCR-S005"
       ],
-      "shape_consistency": 1.0
+      "shape_consistency": 0.5222222222222223
      },
      "could_on": {
       "applicable": true,
-      "consistency": 0.9222222222222222,
+      "consistency": 0.5592592592592592,
       "could": true,
-      "intent_consistency": 0.8333333333333334,
-      "motion_consistency": 0.9333333333333332,
+      "intent_consistency": 0.32222222222222224,
+      "motion_consistency": 0.8333333333333333,
       "screens": [
+       "SCR-001",
+       "SCR-002",
+       "SCR-003",
+       "SCR-004",
        "SCR-005",
        "SCR-006",
        "SCR-007",
        "SCR-008",
+       "SCR-009",
        "SCR-010",
+       "SCR-011",
        "SCR-012",
-       "SCR-017",
-       "SCR-018",
-       "SCR-019",
-       "SCR-020",
-       "SCR-021",
-       "SCR-022"
+       "SCR-013",
+       "SCR-S001",
+       "SCR-S002",
+       "SCR-S003",
+       "SCR-S004",
+       "SCR-S005"
       ],
-      "shape_consistency": 1.0
+      "shape_consistency": 0.5222222222222223
      }
     },
     "would_pass": false
@@ -1044,7 +1056,7 @@
      "ok": true,
      "op": ">=",
      "threshold": 0.3,
-     "value": 0.8333
+     "value": 1.0
     },
     {
      "name": "schema validity",
@@ -1072,7 +1084,7 @@
      "ok": true,
      "op": ">=",
      "threshold": 0.3,
-     "value": 1.0
+     "value": 0.8333
     },
     {
      "name": "schema validity",
@@ -1194,7 +1206,7 @@
     },
     "standard": {
      "card_stats": {
-      "cards": 36,
+      "cards": 37,
       "cards_over_lint_cap": [],
       "lint_cap_per_card": 3,
       "lint_warnings": [],
@@ -1202,7 +1214,7 @@
       "lint_warnings_total": 0,
       "measured": true,
       "schema_findings": [],
-      "schema_valid_cards": 36,
+      "schema_valid_cards": 37,
       "schema_validity": 1.0,
       "tier_ceiling_violations": 0
      },
@@ -1416,7 +1428,7 @@
         "blocking_questions": 0,
         "criteria": 11,
         "fallback_calls": 0,
-        "read_tokens_max": 12748,
+        "read_tokens_max": 12944,
         "screens": 3
        },
        "name": "task card reads",
@@ -1425,7 +1437,7 @@
       "B": {
        "metrics": {},
        "name": "whole pack",
-       "skipped": "the pack is 83615 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
+       "skipped": "the pack is 84014 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
       },
       "C": {
        "metrics": {
@@ -1509,7 +1521,7 @@
         "blocking_questions": 0,
         "criteria": 34,
         "fallback_calls": 0,
-        "read_tokens_max": 14582,
+        "read_tokens_max": 16487,
         "screens": 6
        },
        "name": "task card reads",
@@ -1518,7 +1530,7 @@
       "B": {
        "metrics": {},
        "name": "whole pack",
-       "skipped": "the pack is 218748 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
+       "skipped": "the pack is 221268 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
       },
       "C": {
        "metrics": {
@@ -1605,7 +1617,7 @@
         "blocking_questions": 0,
         "criteria": 78,
         "fallback_calls": 0,
-        "read_tokens_max": 23345,
+        "read_tokens_max": 23541,
         "screens": 9
        },
        "name": "task card reads",
@@ -1614,7 +1626,7 @@
       "B": {
        "metrics": {},
        "name": "whole pack",
-       "skipped": "the pack is 344125 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
+       "skipped": "the pack is 344513 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
       },
       "C": {
        "metrics": {
@@ -3158,7 +3170,7 @@
    "has_graph": true,
    "pack": "standard",
    "profile": "standard",
-   "screens": 36
+   "screens": 37
   },
   "thorough": {
    "has_graph": true,

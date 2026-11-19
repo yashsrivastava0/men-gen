@@ -1217,12 +1217,15 @@ class SpecService:
                     "Move at least one feature, or approve the structure as it is.",
                 )
             changes = [*rec.get("g15_changes", []), {"moves": moves, "at": stamp}]
+            dropped = self.store.clear_checkpoints(
+                run_id
+            )  # written against the old split: never replayed
             self.store.update_run(run_id, g15_changes=changes, done_steps=[], status="queued")
             self.store.append_event(
                 run_id,
                 "notice",
                 step="freeze",
-                data={"what": "g15.changed", "moves": len(moves), "at": stamp},
+                data={"what": "g15.changed", "moves": len(moves), "at": stamp, "dropped": dropped},
             )
             self._ctx.pop(run_id, None)
             self._spawn(run_id)
@@ -1246,7 +1249,9 @@ class SpecService:
         }
         Orchestrator(self.store, []).approve_gate(run_id, "g15", record)
         if in_force or record["everything_in_one_release"]:
-            # the release split differs from the one derived: derive again from the start (the consent is on file)
+            # the release split differs from the one derived: derive again from the start (the consent is on file) and
+            # forget the batches written against the old split
+            self.store.clear_checkpoints(run_id)
             self.store.update_run(run_id, done_steps=[])
         self.store.update_run(run_id, status="queued")
         self._ctx.pop(run_id, None)

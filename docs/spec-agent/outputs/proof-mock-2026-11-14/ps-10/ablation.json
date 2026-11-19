@@ -10,7 +10,7 @@
    "blocking_questions": 0,
    "criteria": 34,
    "fallback_calls": 0,
-   "read_tokens_max": 14582,
+   "read_tokens_max": 16487,
    "screens": 6
   },
   "+emotion": {
@@ -23,7 +23,7 @@
    "blocking_questions": 0,
    "criteria": 34,
    "fallback_calls": 0,
-   "read_tokens_max": 14582,
+   "read_tokens_max": 16487,
    "screens": 6
   },
   "+mock_assets": {
@@ -36,7 +36,7 @@
    "blocking_questions": 0,
    "criteria": 34,
    "fallback_calls": 0,
-   "read_tokens_max": 19203,
+   "read_tokens_max": 21108,
    "screens": 6
   },
   "+stories": {
@@ -49,7 +49,7 @@
    "blocking_questions": 0,
    "criteria": 34,
    "fallback_calls": 0,
-   "read_tokens_max": 14582,
+   "read_tokens_max": 16487,
    "screens": 6
   },
   "+usually": {
@@ -62,7 +62,7 @@
    "blocking_questions": 0,
    "criteria": 34,
    "fallback_calls": 0,
-   "read_tokens_max": 14582,
+   "read_tokens_max": 16487,
    "screens": 6
   },
   "must": {
@@ -75,7 +75,7 @@
    "blocking_questions": 0,
    "criteria": 34,
    "fallback_calls": 0,
-   "read_tokens_max": 14582,
+   "read_tokens_max": 16487,
    "screens": 6
   }
  },

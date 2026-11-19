@@ -1053,6 +1053,11 @@ class _ScreenBuilder:
 
         prov = [Prov(kind=k, ref=r) for k, r in p.provenance]  # type: ignore[arg-type]
         for fid in p.feature_ids:
+            decided = self.plan.features.get(fid)
+            if decided is not None and decided.status != "in":
+                # a screen shared by an in feature and a later one cites only the in feature: V-19 (a later feature
+                # has no part in a screen node), e.g. after the person moved one of them to later at G1.5
+                continue
             f = next((x for x in self.si.features if x.id == fid), None)
             prov.append(
                 Prov(

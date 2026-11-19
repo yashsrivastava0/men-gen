@@ -132,3 +132,48 @@ def test_moves_in_force_reads_the_gate_record_after_approval_and_the_requests_be
     approved = {**asked, "gates": {"g15": {"moves": [{"item": "F9", "to": "in"}]}}}
     assert moves_in_force(approved) == (("F9", "in"),)
     assert moves_in_force({}) == ()
+
+
+def test_a_screen_move_leaves_no_failed_blocker_checks_and_system_screens_are_not_offered(
+    service: SpecService,
+    client: TestClient,
+    paused: tuple[str, Snap],
+    wait: Callable[..., Snap],
+) -> None:
+    """Found in a real browser: after a move the lanes replayed batches written against the OLD split (journeys pointed
+    at screens that were gone: 100 blocker checks), and a screen shared with a later feature still cited it."""
+    rid, snap = paused
+    inventory = client.get(f"/api/runs/{rid}/views/g15").json()["inventory"]
+    assert all(isinstance(r["movable"], bool) for r in inventory)
+    assert any(not r["movable"] for r in inventory), "system screens are not offered for a move"
+    movable = [r for r in inventory if r["movable"]]
+    assert movable
+    moved = movable[0]["id"]
+    res = client.post(
+        f"/api/runs/{rid}/g15",
+        json={"decision": "change", "moves": [{"item": moved, "to": "Phase 2 (later)"}]},
+    )
+    assert res.status_code == 200 and res.json()["applied"] is True
+    _wait_paused(client, rid, snap["last_seq"])
+    assert client.post(f"/api/runs/{rid}/g15", json={"decision": "approve"}).status_code == 200
+    done = wait(client, rid, ("awaiting_g2", "failed", "partial"))
+    assert done["status"] == "awaiting_g2"
+    assert service.blocking_checks(rid) == []
+    assert client.get(f"/api/runs/{rid}/views/g2").json()["blocking_checks_total"] == 0
+    # a system screen is refused in plain words
+    system_row = next(r for r in inventory if not r["movable"])
+    refused = client.post(
+        f"/api/runs/{rid}/g15",
+        json={"decision": "change", "moves": [{"item": system_row["id"], "to": "later"}]},
+    )
+    assert refused.status_code in (400, 409)
+
+
+def test_clearing_checkpoints_drops_only_the_batches(service: SpecService) -> None:
+    started = service.store.create_run("prog", "hash", {"compass_id": "x"})
+    rid = started.run_id
+    service.store.put_checkpoint(rid, "k1", {"a": 1})
+    service.store.put_checkpoint(rid, "k2", {"a": 2})
+    assert service.store.clear_checkpoints(rid) == 2
+    assert service.store.get_checkpoint(rid, "k1") is None
+    assert service.store.clear_checkpoints(rid) == 0

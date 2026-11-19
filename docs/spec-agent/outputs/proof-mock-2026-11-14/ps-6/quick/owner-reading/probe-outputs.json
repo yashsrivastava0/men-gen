@@ -30,7 +30,7 @@
     "Build Class Reminders (screens/SCR-006.md): 1 regions, 2 actions, every listed state"
    ],
    "owner_note": "",
-   "read_tokens": 7186,
+   "read_tokens": 7382,
    "reads": [
     "prefix.bundle.md",
     "data-model/MOD-002-1.md",
@@ -121,7 +121,7 @@
     "Build Class Attendance (screens/SCR-012.md): 2 regions, 0 actions, every listed state"
    ],
    "owner_note": "",
-   "read_tokens": 12748,
+   "read_tokens": 12944,
    "reads": [
     "prefix.bundle.md",
     "contract/resources/ent-001-1.yaml",
@@ -212,7 +212,7 @@
     "Build Purchase Confirmation (screens/SCR-009.md): 1 regions, 0 actions, every listed state"
    ],
    "owner_note": "",
-   "read_tokens": 10176,
+   "read_tokens": 10372,
    "reads": [
     "prefix.bundle.md",
     "contract/resources/ent-004-1.yaml",

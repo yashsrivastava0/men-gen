@@ -10,7 +10,7 @@
     "blocking_questions": 0,
     "criteria": 11,
     "fallback_calls": 0,
-    "read_tokens_max": 12748,
+    "read_tokens_max": 12944,
     "screens": 3
    },
    "name": "task card reads",
@@ -19,7 +19,7 @@
   "B": {
    "metrics": {},
    "name": "whole pack",
-   "skipped": "the pack is 83615 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
+   "skipped": "the pack is 84014 tokens and the profile's whole_pack_tokens is 22500: it does not fit"
   },
   "C": {
    "metrics": {

@@ -428,6 +428,29 @@ out({ text, aPosts: posts(a.log), aNav: a.nav, bPosts: posts(b.log), cPosts: pos
     assert r["closedOff"] is True and "already decided" in r["closedText"] and r["hasMove"] is False
 
 
+def test_g15_waits_for_the_structure_to_be_worked_out_again_after_moves_are_applied() -> None:
+    r = node(
+        G15
+        + """
+let seen = 0;
+const snaps = [
+  { status: "paused_g15", gates: { g15: "open" } },     // the page opens
+  { status: "running", gates: { g15: "closed" } },       // the moves were applied: the run works the split out again
+  { status: "paused_g15", gates: { g15: "open" } },     // and stops at the check once more
+];
+const routes = g15Routes("paused_g15", { "GET /api/runs/run_01": () => snaps[Math.min(seen++, snaps.length - 1)] });
+const v = await mountView("g15", { name: "g15", id: "run_01" }, routes);
+await until(() => byFk(v.box, "move-i2"));
+await byFk(v.box, "move-i2").change("Later");
+await byFk(v.box, "g15-change").click();     // the click returns when the page has opened again by itself
+out({ snapshots: seen, approveOff: byFk(v.box, "g15-approve").disabled, text: flat(v.box), posts: posts(v.log) });
+"""
+    )
+    assert r["snapshots"] >= 3, "the page looked again until the check was back"
+    assert r["approveOff"] is False and "already decided" not in r["text"]
+    assert r["posts"][0][1]["decision"] == "change"
+
+
 # ------------------------------------------------------------------------------------------------ 4 run
 def _run_routes() -> str:
     return """

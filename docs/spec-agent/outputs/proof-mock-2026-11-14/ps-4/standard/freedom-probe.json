@@ -1,6 +1,6 @@
 {
  "card_stats": {
-  "cards": 36,
+  "cards": 37,
   "cards_over_lint_cap": [],
   "lint_cap_per_card": 3,
   "lint_warnings": [],
@@ -8,7 +8,7 @@
   "lint_warnings_total": 0,
   "measured": true,
   "schema_findings": [],
-  "schema_valid_cards": 36,
+  "schema_valid_cards": 37,
   "schema_validity": 1.0,
   "tier_ceiling_violations": 0
  },

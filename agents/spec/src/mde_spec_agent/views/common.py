@@ -118,12 +118,25 @@ def inventory_rows(graph: SpecGraph, derived: Any) -> list[dict[str, str]]:
     rel = set(release)
     inv = getattr(derived, "inventory", None)
     ids = [p.id for p in inv.screens] if inv is not None else sorted(rel | set(deferred))
+    system = (
+        {p.id for p in inv.screens if getattr(p, "system", False)} if inv is not None else set()
+    )
+    system |= {sid for sid, sc in graph.screens.items() if getattr(sc, "system", False)}
+    # a screen that serves no feature of its own (one the engine added) has nothing to move either
+    no_feature = (
+        {p.id for p in inv.screens if not getattr(p, "feature_ids", ())}
+        if inv is not None
+        else set()
+    )
     return [
         {
             "id": sid,
             "title": screen_title(graph, derived, sid),
             "module": module_title(graph, derived, sid),
             "phase": ph["one"]["name"] if sid in rel else ph["two"]["name"],
+            # a screen of the set every app with accounts needs (the stores require it), or one that serves
+            # no feature, cannot be moved
+            "movable": sid not in system and sid not in no_feature,
         }
         for sid in sorted(ids)
     ]

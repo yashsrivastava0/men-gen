@@ -45,7 +45,9 @@ def check_g15(v: dict[str, Any]) -> None:
         for e in v["entities"]
     )
     assert v["inventory"] and all(
-        {"id", "title", "module", "phase"} <= set(i) and all(isinstance(i[k], str) for k in i)
+        {"id", "title", "module", "phase", "movable"} <= set(i)
+        and all(isinstance(i[k], str) for k in i if k != "movable")
+        and isinstance(i["movable"], bool)
         for i in v["inventory"]
     )
     assert len(v["phases"]) == 2

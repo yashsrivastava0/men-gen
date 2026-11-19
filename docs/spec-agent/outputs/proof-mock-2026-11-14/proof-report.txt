@@ -20,11 +20,11 @@ PS-6  Consumer probe: can the weakest consumer build a screen from its reads
 
 PS-4  Freedom: the same card built twice, card schema and lint
   Result: not measured.
-  - screens with a different arrangement: 83% (needs >= 0.3) ok
+  - screens with a different arrangement: 100% (needs >= 0.3) ok
   - schema validity: 100% (needs >= 1.0) ok
   - tier ceiling violations: 0 (needs == 0) ok
   - lint warnings, max per card: 0 (needs <= 3) ok
-  - screens with a different arrangement: 100% (needs >= 0.3) ok
+  - screens with a different arrangement: 83% (needs >= 0.3) ok
   - schema validity: 100% (needs >= 1.0) ok
   - tier ceiling violations: 0 (needs == 0) ok
   - lint warnings, max per card: 0 (needs <= 3) ok
