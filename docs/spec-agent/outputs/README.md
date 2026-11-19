@@ -1,0 +1,14 @@
+# Spec outputs
+
+What the Spec engine generated, saved here so it can be read without the app. Each row is one run, newest first. MOCK means placeholder text written by code (no model, no cost); LIVE means a real model wrote it. Open the run's README first; its pack opens at `pack/INDEX.md`.
+
+This page is written by `scripts/spec_export_outputs.py` (also `python -m mde_spec_agent bench export`). Do not edit it by hand: the next export rewrites it.
+
+| Run | Mode | Input | Profile | Status | Calls | USD |
+| --- | --- | --- | --- | --- | --- | --- |
+| [`mock-2026-11-14/run_01M7E28TP85YAYZ9DDZDSM2MCQ`](mock-2026-11-14/run_01M7E28TP85YAYZ9DDZDSM2MCQ/README.md) | MOCK | synth-big | deep | approved | 75 | 0.0000 |
+| [`mock-2026-11-14/run_01M7E28H15VZPHZKPQBFNDDS9Y`](mock-2026-11-14/run_01M7E28H15VZPHZKPQBFNDDS9Y/README.md) | MOCK | thorough-freight-fleet-india | deep | approved | 84 | 0.0000 |
+| [`mock-2026-11-14/run_01M7E28A6JCX8XWHJHTXSY9NNX`](mock-2026-11-14/run_01M7E28A6JCX8XWHJHTXSY9NNX/README.md) | MOCK | standard-produce-marketplace-nashik | standard | approved | 25 | 0.0000 |
+| [`mock-2026-11-14/run_01M7E287S369C9XM0WQXBV09MP`](mock-2026-11-14/run_01M7E287S369C9XM0WQXBV09MP/README.md) | MOCK | quick-yoga-studio-bengaluru | compact | approved | 11 | 0.0000 |
+
+Folders with numbers only (no pack): `bench-check`, `live-2026-11-14`, `proof-mock-2026-11-14`.

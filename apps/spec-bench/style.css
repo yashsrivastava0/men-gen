@@ -195,6 +195,8 @@ fieldset.choices { border: 1px solid var(--border); border-radius: var(--radius)
 .choice > :nth-child(n+3) { grid-column: 2; }
 .choice.chosen { background: var(--info-bg); }
 .proposals, .appmap { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: var(--gap); }
+.proposal .facts { grid-template-columns: 1fr; gap: 0; }
+.proposal .facts dt { margin-top: 6px; }
 .proposal, .appbox { border: 1px solid var(--border); border-radius: var(--radius); padding: 12px 14px; background: var(--surface-2); }
 
 /* ---- cards, chips, banners ---- */
@@ -219,9 +221,9 @@ fieldset.choices { border: 1px solid var(--border); border-radius: var(--radius)
 .plain-list li { padding: 3px 0; }
 .nolink { text-decoration: underline dotted; }
 .fname { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
-.facts { display: grid; grid-template-columns: minmax(7rem, 12rem) 1fr; gap: 4px 12px; margin: 10px 0; }
+.facts { display: grid; grid-template-columns: minmax(5rem, 9rem) minmax(0, 1fr); gap: 4px 12px; margin: 10px 0; }
 .facts dt { color: var(--muted); font-weight: 600; font-size: 0.9rem; }
-.facts dd { margin: 0; }
+.facts dd { margin: 0; overflow-wrap: anywhere; }
 .details { margin: 8px 0; border-top: 1px solid var(--border); padding-top: 6px; }
 .details summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 10px; margin-bottom: 12px; }

@@ -1,0 +1,133 @@
+{
+ "banners": [
+  {
+   "code": "weak_inputs",
+   "message": "Weak inputs: part of Compass's own work fell back to a plain default (the design step). Every value that does not rest on your own words stays a default, and more things are left for you to confirm."
+  }
+ ],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "COPY-L": {
+   "calls": 2,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "DSGN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "MOCK-HERO": {
+   "calls": 3,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-JOURNEYS": {
+   "calls": 2,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-MODULE": {
+   "calls": 5,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "SCRN": {
+   "calls": 7,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  }
+ },
+ "calls": 25,
+ "compass_id": "standard-produce-marketplace-nashik",
+ "cost_micros": 0,
+ "cost_usd": "0.0000",
+ "created_at": "2026-11-14T22:18:39.698642+00:00",
+ "input": "standard-produce-marketplace-nashik",
+ "mode": "mock",
+ "not_copied": [],
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check"
+  ],
+  "content_hash": "c735443694dd82d80eaa14be11c1989cae347a1c1634c18f2cad444c33825389",
+  "critic_vendor": null,
+  "files": 137,
+  "tokens": 213872
+ },
+ "partial_reason": null,
+ "profile": "standard",
+ "program_id": "ses_01M72RE53CJJKA5HB19FR788ZJ",
+ "run_id": "run_01M7E28A6JCX8XWHJHTXSY9NNX",
+ "run_spend_micros": 0,
+ "schema": "spec.export.summary.v1",
+ "status": "approved",
+ "synth": null,
+ "tasks": {
+  "budget": 28000,
+  "count": 23,
+  "max_read_tokens": 20487,
+  "over_budget": 0
+ },
+ "updated_at": "2026-11-14T22:18:44.642238+00:00",
+ "validators": {
+  "by_severity": {
+   "blocker": 0,
+   "info": 3,
+   "warning": 8
+  },
+  "by_validator": {
+   "V-04": 8,
+   "V-36": 1,
+   "V-45": 2
+  },
+  "ok": true
+ }
+}

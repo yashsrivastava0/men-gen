@@ -1,0 +1,176 @@
+{
+ "banners": [
+  {
+   "code": "weak_inputs",
+   "message": "Weak inputs: part of Compass's own work fell back to a plain default (the design step). Every value that does not rest on your own words stays a default, and more things are left for you to confirm."
+  }
+ ],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 4377,
+   "tokens_out": 598
+  },
+  "COPY-L": {
+   "calls": 2,
+   "clean": 2,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 23408,
+   "tokens_out": 6082
+  },
+  "DSGN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 2028,
+   "tokens_out": 864
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 1083,
+   "tokens_out": 70
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 2802,
+   "tokens_out": 2076
+  },
+  "MOCK-HERO": {
+   "calls": 3,
+   "clean": 3,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 9760,
+   "tokens_out": 4777
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 1477,
+   "tokens_out": 261
+  },
+  "PROD-JOURNEYS": {
+   "calls": 2,
+   "clean": 2,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 4879,
+   "tokens_out": 2016
+  },
+  "PROD-MODULE": {
+   "calls": 5,
+   "clean": 5,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 17180,
+   "tokens_out": 7971
+  },
+  "SCRN": {
+   "calls": 7,
+   "clean": 7,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 70187,
+   "tokens_out": 17046
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 4601,
+   "tokens_out": 1716
+  }
+ },
+ "calls_total": 25,
+ "cost_micros": 0,
+ "cost_usd": 0.0,
+ "events": 95,
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check"
+  ],
+  "content_hash": "c735443694dd82d80eaa14be11c1989cae347a1c1634c18f2cad444c33825389",
+  "critic_vendor": null,
+  "files": 137,
+  "tokens": 213872
+ },
+ "partial_reason": null,
+ "profile": "standard",
+ "rcode_counts": {
+  "downgrade_locked_to_default": 0,
+  "drop_unknown_optional": 0,
+  "exact_synonym": 0,
+  "instantiate_library_default": 0,
+  "mint_missing_id": 0,
+  "sort_bytes": 0
+ },
+ "run_id": "run_01M7E28A6JCX8XWHJHTXSY9NNX",
+ "status": "approved",
+ "tasks": {
+  "budget": 28000,
+  "count": 23,
+  "max_read_tokens": 20487,
+  "over_budget": 0
+ },
+ "validators": {
+  "by_severity": {
+   "blocker": 0,
+   "info": 3,
+   "warning": 8
+  },
+  "by_validator": {
+   "V-04": 8,
+   "V-36": 1,
+   "V-45": 2
+  },
+  "ok": true
+ }
+}

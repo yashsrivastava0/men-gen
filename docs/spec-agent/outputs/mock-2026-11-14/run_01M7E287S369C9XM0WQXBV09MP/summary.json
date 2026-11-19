@@ -1,0 +1,107 @@
+{
+ "banners": [],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "COPY-L": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "DSGN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "MOCK-HERO": {
+   "calls": 2,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "SCRN": {
+   "calls": 3,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  }
+ },
+ "calls": 11,
+ "compass_id": "quick-yoga-studio-bengaluru",
+ "cost_micros": 0,
+ "cost_usd": "0.0000",
+ "created_at": "2026-11-14T22:18:37.219111+00:00",
+ "input": "quick-yoga-studio-bengaluru",
+ "mode": "mock",
+ "not_copied": [],
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check"
+  ],
+  "content_hash": "dd017efc4e6920a14b533692a5f38185db138702c6d35d2aaf7ba7d29fd6d668",
+  "critic_vendor": null,
+  "files": 69,
+  "tokens": 82201
+ },
+ "partial_reason": null,
+ "profile": "compact",
+ "program_id": "ses_01M72PT1S3G61C9WFTXJPWKC3N",
+ "run_id": "run_01M7E287S369C9XM0WQXBV09MP",
+ "run_spend_micros": 0,
+ "schema": "spec.export.summary.v1",
+ "status": "approved",
+ "synth": null,
+ "tasks": {
+  "budget": 28000,
+  "count": 5,
+  "max_read_tokens": 16944,
+  "over_budget": 0
+ },
+ "updated_at": "2026-11-14T22:18:38.397917+00:00",
+ "validators": {
+  "by_severity": {
+   "blocker": 0,
+   "info": 2,
+   "warning": 5
+  },
+  "by_validator": {
+   "V-04": 5,
+   "V-36": 1,
+   "V-45": 1
+  },
+  "ok": true
+ }
+}

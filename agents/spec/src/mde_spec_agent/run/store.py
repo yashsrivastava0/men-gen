@@ -200,6 +200,18 @@ class RunStore:
             json.dumps(value, sort_keys=True, ensure_ascii=False),
         )
 
+    def clear_checkpoints(self, run_id: str) -> int:
+        """Forget every checkpointed batch of a run. A change of the release split changes what every lane is asked to
+        write about (the inventory), so a batch written against the OLD split must not be replayed against the new one:
+        it would point at screens that are no longer there. Returns how many were dropped."""
+        folder = self.run_dir(run_id) / "checkpoints"
+        n = 0
+        if folder.is_dir():
+            for f in folder.glob("*.json"):
+                f.unlink()
+                n += 1
+        return n
+
     def get_checkpoint(self, run_id: str, key: str) -> dict[str, Any] | None:
         p = self.run_dir(run_id) / "checkpoints" / f"{key}.json"
         return json.loads(p.read_text(encoding="utf-8")) if p.is_file() else None

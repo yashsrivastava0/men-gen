@@ -118,10 +118,14 @@ const AUTO = {{
   deep: {{ compass_id: "cmp_freight", research_id: null, reason: "the thorough freight export", gaps: [] }},
 }};
 const PROFILES = {{ profiles: [{{ id: "haiku", capability_class: "weak", effective_window: 60000, whole_pack_tokens: 50000, k: 2, unset: ["price"] }}, {{ id: "sonnet", capability_class: "strong", effective_window: 200000, whole_pack_tokens: 180000, k: 4, unset: [] }}] }};
+const PREVIEW_OK = {{ profile: {{ id: "compact", label: "Small app", why: "one app" }}, inventory_count: 18, phases: [{{ name: "Core", screens: 18 }}], estimate: {{ low_micros: 40000, high_micros: 900000 }}, calls_by_step: {{ plan: 1, screens: 9 }}, remaining_micros: 4000000, mode: "offline", live: {{ allowed: true, blocked: null }}, refused: false }};
+const PREVIEW_BLOCKED = Object.assign({{}}, PREVIEW_OK, {{ live: {{ allowed: false, blocked: {{ code: "not_ready", message: "Live runs are not ready: ANTHROPIC_API_KEY.", fix: "Set the missing settings in the launch environment, or run offline.", missing: ["ANTHROPIC_API_KEY"] }} }} }});
+const HEALTH_READY = {{ ready: true, mode: "live", reasons: [], fake: false }};
 const inputsRoutes = (extra) => Object.assign({{
   "GET /api/inputs": INPUTS,
   "GET /api/inputs/auto": (init, url) => {{ const s = /size=(\\w+)/.exec(url)[1]; return AUTO[s] || {{ __status: 404, body: {{ error: {{ code: "not_found", message: "" }} }} }}; }},
   "GET /api/profiles": PROFILES,
+  "POST /api/preview": PREVIEW_OK,
   "POST /api/runs": {{ run_id: "run_01" }},
 }}, extra || {{}});
 
@@ -162,14 +166,17 @@ def test_inputs_show_proposals_with_reasons_and_start_the_run_with_the_chosen_pa
     r = node(
         """
 const v = await mountView("inputs", { name: "inputs" }, inputsRoutes());
-await until(() => byFk(v.box, "start"));
+await until(() => byFk(v.box, "preview"));
 const proposals = byClass(v.box, "proposal").map(flat);
 const compass = all(v.box, (n) => n.tag === "input" && n.attrs.name === "compass").map((n) => n.value);
 const drift = flat(v.box).includes("Brief edited after export");
 await byFk(v.box, "use-compact").click();
-const afterUse = { pressed: byFk(v.box, "use-compact").attrs["aria-pressed"], startOff: byFk(v.box, "start").disabled };
+const afterUse = { pressed: byFk(v.box, "use-compact").attrs["aria-pressed"], previewOff: byFk(v.box, "preview").disabled, confirmShown: !!byFk(v.box, "start") };
+await byFk(v.box, "preview").click();
+await until(() => byFk(v.box, "start"));
+const beforeConfirm = posts(v.log).map((p) => p[0]);
 await byFk(v.box, "start").click();
-out({ proposals, compass, drift, afterUse, posts: posts(v.log), nav: v.nav, autoCalls: v.log.filter((c) => c.url.startsWith("/api/inputs/auto")).map((c) => c.url) });
+out({ proposals, compass, drift, afterUse, beforeConfirm, posts: posts(v.log), nav: v.nav, autoCalls: v.log.filter((c) => c.url.startsWith("/api/inputs/auto")).map((c) => c.url) });
 """
     )
     assert len(r["proposals"]) == 4
@@ -180,40 +187,104 @@ out({ proposals, compass, drift, afterUse, posts: posts(v.log), nav: v.nav, auto
     assert "thin research lane" in r["proposals"][1]
     assert "Nothing suitable" in r["proposals"][3]  # the program size has no proposal
     assert r["compass"] == ["cmp_yoga", "cmp_freight"] and r["drift"] is True
-    assert r["afterUse"] == {"pressed": "true", "startOff": False}
-    assert r["posts"] == [
-        [
-            "/api/runs",
-            {
-                "compass_id": "cmp_yoga",
-                "offline": False,
-                "research_id": "rrn_9",
-                "consumer_profile": "haiku",
-            },
-        ]
-    ]
+    assert r["afterUse"] == {"pressed": "true", "previewOff": False, "confirmShown": False}
+    # the preview creates nothing: no run exists until the confirm button is pressed
+    assert r["beforeConfirm"] == ["/api/preview"]
+    body = {
+        "compass_id": "cmp_yoga",
+        "offline": True,  # no health answer (no key on this computer): offline is the default
+        "research_id": "rrn_9",
+        "consumer_profile": "haiku",
+    }
+    assert r["posts"] == [["/api/preview", body], ["/api/runs", body]]
     assert r["nav"] == ["#/preview/run_01"]
     assert sorted(r["autoCalls"]) == [
         f"/api/inputs/auto?size={s}" for s in ("compact", "deep", "program", "standard")
     ]
 
 
+def test_live_is_the_default_only_when_ready_and_says_the_cost_before_one_explicit_button() -> None:
+    r = node(
+        """
+const v = await mountView("inputs", { name: "inputs" }, inputsRoutes({ "GET /api/health": HEALTH_READY }));
+await until(() => byFk(v.box, "preview"));
+await byFk(v.box, "use-compact").click();
+const modeBefore = { live: "checked" in byFk(v.box, "mode-live").attrs, offline: "checked" in byFk(v.box, "mode-offline").attrs };
+await byFk(v.box, "preview").click();
+await until(() => byFk(v.box, "start"));
+const label = flat(byFk(v.box, "start"));
+const text = flat(v.box);
+const runsBefore = posts(v.log).filter((p) => p[0] === "/api/runs").length;
+await byFk(v.box, "start").click();
+out({ modeBefore, label, text, runsBefore, posts: posts(v.log) });
+"""
+    )
+    assert r["modeBefore"] == {"live": True, "offline": False}
+    assert r["label"] == "Start the LIVE run (may spend up to USD 0.90)"
+    assert "This will call real AI models and spend money" in r["text"]
+    assert "between USD 0.04 and USD 0.90" in r["text"] and "USD 4.00" in r["text"]
+    assert r["runsBefore"] == 0
+    assert r["posts"][0][1]["offline"] is False and r["posts"][1][0] == "/api/runs"
+    assert r["posts"][1][1]["offline"] is False
+
+
+def test_a_live_run_that_cannot_start_is_explained_and_offline_stays_possible() -> None:
+    r = node(
+        """
+const v = await mountView("inputs", { name: "inputs" }, inputsRoutes({ "GET /api/health": HEALTH_READY, "POST /api/preview": PREVIEW_BLOCKED }));
+await until(() => byFk(v.box, "preview"));
+await byFk(v.box, "use-compact").click();
+await byFk(v.box, "preview").click();
+await until(() => byFk(v.box, "start"));
+const liveOff = byFk(v.box, "start").disabled;
+const text = flat(v.box);
+await byFk(v.box, "mode-offline").change();
+const offlineOn = !byFk(v.box, "start").disabled;
+const offlineLabel = flat(byFk(v.box, "start"));
+await byFk(v.box, "start").click();
+out({ liveOff, text, offlineOn, offlineLabel, posts: posts(v.log).map((p) => [p[0], p[1].offline]) });
+"""
+    )
+    assert r["liveOff"] is True
+    assert "Live runs are not ready: ANTHROPIC_API_KEY." in r["text"]
+    assert "Set the missing settings in the launch environment, or run offline." in r["text"]
+    assert r["offlineOn"] is True and r["offlineLabel"] == "Start the offline run (free)"
+    assert r["posts"] == [["/api/preview", False], ["/api/runs", True]]
+
+
+def test_changing_the_input_drops_the_preview_so_a_stale_cost_is_never_confirmed() -> None:
+    r = node(
+        """
+const v = await mountView("inputs", { name: "inputs" }, inputsRoutes());
+await until(() => byFk(v.box, "preview"));
+await byFk(v.box, "use-compact").click();
+await byFk(v.box, "preview").click();
+await until(() => byFk(v.box, "start"));
+await byFk(v.box, "use-standard").click();       // another pair: the old preview no longer applies
+out({ confirmGone: !byFk(v.box, "start") });
+"""
+    )
+    assert r["confirmGone"] is True
+
+
 def test_compass_only_offline_and_not_ready_are_honoured_before_anything_is_sent() -> None:
     r = node(
         """
 const v = await mountView("inputs", { name: "inputs" }, inputsRoutes());
-await until(() => byFk(v.box, "start"));
+await until(() => byFk(v.box, "preview"));
 await byFk(v.box, "compass-cmp_yoga").change();
 await byFk(v.box, "research-rrn_9").change();
 await byFk(v.box, "research-none").change();      // Compass only: no research id may be sent
-await byFk(v.box, "offline").change(true);
+await byFk(v.box, "mode-offline").change();
+await byFk(v.box, "preview").click();
+await until(() => byFk(v.box, "start"));
 await byFk(v.box, "start").click();
-const firstPost = posts(v.log)[0][1];
+const firstPost = posts(v.log)[1][1];
 const w = await mountView("inputs", { name: "inputs" }, inputsRoutes());
-await until(() => byFk(w.box, "start"));
-const noneYet = byFk(w.box, "start").disabled;
+await until(() => byFk(w.box, "preview"));
+const noneYet = byFk(w.box, "preview").disabled;
 await byFk(w.box, "compass-cmp_freight").change();
-const notReady = { off: byFk(w.box, "start").disabled, text: flat(w.box).includes("not ready: roles") };
+const notReady = { off: byFk(w.box, "preview").disabled, text: flat(w.box).includes("not ready: roles") };
 out({ firstPost, noneYet, notReady });
 """
     )
@@ -231,8 +302,10 @@ def test_a_refused_estimate_is_said_in_plain_words_and_nothing_navigates() -> No
         """
 const routes = inputsRoutes({ "POST /api/runs": { __status: 409, body: { error: { code: "refused_estimate", message: "The highest this run could cost (USD 4.80) is more than the USD 4.00 left.", fix: "Choose a smaller input or run it offline." } } } });
 const v = await mountView("inputs", { name: "inputs" }, routes);
-await until(() => byFk(v.box, "start"));
+await until(() => byFk(v.box, "preview"));
 await byFk(v.box, "use-compact").click();
+await byFk(v.box, "preview").click();
+await until(() => byFk(v.box, "start"));
 await byFk(v.box, "start").click();
 const alert = find(v.box, (n) => n.attrs.role === "alert");
 out({ text: alert && flat(alert), nav: v.nav, stillOn: !byFk(v.box, "start").disabled });
@@ -247,7 +320,7 @@ def test_preview_shows_the_cost_range_and_refuses_in_words_when_it_does_not_fit(
     r = node(
         """
 const routes = {
-  "GET /api/runs/run_01": { status: "running", estimate: { low_micros: 100000, high_micros: 900000 } },
+  "GET /api/runs/run_01": { status: "running", offline: false, estimate: { low_micros: 100000, high_micros: 900000 } },
   "GET /api/runs/run_01/preview": { profile: { id: "standard", label: "Standard app", why: "two roles, one app" }, inventory_count: 42, phases: [{ name: "Core", screens: 30 }, { name: "Later", screens: 12 }], estimate: { low_micros: 100000, high_micros: 900000 }, calls_by_step: { structure: 4, product: 11 } },
 };
 const tight = await mountView("preview", { name: "preview", id: "run_01" }, routes, { budget: { ...BUDGET, remaining_micros: 500000 } });
@@ -276,6 +349,26 @@ out({
     assert r["phases"][0][0] == "Core" and r["phases"][1][0] == "Later"
     assert "#/g15/run_01" in r["links"] and "#/run/run_01" in r["links"]
     assert r["gets"][:2] == ["/api/runs/run_01", "/api/runs/run_01/preview"]
+
+
+def test_preview_of_an_offline_run_says_it_is_offline_and_never_calls_the_cost_a_refusal() -> None:
+    r = node(
+        """
+const routes = {
+  "GET /api/runs/run_01": { status: "running", offline: true, estimate: { low_micros: 100000, high_micros: 900000 } },
+  "GET /api/runs/run_01/preview": { profile: { id: "standard", label: "Standard app" }, inventory_count: 42, phases: [], estimate: { low_micros: 100000, high_micros: 900000 }, calls_by_step: { product: 11 } },
+};
+const v = await mountView("preview", { name: "preview", id: "run_01" }, routes, { budget: { ...BUDGET, remaining_micros: 500000 } });
+await until(() => flat(v.box).includes("Phases"));
+out({ text: flat(v.box), tiles: byClass(v.box, "tile").map(flat), banners: byClass(v.box, "banner").map((b) => b.className) });
+"""
+    )
+    assert "OFFLINE: no model, costs nothing" in r["text"]
+    assert "This run is offline: no model is called and it costs nothing." in r["text"]
+    assert "A live run of this input would not start" in r["text"]
+    assert any(t.startswith("A live run would cost") for t in r["tiles"])
+    assert "banner banner-bad" not in r["banners"]
+    assert "The app refuses to start a run like this" not in r["text"]
 
 
 # ------------------------------------------------------------------------------------------------ 3 g15
@@ -335,6 +428,29 @@ out({ text, aPosts: posts(a.log), aNav: a.nav, bPosts: posts(b.log), cPosts: pos
     assert r["closedOff"] is True and "already decided" in r["closedText"] and r["hasMove"] is False
 
 
+def test_g15_waits_for_the_structure_to_be_worked_out_again_after_moves_are_applied() -> None:
+    r = node(
+        G15
+        + """
+let seen = 0;
+const snaps = [
+  { status: "paused_g15", gates: { g15: "open" } },     // the page opens
+  { status: "running", gates: { g15: "closed" } },       // the moves were applied: the run works the split out again
+  { status: "paused_g15", gates: { g15: "open" } },     // and stops at the check once more
+];
+const routes = g15Routes("paused_g15", { "GET /api/runs/run_01": () => snaps[Math.min(seen++, snaps.length - 1)] });
+const v = await mountView("g15", { name: "g15", id: "run_01" }, routes);
+await until(() => byFk(v.box, "move-i2"));
+await byFk(v.box, "move-i2").change("Later");
+await byFk(v.box, "g15-change").click();     // the click returns when the page has opened again by itself
+out({ snapshots: seen, approveOff: byFk(v.box, "g15-approve").disabled, text: flat(v.box), posts: posts(v.log) });
+"""
+    )
+    assert r["snapshots"] >= 3, "the page looked again until the check was back"
+    assert r["approveOff"] is False and "already decided" not in r["text"]
+    assert r["posts"][0][1]["decision"] == "change"
+
+
 # ------------------------------------------------------------------------------------------------ 4 run
 def _run_routes() -> str:
     return """
@@ -388,6 +504,34 @@ out({ text, tiles, tables, resumeOn, stopOn, final, streams: v.log.filter((c) =>
     assert r["streams"] == ["/api/runs/run_01/events?after=0", "/api/runs/run_01/events?after=9"]
     assert r["last"] == 12 and r["resumed"] == 1
     assert "Approved" in r["final"] and "#/handoff/run_01/sim" in r["links"]
+
+
+def test_run_screen_opened_late_shows_every_event_even_when_the_snapshot_already_counts_them() -> (
+    None
+):
+    """Found in a real browser: the page took the snapshot's last_seq as 'already folded' and then dropped every replayed
+    event as a duplicate, so a run opened after it had finished showed no steps, calls or checks at all."""
+    r = node(
+        """
+const frames = [
+  ev(1, "run.started"), ev(2, "step.started", {}, { step: "plan" }),
+  ev(3, "call.finished", { kind: "SPEC-PLAN", tokens: { in: 700, out: 300 }, cost_micros: 0 }),
+  ev(4, "step.finished", {}, { step: "plan" }), ev(5, "gate.opened", { gate: "g2" }),
+].map(frame);
+const routes = {
+  "GET /api/runs/run_01": { status: "awaiting_g2", step: "done", spend_micros: 0, last_seq: 5, gates: { g15: "closed", g2: "open" }, offline: true },
+  "GET /api/runs/run_01/events": { __stream: frames },
+};
+const v = await mountView("run", { name: "run", id: "run_01" }, routes);
+await until(() => v.handle.state.received === 5);
+await settle();
+v.handle.unmount(); // the stream has no terminal event here, so stop the feed or it would reconnect for ever
+out({ received: v.handle.state.received, steps: v.handle.state.steps.map((s) => [s.name, s.status]), calls: v.handle.state.calls.count, last: v.handle.state.lastSeq, text: flat(v.box) });
+"""
+    )
+    assert r["received"] == 5 and r["calls"] == 1 and r["last"] == 5
+    assert r["steps"] == [["plan", "done"]]
+    assert "Model calls1" in r["text"] and "Waiting for the first step" not in r["text"]
 
 
 def test_run_screen_opens_the_gates_and_stops_the_run() -> None:
@@ -527,6 +671,32 @@ out({ first, label, second: byClass(v.box, "contentmap").length });
     assert r == {"first": 25, "label": "Show 25 more (35 left)", "second": 50}
 
 
+def test_g2_failed_checks_must_be_read_and_acknowledged_before_approving() -> None:
+    r = node(
+        """
+const checks = [{ code: "V-37", where: "SCR-001", why: "a gross mobile-fit breach", fix: "split the screen" }, { code: "V-04", where: "SCR-009", why: "a dead end", fix: "declare an exit" }];
+const routes = { "GET /api/runs/run_01": { status: "awaiting_g2", gates: { g2: "open" } }, "GET /api/runs/run_01/views/g2": G2({ blocking_checks: checks, blocking_checks_total: 2 }), "POST /api/runs/run_01/g2": {} };
+const v = await mountView("g2", { name: "g2", id: "run_01" }, routes);
+await until(() => byFk(v.box, "g2-approve"));
+const panel = flat(byFk(v.box, "failed-checks"));
+const offBefore = byFk(v.box, "g2-approve").disabled;
+const why = flat(find(v.box, (n) => has(n, "why-off")));
+await byFk(v.box, "g2-ack").change(true);
+const offAfter = byFk(v.box, "g2-approve").disabled;
+await byFk(v.box, "g2-approve").click();
+const clean = await mountView("g2", { name: "g2", id: "run_01" }, { ...routes, "GET /api/runs/run_01/views/g2": G2() });
+await until(() => byFk(clean.box, "g2-approve"));
+out({ panel, offBefore, why, offAfter, posts: posts(v.log), cleanHasPanel: !!byFk(clean.box, "failed-checks"), cleanOff: byFk(clean.box, "g2-approve").disabled });
+"""
+    )
+    assert "2 checks failed as blockers" in r["panel"] and "V-37" in r["panel"]
+    assert "split the screen" in r["panel"] and "SCR-009" in r["panel"]
+    assert r["offBefore"] is True and "tick the box" in r["why"]
+    assert r["offAfter"] is False
+    assert r["posts"][0][1]["acknowledge_blockers"] is True
+    assert r["cleanHasPanel"] is False and r["cleanOff"] is False
+
+
 # ------------------------------------------------------------------------------------------------ poisoned text
 def test_markup_in_pack_text_reaches_the_page_as_text_only() -> None:
     r = node(
@@ -629,7 +799,7 @@ HANDOFF = """
 const TASKS = { waves: [{ wave: "W0", tasks: [{ id: "t1", title: "Foundation", tokens: 9000 }, { id: "t2", title: "Tokens", tokens: 4000 }] }, { wave: "W1", tasks: [{ id: "t3", title: "Home screen", tokens: 12000 }, { id: "t4", title: "Class screen", tokens: 11000 }, { id: "t5", title: "Account", tokens: 10000 }] }] };
 const hoRoutes = (extra) => Object.assign({
   "GET /api/profiles": PROFILES, "GET /api/runs/run_01/views/g2": G2(), "GET /api/runs/run_01/pack/tasks": TASKS,
-  "GET /api/runs": { runs: [{ id: "run_01", status: "approved", spend_micros: 1200000, created_at: "2026-11-14T09:00:00+00:00", pack_hash: "abcdef1234567890" }, { id: "run_02", status: "partial", spend_micros: 300000, created_at: "2026-11-14T10:00:00+00:00" }] },
+  "GET /api/runs": { runs: [{ id: "run_01", status: "approved", spend_micros: 1200000, created_at: "2026-11-14T09:00:00+00:00", pack_hash: "abcdef1234567890" }, { id: "run_02", status: "partial", spend_micros: 300000, created_at: "2026-11-14T10:00:00+00:00", pack_hash: "99887766aabbccdd" }] },
 }, extra || {});
 const env0 = (extra) => Object.assign({ runId: "run_01", consumer: "haiku", mock: "typical", extra: null, profiles: [] }, extra || {});
 """
@@ -979,6 +1149,36 @@ out({ treeText, pre, taskRows, tokens: flat(tokens.box), checkText: flat(checks.
     assert r["histLinks"] == ["#/handoff/run_01/diff/run_02"]
 
 
+def test_compare_starts_from_a_run_that_has_a_pack_and_never_asks_for_a_diff_with_one_that_has_none() -> (
+    None
+):
+    """Found in a real browser: the newest run in the list had no pack, so the Compare tab asked the app for a diff
+    that could only fail (a failed request in the browser's console)."""
+    r = node(
+        HANDOFF
+        + """
+const routes = hoRoutes({
+  "GET /api/runs": { runs: [
+    { id: "run_01", status: "approved", created_at: "2026-11-14T09:00:00+00:00", pack_hash: "abcdef1234567890" },
+    { id: "run_03", status: "paused_g15", created_at: "2026-11-14T11:00:00+00:00" },
+    { id: "run_02", status: "approved", created_at: "2026-11-14T10:00:00+00:00", pack_hash: "99887766aabbccdd" },
+  ] },
+  "GET /api/runs/run_01/diff/run_02": { files: [{ path: "screens/home.md", status: "changed" }] },
+});
+const d = await mountView("handoff_pack", { env: env0(), tab: "diff" }, routes);
+await until(() => /files? differ/.test(flat(d.box)));
+const labels = all(byFk(d.box, "diff-other"), (n) => n.tag === "option").map(flat);
+const asked = d.log.filter((c) => c.url.includes("/diff/")).map((c) => c.url);
+await byFk(d.box, "diff-other").change("run_03");
+await settle();
+out({ labels, asked, after: flat(d.box), askedAfter: d.log.filter((c) => c.url.includes("/diff/")).map((c) => c.url) });
+"""
+    )
+    assert r["asked"] == ["/api/runs/run_01/diff/run_02"]
+    assert any("run_03" in x and "no pack yet" in x for x in r["labels"])
+    assert "has no pack yet" in r["after"] and r["askedAfter"] == r["asked"]
+
+
 # ------------------------------------------------------------------------------------------------ money page and history
 def test_the_money_page_states_the_cap_the_tripwire_and_stops_everything() -> None:
     r = node(
@@ -1069,7 +1269,11 @@ out({
 """
     )
     assert r["fakeHidden"] is False
-    assert r["mode"] == ["mode mode-live", "LIVE: real models; this costs money"]
+    # the fake app is never presented as live, even though its health says it is ready
+    assert r["mode"] == [
+        "mode mode-offline",
+        "TEST FAKE: scripted answers, no model is called, nothing is spent",
+    ]
     assert r["money"] == [
         "money money-ok",
         "Spent USD 1.00 of the USD 5.00 cap (USD 4.00 left). Tripwire USD 4.50.",

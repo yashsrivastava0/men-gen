@@ -265,7 +265,10 @@ Safe point: tag `pre/spec-agent-20261114-0258` on `main` 4f16ded. The lines belo
 - [x] S4 Screens lane: SCRN, MOCK-HERO, BEHAV, COPY-L, G2-SUMMARY (98ef48d)
 - [x] S5 Self-check, Verify for deep and proof tools: code steps and gate 3 with the skeleton to G2 (f8d1f36), Verify agent (b791d6d), proof tools under `evals/spec` (0f48350), `scripts/spec_run_report.py` (f08200a)
 - [x] S6b Bench second half, offline parts: view data for preview, estimate, G1.5, G2 and content maps (ac27daf), API response shapes (9cb70eb)
-- [ ] Edge-case suite, 200 fixture cases in `tests/edge` (c6c946b): built. On 2026-11-14 the working tree gave 208 passed, 68 xfailed, 1 failed (`test_fn_31`, the integration re-ask). Not ticked until it is green.
+- [x] Edge-case suite, 200 fixture cases in `tests/edge` (c6c946b): built; green on 2026-11-15 (237 passed, 40 strict xfails deferred on purpose per D-199; PS-9 live part is not run).
+- [x] Spec Bench in a real browser (`agents/spec/tests/e2e/browser_check.py`, Chrome, 84 checks pass; screenshots in `docs/spec-agent/outputs/bench-check/`; D-198).
+- [x] G1.5 structure moves applied, checkpoints invalidated on split change, and movable system screen flag (D-195, D-198).
+- [x] Offline mock runs regenerated from merged code under `docs/spec-agent/outputs/mock-2026-11-14/` and offline proof rehearsal saved (D-197, D-198).
 - [x] Live Quick run 6, single run, not scored: USD 0.0701, 16 of 17 calls clean, no fallback (f8623d0). Quick runs 1 to 5 are saved too (cf5513d, c6c946b, f8623d0).
 - [x] Live Standard run, single run, not scored: USD 0.145, 22 of 25 calls clean, no fallback (05c30ca)
 - [x] Live Thorough run with Verify, single run, not scored: USD 0.5382, 83 calls, status approved. Report `run_01M7CQCXT7XKPQKGVVT7JGYTQH.report.json` is saved in `docs/spec-agent/outputs/live-2026-11-14/` and is not in git yet.

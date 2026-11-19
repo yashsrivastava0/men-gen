@@ -33,7 +33,7 @@ from mde_core.clock import Clock, SystemClock
 from mde_core.errors import CircuitOpen
 from mde_core.logging import get_logger
 from mde_core.settings import Settings, load_settings
-from mde_llm_gateway.factory import route_problems
+from mde_llm_gateway.factory import route_problems, routes_share_vendor
 from mde_spec_agent.bench.autoselect import SIZES, auto_select, research_matches
 from mde_spec_agent.bench.inputs import (
     CompassEntry,
@@ -57,6 +57,10 @@ from mde_spec_agent.config import (
     data_dir,
     default_input_dirs,
     load_spec_settings,
+)
+from mde_spec_agent.derive.choices import (
+    everything_in_one_release,
+    moves_in_force,
 )
 from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.run.context import RunContext
@@ -591,6 +595,51 @@ class SpecService:
                 missing=problems,
             )
 
+    # ------------------------------------------------------------------------------------ the preview BEFORE a run
+    def preview_input(
+        self,
+        *,
+        compass_id: str | None = None,
+        synth: str | None = None,
+        research_id: str | None = None,
+        consumer_profile: str | None = None,
+        offline: bool = True,
+    ) -> dict[str, Any]:
+        """The zero-cost preview of an input before any run exists (the owner sees the cost and says yes).
+
+        Nothing is created, reserved or called: no run folder, no gateway, no money. ``live`` says whether a live
+        run could start right now and, when it could not, why in plain words (``blocked``: the same code, message
+        and fix the start would answer with); ``mode`` is what the start would do with the ``offline`` flag given.
+        """
+        plan = self.plan_input(
+            compass_id=compass_id,
+            synth=synth,
+            research_id=research_id,
+            consumer_profile=consumer_profile,
+            offline=offline,
+        )
+        live: dict[str, Any] = {"allowed": True, "blocked": None}
+        try:
+            self._live_gate(plan.preview)
+        except SpecServiceError as exc:
+            live = {
+                "allowed": False,
+                "blocked": {"code": exc.code, "message": exc.message, "fix": exc.fix, **exc.extra},
+            }
+        snap = self.record.snapshot()
+        out = dict(plan.preview)
+        out.setdefault("estimate", plan.estimate)
+        out.update(
+            {
+                "profile_id": plan.profile,
+                "mode": "offline" if offline else "live",
+                "live": live,
+                "remaining_micros": snap["remaining_micros"],
+                "budget_state": snap["state"],
+            }
+        )
+        return out
+
     # ------------------------------------------------------------------------------------ runs: start, list, read
     async def start_run(
         self,
@@ -796,9 +845,32 @@ class SpecService:
         profile = rec.get("profile") or "standard"
         if ctx.runner is not None and verify_enabled(self.cfg, profile):
             ctx.verify = load_verify_port(
-                _RunnerCall(ctx.runner), self.cfg, profile=profile, critic_vendor="same"
+                _RunnerCall(ctx.runner),
+                self.cfg,
+                profile=profile,
+                critic_vendor=self.critic_vendor(),
             )
         return ctx
+
+    # The routes Verify's critic calls name (their call specs) and the routes the writer lanes name. Names of routes
+    # only: the gateway says whether two routes share a vendor (rule 14: this code never sees a model or vendor name).
+    CRITIC_ROUTES = ("standard",)
+    WRITER_ROUTES = ("deep", "standard", "fast")
+
+    def critic_vendor(self) -> str:
+        """``different`` only when NO writer route shares a vendor with a critic route; otherwise ``same``. Independence
+        is never claimed falsely (a bigger or dearer route is not assumed to be a better critic, D-172). With the
+        calls as built, the critic and the module writers both use the ``standard`` route, so this is ``same`` by
+        construction until a distinct critic route exists; it is computed, not typed."""
+        try:
+            shared = any(
+                routes_share_vendor(self.core, c, w)
+                for c in self.CRITIC_ROUTES
+                for w in self.WRITER_ROUTES
+            )
+        except Exception:  # a route the gateway cannot resolve: say the cautious thing
+            shared = True
+        return "same" if shared else "different"
 
     def _rehydrate(self, ctx: RunContext, rec: dict[str, Any]) -> None:
         """After a restart the run is rebuilt from its files: the input, the research and the derivation are
@@ -813,12 +885,12 @@ class SpecService:
         ctx.research = (
             read_research(json.loads(Path(rpath).read_text(encoding="utf-8"))) if rpath else None
         )
-        g15 = (rec.get("gates") or {}).get("g15") or {}
         ctx.derived = derive_graph(
             ctx.spec_input,
             ctx.research,
             ctx.config,
-            everything_in_one_release=bool(g15.get("everything_in_one_release")),
+            everything_in_one_release=everything_in_one_release(rec),
+            moves=moves_in_force(rec),
         )
         ctx.facts = set(ctx.derived.facts)
 
@@ -1056,6 +1128,62 @@ class SpecService:
         return self.snapshot(run_id)
 
     # ------------------------------------------------------------------------------------ gates
+    @staticmethod
+    def _move_target(raw: Any) -> str:
+        """``in`` or ``later`` from what the page sends: a place ('Phase 1 (first release)', 'Phase 2 (later)') or the
+        short words themselves."""
+        text = str(raw).strip().lower()
+        if text in ("in", "phase 1", "first release") or text.startswith(("phase 1", "first")):
+            return "in"
+        if text in ("later", "phase 2") or text.startswith(("phase 2", "later")):
+            return "later"
+        raise BadRequest(
+            f"A feature can only be moved to the first release or to later, not {raw!r}.",
+            "Choose the first release (Phase 1) or later (Phase 2) for each item you move.",
+        )
+
+    def _check_moves(self, run_id: str, moves: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        """The owner's requested moves, checked and put in terms the release planner works in: FEATURES. The page moves
+        what it lists (screens, with the part they belong to); a screen stands for the features it serves, so moving it
+        moves those features (and so every screen of theirs). A system screen cannot be moved (the stores require it).
+        A refusal names what it did not recognise; nothing is half applied."""
+        loaded = self.load(run_id)
+        features = set(loaded.graph.features)
+        derived = getattr(loaded, "derived", None)
+        proposals = (
+            {p.id: p for p in derived.inventory.screens}
+            if derived is not None and getattr(derived, "inventory", None) is not None
+            else {}
+        )
+        clean: list[dict[str, Any]] = []
+        for m in moves:
+            item, to = str(m["item"]), self._move_target(m["to"])
+            if item in features:
+                fids = [item]
+            elif item in proposals or item in loaded.graph.screens:
+                prop = proposals.get(item)
+                node = loaded.graph.screens.get(item)
+                if (prop is not None and prop.system) or (node is not None and node.system):
+                    raise BadRequest(
+                        "This screen is part of the set every app with accounts needs, so it cannot be moved.",
+                        "Leave it where it is; the app stores require it.",
+                    )
+                fids = list(prop.feature_ids) if prop is not None else []
+                if not fids:
+                    raise BadRequest(
+                        "This screen does not serve a feature of its own, so there is nothing to move.",
+                        "Move the feature it belongs to, or leave it.",
+                    )
+                fids = [f for f in fids if f in features]
+            else:
+                raise BadRequest(
+                    f"This run has nothing called {item!r}.",
+                    "Pick the item from the list on the structure page.",
+                )
+            for fid in fids:
+                clean.append({"item": fid, "to": to, "asked": item})
+        return clean
+
     def approve_g15(self, run_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         rec = self.get_record(run_id)
         decision = payload.get("decision")
@@ -1070,6 +1198,9 @@ class SpecService:
             isinstance(m, dict) and "item" in m and "to" in m for m in moves
         ):
             raise BadRequest("moves must be a list of {item, to}.")
+        asked = len(moves)
+        if moves:
+            moves = self._check_moves(run_id, moves)
         everything = bool(payload.get("everything_in_one_release"))
         consents = [
             {"kind": c["kind"], "app": c["app"], "features": c["features"]}
@@ -1077,26 +1208,50 @@ class SpecService:
         ]
         stamp = self.clock.now().isoformat()
         if decision == "change":
-            # The I-4 override record: what the person asked to move. The planner applies moves when it can; until
-            # then the gate stays open and the request is on file.
+            # The I-4 override record (who asked to move what, when) is kept, and the moves are APPLIED: the release
+            # plan is derived again with them and the run stops at this gate once more with the new split. The work the
+            # lanes already did is kept wherever its inputs did not change (checkpoints are keyed by input hash).
+            if not moves:
+                raise BadRequest(
+                    "Nothing was asked to change.",
+                    "Move at least one feature, or approve the structure as it is.",
+                )
             changes = [*rec.get("g15_changes", []), {"moves": moves, "at": stamp}]
-            self.store.update_run(run_id, g15_changes=changes)
+            dropped = self.store.clear_checkpoints(
+                run_id
+            )  # written against the old split: never replayed
+            self.store.update_run(run_id, g15_changes=changes, done_steps=[], status="queued")
+            self.store.append_event(
+                run_id,
+                "notice",
+                step="freeze",
+                data={"what": "g15.changed", "moves": len(moves), "at": stamp, "dropped": dropped},
+            )
+            self._ctx.pop(run_id, None)
+            self._spawn(run_id)
             return {
                 "run_id": run_id,
                 "gate": "open",
                 "recorded": True,
-                "moves": len(moves),
-                "applied": False,
+                "moves": asked,
+                "applied": True,
             }
+        in_force = [
+            {"item": a, "to": b}
+            for a, b in moves_in_force({"g15_changes": rec.get("g15_changes", []), "gates": {}})
+        ] + moves
         record = {
-            "moves": moves,
-            "everything_in_one_release": everything,
+            "moves": in_force,
+            "everything_in_one_release": everything
+            or bool(((rec.get("gates") or {}).get("g15") or {}).get("everything_in_one_release")),
             "consents": consents,
             "at": stamp,
         }
         Orchestrator(self.store, []).approve_gate(run_id, "g15", record)
-        if everything:
-            # the release split changes: derive again from the start (the consent record is already on file)
+        if in_force or record["everything_in_one_release"]:
+            # the release split differs from the one derived: derive again from the start (the consent is on file) and
+            # forget the batches written against the old split
+            self.store.clear_checkpoints(run_id)
             self.store.update_run(run_id, done_steps=[])
         self.store.update_run(run_id, status="queued")
         self._ctx.pop(run_id, None)
@@ -1111,6 +1266,18 @@ class SpecService:
             return []
         needs = (raw.get("builder_needs") or {}).get("needs", [])
         return [str(n.get("id")) for n in needs if n.get("status") == "missing"]
+
+    def blocking_checks(self, run_id: str) -> list[dict[str, str]]:
+        """Checks of the gate-3 report that failed with blocker status (code, where, why, fix), in report order."""
+        try:
+            raw = json.loads(self.store.read_text(run_id, "evidence/self-check.json"))
+        except (StoreNotFound, ValueError):
+            return []
+        return [
+            {k: str(e.get(k, "")) for k in ("code", "where", "why", "fix")}
+            for e in raw.get("errors", [])
+            if isinstance(e, dict) and e.get("severity") == "blocker"
+        ]
 
     def approve_g2(
         self, run_id: str, content_hash: str, payload: dict[str, Any] | None = None
@@ -1136,7 +1303,25 @@ class SpecService:
                 "Reload the page and approve the version you see.",
                 content_hash=rec.get("content_hash"),
             )
+        blockers = self.blocking_checks(run_id)
+        acknowledged = bool((payload or {}).get("acknowledge_blockers"))
+        if blockers and not acknowledged:
+            codes = sorted({b["code"] for b in blockers if b["code"]})
+            raise GateRequired(
+                f"{len(blockers)} check(s) failed with blocker status ({', '.join(codes) or 'see the list'}).",
+                "Read them on the spec review page. If you accept them, tick the box to approve anyway: "
+                "your acknowledgement is recorded with the approval.",
+                blocking_checks=blockers[:20],
+                blocking_checks_total=len(blockers),
+            )
         record: dict[str, Any] = {"content_hash": content_hash, "at": self.clock.now().isoformat()}
+        if blockers:
+            record["acknowledged_blockers"] = [
+                {"code": b["code"], "where": b["where"]} for b in blockers
+            ]
+            who = (payload or {}).get("acknowledged_by")
+            if who:
+                record["acknowledged_by"] = str(who)[:40]
         choices = (payload or {}).get("suggestion_choices")
         if isinstance(choices, dict):
             record["suggestion_choices"] = {str(k): bool(v) for k, v in choices.items()}
@@ -1212,7 +1397,10 @@ class SpecService:
         )
         port = (
             load_verify_port(
-                _RunnerCall(ctx.runner), self.cfg, profile="deep", critic_vendor="same"
+                _RunnerCall(ctx.runner),
+                self.cfg,
+                profile="deep",
+                critic_vendor=self.critic_vendor(),
             )
             if ctx.runner is not None
             else None
@@ -1313,8 +1501,17 @@ async def _run_to_end(
             gates["g15"] = "approved (headless)"
             continue
         if status == "awaiting_g2":
-            service.approve_g2(rid, str(rec.get("content_hash")))
-            gates["g2"] = "approved (headless)"
+            # the terminal helper is a test harness, not a person: it approves, and when some checks failed as blockers
+            # it acknowledges them OUT LOUD (recorded in the gate record and said in the gates it prints)
+            failed = service.blocking_checks(rid)
+            service.approve_g2(
+                rid,
+                str(rec.get("content_hash")),
+                {"acknowledge_blockers": bool(failed), "acknowledged_by": "headless helper"},
+            )
+            gates["g2"] = "approved (headless)" + (
+                f", {len(failed)} blocker check(s) acknowledged" if failed else ""
+            )
             continue
         break
     rec = service.store.get_run(rid)

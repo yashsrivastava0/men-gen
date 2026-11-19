@@ -34,6 +34,7 @@ nothing from `mde_flow`, `context-api`, `web` or any other agent. Design: `docs/
 ## Runs (steps 2 to 6)
 | Method and path | Purpose |
 | --- | --- |
+| `POST /api/preview` | the same body as `POST /api/runs`. The zero-cost preview of an input **before any run exists**: nothing is created, reserved or called. Returns the run preview shape (below, `GET /api/runs/{id}/preview`) plus `mode` (`live` or `offline`, from the `offline` flag), `profile_id`, `remaining_micros`, `budget_state` and `live: {allowed, blocked}`; when a live run could not start now, `blocked` carries the code, message and fix the start would answer with (`budget_blocked`, `refused_estimate`, `not_ready`, with `missing` setting names only). The Bench shows this and asks for an explicit confirm before it starts a run |
 | `POST /api/runs` | `{compass_id, research_id?, consumer_profile?, offline: bool}` -> `202 {run_id}`. Refused with `refused_estimate` when the estimate's upper bound exceeds the remaining budget (plain message) |
 | `GET /api/runs` | run history |
 | `GET /api/runs/{id}` | snapshot: `{status: queued\|running\|paused_g15\|awaiting_g2\|approved\|partial\|failed, step, profile, gates{g15, g2}, spend_micros, estimate{low_micros, high_micros}, banners[], checked_by[], critic_vendor}` |
@@ -41,8 +42,8 @@ nothing from `mde_flow`, `context-api`, `web` or any other agent. Design: `docs/
 | `GET /api/runs/{id}/events?after=<seq>` | resumable SSE of `spec.event.v1` (`id: <seq>`, `event: <type>`); cursor also via `Last-Event-ID`; keepalive comments |
 | `POST /api/runs/{id}/stop` | graceful stop (checkpoint, `partial`) |
 | `POST /api/runs/{id}/resume` | continue from the last checkpoint; ends with the same bytes as an uninterrupted run |
-| `POST /api/runs/{id}/g15` | `{decision: approve\|change, moves[]?, everything_in_one_release?: bool}` records the consent (the I-4 override record) |
-| `POST /api/runs/{id}/g2` | `{decision: approve, content_hash}`; binds the content hash; refused when the pack has a missing builder need |
+| `POST /api/runs/{id}/g15` | `{decision: approve\|change, moves[]?, everything_in_one_release?: bool}`. `moves` are `{item, to}`: `item` is a feature id or an inventory item the page lists (a screen stands for the features it serves, so moving it moves those features; a system screen cannot be moved), `to` is the first release (`in`, `Phase 1 (first release)`) or later (`later`, `Phase 2 (later)`). Unknown items or places are refused (400) and nothing changes. `change` APPLIES the moves: the release plan is derived again with them, the run goes back to `queued` and stops at G1.5 once more with the new split (`applied: true`); a move to later is the person's own deferral (`reason: user`), a move in pulls the feature's screens in. The requests are kept (`g15_changes`) and `approve` records every move in force in the gate record (the I-4 override record) |
+| `POST /api/runs/{id}/g2` | `{decision: approve, content_hash}`; binds the content hash; refused when the pack has a missing builder need When any check of the gate-3 report failed with blocker status the approval is refused (`gate_required`, with `blocking_checks`, up to 20, and `blocking_checks_total`) unless the body carries `acknowledge_blockers: true`; the acknowledgement is recorded in the gate record as `acknowledged_blockers` (code and where). `GET /views/g2` lists them as `blocking_checks`. |
 
 ### `spec.event.v1`
 `run.queued`, `run.started`, `plan.ready`, `step.started`, `step.finished`, `call.finished` (kind, tokens, cost_micros, repaired), `validators.done`
@@ -80,6 +81,12 @@ Every event: `{seq, type, at, run_id, step?, data{}}`; `seq` is dense and starts
 ## Headless (Claude Code)
 `uv run python -m mde_spec_agent bench auto --size deep` prints the proposed pair; `bench run --input <path> [--research <path>] [--offline]`
 runs end to end and prints the run folder, gate results and the pack hash. Both use the same auto-select function as the UI.
+`bench export --run <run_id> [--out <dir>] [--label <text>] [--mode live|mock|auto] [--allow-skip] [--no-index]` copies a finished run
+(found under the Spec data folder, or given as a run folder path) into `docs/spec-agent/outputs/<mode>-<date>/<run_id>/`: the manifest-listed pack files,
+the evidence, graph and run record, `report.json`, `summary.json` and a plain-words README. Before anything is written it scans every file with the
+repo's own guard patterns; a file that hits is not copied and is listed in `EXPORT-NOTES.md` (exit 1, or 0 with `--allow-skip`). It rewrites the parent
+folder's index `README.md` and exits 2 on bad input (unknown run, run still going, a mode that disagrees with the run). The same code is
+`scripts/spec_export_outputs.py`; see "Saving a run's output under docs/" in [spec-agent/README](../spec-agent/README.md).
 
 ## Files under `agents/spec/.runtime/`
 `runs/<run_id>/{run.json, input.json.gz, events.jsonl, graph.json, checkpoints/, pack/, evidence/}`, `spend-record.json` (+ `.lock`), `inputs/`, `logs/`, `app.pid`.
