@@ -1,5 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { Menu as MenuIcon } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { cn } from "~/lib/cn";
@@ -12,16 +13,41 @@ const LINKS = [
   { href: "/#companies", label: "For companies" },
 ];
 
-/** The slim glass menu of the public pages. */
+/** True once the page has scrolled a little (the bar then needs a denser tint). */
+function useScrolled(threshold = 8): boolean {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > threshold);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [threshold]);
+  return scrolled;
+}
+
+/**
+ * The slim glass menu of the public pages. Over the sky it is clear glass; once the page scrolls,
+ * a denser tint fades in under it, so the text of the sections passing beneath never shows
+ * through the menu's own words.
+ */
 export function TopNav({ className }: { className?: string }) {
   const signedIn = useUi((s) => s.signedIn);
   const onSignIn = useLocation().pathname.startsWith("/sign-in");
+  const scrolled = useScrolled();
   return (
     <header className={cn("fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3 sm:pt-4", className)}>
       <nav
         aria-label="Main"
+        data-scrolled={scrolled || undefined}
         className="glass flex h-[52px] w-full max-w-[1080px] items-center gap-2 rounded-full pr-2 pl-4 sm:pl-5"
       >
+        <span
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-0 -z-[2] rounded-[inherit] bg-[linear-gradient(180deg,var(--glass-strong),var(--glass-strong-2))] transition-opacity duration-500 ease-[var(--ease-soft)]",
+            scrolled ? "opacity-100" : "opacity-0",
+          )}
+        />
         <Link to="/" className="mr-auto rounded-full" aria-label="Mobigen home">
           <Logo />
         </Link>
