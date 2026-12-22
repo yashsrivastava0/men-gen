@@ -10,7 +10,9 @@ What a compile may and may not do to the Brief, decided here in code whatever th
 * a Locked tier still needs every cited fact to pass ``Fact.supports_locked()``: elements resting on anything else are
   not written to a slot the person already filled, and in an empty slot they stay Default (``assumed``);
 * a fact counts as used only when a write that cites it was actually applied: facts whose element was refused stay
-  details (they are placed, never lost).
+  details (they are placed, never lost);
+* a slot in ``guesses_only`` takes compiled values as guesses only (Default tier, ``assumed``, in an empty slot), never
+  as the person's own value: the apps the person named stay assumed until the person confirms them (BUG-21).
 """
 
 from __future__ import annotations
@@ -268,6 +270,7 @@ def _apply_single(
     *,
     now: datetime,
     turn_id: str | None,
+    may_verify: bool = True,
 ) -> None:
     best = max(items, key=_newest)  # the newest explicit statement wins
     cited = _active(lookup, best.fact_ids)
@@ -278,7 +281,7 @@ def _apply_single(
     if filled and record is not None and record.status in USER_GIVEN:
         report.refused.append(f"{slot.id}: the person already gave it")
         return
-    verified = all(f.supports_locked() for f in cited)
+    verified = may_verify and all(f.supports_locked() for f in cited)
     if filled and not verified:
         report.refused.append(f"{slot.id}: a guess is replaced only by verified evidence")
         return
@@ -355,6 +358,7 @@ def _apply_list(
     *,
     now: datetime,
     turn_id: str | None,
+    may_verify: bool = True,
 ) -> None:
     record = slots.get(slot.id)
     filled = slots.filled(slot.id)
@@ -372,7 +376,7 @@ def _apply_list(
             continue  # already there under the same normalized name
         seen.add(key)
         fresh.append(cand)
-    verified = [c for c in fresh if c.verified]
+    verified = [c for c in fresh if c.verified and may_verify]
     per_record = (
         target_of(slot).kind == "list"
     )  # records of a list section each carry their own evidence
@@ -468,6 +472,7 @@ def apply_values(
     *,
     now: datetime,
     turn_id: str | None,
+    guesses_only: frozenset[str] = frozenset(),
 ) -> ApplyReport:
     """Write the compiled values and elements into the slots under the rules in the module docstring."""
     report = ApplyReport()
@@ -476,10 +481,16 @@ def apply_values(
         slot = catalog.slots[path]
         items = merged.items.get(path, [])
         additions = merged.additions.get(path, [])
+        may_verify = path not in guesses_only
         if slot.value_schema.kind in LIST_KINDS:
-            _apply_list(slot, items, additions, slots, lookup, report, now=now, turn_id=turn_id)
+            _apply_list(
+                slot, items, additions, slots, lookup, report,
+                now=now, turn_id=turn_id, may_verify=may_verify,
+            )  # fmt: skip
         elif items:
-            _apply_single(slot, items, slots, lookup, report, now=now, turn_id=turn_id)
+            _apply_single(
+                slot, items, slots, lookup, report, now=now, turn_id=turn_id, may_verify=may_verify
+            )
     return report
 
 

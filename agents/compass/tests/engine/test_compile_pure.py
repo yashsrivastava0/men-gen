@@ -8,10 +8,12 @@ from typing import Any
 
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.brief import AssumptionRecord, Brief, FeatureRecord, RoleRecord
+from mde_compass.domain.common import Provenance
 from mde_compass.domain.interview import Fact, FactEffect
 from mde_compass.domain.slots import SlotRecord
 from mde_compass.engine.assumptions import merge_derived, sync_assumptions
 from mde_compass.engine.compile_apply import (
+    apply_values,
     derive_refs,
     grounded,
     merge_results,
@@ -126,6 +128,47 @@ def test_a_new_element_must_share_a_real_word_with_the_fact_it_cites() -> None:
     )  # a very short name must appear as written
     hi = fact(3, "requirement", "ग्राहक अपना ऑर्डर ट्रैक कर सकें")
     assert grounded({"name": "ऑर्डर ट्रैकिंग"}, [hi]) or grounded({"name": "ऑर्डर"}, [hi])
+
+
+def test_a_named_app_is_compiled_as_a_guess_only_never_as_the_persons_own_value() -> None:
+    """BUG-21: an app the person named stays assumed until they confirm it, whatever a compile proposes for it."""
+    from mde_compass.engine.ports import CompiledItem
+    from mde_compass.engine.slots import SlotStore
+    from mde_core.clock import FakeClock
+
+    ref = fact(1, "reference", "Exactly like Zomato")
+    lookup = {ref.id: ref}.get
+    path = "scope.references"
+    whole = merge_results(
+        [SectionResult(items=[CompiledItem(path=path, value=[{"label": "Zomato"}], fact_ids=[ref.id], confidence=0.9)])]
+    )  # fmt: skip
+
+    def store() -> SlotStore:
+        return SlotStore(CATALOG, clock=FakeClock())
+
+    free = store()
+    apply_values(whole, free, CATALOG, lookup, now=NOW, turn_id="t1")
+    # what the hold prevents: without it the named app becomes the person's own, Locked-capable value
+    assert free.get(path).status == "volunteered"
+    held = store()
+    report = apply_values(
+        whole, held, CATALOG, lookup, now=NOW, turn_id="t1", guesses_only=frozenset({path})
+    )
+    rec = held.get(path)
+    assert (
+        rec is not None
+        and rec.status == "assumed"
+        and rec.tier != "Locked"
+        and report.written == [path]
+    )
+    flow = store()  # the references flow already holds it as assumed: a compile never replaces that
+    flow.write(path, [{"label": "Zomato"}], state="assumed", provenance=Provenance(type="user_text", ref="evt_1", quote="like Zomato", date=NOW), turn_id="t0")  # fmt: skip
+    report = apply_values(
+        whole, flow, CATALOG, lookup, now=NOW, turn_id="t1", guesses_only=frozenset({path})
+    )
+    assert (
+        flow.get(path).status == "assumed" and report.written == [] and ref.id not in report.applied
+    )
 
 
 def test_names_compare_without_case_punctuation_or_plurals() -> None:
