@@ -32,6 +32,13 @@ export interface MeadowScene {
   setPointer(x: number | null, y: number | null): void;
   /** Stop drawing (tab hidden) or start again. */
   setPaused(paused: boolean): void;
+  /**
+   * The visitor did something (a key, a scroll, a touch; pointer moves arrive through setPointer):
+   * calm pages that slowed down while idle go back to their normal pace (app/scene/pace.ts).
+   */
+  wake(): void;
+  /** Whether the window has focus; without it, calm pages draw less often. */
+  setFocused(focused: boolean): void;
   /** CSS pixel size of the canvas; the scene picks its own pixel ratio. */
   resize(width: number, height: number): void;
   dispose(): void;

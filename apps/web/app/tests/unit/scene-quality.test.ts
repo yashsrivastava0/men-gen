@@ -33,6 +33,11 @@ describe("scene quality", () => {
     expect(shouldStepDown(hitches)).toBe(false);
     const slow = Array.from({ length: 90 }, (_, i) => (i % 2 ? 33.3 : 16.7));
     expect(shouldStepDown(slow)).toBe(true);
+    // the average looks fine, but one frame in six misses the display: that is judder
+    const judder = Array.from({ length: 90 }, (_, i) => (i % 6 === 0 ? 33.4 : 16.7));
+    expect(shouldStepDown(judder)).toBe(true);
+    // a 120 Hz display drawing every frame is not slow
+    expect(shouldStepDown(Array.from({ length: 90 }, () => 8.3))).toBe(false);
     expect(shouldStepDown(Array.from({ length: 10 }, () => 50))).toBe(false);
   });
 

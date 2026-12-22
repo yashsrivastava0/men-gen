@@ -2,7 +2,8 @@
 //
 //   node scripts/scene-tools.mjs shot --base http://127.0.0.1:5191 --size 1440x900 --tod day \
 //     [--freeze 7] [--mode composing] [--journey 0.5] [--pointer 0.4,-0.6] [--quality high] \
-//     [--scene-only] [--poster-only] [--lose [restore]] [--path /] --out shots/scene/x.png
+//     [--scene-only] [--poster-only] [--lose [restore]] [--path /] [--dpr 2] [--clip x,y,w,h] \
+//     --out shots/scene/x.png
 //   node scripts/scene-tools.mjs perf --base http://127.0.0.1:5191 --size 1920x1080 --tod day \
 //     [--qualities high,medium,low] [--seconds 4] [--hide sky,blades,...]
 //   node scripts/scene-tools.mjs posters --base http://127.0.0.1:5191 [--out public/scene] [--quality 72]
@@ -37,13 +38,119 @@ const browser = await chromium.launch({
 });
 
 async function open(params, [w, h], path = "/") {
-  const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({
+    viewport: { width: w, height: h },
+    deviceScaleFactor: Number(args.dpr ?? 1),
+  });
   page.on("pageerror", (e) => console.error(`  page error: ${e.message}`));
   page.on("console", (m) => m.type() === "error" && console.error(`  console error: ${m.text()}`));
   const q = new URLSearchParams(params);
   await page.goto(`${base}${path}?${q}`, { waitUntil: "networkidle" });
   await page.waitForSelector('[data-scene-live="true"]', { timeout: 15000 });
   return page;
+}
+
+/**
+ * Frame timing with the real page on top of the meadow (glass and all), the way a visitor sees it.
+ * For each page: requestAnimationFrame intervals of the page (the whole pipeline: scene, layout,
+ * compositing of every backdrop-filter) and how often the scene actually drew (counted from the
+ * WebGL clears, so it works on any build). --glass off removes every backdrop-filter, to show what
+ * the glass costs. --idle waits that many seconds without input before measuring.
+ */
+async function pagePerf() {
+  const [w, h] = size(args.size ?? "1440x900");
+  const dpr = Number(args.dpr ?? 1);
+  const seconds = Number(args.seconds ?? 5);
+  const pages = (args.pages ?? "hero,composing,workspace,projects").split(",");
+  const signedIn = JSON.stringify({
+    state: { signedIn: true, userName: "Asha", timeMode: "auto", draftIdea: "" },
+    version: 0,
+  });
+  const PATHS = {
+    hero: "/",
+    composing: "/",
+    journey: "/",
+    signin: "/sign-in",
+    workspace: "/app/p/new?scenario=table-ordering",
+    projects: "/app",
+  };
+  for (const name of pages) {
+    const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
+    await context.addInitScript(
+      ([ui]) => {
+        if (!sessionStorage.getItem("perf-seeded")) {
+          sessionStorage.setItem("perf-seeded", "1");
+          localStorage.setItem("mobigen-ui", ui);
+        }
+        // count the scene's draws: three.js clears once per rendered frame
+        window.__clears = 0;
+        const clear = WebGL2RenderingContext.prototype.clear;
+        WebGL2RenderingContext.prototype.clear = function (mask) {
+          window.__clears++;
+          return clear.call(this, mask);
+        };
+      },
+      [signedIn],
+    );
+    const page = await context.newPage();
+    page.on("pageerror", (e) => console.error(`  page error: ${e.message}`));
+    const path = PATHS[name] ?? name;
+    const q = new URLSearchParams({ tod: args.tod ?? "day" });
+    if (args.quality) q.set("quality", args.quality);
+    // --debug: also report the tier and pace (builds before the pacing waited for the GPU after
+    // every frame in debug mode, so leave it off when timing those)
+    if (args.debug) q.set("scene-debug", "1");
+    const sep = path.includes("?") ? "&" : "?";
+    await page.goto(`${base}${path}${sep}${q}`, { waitUntil: "networkidle" });
+    await page.waitForSelector('[data-scene-live="true"]', { timeout: 15000 });
+    if (args.debug) await page.evaluate(() => (window.__meadow.sync = false));
+    if (name === "composing") {
+      await page.locator("textarea").first().click();
+      await page.keyboard.type("Let guests order dinner", { delay: 10 });
+    }
+    if (name === "journey") await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight * 0.35));
+    if (args.glass === "off")
+      await page.addStyleTag({
+        content: "* { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }",
+      });
+    if (args.css) await page.addStyleTag({ content: args.css });
+    // let the scene settle (auto quality, the camera glide) and, for --idle, wait without input
+    await page.mouse.move(w * 0.5, h * 0.4);
+    await page.waitForTimeout(2500 + Number(args.idle ?? 0) * 1000);
+    const r = await page.evaluate(
+      (ms) =>
+        new Promise((resolve) => {
+          const xs = [];
+          let last = -1;
+          const c0 = window.__clears;
+          const t0 = performance.now();
+          const tick = (t) => {
+            if (last >= 0) xs.push(t - last);
+            last = t;
+            if (t - t0 < ms) requestAnimationFrame(tick);
+            else resolve({ xs, draws: window.__clears - c0, span: t - t0 });
+          };
+          requestAnimationFrame(tick);
+        }),
+      seconds * 1000,
+    );
+    const s = [...r.xs].sort((a, b) => a - b);
+    const at = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))] ?? 0;
+    const late = r.xs.filter((x) => x > 25).length;
+    const info = args.debug
+      ? await page.evaluate(() => {
+          const p = window.__meadow.pace();
+          return ` [${window.__meadow.tier()}, ratio ${p.pixelRatio}, pace ${p.intervalMs.toFixed(1)} ms]`;
+        })
+      : "";
+    console.log(
+      `${name.padEnd(10)} ${w}x${h}@${dpr} ${args.glass === "off" ? "no glass " : ""}` +
+        `fps ${((r.xs.length / r.span) * 1000).toFixed(1)}, interval median ${at(0.5).toFixed(1)} ms, ` +
+        `p95 ${at(0.95).toFixed(1)} ms, max ${at(1).toFixed(1)} ms, late ${late}/${r.xs.length}; ` +
+        `scene draws/s ${((r.draws / r.span) * 1000).toFixed(1)}${info}`,
+    );
+    await context.close();
+  }
 }
 
 try {
@@ -81,7 +188,12 @@ try {
     await page.waitForTimeout(Number(args.wait ?? 4500));
     const out = args.out ?? "shots/scene/shot.png";
     mkdirSync(dirname(out), { recursive: true });
-    await page.screenshot({ path: out });
+    // --clip x,y,w,h: a part of the screen only (CSS pixels), for close looks at details
+    const clip = args.clip ? args.clip.split(",").map(Number) : null;
+    await page.screenshot({
+      path: out,
+      ...(clip ? { clip: { x: clip[0], y: clip[1], width: clip[2], height: clip[3] } } : {}),
+    });
     console.log(out);
   } else if (command === "perf") {
     const qualities = (args.qualities ?? "high,medium,low").split(",");
@@ -118,6 +230,8 @@ try {
       );
       await page.close();
     }
+  } else if (command === "pageperf") {
+    await pagePerf();
   } else if (command === "posters") {
     const outDir = args.out ?? "public/scene";
     mkdirSync(outDir, { recursive: true });

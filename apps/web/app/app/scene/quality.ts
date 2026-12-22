@@ -89,19 +89,35 @@ export function lowerTier(tier: Tier): Tier | null {
 
 /** Frames measured before deciding (the first few after start-up are skipped by the caller). */
 export const AUTO_SAMPLE_FRAMES = 90;
+/** Frames skipped after start-up or a tier change (fonts, images and the poster fade settle). */
+export const AUTO_WARMUP_FRAMES = 45;
 /** Mean frame interval above which the scene steps down a tier (below about 50 fps). */
 export const SLOW_FRAME_MS = 20.5;
+/** Share of late frames (a display frame missed) above which the scene steps down a tier. */
+export const LATE_SHARE = 0.12;
+
+/** A 60 Hz display frame, ms. */
+const DISPLAY_FRAME_MS = 1000 / 60;
 
 /**
- * Decide from frame intervals (ms between animation frames) whether the scene is too slow.
- * The slowest tenth is dropped so one hitch (a tab switch, a GC pause) does not cost quality.
+ * Decide from frame intervals (ms between drawn frames) whether the scene is too slow: either
+ * clearly slow on average (the slowest tenth dropped, so one hitch such as a tab switch or a GC
+ * pause does not cost quality), or stuttering (more than LATE_SHARE of the frames miss a display
+ * frame, which the eye sees as judder even when the average looks fine). `targetMs` is the
+ * interval the scene is aiming for: a full-rate frame by default; the paced 30 fps of a calm page
+ * is judged against its own target, not against 60 fps. Displays faster than 60 Hz are judged
+ * against 60 Hz.
  */
-export function shouldStepDown(intervalsMs: readonly number[]): boolean {
+export function shouldStepDown(intervalsMs: readonly number[], targetMs = DISPLAY_FRAME_MS): boolean {
   if (intervalsMs.length < 30) return false;
+  const target = Math.max(DISPLAY_FRAME_MS, targetMs);
   const sorted = [...intervalsMs].sort((a, b) => a - b);
   const keep = sorted.slice(0, Math.max(1, Math.floor(sorted.length * 0.9)));
   const mean = keep.reduce((s, v) => s + v, 0) / keep.length;
-  return mean > SLOW_FRAME_MS;
+  if (mean > (target * SLOW_FRAME_MS) / DISPLAY_FRAME_MS) return true;
+  const lateAfter = target + DISPLAY_FRAME_MS / 2;
+  const late = intervalsMs.filter((v) => v > lateAfter).length;
+  return late / intervalsMs.length > LATE_SHARE;
 }
 
 /** Canvas pixel ratio for a tier on a screen with the given devicePixelRatio. */
