@@ -64,6 +64,7 @@ from mde_compass.engine.compile_types import (
 from mde_compass.engine.context_pack import full_ledger
 from mde_compass.engine.derived_assumptions import corrections_from_facts, typical_assumptions
 from mde_compass.engine.facts import digest_line
+from mde_compass.engine.flows.references import SLOT as REFERENCES_SLOT
 from mde_compass.engine.lock_guard import downgrade_unsupported_locks
 from mde_compass.engine.ports import BriefCompiler, CompileRequest, TurnContext
 from mde_core.logging import get_logger
@@ -79,6 +80,8 @@ COMPILE_BATCH_CHARS = 30_000
 TYPICAL_LEDGER_CHARS = 40_000
 MAX_ASSUMPTION_LINES = 80
 SECOND_PASS_GROUP = "place"  # noqa: S105 (a compile group id, not a secret)
+GUESSES_ONLY = frozenset({REFERENCES_SLOT})
+"""Slots a compile fills only with guesses: an app the person named stays assumed until they confirm it (BUG-21)."""
 
 
 def referenced_by_slots(turn: _Turn) -> set[str]:
@@ -196,7 +199,15 @@ async def compile_ledger(ctl: InterviewController, turn: _Turn) -> None:
 
     # 3. values and list elements into the slots; then one more ask for the facts nobody accounted for
     merged = merge_results(fill_results)
-    report = apply_values(merged, turn.slots, catalog, mem.fact, now=now, turn_id=turn.turn_id)
+    report = apply_values(
+        merged,
+        turn.slots,
+        catalog,
+        mem.fact,
+        now=now,
+        turn_id=turn.turn_id,
+        guesses_only=GUESSES_ONLY,
+    )
     fresh = {
         f.id: f
         for p, r in zip(todo, fill_results, strict=True)
@@ -232,8 +243,9 @@ async def compile_ledger(ctl: InterviewController, turn: _Turn) -> None:
         )
         merged = merge_results([*fill_results, *second])
         second_report = apply_values(
-            merged, turn.slots, catalog, mem.fact, now=now, turn_id=turn.turn_id
-        )
+            merged, turn.slots, catalog, mem.fact, now=now, turn_id=turn.turn_id,
+            guesses_only=GUESSES_ONLY,
+        )  # fmt: skip
         report.applied |= second_report.applied
         report.written += [s for s in second_report.written if s not in report.written]
     failed = merged.failed + (

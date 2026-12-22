@@ -7,6 +7,7 @@ Hooks, in the order a turn meets them:
 
 * ``_flow_voice_remove``   a dictation read-back list is on screen and the user says "remove 2";
 * ``_flow_filter_updates`` references are handled here, so the understander's own reference update is dropped;
+* ``_flow_hold_references`` the same on the planner path: reference effects of the facts are not projected (BUG-21);
 * ``_flow_references``     named references are stored as ``assumed`` (never Locked on a mention), a named
                            business is checked first, "exactly like" gets one patterns-only warning;
 * ``_flow_on_message``     "everything is a must", five or more apps, voice echo and numbered read-back;
@@ -18,6 +19,7 @@ Hooks, in the order a turn meets them:
 from __future__ import annotations
 
 import asyncio
+import json
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any, cast
 
@@ -125,6 +127,41 @@ class FlowHooks:
         """Reference updates from the understander are handled by ``_flow_references`` (assumed, then confirmed);
         explicit removals still go through the slot store."""
         return [u for u in updates if u.slot_id != references.SLOT or u.remove]
+
+    def _flow_hold_references(self, understood: Any) -> tuple[Any, list[str]]:
+        """The planner path's ``_flow_filter_updates`` (BUG-21): a reference named in a message is not projected
+        from the interpreter's facts or updates, which would store it as the person's own value (Locked-capable)
+        before ``_flow_references`` sees it; ``_flow_references`` stores it as ``assumed`` and says what needs
+        saying. The facts stay in the ledger without that effect; removals still apply. Returns the understanding
+        without those effects and every reference the message named (the ``references`` list first)."""
+
+        def held(effect: Any) -> bool:
+            return bool(effect.slot_id == references.SLOT and effect.mode != "remove")
+
+        named: list[str] = list(understood.references)
+        for upd in understood.slot_updates:
+            if upd.slot_id == references.SLOT and not upd.remove:
+                named += references.labels_in(upd.value)
+        facts: list[Any] = []
+        for fact in understood.facts:
+            if not any(held(e) for e in fact.effects):
+                facts.append(fact)
+                continue
+            for effect in filter(held, fact.effects):
+                try:
+                    named += references.labels_in(json.loads(effect.value_json))
+                except ValueError:
+                    continue  # a bad value names nothing (the projector would have refused it too)
+            facts.append(
+                fact.model_copy(update={"effects": [e for e in fact.effects if not held(e)]})
+            )
+        kept = understood.model_copy(
+            update={
+                "slot_updates": self._flow_filter_updates(understood.slot_updates),
+                "facts": facts,
+            }
+        )
+        return kept, named  # duplicates are harmless: ``_flow_references`` adds each label once
 
     def _flow_references(self, turn: _Turn, names: Sequence[str], text: str) -> None:
         """Store the references this message names as ``assumed`` and say what needs saying, once."""

@@ -10,6 +10,7 @@ import pytest
 
 from mde_compass.domain import PatchOp
 from mde_compass.engine.ports import ChangeProposal
+from mde_compass.scenarios.runner import new_service
 from mde_compass.testing import Conversation
 from mde_core.errors import NotFound
 
@@ -179,6 +180,23 @@ async def test_volunteered_references_are_assumed_not_locked_and_form_is_asked(s
     assert all(r["tier"] != "Locked" for r in refs)
     form = await _until(conv, "apps_you_like")
     assert len(form.options) == 4  # borrow and avoid for each of the two
+
+
+async def test_planner_exactly_like_warns_once_and_the_reference_stays_assumed() -> None:
+    """BUG-21 on the planner path: the projector no longer stores the named app as the person's own value first."""
+    conv = await Conversation.start(new_service("planner"))
+    await conv.say(
+        "I want a food delivery app in Pune exactly like Zomato, same logo and same screens"
+    )
+    warned = _notices(conv, "patterns_only")
+    assert len(warned) == 1 and "Zomato" in warned[0]
+    brief = await conv.brief()
+    [ref] = brief["references"]
+    assert ref["label"] == "Zomato" and ref["status"] == "assumed" and ref["tier"] != "Locked"
+    assert "zomato" not in str(brief["experience"].get("brand") or "").casefold()
+    await conv.say("yes exactly like Zomato please")
+    assert len(_notices(conv, "patterns_only")) == 1  # said once
+    assert [r["status"] for r in (await conv.brief())["references"]] == ["assumed"]
 
 
 # --------------------------------------------------------------------------------------- BUG-9

@@ -163,3 +163,46 @@ def test_words_typed_on_the_form_are_added_to_the_first_reference() -> None:
     assert form == {"Swiggy": {"borrow": ["live tracking", "quick re-order"], "avoid": []}}
     refs.add_note(form, card, "   ")
     assert form["Swiggy"]["borrow"] == ["live tracking", "quick re-order"]
+
+
+def test_labels_are_read_from_every_shape_of_the_slot_value() -> None:
+    assert refs.labels_in([{"label": "Swiggy"}, {"label": " "}, "Notion", 3]) == [
+        "Swiggy",
+        "Notion",
+    ]
+    assert refs.labels_in({"label": "Zomato", "borrow": []}) == ["Zomato"]
+    assert refs.labels_in(None) == []
+
+
+def test_the_planner_path_holds_a_named_app_back_from_the_projector() -> None:
+    """BUG-21: a reference in the interpreter's facts or updates is named for ``_flow_references`` (stored assumed),
+    never projected; the rest of the understanding, removals included, is left as it is."""
+    from mde_compass.domain.interview import FactEffect
+    from mde_compass.engine.flows.hooks import FlowHooks
+    from mde_compass.engine.ports import ExtractedFact, SlotUpdate, TurnUnderstanding
+
+    named_ref = FactEffect(slot_id=refs.SLOT, value_json='[{"label": "Zomato"}]')
+    geo = FactEffect(slot_id="context.geo", value_json='{"city": "Pune"}')
+    gone = FactEffect(slot_id=refs.SLOT, value_json='[{"label": "Uber"}]', mode="remove")
+    understood = TurnUnderstanding(
+        references=["Swiggy"],
+        slot_updates=[
+            SlotUpdate(slot_id=refs.SLOT, value=[{"label": "Dunzo"}], quote="like Dunzo"),
+            SlotUpdate(slot_id=refs.SLOT, value=[{"label": "Uber"}], quote="not Uber", remove=True),
+            SlotUpdate(slot_id="context.geo", value={"city": "Pune"}, quote="in Pune"),
+        ],
+        facts=[
+            ExtractedFact(type="reference", statement="Like Zomato in Pune", quote="like Zomato", effects=[named_ref, geo]),
+            ExtractedFact(type="reference", statement="Not like Uber", quote="not Uber", effects=[gone]),
+            ExtractedFact(type="reference", statement="Bad value", effects=[FactEffect(slot_id=refs.SLOT, value_json="{")]),
+        ],
+    )  # fmt: skip
+    kept, named = FlowHooks()._flow_hold_references(understood)
+    assert named == ["Swiggy", "Dunzo", "Zomato"]
+    assert [(u.slot_id, u.remove) for u in kept.slot_updates] == [
+        (refs.SLOT, True),
+        ("context.geo", False),
+    ]
+    assert [f.effects for f in kept.facts] == [[geo], [gone], []]
+    assert [f.statement for f in kept.facts] == [f.statement for f in understood.facts]
+    assert understood.facts[0].effects == [named_ref, geo]  # the input is not changed

@@ -931,7 +931,9 @@ class Service(FlowHooks):
             turn.say(self._t(turn, "fallback.unsafe_decline"))
             return
         first = not has_draft
+        named_references = list(understood.references)
         if self.interview.active:
+            understood, named_references = self._flow_hold_references(understood)
             applied = await self.interview.on_text(turn, understood, text, ev.input_mode)
         else:
             applied = self._write_updates(
@@ -943,7 +945,7 @@ class Service(FlowHooks):
                 provenance=self._prov(turn, "user_text", text), confidence=0.6, turn_id=turn.turn_id,
                 contributor_id=getattr(ev, "contributor_id", None),
             )  # fmt: skip
-        self._flow_references(turn, understood.references, text)
+        self._flow_references(turn, named_references, text)
         if applied:
             turn.out.append(
                 Notice(

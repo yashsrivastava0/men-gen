@@ -233,6 +233,17 @@ def apply_form(
     return out
 
 
+def labels_in(value: JsonValue) -> list[str]:
+    """The reference names a value of the slot holds (``[{"label": "Swiggy"}]``, ``"Swiggy"``, ``["Swiggy"]``)."""
+    items = value if isinstance(value, list) else [value]
+    out: list[str] = []
+    for item in items:
+        label = item.get("label") if isinstance(item, dict) else item
+        if isinstance(label, str) and label.strip():
+            out.append(label.strip())
+    return out
+
+
 def drop(value: JsonValue, label: str) -> list[JsonValue]:
     """The references list without ``label``."""
     return [i for i in (value if isinstance(value, list) else []) if not (isinstance(i, dict) and str(i.get("label", "")).casefold() == label.casefold())]  # fmt: skip
