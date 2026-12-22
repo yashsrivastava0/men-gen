@@ -13,3 +13,14 @@ node scripts/shoot.mjs --paths / --sizes 1440x900,390x844 --tod day,night --out 
 ```
 
 Address parameters for demos and screenshots: `?tod=dawn|day|golden|night`, `?freeze=<seconds>`, `?still=1`, `?quality=low|medium|high`, on a workspace `?stage=interview|brief|research|plan|handoff`, and `/app/p/new?scenario=<id>` to start from one example (`table-ordering`, `yoga-studio`, `site-safety`, `clinic-appointments`).
+
+## ChatGPT's reference pictures
+
+The living meadow is drawn in code. To also use the exact pictures of ChatGPT's meadow prototype, copy its folder to this machine (for example the whole `data/design-references/` folder into the main checkout's `data/`), then:
+
+```bash
+node scripts/import-reference.mjs                      # or: node scripts/import-reference.mjs "<path to the prototype folder>"
+pnpm build && pnpm preview
+```
+
+The script reads every picture, also the ones embedded in the prototype's HTML, takes the widest landscape as the meadow (one per light when the file names say morning, golden hour or night; otherwise the day picture is graded for each light, with stars at night), measures its horizon and writes WebP files and `manifest.json` to `public/reference/`. The light menu then offers **Background: Living meadow / Reference picture**, and `?background=reference` shows it directly. Commit `public/reference/` to ship the pictures with the site. Nothing in the source folder is changed.

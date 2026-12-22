@@ -36,8 +36,11 @@ test("a new project goes from the questions to the hand-off, with two approvals"
 
   // a change makes version 2 of the Brief
   await page.getByRole("button", { name: "Change something" }).click();
-  await page.keyboard.type("Add allergy notes to every dish");
-  await page.keyboard.press("Enter");
+  // the composer takes the focus a moment later; type only once it has it (no lost keys under load)
+  const composer = page.getByPlaceholder(/What should change in the Brief/);
+  await expect(composer).toBeFocused();
+  await composer.fill("Add allergy notes to every dish");
+  await composer.press("Enter");
   await expect(page.getByText(/it is now version 2/)).toBeVisible();
   await expect(page.getByText("Notes you added")).toBeVisible();
 

@@ -7,6 +7,8 @@ const PORT = Number(process.env.E2E_PORT ?? 5199);
 export default defineConfig({
   testDir: "tests/e2e",
   timeout: 30_000,
+  // the demo waits on purpose ("Writing your Brief..."), which can take longer under load
+  expect: { timeout: 10_000 },
   fullyParallel: true,
   workers: 2,
   reporter: [["list"]],

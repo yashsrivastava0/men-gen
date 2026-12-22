@@ -12,6 +12,12 @@ import type { Phase, TimeMode } from "~/lib/phase";
  */
 export type SceneMode = "hero" | "composing" | "workspace" | "page";
 
+/**
+ * What is drawn behind the pages: the living meadow (Three.js, drawn in code), or the owner's
+ * reference picture from ChatGPT's prototype brought to life (only when it has been imported).
+ */
+export type Background = "meadow" | "reference";
+
 export interface UiState {
   /** Follow the clock, or a fixed light the visitor picked. Saved in this browser. */
   timeMode: TimeMode;
@@ -25,6 +31,8 @@ export interface UiState {
   sceneMode: SceneMode;
   /** 0..1 progress of the homepage scroll journey; the camera moves with it. */
   journey: number;
+  /** Living meadow or the reference picture. Saved in this browser; ?background= overrides. */
+  background: Background;
   setTimeMode: (mode: TimeMode) => void;
   setPhase: (phase: Phase) => void;
   setDraftIdea: (idea: string) => void;
@@ -32,6 +40,7 @@ export interface UiState {
   signOut: () => void;
   setSceneMode: (mode: SceneMode) => void;
   setJourney: (progress: number) => void;
+  setBackground: (background: Background) => void;
 }
 
 const savedUi = createJSONStorage<Partial<UiState>>(() => localStorage);
@@ -46,6 +55,7 @@ export const useUi = create<UiState>()(
       userName: "",
       sceneMode: "hero",
       journey: 0,
+      background: "meadow",
       setTimeMode: (timeMode) => set({ timeMode }),
       setPhase: (phase) => set({ phase }),
       setDraftIdea: (draftIdea) => set({ draftIdea }),
@@ -53,6 +63,7 @@ export const useUi = create<UiState>()(
       signOut: () => set({ signedIn: false, userName: "" }),
       setSceneMode: (sceneMode) => set({ sceneMode }),
       setJourney: (journey) => set({ journey: Math.min(1, Math.max(0, journey)) }),
+      setBackground: (background) => set({ background }),
     }),
     {
       name: "mobigen-ui",
@@ -74,6 +85,7 @@ export const useUi = create<UiState>()(
         draftIdea: s.draftIdea,
         signedIn: s.signedIn,
         userName: s.userName,
+        background: s.background,
       }),
     },
   ),

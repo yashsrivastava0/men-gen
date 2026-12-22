@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { phaseFromUrl } from "~/lib/phase";
-import type { MeadowScene, SceneQuality } from "~/scene/types";
+import { loadReferenceManifest, referenceImageFor } from "~/scene/reference";
+import type { MeadowScene, MeadowSceneOptions, SceneQuality } from "~/scene/types";
 import { useUi } from "~/state/ui";
 import { ScenePoster } from "./ScenePoster";
 
@@ -14,6 +15,8 @@ const QUALITIES: readonly SceneQuality[] = ["auto", "low", "medium", "high"];
 export function SceneCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [live, setLive] = useState(false);
+  // the reference picture shows as the still poster while its living version loads
+  const [referencePoster, setReferencePoster] = useState<string | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -36,10 +39,8 @@ export function SceneCanvas() {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const boot = async () => {
-      const { createMeadowScene } = await import("~/scene/meadow");
-      if (cancelled) return;
       const state = useUi.getState();
-      scene = createMeadowScene({
+      const options: MeadowSceneOptions = {
         canvas,
         phase: phaseFromUrl(window.location.search) ?? state.phase,
         mode: state.sceneMode,
@@ -47,7 +48,22 @@ export function SceneCanvas() {
         quality,
         freezeAt,
         onFirstFrame: () => !cancelled && setLive(true),
-      });
+      };
+      // the owner's reference picture, when chosen and imported; else the living meadow
+      const wanted = params.get("background") ?? state.background;
+      const manifest = wanted === "reference" ? await loadReferenceManifest() : null;
+      if (cancelled) return;
+      if (manifest) {
+        setReferencePoster(referenceImageFor(manifest, options.phase, window.innerWidth));
+        const { createPlateScene } = await import("~/scene/plate");
+        if (cancelled) return;
+        scene = createPlateScene(options, manifest);
+      } else {
+        setReferencePoster(null);
+        const { createMeadowScene } = await import("~/scene/meadow");
+        if (cancelled) return;
+        scene = createMeadowScene(options);
+      }
       if (!scene) return;
       const s = scene;
       s.resize(window.innerWidth, window.innerHeight);
@@ -55,6 +71,14 @@ export function SceneCanvas() {
 
       cleanups.push(
         useUi.subscribe((next, prev) => {
+          if (next.background !== prev.background && !params.get("background")) {
+            // the visitor switched backgrounds: start again with the other one
+            queueMicrotask(() => {
+              teardown();
+              void boot();
+            });
+            return;
+          }
           if (next.phase !== prev.phase) s.setPhase(next.phase);
           if (next.sceneMode !== prev.sceneMode) s.setMode(next.sceneMode);
           if (next.journey !== prev.journey) s.setJourney(next.journey);
@@ -111,6 +135,9 @@ export function SceneCanvas() {
   return (
     <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-scene-live={live}>
       <ScenePoster />
+      {referencePoster && (
+        <img src={referencePoster} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      )}
       <canvas
         ref={canvasRef}
         className="absolute inset-0 h-full w-full transition-opacity duration-[1200ms] ease-out"
