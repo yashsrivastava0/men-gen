@@ -282,6 +282,19 @@ Safe point: tag `pre/spec-agent-20261114-0258` on `main` 4f16ded. The lines belo
 - [x] Git, worktrees, local folders and `.env` checked (presence only); status page `docs/status/project-status-2026-12-22.html`, CURRENT_STATE banner, docs index entry (5726541)
 - [x] `main` brought fully up to date: `origin/feat/spec-agent`'s last 2 commits merged with `--no-ff` (3a3c3bc, safe point `pre/main-sync-20261222-1035`, D-202)
 
+## Context audit for the code generator (owner request 2026-12-22; no code changed, no live call)
+
+Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the owner's yes. Finding ids are in `findings.md` there.
+
+- [x] Eight audits and the combined report (46f3dfa)
+- [x] Research made reusable: 78 findings merged, cited code read again at `b1bee73`, a hand-over contract with one worked card, a script that measures again, and one wrong count corrected (37 of 37 list operations, not 36)
+- [ ] Step 1, stop wrong output (plain code, no live cost): SPC-01, 02, 03, 06, 07, 08, 10, 12, 18, CMP-14, RES-01 to RES-04
+- [ ] Step 2, deliver what already exists: PCK-01 to PCK-05, PCK-08, DSG-01 to DSG-06
+- [ ] Step 3, fix Compass (CMP-01 to CMP-11), then one large live interview (SCL-08; owner or lead)
+- [ ] Step 4, build the same three screens from three inputs and let the owner rank them blind
+- [ ] Step 5, Design step (DSG-10), only if step 4 shows a clear gain
+- [ ] Step 6, 60 and 120 screens: PCK-06, PCK-07, PCK-10, SCL-01 to SCL-07
+
 ## Website design references (2026-12-22)
 
 - [x] Saved the owner's five app-builder screenshots and six visual references locally and recorded the context of each in `docs/README.md` (32bdace). All 11 copies verified. Design choices remain open.

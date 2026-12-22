@@ -6,6 +6,14 @@ Question from the owner: before real coding starts, do Compass, Research and Spe
 
 Eight separate audits were run at commit `b1bee73`. Their full texts are beside this page (section 9). No live model call was made and no code was changed.
 
+**Do not research this again. Use these three pages:**
+
+| To do this | Open |
+| --- | --- |
+| Fix something, or see what is still open | [findings.md](findings.md): 78 findings, each once, with code location, change and proof |
+| Decide what an agent must hand over | [context-contract.md](context-contract.md): one real card today and as it should be, per agent and per size |
+| Check a number or a fix | [recheck.md](recheck.md): a script that measures again in seconds, with today's values |
+
 ## 1. How sure this is
 
 - The Compass exports and Research outputs that were read are **real live runs**.
@@ -58,8 +66,8 @@ The packager itself scales well. 140 screens assemble offline in under two minut
 
 **Wrong output from plain code (fix first)**
 
-1. **Real screens are dropped and template screens are kept** (re-checked). The freight pack drops Dispatch Board, Assign Truck Driver and Fleet Overview, and ships "dispatch assignment: list, details, new or edit, status". The user wanted dispatch on day one.
-2. **Almost every list operation returns one object, not a list** (re-checked): 36 of 37 in the three packs made from real inputs. The backend audit says 37 of 37; the lead counted again and one marketplace operation is correct.
+1. **Template screens are written and real ones wait** (re-checked). The freight pack writes 25 template screens while 33 real approved screens wait for a later release. For "dispatch assignment" it writes 0 of 5 real screens and 4 of 4 template ones. Dispatch Board and Assign Truck Driver are named only in a list no build task reads. The user wanted dispatch on day one.
+2. **Every list operation returns one object, not a list** (re-checked): 37 of 37 in the three packs made from real inputs. The first version of this page said 36; that was the lead's counting mistake, and the backend audit was right.
 3. **Better model output never reaches the API.** Request and response bodies are built once from the draft. A field a live model adds appears in the entity but not in create, read, update or list. Two audits found this independently.
 4. **The app can set what only the server should set** (re-checked): payment `status`, totals, delivery fee, a user's role.
 5. **Access rules contradict the user** (re-checked). Customers can edit invoices, payments and rate cards. Drivers approve their own cash advances. Rules such as "customers see only their own bookings" exist only as sentences.
@@ -128,6 +136,8 @@ Outside evidence, direction only: in one study of 90 runs building the same web 
 Bigger prompts are not the fix. Steps 1 and 2 add correct facts and remove noise at the same time.
 
 ## 9. The eight audits
+
+The evidence behind the findings. Open one when a finding needs more detail. Where an audit and [findings.md](findings.md) differ, findings.md is right.
 
 | Audit | File |
 | --- | --- |

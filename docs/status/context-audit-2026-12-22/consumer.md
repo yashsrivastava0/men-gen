@@ -149,7 +149,7 @@ Card [V]: "Foundation of Farmer or FPO app: tokens, route map, types, API client
 
 ## 4. Contract defects (also hit the backend engine)
 
-1. **Lists return one object** [V]. Paged list operations returning a single object: 5 of 5, 9 of 10, 22 of 22, 0 of 22. `contract.py` uses the `{items, next_cursor}` wrapper only when `op.response` is empty, and `derive/seed.py` always fills it. This is product code, not mock text.
+1. **Lists return one object** [V]. Paged list operations returning a single object: 5 of 5, 10 of 10, 22 of 22, 0 of 22 (corrected by the lead; the audit first said 9 of 10, because an order has a field called `items`). `contract.py` uses the `{items, next_cursor}` wrapper only when `op.response` is empty, and `derive/seed.py` always fills it. This is product code, not mock text.
 2. **Clients send server-owned fields** [V]. `status` is required in the POST body of 3, 5, 6 and 0 resources.
 3. **Fixtures break their own schema** [V]. Schema examples with the wrong type: 21 of 51, 33 of 99, 33 of 120, 360 of 858. Example: Order `delivery_fee: "₹1,415.00"` where the schema wants `{amount, currency}`; `delivery_day: "now+1d"` where it wants a date-time. Produce names include "Om Varughese", a person.
 4. **Same resource spelled two ways** [V][M]: `/produce_listings` and `/produce-listings/{id}/available` (2 resources in market, 2 in freight).
