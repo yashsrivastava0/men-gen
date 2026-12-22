@@ -5,6 +5,7 @@ to review (names in their words, no provenance) and for the next engine (values 
 from __future__ import annotations
 
 import json
+import re
 
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.catalog.size_bands import get_band, load_size_bands
@@ -161,6 +162,26 @@ def test_the_page_lists_what_the_checks_found_with_the_ids_they_name() -> None:
     assert vm.issues, "a removed screen leaves something the checks name"
     assert all(i.code and i.text and i.severity for i in vm.issues)
     assert any(gone in i.ids or i.ids for i in vm.issues)
+
+
+def test_the_checks_the_person_reads_name_records_by_name_never_by_id() -> None:
+    """CMP-13: the page's check lines are plain words with the Brief's names; the ids stay in ``ids`` for the links."""
+    brief = sample_app()
+    i = next(n for n, s in enumerate(brief.screens) if s.id == "SCR-012")
+    brief.screens[i] = brief.screens[i].model_copy(
+        update={"roles": ["ROL-002", "ROL-003"]}
+    )  # the receptionist has no access to visit notes
+    vm = page(brief)
+    conflict = next(x for x in vm.issues if x.code == "screen_entity_access_conflict")
+    assert conflict.text == (
+        "“Receptionist” can open the screen “Visit notes”, which changes “Visit note”, "
+        "but may not see that data at all."
+    )
+    assert conflict.ids == ["SCR-012", "ENT-002", "ROL-003"]
+    record_id = re.compile(r"\b[A-Z]{2,3}-\d{3,}\b")
+    assert vm.issues and not [x.text for x in vm.issues if record_id.search(x.text)]
+    hi = page(brief, language="hi")
+    assert all(re.search(r"[ऀ-ॿ]", x.text) for x in hi.issues)
 
 
 def test_hindi_labels_come_from_the_catalog() -> None:

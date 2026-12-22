@@ -29,6 +29,7 @@ from mde_compass.engine import structure_draft as draft
 from mde_compass.engine.brief_builder import target_of
 from mde_compass.engine.compile_plan import project_card
 from mde_compass.engine.context_pack import UNTRUSTED_FIELD_CHARS, compact_ledger
+from mde_compass.engine.structure_words import plain_claim
 from mde_core.errors import NotFound
 from mde_core.logging import get_logger
 
@@ -283,9 +284,14 @@ class StructureController:
 
     def _assumptions(self, turn: _Turn, result: draft.StructureResult) -> list[AssumptionRecord]:
         """What is still wrong after the repair pass, listed for the person (never blocking, never an invented fact):
-        errors first, then the realism findings the model could not fix. Matched by claim text, so a re-run that finds
-        the same problem keeps the person's decision."""
+        errors first, then the realism findings the model could not fix. The claim names the records by their names
+        from the Brief in the person's language (``structure_words``; the issue's machine ``detail`` is what the repair
+        call read). Matched by claim text, so a re-run that finds the same problem keeps the person's decision."""
         rows: list[AssumptionRecord] = []
+
+        def t(key: str, **values: str) -> str:
+            return self.svc._t(turn, key, **values)
+
         order = sorted(
             result.issues, key=lambda i: (i.severity != "error", i.code != "rule_unmet", i.code)
         )
@@ -297,14 +303,16 @@ class StructureController:
             rows.append(
                 AssumptionRecord(
                     id="ASM-000",
-                    claim=issue.detail or issue.code,
-                    reason=self.svc._t(turn, "brief.structure.issue_reason"),
+                    claim=plain_claim(issue, turn.brief, t),
+                    reason=t("brief.structure.issue_reason"),
                     basis=BASIS,
                     impact="low",  # shown for the person to look at; it never blocks approval
                     theme="Features",
                     slot_id=None,
                     decision="proposed",
-                    what_changes=issue.code,
+                    what_changes=t(
+                        "brief.structure.issue_what_changes"
+                    ),  # the code stays in provenance
                     tier="Default",
                     provenance=[Provenance(type="model_knowledge", ref=f"structure:{issue.code}")],
                     confidence=0.5,
