@@ -3,6 +3,8 @@ rest for me" for ALL of them."""
 
 from __future__ import annotations
 
+from typing import Any, cast
+
 from mde_compass.compose import build_service
 from mde_compass.domain import Card
 from mde_compass.domain.events import ApproveAll, BatchAnswer, BatchAnswerItem
@@ -15,7 +17,7 @@ LONG = "We deliver 200 lunch boxes a day to offices, mostly in Baner and Hinjewa
 
 
 def form(conv: Conversation) -> tuple[str, list[Card]]:
-    payload = [e.payload for e in conv.events if e.type == "question_batch"][-1]
+    payload: dict[str, Any] = [e.payload for e in conv.events if e.type == "question_batch"][-1]
     cards = [Card.model_validate(c) for g in payload["groups"] for c in g["cards"]]
     return str(payload["batch_id"]), cards
 
@@ -111,7 +113,7 @@ async def test_deciding_everything_from_the_first_batch_still_gives_a_reviewable
     assert brief.assumptions and not [q for q in qa if q.status == "open"]
     ready = [e for e in conv.events if e.type == "brief_ready"]
     assert (
-        ready and ready[-1].payload["version"] >= 1
+        ready and cast("int", ready[-1].payload["version"]) >= 1
     )  # the person reviews and approves each assumption
 
 
@@ -150,7 +152,7 @@ async def test_approve_all_bulk_accepts_and_opens_gate() -> None:
     session = await svc.get_session(conv.caller, conv.session_id)
     assert session.state == "BRIEF_REVIEW"
 
-    brief_dict = await svc.get_brief(conv.caller, conv.session_id)
+    brief_dict: dict[str, Any] = await svc.get_brief(conv.caller, conv.session_id)
     assert brief_dict["assumptions"]
     assert any(a["decision"] == "proposed" for a in brief_dict["assumptions"])
 
@@ -167,7 +169,7 @@ async def test_approve_all_bulk_accepts_and_opens_gate() -> None:
     assert gate_res.get("state") == "APPROVED"
     assert not gate_res.get("blockers")
 
-    brief_after = await svc.get_brief(conv.caller, conv.session_id)
+    brief_after: dict[str, Any] = await svc.get_brief(conv.caller, conv.session_id)
     assert all(a["decision"] in ("accepted", "rejected") for a in brief_after["assumptions"])
     assert not [
         a

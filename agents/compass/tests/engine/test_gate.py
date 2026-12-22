@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -14,8 +16,8 @@ CATALOG = load_catalog()
 PASS = {"research": True, "blueprint": True, "design": True}
 
 
-def kw(**over: object) -> dict[str, object]:
-    base: dict[str, object] = {
+def kw(**over: object) -> dict[str, Any]:
+    base: dict[str, Any] = {
         "must_missing": [],
         "probes": PASS,
         "blocking_questions": 0,

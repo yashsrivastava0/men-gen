@@ -149,7 +149,8 @@ def test_a_named_app_is_compiled_as_a_guess_only_never_as_the_persons_own_value(
     free = store()
     apply_values(whole, free, CATALOG, lookup, now=NOW, turn_id="t1")
     # what the hold prevents: without it the named app becomes the person's own, Locked-capable value
-    assert free.get(path).status == "volunteered"
+    volunteered = free.get(path)
+    assert volunteered is not None and volunteered.status == "volunteered"
     held = store()
     report = apply_values(
         whole, held, CATALOG, lookup, now=NOW, turn_id="t1", guesses_only=frozenset({path})
@@ -166,8 +167,12 @@ def test_a_named_app_is_compiled_as_a_guess_only_never_as_the_persons_own_value(
     report = apply_values(
         whole, flow, CATALOG, lookup, now=NOW, turn_id="t1", guesses_only=frozenset({path})
     )
+    kept = flow.get(path)
     assert (
-        flow.get(path).status == "assumed" and report.written == [] and ref.id not in report.applied
+        kept is not None
+        and kept.status == "assumed"
+        and report.written == []
+        and ref.id not in report.applied
     )
 
 

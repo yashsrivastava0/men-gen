@@ -5,7 +5,7 @@ approved is never given a first draft, and with the switch off nothing changes."
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -49,7 +49,7 @@ async def stored(svc: Service, conv: Conversation) -> Any:
 
 
 def notices(conv: Conversation) -> list[str]:
-    return [e.payload.get("code", "") for e in conv.events if e.type == "notice"]
+    return [cast("str", e.payload.get("code", "")) for e in conv.events if e.type == "notice"]
 
 
 @pytest.mark.parametrize(
@@ -164,7 +164,7 @@ async def test_a_second_open_of_the_review_is_an_exact_no_op_and_approval_still_
     }
     # editing an answer back to what it was reopens the review: the structure step runs again, over the same inputs
     qa = [e for e in conv.events if e.type == "card"]
-    card_id = (qa[0].payload.get("card") or {}).get("id") if qa else None
+    card_id = (cast("dict[str, Any]", qa[0].payload.get("card")) or {}).get("id") if qa else None
     assert card_id
     await conv.send(AnswerEdit(event_id=conv._id(), card_id=card_id, value=None, custom_text=None))
     again = await stored(svc, conv)
@@ -195,7 +195,7 @@ async def test_a_session_that_was_ever_approved_is_never_given_a_first_draft() -
     svc.structure.svc = svc
     session = await svc.get_session(conv.caller, conv.session_id)
     assert session.approved_version is not None
-    turn_like = type("T", (), {"session": session, "brief": rec.brief})()
+    turn_like: Any = type("T", (), {"session": session, "brief": rec.brief})()
     assert (
         svc.structure.active(turn_like) is False
     )  # whatever the Brief holds, an approved session is left alone
@@ -238,8 +238,8 @@ def _doc_facts(n: int, *, verified: bool = True) -> list[Any]:
 def test_a_document_raises_the_band_by_its_verified_claims_and_never_lowers_it() -> None:
     svc = build_service(memory=True, clock=FakeClock(), compass_config=config(enabled=True))
     quick = Brief()
-    quick.meta.plan = (
-        type(sample_app().meta.plan or object).__mro__ and None
+    quick.meta.plan = cast(
+        "None", type(sample_app().meta.plan or object).__mro__ and None
     )  # no plan: the Standard tier
     for facts, expect in (
         (_doc_facts(10), ("medium", "tier")),
@@ -342,7 +342,7 @@ async def test_the_change_summary_names_the_record_not_its_path() -> None:
     victim = b.modules[-1]
     await act(conv, "accept", section="modules", target=b.modules[0].id)
     await act(conv, "remove", section="modules", target=victim.id)
-    summaries = [e.payload["summary"] for e in conv.events if e.type == "brief_patch"]
+    summaries = [cast("str", e.payload["summary"]) for e in conv.events if e.type == "brief_patch"]
     assert any(f"Accepted {b.modules[0].name}" in s for s in summaries), summaries
     assert any(f"Removed {victim.name}" in s for s in summaries), summaries
     assert not any("modules.MOD-" in s for s in summaries), "no raw path in what the person reads"
@@ -351,7 +351,7 @@ async def test_the_change_summary_names_the_record_not_its_path() -> None:
     await conv.send(
         BriefEdit(event_id=conv._id(), item_id=f"modules.{b.modules[1].id}.name", value="Orders")
     )
-    last = [e.payload["summary"] for e in conv.events if e.type == "brief_patch"][-1]
+    last = cast("str", [e.payload["summary"] for e in conv.events if e.type == "brief_patch"][-1])
     assert f"{b.modules[1].name} › name" in last and "MOD-" not in last, last
 
 
@@ -460,12 +460,9 @@ class _AddsWhatWasAsked:
                 roles=[],
                 serves=[],
             )
+            output: Any = result.output
             result = result.model_copy(
-                update={
-                    "output": result.output.model_copy(
-                        update={"screens": [*result.output.screens, extra]}
-                    )
-                }
+                update={"output": output.model_copy(update={"screens": [*output.screens, extra]})}
             )
         return result
 
@@ -542,7 +539,7 @@ async def test_a_large_app_needs_every_module_accepted_and_approve_all_does_it_i
 ):
     svc, conv = await review(tier="thorough")
     rec = await stored(svc, conv)
-    ready = [e.payload for e in conv.events if e.type == "brief_ready"][-1]
+    ready: dict[str, Any] = [e.payload for e in conv.events if e.type == "brief_ready"][-1]
     assert ready["approvable"] is False and any(
         "plan" in line.lower() for line in ready["blockers"]
     )
@@ -563,7 +560,7 @@ async def test_a_large_app_needs_every_module_accepted_and_approve_all_does_it_i
 
 async def test_a_small_app_is_approvable_without_reviewing_the_structure() -> None:
     _svc, conv = await review(tier="quick")
-    ready = [e.payload for e in conv.events if e.type == "brief_ready"][-1]
+    ready: dict[str, Any] = [e.payload for e in conv.events if e.type == "brief_ready"][-1]
     assert not [
         line for line in ready["blockers"] if "app plan" in line.lower()
     ]  # small: shown, never a blocker

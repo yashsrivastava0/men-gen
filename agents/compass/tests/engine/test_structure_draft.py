@@ -304,19 +304,19 @@ def test_a_wave_is_grouped_by_the_bands_group_size_and_by_the_screens_a_call_can
     from types import SimpleNamespace
 
     mods = [SimpleNamespace(id=f"MOD-{i:03d}") for i in range(1, 8)]
-    big = SimpleNamespace(targets={m.id: 6 for m in mods})
+    big: Any = SimpleNamespace(targets={m.id: 6 for m in mods})  # a stand-in for merge.Plan
     inp = make_input(bare(5), "medium")  # group_size 3
     groups = sd.module_groups(
         inp, big, mods
     )  # 6 + 6 = 12: two modules fit one call, a third does not
     assert [len(g) for g in groups] == [2, 2, 2, 1]
-    small = SimpleNamespace(targets={m.id: 3 for m in mods})
+    small: Any = SimpleNamespace(targets={m.id: 3 for m in mods})
     assert [len(g) for g in sd.module_groups(inp, small, mods)] == [3, 3, 1]  # the band's own limit
     assert [len(g) for g in sd.module_groups(make_input(bare(5), "small"), small, mods)] == [
         4,
         3,
     ]  # 12 screens
-    alone = SimpleNamespace(targets={mods[0].id: 40})
+    alone: Any = SimpleNamespace(targets={mods[0].id: 40})
     assert [len(g) for g in sd.module_groups(inp, alone, mods[:1])] == [1]
     assert sd.module_groups(inp, small, []) == []
 
