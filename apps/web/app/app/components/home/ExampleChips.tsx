@@ -1,0 +1,49 @@
+import { motion } from "motion/react";
+import { cn } from "~/lib/cn";
+import { SHOWCASE } from "./showcase";
+
+/** A few example ideas under the text while composing. Picking one replaces the text. */
+export function ExampleChips({
+  current,
+  onPick,
+  className,
+}: {
+  current: string;
+  onPick: (idea: string) => void;
+  className?: string;
+}) {
+  const chips = SHOWCASE.slice(0, 4);
+  return (
+    <motion.div
+      layout="position"
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0, transition: { delay: 0.18, duration: 0.35 } }}
+      exit={{ opacity: 0, transition: { duration: 0.12 } }}
+      className={cn("mt-3 -mr-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none", className)}
+    >
+      <span className="mr-1 shrink-0 text-[13px] font-[600] text-[var(--glass-text)]/60">Try</span>
+      {chips.map((c) => {
+        const active = current === c.idea;
+        return (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={active}
+            // keep the focus in the text field, so picking a chip never closes the composer
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={() => onPick(c.idea)}
+            title={c.idea}
+            className={cn(
+              "shrink-0 rounded-full border px-3 py-1.5 text-[13px] font-[560] whitespace-nowrap text-[var(--glass-text)] transition-colors",
+              active
+                ? "border-[var(--glass-text)]/30 bg-[var(--glass-text)]/10"
+                : "border-[var(--hairline)] bg-[var(--field)] hover:bg-[var(--glass-text)]/8",
+            )}
+          >
+            {c.chip}
+          </button>
+        );
+      })}
+    </motion.div>
+  );
+}
