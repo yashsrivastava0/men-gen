@@ -8,6 +8,7 @@ cannot re-shard (never truncates).
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -371,9 +372,10 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
     for path, eids in shards.items():
         files[path] = normalise_text("\n".join(render_entity(graph.entities[e]) for e in eids))
     # who uses it and why (PCK-01): personas once, stories and journeys by module, each under a heading with its id
+    deny = cfg.checks.digit_run_deny_length
     if graph.personas:
-        files[PERSONAS_FILE] = normalise_text(persona_text(graph))
-    journeys, journey_of = journey_files(graph, live, counter, b.global_shard_cap)
+        files[PERSONAS_FILE] = normalise_text(_redact(persona_text(graph), deny))
+    journeys, journey_of = journey_files(graph, live, counter, b.global_shard_cap, deny)
     files.update(journeys)
     files["global/roles-and-access.md"] = normalise_text(
         "\n".join(
@@ -657,6 +659,21 @@ PERSONAS_FILE = "global/personas.md"
 INTEGRATIONS_FILE = "global/integrations.md"
 
 
+def _redact(text: str, deny_digits: int) -> str:
+    """Brief words copied into a story, journey or persona never carry a secret, an email or a phone or ID number into
+    the pack (V-20): the graph keeps them, flagged by the scan; the pack says what was taken out."""
+    from .validators.policy import _EMAIL, _PHONE, _SECRETS
+
+    for rx in _SECRETS:
+        text = rx.sub("[secret removed]", text)
+    text = _EMAIL.sub(
+        lambda m: m.group(0) if m.group(0).lower().endswith("example.com") else "[email removed]",
+        text,
+    )
+    text = _PHONE.sub("[number removed]", text)
+    return re.sub(rf"(?<![\w.])\d{{{deny_digits},}}(?![\w.])", "[number removed]", text)
+
+
 def persona_text(graph: SpecGraph) -> str:
     """global/personas.md: every persona under its own heading (its id), for the tasks whose screens serve its role."""
     L = ["# Personas"]
@@ -724,7 +741,7 @@ def _home_module(ids: set[str], live: dict[str, Screen]) -> str:
 
 
 def journey_files(
-    graph: SpecGraph, live: dict[str, Screen], counter: TokenCounter, cap: int
+    graph: SpecGraph, live: dict[str, Screen], counter: TokenCounter, cap: int, deny_digits: int = 9
 ) -> tuple[dict[str, str], dict[str, str]]:
     """journeys/<module>-<n>.md: the stories and journeys (flows) of a module, each once, under its own heading (its
     id), sharded like the data model. Returns (path -> text, item id -> path)."""
@@ -732,10 +749,10 @@ def journey_files(
     for s in sorted(graph.stories.values(), key=lambda x: x.id):
         cites = {sid for sid, sc in live.items() if s.id in sc.stories}
         home = _home_module(set(s.screen_ids) | cites, live)
-        items.setdefault(home, []).append((s.id, _story_text(s, graph)))
+        items.setdefault(home, []).append((s.id, _redact(_story_text(s, graph), deny_digits)))
     for f in sorted(graph.flows.values(), key=lambda x: x.id):
         home = _home_module({x for st in f.stages for x in st.screen_ids}, live)
-        items.setdefault(home, []).append((f.id, _flow_text(f)))
+        items.setdefault(home, []).append((f.id, _redact(_flow_text(f), deny_digits)))
     files: dict[str, str] = {}
     where: dict[str, str] = {}
     for mod in sorted(items):
