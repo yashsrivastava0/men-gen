@@ -322,7 +322,8 @@ def test_a_very_large_export_travels_in_slices_never_whole():
     assert any(
         p.startswith("apps/") for p in pack.files
     )  # per-app and per-module files, not one blob
-    assert sum(1 for p in pack.files if p.startswith("screens/")) >= 60
+    # 57 screens since the person's deferrals and the placeholder screens wait (CMP-04, SPC-08)
+    assert sum(1 for p in pack.files if p.startswith("screens/")) >= 50
 
 
 @case("spc-in-16")
@@ -448,7 +449,10 @@ def test_a_user_deferral_and_a_capacity_deferral_keep_their_own_reasons(tmp_path
         "user",
         "capacity",
     }
-    assert fct.id not in {x for ids in t.values() for x in ids}
+    # the person's own deferrals of the thorough export are reason user, and only user
+    mine = {f.id for f in real("thorough").features if f.deferred_by_user}
+    assert mine and set(t.get("user", [])) == mine
+    assert not mine & {x for r, ids in t.items() if r != "user" for x in ids}
 
 
 @case("spc-in-22")

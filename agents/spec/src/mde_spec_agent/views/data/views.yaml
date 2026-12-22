@@ -236,6 +236,7 @@ risks:
   verify_open: "{n} problems the independent check found are still open."
   confirm_many: "{n} things need your confirmation."
   consent: "The first release moved parts to make it work; your consent is recorded at the structure check."
+  everything: "You chose everything in one release at the structure check; your consent is recorded. A bigger first release takes longer and is more likely to have rough edges."
   same_critic: "The reviewer comes from the same maker as the writer, so its independence is limited."
 
 summary:

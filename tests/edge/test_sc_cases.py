@@ -247,7 +247,8 @@ def test_six_apps_share_entities_modules_and_cross_app_scenarios_once(tmp_path_f
     assert [fl for fl in g.flows.values() if fl.variant == "cross_app"]  # cross-app scenarios
     per_app: dict[str, int] = {}
     for s in g.screens.values():
-        per_app[s.app_id] = per_app.get(s.app_id, 0) + 1
+        for a in s.apps():  # a shared screen is built in each app that uses it (SPC-07)
+            per_app[a] = per_app.get(a, 0) + 1
     assert max(per_app.values()) <= 60  # the cap applied per app, not to the program
     assert sum(per_app.values()) > 60
 
@@ -383,7 +384,9 @@ def test_a_quick_app_deriving_forty_screens_gets_the_v29_range_warning_and_is_ne
     assert si.tier == "quick"
     d = derive(si)
     assert d.decision.profile == "compact" and len(d.graph.screens) >= 40
-    assert len(d.graph.screens) == len(d.inventory.screens)  # nothing trimmed silently
+    # nothing trimmed silently: what is not built waits for the person's own deferral (reminders, attendance: FCT-033)
+    assert len(d.graph.screens) + len(d.plan.deferred_screens) == len(d.inventory.screens)
+    assert set(d.plan.deferred_screens.values()) <= {"user"}
     warn = [f for f in validate(d.graph, only={"V-29"}) if f.severity == "warning"]
     assert warn and "outside the usual range" in warn[0].why and "G1.5" in warn[0].fix
 
