@@ -21,7 +21,19 @@ export type ArtKey =
   | "person"
   | "calendar"
   | "receipt"
-  | "plant";
+  | "plant"
+  | "coffee"
+  | "bike"
+  | "wrench"
+  | "book"
+  | "bus"
+  | "chat"
+  | "parcel"
+  | "heart"
+  | "ticket"
+  | "dumbbell"
+  /** A neutral picture tile; also drawn for any unknown key. */
+  | "photo";
 
 export type IconKey =
   | "home"
@@ -36,14 +48,40 @@ export type IconKey =
   | "chart"
   | "map"
   | "chat"
-  | "settings";
+  | "settings"
+  | "heart"
+  | "star"
+  | "users"
+  | "shield"
+  | "wrench"
+  | "book"
+  | "cart"
+  | "clock"
+  | "plus";
 
 export type PreviewBlock =
-  | { kind: "appbar"; title: string; subtitle?: string; trailing?: "avatar" | "bell" | "bag" | "none" }
+  | {
+      kind: "appbar";
+      title: string;
+      subtitle?: string;
+      trailing?: "avatar" | "bell" | "bag" | "none";
+      /** Letters in the avatar (default "JR"). */
+      initials?: string;
+    }
   | { kind: "hero"; eyebrow?: string; title: string; body?: string; art?: ArtKey }
   | { kind: "chips"; items: string[]; active?: number }
   | { kind: "section"; title: string; action?: string }
-  | { kind: "item"; title: string; meta?: string; price?: string; art?: ArtKey; qty?: number; badge?: string }
+  | {
+      kind: "item";
+      title: string;
+      meta?: string;
+      price?: string;
+      art?: ArtKey;
+      qty?: number;
+      badge?: string;
+      /** Colour of the badge (default "muted"). */
+      badgeTone?: "accent" | "ok" | "warn" | "muted";
+    }
   | { kind: "stat"; items: { label: string; value: string }[] }
   | { kind: "row"; label: string; value: string; strong?: boolean }
   | { kind: "progress"; label: string; value: number }

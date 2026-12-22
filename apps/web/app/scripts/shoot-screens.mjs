@@ -1,0 +1,146 @@
+// Screenshots of the sign-in, projects and not-found screens with a chosen browser state.
+// Same idea as shoot.mjs, plus the demo state in localStorage before the page loads:
+//
+//   node scripts/shoot-screens.mjs --base http://127.0.0.1:5184 --paths /app,/sign-in \
+//     --sizes 1440x900,390x844 --tod day,night --out shots/screens \
+//     [--user Asha] [--draft "Let guests order dinner"] [--projects demo|empty] [--wait 1500] \
+//     [--full] [--still] [--freeze 4] [--click "text=New app"] [--suffix open]
+//
+// --user signs in as that name (omit it to stay signed out). --projects demo seeds a handful of
+// example projects in different stages; --projects empty stores none (the store seeds its own
+// example on the first visit). Writes <out>/<path>__<size>__<tod>[__suffix].png.
+import { mkdirSync } from "node:fs";
+import { join } from "node:path";
+import { chromium } from "@playwright/test";
+
+const args = Object.fromEntries(
+  process.argv.slice(2).reduce((acc, a, i, all) => {
+    if (a.startsWith("--"))
+      acc.push([a.slice(2), all[i + 1]?.startsWith("--") || all[i + 1] === undefined ? "1" : all[i + 1]]);
+    return acc;
+  }, []),
+);
+const base = args.base ?? "http://127.0.0.1:5184";
+const paths = (args.paths ?? "/app").split(",");
+const sizes = (args.sizes ?? "1440x900").split(",").map((s) => s.split("x").map(Number));
+const tods = (args.tod ?? "day").split(",");
+const out = args.out ?? "shots/screens";
+const wait = Number(args.wait ?? 1500);
+mkdirSync(out, { recursive: true });
+
+const minutesAgo = (m) => new Date(Date.now() - m * 60_000).toISOString();
+const demoProject = (id, stage, idea, title, m, extra = {}) => ({
+  id,
+  scenarioId: "table-ordering",
+  idea,
+  title,
+  stage,
+  answers: {},
+  researchDone: stage === "plan" || stage === "handoff",
+  createdAt: minutesAgo(m + 30),
+  updatedAt: minutesAgo(m),
+  ...extra,
+});
+const DEMO_PROJECTS = [
+  demoProject(
+    "example-table-ordering",
+    "plan",
+    "Let guests order dinner and pay from their table",
+    "Table ordering",
+    2,
+    { example: true },
+  ),
+  demoProject(
+    "p-cafe",
+    "interview",
+    "A loyalty card for my café, with a free coffee after nine",
+    "A loyalty card for my café",
+    0.2,
+    { answers: { who: { picks: ["guests"] }, entry: { picks: ["qr"] } } },
+  ),
+  demoProject("p-bistro", "brief", "Pre-order lunch at our bistro and skip the queue", "Pre-order lunch", 75),
+  demoProject(
+    "p-catering",
+    "research",
+    "Book catering for office events with a menu and a budget",
+    "Book catering for office events",
+    60 * 26,
+  ),
+  demoProject(
+    "p-foodtruck",
+    "handoff",
+    "Let people see where our food truck is today and order ahead",
+    "Where is our food truck today",
+    60 * 24 * 9,
+    { planApproval: { version: 2, hash: "8f3a1c2", at: minutesAgo(60 * 24 * 9) } },
+  ),
+];
+
+const projectsState = () => {
+  if (!args.projects) return null;
+  const list = args.projects === "demo" ? DEMO_PROJECTS : [];
+  return JSON.stringify({ state: { projects: Object.fromEntries(list.map((p) => [p.id, p])) }, version: 0 });
+};
+
+const browser = await chromium.launch({
+  channel: "chrome",
+  headless: true,
+  args: ["--use-angle=metal", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-webgl"],
+});
+try {
+  for (const path of paths) {
+    for (const [w, h] of sizes) {
+      for (const tod of tods) {
+        const context = await browser.newContext({
+          viewport: { width: w, height: h },
+          deviceScaleFactor: Number(args.dpr ?? 1),
+        });
+        const ui = JSON.stringify({
+          state: {
+            signedIn: Boolean(args.user),
+            userName: args.user && args.user !== "1" ? args.user : "",
+            timeMode: "auto",
+            draftIdea: args.draft && args.draft !== "1" ? args.draft : "",
+          },
+          version: 0,
+        });
+        const projects = projectsState();
+        await context.addInitScript(
+          ([u, p]) => {
+            if (sessionStorage.getItem("shoot-seeded")) return;
+            sessionStorage.setItem("shoot-seeded", "1");
+            localStorage.setItem("mobigen-ui", u);
+            if (p) localStorage.setItem("mobigen-projects", p);
+            else localStorage.removeItem("mobigen-projects");
+          },
+          [ui, projects],
+        );
+        const page = await context.newPage();
+        page.on("pageerror", (e) => console.error(`  page error on ${path}: ${e.message}`));
+        page.on(
+          "console",
+          (m) => m.type() === "error" && console.error(`  console error on ${path}: ${m.text()}`),
+        );
+        const q = new URLSearchParams({ tod });
+        if (args.freeze) q.set("freeze", args.freeze);
+        if (args.still) q.set("still", "1");
+        const sep = path.includes("?") ? "&" : "?";
+        await page.goto(`${base}${path}${sep}${q}`, { waitUntil: "networkidle" });
+        if (args.click) {
+          for (const sel of args.click.split("|")) {
+            await page.locator(sel).first().click();
+            await page.waitForTimeout(400);
+          }
+        }
+        if (args.type) await page.keyboard.type(args.type, { delay: 6 });
+        await page.waitForTimeout(wait);
+        const name = `${path.replace(/[^a-z0-9]+/gi, "_").replace(/^_|_$/g, "") || "home"}__${w}x${h}__${tod}${args.suffix ? `__${args.suffix}` : ""}.png`;
+        await page.screenshot({ path: join(out, name), fullPage: Boolean(args.full) });
+        console.log(`${join(out, name)}  -> ${new URL(page.url()).pathname}`);
+        await context.close();
+      }
+    }
+  }
+} finally {
+  await browser.close();
+}
