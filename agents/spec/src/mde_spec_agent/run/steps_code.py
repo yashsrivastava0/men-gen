@@ -24,6 +24,7 @@ from mde_spec_core.assets import data_bound_asset_needs
 from mde_spec_core.callkit.ladder import weak_route_banner
 from mde_spec_core.canon import canonical_json
 from mde_spec_core.check import spec_check
+from mde_spec_core.contract import sync_contract
 from mde_spec_core.pack import PackBreach, PackOptions, assemble
 from mde_spec_core.rcode import run_rcode
 from mde_spec_core.synth import make_graph
@@ -114,6 +115,7 @@ async def join(ctx: RunContext) -> None:
     ctx.rcode.extend(log)
     if len(log):
         ctx.emit("repair.rcode", step="join", count=len(log), by_kind=log.counts())
+    _sync_contract(ctx, "join")
     findings = run_all(_vocab_ctx(ctx), gate=2)
     blockers = [f for f in findings if f.severity == "blocker"]
     ctx.emit(
@@ -125,6 +127,20 @@ async def join(ctx: RunContext) -> None:
     )
     for f in blockers[:200]:
         ctx.flags.append({"kind": "gate2_blocker", **f.as_dict()})
+
+
+def _sync_contract(ctx: RunContext, step: str) -> None:
+    """CRUD bodies follow the entities as Product left them, and server-written fields leave the request bodies
+    (SPC-02, SPC-03). Deterministic; an event says how many bodies changed."""
+    done = sync_contract(ctx.graph)
+    if done.bodies_rebuilt or done.writers_filled:
+        ctx.emit(
+            "notice",
+            step=step,
+            what="contract.synced",
+            bodies=len(done.bodies_rebuilt),
+            writers=done.writers_filled,
+        )
 
 
 async def freeze(ctx: RunContext) -> None:
@@ -180,6 +196,7 @@ async def assemble_and_check(ctx: RunContext) -> None:
     """Assemble the pack (code) and run gate 3 (`spec check`): the whole suite, the builder-needs rule, the coverage matrix."""
     log = run_rcode(ctx.graph, ctx.facts)
     ctx.rcode.extend(log)
+    _sync_contract(ctx, "assemble")
     # data-bound asset needs by code (media fields and hero image briefs exist only after the Freeze and hero records)
     for need in data_bound_asset_needs(ctx.graph):
         ctx.graph.assets.setdefault(need.id, need)
