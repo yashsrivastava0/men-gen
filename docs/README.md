@@ -118,6 +118,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [research-agent/outputs/claude-2026-11-13/README.md](research-agent/outputs/claude-2026-11-13/README.md): the saved outputs of those runs (`research.json`, readable report and numbers per run) and the experiment results
 - [research-agent/provider-facts.md](research-agent/provider-facts.md): Tavily and Serper parameters, checked against the official documentation, with URLs and dates
 - [research-agent/second-opinion-cost-and-yield.md](research-agent/second-opinion-cost-and-yield.md): the second opinion on the Small run's cost and yield: which findings hold, what was missed (page ceiling, page mojibake), the order of work
+- [research-agent/improvements-2026-12-23.md](research-agent/improvements-2026-12-23.md): the small, safe Research improvements of 2026-12-23 (D-206): what was in scope and why, the four work streams, what changed and what is still not proven
 - [research-agent/yield-and-cost-report-2026-11-11.md](research-agent/yield-and-cost-report-2026-11-11.md): the owner's note: what changed in yield and cost, live results before and after, the gate, the provider decision, what still needs Medium or Big
 - [runbooks/compass.md](runbooks/compass.md): run, migrate and test Compass (port 8110, private Postgres, `MDE_PG_BIN` on the Mac), live prerequisites, troubleshooting
 
