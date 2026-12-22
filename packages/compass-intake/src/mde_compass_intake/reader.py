@@ -29,6 +29,7 @@ from mde_compass_intake.countries import (
     languages as known_languages,
 )
 from mde_compass_intake.formats import ExportRefused, Normalised, fold, normalise
+from mde_compass_intake.marks import OriginJudge, apply_priorities, phases_after
 from mde_compass_intake.models import Failure, Tier
 from mde_compass_intake.spec_input import (
     App,
@@ -460,7 +461,12 @@ def _screen_phases(block: Mapping[str, Any]) -> dict[str, str]:
     return phases
 
 
-def _structure(norm: Normalised, brief: Mapping[str, Any]) -> StructureProposal:
+def _structure(
+    norm: Normalised,
+    brief: Mapping[str, Any],
+    judge: OriginJudge,
+    phase_override: Mapping[str, str],
+) -> StructureProposal:
     block = norm.structure_block
     phases = _screen_phases(block)
     screens = tuple(
@@ -477,7 +483,10 @@ def _structure(norm: Normalised, brief: Mapping[str, Any]) -> StructureProposal:
                 for u in rows(r.get("entities"), "entity")
             ),
             pattern=s(r.get("pattern")),
-            phase=s(r.get("phase")) or phases.get(str(r["id"]), ""),
+            phase=phase_override.get(str(r["id"]))
+            or s(r.get("phase"))
+            or phases.get(str(r["id"]), ""),
+            origin=judge.screen(r),
         )
         for r in rows(brief.get("screens"), "id")
     )
@@ -494,6 +503,7 @@ def _structure(norm: Normalised, brief: Mapping[str, Any]) -> StructureProposal:
             features=strs(r.get("features")),
             alternates=strs(r.get("alternates")),
             acceptance=strs(r.get("acceptance")),
+            origin=judge.flow(r),
         )
         for r in rows(brief.get("flows"), "id")
     )
@@ -517,6 +527,7 @@ def _structure(norm: Normalised, brief: Mapping[str, Any]) -> StructureProposal:
             ),
             states=strs(r.get("states")),
             access={str(k): s(v) for k, v in m(r.get("access")).items() if s(v)},
+            origin=judge.entity(r),
         )
         for r in rows(brief.get("entities"), "id")
     )
@@ -605,6 +616,11 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
     roles, apps, clashes, role_merges = _roles_and_apps(brief, grader)
     merges += role_merges
     facts = _facts(brief, grader)
+    as_exported = features  # the cleaning flags describe the export's own priorities
+    # "ready on day one" and "can follow later" in the person's words set the priority (marks.py)
+    features, reprioritised = apply_priorities(
+        features, brief, norm, {f.id: f.trust for f in facts}
+    )
     geography = _geography(norm, grader, brief)
     locales, locale_assumption = _locales(norm, grader, brief)
     if locale_assumption:
@@ -630,7 +646,7 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
         ("junk_apps", sum(1 for a in apps if a.junk)),
     )
     cleaning_flags += [f"{name}:{n}" for name, n in counted if n]
-    live = [f for f in features if f.duplicate_of is None and f.scope_status != "out"]
+    live = [f for f in as_exported if f.duplicate_of is None and f.scope_status != "out"]
     nice = sum(1 for f in live if f.priority == "nice")
     if (
         len(live) >= cleaning.mostly_nice_min_features
@@ -664,7 +680,18 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
         flags.append("multi_country")
     if norm.binding != "verified":
         flags.append(norm.binding)
-    structure = _structure(norm, brief)
+    judge = OriginJudge(norm, cleaning.user_provenance_types, {f.id: f.name for f in features})
+    structure = _structure(
+        norm,
+        brief,
+        judge,
+        phases_after(
+            rows(brief.get("screens"), "id"),
+            rows(brief.get("flows"), "id"),
+            features,
+            reprioritised,
+        ),
+    )
     if not structure.present:
         flags.append("structure_missing")
 
