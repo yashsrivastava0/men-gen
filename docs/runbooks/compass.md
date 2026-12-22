@@ -126,7 +126,7 @@ A live Compass call needs two things in the environment of the process that make
 
 1. **Live mode switched on** (`LLM_MODE=live`).
 2. **`MDE_FORBID_LIVE` unset** (the test fixtures set it; a normal shell does not).
-3. `OPENAI_API_KEY` present (never print, paste or commit it; `uv run mde doctor` and `uv run python scripts/doctor.py` report presence only).
+3. The key of every vendor the routes use (never print, paste or commit it; `uv run mde doctor` and `uv run python scripts/doctor.py` report presence only). Compass names routes, never a model: `MODEL_ROUTES` chooses the models (the default is the OpenAI model, so `OPENAI_API_KEY`; with `MODEL_ROUTES=claude-haiku-5-5` it is `ANTHROPIC_API_KEY`). The live batches and batch H check exactly the keys the routes need (the gateway's `route_problems`) and price their plan at the dearest route model.
 
 Who may run what, the external dashboard backstop, the order of batches, the tripwires and how to read the ledger are in [live-llm-budget.md](live-llm-budget.md). Read it before any live work.
 

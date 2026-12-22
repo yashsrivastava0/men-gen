@@ -48,6 +48,7 @@ from mde_compass.live_batches import PKG_DIR, REPORT_DIR, preflight
 from mde_core.clock import FakeClock, SystemClock
 from mde_core.money import usd_to_micros
 from mde_core.settings import load_settings
+from mde_llm_gateway.factory import route_problems
 
 REPO_ROOT = PKG_DIR.parents[3]
 REPLAYS: dict[str, Path] = {
@@ -331,9 +332,7 @@ def main(
         dry_run=args.dry_run or mode == "mock",
         reserve_micros=int(BudgetPolicy().reserve_usd * 1_000_000),
         stop_fraction=policy.stop_fraction,
-        api_key_present=None
-        if (args.dry_run or mode == "mock")
-        else settings.openai_api_key is not None,
+        missing_for_routes=None if (args.dry_run or mode == "mock") else route_problems(settings),
     )
     if args.dry_run:
         for reason in reasons:
