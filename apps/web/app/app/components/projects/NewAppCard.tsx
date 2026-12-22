@@ -8,15 +8,15 @@ export function NewAppCard({ onOpen, className }: { onOpen: () => void; classNam
       type="button"
       onClick={onOpen}
       className={cn(
-        "glass group flex h-full min-h-[300px] w-full flex-col items-center justify-center gap-3 rounded-[var(--radius-glass)] p-6 text-center transition-transform duration-300 ease-[var(--ease-glide)] hover:-translate-y-1",
+        "glass glass-strong group grid h-full w-full grid-cols-[auto_1fr] items-center gap-x-4 gap-y-0.5 rounded-[var(--radius-glass)] p-4 text-left transition-transform duration-300 ease-[var(--ease-glide)] hover:-translate-y-1 sm:min-h-[300px] sm:grid-cols-1 sm:content-center sm:justify-items-center sm:gap-y-3 sm:p-6 sm:text-center",
         className,
       )}
     >
-      <span className="btn-coral grid h-14 w-14 place-items-center rounded-full transition-transform duration-300 ease-[var(--ease-glide)] group-hover:scale-105">
+      <span className="btn-coral row-span-2 grid h-12 w-12 place-items-center rounded-full transition-transform duration-300 ease-[var(--ease-glide)] group-hover:scale-105 sm:row-span-1 sm:h-14 sm:w-14">
         <Plus className="h-6 w-6" strokeWidth={2.4} aria-hidden="true" />
       </span>
-      <span className="mt-1 text-[17px] font-[660] tracking-[-0.02em]">New app</span>
-      <span className="max-w-[26ch] text-[14px] leading-[1.45] text-[var(--ink-soft)]">
+      <span className="self-end text-[17px] font-[660] tracking-[-0.02em] sm:mt-1 sm:self-auto">New app</span>
+      <span className="self-start text-[14px] leading-[1.45] text-[var(--ink-soft)] sm:max-w-[26ch] sm:self-auto">
         Describe it in plain words. We'll ask a few questions, then write the plan.
       </span>
     </button>

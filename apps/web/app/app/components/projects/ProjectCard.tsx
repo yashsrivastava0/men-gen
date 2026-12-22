@@ -50,7 +50,7 @@ export function ProjectCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="glass group relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-glass)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-glide)] hover:-translate-y-1 has-[a:focus-visible]:-translate-y-1"
+      className="glass glass-strong group relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-glass)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-glide)] hover:-translate-y-1 has-[a:focus-visible]:-translate-y-1"
     >
       {/* the app, as far as it is drawn */}
       <div
@@ -75,7 +75,7 @@ export function ProjectCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4">
+      <div className="flex flex-1 flex-col bg-[var(--glass-strong)] px-4 pt-3.5 pb-4">
         <h2 id={titleId} className="truncate text-[16.5px] leading-snug font-[650] tracking-[-0.02em]">
           <Link
             to={href}
@@ -91,7 +91,9 @@ export function ProjectCard({
         <div className="mt-auto flex items-center gap-2 pt-3.5">
           <StageChip stage={project.stage} />
           {waitsForApproval(project) && (
-            <span className="truncate text-[12.5px] font-[600] text-[var(--ink)]">Your approval</span>
+            <span className="min-w-0 truncate text-[12.5px] font-[620] text-[var(--ink)]">
+              Needs approval
+            </span>
           )}
           {updated && (
             <span className="ml-auto shrink-0 text-[12.5px] text-[var(--ink-soft)]">
@@ -136,7 +138,7 @@ export function ProjectCard({
             onKeyDown={(e) => {
               if (e.key === "Escape") cancel();
             }}
-            className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-[inherit] bg-[var(--glass-strong)] p-6 text-center backdrop-blur-xl"
+            className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-[inherit] p-6 text-center backdrop-blur-xl [background:linear-gradient(var(--glass-strong),var(--glass-strong)),linear-gradient(var(--glass-strong),var(--glass-strong))]"
           >
             <p id={askId} className="max-w-full text-[17px] leading-snug font-[660] tracking-[-0.02em]">
               Delete <span className="break-words">“{project.title}”</span>?

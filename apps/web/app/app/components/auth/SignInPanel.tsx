@@ -24,7 +24,7 @@ export interface SignInPanelProps {
 const PROVIDERS = [
   { id: "google", label: "Continue with Google", icon: UserRound },
   { id: "microsoft", label: "Continue with Microsoft", icon: BriefcaseBusiness },
-  { id: "sso", label: "Continue with your company's sign-in (SSO)", icon: Building2 },
+  { id: "sso", label: "Continue with company SSO", icon: Building2 },
 ] as const;
 
 /**
@@ -193,30 +193,32 @@ export function SignInPanel({
         </button>
       </form>
 
-      <p
-        id={noteId}
-        className="mt-5 flex items-start gap-2 text-[13px] leading-[1.45] font-[520] text-[var(--ink-soft)]"
-      >
-        <Info className="mt-px h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
-        Example sign-in: no account is created in this demo.
-      </p>
-      <p className="mt-2 pl-6 text-[12.5px] leading-[1.45] text-[var(--ink-soft)]">
-        By continuing you agree to the{" "}
-        <a
-          href="#terms"
-          className="underline decoration-[var(--ink-faint)] underline-offset-2 hover:text-[var(--ink)]"
+      <div className="mt-5 border-t border-[var(--hairline)] pt-4 text-center">
+        <p
+          id={noteId}
+          className="inline-flex items-center gap-1.5 text-[13px] leading-[1.45] font-[540] text-[var(--ink-soft)]"
         >
-          Terms
-        </a>{" "}
-        and the{" "}
-        <a
-          href="#privacy"
-          className="underline decoration-[var(--ink-faint)] underline-offset-2 hover:text-[var(--ink)]"
-        >
-          Privacy notice
-        </a>
-        .
-      </p>
+          <Info className="h-[15px] w-[15px] shrink-0" strokeWidth={2.1} aria-hidden="true" />
+          Example sign-in: no account is created in this demo.
+        </p>
+        <p className="mt-1 text-[12.5px] leading-[1.45] text-[var(--ink-soft)]">
+          By continuing you agree to the{" "}
+          <a
+            href="#terms"
+            className="underline decoration-[var(--ink-faint)] underline-offset-2 hover:text-[var(--ink)]"
+          >
+            Terms
+          </a>{" "}
+          and{" "}
+          <a
+            href="#privacy"
+            className="underline decoration-[var(--ink-faint)] underline-offset-2 hover:text-[var(--ink)]"
+          >
+            Privacy notice
+          </a>
+          .
+        </p>
+      </div>
     </section>
   );
 }

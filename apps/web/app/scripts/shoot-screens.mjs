@@ -107,10 +107,23 @@ try {
         const projects = projectsState();
         await context.addInitScript(
           ([u, p]) => {
+            // The saved UI state is loaded after hydration (state/ui.ts, skipHydration). Until the
+            // store has read it, drop its writes, so early set() calls cannot overwrite the seed.
+            let uiRead = false;
+            const get = Storage.prototype.getItem;
+            const put = Storage.prototype.setItem;
+            Storage.prototype.getItem = function (key) {
+              if (key === "mobigen-ui") uiRead = true;
+              return get.call(this, key);
+            };
+            Storage.prototype.setItem = function (key, value) {
+              if (key === "mobigen-ui" && !uiRead) return;
+              return put.call(this, key, value);
+            };
             if (sessionStorage.getItem("shoot-seeded")) return;
             sessionStorage.setItem("shoot-seeded", "1");
-            localStorage.setItem("mobigen-ui", u);
-            if (p) localStorage.setItem("mobigen-projects", p);
+            put.call(localStorage, "mobigen-ui", u);
+            if (p) put.call(localStorage, "mobigen-projects", p);
             else localStorage.removeItem("mobigen-projects");
           },
           [ui, projects],

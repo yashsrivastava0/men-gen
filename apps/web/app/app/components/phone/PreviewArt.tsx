@@ -307,7 +307,16 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
         {p.lin("card", "#ffffff", "#eef2fa")}
         {p.lin("band", "#7b9be6", "#4a6fd0")}
       </defs>
-      <rect x="6" y="8.6" width="36" height="31" rx="7" fill={p.url("card")} stroke="#dbe3f1" strokeWidth=".7" />
+      <rect
+        x="6"
+        y="8.6"
+        width="36"
+        height="31"
+        rx="7"
+        fill={p.url("card")}
+        stroke="#dbe3f1"
+        strokeWidth=".7"
+      />
       <path d="M6 15.6a7 7 0 0 1 7-7h22a7 7 0 0 1 7 7v1.4H6Z" fill={p.url("band")} />
       <circle cx="13" cy="12.8" r="1.4" fill="#fff" opacity=".85" />
       <path d="M17 12.8h14" stroke="#fff" strokeOpacity=".7" strokeWidth="1.6" strokeLinecap="round" />
@@ -382,9 +391,27 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
         strokeWidth=".5"
       />
       <g strokeLinecap="round" strokeLinejoin="round" fill="none">
-        <rect x="15" y="15.4" width="4.4" height="4.4" rx="1.2" fill="#e5f6ed" stroke="#1f9d63" strokeWidth=".8" />
+        <rect
+          x="15"
+          y="15.4"
+          width="4.4"
+          height="4.4"
+          rx="1.2"
+          fill="#e5f6ed"
+          stroke="#1f9d63"
+          strokeWidth=".8"
+        />
         <path d="m16 17.6 1.2 1.2 2.6-3.2" stroke="#1f9d63" strokeWidth="1.3" />
-        <rect x="15" y="23" width="4.4" height="4.4" rx="1.2" fill="#e5f6ed" stroke="#1f9d63" strokeWidth=".8" />
+        <rect
+          x="15"
+          y="23"
+          width="4.4"
+          height="4.4"
+          rx="1.2"
+          fill="#e5f6ed"
+          stroke="#1f9d63"
+          strokeWidth=".8"
+        />
         <path d="m16 25.2 1.2 1.2 2.6-3.2" stroke="#1f9d63" strokeWidth="1.3" />
         <rect x="15" y="30.6" width="4.4" height="4.4" rx="1.2" stroke="#c3ceda" strokeWidth=".9" />
         <path d="M22.6 17.6h9.4M22.6 25.2h7M22.6 32.8h8.4" stroke="#c3ceda" strokeWidth="1.8" />
@@ -413,7 +440,16 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
         {p.lin("land", "#e9f5e6", "#d3ead2")}
         {p.lin("pin", "#ff8a63", "#e8472a")}
       </defs>
-      <rect x="5" y="7.6" width="38" height="32.4" rx="7" fill={p.url("land")} stroke="#cfe3cf" strokeWidth=".7" />
+      <rect
+        x="5"
+        y="7.6"
+        width="38"
+        height="32.4"
+        rx="7"
+        fill={p.url("land")}
+        stroke="#cfe3cf"
+        strokeWidth=".7"
+      />
       <path
         d="M5 27.4c7-4.4 12.4 3.4 19.6-.4S36.4 21 43 23.6v4.4c-6.6-2.4-11 3.4-18.6 7.2-7.4 3.6-13-3.2-19.4.8Z"
         fill="#b8dcf2"
@@ -451,7 +487,16 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
         {p.lin("page", "#ffffff", "#f1f4f8")}
         {p.lin("head", "#ff8a63", "#e8472a")}
       </defs>
-      <rect x="7" y="9.4" width="34" height="31" rx="6.4" fill={p.url("page")} stroke="#dbe3ec" strokeWidth=".7" />
+      <rect
+        x="7"
+        y="9.4"
+        width="34"
+        height="31"
+        rx="6.4"
+        fill={p.url("page")}
+        stroke="#dbe3ec"
+        strokeWidth=".7"
+      />
       <path d="M7 15.8a6.4 6.4 0 0 1 6.4-6.4h21.2a6.4 6.4 0 0 1 6.4 6.4v2H7Z" fill={p.url("head")} />
       <rect x="14.2" y="6.4" width="2.6" height="6.4" rx="1.3" fill="#8c97a5" />
       <rect x="31.2" y="6.4" width="2.6" height="6.4" rx="1.3" fill="#8c97a5" />
@@ -537,7 +582,10 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
       />
       <circle cx="24" cy="24.6" r="10.8" fill={p.url("cup")} />
       <circle cx="24" cy="24.6" r="8.6" fill={p.url("brew")} />
-      <path d="M24 29.4c-3.2-2-5-3.8-5-5.8a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 2-1.8 3.8-5 5.8Z" fill="#f4e1c6" />
+      <path
+        d="M24 29.4c-3.2-2-5-3.8-5-5.8a2.6 2.6 0 0 1 5-1 2.6 2.6 0 0 1 5 1c0 2-1.8 3.8-5 5.8Z"
+        fill="#f4e1c6"
+      />
       <path d="M24 22.6v5.4" stroke="#c99a6b" strokeWidth=".5" opacity=".6" />
       <path
         d="M17.4 20.2a8.6 8.6 0 0 1 5-3.4"
@@ -584,7 +632,12 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
         strokeLinejoin="round"
       />
       <circle cx="13.6" cy="33.6" r="1.3" fill="#7c8693" />
-      <path d="m30.6 33.4 3.4-2 3.4 2v4l-3.4 2-3.4-2Z" fill={p.url("nut")} stroke="#c58410" strokeWidth=".6" />
+      <path
+        d="m30.6 33.4 3.4-2 3.4 2v4l-3.4 2-3.4-2Z"
+        fill={p.url("nut")}
+        stroke="#c58410"
+        strokeWidth=".6"
+      />
       <circle cx="34" cy="35.4" r="1.4" fill="#fff6dc" />
       {gloss("M30.4 11c-2.4.6-4.6 3-4.4 6l-1 1c-.6-3.6 1.8-6.8 5.4-7Z", 0.7)}
     </>
@@ -712,10 +765,7 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
         fill={p.url("tix")}
       />
       <path d="M31.4 13.6v20.8" stroke="#fff" strokeOpacity=".7" strokeWidth="1" strokeDasharray="1.6 1.8" />
-      <path
-        d="m19.4 17.4 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z"
-        fill="#fff"
-      />
+      <path d="m19.4 17.4 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5Z" fill="#fff" />
       <path d="M35 19.6v8.8" stroke="#fff" strokeOpacity=".8" strokeWidth="2" strokeLinecap="round" />
       {gloss("M8 14.6h21c-6 1.4-13 2-21 2.4Z", 0.25)}
     </>
@@ -750,7 +800,17 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
         d="M6 31.4c6-6 11.4-8 17-4.4 4-2.6 9.4-2.4 19 2.6V33a7 7 0 0 1-7 7H13a7 7 0 0 1-7-7Z"
         fill={p.url("hill")}
       />
-      <rect x="6" y="8" width="36" height="32" rx="7" fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="1" />
+      <rect
+        x="6"
+        y="8"
+        width="36"
+        height="32"
+        rx="7"
+        fill="none"
+        stroke="#fff"
+        strokeOpacity=".8"
+        strokeWidth="1"
+      />
     </>
   ),
 };
