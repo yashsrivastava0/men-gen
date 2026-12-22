@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 import type { Phase, TimeMode } from "~/lib/phase";
@@ -54,6 +55,9 @@ export const useUi = create<UiState>()(
     {
       name: "mobigen-ui",
       storage: createJSONStorage(() => localStorage),
+      // Pre-rendered pages are built with the defaults; the saved state is loaded after React
+      // hydrates (root.tsx calls rehydrate), so the first client render matches the HTML.
+      skipHydration: true,
       partialize: (s) => ({
         timeMode: s.timeMode,
         draftIdea: s.draftIdea,
@@ -63,3 +67,15 @@ export const useUi = create<UiState>()(
     },
   ),
 );
+
+/**
+ * True once the saved state (sign-in, the typed idea, the chosen light) has been loaded.
+ * Wait for it before deciding anything from that state, for example a redirect.
+ */
+export function useUiReady(): boolean {
+  return useSyncExternalStore(
+    (onChange) => useUi.persist.onFinishHydration(onChange),
+    () => useUi.persist.hasHydrated(),
+    () => false,
+  );
+}

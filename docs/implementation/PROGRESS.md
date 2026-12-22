@@ -308,3 +308,13 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Integration and end-to-end on the private Postgres: 763 of 763 passed. Lint, format, layers (11 kept) and docs check pass
 - [ ] Type check: only the 11 changed files were checked; the 5 errors there are on older lines. The whole-repo state (486 errors on 2026-11-11) was not measured again
 - [ ] `credits.py` has no cross-process lock on Windows (D-203)
+
+## Website version 4 in `apps/web/app/` (owner goal 2026-12-23; branch `feat/web-app`; safe-point tag `pre/web-app-20261223-0229`; decision D-207; brief `docs/frontend/WEBSITE-V4.md`)
+
+- [x] Stack installed and scaffolded (ADR 0019 versions), tokens for four lights, liquid glass, logo, top menu, phone, prompt box, demo data contract, screenshot tool (e52191f, be9b52b)
+- [x] Playwright against the static build, smoke and accessibility checks, unit tests (d2601ed)
+- [ ] Living meadow in Three.js (sky, clouds, wind, flowers, day and night, quality tiers, poster stills)
+- [ ] Homepage: hero at every size, the composing transition, the scroll journey
+- [ ] Workspace: questions, Brief (Gate 1), research, Plan (Gate 2), handed off; more example scenarios
+- [ ] Sign in, projects, not found; phone polish
+- [ ] Integrated, checked at five sizes and four lights, pushed
