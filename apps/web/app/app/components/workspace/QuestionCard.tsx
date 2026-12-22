@@ -79,7 +79,7 @@ export function QuestionCard({
   return (
     <section aria-label={`Questions: ${group.title}`} className={cn(ui.card, "overflow-hidden")}>
       <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[var(--hairline)] px-4 py-3 sm:px-5">
-        <h3 className="text-[15px] font-[680] tracking-[-0.015em]">{group.title}</h3>
+        <h3 className="text-[15px] font-[680] tracking-[-0.015em] text-balance">{group.title}</h3>
         <p className="tabular text-[13px] font-[560] text-[var(--ink-faint)]">
           {last
             ? "Last question"
@@ -107,7 +107,7 @@ export function QuestionCard({
 
       <footer className="flex flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 sm:px-5">
         {blank.length > 0 && blank.length < group.questions.length && (
-          <p className="text-[13px] text-[var(--ink-faint)]">
+          <p className="text-[13px] text-[var(--ink-faint)] text-pretty">
             Left blank ({blank.length === 1 ? `question ${blank[0]}` : `questions ${blank.join(", ")}`}): I'll
             decide {blank.length === 1 ? "it" : "them"} for you.
           </p>
@@ -122,7 +122,7 @@ export function QuestionCard({
               className="flex flex-col gap-3"
               role="alert"
             >
-              <p className="text-[15px] leading-snug">
+              <p className="text-[15px] leading-snug text-pretty">
                 I'll choose the recommended answer for every question left and list each one under "We
                 assumed" in the Brief. Go ahead?
               </p>
@@ -207,10 +207,10 @@ function QuestionItem({
           {n}
         </span>
         <div className="min-w-0 flex-1">
-          <p id={promptId} className="text-[15px] leading-snug font-[640] tracking-[-0.012em]">
+          <p id={promptId} className="text-[15px] leading-snug font-[640] tracking-[-0.012em] text-pretty">
             {q.prompt}
           </p>
-          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[var(--ink-faint)]">
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[var(--ink-faint)] text-pretty">
             {many ? "Pick any that apply" : "Pick one"}
             {many && q.options.some((o) => o.recommended) && (
               <span className="inline-flex items-center gap-1" aria-hidden="true">

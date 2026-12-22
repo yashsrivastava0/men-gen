@@ -100,7 +100,7 @@ function YourMessage({ entry, groups, project }: { entry: ThreadEntry } & Thread
             const a = project.answers[q.id];
             return (
               <div key={q.id}>
-                <p className="text-[13px] opacity-70">{q.prompt}</p>
+                <p className="text-[13px] opacity-70 text-pretty">{q.prompt}</p>
                 <p className="font-[560]">
                   {answerText(q, a)}
                   {isAssumed(a) && (
@@ -139,7 +139,7 @@ function MobigenMessage({ entry, ...p }: { entry: ThreadEntry } & ThreadProps) {
     case "intro":
       body = (
         <div className="flex flex-col items-start gap-2">
-          <p className="text-[15px] leading-relaxed">{entry.text}</p>
+          <p className="text-[15px] leading-relaxed text-pretty">{entry.text}</p>
           <Chip tone="example" className="whitespace-normal">
             Example interview · closest example: {p.scenario.title}
           </Chip>
@@ -149,7 +149,7 @@ function MobigenMessage({ entry, ...p }: { entry: ThreadEntry } & ThreadProps) {
     case "bot":
       body = (
         <div className="flex flex-col items-start gap-2">
-          <p className="text-[15px] leading-relaxed">{entry.text}</p>
+          <p className="text-[15px] leading-relaxed text-pretty">{entry.text}</p>
           {entry.open && (
             <button
               type="button"

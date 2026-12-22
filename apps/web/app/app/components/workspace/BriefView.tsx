@@ -23,7 +23,9 @@ export function BriefView({
     >
       <header className="flex flex-col gap-3">
         <p className={ui.eyebrow}>Brief</p>
-        <h2 className="text-[22px] sm:text-[28px] leading-[1.1] font-[700] tracking-[-0.03em]">{title}</h2>
+        <h2 className="text-[22px] sm:text-[28px] leading-[1.1] font-[700] tracking-[-0.03em] text-balance">
+          {title}
+        </h2>
         <div className="flex flex-wrap items-center gap-2">
           {approval ? (
             <Chip tone="ok">Approved</Chip>
@@ -36,11 +38,11 @@ export function BriefView({
 
       {doc.assumed.length > 0 && (
         <section aria-label="We assumed" className={cn(ui.attention, "rounded-[18px] p-4 sm:p-5")}>
-          <h3 className="flex items-center gap-2 text-[15px] font-[680]">
+          <h3 className="flex items-center gap-2 text-[15px] font-[680] text-balance">
             <span className="h-2 w-2 rounded-full bg-warn" />
             We assumed {doc.assumed.length} {doc.assumed.length === 1 ? "answer" : "answers"}
           </h3>
-          <p className="mt-1 text-[13px] text-[var(--ink-soft)]">
+          <p className="mt-1 text-[13px] text-[var(--ink-soft)] text-pretty">
             You let us decide these.{" "}
             {approval ? "They are part of the approved Brief." : "Tell me in the chat if one is wrong."}
           </p>
@@ -57,7 +59,10 @@ export function BriefView({
 
       {doc.sections.map((section) => (
         <section key={section.id} aria-labelledby={`brief-${section.id}`} className="flex flex-col gap-1">
-          <h3 id={`brief-${section.id}`} className="mb-1 text-[17px] font-[680] tracking-[-0.02em]">
+          <h3
+            id={`brief-${section.id}`}
+            className="mb-1 text-[17px] font-[680] tracking-[-0.02em] text-balance"
+          >
             {section.title}
           </h3>
           <dl className="flex flex-col divide-y divide-[var(--hairline)]">
@@ -80,7 +85,7 @@ export function BriefView({
 
       {doc.notes.length > 0 && (
         <section aria-labelledby="brief-notes" className="flex flex-col gap-2">
-          <h3 id="brief-notes" className="text-[17px] font-[680] tracking-[-0.02em]">
+          <h3 id="brief-notes" className="text-[17px] font-[680] tracking-[-0.02em] text-balance">
             Notes you added
           </h3>
           <ul className="flex flex-col gap-2">
@@ -114,7 +119,7 @@ export function BriefView({
       </details>
 
       {approval && (
-        <p className="flex items-center gap-2 text-[13px] text-[var(--ink-soft)]">
+        <p className="flex items-center gap-2 text-[13px] text-[var(--ink-soft)] text-pretty">
           <CircleCheckBig className="h-4 w-4 text-ok" strokeWidth={2.2} />
           You approved version {approval.version} on {formatWhen(approval.at)}. Approved versions never
           change.

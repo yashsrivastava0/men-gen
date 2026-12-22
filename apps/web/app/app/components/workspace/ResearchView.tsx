@@ -48,7 +48,7 @@ export function ResearchView({
       <header className="flex flex-col gap-3">
         <p className={ui.eyebrow}>Research</p>
         <div className="flex flex-wrap items-end gap-3">
-          <h2 className="text-[22px] sm:text-[28px] leading-[1.1] font-[700] tracking-[-0.03em]">
+          <h2 className="text-[22px] sm:text-[28px] leading-[1.1] font-[700] tracking-[-0.03em] text-balance">
             {finished ? "What we found" : "Researching your idea"}
           </h2>
           {running && (
@@ -57,7 +57,7 @@ export function ResearchView({
             </button>
           )}
         </div>
-        <p className="flex items-start gap-2 rounded-xl border border-[var(--hairline)] bg-[var(--field)] px-3 py-2 text-[13px] leading-snug text-[var(--ink-soft)]">
+        <p className="flex items-start gap-2 rounded-xl border border-[var(--hairline)] bg-[var(--field)] px-3 py-2 text-[13px] leading-snug text-[var(--ink-soft)] text-pretty">
           <Info className="mt-px h-4 w-4 shrink-0" strokeWidth={2} aria-hidden="true" />
           <span>
             Example research: no live web search in this demo. The real product reads public sources and
@@ -80,7 +80,7 @@ export function ResearchView({
         </div>
         <Bar value={progress.coverage} label="Research coverage" />
         {skipped && (
-          <p className="text-[13px] text-[var(--ink-soft)]">
+          <p className="text-[13px] text-[var(--ink-soft)] text-pretty">
             Skipped: the plan uses typical choices for the rest.
           </p>
         )}
@@ -88,7 +88,7 @@ export function ResearchView({
 
       {progress.checks.length > 0 && (
         <section aria-labelledby="research-plan" className="flex flex-col gap-2">
-          <h3 id="research-plan" className="text-[15px] font-[680]">
+          <h3 id="research-plan" className="text-[15px] font-[680] text-balance">
             The plan: {progress.checks.length} checks
           </h3>
           <ul className="flex flex-wrap gap-2">
@@ -109,11 +109,11 @@ export function ResearchView({
 
       {finished && (
         <section aria-labelledby="research-found" className="flex flex-col gap-3">
-          <h3 id="research-found" className="text-[15px] font-[680]">
+          <h3 id="research-found" className="text-[15px] font-[680] text-balance">
             Findings
           </h3>
           {progress.findings.length === 0 && (
-            <p className="text-[15px] text-[var(--ink-soft)]">
+            <p className="text-[15px] text-[var(--ink-soft)] text-pretty">
               Nothing was found before research was skipped.
             </p>
           )}
@@ -122,8 +122,10 @@ export function ResearchView({
               <li key={f.at} className={cn(ui.card, "flex gap-3 px-4 py-3")}>
                 <CircleCheck className="mt-0.5 h-[18px] w-[18px] shrink-0 text-ok" strokeWidth={2.2} />
                 <div>
-                  <p className="text-[15px] leading-snug">{f.text}</p>
-                  {f.source && <p className="mt-1 text-[13px] text-[var(--ink-faint)]">{f.source}</p>}
+                  <p className="text-[15px] leading-snug text-pretty">{f.text}</p>
+                  {f.source && (
+                    <p className="mt-1 text-[13px] text-[var(--ink-faint)] text-pretty">{f.source}</p>
+                  )}
                 </div>
               </li>
             ))}
@@ -131,7 +133,7 @@ export function ResearchView({
               <li key={event.at} className={cn(ui.attention, "flex gap-3 rounded-[18px] px-4 py-3")}>
                 <CircleHelp className="mt-0.5 h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />
                 <div>
-                  <p className="text-[15px] leading-snug">{event.text}</p>
+                  <p className="text-[15px] leading-snug text-pretty">{event.text}</p>
                   <p className="mt-1.5">
                     {choices[String(index)] ? (
                       <Chip tone="ok">You chose: {choices[String(index)]}</Chip>
@@ -147,7 +149,7 @@ export function ResearchView({
       )}
 
       <section aria-labelledby="research-feed" className="flex flex-col gap-3">
-        <h3 id="research-feed" className="text-[15px] font-[680]">
+        <h3 id="research-feed" className="text-[15px] font-[680] text-balance">
           {finished ? "How we got there" : "Live"}
         </h3>
         <ol
@@ -189,8 +191,8 @@ function FeedItem({ event }: { event: ResearchEvent }) {
         <p className="text-[12px] font-[650] tracking-[0.04em] text-[var(--ink-faint)] uppercase">
           {VERB[event.kind]} <span className="tabular font-[520] normal-case">· {formatClock(event.at)}</span>
         </p>
-        <p className="text-[15px] leading-snug">{event.text}</p>
-        {event.source && <p className="text-[13px] text-[var(--ink-faint)]">{event.source}</p>}
+        <p className="text-[15px] leading-snug text-pretty">{event.text}</p>
+        {event.source && <p className="text-[13px] text-[var(--ink-faint)] text-pretty">{event.source}</p>}
       </div>
     </div>
   );

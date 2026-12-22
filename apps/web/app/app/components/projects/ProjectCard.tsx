@@ -92,7 +92,7 @@ export function ProjectCard({
           </Link>
         </h2>
         {updated && (
-          <p className="mt-0.5 text-[13px] text-[var(--ink-faint)]">
+          <p className="mt-0.5 text-[13px] text-[var(--ink-faint)] text-pretty">
             Updated <time dateTime={project.updatedAt}>{updated}</time>
           </p>
         )}
@@ -144,10 +144,13 @@ export function ProjectCard({
             }}
             className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-[inherit] p-6 text-center backdrop-blur-xl [background:linear-gradient(var(--glass-strong),var(--glass-strong)),linear-gradient(var(--glass-strong),var(--glass-strong))]"
           >
-            <p id={askId} className="max-w-full text-[17px] leading-snug font-[660] tracking-[-0.02em]">
+            <p
+              id={askId}
+              className="max-w-full text-[17px] leading-snug font-[660] tracking-[-0.02em] text-pretty"
+            >
               Delete <span className="break-words">“{project.title}”</span>?
             </p>
-            <p className="mt-1.5 text-[15px] leading-[1.45] text-[var(--ink-soft)]">
+            <p className="mt-1.5 text-[15px] leading-[1.45] text-[var(--ink-soft)] text-pretty">
               It is removed from this browser. You can't undo this.
             </p>
             <div className="mt-5 flex gap-2.5">

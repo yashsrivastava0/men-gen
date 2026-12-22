@@ -36,10 +36,10 @@ export function GateCard({
           <FileCheck2 className="h-5 w-5" strokeWidth={1.9} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15px] font-[680] tracking-[-0.015em]">
+          <h3 className="text-[15px] font-[680] tracking-[-0.015em] text-balance">
             {brief ? "Your Brief is ready to approve" : "Your plan is ready to approve"}
           </h3>
-          <p className="mt-1 text-[13px] leading-snug text-[var(--ink-soft)]">
+          <p className="mt-1 text-[13px] leading-snug text-[var(--ink-soft)] text-pretty">
             {brief
               ? "Approving locks this version. Research starts next; nothing is built yet."
               : "Approving sends exactly this version to the builder as APP_SPEC.md."}
@@ -176,7 +176,7 @@ export function ResearchDoneCard({
 
   if (!active) {
     return (
-      <p className="text-[15px] leading-relaxed">
+      <p className="text-[15px] leading-relaxed text-pretty">
         {summary}{" "}
         <button type="button" onClick={onOpen} className="font-[600] underline underline-offset-4">
           See what we found
@@ -187,7 +187,7 @@ export function ResearchDoneCard({
 
   return (
     <section aria-label="Research done" className={cn(ui.card, "p-4 sm:p-5")}>
-      <p className="text-[15px] leading-snug font-[620]">{summary}</p>
+      <p className="text-[15px] leading-snug font-[620] text-pretty">{summary}</p>
       <button type="button" onClick={onOpen} className={cn(ui.link, "mt-1")}>
         See what we found
       </button>
@@ -224,10 +224,10 @@ function ConfirmItem({
   return (
     <fieldset className={cn(ui.attention, "mt-3 rounded-xl p-3")}>
       <legend className="sr-only">Please confirm</legend>
-      <p className="flex items-start gap-2 text-[13px] leading-snug">
+      <p className="flex items-start gap-2 text-[13px] leading-snug text-pretty">
         <Chip tone="assumed">Please confirm</Chip>
       </p>
-      <p className="mt-1.5 text-[15px] leading-snug">{event.text}</p>
+      <p className="mt-1.5 text-[15px] leading-snug text-pretty">{event.text}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         {options.map((c) => (
           <button
@@ -263,7 +263,7 @@ export function HandoffCard({
 }) {
   return (
     <section aria-label="Handed off" className={cn(ui.card, "p-4 sm:p-5")}>
-      <p className="flex items-center gap-2 text-[15px] font-[680] tracking-[-0.015em]">
+      <p className="flex items-center gap-2 text-[15px] font-[680] tracking-[-0.015em] text-pretty">
         <CircleCheckBig className="h-5 w-5 text-ok" strokeWidth={2.2} />
         Plan approved and sent to the builder
       </p>
@@ -280,7 +280,7 @@ export function HandoffCard({
           <VersionHash version={version} hash={hash} />
         </span>
       </button>
-      <p className="mt-3 text-[13px] leading-snug text-[var(--ink-soft)]">
+      <p className="mt-3 text-[13px] leading-snug text-[var(--ink-soft)] text-pretty">
         The builder works from this exact version. Your projects list shows it as handed off.{" "}
         <Link to="/app" className="font-[600] text-[var(--ink)] underline underline-offset-4">
           Back to your projects

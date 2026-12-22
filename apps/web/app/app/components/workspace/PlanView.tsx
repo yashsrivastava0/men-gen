@@ -32,7 +32,9 @@ export function PlanView({
 
       <header className="flex flex-col gap-3">
         <p className={ui.eyebrow}>Plan</p>
-        <h2 className="text-[22px] sm:text-[28px] leading-[1.1] font-[700] tracking-[-0.03em]">{title}</h2>
+        <h2 className="text-[22px] sm:text-[28px] leading-[1.1] font-[700] tracking-[-0.03em] text-balance">
+          {title}
+        </h2>
         <div className="flex flex-wrap items-center gap-2">
           {approval ? (
             <Chip tone="ok">Approved</Chip>
@@ -41,7 +43,9 @@ export function PlanView({
           )}
           <VersionHash version={approval?.version ?? doc.version} hash={approval?.hash ?? hash} />
         </div>
-        <p className="max-w-[62ch] text-[17px] leading-relaxed text-[var(--ink-soft)]">{doc.summary}</p>
+        <p className="max-w-[62ch] text-[17px] leading-relaxed text-[var(--ink-soft)] text-pretty">
+          {doc.summary}
+        </p>
       </header>
 
       <dl className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
@@ -61,7 +65,7 @@ export function PlanView({
       </dl>
 
       <section aria-labelledby="plan-areas" className="flex flex-col gap-3">
-        <h3 id="plan-areas" className="text-[17px] font-[680] tracking-[-0.02em]">
+        <h3 id="plan-areas" className="text-[17px] font-[680] tracking-[-0.02em] text-balance">
           Areas and screens
         </h3>
         {doc.areas.map((area, ai) => {
@@ -115,12 +119,12 @@ export function PlanView({
       </section>
 
       <section aria-labelledby="plan-journeys" className="flex flex-col gap-3">
-        <h3 id="plan-journeys" className="text-[17px] font-[680] tracking-[-0.02em]">
+        <h3 id="plan-journeys" className="text-[17px] font-[680] tracking-[-0.02em] text-balance">
           Journeys
         </h3>
         {doc.journeys.map((j) => (
           <div key={j.name} className={cn(ui.card, "px-4 py-3")}>
-            <p className="text-[15px] font-[640]">{j.name}</p>
+            <p className="text-[15px] font-[640] text-pretty">{j.name}</p>
             <ol
               className="mt-2 flex flex-wrap items-center gap-y-2"
               aria-label={`${j.name}, ${j.steps.length} steps`}
@@ -141,13 +145,13 @@ export function PlanView({
       </section>
 
       <section aria-labelledby="plan-data" className="flex flex-col gap-3">
-        <h3 id="plan-data" className="text-[17px] font-[680] tracking-[-0.02em]">
+        <h3 id="plan-data" className="text-[17px] font-[680] tracking-[-0.02em] text-balance">
           The data it keeps
         </h3>
         <div className="grid gap-2 @lg:grid-cols-2">
           {doc.data.map((d) => (
             <div key={d.name} className={cn(ui.card, "px-4 py-3")}>
-              <p className="flex items-center gap-2 text-[15px] font-[640]">
+              <p className="flex items-center gap-2 text-[15px] font-[640] text-pretty">
                 <Database className="h-4 w-4 text-[var(--ink-soft)]" strokeWidth={2} /> {d.name}
               </p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -166,7 +170,7 @@ export function PlanView({
       </section>
 
       <section aria-labelledby="plan-order" className="flex flex-col gap-3">
-        <h3 id="plan-order" className="text-[17px] font-[680] tracking-[-0.02em]">
+        <h3 id="plan-order" className="text-[17px] font-[680] tracking-[-0.02em] text-balance">
           Build order
         </h3>
         <ol className="flex flex-col">
@@ -189,7 +193,7 @@ export function PlanView({
 
       {(doc.confirmed.length > 0 || doc.notes.length > 0) && (
         <section aria-labelledby="plan-decided" className="flex flex-col gap-2">
-          <h3 id="plan-decided" className="text-[17px] font-[680] tracking-[-0.02em]">
+          <h3 id="plan-decided" className="text-[17px] font-[680] tracking-[-0.02em] text-balance">
             Decided with you after the Brief
           </h3>
           <ul className="flex flex-col gap-2">
@@ -222,10 +226,10 @@ function HandoffBanner({ approval, firstStep }: { approval: Approval; firstStep?
           <CircleCheckBig className="h-6 w-6 text-ok" strokeWidth={2.2} />
         </span>
         <div>
-          <h2 className="text-[22px] leading-tight font-[700] tracking-[-0.03em]">
+          <h2 className="text-[22px] leading-tight font-[700] tracking-[-0.03em] text-balance">
             Plan approved and sent to the builder
           </h2>
-          <p className="mt-1 text-[15px] text-[var(--ink-soft)]">
+          <p className="mt-1 text-[15px] text-[var(--ink-soft)] text-pretty">
             Approved {formatWhen(approval.at)}. This version can no longer change.
           </p>
         </div>
@@ -235,12 +239,12 @@ function HandoffBanner({ approval, firstStep }: { approval: Approval; firstStep?
           <FileText className="h-5 w-5" strokeWidth={1.9} />
         </span>
         <div className="min-w-0">
-          <p className="font-mono text-[15px] font-[600]">APP_SPEC.md</p>
+          <p className="font-mono text-[15px] font-[600] text-pretty">APP_SPEC.md</p>
           <VersionHash version={approval.version} hash={approval.hash} />
         </div>
       </div>
       <div>
-        <h3 className="text-[15px] font-[680]">What happens next</h3>
+        <h3 className="text-[15px] font-[680] text-balance">What happens next</h3>
         <ol className="mt-2 flex flex-col gap-1.5 text-[15px] leading-snug">
           <li className="flex gap-2.5">
             <span className="tabular font-[700] text-[var(--ink-faint)]">1</span>

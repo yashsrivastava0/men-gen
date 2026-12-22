@@ -116,3 +116,32 @@ test("the workspace has no serious accessibility problems", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Approve the plan" })).toBeVisible();
   expect(await seriousA11y(page)).toEqual([]);
 });
+
+test("every stage, in every example, has no serious accessibility problems at night", async ({ page }) => {
+  test.setTimeout(90_000);
+  const stages = [
+    ["table-ordering", "interview"],
+    ["yoga-studio", "brief"],
+    ["site-safety", "research"],
+    ["clinic-appointments", "plan"],
+    ["table-ordering", "handoff"],
+  ] as const;
+  for (const [scenario, stage] of stages) {
+    await page.goto(`/app/p/new?scenario=${scenario}&stage=${stage}&tod=night&still=1`);
+    await expect(page.getByRole("tab", { name: "Preview" })).toBeVisible();
+    await expect(page.getByRole("list", { name: "Conversation with Mobigen" })).toBeVisible();
+    expect(await seriousA11y(page), `${scenario} at ${stage}`).toEqual([]);
+  }
+});
+
+test("the preview outlines the parts still to come, and the caption counts them", async ({ page }) => {
+  await page.goto(`/app/p/new?scenario=yoga-studio&stage=interview&${Q}`);
+  const caption = page.getByText("Fills in as you answer");
+  await expect(caption).toBeVisible();
+  await page
+    .getByRole("region", { name: "Questions: Who uses it" })
+    .getByRole("button", { name: "Send answers" })
+    .click();
+  await expect(page.getByText(/Classes screen, \d of \d+ parts drawn/)).toBeAttached();
+  await expect(caption).toBeHidden();
+});
