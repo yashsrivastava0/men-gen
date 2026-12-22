@@ -32,13 +32,14 @@ def whole_pack_budget(task_read_budget: int, b: Budgets) -> int:
     return task_read_budget - b.front_end_allowance - b.task_card_cap
 
 
-def decide_form(total_tokens: int, task_read_budget: int, b: Budgets) -> str:
-    """``one_file_and_tree`` or ``tree`` (the tree is always produced)."""
-    if total_tokens > whole_pack_budget(task_read_budget, b):
+def decide_form(read_tokens: int, task_read_budget: int, b: Budgets) -> str:
+    """``one_file_and_tree`` or ``tree`` (the tree is always produced). ``read_tokens`` is what the one-file reader
+    reads: the one file (the packager counts it; the prefix bundle, build plan and evidence are not in it)."""
+    if read_tokens > whole_pack_budget(task_read_budget, b):
         return "tree"
     if task_read_budget >= b.one_file_min_consumer_window:
         return "one_file_and_tree"
-    return "one_file_and_tree" if total_tokens <= b.whole_pack_tokens else "tree"
+    return "one_file_and_tree" if read_tokens <= b.whole_pack_tokens else "tree"
 
 
 def whole_file_paths(files: dict[str, str]) -> list[str]:

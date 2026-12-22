@@ -52,7 +52,9 @@ def test_a_tiny_app_is_compact_with_a_trimmed_system_set_and_a_whole_pack_form()
     assert g.meta.profile == "compact" and 3 <= len(g.screens) <= 6
     pack = synth_pack("tiny")
     assert pack.manifest["pack_form"] == "one_file_and_tree"
-    assert pack.budget_report["total_tokens"] <= pack.manifest["whole_pack_tokens"]
+    assert (
+        pack.budget_report["whole_file_tokens"] <= pack.manifest["whole_pack_tokens"]
+    )  # the one file its reader reads
     # a tiny input with no accounts gets only the system screens that apply
     d = derive(
         tiny_si(

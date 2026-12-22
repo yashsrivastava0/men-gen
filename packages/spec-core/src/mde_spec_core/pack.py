@@ -268,7 +268,7 @@ def assemble(graph: SpecGraph, options: PackOptions | None = None) -> Pack:
     pack = _assemble(graph, opt, with_modules=True)
     if (
         pack.manifest["pack_form"] == "one_file_and_tree"
-        and pack.budget_report["total_tokens"] <= opt.config.budgets.whole_pack_tokens
+        and pack.budget_report["whole_file_tokens"] <= opt.config.budgets.whole_pack_tokens
     ):
         return _assemble(graph, opt, with_modules=False)
     return pack
@@ -570,14 +570,14 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
     }
     budget_report = _budget_report(file_info, tasks, task_budget, b, files)
     # the form follows the consumer's read budget (doc 18 2.3); the one-file form repeats the tree, so it is counted
-    # apart (`whole_file_tokens`) and never in the tree's total
-    form = decide_form(budget_report["total_tokens"], task_budget, b)
+    # apart (`whole_file_tokens`) and never in the tree's total. It is decided on what its reader reads: the one file
+    # itself, which leaves out the prefix bundle, the build plan and evidence (claimed equals real, as for task cards)
+    whole_text = build_whole_file(files)
+    whole_tokens = counter.count(whole_text)
+    form = decide_form(whole_tokens, task_budget, b)
     if form == "one_file_and_tree":
-        files[WHOLE_FILE] = build_whole_file(files)
-        file_info[WHOLE_FILE] = {
-            "tokens": counter.count(files[WHOLE_FILE]),
-            "sha256": sha256_text(files[WHOLE_FILE]),
-        }
+        files[WHOLE_FILE] = whole_text
+        file_info[WHOLE_FILE] = {"tokens": whole_tokens, "sha256": sha256_text(whole_text)}
         file_info = dict(sorted(file_info.items()))
         budget_report["whole_file_tokens"] = file_info[WHOLE_FILE]["tokens"]
     if detail_moved:
