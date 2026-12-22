@@ -35,7 +35,7 @@ export function BriefView({
       </header>
 
       {doc.assumed.length > 0 && (
-        <section aria-label="We assumed" className="rounded-[18px] bg-warn/14 p-4 sm:p-5">
+        <section aria-label="We assumed" className={cn(ui.attention, "rounded-[18px] p-4 sm:p-5")}>
           <h3 className="flex items-center gap-2 text-[15px] font-[680]">
             <span className="h-2 w-2 rounded-full bg-warn" />
             We assumed {doc.assumed.length} {doc.assumed.length === 1 ? "answer" : "answers"}

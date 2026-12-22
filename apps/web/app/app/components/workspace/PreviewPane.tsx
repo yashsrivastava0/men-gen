@@ -80,18 +80,35 @@ export function PreviewPane({
         aria-labelledby={`tab-${view}`}
         className="relative min-h-0 flex-1"
       >
+        {/* the glass sheet stays put from one document to the next; it rises in under the
+            first document and fades when the phone comes back */}
         <AnimatePresence initial={false}>
+          {doc && (
+            <motion.div
+              key="sheet"
+              aria-hidden="true"
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, transition: { duration: 0.18, ease: [0.4, 0, 0.2, 1] } }}
+              transition={{ type: "spring", stiffness: 240, damping: 30 }}
+              className={cn(ui.sheet, "pointer-events-none absolute inset-0 rounded-[22px]")}
+            />
+          )}
+        </AnimatePresence>
+        {/* the content swaps in turn: the old one leaves quickly, then the new one rises in, so
+            two documents never show through each other */}
+        <AnimatePresence initial={false} mode="wait">
           <motion.div
             key={`${view}:${contentKey ?? ""}`}
             // a document scrolls on its own: keyboard users can focus it and scroll with the arrows
             tabIndex={doc ? 0 : undefined}
-            initial={{ opacity: 0, y: 16, scale: 0.99 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.22, ease: [0.4, 0, 0.2, 1] } }}
-            transition={{ type: "spring", stiffness: 240, damping: 30 }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -4, transition: { duration: 0.14, ease: [0.4, 0, 0.2, 1] } }}
+            transition={{ type: "spring", stiffness: 260, damping: 30 }}
             className={cn(
               "absolute inset-0 rounded-[22px] focus-visible:outline-offset-[-3px]",
-              doc && cn(ui.sheet, "overflow-y-auto overscroll-contain"),
+              doc && "overflow-y-auto overscroll-contain",
             )}
           >
             {children}

@@ -12,6 +12,11 @@ export const ui = {
    */
   sheet:
     "glass glass-strong [background:linear-gradient(180deg,var(--glass-strong),var(--glass-strong)),linear-gradient(180deg,transparent_28%,var(--glass-strong)_78%)]!",
+  /**
+   * Something that waits for the person (an item to confirm, answers we assumed): a light field
+   * with an amber edge. A wash of amber looked muddy brown over the night glass.
+   */
+  attention: "border border-warn/45 bg-[var(--field)]",
   /** A card inside a glass panel (a question group, a gate, a document block). */
   card: "rounded-[18px] border border-[var(--hairline)] bg-[var(--field)]",
   /** A quiet button next to the one coral action. */

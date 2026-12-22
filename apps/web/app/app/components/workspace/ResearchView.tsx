@@ -128,7 +128,7 @@ export function ResearchView({
               </li>
             ))}
             {progress.confirms.map(({ index, event }) => (
-              <li key={event.at} className="flex gap-3 rounded-[18px] bg-warn/14 px-4 py-3">
+              <li key={event.at} className={cn(ui.attention, "flex gap-3 rounded-[18px] px-4 py-3")}>
                 <CircleHelp className="mt-0.5 h-[18px] w-[18px] shrink-0" strokeWidth={2.2} />
                 <div>
                   <p className="text-[15px] leading-snug">{event.text}</p>

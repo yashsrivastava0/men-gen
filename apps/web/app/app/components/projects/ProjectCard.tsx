@@ -91,18 +91,18 @@ export function ProjectCard({
             {project.title}
           </Link>
         </h2>
-        <p className="mt-1 line-clamp-2 min-h-[2.9em] text-[15px] leading-[1.45] break-words text-[var(--ink-soft)]">
+        {updated && (
+          <p className="mt-0.5 text-[13px] text-[var(--ink-faint)]">
+            Updated <time dateTime={project.updatedAt}>{updated}</time>
+          </p>
+        )}
+        <p className="mt-2 line-clamp-2 min-h-[2.9em] text-[15px] leading-[1.45] break-words text-[var(--ink-soft)]">
           {project.idea}
         </p>
         <div className="mt-auto flex items-center gap-2 pt-3.5">
           <StageChip stage={project.stage} />
           {waitsForApproval(project) && (
             <span className="min-w-0 truncate text-[13px] font-[620] text-[var(--ink)]">Needs approval</span>
-          )}
-          {updated && (
-            <span className="ml-auto shrink-0 text-[13px] text-[var(--ink-soft)]">
-              <time dateTime={project.updatedAt}>{updated}</time>
-            </span>
           )}
         </div>
       </div>

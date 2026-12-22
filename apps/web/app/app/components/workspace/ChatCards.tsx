@@ -57,7 +57,12 @@ export function GateCard({
         </div>
       </div>
       {brief && assumed ? (
-        <p className="mt-3 flex items-start gap-2 rounded-xl bg-warn/14 px-3 py-2 text-[13px] leading-snug">
+        <p
+          className={cn(
+            ui.attention,
+            "mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-[13px] leading-snug",
+          )}
+        >
           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
           {assumed === 1 ? "1 answer was" : `${assumed} answers were`} decided for you. They are listed under
           "We assumed" in the Brief; check them before you approve.
@@ -217,7 +222,7 @@ function ConfirmItem({
 }) {
   const options = event.choices?.length ? event.choices : [...DEFAULT_CHOICES];
   return (
-    <fieldset className="mt-3 rounded-xl bg-warn/12 p-3">
+    <fieldset className={cn(ui.attention, "mt-3 rounded-xl p-3")}>
       <legend className="sr-only">Please confirm</legend>
       <p className="flex items-start gap-2 text-[13px] leading-snug">
         <Chip tone="assumed">Please confirm</Chip>
