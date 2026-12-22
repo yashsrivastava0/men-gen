@@ -313,8 +313,10 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 
 - [x] Stack installed and scaffolded (ADR 0019 versions), tokens for four lights, liquid glass, logo, top menu, phone, prompt box, demo data contract, screenshot tool (e52191f, be9b52b)
 - [x] Playwright against the static build, smoke and accessibility checks, unit tests (d2601ed)
-- [ ] Living meadow in Three.js (sky, clouds, wind, flowers, day and night, quality tiers, poster stills)
-- [ ] Homepage: hero at every size, the composing transition, the scroll journey
-- [ ] Workspace: questions, Brief (Gate 1), research, Plan (Gate 2), handed off; more example scenarios
-- [ ] Sign in, projects, not found; phone polish
-- [ ] Integrated, checked at five sizes and four lights, pushed
+- [x] Living meadow in Three.js (sky, clouds, wind, flowers, four lights, quality tiers, poster stills) (79d92e3)
+- [x] Homepage: hero at every size, the composing transition, the scroll journey; section menu on phones (e88f6f5, 2199960)
+- [x] Workspace: questions, Brief (Gate 1), research, Plan (Gate 2), handed off; three more example scenarios (dd0a2a7)
+- [x] Sign in, projects, not found; phone polish (3dad87c); reload no longer signs out (f122982)
+- [x] Integrated on `feat/web-app` and pushed: 128 unit tests, 34 e2e (79d92e3)
+- [ ] Review wave over the live meadow (public pages, signed-in area, motion and speed) against the quality bar (WEBSITE-V4.md section 8)
+- [ ] Final check at five sizes and four lights; owner decides on merging into `main`
