@@ -20,8 +20,24 @@ export interface Approval {
   at: string;
 }
 
-/** An answer: chosen option ids, "you_decide", or the person's own words. */
-export type Answer = { picks: string[] } | { youDecide: true } | { text: string };
+/**
+ * An answer: chosen option ids (with the person's own words next to them, for "pick many"),
+ * "you decide", or only the person's own words ("Something else").
+ */
+export type Answer = { picks: string[]; text?: string } | { youDecide: true } | { text: string };
+
+/** Something the person typed in the chat box; it is noted for the Brief or the plan. */
+export interface DemoNote {
+  id: string;
+  text: string;
+  /** The stage it was typed in: decides where it goes (Brief, plan) and how Mobigen replies. */
+  stage: Stage;
+  /** The point of the conversation it follows (see demo/workspace.ts `checkpointOf`). */
+  after: string;
+  /** The document version this note created (a Brief or plan change makes the next version). */
+  version?: number;
+  at: string;
+}
 
 export interface DemoProject {
   id: string;
@@ -33,6 +49,18 @@ export interface DemoProject {
   briefApproval?: Approval;
   planApproval?: Approval;
   researchDone: boolean;
+  /** Research was skipped this many milliseconds in: only the findings before it count. */
+  researchSkippedAt?: number;
+  /** Answers to research's "please confirm" items, by the event's index in the scenario. */
+  researchChoices?: Record<string, string>;
+  /** "Decide the rest for me" was pressed in this question group (index). */
+  decidedRestFrom?: number;
+  /** What the person typed in the chat box, in order. */
+  notes?: DemoNote[];
+  /** The Brief's version (1 until a change is asked for before Gate 1). */
+  briefVersion?: number;
+  /** The plan's version (1 until a change is asked for before Gate 2). */
+  planVersion?: number;
   /** Seeded example projects are marked so the list can say so. */
   example?: boolean;
   createdAt: string;
@@ -43,8 +71,11 @@ interface ProjectsState {
   projects: Record<string, DemoProject>;
   /** The examples were added once; deleting them must not bring them back. */
   seeded: boolean;
-  /** Creates a project from a typed idea and returns its id. */
-  create: (idea: string) => string;
+  /**
+   * Creates a project from a typed idea and returns its id. The example scenario is the one
+   * closest to the idea, unless a known scenario id is given.
+   */
+  create: (idea: string, scenarioId?: string) => string;
   update: (id: string, patch: Partial<Omit<DemoProject, "id">>) => void;
   remove: (id: string) => void;
   /** Adds the example projects once, so the list is never empty on a first visit. */
@@ -60,18 +91,47 @@ export function titleFromIdea(idea: string): string {
     .trim()
     .replace(/\s+/g, " ")
     .replace(/[.!?]+$/, "");
-  const words = clean.split(" ");
-  const title = words.slice(0, 6).join(" ");
+  const all = clean.split(" ");
+  const joiner = (w: string | undefined) => JOINERS.has((w ?? "").toLowerCase().replace(/[,;:]$/, ""));
+  let words = all.slice(0, 7);
+  // a long idea is cut at a natural break ("Let members book yoga classes | and buy passes")
+  if (all.length > 7) {
+    const cut = words.findLastIndex((w, i) => i >= 4 && joiner(w));
+    if (cut > 0) words = words.slice(0, cut);
+  }
+  // and a title never ends on a joining word ("... appointments at our")
+  while (words.length > 3 && joiner(words.at(-1))) words.pop();
+  const title = words.join(" ").replace(/[,;:]$/, "");
   return title.length > 0 ? title.charAt(0).toUpperCase() + title.slice(1) : "New app";
 }
+
+const JOINERS = new Set([
+  "a",
+  "an",
+  "and",
+  "at",
+  "for",
+  "from",
+  "in",
+  "of",
+  "on",
+  "or",
+  "our",
+  "my",
+  "the",
+  "their",
+  "to",
+  "with",
+  "your",
+]);
 
 export const useProjects = create<ProjectsState>()(
   persist(
     (set, get) => ({
       projects: {},
       seeded: false,
-      create: (idea) => {
-        const scenario = pickScenario(idea);
+      create: (idea, scenarioId) => {
+        const scenario = scenarioById(scenarioId) ?? pickScenario(idea);
         const id = newId();
         const project: DemoProject = {
           id,

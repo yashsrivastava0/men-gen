@@ -237,8 +237,17 @@
       "id": "people",
       "title": "Who uses it",
       "rows": [
-        { "label": "Guests", "value": "Open it from the table code; no account needed" },
-        { "label": "Kitchen", "value": "Sees new orders on a screen and marks them ready" },
+        {
+          "label": "Users",
+          "value": "Guests at the table, with a kitchen screen for staff",
+          "from": "who"
+        },
+        { "label": "Guests", "value": "Open it from the table code; no account needed", "from": "entry" },
+        {
+          "label": "Kitchen",
+          "value": "Sees new orders on a screen and marks them ready",
+          "from": "kitchen"
+        },
         { "label": "Manager", "value": "Changes the menu, prices and tables", "assumed": true }
       ]
     },
@@ -246,9 +255,10 @@
       "id": "does",
       "title": "What it does",
       "rows": [
+        { "label": "Guests can", "value": "See the menu with pictures and order dishes", "from": "actions" },
         { "label": "Menu", "value": "Dishes with pictures, grouped by course" },
         { "label": "Ordering", "value": "Add dishes, add a note, send to the kitchen" },
-        { "label": "Paying", "value": "Card or phone wallet, with an emailed receipt" },
+        { "label": "Paying", "value": "Card or phone wallet, with an emailed receipt", "from": "pay" },
         { "label": "Splitting", "value": "Each guest can pay their part", "assumed": true }
       ]
     },
@@ -257,6 +267,7 @@
       "title": "Size and first version",
       "rows": [
         { "label": "App size", "value": "Small app: about 12 screens" },
+        { "label": "Matters most", "value": "Speed: nobody waits for the bill", "from": "priority" },
         { "label": "Not in the first version", "value": "Loyalty points, table booking, delivery" },
         { "label": "Language", "value": "English", "assumed": true }
       ]
@@ -266,7 +277,8 @@
     {
       "at": 0,
       "kind": "plan",
-      "text": "Planned 5 checks: ordering, splitting the bill, tips, kitchen screens, payment rules"
+      "text": "Planned 5 checks: ordering, splitting the bill, tips, kitchen screens, payment rules",
+      "items": ["Ordering", "Splitting the bill", "Tips", "Kitchen screens", "Payment rules"]
     },
     { "at": 900, "kind": "search", "text": "How do table-ordering apps let a group split one bill?" },
     {
@@ -303,7 +315,8 @@
     {
       "at": 8600,
       "kind": "confirm",
-      "text": "Tipping customs differ by country: please confirm whether to offer a tip"
+      "text": "Tipping customs differ by country: please confirm whether to offer a tip",
+      "choices": ["Yes, offer a tip", "Leave tips out"]
     },
     { "at": 9800, "kind": "done", "text": "Research note ready: 7 findings, 1 to confirm" }
   ],
