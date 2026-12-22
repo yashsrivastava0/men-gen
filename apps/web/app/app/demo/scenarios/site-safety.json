@@ -163,7 +163,8 @@
             "kind": "appbar",
             "title": "Site overview",
             "subtitle": "Manager · this week",
-            "trailing": "avatar"
+            "trailing": "avatar",
+            "initials": "RM"
           },
           {
             "kind": "stat",
