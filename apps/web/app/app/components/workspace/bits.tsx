@@ -9,9 +9,9 @@ export const ui = {
    * `glass-strong` thins out towards the bottom, where these panels stand on the flowers and
    * the colours bleed into the text; this one keeps the glass at the top, over the sky, and
    * firms up below (a second layer of the same token), so text reads cleanly in every light.
+   * The recipe is the shared `glass-sheet` utility in app.css.
    */
-  sheet:
-    "glass glass-strong [background:linear-gradient(180deg,var(--glass-strong),var(--glass-strong)),linear-gradient(180deg,transparent_28%,var(--glass-strong)_78%)]!",
+  sheet: "glass glass-sheet",
   /**
    * Something that waits for the person (an item to confirm, answers we assumed): a light field
    * with an amber edge. A wash of amber looked muddy brown over the night glass.

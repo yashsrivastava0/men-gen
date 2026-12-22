@@ -4,11 +4,12 @@ import { useState } from "react";
 import { useNavigate } from "react-router";
 import { PromptBox } from "~/components/composer/PromptBox";
 import { HOME_SCENARIO } from "~/demo";
-import { useUi } from "~/state/ui";
+import { useProjects } from "~/demo/projects";
 
 /**
- * The compact prompt for a new app, over the projects page. The words go to `draftIdea` and the
- * workspace at /app/p/new takes them from there (the same path as the homepage box).
+ * The compact prompt for a new app, over the projects page. It makes the project and goes
+ * straight to its workspace (as the homepage box does), so the page the view transition
+ * captures already holds the workspace and its phone.
  */
 export function NewAppDialog({
   open,
@@ -18,13 +19,12 @@ export function NewAppDialog({
   onOpenChange: (open: boolean) => void;
 }) {
   const navigate = useNavigate();
-  const setDraftIdea = useUi((s) => s.setDraftIdea);
   const [value, setValue] = useState("");
 
   const submit = (idea: string) => {
-    setDraftIdea(idea);
+    const id = useProjects.getState().create(idea);
     onOpenChange(false);
-    navigate("/app/p/new", { viewTransition: true });
+    navigate(`/app/p/${id}`, { viewTransition: true });
   };
 
   return (
