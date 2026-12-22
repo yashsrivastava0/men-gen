@@ -318,5 +318,6 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Workspace: questions, Brief (Gate 1), research, Plan (Gate 2), handed off; three more example scenarios (dd0a2a7)
 - [x] Sign in, projects, not found; phone polish (3dad87c); reload no longer signs out (f122982)
 - [x] Integrated on `feat/web-app` and pushed: 128 unit tests, 34 e2e (79d92e3)
-- [ ] Review wave over the live meadow (public pages, signed-in area, motion and speed) against the quality bar (WEBSITE-V4.md section 8)
-- [ ] Final check at five sizes and four lights; owner decides on merging into `main`
+- [x] Review wave over the live meadow (public pages, signed-in area, motion and speed) against the quality bar (WEBSITE-V4.md section 8); page transitions fade the page layer (818ea3d, 62c83ea, 8579278, D-208)
+- [x] Final check: 149 unit tests, 46 of 46 e2e, lint, typecheck, build, docs check; screens shot across the five sizes and four lights (b4c840f)
+- [ ] Owner looks at it and decides on merging `feat/web-app` into `main`; ChatGPT's own images can be layered in if the owner copies `data/design-references/` to this Mac
