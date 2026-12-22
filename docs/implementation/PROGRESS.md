@@ -308,3 +308,17 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Integration and end-to-end on the private Postgres: 763 of 763 passed. Lint, format, layers (11 kept) and docs check pass
 - [ ] Type check: only the 11 changed files were checked; the 5 errors there are on older lines. The whole-repo state (486 errors on 2026-11-11) was not measured again
 - [ ] `credits.py` has no cross-process lock on Windows (D-203)
+
+## Research improvements, small and safe (owner request 2026-12-23; branch `feat/research-improve`; safe-point tag `pre/research-improve-20261223-0209`; decisions D-206 to D-211)
+
+Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); four subagents in worktrees, merged by the lead.
+
+- [x] Plan: scope, four work streams, what is left out and why (8e3f882)
+- [x] robots.txt by our own RFC 9309 matcher; the three D-200 tests pass (8e1e314, D-207)
+- [x] Store purchase rules only for digital goods and paid in-app content: 9 of 9 saved inputs to 0 of 9 (ac4e320, D-208)
+- [x] The extractor is told the app kind, `rsch.extract.*` v3 (00d9737); a Brief conflict needs a fact about this app: 3 noise conflicts in the saved runs to 0 (a9f4c19, D-209)
+- [x] `not_measured` lane score (6b27fb0) and `evidence_basis` on every item (35e0c12, D-210)
+- [x] The second extraction try receives its retry keys; re-extraction sends the app line (424c04c, D-211)
+- [ ] A live run to measure D-208 and D-209 (Small yoga Brief: the cancellation topic should hold class-cancellation facts); re-record extraction cassettes. Owner or lead, `LLM_MODE=live`
+- [ ] RES-01 to RES-04 in Spec's reader (outside this branch's scope; the largest gain)
+- [ ] Merge `feat/research-improve` into `main` (with the owner's yes)

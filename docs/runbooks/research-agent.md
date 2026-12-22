@@ -80,7 +80,7 @@ Every run records its search results, pages and model calls as compressed casset
 
 ## Reading a run and what is weak
 
-Start with the Report or the Quality tab. Look at lane quality (`strong`, `partial`, `thin`, `none`), the builder-need coverage, the checker rates (a rate under 1% rejections is a rubber-stamp signal) and the acceptance rows. A run that finishes `partial` is still usable: the gaps and the run summary say why. The weak points to expect: an unmeasured provider choice, a checker from the same model family as the writer (`checker_vendor: same`), English-only labels, and estimates that are seeded, not measured.
+Start with the Report or the Quality tab. Look at lane quality (`strong`, `partial`, `thin`, `none`, and `not_measured` for a lane with findings but no required facts to score them against), the builder-need coverage, what each "official" label rests on (registry, public-body domain, vendor docs, vendor about itself or help page), the checker rates (a rate under 1% rejections is a rubber-stamp signal) and the acceptance rows. A run that finishes `partial` is still usable: the gaps and the run summary say why. The weak points to expect: an unmeasured provider choice, a checker from the same model family as the writer (`checker_vendor: same`), English-only labels, and estimates that are seeded, not measured.
 
 ## Developer scripts (offline unless `LLM_MODE=live` is set)
 
