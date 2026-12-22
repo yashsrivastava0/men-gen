@@ -6,6 +6,9 @@ fields), so the strict schema stays at depth 5 and a page can plant nothing the 
 every quote against the stored page afterwards (RV-02). The call has no tools and the page text is wrapped as
 untrusted. Mock handler: a deterministic extractor that builds valid items from real sentences of the passages
 (quotes are verbatim substrings), so offline runs exercise the whole pipeline. Fallback: nothing extracted.
+
+The topic block names the kind of app researched (``app_kind``, the planner's category phrase through the query privacy
+guard), so the model can tell a fact about this kind of app from one about another business that uses the same words.
 """
 
 from __future__ import annotations
@@ -23,8 +26,10 @@ from mde_research_agent.calls.base import ResearchCallSpec
 from mde_research_agent.catalog.content import dossier_config
 from mde_research_agent.catalog.loader import JOB_NAMES
 from mde_research_agent.core.passages import SEPARATOR, windows
+from mde_research_agent.core.privacy import find_private
 from mde_research_agent.core.text import STOP_WORDS, tokens
 from mde_research_agent.domain.atoms import COMMON_FIELDS, PAYLOADS, AtomCommon, wire_atom_model
+from mde_research_agent.domain.input import PrivateTerms
 
 JOB_KINDS: dict[str, tuple[str, ...]] = {
     "features": ("competitor", "reference_check", "trend"),
@@ -38,7 +43,24 @@ JOB_KINDS: dict[str, tuple[str, ...]] = {
     "trust": ("compliance_note", "rule", "service_option"),
     "platform": ("platform_constraint",),
 }
-SPEC_VERSION = 2  # v2: provider_fact and platform_constraint kinds, the compliance register fields (D-159, D-162)
+# v2: provider_fact and platform_constraint kinds, the compliance register fields (D-159, D-162)
+# v3: the topic block names the kind of app ("App: ...") and the prompt says a fact about another kind of business is noise
+SPEC_VERSION = 3
+APP_KIND_MAX_CHARS = 80
+
+
+def app_kind_of(category: str, private: PrivateTerms) -> str:
+    """The app's generic category phrase for the extractor ("yoga studio app"), at most ``APP_KIND_MAX_CHARS``.
+
+    The phrase is the one the planner already puts in queries (``Plan.category_phrase``). It goes through the same
+    privacy guard as a query (``core/privacy.py``, RV-11): when it names anything private (the brand, a phone, an
+    address) it is dropped and the extractor sees no app line, exactly as before."""
+    text = " ".join(category.split())
+    if len(text) > APP_KIND_MAX_CHARS:
+        text = text[: APP_KIND_MAX_CHARS + 1].rsplit(" ", 1)[0][:APP_KIND_MAX_CHARS].strip()
+    if not text or find_private(text, private):
+        return ""
+    return text
 
 
 def _provider_fact_guide() -> str:
@@ -98,12 +120,16 @@ class ExtractIn(W):
     page_published: str | None = None
     passages: str
     retry_keys: list[str]  # a second try: copy these items' quotes EXACTLY from the passages
+    app_kind: str = (
+        ""  # the kind of app researched (app_kind_of: privacy-filtered, capped); "" adds no line
+    )
     topic_text: str = ""  # the topic as ONE untrusted block (built from the fields above)
 
     @model_validator(mode="after")
     def _build_topic(self) -> ExtractIn:
         self.topic_text = "\n".join(
             [
+                *([f"App: {self.app_kind}"] if self.app_kind else []),
                 f"Topic: {self.question}",
                 f"Anchor: {self.anchor}; place: {self.place}",
                 f"Still needed for this topic: {' | '.join(self.slots)}",
@@ -276,6 +302,7 @@ __all__ = [
     "SPECS",
     "SPEC_VERSION",
     "ExtractIn",
+    "app_kind_of",
     "extract_out_model",
     "mock_extract",
 ]

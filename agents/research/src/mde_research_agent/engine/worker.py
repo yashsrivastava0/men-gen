@@ -26,6 +26,7 @@ from mde_research_agent.calls.extract import (
     JOB_KINDS,
     KIND_GUIDE,
     ExtractIn,
+    app_kind_of,
 )
 from mde_research_agent.calls.extract import (
     SPECS as EXTRACT_SPECS,
@@ -801,6 +802,7 @@ async def extract_page(
         page_published=page.published.isoformat() if page.published else None,
         passages=render(passages),
         retry_keys=[],
+        app_kind=app_kind_of(ctx.plan.category_phrase, ctx.input.private),
     )
     verified = 0
     pending: list[Candidate | Rejected] = []
