@@ -472,7 +472,8 @@ def seed(
         if e.later:
             e.status = "later"
             e.later_reason = "first_release"
-    fill_writers(g)  # who writes each field: client or server (SPC-03, data/contract/field-writers.yaml)
+    # who writes each field: client or server (SPC-03, data/contract/field-writers.yaml)
+    fill_writers(g)
 
     # ---------------------------------------------------------------- operations (CRUD from entities and the access matrix)
     ops_of: dict[str, dict[str, str]] = {}
@@ -923,7 +924,11 @@ class _ScreenBuilder:
                 if sa.when is not None and not vocab.evaluate_predicate(sa.when, self.facts):
                     continue
                 steps = self._system_steps(p, sdef.id, sa.key)
-                called = [g.operations[st.target] for st in steps if st.verb == "call" and st.target in g.operations]
+                called = [
+                    g.operations[st.target]
+                    for st in steps
+                    if st.verb == "call" and st.target in g.operations
+                ]
                 sys_actions.append(
                     Action(
                         key=sa.key,
@@ -1195,7 +1200,7 @@ class _ScreenBuilder:
             for f in e.fields
             if f.key not in ("id", "status")
             and f.derived is None
-            and field_writer(f, e) == "client"  # a server-written field is never a form input (SPC-03)
+            and field_writer(f, e) == "client"  # never a server-written field (SPC-03)
         ]
         fields.sort(key=lambda f: (not f.required, e.fields.index(f)))
         return fields[:cap]
@@ -1203,7 +1208,8 @@ class _ScreenBuilder:
     def _system_steps(self, p: ScreenProposal, sysid: str, key: str) -> list[Step]:
         steps = self.sd.system_effects.get(f"{sysid}.{key}")
         call: Step | None = None
-        for c in screen_calls().get(f"{sysid}.{key}", []):  # the standard operation it calls (SPC-06)
+        # the standard operation the action calls (SPC-06)
+        for c in screen_calls().get(f"{sysid}.{key}", []):
             if c.op in self.std_ops:
                 call = Step(verb="call", target=self.std_ops[c.op])
                 if c.go:

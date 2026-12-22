@@ -53,7 +53,8 @@ class WriterRule(_M):
     lifecycle_status: bool = False
     state_times: bool = False
     derived: bool = False
-    entity_states_any: list[str] = Field(default_factory=list)  # only on an entity with one of these states
+    # only on an entity with one of these lifecycle states
+    entity_states_any: list[str] = Field(default_factory=list)
 
 
 class _WriterFile(_M):

@@ -258,7 +258,11 @@ def _crud_drift(g, o) -> list[Finding]:  # type: ignore[no-untyped-def]
                     "blocker",
                     o.id,
                     f"the {side} body differs from {ent.id}"
-                    + (f"; not the client's to send or not a field: {', '.join(extra)}" if extra else "")
+                    + (
+                        f"; not the client's to send or not a field: {', '.join(extra)}"
+                        if extra
+                        else ""
+                    )
                     + (f"; missing: {', '.join(missing)}" if missing else ""),
                     "rebuild the CRUD bodies from the final entities (contract.sync_contract)",
                     "A",
