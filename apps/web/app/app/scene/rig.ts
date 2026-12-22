@@ -27,6 +27,16 @@ export const FRAMINGS: Record<SceneMode, Framing> = {
   workspace: { horizon: 0.67, height: 1.05, yaw: 0, x: 0, wind: 0.5, soften: 0.55, drift: 0.5 },
 };
 
+/**
+ * The framing for a page kind when the visitor asked for reduced motion: the camera never moves
+ * (it stays where the hero and the still posters put it); only the page's look changes, as a cut
+ * (calmer wind and softer light behind panels).
+ */
+export function stillFraming(mode: SceneMode): Framing {
+  const hero = FRAMINGS.hero;
+  return { ...FRAMINGS[mode], horizon: hero.horizon, height: hero.height, yaw: hero.yaw, x: hero.x };
+}
+
 const DEG = Math.PI / 180;
 
 /**

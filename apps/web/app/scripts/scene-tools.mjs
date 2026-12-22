@@ -7,9 +7,13 @@
 //   node scripts/scene-tools.mjs perf --base http://127.0.0.1:5191 --size 1920x1080 --tod day \
 //     [--qualities high,medium,low] [--seconds 4] [--hide sky,blades,...]
 //   node scripts/scene-tools.mjs posters --base http://127.0.0.1:5191 [--out public/scene] [--quality 72]
+//   node scripts/scene-tools.mjs match --base http://127.0.0.1:5191 [--sizes 1440x900,...] [--tod day,night]
+//   node scripts/scene-tools.mjs pageperf --base http://127.0.0.1:5191 --size 2560x1440 --dpr 2 \
+//     [--pages hero,composing,workspace,projects] [--seconds 5] [--glass off] [--idle 9] [--debug]
 //
 // "shot" and "perf" use the scene's debug handle (?scene-debug=1 exposes window.__meadow).
-// "posters" writes one still per light (hero framing, 1600 x 900, no page UI) as JPEG.
+// "posters" writes three stills per light (hero framing; standard, wide and tall; no page UI).
+// "match" compares each poster with the live still it fades into; "pageperf" times real pages.
 import { mkdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { chromium } from "@playwright/test";
@@ -233,16 +237,86 @@ try {
   } else if (command === "pageperf") {
     await pagePerf();
   } else if (command === "posters") {
+    // three shapes per light (POSTER_SHAPES in app/scene/poster.ts): standard, wide and tall;
+    // the clock is the scene's STILL_TIME unless --freeze is given
     const outDir = args.out ?? "public/scene";
     mkdirSync(outDir, { recursive: true });
-    for (const tod of ["dawn", "day", "golden", "night"]) {
-      const page = await open({ tod, still: "1", freeze: args.freeze ?? "6", quality: "high" }, [1600, 900]);
-      await page.addStyleTag({ content: SCENE_ONLY_CSS });
-      await page.waitForTimeout(800);
-      const file = join(outDir, `poster-${tod}.jpg`);
-      await page.screenshot({ path: file, type: "jpeg", quality: Number(args.quality ?? 72) });
-      console.log(`${file}  ${(statSync(file).size / 1024).toFixed(0)} KB`);
-      await page.close();
+    const shapes = [
+      ["", [1600, 900]],
+      ["-wide", [2160, 900]],
+      ["-tall", [720, 1415]],
+    ];
+    for (const tod of (args.tod ?? "dawn,day,golden,night").split(",")) {
+      for (const [suffix, shape] of shapes) {
+        const params = { tod, still: "1", quality: "high" };
+        if (args.freeze) params.freeze = args.freeze;
+        const page = await open(params, shape);
+        await page.addStyleTag({ content: SCENE_ONLY_CSS });
+        await page.waitForTimeout(800);
+        const file = join(outDir, `poster-${tod}${suffix}.jpg`);
+        await page.screenshot({ path: file, type: "jpeg", quality: Number(args.quality ?? 72) });
+        console.log(`${file}  ${(statSync(file).size / 1024).toFixed(0)} KB`);
+        await page.close();
+      }
+    }
+  } else if (command === "match") {
+    // How far the poster is from the live still it crossfades into, per window size: mean colour
+    // difference (0..255) of 64-pixel-wide thumbnails (framing and colour, not single blades), and
+    // the vertical shift (in % of the height) that lines the two up best.
+    const sizes = (args.sizes ?? "1440x900,1920x1080,1366x650,820x1180,390x844").split(",");
+    for (const tod of (args.tod ?? "day").split(",")) {
+      for (const sz of sizes) {
+        const page = await open({ tod, still: "1", quality: args.quality ?? "high" }, size(sz));
+        await page.waitForTimeout(600);
+        const only = await page.addStyleTag({ content: SCENE_ONLY_CSS });
+        const scene = await page.screenshot({ type: "png" });
+        await only.evaluate((el) => el.remove());
+        await page.addStyleTag({
+          content: `${SCENE_ONLY_CSS} canvas { visibility: hidden !important; }
+            [data-scene-photo], [data-scene-photo] * { visibility: visible !important; }`,
+        });
+        await page.waitForTimeout(300);
+        const poster = await page.screenshot({ type: "png" });
+        const r = await page.evaluate(
+          async ([a, b]) => {
+            const load = async (b64) =>
+              createImageBitmap(await (await fetch(`data:image/png;base64,${b64}`)).blob());
+            const [ia, ib] = await Promise.all([load(a), load(b)]);
+            const W = 64;
+            const H = Math.round((W * ia.height) / ia.width);
+            const px = (img) => {
+              const c = new OffscreenCanvas(W, H);
+              const g = c.getContext("2d");
+              g.imageSmoothingQuality = "high";
+              g.drawImage(img, 0, 0, W, H);
+              return g.getImageData(0, 0, W, H).data;
+            };
+            const A = px(ia);
+            const B = px(ib);
+            const diffAt = (dy) => {
+              let sum = 0;
+              let n = 0;
+              for (let y = Math.max(0, -dy); y < Math.min(H, H - dy); y++)
+                for (let x = 0; x < W; x++)
+                  for (let c = 0; c < 3; c++) {
+                    const i = (y * W + x) * 4 + c;
+                    const j = ((y + dy) * W + x) * 4 + c;
+                    sum += Math.abs((A[i] ?? 0) - (B[j] ?? 0));
+                    n++;
+                  }
+              return sum / n;
+            };
+            let best = 0;
+            for (let dy = -6; dy <= 6; dy++) if (diffAt(dy) < diffAt(best)) best = dy;
+            return { diff: diffAt(0), shift: (best / H) * 100 };
+          },
+          [scene.toString("base64"), poster.toString("base64")],
+        );
+        console.log(
+          `${tod.padEnd(6)} ${sz.padEnd(9)} poster vs live still: mean diff ${r.diff.toFixed(1)}/255, best shift ${r.shift.toFixed(1)} %`,
+        );
+        await page.close();
+      }
     }
   } else {
     console.error(`unknown command ${command}`);

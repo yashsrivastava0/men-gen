@@ -51,6 +51,7 @@ import { CLOUD_BAKE_FRAGMENT, SKY_FRAGMENT, SKY_VERTEX } from "./glsl/sky";
 import { fireflyAt, petalAt } from "./life";
 import { frameDue, frameInterval, pacedPixelRatio } from "./pace";
 import { directionFromAngles, type Palette, PaletteBlender, type RGB } from "./palette";
+import { STILL_TIME } from "./poster";
 import {
   AUTO_SAMPLE_FRAMES,
   AUTO_WARMUP_FRAMES,
@@ -61,7 +62,15 @@ import {
   TIERS,
   type Tier,
 } from "./quality";
-import { approach, FRAMINGS, type Framing, journeyOffsets, pitchForHorizon, verticalFov } from "./rig";
+import {
+  approach,
+  FRAMINGS,
+  type Framing,
+  journeyOffsets,
+  pitchForHorizon,
+  stillFraming,
+  verticalFov,
+} from "./rig";
 import type { MeadowScene, MeadowSceneOptions } from "./types";
 import { activeGusts } from "./wind";
 
@@ -353,17 +362,17 @@ class Meadow implements MeadowScene {
     this.onFirstFrame = options.onFirstFrame;
     this.requested = options.quality;
     this.mode = options.mode;
-    this.framing = { ...FRAMINGS[options.mode] };
+    this.framing = options.reducedMotion ? stillFraming(options.mode) : { ...FRAMINGS[options.mode] };
     this.blender = new PaletteBlender(options.phase);
     this.tier = initialTier(options.quality, {
       coarsePointer: window.matchMedia?.("(pointer: coarse)").matches ?? false,
       cores: navigator.hardwareConcurrency ?? 0,
       memoryGb: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
     });
-    if (this.freezeAt !== undefined) {
-      this.time = this.freezeAt;
-      this.cloudShift = this.freezeAt * CLOUD_DRIFT;
-    }
+    // the clock starts at the posters' moment, so the first live frame (and the reduced-motion
+    // still) shows the same clouds, wind and petals as the poster it fades in over
+    this.time = this.freezeAt ?? STILL_TIME;
+    this.cloudShift = this.time * CLOUD_DRIFT;
 
     this.renderer = new WebGLRenderer({
       canvas: this.canvas,
@@ -533,13 +542,15 @@ class Meadow implements MeadowScene {
     if (mode === this.mode) return;
     this.mode = mode;
     this.pixelRatioDirty = true;
-    if (this.reducedMotion) Object.assign(this.framing, FRAMINGS[mode]);
+    if (this.reducedMotion) Object.assign(this.framing, stillFraming(mode));
     this.requestFrame();
   }
 
   setJourney(progress: number): void {
+    // reduced motion: the camera does not follow the scroll (scroll-linked movement is exactly
+    // what that setting asks to stop); the still stays the poster's
+    if (this.reducedMotion) return;
     this.journeyTarget = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
-    if (this.reducedMotion) this.journey = this.journeyTarget;
     this.requestFrame();
   }
 
@@ -738,7 +749,7 @@ class Meadow implements MeadowScene {
   }
 
   private updateCamera(dt: number): void {
-    const target = FRAMINGS[this.mode];
+    const target = this.target();
     const f = this.framing;
     const tau = this.reducedMotion ? 0 : 1.1;
     for (const key of Object.keys(target) as (keyof Framing)[])
@@ -854,9 +865,14 @@ class Meadow implements MeadowScene {
     }
   }
 
+  /** Where the camera is heading for the current page kind. */
+  private target(): Framing {
+    return this.reducedMotion ? stillFraming(this.mode) : FRAMINGS[this.mode];
+  }
+
   /** The camera or the scroll journey is still gliding: every display frame is drawn. */
   private settling(): boolean {
-    const t = FRAMINGS[this.mode];
+    const t = this.target();
     const f = this.framing;
     return (
       Math.abs(f.horizon - t.horizon) > 0.002 ||

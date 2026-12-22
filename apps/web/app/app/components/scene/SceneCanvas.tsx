@@ -20,7 +20,13 @@ export function SceneCanvas() {
     if (!canvas) return;
     let scene: MeadowScene | null = null;
     let cancelled = false;
-    const cleanups: Array<() => void> = [];
+    let cleanups: Array<() => void> = [];
+    const teardown = () => {
+      for (const off of cleanups) off();
+      cleanups = [];
+      scene?.dispose();
+      scene = null;
+    };
 
     const params = new URLSearchParams(window.location.search);
     const q = params.get("quality");
@@ -87,13 +93,18 @@ export function SceneCanvas() {
       window.requestIdleCallback?.bind(window) ??
       ((cb: () => void) => window.setTimeout(cb, 1) as unknown as number);
     const handle = idle(() => void boot(), { timeout: 700 });
+    // the visitor turned reduced motion on or off: start the scene again with the new setting
+    const onMotionChange = () => {
+      teardown();
+      void boot();
+    };
+    motionQuery.addEventListener("change", onMotionChange);
 
     return () => {
       cancelled = true;
       window.cancelIdleCallback?.(handle);
-      for (const off of cleanups) off();
-      scene?.dispose();
-      scene = null;
+      motionQuery.removeEventListener("change", onMotionChange);
+      teardown();
     };
   }, []);
 
