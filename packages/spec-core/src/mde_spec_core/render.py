@@ -120,6 +120,7 @@ def render_card(screen: Screen, detail_ref: str | None = None) -> str:
     L.append(f"id: {screen.id}   kind: screen   name: {_v(screen.name)}")
     L.append(
         f"app: {screen.app_id}   module: {screen.module_id}   screen_type: {screen.screen_type}   surface: {screen.surface}"
+        + (f"   shared by: {_lst(screen.app_ids)}" if screen.app_ids else "")
     )
     L.append(f"roles: {_lst(screen.role_ids)}")
     L.append(

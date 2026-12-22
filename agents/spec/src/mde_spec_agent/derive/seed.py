@@ -1109,6 +1109,8 @@ class _ScreenBuilder:
             id=p.id,
             name=p.name,
             app_id=p.app,
+            # a shared screen reaches every app that uses it (SPC-07): each app has its sign-in, profile and settings
+            app_ids=sorted(set(p.shared_apps) & set(g.apps)) if len(set(p.shared_apps)) > 1 else [],
             module_id=p.module,
             screen_type=p.screen_type,
             surface=app.surface,

@@ -209,5 +209,6 @@ def screen_view(
         "mock_profile_note": words()["mock_profile_words"].get(prof, ""),
         "roles": [name_of(graph, r) for r in s.role_ids],
         "app": name_of(graph, s.app_id),
+        "shared_by": [name_of(graph, a) for a in s.app_ids],  # every app that uses a shared screen
         "voices": join_words([words()["voices"][v] for v in ("must", "usually", "could")]),
     }

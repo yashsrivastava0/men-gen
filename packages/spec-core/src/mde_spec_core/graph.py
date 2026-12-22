@@ -296,7 +296,10 @@ class Could(Node):
 
 class Screen(Envelope):
     name: str
-    app_id: str
+    app_id: str  # its primary app
+    # every app that uses it when it is shared (sign-in, profile, settings, a screen Compass lists for several apps): one
+    # node, specified once, built in each of these apps; empty for a screen of one app (``apps()`` reads both)
+    app_ids: list[str] = Field(default_factory=list)
     module_id: str | None = None
     screen_type: str
     surface: Surface = "phone"
@@ -322,6 +325,10 @@ class Screen(Envelope):
     confirm: list[str] = Field(default_factory=list)
     claims_used: list[str] = Field(default_factory=list)
     system: bool = False  # from the system set (provenance policy or library)
+
+    def apps(self) -> list[str]:
+        """Every app that uses this screen: ``app_ids`` when it is shared, else its one app."""
+        return list(self.app_ids) or [self.app_id]
 
 
 # ---------------------------------------------------------------- why layer
