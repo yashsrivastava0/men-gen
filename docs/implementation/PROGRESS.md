@@ -298,3 +298,12 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 ## Website design references (2026-12-22)
 
 - [x] Saved the owner's five app-builder screenshots and six visual references locally and recorded the context of each in `docs/README.md` (32bdace). All 11 copies verified. Design choices remain open.
+
+## `main` verified on Windows (owner request 2026-12-22; decision D-203; safe-point tag `pre/windows-fixes-20261222-1417`)
+
+- [x] Every branch and tag on `origin` is contained in `main`; no conflict markers
+- [x] Spec pack bytes and the Research folder lock fixed (d0eb844); seven test files made portable (5ffefe0)
+- [x] Offline suite run in parts: no failure left. The Spec, Research, edge, Bench and console tests were run again after the fixes (3,321 passed, 40 xfailed, 85 skipped); the other packages, which the fixes do not touch, were run before them
+- [x] Integration and end-to-end on the private Postgres: 763 of 763 passed. Lint, format, layers (11 kept) and docs check pass
+- [ ] Type check: only the 11 changed files were checked; the 5 errors there are on older lines. The whole-repo state (486 errors on 2026-11-11) was not measured again
+- [ ] `credits.py` has no cross-process lock on Windows (D-203)
