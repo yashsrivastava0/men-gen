@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 DATA_DIR = Path(__file__).parent / "data"
 
@@ -166,6 +166,7 @@ class SeedData(_M):
     web_form_inputs: int
     max_key_fields: int
     max_entities_per_screen: int
+    rule_units: list[str] = Field(default_factory=list)
 
 
 @cache

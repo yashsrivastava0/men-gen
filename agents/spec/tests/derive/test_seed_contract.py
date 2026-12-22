@@ -184,3 +184,23 @@ def test_two_screens_whose_names_read_alike_get_two_routes() -> None:
     assert a.path == "/slots" and b.path == "/slots_scr_004"  # a stable suffix: the screen id
     assert derive_graph(si).graph.screens["SCR-004"].route == b  # the same every time
     assert not [f for f in run_all(Context(g), only={"V-31"}) if "route" in f.why]
+
+
+def test_rule_numbers_know_years_tonnes_and_quintals_and_one_statement_is_one_rule() -> None:
+    from mde_compass_intake.spec_input import Fact
+
+    from .conftest import tiny_input
+
+    facts = (
+        Fact(id="FCT-101", kind="rule", statement="Documents are kept for 8 years."),
+        Fact(id="FCT-102", kind="rule", statement="A truck carries up to 12 tonnes."),
+        Fact(id="FCT-103", kind="rule", statement="Farmers list at least 5 quintals."),
+        Fact(id="FCT-104", kind="rule", statement="documents are  kept for 8 years"),  # the same rule
+    )
+    g = derive_graph(tiny_input(rules_and_numbers=facts)).graph
+    got = {r.statement: (r.value, r.unit) for r in g.rules.values() if r.value}
+    assert got["Documents are kept for 8 years."] == ("8", "years")
+    assert got["A truck carries up to 12 tonnes."] == ("12", "tonnes")
+    assert got["Farmers list at least 5 quintals."] == ("5", "quintals")
+    kept = [r for r in g.rules.values() if "kept for 8" in r.statement.lower()]
+    assert len(kept) == 1 and {p.ref for p in kept[0].provenance} == {"FCT-101", "FCT-104"}

@@ -137,3 +137,6 @@ open_types: [auth, onboarding, legal]
 web_form_inputs: 14
 max_key_fields: 5
 max_entities_per_screen: 2
+# The units a rule's number may carry ("4 hours", "4%", "kept for 8 years", "5 quintals"): the number and the unit become
+# the rule's value and unit (V-45 checks them against the quote). Words only, any language the Briefs use; longest wins.
+rule_units: ["%", percent, rs, inr, usd, "€", "$", "₹", day, days, hour, hours, minute, minutes, week, weeks, month, months, year, years, km, kg, tonne, tonnes, ton, tons, quintal, quintals]

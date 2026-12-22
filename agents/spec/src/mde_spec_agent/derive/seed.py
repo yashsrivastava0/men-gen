@@ -71,9 +71,18 @@ from .inventory import Inventory, ScreenProposal, _entity_classes
 from .release import ReleasePlan
 from .text import humanize, plural, slug
 
-_RULE_NUMBER = re.compile(
-    r"(\d+(?:[.,]\d+)?)\s?(%|percent|rs|inr|usd|€|\$|₹|days?|hours?|minutes?|km|kg)", re.IGNORECASE
-)
+
+def _rule_number() -> re.Pattern[str]:
+    """A number followed by one of the units of `seed.yaml` rule_units (longest first, a whole word) (SPC-16)."""
+    units = sorted({u.lower() for u in seed_data().rule_units}, key=lambda u: (-len(u), u))
+    alt = "|".join(re.escape(u) for u in units)
+    return re.compile(rf"(\d+(?:[.,]\d+)?)\s?({alt})(?![A-Za-z])", re.IGNORECASE)
+
+
+def _same_rule(statement: str) -> str:
+    return " ".join(statement.casefold().split()).strip(" .,;:!")
+
+
 _LEVELS = ("none", "view", "create", "edit", "manage")
 
 
@@ -557,16 +566,26 @@ def seed(
 
     # ---------------------------------------------------------------- rules
     modules_of_entity = {e.id: e.owner_module for e in g.entities.values()}
+    rule_number = _rule_number()
+    rule_of: dict[str, str] = {}  # the same statement twice is one rule with both sources (SPC-16)
     for fact in si.rules_and_numbers:
-        m = _RULE_NUMBER.search(fact.statement)
+        m = rule_number.search(fact.statement)
         evidenced = fact.trust.grade == "locked" and fact.has_quote
+        same = rule_of.get(_same_rule(fact.statement))
+        if same is not None:
+            g.rules[same].provenance.append(
+                Prov(kind="user" if evidenced else "compass", ref=fact.id)
+            )
+            continue
         ref_mod = next(
             (modules_of_entity.get(x) for x in fact.entities if modules_of_entity.get(x)), None
         )
+        rid = reg.mint("RUL")
+        rule_of[_same_rule(fact.statement)] = rid
         g.add(
             "rules",
             Rule(
-                id=reg.mint("RUL"),
+                id=rid,
                 subject=" ".join(fact.statement.split()[:6]).strip(".,") or fact.id,
                 statement=fact.statement,
                 value=m.group(1).replace(",", ".") if m else None,
