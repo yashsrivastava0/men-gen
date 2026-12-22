@@ -37,6 +37,22 @@ float fbm(vec2 p, int octaves) {
   }
   return s;
 }
+// fbm that also returns its first two octaves (the broad shape) in \`broad\`
+float fbmSplit(vec2 p, int octaves, out float broad) {
+  float s = 0.0;
+  float a = 0.5;
+  broad = 0.0;
+  mat2 r = mat2(0.8, -0.6, 0.6, 0.8);
+  for (int i = 0; i < 6; i++) {
+    if (i >= octaves) break;
+    s += a * gnoise(p);
+    if (i == 1) broad = s;
+    p = r * p * 2.03 + vec2(17.1, 3.7);
+    a *= 0.5;
+  }
+  if (octaves < 2) broad = s;
+  return s;
+}
 `;
 
 /**

@@ -20,7 +20,13 @@ export function SceneCanvas() {
     if (!canvas) return;
     let scene: MeadowScene | null = null;
     let cancelled = false;
-    const cleanups: Array<() => void> = [];
+    let cleanups: Array<() => void> = [];
+    const teardown = () => {
+      for (const off of cleanups) off();
+      cleanups = [];
+      scene?.dispose();
+      scene = null;
+    };
 
     const params = new URLSearchParams(window.location.search);
     const q = params.get("quality");
@@ -59,15 +65,27 @@ export function SceneCanvas() {
         s.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
       const onLeave = () => s.setPointer(null, null);
       const onVisibility = () => s.setPaused(document.hidden);
+      // calm pages slow down after a while without input (app/scene/pace.ts); any input wakes them
+      const onInput = () => s.wake();
+      const onFocus = () => s.setFocused(document.hasFocus());
+      const quiet = { passive: true, capture: true } as const;
+      const inputs = ["keydown", "wheel", "scroll", "pointerdown", "touchstart"] as const;
+      s.setFocused(document.hasFocus());
       window.addEventListener("resize", onResize);
       window.addEventListener("pointermove", onPointer, { passive: true });
       document.documentElement.addEventListener("pointerleave", onLeave);
       document.addEventListener("visibilitychange", onVisibility);
+      for (const type of inputs) window.addEventListener(type, onInput, quiet);
+      window.addEventListener("focus", onFocus);
+      window.addEventListener("blur", onFocus);
       cleanups.push(() => {
         window.removeEventListener("resize", onResize);
         window.removeEventListener("pointermove", onPointer);
         document.documentElement.removeEventListener("pointerleave", onLeave);
         document.removeEventListener("visibilitychange", onVisibility);
+        for (const type of inputs) window.removeEventListener(type, onInput, quiet);
+        window.removeEventListener("focus", onFocus);
+        window.removeEventListener("blur", onFocus);
       });
     };
 
@@ -75,13 +93,18 @@ export function SceneCanvas() {
       window.requestIdleCallback?.bind(window) ??
       ((cb: () => void) => window.setTimeout(cb, 1) as unknown as number);
     const handle = idle(() => void boot(), { timeout: 700 });
+    // the visitor turned reduced motion on or off: start the scene again with the new setting
+    const onMotionChange = () => {
+      teardown();
+      void boot();
+    };
+    motionQuery.addEventListener("change", onMotionChange);
 
     return () => {
       cancelled = true;
       window.cancelIdleCallback?.(handle);
-      for (const off of cleanups) off();
-      scene?.dispose();
-      scene = null;
+      motionQuery.removeEventListener("change", onMotionChange);
+      teardown();
     };
   }, []);
 

@@ -49,9 +49,12 @@ import {
 import { FIREFLY_FRAGMENT, PARTICLE_VERTEX, PETAL_FRAGMENT } from "./glsl/particles";
 import { CLOUD_BAKE_FRAGMENT, SKY_FRAGMENT, SKY_VERTEX } from "./glsl/sky";
 import { fireflyAt, petalAt } from "./life";
+import { frameDue, frameInterval, pacedPixelRatio } from "./pace";
 import { directionFromAngles, type Palette, PaletteBlender, type RGB } from "./palette";
+import { STILL_TIME } from "./poster";
 import {
   AUTO_SAMPLE_FRAMES,
+  AUTO_WARMUP_FRAMES,
   initialTier,
   lowerTier,
   pixelRatioFor,
@@ -59,7 +62,15 @@ import {
   TIERS,
   type Tier,
 } from "./quality";
-import { approach, FRAMINGS, type Framing, journeyOffsets, pitchForHorizon, verticalFov } from "./rig";
+import {
+  approach,
+  FRAMINGS,
+  type Framing,
+  journeyOffsets,
+  pitchForHorizon,
+  stillFraming,
+  verticalFov,
+} from "./rig";
 import type { MeadowScene, MeadowSceneOptions } from "./types";
 import { activeGusts } from "./wind";
 
@@ -235,8 +246,20 @@ interface Debug {
   scene: MeadowScene;
   /** Render time per frame, ms, measured with a GPU sync (debug only). */
   frameMs: number[];
-  /** Time between animation frames, ms. */
+  /** Time between drawn frames, ms. */
   intervalMs: number[];
+  /** Wait for the GPU after every frame to fill frameMs (true by default; false for page timing). */
+  sync: boolean;
+  /** Frames drawn since the scene started. */
+  draws: number;
+  /** The pace in force: ms between drawn frames (0 = every display frame) and why. */
+  pace: () => {
+    intervalMs: number;
+    settling: boolean;
+    idleSeconds: number;
+    focused: boolean;
+    pixelRatio: number;
+  };
   tier: () => Tier;
   /** Hide or show a layer by name (sky, ground, blades, stems, heads, near, petals, fireflies). */
   show: (name: string, visible: boolean) => void;
@@ -309,8 +332,16 @@ class Meadow implements MeadowScene {
   private wall = 0;
 
   private raf = 0;
+  private timer = 0;
   private last = -1;
   private paused = false;
+  private focused = typeof document === "undefined" || document.hasFocus();
+  /** performance.now() of the last pointer, key, scroll or touch input. */
+  private lastInput = performance.now();
+  /** The page kind changed: set the paced pixel ratio before the next frame is drawn. */
+  private pixelRatioDirty = false;
+  /** The pace the auto-quality samples were taken at (ms between frames, 0 = full rate). */
+  private samplingPace = 0;
   private disposed = false;
   private ready = false;
   private lost = false;
@@ -318,6 +349,8 @@ class Meadow implements MeadowScene {
   private firstDone = false;
   private sampling: number[] = [];
   private steps = 0;
+  /** The frame count when the current tier was built (its first frames are not judged). */
+  private tierFrame = 0;
   private readonly debug: Debug | null = null;
   private readonly cleanups: Array<() => void> = [];
 
@@ -329,17 +362,17 @@ class Meadow implements MeadowScene {
     this.onFirstFrame = options.onFirstFrame;
     this.requested = options.quality;
     this.mode = options.mode;
-    this.framing = { ...FRAMINGS[options.mode] };
+    this.framing = options.reducedMotion ? stillFraming(options.mode) : { ...FRAMINGS[options.mode] };
     this.blender = new PaletteBlender(options.phase);
     this.tier = initialTier(options.quality, {
       coarsePointer: window.matchMedia?.("(pointer: coarse)").matches ?? false,
       cores: navigator.hardwareConcurrency ?? 0,
       memoryGb: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
     });
-    if (this.freezeAt !== undefined) {
-      this.time = this.freezeAt;
-      this.cloudShift = this.freezeAt * CLOUD_DRIFT;
-    }
+    // the clock starts at the posters' moment, so the first live frame (and the reduced-motion
+    // still) shows the same clouds, wind and petals as the poster it fades in over
+    this.time = this.freezeAt ?? STILL_TIME;
+    this.cloudShift = this.time * CLOUD_DRIFT;
 
     this.renderer = new WebGLRenderer({
       canvas: this.canvas,
@@ -453,6 +486,15 @@ class Meadow implements MeadowScene {
         scene: this,
         frameMs: [],
         intervalMs: [],
+        sync: true,
+        draws: 0,
+        pace: () => ({
+          intervalMs: this.paceInterval(),
+          settling: this.settling(),
+          idleSeconds: (performance.now() - this.lastInput) / 1000,
+          focused: this.focused,
+          pixelRatio: this.renderer.getPixelRatio(),
+        }),
         tier: () => this.tier,
         show: (name: string, visible: boolean) => {
           for (const o of this.scene.children) if (o.name === name) o.visible = visible;
@@ -497,14 +539,18 @@ class Meadow implements MeadowScene {
   }
 
   setMode(mode: SceneMode): void {
+    if (mode === this.mode) return;
     this.mode = mode;
-    if (this.reducedMotion) Object.assign(this.framing, FRAMINGS[mode]);
+    this.pixelRatioDirty = true;
+    if (this.reducedMotion) Object.assign(this.framing, stillFraming(mode));
     this.requestFrame();
   }
 
   setJourney(progress: number): void {
+    // reduced motion: the camera does not follow the scroll (scroll-linked movement is exactly
+    // what that setting asks to stop); the still stays the poster's
+    if (this.reducedMotion) return;
     this.journeyTarget = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
-    if (this.reducedMotion) this.journey = this.journeyTarget;
     this.requestFrame();
   }
 
@@ -516,6 +562,7 @@ class Meadow implements MeadowScene {
     }
     this.pointerTarget = [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))];
     this.pointerMovedAt = this.wall;
+    this.wake();
   }
 
   setPaused(paused: boolean): void {
@@ -529,13 +576,36 @@ class Meadow implements MeadowScene {
     }
   }
 
+  wake(): void {
+    // the next frame (at most one idle frame away) picks up the active pace
+    this.lastInput = performance.now();
+  }
+
+  setFocused(focused: boolean): void {
+    if (focused === this.focused) return;
+    this.focused = focused;
+    if (focused) this.wake();
+  }
+
   resize(width: number, height: number): void {
     this.width = Math.max(1, Math.round(width));
     this.height = Math.max(1, Math.round(height));
-    this.renderer.setPixelRatio(pixelRatioFor(this.tier, window.devicePixelRatio || 1));
-    this.renderer.setSize(this.width, this.height, false);
+    this.applyPixelRatio(true);
     this.updateCamera(0);
     this.requestFrame();
+  }
+
+  /**
+   * The tier's pixel ratio, lowered on pages whose big panels blur the meadow anyway. A resize
+   * always sets the drawing buffer; a change of page kind only when the ratio really changes.
+   */
+  private applyPixelRatio(sizeChanged = false): void {
+    const dpr = window.devicePixelRatio || 1;
+    const ratio = pacedPixelRatio(pixelRatioFor(this.tier, dpr), this.mode, dpr);
+    this.pixelRatioDirty = false;
+    if (!sizeChanged && Math.abs(ratio - this.renderer.getPixelRatio()) < 0.01) return;
+    this.renderer.setPixelRatio(ratio);
+    this.renderer.setSize(this.width, this.height, false);
   }
 
   dispose(): void {
@@ -620,6 +690,7 @@ class Meadow implements MeadowScene {
   private setTier(tier: Tier): void {
     if (tier === this.tier || this.disposed) return;
     this.tier = tier;
+    this.tierFrame = this.frames;
     this.disposeTier();
     this.buildTier();
     this.resize(this.width, this.height);
@@ -678,7 +749,7 @@ class Meadow implements MeadowScene {
   }
 
   private updateCamera(dt: number): void {
-    const target = FRAMINGS[this.mode];
+    const target = this.target();
     const f = this.framing;
     const tau = this.reducedMotion ? 0 : 1.1;
     for (const key of Object.keys(target) as (keyof Framing)[])
@@ -794,21 +865,79 @@ class Meadow implements MeadowScene {
     }
   }
 
-  private requestFrame(): void {
-    if (this.disposed || this.lost || !this.ready || this.raf) return;
+  /** Where the camera is heading for the current page kind. */
+  private target(): Framing {
+    return this.reducedMotion ? stillFraming(this.mode) : FRAMINGS[this.mode];
+  }
+
+  /** The camera or the scroll journey is still gliding: every display frame is drawn. */
+  private settling(): boolean {
+    const t = this.target();
+    const f = this.framing;
+    return (
+      Math.abs(f.horizon - t.horizon) > 0.002 ||
+      Math.abs(f.height - t.height) > 0.004 ||
+      Math.abs(f.yaw - t.yaw) > 0.05 ||
+      Math.abs(f.x - t.x) > 0.004 ||
+      Math.abs(this.journey - this.journeyTarget) > 0.002
+    );
+  }
+
+  /** Milliseconds between drawn frames right now (0 = every display frame); see pace.ts. */
+  private paceInterval(): number {
+    if (this.reducedMotion) return 0;
+    return frameInterval({
+      mode: this.mode,
+      settling: this.settling(),
+      idleSeconds: (performance.now() - this.lastInput) / 1000,
+      focused: this.focused,
+    });
+  }
+
+  /**
+   * Ask for a frame: on the next display frame, or after `delayMs` (a timer for most of a slow
+   * frame's gap, so the page and the compositor can rest, then the display frame after it).
+   * A request without delay replaces a waiting timer.
+   */
+  private requestFrame(delayMs = 0): void {
+    if (this.disposed || this.lost || !this.ready) return;
     if (this.paused && !this.reducedMotion) return;
-    this.raf = requestAnimationFrame(this.frame);
+    if (delayMs <= 0 && this.timer) {
+      window.clearTimeout(this.timer);
+      this.timer = 0;
+    }
+    if (this.raf || this.timer) return;
+    if (delayMs > 0)
+      this.timer = window.setTimeout(() => {
+        this.timer = 0;
+        this.requestFrame();
+      }, delayMs);
+    else this.raf = requestAnimationFrame(this.frame);
   }
 
   private stop(): void {
     if (this.raf) cancelAnimationFrame(this.raf);
+    if (this.timer) window.clearTimeout(this.timer);
     this.raf = 0;
+    this.timer = 0;
+  }
+
+  /** Wait for the next frame of a paced scene: a timer for most of the gap, then a display frame. */
+  private requestPaced(sinceMs: number, intervalMs: number): void {
+    const wait = intervalMs - sinceMs - 12;
+    this.requestFrame(wait > 2 ? wait : 0);
   }
 
   private readonly frame = (now: number): void => {
     this.raf = 0;
     if (this.disposed || this.lost) return;
-    const interval = this.last < 0 ? 16.7 : now - this.last;
+    const since = this.last < 0 ? Number.POSITIVE_INFINITY : now - this.last;
+    const pace = this.paceInterval();
+    if (!frameDue(since, pace)) {
+      this.requestPaced(since, pace);
+      return;
+    }
+    const interval = this.last < 0 ? 16.7 : since;
     this.last = now;
     const dt = Math.min(0.1, interval / 1000);
     this.wall += dt;
@@ -822,12 +951,19 @@ class Meadow implements MeadowScene {
     this.updateCamera(dt);
     this.updatePointer(dt);
     this.updateLife();
+    if (this.pixelRatioDirty) {
+      this.applyPixelRatio();
+      this.updateCamera(0);
+    }
 
     const t0 = this.debug ? performance.now() : 0;
     this.renderer.render(this.scene, this.camera);
     if (this.debug) {
-      const px = new Uint8Array(4);
-      this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, px);
+      this.debug.draws++;
+      if (this.debug.sync) {
+        const px = new Uint8Array(4);
+        this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, px);
+      }
       this.debug.frameMs.push(performance.now() - t0);
       this.debug.intervalMs.push(interval);
       if (this.debug.frameMs.length > 240) this.debug.frameMs.shift();
@@ -840,19 +976,28 @@ class Meadow implements MeadowScene {
     }
     if (this.reducedMotion) return;
 
-    // auto quality: measure ~90 frames after start-up, step down when slow (at most twice)
-    if (this.requested === "auto" && this.steps < 2 && this.frames > 12) {
+    // auto quality: measure ~90 frames after start-up, step down when slow (at most twice).
+    // Frames are judged against the pace they were drawn at; only a pass at the full rate ends
+    // the measuring (a calm page at 30 fps says little about the hero at 60).
+    if (this.requested === "auto" && this.steps < 2 && this.frames - this.tierFrame > AUTO_WARMUP_FRAMES) {
+      if (pace !== this.samplingPace) {
+        this.sampling = [];
+        this.samplingPace = pace;
+      }
       this.sampling.push(interval);
       if (this.sampling.length >= AUTO_SAMPLE_FRAMES) {
-        const lower = shouldStepDown(this.sampling) ? lowerTier(this.tier) : null;
+        const slow = shouldStepDown(this.sampling, pace > 0 ? pace : undefined);
+        const lower = slow ? lowerTier(this.tier) : null;
         this.sampling = [];
         if (lower) {
           this.steps++;
           this.setTier(lower);
-        } else this.steps = 2;
+        } else if (pace === 0) this.steps = 2;
       }
     }
-    this.requestFrame();
+    const next = this.paceInterval();
+    if (next > 0) this.requestPaced(0, next);
+    else this.requestFrame();
   };
 }
 
