@@ -60,21 +60,55 @@ test("projects send a signed-out visitor to sign in, then back", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good to see you");
 });
 
+const EXAMPLES = ["Table ordering", "Site safety checks", "Yoga studio", "Clinic appointments"];
+
+async function deleteCard(page: Page, name: string) {
+  const card = page.getByRole("article", { name });
+  await card.getByRole("button", { name: `More for ${name}` }).click();
+  await page.getByRole("menuitem", { name: "Delete" }).click();
+  await card.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  await expect(card).toBeHidden();
+}
+
+test("a first visit lists one example per scenario, each at another stage", async ({ page }) => {
+  await page.goto("/sign-in?still=1");
+  await signInWithEmail(page);
+  await expect(page.getByRole("article")).toHaveCount(EXAMPLES.length);
+  const stages = [];
+  for (const name of EXAMPLES) {
+    const card = page.getByRole("article", { name });
+    await expect(card.getByText("Example", { exact: true })).toBeVisible();
+    await expect(card.getByRole("figure")).toHaveAccessibleName(`Example preview of ${name}`);
+    stages.push(
+      await card.locator("span", { hasText: /^(Questions|Brief|Research|Plan|Handed off)$/ }).innerText(),
+    );
+  }
+  expect(new Set(stages).size).toBe(EXAMPLES.length);
+});
+
+test("each example opens at its own stage", async ({ page }) => {
+  await page.goto("/sign-in?still=1");
+  await signInWithEmail(page);
+  await page.getByRole("link", { name: "Yoga studio" }).click();
+  await expect(page.getByRole("button", { name: "Approve the Brief" })).toBeVisible();
+  await page.goto("/app?still=1");
+  await page.getByRole("link", { name: "Clinic appointments" }).click();
+  await expect(page.getByRole("heading", { name: "Plan approved and sent to the builder" })).toBeVisible();
+  await expect(page.getByText("Approved the Brief")).toBeVisible();
+});
+
 test("deleting a project asks on the card, then the empty state shows", async ({ page }) => {
   await page.goto("/sign-in?still=1");
   await signInWithEmail(page);
   const card = page.getByRole("article", { name: "Table ordering" });
   await expect(card).toBeVisible();
-  await expect(card.getByText("Example", { exact: true })).toBeVisible();
   await card.getByRole("button", { name: "More for Table ordering" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   const ask = card.getByRole("alertdialog");
   await expect(ask).toContainText("Delete “Table ordering”?");
   await ask.getByRole("button", { name: "Cancel" }).click();
   await expect(ask).toBeHidden();
-  await card.getByRole("button", { name: "More for Table ordering" }).click();
-  await page.getByRole("menuitem", { name: "Delete" }).click();
-  await card.getByRole("alertdialog").getByRole("button", { name: "Delete" }).click();
+  for (const name of EXAMPLES) await deleteCard(page, name);
   await expect(page.getByRole("heading", { name: "No projects yet" })).toBeVisible();
 });
 
@@ -86,7 +120,9 @@ test("New app opens a prompt that starts a project", async ({ page }) => {
   await expect(dialog).toBeVisible();
   await dialog.getByLabel("Describe your new app").fill("Let parents see the school bus on a map");
   await dialog.getByRole("button", { name: /Build my app/ }).click();
-  await expect(page).toHaveURL(/\/app\/p\/new$/);
+  // /app/p/new makes the project and replaces the address with the project's own
+  await expect(page).toHaveURL(/\/app\/p\/p-[a-z0-9]+$/);
+  await expect(page.getByText("Let parents see the school bus on a map").first()).toBeVisible();
 });
 
 test("an unknown address offers two ways back", async ({ page }) => {

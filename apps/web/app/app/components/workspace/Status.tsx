@@ -9,7 +9,10 @@ export function StartingProject() {
     <div className="flex h-dvh flex-col">
       <AppTopBar />
       <main className="grid flex-1 place-items-center p-6">
-        <p className="glass glass-thin rounded-full px-4 py-2 text-[14px] font-[600]" role="status">
+        <p
+          className="glass glass-thin rounded-full px-4 py-2 text-[15px] font-[600] text-pretty"
+          role="status"
+        >
           Starting your project…
         </p>
       </main>
@@ -24,8 +27,10 @@ export function ProjectNotFound() {
       <AppTopBar />
       <main className="grid flex-1 place-items-center p-6">
         <div className="glass glass-strong w-full max-w-md rounded-[22px] p-8 text-center">
-          <h1 className="text-[24px] font-[700] tracking-[-0.025em]">We couldn't find that project</h1>
-          <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-soft)]">
+          <h1 className="text-[28px] font-[700] tracking-[-0.025em] text-balance">
+            We couldn't find that project
+          </h1>
+          <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-soft)] text-pretty">
             In this demo, projects live in this browser only. It may have been deleted, or made in another
             browser.
           </p>

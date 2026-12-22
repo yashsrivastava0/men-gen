@@ -30,7 +30,13 @@
         "id": "book",
         "name": "Book",
         "blocks": [
-          { "kind": "appbar", "title": "Book a visit", "subtitle": "Riverside Clinic", "trailing": "avatar" },
+          {
+            "kind": "appbar",
+            "title": "Book a visit",
+            "subtitle": "Riverside Clinic",
+            "trailing": "avatar",
+            "initials": "LT"
+          },
           { "kind": "chips", "items": ["General", "Children", "Physio", "Dental"], "active": 0 },
           {
             "kind": "hero",

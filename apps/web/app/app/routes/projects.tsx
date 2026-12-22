@@ -58,10 +58,10 @@ export default function Projects() {
       {ready && signedIn && (
         <main className="mx-auto w-full max-w-[1280px] px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
           <header>
-            <h1 className="on-sky text-[clamp(30px,1.6rem+1.4vw,42px)] leading-[1.08] font-[700] tracking-[-0.038em]">
+            <h1 className="on-sky text-[28px] sm:text-[40px] leading-[1.08] font-[700] tracking-[-0.038em] text-balance">
               {firstName ? `Good to see you, ${firstName}` : "Good to see you"}
             </h1>
-            <p className="on-sky mt-2 text-[16px] font-[520]">
+            <p className="on-sky mt-2 text-[17px] font-[520] text-pretty">
               Pick up where you left off, or describe a new app.
             </p>
           </header>

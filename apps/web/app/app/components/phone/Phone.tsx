@@ -71,6 +71,12 @@ export interface PhoneProps {
   label?: string;
   /** Draws without animation (thumbnails and long lists): nothing is measured or animated. */
   still?: boolean;
+  /**
+   * With `reveal`: the parts not shown yet are drawn as faint outlines of their final shape, and
+   * each one turns into the real part in place, so the screen never jumps as it fills in.
+   * Without it, hidden parts take no room (the homepage sketch grows from the top).
+   */
+  placeholders?: boolean;
 }
 
 /*
@@ -95,7 +101,17 @@ const BUTTON = "linear-gradient(90deg, #8d939c, #e9ecef 45%, #b2b8c0)";
  * One unbranded phone, real HTML. Width comes from the parent: give the wrapper a height (the
  * width follows the 9:19.4 shape) or a width.
  */
-export function Phone({ model, screenId, reveal, className, style, children, label, still }: PhoneProps) {
+export function Phone({
+  model,
+  screenId,
+  reveal,
+  className,
+  style,
+  children,
+  label,
+  still,
+  placeholders,
+}: PhoneProps) {
   const screen: PreviewScreen | undefined = model
     ? (model.screens.find((s) => s.id === screenId) ?? model.screens[0])
     : undefined;
@@ -136,7 +152,11 @@ export function Phone({ model, screenId, reveal, className, style, children, lab
           >
             <div className="absolute inset-x-0 top-[12.6cqw] bottom-0 flex flex-col">
               {children ??
-                (screen ? <ScreenBlocks screen={screen} reveal={reveal} still={still} /> : <EmptyScreen />)}
+                (screen ? (
+                  <ScreenBlocks screen={screen} reveal={reveal} still={still} placeholders={placeholders} />
+                ) : (
+                  <EmptyScreen />
+                ))}
             </div>
             <StatusBar />
             <Island />
@@ -263,16 +283,69 @@ function ScreenBlocks({
   screen,
   reveal,
   still,
+  placeholders,
 }: {
   screen: PreviewScreen;
   reveal?: number;
   still?: boolean;
+  placeholders?: boolean;
 }) {
   const limit = reveal ?? screen.blocks.length;
   const tabs = screen.blocks.find((b) => b.kind === "tabs");
   const body = screen.blocks.filter((b) => b.kind !== "tabs");
   const visible = body.slice(0, limit);
   const showTabs = tabs?.kind === "tabs" && limit >= screen.blocks.length ? tabs : null;
+  const ghostTabs = placeholders && tabs?.kind === "tabs" && !showTabs ? tabs : null;
+
+  if (placeholders) {
+    // Every part is laid out from the start, so the screen keeps its final shape: a part not
+    // drawn yet is a faint outline of itself, and turns into the real part in place.
+    const slots = body.map((block, i) => (
+      <Slot key={`${screen.id}-${i}-${block.kind}`} block={block} shown={i < limit} still={still} />
+    ));
+    const bar = (
+      <>
+        {showTabs && <TabBar tabs={showTabs} />}
+        {ghostTabs && <TabBar tabs={ghostTabs} ghost />}
+      </>
+    );
+    if (still) {
+      return (
+        <>
+          <div className={LIST}>{slots}</div>
+          {bar}
+        </>
+      );
+    }
+    return (
+      <>
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={screen.id}
+            className={LIST}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {slots}
+          </motion.div>
+        </AnimatePresence>
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={showTabs ? "tabs" : ghostTabs ? "ghost-tabs" : "none"}
+            className="absolute inset-x-0 bottom-0 z-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {bar}
+          </motion.div>
+        </AnimatePresence>
+      </>
+    );
+  }
 
   if (still) {
     return (
@@ -333,8 +406,206 @@ function ScreenBlocks({
   );
 }
 
-/** The floating glass tab bar of a 2026 app. */
-function TabBar({ tabs }: { tabs: Extract<PreviewBlock, { kind: "tabs" }> }) {
+/**
+ * One part of a screen that fills in: the real part, invisible until it is shown, with its
+ * outline drawn over the same box. The two cross-fade, so nothing around it moves.
+ */
+function Slot({ block, shown, still }: { block: PreviewBlock; shown: boolean; still?: boolean }) {
+  if (still) {
+    return (
+      <div className="relative">
+        <div className={cn(!shown && "invisible")}>
+          <Block block={block} />
+        </div>
+        {!shown && <Ghost block={block} />}
+      </div>
+    );
+  }
+  return (
+    <div className="relative">
+      <motion.div
+        aria-hidden={shown ? undefined : true}
+        initial={false}
+        animate={
+          shown
+            ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+            : { opacity: 0, y: 6, scale: 0.98, filter: "blur(3px)" }
+        }
+        transition={{ type: "spring", stiffness: 240, damping: 28, mass: 0.9 }}
+      >
+        <Block block={block} />
+      </motion.div>
+      <AnimatePresence initial={false}>
+        {!shown && (
+          <motion.div
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }}
+          >
+            <Ghost block={block} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* The outline of a part not drawn yet: the same shape, in two faint greys of the app's paper. */
+const GHOST_FILL = "bg-[#10151f]/[0.045]";
+const GHOST_BAR = "rounded-full bg-[#10151f]/[0.08]";
+const GHOST_TINT = "bg-[color-mix(in_oklab,var(--accent)_10%,transparent)]";
+
+function Ghost({ block }: { block: PreviewBlock }) {
+  const box = "absolute inset-0";
+  switch (block.kind) {
+    case "appbar":
+      return (
+        <div className={cn(box, "flex items-center justify-between gap-[2cqw] pt-[1.2cqw] pb-[0.6cqw]")}>
+          <div className="flex flex-col gap-[1.4cqw]">
+            {block.subtitle && <span className={cn(GHOST_BAR, "h-[2.4cqw] w-[24cqw] opacity-70")} />}
+            <span className={cn(GHOST_BAR, "h-[5.2cqw] w-[42cqw]")} />
+          </div>
+          {block.trailing && block.trailing !== "none" && (
+            <span className={cn(GHOST_FILL, "h-[9.4cqw] w-[9.4cqw] shrink-0 rounded-full")} />
+          )}
+        </div>
+      );
+    case "hero":
+      return (
+        <div
+          className={cn(
+            box,
+            GHOST_TINT,
+            "flex flex-col justify-center gap-[1.8cqw] rounded-[5.4cqw] p-[4.6cqw]",
+          )}
+        >
+          <span className="h-[2.2cqw] w-[18cqw] rounded-full bg-white/70" />
+          <span className="h-[4cqw] w-[46%] rounded-full bg-white/80" />
+          <span className="h-[2.4cqw] w-[38%] rounded-full bg-white/60" />
+        </div>
+      );
+    case "chips":
+      return (
+        <div className={cn(box, "flex gap-[1.8cqw] overflow-hidden")}>
+          {block.items.map((c, i) => (
+            <span
+              key={`${c}-${i}`}
+              className={cn(
+                "h-full shrink-0 rounded-full",
+                i === (block.active ?? 0) ? GHOST_BAR : GHOST_FILL,
+              )}
+              style={{ width: `${Math.min(26, 8 + c.length * 1.7)}cqw` }}
+            />
+          ))}
+        </div>
+      );
+    case "section":
+      return (
+        <div className={cn(box, "flex items-center justify-between pt-[1.4cqw]")}>
+          <span className={cn(GHOST_BAR, "h-[3.4cqw] w-[30cqw]")} />
+          {block.action && <span className={cn(GHOST_BAR, "h-[2.4cqw] w-[14cqw] opacity-70")} />}
+        </div>
+      );
+    case "item":
+      return (
+        <div
+          className={cn(
+            box,
+            GHOST_FILL,
+            "flex items-center gap-[3cqw] rounded-[4.8cqw] p-[2.3cqw] pr-[3.2cqw]",
+          )}
+        >
+          {block.art && (
+            <span className={cn(GHOST_FILL, "h-[13.4cqw] w-[13.4cqw] shrink-0 rounded-[3.6cqw]")} />
+          )}
+          <span className="flex min-w-0 flex-1 flex-col gap-[1.4cqw]">
+            <span className={cn(GHOST_BAR, "h-[3cqw] w-[62%]")} />
+            {block.meta && <span className={cn(GHOST_BAR, "h-[2.3cqw] w-[40%] opacity-70")} />}
+          </span>
+          {(block.price || block.badge || block.qty !== undefined) && (
+            <span className={cn(GHOST_BAR, "h-[3cqw] w-[10cqw] shrink-0")} />
+          )}
+        </div>
+      );
+    case "stat":
+      return (
+        <div className={cn(box, "grid grid-cols-2 gap-[2.2cqw]")}>
+          {block.items.map((s, i) => (
+            <span
+              key={`${s.label}-${i}`}
+              className={cn(
+                GHOST_FILL,
+                "flex flex-col justify-center gap-[1.6cqw] rounded-[4.4cqw] p-[3.2cqw]",
+              )}
+            >
+              <span className={cn(GHOST_BAR, "h-[2.3cqw] w-[60%] opacity-70")} />
+              <span className={cn(GHOST_BAR, "h-[4.4cqw] w-[40%]")} />
+            </span>
+          ))}
+        </div>
+      );
+    case "row":
+      return (
+        <div
+          className={cn(box, "flex items-center justify-between px-[1.2cqw]", block.strong && "pt-[2.4cqw]")}
+        >
+          <span className={cn(GHOST_BAR, block.strong ? "h-[3.2cqw] w-[18cqw]" : "h-[2.6cqw] w-[22cqw]")} />
+          <span className={cn(GHOST_BAR, block.strong ? "h-[3.2cqw] w-[14cqw]" : "h-[2.6cqw] w-[11cqw]")} />
+        </div>
+      );
+    case "progress":
+      return (
+        <div
+          className={cn(
+            box,
+            GHOST_FILL,
+            "flex flex-col justify-center gap-[2.4cqw] rounded-[4.4cqw] p-[3.2cqw]",
+          )}
+        >
+          <span className={cn(GHOST_BAR, "h-[2.6cqw] w-[44%]")} />
+          <span className={cn(GHOST_BAR, "h-[2cqw] w-full opacity-70")} />
+        </div>
+      );
+    case "notice":
+      return <div className={cn(box, GHOST_FILL, "rounded-[3.8cqw]")} />;
+    case "button":
+      return (
+        <div
+          className={cn(
+            "absolute inset-x-0 top-[1.2cqw] bottom-0 rounded-[4.8cqw]",
+            block.tone === "secondary" ? GHOST_FILL : GHOST_TINT,
+          )}
+        />
+      );
+    case "tabs":
+      return null;
+  }
+}
+
+/** The floating glass tab bar of a 2026 app (or its outline, before it is drawn). */
+function TabBar({ tabs, ghost }: { tabs: Extract<PreviewBlock, { kind: "tabs" }>; ghost?: boolean }) {
+  if (ghost) {
+    return (
+      <nav
+        aria-hidden="true"
+        className={cn(
+          GHOST_FILL,
+          "absolute inset-x-[4.4cqw] bottom-[5.6cqw] z-10 flex items-stretch rounded-full p-[1.1cqw]",
+        )}
+      >
+        {tabs.items.map((t, i) => (
+          <span
+            key={`${t.label}-${i}`}
+            className="flex flex-1 flex-col items-center justify-center gap-[0.5cqw] py-[1.5cqw] text-[2.5cqw] leading-none"
+          >
+            <span className={cn(GHOST_BAR, "h-[5cqw] w-[5cqw]")} />
+            <span className={cn(GHOST_BAR, "h-[1.6cqw] w-[8cqw] opacity-70")} />
+          </span>
+        ))}
+      </nav>
+    );
+  }
   return (
     <nav
       aria-hidden="true"
@@ -403,7 +674,11 @@ function Block({ block }: { block: PreviewBlock }) {
                   "linear-gradient(145deg, color-mix(in oklab, var(--accent) 78%, white), var(--accent))",
               }}
             >
-              {(block.initials ?? "JR").slice(0, 2)}
+              {block.initials?.trim() ? (
+                block.initials.trim().slice(0, 2).toUpperCase()
+              ) : (
+                <User className="h-[4.6cqw] w-[4.6cqw]" strokeWidth={2.2} />
+              )}
             </span>
           )}
           {block.trailing === "bell" && (

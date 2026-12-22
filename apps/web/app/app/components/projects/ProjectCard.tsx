@@ -4,8 +4,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Phone } from "~/components/phone/Phone";
+import { ui } from "~/components/workspace/bits";
 import { HOME_SCENARIO, scenarioById } from "~/demo";
 import type { DemoProject } from "~/demo/projects";
+import { cn } from "~/lib/cn";
 import { cardPreview, timeAgo, waitsForApproval } from "./format";
 import { StageChip } from "./StageChip";
 
@@ -50,7 +52,10 @@ export function ProjectCard({
   return (
     <article
       aria-labelledby={titleId}
-      className="glass glass-strong group relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-glass)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-glide)] hover:-translate-y-1 has-[a:focus-visible]:-translate-y-1"
+      className={cn(
+        ui.sheet,
+        "group relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-glass)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-glide)] hover:-translate-y-1 has-[a:focus-visible]:-translate-y-1",
+      )}
     >
       {/* the app, as far as it is drawn */}
       <div
@@ -65,6 +70,7 @@ export function ProjectCard({
             screenId={screenId}
             reveal={reveal}
             still
+            placeholders
             label={`Example preview of ${project.title}`}
           />
         </div>
@@ -75,8 +81,8 @@ export function ProjectCard({
         )}
       </div>
 
-      <div className="flex flex-1 flex-col bg-[var(--glass-strong)] px-4 pt-3.5 pb-4">
-        <h2 id={titleId} className="truncate text-[16.5px] leading-snug font-[650] tracking-[-0.02em]">
+      <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4">
+        <h2 id={titleId} className="truncate text-[17px] leading-snug font-[650] tracking-[-0.02em]">
           <Link
             to={href}
             viewTransition
@@ -85,20 +91,18 @@ export function ProjectCard({
             {project.title}
           </Link>
         </h2>
-        <p className="mt-1 line-clamp-2 min-h-[2.9em] text-[14px] leading-[1.45] break-words text-[var(--ink-soft)]">
+        {updated && (
+          <p className="mt-0.5 text-[13px] text-[var(--ink-faint)] text-pretty">
+            Updated <time dateTime={project.updatedAt}>{updated}</time>
+          </p>
+        )}
+        <p className="mt-2 line-clamp-2 min-h-[2.9em] text-[15px] leading-[1.45] break-words text-[var(--ink-soft)]">
           {project.idea}
         </p>
         <div className="mt-auto flex items-center gap-2 pt-3.5">
           <StageChip stage={project.stage} />
           {waitsForApproval(project) && (
-            <span className="min-w-0 truncate text-[12.5px] font-[620] text-[var(--ink)]">
-              Needs approval
-            </span>
-          )}
-          {updated && (
-            <span className="ml-auto shrink-0 text-[12.5px] text-[var(--ink-soft)]">
-              <time dateTime={project.updatedAt}>{updated}</time>
-            </span>
+            <span className="min-w-0 truncate text-[13px] font-[620] text-[var(--ink)]">Needs approval</span>
           )}
         </div>
       </div>
@@ -113,7 +117,7 @@ export function ProjectCard({
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="end" className="z-50">
-            <Menu.Popup className="glass glass-strong min-w-44 origin-[var(--transform-origin)] rounded-2xl p-1.5 text-[14px] font-[540] transition-[transform,opacity] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+            <Menu.Popup className="glass glass-strong min-w-44 origin-[var(--transform-origin)] rounded-2xl p-1.5 text-[15px] font-[540] transition-[transform,opacity] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
               <Menu.Item className={MENU_ITEM} onClick={() => navigate(href, { viewTransition: true })}>
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2} /> Open
               </Menu.Item>
@@ -140,10 +144,13 @@ export function ProjectCard({
             }}
             className="absolute inset-0 z-30 flex flex-col items-center justify-center rounded-[inherit] p-6 text-center backdrop-blur-xl [background:linear-gradient(var(--glass-strong),var(--glass-strong)),linear-gradient(var(--glass-strong),var(--glass-strong))]"
           >
-            <p id={askId} className="max-w-full text-[17px] leading-snug font-[660] tracking-[-0.02em]">
+            <p
+              id={askId}
+              className="max-w-full text-[17px] leading-snug font-[660] tracking-[-0.02em] text-pretty"
+            >
               Delete <span className="break-words">“{project.title}”</span>?
             </p>
-            <p className="mt-1.5 text-[14px] leading-[1.45] text-[var(--ink-soft)]">
+            <p className="mt-1.5 text-[15px] leading-[1.45] text-[var(--ink-soft)] text-pretty">
               It is removed from this browser. You can't undo this.
             </p>
             <div className="mt-5 flex gap-2.5">
@@ -151,14 +158,14 @@ export function ProjectCard({
                 ref={cancelRef}
                 type="button"
                 onClick={cancel}
-                className="h-10 rounded-full px-4 text-[14.5px] font-[600] text-[var(--ink)] transition-colors hover:bg-[var(--field)]"
+                className="h-10 rounded-full px-4 text-[15px] font-[600] text-[var(--ink)] transition-colors hover:bg-[var(--field)]"
               >
                 Cancel
               </button>
               <button
                 type="button"
                 onClick={() => onDelete(project.id)}
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--field)] px-4 text-[14.5px] font-[640] text-[var(--ink)] shadow-[0_6px_16px_-10px_var(--glass-shade)] transition-colors hover:bg-[var(--glass-tint)]"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--field)] px-4 text-[15px] font-[640] text-[var(--ink)] shadow-[0_6px_16px_-10px_var(--glass-shade)] transition-colors hover:bg-[var(--glass-tint)]"
               >
                 <Trash2 className="h-4 w-4" strokeWidth={2.1} aria-hidden="true" />
                 Delete

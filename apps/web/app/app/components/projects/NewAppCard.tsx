@@ -16,7 +16,7 @@ export function NewAppCard({ onOpen, className }: { onOpen: () => void; classNam
         <Plus className="h-6 w-6" strokeWidth={2.4} aria-hidden="true" />
       </span>
       <span className="self-end text-[17px] font-[660] tracking-[-0.02em] sm:mt-1 sm:self-auto">New app</span>
-      <span className="self-start text-[14px] leading-[1.45] text-[var(--ink-soft)] sm:max-w-[26ch] sm:self-auto">
+      <span className="self-start text-[15px] leading-[1.45] text-[var(--ink-soft)] sm:max-w-[26ch] sm:self-auto">
         Describe it in plain words. We'll ask a few questions, then write the plan.
       </span>
     </button>
@@ -33,10 +33,10 @@ export function EmptyProjects({ onNew }: { onNew: () => void }) {
       <span className="glass glass-thin grid h-14 w-14 place-items-center rounded-full">
         <Sprout className="h-6 w-6" strokeWidth={1.9} aria-hidden="true" />
       </span>
-      <h2 id="empty-title" className="mt-5 text-[22px] font-[680] tracking-[-0.025em]">
+      <h2 id="empty-title" className="mt-5 text-[22px] font-[680] tracking-[-0.025em] text-balance">
         No projects yet
       </h2>
-      <p className="mt-2 max-w-[36ch] text-[15px] leading-[1.5] text-[var(--ink-soft)]">
+      <p className="mt-2 max-w-[36ch] text-[15px] leading-[1.5] text-[var(--ink-soft)] text-pretty">
         Describe an app and it shows up here, with the step it has reached.
       </p>
       <button

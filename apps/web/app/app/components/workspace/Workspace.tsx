@@ -2,7 +2,14 @@ import { ChevronLeft, MessageSquare, Smartphone } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { AppTopBar } from "~/components/nav/AppTopBar";
-import { type DemoNote, type DemoProject, type Stage, useProjects } from "~/demo/projects";
+import {
+  type DemoNote,
+  type DemoProject,
+  STAGE_LABEL,
+  STAGES,
+  type Stage,
+  useProjects,
+} from "~/demo/projects";
 import { buildThread } from "~/demo/thread";
 import type { Scenario } from "~/demo/types";
 import {
@@ -20,7 +27,7 @@ import {
 import { cn } from "~/lib/cn";
 import { PREVIEW_SIDE } from "~/lib/layout";
 import { BriefView } from "./BriefView";
-import { DocSkeleton } from "./bits";
+import { DocSkeleton, ui } from "./bits";
 import { ChatThread, type ThreadActions, type View } from "./ChatThread";
 import { Composer } from "./Composer";
 import { PhoneStage } from "./PhoneStage";
@@ -260,7 +267,12 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
 
   const rightView =
     view === "preview" ? (
-      <PhoneStage scenario={scenario} preview={preview} growing={at === 0} />
+      <PhoneStage
+        scenario={scenario}
+        preview={preview}
+        growing={at === 0}
+        fresh={at === 0 && answeredGroups(groups, answers) === 0}
+      />
     ) : view === "brief" ? (
       pending?.kind === "brief" ? (
         <DocSkeleton label={pending.label ?? "Writing your Brief…"} />
@@ -301,8 +313,12 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
         </Link>
         <div className="min-w-0 leading-tight">
           <h1 className="truncate text-[15px] font-[660] tracking-[-0.015em]">{project.title}</h1>
-          <p className="hidden truncate text-[12px] text-[var(--glass-text)]/65 sm:block">
+          <p className="hidden truncate text-[13px] text-[var(--glass-text)]/65 md:block">
             {scenario.preview.appName} · example project
+          </p>
+          {/* below md the five steps do not fit: the current one sits under the title */}
+          <p className="truncate text-[13px] text-[var(--glass-text)]/70 md:hidden">
+            Step <span className="tabular">{at + 1}</span> of {STAGES.length} · {STAGE_LABEL[stage]}
           </p>
         </div>
         <Stepper stage={stage} className="mx-auto shrink-0" />
@@ -319,14 +335,15 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
         <section
           aria-label="Conversation"
           className={cn(
-            "glass glass-strong flex min-h-0 flex-col overflow-hidden rounded-[22px]",
+            ui.sheet,
+            "flex min-h-0 flex-col overflow-hidden rounded-[22px]",
             !left && "md:order-2",
             pane !== "chat" && "max-md:hidden",
           )}
         >
           <div
             ref={scrollRef}
-            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-5 pb-6 sm:px-5"
+            className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-5 pb-6 [mask-image:linear-gradient(to_bottom,transparent,black_18px,black_calc(100%-18px),transparent)] sm:px-5"
           >
             <ChatThread
               entries={entries}
@@ -356,6 +373,8 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
           view={view}
           available={available}
           onView={setView}
+          // a document being written is a placeholder; the finished one arrives in its place
+          contentKey={(view === "brief" || view === "plan") && pending?.kind === view ? "writing" : "ready"}
           className={cn(pane !== "preview" && "max-md:hidden")}
         >
           {rightView}
@@ -366,7 +385,7 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
         aria-label="Show"
         className="flex justify-center px-3 pb-[max(10px,env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className="glass flex gap-1 rounded-full p-1">
+        <div className={cn(ui.sheet, "flex gap-1 rounded-full p-1")}>
           {(
             [
               ["chat", "Chat", MessageSquare],
@@ -379,10 +398,10 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
               aria-pressed={pane === p}
               onClick={() => showPane(p)}
               className={cn(
-                "relative inline-flex h-10 items-center gap-2 rounded-full px-5 text-[14px] font-[620] transition-colors",
+                "relative inline-flex h-10 items-center gap-2 rounded-full px-5 text-[15px] font-[620] transition-colors",
                 pane === p
-                  ? "bg-[var(--glass-strong)] text-[var(--ink)] shadow-sm"
-                  : "text-[var(--glass-text)]/80",
+                  ? "bg-white text-[var(--color-navy)] shadow-[0_1px_2px_rgb(10_25_50/0.12),0_4px_12px_-6px_var(--glass-shade)] [html[data-phase=night]_&]:bg-white/16 [html[data-phase=night]_&]:text-[var(--ink)]"
+                  : "text-[var(--glass-text)]/80 hover:text-[var(--glass-text)]",
               )}
             >
               <Icon className="h-4 w-4" strokeWidth={2} />

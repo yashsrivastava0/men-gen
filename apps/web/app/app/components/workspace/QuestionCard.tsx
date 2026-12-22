@@ -1,4 +1,4 @@
-import { ArrowRight, Check, CircleHelp, PencilLine, ThumbsUp, WandSparkles } from "lucide-react";
+import { ArrowRight, Check, CircleHelp, FastForward, PencilLine, ThumbsUp } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useId, useRef, useState } from "react";
 import type { Answer } from "~/demo/projects";
@@ -78,14 +78,18 @@ export function QuestionCard({
 
   return (
     <section aria-label={`Questions: ${group.title}`} className={cn(ui.card, "overflow-hidden")}>
-      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-[var(--hairline)] px-4 py-3 sm:px-5">
-        <h3 className="text-[15px] font-[680] tracking-[-0.015em]">{group.title}</h3>
-        <p className="tabular ml-auto text-[12.5px] font-[560] text-[var(--ink-faint)]">
+      <header className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 border-b border-[var(--hairline)] px-4 py-3 sm:px-5">
+        <h3 className="text-[15px] font-[680] tracking-[-0.015em] text-balance">{group.title}</h3>
+        <p className="tabular text-[13px] font-[560] text-[var(--ink-faint)]">
           {last
             ? "Last question"
-            : `Group ${group.index + 1} of ${groupCount} · ${
-                first === lastQ ? `question ${first}` : `questions ${first} to ${lastQ}`
-              } of ${questionCount}`}
+            : first === lastQ
+              ? `Question ${first} of ${questionCount}`
+              : `Questions ${first}–${lastQ} of ${questionCount}`}
+          <span className="sr-only">
+            {" "}
+            (group {group.index + 1} of {groupCount})
+          </span>
         </p>
       </header>
 
@@ -103,7 +107,7 @@ export function QuestionCard({
 
       <footer className="flex flex-col gap-3 border-t border-[var(--hairline)] px-4 py-4 sm:px-5">
         {blank.length > 0 && blank.length < group.questions.length && (
-          <p className="text-[12.5px] text-[var(--ink-faint)]">
+          <p className="text-[13px] text-[var(--ink-faint)] text-pretty">
             Left blank ({blank.length === 1 ? `question ${blank[0]}` : `questions ${blank.join(", ")}`}): I'll
             decide {blank.length === 1 ? "it" : "them"} for you.
           </p>
@@ -118,7 +122,7 @@ export function QuestionCard({
               className="flex flex-col gap-3"
               role="alert"
             >
-              <p className="text-[14px] leading-snug">
+              <p className="text-[15px] leading-snug text-pretty">
                 I'll choose the recommended answer for every question left and list each one under "We
                 assumed" in the Brief. Go ahead?
               </p>
@@ -148,7 +152,7 @@ export function QuestionCard({
             >
               {!last && (
                 <button type="button" className={ui.link} onClick={() => setConfirmRest(true)}>
-                  <WandSparkles className="h-4 w-4" strokeWidth={1.9} /> Decide the rest for me
+                  <FastForward className="h-4 w-4" strokeWidth={2} /> Decide the rest for me
                 </button>
               )}
               <button type="button" className={cn(ui.coral, "ml-auto pr-2")} onClick={send}>
@@ -203,11 +207,18 @@ function QuestionItem({
           {n}
         </span>
         <div className="min-w-0 flex-1">
-          <p id={promptId} className="text-[15.5px] leading-snug font-[640] tracking-[-0.012em]">
+          <p id={promptId} className="text-[15px] leading-snug font-[640] tracking-[-0.012em] text-pretty">
             {q.prompt}
           </p>
-          <p className="mt-0.5 text-[12.5px] text-[var(--ink-faint)]">
+          <p className="mt-0.5 flex flex-wrap items-center gap-x-1.5 text-[13px] text-[var(--ink-faint)] text-pretty">
             {many ? "Pick any that apply" : "Pick one"}
+            {many && q.options.some((o) => o.recommended) && (
+              <span className="inline-flex items-center gap-1" aria-hidden="true">
+                <span>·</span>
+                <ThumbsUp className="h-3 w-3 text-sky" strokeWidth={2.4} />
+                recommended
+              </span>
+            )}
           </p>
           <button
             type="button"
@@ -231,7 +242,7 @@ function QuestionItem({
                 transition={{ duration: 0.25 }}
                 className="overflow-hidden"
               >
-                <span className="mt-2 block rounded-xl bg-sky/12 px-3 py-2 text-[13.5px] leading-snug text-[var(--ink)]">
+                <span className="mt-2 block rounded-xl bg-sky/12 px-3 py-2 text-[13px] leading-snug text-[var(--ink)]">
                   {q.why}
                 </span>
               </motion.p>
@@ -256,7 +267,7 @@ function QuestionItem({
                   aria-pressed={on}
                   onClick={() => pick(o.id)}
                   className={cn(
-                    "inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 py-2 text-left text-[14px] font-[560] transition-[background-color,border-color,box-shadow] duration-200",
+                    "inline-flex min-h-10 items-center gap-2 rounded-full border px-3.5 py-2 text-left text-[15px] font-[560] transition-[background-color,border-color,box-shadow] duration-200",
                     on
                       ? "border-[var(--ink)] bg-[var(--glass-strong)] shadow-[0_0_0_1px_var(--ink)]"
                       : "border-[var(--hairline)] bg-[var(--field)] hover:border-[var(--ink-faint)]",
@@ -314,21 +325,18 @@ function QuestionItem({
                     {on && <span className="h-2.5 w-2.5 rounded-full bg-[var(--ink)]" />}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[14.5px] leading-snug font-[580]">{o.label}</span>
-                    {o.hint && <span className="block text-[12.5px] text-[var(--ink-faint)]">{o.hint}</span>}
-                    {o.recommended && (
-                      <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-[620] text-[var(--ink-soft)] sm:hidden">
-                        <ThumbsUp className="h-3 w-3 text-sky" strokeWidth={2.4} aria-hidden="true" />
-                        Recommended
+                    <span className="block text-[15px] leading-snug font-[580] [text-wrap:pretty]">
+                      {o.label}
+                    </span>
+                    {(o.recommended || o.hint) && (
+                      <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+                        {o.recommended && <Recommended />}
+                        {o.hint && (
+                          <span className="text-[13px] leading-snug text-[var(--ink-faint)]">{o.hint}</span>
+                        )}
                       </span>
                     )}
                   </span>
-                  {o.recommended && (
-                    <span className="hidden shrink-0 items-center gap-1 rounded-full bg-sky/14 px-2 py-0.5 text-[11.5px] font-[640] text-[var(--ink)] sm:inline-flex">
-                      <ThumbsUp className="h-3 w-3 text-sky" strokeWidth={2.4} aria-hidden="true" />
-                      Recommended
-                    </span>
-                  )}
                 </button>
               );
             })}
@@ -344,7 +352,7 @@ function QuestionItem({
             placeholder="Your own answer"
             aria-label={`Your own answer to: ${q.prompt}`}
             maxLength={200}
-            className="mt-2 h-11 w-full rounded-2xl border border-[var(--ink-faint)] bg-[var(--glass-strong)] px-3.5 text-[14.5px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)]"
+            className="mt-2 h-11 w-full rounded-2xl border border-[var(--ink-faint)] bg-[var(--glass-strong)] px-3.5 text-[15px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-faint)] focus:border-[var(--ink)]"
           />
         )}
       </fieldset>
@@ -394,5 +402,15 @@ function QuestionItem({
         )}
       </div>
     </div>
+  );
+}
+
+/** The small marker under a recommended answer (never beside it, so a long label never cramps). */
+function Recommended() {
+  return (
+    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky/14 px-2 py-0.5 text-[12px] leading-[1.35] font-[640] text-[var(--ink)]">
+      <ThumbsUp className="h-3 w-3 text-sky" strokeWidth={2.4} aria-hidden="true" />
+      Recommended
+    </span>
   );
 }

@@ -36,10 +36,10 @@ export function GateCard({
           <FileCheck2 className="h-5 w-5" strokeWidth={1.9} />
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className="text-[15.5px] font-[680] tracking-[-0.015em]">
+          <h3 className="text-[15px] font-[680] tracking-[-0.015em] text-balance">
             {brief ? "Your Brief is ready to approve" : "Your plan is ready to approve"}
           </h3>
-          <p className="mt-1 text-[13.5px] leading-snug text-[var(--ink-soft)]">
+          <p className="mt-1 text-[13px] leading-snug text-[var(--ink-soft)] text-pretty">
             {brief
               ? "Approving locks this version. Research starts next; nothing is built yet."
               : "Approving sends exactly this version to the builder as APP_SPEC.md."}
@@ -57,18 +57,29 @@ export function GateCard({
         </div>
       </div>
       {brief && assumed ? (
-        <p className="mt-3 flex items-start gap-2 rounded-xl bg-warn/14 px-3 py-2 text-[13px] leading-snug">
+        <p
+          className={cn(
+            ui.attention,
+            "mt-3 flex items-start gap-2 rounded-xl px-3 py-2 text-[13px] leading-snug",
+          )}
+        >
           <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-warn" />
           {assumed === 1 ? "1 answer was" : `${assumed} answers were`} decided for you. They are listed under
           "We assumed" in the Brief; check them before you approve.
         </p>
       ) : null}
+      {/* side by side when they fit, else stacked at full width: never a ragged pair */}
       <div className="mt-4 flex flex-wrap items-center gap-2">
-        <button type="button" className={ui.coral} onClick={onApprove} disabled={!hash}>
+        <button
+          type="button"
+          className={cn(ui.coral, "min-w-fit flex-1")}
+          onClick={onApprove}
+          disabled={!hash}
+        >
           <Check className="h-[18px] w-[18px]" strokeWidth={2.4} />
           {brief ? "Approve the Brief" : "Approve the plan"}
         </button>
-        <button type="button" className={ui.ghost} onClick={onChange}>
+        <button type="button" className={cn(ui.ghost, "h-11 min-w-fit flex-1")} onClick={onChange}>
           <PencilLine className="h-4 w-4" strokeWidth={2} /> Change something
         </button>
       </div>
@@ -84,7 +95,7 @@ export function ApprovedBubble({ what, approval }: { what: "brief" | "plan"; app
         <CircleCheckBig className="h-4 w-4" strokeWidth={2.2} />
         {what === "brief" ? "Approved the Brief" : "Approved the plan"}
       </p>
-      <p className="tabular text-[12.5px] opacity-80">
+      <p className="tabular text-[13px] opacity-80">
         Version {approval.version} · <code className="font-mono">{approval.hash}</code>
       </p>
     </div>
@@ -106,18 +117,17 @@ export function ResearchLiveCard({
   const latest = progress.shown.at(-1)?.event;
   return (
     <section aria-label="Research in progress" className={cn(ui.card, "p-4")}>
-      <div className="flex items-center gap-2 text-[14px] font-[640]">
-        <span className="relative grid h-6 w-6 place-items-center">
-          <span className="absolute inset-0 animate-ping rounded-full bg-sky/30" />
-          <Search className="relative h-4 w-4" strokeWidth={2.2} />
+      <div className="flex items-center gap-2 text-[15px] font-[640]">
+        <span className="grid h-6 w-6 place-items-center rounded-full bg-sky/14">
+          <Search className="h-3.5 w-3.5" strokeWidth={2.4} />
         </span>
         Researching
-        <span className="tabular ml-auto text-[12.5px] font-[560] text-[var(--ink-faint)]">
+        <span className="tabular ml-auto text-[13px] font-[560] text-[var(--ink-faint)]">
           {formatClock(elapsed)} of about {formatClock(progress.duration)}
         </span>
       </div>
       <p
-        className="mt-2 line-clamp-2 min-h-[2.6em] text-[13.5px] leading-snug text-[var(--ink-soft)]"
+        className="mt-2 line-clamp-2 min-h-[2.6em] text-[13px] leading-snug text-[var(--ink-soft)]"
         aria-live="polite"
       >
         {latest?.text}
@@ -166,7 +176,7 @@ export function ResearchDoneCard({
 
   if (!active) {
     return (
-      <p className="text-[15px] leading-relaxed">
+      <p className="text-[15px] leading-relaxed text-pretty">
         {summary}{" "}
         <button type="button" onClick={onOpen} className="font-[600] underline underline-offset-4">
           See what we found
@@ -177,7 +187,7 @@ export function ResearchDoneCard({
 
   return (
     <section aria-label="Research done" className={cn(ui.card, "p-4 sm:p-5")}>
-      <p className="text-[15px] leading-snug font-[620]">{summary}</p>
+      <p className="text-[15px] leading-snug font-[620] text-pretty">{summary}</p>
       <button type="button" onClick={onOpen} className={cn(ui.link, "mt-1")}>
         See what we found
       </button>
@@ -212,12 +222,12 @@ function ConfirmItem({
 }) {
   const options = event.choices?.length ? event.choices : [...DEFAULT_CHOICES];
   return (
-    <fieldset className="mt-3 rounded-xl bg-warn/12 p-3">
+    <fieldset className={cn(ui.attention, "mt-3 rounded-xl p-3")}>
       <legend className="sr-only">Please confirm</legend>
-      <p className="flex items-start gap-2 text-[13.5px] leading-snug">
+      <p className="flex items-start gap-2 text-[13px] leading-snug text-pretty">
         <Chip tone="assumed">Please confirm</Chip>
       </p>
-      <p className="mt-1.5 text-[14px] leading-snug">{event.text}</p>
+      <p className="mt-1.5 text-[15px] leading-snug text-pretty">{event.text}</p>
       <div className="mt-2.5 flex flex-wrap gap-2">
         {options.map((c) => (
           <button
@@ -226,7 +236,7 @@ function ConfirmItem({
             aria-pressed={chosen === c}
             onClick={() => onChoose(c)}
             className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13.5px] font-[600] transition-colors",
+              "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-[600] transition-colors",
               chosen === c
                 ? "border-[var(--ink)] bg-[var(--glass-strong)] shadow-[0_0_0_1px_var(--ink)]"
                 : "border-[var(--hairline)] bg-[var(--field)] hover:border-[var(--ink-faint)]",
@@ -253,7 +263,7 @@ export function HandoffCard({
 }) {
   return (
     <section aria-label="Handed off" className={cn(ui.card, "p-4 sm:p-5")}>
-      <p className="flex items-center gap-2 text-[15.5px] font-[680] tracking-[-0.015em]">
+      <p className="flex items-center gap-2 text-[15px] font-[680] tracking-[-0.015em] text-pretty">
         <CircleCheckBig className="h-5 w-5 text-ok" strokeWidth={2.2} />
         Plan approved and sent to the builder
       </p>
@@ -266,11 +276,11 @@ export function HandoffCard({
           <FileText className="h-5 w-5" strokeWidth={1.9} />
         </span>
         <span className="min-w-0">
-          <span className="block font-mono text-[14px] font-[600]">APP_SPEC.md</span>
+          <span className="block font-mono text-[15px] font-[600]">APP_SPEC.md</span>
           <VersionHash version={version} hash={hash} />
         </span>
       </button>
-      <p className="mt-3 text-[13.5px] leading-snug text-[var(--ink-soft)]">
+      <p className="mt-3 text-[13px] leading-snug text-[var(--ink-soft)] text-pretty">
         The builder works from this exact version. Your projects list shows it as handed off.{" "}
         <Link to="/app" className="font-[600] text-[var(--ink)] underline underline-offset-4">
           Back to your projects

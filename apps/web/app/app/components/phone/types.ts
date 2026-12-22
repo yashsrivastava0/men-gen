@@ -65,7 +65,7 @@ export type PreviewBlock =
       title: string;
       subtitle?: string;
       trailing?: "avatar" | "bell" | "bag" | "none";
-      /** Letters in the avatar (default "JR"). */
+      /** Up to two letters in the avatar; without them the avatar shows a plain person glyph. */
       initials?: string;
     }
   | { kind: "hero"; eyebrow?: string; title: string; body?: string; art?: ArtKey }

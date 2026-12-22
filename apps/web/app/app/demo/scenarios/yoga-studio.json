@@ -34,7 +34,8 @@
             "kind": "appbar",
             "title": "Classes",
             "subtitle": "Still Water Yoga · Today",
-            "trailing": "avatar"
+            "trailing": "avatar",
+            "initials": "AK"
           },
           { "kind": "chips", "items": ["Today", "Tomorrow", "Fri", "Sat"], "active": 0 },
           {
@@ -83,7 +84,13 @@
         "id": "passes",
         "name": "Passes",
         "blocks": [
-          { "kind": "appbar", "title": "Your passes", "subtitle": "Still Water Yoga", "trailing": "avatar" },
+          {
+            "kind": "appbar",
+            "title": "Your passes",
+            "subtitle": "Still Water Yoga",
+            "trailing": "avatar",
+            "initials": "AK"
+          },
           {
             "kind": "stat",
             "items": [
