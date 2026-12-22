@@ -47,6 +47,25 @@ The scale audit measured 13 to 99 seconds per offline run. To test the Research 
 | DSG-02 | Directions shipped / marked chosen | 1 / 0 | 3 / 0 | 3 / 0 | 3 / 0 | 1 / 1 |
 | DSG-04 | Theme file, tokens | 17,838 | 53,528 | 53,491 | 53,711 | under 3,000 |
 
+### Values on 2026-12-23, branch `feat/spec-improve` (fresh offline packs, same inputs and Research runs)
+
+| Id | Yoga | Marketplace | Freight | Synthetic (60) |
+| --- | --- | --- | --- | --- |
+| RES-01 typed data survives | yes | yes | yes | |
+| RES-02 plan lines that reach Spec | 63 | 63 | 64 (was 0) | |
+| SPC-01 lists returning one object | 5 / 0 | 10 / 0 | 22 / 0 | 22 / 0 |
+| SPC-03 create and update with a server-owned field | 5 / 2 | 18 / 0 | 42 / 1 | 22 / 0 |
+| SPC-06 public operations | 4 | 8 | 8 | 7 |
+| SPC-07 apps / with a sign-in screen | 1 / 1 | 4 / 4 | 5 / 5 | 1 / 0 |
+| SPC-08 real written / waiting | 11 / 2 | 27 / 1 | 32 / 32 | |
+| SPC-08 template written / waiting | 0 / 0 | 0 / 0 | 16 / 52 | |
+| PCK-01 personas, stories, flows with a heading | all (4, 4, 4) | all (9, 8, 7) | all (15, 15, 44) | all (6, 1, 4) |
+| PCK-04 Expo or React Native named | yes | yes | yes | yes |
+| DSG-02 directions in the graph / chosen (the pack ships the chosen one only) | 1 / 1 | 3 / 1 | 3 / 1 | 3 / 1 |
+| DSG-04 theme file, tokens | 2,744 | 2,758 | 2,766 | 2,789 |
+
+Read with care: the SPC-03 residue is times the user picks (`starts_at`, `ends_at`, `occurred_at`), which the script's `.*_at` pattern counts; the waiting real screens are the person's own deferrals and Compass's `extended` screens no core journey needs; freight's journeys fall from 71 to 44 because the six journeys of the features the person put in version two (maintenance, workshop, compliance, branch performance, fleet) and their variants wait with them. SPC-04 and SPC-09 are unchanged (not in this work); the synthetic graph has no sign-in screen because it skips Compass and the intake.
+
 The packs are mock runs, so these rows show what plain code does. SPC-09 can improve with a live model. The rest cannot, except SPC-03 and SPC-04 through new fields.
 
 ## 3. Traps found while measuring
@@ -143,7 +162,7 @@ for run in sorted(p for p in PACKS.iterdir() if (p / "graph.json").exists()):
     row("SPC-03 create and update operations / with a server-owned field", f"{len(writes)} / {unsafe}")
     row("SPC-04 access rows with a record scope", sum("scope" in a for e in g["entities"] for a in e["access"]))
     row("SPC-06 public operations (sign-in needs at least one)", len(load(pack / "contract/auth-matrix.json")["public_operations"]))
-    signin = {s["app_id"] for s in screens if re.search(r"(?i)\bsign.?in\b", s["name"])}
+    signin = {a for s in screens if re.search(r"(?i)\bsign.?in\b", s["name"]) for a in (s.get("app_ids") or [s["app_id"]])}
     row("SPC-07 apps / with a sign-in screen", f"{len(g['apps'])} / {len(signin)}")
     if (COMPASS / f"{source}.json").exists():
         kept, approved = {s["id"] for s in screens}, load(COMPASS / f"{source}.json")["brief"]["screens"]
@@ -151,7 +170,7 @@ for run in sorted(p for p in PACKS.iterdir() if (p / "graph.json").exists()):
         row("SPC-08 real screens written / waiting", f"{sum(s['id'] in kept for s in real)} / {sum(s['id'] not in kept for s in real)}")
         row("SPC-08 template screens written / waiting", f"{sum(s['id'] in kept for s in padding)} / {sum(s['id'] not in kept for s in padding)}")
     called = json.dumps([s["actions"] for s in screens])
-    moves = [o["id"] for o in ops if o["kind"] != "crud"]
+    moves = [o["id"] for o in ops if o["kind"] == "custom"]  # lifecycle moves; `standard` operations are sign-in and the like
     row("SPC-09 status operations / called by a screen", f"{len(moves)} / {sum(i in called for i in moves)}")
     for key in ("personas", "stories", "flows"):
         found = sum(bool(re.search(rf"(?m)^#+ .*{x['id']}", prose)) for x in g[key])
