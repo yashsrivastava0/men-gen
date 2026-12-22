@@ -149,3 +149,42 @@ def test_personas_stories_and_journeys_have_headings_and_reach_the_tasks_that_ci
             )
         if role in s.role_ids:
             assert "global/personas.md" in reads[sid]
+
+
+def test_the_foundation_claims_what_it_really_reads():
+    p = assemble(_with_directions(3))
+    counter = TokenCounter(p.manifest["tokenizer_chars_per_token"])
+    prefix = counter.count(p.files["prefix.bundle.md"])
+    allowance = next(t for t in p.tasks if t["wave"] == "W0")["read_tokens"]["front_end"]
+    for t in p.tasks:
+        r = t["reads"]
+        listed = [*r["global"], *r["screens"], *([r["module"]] if r["module"] else [])]
+        real = prefix + sum(counter.count(p.files[f]) for f in listed) + allowance
+        if t["wave"] == "W0":
+            assert "global/tokens.dtcg.json" in r["global"]
+            assert t["read_tokens"]["total"] == real  # no hidden file: claimed equals real
+        assert t["read_tokens"]["total"] <= real  # screen tasks only subtract repeated block bodies
+
+
+def test_a_foundation_too_big_for_one_task_is_split_and_a_file_too_big_fails_loudly():
+    import pytest
+
+    from mde_spec_core.config import default_config
+    from mde_spec_core.pack import PackBreach, _foundation_cards
+
+    g = _with_directions(1)
+    b = default_config().budgets
+    files = {
+        "global/tokens.dtcg.json": "x" * 30,
+        "global/platform.md": "x" * 30,
+        "global/routes.json": "x" * 30,
+    }
+    counter = TokenCounter(3.0)
+    app = sorted(g.apps)[0]
+    budget = 100 + b.front_end_allowance + 25  # room for two of the three 10-token files
+    cards = _foundation_cards(g, app, files, counter, 100, b, budget)
+    assert len(cards) == 2 and all(c["read_tokens"]["total"] <= budget for c in cards)
+    owned = [o for c in cards for o in c["owns"]]
+    assert len(owned) == len(set(owned))
+    with pytest.raises(PackBreach):
+        _foundation_cards(g, app, files, counter, 100, b, 100 + b.front_end_allowance + 5)

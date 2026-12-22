@@ -769,6 +769,96 @@ def _journey_reads(
     return out
 
 
+# ---------------------------------------------------------------- the foundation's reading list (PCK-02, PCK-03)
+
+
+def foundation_reads(files: dict[str, str], app_id: str) -> list[str]:
+    """What the foundation of one app reads, in the order its parts are cut when it is too big for one task: the look
+    and the stack, then the shell (routes, navigation, roles, global behaviour), then the outside world and the API's
+    shared parts."""
+    wanted = ["global/tokens.dtcg.json", "global/platform.md", "global/routes.json"]
+    return [p for p in wanted if p in files]
+
+
+def _cut(paths: list[str], sizes: dict[str, int], room: int) -> list[list[str]]:
+    """In order, the fewest runs of files that each fit `room` tokens (a file alone over `room` stays alone)."""
+    parts: list[list[str]] = []
+    cur: list[str] = []
+    used = 0
+    for p in paths:
+        if cur and used + sizes[p] > room:
+            parts.append(cur)
+            cur, used = [], 0
+        cur.append(p)
+        used += sizes[p]
+    if cur:
+        parts.append(cur)
+    return parts
+
+
+def _foundation_cards(
+    graph: SpecGraph,
+    app_id: str,
+    files: dict[str, str],
+    counter: TokenCounter,
+    prefix_tokens: int,
+    b: Any,
+    task_budget: int,
+) -> list[dict[str, Any]]:
+    """The W0 task card(s) of one app. Every listed file is counted the way the checker counts it, so the claimed read
+    equals the real one; a foundation too big for one task is split into parts, and a part that still does not fit
+    fails the build (never truncated)."""
+    reads = foundation_reads(files, app_id)
+    sizes = {p: counter.count(files[p]) for p in reads}
+    room = task_budget - prefix_tokens - b.front_end_allowance
+    parts = _cut(reads, sizes, room) or [[]]
+    name = graph.apps[app_id].name
+    cards: list[dict[str, Any]] = []
+    for k, part in enumerate(parts, start=1):
+        shards = sum(sizes[p] for p in part)
+        total = prefix_tokens + shards + b.front_end_allowance
+        if total > task_budget:
+            raise PackBreach(
+                "TASK_OVER_BUDGET",
+                f"{app_id}/foundation/{part[0]}",
+                f"the foundation reads {total} tokens against {task_budget} with {part[0]} alone",
+                "shard the file or raise the consumer's read budget",
+            )
+        one = len(parts) == 1
+        cards.append(
+            {
+                "wave": "W0",
+                "app": app_id,
+                "module": None,
+                "title": f"Foundation of {name}: tokens, route map, types, API client"
+                if one
+                else f"Foundation of {name}, part {k} of {len(parts)}: {', '.join(part)}",
+                "depends_on": [],
+                "owns": [f"app/{app_id}/foundation" + ("" if one else f"/part-{k}")],
+                "reads": {
+                    "prefix": "prefix.bundle.md",
+                    "global": sorted(part),
+                    "module": None,
+                    "screens": [],
+                },
+                "read_tokens": {
+                    "prefix": prefix_tokens,
+                    "shards": shards,
+                    "module": 0,
+                    "slices": 0,
+                    "front_end": b.front_end_allowance,
+                    "total": total,
+                    "budget": task_budget,
+                },
+                "checks": ["tsc", "lint"],
+                "complexity": "M",
+                "capability_class": "standard",
+                "escalate_after": 2,
+            }
+        )
+    return cards
+
+
 # ---------------------------------------------------------------- the one look the pack ships (DSG-02..04)
 
 
@@ -1008,36 +1098,12 @@ def _plan_tasks(
             tasks.append((app_id, live[sid].module_id, [sid], "W2"))
     ordered = sorted(tasks, key=lambda t: ({"W2": 0, "W3": 1}[t[3]], t[0], str(t[1]), t[2][0]))
     out: list[dict[str, Any]] = []
-    foundation = []
+    foundation: list[str] = []
     for app_id in sorted(graph.apps):
-        n += 1
-        foundation.append(f"T-{n:04d}")
-        out.append(
-            {
-                "id": f"T-{n:04d}",
-                "wave": "W0",
-                "app": app_id,
-                "module": None,
-                "title": f"Foundation of {graph.apps[app_id].name}: tokens, route map, types, API client",
-                "depends_on": [],
-                "owns": [f"app/{app_id}/foundation"],
-                "reads": {
-                    "prefix": "prefix.bundle.md",
-                    "global": [
-                        "global/platform.md",
-                        "global/routes.json",
-                        "global/tokens.dtcg.json",
-                    ],
-                    "module": None,
-                    "screens": [],
-                },
-                "read_tokens": {"total": prefix_tokens + b.front_end_allowance},
-                "checks": ["tsc", "lint"],
-                "complexity": "M",
-                "capability_class": "standard",
-                "escalate_after": 2,
-            }
-        )
+        for card in _foundation_cards(graph, app_id, files, counter, prefix_tokens, b, task_budget):
+            n += 1
+            foundation.append(f"T-{n:04d}")
+            out.append({"id": f"T-{n:04d}", **card})
     pilot_task_ids: list[str] = []
     for app_id, mid, group, wave in ordered:
         n += 1
