@@ -60,6 +60,7 @@ from mde_spec_core.validators.structure import entry_screens
 
 from ._data import facts_data, inventory_data, seed_data
 from .inventory import Inventory, ScreenProposal, _entity_classes
+from .providers import choose as choose_providers
 from .release import ReleasePlan
 from .text import humanize, plural, slug
 
@@ -608,12 +609,9 @@ def seed(
             for d in dossiers
             if need in {_norm_key(x) for x in (*d.integrations, *d.needs, d.capability)}
         ]
-        good = [
-            d
-            for d in matched
-            if d.item_ids and all(label.get(x) in ("official", "corroborated") for x in d.item_ids)
-        ]
-        cited = sorted({x for d in good for x in d.item_ids})
+        # judged per fact; the Brief's own and local providers first (RES-08)
+        choice = choose_providers(matched, research_view, si, need=need, key=_norm_key)
+        good, cited = list(choice.dossiers), list(choice.cited)
         for x in cited:
             claims[x] = label[x]
         g.add(
