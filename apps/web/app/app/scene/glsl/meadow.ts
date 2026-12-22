@@ -317,6 +317,9 @@ void main() {
   vec3 centreCol = type == 0 ? uCentre[0] : type == 1 ? uCentre[1] : type == 2 ? uCentre[2] : type == 3 ? uCentre[3] : uCentre[4];
   // petals are a little deeper in colour at their base, and catch light at the rim
   vec3 col = petalCol * mix(0.72, 1.06, smoothstep(centreR, 0.85, r));
+  // a soft edge to every petal (overlaps read) and faint veins running out from the centre
+  col *= mix(0.84, 1.0, smoothstep(0.0, 0.05, -d));
+  col *= 0.95 + 0.05 * sin(atan(pr.y, pr.x) * 46.0 + r * 9.0);
   if (type == 1) col += vec3(0.25, 0.2, 0.05) * pow(max(1.0 - length(pr - vec2(-0.25, 0.3)) * 2.4, 0.0), 2.0);
   float inCentre = 1.0 - smoothstep(centreR - 0.03, centreR + 0.01, r);
   vec3 cc = centreCol * (0.75 + 0.35 * hash12(floor(pr * 22.0) + vVariant * 13.0));

@@ -24,7 +24,7 @@ export const FRAMINGS: Record<SceneMode, Framing> = {
   // The phone glides right while typing: turn a little to the left so the scene follows it.
   composing: { horizon: 0.61, height: 0.96, yaw: 4, x: -0.25, wind: 1, soften: 0, drift: 1 },
   // Panels cover most of the screen: calmer wind, a lower horizon, softer light.
-  workspace: { horizon: 0.67, height: 1.05, yaw: 0, x: 0, wind: 0.5, soften: 1, drift: 0.5 },
+  workspace: { horizon: 0.67, height: 1.05, yaw: 0, x: 0, wind: 0.5, soften: 0.55, drift: 0.5 },
 };
 
 const DEG = Math.PI / 180;

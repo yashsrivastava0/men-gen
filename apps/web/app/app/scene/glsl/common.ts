@@ -80,7 +80,7 @@ vec2 windBend(vec2 p, float seed, out float gust) {
   float ripple = 0.055 * sin(dot(p, vec2(0.85, 0.32)) - t * 2.4 + seed * 6.283)
                + 0.03 * sin(dot(p, vec2(1.9, -0.7)) - t * 3.6 + seed * 3.1);
   gust = gustAt(p) * uWindScale;
-  float bend = (breeze + ripple) * uWindScale + gust * 0.78;
+  float bend = (breeze + ripple) * uWindScale + gust * 0.66;
   vec2 v = dir * bend + vec2(-dir.y, dir.x) * 0.035 * sin(t * 1.9 + seed * 17.0) * uWindScale;
   vec2 d = p - uPointer.xy;
   float dist = length(d);

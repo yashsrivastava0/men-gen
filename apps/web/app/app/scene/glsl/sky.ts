@@ -186,7 +186,7 @@ vec4 clouds(float az, float el, float angS, float angM) {
     vec2 n2 = g / max(length(g), 1e-6);
     float edgeTilt = 1.0 - smoothstep(0.0, 0.32, max(-sdf, -body));
     vec2 dome = vec2(q.x / (cl.z / H) * 0.6, (q.y - 0.42) * 0.8);
-    vec3 n = normalize(vec3(dome + n2 * edgeTilt * 1.1 - clamp(bulge * 0.05, -0.5, 0.5), 1.0));
+    vec3 n = normalize(vec3(dome + n2 * edgeTilt * 1.1 - clamp(bulge * 0.03, -0.35, 0.35), 1.0));
     float ndl = dot(n, L);
     float lit = smoothstep(-0.55, 0.85, ndl);
     float hgt = clamp(q.y, 0.0, 1.0);

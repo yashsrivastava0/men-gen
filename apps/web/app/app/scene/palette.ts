@@ -211,7 +211,7 @@ const SPECS: Record<Phase, PaletteSpec> = {
     cloudLightX: 0.86,
     cloudLightY: 0.22,
     cloudLightZ: 0.05,
-    mountain: "#b0aab8",
+    mountain: "#a7b1c2",
     hill: "#8e8c58",
     trees: "#4b4a26",
     treesLit: "#c79a4a",

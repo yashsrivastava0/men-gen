@@ -78,7 +78,7 @@ describe("scene palette", () => {
   it("keeps every sky free of violet (the owner rejects purple)", () => {
     for (const phase of PHASES) {
       const p = PHASE_PALETTES[phase];
-      for (const c of [p.zenith, p.upper, p.band]) {
+      for (const c of [p.zenith, p.upper, p.band, p.mountain, p.cloudBase]) {
         const [h, s] = hueSat(linearToHex(c));
         const violet = h > 228 && h < 330 && s > 0.15;
         expect(violet, `${phase} ${linearToHex(c)} hue ${h.toFixed(0)}`).toBe(false);
