@@ -1,6 +1,6 @@
 import { Menu } from "@base-ui/react/menu";
 import { Menu as MenuIcon } from "lucide-react";
-import { Link, NavLink } from "react-router";
+import { Link, NavLink, useLocation } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { cn } from "~/lib/cn";
 import { useUi } from "~/state/ui";
@@ -15,6 +15,7 @@ const LINKS = [
 /** The slim glass menu of the public pages. */
 export function TopNav({ className }: { className?: string }) {
   const signedIn = useUi((s) => s.signedIn);
+  const onSignIn = useLocation().pathname.startsWith("/sign-in");
   return (
     <header className={cn("fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3 sm:pt-4", className)}>
       <nav
@@ -46,7 +47,7 @@ export function TopNav({ className }: { className?: string }) {
             >
               My projects
             </NavLink>
-          ) : (
+          ) : onSignIn ? null : (
             <NavLink
               to="/sign-in"
               className="rounded-full px-4 py-2 text-[14px] font-[600] transition-colors hover:bg-white/30"

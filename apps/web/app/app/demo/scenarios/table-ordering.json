@@ -117,15 +117,30 @@
             "kind": "stat",
             "items": [{ "label": "Open", "value": "3" }, { "label": "Avg. wait", "value": "11 min" }]
           },
-          { "kind": "item", "title": "Table 12", "meta": "Pasta, salad", "badge": "New", "art": "receipt" },
+          {
+            "kind": "item",
+            "title": "Table 12",
+            "meta": "Pasta, salad",
+            "badge": "New",
+            "badgeTone": "accent",
+            "art": "receipt"
+          },
           {
             "kind": "item",
             "title": "Table 4",
             "meta": "2 bowls, 1 tart",
             "badge": "Cooking",
+            "badgeTone": "warn",
             "art": "receipt"
           },
-          { "kind": "item", "title": "Table 7", "meta": "Drinks", "badge": "Ready", "art": "drink" },
+          {
+            "kind": "item",
+            "title": "Table 7",
+            "meta": "Drinks",
+            "badge": "Ready",
+            "badgeTone": "ok",
+            "art": "drink"
+          },
           { "kind": "button", "label": "Mark Table 12 ready" }
         ]
       }

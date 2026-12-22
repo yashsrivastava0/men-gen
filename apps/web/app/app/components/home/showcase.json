@@ -323,8 +323,8 @@
                 "badge": "Next",
                 "art": "map"
               },
-              { "kind": "item", "title": "22 Oak Avenue", "meta": "Signature needed", "art": "receipt" },
-              { "kind": "item", "title": "3 Mill Lane", "meta": "Two parcels", "art": "receipt" },
+              { "kind": "item", "title": "22 Oak Avenue", "meta": "Signature needed", "art": "parcel" },
+              { "kind": "item", "title": "3 Mill Lane", "meta": "Two parcels", "art": "parcel" },
               { "kind": "button", "label": "Confirm delivery", "trailing": "Stop 8" },
               {
                 "kind": "tabs",

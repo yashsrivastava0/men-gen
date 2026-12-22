@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SHOWCASE } from "~/components/home/showcase";
+import { ART_KEYS } from "~/components/phone/PreviewArt";
 import type { ArtKey, IconKey, PreviewBlock } from "~/components/phone/types";
 
 // showcase.json is cast to its type, so the type checker cannot see typos in it: these lists
@@ -17,24 +18,8 @@ const KINDS: readonly PreviewBlock["kind"][] = [
   "button",
   "tabs",
 ];
-const ARTS: readonly ArtKey[] = [
-  "dish-pasta",
-  "dish-salad",
-  "dish-bowl",
-  "dish-dessert",
-  "drink",
-  "yoga",
-  "class",
-  "pass",
-  "hardhat",
-  "checklist",
-  "hazard",
-  "map",
-  "person",
-  "calendar",
-  "receipt",
-  "plant",
-];
+// every drawing the phone knows (the list grows with the phone, so it is read, not copied)
+const ARTS: readonly ArtKey[] = ART_KEYS();
 const ICONS: readonly IconKey[] = [
   "home",
   "menu",
