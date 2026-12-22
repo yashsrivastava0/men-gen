@@ -13,7 +13,7 @@ import json
 from typing import Any
 
 from mde_research_agent.catalog.loader import JOB_NAMES
-from mde_research_agent.review import build_index
+from mde_research_agent.review import BASIS_WORDS, build_index
 
 JOB_TITLE = {
     "features": "Features and comparable apps",
@@ -79,13 +79,16 @@ def _data_lines(data: dict[str, Any]) -> list[str]:
 
 
 def _item_block(it: dict[str, Any], rejected: set[str]) -> list[str]:
-    badge = BADGE.get(it.get("evidence", ""), "UNVERIFIED")
+    badge = f"**{BADGE.get(it.get('evidence', ''), 'UNVERIFIED')}**"
+    basis = BASIS_WORDS.get(it.get("evidence_basis") or "")  # what OFFICIAL rests on (RES-06)
+    if basis:
+        badge += f" ({basis})"
     flags = ", ".join(it.get("flags", []))
     withdrawn = it["id"] in rejected
     title = f"~~{it['label']}~~ (rejected by you)" if withdrawn else it["label"]
     lines = [
         f"#### {title} `{it['id']}`",
-        f"**{badge}** · {it['kind']} · impact {it['impact']} · confidence {it['confidence']}"
+        f"{badge} · {it['kind']} · impact {it['impact']} · confidence {it['confidence']}"
         + (f" · flags: {flags}" if flags else "")
         + (f" · appendix ({it.get('appendix_reason')})" if it.get("store") == "appendix" else ""),
         "",

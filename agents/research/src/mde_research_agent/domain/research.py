@@ -48,6 +48,21 @@ Flag = Literal[
     "tightened",
 ]
 Evidence = Literal["official", "corroborated", "single_source", "unverified"]
+# What an item's ``evidence`` label rests on (RES-06), decided by code from its sources. ``official`` has five bases, best
+# first: ``registry`` (the host is in the authority registry), ``official_pattern`` (a public-body suffix such as gov.* or
+# edu), ``docs_site`` (a documentation subdomain such as docs. or developer.), ``vendor_self`` (a provider's own domain
+# writing about itself), ``help_page`` (a help or support page). The other labels have one each: ``independent_sources``
+# (corroborated), ``one_source`` (single_source), ``none`` (unverified). ``None`` in a file written before the field.
+EvidenceBasis = Literal[
+    "registry",
+    "official_pattern",
+    "docs_site",
+    "vendor_self",
+    "help_page",
+    "independent_sources",
+    "one_source",
+    "none",
+]
 AppliesKind = Literal["FTR", "ROL", "APP", "MOD", "ENT", "FLW", "INT", "NEW"]
 Relation = Literal["expects", "constrains", "refines", "alternative", "suggests"]
 GapReason = Literal[
@@ -112,6 +127,9 @@ class Item(Model):
     sources: list[SourceRef] = Field(default_factory=list)
     independent_domains: int = 0
     evidence: Evidence = "unverified"
+    evidence_basis: EvidenceBasis | None = (
+        None  # what ``evidence`` rests on; optional so older files still load
+    )
     source_language: str | None = None
     about_region: str = "unknown"
     prevalence: Prevalence | None = None

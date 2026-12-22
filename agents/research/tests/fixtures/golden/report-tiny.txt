@@ -59,7 +59,7 @@
 ## Features and comparable apps
 
 #### Each unit converter comparison record has `RI-007`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Each unit converter comparison record has a status, a created date, an owner and a reference number used in comparison. Updated August 2024 for unit converter comparison teams.
 
@@ -80,7 +80,7 @@ Each unit converter comparison record has a status, a created date, an owner and
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Each unit converter features record has `RI-008`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Each unit converter features record has a status, a created date, an owner and a reference number used in features.
 
@@ -101,7 +101,7 @@ Each unit converter features record has a status, a created date, an owner and a
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Fees for unit converter features start `RI-010`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 Fees for unit converter features start at 2 percent and funds settle in 2 business days after capture.
 
@@ -120,7 +120,7 @@ Fees for unit converter features start at 2 percent and funds settle in 2 busine
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Most unit converter comparison providers list `RI-013`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Most unit converter comparison providers list converter and comparison as core features on their pricing page.
 
@@ -141,7 +141,7 @@ Most unit converter comparison providers list converter and comparison as core f
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Most unit converter features providers list `RI-014`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Most unit converter features providers list converter and features as core features on their pricing page.
 
@@ -161,7 +161,7 @@ Most unit converter features providers list converter and features as core featu
 - Use: Comparable app: use it to judge which features are usual.
 
 #### The sandbox for unit converter features `RI-018`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 The sandbox for unit converter features supports test keys, webhook events for converter and rate limits of 3 requests per second.
 
@@ -180,7 +180,7 @@ The sandbox for unit converter features supports test keys, webhook events for c
 - Use: Comparable app: use it to judge which features are usual.
 
 #### A typical unit converter comparison screen `RI-022`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (help page) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 A typical unit converter comparison screen shows converter first, then comparison, with an empty state when nothing is available.
 
@@ -199,7 +199,7 @@ A typical unit converter comparison screen shows converter first, then compariso
 - Use: Comparable app: use it to judge which features are usual.
 
 #### A typical unit converter features screen `RI-023`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (help page) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 A typical unit converter features screen shows converter first, then features, with an empty state when nothing is available.
 
@@ -218,7 +218,7 @@ A typical unit converter features screen shows converter first, then features, w
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Unit converter comparison apps let members `RI-024`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 Unit converter comparison apps let members converter and manage comparison directly from the mobile app.
 
@@ -237,7 +237,7 @@ Unit converter comparison apps let members converter and manage comparison direc
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Unit converter features apps let members `RI-025`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain, stale
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain, stale
 
 Unit converter features apps let members converter and manage features directly from the mobile app.
 
@@ -256,7 +256,7 @@ Unit converter features apps let members converter and manage features directly 
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Customers rate comparison and converter as `RI-001`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Customers rate comparison and converter as the most used parts of unit converter comparison products in the region.
 
@@ -277,7 +277,7 @@ Customers rate comparison and converter as the most used parts of unit converter
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Customers rate comparison and rate as `RI-002`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 Customers rate comparison and rate as the most used parts of customers rate comparison products in the region.
 
@@ -298,7 +298,7 @@ Customers rate comparison and rate as the most used parts of customers rate comp
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Customers rate features and converter as `RI-003`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Customers rate features and converter as the most used parts of unit converter features products in the region.
 
@@ -319,7 +319,7 @@ Customers rate features and converter as the most used parts of unit converter f
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Customers rate features and rate as `RI-004`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Customers rate features and rate as the most used parts of customers rate features products in the region.
 
@@ -339,7 +339,7 @@ Customers rate features and rate as the most used parts of customers rate featur
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Each customers rate comparison record has `RI-005`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Each customers rate comparison record has a status, a created date, an owner and a reference number used in comparison.
 
@@ -360,7 +360,7 @@ Each customers rate comparison record has a status, a created date, an owner and
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Each customers rate features record has `RI-006`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Each customers rate features record has a status, a created date, an owner and a reference number used in features.
 
@@ -380,7 +380,7 @@ Each customers rate features record has a status, a created date, an owner and a
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Fees for customers rate comparison start `RI-009`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (help page) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 Fees for customers rate comparison start at 4 percent and funds settle in 4 business days after capture.
 
@@ -399,7 +399,7 @@ Fees for customers rate comparison start at 4 percent and funds settle in 4 busi
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Most customers rate comparison providers list `RI-011`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: duplicate_source, geo_uncertain
 
 Most customers rate comparison providers list rate and comparison as core features on their pricing page.
 
@@ -420,7 +420,7 @@ Most customers rate comparison providers list rate and comparison as core featur
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Most customers rate features providers list `RI-012`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain, stale
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain, stale
 
 Most customers rate features providers list rate and features as core features on their pricing page.
 
@@ -439,7 +439,7 @@ Most customers rate features providers list rate and features as core features o
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Recent updates added converter and improved `RI-015`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain, stale
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain, stale
 
 Recent updates added converter and improved comparison for unit converter comparison users on Android and iOS.
 
@@ -458,7 +458,7 @@ Recent updates added converter and improved comparison for unit converter compar
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Recent updates added rate and improved `RI-016`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 Recent updates added rate and improved comparison for customers rate comparison users on Android and iOS.
 
@@ -477,7 +477,7 @@ Recent updates added rate and improved comparison for customers rate comparison 
 - Use: Comparable app: use it to judge which features are usual.
 
 #### The sandbox for customers rate features `RI-017`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 The sandbox for customers rate features supports test keys, webhook events for rate and rate limits of 3 requests per second.
 
@@ -496,7 +496,7 @@ The sandbox for customers rate features supports test keys, webhook events for r
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Support is available by chat and `RI-019`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain, stale
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain, stale
 
 Support is available by chat and email, and the help centre explains rate and comparison step by step.
 
@@ -515,7 +515,7 @@ Support is available by chat and email, and the help centre explains rate and co
 - Use: Comparable app: use it to judge which features are usual.
 
 #### Teams can export rate reports and `RI-020`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain
 
 Teams can export rate reports and filter features by date, status and owner.
 
@@ -534,7 +534,7 @@ Teams can export rate reports and filter features by date, status and owner.
 - Use: Comparable app: use it to judge which features are usual.
 
 #### A typical customers rate features screen `RI-021`
-**OFFICIAL** · competitor · impact normal · confidence high · flags: geo_uncertain, stale
+**OFFICIAL** (vendor docs) · competitor · impact normal · confidence high · flags: geo_uncertain, stale
 
 A typical customers rate features screen shows rate first, then features, with an empty state when nothing is available.
 
@@ -556,7 +556,7 @@ A typical customers rate features screen shows rate first, then features, with a
 ## Structure: screens, navigation and roles
 
 #### Each unit converter screens record has `RI-026`
-**OFFICIAL** · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
+**OFFICIAL** (vendor docs) · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
 
 Each unit converter screens record has a status, a created date, an owner and a reference number used in screens.
 
@@ -585,7 +585,7 @@ Each unit converter screens record has a status, a created date, an owner and a 
 - Use: Typical screen: use it for sections, states and actions.
 
 #### Fees for unit converter roles start `RI-027`
-**OFFICIAL** · screen_pattern · impact normal · confidence high · flags: limited_evidence
+**OFFICIAL** (help page) · screen_pattern · impact normal · confidence high · flags: limited_evidence
 
 Fees for unit converter roles start at 5 percent and funds settle in 4 business days after capture.
 
@@ -607,7 +607,7 @@ Fees for unit converter roles start at 5 percent and funds settle in 4 business 
 - Use: Typical screen: use it for sections, states and actions.
 
 #### Most unit converter roles providers list `RI-028`
-**OFFICIAL** · screen_pattern · impact normal · confidence high · flags: limited_evidence, stale
+**OFFICIAL** (vendor docs) · screen_pattern · impact normal · confidence high · flags: limited_evidence, stale
 
 Most unit converter roles providers list converter and roles as core features on their pricing page.
 
@@ -629,7 +629,7 @@ Most unit converter roles providers list converter and roles as core features on
 - Use: Typical screen: use it for sections, states and actions.
 
 #### Recent updates added converter and improved `RI-029`
-**OFFICIAL** · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
+**OFFICIAL** (vendor docs) · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
 
 Recent updates added converter and improved screen for unit converter screen users on Android and iOS.
 
@@ -658,7 +658,7 @@ Recent updates added converter and improved screen for unit converter screen use
 - Use: Typical screen: use it for sections, states and actions.
 
 #### The sandbox for unit converter navigation `RI-030`
-**OFFICIAL** · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
+**OFFICIAL** (vendor docs) · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
 
 The sandbox for unit converter navigation supports test keys, webhook events for converter and rate limits of 3 requests per second.
 
@@ -682,7 +682,7 @@ The sandbox for unit converter navigation supports test keys, webhook events for
 - Use: Typical screen: use it for sections, states and actions.
 
 #### A typical unit converter navigation screen `RI-031`
-**OFFICIAL** · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
+**OFFICIAL** (vendor docs) · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
 
 A typical unit converter navigation screen shows converter first, then navigation, with an empty state when nothing is available.
 
@@ -711,7 +711,7 @@ A typical unit converter navigation screen shows converter first, then navigatio
 - Use: Typical screen: use it for sections, states and actions.
 
 #### Unit converter screen apps let members `RI-032`
-**OFFICIAL** · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
+**OFFICIAL** (vendor docs) · screen_pattern · impact normal · confidence high · flags: duplicate_source, limited_evidence
 
 Unit converter screen apps let members converter and manage screen directly from the mobile app.
 

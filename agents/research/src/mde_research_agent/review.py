@@ -25,6 +25,23 @@ CLASS_RANK = {
     "seo": 6,
 }
 MAX_LIMIT = 200
+# RES-06: plain words for what an ``official`` label rests on (``evidence_basis``). The other labels need none: they
+# already say what they rest on (several independent sources, one source, not verified).
+BASIS_WORDS = {
+    "registry": "authority registry",
+    "official_pattern": "public-body domain",
+    "docs_site": "vendor docs",
+    "vendor_self": "vendor about itself",
+    "help_page": "help page",
+}
+
+
+def evidence_text(item: dict[str, Any]) -> str:
+    """The evidence label in plain words with what it rests on: ``official (vendor about itself)``, ``single source``.
+    An item from a file written before ``evidence_basis`` shows the bare label."""
+    words = str(item.get("evidence") or "unverified").replace("_", " ")
+    basis = BASIS_WORDS.get(item.get("evidence_basis") or "")
+    return f"{words} ({basis})" if basis else words
 
 
 @dataclass
@@ -99,7 +116,16 @@ def build_index(
                 it.get("kind", ""),
             ]
         ).casefold()
-        out.append({**it, "lane": lane, "best_quote": best, "sources": sources, "_text": text})
+        out.append(
+            {
+                **it,
+                "lane": lane,
+                "evidence_text": evidence_text(it),
+                "best_quote": best,
+                "sources": sources,
+                "_text": text,
+            }
+        )
     pages = [{k: v for k, v in p.items() if k != "text"} for p in evidence.get("pages", [])]
     return ReviewIndex(out, pages, used)
 
