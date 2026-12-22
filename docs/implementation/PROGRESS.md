@@ -280,3 +280,4 @@ Safe point: tag `pre/spec-agent-20261114-0258` on `main` 4f16ded. The lines belo
 ## Owner catch-up (2026-12-22; decision D-201; safe-point tag `pre/status-page-20261222-0911`)
 
 - [x] Git, worktrees, local folders and `.env` checked (presence only); status page `docs/status/project-status-2026-12-22.html`, CURRENT_STATE banner, docs index entry (5726541)
+- [x] `main` brought fully up to date: `origin/feat/spec-agent`'s last 2 commits merged with `--no-ff` (3a3c3bc, safe point `pre/main-sync-20261222-1035`, D-202)

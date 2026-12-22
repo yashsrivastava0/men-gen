@@ -119,7 +119,7 @@
   <p class="sub">The short answer to "is everything up to date?".</p>
   <div class="grid g3">
     <div class="card"><div class="label">Git: main branch</div>
-      <div class="line"><span class="badge ok">Up to date</span> Local <code>main</code> matches GitHub (<code>bd2dbb9</code>). The working tree is clean, no branch has unpushed commits, and all 35 tags are on GitHub.</div></div>
+      <div class="line"><span class="badge ok">Up to date</span> Local <code>main</code> matches GitHub and now contains every other branch, and the work continues from it (D-202). The working tree is clean and every tag is on GitHub.</div></div>
     <div class="card"><div class="label">.env file</div>
       <div class="line"><span class="badge bad">Missing</span> There is no <code>.env</code> on this Mac, only the template <code>.env.example</code>. No API key is set in the shell either, so no live (paid) model run can happen here yet.</div></div>
     <div class="card"><div class="label">Last work</div>
@@ -156,7 +156,7 @@
       <li><b>Plain code controls the flow.</b> Each model call is single, structured and checked against a schema. There are no agent loops and no agent frameworks.</li>
       <li><b>One live setting:</b> <code>LLM_MODE=live</code> is the only one. Everything else runs in free mock mode. Every live run has a hard money cap.</li>
       <li><b>No model vendor lock-in</b> (rule 14, D-171). Any agent must run on OpenAI, Claude or another vendor by changing a setting (<code>MODEL_ROUTES</code>), with no code change.</li>
-      <li><b>Never read, print or commit <code>.env</code></b> or any key. Every decision is logged in <code>docs/implementation/DECISIONS.md</code> (up to D-201 so far).</li>
+      <li><b>Never read, print or commit <code>.env</code></b> or any key. Every decision is logged in <code>docs/implementation/DECISIONS.md</code> (up to D-202 so far).</li>
     </ul>
     <h4>The original pipeline (before the three agents)</h4>
     <p>The six-step Context Engine (<code>packages/</code>, <code>apps/context-api</code>, <code>apps/llm-gateway-api</code>, <code>apps/cli</code>) was built end to end and checked offline in mock mode on 8 November. The live batches L0, L1 and L2 were run, but L3 and L4 never were. Its API needs the private Postgres database, which has never been set up on this Mac.</p>
@@ -389,9 +389,9 @@ uv run python scripts/spec_spend_check.py         # spend record (read-only)
         <tr><td><code>feat/spec-finish</code></td><td>fully merged into main</td></tr>
         <tr><td><code>feat/llm-providers</code></td><td>fully merged into main</td></tr>
         <tr><td><code>backup/compass-v2-20261110-0036</code></td><td>fully merged (a safety copy)</td></tr>
-        <tr><td><code>feat/spec-agent</code></td><td><span class="badge warn">2 commits not in main</span> (see below)</td></tr>
+        <tr><td><code>feat/spec-agent</code></td><td><span class="badge ok">merged</span> its last 2 commits went into main on 22 Dec</td></tr>
       </table></div>
-      <p><b>The two commits not in main</b> (14 Nov) are a refresh of the exported chat-session notes in <code>.claude/sessions/</code>, and one line in <code>CLAUDE.md</code> that would auto-load <code>.claude/sessions/REFERENCE.md</code> into every AI session. They were left out when <code>feat/spec-finish</code> was cut. I did <b>not</b> merge them, because they change the rules file every AI session reads. That is your call.</p>
+      <p><b>Update, 22 Dec:</b> you asked for <code>main</code> to be fully up to date, because the work continues from it. Two commits had only been on <code>feat/spec-agent</code>: a refresh of the exported chat-session notes, and a <code>CLAUDE.md</code> line that auto-loads <code>.claude/sessions/REFERENCE.md</code> (a one-screen index of past chat sessions) into every AI session. Both are now merged, so <b>every branch on GitHub is contained in <code>main</code></b> (D-202). The safe point from just before that merge is the tag <code>pre/main-sync-20261222-1035</code>.</p>
       <p>You asked on 14 Nov for at most 3 branches (D-173). GitHub now has 5. The two merged feature branches could be deleted safely, but I have not touched them.</p>
     </div>
     <div class="panel">
@@ -489,7 +489,6 @@ uv run python scripts/spec_spend_check.py         # spend record (read-only)
         </ul></li>
       <li><b>Housekeeping:</b>
         <ul>
-          <li>Decide on the 2 extra commits on <code>feat/spec-agent</code>.</li>
           <li>Trim GitHub back to 3 branches.</li>
           <li>Remove the six merged worktrees.</li>
           <li>Fix the type-checker errors so <code>ci-fast</code> goes green.</li>
