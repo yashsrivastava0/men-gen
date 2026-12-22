@@ -22,7 +22,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from pydantic import JsonValue
 
-from mde_compass.domain.brief import AssumptionRecord
+from mde_compass.domain.brief import AssumptionRecord, OpenQuestion
 from mde_compass.domain.cards import Card, CardProgress
 from mde_compass.domain.common import Provenance
 from mde_compass.domain.events import (
@@ -94,6 +94,9 @@ PLAN_KINDS = ("initial", "followup", "replan", "deepen", "simplify")
 
 
 FINISHED_BY_PERSON = "the person asked to finish with defaults"
+REFUSED_WORDS_CHARS = (
+    160  # the person's words quoted in the open question about a value the slot refused
+)
 
 
 @dataclass
@@ -1129,7 +1132,9 @@ class InterviewController:
                 turn_id=turn.turn_id,
                 now=now,
                 input_mode=input_mode,
+                fact_of=mem.fact,  # the parts of one answer join instead of overwriting each other
             )
+            self._note_refused(turn, mem.fact(fact.id) or fact, projected)
             for slot_id in projected.written:
                 label = self.svc._label(turn, slot_id)
                 rec = turn.slots.get(slot_id)
@@ -1148,6 +1153,33 @@ class InterviewController:
                 self._reproject(turn, [old2])
         self.svc._rebuild(turn)
         return new_ids, chips
+
+    def _note_refused(
+        self, turn: _Turn, fact: Fact, projected: fact_projector.ProjectionResult
+    ) -> None:
+        """A value the person stated that the slot still refuses (not one of its options, not a language code) is not
+        dropped silently: it becomes ONE non-blocking open question with their own words (prompt 13 fix 2)."""
+        if fact.origin != "stated":
+            return
+        words = " ".join((fact.quote or fact.statement).split())[:REFUSED_WORDS_CHARS]
+        known = {q.text.strip().casefold() for q in turn.brief.open_questions}
+        for rejected in projected.rejected:
+            if rejected.reason != "value_not_valid_for_slot" or not words:
+                continue
+            what = self.svc._label(turn, rejected.slot_id)
+            text = self.svc._t(turn, "brief.v2.refused_value", what=what, words=words)
+            if text.strip().casefold() in known:
+                continue
+            known.add(text.strip().casefold())
+            turn.brief.open_questions.append(
+                OpenQuestion(
+                    id=turn.brief.ids.allocate("Q"),
+                    text=text,
+                    blocking=False,
+                    owner="user",
+                    slot_id=rejected.slot_id,
+                )
+            )
 
     async def on_answers(self, turn: _Turn, items: list[AnswerItem]) -> None:
         """Every way of answering reduces to this: record, interpret, store facts, update needs, decide."""
