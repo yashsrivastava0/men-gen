@@ -61,6 +61,7 @@ export function ChatThread(props: ThreadProps) {
           <motion.li
             key={entry.key}
             data-entry={entry.kind}
+            data-from={entry.from}
             layout="position"
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
@@ -242,7 +243,7 @@ function MobigenMessage({ entry, ...p }: { entry: ThreadEntry } & ThreadProps) {
   const wide = entry.kind !== "bot" && entry.kind !== "intro" && entry.kind !== "typing";
   return (
     <>
-      <LogoMark className="mt-0.5 h-7 w-7 shrink-0" />
+      <LogoMark className={cn("mt-0.5 h-7 w-7 shrink-0", wide && "max-sm:hidden")} />
       <div className={cn("min-w-0", wide ? "flex-1" : "max-w-[92%] pt-0.5")}>{body}</div>
     </>
   );

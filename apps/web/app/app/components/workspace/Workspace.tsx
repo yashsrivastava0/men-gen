@@ -103,7 +103,9 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
 
   // ---- what the right side shows, and which pane a phone shows -------------------------------
   const [view, setView] = useState<View>(VIEW_OF[stage]);
-  useEffect(() => setView(VIEW_OF[stage]), [stage]);
+  useEffect(() => {
+    setView(VIEW_OF[stage]);
+  }, [stage]);
   const available: Record<View, boolean> = {
     preview: true,
     brief: at >= stageIndex("brief"),
@@ -171,10 +173,13 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
     if (!box) return;
     const behavior = firstScroll.current ? "auto" : "smooth";
     firstScroll.current = false;
-    const last = box.querySelector<HTMLElement>(":scope > ol > li:last-child");
-    if (last && last.offsetHeight > box.clientHeight * 0.55)
-      box.scrollTo({ top: last.offsetTop - 16, behavior });
-    else box.scrollTo({ top: box.scrollHeight, behavior });
+    // Like a chat app: the person's latest message moves to the top and the reply follows
+    // below it; when everything after it fits, simply show the end.
+    const items = Array.from(box.querySelectorAll<HTMLElement>(":scope > ol > li"));
+    const mine = items.filter((li) => li.dataset.from === "you").at(-1);
+    const end = box.scrollHeight - box.clientHeight;
+    const top = mine ? Math.min(end, mine.offsetTop - 16) : end;
+    box.scrollTo({ top: Math.max(0, top), behavior });
   }, [lastKey, entries.length]);
 
   const now = () => new Date().toISOString();

@@ -316,9 +316,15 @@ function QuestionItem({
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14.5px] leading-snug font-[580]">{o.label}</span>
                     {o.hint && <span className="block text-[12.5px] text-[var(--ink-faint)]">{o.hint}</span>}
+                    {o.recommended && (
+                      <span className="mt-1 inline-flex items-center gap-1 text-[12px] font-[620] text-[var(--ink-soft)] sm:hidden">
+                        <ThumbsUp className="h-3 w-3 text-sky" strokeWidth={2.4} aria-hidden="true" />
+                        Recommended
+                      </span>
+                    )}
                   </span>
                   {o.recommended && (
-                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-sky/14 px-2 py-0.5 text-[11.5px] font-[640] text-[var(--ink)]">
+                    <span className="hidden shrink-0 items-center gap-1 rounded-full bg-sky/14 px-2 py-0.5 text-[11.5px] font-[640] text-[var(--ink)] sm:inline-flex">
                       <ThumbsUp className="h-3 w-3 text-sky" strokeWidth={2.4} aria-hidden="true" />
                       Recommended
                     </span>

@@ -31,7 +31,10 @@ export function PreviewPane({
   const scrollRef = useRef<HTMLDivElement>(null);
   // a new tab starts at its top
   // biome-ignore lint/correctness/useExhaustiveDependencies: scroll back when the view changes
-  useEffect(() => scrollRef.current?.scrollTo({ top: 0 }), [view]);
+  useEffect(() => {
+    // scrollTo returns a Promise in current browsers; never hand it back to React as a cleanup
+    void scrollRef.current?.scrollTo({ top: 0 });
+  }, [view]);
 
   return (
     <section aria-label="Preview and documents" className={cn("flex min-h-0 flex-col gap-3", className)}>
@@ -76,7 +79,12 @@ export function PreviewPane({
       >
         <div
           ref={scrollRef}
-          className={cn("h-full", view !== "preview" && "overflow-y-auto overscroll-contain")}
+          // a document scrolls on its own: keyboard users can focus it and scroll with the arrows
+          tabIndex={view === "preview" ? undefined : 0}
+          className={cn(
+            "h-full rounded-[22px] focus-visible:outline-offset-[-3px]",
+            view !== "preview" && "overflow-y-auto overscroll-contain",
+          )}
         >
           {children}
         </div>

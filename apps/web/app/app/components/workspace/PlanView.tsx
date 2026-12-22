@@ -5,7 +5,7 @@ import type { Approval } from "~/demo/projects";
 import type { Scenario } from "~/demo/types";
 import type { PlanDoc } from "~/demo/workspace";
 import { cn } from "~/lib/cn";
-import { Chip, ui, VersionHash } from "./bits";
+import { Chip, formatWhen, ui, VersionHash } from "./bits";
 
 /** The Plan view of APP_SPEC.md (Gate 2 approves exactly this), with the hand-off on top once sent. */
 export function PlanView({
@@ -94,7 +94,7 @@ export function PlanView({
                   ))}
                 </ol>
                 {previews.length > 0 && (
-                  <div className="flex shrink-0 gap-4 overflow-x-auto pb-1 scrollbar-none">
+                  <div className="flex shrink-0 flex-wrap gap-4">
                     {previews.map((s) => (
                       <figure key={s.id} className="flex flex-col items-center gap-2">
                         <Phone
@@ -228,7 +228,7 @@ function HandoffBanner({ approval, firstStep }: { approval: Approval; firstStep?
             Plan approved and sent to the builder
           </h2>
           <p className="mt-1 text-[14.5px] text-[var(--ink-soft)]">
-            Approved {new Date(approval.at).toLocaleString()}. This version can no longer change.
+            Approved {formatWhen(approval.at)}. This version can no longer change.
           </p>
         </div>
       </div>

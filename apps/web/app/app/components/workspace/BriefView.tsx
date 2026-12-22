@@ -2,7 +2,7 @@ import { CircleCheckBig } from "lucide-react";
 import type { Approval } from "~/demo/projects";
 import type { BriefDoc } from "~/demo/workspace";
 import { cn } from "~/lib/cn";
-import { Chip, ui, VersionHash } from "./bits";
+import { Chip, formatWhen, ui, VersionHash } from "./bits";
 
 /** The plain-language Brief, as a readable document (Gate 1 approves exactly this). */
 export function BriefView({
@@ -121,8 +121,8 @@ export function BriefView({
       {approval && (
         <p className="flex items-center gap-2 text-[13.5px] text-[var(--ink-soft)]">
           <CircleCheckBig className="h-4 w-4 text-ok" strokeWidth={2.2} />
-          You approved version {approval.version} on {new Date(approval.at).toLocaleString()}. Approved
-          versions never change.
+          You approved version {approval.version} on {formatWhen(approval.at)}. Approved versions never
+          change.
         </p>
       )}
     </article>

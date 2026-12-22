@@ -151,6 +151,11 @@ export function ResearchView({
           className="relative flex flex-col gap-1 border-l border-[var(--hairline)] pl-5"
           aria-live="polite"
         >
+          {running && (
+            <li className="flex items-center gap-2 py-2 text-[13.5px] text-[var(--ink-faint)]">
+              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky" /> Working…
+            </li>
+          )}
           <AnimatePresence initial={false}>
             {feed.map(({ event }) => (
               <motion.li
@@ -164,11 +169,6 @@ export function ResearchView({
               </motion.li>
             ))}
           </AnimatePresence>
-          {running && (
-            <li className="flex items-center gap-2 py-2 text-[13.5px] text-[var(--ink-faint)]">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-sky" /> Working…
-            </li>
-          )}
         </ol>
       </section>
     </article>

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 import { Phone } from "~/components/phone/Phone";
 import type { Scenario } from "~/demo/types";
@@ -42,7 +43,9 @@ export function PhoneStage({
   const [picked, setPicked] = useState<string | null>(null);
   // a new answer moves the preview to the screen it changed
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset the manual pick when the preview moves on
-  useEffect(() => setPicked(null), [preview.screenId, preview.reveal]);
+  useEffect(() => {
+    setPicked(null);
+  }, [preview.screenId, preview.reveal]);
 
   const screenId = picked && preview.screens.some((s) => s.id === picked) ? picked : preview.screenId;
   const target =
@@ -95,6 +98,18 @@ export function PhoneStage({
             label={`Example app preview: ${scenario.preview.appName}, ${screen?.name ?? ""} screen`}
           />
         </div>
+        <AnimatePresence>
+          {growing && reveal <= 1 && (
+            <motion.p
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -6 }}
+              className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit max-w-[min(250px,80%)] -translate-y-1/2 rounded-2xl bg-[var(--color-navy)]/80 px-4 py-3 text-center text-[13.5px] leading-snug font-[560] text-white shadow-lg backdrop-blur"
+            >
+              Your app appears here, part by part, as you answer.
+            </motion.p>
+          )}
+        </AnimatePresence>
       </div>
       <p className="on-sky tabular text-center text-[13px] font-[560]" aria-live="polite">
         {screen?.name} · {growing ? `${Math.min(reveal, total)} of ${total} parts` : "complete"}
