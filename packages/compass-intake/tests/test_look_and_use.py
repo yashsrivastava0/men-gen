@@ -69,7 +69,9 @@ def test_an_export_without_them_reads_them_as_empty(path: Path) -> None:
 
 
 # (a plain string is read as one value, like every other setting)
-@pytest.mark.parametrize("wrong", [None, 5, [], {"value": 7, "tier": "Locked"}, [{"x": 1}]], ids=repr)
+@pytest.mark.parametrize(
+    "wrong", [None, 5, [], {"value": 7, "tier": "Locked"}, [{"x": 1}]], ids=repr
+)
 def test_a_wrong_shape_never_breaks_the_reader(wrong: Any) -> None:
     data = json.loads((NINE / "thorough-freight-fleet-india.json").read_text(encoding="utf-8"))
     data["brief"]["experience"]["brand.assets"] = wrong

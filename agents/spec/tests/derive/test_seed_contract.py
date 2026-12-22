@@ -195,7 +195,9 @@ def test_rule_numbers_know_years_tonnes_and_quintals_and_one_statement_is_one_ru
         Fact(id="FCT-101", kind="rule", statement="Documents are kept for 8 years."),
         Fact(id="FCT-102", kind="rule", statement="A truck carries up to 12 tonnes."),
         Fact(id="FCT-103", kind="rule", statement="Farmers list at least 5 quintals."),
-        Fact(id="FCT-104", kind="rule", statement="documents are  kept for 8 years"),  # the same rule
+        Fact(
+            id="FCT-104", kind="rule", statement="documents are  kept for 8 years"
+        ),  # the same rule
     )
     g = derive_graph(tiny_input(rules_and_numbers=facts)).graph
     got = {r.statement: (r.value, r.unit) for r in g.rules.values() if r.value}
