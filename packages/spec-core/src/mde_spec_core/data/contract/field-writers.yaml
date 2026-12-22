@@ -1,0 +1,125 @@
+# Who writes each field of an entity (SPC-03). Content, not logic: mde_spec_core.contract_rules reads it.
+#
+# `client` fields are what the app sends in create and update bodies. `server` fields are set by the backend (from the
+# session, the clock, a calculation or a lifecycle transition); they stay in every response and never appear in a
+# request body or a form input. A field's own `writer` in the graph wins; these rules fill it only when it is empty.
+# The first rule that matches decides; a field no rule matches is `client`.
+#
+# A rule matches on any of:
+#   keys:              whole field keys, lower case; `*` stands for any run of letters, digits and underscores
+#   types:             graph field types the rule is limited to (empty: any type)
+#   lifecycle_status:  the `status` field of an entity that has lifecycle states (it moves only through transitions)
+#   state_times:       a date field named `<state>_at` for one of the entity's own lifecycle states (`paid_at`)
+#   derived:           a field computed from a rule (`derived` is set)
+#   entity_states_any: an extra condition: the entity's lifecycle has one of these states
+# Nothing here names a company, an app type or a language: the keys are the generic words of a data model.
+version: 1
+rules:
+  - id: record_id
+    what: "the record's own id is minted by the server"
+    keys: [id]
+  - id: lifecycle_status
+    what: "the status of an entity with a lifecycle moves only through its transition operations"
+    lifecycle_status: true
+  - id: derived
+    what: "a field computed from a rule is calculated by the server"
+    derived: true
+  - id: lifecycle_time
+    what: "the time an entity reached one of its states is recorded by the server"
+    types: [date]
+    state_times: true
+  - id: server_time
+    what: "a time the server records when something happens to the record"
+    types: [date]
+    keys:
+      - created_at
+      - updated_at
+      - deleted_at
+      - submitted_at
+      - requested_at
+      - paid_at
+      - approved_at
+      - rejected_at
+      - reviewed_at
+      - settled_at
+      - confirmed_at
+      - cancelled_at
+      - canceled_at
+      - completed_at
+      - delivered_at
+      - resolved_at
+      - closed_at
+      - issued_at
+      - accepted_at
+      - verified_at
+      - processed_at
+      - sent_at
+      - received_at
+      - refunded_at
+      - published_at
+      - archived_at
+      - expired_at
+      - last_login_at
+      - last_seen_at
+  - id: computed_money
+    what: "totals, fees, commissions, taxes and balances are calculated by the server, never typed by a user"
+    types: [money, number, quantity]
+    keys:
+      - total
+      - "*_total"
+      - subtotal
+      - "*_subtotal"
+      - fee
+      - fees
+      - "*_fee"
+      - "*_fees"
+      - commission
+      - "*_commission"
+      - tax
+      - "*_tax"
+      - balance
+      - "*_balance"
+      - amount_due
+      - amount_paid
+      - settled_amount
+      - refunded_amount
+      - payout_amount
+      - net_amount
+  - id: amount_due
+    what: "the amount of a record that gets paid is the amount due, set by the server from what is paid for"
+    types: [money]
+    keys: [amount]
+    entity_states_any: [paid, succeeded, captured, charged]
+  - id: privilege
+    what: "roles, permissions and approval flags are given by the server (or a manager's own operation), never by the user they describe"
+    keys:
+      - role
+      - roles
+      - role_id
+      - role_ids
+      - permissions
+      - access_level
+      - is_admin
+      - is_staff
+      - is_superuser
+      - is_verified
+      - verified
+      - is_approved
+      - approved
+      - eligible
+      - "*_eligible"
+      - is_eligible
+      - verification_status
+      - kyc_status
+  - id: record_owner
+    what: "who owns or made the record comes from the session"
+    keys:
+      - owner
+      - owner_id
+      - owned_by
+      - created_by
+      - created_by_id
+      - updated_by
+      - updated_by_id
+      - author
+      - author_id
