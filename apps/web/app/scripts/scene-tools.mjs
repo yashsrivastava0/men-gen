@@ -2,7 +2,7 @@
 //
 //   node scripts/scene-tools.mjs shot --base http://127.0.0.1:5191 --size 1440x900 --tod day \
 //     [--freeze 7] [--mode composing] [--journey 0.5] [--pointer 0.4,-0.6] [--quality high] \
-//     [--scene-only] [--path /] --out shots/scene/x.png
+//     [--scene-only] [--poster-only] [--path /] --out shots/scene/x.png
 //   node scripts/scene-tools.mjs perf --base http://127.0.0.1:5191 --size 1920x1080 --tod day \
 //     [--qualities high,medium,low] [--seconds 4] [--hide sky,blades,...]
 //   node scripts/scene-tools.mjs posters --base http://127.0.0.1:5191 [--out public/scene] [--quality 72]
@@ -66,6 +66,7 @@ try {
       { mode: args.mode, journey: args.journey, pointer: args.pointer },
     );
     if (args["scene-only"]) await page.addStyleTag({ content: SCENE_ONLY_CSS });
+    if (args["poster-only"]) await page.addStyleTag({ content: "canvas { visibility: hidden !important; }" });
     await page.waitForTimeout(Number(args.wait ?? 4500));
     const out = args.out ?? "shots/scene/shot.png";
     mkdirSync(dirname(out), { recursive: true });

@@ -1,6 +1,9 @@
 /**
  * The still picture that shows before the living meadow loads, and stays when WebGL or motion
- * is unavailable. Pure CSS and SVG, coloured by the light of the day (app.css --poster-*).
+ * is unavailable. A photo of the meadow for the current light (public/scene/poster-<phase>.jpg,
+ * captured from the scene with scripts/scene-tools.mjs posters) sits over a CSS and SVG fallback
+ * coloured by the light of the day (app.css --poster-*). The photo is chosen by CSS from
+ * <html data-phase>, so the browser only downloads the one in use.
  */
 export function ScenePoster() {
   return (
@@ -33,6 +36,11 @@ export function ScenePoster() {
         />
         <path d="M0 140 C 260 110 520 150 820 126 S 1340 100 1600 130 V400 H0Z" fill="url(#poster-near)" />
       </svg>
+      {/* the horizon sits 60 % down the photo, as in the live scene's hero framing */}
+      <div
+        data-scene-photo=""
+        className="absolute inset-0 bg-cover bg-no-repeat bg-[position:50%_60%] [:root[data-phase=dawn]_&]:bg-[url(/scene/poster-dawn.jpg)] [:root[data-phase=day]_&]:bg-[url(/scene/poster-day.jpg)] [:root[data-phase=golden]_&]:bg-[url(/scene/poster-golden.jpg)] [:root[data-phase=night]_&]:bg-[url(/scene/poster-night.jpg)]"
+      />
     </div>
   );
 }
