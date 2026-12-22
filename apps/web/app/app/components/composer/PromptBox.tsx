@@ -14,7 +14,7 @@ import {
 import { cn } from "~/lib/cn";
 
 /** Spring used when the box changes place or size (brief section 4: stiffness 220 to 280). */
-export const BOX_SPRING = { type: "spring", stiffness: 250, damping: 30, mass: 1 } as const;
+export const BOX_SPRING = { type: "spring", stiffness: 230, damping: 29, mass: 1 } as const;
 
 export interface PromptBoxProps {
   value: string;
@@ -134,7 +134,7 @@ export function PromptBox({
         placeholder={placeholder}
         className={cn(
           "block w-full resize-none bg-transparent pt-2.5 pr-2 text-[17px] leading-[1.45] font-[480] tracking-[-0.01em] text-[var(--glass-text)] outline-none placeholder:text-[var(--glass-text)]/50",
-          tall ? "min-h-[112px]" : "min-h-[28px]",
+          tall ? "min-h-[64px] sm:min-h-[112px]" : "min-h-[28px]",
         )}
       />
       {children}

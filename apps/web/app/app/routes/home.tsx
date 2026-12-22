@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { Hero } from "~/components/home/Hero";
 import { TopNav } from "~/components/nav/TopNav";
-import { useUi } from "~/state/ui";
+import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/home";
 
 export const meta: Route.MetaFunction = () => [
@@ -24,11 +24,16 @@ export default function Home() {
   const [composing, setComposing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  // the saved idea comes back after mount (the pre-rendered page has an empty box)
+  // The saved idea comes back once the saved state is loaded (after hydration; the pre-rendered
+  // page has an empty box). Words typed before that are never overwritten.
+  const ready = useUiReady();
+  const restored = useRef(false);
   useEffect(() => {
+    if (!ready || restored.current) return;
+    restored.current = true;
     const saved = useUi.getState().draftIdea;
-    if (saved) setValue(saved);
-  }, []);
+    if (saved) setValue((current) => current || saved);
+  }, [ready]);
 
   useEffect(() => setSceneMode(composing ? "composing" : "hero"), [composing, setSceneMode]);
 
@@ -45,9 +50,13 @@ export default function Home() {
     [setDraft],
   );
 
-  const submit = (idea: string) => {
+  const submit = async (idea: string) => {
+    // sign-in state is saved in this browser: make sure it is loaded before choosing the route
+    if (!useUi.persist.hasHydrated()) await useUi.persist.rehydrate();
     setDraft(idea);
-    navigate(useUi.getState().signedIn ? "/app/p/new" : "/sign-in?next=/app/p/new");
+    navigate(useUi.getState().signedIn ? "/app/p/new" : "/sign-in?next=/app/p/new", {
+      viewTransition: true,
+    });
   };
 
   return (

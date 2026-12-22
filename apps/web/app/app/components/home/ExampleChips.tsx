@@ -19,7 +19,12 @@ export function ExampleChips({
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0, transition: { delay: 0.18, duration: 0.35 } }}
       exit={{ opacity: 0, transition: { duration: 0.12 } }}
-      className={cn("mt-3 -mr-1 flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none", className)}
+      className={cn(
+        "mt-3 -mr-1 flex items-center gap-1.5 overflow-x-auto pr-6 pb-0.5 scrollbar-none",
+        // a soft edge where the row scrolls on narrow screens
+        "[mask-image:linear-gradient(to_right,#000_calc(100%-28px),transparent)]",
+        className,
+      )}
     >
       <span className="mr-1 shrink-0 text-[13px] font-[600] text-[var(--glass-text)]/60">Try</span>
       {chips.map((c) => {

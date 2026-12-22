@@ -1,4 +1,4 @@
-import { AnimatePresence, LayoutGroup, motion } from "motion/react";
+import { AnimatePresence, animate, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";
 import { type CSSProperties, type RefObject, useEffect, useMemo, useState } from "react";
 import { BOX_SPRING, PromptBox } from "~/components/composer/PromptBox";
 import { Phone } from "~/components/phone/Phone";
@@ -38,9 +38,11 @@ const SIDE =
         stage: "md:col-start-1",
       };
 
+// Short windows (1366 x 650 and the like) get tighter spacing and a smaller headline so the
+// phone keeps a useful size: `[@media(max-height:760px)]:`.
 const C = {
   grid: {
-    base: "grid h-full w-full px-4 pt-[80px] pb-4 sm:px-6 sm:pt-[96px] sm:pb-6",
+    base: "grid h-full w-full px-4 pt-[80px] pb-4 sm:px-6 sm:pt-[96px] sm:pb-6 [@media(max-height:760px)]:pt-[78px] [@media(max-height:760px)]:pb-3",
     hero: "grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,640px)_auto_auto] content-center",
     compose: cn(
       "grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] content-stretch",
@@ -49,13 +51,13 @@ const C = {
     ),
   },
   pill: {
-    base: "glass glass-thin w-fit rounded-full px-3.5 py-1.5 text-[13px] font-[600] tracking-[0.01em] text-[var(--glass-text)]",
-    hero: "col-start-1 row-start-1 mb-3 justify-self-center sm:mb-4",
+    base: "glass glass-thin relative z-20 w-fit rounded-full px-3.5 py-1.5 text-[13px] font-[600] tracking-[0.01em] text-[var(--glass-text)]",
+    hero: "col-start-1 row-start-1 mb-3 justify-self-center sm:mb-4 [@media(max-height:760px)]:mb-2.5",
     compose: cn("col-start-1 row-start-1 mb-2 justify-self-center md:row-start-2 md:mb-4 md:justify-self-start", SIDE.content),
   },
   head: {
-    base: "display on-sky w-fit whitespace-nowrap",
-    hero: "col-start-1 row-start-2 mb-5 justify-self-center text-center [font-size:min(var(--text-display),11svh)]! sm:mb-6",
+    base: "display on-sky relative z-20 w-fit whitespace-nowrap",
+    hero: "col-start-1 row-start-2 mb-5 justify-self-center text-center [font-size:min(var(--text-display),11svh)]! sm:mb-6 [@media(max-height:760px)]:mb-3.5 [@media(max-height:760px)]:[font-size:min(var(--text-display),10svh)]!",
     compose: cn(
       "col-start-1 row-start-2 mb-3 justify-self-center text-center [font-size:clamp(2rem,8.5vw,2.6rem)]!",
       "md:row-start-3 md:mb-6 md:justify-self-start md:text-left md:[font-size:clamp(2.6rem,1.2rem+2.6vw,4rem)]!",
@@ -69,11 +71,11 @@ const C = {
   },
   rail: {
     base: "absolute inset-x-0 top-0 bottom-3 flex flex-col items-center justify-end",
-    hero: "",
+    hero: "[filter:drop-shadow(0_22px_36px_rgb(10_25_50/0.3))]",
     compose: "bottom-0 md:inset-0 md:justify-center md:gap-3",
   },
   phone: {
-    base: "aspect-[9/19.4]",
+    base: "relative aspect-[9/19.4]",
     hero: "h-[min(100%,760px,138vw)]",
     compose: "h-[min(100%,760px,138vw)] md:h-auto md:w-full",
   },
@@ -84,13 +86,24 @@ const C = {
   },
   note: {
     base: "on-sky text-center text-[14px] leading-[1.45] font-[540] sm:text-[15px]",
-    hero: "col-start-1 row-start-5 mt-3 justify-self-center sm:mt-4",
+    hero: "col-start-1 row-start-5 mt-3 justify-self-center sm:mt-4 [@media(max-height:760px)]:mt-2",
     compose: cn("col-start-1 row-start-5 mt-3 justify-self-center md:mt-4 md:justify-self-start md:text-left", SIDE.content),
   },
 } as const;
 
 const pick = (part: { base: string; hero: string; compose: string }, composing: boolean) =>
   cn(part.base, composing ? part.compose : part.hero);
+
+/**
+ * In the first screen the phone's base sinks into the glass box: the part under the box fades,
+ * so the glass shows a soft hint of the phone instead of a bright blur. `fade` is 1 in the hero
+ * and 0 while composing; at 0 the mask is removed, so the phone's own shadow is not clipped.
+ */
+export function phoneMask(fade: number): string {
+  if (fade < 0.01) return "none";
+  const f = Math.min(1, fade).toFixed(3);
+  return `linear-gradient(to bottom, #000 calc(100% - 104px * ${f}), rgb(0 0 0 / calc(1 - 0.82 * ${f})) calc(100% - 40px * ${f}))`;
+}
 
 /** 9 : 19.4 is the phone's shape; the composing column is sized so phone + label fit the height. */
 const GRID_VARS = { "--phone-col": "min(calc((100svh - 190px) * 0.4639), 352px, 42%)" } as CSSProperties;
@@ -111,8 +124,16 @@ export function Hero({ value, onValueChange, composing, onComposingChange, onSub
     entered = true;
   }, []);
 
+  const fade = useMotionValue(composing ? 0 : 1);
+  const mask = useTransform(fade, phoneMask);
+  useEffect(() => {
+    const controls = animate(fade, composing ? 0 : 1, { duration: 0.45, ease: EASE_GLIDE });
+    return () => controls.stop();
+  }, [composing, fade]);
+
   const trimmed = value.trim();
   const sketch = useMemo(() => (composing && trimmed ? sketchFor(trimmed) : null), [composing, trimmed]);
+  const phoneKey = composing ? (sketch?.key ?? "empty") : "hero";
 
   const setValue = (v: string) => {
     onValueChange(v);
@@ -168,16 +189,27 @@ export function Hero({ value, onValueChange, composing, onComposingChange, onSub
                   layout: BOX_SPRING,
                 }}
                 className={pick(C.phone, composing)}
+                // the same phone glides into the workspace when the idea is sent (app.css)
+                style={{ viewTransitionName: "app-phone", maskImage: mask, WebkitMaskImage: mask }}
               >
-                <Phone
-                  model={composing ? (sketch?.model ?? null) : HOME_SCENARIO.preview}
-                  screenId={composing ? sketch?.screenId : HOME_SCENARIO.heroScreen}
-                  reveal={composing ? sketch?.reveal : undefined}
-                  className={cn(
-                    "h-full w-full transition-opacity duration-500",
-                    composing && "max-md:opacity-80",
-                  )}
-                />
+                {/* A new example crossfades in over the old one (which stays opaque below it), so
+                    the frame never flickers; growing the same example adds blocks one by one. */}
+                <AnimatePresence initial={false}>
+                  <motion.div
+                    key={phoneKey}
+                    className="absolute inset-0"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1, transition: { duration: 0.32, ease: EASE_GLIDE } }}
+                    exit={{ opacity: 1, transition: { duration: 0.34 } }}
+                  >
+                    <Phone
+                      model={composing ? (sketch?.model ?? null) : HOME_SCENARIO.preview}
+                      screenId={composing ? sketch?.screenId : HOME_SCENARIO.heroScreen}
+                      reveal={composing ? sketch?.reveal : undefined}
+                      className="h-full w-full"
+                    />
+                  </motion.div>
+                </AnimatePresence>
               </motion.div>
               <AnimatePresence>
                 {composing && (
