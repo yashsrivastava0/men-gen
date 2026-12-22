@@ -1170,10 +1170,11 @@ def build_auth_matrix(graph: SpecGraph, ops: list[_Op]) -> dict[str, Any]:
     return {
         "schema": "spec.auth-matrix.v1",
         "default": "deny",
+        # kept short: this file sits near its 4,000-token cap on large apps (SCL-03); a callback is public by its
+        # `callback_` id prefix, so it needs no list of its own
         "note": "an operation, role or entity action not listed here is denied; role_sets lists who may call; "
-        "public_operations need no user login; provider_callbacks need the provider's signature instead",
+        "public_operations need no login (callback_*: the provider's signature)",
         "public_operations": sorted({op.id for op in ops if op.public} | set(callbacks)),
-        "provider_callbacks": callbacks,
         "roles": {
             rid: {"name": r.name, "apps": sorted(r.app_ids)}
             for rid, r in sorted(graph.roles.items())

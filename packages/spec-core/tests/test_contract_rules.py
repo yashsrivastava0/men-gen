@@ -321,7 +321,12 @@ def test_a_provider_callback_is_public_signed_and_moves_a_payment_to_paid() -> N
         m[1] == "ENT-001" for m in moves
     )  # the payment record, the best named entity, moves
     assert "callback_INT-001" in b.auth_matrix["public_operations"]
-    assert b.auth_matrix["provider_callbacks"] == ["callback_INT-001"]
+    assert (
+        "callback_INT-001" in b.auth_matrix["public_operations"]
+    )  # public by its `callback_` prefix
+    assert (
+        "provider_callbacks" not in b.auth_matrix
+    )  # no second list: the file sits near its cap (SCL-03)
     cb = b.events["callbacks"][0]
     assert cb["path"] == "/callbacks/payments" and cb["signed"] and cb["moves"]
     sig = b.events["callback_signature"]
