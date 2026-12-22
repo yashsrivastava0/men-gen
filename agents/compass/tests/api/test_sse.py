@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import cast
 
 import httpx
 import pytest
@@ -11,7 +12,7 @@ from mde_compass.api.settings import ApiSettings
 from mde_compass.api.sse import event_stream, parse_last_event_id
 from mde_compass.api.testing import ScriptedService
 from mde_compass.app import create_app
-from mde_compass.engine.ports import Caller
+from mde_compass.engine.ports import Caller, CompassService
 
 P = "/v1/compass"
 GOOD = {"Authorization": "Bearer dev-token", "X-Tenant-Id": "t1", "X-User-Id": "u1"}
@@ -122,7 +123,7 @@ async def test_stream_tail_keepalive_and_backoff() -> None:
         now["t"] += d
 
     gen = event_stream(
-        service,
+        cast("CompassService", service),
         caller,
         rec.id,
         poll_seconds=1.0,
@@ -157,7 +158,7 @@ async def test_stream_picks_up_new_events_while_open() -> None:
 
     out: list[bytes] = []
     gen = event_stream(
-        service,
+        cast("CompassService", service),
         caller,
         rec.id,
         poll_seconds=0.1,
@@ -173,7 +174,7 @@ async def test_stream_picks_up_new_events_while_open() -> None:
 
 async def test_per_caller_stream_cap() -> None:
     settings = ApiSettings(max_streams_per_caller=1, sse_poll_seconds=0.01)
-    app = create_app(ScriptedService(), settings=settings)
+    app = create_app(cast("CompassService", ScriptedService()), settings=settings)
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://t", headers=GOOD
     ) as c:
@@ -203,7 +204,10 @@ async def test_stream_error_frame_when_session_vanishes() -> None:
     async def no_sleep(_: float) -> None:
         return None
 
-    frames = [f async for f in event_stream(service, caller, rec.id, sleep=no_sleep)]
+    frames = [
+        f
+        async for f in event_stream(cast("CompassService", service), caller, rec.id, sleep=no_sleep)
+    ]
     assert any(f.startswith(b"event: stream_error") for f in frames)
 
 

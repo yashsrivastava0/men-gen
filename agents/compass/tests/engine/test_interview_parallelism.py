@@ -32,9 +32,7 @@ class TrackingGatewayClient:
         self.max_concurrent_by_call: dict[str, int] = {}
         self.call_history: list[str] = []
 
-    async def run(
-        self, spec: CallSpec[Any, Any], input_data: Any, ctx: CallContext
-    ) -> CallResult[Any]:
+    async def run(self, spec: CallSpec[Any, Any], input: Any, ctx: CallContext) -> CallResult[Any]:
         name = spec.id
         self.call_history.append(name)
         active_count = sum(self.active_calls.values()) + 1
@@ -49,7 +47,7 @@ class TrackingGatewayClient:
         try:
             # Yield control so concurrent coroutines can enter their run calls
             await asyncio.sleep(0.005)
-            return await self.inner.run(spec, input_data, ctx)
+            return await self.inner.run(spec, input, ctx)
         finally:
             self.active_calls[name] -= 1
 

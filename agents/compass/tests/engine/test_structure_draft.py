@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -29,6 +29,7 @@ from mde_compass.engine.structure_wire import (
     OutlineOutput,
     ReviewOutput,
 )
+from mde_contracts.gateway import GatewayClient
 from mde_core.errors import ProviderError
 
 NOW = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
@@ -356,7 +357,7 @@ async def test_the_repair_pass_continues_the_flows_it_found_and_never_makes_a_se
             )
         ]
     )
-    ports = build_ports(CallRunner(_MockWithCritic(finding)), load_catalog())
+    ports = build_ports(CallRunner(cast("GatewayClient", _MockWithCritic(finding))), load_catalog())
     repairing = _RepairWritesJourneys(ports.structure_drafter)
     res = await draft(
         bare(8), "medium", ports=dataclasses.replace(ports, structure_drafter=repairing)
@@ -494,7 +495,7 @@ async def test_a_valid_finding_makes_the_repair_pass_run_for_its_module_and_a_cl
     res = await draft(
         brief.model_copy(deep=True),
         "medium",
-        ports=build_ports(CallRunner(gateway), load_catalog()),
+        ports=build_ports(CallRunner(cast("GatewayClient", gateway)), load_catalog()),
     )
     assert (
         res.calls == base_calls + 1
