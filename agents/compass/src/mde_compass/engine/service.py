@@ -126,6 +126,7 @@ from mde_compass.engine.ports import (
     TurnContext,
     TurnLine,
     TurnResult,
+    TurnUnderstanding,
 )
 from mde_compass.engine.router import route as route_text
 from mde_compass.engine.router import route_help
@@ -260,6 +261,21 @@ def _is_chat_language_switch(text: str) -> bool:
     low = text.lower()
     chat, app = _chat_language_cues()
     return any(c in low for c in chat) and not any(a in low for a in app)
+
+
+def _without_effects_on(understood: TurnUnderstanding, slot_id: str) -> TurnUnderstanding:
+    """The understanding with no update and no fact effect on ``slot_id``; the facts themselves stay (BUG-23: on the
+    planner path a chat-language switch is a fact about the conversation, never a change of the app's languages)."""
+    if not any(u.slot_id == slot_id for u in understood.slot_updates) and not any(
+        e.slot_id == slot_id for f in understood.facts for e in f.effects
+    ):
+        return understood
+    facts = [
+        f.model_copy(update={"effects": [e for e in f.effects if e.slot_id != slot_id]})
+        for f in understood.facts
+    ]
+    updates = [u for u in understood.slot_updates if u.slot_id != slot_id]
+    return understood.model_copy(update={"slot_updates": updates, "facts": facts})
 
 
 def _chat_language_target(text: str) -> str | None:
@@ -934,6 +950,9 @@ class Service(FlowHooks):
         named_references = list(understood.references)
         if self.interview.active:
             understood, named_references = self._flow_hold_references(understood)
+            if _is_chat_language_switch(text):
+                # about the chat language, never the app's languages (as ``_write_updates`` does, BUG-23)
+                understood = _without_effects_on(understood, "locales")
             applied = await self.interview.on_text(turn, understood, text, ev.input_mode)
         else:
             applied = self._write_updates(

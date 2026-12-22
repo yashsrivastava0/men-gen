@@ -1,7 +1,7 @@
 id: SB-IV-09
 title: Language switch, the chat follows the user, the app languages change only by an explicit card
 planner_known_issue: BUG-23
-planner_known_issue_note: "a chat-language switch is projected as an app-language fact (locales becomes [hi], not [hi, en]) and the questions already waiting stay in the old language"
+planner_known_issue_note: "after a chat-language switch the question still on screen is shown again in the old language (step 2): planner questions are written by the model, and wording them again in the new language needs a model call (a new flow). Fixed: the switch is no longer projected as an app-language fact, so experience.locales stays [hi, en]"
 tags: [language, hindi]
 steps:
   - say: "I want a food delivery app for restaurants in Pune, in Hindi and English"

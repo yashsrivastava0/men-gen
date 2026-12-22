@@ -199,6 +199,20 @@ async def test_planner_exactly_like_warns_once_and_the_reference_stays_assumed()
     assert [r["status"] for r in (await conv.brief())["references"]] == ["assumed"]
 
 
+# --------------------------------------------------------------------------------------- BUG-23
+
+
+async def test_planner_chat_language_switch_keeps_the_app_languages() -> None:
+    """A message about the chat language never rewrites the app's languages; one about the app still does."""
+    conv = await Conversation.start(new_service("planner"))
+    await conv.say(DELIVERY)
+    for text in ("मुझे अब हिंदी में बात करनी है", "let's continue in English please"):
+        await conv.say(text)
+        assert (await conv.brief())["experience"]["locales"]["value"] == ["hi", "en"], text
+    await conv.say("the app should also be in Marathi")
+    assert "mr" in (await conv.brief())["experience"]["locales"]["value"]
+
+
 # --------------------------------------------------------------------------------------- BUG-9
 
 DICTATION = (
