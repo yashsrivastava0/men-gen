@@ -88,8 +88,8 @@ export function PhoneStage({
         </div>
       )}
       <div className="relative min-h-0 w-full flex-1">
-        <div className="absolute inset-0 flex items-center justify-center">
-          <div className="relative aspect-[9/19.4] h-[min(100%,740px)]">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3">
+          <div className="relative aspect-[9/19.4] h-[min(calc(100%-32px),740px)]">
             <Phone
               model={scenario.preview}
               screenId={screenId}
@@ -111,12 +111,12 @@ export function PhoneStage({
               )}
             </AnimatePresence>
           </div>
+          <p className="on-sky tabular shrink-0 text-center text-[13px] font-[560]" aria-live="polite">
+            {screen?.name} · {growing ? `${Math.min(reveal, total)} of ${total} parts` : "complete"}
+            <span className="opacity-75"> · Example preview</span>
+          </p>
         </div>
       </div>
-      <p className="on-sky tabular text-center text-[13px] font-[560]" aria-live="polite">
-        {screen?.name} · {growing ? `${Math.min(reveal, total)} of ${total} parts` : "complete"}
-        <span className="opacity-75"> · Example preview</span>
-      </p>
     </div>
   );
 }
