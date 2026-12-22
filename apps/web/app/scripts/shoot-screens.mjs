@@ -6,10 +6,11 @@
 //     [--user Asha] [--draft "Let guests order dinner"] [--projects demo|empty] [--wait 1500] \
 //     [--full] [--still] [--freeze 4] [--click "text=New app"] [--suffix open]
 //
-// --user signs in as that name (omit it to stay signed out). --projects demo seeds a handful of
-// example projects in different stages; --projects empty stores none (the store seeds its own
-// example on the first visit). Writes <out>/<path>__<size>__<tod>[__suffix].png.
-import { mkdirSync } from "node:fs";
+// --user signs in as that name (omit it to stay signed out). --projects demo seeds the four
+// example projects (one per scenario, each at another stage) and two of the person's own;
+// --projects empty stores none (the store then seeds its own examples on the first visit).
+// Writes <out>/<path>__<size>__<tod>[__suffix].png.
+import { mkdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { chromium } from "@playwright/test";
 
@@ -29,50 +30,46 @@ const wait = Number(args.wait ?? 1500);
 mkdirSync(out, { recursive: true });
 
 const minutesAgo = (m) => new Date(Date.now() - m * 60_000).toISOString();
-const demoProject = (id, stage, idea, title, m, extra = {}) => ({
+const readJson = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), "utf8"));
+const scenario = (id) => readJson(`../app/demo/scenarios/${id}.json`);
+const demoProject = (id, scenarioId, stage, idea, title, m, extra = {}) => ({
   id,
-  scenarioId: "table-ordering",
+  scenarioId,
   idea,
   title,
   stage,
   answers: {},
   researchDone: stage === "plan" || stage === "handoff",
-  createdAt: minutesAgo(m + 30),
+  createdAt: minutesAgo(m + 40),
   updatedAt: minutesAgo(m),
   ...extra,
 });
+// The app's own examples (app/demo/examples.json: one per scenario, each at another stage) and
+// two of the person's projects. Answers and approvals of later stages are filled in when a
+// project is opened (routes/project.tsx repairs a project that does not fit its stage).
 const DEMO_PROJECTS = [
-  demoProject(
-    "example-table-ordering",
-    "plan",
-    "Let guests order dinner and pay from their table",
-    "Table ordering",
-    2,
-    { example: true },
-  ),
+  ...readJson("../app/demo/examples.json").map((e) => {
+    const s = scenario(e.scenario);
+    return demoProject(`example-${s.id}`, s.id, e.stage, s.idea, s.title, e.updatedMinutesAgo, {
+      example: true,
+    });
+  }),
   demoProject(
     "p-cafe",
+    "table-ordering",
     "interview",
     "A loyalty card for my café, with a free coffee after nine",
     "A loyalty card for my café",
     0.2,
     { answers: { who: { picks: ["guests"] }, entry: { picks: ["qr"] } } },
   ),
-  demoProject("p-bistro", "brief", "Pre-order lunch at our bistro and skip the queue", "Pre-order lunch", 75),
   demoProject(
-    "p-catering",
-    "research",
-    "Book catering for office events with a menu and a budget",
-    "Book catering for office events",
-    60 * 26,
-  ),
-  demoProject(
-    "p-foodtruck",
-    "handoff",
-    "Let people see where our food truck is today and order ahead",
-    "Where is our food truck today",
-    60 * 24 * 9,
-    { planApproval: { version: 2, hash: "8f3a1c2", at: minutesAgo(60 * 24 * 9) } },
+    "p-forklift",
+    "site-safety",
+    "brief",
+    "Warehouse staff log forklift checks before every shift",
+    "Forklift checks",
+    75,
   ),
 ];
 

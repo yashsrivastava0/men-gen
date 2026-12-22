@@ -1,0 +1,6 @@
+[
+  { "scenario": "table-ordering", "stage": "plan", "updatedMinutesAgo": 2 },
+  { "scenario": "site-safety", "stage": "research", "updatedMinutesAgo": 26 },
+  { "scenario": "yoga-studio", "stage": "brief", "updatedMinutesAgo": 190 },
+  { "scenario": "clinic-appointments", "stage": "handoff", "updatedMinutesAgo": 2950 }
+]

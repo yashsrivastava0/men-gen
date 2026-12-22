@@ -7,7 +7,7 @@ export function StageChip({ stage, className }: { stage: Stage; className?: stri
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--field)] py-1 pr-2.5 pl-2 text-[12.5px] leading-none font-[620] text-[var(--ink)]",
+        "inline-flex items-center gap-1.5 rounded-full border border-[var(--hairline)] bg-[var(--field)] py-1 pr-2.5 pl-2 text-[13px] leading-none font-[620] text-[var(--ink)]",
         className,
       )}
     >

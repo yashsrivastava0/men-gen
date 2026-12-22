@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import { exampleApprovals, exampleProjects } from "./examples";
 import { pickScenario, scenarioById } from "./index";
 
 /** The five stages of a project, in order (the two gates sit after "brief" and "plan"). */
@@ -78,7 +79,10 @@ interface ProjectsState {
   create: (idea: string, scenarioId?: string) => string;
   update: (id: string, patch: Partial<Omit<DemoProject, "id">>) => void;
   remove: (id: string) => void;
-  /** Adds the example projects once, so the list is never empty on a first visit. */
+  /**
+   * Adds the example projects once (one per scenario, each at another stage; demo/examples.json),
+   * so the list is never empty on a first visit.
+   */
   seedExamples: () => void;
 }
 
@@ -164,22 +168,19 @@ export const useProjects = create<ProjectsState>()(
           set({ seeded: true });
           return;
         }
-        const scenario = scenarioById("table-ordering");
-        if (!scenario) return;
-        const at = now();
-        const example: DemoProject = {
-          id: "example-table-ordering",
-          scenarioId: scenario.id,
-          idea: scenario.idea,
-          title: scenario.title,
-          stage: "plan",
-          answers: {},
-          researchDone: true,
-          example: true,
-          createdAt: at,
-          updatedAt: at,
-        };
-        set({ projects: { [example.id]: example }, seeded: true });
+        const examples = exampleProjects();
+        set({ projects: Object.fromEntries(examples.map((p) => [p.id, p])), seeded: true });
+        // An approval names the hash of the document it approves, which takes a moment to
+        // compute; an example the person already changed or deleted is left alone.
+        for (const example of examples) {
+          void exampleApprovals(example).then((approvals) =>
+            set((s) => {
+              const current = s.projects[example.id];
+              if (!current || current.updatedAt !== example.updatedAt) return s;
+              return { projects: { ...s.projects, [example.id]: { ...current, ...approvals } } };
+            }),
+          );
+        }
       },
     }),
     { name: "mobigen-projects", storage: createJSONStorage(() => localStorage) },

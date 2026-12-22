@@ -16,7 +16,7 @@ export function NewAppCard({ onOpen, className }: { onOpen: () => void; classNam
         <Plus className="h-6 w-6" strokeWidth={2.4} aria-hidden="true" />
       </span>
       <span className="self-end text-[17px] font-[660] tracking-[-0.02em] sm:mt-1 sm:self-auto">New app</span>
-      <span className="self-start text-[14px] leading-[1.45] text-[var(--ink-soft)] sm:max-w-[26ch] sm:self-auto">
+      <span className="self-start text-[15px] leading-[1.45] text-[var(--ink-soft)] sm:max-w-[26ch] sm:self-auto">
         Describe it in plain words. We'll ask a few questions, then write the plan.
       </span>
     </button>
