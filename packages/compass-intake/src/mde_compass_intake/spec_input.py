@@ -90,6 +90,15 @@ class Setting(Frozen):
     trust: Trust = Trust()
 
 
+class LikedApp(Frozen):
+    """An app or product the person likes or knows (the Brief's ``references``): what to borrow from it, what to avoid."""
+
+    label: str
+    borrow: tuple[str, ...] = ()
+    avoid: tuple[str, ...] = ()
+    trust: Trust = Trust()
+
+
 class Feature(Frozen):
     id: str
     name: str
@@ -304,6 +313,13 @@ class SpecInput(Frozen):
     auth_methods: Setting = Setting()
     account_model: Setting = Setting()
     brand: Setting = Setting()
+    # what the person said about the look and the use, each graded like the settings above (SPC-17, DSG-01): the brand
+    # sentence (colour words, logo), who the users are, where the app is used, how success is measured, liked apps
+    brand_assets: Setting = Setting()
+    traits: Setting = Setting()
+    usage_context: Setting = Setting()
+    success_measures: Setting = Setting()
+    liked_apps: tuple[LikedApp, ...] = ()
 
     features: tuple[Feature, ...] = ()
     roles: tuple[Role, ...] = ()

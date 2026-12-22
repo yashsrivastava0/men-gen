@@ -13,7 +13,13 @@ from mde_spec_agent.derive.release import ReleasePlan
 from mde_spec_agent.lanes.product.kit import vocab
 from mde_spec_agent.lanes.product.kit.common import clip
 from mde_spec_agent.lanes.product.kit.env import Env
-from mde_spec_agent.lanes.product.kit.research import ResearchRead, digest, dossiers_of, read_for
+from mde_spec_agent.lanes.product.kit.research import (
+    ResearchRead,
+    digest,
+    dossiers_of,
+    read_for,
+    research_chars,
+)
 from mde_spec_agent.lanes.product.kit.slices import (
     all_ref_ids,
     chunk_lines,
@@ -152,7 +158,11 @@ def plan_input(
     ctx: RunContext, env: Env, release: ReleasePlan | None, *, restructure: bool = True
 ) -> PlanIn:
     g = env.graph
-    read = digest(ctx.research, max_items=int(vocab.hints()["research_digest_items"]))
+    read = digest(
+        ctx.research,
+        max_items=int(vocab.hints()["research_digest_items"]),
+        budget_chars=research_chars(ctx.writer, ctx.config),
+    )
     counter = counter_for(ctx)
     cap = ctx.config.budgets.slice_cap
     over: list[str] = []
