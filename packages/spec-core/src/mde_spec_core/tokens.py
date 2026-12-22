@@ -767,3 +767,171 @@ def build_graph_tokens(
         brand = d.seed_colour if (d.tier == "locked" and d.seed_colour) else None
         out[did] = build_tokens(d, brand, scripts, config=config)
     return out
+
+
+# ------------------------------------------------------------------ the theme a pack ships (DSG-04)
+
+PACK_THEME_NOTE = (
+    "Theme of the chosen direction: semantic roles, light and dark, in React Native units (sizes, line heights and "
+    "letter spacing in density-independent pixels; durations in ms). A font list is in preference order; a generic "
+    "name means the platform font. Contrast is checked by code; the raw palette, the contrast report and the other "
+    "directions stay in the run's record."
+)
+
+
+def _flat_leaves(tree: Mapping[str, Any], prefix: str = "") -> dict[str, Any]:
+    out: dict[str, Any] = {}
+    for key, val in tree.items():
+        if key.startswith("$"):
+            continue
+        path = f"{prefix}.{key}" if prefix else key
+        if isinstance(val, Mapping) and "$value" in val:
+            out[path] = val["$value"]
+        elif isinstance(val, Mapping):
+            out.update(_flat_leaves(val, path))
+    return out
+
+
+def _resolver(leaves: Mapping[str, Any]) -> Any:
+    def resolve(value: Any, depth: int = 0) -> Any:
+        if (
+            isinstance(value, str)
+            and value.startswith("{")
+            and value.endswith("}")
+            and value[1:-1] in leaves
+            and depth < 16
+        ):
+            return resolve(leaves[value[1:-1]], depth + 1)
+        return value
+
+    return resolve
+
+
+def _dp(value: Any) -> float | int:
+    """'16px' -> 16; '0.5px' -> 0.5; a number stays a number."""
+    if isinstance(value, (int, float)):
+        return value
+    text = str(value).strip()
+    for unit in ("px", "ms"):
+        if text.endswith(unit):
+            text = text[: -len(unit)]
+    try:
+        n = float(text)
+    except ValueError:
+        return value  # not a plain size: kept as it is
+    return int(n) if n.is_integer() else n
+
+
+def _num(value: float) -> float | int:
+    r = round(value, 2)
+    return int(r) if float(r).is_integer() else r
+
+
+def _group(type_: str, items: Mapping[str, Any]) -> dict[str, Any]:
+    """A DTCG group: `$type` once, then one `{"$value": ...}` per token; a dotted key becomes nested groups."""
+    out: dict[str, Any] = {"$type": type_}
+    for key, value in items.items():
+        node = out
+        *groups, last = key.split(".")
+        for g in groups:
+            node = node.setdefault(g, {})
+        node[last] = {"$value": value}
+    return out
+
+
+def pack_theme(entry: Mapping[str, Any]) -> dict[str, Any]:
+    """The small theme a pack ships for ONE direction (DSG-04), read from the stored token build (`build_tokens`).
+
+    Roles only (no raw palette), every reference resolved, React Native units (numbers, line height and letter spacing
+    absolute). The DTCG form is kept: `$type` on each group, `$value` on each token. Deterministic."""
+    tree = entry.get("tree") or {}
+    leaves = _flat_leaves(tree)
+    resolve = _resolver(leaves)
+
+    def under(prefix: str) -> dict[str, Any]:
+        n = len(prefix) + 1
+        return {p[n:]: resolve(v) for p, v in sorted(leaves.items()) if p.startswith(prefix + ".")}
+
+    colour: dict[str, Any] = {"$type": "color"}
+    for scheme in SCHEMES:
+        roles = under(f"color.scheme.{scheme}")
+        colour[scheme] = {k: {"$value": v} for k, v in roles.items()}
+    dataviz = under("color.dataviz")
+    if dataviz:
+        colour["dataviz"] = {
+            scheme: {
+                k.split(".", 1)[1]: {"$value": v}
+                for k, v in dataviz.items()
+                if k.startswith(scheme + ".")
+            }
+            for scheme in SCHEMES
+        }
+    font: dict[str, Any] = {
+        "family": _group("fontFamily", under("font.family")),
+        "weight": _group("fontWeight", under("font.weight")),
+    }
+    scripts = under("font.script")
+    if scripts:
+        font["script"] = _group("fontFamily", scripts)
+    type_styles: dict[str, Any] = {"$type": "typography"}
+    for name in sorted({p.split(".")[1] for p in leaves if p.startswith("type.")}):
+        raw = leaves[f"type.{name}"]
+        if not isinstance(raw, Mapping):
+            continue
+        size = _dp(resolve(raw.get("fontSize")))
+        line = raw.get("lineHeight")
+        spacing = str(raw.get("letterSpacing", "0em")).strip()
+        style: dict[str, Any] = {
+            "fontFamily": raw.get("fontFamily"),
+            "fontSize": size,
+            "fontWeight": resolve(raw.get("fontWeight")),
+        }
+        if isinstance(size, (int, float)):  # absolute, as React Native wants them
+            style["lineHeight"] = (
+                _num(size * float(line)) if isinstance(line, (int, float)) else _dp(line)
+            )
+            style["letterSpacing"] = (
+                _num(size * float(spacing[:-2])) if spacing.endswith("em") else _dp(spacing)
+            )
+        type_styles[name] = {"$value": style}
+    shadows: dict[str, Any] = {"$type": "shadow"}
+    for path, v in sorted(leaves.items()):
+        if path.startswith("elevation.level.") and isinstance(v, Mapping):
+            shadows[path.rsplit(".", 1)[1]] = {
+                "$value": {k: (x if k == "color" else _dp(x)) for k, x in sorted(v.items())}
+            }
+    elevation: dict[str, Any] = {"level": shadows}
+    opac = {
+        p.split(".", 1)[1].replace(".opacity", ""): v
+        for p, v in leaves.items()
+        if p.startswith("elevation.") and p.endswith(".opacity")
+    }
+    if opac:
+        elevation["opacity"] = _group("number", dict(sorted(opac.items())))
+    motion = {
+        "duration": _group("number", {k: _dp(v) for k, v in under("motion.duration").items()}),
+        "easing": _group("cubicBezier", under("motion.easing")),
+    }
+    space = under("space")
+    out: dict[str, Any] = {
+        "$description": PACK_THEME_NOTE,
+        "color": colour,
+        "font": font,
+        "type": type_styles,
+        "radius": _group("number", {k: _dp(v) for k, v in under("radius").items()}),
+        "space": _group("number", {k: _dp(v) for k, v in space.items()}),
+        "size": _group("number", {k: _dp(v) for k, v in under("size").items()}),
+        "elevation": elevation,
+        "motion": motion,
+        "state": _group("number", under("state")),
+    }
+    locked = [p.replace("color.scheme.", "color.", 1) for p in entry.get("locked_roles", []) or []]
+    seed = (entry.get("report") or {}).get("seed") or {}
+    out["$extensions"] = {
+        "spec": {
+            "direction": entry.get("direction"),
+            "locked": sorted(locked),
+            "seed": {k: seed[k] for k in sorted(seed)},
+        }
+    }
+    return out

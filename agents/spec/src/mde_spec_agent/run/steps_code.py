@@ -24,6 +24,7 @@ from mde_spec_core.assets import data_bound_asset_needs
 from mde_spec_core.callkit.ladder import weak_route_banner
 from mde_spec_core.canon import canonical_json
 from mde_spec_core.check import spec_check
+from mde_spec_core.direction import mark_chosen
 from mde_spec_core.pack import PackBreach, PackOptions, assemble
 from mde_spec_core.rcode import run_rcode
 from mde_spec_core.synth import make_graph
@@ -134,8 +135,9 @@ async def freeze(ctx: RunContext) -> None:
     if not g.hero:
         for hid, rec in hero_mod.mint_hero_skeleton(g, _seed(ctx)).items():
             g.hero[hid] = rec
-    dirs = sorted(g.directions.values(), key=lambda d: d.id)
-    gl = glossary_mod.build_glossary(g, dirs[0] if dirs else None)
+    # the one direction the pack ships is marked here at the latest (a graph from before the mark gets the same pick);
+    # the copy's voice comes from it (DSG-02)
+    gl = glossary_mod.build_glossary(g, mark_chosen(g.directions.values()))
     flat: dict[str, str] = {}
     for group in ("entities", "roles", "terms"):
         for k, v in sorted(gl.get(group, {}).items()):

@@ -15,6 +15,7 @@ from .canon import canonical_json, normalise_text, sha256_text
 from .config import SpecConfig, default_config
 from .contract import contract_files
 from .detail import detail_path, fit, render_detail
+from .direction import chosen_direction, chosen_reason
 from .graph import Region, Screen, SpecGraph
 from .packform import (
     WHOLE_FILE,
@@ -30,6 +31,7 @@ from .render import (
     render_could,
     render_entity,
 )
+from .tokens import pack_theme
 
 PACK_VERSION = 1
 
@@ -417,13 +419,8 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
     files["global/glossary.md"] = normalise_text(
         "\n".join(f"{k}: {v}" for k, v in sorted(graph.glossary.items()))
     )
-    files["global/design-direction.md"] = normalise_text(
-        "\n".join(
-            f"{d.id} {d.name}: mood {d.mood}; ambition {d.ambition}; motion {d.motion_personality}; voice: {d.voice_line}"
-            for d in sorted(graph.directions.values(), key=lambda x: x.id)
-        )
-    )
-    files["global/tokens.dtcg.json"] = canonical_json(graph.tokens) + "\n"
+    files["global/design-direction.md"] = normalise_text(direction_text(graph))
+    files["global/tokens.dtcg.json"] = canonical_json(shipped_theme(graph)) + "\n"
     files["global/blocks.md"] = normalise_text(
         "\n".join(f"{k}: {v}" for k, v in sorted(blocks.items()))
     )
@@ -634,6 +631,54 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
         warnings,
         detail_moved,
     )
+
+
+# ---------------------------------------------------------------- the one look the pack ships (DSG-02..04)
+
+
+def direction_text(graph: SpecGraph) -> str:
+    """global/design-direction.md: the chosen direction only, with every field it has (DSG-02, DSG-03). The first line
+    keeps the one-line form (name, mood, ambition, motion, voice); the other directions stay in the run's graph."""
+    d = chosen_direction(graph)
+    if d is None:
+        return ""
+    L = [
+        f"{d.id} {d.name}: mood {d.mood}; ambition {d.ambition}; motion {d.motion_personality}; voice: {d.voice_line}",
+        f"chosen: {d.chosen_reason or chosen_reason(len(graph.directions))}",
+    ]
+    if d.personality:
+        L.append(f"personality: {d.personality}")
+    if d.audience_context:
+        L.append(f"audience: {d.audience_context}")
+    if d.emotional_goals:
+        L.append(f"emotional goals: {'; '.join(d.emotional_goals)}")
+    if d.avoid:
+        L.append(f"avoid: {'; '.join(d.avoid)}")
+    L.append(
+        f"density {d.density}; depth {d.depth}; shape {d.shape}; imagery {d.imagery}; type {d.type_personality}"
+    )
+    L.append(f"dark mode: {d.dark_stance}; delight budget: {d.delight_budget}")
+    if d.seed_colour:
+        L.append(
+            f"seed colour: {d.seed_colour}"
+            + (
+                " (the user's brand colour: Locked)"
+                if d.brand_locked
+                else " (a starting seed: Open)"
+            )
+        )
+    if d.role_variants:
+        L.append(f"role variants: {'; '.join(d.role_variants)}")
+    L.append(f"tier: {d.tier}" + ("; assumed" if d.assumed else ""))
+    return "\n".join(L)
+
+
+def shipped_theme(graph: SpecGraph) -> dict[str, Any]:
+    """global/tokens.dtcg.json: the chosen direction's theme only, roles in React Native units (DSG-04). A graph with
+    tokens but no direction node ships its first token set; no tokens ship an empty object."""
+    d = chosen_direction(graph)
+    key = d.id if d is not None and d.id in graph.tokens else min(graph.tokens, default=None)
+    return pack_theme(graph.tokens[key]) if key is not None else {}
 
 
 def _agents_md(graph: SpecGraph, cfg: SpecConfig) -> str:

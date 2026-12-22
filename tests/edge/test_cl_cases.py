@@ -137,8 +137,10 @@ def test_the_tokens_are_role_named_and_ship_in_the_pack_for_any_library_to_theme
     tmp_path_factory,
 ):
     f = cached_flow(tmp_path_factory, "in-standard", lambda: raw("standard"))
-    tokens = json.loads(f.pack_files["global/tokens.dtcg.json"])
-    names = " ".join(next(iter(tokens.values()))["names"])
+    from mde_spec_core.tokens import token_names
+
+    # the pack ships the chosen direction's theme (DSG-04): its token paths, not a separate name map
+    names = " ".join(token_names(json.loads(f.pack_files["global/tokens.dtcg.json"])))
     for role in ("color", "font.family", "radius", "space", "motion.duration", "elevation"):
         assert role in names
     assert "V-12" not in codes(validate(f.graph), "blocker")  # contrast met in light and dark

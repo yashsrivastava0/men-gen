@@ -81,8 +81,11 @@ def test_every_essential_motion_of_a_real_run_has_its_alternative(tmp_path_facto
         if c.motion and vocab.is_essential_motion(c.motion)
     ]
     assert essential and all(c.reduced_motion_alt for c in essential)
+    from mde_spec_core.tokens import token_names
+
+    # the pack ships the chosen direction's theme (DSG-04): its token paths, not a separate name map
     tokens = json.loads(f.pack_files["global/tokens.dtcg.json"])
-    assert "motion.duration.reduced" in " ".join(next(iter(tokens.values()))["names"])
+    assert "motion.duration.reduced" in token_names(tokens)
 
 
 @case("spc-dg-03")
@@ -93,7 +96,10 @@ def test_every_essential_motion_of_a_real_run_has_its_alternative(tmp_path_facto
 def test_low_end_devices_get_a_light_motion_class_as_a_default_floor(tmp_path_factory):
     f = _std(tmp_path_factory)
     personalities = {d.motion_personality for d in f.graph.directions.values()}
-    assert "light" in personalities or "light" in f.pack_files["global/design-direction.md"].lower()
+    # the direction file now prints every field (DSG-03): look for a `motion light` class, not the bare word
+    # (an audience line may say "light-hearted", an emotional goal "delight")
+    text = f.pack_files["global/design-direction.md"].lower()
+    assert "light" in personalities or "motion light" in text
 
 
 @case("spc-dg-04")
