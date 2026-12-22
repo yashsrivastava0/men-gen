@@ -86,3 +86,17 @@ pnpm lint && pnpm typecheck && pnpm test && pnpm build
 ## 7. Connecting to the real product (later)
 
 The Python services own the logic (`docs/api/compass.md`, `docs/api/research-agent.md`, `docs/api/spec-agent.md`, `docs/specs/events-and-api.md`). When connected: TanStack Query for requests, `EventSource` for progress, an HttpOnly session cookie, one address with a proxy (ADR 0019 rules 1 to 5). Two approvals, each by version and hash; progress only from server events. The demo store (`app/demo/`) is the seam that will be replaced.
+
+## 8. Quality bar: no "AI slop" (the review checklist)
+
+The owner's words: premium, advanced, "wow", very smooth, easy to use, 2026-level; never generic. Every screen is checked against this list at the five sizes and in the four lights, **over the living meadow** (not the still poster), before it counts as done.
+
+- **Type.** One display size per screen. Headings use `text-wrap: balance`, paragraphs `text-wrap: pretty`; no orphan word on a line of its own; body lines 50 to 75 characters. A small, consistent scale (13, 15, 17, 22, 28, 40, display). Numbers in tables and prices are tabular. No body text in capitals; small caps labels only with letter spacing.
+- **Space and alignment.** A 4 and 8 px rhythm; panels pad 24, 28 or 32 px; everything on a screen shares a few left edges; nothing touches a window edge; radii come from the tokens.
+- **Colour.** Tokens only. Coral once per screen, for the main action. No purple or violet anywhere, no neon glow, no glowing orbs, no rainbow gradients. Shadows are soft and come from the top left (the same light as the illustrations). Text contrast at least WCAG AA in every light, measured over the meadow.
+- **Glass.** One recipe (`glass`, `glass-strong`, `glass-thin`). At most two layers of glass over each other. Long text sits on `glass-strong`. The glass must read as glass over the moving meadow: visible blur, a bright top rim, no muddy grey.
+- **Motion.** Every movement explains a change (the phone moving aside, a part appearing, a step finishing). Springs for layout, short fades for small things, nothing loops in the interface, no layout jumps, reduced motion respected.
+- **Words.** Plain words, short sentences. No buzzwords ("AI-powered", "unleash", "revolutionise", "seamless", "cutting-edge", "supercharge", "magic"). No invented customers, logos, numbers or quotes. Demo content says it is an example. Buttons say what they do. Never "Your app is ready".
+- **Icons.** Lucide only, one stroke weight per size, optically centred in buttons. No sparkles icon, no robot, no emoji in the interface.
+- **States.** Every control has hover, focus (visible ring), pressed and disabled states; every list has an empty state; anything that waits has a calm waiting state.
+- **Fit.** No horizontal scroll at any size; the main action within thumb reach on a phone; safe areas respected; nothing hidden under the top bar.
