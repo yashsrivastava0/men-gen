@@ -16,4 +16,5 @@ export interface ShowcaseEntry {
   preview: PreviewModel;
 }
 
-export const SHOWCASE: readonly ShowcaseEntry[] = (data as { examples: unknown[] }).examples as ShowcaseEntry[];
+export const SHOWCASE: readonly ShowcaseEntry[] = (data as { examples: unknown[] })
+  .examples as ShowcaseEntry[];

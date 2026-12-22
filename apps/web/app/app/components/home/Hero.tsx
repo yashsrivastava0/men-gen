@@ -1,10 +1,10 @@
 import { AnimatePresence, animate, LayoutGroup, motion, useMotionValue, useTransform } from "motion/react";
 import { type CSSProperties, type RefObject, useEffect, useMemo, useState } from "react";
 import { BOX_SPRING, PromptBox } from "~/components/composer/PromptBox";
-import { Phone } from "~/components/phone/Phone";
 import { HOME_SCENARIO } from "~/demo";
 import { cn } from "~/lib/cn";
 import { PREVIEW_SIDE } from "~/lib/layout";
+import { CrossfadePhone } from "./CrossfadePhone";
 import { ExampleChips } from "./ExampleChips";
 import { EASE_GLIDE } from "./motion";
 import { sketchFor } from "./sketch";
@@ -53,7 +53,10 @@ const C = {
   pill: {
     base: "glass glass-thin relative z-20 w-fit rounded-full px-3.5 py-1.5 text-[13px] font-[600] tracking-[0.01em] text-[var(--glass-text)]",
     hero: "col-start-1 row-start-1 mb-3 justify-self-center sm:mb-4 [@media(max-height:760px)]:mb-2.5",
-    compose: cn("col-start-1 row-start-1 mb-2 justify-self-center md:row-start-2 md:mb-4 md:justify-self-start", SIDE.content),
+    compose: cn(
+      "col-start-1 row-start-1 mb-2 justify-self-center md:row-start-2 md:mb-4 md:justify-self-start",
+      SIDE.content,
+    ),
   },
   head: {
     base: "display on-sky relative z-20 w-fit whitespace-nowrap",
@@ -75,7 +78,7 @@ const C = {
     compose: "bottom-0 md:inset-0 md:justify-center md:gap-3",
   },
   phone: {
-    base: "relative aspect-[9/19.4]",
+    base: "aspect-[9/19.4]",
     hero: "h-[min(100%,760px,138vw)]",
     compose: "h-[min(100%,760px,138vw)] md:h-auto md:w-full",
   },
@@ -85,9 +88,12 @@ const C = {
     compose: cn("col-start-1 row-start-4 w-full justify-self-stretch md:max-w-[640px]", SIDE.content),
   },
   note: {
-    base: "on-sky text-center text-[14px] leading-[1.45] font-[540] sm:text-[15px]",
+    base: "on-sky text-center text-[14px] leading-[1.45] font-[560] [text-shadow:var(--on-sky-shadow),var(--on-sky-shadow)]! sm:text-[15px]",
     hero: "col-start-1 row-start-5 mt-3 justify-self-center sm:mt-4 [@media(max-height:760px)]:mt-2",
-    compose: cn("col-start-1 row-start-5 mt-3 justify-self-center md:mt-4 md:justify-self-start md:text-left", SIDE.content),
+    compose: cn(
+      "col-start-1 row-start-5 mt-3 justify-self-center md:mt-4 md:justify-self-start md:text-left",
+      SIDE.content,
+    ),
   },
 } as const;
 
@@ -118,7 +124,14 @@ export interface HeroProps {
 }
 
 /** Screens 1 and 2 of the brief: the first screen, and the composing state after the first keystroke. */
-export function Hero({ value, onValueChange, composing, onComposingChange, onSubmit, textareaRef }: HeroProps) {
+export function Hero({
+  value,
+  onValueChange,
+  composing,
+  onComposingChange,
+  onSubmit,
+  textareaRef,
+}: HeroProps) {
   const [first] = useState(() => !entered);
   useEffect(() => {
     entered = true;
@@ -192,24 +205,13 @@ export function Hero({ value, onValueChange, composing, onComposingChange, onSub
                 // the same phone glides into the workspace when the idea is sent (app.css)
                 style={{ viewTransitionName: "app-phone", maskImage: mask, WebkitMaskImage: mask }}
               >
-                {/* A new example crossfades in over the old one (which stays opaque below it), so
-                    the frame never flickers; growing the same example adds blocks one by one. */}
-                <AnimatePresence initial={false}>
-                  <motion.div
-                    key={phoneKey}
-                    className="absolute inset-0"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1, transition: { duration: 0.32, ease: EASE_GLIDE } }}
-                    exit={{ opacity: 1, transition: { duration: 0.34 } }}
-                  >
-                    <Phone
-                      model={composing ? (sketch?.model ?? null) : HOME_SCENARIO.preview}
-                      screenId={composing ? sketch?.screenId : HOME_SCENARIO.heroScreen}
-                      reveal={composing ? sketch?.reveal : undefined}
-                      className="h-full w-full"
-                    />
-                  </motion.div>
-                </AnimatePresence>
+                <CrossfadePhone
+                  contentKey={phoneKey}
+                  model={composing ? (sketch?.model ?? null) : HOME_SCENARIO.preview}
+                  screenId={composing ? sketch?.screenId : HOME_SCENARIO.heroScreen}
+                  reveal={composing ? sketch?.reveal : undefined}
+                  className="h-full w-full"
+                />
               </motion.div>
               <AnimatePresence>
                 {composing && (

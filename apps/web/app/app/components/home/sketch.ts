@@ -54,7 +54,13 @@ export function sketchFor(idea: string, examples: readonly ShowcaseEntry[] = SHO
   for (const e of examples) {
     const hits = keywordHits(idea, e.keywords);
     if (hits > best.hits) {
-      best = { key: `example:${e.id}`, title: e.title, model: e.preview, screenId: e.preview.screens[0]?.id ?? "", hits };
+      best = {
+        key: `example:${e.id}`,
+        title: e.title,
+        model: e.preview,
+        screenId: e.preview.screens[0]?.id ?? "",
+        hits,
+      };
     }
   }
   if (best.hits === 0) {

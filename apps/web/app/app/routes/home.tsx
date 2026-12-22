@@ -1,7 +1,13 @@
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { Companies } from "~/components/home/Companies";
+import { Examples } from "~/components/home/Examples";
+import { FinalCta } from "~/components/home/FinalCta";
 import { Hero } from "~/components/home/Hero";
+import { HowItWorks } from "~/components/home/HowItWorks";
+import { scrollToTop, useSmoothHashLinks } from "~/components/home/motion";
+import { SiteFooter } from "~/components/home/SiteFooter";
 import { TopNav } from "~/components/nav/TopNav";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/home";
@@ -59,6 +65,23 @@ export default function Home() {
     });
   };
 
+  // back up to the prompt box (examples and the last call to action)
+  const focusPrompt = useCallback(() => {
+    textareaRef.current?.focus({ preventScroll: true });
+    scrollToTop();
+  }, []);
+  const startFrom = useCallback(
+    (idea: string) => {
+      onValueChange(idea);
+      setComposing(true);
+      focusPrompt();
+      requestAnimationFrame(() => textareaRef.current?.setSelectionRange(idea.length, idea.length));
+    },
+    [onValueChange, focusPrompt],
+  );
+
+  useSmoothHashLinks();
+
   return (
     <>
       <TopNav />
@@ -71,7 +94,12 @@ export default function Home() {
           onSubmit={submit}
           textareaRef={textareaRef}
         />
+        <HowItWorks />
+        <Examples onTry={startFrom} />
+        <Companies />
+        <FinalCta onStart={focusPrompt} />
       </main>
+      <SiteFooter />
     </>
   );
 }

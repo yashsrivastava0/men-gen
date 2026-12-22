@@ -7,7 +7,20 @@
       "title": "Yoga studio",
       "chip": "Class bookings",
       "idea": "Let members book yoga classes and buy class passes",
-      "keywords": ["yoga", "pilates", "class", "studio", "gym", "fitness", "member", "book a", "booking", "lesson", "workout", "pass"],
+      "keywords": [
+        "yoga",
+        "pilates",
+        "class",
+        "studio",
+        "gym",
+        "fitness",
+        "member",
+        "book a",
+        "booking",
+        "lesson",
+        "workout",
+        "pass"
+      ],
       "preview": {
         "appName": "Sunrise Yoga",
         "accent": "#b4542d",
@@ -17,12 +30,35 @@
             "id": "classes",
             "name": "Classes",
             "blocks": [
-              { "kind": "appbar", "title": "Classes", "subtitle": "Sunrise Yoga · Today", "trailing": "bell" },
+              {
+                "kind": "appbar",
+                "title": "Classes",
+                "subtitle": "Sunrise Yoga · Today",
+                "trailing": "bell"
+              },
               { "kind": "chips", "items": ["Today", "Tomorrow", "Fri", "Sat"], "active": 0 },
-              { "kind": "hero", "eyebrow": "Your pass", "title": "6 classes left", "body": "Valid until 31 Jan", "art": "pass" },
+              {
+                "kind": "hero",
+                "eyebrow": "Your pass",
+                "title": "6 classes left",
+                "body": "Valid until 31 Jan",
+                "art": "pass"
+              },
               { "kind": "section", "title": "This evening", "action": "See all" },
-              { "kind": "item", "title": "Slow flow", "meta": "6:00 pm · Studio A · 4 spots", "badge": "Open", "art": "yoga" },
-              { "kind": "item", "title": "Breath and stretch", "meta": "7:15 pm · Studio B", "badge": "Waitlist", "art": "class" },
+              {
+                "kind": "item",
+                "title": "Slow flow",
+                "meta": "6:00 pm · Studio A · 4 spots",
+                "badge": "Open",
+                "art": "yoga"
+              },
+              {
+                "kind": "item",
+                "title": "Breath and stretch",
+                "meta": "7:15 pm · Studio B",
+                "badge": "Waitlist",
+                "art": "class"
+              },
               { "kind": "button", "label": "Book Slow flow", "trailing": "6:00 pm" },
               {
                 "kind": "tabs",
@@ -44,7 +80,20 @@
       "title": "Site safety checks",
       "chip": "Safety checks",
       "idea": "Let site crews log daily safety checks and report hazards",
-      "keywords": ["safety", "site", "crew", "hazard", "inspection", "check", "construction", "worker", "incident", "audit", "factory", "warehouse"],
+      "keywords": [
+        "safety",
+        "site",
+        "crew",
+        "hazard",
+        "inspection",
+        "check",
+        "construction",
+        "worker",
+        "incident",
+        "audit",
+        "factory",
+        "warehouse"
+      ],
       "preview": {
         "appName": "Site Check",
         "accent": "#f2b705",
@@ -54,12 +103,35 @@
             "id": "checks",
             "name": "Checks",
             "blocks": [
-              { "kind": "appbar", "title": "Morning check", "subtitle": "North Yard · Crew B", "trailing": "bell" },
+              {
+                "kind": "appbar",
+                "title": "Morning check",
+                "subtitle": "North Yard · Crew B",
+                "trailing": "bell"
+              },
               { "kind": "progress", "label": "Checklist", "value": 0.6 },
-              { "kind": "item", "title": "Harness and lanyard", "meta": "Checked by Sam, 7:10", "badge": "Done", "art": "hardhat" },
-              { "kind": "item", "title": "Scaffold tags", "meta": "2 of 3 levels", "badge": "Open", "art": "checklist" },
+              {
+                "kind": "item",
+                "title": "Harness and lanyard",
+                "meta": "Checked by Sam, 7:10",
+                "badge": "Done",
+                "art": "hardhat"
+              },
+              {
+                "kind": "item",
+                "title": "Scaffold tags",
+                "meta": "2 of 3 levels",
+                "badge": "Open",
+                "art": "checklist"
+              },
               { "kind": "notice", "text": "1 hazard reported near Gate 2", "tone": "warn" },
-              { "kind": "item", "title": "Loose cable, Gate 2", "meta": "Reported 6:52 · Photo added", "badge": "New", "art": "hazard" },
+              {
+                "kind": "item",
+                "title": "Loose cable, Gate 2",
+                "meta": "Reported 6:52 · Photo added",
+                "badge": "New",
+                "art": "hazard"
+              },
               { "kind": "button", "label": "Report a hazard" },
               {
                 "kind": "tabs",
@@ -81,7 +153,20 @@
       "title": "Clinic appointments",
       "chip": "Clinic visits",
       "idea": "Let patients book clinic visits and get reminders",
-      "keywords": ["clinic", "patient", "doctor", "appointment", "health", "dentist", "therapy", "hospital", "reminder", "visit", "nurse", "salon"],
+      "keywords": [
+        "clinic",
+        "patient",
+        "doctor",
+        "appointment",
+        "health",
+        "dentist",
+        "therapy",
+        "hospital",
+        "reminder",
+        "visit",
+        "nurse",
+        "salon"
+      ],
       "preview": {
         "appName": "Riverside Clinic",
         "accent": "#2f6fd6",
@@ -91,11 +176,27 @@
             "id": "home",
             "name": "Home",
             "blocks": [
-              { "kind": "appbar", "title": "Good morning", "subtitle": "Riverside Clinic", "trailing": "bell" },
-              { "kind": "hero", "eyebrow": "Next visit", "title": "Thu 14 Jan, 10:30", "body": "General check-up · Room 4", "art": "calendar" },
+              {
+                "kind": "appbar",
+                "title": "Good morning",
+                "subtitle": "Riverside Clinic",
+                "trailing": "bell"
+              },
+              {
+                "kind": "hero",
+                "eyebrow": "Next visit",
+                "title": "Thu 14 Jan, 10:30",
+                "body": "General check-up · Room 4",
+                "art": "calendar"
+              },
               { "kind": "notice", "text": "We will remind you the day before", "tone": "info" },
               { "kind": "section", "title": "Book again" },
-              { "kind": "item", "title": "General check-up", "meta": "20 min · Tomorrow 9:00", "art": "person" },
+              {
+                "kind": "item",
+                "title": "General check-up",
+                "meta": "20 min · Tomorrow 9:00",
+                "art": "person"
+              },
               { "kind": "item", "title": "Blood test", "meta": "10 min · Fri 8:15", "art": "checklist" },
               { "kind": "button", "label": "Book a visit" },
               {
@@ -119,7 +220,20 @@
       "title": "Plant shop",
       "chip": "Online shop",
       "idea": "Sell our plants online with delivery to the door",
-      "keywords": ["shop", "store", "sell", "plant", "garden", "flower", "delivery", "buy", "product", "cart", "checkout", "online"],
+      "keywords": [
+        "shop",
+        "store",
+        "sell",
+        "plant",
+        "garden",
+        "flower",
+        "delivery",
+        "buy",
+        "product",
+        "cart",
+        "checkout",
+        "online"
+      ],
       "preview": {
         "appName": "Fern and Co",
         "accent": "#2e6b3f",
@@ -133,8 +247,20 @@
               { "kind": "chips", "items": ["Indoor", "Easy care", "Pet safe", "Gifts"], "active": 0 },
               { "kind": "hero", "eyebrow": "This week", "title": "Free delivery over $40", "art": "plant" },
               { "kind": "section", "title": "Popular", "action": "See all" },
-              { "kind": "item", "title": "Monstera", "meta": "Large · Bright shade", "price": "$38", "art": "plant" },
-              { "kind": "item", "title": "Snake plant", "meta": "Medium · Low light", "price": "$24", "art": "plant" },
+              {
+                "kind": "item",
+                "title": "Monstera",
+                "meta": "Large · Bright shade",
+                "price": "$38",
+                "art": "plant"
+              },
+              {
+                "kind": "item",
+                "title": "Snake plant",
+                "meta": "Medium · Low light",
+                "price": "$24",
+                "art": "plant"
+              },
               { "kind": "button", "label": "Checkout", "trailing": "$62" },
               {
                 "kind": "tabs",
@@ -157,7 +283,20 @@
       "title": "Delivery routes",
       "chip": "Driver routes",
       "idea": "Plan daily delivery routes and let drivers confirm each stop",
-      "keywords": ["route", "driver", "deliver", "van", "truck", "stop", "logistics", "courier", "fleet", "parcel", "dispatch", "pickup"],
+      "keywords": [
+        "route",
+        "driver",
+        "deliver",
+        "van",
+        "truck",
+        "stop",
+        "logistics",
+        "courier",
+        "fleet",
+        "parcel",
+        "dispatch",
+        "pickup"
+      ],
       "preview": {
         "appName": "Route Day",
         "accent": "#0f766e",
@@ -167,9 +306,23 @@
             "id": "route",
             "name": "Route",
             "blocks": [
-              { "kind": "appbar", "title": "Today's route", "subtitle": "Van 3 · 12 stops", "trailing": "bell" },
-              { "kind": "stat", "items": [ { "label": "Done", "value": "7" }, { "label": "Left", "value": "5" } ] },
-              { "kind": "item", "title": "14 Elm Street", "meta": "Leave at the door · 4 min", "badge": "Next", "art": "map" },
+              {
+                "kind": "appbar",
+                "title": "Today's route",
+                "subtitle": "Van 3 · 12 stops",
+                "trailing": "bell"
+              },
+              {
+                "kind": "stat",
+                "items": [{ "label": "Done", "value": "7" }, { "label": "Left", "value": "5" }]
+              },
+              {
+                "kind": "item",
+                "title": "14 Elm Street",
+                "meta": "Leave at the door · 4 min",
+                "badge": "Next",
+                "art": "map"
+              },
               { "kind": "item", "title": "22 Oak Avenue", "meta": "Signature needed", "art": "receipt" },
               { "kind": "item", "title": "3 Mill Lane", "meta": "Two parcels", "art": "receipt" },
               { "kind": "button", "label": "Confirm delivery", "trailing": "Stop 8" },
