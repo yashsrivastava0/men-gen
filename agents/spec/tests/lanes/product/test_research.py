@@ -238,3 +238,138 @@ def test_an_unverified_item_is_never_used_and_a_single_source_is_never_default(e
     )  # the unverified item is dropped, the official one stays
     assert tier_and_assumed(prov_nodes(["research:RI-002"]), allowed.labels) == ("open", True)
     assert tier_and_assumed(prov_nodes(["research:RI-001"]), allowed.labels) == ("default", False)
+
+
+# --- RES-01 to RES-03 on the saved Research runs: payloads, partial runs, every pack within the call's share ---------
+import json  # noqa: E402
+from functools import cache  # noqa: E402
+from pathlib import Path  # noqa: E402
+
+import pytest  # noqa: E402
+
+from mde_spec_agent.lanes.product.steps.inputs import journeys_input_factory  # noqa: E402
+
+OUTPUTS = (
+    Path(__file__).resolve().parents[5]
+    / "docs"
+    / "research-agent"
+    / "outputs"
+    / "claude-2026-11-13"
+)
+FREIGHT, NASHIK = "big-freight-fleet-india", "medium-produce-marketplace-nashik"
+
+
+@cache
+def saved(name: str) -> dict:
+    path = OUTPUTS / name / "research.json"
+    if not path.exists():
+        pytest.skip(f"the saved research run {name} is not in this checkout")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _all_text(read: kr.ResearchRead) -> str:
+    return "\n".join(read.lines)
+
+
+@pytest.mark.parametrize("name", [NASHIK, FREIGHT])
+def test_a_view_and_the_raw_file_give_the_same_lines_payloads_included(env, name):
+    raw = saved(name)
+    view = read_research(raw)
+    ctx = env.ctx("standard")
+    ensure_derived(ctx)
+    for lane, ids, payload in (
+        ("blueprint", ["FTR-001", "FTR-002", "ENT-001", "MOD-001"], '"data":{'),
+        ("integrations", ["INT:payments", "INT:messaging"], "DOSSIERS: "),
+    ):
+        a = kr.read_for(raw, ids, lane=lane, profile=ctx.writer, config=ctx.config)
+        b = kr.read_for(view, ids, lane=lane, profile=ctx.writer, config=ctx.config)
+        assert a.lines == b.lines and a.ids == b.ids and a.labels == b.labels
+        assert payload in _all_text(b)  # the typed payload and the dossiers reach the call (RES-01)
+    assert kr.digest(raw, max_items=40).lines == kr.digest(view, max_items=40).lines
+
+
+def test_a_partial_run_feeds_the_calls_with_its_usable_items_and_names_its_gaps(env):
+    raw = saved(FREIGHT)
+    view = read_research(raw)
+    assert view.status == "partial" and view.thin
+    d = kr.digest(view, max_items=40)
+    unverified = {i.id for i in view.items if i.evidence == "unverified"}
+    assert len(d.lines) > 40 and len(d.ids) == 40 and not set(d.ids) & unverified
+    assert d.lines[0].startswith("RESEARCH STATUS partial:") and d.note == kr.NOTE_PARTIAL
+    assert sum(" GAP: " in x for x in d.lines) == len(view.gaps()) == 3
+    assert all(
+        " | " in x for x in d.lines if x.startswith("ITEM ")
+    )  # each with its typed data, compactly
+    ctx = env.ctx("thorough", research=view)
+    ensure_derived(ctx)
+    e = env_of(ctx)
+    b = module_batches(ctx, e)[0]
+    inp = module_input_factory(ctx, e)(b.module_id)(b.items)
+    assert inp.research and inp.research_ids and not set(inp.research_ids) & unverified
+    assert (
+        inp.research_note == kr.NOTE_PARTIAL
+        and "mark every research-like claim assumed" not in inp.research_note
+    )
+    assert "unverified" not in "\n".join(inp.research_labels)
+
+
+def test_every_call_reads_past_its_first_pack_within_its_research_share(env):
+    view = read_research(saved(FREIGHT))
+    ctx = env.ctx("thorough", research=view)
+    ensure_derived(ctx)
+    e = env_of(ctx)
+    share = kr.research_chars(ctx.writer, ctx.config)
+    make = module_input_factory(ctx, e)
+    batches = module_batches(ctx, e)
+    reads = []
+    for b in batches:
+        inp = make(b.module_id)(b.items)
+        text = "\n".join(inp.research)
+        assert len(text) <= share  # never more than the call's existing research share
+        assert text.splitlines()[-1].startswith("LEFT OUT ")  # what did not fit is counted, not cut
+        assert all(
+            ln.endswith("}") for ln in text.splitlines() if ln.startswith("ITEMS: ")
+        )  # whole lines
+        reads.append(inp)
+    # the last module's own facts reach its call: the best items that name its Brief ids are there (RES-03)
+    last = batches[-1]
+    brief_ids = {last.module_id, *[f.id for f in module_view_of(e, last.module_id).features]}
+    own = [
+        i.id
+        for i in sorted(view.items, key=lambda i: (i.rank or 10**9, i.id))
+        if i.evidence != "unverified" and {a.id for a in i.applies_to} & brief_ids
+    ]
+    assert own and set(own[:5]) <= set(reads[-1].research_ids)
+    again = make(last.module_id)(last.items)
+    assert again.research == reads[-1].research  # same input, same lines
+
+
+def module_view_of(e, module_id):
+    from mde_spec_agent.lanes.product.kit.slices import module_view
+
+    return module_view(e.graph, e.maps, module_id)
+
+
+def test_the_integrations_call_reads_the_dossiers_first_and_may_cite_what_they_show(env):
+    view = read_research(saved(FREIGHT))
+    ctx = env.ctx("thorough", research=view)
+    ensure_derived(ctx)
+    e = env_of(ctx)
+    inp = integ_input_factory(ctx, e)(sorted(e.graph.integrations))
+    lines = "\n".join(inp.research).splitlines()
+    kinds = [ln.split(":")[0] for ln in lines if ":" in ln]
+    assert "DOSSIERS" in kinds and kinds.index("DOSSIERS") < len(kinds) - 1
+    shown = {
+        x
+        for ln in lines
+        if ln.startswith("DOSSIERS: ")
+        for f in json.loads(ln[len("DOSSIERS: ") :]).get("fields", {}).values()
+        for x in f.get("item_ids", [])
+    }
+    unverified = {i.id for i in view.items if i.evidence == "unverified"}
+    assert shown - unverified and shown - unverified <= set(inp.research_ids)
+    assert not unverified & set(inp.research_ids)  # a partial run never offers an unverified item
+    j = journeys_input_factory(ctx, e)(
+        sorted(f.id for f in e.graph.flows.values() if f.variant == "main")[:2]
+    )
+    assert len("\n".join(j.research)) <= kr.research_chars(ctx.writer, ctx.config)
