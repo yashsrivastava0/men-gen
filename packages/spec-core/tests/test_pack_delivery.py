@@ -222,10 +222,8 @@ def test_agents_md_says_deny_and_ask_for_access_money_and_status_and_keeps_desig
 def test_brief_words_in_a_story_never_carry_a_number_a_key_or_an_email_into_the_pack():
     g = make_graph("small")
     story = sorted(g.stories.values(), key=lambda s: s.id)[0]
-    story.so_that = (
-        "call +91 98200 12345 or 9820012345, key sk-A1b2C3d4A1b2C3d4A1b2C3d4, mail a@b.in"
-    )
+    story.so_that = "call +91 98200 12345 or 9820012345, key sk-A1b2C3d4A1b2C3d4A1b2C3d4, mail a@b.in"  # secret-scan: allow
     packed = "".join(assemble(g).files.values())
-    for leak in ("98200 12345", "9820012345", "sk-A1b2C3d4", "a@b.in"):
+    for leak in ("98200 12345", "9820012345", "sk-A1b2C3d4", "a@b.in"):  # secret-scan: allow
         assert leak not in packed
     assert "[number removed]" in packed
