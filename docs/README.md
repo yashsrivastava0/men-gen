@@ -9,6 +9,35 @@ Start with [../CLAUDE.md](../CLAUDE.md) (commands, hard rules) and [../README.md
 - [Context Engine spec, revision 3](product/context-engine-spec.md): normative for *what* the product does
 - [Glossary](product/glossary.md)
 
+### Mobigen website design references (2026-12-22)
+
+The owner shared two sets of references for future website work. **Set A shows how people start building an app. Set B shows the visual styles the owner likes.** No layout, artwork, palette, typeface or feature set has been chosen. The original PNGs are stored locally in `data/design-references/2026-12-22/` under the IDs below, in upload order. They stay out of Git.
+
+**A · Five screenshots of four AI app builders.** The shared idea is that visitors can describe an app right on the landing page. A short headline and supporting line lead to a large multiline prompt box. Secondary controls sit around its edges. Examples help people who arrive without a fully formed idea.
+
+| ID | Reference | What stands out |
+| --- | --- | --- |
+| A1 | Rork | Spacious dark page, aspirational headline, platform choices below the prompt, example ideas and two ways to brainstorm. |
+| A2 | Base44 | Oversized two-line type, pale textured background, white prompt box with an orange action and a strip of app previews. |
+| A3 | Vibecode, first screen | Platform tabs join the prompt box. Model and voice controls sit inside it. Short example prompts lead into templates. |
+| A4 | Vibecode, same page after scrolling | Rows of large phone previews with short captions let visitors see possible results and choose a starting point. |
+| A5 | OnSpace | A simple idea-to-store message, a phone framed by warm concentric rings and a floating white prompt box with cloud and visibility controls. |
+
+Ignore the browser chrome and Windows capture notifications. The screenshots show entry points. Mobigen's current flow starts with Compass gathering the idea and clarifying it into a Brief.
+
+**B · Six visual references.** The images range from quiet to intense. A common thread is a clear focal point, deliberate color contrast and tactile detail. Typography can carry as much personality as the artwork.
+
+| ID | Reference | What stands out |
+| --- | --- | --- |
+| B1 | Armored warrior | A monumental silhouette, a diagonal spear and finely etched metal against a vermilion sky. |
+| B2 | Ink landscape | Layers of blue-gray ridges and mist, a lone pine, one red sun and generous open space on warm paper. |
+| B3 | Starry mountain | A centered snowy peak, expansive midnight blues and tiny warm town lights that give the scene scale. |
+| B4 | Horse and fire | A small still silhouette beneath enormous swirls of red flame and black smoke. Scale creates the drama. |
+| B5 | Type specimens | Oversized geometric lettering, expressive serifs and scripts, shifts in weight, strong color blocks and type layered over imagery. |
+| B6 | Creator at a vintage computer | A monochrome photographic cutout, grainy cream paper, soft purple and orange forms, sharp lime squares and typewriter lettering. |
+
+The design opportunity is to keep the first action as easy to find as in A while giving the page a distinct mood through the composition, texture or lettering in B. The subjects themselves are optional.
+
 ## Architecture
 
 - [architecture/overview.md](architecture/overview.md): the one-page picture: six steps, two gates, the engines, the gateway, the data flow
