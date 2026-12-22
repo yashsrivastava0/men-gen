@@ -16,7 +16,7 @@ from .config import SpecConfig, default_config
 from .contract import contract_files
 from .detail import detail_path, fit, render_detail
 from .direction import chosen_direction, chosen_reason
-from .graph import Region, Screen, SpecGraph
+from .graph import Flow, Region, Screen, SpecGraph, Story
 from .packform import (
     WHOLE_FILE,
     build_whole_file,
@@ -370,6 +370,11 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
     shards = _shard_entities(graph, counter, b.global_shard_cap)
     for path, eids in shards.items():
         files[path] = normalise_text("\n".join(render_entity(graph.entities[e]) for e in eids))
+    # who uses it and why (PCK-01): personas once, stories and journeys by module, each under a heading with its id
+    if graph.personas:
+        files[PERSONAS_FILE] = normalise_text(persona_text(graph))
+    journeys, journey_of = journey_files(graph, live, counter, b.global_shard_cap)
+    files.update(journeys)
     files["global/roles-and-access.md"] = normalise_text(
         "\n".join(
             f"{r.id} {r.name}: {r.goal}   apps: {', '.join(r.app_ids)}"
@@ -486,6 +491,9 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
         "## data-model",
         "- data-model/<module>-<n>.md: the entities owned by a module (each module file names its entities)",
         "",
+        "## journeys",
+        "- journeys/<module>-<n>.md: the user stories and journeys whose screens are mostly in a module, each under a heading with its id",
+        "",
         "## copy",
         "- global/copy/<locale>.json, or global/copy/<locale>/<module>.json when a locale is big (one file per module and locale)",
     ]
@@ -528,13 +536,16 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
     # ---- tasks (reads within the budget; re-shard by taking fewer screens per task)
     shard_tokens = {
         p: counter.count(files[p])
-        for p in list(shards) + [p for p in files if p.startswith("contract/resources/")]
+        for p in list(shards)
+        + [p for p in files if p.startswith(("contract/resources/", "journeys/"))]
+        + ([PERSONAS_FILE] if PERSONAS_FILE in files else [])
     }
     tasks = _plan_tasks(
         graph,
         live,
         files,
         shards,
+        journey_of,
         slice_tokens,
         block_tokens,
         shard_tokens,
@@ -632,6 +643,130 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
         warnings,
         detail_moved,
     )
+
+
+# ---------------------------------------------------------------- who uses it and why (PCK-01)
+
+PERSONAS_FILE = "global/personas.md"
+
+
+def persona_text(graph: SpecGraph) -> str:
+    """global/personas.md: every persona under its own heading (its id), for the tasks whose screens serve its role."""
+    L = ["# Personas"]
+    for p in sorted(graph.personas.values(), key=lambda x: x.id):
+        role = graph.roles.get(p.role_id)
+        L.append(f"## {p.id} {role.name if role else p.role_id}")
+        L.append(f"role: {p.role_id}; goal: {p.goal}" + ("; assumed" if p.assumed else ""))
+        for label, value in (
+            ("context", p.context),
+            ("how often", p.frequency),
+            ("skill", p.skill),
+            ("pain points", "; ".join(p.pain_points)),
+            ("success", p.success),
+        ):
+            if value:
+                L.append(f"{label}: {value}")
+    return "\n".join(L) if graph.personas else ""
+
+
+def _story_text(s: Story, graph: SpecGraph) -> str:
+    role = graph.roles.get(s.role_id)
+    L = [f"## {s.id} {role.name if role else s.role_id}: {s.want}"]
+    facts = [f"so that: {s.so_that}", f"voice: {s.voice}"]
+    if s.feature_ids:
+        facts.append(f"features: {', '.join(s.feature_ids)}")
+    if s.screen_ids:
+        facts.append(f"screens: {', '.join(s.screen_ids)}")
+    if s.status != "in":
+        facts.append(s.status)
+    L.append("; ".join(facts) + ("; assumed" if s.assumed else ""))
+    L += [f"- GIVEN {a.given} WHEN {a.when} THEN {a.then}" for a in s.acceptance]
+    return "\n".join(L)
+
+
+def _flow_text(f: Flow) -> str:
+    L = [f"## {f.id} {f.name}"]
+    L.append(
+        f"roles: {', '.join(f.role_ids) or '-'}; apps: {', '.join(f.app_ids) or '-'}; kind: {f.variant}"
+        + ("; primary" if f.primary else "")
+        + (f"; {f.status}" if f.status != "in" else "")
+    )
+    for st in sorted(f.stages, key=lambda x: x.n):
+        line = f"{st.n}. {st.goal}: {', '.join(st.screen_ids) or '-'}; feels {st.emotion}"
+        if st.pain:
+            line += f"; pain: {st.pain}"
+        if st.n in f.moments_that_matter:
+            line += "; a moment that matters"
+        L.append(line)
+    if f.unhappy_paths:
+        L.append("when it goes wrong: " + "; ".join(f.unhappy_paths))
+    return "\n".join(L)
+
+
+def _home_module(ids: set[str], live: dict[str, Screen]) -> str:
+    """The module that holds most of these live screens (lowest id on a tie); `other` when none is live."""
+    count: dict[str, int] = {}
+    for sid in ids:
+        if sid in live:
+            m = live[sid].module_id or "other"
+            count[m] = count.get(m, 0) + 1
+    if not count:
+        return "other"
+    best = max(count.values())
+    return min(m for m, n in count.items() if n == best)
+
+
+def journey_files(
+    graph: SpecGraph, live: dict[str, Screen], counter: TokenCounter, cap: int
+) -> tuple[dict[str, str], dict[str, str]]:
+    """journeys/<module>-<n>.md: the stories and journeys (flows) of a module, each once, under its own heading (its
+    id), sharded like the data model. Returns (path -> text, item id -> path)."""
+    items: dict[str, list[tuple[str, str]]] = {}
+    for s in sorted(graph.stories.values(), key=lambda x: x.id):
+        cites = {sid for sid, sc in live.items() if s.id in sc.stories}
+        home = _home_module(set(s.screen_ids) | cites, live)
+        items.setdefault(home, []).append((s.id, _story_text(s, graph)))
+    for f in sorted(graph.flows.values(), key=lambda x: x.id):
+        home = _home_module({x for st in f.stages for x in st.screen_ids}, live)
+        items.setdefault(home, []).append((f.id, _flow_text(f)))
+    files: dict[str, str] = {}
+    where: dict[str, str] = {}
+    for mod in sorted(items):
+        part, cur, size = 1, [], 0
+        for iid, text in items[mod]:
+            t = counter.count(text) + 1
+            if cur and size + t > cap:
+                files[f"journeys/{mod}-{part}.md"] = normalise_text("\n\n".join(x for _, x in cur))
+                part, cur, size = part + 1, [], 0
+            cur.append((iid, text))
+            where[iid] = f"journeys/{mod}-{part}.md"
+            size += t
+        if cur:
+            files[f"journeys/{mod}-{part}.md"] = normalise_text("\n\n".join(x for _, x in cur))
+    return files, where
+
+
+def _journey_reads(
+    graph: SpecGraph, live: dict[str, Screen], journey_of: dict[str, str], personas: bool
+) -> dict[str, set[str]]:
+    """Screen id -> the journey and persona files its task reads: the stories its card cites (or that name it), the
+    journeys of its own module that pass through it, and the personas file when a persona has one of its roles."""
+    persona_roles = {p.role_id for p in graph.personas.values()} if personas else set()
+    out: dict[str, set[str]] = {}
+    for sid, s in live.items():
+        want: set[str] = set()
+        for st in graph.stories.values():
+            if (st.id in s.stories or sid in st.screen_ids) and st.id in journey_of:
+                want.add(journey_of[st.id])
+        own = f"journeys/{s.module_id or 'other'}-"
+        for f in graph.flows.values():
+            path = journey_of.get(f.id, "")
+            if path.startswith(own) and any(sid in stg.screen_ids for stg in f.stages):
+                want.add(path)
+        if persona_roles & set(s.role_ids):
+            want.add(PERSONAS_FILE)
+        out[sid] = want
+    return out
 
 
 # ---------------------------------------------------------------- the one look the pack ships (DSG-02..04)
@@ -786,6 +921,7 @@ def _plan_tasks(
     live,
     files,
     shards,
+    journey_of,
     slice_tokens,
     block_tokens,
     shard_tokens,
@@ -799,6 +935,7 @@ def _plan_tasks(
     b = cfg.budgets
     ent_shard: dict[str, str] = {e: p for p, es in shards.items() for e in es}
     pilot_ids = {sid for v in pilots.values() for sid in v}
+    why_of = _journey_reads(graph, live, journey_of, PERSONAS_FILE in files)
 
     def screen_shards(sid: str) -> set[str]:
         from .render import bound_fields
@@ -810,7 +947,7 @@ def _plan_tasks(
             if op and op.entity:
                 stem = f"contract/resources/{op.entity.lower()}"
                 out |= {p for p in shard_tokens if p == f"{stem}.yaml" or p.startswith(f"{stem}-")}
-        return out
+        return out | why_of.get(sid, set())
 
     def total(group: list[str], mod_tokens: int) -> tuple[int, dict[str, int]]:
         sh: set[str] = set()

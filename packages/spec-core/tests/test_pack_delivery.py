@@ -119,3 +119,33 @@ def test_platform_file_names_the_capabilities_features_need_and_cited_store_rule
     text = assemble(g).files["global/platform.md"]
     assert feat.capability in text and feat.id in text
     assert "POL-APPLE-DELETION" in text
+
+
+def test_personas_stories_and_journeys_have_headings_and_reach_the_tasks_that_cite_them():
+    from mde_spec_core.graph import Persona
+
+    g = make_graph("small")
+    role = sorted(g.roles)[0]
+    g.add(
+        "personas", Persona(id="PER-S900", role_id=role, goal="get it done", context="on the move")
+    )
+    p = assemble(g)
+    prose = "\n".join(t for path, t in p.files.items() if path.endswith(".md"))
+    items = [*g.personas.values(), *g.stories.values(), *g.flows.values()]
+    assert items
+    for item in items:
+        assert re.search(rf"(?m)^#+ {re.escape(item.id)}\b", prose), item.id
+    reads = {sid: set() for sid in g.screens}
+    for t in p.tasks:
+        for sp in t["reads"]["screens"]:
+            reads[sp.removeprefix("screens/").removesuffix(".md")] |= set(t["reads"]["global"])
+    for sid, s in g.screens.items():
+        if s.status != "in":
+            continue
+        for story in s.stories:  # a card cites a story: its task reads the file that defines it
+            assert any(re.search(rf"(?m)^## {story}\b", p.files[f]) for f in reads[sid]), (
+                sid,
+                story,
+            )
+        if role in s.role_ids:
+            assert "global/personas.md" in reads[sid]
