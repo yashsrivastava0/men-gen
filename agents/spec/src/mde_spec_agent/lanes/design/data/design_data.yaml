@@ -4,6 +4,8 @@ version: 1
 
 # A brand colour the user gave is found by this pattern in the Brief's brand setting; only a Locked setting counts.
 brand_colour_pattern: "#(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{3})\\b"
+# The person has a logo when the brand name or the brand sentence mentions one (case is ignored).
+logo_pattern: "\\blogo\\b"
 
 # The audience class of an app follows its surface; the ambition hint follows the class (vocab ambition_defaults).
 audience_class_by_surface: {phone: consumer, tablet: consumer, web: enterprise}
