@@ -401,6 +401,7 @@
   "brief.v2.gap.assume": "We could not tell {what}; we suggest {value}.",
   "brief.v2.gap.reason": "A later step could not start without it.",
   "brief.v2.gap.what_changes": "Tell us the right one and the plan uses it.",
+  "brief.v2.refused_value": "{what}: you said “{words}”, but that is not one of the choices we can use yet. What should we use?",
   "size.small": "Small",
   "size.medium": "Medium",
   "size.large": "Enterprise",
