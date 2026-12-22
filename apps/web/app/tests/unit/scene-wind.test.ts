@@ -46,7 +46,8 @@ describe("scene clouds", () => {
   it("stays within the GPU limits", () => {
     expect(data.count).toBeLessThanOrEqual(MAX_CLOUDS);
     expect(data.puffCount).toBeLessThanOrEqual(MAX_PUFFS);
-    for (let c = 0; c < data.count; c++) expect(data.info[c * 4 + 1]).toBeLessThanOrEqual(MAX_PUFFS_PER_CLOUD);
+    for (let c = 0; c < data.count; c++)
+      expect(data.info[c * 4 + 1]).toBeLessThanOrEqual(MAX_PUFFS_PER_CLOUD);
   });
 
   it("has no holes through a cloud's body", () => {
@@ -90,7 +91,12 @@ describe("scene clouds", () => {
   it("shapes tops from the highest tower", () => {
     expect(cloudProfile(0, [[0, 1, 0.5]])).toBe(1);
     expect(cloudProfile(0.9, [[0, 1, 0.5]])).toBe(0);
-    expect(cloudProfile(0.5, [[0, 1, 0.6], [0.5, 0.7, 0.3]])).toBeGreaterThanOrEqual(0.7);
+    expect(
+      cloudProfile(0.5, [
+        [0, 1, 0.6],
+        [0.5, 0.7, 0.3],
+      ]),
+    ).toBeGreaterThanOrEqual(0.7);
   });
 });
 

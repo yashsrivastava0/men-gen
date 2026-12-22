@@ -27,7 +27,7 @@ void plantFrame(vec4 ip, vec4 ishape, float windGain, out vec3 root, out float h
 // Soft shadows of clouds drifting across the field with the wind.
 float cloudShade(vec2 p) {
   vec2 q = p * 0.017 + vec2(-uTime * 0.03, uTime * 0.005);
-  return 1.0 - uCloudShadow * smoothstep(-0.02, 0.3, fbm(q, 2));
+  return 1.0 - uCloudShadow * smoothstep(-0.02, 0.25, gnoise(q) * 0.75);
 }
 `;
 
@@ -56,7 +56,7 @@ ${LIGHT}
 ${OUTPUT}
 float cloudShade(vec2 p) {
   vec2 q = p * 0.017 + vec2(-uTime * 0.03, uTime * 0.005);
-  return 1.0 - uCloudShadow * smoothstep(-0.02, 0.3, fbm(q, 2));
+  return 1.0 - uCloudShadow * smoothstep(-0.02, 0.25, gnoise(q) * 0.75);
 }
 void main() {
   vec2 p = vWorld.xz;
@@ -126,7 +126,7 @@ void main() {
   float prof = pow(max(1.0 - aBlade.x * aBlade.x, 0.0), 0.6);
 #endif
 #ifdef BOKEH
-  prof = max(prof, 0.18) * 2.2;
+  prof = max(prof, 0.18) * 1.8;
 #endif
   vec3 pos = spine + across * (aBlade.y * w * 0.5 * prof);
   vec3 n = normalize(cross(across, tangent));
@@ -184,7 +184,7 @@ void main() {
 #ifdef BOKEH
   col *= 0.62;
   col = mix(col, vec3(dot(col, vec3(0.3, 0.55, 0.15))), 0.2);
-  float core = 1.0 / 2.2;
+  float core = 1.0 / 1.8;
   float side = abs(vSide);
   float alpha = 1.0 - smoothstep(core * 0.35, core * 1.9, side);
   alpha *= 1.0 - smoothstep(0.7, 1.0, s);

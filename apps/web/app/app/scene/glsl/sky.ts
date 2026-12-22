@@ -1,11 +1,66 @@
-import { CLOUD_WRAP, MAX_CLOUDS, MAX_PUFFS_PER_CLOUD } from "../clouds";
+import {
+  CLOUD_TILE_H,
+  CLOUD_TILE_W,
+  CLOUD_WRAP,
+  CLOUD_Y_MIN,
+  CLOUD_Y_SPAN,
+  MAX_CLOUDS,
+  MAX_PUFFS_PER_CLOUD,
+} from "../clouds";
 import { NOISE, OUTPUT, OUTPUT_TAIL } from "./common";
 
 export const SKY_VERTEX = /* glsl */ `
 varying vec2 vNdc;
 void main() {
   vNdc = position.xy;
-  gl_Position = vec4(position.xy, 0.0, 1.0);
+  // at the far plane: drawn after the meadow, the depth test skips every pixel already covered
+  gl_Position = vec4(position.xy, 0.99999, 1.0);
+}
+`;
+
+const CLOUD_CONSTANTS = /* glsl */ `
+#define MAX_CLOUDS ${MAX_CLOUDS}
+#define MAX_PER_CLOUD ${MAX_PUFFS_PER_CLOUD}
+#define TILE_W ${CLOUD_TILE_W.toFixed(1)}
+#define TILE_H ${CLOUD_TILE_H.toFixed(1)}
+#define Y_MIN ${CLOUD_Y_MIN.toFixed(3)}
+#define Y_SPAN ${CLOUD_Y_SPAN.toFixed(3)}
+float smin(float a, float b, float k) {
+  float h = max(k - abs(a - b), 0.0) / k;
+  return min(a, b) - h * h * k * 0.25;
+}
+// The puff union of cloud c at q (cloud units): x = outline, y = smoother body.
+vec2 puffUnion(sampler2D puffTex, vec4 info, vec2 q) {
+  float sdf = 1000.0;
+  float body = 1000.0;
+  int first = int(info.x);
+  int cnt = int(info.y);
+  for (int i = 0; i < MAX_PER_CLOUD; i++) {
+    if (i >= cnt) break;
+    vec4 pf = texelFetch(puffTex, ivec2(first + i, 0), 0);
+    float d = length(q - pf.xy) - pf.z;
+    sdf = smin(sdf, d, pf.z * 0.55);
+    body = smin(body, d, 0.32);
+  }
+  return vec2(sdf, body);
+}
+`;
+
+/** Bakes every cloud's puff union into its tile (run once, and again after a lost context). */
+export const CLOUD_BAKE_FRAGMENT = /* glsl */ `
+uniform vec4 uClouds[${MAX_CLOUDS}];
+uniform vec4 uCloudInfo[${MAX_CLOUDS}];
+uniform sampler2D uPuffTex;
+${CLOUD_CONSTANTS}
+void main() {
+  vec2 fc = gl_FragCoord.xy;
+  int c = int(floor(fc.y / TILE_H));
+  vec2 local = vec2(fc.x / TILE_W, (fc.y - float(c) * TILE_H) / TILE_H);
+  vec4 cl = uClouds[c];
+  float halfQ = cl.z / cl.w;
+  vec2 q = vec2((local.x * 2.0 - 1.0) * halfQ, Y_MIN + local.y * Y_SPAN);
+  vec2 u = puffUnion(uPuffTex, uCloudInfo[c], q);
+  gl_FragColor = vec4(clamp(u, -2.0, 2.0), 0.0, 1.0);
 }
 `;
 
@@ -14,9 +69,9 @@ void main() {
  * and the far distance (blue ridges, soft hills, a tree line) with haze at the horizon.
  */
 export const SKY_FRAGMENT = /* glsl */ `
-#define MAX_CLOUDS ${MAX_CLOUDS}
-#define MAX_PER_CLOUD ${MAX_PUFFS_PER_CLOUD}
 #define WRAP ${CLOUD_WRAP.toFixed(5)}
+${CLOUD_CONSTANTS}
+uniform sampler2D uCloudSdf;
 
 uniform float uTime;
 uniform vec3 uCamRight;
@@ -64,11 +119,6 @@ varying vec2 vNdc;
 ${NOISE}
 ${OUTPUT}
 
-float smin(float a, float b, float k) {
-  float h = max(k - abs(a - b), 0.0) / k;
-  return min(a, b) - h * h * k * 0.25;
-}
-
 vec3 skyGradient(vec3 dir, float el) {
   float e = max(el, 0.0);
   // horizon -> a pale band -> upper -> zenith: warm horizons never blend into lilac across the sky
@@ -104,7 +154,8 @@ vec3 starLayer(vec2 p, float cell, float density, float gain) {
 vec3 stars(vec3 dir, float az, float el) {
   vec2 p = vec2(az * cos(el), el);
   vec3 band = normalize(vec3(0.42, 0.55, 0.72));
-  float mw = exp(-pow(dot(dir, band) / 0.2, 2.0));
+  float k = dot(dir, band) / 0.2;
+  float mw = exp(-k * k);
   vec3 s = starLayer(p, 0.0042, 0.12 + 0.4 * mw, 1.0)
          + starLayer(p + 0.31, 0.014, 0.45, 1.0);
   // a faint, cool haze of distant stars along the band
@@ -150,17 +201,15 @@ vec4 clouds(float az, float el, float angS, float angM) {
     vec2 warp = vec2(gnoise(p * 1.6 + vec2(seed, slow)), gnoise(p * 1.6 + vec2(seed + 7.3, -slow)));
     vec2 q = p + warp * 0.07;
     // smooth union of the puffs: the cloud's outline, with no seams inside
-    float sdf = 1000.0;
-    float body = 1000.0;
-    int first = int(info.x);
-    int cnt = int(info.y);
-    for (int i = 0; i < MAX_PER_CLOUD; i++) {
-      if (i >= cnt) break;
-      vec4 pf = texelFetch(uPuffTex, ivec2(first + i, 0), 0);
-      float d = length(q - pf.xy) - pf.z;
-      sdf = smin(sdf, d, pf.z * 0.55);
-      body = smin(body, d, 0.32);
-    }
+#ifdef CLOUD_LOOP
+    vec2 un = puffUnion(uPuffTex, info, q);
+#else
+    // the baked union: one filtered lookup instead of a loop over the puffs
+    vec2 tuv = vec2(q.x / (cl.z / H) * 0.5 + 0.5, clamp((q.y - Y_MIN) / Y_SPAN, 0.5 / TILE_H, 1.0 - 0.5 / TILE_H));
+    vec2 un = texture2D(uCloudSdf, vec2(tuv.x, (float(c) + tuv.y) / float(MAX_CLOUDS))).xy;
+#endif
+    float sdf = un.x;
+    float body = un.y;
     // cauliflower edge: rougher toward the top, calmer at the base
     float top = smoothstep(0.1, 0.8, q.y);
     float detail = fbm(q * 5.2 + vec2(seed * 2.0, slow * 1.5), uOctaves);
@@ -228,10 +277,10 @@ float treeTop(float az) {
 }
 
 vec3 distanceLayers(vec3 col, float az, float el) {
-  if (el > 0.07) return col;
+  if (el > 0.04) return col;
   float aa = uPxAngle * 1.1;
   // far ridges, blue with distance, paler at their feet
-  float m = 0.004 + 0.03 * smoothstep(-0.32, 0.42, fbm(vec2(az * 2.2 + 11.0, 0.5), 5));
+  float m = 0.004 + 0.03 * smoothstep(-0.32, 0.42, fbm(vec2(az * 2.2 + 11.0, 0.5), 4));
   float mMask = 1.0 - smoothstep(m - aa, m + aa, el);
   float mShade = 0.5 + 0.5 * gnoise(vec2(az * 26.0, el * 60.0));
   vec3 mCol = mix(uMountain * (0.92 + 0.1 * mShade), uHaze, 0.2 + 0.6 * (1.0 - smoothstep(0.0, m, el)));

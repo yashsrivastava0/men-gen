@@ -54,7 +54,7 @@ describe("scene quality", () => {
       const v = verticalFov(aspect);
       const pitch = pitchForHorizon(0.6, v);
       // horizon (elevation 0) lands 60 % down the screen
-      const ndcY = Math.tan(-pitch) / Math.tan(((v * Math.PI) / 180) / 2);
+      const ndcY = Math.tan(-pitch) / Math.tan((v * Math.PI) / 180 / 2);
       expect((1 - ndcY) / 2).toBeCloseTo(0.6, 5);
     }
   });

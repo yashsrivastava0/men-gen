@@ -65,7 +65,9 @@ export function flowerKindAt(across: number, logDepth: number, phases: readonly 
     if (!kind) continue;
     const ph = phases[k] ?? 0;
     const drift =
-      Math.sin(across * 4.1 + ph) + Math.sin(logDepth * 2.3 + ph * 1.7) + Math.sin((across + logDepth) * 3.1 + ph * 2.3);
+      Math.sin(across * 4.1 + ph) +
+      Math.sin(logDepth * 2.3 + ph * 1.7) +
+      Math.sin((across + logDepth) * 3.1 + ph * 2.3);
     const score = drift * 0.5 + Math.log(kind.weight) * 1.2;
     if (score > bestScore) {
       bestScore = score;

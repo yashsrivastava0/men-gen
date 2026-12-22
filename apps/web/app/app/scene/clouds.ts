@@ -14,6 +14,15 @@ import { range, seeded } from "./random";
 export const MAX_CLOUDS = 12;
 export const MAX_PUFFS = 512;
 export const MAX_PUFFS_PER_CLOUD = 56;
+/**
+ * Each cloud's puff union is baked once into a tile of a half-float texture (red: the outline,
+ * green: a smoother body for lighting), so the sky pass samples it instead of looping the puffs.
+ * A tile covers the cloud's box across and CLOUD_Y_MIN .. CLOUD_Y_MIN + CLOUD_Y_SPAN up.
+ */
+export const CLOUD_TILE_W = 192;
+export const CLOUD_TILE_H = 112;
+export const CLOUD_Y_MIN = -0.1;
+export const CLOUD_Y_SPAN = 1.55;
 /** Clouds wrap around within +-WRAP radians of straight ahead while they drift. */
 export const CLOUD_WRAP = (88 * Math.PI) / 180;
 

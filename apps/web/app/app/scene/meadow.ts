@@ -3,10 +3,12 @@ import {
   BufferGeometry,
   DataTexture,
   DoubleSide,
-  FloatType,
   Float32BufferAttribute,
+  FloatType,
+  HalfFloatType,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
+  LinearFilter,
   Mesh,
   NearestFilter,
   NormalBlending,
@@ -15,17 +17,26 @@ import {
   RGBAFormat,
   Scene,
   ShaderMaterial,
+  type Texture,
   Uint16BufferAttribute,
   Vector2,
   Vector3,
   Vector4,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 import type { Phase } from "~/lib/phase";
 import type { SceneMode } from "~/state/ui";
-import { buildClouds, MAX_CLOUDS, MAX_PUFFS } from "./clouds";
+import { buildClouds, CLOUD_TILE_H, CLOUD_TILE_W, MAX_CLOUDS, MAX_PUFFS } from "./clouds";
 import { FIREFLY_GLOW, FLOWER_CENTRES, FLOWER_PETALS, FLOWER_SPECKS, PETAL_COLOURS } from "./colours";
-import { buildBlades, buildFlowers, buildForeground, FIELD_FAR, type FlowerBuffers, type PlantBuffers } from "./field";
+import {
+  buildBlades,
+  buildFlowers,
+  buildForeground,
+  FIELD_FAR,
+  type FlowerBuffers,
+  type PlantBuffers,
+} from "./field";
 import {
   BLADE_FRAGMENT,
   BLADE_VERTEX,
@@ -35,7 +46,7 @@ import {
   HEAD_VERTEX,
 } from "./glsl/meadow";
 import { FIREFLY_FRAGMENT, PARTICLE_VERTEX, PETAL_FRAGMENT } from "./glsl/particles";
-import { SKY_FRAGMENT, SKY_VERTEX } from "./glsl/sky";
+import { CLOUD_BAKE_FRAGMENT, SKY_FRAGMENT, SKY_VERTEX } from "./glsl/sky";
 import { fireflyAt, petalAt } from "./life";
 import { directionFromAngles, type Palette, PaletteBlender, type RGB } from "./palette";
 import {
@@ -55,7 +66,6 @@ const DEG = Math.PI / 180;
 /** Cloud drift, radians of azimuth per second (a cloud crosses a wide screen in a few minutes). */
 const CLOUD_DRIFT = 0.0024;
 const DYNAMIC_DRAW = 35048;
-
 
 const v3 = (c: RGB, out = new Vector3()) => out.set(c[0], c[1], c[2]);
 
@@ -143,7 +153,7 @@ function puffTexture(data: Float32Array): DataTexture {
   return t;
 }
 
-function makeUniforms() {
+function makeUniforms(cloudSdf: Texture) {
   const clouds = buildClouds();
   const vec = () => ({ value: new Vector3() });
   return {
@@ -186,6 +196,7 @@ function makeUniforms() {
     uClouds: { value: clouds.clouds },
     uCloudInfo: { value: clouds.info },
     uPuffTex: { value: puffTexture(clouds.puffs) },
+    uCloudSdf: { value: cloudSdf },
     uCloudCount: { value: Math.min(clouds.count, MAX_CLOUDS) },
     uOctaves: { value: 4 },
     uMountain: vec(),
@@ -225,6 +236,10 @@ interface Debug {
   /** Time between animation frames, ms. */
   intervalMs: number[];
   tier: () => Tier;
+  /** Hide or show a layer by name (sky, ground, blades, stems, heads, near, petals, fireflies). */
+  show: (name: string, visible: boolean) => void;
+  /** Draw n frames back to back, then wait for the GPU once: milliseconds per frame. */
+  bench: (n: number) => number;
   setTier: (tier: Tier) => void;
 }
 
@@ -248,6 +263,17 @@ class Meadow implements MeadowScene {
   private readonly onFirstFrame: (() => void) | undefined;
   private readonly requested: MeadowSceneOptions["quality"];
   private readonly scratch = new Vector3();
+  private readonly cloudTarget = new WebGLRenderTarget(CLOUD_TILE_W, CLOUD_TILE_H * MAX_CLOUDS, {
+    type: HalfFloatType,
+    format: RGBAFormat,
+    minFilter: LinearFilter,
+    magFilter: LinearFilter,
+    depthBuffer: false,
+    stencilBuffer: false,
+    generateMipmaps: false,
+  });
+  private readonly bakeScene = new Scene();
+  private bakeCloudsOk = false;
 
   private tier: Tier;
   private readonly materials: ShaderMaterial[] = [];
@@ -320,16 +346,37 @@ class Meadow implements MeadowScene {
     this.renderer.setClearColor(0x000000, 1);
     this.camera.rotation.order = "YXZ";
 
-    this.u = makeUniforms();
+    this.u = makeUniforms(this.cloudTarget.texture);
     this.applyPalette(this.blender.current);
 
     // sky: one triangle over the whole screen
     const skyGeo = new BufferGeometry();
     skyGeo.setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     this.staticGeometries.push(skyGeo);
-    const sky = new Mesh(skyGeo, this.material(SKY_VERTEX, SKY_FRAGMENT, { depthTest: false, depthWrite: false }));
+    // Clouds are baked into a half-float texture when the GPU can render to one; otherwise the
+    // sky shader loops over the puffs itself (slower, same picture).
+    const ext = this.renderer.extensions;
+    this.bakeCloudsOk = ext.has("EXT_color_buffer_float") || ext.has("EXT_color_buffer_half_float");
+    const sky = new Mesh(
+      skyGeo,
+      this.material(SKY_VERTEX, SKY_FRAGMENT, {
+        depthWrite: false,
+        defines: this.bakeCloudsOk ? {} : { CLOUD_LOOP: "" },
+      }),
+    );
     sky.frustumCulled = false;
-    sky.renderOrder = -10;
+    // after the opaque meadow: the depth test skips every pixel the meadow already covers
+    sky.renderOrder = 8;
+    if (this.bakeCloudsOk) {
+      const bake = new Mesh(
+        skyGeo,
+        this.material(SKY_VERTEX, CLOUD_BAKE_FRAGMENT, { depthTest: false, depthWrite: false }),
+      );
+      bake.frustumCulled = false;
+      this.bakeScene.add(bake);
+      this.bakeClouds();
+    }
+    sky.name = "sky";
     this.scene.add(sky);
 
     // ground: the meadow floor out to the haze
@@ -339,6 +386,9 @@ class Meadow implements MeadowScene {
     this.staticGeometries.push(groundGeo);
     const ground = new Mesh(groundGeo, this.material(GROUND_VERTEX, GROUND_FRAGMENT));
     ground.frustumCulled = false;
+    // after the grass, so the depth test skips the ground the blades already hide
+    ground.renderOrder = 6;
+    ground.name = "ground";
     this.scene.add(ground);
 
     this.mats = {
@@ -380,6 +430,7 @@ class Meadow implements MeadowScene {
     };
     const onRestored = () => {
       this.lost = false;
+      if (this.bakeCloudsOk) this.bakeClouds();
       this.canvas.style.visibility = "";
       this.requestFrame();
     };
@@ -396,6 +447,17 @@ class Meadow implements MeadowScene {
         frameMs: [],
         intervalMs: [],
         tier: () => this.tier,
+        show: (name: string, visible: boolean) => {
+          for (const o of this.scene.children) if (o.name === name) o.visible = visible;
+        },
+        bench: (n: number) => {
+          const px = new Uint8Array(4);
+          this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, px);
+          const t0 = performance.now();
+          for (let i = 0; i < n; i++) this.renderer.render(this.scene, this.camera);
+          this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, px);
+          return (performance.now() - t0) / n;
+        },
         setTier: (t: Tier) => this.setTier(t),
       };
       (window as unknown as { __meadow?: Debug }).__meadow = this.debug;
@@ -478,12 +540,19 @@ class Meadow implements MeadowScene {
     for (const g of this.staticGeometries) g.dispose();
     for (const m of this.materials) m.dispose();
     this.u.uPuffTex.value.dispose();
+    this.cloudTarget.dispose();
     this.renderer.dispose();
     const w = window as unknown as { __meadow?: Debug };
     if (this.debug && w.__meadow === this.debug) w.__meadow = undefined;
   }
 
   // ---- building ---------------------------------------------------------------------------
+
+  private bakeClouds(): void {
+    this.renderer.setRenderTarget(this.cloudTarget);
+    this.renderer.render(this.bakeScene, this.camera);
+    this.renderer.setRenderTarget(null);
+  }
 
   private material(vertexShader: string, fragmentShader: string, extra: MaterialExtras = {}): ShaderMaterial {
     const m = new ShaderMaterial({ vertexShader, fragmentShader, uniforms: this.u, ...extra });
@@ -494,28 +563,29 @@ class Meadow implements MeadowScene {
   private buildTier(): void {
     const t = TIERS[this.tier];
     this.u.uOctaves.value = t.cloudOctaves;
-    const add = (mesh: Mesh, order: number) => {
+    const add = (mesh: Mesh, order: number, name = "") => {
       mesh.frustumCulled = false;
+      mesh.name = name;
       mesh.renderOrder = order;
       this.scene.add(mesh);
       this.tierMeshes.push(mesh);
     };
     const template = bladeTemplate(t.bladeSegments);
     const stemTemplate = bladeTemplate(Math.max(3, t.bladeSegments - 1));
-    add(new Mesh(plantGeometry(template, buildBlades(t.blades)), this.mats.blade), 1);
+    add(new Mesh(plantGeometry(template, buildBlades(t.blades)), this.mats.blade), 1, "blades");
     const flowers = buildFlowers(t.flowers);
     const stems = plantGeometry(stemTemplate, flowers);
-    add(new Mesh(stems, this.mats.stem), 2);
-    add(new Mesh(headGeometry(flowers, stems), this.mats.head), 3);
+    add(new Mesh(stems, this.mats.stem), 2, "stems");
+    add(new Mesh(headGeometry(flowers, stems), this.mats.head), 3, "heads");
     const fg = buildForeground(t.foreground);
-    add(new Mesh(plantGeometry(template, fg.blades), this.mats.bokehBlade), 20);
+    add(new Mesh(plantGeometry(template, fg.blades), this.mats.bokehBlade), 20, "near");
     const fgStems = plantGeometry(stemTemplate, fg.flowers);
-    add(new Mesh(fgStems, this.mats.bokehBlade), 21);
-    add(new Mesh(headGeometry(fg.flowers, fgStems), this.mats.bokehHead), 22);
+    add(new Mesh(fgStems, this.mats.bokehBlade), 21, "near");
+    add(new Mesh(headGeometry(fg.flowers, fgStems), this.mats.bokehHead), 22, "near");
     this.petals = particleSet(t.petals, this.mats.petal);
-    add(this.petals.mesh, 14);
+    add(this.petals.mesh, 14, "petals");
     this.fireflies = particleSet(t.fireflies, this.mats.firefly);
-    add(this.fireflies.mesh, 15);
+    add(this.fireflies.mesh, 15, "fireflies");
   }
 
   private disposeTier(): void {
@@ -592,7 +662,8 @@ class Meadow implements MeadowScene {
     const target = FRAMINGS[this.mode];
     const f = this.framing;
     const tau = this.reducedMotion ? 0 : 1.1;
-    for (const key of Object.keys(target) as (keyof Framing)[]) f[key] = approach(f[key], target[key], dt, tau);
+    for (const key of Object.keys(target) as (keyof Framing)[])
+      f[key] = approach(f[key], target[key], dt, tau);
     this.journey = approach(this.journey, this.journeyTarget, dt, this.reducedMotion ? 0 : 0.45);
 
     // pointer parallax: the near meadow shifts 1 to 2 % of the screen, the sky hardly at all

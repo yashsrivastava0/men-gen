@@ -53,11 +53,13 @@ uniform vec4 uPointer; // ground x, ground z, strength, radius factor
 
 float fieldU(vec2 p) { return p.x / (abs(p.y) + 2.5); }
 
+// squares are written out: pow() with a negative base is undefined in GLSL (NaN on Direct3D)
+float sq(float x) { return x * x; }
 float gustProfile(float du, float w) {
-  float lead = exp(-pow(max(du, 0.0) / (w * 0.55), 2.0));
-  float tail = exp(-pow(min(du, 0.0) / (w * 1.5), 2.0));
+  float lead = exp(-sq(max(du, 0.0) / (w * 0.55)));
+  float tail = exp(-sq(min(du, 0.0) / (w * 1.5)));
   float g = du > 0.0 ? lead : tail;
-  return g - 0.22 * exp(-pow((du + w * 2.6) / (w * 0.9), 2.0));
+  return g - 0.22 * exp(-sq((du + w * 2.6) / (w * 0.9)));
 }
 
 float gustAt(vec2 p) {

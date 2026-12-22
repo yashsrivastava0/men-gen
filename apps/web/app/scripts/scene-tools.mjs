@@ -4,7 +4,7 @@
 //     [--freeze 7] [--mode composing] [--journey 0.5] [--pointer 0.4,-0.6] [--quality high] \
 //     [--scene-only] [--path /] --out shots/scene/x.png
 //   node scripts/scene-tools.mjs perf --base http://127.0.0.1:5191 --size 1920x1080 --tod day \
-//     [--qualities high,medium,low] [--seconds 4]
+//     [--qualities high,medium,low] [--seconds 4] [--hide sky,blades,...]
 //   node scripts/scene-tools.mjs posters --base http://127.0.0.1:5191 [--out public/scene] [--quality 72]
 //
 // "shot" and "perf" use the scene's debug handle (?scene-debug=1 exposes window.__meadow).
@@ -75,24 +75,35 @@ try {
     const qualities = (args.qualities ?? "high,medium,low").split(",");
     const seconds = Number(args.seconds ?? 4);
     for (const quality of qualities) {
-      const page = await open({ tod: args.tod ?? "day", quality, "scene-debug": "1" }, size(args.size ?? "1920x1080"));
+      const page = await open(
+        { tod: args.tod ?? "day", quality, "scene-debug": "1" },
+        size(args.size ?? "1920x1080"),
+      );
       await page.waitForTimeout(2000);
-      await page.evaluate(() => {
-        window.__meadow.frameMs.length = 0;
-        window.__meadow.intervalMs.length = 0;
-      });
+      await page.evaluate(
+        (hide) => {
+          for (const name of hide) window.__meadow.show(name, false);
+          window.__meadow.frameMs.length = 0;
+          window.__meadow.intervalMs.length = 0;
+        },
+        (args.hide ?? "").split(",").filter(Boolean),
+      );
       await page.waitForTimeout(seconds * 1000);
       const r = await page.evaluate(() => ({
         frame: [...window.__meadow.frameMs],
         interval: [...window.__meadow.intervalMs],
         tier: window.__meadow.tier(),
+        bench: [1, 2, 3].map(() => window.__meadow.bench(30)),
       }));
       const stat = (xs) => {
         const s = [...xs].sort((a, b) => a - b);
         const at = (p) => s[Math.min(s.length - 1, Math.floor(p * s.length))] ?? 0;
         return `median ${at(0.5).toFixed(2)} ms, p90 ${at(0.9).toFixed(2)} ms (n=${s.length})`;
       };
-      console.log(`${quality} (${r.tier}) render+GPU sync: ${stat(r.frame)}; frame interval: ${stat(r.interval)}`);
+      const gpu = Math.min(...r.bench).toFixed(2);
+      console.log(
+        `${quality} (${r.tier}) GPU ${gpu} ms/frame; render+sync ${stat(r.frame)}; interval ${stat(r.interval)}`,
+      );
       await page.close();
     }
   } else if (command === "posters") {

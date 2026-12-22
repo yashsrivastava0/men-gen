@@ -1,4 +1,4 @@
-import { type Gust, GUST_FROM, GUST_SPEED, hash01, U_NEAR } from "./wind";
+import { GUST_FROM, GUST_SPEED, type Gust, hash01, U_NEAR } from "./wind";
 
 /** Field units (see wind.ts) around the centre where the phone stands: no petal shows there. */
 export const PHONE_CLEAR_U = 0.2;
@@ -45,7 +45,8 @@ export function petalAt(i: number, t: number, gusts: readonly Gust[]): Particle 
   const vx = 0.45 + 0.6 * h(5);
   const rise = 0.5 + 1.1 * h(6);
   const x = x0 + vx * age + 0.12 * Math.sin(age * 2.9 + h(7) * 6.28);
-  const y = 0.25 + rise * (1 - Math.exp(-age * 1.5)) - 0.05 * age * age + 0.05 * Math.sin(age * 4.1 + h(8) * 6.28);
+  const y =
+    0.25 + rise * (1 - Math.exp(-age * 1.5)) - 0.05 * age * age + 0.05 * Math.sin(age * 4.1 + h(8) * 6.28);
   const z = -d0 + 0.35 * (h(9) - 0.5) * age;
   const u = x / (Math.abs(z) + U_NEAR);
   const fade = smooth(0, 0.35, age) * (1 - smooth(life - 0.9, life, age));
