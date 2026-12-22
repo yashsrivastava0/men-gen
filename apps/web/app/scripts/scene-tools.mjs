@@ -2,7 +2,7 @@
 //
 //   node scripts/scene-tools.mjs shot --base http://127.0.0.1:5191 --size 1440x900 --tod day \
 //     [--freeze 7] [--mode composing] [--journey 0.5] [--pointer 0.4,-0.6] [--quality high] \
-//     [--scene-only] [--poster-only] [--path /] --out shots/scene/x.png
+//     [--scene-only] [--poster-only] [--lose [restore]] [--path /] --out shots/scene/x.png
 //   node scripts/scene-tools.mjs perf --base http://127.0.0.1:5191 --size 1920x1080 --tod day \
 //     [--qualities high,medium,low] [--seconds 4] [--hide sky,blades,...]
 //   node scripts/scene-tools.mjs posters --base http://127.0.0.1:5191 [--out public/scene] [--quality 72]
@@ -67,6 +67,17 @@ try {
     );
     if (args["scene-only"]) await page.addStyleTag({ content: SCENE_ONLY_CSS });
     if (args["poster-only"]) await page.addStyleTag({ content: "canvas { visibility: hidden !important; }" });
+    if (args.lose) {
+      // lose the WebGL context (the poster must show), then optionally restore it
+      await page.evaluate(() => {
+        const gl = document.querySelector("canvas")?.getContext("webgl2");
+        const ext = gl?.getExtension("WEBGL_lose_context");
+        ext?.loseContext();
+        window.__loseExt = ext;
+      });
+      await page.waitForTimeout(800);
+      if (args.lose === "restore") await page.evaluate(() => window.__loseExt?.restoreContext());
+    }
     await page.waitForTimeout(Number(args.wait ?? 4500));
     const out = args.out ?? "shots/scene/shot.png";
     mkdirSync(dirname(out), { recursive: true });

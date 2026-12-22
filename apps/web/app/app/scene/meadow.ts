@@ -36,6 +36,7 @@ import {
   FIELD_FAR,
   type FlowerBuffers,
   type PlantBuffers,
+  subset,
 } from "./field";
 import {
   BLADE_FRAGMENT,
@@ -160,6 +161,7 @@ function makeUniforms(cloudSdf: Texture) {
     uTime: { value: 0 },
     uWindScale: { value: 1 },
     uWindGain: { value: 1 },
+    uBladeWidth: { value: 1 },
     uGust0: { value: new Vector4() },
     uGust1: { value: new Vector4() },
     uPointer: { value: new Vector4(0, 50, 0, 1) },
@@ -273,6 +275,11 @@ class Meadow implements MeadowScene {
     generateMipmaps: false,
   });
   private readonly bakeScene = new Scene();
+  private layout: {
+    blades: PlantBuffers;
+    flowers: FlowerBuffers;
+    near: { blades: PlantBuffers; flowers: FlowerBuffers };
+  } | null = null;
   private bakeCloudsOk = false;
 
   private tier: Tier;
@@ -563,6 +570,7 @@ class Meadow implements MeadowScene {
   private buildTier(): void {
     const t = TIERS[this.tier];
     this.u.uOctaves.value = t.cloudOctaves;
+    this.u.uBladeWidth.value = t.bladeWidth;
     const add = (mesh: Mesh, order: number, name = "") => {
       mesh.frustumCulled = false;
       mesh.name = name;
@@ -572,12 +580,23 @@ class Meadow implements MeadowScene {
     };
     const template = bladeTemplate(t.bladeSegments);
     const stemTemplate = bladeTemplate(Math.max(3, t.bladeSegments - 1));
-    add(new Mesh(plantGeometry(template, buildBlades(t.blades)), this.mats.blade), 1, "blades");
-    const flowers = buildFlowers(t.flowers);
+    // lower tiers are thinned copies of the high layout, so a step down only removes plants
+    this.layout ??= {
+      blades: buildBlades(TIERS.high.blades),
+      flowers: buildFlowers(TIERS.high.flowers),
+      near: buildForeground(TIERS.high.foreground),
+    };
+    const full = this.layout;
+    add(new Mesh(plantGeometry(template, subset(full.blades, t.blades)), this.mats.blade), 1, "blades");
+    const flowers = subset(full.flowers, t.flowers);
     const stems = plantGeometry(stemTemplate, flowers);
     add(new Mesh(stems, this.mats.stem), 2, "stems");
     add(new Mesh(headGeometry(flowers, stems), this.mats.head), 3, "heads");
-    const fg = buildForeground(t.foreground);
+    const nearShare = t.foreground / TIERS.high.foreground;
+    const fg = {
+      blades: subset(full.near.blades, full.near.blades.count * nearShare),
+      flowers: subset(full.near.flowers, Math.max(2, full.near.flowers.count * nearShare)),
+    };
     add(new Mesh(plantGeometry(template, fg.blades), this.mats.bokehBlade), 20, "near");
     const fgStems = plantGeometry(stemTemplate, fg.flowers);
     add(new Mesh(fgStems, this.mats.bokehBlade), 21, "near");

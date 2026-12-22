@@ -59,3 +59,18 @@ describe("scene quality", () => {
     }
   });
 });
+
+describe("scene layout per tier", () => {
+  it("thins the high layout for lower tiers, so stepping down never moves a plant", async () => {
+    const { buildFlowers, subset } = await import("~/scene/field");
+    const full = buildFlowers(TIERS.high.flowers);
+    const low = subset(full, TIERS.low.flowers);
+    expect(low.count).toBe(TIERS.low.flowers);
+    const key = (b: Float32Array, i: number) => `${b[i * 4]}:${b[i * 4 + 1]}`;
+    const all = new Set(Array.from({ length: full.count }, (_, i) => key(full.pos, i)));
+    for (let i = 0; i < low.count; i++) expect(all.has(key(low.pos, i))).toBe(true);
+    // still spread from near to far
+    expect(low.pos[1]).toBeLessThan(low.pos[(low.count - 1) * 4 + 1] ?? 0);
+    expect(subset(full, full.count)).toBe(full);
+  });
+});

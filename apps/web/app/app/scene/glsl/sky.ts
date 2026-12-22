@@ -195,6 +195,11 @@ vec4 clouds(float az, float el, float angS, float angM) {
     float H = cl.w;
     if (abs(dx) > cl.z || de < -0.03 * H || de > 1.45 * H) continue;
     vec2 p = vec2(dx, de) / H;
+#ifndef CLOUD_LOOP
+    // far outside the outline (beyond any wobble or roughness): one lookup and move on
+    vec2 tile0 = vec2(p.x / (cl.z / H) * 0.5 + 0.5, clamp((p.y - Y_MIN) / Y_SPAN, 0.5 / TILE_H, 1.0 - 0.5 / TILE_H));
+    if (texture2D(uCloudSdf, vec2(tile0.x, (float(c) + tile0.y) / float(MAX_CLOUDS))).x > 0.26) continue;
+#endif
     float seed = info.w;
     float slow = uTime * 0.01;
     // the whole outline wobbles slowly, as cumulus do

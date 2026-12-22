@@ -167,3 +167,27 @@ export function buildForeground(count: number, seed = 3): { blades: PlantBuffers
   }
   return { blades, flowers };
 }
+
+/**
+ * An evenly thinned subset of a layout (every k-th plant, near to far). Lower quality tiers use a
+ * subset of the high layout, so stepping down only removes plants; nothing jumps.
+ */
+export function subset<T extends PlantBuffers>(full: T, count: number): T {
+  const n = Math.max(0, Math.min(full.count, Math.round(count)));
+  if (n === full.count) return full;
+  const pick = (src: Float32Array) => {
+    const out = new Float32Array(n * 4);
+    for (let j = 0; j < n; j++) {
+      const i = Math.floor((j * full.count) / n);
+      out.set(src.subarray(i * 4, i * 4 + 4), j * 4);
+    }
+    return out;
+  };
+  const out: PlantBuffers & { flower?: Float32Array } = {
+    pos: pick(full.pos),
+    shape: pick(full.shape),
+    count: n,
+  };
+  if ("flower" in full && full.flower instanceof Float32Array) out.flower = pick(full.flower);
+  return out as T;
+}

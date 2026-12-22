@@ -7,6 +7,8 @@ export interface TierSettings {
   blades: number;
   /** Segments along each blade (smoothness of the curve). */
   bladeSegments: number;
+  /** Blade width factor: fewer blades are drawn wider so the field stays full. */
+  bladeWidth: number;
   /** Flowers on stems. */
   flowers: number;
   /** Big, out-of-focus plants in the bottom corners. */
@@ -24,7 +26,8 @@ export const TIERS: Record<Tier, TierSettings> = {
   low: {
     blades: 15_000,
     bladeSegments: 4,
-    flowers: 1_600,
+    bladeWidth: 1.75,
+    flowers: 2_400,
     foreground: 14,
     petals: 8,
     fireflies: 14,
@@ -34,6 +37,7 @@ export const TIERS: Record<Tier, TierSettings> = {
   medium: {
     blades: 45_000,
     bladeSegments: 4,
+    bladeWidth: 1.25,
     flowers: 4_000,
     foreground: 24,
     petals: 12,
@@ -44,6 +48,7 @@ export const TIERS: Record<Tier, TierSettings> = {
   high: {
     blades: 100_000,
     bladeSegments: 5,
+    bladeWidth: 1,
     flowers: 8_000,
     foreground: 32,
     petals: 16,

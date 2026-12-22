@@ -95,6 +95,7 @@ attribute vec4 iPos;
 attribute vec4 iShape;
 uniform float uPxAngle;
 uniform float uWindGain;
+uniform float uBladeWidth;
 varying float vS;
 varying float vSide;
 varying vec3 vNormal;
@@ -119,7 +120,11 @@ void main() {
   vec2 f2 = normalize(mix(facing, toCam, 0.6));
   vec3 across = vec3(-f2.y, 0.0, f2.x);
   float dist = length(cameraPosition - spine);
+#if defined(STEM) || defined(BOKEH)
   float w = max(iShape.y, uPxAngle * dist * 1.4);
+#else
+  float w = max(iShape.y * uBladeWidth, uPxAngle * dist * 1.4);
+#endif
 #ifdef STEM
   float prof = 1.0 - 0.35 * aBlade.x;
 #else
