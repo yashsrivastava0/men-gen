@@ -183,6 +183,14 @@ It skips itself unless `LLM_MODE=live` is in the environment, so it is the lead'
 
 Live batches E, F, G: runner documented when merged.
 
+### First live checks after prompt 13 (when credits return; owner or lead)
+
+The prompt 13 fixes (D-215 to D-222, [package page](../packages/compass.md#context-fixes-prompt-13-2026-12-23)) are proven offline only. Run these in order, cheapest first; each line says what it proves. With Claude instead of OpenAI, put `MODEL_ROUTES=claude-haiku-5-5` (or a `fast=..,standard=..,deep=..` mapping) in the launch environment and have `ANTHROPIC_API_KEY` set; nothing else changes.
+
+1. `uv run python -m mde_compass.live_structure --replay docs/compass/research-inputs/thorough-freight-fleet-india.json --dry-run`, then the same with `LLM_MODE=live` in front and without `--dry-run`. Proves the outline call gets all 152 freight facts (no `structure_fact_digest_cut` warning in the log) and every module call the cross-cutting ones. Read the structure text: driver flows should now carry a weak-network path (CMP-09). A call that fails must leave its records marked `structure:floor` in the report, not silently templated (CMP-01).
+2. `LLM_MODE=live uv run pytest agents/compass/tests/live -m live -q -s` (batch A, at most USD 0.10). Proves every call's schema is accepted by the vendor the routes use and nothing falls back.
+3. One large interview in the test console (`just compass-dev`), an idea of the freight kind: two sign-in methods in one answer, a language typed by name, one feature said to "come later", one said to be "needed on day one", an uploaded document that repeats a role in the singular. Then check the review: both sign-in methods kept (CMP-02), the language as a code (CMP-02), the features `later` and `must` (CMP-04), one role, not two (CMP-14), no `structure:floor` record left after a second review open, and "Approve all" leaving any "these two do not fit together" item for you (CMP-05). This is SCL-08: export the session and replace the freight file's evidence only after the owner agrees.
+
 ### Rules that apply to any live run
 
 1. A fallback is a failure: in a live batch `meta.interview.fallback_count` must be 0 and no call may show `outcome: fallback` ([package page](../packages/compass.md#fallbacks-are-failures)). A fallback is a bug to fix offline, never something to hide.
