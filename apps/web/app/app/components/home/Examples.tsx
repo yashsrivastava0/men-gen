@@ -14,7 +14,7 @@ export function Examples({ onTry }: { onTry: (idea: string) => void }) {
           id="examples-title"
           eyebrow="Examples"
           title="Any kind of app, in plain words."
-          lead="Each phone below was sketched from one sentence. They are examples: pick one to start from it."
+          lead="Each example below begins with one sentence. Pick one to start from it."
         />
       </div>
       {/* scrolls sideways when the phones do not fit; centred when they do */}
