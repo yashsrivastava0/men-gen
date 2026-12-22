@@ -11,8 +11,10 @@ export interface SignInDialogProps {
 }
 
 /**
- * The example sign-in over the current page (for the homepage: the typed idea stays on screen
- * behind it). Same panel as /sign-in; Escape, the close button or a click outside closes it.
+ * The example sign-in over the current page. On the homepage "Build my app" opens it when nobody
+ * is signed in: the meadow and the typed idea stay behind it, the idea is shown in it, and after
+ * signing in the hero phone glides into the workspace (view transition). Same panel as /sign-in;
+ * Escape, the close button or a click outside closes it.
  */
 export function SignInDialog({ open, onOpenChange, next }: SignInDialogProps) {
   return (
@@ -33,7 +35,8 @@ export function SignInDialog({ open, onOpenChange, next }: SignInDialogProps) {
             />
             <Dialog.Close
               aria-label="Close"
-              className="absolute top-3.5 right-3.5 grid h-9 w-9 place-items-center rounded-full text-[var(--ink-soft)] transition-colors hover:bg-[var(--field)] hover:text-[var(--ink)]"
+              // centred on the title's first line, its icon on the panel's right edge of text
+              className="absolute top-[21px] right-[15px] grid h-9 w-9 place-items-center rounded-full sm:top-[30px] sm:right-[23px] [@media(max-height:760px)]:sm:top-[21px] [@media(max-height:760px)]:sm:right-[15px] text-[var(--ink-soft)] transition-colors hover:bg-[var(--field)] hover:text-[var(--ink)]"
             >
               <X className="h-[18px] w-[18px]" strokeWidth={2} />
             </Dialog.Close>

@@ -1,6 +1,7 @@
 import { useMotionValueEvent, useScroll } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { SignInDialog } from "~/components/auth/SignInDialog";
 import { Companies } from "~/components/home/Companies";
 import { Examples } from "~/components/home/Examples";
 import { FinalCta } from "~/components/home/FinalCta";
@@ -21,6 +22,9 @@ export const meta: Route.MetaFunction = () => [
   },
 ];
 
+/** Where "Build my app" leads: the workspace makes a project from the saved idea. */
+const NEW_PROJECT = "/app/p/new";
+
 export default function Home() {
   const navigate = useNavigate();
   const setDraft = useUi((s) => s.setDraftIdea);
@@ -28,6 +32,7 @@ export default function Home() {
   const setJourney = useUi((s) => s.setJourney);
   const [value, setValue] = useState("");
   const [composing, setComposing] = useState(false);
+  const [signingIn, setSigningIn] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
   // The saved idea comes back once the saved state is loaded (after hydration; the pre-rendered
@@ -56,13 +61,14 @@ export default function Home() {
     [setDraft],
   );
 
+  // Signed in: straight to the new workspace, the phone gliding across (view transition).
+  // Signed out: the sign-in opens over the meadow, with the idea in it; after it, the same glide.
   const submit = async (idea: string) => {
-    // sign-in state is saved in this browser: make sure it is loaded before choosing the route
+    // sign-in state is saved in this browser: make sure it is loaded before choosing
     if (!useUi.persist.hasHydrated()) await useUi.persist.rehydrate();
     setDraft(idea);
-    navigate(useUi.getState().signedIn ? "/app/p/new" : "/sign-in?next=/app/p/new", {
-      viewTransition: true,
-    });
+    if (useUi.getState().signedIn) navigate(NEW_PROJECT, { viewTransition: true });
+    else setSigningIn(true);
   };
 
   // back up to the prompt box (examples and the last call to action)
@@ -100,6 +106,7 @@ export default function Home() {
         <FinalCta onStart={focusPrompt} />
       </main>
       <SiteFooter />
+      <SignInDialog open={signingIn} onOpenChange={setSigningIn} next={NEW_PROJECT} />
     </>
   );
 }

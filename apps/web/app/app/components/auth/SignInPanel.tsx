@@ -73,17 +73,33 @@ export function SignInPanel({
   };
 
   const title = showDraft ? "Sign in to build your app" : "Sign in to Mobigen";
-  const titleClass = "text-[26px] leading-[1.15] font-[690] tracking-[-0.03em] sm:text-[28px]";
+  // in the dialog the close button sits at the end of the title's line
+  const titleClass = cn(
+    "text-[26px] leading-[1.15] font-[690] tracking-[-0.03em] text-balance sm:text-[28px]",
+    variant === "dialog" && "pr-10",
+  );
 
   return (
     <section
       aria-labelledby={titleId}
       className={cn(
         "glass glass-strong w-full rounded-[var(--radius-glass)] p-6 sm:p-8 [@media(max-height:760px)]:sm:p-6",
-        variant === "dialog" && "shadow-2xl",
         className,
       )}
     >
+      {renderTitle ? (
+        renderTitle({ id: titleId, className: titleClass, children: title })
+      ) : (
+        <h1 id={titleId} className={titleClass}>
+          {title}
+        </h1>
+      )}
+      <p className="mt-2 text-[15px] leading-[1.5] text-[var(--ink-soft)] [@media(max-height:760px)]:mt-1">
+        {showDraft
+          ? "Next, a few questions about it in your workspace."
+          : "Pick up your projects where you left them."}
+      </p>
+
       <AnimatePresence initial={false}>
         {showDraft && (
           <motion.div
@@ -94,7 +110,7 @@ export function SignInPanel({
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="mb-6 rounded-[18px] border border-[var(--hairline)] bg-[var(--field)] px-4 py-3.5 [@media(max-height:760px)]:mb-3.5 [@media(max-height:760px)]:py-2.5">
+            <div className="mt-5 rounded-[var(--radius-card)] border border-[var(--hairline)] bg-[var(--field)] px-4 py-3.5 [@media(max-height:760px)]:mt-3.5 [@media(max-height:760px)]:py-2.5">
               <p className="flex items-center gap-1.5 text-[13px] font-[640] text-[var(--ink)]">
                 <CircleCheck
                   className="h-4 w-4 text-[var(--color-ok)]"
@@ -110,19 +126,6 @@ export function SignInPanel({
           </motion.div>
         )}
       </AnimatePresence>
-
-      {renderTitle ? (
-        renderTitle({ id: titleId, className: titleClass, children: title })
-      ) : (
-        <h1 id={titleId} className={titleClass}>
-          {title}
-        </h1>
-      )}
-      <p className="mt-2 text-[15px] leading-[1.5] text-[var(--ink-soft)] [@media(max-height:760px)]:mt-1">
-        {showDraft
-          ? "Next, a few questions about it in your workspace."
-          : "Pick up your projects where you left them."}
-      </p>
 
       <div className="mt-6 flex flex-col gap-2.5 [@media(max-height:760px)]:mt-4 [@media(max-height:760px)]:gap-1.5">
         {PROVIDERS.map(({ id, label, icon: Icon }) => (
@@ -203,12 +206,12 @@ export function SignInPanel({
       <div className="mt-5 border-t border-[var(--hairline)] pt-4 text-center [@media(max-height:760px)]:mt-3.5 [@media(max-height:760px)]:pt-2.5">
         <p
           id={noteId}
-          className="inline-flex items-center gap-1.5 text-[13px] leading-[1.45] font-[540] text-[var(--ink-soft)]"
+          className="inline-flex items-center gap-1.5 text-[13px] leading-[1.45] font-[540] text-balance text-[var(--ink-soft)]"
         >
           <Info className="h-[15px] w-[15px] shrink-0" strokeWidth={2.1} aria-hidden="true" />
           Example sign-in: no account is created in this demo.
         </p>
-        <p className="mt-1 text-[12.5px] leading-[1.45] text-[var(--ink-soft)]">
+        <p className="mt-1 text-[12.5px] leading-[1.45] text-balance text-[var(--ink-soft)]">
           By continuing you agree to the{" "}
           <a
             href="#terms"
