@@ -75,7 +75,12 @@ export function HowItWorks() {
           lead="Four steps. You stay in charge at every one, and nothing is built until you say yes."
         />
         <div className="mt-14 grid grid-cols-1 gap-x-16 lg:mt-4 lg:grid-cols-2">
-          <ol className={cn("row-start-1 flex flex-col gap-6 lg:gap-0", SIDE.text)}>
+          <ol
+            className={cn(
+              "row-start-1 flex flex-col gap-6 md:grid md:grid-cols-2 md:gap-5 lg:flex lg:gap-0 lg:pb-[18svh]",
+              SIDE.text,
+            )}
+          >
             {STEPS.map((s, i) => (
               <StepItem key={s.id} step={s} index={i} active={active === i} onActive={() => setActive(i)} />
             ))}
@@ -144,7 +149,7 @@ function StepItem({
       <motion.div
         {...revealRise()}
         className={cn(
-          "glass glass-strong w-full max-w-[460px] rounded-[24px] p-6 transition-opacity duration-500 sm:p-8",
+          "glass glass-strong mx-auto w-full max-w-[460px] rounded-[24px] p-6 transition-opacity duration-500 sm:p-8 md:flex md:h-full md:max-w-none md:flex-col lg:mx-0 lg:block lg:h-auto lg:max-w-[460px]",
           !active && "lg:opacity-60",
         )}
       >
@@ -166,7 +171,7 @@ function StepItem({
         </h3>
         <p className="mt-3 text-[16.5px] leading-[1.55] font-[460] text-[var(--ink-soft)]">{step.body}</p>
         {/* under 1024 px there is no sticky phone: the step's picture sits in the panel */}
-        <div className="mt-5 lg:hidden" aria-hidden="true">
+        <div className="mt-5 md:mt-auto md:pt-5 lg:hidden" aria-hidden="true">
           <StepCard id={step.id} bare />
         </div>
       </motion.div>

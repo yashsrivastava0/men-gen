@@ -210,7 +210,7 @@ export function Hero({
                     animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: 0.4 } }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     aria-live="polite"
-                    className="glass glass-thin hidden w-fit items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-[600] text-[var(--glass-text)] md:inline-flex"
+                    className="glass glass-thin hidden w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-[600] whitespace-nowrap text-[var(--glass-text)] md:inline-flex"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--glass-text)]/45" aria-hidden="true" />
                     Example preview{sketch ? ` · ${sketch.title}` : ""}
