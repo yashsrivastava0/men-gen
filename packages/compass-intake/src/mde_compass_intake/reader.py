@@ -43,6 +43,7 @@ from mde_compass_intake.spec_input import (
     FlowStep,
     Geography,
     Integration,
+    LikedApp,
     Locales,
     Merge,
     Module,
@@ -681,6 +682,7 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
         m(brief.get("access")),
         m(brief.get("data")),
     )
+    people, context = m(brief.get("audience")), m(brief.get("context"))
     sensitive_raw = slot_value(data_block.get("sensitive", brief.get("sensitive_data")))
     systems_raw = slot_value(data_block.get("existing_systems", brief.get("existing_systems")))
     rule_kinds = set(cleaning.rule_fact_kinds)
@@ -716,6 +718,19 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
         auth_methods=_setting(access.get("auth_methods"), grader),
         account_model=_setting(access.get("account_model"), grader),
         brand=_setting(experience.get("brand.name"), grader),
+        brand_assets=_setting(experience.get("brand.assets"), grader),
+        traits=_setting(people.get("traits"), grader),
+        usage_context=_setting(people.get("usage_context"), grader),
+        success_measures=_setting(context.get("success_measures"), grader),
+        liked_apps=tuple(
+            LikedApp(
+                label=s(r.get("label")),
+                borrow=strs(r.get("borrow")),
+                avoid=strs(r.get("avoid")),
+                trust=grader.trust(r, min_confidence=cleaning.min_confidence),
+            )
+            for r in rows(brief.get("references"), "label")
+        ),
         features=features,
         roles=tuple(roles),
         apps=apps,
