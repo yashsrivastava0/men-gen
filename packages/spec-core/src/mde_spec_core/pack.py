@@ -496,6 +496,10 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
         "",
         "## copy",
         "- global/copy/<locale>.json, or global/copy/<locale>/<module>.json when a locale is big (one file per module and locale)",
+        "",
+        "## not on a task's reading list",
+        "- global/copy/, contract/schemas/ and contract/openapi.yaml: data the app bundles or a generator reads; each screen file already holds its source-language strings and fields, and each task reads its own resource files",
+        "- every other file MANIFEST.json lists under not_read_by_tasks.evidence: kept for checks and the record, not for building",
     ]
     idx += ["", "## apps"]
     for app_id in sorted(graph.apps):
@@ -538,7 +542,7 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
         p: counter.count(files[p])
         for p in list(shards)
         + [p for p in files if p.startswith(("contract/resources/", "journeys/"))]
-        + ([PERSONAS_FILE] if PERSONAS_FILE in files else [])
+        + [x for x in (PERSONAS_FILE, INTEGRATIONS_FILE) if x in files]
     }
     tasks = _plan_tasks(
         graph,
@@ -582,8 +586,10 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
         [{k: v for k, v in t.items() if k != "id"} for t in tasks]
     )
     package_hash = sha256_text(pkg_src)
+    unread = not_read_by_tasks(files, tasks, prefix_files)
     manifest = {
         "schema": "spec.manifest.v1",
+        "not_read_by_tasks": unread,
         "pack_version": PACK_VERSION,
         "profile": profile,
         "content_hash": content_hash,
@@ -648,6 +654,7 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
 # ---------------------------------------------------------------- who uses it and why (PCK-01)
 
 PERSONAS_FILE = "global/personas.md"
+INTEGRATIONS_FILE = "global/integrations.md"
 
 
 def persona_text(graph: SpecGraph) -> str:
@@ -765,6 +772,8 @@ def _journey_reads(
                 want.add(path)
         if persona_roles & set(s.role_ids):
             want.add(PERSONAS_FILE)
+        if any(st.verb == "external_flow" for a in s.actions for st in a.effect):
+            want.add(INTEGRATIONS_FILE)  # the screen hands the person to a provider's own flow
         out[sid] = want
     return out
 
@@ -775,8 +784,19 @@ def _journey_reads(
 def foundation_reads(files: dict[str, str], app_id: str) -> list[str]:
     """What the foundation of one app reads, in the order its parts are cut when it is too big for one task: the look
     and the stack, then the shell (routes, navigation, roles, global behaviour), then the outside world and the API's
-    shared parts."""
-    wanted = ["global/tokens.dtcg.json", "global/platform.md", "global/routes.json"]
+    shared parts. Files no task reads are named in MANIFEST.json (`not_read_by_tasks`)."""
+    wanted = [
+        "global/tokens.dtcg.json",
+        "global/platform.md",
+        "global/assets.json",
+        "global/routes.json",
+        "global/navigation.md",
+        "global/roles-and-access.md",
+        "global/behaviors.md",
+        f"apps/{app_id}/app.md",
+        "global/integrations.md",
+        "contract/components.yaml",
+    ]
     return [p for p in wanted if p in files]
 
 
@@ -857,6 +877,36 @@ def _foundation_cards(
             }
         )
     return cards
+
+
+_NOT_A_READ = (
+    "MANIFEST.json",
+    "index.json",
+    "build/build-plan.json",
+    "prefix.bundle.md",
+    WHOLE_FILE,
+)
+# data the app bundles or a generator reads, never read whole by a worker: the string tables, the machine schemas and
+# the program's OpenAPI document (it grows with the program; tasks read the per-entity resource files instead)
+_BUNDLED_DATA = ("global/copy/", "contract/schemas/", "contract/openapi.yaml")
+
+
+def not_read_by_tasks(
+    files: dict[str, str], tasks: list[dict[str, Any]], prefix_files: list[str]
+) -> dict[str, list[str]]:
+    """Every file no task card lists (PCK-02), marked: `data` the app bundles or a generator reads (string tables,
+    machine schemas), else `evidence` (kept for checks and the record, not for building)."""
+    read: set[str] = set(prefix_files)
+    for t in tasks:
+        r = t["reads"]
+        read |= {r["prefix"], *r.get("global", []), *r.get("screens", []), *r.get("on_demand", [])}
+        if r.get("module"):
+            read.add(r["module"])
+    rest = sorted(p for p in files if p not in read and p not in _NOT_A_READ)
+    return {
+        "data": [p for p in rest if p.startswith(_BUNDLED_DATA)],
+        "evidence": [p for p in rest if not p.startswith(_BUNDLED_DATA)],
+    }
 
 
 # ---------------------------------------------------------------- the one look the pack ships (DSG-02..04)
@@ -1112,9 +1162,10 @@ def _plan_tasks(
         has_module = bool(mod_file and mod_file in files)  # a tiny pack has no module folders
         mod_tokens = counter.count(files[mod_file]) if has_module and mod_file else 0
         t, parts = total(group, mod_tokens)
+        # texts a card moved out (doc 18 3.3) and its Open ideas (.could.md): loaded on demand, not in the read total
         on_demand = sorted(
-            detail_path(sid) for sid in group if detail_path(sid) in files
-        )  # texts a card moved out (doc 18 3.3): loaded on demand, not in the default read total
+            p for sid in group for p in (detail_path(sid), f"screens/{sid}.could.md") if p in files
+        )
         sh: set[str] = set()
         for sid in group:
             sh |= screen_shards(sid)

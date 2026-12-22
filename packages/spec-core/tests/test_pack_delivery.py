@@ -188,3 +188,25 @@ def test_a_foundation_too_big_for_one_task_is_split_and_a_file_too_big_fails_lou
     assert len(owned) == len(set(owned))
     with pytest.raises(PackBreach):
         _foundation_cards(g, app, files, counter, 100, b, 100 + b.front_end_allowance + 5)
+
+
+def test_every_file_is_on_a_reading_list_or_marked_data_or_evidence():
+    p = assemble(_with_directions(3))
+    unread = p.manifest["not_read_by_tasks"]
+    read = {"MANIFEST.json", "index.json", "build/build-plan.json", "prefix.bundle.md"}
+    for t in p.tasks:
+        r = t["reads"]
+        read |= {*r["global"], *r["screens"], *r.get("on_demand", [])}
+        read |= {r["module"]} if r["module"] else set()
+    plan = json.loads(p.files["build/build-plan.json"])
+    read |= set(plan["prefix_files"])
+    marked = set(unread["data"]) | set(unread["evidence"])
+    assert set(p.files) - read == marked and not (marked & read)
+    assert all(
+        x.startswith(("global/copy/", "contract/schemas/", "contract/openapi.yaml"))
+        for x in unread["data"]
+    )
+    foundation = next(t for t in p.tasks if t["wave"] == "W0")["reads"]["global"]
+    for need in ("global/behaviors.md", "global/navigation.md", "global/roles-and-access.md"):
+        assert need in foundation
+    assert not [x for x in p.files if x.endswith(".could.md") and x not in read]
