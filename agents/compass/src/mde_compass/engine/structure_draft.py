@@ -260,6 +260,36 @@ def _fact_line(f: DomainFact) -> str:
     return f"{f.id} [{kind}] {' '.join(f.statement.split())[:240]}"
 
 
+MODULE_WIDE_KINDS: frozenset[str] = frozenset({"constraint", "compliance", "nfr"})
+"""Cross-cutting kinds that every module call reads as well (a weak network on the road, where the data is kept, the
+languages): ``route_facts`` gives them to no single module, yet the screens of every module must honour them."""
+MIN_WIDE_LINES = MAX_FACT_LINES // 2
+"""When the lines are too many, the module-wide facts keep at least this many of the ``MAX_FACT_LINES`` and the
+module's own facts are cut first; past it the module's own facts keep the rest, so neither crowds out the other."""
+
+
+def module_fact_lines(routing: derive.FactRouting, module_ids: Sequence[str]) -> list[str]:
+    """The fact lines of one module call: the module-wide facts first (``MODULE_WIDE_KINDS`` of ``routing.general``),
+    then the facts routed to these modules, each line once and at most ``MAX_FACT_LINES`` of them."""
+    wide = list(
+        dict.fromkeys(
+            _fact_line(f)
+            for f in routing.general
+            if (f.kind or kind_for(f.type, f.topics)) in MODULE_WIDE_KINDS
+        )
+    )
+    seen = set(wide)
+    own = [
+        line
+        for line in dict.fromkeys(
+            _fact_line(f) for mid in module_ids for f in routing.by_module.get(mid, [])
+        )
+        if line not in seen
+    ]
+    wide = wide[: max(MIN_WIDE_LINES, MAX_FACT_LINES - len(own))]
+    return [*wide, *own[: MAX_FACT_LINES - len(wide)]]
+
+
 def build_module_input(
     inp: StructureInput,
     plan: merge.Plan,
@@ -270,13 +300,7 @@ def build_module_input(
 ) -> ModuleInput:
     b = inp.brief
     ids = {m.id for m in modules}
-    routing = derive.route_facts(b)
-    lines: list[str] = []
-    for m in modules:
-        for f in routing.by_module.get(m.id, []):
-            line = _fact_line(f)
-            if line not in lines:
-                lines.append(line)
+    lines = module_fact_lines(derive.route_facts(b), [m.id for m in modules])
     patterns = load_structure_patterns()
     wanted_features = {fid for m in modules for fid in m.features}
     journeys = [

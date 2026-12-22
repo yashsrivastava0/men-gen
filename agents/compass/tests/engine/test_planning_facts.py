@@ -1,7 +1,9 @@
-"""What the planning calls read (prompt 13, fix 5): the compact ledger of the outline call.
+"""What the planning calls read (prompt 13, fix 5): the compact ledger of the outline call, the facts of a module call.
 
 ``compact_ledger`` lists every active fact once as id, kind and statement, without the quote, grouped by topic. Over its
 budget whole lines leave, least important kinds first, and it never passes the gateway's cap on one untrusted field.
+``module_fact_lines`` gives every module call the cross-cutting constraint, compliance and nfr facts first, and they are
+never the lines the 120-line limit cuts.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ from mde_compass.compose import build_service
 from mde_compass.config import DEFAULT_CONFIG, ContextBudgets
 from mde_compass.domain.brief import Brief, DomainFact
 from mde_compass.domain.interview import Fact
+from mde_compass.engine import structure_draft as sd
 from mde_compass.engine.context_pack import (
     DROP_ORDER,
     UNTRUSTED_FIELD_CHARS,
@@ -26,6 +29,7 @@ from mde_compass.engine.context_pack import (
     compact_line,
 )
 from mde_compass.engine.service import Service
+from mde_compass.engine.structure_derive import FactRouting
 from mde_core.clock import FakeClock
 from mde_llm_gateway import GatewayConfig
 from mde_llm_gateway.untrusted import DEFAULT_MAX_UNTRUSTED_CHARS
@@ -244,3 +248,75 @@ def test_the_controllers_budget_never_passes_the_cap(tokens: int) -> None:
     ]
     text = _svc(tokens).structure.fact_digest(facts, Brief())
     assert len(text) <= min(tokens * 4, UNTRUSTED_FIELD_CHARS)
+
+
+# ------------------------------------------------------------------------------------- the module calls
+def detail(n: int, kind: str) -> DomainFact:
+    return DomainFact(
+        id=f"FCT-{n:03d}", type="rule", statement=f"detail {n} of kind {kind}", kind=kind
+    )
+
+
+def routing(wide: int, own: int, *, others: int = 0) -> FactRouting:
+    """``wide`` cross-cutting facts (constraint, compliance, nfr in turn), ``others`` general facts of other kinds and
+    ``own`` facts routed to MOD-001."""
+    kinds = ("constraint", "compliance", "nfr")
+    general = [detail(i, kinds[i % 3]) for i in range(1, wide + 1)]
+    general += [detail(500 + i, ("context", "preference")[i % 2]) for i in range(others)]
+    return FactRouting(
+        by_module={"MOD-001": [detail(1000 + i, "rule") for i in range(own)]}, general=general
+    )
+
+
+def test_a_module_call_reads_the_cross_cutting_facts_first_and_no_other_general_fact() -> None:
+    r = routing(3, 4, others=5)
+    lines = sd.module_fact_lines(r, ["MOD-001"])
+    assert ids("\n".join(lines)) == [
+        "FCT-001",
+        "FCT-002",
+        "FCT-003",
+        "FCT-1000",
+        "FCT-1001",
+        "FCT-1002",
+        "FCT-1003",
+    ]
+    assert lines[0] == "FCT-001 [compliance] detail 1 of kind compliance"
+    # a module with no facts of its own still reads them
+    assert sd.module_fact_lines(r, ["MOD-404"]) == lines[:3]
+    assert frozenset({"constraint", "compliance", "nfr"}) == sd.MODULE_WIDE_KINDS
+
+
+def test_a_line_is_listed_once_even_when_two_modules_or_two_routes_name_it() -> None:
+    shared = detail(7, "rule")
+    r = FactRouting(
+        by_module={"MOD-001": [shared, detail(8, "rule")], "MOD-002": [shared]},
+        general=[detail(1, "nfr"), detail(1, "nfr")],
+    )
+    assert ids("\n".join(sd.module_fact_lines(r, ["MOD-001", "MOD-002"]))) == [
+        "FCT-001",
+        "FCT-007",
+        "FCT-008",
+    ]
+
+
+@pytest.mark.parametrize(
+    ("wide", "own", "kept_wide", "kept_own"),
+    [
+        (0, 200, 0, 120),  # no cross-cutting fact: exactly as before
+        (25, 50, 25, 50),  # the freight case: everything fits
+        (25, 100, 25, 95),  # too many: the module's own facts are cut, never the cross-cutting ones
+        (150, 30, 90, 30),  # many cross-cutting facts take the room the module does not use
+        (150, 100, 60, 60),  # both too many: neither crowds out the other
+    ],
+)
+def test_the_120_line_limit_cuts_the_modules_own_facts_before_the_cross_cutting_ones(
+    wide: int, own: int, kept_wide: int, kept_own: int
+) -> None:
+    lines = sd.module_fact_lines(routing(wide, own), ["MOD-001"])
+    listed = ids("\n".join(lines))
+    assert len(lines) <= sd.MAX_FACT_LINES and len(set(listed)) == len(listed)
+    got_wide = [i for i in listed if int(i.split("-")[1]) < 1000]
+    got_own = [i for i in listed if int(i.split("-")[1]) >= 1000]
+    assert (len(got_wide), len(got_own)) == (kept_wide, kept_own)
+    assert listed == [*got_wide, *got_own]  # the cross-cutting ones go first
+    assert got_wide == [f"FCT-{i:03d}" for i in range(1, kept_wide + 1)]  # in their order
