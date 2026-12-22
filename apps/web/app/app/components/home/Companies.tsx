@@ -36,7 +36,7 @@ export function Companies() {
     >
       <motion.div
         {...revealRise()}
-        className="glass glass-strong mx-auto grid max-w-[1120px] gap-10 rounded-[30px] p-7 sm:p-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:p-14"
+        className="glass glass-sheet mx-auto grid max-w-[1120px] gap-10 rounded-[30px] p-7 sm:p-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:p-14"
       >
         <div>
           <p className="w-fit rounded-full border border-[var(--hairline)] bg-[var(--field)] px-3.5 py-1.5 text-[13px] font-[600]">

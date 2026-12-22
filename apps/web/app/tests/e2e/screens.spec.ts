@@ -28,7 +28,9 @@ test("the typed idea survives sign-in and leads to the new workspace", async ({ 
   await expect(dialog.getByText("Your idea is saved")).toBeVisible();
   await expect(dialog.getByText("A booking app for my bike repair shop")).toBeVisible();
   await dialog.getByRole("button", { name: "Continue with Google" }).click();
-  await expect(page).toHaveURL(/\/app\/p\//);
+  // the project's own address (never /app/p/new), with the typed idea in the workspace
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
+  await expect(page.getByText("A booking app for my bike repair shop").first()).toBeVisible();
 });
 
 test("a direct visit to /sign-in with a saved idea shows it", async ({ page }) => {
@@ -43,7 +45,9 @@ test("a direct visit to /sign-in with a saved idea shows it", async ({ page }) =
   await expect(page.getByText("Your idea is saved")).toBeVisible();
   await expect(page.getByText("A booking app for my bike repair shop")).toBeVisible();
   await page.getByRole("button", { name: "Continue with Google" }).click();
-  await expect(page).toHaveURL(/\/app\/p\//);
+  // /app/p/new replaces itself with the project's own address straight away
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
+  await expect(page.getByText("A booking app for my bike repair shop").first()).toBeVisible();
 });
 
 test("email sign-in names the person on the projects page", async ({ page }) => {

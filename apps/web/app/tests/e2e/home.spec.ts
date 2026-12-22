@@ -116,8 +116,9 @@ test("signing in from the dialog goes on to the new workspace", async ({ page })
   const dialog = page.getByRole("dialog", { name: "Sign in to build your app" });
   await dialog.getByLabel("Email").fill("asha.rao@example.com");
   await dialog.getByRole("button", { name: "Continue", exact: true }).click();
-  await expect(page).toHaveURL(/\/app\/p\/(?!new)[^/?]+/);
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
   await expect(dialog).toBeHidden();
+  await expect(page.getByText("Let members book yoga classes").first()).toBeVisible();
 });
 
 test("sending the idea signed in goes straight to the workspace", async ({ page }) => {
@@ -127,8 +128,9 @@ test("sending the idea signed in goes straight to the workspace", async ({ page 
   await page.goto(HOME);
   await field(page).fill("Let members book yoga classes");
   await page.getByRole("button", { name: /Build my app/ }).click();
-  await expect(page).toHaveURL(/\/app\/p\//);
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Let members book yoga classes").first()).toBeVisible();
 });
 
 test("the menu's section links scroll to their sections", async ({ page }) => {

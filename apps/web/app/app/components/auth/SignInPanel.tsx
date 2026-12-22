@@ -91,7 +91,7 @@ export function SignInPanel({
     <section
       aria-labelledby={titleId}
       className={cn(
-        "glass glass-strong w-full rounded-[var(--radius-glass)] p-6 sm:p-8 [@media(max-height:760px)]:sm:p-6",
+        "glass glass-sheet w-full rounded-[var(--radius-glass)] p-6 sm:p-8 [@media(max-height:760px)]:sm:p-6",
         className,
       )}
     >

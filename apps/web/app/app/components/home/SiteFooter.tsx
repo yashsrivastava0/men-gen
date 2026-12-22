@@ -10,7 +10,7 @@ const LINKS = [
 export function SiteFooter() {
   return (
     <footer className="px-3 pb-4 sm:px-4 sm:pb-6">
-      <div className="glass glass-strong mx-auto flex max-w-[1080px] flex-col gap-5 rounded-[var(--radius-glass)] px-6 py-6 text-[13px] sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <div className="glass glass-sheet mx-auto flex max-w-[1080px] flex-col gap-5 rounded-[var(--radius-glass)] px-6 py-6 text-[13px] sm:flex-row sm:items-center sm:justify-between sm:px-7">
         <div className="flex flex-col gap-1.5">
           <Logo />
           <p className="text-[var(--ink-soft)]">AI mobile app builder</p>

@@ -124,7 +124,7 @@ function StepItem({
         {...revealRise()}
         // at 1024 px and up the panel leans towards the phone, so the pair reads as one picture
         className={cn(
-          "glass glass-strong mx-auto w-full max-w-[560px] rounded-[var(--radius-glass)] p-6 sm:p-8 lg:max-w-[460px]",
+          "glass glass-sheet mx-auto w-full max-w-[560px] rounded-[var(--radius-glass)] p-6 sm:p-8 lg:max-w-[460px]",
           SIDE.panel,
         )}
       >

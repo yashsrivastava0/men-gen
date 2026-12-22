@@ -35,7 +35,7 @@ export function Examples({ onTry }: { onTry: (idea: string) => void }) {
             >
               <Phone model={e.preview} label={`Example app preview: ${e.title}`} className="w-full" />
             </motion.div>
-            <div className="glass glass-strong mt-5 flex flex-1 flex-col items-start rounded-[20px] p-4">
+            <div className="glass glass-sheet mt-5 flex flex-1 flex-col items-start rounded-[20px] p-4">
               <p className="text-[13px] font-[600] text-[var(--ink-soft)]">{e.kind}</p>
               <h3 className="mt-0.5 text-[17px] leading-[1.25] font-[660] tracking-[-0.015em]">{e.title}</h3>
               <p className="mt-1.5 mb-4 text-[15px] leading-[1.45] text-pretty text-[var(--ink-soft)]">

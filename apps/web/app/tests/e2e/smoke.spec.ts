@@ -22,7 +22,8 @@ test("typed idea survives sign-in", async ({ page }) => {
   await expect(dialog.getByText("Let members book yoga classes")).toBeVisible();
   await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/\?/);
   await dialog.getByRole("button", { name: "Continue with Google" }).click();
-  await expect(page).toHaveURL(/\/app\/p\//);
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
+  await expect(page.getByText("Let members book yoga classes").first()).toBeVisible();
 });
 
 test("homepage has no serious accessibility problems", async ({ page }) => {

@@ -28,7 +28,7 @@ export function FinalCta({ onStart }: { onStart: () => void }) {
           whileTap={{ scale: 0.99 }}
           type="button"
           onClick={onStart}
-          className="glass glass-strong group mt-9 flex h-[64px] w-[min(600px,100%)] items-center gap-3 rounded-[26px] pr-2.5 pl-6 text-left transition-[box-shadow,transform] duration-300 ease-[var(--ease-glide)] hover:-translate-y-0.5 sm:mt-10"
+          className="glass glass-sheet group mt-9 flex h-[64px] w-[min(600px,100%)] items-center gap-3 rounded-[26px] pr-2.5 pl-6 text-left transition-[box-shadow,transform] duration-300 ease-[var(--ease-glide)] hover:-translate-y-0.5 sm:mt-10"
         >
           <span className="min-w-0 flex-1 truncate text-[15px] font-[480] tracking-[-0.01em] text-[var(--glass-text)]/62 sm:text-[17px]">
             Describe your app in a sentence

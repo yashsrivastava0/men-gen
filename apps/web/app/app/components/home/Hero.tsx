@@ -238,7 +238,7 @@ export function Hero({
               tall={composing}
               describedBy="hero-note"
               textareaRef={textareaRef}
-              className="glass-strong w-full"
+              className="glass-sheet w-full"
               onFocus={() => trimmed && onComposingChange(true)}
               onBlur={() => !trimmed && onComposingChange(false)}
               onEscape={() => onComposingChange(false)}
@@ -265,7 +265,7 @@ export function Hero({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.25 }}
-                className="glass glass-strong glass-thin rounded-[18px] px-3.5 py-1.5 text-center text-[13px] leading-[1.45] font-[560] tracking-[-0.005em] text-balance text-[var(--glass-text)] sm:px-4 sm:text-[15px]"
+                className="glass glass-sheet glass-thin rounded-[18px] px-3.5 py-1.5 text-center text-[13px] leading-[1.45] font-[560] tracking-[-0.005em] text-balance text-[var(--glass-text)] sm:px-4 sm:text-[15px]"
               >
                 {composing
                   ? "A few questions next, then a plan you approve."

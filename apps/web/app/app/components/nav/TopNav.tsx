@@ -44,7 +44,7 @@ export function TopNav({ className }: { className?: string }) {
         <span
           aria-hidden="true"
           className={cn(
-            "pointer-events-none absolute inset-0 -z-[2] rounded-[inherit] bg-[linear-gradient(180deg,var(--glass-strong),var(--glass-strong-2))] transition-opacity duration-500 ease-[var(--ease-soft)]",
+            "pointer-events-none absolute inset-0 -z-[2] rounded-[inherit] bg-[var(--glass-strong)] transition-opacity duration-500 ease-[var(--ease-soft)]",
             scrolled ? "opacity-100" : "opacity-0",
           )}
         />

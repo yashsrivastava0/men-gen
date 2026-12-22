@@ -19,7 +19,7 @@ export default function NotFound() {
       <main className="flex min-h-dvh items-center justify-center px-4 pt-[84px] pb-10">
         <section
           aria-labelledby="nf-title"
-          className="glass glass-strong w-full max-w-[460px] rounded-[var(--radius-glass)] px-6 pt-8 pb-7 text-center sm:px-9 sm:pt-10"
+          className="glass glass-sheet w-full max-w-[460px] rounded-[var(--radius-glass)] px-6 pt-8 pb-7 text-center sm:px-9 sm:pt-10"
         >
           <span className="glass glass-thin mx-auto grid h-14 w-14 place-items-center rounded-full">
             <Signpost className="h-6 w-6 text-[var(--ink)]" strokeWidth={1.9} aria-hidden="true" />
