@@ -79,7 +79,7 @@ export function SignInPanel({
     <section
       aria-labelledby={titleId}
       className={cn(
-        "glass glass-strong w-full rounded-[var(--radius-glass)] p-6 sm:p-8",
+        "glass glass-strong w-full rounded-[var(--radius-glass)] p-6 sm:p-8 [@media(max-height:760px)]:sm:p-6",
         variant === "dialog" && "shadow-2xl",
         className,
       )}
@@ -94,7 +94,7 @@ export function SignInPanel({
             transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
             className="overflow-hidden"
           >
-            <div className="mb-6 rounded-[18px] border border-[var(--hairline)] bg-[var(--field)] px-4 py-3.5">
+            <div className="mb-6 rounded-[18px] border border-[var(--hairline)] bg-[var(--field)] px-4 py-3.5 [@media(max-height:760px)]:mb-3.5 [@media(max-height:760px)]:py-2.5">
               <p className="flex items-center gap-1.5 text-[13px] font-[640] text-[var(--ink)]">
                 <CircleCheck
                   className="h-4 w-4 text-[var(--color-ok)]"
@@ -103,7 +103,7 @@ export function SignInPanel({
                 />
                 Your idea is saved
               </p>
-              <p className="mt-1.5 line-clamp-3 text-[15px] leading-[1.45] font-[480] break-words text-[var(--ink)]">
+              <p className="mt-1.5 line-clamp-3 text-[15px] leading-[1.45] font-[480] break-words text-[var(--ink)] [@media(max-height:760px)]:mt-1 [@media(max-height:760px)]:line-clamp-2">
                 {draft}
               </p>
             </div>
@@ -118,20 +118,20 @@ export function SignInPanel({
           {title}
         </h1>
       )}
-      <p className="mt-2 text-[15px] leading-[1.5] text-[var(--ink-soft)]">
+      <p className="mt-2 text-[15px] leading-[1.5] text-[var(--ink-soft)] [@media(max-height:760px)]:mt-1">
         {showDraft
-          ? "Then we'll ask a few questions about it in your workspace."
+          ? "Next, a few questions about it in your workspace."
           : "Pick up your projects where you left them."}
       </p>
 
-      <div className="mt-6 flex flex-col gap-2.5">
+      <div className="mt-6 flex flex-col gap-2.5 [@media(max-height:760px)]:mt-4 [@media(max-height:760px)]:gap-1.5">
         {PROVIDERS.map(({ id, label, icon: Icon }) => (
           <button
             key={id}
             type="button"
             onClick={withProvider}
             aria-describedby={noteId}
-            className="relative flex min-h-12 w-full items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--field)] py-2.5 pr-5 pl-12 text-[15px] leading-tight font-[590] tracking-[-0.01em] text-[var(--ink)] transition-[background-color,transform,box-shadow] duration-200 ease-[var(--ease-glide)] hover:bg-[var(--glass-strong)] hover:shadow-[0_6px_18px_-10px_var(--glass-shade)] active:scale-[0.99]"
+            className="relative flex min-h-12 [@media(max-height:760px)]:min-h-11 w-full items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--field)] py-2.5 pr-5 pl-12 text-[15px] leading-tight font-[590] tracking-[-0.01em] text-[var(--ink)] transition-[background-color,transform,box-shadow] duration-200 ease-[var(--ease-glide)] hover:bg-[var(--glass-strong)] hover:shadow-[0_6px_18px_-10px_var(--glass-shade)] active:scale-[0.99]"
           >
             <Icon
               className="absolute left-4 h-[19px] w-[19px] text-[var(--ink-soft)]"
@@ -144,7 +144,7 @@ export function SignInPanel({
       </div>
 
       <div
-        className="my-5 flex items-center gap-3 text-[13px] font-[560] text-[var(--ink-soft)]"
+        className="my-5 flex items-center gap-3 [@media(max-height:760px)]:my-3 text-[13px] font-[560] text-[var(--ink-soft)]"
         aria-hidden="true"
       >
         <span className="h-px flex-1 bg-[var(--hairline)]" />
@@ -152,8 +152,15 @@ export function SignInPanel({
         <span className="h-px flex-1 bg-[var(--hairline)]" />
       </div>
 
-      <form onSubmit={withEmail} noValidate className="flex flex-col gap-2.5">
-        <label htmlFor={emailId} className="text-[13.5px] font-[600] text-[var(--ink)]">
+      <form
+        onSubmit={withEmail}
+        noValidate
+        className="flex flex-col gap-2.5 [@media(max-height:760px)]:gap-2"
+      >
+        <label
+          htmlFor={emailId}
+          className="text-[13.5px] font-[600] text-[var(--ink)] [@media(max-height:760px)]:sr-only"
+        >
           Email
         </label>
         <div className="relative">
@@ -177,7 +184,7 @@ export function SignInPanel({
             placeholder="name@company.com"
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${errorId} ${noteId}` : noteId}
-            className="h-12 w-full rounded-full border border-[var(--hairline)] bg-[var(--field)] pr-5 pl-11 text-[16px] font-[480] text-[var(--ink)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[var(--ink-soft)] focus:border-[var(--color-sky)] focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-sky)_22%,transparent)] aria-[invalid]:border-[var(--color-coral-strong)]"
+            className="h-12 [@media(max-height:760px)]:h-11 w-full rounded-full border border-[var(--hairline)] bg-[var(--field)] pr-5 pl-11 text-[16px] font-[480] text-[var(--ink)] outline-none transition-[border-color,box-shadow] duration-200 placeholder:text-[var(--ink-soft)] focus:border-[var(--color-sky)] focus:shadow-[0_0_0_4px_color-mix(in_oklab,var(--color-sky)_22%,transparent)] aria-[invalid]:border-[var(--color-coral-strong)]"
           />
         </div>
         {error && (
@@ -187,13 +194,13 @@ export function SignInPanel({
         )}
         <button
           type="submit"
-          className="btn-coral mt-1 h-12 w-full rounded-full text-[15.5px] font-[640] tracking-[-0.01em]"
+          className="btn-coral mt-1 h-12 [@media(max-height:760px)]:h-11 w-full rounded-full text-[15.5px] font-[640] tracking-[-0.01em]"
         >
           Continue
         </button>
       </form>
 
-      <div className="mt-5 border-t border-[var(--hairline)] pt-4 text-center">
+      <div className="mt-5 border-t border-[var(--hairline)] pt-4 text-center [@media(max-height:760px)]:mt-3.5 [@media(max-height:760px)]:pt-2.5">
         <p
           id={noteId}
           className="inline-flex items-center gap-1.5 text-[13px] leading-[1.45] font-[540] text-[var(--ink-soft)]"

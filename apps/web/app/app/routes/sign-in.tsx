@@ -34,7 +34,7 @@ export default function SignIn() {
   return (
     <>
       <TopNav />
-      <main className="flex min-h-dvh items-start justify-center px-4 pt-[84px] pb-10 sm:items-center sm:pt-[96px]">
+      <main className="flex min-h-dvh items-start justify-center px-4 pt-[84px] pb-10 sm:items-center sm:pt-[96px] [@media(max-height:760px)]:pt-[76px] [@media(max-height:760px)]:pb-4">
         <SignInPanel next={next} className="max-w-[440px]" />
       </main>
     </>
