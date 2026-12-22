@@ -22,6 +22,7 @@ from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.patch import Patch, apply_patch
 from mde_spec_core.canon import canonical_json
 from mde_spec_core.config import SpecConfig
+from mde_spec_core.direction import chosen_direction
 from mde_spec_core.glossary import build_glossary, glossary_text
 from mde_spec_core.graph import SpecGraph
 from mde_spec_core.validators import VocabView, run_all
@@ -125,8 +126,7 @@ def facts_text(graph: SpecGraph, spec_input: Any = None) -> str:
 
 
 def glossary_block(graph: SpecGraph, *, config: SpecConfig | None = None) -> str:
-    direction = next((d for _, d in sorted(graph.directions.items())), None)
-    return glossary_text(build_glossary(graph, direction, config=config))
+    return glossary_text(build_glossary(graph, chosen_direction(graph), config=config))
 
 
 @cache

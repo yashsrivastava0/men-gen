@@ -405,6 +405,9 @@ class Direction(Envelope):
         default_factory=list
     )  # deep: how consumer and admin directions differ
     personality: str = ""
+    # the one direction the pack ships (DSG-02): marked by code (`direction.mark_chosen`), never by a model
+    chosen: bool = False
+    chosen_reason: str = ""
 
 
 class AssetNeed(Envelope):

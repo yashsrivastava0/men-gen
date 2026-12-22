@@ -323,9 +323,17 @@ def test_op_09_the_same_run_gives_the_same_bytes_under_two_locales_clocks_and_ha
         }
     )
     assert a == b  # locale-independent sorting, no timestamps in bodies
+    from mde_spec_core.platform_data import default_capability_sheet
+    from mde_spec_core.policy import default_policy_sheet
+
     g = make_graph("small")
     p = pack_of(g)
-    assert "2026-" not in "".join(t for path, t in p.files.items() if path.endswith(".md"))
+    # the one date a body may hold is the date of a data sheet global/platform.md cites (PCK-04): it changes only when
+    # the sheet does, never with the clock
+    bodies = "".join(t for path, t in p.files.items() if path.endswith(".md"))
+    for d in {default_capability_sheet().checked_on, default_policy_sheet().checked_on}:
+        bodies = bodies.replace(d, "")
+    assert "2026-" not in bodies
 
 
 # --------------------------------------------------------------------------------------------------- OP-10

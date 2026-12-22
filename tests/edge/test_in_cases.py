@@ -269,12 +269,10 @@ def test_right_to_left_and_mixed_scripts_reach_tokens_and_behaviours(tmp_path_fa
     assert ar.locales.rtl == ("ar",)
     f = cached_flow(tmp_path_factory, "in-arabic", lambda: mutated("spc-in-12", "standard"))
     assert f.status == "approved" and "right_to_left" in f.graph.meta.facts
-    tokens = json.loads(f.pack_files["global/tokens.dtcg.json"])
-    names = (
-        " ".join(next(iter(tokens.values())).get("names", []))
-        if "names" in next(iter(tokens.values()))
-        else json.dumps(tokens)
-    )
+    from mde_spec_core.tokens import token_names
+
+    # the pack ships the chosen direction's theme (DSG-04): its token paths, not a separate name map
+    names = " ".join(token_names(json.loads(f.pack_files["global/tokens.dtcg.json"])))
     assert "font.script.arabic" in names and "font.script.devanagari" in names
     assert any(
         "right-to-left" in b.text for b in f.graph.behaviors.values() if b.category == "i18n"

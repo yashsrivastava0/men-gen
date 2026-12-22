@@ -17,6 +17,7 @@ from mde_spec_agent.lanes.design.dsgn.schema import DsgnIn, DsgnOut
 from mde_spec_agent.run.patch import Patch, merge_patches, node_patch
 from mde_spec_core import assets, platform_data, vocab
 from mde_spec_core.config import SpecConfig
+from mde_spec_core.direction import mark_chosen
 from mde_spec_core.graph import AssetNeed, Direction, Prov, SpecGraph
 
 _PREFERRED_POLICY = ("generate", "licensed_stock", "none", "user_upload")
@@ -192,6 +193,9 @@ def build_patch(
     ]
     for d in dirs:
         d.degraded = flagged
+    mark_chosen(
+        dirs
+    )  # the pack ships one direction: the first, whose voice the copy is written in (DSG-02)
     toks = {d.id: tokens_for(d, brand_hex, scripts) for d in dirs}
     needs = asset_nodes(graph, inp, out, degraded=flagged, from_fallback=from_fallback)
     flags: list[dict[str, Any]] = []
