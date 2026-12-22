@@ -421,6 +421,7 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
     )
     files["global/design-direction.md"] = normalise_text(direction_text(graph))
     files["global/tokens.dtcg.json"] = canonical_json(shipped_theme(graph)) + "\n"
+    files["global/platform.md"] = normalise_text(platform_text(graph))
     files["global/blocks.md"] = normalise_text(
         "\n".join(f"{k}: {v}" for k, v in sorted(blocks.items()))
     )
@@ -587,7 +588,7 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
         },
         "checked_by": list(opt.checked_by),
         "critic_vendor": opt.critic_vendor,
-        "stack_kit": "unpinned",
+        "stack_kit": stack_pin(),
         "files": file_info,
     }
     index = {
@@ -679,6 +680,86 @@ def shipped_theme(graph: SpecGraph) -> dict[str, Any]:
     d = chosen_direction(graph)
     key = d.id if d is not None and d.id in graph.tokens else min(graph.tokens, default=None)
     return pack_theme(graph.tokens[key]) if key is not None else {}
+
+
+# ---------------------------------------------------------------- the stack and the store rules (PCK-04)
+
+
+def _cited_policy_ids(graph: SpecGraph) -> list[str]:
+    out: set[str] = set()
+    for n in graph.all_nodes():
+        for pv in n.provenance:
+            if pv.kind == "policy" and pv.ref.startswith("policy:"):
+                out.add(pv.ref)
+    return sorted(out)
+
+
+def platform_text(graph: SpecGraph) -> str:
+    """global/platform.md: the dated stack read from the platform capability sheet, the capabilities the program's
+    features name with their tier, and the store rules nodes cite. Every version and date comes from the data sheets;
+    the builder checks them again when it creates the project."""
+    from .platform_data import default_capability_sheet
+    from .policy import default_policy_sheet, parse_policy_ref
+
+    sheet = default_capability_sheet()
+    st = sheet.stack
+    L = [
+        "# Platform",
+        f"stack: Expo SDK {st.expo_sdk_read} (package {st.expo_package_version_read}), React Native "
+        f"{st.react_native_read}; read on {sheet.checked_on} from {st.source_url} and {st.bundled_modules_url}",
+        "at project creation: check the current Expo SDK and the React Native it pins. If they differ from the line "
+        "above, use the current ones and the module versions that SDK pins, and record the change in your notes. "
+        "Never pin a bundled module to another version by hand.",
+        "capability tiers: A works in the standard Expo flow; B needs a development build, a config plugin, a library "
+        "outside the SDK's bundled set or a store review step; C is not supported by this stack.",
+    ]
+    caps: dict[str, list[str]] = {}
+    for f in sorted(graph.features.values(), key=lambda x: x.id):
+        if f.capability and f.status == "in":
+            caps.setdefault(f.capability, []).append(f.id)
+    if caps:
+        L.append("capabilities this program needs:")
+        for cid in sorted(caps):
+            used = ", ".join(caps[cid])
+            try:
+                c = sheet.get(cid)
+            except KeyError:
+                L.append(f"- {cid} ({used}): not on the sheet; raise a decision before building it")
+                continue
+            go = {True: "yes", False: "no", None: "not stated"}[c.expo_go]
+            L.append(
+                f"- {c.id} {c.label} ({used}): tier {c.tier}; preview client: {go}; "
+                f"for production: {'yes' if c.production_recommended else 'not recommended'}; {c.note}"
+            )
+    rules = []
+    psheet = default_policy_sheet()
+    for ref in _cited_policy_ids(graph):
+        try:
+            rid, _date = parse_policy_ref(ref)
+            r = psheet.get(rid)
+        except (KeyError, ValueError):
+            continue
+        rules.append(f"- {r.id} ({r.platform}, checked {r.checked_on}): {r.statement}")
+    if rules:
+        L.append("store rules this pack cites:")
+        L += rules
+    return "\n".join(L)
+
+
+def stack_pin() -> dict[str, Any]:
+    """MANIFEST `stack_kit`: the stack versions and the date of the sheet they come from (never today's date)."""
+    from .platform_data import default_capability_sheet
+
+    sheet = default_capability_sheet()
+    return {
+        "source": "platform capability sheet",
+        "checked_on": sheet.checked_on,
+        "expo_sdk": sheet.stack.expo_sdk_read,
+        "expo_package": sheet.stack.expo_package_version_read,
+        "react_native": sheet.stack.react_native_read,
+        "verify_at_project_creation": True,
+        "file": "global/platform.md",
+    }
 
 
 def _agents_md(graph: SpecGraph, cfg: SpecConfig) -> str:
@@ -805,7 +886,11 @@ def _plan_tasks(
                 "owns": [f"app/{app_id}/foundation"],
                 "reads": {
                     "prefix": "prefix.bundle.md",
-                    "global": ["global/routes.json", "global/tokens.dtcg.json"],
+                    "global": [
+                        "global/platform.md",
+                        "global/routes.json",
+                        "global/tokens.dtcg.json",
+                    ],
                     "module": None,
                     "screens": [],
                 },

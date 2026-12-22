@@ -1,0 +1,121 @@
+"""What the pack delivers to the builder (context audit 2026-12-22): one chosen look in full, a small theme in React
+Native units, and the dated stack. Offline, code only."""
+
+from __future__ import annotations
+
+import json
+import re
+
+from mde_spec_core.direction import chosen_direction, mark_chosen
+from mde_spec_core.graph import Direction, SpecGraph
+from mde_spec_core.pack import assemble
+from mde_spec_core.platform_data import default_capability_sheet
+from mde_spec_core.render import TokenCounter
+from mde_spec_core.synth import make_graph
+from mde_spec_core.tokens import build_tokens, token_names
+from mde_spec_core.validators.base import VocabView
+
+
+def _with_directions(n: int = 3) -> SpecGraph:
+    g = make_graph("small")
+    for i in range(n):
+        d = Direction(
+            id=f"DIR-S{i + 1:03d}",
+            name=f"Look {i + 1}",
+            mood="calm",
+            audience_context=f"audience {i + 1}",
+            voice_line=f"voice {i + 1}",
+            avoid=[f"avoid {i + 1}"],
+            emotional_goals=[f"Act: goal {i + 1}"],
+            seed_hue=40.0 + 100 * i,
+        )
+        g.add("directions", d)
+        g.tokens[d.id] = build_tokens(d)
+    return g
+
+
+def test_one_direction_is_marked_chosen_with_a_reason_and_marking_is_idempotent():
+    g = _with_directions(3)
+    assert (
+        chosen_direction(g).id == "DIR-S001"
+    )  # unmarked graphs (old checkpoints) give the same pick
+    first = mark_chosen(g.directions.values())
+    assert first is not None and first.id == "DIR-S001" and first.chosen and first.chosen_reason
+    assert sum(d.chosen for d in g.directions.values()) == 1
+    assert mark_chosen(g.directions.values()) is first  # a second call changes nothing
+    g.directions["DIR-S001"].chosen = False
+    g.directions["DIR-S002"].chosen = True  # a recorded pick wins over the first-by-id rule
+    assert chosen_direction(g).id == "DIR-S002"
+
+
+def test_the_pack_ships_only_the_chosen_direction_with_every_filled_field():
+    g = _with_directions(3)
+    mark_chosen(g.directions.values())
+    text = assemble(g).files["global/design-direction.md"]
+    assert "DIR-S001" in text and "DIR-S002" not in text and "DIR-S003" not in text
+    for want in (
+        "chosen:",
+        "audience 1",
+        "voice 1",
+        "avoid 1",
+        "Act: goal 1",
+        "density",
+        "imagery",
+    ):
+        assert want in text
+    assert re.search(
+        r"mood \S+?;.*?motion \S+?;", text.splitlines()[0]
+    )  # the one-line form is kept
+
+
+def test_the_theme_is_one_direction_roles_only_in_react_native_units_and_small():
+    g = _with_directions(3)
+    mark_chosen(g.directions.values())
+    p = assemble(g)
+    raw = p.files["global/tokens.dtcg.json"]
+    theme = json.loads(raw)
+    names = token_names(theme)
+    assert theme["$extensions"]["spec"]["direction"] == "DIR-S001"
+    assert "color.light.primary" in names and "color.dark.on_surface" in names
+    assert not [n for n in names if n.startswith("color.palette.")]  # the raw ramps stay in the run
+    assert not {"names", "refs", "contrast", "report"} & set(theme)  # evidence is not shipped
+    assert "px" not in raw  # numbers, not CSS strings
+    body = theme["type"]["body"]["$value"]
+    assert isinstance(body["fontSize"], int) and body["lineHeight"] > body["fontSize"]
+    assert TokenCounter(3.0).count(raw) < 3000
+    # same graph, same bytes
+    assert assemble(g).files["global/tokens.dtcg.json"] == raw
+
+
+def test_a_graph_without_directions_ships_an_empty_theme_and_no_direction_text():
+    p = assemble(make_graph("small"))
+    assert p.files["global/tokens.dtcg.json"] == "{}\n"
+    assert p.files["global/design-direction.md"].strip() == ""
+
+
+def test_platform_file_is_dated_from_the_sheet_and_the_manifest_pins_the_stack():
+    sheet = default_capability_sheet()
+    p = assemble(_with_directions(1))
+    text = p.files["global/platform.md"]
+    assert f"Expo SDK {sheet.stack.expo_sdk_read}" in text
+    assert f"React Native {sheet.stack.react_native_read}" in text
+    assert sheet.checked_on in text and "at project creation" in text
+    pin = p.manifest["stack_kit"]
+    assert pin["checked_on"] == sheet.checked_on and pin["expo_sdk"] == sheet.stack.expo_sdk_read
+    assert pin["verify_at_project_creation"] is True
+    banned = VocabView().banned_library_names
+    assert not [n for n in banned if re.search(rf"(?<![\w-]){re.escape(n)}(?![\w-])", text, re.I)]
+
+
+def test_platform_file_names_the_capabilities_features_need_and_cited_store_rules():
+    from mde_spec_core.graph import Feature, Prov
+
+    g = make_graph("small")
+    cap = default_capability_sheet().capabilities[0].id
+    feat = Feature(id="FTR-S900", name="needs a capability", capability=cap)
+    g.add("features", feat)
+    screen = next(iter(sorted(g.screens.values(), key=lambda s: s.id)))
+    screen.provenance.append(Prov(kind="policy", ref="policy:POL-APPLE-DELETION@2026-11-14"))
+    text = assemble(g).files["global/platform.md"]
+    assert feat.capability in text and feat.id in text
+    assert "POL-APPLE-DELETION" in text
