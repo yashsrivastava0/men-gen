@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import AsyncIterator
+from typing import cast
 
 import httpx
 import pytest
@@ -10,6 +11,7 @@ import pytest
 from mde_compass.api.settings import ApiSettings
 from mde_compass.api.testing import ScriptedService
 from mde_compass.app import create_app
+from mde_compass.engine.ports import CompassService
 
 HEADERS = {"Authorization": "Bearer dev-token", "X-Tenant-Id": "t1", "X-User-Id": "u1"}
 OTHER_TENANT = {"Authorization": "Bearer dev-token", "X-Tenant-Id": "t2", "X-User-Id": "u9"}
@@ -29,7 +31,7 @@ def settings() -> ApiSettings:
 async def client(
     service: ScriptedService, settings: ApiSettings
 ) -> AsyncIterator[httpx.AsyncClient]:
-    app = create_app(service, settings=settings)
+    app = create_app(cast("CompassService", service), settings=settings)
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test", headers=HEADERS) as c:
         yield c

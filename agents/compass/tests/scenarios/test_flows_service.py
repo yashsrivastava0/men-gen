@@ -4,11 +4,12 @@ phased apps, Locked-edit confirm and the typed back-edge. Fast, offline."""
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any
+from typing import Any, cast
 
 import pytest
+from pydantic import JsonValue
 
-from mde_compass.domain import PatchOp
+from mde_compass.domain import Card, PatchOp
 from mde_compass.engine.ports import ChangeProposal
 from mde_compass.scenarios.runner import new_service
 from mde_compass.testing import Conversation
@@ -28,8 +29,14 @@ async def _until(conv: Conversation, frame: str, *, limit: int = 20) -> Any:
     raise AssertionError(f"no {frame} card within {limit} taps; last: {conv.last_card()}")
 
 
+def _card(conv: Conversation) -> Card:
+    card = conv.last_card()
+    assert card is not None
+    return card
+
+
 async def _frames(conv: Conversation) -> list[str]:
-    return [e.payload["card"]["frame"] for e in conv.of_type("card")]
+    return [cast("dict[str, Any]", e.payload["card"])["frame"] for e in conv.of_type("card")]
 
 
 def _notices(conv: Conversation, code: str) -> list[str]:
@@ -47,9 +54,9 @@ async def test_everything_is_a_must_in_hinglish_asks_the_ranking_after_the_featu
     features = await _until(conv, "features")
     assert all(o.ticked for o in features.options)  # everything starts ticked
     await conv.tap_recommended()
-    ranking = conv.last_card()
+    ranking = _card(conv)
     assert ranking.frame == "priorities" and ranking.type == "priority"
-    ids = [o.id for o in ranking.options]
+    ids: list[JsonValue] = [o.id for o in ranking.options]
     await conv.answer(ids[:2])
     brief = await conv.brief()
     by_name = {f["name"]: f for f in brief["scope"]}
@@ -73,11 +80,11 @@ async def test_the_ranking_card_cannot_be_skipped(service) -> None:
     await conv.say(DELIVERY + ". everything is a must")
     await _until(conv, "features")
     await conv.tap_recommended()
-    assert conv.last_card().frame == "priorities"
+    assert _card(conv).frame == "priorities"
     n_before = len(conv.of_type("card"))
     await conv.skip()
     assert len(conv.of_type("card")) == n_before + 1  # the same card again, with a notice
-    assert conv.last_card().frame == "priorities"
+    assert _card(conv).frame == "priorities"
     assert not conv.of_type("error")
 
 
@@ -86,11 +93,11 @@ async def test_a_junk_answer_to_the_ranking_changes_nothing_and_asks_again(servi
     await conv.say(DELIVERY + ". everything is a must")
     await _until(conv, "features")
     await conv.tap_recommended()
-    ranking = conv.last_card()
+    ranking = _card(conv)
     assert ranking.frame == "priorities"
     before = (await conv.brief())["scope"]
     await conv.answer([])  # nothing ranked
-    assert conv.last_card().id == ranking.id and _notices(conv, "not_understood")
+    assert _card(conv).id == ranking.id and _notices(conv, "not_understood")
     assert (await conv.brief())["scope"] == before  # nobody was pushed to "later"
     assert not conv.of_type("error")
 
@@ -110,15 +117,15 @@ async def test_a_named_business_is_not_a_reference_until_confirmed(service) -> N
     refs = (await conv.brief())["references"]
     assert refs and refs[0]["label"] == "Swiggy" and refs[0]["tier"] != "Locked"
     assert _notices(conv, "reference_check")
-    card = conv.last_card()
+    card = _card(conv)
     assert [o.id for o in card.options] == ["own", "like"] and "Swiggy" in card.question
 
 
 async def test_typed_words_on_the_confirm_card_never_make_it_a_reference(service) -> None:
     conv = await _own_business_conversation(service)
-    card = conv.last_card()
+    card = _card(conv)
     await conv.answer(None, custom="it is a competitor of mine")
-    assert conv.last_card().id == card.id and _notices(conv, "not_understood")
+    assert _card(conv).id == card.id and _notices(conv, "not_understood")
     assert (await conv.brief())["references"][0]["status"] != "confirmed"
 
 
@@ -138,7 +145,11 @@ async def test_answering_it_is_my_own_business_drops_the_reference(service) -> N
     await conv.answer("own")
     assert (await conv.brief())["references"] == []
     assert _notices(conv, "reference_own")
-    later = [e.payload["card"]["frame"] for e in conv.events[seen:] if e.type == "card"]
+    later = [
+        cast("dict[str, Any]", e.payload["card"])["frame"]
+        for e in conv.events[seen:]
+        if e.type == "card"
+    ]
     assert "apps_you_like" not in later  # no borrow/avoid card for a business that is theirs
 
 
@@ -295,7 +306,7 @@ async def test_a_locked_edit_asks_first_and_the_answer_applies_it(service) -> No
     conv = await _review(service)
     v = (await conv.brief())["version"]
     await conv.edit("idea.business_model", "a monthly plan for restaurants")
-    card = conv.last_card()
+    card = _card(conv)
     assert (await conv.brief())["version"] == v
     assert "monthly plan for restaurants" in card.question and "research" in card.why_we_ask
     assert "Your idea" in card.why_we_ask  # the section the value sits under
@@ -333,7 +344,8 @@ async def test_editing_words_you_typed_yourself_twice_is_never_asked_about(servi
     assert not [
         e
         for e in conv.events
-        if e.type == "card" and e.payload["card"]["frame"] == "change_variants"
+        if e.type == "card"
+        and cast("dict[str, Any]", e.payload["card"])["frame"] == "change_variants"
     ]
 
 
@@ -380,7 +392,7 @@ async def test_the_back_edge_asks_one_question_and_the_answer_applies(service) -
     conv.events.extend(result.events)
     cards = [e for e in result.events if e.type == "card"]
     assert len(cards) == 1
-    card = conv.last_card()
+    card = _card(conv)
     assert "flat monthly fee" in card.question
     pick = next(o for o in card.options if o.sets)
     v = (await conv.brief())["version"]
@@ -412,7 +424,7 @@ async def test_keeping_the_value_after_a_back_edge_changes_nothing(service) -> N
         conv.caller, conv.session_id, "idea.business_model", "a surprise"
     )
     conv.events.extend(result.events)
-    keep = next(o for o in conv.last_card().options if not o.sets)
+    keep = next(o for o in _card(conv).options if not o.sets)
     await conv.answer(keep.id)
     assert (await conv.brief())["_hash"] == before["_hash"]
 

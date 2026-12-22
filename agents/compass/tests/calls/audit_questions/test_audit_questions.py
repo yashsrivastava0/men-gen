@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -39,6 +40,7 @@ from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.cards import Card, CardOption
 from mde_compass.engine.ports import AuditRequest, TurnContext
 from mde_core.errors import ProviderError
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES_DIR = Path(__file__).parents[3] / "src/mde_compass/calls/audit_questions/examples"
 EXAMPLES = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(EXAMPLES_DIR.glob("*.json"))]
@@ -192,7 +194,7 @@ def test_the_user_template_shows_every_question_and_the_untrusted_block() -> Non
     from mde_llm_gateway.render import PromptRenderer
 
     inp = _input(EXAMPLES[0])
-    rendered = PromptRenderer().render(SPEC.spec, inp)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "<untrusted_content" in rendered.user and "Q-001 how doctors" in rendered.user
     for q in inp.questions:
         assert f"[{q.card_id}]" in rendered.user and q.text in rendered.user

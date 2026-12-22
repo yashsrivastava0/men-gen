@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+from typing import Any, cast
 
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.catalog.size_bands import get_band, load_size_bands
@@ -245,9 +246,8 @@ def test_the_research_guidance_follows_the_band_and_the_category() -> None:
         assert guidance["size_band"] == band_id and guidance["depth"] == depth
         assert guidance["search_budget"] == band.research.searches
         assert guidance["gap_fill"] is band.research.gap_fill
-    assert (
-        research_view(with_band(rich_brief(), "small"))["guidance"]["category"] == "food_delivery"
-    )  # type: ignore[index]
+    guidance = cast("dict[str, Any]", research_view(with_band(rich_brief(), "small"))["guidance"])
+    assert guidance["category"] == "food_delivery"
 
 
 def test_the_research_focus_lists_what_to_look_up_and_is_empty_safe() -> None:

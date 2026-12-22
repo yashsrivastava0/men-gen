@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -19,6 +20,7 @@ from mde_compass.catalog.loader import load_catalog
 from mde_compass.engine.ports import TurnContext
 from mde_compass.engine.structure_wire import FINDING_CODES
 from mde_core.errors import ProviderError
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES_DIR = Path(__file__).parents[3] / "src/mde_compass/calls/review_structure/examples"
 EXAMPLES = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(EXAMPLES_DIR.glob("*.json"))]
@@ -71,7 +73,7 @@ async def test_templates_render_and_the_mock_runs_through_the_real_pipeline(
 def test_the_rendered_prompt_wraps_the_structure_as_data_and_asks_for_findings_only() -> None:
     from mde_llm_gateway.render import PromptRenderer
 
-    rendered = PromptRenderer().render(SPEC.spec, _input(EXAMPLES[0]))
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), _input(EXAMPLES[0]))
     assert rendered.user.count("untrusted_content") >= 3 and "SCR-008" in rendered.user
     for needle in (
         "REPORT problems only",

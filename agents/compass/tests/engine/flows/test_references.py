@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 import pytest
+from pydantic import JsonValue
 
 from mde_compass.catalog import load_catalog
 from mde_compass.engine.flows import references as refs
@@ -117,7 +118,7 @@ def test_a_form_answer_fills_borrow_and_avoid_and_confirms_the_records() -> None
     form = refs.parse_form(card, answer)
     assert form["Swiggy"] == {"borrow": ["live tracking", "fast re-order"], "avoid": []}
     assert form["Notion"] == {"borrow": ["simple pages"], "avoid": ["clutter", "ads"]}
-    held = [
+    held: list[JsonValue] = [
         {"label": "Swiggy", "borrow": [], "avoid": [], "_meta": {"status": "assumed"}},
         {"label": "Notion", "_meta": {"status": "assumed"}},
     ]
@@ -139,13 +140,16 @@ def test_a_slot_keyed_answer_changes_no_text_but_still_confirms() -> None:
 
 
 def test_apply_form_confirms_only_the_asked_labels() -> None:
-    held = [{"label": "Swiggy", "_meta": {"s": 1}}, {"label": "Notion", "_meta": {"s": 2}}]
+    held: list[JsonValue] = [
+        {"label": "Swiggy", "_meta": {"s": 1}},
+        {"label": "Notion", "_meta": {"s": 2}},
+    ]
     out = refs.apply_form(held, {}, labels={"notion"})
     assert "_meta" in out[0] and "_meta" not in out[1]  # type: ignore[operator]
 
 
 def test_drop_removes_one_reference() -> None:
-    held = [{"label": "Swiggy"}, {"label": "Notion"}]
+    held: list[JsonValue] = [{"label": "Swiggy"}, {"label": "Notion"}]
     assert refs.drop(held, "swiggy") == [{"label": "Notion"}]
 
 

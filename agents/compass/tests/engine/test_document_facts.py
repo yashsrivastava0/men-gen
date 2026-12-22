@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from types import SimpleNamespace
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -19,7 +19,7 @@ from mde_compass.calls.read_chunk.schema import ReadChunkInput
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.cards import Card
-from mde_compass.domain.claims import Claim, Statement
+from mde_compass.domain.claims import Claim, Statement, StatementType
 from mde_compass.domain.interview import DOCUMENT_LOCK_CONFIDENCE, Fact
 from mde_compass.engine.assumptions import merge_derived
 from mde_compass.engine.document_facts import (
@@ -50,12 +50,12 @@ def statement(
     pointer: str = "page 2",
 ) -> Statement:
     return Statement(
-        type=kind,
+        type=cast("StatementType", kind),
         text=text,
         quote=text if quote is None else quote,
         pointer=pointer,
         confidence=conf,
-    )  # type: ignore[arg-type]
+    )
 
 
 def claim(n: int, st: Statement, status: str = "used", **changes: Any) -> Claim:

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import cast
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -39,6 +40,7 @@ from mde_compass.domain.common import BriefItem
 from mde_compass.engine.ports import ProbeResult, TurnContext
 from mde_core.errors import ProviderError
 from mde_llm_gateway import to_strict_schema
+from mde_llm_gateway.registry import AnySpec
 
 EX_DIR = Path(__file__).parents[3] / "src/mde_compass/calls/probe_handoff/examples"
 EXAMPLES = sorted(EX_DIR.glob("*.json"))
@@ -561,5 +563,5 @@ def test_the_v2_probe_prompt_tells_the_planner_what_typical_means() -> None:
     from mde_llm_gateway.render import PromptRenderer
 
     inp = _inp("design", details=_details(("typical", "A calm look")))
-    prompt = PromptRenderer().render(SPEC.spec, inp)
+    prompt = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "A calm look" in prompt.user and 'kind "typical"' in prompt.system

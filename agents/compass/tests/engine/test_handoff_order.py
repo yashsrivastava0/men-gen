@@ -80,7 +80,7 @@ async def test_changing_a_decided_assumption_keeps_the_persons_words() -> None:
     svc = build_service(memory=True, clock=FakeClock())
     conv = await Conversation.start(svc)
     await conv.say(IDEA)
-    payload = [e.payload for e in conv.events if e.type == "question_batch"][-1]
+    payload: dict[str, Any] = [e.payload for e in conv.events if e.type == "question_batch"][-1]
     cards = [Card.model_validate(c) for g in payload["groups"] for c in g["cards"]]
     option_card = next(c for c in cards if c.options)
     items = [

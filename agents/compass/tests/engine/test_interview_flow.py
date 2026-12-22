@@ -6,12 +6,13 @@ stored. ``engine == "planner"`` is set per test; the default stays ``legacy`` un
 from __future__ import annotations
 
 import dataclasses
+from typing import Any
 
 import pytest
 
 from mde_compass.compose import build_service
 from mde_compass.config import DEFAULT_CONFIG
-from mde_compass.domain import Card
+from mde_compass.domain import Card, StoredEvent
 from mde_compass.domain.events import Command
 from mde_compass.engine.service import Service
 from mde_compass.testing import Conversation
@@ -31,6 +32,11 @@ def planner_service() -> Service:
 
 def types(conv: Conversation, start: int = 0) -> list[str]:
     return [e.type for e in conv.events[start:]]
+
+
+def payload(event: StoredEvent) -> dict[str, Any]:
+    """An event's JSON payload, typed for reading in assertions (``JsonValue`` cannot be indexed)."""
+    return event.payload
 
 
 def cards_of(conv: Conversation) -> list[Card]:
@@ -69,7 +75,7 @@ async def test_round_zero_shows_the_playback_then_plans_the_first_batch_in_one_r
     # the playback card is committed first; an internal turn then plans the batch while the person reads it
     assert kinds.index("playback") < kinds.index("question_batch") < kinds.index("card")
     batch = next(e for e in conv.events if e.type == "question_batch")
-    assert batch.payload["mode"] == "initial" and batch.payload["total"] >= 3
+    assert batch.payload["mode"] == "initial" and payload(batch)["total"] >= 3
     first = conv.last_card()
     assert first is not None and first.origin == "planner" and not first.fallback
     assert first.batch_id == batch.payload["batch_id"] and first.need_ids
@@ -130,6 +136,7 @@ async def test_a_vague_answer_to_an_important_need_earns_exactly_one_followup() 
         "office workers", card=follow
     )  # still vague: assumed visibly, never nagged again
     nxt = conv.last_card()
+    assert nxt is not None
     assert (
         nxt is not None and nxt.id != follow.id and nxt.origin != "followup"
     ) or nxt.need_ids != first.need_ids
@@ -173,8 +180,8 @@ async def test_answer_all_mode_shows_the_whole_batch_and_one_event_answers_it() 
     await conv.say(IDEA)
     batch = next(e for e in conv.events if e.type == "question_batch")
     assert batch.payload["ui_mode"] == "answer_all"
-    cards = [c for g in batch.payload["groups"] for c in g["cards"]]
-    assert len(cards) == batch.payload["total"] >= 3
+    cards = [c for g in payload(batch)["groups"] for c in g["cards"]]
+    assert len(cards) == payload(batch)["total"] >= 3
     from mde_compass.domain.events import BatchAnswer, BatchAnswerItem
 
     answers = [
@@ -183,7 +190,7 @@ async def test_answer_all_mode_shows_the_whole_batch_and_one_event_answers_it() 
     ]
     before = len(conv.events)
     await conv.send(
-        BatchAnswer(event_id="e_batch", batch_id=batch.payload["batch_id"], answers=answers)
+        BatchAnswer(event_id="e_batch", batch_id=payload(batch)["batch_id"], answers=answers)
     )
     async with svc.store.begin("t1") as uow:
         qa = {q.card_id: q for q in await uow.qa.list(conv.session_id)}
@@ -203,11 +210,11 @@ async def test_switching_the_layout_mid_batch_shows_the_rest_of_the_batch_again(
     before = len(conv.events)
     await conv.command("mode_answer_all")
     batch = next(e for e in conv.events[before:] if e.type == "question_batch")
-    shown = [c["id"] for g in batch.payload["groups"] for c in g["cards"]]
+    shown = [c["id"] for g in payload(batch)["groups"] for c in g["cards"]]
     assert batch.payload["ui_mode"] == "answer_all"
     assert len(shown) >= 2 and first.id not in shown  # only what is still unanswered
-    assert batch.payload["answered"] >= 1
-    assert all(g["title"] for g in batch.payload["groups"] if g["id"])
+    assert payload(batch)["answered"] >= 1
+    assert all(g["title"] for g in payload(batch)["groups"] if g["id"])
     async with svc.store.begin("t1") as uow:
         qa = {q.card_id: q for q in await uow.qa.list(conv.session_id)}
     assert all(qa[i].status == "open" for i in shown)  # nothing was answered, dropped or reworded
@@ -217,7 +224,7 @@ async def test_switching_the_layout_mid_batch_shows_the_rest_of_the_batch_again(
     batch = next(e for e in conv.events[before:] if e.type == "question_batch")
     assert batch.payload["ui_mode"] == "one_at_a_time"
     cards = [e for e in conv.events[before:] if e.type == "card"]
-    assert [c.payload["card"]["id"] for c in cards] == [shown[0]]
+    assert [payload(c)["card"]["id"] for c in cards] == [shown[0]]
     before = len(conv.events)
     await conv.tap_recommended()
     assert conv.last_card() is not None and conv.last_card().id == shown[1]  # type: ignore[union-attr]

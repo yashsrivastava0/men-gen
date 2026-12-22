@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -33,6 +33,7 @@ from mde_compass.domain.brief import Brief, FeatureRecord
 from mde_compass.domain.common import BriefItem, Provenance
 from mde_compass.engine.ports import ChangeInput, HistoryLine, ResolvedTarget, TurnContext
 from mde_llm_gateway import to_strict_schema
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES = sorted(
     (Path(__file__).parents[3] / "src/mde_compass/calls/interpret_change/examples").glob("*.json")
@@ -471,7 +472,7 @@ def test_prompt_renders_with_untrusted_data_wrapped(path: Path) -> None:
     from mde_llm_gateway.render import PromptRenderer
 
     wire = ChangeIn.model_validate(json.loads(path.read_text(encoding="utf-8"))["input"])
-    rendered = PromptRenderer().render(SPEC.spec, wire)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), wire)
     assert "never apply" in rendered.system.casefold()
     assert rendered.user.count("<untrusted_content") >= 2 and "{{" not in rendered.user
     assert set(rendered.untrusted_fields) == {"text", "history", "items"}

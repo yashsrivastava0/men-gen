@@ -4,6 +4,7 @@ once (BUG-19), the hard cap holds, and the page is told where the interview stan
 from __future__ import annotations
 
 import dataclasses
+from typing import Any
 
 import pytest
 
@@ -41,7 +42,7 @@ def planner_service() -> Service:
     )
 
 
-def batches(conv: Conversation) -> list[dict[str, object]]:
+def batches(conv: Conversation) -> list[dict[str, Any]]:
     return [e.payload for e in conv.events if e.type == "question_batch"]
 
 

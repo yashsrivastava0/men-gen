@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -18,6 +19,7 @@ from mde_compass.catalog.loader import load_catalog
 from mde_compass.engine.ports import AnswerFocus, NeedBrief, PlanContext, PlanRequest, TurnContext
 from mde_compass.engine.question_validators import NECESSITY_MIN_IMPACT
 from mde_core.errors import ProviderError
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES_DIR = Path(__file__).parents[3] / "src/mde_compass/calls/plan_questions/examples"
 EXAMPLES = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(EXAMPLES_DIR.glob("*.json"))]
@@ -358,7 +360,7 @@ def test_a_need_with_a_safe_default_stays_in_the_table_marked_assume() -> None:
     assert CATALOG.slots["integrations.mode"].ask_policy == "infer"
     assert by_id["integrations.mode"].assume and not by_id["look.tone_words"].assume
     assert not by_id["scope.features"].assume
-    rendered = PromptRenderer().render(SPEC.spec, wire)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), wire)
     assert rendered.user.count("ASSUME by default") == 1
     assert 'marked "ASSUME by default"' in rendered.system and "assumed_instead" in rendered.system
 
@@ -396,18 +398,20 @@ def test_the_user_prompt_prints_the_type_hint_and_the_thin_answers() -> None:
     request = _plain_request(needs, followup_candidates=["audience.segments"])
     wire = build_input(CATALOG, request)
     assert wire.followup_candidates == ["audience.segments"]
-    rendered = PromptRenderer().render(SPEC.spec, wire)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), wire)
     assert "type pick_many" in rendered.user and "type choose_one" in rendered.user
     assert "scope.features [partial, impact 5, must, type pick_many]" in rendered.user
     assert "Thin answers" in rendered.user and "audience.segments" in rendered.user
-    quiet = PromptRenderer().render(SPEC.spec, build_input(CATALOG, _plain_request(needs)))
+    quiet = PromptRenderer().render(
+        cast("AnySpec", SPEC.spec), build_input(CATALOG, _plain_request(needs))
+    )
     assert "Thin answers" not in quiet.user
 
 
 def test_the_system_prompt_says_when_to_pick_many_and_drops_the_unread_fields() -> None:
     from mde_llm_gateway.render import PromptRenderer
 
-    system = PromptRenderer().render(SPEC.spec, _input(EXAMPLES[0])).system
+    system = PromptRenderer().render(cast("AnySpec", SPEC.spec), _input(EXAMPLES[0])).system
     assert "more than one answer can be true" in system and '"pick_many"' in system
     assert "exactly three" in system and "3 to 8" in system and "refines" in system
     for gone in ("followup_hint", "skip_assumes", "depends_on", "quick_form"):
@@ -567,7 +571,7 @@ def test_the_structure_focus_is_off_by_default_and_renders_nothing() -> None:
 
     inp = _input(next(e for e in EXAMPLES if e["input"]["mode"] != "closing"))
     assert inp.structure_focus is False
-    assert "screen-by-screen" not in PromptRenderer().render(SPEC.spec, inp).user
+    assert "screen-by-screen" not in PromptRenderer().render(cast("AnySpec", SPEC.spec), inp).user
 
 
 def test_the_structure_focus_adds_one_short_block_to_a_batch_prompt_and_not_to_the_closing_one() -> (
@@ -576,9 +580,11 @@ def test_the_structure_focus_adds_one_short_block_to_a_batch_prompt_and_not_to_t
     from mde_llm_gateway.render import PromptRenderer
 
     inp = _input(next(e for e in EXAMPLES if e["input"]["mode"] != "closing"))
-    plain = PromptRenderer().render(SPEC.spec, inp).user
+    plain = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp).user
     focused = (
-        PromptRenderer().render(SPEC.spec, inp.model_copy(update={"structure_focus": True})).user
+        PromptRenderer()
+        .render(cast("AnySpec", SPEC.spec), inp.model_copy(update={"structure_focus": True}))
+        .user
     )
     assert "screen-by-screen" in focused and "One decision per question." in focused
     assert (

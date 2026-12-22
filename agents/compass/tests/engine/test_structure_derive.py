@@ -4,6 +4,7 @@ guidance, the routing of every detail fact and the module slice (values only, an
 from __future__ import annotations
 
 import json
+from typing import Any, cast
 
 import pytest
 
@@ -294,7 +295,7 @@ def test_every_detail_fact_lands_somewhere_or_is_listed_so_nothing_is_cut_by_a_s
 def test_the_outline_is_ids_and_names_only() -> None:
     out = derive.outline(sample_app())
     assert out["counts"] == {"modules": 3, "screens": 13, "flows": 2, "entities": 3}
-    module = out["modules"][1]  # type: ignore[index]
+    module = cast("list[dict[str, Any]]", out["modules"])[1]
     assert module["id"] == "MOD-002" and [s["id"] for s in module["screens"]][:2] == [
         "SCR-006",
         "SCR-007",

@@ -134,9 +134,9 @@ def test_removing_a_module_takes_its_screens_and_the_steps_that_pointed_at_them(
     brief = sample_app()
     res = apply(brief, act.remove_ops(brief, "modules", "MOD-003", NO_EVIDENCE))
     b = res.brief
-    assert "MOD-003" not in {m.id for m in b.modules} and not {
+    assert "MOD-003" not in {m.id for m in b.modules} and not [
         s for s in b.screens if s.module == "MOD-003"
-    }
+    ]
     assert "FLW-002" not in {
         f.id for f in b.flows
     }  # two of its three steps went: one step is not a journey

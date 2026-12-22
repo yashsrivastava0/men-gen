@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Any, cast
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -526,7 +527,9 @@ def test_an_answer_card_that_lists_roles_does_not_erase_the_roles_the_person_nam
     assert names == ["Instructors", "Studio manager", "Members"]  # the repeats were not added again
     rec = s.get("roles.list")
     assert rec is not None and isinstance(rec.value, list)
-    assert rec.value[0]["goal"] == "check who has booked"  # and they kept what they said
+    assert (
+        cast("dict[str, Any]", rec.value[0])["goal"] == "check who has booked"
+    )  # and they kept what they said
 
 
 def test_an_assumed_list_is_still_replaced_by_the_persons_own_elements() -> None:
@@ -603,7 +606,9 @@ def test_an_app_named_after_its_people_makes_their_role_and_keeps_the_roles_alre
     assert _names(s, "apps.list") == ["Members", "Staff", "Manager"]
     rec = s.get("roles.list")
     assert rec is not None and isinstance(rec.value, list)
-    assert rec.value[1]["goal"] == "Use the app"  # the app's purpose is the role's goal
+    assert (
+        cast("dict[str, Any]", rec.value[1])["goal"] == "Use the app"
+    )  # the app's purpose is the role's goal
 
 
 def test_an_app_named_for_a_way_of_using_it_makes_no_role() -> None:
@@ -839,7 +844,7 @@ def test_a_card_label_with_its_description_is_a_name_and_a_goal_for_roles_and_ap
     assert _names(s, "roles.list")[:2] == ["Customers", "Drivers"]
     roles = s.get("roles.list")
     assert roles is not None and isinstance(roles.value, list)
-    assert roles.value[0]["goal"] == "book and track loads"
+    assert cast("dict[str, Any]", roles.value[0])["goal"] == "book and track loads"
     assert _names(s, "apps.list") == ["Dispatchers"]  # "app and portal" is no name
 
 

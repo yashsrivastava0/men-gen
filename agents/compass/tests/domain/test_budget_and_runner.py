@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from decimal import Decimal
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 from pydantic import BaseModel
@@ -60,14 +61,14 @@ class Out(BaseModel):
 
 
 def _spec(validators=()) -> CompassCallSpec[In, Out]:
-    fake = SimpleNamespace(id="cmp.test", version=1)
+    fake: Any = SimpleNamespace(id="cmp.test", version=1)  # a stand-in for the gateway CallSpec
     return CompassCallSpec(
         spec=fake,
         lane="writer",
         timeout_s=5,
         fallback=lambda i: Out(answer="fallback:" + i.text),
         validators=tuple(validators),
-    )  # type: ignore[arg-type]
+    )
 
 
 class FakeGateway:

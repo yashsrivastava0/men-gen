@@ -6,6 +6,8 @@ content."""
 
 from __future__ import annotations
 
+from typing import Any, cast
+
 import pytest
 
 from mde_compass.compose import build_service
@@ -26,7 +28,7 @@ def product_service() -> Service:
     )  # the default configuration: planner, batch form
 
 
-def batches(conv: Conversation) -> list[dict[str, object]]:
+def batches(conv: Conversation) -> list[dict[str, Any]]:
     return [e.payload for e in conv.events if e.type == "question_batch"]
 
 
@@ -178,6 +180,6 @@ async def test_all_questions_delivered_inside_question_batch() -> None:
     batches_seen = [e for e in conv.events if e.type == "question_batch"]
     assert len(batches_seen) >= 2
     for b in batches_seen:
-        batch_cards = [c for g in b.payload["groups"] for c in g["cards"]]
+        batch_cards = [c for g in cast("list[Any]", b.payload["groups"]) for c in g["cards"]]
         assert len(batch_cards) == b.payload["total"]
         assert len(batch_cards) > 0
