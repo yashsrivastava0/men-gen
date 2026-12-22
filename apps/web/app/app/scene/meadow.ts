@@ -579,17 +579,20 @@ class Meadow implements MeadowScene {
   resize(width: number, height: number): void {
     this.width = Math.max(1, Math.round(width));
     this.height = Math.max(1, Math.round(height));
-    this.applyPixelRatio();
+    this.applyPixelRatio(true);
     this.updateCamera(0);
     this.requestFrame();
   }
 
-  /** The tier's pixel ratio, lowered on pages whose big panels blur the meadow anyway. */
-  private applyPixelRatio(): void {
+  /**
+   * The tier's pixel ratio, lowered on pages whose big panels blur the meadow anyway. A resize
+   * always sets the drawing buffer; a change of page kind only when the ratio really changes.
+   */
+  private applyPixelRatio(sizeChanged = false): void {
     const dpr = window.devicePixelRatio || 1;
     const ratio = pacedPixelRatio(pixelRatioFor(this.tier, dpr), this.mode, dpr);
     this.pixelRatioDirty = false;
-    if (Math.abs(ratio - this.renderer.getPixelRatio()) < 0.01 && this.canvas.width > 1) return;
+    if (!sizeChanged && Math.abs(ratio - this.renderer.getPixelRatio()) < 0.01) return;
     this.renderer.setPixelRatio(ratio);
     this.renderer.setSize(this.width, this.height, false);
   }
