@@ -3,10 +3,11 @@ import "./app.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import { PhaseSync } from "~/components/scene/PhaseSync";
 import { SceneCanvas } from "~/components/scene/SceneCanvas";
+import { useUi } from "~/state/ui";
 import type { Route } from "./+types/root";
 
 export const links: Route.LinksFunction = () => [
@@ -15,7 +16,7 @@ export const links: Route.LinksFunction = () => [
 
 export function Layout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" data-phase="day">
+    <html lang="en" data-phase="day" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -38,6 +39,10 @@ export default function App() {
   const [queryClient] = useState(
     () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }),
   );
+  // Load the saved UI state only after hydration (see skipHydration in state/ui.ts).
+  useEffect(() => {
+    void useUi.persist.rehydrate();
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <MotionConfig reducedMotion="user">
