@@ -2708,17 +2708,17 @@ class Service(FlowHooks):
         turn.say(self._t(turn, "notice.approved", version=version))
 
     async def _on_approve_all(self, turn: _Turn, ev: ApproveAll) -> None:
-        """Approve all on the final Brief (Feature C / Section 10): bulk-accepts all proposed
-        assumptions in one change set and approves Gate 1 if no blockers remain."""
+        """Approve all on the final Brief (Feature C / Section 10): bulk-accepts the proposed
+        assumptions in one change set and approves Gate 1 if no blockers remain. A review finding
+        that two things do not fit together stays proposed: the person decides it (CMP-05), and a
+        high-impact one keeps the gate closed until they do."""
         current_hash = brief_hash(turn.brief)
         if (ev.version and ev.version != turn.rec.version) or (
             ev.brief_hash and ev.brief_hash != current_hash
         ):
             raise Conflict(f"Brief changed (version {turn.rec.version}, hash {current_hash[:8]})")
 
-        pending_asms = [
-            a for a in turn.brief.assumptions if a.decision not in ("accepted", "rejected")
-        ]
+        pending_asms = assumptions_mod.approve_all_assumptions(turn.brief)
         # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked.
         # What a failed draft left (CMP-01) is not accepted: the person checks it, accepts it by hand or redrafts it.
         undrafted = actions_mod.undrafted_modules(turn.brief)
