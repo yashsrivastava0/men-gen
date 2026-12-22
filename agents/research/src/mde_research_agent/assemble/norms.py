@@ -328,14 +328,30 @@ def _provider_conflicts(built: list[BuiltItem]) -> list[Conflict]:
 
 
 _NUM = re.compile(r"\d+(?:[.,]\d+)?")
+_OFF_BRIEF = frozenset(
+    {"other_region", "other_entity"}
+)  # RV-20: about another country or another company
+
+
+def _unit_words(text: str) -> frozenset[str]:
+    """The words of a unit or a statement without its numbers, "%" read as "percent" ("4 hours" -> {"hour"})."""
+    return frozenset(
+        w for w in stem_set(text.replace("%", " percent ")) if not w.isdigit() and w != "per"
+    )
 
 
 def _against_locked(built: list[BuiltItem], inp: ResearchInput | None) -> list[Conflict]:
-    """A researched value that contradicts a number the person stated (Locked) is shown as a conflict; Locked wins."""
+    """A researched value that contradicts a number the person stated (Locked) is shown as a conflict; Locked wins.
+
+    Only a fact that is plausibly about this app is compared: never one flagged as about another country or company,
+    and one that code could not tie to anything in the Brief (``applies_to`` only ``NEW``, which every item of a
+    "Rules and limits" topic is) only when its unit is one the Locked statement uses. A railway's 50 % charge or a
+    fee in rupees is not compared with a studio's "cancel up to 4 hours"; a marketplace's "9 percent" commission is
+    still compared with the Brief's "4% commission"."""
     if inp is None:
         return []
     locked = [
-        (f, set(_NUM.findall(f.statement)))
+        (f, set(_NUM.findall(f.statement)), _unit_words(f.statement))
         for f in inp.facts
         if f.tier == "locked"
         and f.has_quote
@@ -345,13 +361,17 @@ def _against_locked(built: list[BuiltItem], inp: ResearchInput | None) -> list[C
     out: list[Conflict] = []
     for b in built:
         d = b.item.data
-        if b.item.kind != "rule" or not d.get("value"):
+        if b.item.kind != "rule" or not d.get("value") or _OFF_BRIEF & set(b.item.flags):
             continue
         mine = set(_NUM.findall(str(d["value"])))
         if not mine:
             continue
         words = stem_set(f"{d.get('subject', '')} {b.item.label}")
-        for fact, nums in locked:
+        tied = any(a.kind != "NEW" for a in b.item.applies_to)  # mapped to a Brief id
+        unit = _unit_words(str(d.get("unit") or ""))
+        for fact, nums, fact_words in locked:
+            if not tied and not (unit & fact_words):
+                continue  # not tied to the Brief and not like for like: a fact about something else
             if len(words & stem_set(fact.statement)) >= 2 and nums and not (nums & mine):
                 flags = set(b.item.flags) | {"conflict", "needs-confirm"}
                 b.item = b.item.model_copy(update={"flags": sorted(flags), "tier": "open"})
