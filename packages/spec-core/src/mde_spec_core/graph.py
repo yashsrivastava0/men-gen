@@ -104,6 +104,10 @@ class FieldDef(Node):
     derived: str | None = None  # a rule id (RUL-..), never an expression string
     constraint: str = ""
     media: bool = False  # drives data-bound asset needs by code
+    # who writes the field: `client` (sent in create and update bodies) or `server` (session, clock, calculation or a
+    # lifecycle transition sets it; it stays in responses). None = not decided yet: code fills it from
+    # `data/contract/field-writers.yaml` (mde_spec_core.contract_rules), so old graphs load unchanged.
+    writer: Literal["client", "server"] | None = None
 
 
 class Transition(Node):
@@ -146,7 +150,9 @@ class Operation(Envelope):
     entity: str | None = None
     method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = "GET"
     path: str = ""
-    kind: Literal["crud", "custom"] = "crud"
+    # crud: from an entity; custom: written for this app (a transition, a search); standard: sign-in, session, current
+    # user, device, upload, from data/contract/standard-operations.yaml (SPC-06)
+    kind: Literal["crud", "custom", "standard"] = "crud"
     request: list[FieldDef] = Field(default_factory=list)
     response: list[FieldDef] = Field(default_factory=list)
     errors: list[OpError] = Field(default_factory=list)
