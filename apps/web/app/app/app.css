@@ -259,6 +259,43 @@
   }
 }
 
+/* ---- page transitions (View Transitions API; React Router `viewTransition`) -------------
+ * The page cross-fades with a slight lift; the meadow is its own layer that does not fade,
+ * so it keeps moving underneath; an element named app-phone glides between pages.
+ */
+[data-scene-live] {
+  view-transition-name: meadow;
+}
+::view-transition-old(meadow) {
+  display: none;
+}
+::view-transition-new(meadow) {
+  animation: none;
+}
+::view-transition-old(root) {
+  animation: 0.32s var(--ease-soft) both vt-out;
+}
+::view-transition-new(root) {
+  animation: 0.48s var(--ease-glide) both vt-in;
+}
+::view-transition-group(app-phone) {
+  animation-duration: 0.62s;
+  animation-timing-function: var(--ease-glide);
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+    filter: blur(6px);
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+    filter: blur(6px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
