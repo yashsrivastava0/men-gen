@@ -96,3 +96,13 @@ def test_the_g15_stage_stamps_the_recorded_consents():
     )
     asyncio.run(_noop(ctx))  # type: ignore[arg-type]
     assert g.apps["APP-001"].consent_id == "consent:over_cap:APP-001" and events == ["notice"]
+
+
+def test_everything_in_one_release_writes_every_approved_screen(export):
+    """SCL-02: the choice no longer leaves the screens outside Compass's core set waiting."""
+    si = export("thorough")
+    _inv, pl = plan_of(si, everything_in_one_release=True)
+    assert set(pl.deferred_screens.values()) <= {"user", "template"}
+    assert all(d.reason != "first_release" for d in pl.features.values())
+    _inv2, plain = plan_of(si)
+    assert len(pl.release_screens) > len(plain.release_screens)

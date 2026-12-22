@@ -14,7 +14,8 @@ features that are ``later``, with a reason that is never relabelled: ``user`` (t
 3. a screen code added (an entity form, a home) is in when its module is;
 4. if an app exceeds the cap, the lowest journey-criticality features go ``later`` with their dependents (``capacity``);
    a user-evidenced must is never deferred: it is returned in ``needs_consent`` instead. Consent at G1.5 is mandatory for any
-   capacity deferral; ``everything_in_one_release`` is allowed and recorded.
+   capacity deferral; ``everything_in_one_release`` is allowed and recorded: then every approved screen is a candidate (not
+   only Compass's core), nothing is deferred for capacity, and only the person's deferrals and placeholders wait.
 
 Ordering inside a phase: user-evidenced must first, then journey criticality, dependency depth, peer prevalence, the user's
 own ranking. A later feature keeps an OUTLINE and has NO screen nodes. A screen that serves no feature of its own and only
@@ -262,8 +263,10 @@ def plan_release(
             continue  # decided after the pull-in, from their module
         if only_deferred(p):
             continue
-        if p.system or not has_phase or p.phase == rd.core_phase:
-            release.add(p.id)
+        if p.system or not has_phase or everything_in_one_release or p.phase == rd.core_phase:
+            release.add(
+                p.id
+            )  # everything in one release: every approved screen, not only Compass's core (SCL-02)
     for p in screens.values():
         if only_deferred(p) and p.phase == rd.core_phase:
             notes.append(
