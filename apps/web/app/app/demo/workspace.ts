@@ -409,3 +409,20 @@ export async function jumpPatch(
     researchChoices: pastResearch ? project.researchChoices : undefined,
   };
 }
+
+/**
+ * True when a project's answers and approvals fit its stage. A project that does not (an
+ * example seeded at "plan" with no answers, or one saved by an older demo) is repaired with
+ * `jumpPatch` to its own stage before it is shown.
+ */
+export function isConsistent(scenario: Scenario, project: DemoProject): boolean {
+  const at = stageIndex(project.stage);
+  if (at < 0) return false;
+  if (at === 0) return true;
+  const groups = groupQuestions(scenario);
+  if (answeredGroups(groups, project.answers) < groups.length) return false;
+  if (at > stageIndex("brief") && !project.briefApproval) return false;
+  if (at > stageIndex("research") && !project.researchDone) return false;
+  if (at > stageIndex("plan") && !project.planApproval) return false;
+  return true;
+}
