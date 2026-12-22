@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mobigen Context Engine: project status, 22 December 2026</title>
+<style>
+  :root {
+    --bg: #f6f6f3; --panel: #ffffff; --ink: #1c1c1e; --muted: #5d6166; --line: #e2e2dc;
+    --accent: #2f54c9; --accent-bg: #eaf0ff;
+    --ok: #17703f; --ok-bg: #e3f3e9; --warn: #8f5a00; --warn-bg: #fcf1dc; --bad: #a8261c; --bad-bg: #fbe6e3;
+    --code-bg: #f1f1ed;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --panel: #1d1e21; --ink: #ececec; --muted: #a2a6ab; --line: #303236;
+      --accent: #8fa8ff; --accent-bg: #222b45;
+      --ok: #6fd69a; --ok-bg: #16301f; --warn: #f0bf62; --warn-bg: #33270f; --bad: #ff8a80; --bad-bg: #3a1a17;
+      --code-bg: #26272b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 15.5px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 22px 80px; }
+  header h1 { font-size: 30px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header p.lede { font-size: 17px; color: var(--muted); margin: 0 0 10px; max-width: 760px; }
+  .meta { font-size: 13px; color: var(--muted); }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 8px; }
+  nav a { font-size: 13px; text-decoration: none; color: var(--accent); background: var(--accent-bg);
+    padding: 4px 11px; border-radius: 999px; }
+  nav a:hover { text-decoration: underline; }
+  section { margin-top: 40px; }
+  h2 { font-size: 22px; margin: 0 0 4px; letter-spacing: -0.005em; }
+  h2 + p.sub { margin: 0 0 16px; color: var(--muted); }
+  h3 { font-size: 17px; margin: 22px 0 8px; }
+  h4 { font-size: 14px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); margin: 18px 0 6px; }
+  p { margin: 0 0 10px; }
+  a { color: var(--accent); }
+  code { font: 13px/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg);
+    padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  pre { font: 13px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--code-bg);
+    padding: 12px 14px; border-radius: 8px; overflow-x: auto; margin: 6px 0 12px; }
+  pre code { background: none; padding: 0; }
+  td:first-child code { overflow-wrap: normal; white-space: nowrap; }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  .grid { display: grid; gap: 14px; }
+  .g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  @media (max-width: 860px) { .g3, .g2 { grid-template-columns: minmax(0, 1fr); } .agent { padding: 16px 14px; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card .label { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 6px; }
+  .card .line { font-size: 14.5px; }
+  .badge { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px;
+    vertical-align: 2px; white-space: nowrap; }
+  .ok { color: var(--ok); background: var(--ok-bg); }
+  .warn { color: var(--warn); background: var(--warn-bg); }
+  .bad { color: var(--bad); background: var(--bad-bg); }
+  .info { color: var(--accent); background: var(--accent-bg); }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 6px 0 12px; }
+  th, td { text-align: left; vertical-align: top; padding: 7px 10px; border-bottom: 1px solid var(--line); }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .tablewrap { overflow-x: auto; }
+  ul, ol { margin: 4px 0 12px; padding-left: 22px; }
+  li { margin: 3px 0; }
+  .flow { display: flex; align-items: stretch; gap: 0; flex-wrap: wrap; margin: 8px 0 4px; }
+  .step { flex: 1 1 150px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; min-width: 150px; }
+  .step.dim { border-style: dashed; color: var(--muted); }
+  .step > b { display: block; font-size: 15px; margin-bottom: 2px; }
+  .step small { display: block; font-size: 12.5px; color: var(--muted); line-height: 1.45; }
+  .arrow { flex: 0 0 26px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 18px; }
+  @media (max-width: 860px) { .flow { flex-direction: column; } .arrow { transform: rotate(90deg); height: 26px; } }
+  .agent { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 20px 22px; margin-top: 18px; }
+  .agent-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .agent-head h3 { margin: 0; font-size: 20px; }
+  .agent-head .pkg { font-size: 13px; color: var(--muted); }
+  .num-dot { display: inline-flex; width: 26px; height: 26px; border-radius: 50%; align-items: center; justify-content: center;
+    background: var(--accent); color: var(--panel); font-weight: 700; font-size: 14px; }
+  .timeline { border-left: 2px solid var(--line); margin: 6px 0 0 8px; padding-left: 18px; }
+  .tl-item { position: relative; margin-bottom: 14px; }
+  .tl-item::before { content: ""; position: absolute; left: -24px; top: 7px; width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent); }
+  .tl-item .when { font-weight: 600; }
+  .tl-item .count { font-size: 12.5px; color: var(--muted); }
+  .note { font-size: 13.5px; color: var(--muted); }
+  .callout { border-left: 4px solid var(--warn); background: var(--warn-bg); padding: 10px 14px; border-radius: 6px; margin: 10px 0; }
+  .callout.good { border-color: var(--ok); background: var(--ok-bg); }
+  footer { margin-top: 48px; font-size: 13px; color: var(--muted); border-top: 1px solid var(--line); padding-top: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>Mobigen Context Engine: where the project stands</h1>
+  <p class="lede">A catch-up page for picking the project back up after a month away. It covers what you were building, how far each of the three agents got, what is still open, and what is and is not set up on this Mac.</p>
+  <div class="meta">Checked on 22 December 2026 against <code>main</code> at <code>bd2dbb9</code> (the last commit, 20 November 2026). Repository: <code>github.com/yashsrivastava0/men-gen</code>. Every figure here comes from the repository's own documents or from a check run today. Each one says which.</div>
+</header>
+
+<nav>
+  <a href="#glance">At a glance</a>
+  <a href="#idea">What you were building</a>
+  <a href="#timeline">Timeline</a>
+  <a href="#compass">Agent 1: Compass</a>
+  <a href="#research">Agent 2: Research</a>
+  <a href="#spec">Agent 3: Spec</a>
+  <a href="#env">.env and keys</a>
+  <a href="#git">Git and folders</a>
+  <a href="#money">Money spent</a>
+  <a href="#tests">Tests today</a>
+  <a href="#stale">Out-of-date docs</a>
+  <a href="#next">What to do next</a>
+</nav>
+
+<!-- ============================================================ -->
+<section id="glance">
+  <h2>At a glance</h2>
+  <p class="sub">The short answer to "is everything up to date?".</p>
+  <div class="grid g3">
+    <div class="card"><div class="label">Git: main branch</div>
+      <div class="line"><span class="badge ok">Up to date</span> Local <code>main</code> matches GitHub (<code>bd2dbb9</code>). The working tree is clean, no branch has unpushed commits, and all 35 tags are on GitHub.</div></div>
+    <div class="card"><div class="label">.env file</div>
+      <div class="line"><span class="badge bad">Missing</span> There is no <code>.env</code> on this Mac, only the template <code>.env.example</code>. No API key is set in the shell either, so no live (paid) model run can happen here yet.</div></div>
+    <div class="card"><div class="label">Last work</div>
+      <div class="line"><span class="badge info">20 Nov 2026</span> The Spec agent's finishing branch was merged into <code>main</code> with your approval. There are 531 commits in total, all made between 8 and 20 November.</div></div>
+    <div class="card"><div class="label">Agent 1: Compass (interview)</div>
+      <div class="line"><span class="badge ok">Built</span> Tested live in a real browser on all three tiers. It produced the three approved Briefs that feed Research. Some bugs and gaps are still open.</div></div>
+    <div class="card"><div class="label">Agent 2: Research (web evidence)</div>
+      <div class="line"><span class="badge ok">Built</span> Tested live on small, medium and big examples with OpenAI and with Claude. Two items are still open: the cross-vendor check and some quality bars.</div></div>
+    <div class="card"><div class="label">Agent 3: Spec (+ Verify)</div>
+      <div class="line"><span class="badge warn">Built, proof pending</span> The offline build is done and checked in a browser. The 9 live runs were never scored, and the scored proof gates and the final report are not done.</div></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="idea">
+  <h2>What you were building</h2>
+  <p class="sub">The big idea, and which part of it this repository covers.</p>
+  <div class="panel">
+    <p><b>Mobigen</b> is an enterprise AI mobile-app builder. Someone describes the app they want, and the system turns that into a working Expo / React Native app. The plan splits it into engines. This repository is the front half, the <b>Context Engine</b>: it talks to the person, works out exactly what app they need, researches the real world around it, and writes one detailed specification. That spec goes to a <b>frontend engine</b>, which is meant to be built elsewhere, later, together with the backend and QA engines. Work here deliberately stops at that hand-off.</p>
+    <p>It started on 8 November 2026 as one six-step pipeline (Discover, Gate 1, Research, Build the spec, Gate 2, Hand off). Over the next days you rebuilt it as <b>three separate agents</b>, each with its own small web app for testing. Each one passes a file to the next:</p>
+    <div class="flow" aria-label="How the three agents connect">
+      <div class="step"><b>The person</b><small>has an app idea, maybe a requirements document</small></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>1 · Compass</b><small>interviews them; writes the <b>Brief</b>; they approve it (Gate 1)</small></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>2 · Research</b><small>searches the web; keeps only facts whose quotes code can verify; writes <code>research.json</code></small></div>
+      <div class="arrow">→</div>
+      <div class="step"><b>3 · Spec (+ Verify)</b><small>writes the <b>Spec Pack</b>; structure check (G1.5) and approval (G2)</small></div>
+      <div class="arrow">→</div>
+      <div class="step dim"><b>Frontend engine</b><small>generates the Expo / React Native app. Not part of this repo, not started</small></div>
+    </div>
+    <h4>Rules you set that shape everything</h4>
+    <ul>
+      <li><b>Plain code controls the flow.</b> Each model call is single, structured and checked against a schema. There are no agent loops and no agent frameworks.</li>
+      <li><b>One live setting:</b> <code>LLM_MODE=live</code> is the only one. Everything else runs in free mock mode. Every live run has a hard money cap.</li>
+      <li><b>No model vendor lock-in</b> (rule 14, D-171). Any agent must run on OpenAI, Claude or another vendor by changing a setting (<code>MODEL_ROUTES</code>), with no code change.</li>
+      <li><b>Never read, print or commit <code>.env</code></b> or any key. Every decision is logged in <code>docs/implementation/DECISIONS.md</code> (up to D-201 so far).</li>
+    </ul>
+    <h4>The original pipeline (before the three agents)</h4>
+    <p>The six-step Context Engine (<code>packages/</code>, <code>apps/context-api</code>, <code>apps/llm-gateway-api</code>, <code>apps/cli</code>) was built end to end and checked offline in mock mode on 8 November. The live batches L0, L1 and L2 were run, but L3 and L4 never were. Its API needs the private Postgres database, which has never been set up on this Mac.</p>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="timeline">
+  <h2>Timeline</h2>
+  <p class="sub">The whole project happened in about twelve days of intense work. Commit counts come from <code>git log</code>.</p>
+  <div class="panel">
+    <div class="timeline">
+      <div class="tl-item"><span class="when">8 Nov</span> <span class="count">· 1 commit</span><br>The first version: the six-step Context Engine, built end to end in mock mode. Its history was squashed into one <code>init</code> commit when it moved to GitHub.</div>
+      <div class="tl-item"><span class="when">9 Nov</span> <span class="count">· 268 commits</span><br><b>Compass</b>: an AI-planned interview replaces the fixed question list (tags <code>compass/ai-interview-p0</code> to <code>p7-flip</code>), then Compass v2: tiers, one form per batch of questions, a richer Brief (<code>compass/v2-p1</code> to <code>p3</code>).</div>
+      <div class="tl-item"><span class="when">10 Nov</span> <span class="count">· 24 commits</span><br>Compass Briefs that scale with app size, plus speed work. All three tiers were tested live in a real browser, and three approved Briefs were saved as the inputs for Research (D-124).</div>
+      <div class="tl-item"><span class="when">11 Nov</span> <span class="count">· 74 commits</span><br><b>Research</b> was built (offline-complete), then turned into a standalone live-only app, then reworked for yield and cost. That day you also decided to push everything to GitHub (D-154, D-155).</div>
+      <div class="tl-item"><span class="when">13 Nov</span> <span class="count">· 53 commits</span><br>The Research depth overhaul (D-156 to D-170). The OpenAI account ran out of credits (HTTP 429), so you added the "no vendor lock-in" rule and a Claude provider, and ran Research live on Claude Haiku (D-171, D-172).</div>
+      <div class="tl-item"><span class="when">14 Nov</span> <span class="count">· 87 commits</span><br><code>main</code> was brought up to date (D-173). <b>Spec</b> was built offline through phase S6b, and 9 live Spec runs were made on the other laptop. Work then moved to this Mac as a fresh clone, without the <code>.env</code> (D-191).</div>
+      <div class="tl-item"><span class="when">15 Nov</span> <span class="count">· 22 commits</span><br>Spec hardening: a 429 now slows the run down, cut-off answers are handled, and inputs are checked for honesty. There were several "salvage after a network outage" commits. The edge-case suite went green, and the Bench passed a real-browser check (84 checks).</div>
+      <div class="tl-item"><span class="when">20 Nov</span> <span class="count">· 2 commits</span><br>The G1.5 structure moves are applied, the browser check passes, and the mock outputs were regenerated. <code>feat/spec-finish</code> was merged into <code>main</code> (owner approved). <b>This is the last work.</b></div>
+      <div class="tl-item"><span class="when">22 Dec</span> <span class="count">· today</span><br>This status check: Git and folders audited, the local environment repaired, the offline tests re-run, and this page written.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="compass">
+  <h2>The three agents</h2>
+  <p class="sub">The same layout for each: what it does, how far it got, what is open, and how to start it.</p>
+
+  <div class="agent">
+    <div class="agent-head"><span class="num-dot">1</span><h3>Compass, the interview agent</h3>
+      <span class="pkg"><code>agents/compass/</code> · front end <code>apps/web/console/</code></span>
+      <span class="badge ok">Built · in main</span></div>
+    <div class="grid g2">
+      <div>
+        <h4>What it does</h4>
+        <p>It interviews the person in English, Hindi or Hinglish, and can read the documents they bring (PDF, Word, Excel, PowerPoint, CSV, web pages). A model plans the questions for this particular project in batches. Code validators and an auditor call check those questions, and the person answers each batch once on a form. Every answer becomes a fact backed by a verbatim quote. The output is the <b>Brief</b>. It is versioned and hashed, every item is marked Locked, Default or Open, and it carries a structure the person approves at Gate 1 (modules, screens, flows, data).</p>
+        <p>You pick a tier before giving the idea:</p>
+        <ul>
+          <li><b>Quick:</b> about 7 questions (cap 10), for a small app of about 8 to 15 screens.</li>
+          <li><b>Standard:</b> about 12 questions (cap 15), for a medium app of 20 to 30 screens.</li>
+          <li><b>Thorough:</b> about 25 questions (cap 30), for a large app of 40 to 60 or more screens.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>How far it got</h4>
+        <ul>
+          <li>The AI planner is the default question engine (13 <code>compass/*</code> tags, 9 Nov).</li>
+          <li>The Brief scales with app size: phases S0 to S9 plus a browser test (10 Nov).</li>
+          <li>All three tiers were tested <b>live in a real browser</b>, every question answered, and the Briefs exported (D-124).</li>
+          <li>Offline tests recorded on 10 Nov: <b>3,344 passed</b>, 3 skipped, 8 expected failures (documented bugs).</li>
+          <li>Live spend recorded: <b>about USD 2.4</b> against a USD 3.00 Compass cap, on OpenAI <code>gpt-6-luna</code>.</li>
+        </ul>
+        <h4>The three approved Briefs it handed to Research</h4>
+        <div class="tablewrap"><table>
+          <tr><th>Input</th><th>Tier</th><th class="num">Questions</th><th class="num">Screens</th></tr>
+          <tr><td>Yoga studio, Bengaluru</td><td>Quick / small</td><td class="num">8</td><td class="num">13</td></tr>
+          <tr><td>Produce marketplace, Nashik</td><td>Standard / medium</td><td class="num">13</td><td class="num">28</td></tr>
+          <tr><td>Freight &amp; fleet company, India (+ document)</td><td>Thorough / large</td><td class="num">30</td><td class="num">132</td></tr>
+        </table></div>
+        <p class="note">They live in <code>docs/compass/research-inputs/</code>, next to six more test inputs (three older real ones, three synthetic).</p>
+      </div>
+    </div>
+    <h4>Still open</h4>
+    <ul>
+      <li><span class="badge bad">Rule break</span> Compass still names the OpenAI model directly, which breaks the "no vendor lock-in" rule 14.</li>
+      <li>Open bugs: BUG-21, BUG-23, BUG-24, GAP-1 (partly fixed), GAP-2, GAP-3, GAP-4, GAP-7. Also from D-124: the planner sometimes repeats a question, and two paraphrases of the same feature stay as two features.</li>
+      <li>The Thorough (freight) Brief came partly from fallback code, because that session hit its cost cap. The docs say to re-record it live (about USD 0.2 to 0.3).</li>
+      <li>Not built, on purpose: S8 prefetch (D-123). Not finished: deleting the old question engine (Phase 8), live batch A, recorded cassettes for Compass.</li>
+      <li>The type checker reports 473 errors in <code>agents/compass</code>, almost all in its tests (counted 11 Nov, not re-checked today).</li>
+    </ul>
+    <h4>Run it</h4>
+<pre><code>uv run python -m mde_compass --memory --port 8110      # no database needed, then open http://127.0.0.1:8110/ui/
+uv run pytest agents/compass apps/web -m "not integration and not live" -q   # offline tests</code></pre>
+  </div>
+
+  <!-- ============================================================ -->
+  <div class="agent" id="research">
+    <div class="agent-head"><span class="num-dot">2</span><h3>Research, the web evidence agent</h3>
+      <span class="pkg"><code>agents/research/</code> · front end <code>apps/research-console/</code> · port 8120</span>
+      <span class="badge ok">Built · live-tested · in main</span></div>
+    <div class="grid g2">
+      <div>
+        <h4>What it does</h4>
+        <p>It reads an approved Compass Brief, sizes the job (focused, standard or deep) and plans research topics. It searches the web with <b>Tavily</b> (main) and <b>Serper</b> (backup and second opinion), then reads the pages with its own fetcher. It keeps a fact only if <b>code confirms the quote is really on the page</b>, and every number must appear inside the quote. A second model checks every fact. The output is <code>research.json</code> (format <code>research.v5</code>), plus an evidence file and a readable report.</p>
+        <h4>How it evolved</h4>
+        <ol>
+          <li><b>11 Nov:</b> the first build (D-125 to D-131), then a standalone live-only app with its own budget page (D-132 to D-141).</li>
+          <li><b>11 Nov:</b> yield and cost fixes (D-142 to D-153). The first live run filled only 2 of 11 required slots; after the fixes it filled 6 to 8 of 10. Tavily stays the main search provider (D-152).</li>
+          <li><b>13 Nov:</b> the depth overhaul (D-156 to D-170), with 2,245 offline tests passing (tag <code>research/depth-20261113</code>).</li>
+          <li><b>13 Nov:</b> OpenAI credits ran out (HTTP 429). A Claude provider was added and the agent made vendor-neutral (D-171, D-172).</li>
+        </ol>
+      </div>
+      <div>
+        <h4>Live results recorded</h4>
+        <div class="tablewrap"><table>
+          <tr><th>Run (13 Nov)</th><th>Model / search</th><th class="num">Required slots</th><th class="num">USD</th></tr>
+          <tr><td>Small yoga</td><td>OpenAI / Tavily</td><td class="num">15 of 19</td><td class="num">0.49</td></tr>
+          <tr><td>Medium Nashik (old limits)</td><td>OpenAI / Tavily</td><td class="num">20 of 40</td><td class="num">0.86</td></tr>
+          <tr><td>Big freight</td><td>OpenAI / Serper</td><td class="num">55 of 67</td><td class="num">0.52</td></tr>
+          <tr><td>Small yoga</td><td>Claude Haiku / Tavily</td><td class="num">19 of 19</td><td class="num">0.61</td></tr>
+          <tr><td>Porto bike repair</td><td>Claude Haiku / Serper</td><td class="num">16 of 22</td><td class="num">0.27</td></tr>
+          <tr><td>Medium Nashik</td><td>Claude Haiku / Serper</td><td class="num">32 of 41</td><td class="num">0.50</td></tr>
+          <tr><td>Big freight (partial)</td><td>Claude Haiku / Serper</td><td class="num">57 of 63</td><td class="num">1.03</td></tr>
+        </table></div>
+        <p class="note">Sources: <code>docs/research-agent/depth-overhaul-as-built-2026-11-13.md</code> and <code>claude-provider-test-report-2026-11-13.md</code>. Claude Haiku needed its lowest thinking level raised to "medium". Sonnet was rejected as the fact-checker because it caught 85% of planted errors, under the 90% bar.</p>
+      </div>
+    </div>
+    <h4>Still open (most important first)</h4>
+    <ul>
+      <li><span class="badge warn">Blocked</span> The OpenAI account has no credits, so the OpenAI-vs-Claude comparison and the cross-vendor fact-checker were never run.</li>
+      <li>The "consumer probe" failed its bar. Research helps (supported statements went from 0 to 52), but invented statements also rose from 0 to 23, where research was thin. Spec needs a "no Research id, no fact" rule.</li>
+      <li>Medium and Big were never run on Tavily, the default. Dakar, Pune, the hospital input and Central America were never run at all.</li>
+      <li>Not done yet: the hand spot-check of 60 facts per run. The compliance register is thin, and "comparable apps" and "screens" come out empty in every run.</li>
+      <li>Not built: resuming a run, quote-first extraction, prompt caching. Also unticked: the live bake-off (B1), B2 and the final report.</li>
+      <li>The Research budget period hit its tripwire (USD 4.66 of 4.95). Restart it on the app's Budget page before any new run. Its spend record and search-credit counts lived on the other laptop and are not on this Mac.</li>
+    </ul>
+    <h4>Run it</h4>
+<pre><code>uv run python scripts/research_app.py start      # http://127.0.0.1:8120/   (also: status, logs, stop, restart)
+uv run pytest agents/research -m "not integration and not live" -q   # offline tests
+# live needs LLM_MODE=live plus keys; for Claude: MODEL_ROUTES=claude-haiku-5-5 in the launch shell</code></pre>
+  </div>
+
+  <!-- ============================================================ -->
+  <div class="agent" id="spec">
+    <div class="agent-head"><span class="num-dot">3</span><h3>Spec, the specification agent (with Verify)</h3>
+      <span class="pkg"><code>agents/spec/</code>, <code>packages/spec-core/</code>, <code>packages/compass-intake/</code>, <code>agents/verify/</code> · Bench <code>apps/spec-bench/</code> · port 8130</span>
+      <span class="badge warn">Built offline · proof pending</span></div>
+    <div class="grid g2">
+      <div>
+        <h4>What it does</h4>
+        <p>It turns an approved Compass Brief plus a Research run into the <b>Spec Pack</b>: one static folder of files that tells the frontend engine what the app is and does, never how it looks. Its tiers match Compass: Quick (compact), Standard and Thorough (deep).</p>
+        <ul>
+          <li><b>G1.5, the structure check:</b> for a big app the run pauses so you can move items between the first release and later ones.</li>
+          <li><b>G2, the spec review:</b> approval is tied to the pack's content hash. Approving over failed blocker checks needs an explicit acknowledgement (D-193).</li>
+          <li><b>Verify</b> runs only for Thorough packs: a structure critic, a test per task card and a final critic. It proposes patches that Spec applies.</li>
+          <li><b>The Bench</b> is the testing web app, with pages Inputs, Preview, G1.5, Run, G2, Hand-off, History and Money. A live run needs a free preview and an explicit confirm first.</li>
+        </ul>
+      </div>
+      <div>
+        <h4>How far it got</h4>
+        <ul>
+          <li>Build phases W0 and S0 to S6b were done on 14 Nov. The edge-case suite (200 cases) went green on 15 Nov.</li>
+          <li>The Bench passed a <b>real-browser check of 84 checks</b>, with screenshots in <code>docs/spec-agent/outputs/bench-check/</code>.</li>
+          <li>The G1.5 moves are applied (20 Nov), and the work was merged into <code>main</code> the same day.</li>
+          <li>Tests at the last commit: Spec/Verify <b>1,739 passed</b>; edge suite 237 passed and 40 deliberately deferred (D-199); security 129 passed.</li>
+          <li><b>9 live runs</b> on 14 Nov, made on the other laptop: six Quick, one Standard and two Thorough (one approved, one stopped by rate limits). Together they cost USD 1.38 over 258 calls, and the spend record shows <b>USD 1.68</b> of a USD 5.00 cap.</li>
+        </ul>
+        <h4>Proof gates (none passed or scored yet)</h4>
+        <div class="tablewrap"><table>
+          <tr><th>State</th><th>Gates</th></tr>
+          <tr><td><span class="badge warn">Run once, not scored</span></td><td>PS-3, PS-5, PS-12b</td></tr>
+          <tr><td><span class="badge warn">Partial</span></td><td>PS-9 (live vendor switch not run), PS-11 (browser passed, live smoke not run)</td></tr>
+          <tr><td><span class="badge bad">No saved report</span></td><td>PS-0, PS-1, PS-2</td></tr>
+          <tr><td><span class="badge bad">Not run live</span></td><td>PS-4, PS-6, PS-7, PS-8, PS-10, PS-12a, PS-12c</td></tr>
+        </table></div>
+        <p class="note">An offline rehearsal (<code>docs/spec-agent/outputs/proof-mock-2026-11-14/</code>) already flags two numbers to watch: PS-7 false positives at 15% (the limit is 5%), and the PS-10 ablation fails.</p>
+      </div>
+    </div>
+    <h4>Still open (most important first)</h4>
+    <ul>
+      <li><span class="badge bad">Blocked by keys</span> No live work is possible on this Mac (no key). The fixed code has never run live: run 8 predates fix D-188, and run 9 stopped before fix D-190. <b>The first job is a fresh Thorough live run.</b></li>
+      <li>The scored proof gates PS-3 to PS-12, each repeated. The money plan in <code>HANDOFF.md</code> adds up to about USD 4.00 and should be re-costed. The driver is <code>scripts/spec_live_proof.py</code>.</li>
+      <li>The final report <code>docs/spec-agent/REPORT-&lt;date&gt;.md</code> is not written, and build phase S7 ("proof and big runs") is not ticked.</li>
+      <li>Screens still lack the type-specific fields from design doc 15 §5.7a. Verify runs only its final stage with class A patches, and the critic always uses the same vendor.</li>
+      <li>Deferred on purpose (D-199): the change controller, class B patches and others. There are no phase tags yet.</li>
+    </ul>
+    <h4>Run it</h4>
+<pre><code>uv run python scripts/spec_app.py start          # the Bench: http://127.0.0.1:8130/  (also: status, logs, stop)
+uv run python -m mde_spec_agent bench run --input quick-yoga-studio-bengaluru --offline   # one free run
+uv run pytest agents/spec agents/verify -m "not integration and not live" -q              # offline tests
+uv run python scripts/spec_spend_check.py         # spend record (read-only)
+# live: LLM_MODE=live MODEL_ROUTES=claude-haiku-5-5 SPEC_LIVE_BUDGET_USD=5.00 SPEC_TRIPWIRE_USD=4.50 (and a key)</code></pre>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="env">
+  <h2>The .env file and API keys</h2>
+  <p class="sub">Checked today by presence only. No key value was read or printed.</p>
+  <div class="callout"><b>There is no <code>.env</code> file on this Mac.</b> It is missing from the project and from the whole <code>Men-Gen Workspace</code> folder; only the template <code>.env.example</code> exists. This was already known: D-191 (14 Nov) records that this Mac is a fresh clone "with no <code>.env</code> and so no model key". The real <code>.env</code> with your keys stayed on the other laptop. <code>.env</code> is never committed to Git, so cloning the project does not bring it back.</div>
+  <div class="grid g2">
+    <div class="panel">
+      <h4>What the checks found</h4>
+      <div class="tablewrap"><table>
+        <tr><th>Setting</th><th>On this Mac</th></tr>
+        <tr><td><code>.env</code> file</td><td><span class="badge bad">absent</span></td></tr>
+        <tr><td><code>OPENAI_API_KEY</code></td><td><span class="badge bad">not set</span></td></tr>
+        <tr><td><code>ANTHROPIC_API_KEY</code></td><td><span class="badge bad">not set</span></td></tr>
+        <tr><td><code>TAVILY_API_KEY</code></td><td><span class="badge bad">not set</span></td></tr>
+        <tr><td><code>SERPER_API_KEY</code></td><td><span class="badge bad">not set</span></td></tr>
+        <tr><td><code>LLM_MODE</code></td><td><span class="badge ok">mock</span> (the safe default)</td></tr>
+        <tr><td><code>MODEL_ROUTES</code></td><td>default: <code>gpt-6-luna</code> on all three routes</td></tr>
+        <tr><td><code>LLM_BUDGET_USD</code></td><td>6.00 (default)</td></tr>
+        <tr><td>Private Postgres (port 54329)</td><td><span class="badge warn">not reachable</span>, and <code>data/</code> was never created here</td></tr>
+      </table></div>
+      <p class="note">These come from <code>uv run mde doctor</code>, which reports presence only, plus a yes/no check of the shell environment.</p>
+    </div>
+    <div class="panel">
+      <h4>What each agent needs to go live</h4>
+      <div class="tablewrap"><table>
+        <tr><th>Key</th><th>Needed by</th></tr>
+        <tr><td><code>ANTHROPIC_API_KEY</code></td><td>Spec (the planned live model is Claude Haiku); Research on Claude</td></tr>
+        <tr><td><code>OPENAI_API_KEY</code></td><td>The default <code>gpt-6-luna</code> route; Compass as it stands today. The account had no credits on 13 Nov.</td></tr>
+        <tr><td><code>TAVILY_API_KEY</code></td><td>Research, main search. About 336 of 1,000 credits were used by 13 Nov.</td></tr>
+        <tr><td><code>SERPER_API_KEY</code></td><td>Research, backup search and second opinion</td></tr>
+      </table></div>
+      <p>The template also lists optional settings (<code>DATABASE_URL</code>, <code>GATEWAY_MODE</code>, <code>RESEARCH_DEPTH</code>, <code>API_DEV_TOKEN</code>, <code>LOG_LEVEL</code>, Twilio entries and others).</p>
+      <h4>To restore it</h4>
+      <ol>
+        <li>Copy the <code>.env</code> from the other laptop if you still have it, or run <code>cp .env.example .env</code> and paste the keys in yourself.</li>
+        <li>Run <code>uv run mde doctor</code>. It should say <code>present=True</code> and list the key names, but never the values.</li>
+        <li>Going live is still only <code>LLM_MODE=live</code>, set in the shell that starts the app, never inside <code>.env</code>.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="git">
+  <h2>Git, branches and local folders</h2>
+  <p class="sub">What was checked today, what was fixed, and what is waiting for your decision.</p>
+  <div class="grid g2">
+    <div class="panel">
+      <h4>GitHub (<code>origin</code>)</h4>
+      <div class="tablewrap"><table>
+        <tr><th>Branch</th><th>State</th></tr>
+        <tr><td><code>main</code></td><td><span class="badge ok">current</span> equal to local, clean</td></tr>
+        <tr><td><code>feat/spec-finish</code></td><td>fully merged into main</td></tr>
+        <tr><td><code>feat/llm-providers</code></td><td>fully merged into main</td></tr>
+        <tr><td><code>backup/compass-v2-20261110-0036</code></td><td>fully merged (a safety copy)</td></tr>
+        <tr><td><code>feat/spec-agent</code></td><td><span class="badge warn">2 commits not in main</span> (see below)</td></tr>
+      </table></div>
+      <p><b>The two commits not in main</b> (14 Nov) are a refresh of the exported chat-session notes in <code>.claude/sessions/</code>, and one line in <code>CLAUDE.md</code> that would auto-load <code>.claude/sessions/REFERENCE.md</code> into every AI session. They were left out when <code>feat/spec-finish</code> was cut. I did <b>not</b> merge them, because they change the rules file every AI session reads. That is your call.</p>
+      <p>You asked on 14 Nov for at most 3 branches (D-173). GitHub now has 5. The two merged feature branches could be deleted safely, but I have not touched them.</p>
+    </div>
+    <div class="panel">
+      <h4>Local folders (this Mac)</h4>
+      <ul>
+        <li><b><code>Men-Gen Workspace/</code></b> holds just <code>men-gen/</code> and a tiny file called <code>data</code> (a JSON with one <code>id</code> field, not the project's data folder). The folder used to be called <code>untitled folder</code>.</li>
+        <li><b>No other copy</b> of the project was found in your home folder.</li>
+        <li><b>Six old agent worktrees</b> are in <code>men-gen/.claude/worktrees/</code>, from the 14–15 Nov parallel Spec work. Every one is clean, with no uncommitted changes, and fully merged into <code>main</code>. Nothing in them is at risk. They can be removed whenever you like.</li>
+        <li><code>agents/spec/.runtime/</code> holds 11 local (offline) Spec runs, and its spend record reads 0. There is no <code>agents/research/.runtime/</code> and no <code>data/</code>: the live records stayed on the other laptop.</li>
+      </ul>
+      <h4>Fixed today (local only, nothing committed for these)</h4>
+      <ul>
+        <li>The renamed folder had broken Git's links to those six worktrees. They were repaired with <code>git worktree repair</code>.</li>
+        <li>The project's Python environment (<code>.venv</code>) still pointed 43 command scripts at the old folder name, so <code>pytest</code>, <code>lint-imports</code> and others failed to start. They now point at the new path.</li>
+      </ul>
+      <p class="note"><code>just</code> is not installed on this Mac, although the docs assume it is. Every recipe has a plain <code>uv run ...</code> equivalent in <code>justfile</code>, or you can install it with <code>brew install just</code>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="money">
+  <h2>Money spent on live runs (as recorded)</h2>
+  <p class="sub">These figures come from the project's docs. The ledgers themselves were on the other laptop, so they cannot be re-read here. Each agent had its own budget period, so the rows should not be added together.</p>
+  <div class="panel tablewrap">
+    <table>
+      <tr><th>Agent</th><th>Period</th><th class="num">Booked (USD)</th><th class="num">Cap (USD)</th><th>Source</th></tr>
+      <tr><td>Compass</td><td>9–10 Nov, OpenAI</td><td class="num">≈ 2.4</td><td class="num">3.00</td><td>D-104, D-112, D-123, D-124</td></tr>
+      <tr><td>Research</td><td>11–13 Nov, OpenAI (incl. the first 1.10)</td><td class="num">4.68</td><td class="num">5.50</td><td>depth-overhaul report §4</td></tr>
+      <tr><td>Research</td><td>13 Nov, Claude Haiku (≈ 3.0 model + 1.69 search credits)</td><td class="num">4.66</td><td class="num">4.95</td><td>CURRENT_STATE banner, Claude test report</td></tr>
+      <tr><td>Spec</td><td>14 Nov, other laptop</td><td class="num">1.68</td><td class="num">5.00</td><td>docs/spec-agent/HANDOFF.md §4.3</td></tr>
+      <tr><td>Spec</td><td>this Mac (no key, so no live runs)</td><td class="num">0.00</td><td class="num">5.00</td><td>spend check run today</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="tests">
+  <h2>Health checks run today</h2>
+  <p class="sub">All offline, in mock mode. No model was called and no money was spent.</p>
+  <div class="panel">
+    <div class="tablewrap"><table>
+      <tr><th>Check</th><th>Result</th></tr>
+      <tr><td>Lint (<code>ruff check</code>) and formatting (<code>ruff format --check</code>, 1,757 files)</td><td><span class="badge ok">pass</span></td></tr>
+      <tr><td>Import layering (<code>lint-imports</code>)</td><td><span class="badge ok">pass</span> 11 contracts kept, 0 broken</td></tr>
+      <tr><td>Docs check (<code>scripts/docs_check.py</code>)</td><td><span class="badge ok">pass</span> 0 problems</td></tr>
+      <tr><td>Full offline test suite (everything except integration, end-to-end and live tests; took 25 minutes)</td><td><span class="badge warn">3 known failures</span> <b>12,651 passed</b>, 8 skipped, and 48 expected failures (deferred items, each named in its test). The 3 failures are the Research <code>robots.txt</code> tests, which break on this Mac's Python version; that is already logged as D-200 and is not a Spec problem. A 4th failure came from this page's own wording, which tripped the "one live setting" scan. It was reworded, and the security suite then passed (129 passed; its 5 database tests need Postgres).</td></tr>
+      <tr><td>Type check (<code>pyright</code>)</td><td><span class="badge warn">not run today</span> It had 486 errors on 11 Nov, mostly in Compass tests, which is why <code>ci-fast</code> was red.</td></tr>
+      <tr><td>Integration, end-to-end, live</td><td><span class="badge warn">not run</span> They need Postgres or keys, and neither is set up here.</td></tr>
+    </table></div>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="stale">
+  <h2>Docs that are out of date (so they do not mislead you)</h2>
+  <p class="sub">The work moved faster than some pages. The newest truth is in <code>docs/spec-agent/README.md</code>, <code>BUILD-PLAN.md</code> and this page.</p>
+  <div class="panel">
+    <ul>
+      <li><code>docs/implementation/CURRENT_STATE.md</code> was written 11–14 Nov. It still says the active branch is <code>feat/spec-agent</code>, Compass was "never merged into main", Spec had 8 live runs and USD 1.26, and the next decision is D-189. In fact everything is in <code>main</code>, Spec has 9 runs and USD 1.68, and the decisions run to D-201 (D-201 is this page). A banner pointing here has been added at its top.</li>
+      <li><code>docs/spec-agent/BUILD-PLAN.md</code> (line 3) still says <code>feat/spec-finish</code> is "not yet merged into main". It was merged on 20 Nov.</li>
+      <li><code>docs/spec-agent/HANDOFF.md</code> (14 Nov) predates the browser check, the G1.5 moves and the green edge suite.</li>
+      <li><code>agents/compass/README.md</code> still says "all twelve calls exist", but there are 21 now. <code>docs/runbooks/compass.md</code> still gives a 0.50 per-session cap (it is 1.00 now) and says "this page has no live result".</li>
+      <li>CURRENT_STATE also calls Research "live-tested on the Small example only", but the reports show Medium and Big runs as well.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================================================ -->
+<section id="next">
+  <h2>What to do next</h2>
+  <p class="sub">A suggested order for getting back into it. Nothing here has been started.</p>
+  <div class="panel">
+    <ol>
+      <li><b>Restore the keys.</b> Bring the <code>.env</code> over from the other laptop, or make one from <code>.env.example</code>. Spec needs <code>ANTHROPIC_API_KEY</code>. Research needs a model key plus <code>TAVILY_API_KEY</code> and <code>SERPER_API_KEY</code>. OpenAI needs credits topped up if you want that route back.</li>
+      <li><b>Finish proving the Spec agent</b> (the active work when you stopped):
+        <ul>
+          <li>Do a fresh Thorough live run on the fixed code.</li>
+          <li>Run the scored proof gates PS-3 to PS-12 within the USD 5.00 cap.</li>
+          <li>Write <code>docs/spec-agent/REPORT-&lt;date&gt;.md</code>.</li>
+        </ul>
+        Runbook: <code>docs/runbooks/spec-agent.md</code>.</li>
+      <li><b>Close the Research gaps:</b>
+        <ul>
+          <li>Restart its budget period.</li>
+          <li>Run Medium and Big on Tavily.</li>
+          <li>Add "no Research id, no fact" in Spec.</li>
+          <li>Run the cross-vendor check once OpenAI has credits.</li>
+        </ul></li>
+      <li><b>Compass clean-up:</b>
+        <ul>
+          <li>Remove the direct OpenAI model name (rule 14).</li>
+          <li>Re-record the Thorough freight Brief.</li>
+          <li>Work through the open bugs.</li>
+        </ul></li>
+      <li><b>Housekeeping:</b>
+        <ul>
+          <li>Decide on the 2 extra commits on <code>feat/spec-agent</code>.</li>
+          <li>Trim GitHub back to 3 branches.</li>
+          <li>Remove the six merged worktrees.</li>
+          <li>Fix the type-checker errors so <code>ci-fast</code> goes green.</li>
+          <li>Install <code>just</code>.</li>
+        </ul></li>
+      <li><b>The bigger picture:</b> the frontend engine (Spec Pack → Expo / React Native app), backend and QA engines have not been started. They are meant to live outside this repository.</li>
+    </ol>
+    <div class="callout good"><b>Where to start reading in the repo:</b> <code>CLAUDE.md</code> → this page → <code>docs/spec-agent/README.md</code> → <code>docs/spec-agent/BUILD-PLAN.md</code> → <code>docs/runbooks/spec-agent.md</code>. For Research: <code>docs/research-agent/claude-provider-test-report-2026-11-13.md</code>. For Compass: <code>docs/compass/research-inputs/README.md</code>.</div>
+  </div>
+</section>
+
+<footer>
+  Written on 22 December 2026 by an AI assistant (Claude Code) from the repository at <code>bd2dbb9</code>, the decision log (up to D-201), the per-agent reports under <code>docs/</code>, and checks run on this Mac that day. No <code>.env</code> content or key value was read. Keys were checked for presence only. Figures marked "recorded" come from the docs and were not re-measured.
+</footer>
+
+</div>
+</body>
+</html>

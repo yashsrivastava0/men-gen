@@ -96,6 +96,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 
 ## Implementation (lead-owned)
 
+- [status/project-status-2026-12-22.html](status/project-status-2026-12-22.html): **the owner's catch-up page (open it in a browser)**: what the project is, the three agents (Compass, Research, Spec) and how far each got, the `.env` and key status on this Mac, Git and folders, money, what to do next; checked 2026-12-22 at `bd2dbb9`
 - [implementation/CURRENT_STATE.md](implementation/CURRENT_STATE.md): **start here when resuming**: where the project is right now (active branch, what we are working on: the Research agent, branch map, what is done and not, things in older docs that are no longer true, how to run and verify it, reading order)
 - [implementation/BRIEF.md](implementation/BRIEF.md): normative for *how* to implement
 - [implementation/AGENT_PROTOCOL.md](implementation/AGENT_PROTOCOL.md): the rules every subagent follows
