@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -294,7 +294,7 @@ def ctx(**kw: object) -> TurnContext:
     return TurnContext(session_id="ses_01", tenant_id="ten_01", **kw)  # type: ignore[arg-type]
 
 
-def req(frame: str = "business_model", **kw: object) -> CardRequest:
+def req(frame: str = "business_model", **kw: Any) -> CardRequest:
     f = C.frames[frame]
     return CardRequest(
         frame_id=frame,
@@ -302,7 +302,7 @@ def req(frame: str = "business_model", **kw: object) -> CardRequest:
         card_type=f.card_type,
         option_source=f.option_source,
         **kw,
-    )  # type: ignore[arg-type]
+    )
 
 
 async def test_adapter_returns_a_domain_draft_from_the_model() -> None:

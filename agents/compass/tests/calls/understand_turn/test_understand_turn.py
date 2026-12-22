@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
-from typing import cast
+from typing import Any, cast
 
 import pytest
 
@@ -26,7 +26,7 @@ from mde_compass.calls.understand_turn.spec import SPEC
 from mde_compass.calls.understand_turn.validate import no_questions, sanitize, validate
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.cards import Card, CardOption
-from mde_compass.engine.ports import SlotView, TurnContext, TurnLine
+from mde_compass.engine.ports import Intent, SlotView, TurnContext, TurnLine
 from mde_core.errors import ProviderError
 from mde_llm_gateway import to_strict_schema
 from mde_llm_gateway.registry import AnySpec
@@ -46,7 +46,7 @@ def mk(
 ) -> UnderstandInput:
     return UnderstandInput(
         text=text,
-        input_mode=mode,
+        input_mode=cast(Any, mode),
         language=lang,
         pending_card=None,
         current_slots=slots or [],
@@ -59,7 +59,7 @@ def mk(
         focus_selected_labels=[],
         needs=[],
         fact_digest="",
-    )  # type: ignore[arg-type]
+    )
 
 
 def ctx(**kw: object) -> TurnContext:
@@ -267,7 +267,7 @@ def _upd(slot: str, value: object, quote: str, **kw: object) -> SlotUpdateWire:
 
 def _out(*updates: SlotUpdateWire, intent: str = "answer") -> UnderstandOutput:
     return UnderstandOutput(
-        intent=intent,
+        intent=cast("Intent", intent),
         slot_updates=list(updates),
         references=[],
         language="en",
@@ -278,7 +278,7 @@ def _out(*updates: SlotUpdateWire, intent: str = "answer") -> UnderstandOutput:
         flags=[],
         glossary_terms=[],
         contradicts=[],
-    )  # type: ignore[arg-type]
+    )
 
 
 def test_sanitize_drops_unsupported_updates() -> None:

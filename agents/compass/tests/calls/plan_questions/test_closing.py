@@ -14,7 +14,7 @@ from mde_compass.calls.base import CallRunner
 from mde_compass.calls.plan_questions.adapter import PlanAdapter, build_input, to_batch
 from mde_compass.calls.plan_questions.fallback import closing_fallback
 from mde_compass.calls.plan_questions.mock import handle
-from mde_compass.calls.plan_questions.schema import ClosingWire, PlanInput, PlanOutput
+from mde_compass.calls.plan_questions.schema import Basis, ClosingWire, PlanInput, PlanOutput
 from mde_compass.calls.plan_questions.spec import SPEC
 from mde_compass.calls.plan_questions.validate import structural
 from mde_compass.calls.testing import ScriptedGateway, make_client
@@ -457,8 +457,9 @@ def _closing_card_with(options: list[tuple[str, str]], request: PlanRequest):  #
     from mde_compass.calls.plan_questions.schema import OptionWire
 
     wire = [
-        OptionWire(label=label, description="", basis=basis, reason="") for label, basis in options
-    ]  # type: ignore[arg-type]
+        OptionWire(label=label, description="", basis=cast("Basis", basis), reason="")
+        for label, basis in options
+    ]
     out = _example_output().model_copy(
         update={"questions": [q.model_copy(update={"options": wire})]}
     )

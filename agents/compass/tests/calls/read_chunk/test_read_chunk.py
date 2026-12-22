@@ -23,6 +23,7 @@ from mde_compass.calls.read_chunk.textutil import split_units, tokens
 from mde_compass.calls.read_chunk.validate import keep_valid, validate_output
 from mde_compass.calls.testing import ScriptedGateway, make_client
 from mde_compass.catalog import load_catalog
+from mde_compass.domain.claims import StatementType
 from mde_compass.engine.ports import TurnContext
 from mde_contracts.gateway import CallSpec
 from mde_core.errors import ProviderError
@@ -286,12 +287,12 @@ def test_the_reader_may_name_a_requirement_or_a_role_and_nothing_else() -> None:
 
     def wire(kind: str, name: str) -> WireStatement:
         return WireStatement(
-            type=kind,
+            type=cast("StatementType", kind),
             text="The app lets riders accept orders.",
             quote="riders accept orders",
             confidence="high",
             name=name,
-        )  # type: ignore[arg-type]
+        )
 
     assert _short_name(wire("requirement", "  Accept   orders "), 80) == "Accept orders"
     assert _short_name(wire("user_or_role", "Rider"), 80) == "Rider"

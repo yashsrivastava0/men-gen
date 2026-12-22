@@ -223,9 +223,11 @@ async def test_secrets_are_masked_before_the_reader_and_before_storing(ctx) -> N
     result = await run("keys.txt", text.encode(), Ports(reader), ctx)
     assert FAKE_KEY not in reader.calls[0]["text"] and "[REDACTED]" in reader.calls[0]["text"]
     assert all(FAKE_KEY not in c.text for c in result.chunks)
-    assert result.redactions == 1 and any(
-        n.startswith("secrets_masked") for n in result.source.notes
-    )  # type: ignore[union-attr]
+    assert (
+        result.redactions == 1
+        and result.source is not None
+        and any(n.startswith("secrets_masked") for n in result.source.notes)
+    )
 
 
 async def test_hidden_characters_never_reach_the_reader(ctx) -> None:
