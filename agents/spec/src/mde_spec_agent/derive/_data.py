@@ -187,6 +187,9 @@ class HonestyData(_M):
     policy_sheet: dict[str, Any]
     structure_issues: dict[str, Any]
     capability_words: dict[str, list[str]]
+    structure_template: dict[
+        str, str
+    ] = {}  # a Brief that is partly Compass's placeholder template (SPC-18)
 
 
 @cache

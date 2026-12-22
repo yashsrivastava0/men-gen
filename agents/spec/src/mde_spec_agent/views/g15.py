@@ -1,5 +1,7 @@
 """The G1.5 structure view (``GET /api/runs/{id}/views/g15``): the app map, roles and access, entities in plain words,
-the inventory and the phase split for the owner's yes (doc 15 9.5). Pure: graph and derived plan in, plain dict out."""
+the inventory and the phase split for the owner's yes (doc 15 9.5), the input banners (a Brief that is partly Compass's
+placeholder template, SPC-18), and what the first release leaves out: every approved screen that waits and every journey
+that loses steps, each with its reason (PCK-11). Pure: graph and derived plan in, plain dict out."""
 
 from __future__ import annotations
 
@@ -10,8 +12,8 @@ from mde_spec_core.graph import SpecGraph
 
 from ._data import words
 from .common import app_map, entities_plain, inventory_rows, roles_plain
-from .names import name_of, plain
-from .phases import phase_split, screen_title
+from .names import join_words, name_of, plain
+from .phases import module_title, phase_split, screen_title
 
 
 def _core_report(graph: SpecGraph, derived: Any) -> dict[str, Any] | None:
@@ -70,6 +72,69 @@ def _consent(graph: SpecGraph, derived: Any) -> list[dict[str, Any]]:
     return out
 
 
+def _waiting(graph: SpecGraph, derived: Any) -> list[dict[str, Any]]:
+    """PCK-11: every approved (Compass) screen that waits, with its part, its features and why."""
+    plan, inv = getattr(derived, "plan", None), getattr(derived, "inventory", None)
+    if plan is None or inv is None:
+        return []
+    w = words()["waiting_reasons"]
+    out = []
+    for sid, reason in sorted(plan.deferred_screens.items()):
+        p = inv.proposal(sid)
+        if p is None or not p.compass_id:
+            continue
+        out.append(
+            {
+                "screen": screen_title(graph, derived, sid),
+                "part": module_title(graph, derived, sid),
+                "features": [name_of(graph, f) for f in p.feature_ids if not p.borrowed],
+                "reason": reason,
+                "why": w.get(reason, w["default"]),
+            }
+        )
+    return out
+
+
+def _journeys_cut(graph: SpecGraph, derived: Any) -> list[dict[str, Any]]:
+    """PCK-11: every Compass journey that loses steps in the first release, what it lost and why."""
+    plan = getattr(derived, "plan", None)
+    if plan is None:
+        return []
+    w = words()
+    reasons, jc = w["waiting_reasons"], w["journey_cut"]
+    out = []
+    for c in getattr(plan, "journey_cuts", None) or []:
+        why = (
+            join_words([reasons.get(r, reasons["default"]) for r in c.reasons])
+            or reasons["default"]
+        )
+        text = jc["left_out" if c.kept == 0 else "shortened"].format(
+            kept=c.kept, total=c.total, why=why
+        )
+        out.append(
+            {
+                "journey": c.name,
+                "role": name_of(graph, c.role) if c.role else "",
+                "kept": c.kept,
+                "total": c.total,
+                "left_out": c.kept == 0,
+                "waiting": [screen_title(graph, derived, s) for s in c.missing],
+                "reasons": list(c.reasons),
+                "plain": text,
+            }
+        )
+    return out
+
+
+def _banners(graph: SpecGraph, derived: Any) -> list[dict[str, str]]:
+    """The input-honesty banners (weak inputs, a part-template structure, ...) at the top of the G1.5 page too."""
+    notes = getattr(derived, "notes", None)
+    return [
+        {"code": n.code, "message": plain(n.text, graph), "fix": n.fix}
+        for n in (notes.banners() if notes is not None else [])
+    ]
+
+
 def g15(graph: SpecGraph, derived: Any = None) -> dict[str, Any]:
     cap = default_config().scope.scope_cap_per_app_phase
     plan = getattr(derived, "plan", None)
@@ -94,6 +159,9 @@ def g15(graph: SpecGraph, derived: Any = None) -> dict[str, Any]:
             "chosen": bool(getattr(plan, "everything_in_one_release", False)),
         },
         "notes": notes,
+        "banners": _banners(graph, derived),
+        "waiting": _waiting(graph, derived),
+        "journeys_cut": _journeys_cut(graph, derived),
         "limit_per_app": cap,
         "apps_over_limit": [
             graph.apps[a].name if a in graph.apps else a

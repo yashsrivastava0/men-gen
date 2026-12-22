@@ -28,6 +28,15 @@ later_reasons:
   first_release: "they were outside the first release you approved with the structure"
   template: "they are placeholders Compass filled in after a drafting step failed, and the real screens of their features are built instead"
   default: "they are not in the first release"
+waiting_reasons:   # why one approved screen waits, in a few words (G1.5 "waiting" list, PCK-11)
+  user: "you moved its feature to later"
+  capacity: "its app would pass the screen limit"
+  first_release: "Compass did not put it in the first release and no first-release journey needs it"
+  template: "a placeholder Compass filled in after a drafting step failed; the real screens of its feature are built"
+  default: "it is not in the first release"
+journey_cut:
+  left_out: "Left out of the first release: none of its {total} screens is built yet. Why: {why}."
+  shortened: "Shortened: {kept} of its {total} screens are built; the others wait. Why: {why}."
 pull_in_rule: >-
   A role's core journey must run from start to finish inside the first release, and a screen that creates or changes
   something the first release shows must be there too. So a screen Compass left for later is pulled in when a first-release
