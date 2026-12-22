@@ -14,11 +14,13 @@ A session that was ever approved never gets a first draft: its Brief changes thr
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 from mde_compass.catalog.size_bands import BandId, band_for_tier, get_band
 from mde_compass.domain.brief import AssumptionRecord, Brief
 from mde_compass.domain.common import Provenance
+from mde_compass.domain.interview import Fact
 from mde_compass.engine import assumptions as assumptions_mod
 from mde_compass.engine import structure_actions as actions
 from mde_compass.engine import structure_checks as checks
@@ -26,7 +28,7 @@ from mde_compass.engine import structure_derive as derive
 from mde_compass.engine import structure_draft as draft
 from mde_compass.engine.brief_builder import target_of
 from mde_compass.engine.compile_plan import project_card
-from mde_compass.engine.context_pack import full_ledger
+from mde_compass.engine.context_pack import UNTRUSTED_FIELD_CHARS, compact_ledger
 from mde_core.errors import NotFound
 from mde_core.logging import get_logger
 
@@ -171,11 +173,8 @@ class StructureController:
         instruction: str = "",
         force: bool = False,
     ) -> draft.StructureInput:
-        cfg = self.svc.config
         facts = list(turn.memory.active_facts())
         band, _ = self.band(turn)
-        budget_chars = cfg.context.fact_digest * cfg.context.chars_per_token
-        digest = full_ledger(facts)
         return draft.StructureInput(
             brief=turn.brief.model_copy(deep=True),
             facts=facts,
@@ -183,12 +182,30 @@ class StructureController:
             band=get_band(band),
             project_card=project_card(turn.slots, self.svc.catalog),
             org=self._org(turn.brief),
-            fact_digest=digest[:budget_chars],
+            fact_digest=self.fact_digest(facts, turn.brief),
             now=self.svc.clock.now(),
             instruction=instruction,
             only_modules=only,
             force=force,
         )
+
+    def fact_digest(self, facts: Sequence[Fact], brief: Brief) -> str:
+        """The facts the outline call reads: every active fact once as id, kind (the Brief's own, when it has the
+        detail) and statement, without the quote (``compact_ledger``). Held to the digest budget and to the gateway's
+        cap on one field; when a ledger is still too long, whole lines leave, least important kinds first, and the
+        count is logged."""
+        cfg = self.svc.config.context
+        budget_chars = min(cfg.fact_digest * cfg.chars_per_token, UNTRUSTED_FIELD_CHARS)
+        kinds = {f.id: f.kind for f in brief.domain_facts if f.kind}
+        digest = compact_ledger(facts, budget_chars=budget_chars, kinds=kinds)
+        if digest.dropped:
+            log.warning(
+                "structure_fact_digest_cut",
+                kept=len(digest.kept),
+                dropped=len(digest.dropped),
+                budget_chars=budget_chars,
+            )
+        return digest.text
 
     def _org(self, brief: Brief) -> str:
         """The company's own answers (``org.*`` slots: identity, approvers, regions, ...) as lines of text."""
