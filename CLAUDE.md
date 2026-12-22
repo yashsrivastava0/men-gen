@@ -96,6 +96,24 @@ At the start of every session or after compaction, read in this order: `docs/imp
 - Report format: what changed / tests run + results / open issues / decisions made.
 - Roster and standing missions: `.claude/agents/*.md`. Procedures: `.claude/skills/*/SKILL.md` (`add-llm-call`, `add-question-card`, `add-domain-pack`, `run-live-eval`, `write-adr`). Path rules: `.claude/rules/*.md`.
 
+## Parallel agent sessions (owner's order, 2026-12-23)
+
+Three sessions fix the context findings at the same time, on two computers. Each one has its own agent, branch and folder, so they cannot collide. If your branch is in this table, these rules come before any other rule about where to write status:
+
+| Session | Branch | May edit, and nothing else |
+| --- | --- | --- |
+| Compass | `feat/compass-context` | `agents/compass/`, `apps/web/console/agents/compass/`, `docs/packages/compass.md`, `docs/runbooks/compass.md`, `docs/status/context-fixes/compass.md` |
+| Research | `feat/research-context` | `agents/research/`, `apps/research-console/`, `apps/web/console/agents/research/`, `docs/packages/research-agent.md`, `docs/runbooks/research-agent.md`, `docs/status/context-fixes/research.md` |
+| Spec, with Verify | `feat/spec-context` | `agents/spec/`, `agents/verify/`, `packages/spec-core/`, `packages/compass-intake/`, `apps/spec-bench/`, `evals/spec/`, `docs/packages/{spec-agent,verify-agent,spec-core,compass-intake}.md`, `docs/runbooks/spec-agent.md`, `docs/status/context-fixes/spec.md` |
+
+1. All three branches start at the tag `pre/context-fixes-20261223-0150`. Work in your own folder: `git worktree add ../wt-<agent>-context <branch>`, then `uv sync --all-packages`.
+2. **Never commit to, merge into or push `main`**, and never switch the branch of the main folder. Do not merge or edit another session's branch. Push only your own branch and tags.
+3. Every file outside your row is read-only, also `docs/README.md`, `CURRENT_STATE.md`, `PROGRESS.md`, `DECISIONS.md` and the audit's `findings.md`. Need a change there? Write it under "Requests" on your status page and work without it.
+4. Write results, decisions (`CMP-D1`, `RES-D1`, `SPC-D1`) and test runs on your own status page. They move to the shared pages when the branch is merged.
+5. The owner says when to merge: one branch at a time, Compass, then Research, then Spec, with `git merge --no-ff` and the tests after each.
+
+This section goes away when the three branches are merged.
+
 ## Windows notes (and the Mac)
 
 - The project was built on Windows; the current machine is a Mac (zsh, no system PostgreSQL: `MDE_PG_BIN` points `scripts/dev_db.py` at the bundled binaries, `docs/runbooks/compass.md` section 1; the facts that differ are in `docs/implementation/CURRENT_STATE.md`). Everything below that is Windows-specific can be ignored on a Mac.
