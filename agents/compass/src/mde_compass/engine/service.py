@@ -91,6 +91,7 @@ from mde_compass.engine import assumptions as assumptions_mod
 from mde_compass.engine import cards as cards_mod
 from mde_compass.engine import document_flow as docflow
 from mde_compass.engine import facts as facts_mod
+from mde_compass.engine import feature_priority as priority_mod
 from mde_compass.engine import gate as gate_mod
 from mde_compass.engine import patch as patch_mod
 from mde_compass.engine import probe_gaps as probe_gaps_mod
@@ -1589,6 +1590,9 @@ class Service(FlowHooks):
             self._assume_defaults(
                 turn
             )  # compile fills slots from the facts: a need that now applies gets its default
+        # "must be ready on day one" / "can follow later" set the features' priority (prompt 13 fix 3); written into the
+        # features slot too, so ``_seed`` (it rebuilds the Brief from the slots) and the structure draft keep them
+        priority_mod.apply(turn.brief, turn.slots, turn.memory.active_facts())
         compiled = await self.ports.compiler.compile(self._ctx(turn), turn.brief)
         turn.brief.summary = compiled.summary
         turn.brief.pitch = compiled.pitch
