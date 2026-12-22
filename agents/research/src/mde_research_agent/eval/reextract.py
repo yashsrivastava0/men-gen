@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from mde_research_agent.calls import check as check_call
-from mde_research_agent.calls.extract import JOB_KINDS, KIND_GUIDE, ExtractIn
+from mde_research_agent.calls.extract import JOB_KINDS, KIND_GUIDE, ExtractIn, app_kind_of
 from mde_research_agent.calls.extract import SPECS as EXTRACT_SPECS
 from mde_research_agent.catalog import load_catalog
 from mde_research_agent.core.norm_keys import clean_key
@@ -96,6 +96,7 @@ async def _extract(
     tgt: Target,
     page: PageRecord,
     sem: asyncio.Semaphore,
+    app_kind: str = "",
 ) -> list[Candidate]:
     job = cat.jobs[tgt.job]
     passages = select_passages(page.text, tgt.terms, max_chars=PASSAGE_CHARS[load_class])
@@ -116,6 +117,7 @@ async def _extract(
         page_published=page.published.isoformat() if page.published else None,
         passages=render(passages),
         retry_keys=[],
+        app_kind=app_kind,  # the same "App:" line a real run sends (engine/worker.py)
     )
     async with sem:
         res = await runner.run(EXTRACT_SPECS[tgt.job], inp)
@@ -243,6 +245,7 @@ async def run_reextract(
     pages = {p["id"]: _page(p) for p in evidence.get("pages", [])}
     load_class = inp.load.load_class if inp.load else "standard"
     sem = asyncio.Semaphore(LANES)
+    app_kind = app_kind_of(plan.category_phrase, inp.private)
     runs: dict[str, list[dict[str, Any]]] = {a: [] for a in arms}
     sample: list[dict[str, str]] = []
     cost_before = sum(r.cost_micros for _, r in base_runner.calls)
@@ -252,7 +255,7 @@ async def run_reextract(
         )  # no shared cache: each repeat is an independent answer
         batches = await asyncio.gather(
             *[
-                _extract(runner, cat, load_class, t, pages[pid], sem)
+                _extract(runner, cat, load_class, t, pages[pid], sem, app_kind)
                 for t, pid in pairs
                 if pid in pages
             ]
