@@ -95,8 +95,8 @@ export const levelWord = (l) => pick(LEVEL_WORDS, l, "");
 export const AREA_TITLES = { feature: "Features", screen: "Screens", flow: "Flows", entity: "Data the app keeps", integration: "Integrations", design: "Design" };
 export const SUGGESTION_TITLES = { features: "Feature ideas", screens: "Screen ideas", fields: "Field ideas", states: "Screen states", validations: "Input checks" };
 
-export const QUALITY_WORDS = { strong: "Strong", partial: "Partly covered", thin: "Thin", none: "Nothing needed here" };
-export const QUALITY_TONE = { strong: "ok", partial: "warn", thin: "bad", none: "plain" };
+export const QUALITY_WORDS = { strong: "Strong", partial: "Partly covered", thin: "Thin", none: "Nothing needed here", not_measured: "Not measured (no required facts)" };
+export const QUALITY_TONE = { strong: "ok", partial: "warn", thin: "bad", none: "plain", not_measured: "plain" };
 export const BN_WORDS = {
   researched: "Researched",
   defaulted_only: "Only a default, no research found",
