@@ -7,6 +7,7 @@ have been refused. Now the price is the dearest model the routes resolve to and 
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from pathlib import Path
 
 from pydantic import SecretStr
@@ -21,11 +22,16 @@ SRC = Path(__file__).resolve().parents[2] / "src" / "mde_compass"
 LIVE_ENV = {"LLM_MODE": "live"}
 CAP = 3_000_000
 ALLOWANCE = 500_000
+CLAUDE_EVERYWHERE: dict[str, str] = {
+    "fast": "claude-haiku-5-5",
+    "standard": "claude-haiku-5-5",
+    "deep": "claude-haiku-5-5",
+}
 
 
-def _settings(routes: dict[str, str], **keys: str) -> Settings:
+def _settings(routes: Mapping[str, str], **keys: str) -> Settings:
     secrets = {name: SecretStr(value) for name, value in keys.items()}
-    return Settings(model_routes=routes, **secrets)  # type: ignore[arg-type]
+    return Settings(model_routes=dict(routes), **secrets)  # type: ignore[arg-type]
 
 
 def _ledger(tmp_path: Path) -> Path:
@@ -42,7 +48,7 @@ def test_the_plan_prices_with_the_dearest_route_model() -> None:
         {"fast": "claude-haiku-5-5", "standard": "claude-sonnet-5-5", "deep": "claude-haiku-5-5"}
     )
     assert lb.estimate_price(mixed, pricing) == dearer
-    one = _settings(dict.fromkeys(("fast", "standard", "deep"), "claude-haiku-5-5"))
+    one = _settings(CLAUDE_EVERYWHERE)
     assert lb.estimate_price(one, pricing).model == "claude-haiku-5-5"
 
 
@@ -52,7 +58,7 @@ def test_the_default_routes_price_as_before() -> None:
 
 
 def test_claude_on_every_route_needs_only_the_anthropic_key(tmp_path: Path) -> None:
-    routes = dict.fromkeys(("fast", "standard", "deep"), "claude-haiku-5-5")
+    routes = CLAUDE_EVERYWHERE
     missing = route_problems(_settings(routes, openai_api_key="x"))
     assert missing and all("ANTHROPIC_API_KEY" in m for m in missing)
     reasons = lb.preflight(LIVE_ENV, _ledger(tmp_path), ALLOWANCE, CAP, missing_for_routes=missing)
@@ -88,3 +94,28 @@ def test_compass_source_names_no_priced_model() -> None:
         if model in path.read_text(encoding="utf-8")
     ]
     assert hits == [], "rule 14: engines name a route, never a model"
+
+
+def test_every_compass_output_schema_fits_claudes_structured_output_limits() -> None:
+    """The gateway's Anthropic provider sends a converted schema; the API refuses one with more than 16 nullable or 24
+    optional parameters (Research has the same guard). A Compass schema that grows past them fails here, offline."""
+    from mde_compass.calls.registry import all_specs
+    from mde_llm_gateway.providers.anthropic_messages import (
+        MAX_OPTIONAL_PARAMS,
+        MAX_UNION_PARAMS,
+        _count_optionals,
+        _count_unions,
+        to_anthropic_schema,
+    )
+    from mde_llm_gateway.strict_schema import to_strict_schema
+
+    checked = 0
+    for spec in all_specs():
+        model = spec.spec.output_model
+        if model is None:
+            continue
+        sent = to_anthropic_schema(to_strict_schema(model))
+        assert _count_unions(sent) <= MAX_UNION_PARAMS, spec.spec.id
+        assert _count_optionals(sent) <= MAX_OPTIONAL_PARAMS, spec.spec.id
+        checked += 1
+    assert checked >= 20  # every Compass call has a structured answer
