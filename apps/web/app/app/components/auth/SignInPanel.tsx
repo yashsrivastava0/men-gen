@@ -4,7 +4,7 @@ import { type FormEvent, type ReactNode, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { cn } from "~/lib/cn";
 import { useUi, useUiReady } from "~/state/ui";
-import { isEmail, nameFromEmail } from "./signin";
+import { isEmail, nameFromEmail, safeNext } from "./signin";
 
 export interface SignInPanelProps {
   /** Where to go after signing in: an in-app path (pass it through safeNext first). */
@@ -18,6 +18,12 @@ export interface SignInPanelProps {
   renderTitle?: (props: { id: string; className: string; children: ReactNode }) => ReactNode;
   /** Called after the example sign-in, before moving on (the dialog closes itself here). */
   onSignedIn?: () => void;
+  /**
+   * Where to go, decided at the moment of signing in (for example a project made from the typed
+   * idea, so the next page already holds the phone the homepage's phone glides into). Kept
+   * inside the site like `next`, which it replaces.
+   */
+  resolveNext?: () => string;
   className?: string;
 }
 
@@ -37,6 +43,7 @@ export function SignInPanel({
   variant = "page",
   renderTitle,
   onSignedIn,
+  resolveNext,
   className,
 }: SignInPanelProps) {
   const navigate = useNavigate();
@@ -54,8 +61,9 @@ export function SignInPanel({
 
   const finish = (name: string) => {
     signIn(name);
+    const to = resolveNext ? safeNext(resolveNext(), next) : next;
     onSignedIn?.();
-    navigate(next, { replace: variant === "page", viewTransition: true });
+    navigate(to, { replace: variant === "page", viewTransition: true });
   };
 
   const withProvider = () => finish(isEmail(email) ? nameFromEmail(email) : "You");

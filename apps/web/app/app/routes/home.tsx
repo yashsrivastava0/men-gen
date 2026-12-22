@@ -10,6 +10,7 @@ import { HowItWorks } from "~/components/home/HowItWorks";
 import { scrollToTop, useSmoothHashLinks } from "~/components/home/motion";
 import { SiteFooter } from "~/components/home/SiteFooter";
 import { TopNav } from "~/components/nav/TopNav";
+import { useProjects } from "~/demo/projects";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/home";
 
@@ -22,7 +23,18 @@ export const meta: Route.MetaFunction = () => [
   },
 ];
 
-/** Where "Build my app" leads: the workspace makes a project from the saved idea. */
+/**
+ * "Build my app" makes the project from the typed idea and goes straight to its workspace (what
+ * /app/p/new does, without its in-between "Starting your project" page), so the page the view
+ * transition captures already holds the workspace phone and the hero phone glides into it.
+ */
+function startProject(idea: string): string {
+  const id = useProjects.getState().create(idea);
+  useUi.getState().setDraftIdea("");
+  return `/app/p/${id}`;
+}
+
+/** Fallback for the dialog if no project can be made at sign-in (never expected). */
 const NEW_PROJECT = "/app/p/new";
 
 export default function Home() {
@@ -62,14 +74,19 @@ export default function Home() {
   );
 
   // Signed in: straight to the new workspace, the phone gliding across (view transition).
-  // Signed out: the sign-in opens over the meadow, with the idea in it; after it, the same glide.
+  // Signed out: the sign-in opens over the meadow, with the idea in it (kept in the browser);
+  // after signing in, the same glide.
   const submit = async (idea: string) => {
     // sign-in state is saved in this browser: make sure it is loaded before choosing
     if (!useUi.persist.hasHydrated()) await useUi.persist.rehydrate();
     setDraft(idea);
-    if (useUi.getState().signedIn) navigate(NEW_PROJECT, { viewTransition: true });
+    if (useUi.getState().signedIn) navigate(startProject(idea), { viewTransition: true });
     else setSigningIn(true);
   };
+  const projectFromDraft = useCallback(
+    () => startProject(useUi.getState().draftIdea.trim() || value),
+    [value],
+  );
 
   // back up to the prompt box (examples and the last call to action)
   const focusPrompt = useCallback(() => {
@@ -106,7 +123,12 @@ export default function Home() {
         <FinalCta onStart={focusPrompt} />
       </main>
       <SiteFooter />
-      <SignInDialog open={signingIn} onOpenChange={setSigningIn} next={NEW_PROJECT} />
+      <SignInDialog
+        open={signingIn}
+        onOpenChange={setSigningIn}
+        next={NEW_PROJECT}
+        resolveNext={projectFromDraft}
+      />
     </>
   );
 }

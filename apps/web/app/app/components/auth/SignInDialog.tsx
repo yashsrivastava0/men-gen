@@ -8,6 +8,8 @@ export interface SignInDialogProps {
   onOpenChange: (open: boolean) => void;
   /** Where to go after signing in (default: the projects page). Kept inside the site. */
   next?: string;
+  /** Where to go, decided at the moment of signing in; replaces `next` (see SignInPanel). */
+  resolveNext?: () => string;
 }
 
 /**
@@ -16,7 +18,7 @@ export interface SignInDialogProps {
  * signing in the hero phone glides into the workspace (view transition). Same panel as /sign-in;
  * Escape, the close button or a click outside closes it.
  */
-export function SignInDialog({ open, onOpenChange, next }: SignInDialogProps) {
+export function SignInDialog({ open, onOpenChange, next, resolveNext }: SignInDialogProps) {
   return (
     <Dialog.Root open={open} onOpenChange={(value) => onOpenChange(value)}>
       <Dialog.Portal>
@@ -26,6 +28,7 @@ export function SignInDialog({ open, onOpenChange, next }: SignInDialogProps) {
             <SignInPanel
               variant="dialog"
               next={safeNext(next)}
+              resolveNext={resolveNext}
               onSignedIn={() => onOpenChange(false)}
               renderTitle={({ id, className, children }) => (
                 <Dialog.Title id={id} className={className}>
