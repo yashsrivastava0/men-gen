@@ -3,8 +3,10 @@
 Compass's structure is a PROPOSAL (grade ``default``). Code turns it into one list of :class:`ScreenProposal` by rules:
 
 1. one proposal per Compass screen (a screen Compass lists for several apps is ONE shared screen, specified once and
-   built in the first app; ``shared_apps`` names them all), screen types from the closed vocabulary through the exact-synonym table; without a structure (Compass format 1)
-   screens are derived from the Brief's features;
+   used by every app that lists it; ``app`` is the first, ``shared_apps`` names them all and becomes the graph screen's
+   ``app_ids``), screen types from the closed vocabulary through the exact-synonym table; without a structure (Compass
+   format 1) screens are derived from the Brief's features; a screen that serves no feature takes its flow's or module's
+   features (``borrowed``), which never count as covered by it;
 2. a create screen and an edit screen of one entity become ONE form with a mode (the old id stays as an alias);
 3. entities: a managed entity gets a form, a viewed entity at least one screen; join and log entities none;
 4. every flow step resolves to a screen (a step that does not is reported);
@@ -49,7 +51,7 @@ class ScreenProposal:
     id: str
     name: str
     screen_type: str
-    app: str  # where it is built (the first app that uses it)
+    app: str  # its primary app (the first that uses it); a shared screen is used by every app of ``shared_apps``
     module: str | None
     role_ids: tuple[str, ...]
     feature_ids: tuple[str, ...]
@@ -69,6 +71,10 @@ class ScreenProposal:
     aliases: list[str] = field(default_factory=list)
     mode: str | None = None  # ``create_edit`` for a merged form
     provenance: tuple[tuple[str, str], ...] = ()  # (kind, ref) pairs for the graph's Prov
+    origin: str = (
+        "model"  # Compass's record: user | model | template (its failure template, a placeholder)
+    )
+    borrowed: bool = False  # serves no feature of its own: ``feature_ids`` are its flow's or module's (never cover)
 
 
 @dataclass(frozen=True)
@@ -418,14 +424,16 @@ def build_inventory(
         stype = _screen_type(s.pattern, s.name, notes, s.id)
         serves = {feat(x) for x in s.serves if feat(x) in live_features}
         reasons = ["Compass screen"]
+        took = False
         if not serves:
             borrowed = {x for x in flow_feats_of_screen.get(s.id, set()) if x in live_features}
             if not borrowed and s.module in modules:
                 borrowed = {feat(x) for x in modules[s.module].features if feat(x) in live_features}
             if borrowed:
-                serves = borrowed
+                serves, took = borrowed, True
                 reasons.append(
-                    "serves no feature in Compass: takes the features of its flow or module"
+                    "serves no feature in Compass: takes the features of its flow or module "
+                    "(they never count as covered by it)"
                 )
         entity_uses = tuple((u.entity, u.use) for u in s.entities if u.entity in entities)
         app = sapps[0]
@@ -454,6 +462,8 @@ def build_inventory(
                 phase=s.phase,
                 entity_uses=entity_uses,
                 provenance=(("compass", s.id),),
+                origin=s.origin,
+                borrowed=took,
             )
         )
         ids_for_this = [pid]
@@ -696,6 +706,9 @@ def _merge_forms(
             base.aliases.append(other.id)
             base.feature_ids = tuple(sorted(set(base.feature_ids) | set(other.feature_ids)))
             base.role_ids = tuple(sorted(set(base.role_ids) | set(other.role_ids)))
+            if base.origin == "template":  # one real half makes the merged form real
+                base.origin = other.origin
+            base.borrowed = base.borrowed and other.borrowed
             base.reasons.append(
                 f"merged {other.id} {other.name!r}: create and edit are one form with a mode"
             )

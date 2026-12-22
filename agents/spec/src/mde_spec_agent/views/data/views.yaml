@@ -26,6 +26,7 @@ later_reasons:
   user: "you chose to leave them for later"
   capacity: "an app would pass its limit of {cap} screens per release"
   first_release: "they were outside the first release you approved with the structure"
+  template: "they are placeholders Compass filled in after a drafting step failed, and the real screens of their features are built instead"
   default: "they are not in the first release"
 pull_in_rule: >-
   A role's core journey must run from start to finish inside the first release, and a screen that creates or changes
@@ -36,6 +37,7 @@ pull_in_rules:
   user_must: "you asked for this and no screen delivered it in the first release"
   role_journey: "a role's main journey must run end to end"
   entity_producer: "something the first release shows could not be created or changed without it"
+  real_first: "its feature is in the first release, and its real screens come before the placeholders Compass filled in"
 consent_kinds:
   capacity: "an app is over its screen limit, so some features would move to a later release"
   user_must: "one of your must-haves would move to a later release"

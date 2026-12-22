@@ -5,7 +5,9 @@ features that are ``later``, with a reason that is never relabelled: ``user`` (t
 (the cap, only with consent) or ``first_release`` (beyond Compass's approved ``core`` set). Procedure:
 
 1. Compass ``core`` screens, and the system set, are the Phase 1 candidates (a screen that serves only features the person
-   deferred is never one, whatever Compass says);
+   deferred is never one, whatever Compass says). Real screens come first: a placeholder of Compass's failure template
+   (``origin: template``) whose features have real screens is never a candidate nor pulled in (it waits, reason
+   ``template``), and when Compass put it in the first release the real screens of its features take its place;
 2. PULL-IN: every user-evidenced ``must`` gets a screen; each role that has a screen in Phase 1 gets its core journey end to
    end (the flow with most steps already in); every entity a Phase 1 screen reads has a Phase 1 screen that can produce it;
    repeated until nothing changes. A feature the user deferred is never pulled in;
@@ -15,14 +17,16 @@ features that are ``later``, with a reason that is never relabelled: ``user`` (t
    capacity deferral; ``everything_in_one_release`` is allowed and recorded.
 
 Ordering inside a phase: user-evidenced must first, then journey criticality, dependency depth, peer prevalence, the user's
-own ranking. A later feature keeps an OUTLINE and has NO screen nodes. No code here names an app type.
+own ranking. A later feature keeps an OUTLINE and has NO screen nodes. A screen that serves no feature of its own and only
+borrows its flow's or module's (``borrowed``) never makes a feature look covered. Every journey that loses steps is listed
+with the reasons of the screens it lost (``journey_cuts``). No code here names an app type.
 """
 
 from __future__ import annotations
 
 from collections import defaultdict
 from collections.abc import Collection
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from mde_compass_intake import ResearchView, SpecInput
 from mde_compass_intake.spec_input import Feature as InFeature
@@ -93,6 +97,19 @@ class Consent:
 
 
 @dataclass(frozen=True)
+class JourneyCut:
+    """A Compass journey that loses steps in the first release: the screens it lost and why they wait."""
+
+    flow_id: str
+    name: str
+    role: str
+    total: int  # distinct screens its steps name
+    kept: int  # of them in the first release (0: the journey is left out)
+    missing: tuple[str, ...]  # screen ids that wait
+    reasons: tuple[str, ...]  # their reasons (user, capacity, first_release, template)
+
+
+@dataclass(frozen=True)
 class AppCount:
     app: str
     release: int
@@ -142,6 +159,10 @@ class ReleasePlan:
     cap: int
     everything_in_one_release: bool
     inventory: Inventory | None = None
+    journey_cuts: list[JourneyCut] = field(default_factory=list)
+    consented_over_cap: list[str] = field(
+        default_factory=list
+    )  # apps over their cap with the person's recorded yes (everything in one release, or G1.5 consent)
 
     @property
     def consent_required(self) -> bool:
@@ -208,9 +229,30 @@ def plan_release(
     def only_deferred(p: ScreenProposal) -> bool:
         return bool(p.feature_ids) and all(f in user_deferred for f in p.feature_ids)
 
+    def own(p: ScreenProposal) -> tuple[str, ...]:
+        """The features a screen covers: none when it only borrows its flow's or module's."""
+        return () if p.borrowed else p.feature_ids
+
+    # placeholders (SPC-08): a screen of Compass's failure template whose every feature has a real screen of its own
+    real_of: dict[str, list[ScreenProposal]] = defaultdict(list)
+    for p in screens.values():
+        if p.origin != "template" and p.compass_id and not p.system:
+            for f in own(p):
+                real_of[f].append(p)
+    covered = {
+        p.id
+        for p in screens.values()
+        if p.origin == "template"
+        and not p.system
+        and own(p)
+        and all(real_of.get(f) for f in own(p))
+    }
+
     # --- 1. the candidates ---------------------------------------------------------------------------------------
     release: set[str] = set()
     for p in screens.values():
+        if p.id in covered:
+            continue  # a placeholder next to real screens of its feature waits (reason template)
         if p.phase == "brief":
             # no Compass structure, so no first-release split: every screen drafted from the in-scope features is a candidate
             if not only_deferred(p):
@@ -233,6 +275,8 @@ def plan_release(
     def pull(p: ScreenProposal, rule: str, because: str) -> bool:
         if p.id in release or only_deferred(p):
             return False
+        if p.id in covered and rule != "role_journey":
+            return False  # a placeholder enters only as a step of a role's core journey (it runs end to end)
         release.add(p.id)
         pulled_ids.add(p.id)
         pulled.append(PullIn(p.id, p.compass_id, rule, because, p.feature_ids))
@@ -245,6 +289,27 @@ def plan_release(
         notes.append(f"feature {fid} was moved into the first release by the person at G1.5")
     for fid in sorted(moved_later):
         notes.append(f"feature {fid} was moved to later by the person at G1.5 (reason user)")
+
+    # --- 1c. real screens first: a feature in the first release through a placeholder (Compass marked it core, or a
+    # journey needs it) has its real screens there too, so a placeholder is never built instead of them
+    def real_first() -> bool:
+        grew = False
+        for sid in sorted(covered):
+            tp = screens[sid]
+            core = tp.phase == rd.core_phase or not has_phase
+            if only_deferred(tp) or not (core or sid in release):
+                continue
+            for f in own(tp):
+                for r in sorted(real_of[f], key=lambda x: x.id):
+                    grew |= pull(
+                        r,
+                        "real_first",
+                        f"{f} is in the first release through {sid} {tp.name!r}, a placeholder of Compass's template: "
+                        "its real screens are built",
+                    )
+        return grew
+
+    real_first()
 
     flows = list(si.structure.flows)
 
@@ -281,13 +346,15 @@ def plan_release(
     blocked: list[str] = []
 
     def feature_in_release(fid: str) -> bool:
-        return any(fid in screens[i].feature_ids for i in release)
+        return any(fid in own(screens[i]) for i in release)
 
     # --- 2a. every user-evidenced must gets a screen -----------------------------------------------------------------
     for fid, f in sorted(feats.items()):
         if fid in user_deferred or not _user_must(f):
             continue
-        if feature_in_release(fid) or not any(fid in p.feature_ids for p in screens.values()):
+        if feature_in_release(fid) or not any(
+            fid in own(p) and p.id not in covered for p in screens.values()
+        ):
             continue
         cands = [
             fl for fl in flows if fid in {inventory.feature_alias.get(x, x) for x in fl.features}
@@ -300,7 +367,10 @@ def plan_release(
                     f"{fid} is a user-evidenced must with no screen in Phase 1: its journey {fl.id}",
                 )
         if not feature_in_release(fid):
-            mine = sorted((p for p in screens.values() if fid in p.feature_ids), key=lambda p: p.id)
+            mine = sorted(
+                (p for p in screens.values() if fid in own(p) and p.id not in covered),
+                key=lambda p: p.id,
+            )
             if mine:
                 pull(
                     mine[0],
@@ -358,6 +428,8 @@ def plan_release(
                 ):
                     changed = True
                     break
+        if real_first():
+            changed = True
 
     # --- 3. screens code added follow their module ---------------------------------------------------------------------
     modules_with_release = {screens[i].module for i in release}
@@ -372,18 +444,18 @@ def plan_release(
     # --- feature facts: dependencies, journeys, criticality ----------------------------------------------------------------
     # a feature needs the features whose Phase 1 screens produce an entity it shows (one producer is enough: the others
     # are alternatives, not needs)
-    in_release_features = {f for i in release for f in screens[i].feature_ids}
+    in_release_features = {f for i in release for f in own(screens[i])}
     prod_features: dict[str, set[str]] = defaultdict(set)
     for e, ps in producers.items():
         for p in ps:
             if p.id in release:
-                prod_features[e] |= set(p.feature_ids)
+                prod_features[e] |= set(own(p))
     deps: dict[str, set[str]] = {f: set() for f in feats}
     for p in screens.values():
         for e, u in p.entity_uses:
             if u != "view":
                 continue
-            for f in p.feature_ids:
+            for f in own(p):
                 if f not in feats or f in prod_features.get(e, set()):
                     continue
                 deps[f].update(
@@ -441,10 +513,17 @@ def plan_release(
                     continue
                 for f in p.feature_ids:
                     fcount[f] += 1
+            placeholder_only = {
+                f
+                for f in fcount
+                if all(p.origin == "template" for p in app_release(app) if f in p.feature_ids)
+            }
             order = sorted(
                 (f for f in fcount if f not in unresolved),
                 key=lambda f: (
                     on_journey.get(f, 0),
+                    0 if f in placeholder_only else 1,  # real screens before placeholders
+                    1 if f in feats and feats[f].user_evidenced else 0,
                     peer_rank(feats[f].name, research_view) if f in feats else 0,
                     -fcount[f],
                     f,
@@ -535,7 +614,7 @@ def plan_release(
     # --- feature decisions --------------------------------------------------------------------------------------------------
     feature_screens: dict[str, list[ScreenProposal]] = defaultdict(list)
     for p in screens.values():
-        for f in p.feature_ids:
+        for f in own(p):  # a borrowed screen covers nothing (SPC-08)
             feature_screens[f].append(p)
     consented_set = set(consented)
     decisions: dict[str, FeatureDecision] = {}
@@ -634,9 +713,31 @@ def plan_release(
             deferred_screens[p.id] = "capacity"
         elif only_deferred(p):
             deferred_screens[p.id] = "user"
+        elif p.id in covered:
+            deferred_screens[p.id] = "template"
         else:
             deferred_screens[p.id] = "first_release"
 
+    # --- the journeys that lose steps (PCK-11): what each lost and why ---------------------------------------------------------
+    cuts: list[JourneyCut] = []
+    for fl in sorted(flows, key=lambda x: x.id):
+        scr = flow_screens(fl)
+        missing = tuple(p.id for p in scr if p.id not in release)
+        if scr and not missing:
+            continue
+        cuts.append(
+            JourneyCut(
+                flow_id=fl.id,
+                name=fl.name,
+                role=flow_role(fl) or "",
+                total=len(scr),
+                kept=len(scr) - len(missing),
+                missing=missing,
+                reasons=tuple(sorted({deferred_screens[m] for m in missing})),
+            )
+        )
+
+    consented_set_all = set(consented)
     per_app: dict[str, AppCount] = {}
     for app in apps:
         n = len(app_release(app))
@@ -694,4 +795,10 @@ def plan_release(
         cap=cap,
         everything_in_one_release=everything_in_one_release,
         inventory=inventory,
+        journey_cuts=cuts,
+        consented_over_cap=sorted(
+            a
+            for a, c in per_app.items()
+            if c.over_cap and (everything_in_one_release or f"over_cap:{a}" in consented_set_all)
+        ),
     )
