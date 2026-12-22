@@ -116,6 +116,9 @@ class Feature(Frozen):
     )
     quote_ids: tuple[str, ...] = ()
     priority_trust: Trust = Trust()  # default unless the user ranked it
+    priority_from: str | None = (
+        None  # the fact whose words (a scope.priority aspect) set the priority
+    )
     deferred_by_user: bool = (
         False  # a user-evidenced ``later`` (never relabelled, doc 15 SPC-IN-21)
     )

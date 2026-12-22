@@ -190,6 +190,7 @@ def apply_priorities(
         updated = f.model_copy(
             update={
                 "priority": priority,
+                "priority_from": fid,
                 "user_evidenced": evidenced,
                 "quote_ids": quotes,
                 "deferred_by_user": deferred,
