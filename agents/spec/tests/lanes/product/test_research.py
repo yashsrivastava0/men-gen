@@ -322,15 +322,20 @@ def test_every_call_reads_past_its_first_pack_within_its_research_share(env):
     make = module_input_factory(ctx, e)
     batches = module_batches(ctx, e)
     reads = []
+    counted = []
     for b in batches:
         inp = make(b.module_id)(b.items)
         text = "\n".join(inp.research)
+        lines = text.splitlines()
         assert len(text) <= share  # never more than the call's existing research share
-        assert text.splitlines()[-1].startswith("LEFT OUT ")  # what did not fit is counted, not cut
+        # what did not fit is counted, not cut: the count, when a call has one, is its last line
+        assert not any(ln.startswith("LEFT OUT ") for ln in lines[:-1])
+        counted.append(lines[-1].startswith("LEFT OUT "))
         assert all(
             ln.endswith("}") for ln in text.splitlines() if ln.startswith("ITEMS: ")
         )  # whole lines
         reads.append(inp)
+    assert any(counted)  # freight's research is larger than one call's share
     # the last module's own facts reach its call: the best items that name its Brief ids are there (RES-03)
     last = batches[-1]
     brief_ids = {last.module_id, *[f.id for f in module_view_of(e, last.module_id).features]}
