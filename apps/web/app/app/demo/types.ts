@@ -35,6 +35,12 @@ export interface BriefRow {
   value: string;
   /** We decided this for the person; they can change it before approving. */
   assumed?: boolean;
+  /**
+   * The question this row reflects. When the person answered it themselves, the row shows their
+   * answer in plain words; when "You decide" answered it, the row keeps `value` and is marked
+   * "We assumed".
+   */
+  from?: string;
 }
 
 export interface BriefSection {
@@ -52,6 +58,10 @@ export interface ResearchEvent {
   text: string;
   /** Plain description of the kind of source, never a link in the demo. */
   source?: string;
+  /** For the "plan" event: the checks research will make, one short phrase each. */
+  items?: string[];
+  /** For a "confirm" event: the two answers offered (default "Yes, include it" / "Leave it out"). */
+  choices?: string[];
 }
 
 export interface PlanScreen {

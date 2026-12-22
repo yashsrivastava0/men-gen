@@ -1,0 +1,503 @@
+{
+  "id": "yoga-studio",
+  "title": "Yoga studio",
+  "idea": "Let members book yoga classes and buy class passes",
+  "keywords": [
+    "yoga",
+    "studio",
+    "class",
+    "pilates",
+    "fitness",
+    "gym",
+    "member",
+    "membership",
+    "pass",
+    "timetable",
+    "instructor",
+    "teacher",
+    "workout",
+    "book a class",
+    "book class",
+    "class pass"
+  ],
+  "heroScreen": "schedule",
+  "preview": {
+    "appName": "Still Water Yoga",
+    "accent": "#3d5a80",
+    "onAccent": "#ffffff",
+    "screens": [
+      {
+        "id": "schedule",
+        "name": "Classes",
+        "blocks": [
+          {
+            "kind": "appbar",
+            "title": "Classes",
+            "subtitle": "Still Water Yoga · Today",
+            "trailing": "avatar"
+          },
+          { "kind": "chips", "items": ["Today", "Tomorrow", "Fri", "Sat"], "active": 0 },
+          {
+            "kind": "hero",
+            "eyebrow": "Next class",
+            "title": "Slow flow at 6:30 pm",
+            "body": "Maya · Studio 2 · 4 spots left",
+            "art": "yoga"
+          },
+          { "kind": "section", "title": "This evening", "action": "See week" },
+          {
+            "kind": "item",
+            "title": "Slow flow",
+            "meta": "6:30 pm · 60 min · Maya",
+            "badge": "4 left",
+            "art": "class"
+          },
+          {
+            "kind": "item",
+            "title": "Power vinyasa",
+            "meta": "7:45 pm · 45 min · Leo",
+            "badge": "Waitlist",
+            "art": "class"
+          },
+          {
+            "kind": "item",
+            "title": "Yin and breath",
+            "meta": "8:45 pm · 50 min · Ana",
+            "badge": "9 left",
+            "art": "yoga"
+          },
+          { "kind": "button", "label": "Book slow flow", "trailing": "1 class" },
+          {
+            "kind": "tabs",
+            "items": [
+              { "label": "Classes", "icon": "calendar" },
+              { "label": "Passes", "icon": "receipt" },
+              { "label": "Booked", "icon": "check" },
+              { "label": "Me", "icon": "user" }
+            ],
+            "active": 0
+          }
+        ]
+      },
+      {
+        "id": "passes",
+        "name": "Passes",
+        "blocks": [
+          { "kind": "appbar", "title": "Your passes", "subtitle": "Still Water Yoga", "trailing": "avatar" },
+          {
+            "kind": "stat",
+            "items": [
+              { "label": "Classes left", "value": "7" },
+              { "label": "Valid until", "value": "31 Mar" }
+            ]
+          },
+          { "kind": "progress", "label": "10-class pass used", "value": 0.3 },
+          { "kind": "section", "title": "Buy a pass" },
+          {
+            "kind": "item",
+            "title": "Drop-in class",
+            "meta": "One class, any day",
+            "price": "$18",
+            "art": "pass"
+          },
+          {
+            "kind": "item",
+            "title": "10-class pass",
+            "meta": "Valid for 3 months",
+            "price": "$150",
+            "badge": "Popular",
+            "art": "pass"
+          },
+          {
+            "kind": "item",
+            "title": "Monthly unlimited",
+            "meta": "Renews each month",
+            "price": "$120",
+            "art": "pass"
+          },
+          { "kind": "button", "label": "Buy 10-class pass", "trailing": "$150" },
+          {
+            "kind": "tabs",
+            "items": [
+              { "label": "Classes", "icon": "calendar" },
+              { "label": "Passes", "icon": "receipt" },
+              { "label": "Booked", "icon": "check" },
+              { "label": "Me", "icon": "user" }
+            ],
+            "active": 1
+          }
+        ]
+      },
+      {
+        "id": "booked",
+        "name": "Booked",
+        "blocks": [
+          {
+            "kind": "appbar",
+            "title": "You're booked",
+            "subtitle": "Slow flow · Today 6:30 pm",
+            "trailing": "bell"
+          },
+          { "kind": "notice", "text": "See you in Studio 2. We'll remind you 2 hours before.", "tone": "ok" },
+          {
+            "kind": "item",
+            "title": "Slow flow",
+            "meta": "Studio 2 · with Maya",
+            "badge": "60 min",
+            "art": "yoga"
+          },
+          { "kind": "row", "label": "Pass used", "value": "10-class pass" },
+          { "kind": "row", "label": "Classes left", "value": "6" },
+          { "kind": "row", "label": "Free to cancel until", "value": "4:30 pm", "strong": true },
+          { "kind": "button", "label": "Add to my calendar", "tone": "secondary" },
+          { "kind": "button", "label": "Cancel booking", "tone": "secondary" },
+          {
+            "kind": "tabs",
+            "items": [
+              { "label": "Classes", "icon": "calendar" },
+              { "label": "Passes", "icon": "receipt" },
+              { "label": "Booked", "icon": "check" },
+              { "label": "Me", "icon": "user" }
+            ],
+            "active": 2
+          }
+        ]
+      },
+      {
+        "id": "teacher",
+        "name": "Teacher",
+        "blocks": [
+          {
+            "kind": "appbar",
+            "title": "Slow flow",
+            "subtitle": "Teacher · tonight 6:30 pm",
+            "trailing": "bell"
+          },
+          {
+            "kind": "stat",
+            "items": [{ "label": "Booked", "value": "12" }, { "label": "Waitlist", "value": "3" }]
+          },
+          { "kind": "section", "title": "Check in", "action": "Everyone" },
+          { "kind": "item", "title": "Priya S.", "meta": "10-class pass", "badge": "Here", "art": "person" },
+          { "kind": "item", "title": "Tom K.", "meta": "Drop-in", "badge": "Here", "art": "person" },
+          {
+            "kind": "item",
+            "title": "Aiko M.",
+            "meta": "Monthly unlimited",
+            "badge": "Not yet",
+            "art": "person"
+          },
+          { "kind": "button", "label": "Start class" }
+        ]
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "who",
+      "group": "Who uses it",
+      "kind": "choose_one",
+      "reveal": 3,
+      "screen": "schedule",
+      "prompt": "Who will use the app?",
+      "why": "It decides which screens we plan: members only, or teacher screens too.",
+      "options": [
+        { "id": "members", "label": "Members only" },
+        {
+          "id": "members-teachers",
+          "label": "Members and teachers",
+          "hint": "Adds a check-in screen for teachers",
+          "recommended": true
+        },
+        { "id": "everyone", "label": "Members, teachers and the front desk" }
+      ]
+    },
+    {
+      "id": "join",
+      "group": "Who uses it",
+      "kind": "choose_one",
+      "reveal": 4,
+      "screen": "schedule",
+      "prompt": "How do members sign in?",
+      "why": "A one-time code is the easiest; a password also needs a reset screen.",
+      "options": [
+        { "id": "code", "label": "Email with a one-time code", "recommended": true },
+        { "id": "phone", "label": "Phone number and a text code" },
+        { "id": "social", "label": "Google or Apple sign-in" }
+      ]
+    },
+    {
+      "id": "booking",
+      "group": "Booking classes",
+      "kind": "pick_many",
+      "reveal": 7,
+      "screen": "schedule",
+      "prompt": "What can members do with classes?",
+      "why": "Each choice becomes one or more screens in the plan.",
+      "options": [
+        { "id": "book", "label": "Book a class", "recommended": true },
+        { "id": "waitlist", "label": "Join a waitlist when it's full", "recommended": true },
+        { "id": "cancel", "label": "Cancel up to 2 hours before" },
+        { "id": "friend", "label": "Bring a friend" },
+        { "id": "rate", "label": "Rate the class" }
+      ]
+    },
+    {
+      "id": "reminders",
+      "group": "Booking classes",
+      "kind": "choose_one",
+      "reveal": 8,
+      "screen": "schedule",
+      "prompt": "How should we remind members of a class?",
+      "why": "Reminders cut no-shows; each kind needs a different service.",
+      "options": [
+        { "id": "push", "label": "A phone notification 2 hours before", "recommended": true },
+        { "id": "email", "label": "An email the day before" },
+        { "id": "none", "label": "No reminders" }
+      ]
+    },
+    {
+      "id": "passes",
+      "group": "Passes and paying",
+      "kind": "pick_many",
+      "reveal": 6,
+      "screen": "passes",
+      "prompt": "What can members buy in the app?",
+      "why": "It tells us which passes and prices the shop screen lists.",
+      "options": [
+        { "id": "drop-in", "label": "Drop-in classes", "recommended": true },
+        { "id": "packs", "label": "Class packs (5 or 10 classes)", "recommended": true },
+        { "id": "monthly", "label": "Monthly unlimited" },
+        { "id": "gift", "label": "Gift cards" }
+      ]
+    },
+    {
+      "id": "pay",
+      "group": "Passes and paying",
+      "kind": "choose_one",
+      "reveal": 9,
+      "screen": "passes",
+      "prompt": "How do members pay?",
+      "why": "It decides which payment service the plan names.",
+      "options": [
+        { "id": "card", "label": "Card in the app", "hint": "Phone wallets included", "recommended": true },
+        { "id": "desk", "label": "At the front desk" },
+        { "id": "both", "label": "Either, member's choice" }
+      ]
+    },
+    {
+      "id": "priority",
+      "group": "Last question",
+      "kind": "choose_one",
+      "reveal": 9,
+      "screen": "booked",
+      "prompt": "What matters most in the first version?",
+      "why": "When two good choices compete, the plan favours this one.",
+      "options": [
+        { "id": "easy", "label": "Booking a class in two taps", "recommended": true },
+        { "id": "full", "label": "Fuller classes (waitlists, reminders)" },
+        { "id": "sales", "label": "Selling more passes" }
+      ]
+    }
+  ],
+  "brief": [
+    {
+      "id": "idea",
+      "title": "The idea",
+      "rows": [
+        {
+          "label": "In one line",
+          "value": "Members see the timetable, book a spot in two taps and buy class passes in the app."
+        },
+        { "label": "For", "value": "One studio with 3 rooms and about 400 members", "assumed": true }
+      ]
+    },
+    {
+      "id": "people",
+      "title": "Who uses it",
+      "rows": [
+        { "label": "Users", "value": "Members, with a check-in screen for teachers", "from": "who" },
+        { "label": "Members", "value": "Sign in with an email code; no password", "from": "join" },
+        { "label": "Teachers", "value": "See who booked and check them in" },
+        { "label": "Studio owner", "value": "Edits the timetable, teachers and prices", "assumed": true }
+      ]
+    },
+    {
+      "id": "does",
+      "title": "What it does",
+      "rows": [
+        {
+          "label": "Members can",
+          "value": "Book a class and join a waitlist when it's full",
+          "from": "booking"
+        },
+        { "label": "Reminders", "value": "A phone notification 2 hours before class", "from": "reminders" },
+        {
+          "label": "Cancelling",
+          "value": "Free until 2 hours before; later uses up the class",
+          "assumed": true
+        },
+        { "label": "Passes", "value": "Drop-in classes and class packs", "from": "passes" },
+        { "label": "Paying", "value": "Card or phone wallet in the app", "from": "pay" }
+      ]
+    },
+    {
+      "id": "size",
+      "title": "Size and first version",
+      "rows": [
+        { "label": "App size", "value": "Small app: about 14 screens" },
+        { "label": "Matters most", "value": "Booking a class in two taps", "from": "priority" },
+        {
+          "label": "Not in the first version",
+          "value": "Video classes, a shop for mats and clothes, loyalty points"
+        },
+        { "label": "Language", "value": "English", "assumed": true }
+      ]
+    }
+  ],
+  "research": [
+    {
+      "at": 0,
+      "kind": "plan",
+      "text": "Planned 5 checks: booking rules, waitlists, cancelling, class passes, payments",
+      "items": ["Booking rules", "Waitlists", "Cancelling", "Class passes", "Payments"]
+    },
+    { "at": 900, "kind": "search", "text": "How do studio apps fill a spot when someone cancels?" },
+    {
+      "at": 2000,
+      "kind": "read",
+      "text": "Read a booking software guide for fitness studios",
+      "source": "Booking software guide"
+    },
+    {
+      "at": 3100,
+      "kind": "finding",
+      "text": "The first person on the waitlist gets the spot and a notification, with a set time to accept",
+      "source": "5 of 6 sources agree"
+    },
+    { "at": 4200, "kind": "search", "text": "What cancellation rules do yoga studios use?" },
+    {
+      "at": 5100,
+      "kind": "finding",
+      "text": "Most studios allow free cancelling 2 to 12 hours before class; later counts as attended",
+      "source": "4 of 6 sources agree"
+    },
+    {
+      "at": 6200,
+      "kind": "read",
+      "text": "Read two studio owners' forums about class packs and expiry",
+      "source": "Owner forums"
+    },
+    {
+      "at": 7200,
+      "kind": "finding",
+      "text": "Class packs usually expire after 3 to 6 months; monthly passes renew by themselves",
+      "source": "3 sources agree"
+    },
+    {
+      "at": 8200,
+      "kind": "finding",
+      "text": "Passes for classes in person are not digital goods, so card payments can be used instead of app store billing",
+      "source": "App store rules"
+    },
+    {
+      "at": 9200,
+      "kind": "confirm",
+      "text": "Late cancelling: please confirm whether cancelling late uses up the class",
+      "choices": ["Yes, it uses the class", "No, never charge"]
+    },
+    { "at": 10200, "kind": "done", "text": "Research note ready: 4 findings, 1 to confirm" }
+  ],
+  "plan": {
+    "summary": "A small app in 4 areas and 14 screens. Members book classes and buy passes; teachers check people in; the owner runs the timetable.",
+    "areas": [
+      {
+        "id": "classes",
+        "name": "Classes",
+        "who": "Members",
+        "screens": [
+          {
+            "id": "timetable",
+            "name": "Timetable",
+            "purpose": "Classes by day, spots left",
+            "preview": "schedule"
+          },
+          { "id": "class", "name": "Class details", "purpose": "Teacher, room, level and spots" },
+          {
+            "id": "booked",
+            "name": "Booked",
+            "purpose": "Confirmation, reminder, cancel",
+            "preview": "booked"
+          },
+          { "id": "waitlist", "name": "Waitlist", "purpose": "Your place and how you'll be told" }
+        ]
+      },
+      {
+        "id": "passes",
+        "name": "Passes",
+        "who": "Members",
+        "screens": [
+          {
+            "id": "wallet",
+            "name": "Your passes",
+            "purpose": "Classes left, buy a pass",
+            "preview": "passes"
+          },
+          { "id": "checkout", "name": "Pay", "purpose": "Card or phone wallet" },
+          { "id": "receipt", "name": "Receipt", "purpose": "Emailed and kept in the app" },
+          { "id": "history", "name": "History", "purpose": "Classes taken and passes bought" }
+        ]
+      },
+      {
+        "id": "teaching",
+        "name": "Teaching",
+        "who": "Teachers",
+        "screens": [
+          {
+            "id": "roster",
+            "name": "Tonight's class",
+            "purpose": "Who booked, check-in",
+            "preview": "teacher"
+          },
+          { "id": "week", "name": "My week", "purpose": "The classes I teach" }
+        ]
+      },
+      {
+        "id": "running",
+        "name": "Running the studio",
+        "who": "Owner",
+        "screens": [
+          { "id": "timetable-editor", "name": "Timetable editor", "purpose": "Classes, rooms and teachers" },
+          { "id": "prices", "name": "Passes and prices", "purpose": "What members can buy" },
+          { "id": "members", "name": "Members", "purpose": "Find a member and their pass" },
+          { "id": "today", "name": "Today", "purpose": "Bookings and takings so far" }
+        ]
+      }
+    ],
+    "journeys": [
+      {
+        "name": "Book a class",
+        "steps": ["Timetable", "Class details", "Book", "Booked", "Reminder", "Check in"]
+      },
+      { "name": "Buy a pass", "steps": ["Your passes", "Choose a pass", "Pay", "Receipt"] },
+      {
+        "name": "From waitlist to a spot",
+        "steps": ["Class is full", "Join the waitlist", "A spot opens", "Accept"]
+      }
+    ],
+    "data": [
+      { "name": "Member", "fields": ["name", "email", "pass", "classes left"] },
+      { "name": "Class", "fields": ["name", "teacher", "room", "time", "spots"] },
+      { "name": "Booking", "fields": ["member", "class", "status", "booked at"] },
+      { "name": "Pass", "fields": ["kind", "price", "classes", "valid until"] },
+      { "name": "Payment", "fields": ["member", "amount", "method", "receipt email"] }
+    ],
+    "buildOrder": [
+      "Members, classes and bookings",
+      "Timetable and booking",
+      "Passes and paying",
+      "Teacher check-in",
+      "Owner tools"
+    ]
+  }
+}
