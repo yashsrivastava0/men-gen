@@ -8,11 +8,17 @@ legs. It never calls a model and never touches the turn: ``engine/structure_draf
 Two merge modes. ``replace``: the group was drafted from scratch (a first draft or a regeneration): unpinned screens of
 the group that the model did not return are removed. ``patch``: the call fixed or extended what exists (a repair or an
 expansion pass): whatever it did not return stays.
+
+Where a record came from is its first provenance entry: ``structure:draft`` (``DRAFT_REF``) when a model wrote it,
+``structure:floor`` (``FLOOR_REF``) when the call failed and the deterministic floor wrote it instead (CMP-01). The floor
+is a template, not the plan: a record that carries the mark is drafted again by the next run (its module's digest is not
+stored) and "Approve all" leaves it for the person. A later model draft of the record replaces the mark; nothing else in
+its provenance changes.
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import Any
@@ -40,6 +46,8 @@ from mde_compass.engine.structure_wire import (
 )
 
 DRAFT_REF = "structure:draft"
+FLOOR_REF = "structure:floor"  # written by the floor because the call failed (CMP-01); Spec reads this exact string
+_ORIGIN_REFS = frozenset({DRAFT_REF, FLOOR_REF})
 SEED_KINDS: frozenset[str] = frozenset({"screen", "flow", "entity"})
 _USES = ("view", "create", "edit")
 MIN_SEED_WORD_SHARE = 0.6  # a seed must share this part of a record's name to be its evidence
@@ -50,18 +58,51 @@ def is_pinned(record: Any) -> bool:
     return bool(record.decision == "accepted" or record.tier == "Locked")
 
 
+def is_floor(record: Any) -> bool:
+    """Written by the deterministic floor because its call failed: a template, not the plan."""
+    return any(p.ref == FLOOR_REF for p in record.provenance)
+
+
+def unsettled_floor(record: Any) -> bool:
+    """A floor record that the person has neither accepted nor backed with their own words: it is drafted again, and
+    "Approve all" leaves it. A pinned one is the person's now; its mark stays as the record of where it came from."""
+    return is_floor(record) and not is_pinned(record)
+
+
+def floor_held_modules(brief: Brief) -> list[str]:
+    """Modules holding an unsettled floor screen or entity: their call failed, so their digest is not stored and the
+    next run drafts them again. (A module record itself is written by the outline, whose digest is handled apart.)"""
+    held = {s.module for s in brief.screens if unsettled_floor(s)}
+    held |= {e.module for e in brief.entities if unsettled_floor(e)}
+    return [m.id for m in brief.modules if m.id in held]
+
+
 def fold(text: str) -> str:
     return " ".join(fact_words(text))
 
 
-def draft_meta(now: datetime) -> dict[str, Any]:
-    """What a record the model drafted carries: Default tier, assumed, one non-evidence provenance entry."""
+def draft_meta(now: datetime, *, floor: bool = False) -> dict[str, Any]:
+    """What a record the model drafted carries: Default tier, assumed, one non-evidence provenance entry. A record the
+    floor wrote carries ``FLOOR_REF`` in that entry instead."""
     return {
         "tier": "Default",
         "status": "assumed",
         "confidence": 0.5,
-        "provenance": [Provenance(type="model_knowledge", ref=DRAFT_REF, date=now)],
+        "provenance": [
+            Provenance(type="model_knowledge", ref=FLOOR_REF if floor else DRAFT_REF, date=now)
+        ],
     }
+
+
+def redrafted(provenance: Sequence[Provenance], now: datetime, *, floor: bool) -> list[Provenance]:
+    """The provenance of an existing record a call rewrote. When the origin does not change it is kept exactly (as it
+    always was); a floor answer marks a model's record, and a model's answer replaces the mark of a floor record. The
+    other entries (who looked at it, the person's evidence) stay in their order."""
+    if floor == any(p.ref == FLOOR_REF for p in provenance):
+        return list(provenance)
+    rest = [p for p in provenance if p.ref not in _ORIGIN_REFS]
+    ref = FLOOR_REF if floor else DRAFT_REF
+    return [Provenance(type="model_knowledge", ref=ref, date=now), *rest]
 
 
 def _ids(values: Iterable[str], valid: set[str], by_name: Mapping[str, str]) -> list[str]:
@@ -132,10 +173,13 @@ def _tombstone_screens(work: Brief, gone: set[str]) -> None:
 # ------------------------------------------------------------------------------------------------- outline
 
 
-def merge_outline(work: Brief, out: OutlineOutput, now: datetime) -> tuple[Plan, dict[str, str]]:
+def merge_outline(
+    work: Brief, out: OutlineOutput, now: datetime, *, floor: bool = False
+) -> tuple[Plan, dict[str, str]]:
     """Resolve the outline to module, entity and journey records. Modules and entities are matched to existing ones by
     id first, then by name, so a regeneration keeps ids; pinned ones stay as they are; the rest of the old ones are
-    removed (their ids tombstoned). Returns the journeys to assemble and the map from the call's refs to real ids."""
+    removed (their ids tombstoned). ``floor``: the outline call failed and this is its floor, so what it writes carries
+    ``FLOOR_REF``. Returns the journeys to assemble and the map from the call's refs to real ids."""
     look = Lookups.of(work)
     refmap: dict[str, str] = {}
     targets: dict[str, int] = {}
@@ -160,9 +204,12 @@ def merge_outline(work: Brief, out: OutlineOutput, now: datetime) -> tuple[Plan,
         if existing is not None and is_pinned(existing):
             rec = existing
         elif existing is not None:
+            fields["provenance"] = redrafted(existing.provenance, now, floor=floor)
             rec = existing.model_copy(update=fields)
         else:
-            rec = ModuleRecord(id=work.ids.allocate("MOD"), **fields, **draft_meta(now))
+            rec = ModuleRecord(
+                id=work.ids.allocate("MOD"), **fields, **draft_meta(now, floor=floor)
+            )
         used.add(rec.id)
         refmap[mo.ref] = rec.id
         refmap[rec.id] = rec.id
@@ -197,11 +244,15 @@ def merge_outline(work: Brief, out: OutlineOutput, now: datetime) -> tuple[Plan,
         if existing_e is not None and is_pinned(existing_e):
             erec = existing_e
         elif existing_e is not None:
+            fields_e["provenance"] = redrafted(existing_e.provenance, now, floor=floor)
             erec = existing_e.model_copy(update=fields_e)
         else:
             new_id = work.ids.allocate("ENT")
             erec = EntityRecord(
-                id=new_id, key=slug_key(eo.name, "entity"), **fields_e, **draft_meta(now)
+                id=new_id,
+                key=slug_key(eo.name, "entity"),
+                **fields_e,
+                **draft_meta(now, floor=floor),
             )
         used_e.add(erec.id)
         refmap[eo.ref] = erec.id
@@ -304,8 +355,10 @@ def merge_modules(
     *,
     patch: bool,
     now: datetime,
+    floor: bool = False,
 ) -> ModuleMerge:
-    """Resolve one module call's output. ``group`` is the module ids it was asked about."""
+    """Resolve one module call's output. ``group`` is the module ids it was asked about. ``floor``: the call failed and
+    this is its floor, so the screens and entities it writes carry ``FLOOR_REF``; a model's answer removes the mark."""
     look = Lookups.of(work)
     patterns = load_structure_patterns().patterns
     result = ModuleMerge()
@@ -339,10 +392,13 @@ def merge_modules(
             returned.add(existing.id)
             continue
         if existing is not None:
+            fields["provenance"] = redrafted(existing.provenance, now, floor=floor)
             rec = existing.model_copy(update=fields)
             updated[rec.id] = rec
         else:
-            rec = ScreenRecord(id=work.ids.allocate("SCR"), **fields, **draft_meta(now))
+            rec = ScreenRecord(
+                id=work.ids.allocate("SCR"), **fields, **draft_meta(now, floor=floor)
+            )
             added.append(rec)
         refmap[so.ref] = rec.id
         returned.add(rec.id)
@@ -412,8 +468,14 @@ def merge_modules(
             continue
         draft = drafts.get(e.id)
         if draft is None and e.id not in fields_by_entity and e.id not in access_by_entity:
+            if not (patch or floor) and e.module in group_set and is_floor(e):
+                # a model drafted this module and kept its entity as it was: the mark goes (else it would be asked for
+                # again on every run)
+                work.entities[i] = e.model_copy(
+                    update={"provenance": redrafted(e.provenance, now, floor=False)}
+                )
             continue
-        update: dict[str, Any] = {}
+        update: dict[str, Any] = {"provenance": redrafted(e.provenance, now, floor=floor)}
         if draft is not None:
             update["key"] = draft.key.strip() or e.key
             update["states"] = [s.strip() for s in draft.states if s.strip()]
@@ -448,12 +510,16 @@ def assemble_flows(
     now: datetime,
     *,
     keep_unplanned: bool,
+    floor_journeys: Collection[str] = (),
 ) -> list[str]:
     """Build the flows from the journeys: each leg is a fresh segment when one was written, else the run of steps the
     flow already had for it. A journey with fewer than two usable steps is dropped. Flows the plan does not name are
-    removed unless ``keep_unplanned`` (a regeneration of one module leaves the other flows alone). Returns notes."""
+    removed unless ``keep_unplanned`` (a regeneration of one module leaves the other flows alone). A flow carries
+    ``FLOOR_REF`` when its journey or a part of it came from a floor (``floor_journeys``: journey refs) or a step lands
+    on a floor screen; otherwise a rebuilt flow loses the mark. Returns notes."""
     look = Lookups.of(work)
     screen_module = {s.id: s.module for s in work.screens}
+    floor_screens = {s.id for s in work.screens if is_floor(s)}
     serves = {s.id: s.serves for s in work.screens}
     old_by_id = {f.id: f for f in work.flows}
     notes: list[str] = []
@@ -495,10 +561,12 @@ def assemble_flows(
             "acceptance": acceptance,
             "alternates": alternates,
         }
+        floor = j.ref in floor_journeys or any(st.screen in floor_screens for st in steps)
         if old is not None:
+            fields["provenance"] = redrafted(old.provenance, now, floor=floor)
             rec = old.model_copy(update=fields)
         else:
-            rec = FlowRecord(id=work.ids.allocate("FLW"), **fields, **draft_meta(now))
+            rec = FlowRecord(id=work.ids.allocate("FLW"), **fields, **draft_meta(now, floor=floor))
         used.add(rec.id)
         j.flow_id = (
             rec.id

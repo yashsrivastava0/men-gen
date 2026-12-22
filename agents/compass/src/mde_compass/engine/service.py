@@ -2719,7 +2719,9 @@ class Service(FlowHooks):
         pending_asms = [
             a for a in turn.brief.assumptions if a.decision not in ("accepted", "rejected")
         ]
-        # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked
+        # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked.
+        # What a failed draft left (CMP-01) is not accepted: the person checks it, accepts it by hand or redrafts it.
+        undrafted = actions_mod.undrafted_modules(turn.brief)
         structure_ops = actions_mod.accept_all_ops(
             turn.brief, actions_mod.not_evidence(turn.turn_id)
         )
@@ -2745,6 +2747,12 @@ class Service(FlowHooks):
                     "assumptions_all_accepted",
                     self._t(turn, "notice.assumptions_all_accepted", count=len(pending_asms)),
                 )
+        if undrafted:
+            turn.notice(
+                "structure_not_drafted",
+                self._t(turn, "notice.structure_not_drafted", count=len(undrafted)),
+                warn=True,
+            )
 
         cur_hash = brief_hash(turn.brief)
         cur_version = turn.rec.version + (1 if cur_hash != turn.rec.hash else 0)

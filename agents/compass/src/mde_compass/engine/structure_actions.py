@@ -5,7 +5,8 @@ inverse, so undo restores everything, a removal's cascade included):
 
 * ``accept``: sets the real ``decision`` field to ``accepted``. The op carries a provenance entry that is NOT evidence, so
   an accepted record is confirmed but stays ``Default`` (a bulk accept can never create ``Locked``; only the person's
-  own typed words do). Accepting a module accepts what is in it.
+  own typed words do). Accepting a module accepts what is in it. The bulk accept of "Approve all" leaves what a failed
+  draft wrote (``structure_merge.FLOOR_REF``) for the person.
 * ``add``: a new record, id allocated by the patch engine; the person's own words are evidence (Locked-eligible).
 * ``remove``: the record and what depends on it: a module takes its screens and the flow steps that pointed at them
   (a flow left with fewer than two steps goes too) and gives its entities to a module that still uses them (or goes with
@@ -25,6 +26,7 @@ from mde_compass.domain.brief import Brief
 from mde_compass.domain.changes import PatchOp
 from mde_compass.domain.common import Provenance
 from mde_compass.domain.structure import STRUCTURE_SECTIONS
+from mde_compass.engine.structure_merge import unsettled_floor
 
 SECTION_ROOTS = tuple(STRUCTURE_SECTIONS)
 
@@ -82,11 +84,36 @@ def accept_ops(brief: Brief, section: str, ident: str, prov: Sequence[Provenance
     return ops
 
 
+def undrafted_modules(brief: Brief) -> list[str]:
+    """Modules whose draft failed (CMP-01): the module record, or a screen, entity or flow inside it, was written by the
+    floor and nobody has accepted it or backed it with their own words. "Approve all" leaves them for the person."""
+    out: list[str] = []
+    for m in brief.modules:
+        inside = records_in_module(brief, m.id)
+        records = [m] + [find(brief, sec, i) for sec, ids in inside.items() for i in ids]
+        if any(unsettled_floor(r) for r in records):
+            out.append(m.id)
+    return out
+
+
 def accept_all_ops(brief: Brief, prov: Sequence[Provenance]) -> list[PatchOp]:
-    """Everything in the structure that is still proposed (what Approve All adds to its change set)."""
+    """Everything in the structure that is still proposed (what Approve All adds to its change set), except what a failed
+    draft left (CMP-01): a module holding floor records and everything in it, a flow that runs through such a module,
+    and any other floor record nobody accepted. An accepted module is pinned and never drafted again, so these stay
+    ``proposed``; the person can still accept them by hand."""
+    skip: set[str] = set()
+    for mid in undrafted_modules(brief):
+        inside = records_in_module(brief, mid)
+        skip.add(mid)
+        for ids in inside.values():
+            skip.update(ids)
+        screens = set(inside["screens"])
+        skip.update(f.id for f in brief.flows if any(st.screen in screens for st in f.steps))
     ops: list[PatchOp] = []
     for sec in SECTION_ROOTS:
         for rec in _records(brief, sec):
+            if rec.id in skip or unsettled_floor(rec):
+                continue
             if rec.decision != "accepted":
                 ops.append(_set(f"{sec}.{rec.id}.decision", "accepted", prov))
     return ops
