@@ -4,6 +4,8 @@ Spec turns an approved Compass Brief plus Research into one static folder of fil
 
 Money: hard cap USD 5.00, tripwire 4.50, set in the launch environment. Nothing is Proven until its gate passes.
 
+**2026-12-23:** the context repairs on branch `feat/spec-improve` (API contract, Research intake, real screens first, pack delivery) are described in [improvements-2026-12-23](improvements-2026-12-23.md), with before and after numbers.
+
 Fresh session on another machine: start with [HANDOFF](HANDOFF.md) (state, corrections, pending list, how to run, lessons).
 
 ## Live results so far

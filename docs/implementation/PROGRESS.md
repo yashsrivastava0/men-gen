@@ -308,3 +308,16 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Integration and end-to-end on the private Postgres: 763 of 763 passed. Lint, format, layers (11 kept) and docs check pass
 - [ ] Type check: only the 11 changed files were checked; the 5 errors there are on older lines. The whole-repo state (486 errors on 2026-11-11) was not measured again
 - [ ] `credits.py` has no cross-process lock on Windows (D-203)
+
+## Spec agent context repairs (owner request 2026-12-23, overnight; branch `feat/spec-improve`; safe-point tag `pre/spec-improve-20261223-0220`; decisions D-225 to D-230; page `docs/spec-agent/improvements-2026-12-23.md`)
+
+- [x] Plan and baseline re-measured on fresh offline packs (e6f6d85)
+- [x] B: Research reaches Spec: typed data, partial runs, every pack within the share, gap objects, `evidence_basis`, providers per fact, brand words to the design call (1107f86, ffd4329, 4682d2e, 86fc182, 000b86f; merged 195d71a)
+- [x] A: API contract: lists, bodies from final entities, who writes a field, standard operations, callbacks, route ids, duplicate routes, rule units (d413797, c3f19fd, 5528678, 3671455, aef4984; merged 6af0f17)
+- [x] D: pack delivery: personas and journeys, reading lists, claimed equals real, platform versions, `build/` kept in git, deny and ask, one chosen direction, small theme (a3284d1 .. b1f0f1d; merged e27554c)
+- [x] C: template origin and the person's priorities in the intake, real screens first, shared screens in every app, G1.5 banners, waiting screens and cut journeys, consent, everything in one release (2a180c5 .. 160d66a; merged 410e483)
+- [x] Fixes found only on the merged branch: fixture marker (908515c), priority parity difference recorded (9379a62), auth matrix back to its size (b8542e7), research paging test (6c09e2b), one-file form decided on the one file (8840ee0)
+- [x] Re-check on the four packs, `spec check` 0 blockers, ruff, format, layers (11 kept), docs check, pyright (no new errors)
+- [x] Final combined offline suite on 8840ee0 (spec-core, compass-intake, Spec, Verify, Bench, edge, evals/spec, intake parity, security): 2,345 passed, 0 failed, 2 skipped, 39 xfailed (one strict xfail fewer: GAP-BG-1 is closed). The Bench server on this branch ran an offline freight run through G1.5 and G2 to an approved pack
+- [ ] Not done here: a live run (owner or lead, rule 13); SPC-04, SPC-05, SPC-09, SPC-13, SCL-03, the rest listed on the page; merging into `main` (owner)
+
