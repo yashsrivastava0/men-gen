@@ -23,11 +23,31 @@ test("the typed idea survives sign-in and leads to the new workspace", async ({ 
     .getByRole("button", { name: /Build my app/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/sign-in\?next=%2Fapp%2Fp%2Fnew|\/sign-in\?next=\/app\/p\/new/);
+  // signed out: the sign-in opens over the homepage (the /sign-in page is for direct visits)
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Your idea is saved")).toBeVisible();
+  await expect(dialog.getByText("A booking app for my bike repair shop")).toBeVisible();
+  await dialog.getByRole("button", { name: "Continue with Google" }).click();
+  // the project's own address (never /app/p/new), with the typed idea in the workspace
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
+  await expect(page.getByText("A booking app for my bike repair shop").first()).toBeVisible();
+});
+
+test("a direct visit to /sign-in with a saved idea shows it", async ({ page }) => {
+  await page.goto("/?tod=day&still=1");
+  await page.getByLabel("Describe your app").first().fill("A booking app for my bike repair shop");
+  // the idea is saved in this browser once the saved state has loaded
+  await expect
+    .poll(() => page.evaluate(() => localStorage.getItem("mobigen-ui") ?? ""))
+    .toContain("bike repair shop");
+  await page.goto("/sign-in?next=/app/p/new&still=1");
+  await expect(page.getByRole("heading", { level: 1, name: "Sign in to build your app" })).toBeVisible();
   await expect(page.getByText("Your idea is saved")).toBeVisible();
   await expect(page.getByText("A booking app for my bike repair shop")).toBeVisible();
   await page.getByRole("button", { name: "Continue with Google" }).click();
-  await expect(page).toHaveURL(/\/app\/p\/new$/);
+  // /app/p/new replaces itself with the project's own address straight away
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
+  await expect(page.getByText("A booking app for my bike repair shop").first()).toBeVisible();
 });
 
 test("email sign-in names the person on the projects page", async ({ page }) => {

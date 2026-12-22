@@ -43,7 +43,9 @@ const SIDE =
 const C = {
   grid: {
     base: "grid h-full w-full px-4 pt-[80px] pb-4 sm:px-6 sm:pt-[96px] sm:pb-6 [@media(max-height:760px)]:pt-[78px] [@media(max-height:760px)]:pb-3",
-    hero: "grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,640px)_auto_auto] content-center",
+    // the phone row never grows past what a width-limited phone can use, so a tall narrow window
+    // centres the whole stack instead of opening a gap under the headline
+    hero: "grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,min(640px,calc(138vw_-_96px)))_auto_auto] content-center",
     compose: cn(
       "grid-cols-[minmax(0,1fr)] grid-rows-[auto_auto_minmax(0,1fr)_auto_auto] content-stretch",
       "md:grid-rows-[1fr_auto_auto_auto_auto_1fr] md:justify-center md:gap-x-[clamp(32px,6vw,88px)]",
@@ -87,11 +89,12 @@ const C = {
     hero: "col-start-1 row-start-4 w-[min(760px,100%)] justify-self-center",
     compose: cn("col-start-1 row-start-4 w-full justify-self-stretch md:max-w-[640px]", SIDE.content),
   },
+  // the note sits over the flowers, so it is never bare text: a slim strip of strong glass
   note: {
-    base: "on-sky text-center text-[14px] leading-[1.45] font-[560] [text-shadow:var(--on-sky-shadow),var(--on-sky-shadow)]! sm:text-[15px]",
+    base: "relative z-10 grid",
     hero: "col-start-1 row-start-5 mt-3 justify-self-center sm:mt-4 [@media(max-height:760px)]:mt-2",
     compose: cn(
-      "col-start-1 row-start-5 mt-3 justify-self-center md:mt-4 md:justify-self-start md:text-left",
+      "col-start-1 row-start-5 mt-3 justify-self-center md:mt-4 md:justify-self-start",
       SIDE.content,
     ),
   },
@@ -210,7 +213,7 @@ export function Hero({
                     animate={{ opacity: 1, y: 0, transition: { delay: 0.25, duration: 0.4 } }}
                     exit={{ opacity: 0, transition: { duration: 0.15 } }}
                     aria-live="polite"
-                    className="glass glass-thin hidden w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-[600] whitespace-nowrap text-[var(--glass-text)] md:inline-flex"
+                    className="glass glass-thin hidden w-fit shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-[600] whitespace-nowrap text-[var(--glass-text)] md:inline-flex"
                   >
                     <span className="h-1.5 w-1.5 rounded-full bg-[var(--glass-text)]/45" aria-hidden="true" />
                     Example preview{sketch ? ` · ${sketch.title}` : ""}
@@ -235,7 +238,7 @@ export function Hero({
               tall={composing}
               describedBy="hero-note"
               textareaRef={textareaRef}
-              className="glass-strong w-full"
+              className="glass-sheet w-full"
               onFocus={() => trimmed && onComposingChange(true)}
               onBlur={() => !trimmed && onComposingChange(false)}
               onEscape={() => onComposingChange(false)}
@@ -247,10 +250,11 @@ export function Hero({
             </PromptBox>
           </motion.div>
 
+          {/* no filter on this wrapper: a filter on a parent would cut the strip's backdrop blur */}
           <motion.div
             layout="position"
-            {...enter({ y: 8, filter: "blur(8px)" }, 0.7)}
-            animate={{ y: 0, filter: "blur(0px)" }}
+            {...enter({ y: 10 }, 0.7)}
+            animate={{ y: 0 }}
             className={pick(C.note, composing)}
           >
             <AnimatePresence mode="wait" initial={false}>
@@ -261,9 +265,10 @@ export function Hero({
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -4 }}
                 transition={{ duration: 0.25 }}
+                className="glass glass-sheet glass-thin rounded-[18px] px-3.5 py-1.5 text-center text-[13px] leading-[1.45] font-[560] tracking-[-0.005em] text-balance text-[var(--glass-text)] sm:px-4 sm:text-[15px]"
               >
                 {composing
-                  ? "Mobigen asks a few questions, then writes a plan you approve."
+                  ? "A few questions next, then a plan you approve."
                   : "You approve the plan before anything is built."}
               </motion.p>
             </AnimatePresence>

@@ -16,7 +16,13 @@ test("typed idea survives sign-in", async ({ page }) => {
     .getByRole("button", { name: /Build my app/ })
     .first()
     .click();
-  await expect(page).toHaveURL(/\/sign-in/);
+  // the sign-in opens over the homepage, with the idea in it
+  const dialog = page.getByRole("dialog", { name: "Sign in to build your app" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Let members book yoga classes")).toBeVisible();
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/\?/);
+  await dialog.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
   await expect(page.getByText("Let members book yoga classes").first()).toBeVisible();
 });
 

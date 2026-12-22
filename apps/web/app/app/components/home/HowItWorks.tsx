@@ -1,5 +1,5 @@
-import { Check, Sparkles } from "lucide-react";
-import { AnimatePresence, motion, useInView } from "motion/react";
+import { Check, Smartphone } from "lucide-react";
+import { motion, useInView } from "motion/react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { HOME_SCENARIO } from "~/demo";
 import { cn } from "~/lib/cn";
@@ -50,13 +50,10 @@ const STEPS: readonly Step[] = [
   },
 ];
 
-/** Where the step card sits beside the sticky phone, per step (fraction of the phone's height). */
-const CARD_TOP: Record<StepId, string> = { describe: "40%", answer: "60%", approve: "30%", build: "50%" };
-
 const SIDE =
   PREVIEW_SIDE === "right"
-    ? { text: "lg:col-start-1", phone: "lg:col-start-2", card: "right-[80%]", from: 16 }
-    : { text: "lg:col-start-2", phone: "lg:col-start-1", card: "left-[80%]", from: -16 };
+    ? { text: "lg:col-start-1", phone: "lg:col-start-2", panel: "lg:ml-auto lg:mr-0" }
+    : { text: "lg:col-start-2", phone: "lg:col-start-1", panel: "lg:mr-auto lg:ml-0" };
 
 /** Phone size in the sticky column: as tall as the window allows, never more than 640 px. */
 const PHONE_H = "min(72svh, 640px)";
@@ -72,22 +69,20 @@ export function HowItWorks() {
           id="how-title"
           eyebrow="How it works"
           title="From an idea to an approved plan."
-          lead="Four steps. You stay in charge at every one, and nothing is built until you say yes."
+          lead="Four steps from a sentence to a plan the builder can follow. You stay in charge at every one."
         />
         <div className="mt-14 grid grid-cols-1 gap-x-16 lg:mt-4 lg:grid-cols-2">
-          <ol
-            className={cn(
-              "row-start-1 flex flex-col gap-6 md:grid md:grid-cols-2 md:gap-5 lg:flex lg:gap-0 lg:pb-[18svh]",
-              SIDE.text,
-            )}
-          >
+          <ol className={cn("row-start-1 flex flex-col gap-6 lg:gap-0 lg:pb-[18svh]", SIDE.text)}>
             {STEPS.map((s, i) => (
               <StepItem key={s.id} step={s} index={i} active={active === i} onActive={() => setActive(i)} />
             ))}
           </ol>
           <div className={cn("row-start-1 hidden lg:block", SIDE.phone)}>
             <div className="sticky top-0 flex h-svh items-center justify-center">
-              <div className="relative" style={{ height: PHONE_H, width: `calc(${PHONE_H} * 9 / 19.4)` }}>
+              <div
+                className="relative [filter:drop-shadow(0_24px_40px_rgb(10_25_50/0.26))]"
+                style={{ height: PHONE_H, width: `calc(${PHONE_H} * 9 / 19.4)` }}
+              >
                 <CrossfadePhone
                   contentKey={step?.screen ?? "none"}
                   model={HOME_SCENARIO.preview}
@@ -96,27 +91,6 @@ export function HowItWorks() {
                   label={`Example app preview, step ${active + 1}: ${step?.title ?? ""}`}
                   className="h-full w-full"
                 />
-                <AnimatePresence mode="wait" initial={false}>
-                  {step && (
-                    <motion.div
-                      key={step.id}
-                      initial={{ opacity: 0, x: SIDE.from, scale: 0.97 }}
-                      animate={{ opacity: 1, x: 0, scale: 1 }}
-                      exit={{ opacity: 0, x: SIDE.from / 2, transition: { duration: 0.18 } }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 240,
-                        damping: 28,
-                        opacity: { duration: 0.35 },
-                      }}
-                      className={cn("absolute z-10 w-[min(290px,26vw)]", SIDE.card)}
-                      style={{ top: CARD_TOP[step.id] }}
-                      aria-hidden="true"
-                    >
-                      <StepCard id={step.id} />
-                    </motion.div>
-                  )}
-                </AnimatePresence>
               </div>
             </div>
           </div>
@@ -145,34 +119,46 @@ function StepItem({
   }, [inView, onActive]);
 
   return (
-    <li ref={ref} className="lg:flex lg:min-h-[76svh] lg:items-center">
+    <li ref={ref} className="lg:flex lg:min-h-[78svh] lg:items-center">
       <motion.div
         {...revealRise()}
+        // at 1024 px and up the panel leans towards the phone, so the pair reads as one picture
         className={cn(
-          "glass glass-strong mx-auto w-full max-w-[460px] rounded-[24px] p-6 transition-opacity duration-500 sm:p-8 md:flex md:h-full md:max-w-none md:flex-col lg:mx-0 lg:block lg:h-auto lg:max-w-[460px]",
-          !active && "lg:opacity-60",
+          "glass glass-sheet mx-auto w-full max-w-[560px] rounded-[var(--radius-glass)] p-6 sm:p-8 lg:max-w-[460px]",
+          SIDE.panel,
         )}
       >
-        <div className="flex items-center gap-3 text-[13px] font-[620] text-[var(--ink-soft)]">
-          <span
-            className={cn(
-              "grid h-8 w-8 place-items-center rounded-full border text-[14px] font-[700] tabular transition-colors duration-500",
-              active
-                ? "border-transparent bg-[var(--glass-text)] text-[var(--poster-horizon)]"
-                : "border-[var(--hairline)] bg-[var(--field)] text-[var(--glass-text)]",
-            )}
-          >
-            {index + 1}
-          </span>
-          Step {index + 1} of {STEPS.length}
-        </div>
-        <h3 className="mt-4 text-[26px] leading-[1.1] font-[680] tracking-[-0.03em] sm:text-[30px]">
-          {step.title}
-        </h3>
-        <p className="mt-3 text-[16.5px] leading-[1.55] font-[460] text-[var(--ink-soft)]">{step.body}</p>
-        {/* under 1024 px there is no sticky phone: the step's picture sits in the panel */}
-        <div className="mt-5 md:mt-auto md:pt-5 lg:hidden" aria-hidden="true">
-          <StepCard id={step.id} bare />
+        {/* the step out of focus dims its words, never the glass (a faded panel reads as grey) */}
+        <div
+          className={cn(
+            "transition-opacity duration-500 ease-[var(--ease-soft)]",
+            !active && "lg:opacity-45",
+          )}
+        >
+          <div className="flex items-start gap-3">
+            <span
+              className={cn(
+                "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[14px] font-[700] tabular transition-colors duration-500",
+                active
+                  ? "border-transparent bg-[var(--glass-text)] text-[var(--poster-horizon)]"
+                  : "border-[var(--hairline)] bg-[var(--field)] text-[var(--glass-text)]",
+              )}
+              aria-hidden="true"
+            >
+              {index + 1}
+            </span>
+            <h3 className="text-[22px] leading-[32px] font-[680] tracking-[-0.025em] text-balance sm:text-[28px] sm:tracking-[-0.03em]">
+              <span className="sr-only">Step {index + 1}: </span>
+              {step.title}
+            </h3>
+          </div>
+          <p className="mt-3 text-[15px] leading-[1.55] font-[460] text-pretty text-[var(--ink-soft)] sm:text-[17px]">
+            {step.body}
+          </p>
+          {/* what the person sees at this step (example data) */}
+          <div className="mt-6" aria-hidden="true">
+            <StepCard id={step.id} />
+          </div>
         </div>
       </motion.div>
     </li>
@@ -180,11 +166,12 @@ function StepItem({
 }
 
 /** The small picture of each step: what the person sees at that moment (example data). */
-function StepCard({ id, bare = false }: { id: StepId; bare?: boolean }) {
-  const shell = bare
-    ? "rounded-[18px] border border-[var(--hairline)] bg-[var(--field)] p-4"
-    : "glass glass-strong rounded-[20px] p-4";
-  return <div className={shell}>{CARDS[id]()}</div>;
+function StepCard({ id }: { id: StepId }) {
+  return (
+    <div className="rounded-[var(--radius-card)] border border-[var(--hairline)] bg-[var(--field)] p-4">
+      {CARDS[id]()}
+    </div>
+  );
 }
 
 const question =
@@ -195,24 +182,24 @@ const planSummary = HOME_SCENARIO.plan.summary.split(". ")[0]?.replace(/\.$/, ""
 const CARDS: Record<StepId, () => ReactNode> = {
   describe: () => (
     <>
-      <p className="text-[12px] font-[650] tracking-[0.01em] text-[var(--ink-faint)]">You type</p>
-      <p className="mt-1.5 text-[15.5px] leading-[1.4] font-[560]">“{HOME_SCENARIO.idea}”</p>
-      <p className="mt-3 flex items-center gap-1.5 text-[12.5px] font-[560] text-[var(--ink-soft)]">
-        <Sparkles className="h-3.5 w-3.5" strokeWidth={2} />A first sketch appears on the phone
+      <p className="text-[13px] font-[600] text-[var(--ink-soft)]">You type</p>
+      <p className="mt-1.5 text-[15px] leading-[1.4] font-[560]">“{HOME_SCENARIO.idea}”</p>
+      <p className="mt-3 flex items-center gap-1.5 text-[13px] font-[560] text-[var(--ink-soft)]">
+        <Smartphone className="h-3.5 w-3.5" strokeWidth={2} />A first sketch appears on the phone
       </p>
     </>
   ),
   answer: () =>
     question ? (
       <>
-        <p className="text-[12px] font-[650] tracking-[0.01em] text-[var(--ink-faint)]">{question.group}</p>
-        <p className="mt-1 text-[15.5px] leading-[1.35] font-[640]">{question.prompt}</p>
+        <p className="text-[13px] font-[600] text-[var(--ink-soft)]">{question.group}</p>
+        <p className="mt-1 text-[15px] leading-[1.35] font-[640]">{question.prompt}</p>
         <ul className="mt-3 flex flex-col gap-1.5">
           {question.options.map((o) => (
             <li
               key={o.id}
               className={cn(
-                "flex items-center gap-2 rounded-[12px] border px-3 py-2 text-[13.5px] font-[540]",
+                "flex items-center gap-2 rounded-[12px] border px-3 py-2 text-[13px] font-[540]",
                 o.recommended
                   ? "border-[var(--glass-text)]/25 bg-[var(--glass-text)]/[0.07]"
                   : "border-[var(--hairline)]",
@@ -230,11 +217,11 @@ const CARDS: Record<StepId, () => ReactNode> = {
               </span>
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
               {o.recommended && (
-                <span className="text-[11px] font-[650] text-[var(--ink-faint)]">Suggested</span>
+                <span className="text-[12px] font-[600] text-[var(--ink-soft)]">Suggested</span>
               )}
             </li>
           ))}
-          <li className="rounded-[12px] border border-dashed border-[var(--hairline)] px-3 py-2 text-[13.5px] font-[540] text-[var(--ink-soft)]">
+          <li className="rounded-[12px] border border-dashed border-[var(--hairline)] px-3 py-2 text-[13px] font-[540] text-[var(--ink-soft)]">
             You decide
           </li>
         </ul>
@@ -242,8 +229,8 @@ const CARDS: Record<StepId, () => ReactNode> = {
     ) : null,
   approve: () => (
     <>
-      <p className="text-[12px] font-[650] tracking-[0.01em] text-[var(--ink-faint)]">The plan · version 1</p>
-      <p className="mt-1 text-[15.5px] leading-[1.35] font-[640]">{planSummary}</p>
+      <p className="text-[13px] font-[600] text-[var(--ink-soft)]">The plan · version 1</p>
+      <p className="mt-1 text-[15px] leading-[1.35] font-[640]">{planSummary}</p>
       <ul className="mt-3 flex flex-col gap-1 text-[13px]">
         {HOME_SCENARIO.plan.areas.slice(0, 4).map((a) => (
           <li
@@ -272,7 +259,7 @@ const CARDS: Record<StepId, () => ReactNode> = {
           <p className="text-[13px] text-[var(--ink-soft)]">Sent to the builder, as approved</p>
         </div>
       </div>
-      <ol className="mt-3 flex flex-col gap-1 text-[12.5px] text-[var(--ink-soft)]">
+      <ol className="mt-3 flex flex-col gap-1 text-[13px] text-[var(--ink-soft)]">
         {HOME_SCENARIO.plan.buildOrder.slice(0, 3).map((b, i) => (
           <li key={b} className="flex gap-2">
             <span className="tabular w-4 text-right font-[650]">{i + 1}</span>

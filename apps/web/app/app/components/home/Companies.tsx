@@ -36,7 +36,7 @@ export function Companies() {
     >
       <motion.div
         {...revealRise()}
-        className="glass glass-strong mx-auto grid max-w-[1120px] gap-10 rounded-[30px] p-7 sm:p-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:p-14"
+        className="glass glass-sheet mx-auto grid max-w-[1120px] gap-10 rounded-[30px] p-7 sm:p-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:p-14"
       >
         <div>
           <p className="w-fit rounded-full border border-[var(--hairline)] bg-[var(--field)] px-3.5 py-1.5 text-[13px] font-[600]">
@@ -48,7 +48,7 @@ export function Companies() {
           >
             Careful by design.
           </h2>
-          <p className="mt-5 max-w-[30rem] text-[17px] leading-[1.55] text-[var(--ink-soft)]">
+          <p className="mt-5 max-w-[30rem] text-[17px] leading-[1.55] text-pretty text-[var(--ink-soft)]">
             Mobigen is made for work where a wrong app is expensive. It asks, writes things down in plain
             words, and waits for a person to say yes before anything moves forward.
           </p>
@@ -59,8 +59,10 @@ export function Companies() {
               <span className="grid h-11 w-11 place-items-center rounded-[14px] border border-[var(--hairline)] bg-[var(--field)]">
                 <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
               </span>
-              <h3 className="mt-4 text-[18px] leading-[1.25] font-[660] tracking-[-0.015em]">{title}</h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-[var(--ink-soft)]">{body}</p>
+              <h3 className="mt-4 text-[17px] leading-[1.3] font-[660] tracking-[-0.015em] text-balance">
+                {title}
+              </h3>
+              <p className="mt-2 text-[15px] leading-[1.55] text-pretty text-[var(--ink-soft)]">{body}</p>
             </li>
           ))}
         </ul>

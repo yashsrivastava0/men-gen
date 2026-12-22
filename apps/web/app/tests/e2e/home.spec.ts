@@ -91,13 +91,46 @@ test("'Build my app' with an empty box starts from the example idea", async ({ p
   await expect(page).toHaveURL(/\/\?tod=day/);
 });
 
-test("sending the idea signed out goes to sign-in and keeps the idea", async ({ page }) => {
+test("sending the idea signed out opens sign-in over the homepage and keeps the idea", async ({ page }) => {
   await page.goto(HOME);
   await field(page).fill("Let members book yoga classes");
   await page.getByRole("button", { name: /Build my app/ }).click();
-  await expect(page).toHaveURL(/\/sign-in\?next=(%2F|\/)app(%2F|\/)p(%2F|\/)new/);
+  const dialog = page.getByRole("dialog", { name: "Sign in to build your app" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByText("Your idea is saved")).toBeVisible();
+  await expect(dialog.getByText("Let members book yoga classes")).toBeVisible();
+  await expect(page).not.toHaveURL(/sign-in/);
   const saved = await page.evaluate(() => localStorage.getItem("mobigen-ui") ?? "");
   expect(saved).toContain("Let members book yoga classes");
+
+  // closing it keeps the idea in the box
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(field(page)).toHaveValue("Let members book yoga classes");
+});
+
+test("signing in from the dialog goes on to the new workspace", async ({ page }) => {
+  await page.goto(HOME);
+  await field(page).fill("Let members book yoga classes");
+  await page.getByRole("button", { name: /Build my app/ }).click();
+  const dialog = page.getByRole("dialog", { name: "Sign in to build your app" });
+  await dialog.getByLabel("Email").fill("asha.rao@example.com");
+  await dialog.getByRole("button", { name: "Continue", exact: true }).click();
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
+  await expect(dialog).toBeHidden();
+  await expect(page.getByText("Let members book yoga classes").first()).toBeVisible();
+});
+
+test("sending the idea signed in goes straight to the workspace", async ({ page }) => {
+  await page.goto("/sign-in?tod=day&still=1");
+  await page.getByRole("button", { name: "Continue with Google" }).click();
+  await expect(page).toHaveURL(/\/app$/);
+  await page.goto(HOME);
+  await field(page).fill("Let members book yoga classes");
+  await page.getByRole("button", { name: /Build my app/ }).click();
+  await expect(page).toHaveURL(/\/app\/p\/(?!new\b)[\w-]+/);
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByText("Let members book yoga classes").first()).toBeVisible();
 });
 
 test("the menu's section links scroll to their sections", async ({ page }) => {
