@@ -2,7 +2,7 @@
 
 **Job:** leaf utilities shared by every package. No dependency on other `mde_*` packages, no business logic.
 
-**Public interface:** `settings` (pydantic-settings base; `load_settings()` honours `MDE_ENV_FILE`, `SecretStr` for the API key), `logging` (structlog JSON + secret redaction), `ids` (prefixed ULIDs: `ses_`, `evt_`, `call_`), `clock` (`Clock`, `SystemClock`, `FakeClock`), `errors` (`BudgetExceeded`, `StructuredOutputError`, `LiveCallForbidden`, ...), `hashing` (canonical-JSON sha256), `filelock` (portable: msvcrt on Windows, fcntl elsewhere; used by the budget ledger), `CancellationToken`, money helpers (integer micro-dollars, `Decimal`), `paths` (`main_repo_root`, `anchor_to_main_repo`: a relative shared-data path means "in the MAIN repository", never the cwd; `git_executable`: git from PATH only), `redact`.
+**Public interface:** `settings` (pydantic-settings base; `load_settings()` honours `MDE_ENV_FILE`, `SecretStr` for the API key), `logging` (structlog JSON + secret redaction), `ids` (prefixed ULIDs: `ses_`, `evt_`, `call_`), `clock` (`Clock`, `SystemClock`, `FakeClock`), `errors` (`BudgetExceeded`, `StructuredOutputError`, `LiveCallForbidden`, ...), `hashing` (canonical-JSON sha256), `filelock` (portable: msvcrt on Windows, fcntl elsewhere; used by the budget ledger, the Spec run store and the Research file store), `CancellationToken`, money helpers (integer micro-dollars, `Decimal`), `paths` (`main_repo_root`, `anchor_to_main_repo`: a relative shared-data path means "in the MAIN repository", never the cwd; `git_executable`: git from PATH only), `redact`.
 
 **Test:** `uv run pytest packages/core`
 

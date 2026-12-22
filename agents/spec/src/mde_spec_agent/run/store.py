@@ -41,10 +41,12 @@ class Joined:
 
 
 def _atomic_write(path: Path, text: str) -> None:
+    """The bytes on disk are the text's own: no newline translation, or Windows would write CRLF and every pack file
+    would miss the hash MANIFEST.json holds for it."""
     path.parent.mkdir(parents=True, exist_ok=True)
     fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=".w-", suffix=".tmp")
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="") as fh:
             fh.write(text)
             fh.flush()
             os.fsync(fh.fileno())
@@ -171,7 +173,7 @@ class RunStore:
                 seq=seq, type=type_, at=self._now(), run_id=run_id, step=step, data=data or {}
             )  # type: ignore[arg-type]
             path.parent.mkdir(parents=True, exist_ok=True)
-            with path.open("a", encoding="utf-8") as fh:
+            with path.open("a", encoding="utf-8", newline="") as fh:
                 fh.write(ev.model_dump_json() + "\n")
                 fh.flush()
                 os.fsync(fh.fileno())

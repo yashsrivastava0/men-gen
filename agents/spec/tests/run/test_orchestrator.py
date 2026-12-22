@@ -144,6 +144,17 @@ def test_crash_recovery_marks_running_runs_partial(tmp_path):
     assert store.get_run(a.run_id)["status"] == "partial"
 
 
+def test_the_store_writes_the_text_it_was_given_byte_for_byte(tmp_path):
+    """MANIFEST.json hashes the text, so a translated newline (Windows writes CRLF) breaks the pack."""
+    store = RunStore(tmp_path)
+    rid = store.create_run("p", "h", {}).run_id
+    text = "# A\nनमस्ते\r\nlast\n"
+    store.write_text(rid, "pack/x.md", text)
+    store.append_event(rid, "run.started")
+    assert (store.run_dir(rid) / "pack" / "x.md").read_bytes() == text.encode("utf-8")
+    assert b"\r" not in (store.run_dir(rid) / "events.jsonl").read_bytes()
+
+
 def test_concurrency_is_computed_from_the_profile_and_adapts():
     ps = load_profiles()
     w = ps.weakest()

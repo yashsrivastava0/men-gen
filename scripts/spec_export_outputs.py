@@ -324,7 +324,7 @@ def _display(path: Path, root: Path) -> str:
     try:
         return path.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
-        return str(path)
+        return path.as_posix()
 
 
 def build_readme(summary: dict[str, Any], *, dest: Path, root: Path, parts: set[str]) -> str:
@@ -533,7 +533,7 @@ def export_run(
     if skipped and not allow_skip:
         if _is_export(dest):
             dest.mkdir(parents=True, exist_ok=True)
-            (dest / NOTES_FILE).write_text(build_notes(skipped, refused=True), encoding="utf-8")
+            (dest / NOTES_FILE).write_bytes(build_notes(skipped, refused=True).encode("utf-8"))
         result.refused = True
         return result
     for skip in skipped:
@@ -573,7 +573,7 @@ def export_run(
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         for rel, text in generated.items():
-            (stage / rel).write_text(text, encoding="utf-8")
+            (stage / rel).write_bytes(text.encode("utf-8"))  # the scanned bytes, on every platform
         if dest.exists():
             shutil.rmtree(dest)
         stage.rename(dest)
@@ -634,7 +634,7 @@ def refresh_index(outputs_dir: Path) -> Path:
             + ".",
         ]
     path = outputs_dir / INDEX_FILE
-    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    path.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     return path
 
 

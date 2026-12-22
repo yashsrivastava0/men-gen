@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from mde_core.errors import Conflict, NotFound
+from mde_core.filelock import FileLock, LockTimeout
 from mde_research_agent.domain.events import Event
 from mde_research_agent.store.ports import ACTIVE_STATUSES, Decision, RunActive, RunRow
 
@@ -51,7 +52,7 @@ class FileStore:
         self.root = Path(root)
         self.runs_dir = self.root / "runs"
         self.runs_dir.mkdir(parents=True, exist_ok=True)
-        self._lock_fh: Any = None
+        self._folder_lock: FileLock | None = None
         if lock:
             self._acquire()
         self._guard = asyncio.Lock()
@@ -64,18 +65,13 @@ class FileStore:
 
     # --- startup -----------------------------------------------------------------------------------------
     def _acquire(self) -> None:
-        path = self.root / ".store.lock"
-        fh = path.open("a+")
+        # one try: a busy folder is refused at once
+        lock = FileLock(self.root / ".store.lock", timeout=0)
         try:
-            import fcntl
-
-            fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except ImportError:  # pragma: no cover - Windows: no advisory lock available here
-            pass
-        except OSError as exc:
-            fh.close()
+            lock.acquire()
+        except LockTimeout as exc:
             raise StoreLocked("another Research process is already using this data folder") from exc
-        self._lock_fh = fh
+        self._folder_lock = lock
 
     def _load(self) -> None:
         for d in sorted(self.runs_dir.iterdir()):
@@ -315,7 +311,7 @@ class FileStore:
         return list(self._decisions[run_id])
 
     async def aclose(self) -> None:
-        if self._lock_fh is not None:
+        if self._folder_lock is not None:
             with contextlib.suppress(Exception):
-                self._lock_fh.close()
-            self._lock_fh = None
+                self._folder_lock.release()
+            self._folder_lock = None

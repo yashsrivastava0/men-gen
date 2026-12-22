@@ -26,7 +26,7 @@ from mde_core import (
 | `errors` | the shared hierarchy: `MdeError`; gateway errors (`GatewayError`, `BudgetExceeded`, `LedgerIntegrityError`, `UnknownModelPrice`, `ProviderError`, `CircuitOpen`, `StructuredOutputError`, `CassetteMissing`, `UntrustedWithTools`); `LiveCallForbidden`, `ConfigError`, `SecretLeakError`; `NotFound`, `Conflict`, `TenantViolation`, `InvalidTransition`, `GateError`, `HashMismatch`, `ValidationFailed`, `CallCancelled` |
 | `hashing` | canonical JSON (sorted keys, no whitespace) and sha256 |
 | `money` | integer micro-dollars and `Decimal` helpers; never float |
-| `filelock` | `FileLock`: `msvcrt.locking` on Windows, `fcntl.flock` elsewhere (D-004); used by the budget ledger |
+| `filelock` | `FileLock`: `msvcrt.locking` on Windows, `fcntl.flock` elsewhere (D-004); used by the budget ledger, the Spec run store and the Research file store (one process per data folder, on Windows too: D-203) |
 | `cancel` | `CancellationToken` (cooperative; `check()` raises `CallCancelled`), `NeverCancelled` |
 | `paths` | `main_repo_root`, `anchor_to_main_repo` (a relative shared-data path means "in the main repository", never the working directory), `git_executable` (git from `PATH` only) |
 | `testing` | importable multi-process test workers (`lock_counter_worker`): `--import-mode=importlib` test modules cannot be imported by spawned children (D-017) |
