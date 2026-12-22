@@ -1,0 +1,45 @@
+# How the reader marks Compass's structure records and feature priorities. Content lives here, not in code (hard rule 8).
+# Nothing here names a company, an app type or a language: the phrases are the words Compass's own failure template
+# writes (``agents/compass/src/mde_compass/catalog/structure_patterns.yaml``, block ``floor``), in every language it writes.
+
+# --- origin of a screen, entity or journey: user | model | template -----------------------------------------------------
+
+# Compass marks a record drafted by its failure template ("the floor", after a structure call failed) with a provenance
+# entry carrying this ref (prompt 13 fix 1; ``FLOOR_REF`` beside ``DRAFT_REF`` in Compass's ``engine/structure_merge.py``).
+# A later successful draft removes it. Any of these refs makes the record ``template``.
+template_refs: ["structure:floor"]
+
+# Older exports carry no mark. Their template records are recognised by the floor's own words, and only when the export
+# says some modules fell back (the structure source the reader computes: ``mixed`` or ``fallback``).
+heuristic_sources: [mixed, fallback]
+
+# The floor's screen purposes, one per feature pattern (``floor.purposes``). ``{feature}`` stands for the name of a feature
+# the screen serves: a model's "See where your order stands." is not a template unless "your order" is that feature.
+screen_purposes:
+  - "Browse and pick from {feature}."
+  - "See one item of {feature} in full."
+  - "Create or change an item of {feature}."
+  - "See where {feature} stands."
+  - "{feature} देखें और चुनें।"
+  - "{feature} की एक चीज़ पूरी देखें।"
+  - "{feature} की चीज़ बनाएँ या बदलें।"
+  - "देखें कि {feature} की स्थिति क्या है।"
+
+# The floor gives an entity these two fields and nothing else.
+entity_fields: [name, details]
+
+# The floor's acceptance line of a journey (``floor.acceptance``); ``{goal}`` stands for the journey's own goal.
+flow_acceptance:
+  - "{goal} works from the first step to the last."
+  - "{goal} पहले कदम से आख़िरी तक सही चलता है।"
+
+# --- feature priority from the person's own words ------------------------------------------------------------------------
+
+# Compass tags a fact with one of these aspects when the person said a feature is needed on day one or can wait; the
+# Brief's fact names the features in ``refs``. The value is the priority the feature gets (its scope stays ``in``).
+priority_aspects:
+  "scope.priority:must_have": must
+  "scope.priority:can_wait": later
+
+# A change the person made by hand to a feature's priority (a change set op on this field) always wins over a fact.
+priority_field: priority

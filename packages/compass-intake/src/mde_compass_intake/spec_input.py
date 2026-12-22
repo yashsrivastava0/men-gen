@@ -21,6 +21,9 @@ from typing import Literal
 from mde_compass_intake.models import Country, Failure, Frozen, Idea, InputBinding, Tier
 
 Reason = Literal["user", "capacity", "unknown"]
+# Who a structure record comes from: the person's own words (``user``), a model's draft (``model``), or Compass's failure
+# template after a drafting call failed (``template``, the "floor"; ``data/structure_marks.yaml`` says how it is recognised)
+Origin = Literal["user", "model", "template"]
 
 
 class Trust(Frozen):
@@ -176,6 +179,7 @@ class Screen(Frozen):
     entities: tuple[ScreenUse, ...] = ()
     pattern: str = ""
     phase: str = ""
+    origin: Origin = "model"
 
 
 class FlowStep(Frozen):
@@ -192,6 +196,7 @@ class Flow(Frozen):
     features: tuple[str, ...] = ()
     alternates: tuple[str, ...] = ()
     acceptance: tuple[str, ...] = ()
+    origin: Origin = "model"
 
 
 class EntityField(Frozen):
@@ -212,6 +217,7 @@ class Entity(Frozen):
     fields: tuple[EntityField, ...] = ()
     states: tuple[str, ...] = ()
     access: dict[str, str] = {}
+    origin: Origin = "model"
 
 
 class StructureIssue(Frozen):

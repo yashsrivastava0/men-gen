@@ -462,7 +462,7 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
     # ---- apps and modules
     for app_id in sorted(graph.apps):
         a = graph.apps[app_id]
-        scr = sorted(s.id for s in live.values() if s.app_id == app_id)
+        scr = sorted(s.id for s in live.values() if app_id in s.apps())
         files[f"apps/{app_id}/app.md"] = normalise_text(
             f"# {a.name}   surface: {a.surface}\nroles: {', '.join(a.role_ids)}\nrelease: {len(scr)} screens (cap {a.scope_cap or cfg.scope.scope_cap_per_app_phase})"
         )
@@ -516,7 +516,7 @@ def _assemble(graph: SpecGraph, opt: PackOptions, *, with_modules: bool) -> Pack
                 idx += [
                     f"    - {sid} {live[sid].name}: screens/{sid}.md"
                     for sid in sorted(graph.modules[mid].screen_ids)
-                    if sid in live and live[sid].app_id == app_id
+                    if sid in live and app_id in live[sid].apps()
                 ]
     files["INDEX.md"] = normalise_text("\n".join(idx))
     files["AGENTS.md"] = normalise_text(_agents_md(graph, cfg))
@@ -1092,7 +1092,6 @@ def _plan_tasks(
 ):
     b = cfg.budgets
     ent_shard: dict[str, str] = {e: p for p, es in shards.items() for e in es}
-    pilot_ids = {sid for v in pilots.values() for sid in v}
     why_of = _journey_reads(graph, live, journey_of, PERSONAS_FILE in files)
 
     def screen_shards(sid: str) -> set[str]:
@@ -1138,9 +1137,9 @@ def _plan_tasks(
             mod_screens = sorted(
                 sid
                 for sid in live
-                if live[sid].app_id == app_id
+                if app_id in live[sid].apps()  # a shared screen is built in every app that uses it
                 and live[sid].module_id == mid
-                and sid not in pilot_ids
+                and sid not in pilots.get(app_id, ())
             )
             mod_tokens = counter.count(files.get(f"modules/{mid}/module.md", ""))
             group: list[str] = []

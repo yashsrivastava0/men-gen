@@ -59,6 +59,7 @@ from mde_spec_agent.config import (
     load_spec_settings,
 )
 from mde_spec_agent.derive.choices import (
+    consents_in_force,
     everything_in_one_release,
     moves_in_force,
 )
@@ -874,7 +875,13 @@ class SpecService:
 
     def _rehydrate(self, ctx: RunContext, rec: dict[str, Any]) -> None:
         """After a restart the run is rebuilt from its files: the input, the research and the derivation are
-        deterministic, so what intake would have set is set again (the graph itself comes from graph.json)."""
+        deterministic, so what intake would have set is set again (the graph itself comes from graph.json). The banners
+        and flags intake stored are kept: the run record is written from the context when the run stops, so a resumed
+        run (after G1.5) would otherwise lose them."""
+        if not ctx.banners:
+            ctx.banners = list(rec.get("banners") or [])
+        if not ctx.flags:
+            ctx.flags = list(rec.get("flags") or [])
         if rec.get("synth"):
             ctx.facts = set(make_graph(rec["synth"]).meta.facts)
             return
@@ -890,6 +897,7 @@ class SpecService:
             ctx.research,
             ctx.config,
             everything_in_one_release=everything_in_one_release(rec),
+            consented=consents_in_force(rec),
             moves=moves_in_force(rec),
         )
         ctx.facts = set(ctx.derived.facts)

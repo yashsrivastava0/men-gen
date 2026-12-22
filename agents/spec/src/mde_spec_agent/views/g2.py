@@ -489,6 +489,8 @@ def _risks(
     plan = getattr(derived, "plan", None)
     if plan is not None and plan.needs_consent:
         out.append({"text": r["consent"], "severity": "info"})
+    elif plan is not None and plan.everything_in_one_release:
+        out.append({"text": r["everything"], "severity": "info"})
     if critic_vendor == "same" and verify:
         out.append({"text": r["same_critic"], "severity": "info"})
     return out

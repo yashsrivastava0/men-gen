@@ -414,6 +414,7 @@ def seed(
                 role_ids=sorted(r for r in kept_roles if a.id in role_apps.get(r, set())),
                 provenance=[Prov(kind="compass" if a.source_id else "assumed", ref=a.id)],
                 assumed=a.source_id is None or bool(a.note),
+                consent_id=f"consent:over_cap:{a.id}" if a.id in plan.consented_over_cap else None,
             ),
         )
 
@@ -1151,6 +1152,8 @@ class _ScreenBuilder:
             id=p.id,
             name=p.name,
             app_id=p.app,
+            # a shared screen reaches every app that uses it (SPC-07): each app has its sign-in, profile and settings
+            app_ids=sorted(set(p.shared_apps) & set(g.apps)) if len(set(p.shared_apps)) > 1 else [],
             module_id=p.module,
             screen_type=p.screen_type,
             surface=app.surface,

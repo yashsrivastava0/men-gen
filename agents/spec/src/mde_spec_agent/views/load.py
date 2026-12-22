@@ -14,7 +14,11 @@ from typing import Any
 
 from mde_compass_intake import intake as read_intake
 from mde_compass_intake import read_research
-from mde_spec_agent.derive.choices import everything_in_one_release, moves_in_force
+from mde_spec_agent.derive.choices import (
+    consents_in_force,
+    everything_in_one_release,
+    moves_in_force,
+)
 from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.run.store import NotFound, RunStore
 from mde_spec_core.graph import SpecGraph
@@ -99,6 +103,7 @@ def load_derived(rec: dict[str, Any]) -> tuple[Any, Any]:
             got.spec_input,
             research,
             everything_in_one_release=everything_in_one_release(rec),
+            consented=consents_in_force(rec),
             moves=moves_in_force(rec),
         ),
         research,
