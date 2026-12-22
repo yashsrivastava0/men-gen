@@ -165,6 +165,7 @@ function makeUniforms() {
     uZenith: vec(),
     uUpper: vec(),
     uHorizon: vec(),
+    uBand: vec(),
     uHaze: vec(),
     uGlow: vec(),
     uSunDir: vec(),
@@ -546,6 +547,7 @@ class Meadow implements MeadowScene {
     set("uZenith", p.zenith);
     set("uUpper", p.upper);
     set("uHorizon", p.horizon);
+    set("uBand", p.band);
     set("uHaze", p.haze);
     set("uGlow", p.glow);
     set("uSunColor", p.sun);

@@ -14,6 +14,8 @@ export interface Palette {
   zenith: RGB;
   upper: RGB;
   horizon: RGB;
+  /** A pale stop just above the horizon, between the horizon and the upper sky. */
+  band: RGB;
   haze: RGB;
   glow: RGB;
   // sun and moon
@@ -97,10 +99,11 @@ function fromSpec(spec: PaletteSpec): Palette {
 /** The four lights. Tuned against the hero layout: the sky behind the headline stays calm. */
 const SPECS: Record<Phase, PaletteSpec> = {
   dawn: {
-    zenith: "#3b66b2",
-    upper: "#93b6de",
-    horizon: "#ffd2b4",
-    haze: "#ffe6cf",
+    zenith: "#2f6cc0",
+    upper: "#8dbbe6",
+    band: "#f4efe8",
+    horizon: "#ffd5ba",
+    haze: "#ffe8d6",
     glow: "#ffbf8f",
     sun: "#ffd7a8",
     sunIntensity: 1.05,
@@ -113,8 +116,8 @@ const SPECS: Record<Phase, PaletteSpec> = {
     stars: 0,
     night: 0,
     cloudLit: "#fff0e0",
-    cloudShade: "#b9c2d8",
-    cloudBase: "#99a6c2",
+    cloudShade: "#b6c5dc",
+    cloudBase: "#97a9c6",
     cloudRim: "#ffd6aa",
     cloudOpacity: 1,
     cloudLightX: -0.82,
@@ -140,10 +143,11 @@ const SPECS: Record<Phase, PaletteSpec> = {
     exposure: 1,
   },
   day: {
-    zenith: "#0b4cc2",
-    upper: "#2b7ddf",
-    horizon: "#a6d2f2",
-    haze: "#dcedf9",
+    zenith: "#1f6fd6",
+    upper: "#2b7de0",
+    band: "#9fd0f3",
+    horizon: "#c4e5f8",
+    haze: "#dff1fb",
     glow: "#fff1d6",
     sun: "#fff4df",
     sunIntensity: 1,
@@ -183,10 +187,11 @@ const SPECS: Record<Phase, PaletteSpec> = {
     exposure: 1,
   },
   golden: {
-    zenith: "#2a62b6",
-    upper: "#98c0e2",
-    horizon: "#ffd18c",
-    haze: "#ffe6b2",
+    zenith: "#2468be",
+    upper: "#96c6ea",
+    band: "#fff1cf",
+    horizon: "#ffd28c",
+    haze: "#ffe7b4",
     glow: "#ffad57",
     sun: "#ffc163",
     sunIntensity: 1.25,
@@ -228,6 +233,7 @@ const SPECS: Record<Phase, PaletteSpec> = {
   night: {
     zenith: "#030816",
     upper: "#091431",
+    band: "#122150",
     horizon: "#1a2b5a",
     haze: "#22376c",
     glow: "#24396f",
@@ -282,6 +288,8 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** Mix two palettes; t = 0 gives a, t = 1 gives b. Every colour and number is mixed linearly. */
 export function blendPalettes(a: Palette, b: Palette, t: number): Palette {
   const k = Math.min(1, Math.max(0, t));
+  if (k === 0) return a;
+  if (k === 1) return b;
   const out: Record<string, unknown> = {};
   for (const key of Object.keys(a) as (keyof Palette)[]) {
     const va = a[key];
@@ -332,7 +340,7 @@ export class PaletteBlender {
   update(dt: number): boolean {
     if (this.t >= 1) return false;
     this.t = Math.min(1, this.t + dt / PHASE_BLEND_SECONDS);
-    this.current = blendPalettes(this.from, this.to, easeInOut(this.t));
+    this.current = this.t >= 1 ? this.to : blendPalettes(this.from, this.to, easeInOut(this.t));
     return true;
   }
 

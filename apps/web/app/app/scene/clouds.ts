@@ -13,7 +13,7 @@ import { range, seeded } from "./random";
 
 export const MAX_CLOUDS = 12;
 export const MAX_PUFFS = 512;
-export const MAX_PUFFS_PER_CLOUD = 44;
+export const MAX_PUFFS_PER_CLOUD = 56;
 /** Clouds wrap around within +-WRAP radians of straight ahead while they drift. */
 export const CLOUD_WRAP = (88 * Math.PI) / 180;
 
@@ -169,8 +169,8 @@ export function buildClouds(seed = 11): CloudData {
     const halfW = spec.width / spec.height / 2;
     const first = p;
     let extentX = 0;
-    const put = (x: number, y: number, r: number) => {
-      if (p - first >= count) return;
+    const put = (x: number, y: number, r: number, limit = count) => {
+      if (p - first >= limit || p >= MAX_PUFFS) return;
       puffs[p * 4] = x;
       puffs[p * 4 + 1] = y;
       puffs[p * 4 + 2] = r;
@@ -179,7 +179,7 @@ export function buildClouds(seed = 11): CloudData {
     };
     const top = (xn: number) => cloudProfile(xn, spec.towers);
     // wide puffs along the base, lower toward the ends
-    const nBase = Math.max(3, Math.round(count * 0.18));
+    const nBase = Math.max(3, Math.round(count * 0.18), Math.ceil(halfW / 0.3));
     const rBase = Math.min(halfW / (nBase * 0.78), 0.4);
     for (let i = 0; i < nBase; i++) {
       const t = i / (nBase - 1);
@@ -204,6 +204,23 @@ export function buildClouds(seed = 11): CloudData {
       if (tp < 0.12) continue;
       const r = Math.max(0.07, (0.25 - 0.07 * tp) * range(rand, 0.7, 1.2) * Math.min(1, tp * 2.5));
       put(xn * halfW * 0.98, Math.max(r * 0.5, tp - r * 0.95), r);
+    }
+    // fill any gap left inside the body (no holes through a cloud)
+    const covered = (x: number, y: number) => {
+      for (let k = first; k < p; k++) {
+        const dx = x - (puffs[k * 4] ?? 0);
+        const dy = y - (puffs[k * 4 + 1] ?? 0);
+        const r = puffs[k * 4 + 2] ?? 0;
+        if (dx * dx + dy * dy < r * r * 0.7) return true;
+      }
+      return false;
+    };
+    for (let gy = 0.12; gy < 0.95; gy += 0.14) {
+      for (let gx = -0.9; gx <= 0.9; gx += 0.12) {
+        const tp = top(gx);
+        if (gy > tp * 0.82 || covered(gx * halfW, gy)) continue;
+        put(gx * halfW, gy, Math.max(0.1, Math.min(0.26, tp * 0.4)), MAX_PUFFS_PER_CLOUD);
+      }
     }
     // small bumps on the outline (the cauliflower) until the cloud's puff budget is used
     let guard = 0;

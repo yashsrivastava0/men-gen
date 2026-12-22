@@ -131,7 +131,7 @@ export function buildForeground(count: number, seed = 3): { blades: PlantBuffers
   };
   for (let i = 0; i < nBlades; i++) {
     const side = i % 2 === 0 ? -1 : 1;
-    const across = side * range(rand, 0.5, 1.08);
+    const across = side * range(rand, 0.62, 1.12);
     blades.pos[i * 4] = across;
     blades.pos[i * 4 + 1] = range(rand, 1.15, 2.3);
     blades.pos[i * 4 + 2] = (side < 0 ? Math.PI : 0) + range(rand, -0.7, 0.7);
@@ -150,7 +150,7 @@ export function buildForeground(count: number, seed = 3): { blades: PlantBuffers
   const kinds = [2, 0, 3, 0, 1, 2, 4];
   for (let i = 0; i < nFlowers; i++) {
     const side = i % 2 === 0 ? 1 : -1;
-    flowers.pos[i * 4] = side * range(rand, 0.55, 0.95);
+    flowers.pos[i * 4] = side * range(rand, 0.68, 1.0);
     flowers.pos[i * 4 + 1] = range(rand, 1.5, 2.4);
     flowers.pos[i * 4 + 2] = (side < 0 ? Math.PI : 0) + range(rand, -0.5, 0.5);
     flowers.pos[i * 4 + 3] = rand();

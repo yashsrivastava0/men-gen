@@ -12,7 +12,12 @@ uniform float uCloudShadow;
 
 void plantFrame(vec4 ip, vec4 ishape, float windGain, out vec3 root, out float h, out vec2 bend, out float gust) {
   float depth = ip.y;
+#ifdef BOKEH
+  // near the lens: placed by screen position (no margin), so they always frame the corners
+  root = vec3(ip.x * depth * uWedge * 0.82, 0.0, -depth);
+#else
   root = vec3(ip.x * (depth * uWedge + uWedgeMargin), 0.0, -depth);
+#endif
   vec2 facing = vec2(cos(ip.z), sin(ip.z));
   float clump = 0.72 + 0.56 * smoothstep(-0.35, 0.35, gnoise(root.xz * 0.11 + 3.0));
   h = ishape.x * clump * (1.0 - 0.8 * smoothstep(uFieldFar * 0.6, uFieldFar, depth));

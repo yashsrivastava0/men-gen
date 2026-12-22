@@ -29,6 +29,7 @@ uniform float uDpr;
 uniform vec3 uZenith;
 uniform vec3 uUpper;
 uniform vec3 uHorizon;
+uniform vec3 uBand;
 uniform vec3 uHaze;
 uniform vec3 uGlow;
 uniform vec3 uSunDir;
@@ -70,15 +71,17 @@ float smin(float a, float b, float k) {
 
 vec3 skyGradient(vec3 dir, float el) {
   float e = max(el, 0.0);
-  vec3 c = mix(uHorizon, uUpper, pow(smoothstep(0.0, 0.26, e), 0.7));
-  c = mix(c, uZenith, smoothstep(0.08, 0.62, e));
+  // horizon -> a pale band -> upper -> zenith: warm horizons never blend into lilac across the sky
+  vec3 c = mix(uHorizon, uBand, smoothstep(0.0, 0.07, e));
+  c = mix(c, uUpper, smoothstep(0.03, 0.3, e));
+  c = mix(c, uZenith, smoothstep(0.1, 0.62, e));
   // the bright band right at the horizon
   c = mix(c, uHaze, exp(-e * 34.0) * 0.8);
   // warm glow on the sun's side of the horizon (dawn, golden hour)
   vec2 h = normalize(dir.xz + vec2(0.00001));
   vec2 s = normalize(uSunDir.xz + vec2(0.00001));
   float side = max(dot(h, s), 0.0);
-  c += uGlow * pow(side, 5.0) * exp(-e * 7.0) * 0.55;
+  c += uGlow * pow(side, 5.0) * exp(-e * 13.0) * 0.55;
   return c;
 }
 
@@ -266,7 +269,7 @@ void main() {
     col += uMoonColor * (exp(-angM * 26.0) * 0.07 + exp(-angM * 5.0) * 0.035) * uMoonIntensity;
     vec4 moon = moonDisc(dir);
     col = mix(col, moon.rgb, moon.a * uMoonIntensity);
-    float halo = exp(-angS * 16.0) * 0.55 + exp(-angS * 3.6) * 0.22 + exp(-angS * 1.1) * 0.05;
+    float halo = exp(-angS * 16.0) * 0.55 + exp(-angS * 3.6) * 0.18;
     col += uSunColor * halo * uSunIntensity;
     float sunSize = 0.0105;
     float disc = 1.0 - smoothstep(sunSize - uPxAngle, sunSize + uPxAngle, angS);
