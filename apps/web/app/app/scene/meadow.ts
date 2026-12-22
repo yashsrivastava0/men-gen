@@ -1,9 +1,781 @@
+import {
+  AdditiveBlending,
+  BufferGeometry,
+  DoubleSide,
+  Float32BufferAttribute,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Mesh,
+  NormalBlending,
+  PerspectiveCamera,
+  PlaneGeometry,
+  Scene,
+  ShaderMaterial,
+  Uint16BufferAttribute,
+  Vector2,
+  Vector3,
+  Vector4,
+  WebGLRenderer,
+} from "three";
+import type { Phase } from "~/lib/phase";
+import type { SceneMode } from "~/state/ui";
+import { buildClouds, MAX_CLOUDS } from "./clouds";
+import { FIREFLY_GLOW, FLOWER_CENTRES, FLOWER_PETALS, FLOWER_SPECKS, PETAL_COLOURS } from "./colours";
+import { buildBlades, buildFlowers, buildForeground, FIELD_FAR, type FlowerBuffers, type PlantBuffers } from "./field";
+import {
+  BLADE_FRAGMENT,
+  BLADE_VERTEX,
+  GROUND_FRAGMENT,
+  GROUND_VERTEX,
+  HEAD_FRAGMENT,
+  HEAD_VERTEX,
+} from "./glsl/meadow";
+import { FIREFLY_FRAGMENT, PARTICLE_VERTEX, PETAL_FRAGMENT } from "./glsl/particles";
+import { SKY_FRAGMENT, SKY_VERTEX } from "./glsl/sky";
+import { fireflyAt, petalAt } from "./life";
+import { directionFromAngles, type Palette, PaletteBlender, type RGB } from "./palette";
+import {
+  AUTO_SAMPLE_FRAMES,
+  initialTier,
+  lowerTier,
+  pixelRatioFor,
+  shouldStepDown,
+  TIERS,
+  type Tier,
+} from "./quality";
+import { approach, FRAMINGS, type Framing, journeyOffsets, pitchForHorizon, verticalFov } from "./rig";
 import type { MeadowScene, MeadowSceneOptions } from "./types";
+import { activeGusts } from "./wind";
+
+const DEG = Math.PI / 180;
+/** Cloud drift, radians of azimuth per second (a cloud crosses a wide screen in a few minutes). */
+const CLOUD_DRIFT = 0.0024;
+const DYNAMIC_DRAW = 35048;
+
+
+const v3 = (c: RGB, out = new Vector3()) => out.set(c[0], c[1], c[2]);
+
+/** Template for one blade: two vertices per level along its length and one at the tip. */
+function bladeTemplate(segments: number): BufferGeometry {
+  const pos: number[] = [];
+  for (let k = 0; k < segments; k++) {
+    const s = k / segments;
+    pos.push(s, -1, 0, s, 1, 0);
+  }
+  pos.push(1, 0, 0);
+  const idx: number[] = [];
+  for (let k = 0; k < segments - 1; k++) {
+    const a = 2 * k;
+    idx.push(a, a + 1, a + 3, a, a + 3, a + 2);
+  }
+  const last = 2 * (segments - 1);
+  idx.push(last, last + 1, last + 2);
+  const g = new BufferGeometry();
+  g.setAttribute("position", new Float32BufferAttribute(pos, 3));
+  g.setIndex(new Uint16BufferAttribute(idx, 1));
+  return g;
+}
+
+const quadPositions = () => new Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3);
+const QUAD_INDEX = [0, 1, 2, 0, 2, 3];
+
+function plantGeometry(template: BufferGeometry, plants: PlantBuffers): InstancedBufferGeometry {
+  const g = new InstancedBufferGeometry();
+  g.setAttribute("position", template.getAttribute("position"));
+  g.setIndex(template.getIndex());
+  g.setAttribute("iPos", new InstancedBufferAttribute(plants.pos, 4));
+  g.setAttribute("iShape", new InstancedBufferAttribute(plants.shape, 4));
+  g.instanceCount = plants.count;
+  return g;
+}
+
+function headGeometry(flowers: FlowerBuffers, stems: InstancedBufferGeometry): InstancedBufferGeometry {
+  const g = new InstancedBufferGeometry();
+  g.setAttribute("position", quadPositions());
+  g.setIndex(QUAD_INDEX);
+  // share the stems' instance data, so a head always sits on its own stem's tip
+  g.setAttribute("iPos", stems.getAttribute("iPos"));
+  g.setAttribute("iShape", stems.getAttribute("iShape"));
+  g.setAttribute("iFlower", new InstancedBufferAttribute(flowers.flower, 4));
+  g.instanceCount = flowers.count;
+  return g;
+}
+
+interface ParticleSet {
+  mesh: Mesh;
+  p: InstancedBufferAttribute;
+  c: InstancedBufferAttribute;
+  r: InstancedBufferAttribute;
+  count: number;
+}
+
+function particleSet(count: number, material: ShaderMaterial): ParticleSet {
+  const g = new InstancedBufferGeometry();
+  g.setAttribute("position", quadPositions());
+  g.setIndex(QUAD_INDEX);
+  const make = () => {
+    const a = new InstancedBufferAttribute(new Float32Array(Math.max(1, count) * 4), 4);
+    a.setUsage(DYNAMIC_DRAW);
+    return a;
+  };
+  const p = make();
+  const c = make();
+  const r = make();
+  g.setAttribute("iP", p);
+  g.setAttribute("iC", c);
+  g.setAttribute("iR", r);
+  g.instanceCount = count;
+  const mesh = new Mesh(g, material);
+  mesh.frustumCulled = false;
+  return { mesh, p, c, r, count };
+}
+
+function makeUniforms() {
+  const clouds = buildClouds();
+  const vec = () => ({ value: new Vector3() });
+  return {
+    uTime: { value: 0 },
+    uWindScale: { value: 1 },
+    uWindGain: { value: 1 },
+    uGust0: { value: new Vector4() },
+    uGust1: { value: new Vector4() },
+    uPointer: { value: new Vector4(0, 50, 0, 1) },
+    uWedge: { value: 1 },
+    uWedgeMargin: { value: 1.2 },
+    uFieldFar: { value: FIELD_FAR },
+    uPxAngle: { value: 0.0007 },
+    uDpr: { value: 1 },
+    uCamRight: vec(),
+    uCamUp: vec(),
+    uCamFwd: vec(),
+    uTanHalf: { value: new Vector2(1, 1) },
+    uZenith: vec(),
+    uUpper: vec(),
+    uHorizon: vec(),
+    uHaze: vec(),
+    uGlow: vec(),
+    uSunDir: vec(),
+    uSunColor: vec(),
+    uSunIntensity: { value: 0 },
+    uMoonDir: vec(),
+    uMoonColor: vec(),
+    uMoonIntensity: { value: 0 },
+    uStars: { value: 0 },
+    uNight: { value: 0 },
+    uCloudLit: vec(),
+    uCloudShade: vec(),
+    uCloudBase: vec(),
+    uCloudRim: vec(),
+    uCloudOpacity: { value: 1 },
+    uCloudLight: vec(),
+    uCloudShift: { value: 0 },
+    uClouds: { value: clouds.clouds },
+    uCloudInfo: { value: clouds.info },
+    uPuffs: { value: clouds.puffs },
+    uCloudCount: { value: Math.min(clouds.count, MAX_CLOUDS) },
+    uOctaves: { value: 4 },
+    uMountain: vec(),
+    uHill: vec(),
+    uTrees: vec(),
+    uTreesLit: vec(),
+    uFarGround: vec(),
+    uGround: vec(),
+    uGrassRoot: vec(),
+    uGrassMid: vec(),
+    uGrassTip: vec(),
+    uGrassDry: vec(),
+    uAmbient: vec(),
+    uLight: vec(),
+    uLightDir: vec(),
+    uTranslucency: { value: 0.5 },
+    uFlowerLight: { value: 1 },
+    uCloudShadow: { value: 0 },
+    uFogColor: vec(),
+    uFogDensity: { value: 1 },
+    uExposure: { value: 1 },
+    uSoften: { value: 0 },
+    uSoftenTo: vec(),
+    uSpeck: { value: FLOWER_SPECKS.map((c) => v3(c)) },
+    uPetal: { value: FLOWER_PETALS.map((c) => v3(c)) },
+    uCentre: { value: FLOWER_CENTRES.map((c) => v3(c)) },
+  };
+}
+
+type Uniforms = ReturnType<typeof makeUniforms>;
+
+/** Exposed on window.__meadow when the address has ?scene-debug=1 (screenshots, timing). */
+interface Debug {
+  scene: MeadowScene;
+  /** Render time per frame, ms, measured with a GPU sync (debug only). */
+  frameMs: number[];
+  /** Time between animation frames, ms. */
+  intervalMs: number[];
+  tier: () => Tier;
+  setTier: (tier: Tier) => void;
+}
+
+type MaterialExtras = Partial<
+  Pick<
+    ShaderMaterial,
+    "transparent" | "depthWrite" | "depthTest" | "blending" | "alphaToCoverage" | "defines" | "side"
+  >
+>;
+
+class Meadow implements MeadowScene {
+  private readonly canvas: HTMLCanvasElement;
+  private readonly gl: WebGL2RenderingContext;
+  private readonly renderer: WebGLRenderer;
+  private readonly scene = new Scene();
+  private readonly camera = new PerspectiveCamera(40, 16 / 9, 0.1, 1300);
+  private readonly u: Uniforms;
+  private readonly blender: PaletteBlender;
+  private readonly reducedMotion: boolean;
+  private readonly freezeAt: number | undefined;
+  private readonly onFirstFrame: (() => void) | undefined;
+  private readonly requested: MeadowSceneOptions["quality"];
+  private readonly scratch = new Vector3();
+
+  private tier: Tier;
+  private readonly materials: ShaderMaterial[] = [];
+  private tierMeshes: Mesh[] = [];
+  private petals: ParticleSet | null = null;
+  private fireflies: ParticleSet | null = null;
+  private readonly staticGeometries: BufferGeometry[] = [];
+  private readonly mats: Record<
+    "blade" | "stem" | "head" | "bokehBlade" | "bokehHead" | "petal" | "firefly",
+    ShaderMaterial
+  >;
+
+  private width = 1;
+  private height = 1;
+  private mode: SceneMode;
+  private readonly framing: Framing;
+  private journeyTarget = 0;
+  private journey = 0;
+  private pointerTarget: [number, number] | null = null;
+  private pointerNdc: [number, number] = [0, -0.5];
+  private pointerStrength = 0;
+  private pointerMovedAt = -1e9;
+  private readonly parallax: [number, number] = [0, 0];
+  private time = 0;
+  private cloudShift = 0;
+  private wall = 0;
+
+  private raf = 0;
+  private last = -1;
+  private paused = false;
+  private disposed = false;
+  private ready = false;
+  private lost = false;
+  private frames = 0;
+  private firstDone = false;
+  private sampling: number[] = [];
+  private steps = 0;
+  private readonly debug: Debug | null = null;
+  private readonly cleanups: Array<() => void> = [];
+
+  constructor(options: MeadowSceneOptions, gl: WebGL2RenderingContext) {
+    this.canvas = options.canvas;
+    this.gl = gl;
+    this.reducedMotion = options.reducedMotion;
+    this.freezeAt = options.freezeAt;
+    this.onFirstFrame = options.onFirstFrame;
+    this.requested = options.quality;
+    this.mode = options.mode;
+    this.framing = { ...FRAMINGS[options.mode] };
+    this.blender = new PaletteBlender(options.phase);
+    this.tier = initialTier(options.quality, {
+      coarsePointer: window.matchMedia?.("(pointer: coarse)").matches ?? false,
+      cores: navigator.hardwareConcurrency ?? 0,
+      memoryGb: (navigator as Navigator & { deviceMemory?: number }).deviceMemory,
+    });
+    if (this.freezeAt !== undefined) {
+      this.time = this.freezeAt;
+      this.cloudShift = this.freezeAt * CLOUD_DRIFT;
+    }
+
+    this.renderer = new WebGLRenderer({
+      canvas: this.canvas,
+      context: gl,
+      antialias: true,
+      alpha: false,
+      depth: true,
+      stencil: false,
+      powerPreference: "high-performance",
+    });
+    this.renderer.setClearColor(0x000000, 1);
+    this.camera.rotation.order = "YXZ";
+
+    this.u = makeUniforms();
+    this.applyPalette(this.blender.current);
+
+    // sky: one triangle over the whole screen
+    const skyGeo = new BufferGeometry();
+    skyGeo.setAttribute("position", new Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
+    this.staticGeometries.push(skyGeo);
+    const sky = new Mesh(skyGeo, this.material(SKY_VERTEX, SKY_FRAGMENT, { depthTest: false, depthWrite: false }));
+    sky.frustumCulled = false;
+    sky.renderOrder = -10;
+    this.scene.add(sky);
+
+    // ground: the meadow floor out to the haze
+    const groundGeo = new PlaneGeometry(2600, 1160, 1, 1);
+    groundGeo.rotateX(-Math.PI / 2);
+    groundGeo.translate(0, 0, -565);
+    this.staticGeometries.push(groundGeo);
+    const ground = new Mesh(groundGeo, this.material(GROUND_VERTEX, GROUND_FRAGMENT));
+    ground.frustumCulled = false;
+    this.scene.add(ground);
+
+    this.mats = {
+      blade: this.material(BLADE_VERTEX, BLADE_FRAGMENT, { side: DoubleSide }),
+      stem: this.material(BLADE_VERTEX, BLADE_FRAGMENT, { defines: { STEM: "" }, side: DoubleSide }),
+      head: this.material(HEAD_VERTEX, HEAD_FRAGMENT, { alphaToCoverage: true, side: DoubleSide }),
+      bokehBlade: this.material(BLADE_VERTEX, BLADE_FRAGMENT, {
+        defines: { BOKEH: "" },
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
+      bokehHead: this.material(HEAD_VERTEX, HEAD_FRAGMENT, {
+        defines: { BOKEH: "" },
+        transparent: true,
+        depthWrite: false,
+        side: DoubleSide,
+      }),
+      petal: this.material(PARTICLE_VERTEX, PETAL_FRAGMENT, {
+        transparent: true,
+        depthWrite: false,
+        blending: NormalBlending,
+        side: DoubleSide,
+      }),
+      firefly: this.material(PARTICLE_VERTEX, FIREFLY_FRAGMENT, {
+        transparent: true,
+        depthWrite: false,
+        blending: AdditiveBlending,
+        side: DoubleSide,
+      }),
+    };
+    this.buildTier();
+
+    const onLost = (e: Event) => {
+      e.preventDefault();
+      this.lost = true;
+      this.stop();
+      this.canvas.style.visibility = "hidden";
+    };
+    const onRestored = () => {
+      this.lost = false;
+      this.canvas.style.visibility = "";
+      this.requestFrame();
+    };
+    this.canvas.addEventListener("webglcontextlost", onLost);
+    this.canvas.addEventListener("webglcontextrestored", onRestored);
+    this.cleanups.push(() => {
+      this.canvas.removeEventListener("webglcontextlost", onLost);
+      this.canvas.removeEventListener("webglcontextrestored", onRestored);
+    });
+
+    if (new URLSearchParams(window.location.search).get("scene-debug")) {
+      this.debug = {
+        scene: this,
+        frameMs: [],
+        intervalMs: [],
+        tier: () => this.tier,
+        setTier: (t: Tier) => this.setTier(t),
+      };
+      (window as unknown as { __meadow?: Debug }).__meadow = this.debug;
+    }
+  }
+
+  get quality(): Tier {
+    return this.tier;
+  }
+
+  /** Compile the programs off the main thread where the browser allows it, then draw. */
+  start(): void {
+    this.updateCamera(0);
+    this.renderer
+      .compileAsync(this.scene, this.camera)
+      .catch(() => undefined)
+      .then(() => {
+        if (this.disposed) return;
+        this.ready = true;
+        this.requestFrame();
+      });
+  }
+
+  // ---- MeadowScene ------------------------------------------------------------------------
+
+  setPhase(phase: Phase): void {
+    this.blender.set(phase, this.reducedMotion);
+    this.applyPalette(this.blender.current);
+    this.requestFrame();
+  }
+
+  setMode(mode: SceneMode): void {
+    this.mode = mode;
+    if (this.reducedMotion) Object.assign(this.framing, FRAMINGS[mode]);
+    this.requestFrame();
+  }
+
+  setJourney(progress: number): void {
+    this.journeyTarget = Math.min(1, Math.max(0, Number.isFinite(progress) ? progress : 0));
+    if (this.reducedMotion) this.journey = this.journeyTarget;
+    this.requestFrame();
+  }
+
+  setPointer(x: number | null, y: number | null): void {
+    if (this.reducedMotion) return;
+    if (x === null || y === null) {
+      this.pointerTarget = null;
+      return;
+    }
+    this.pointerTarget = [Math.max(-1, Math.min(1, x)), Math.max(-1, Math.min(1, y))];
+    this.pointerMovedAt = this.wall;
+  }
+
+  setPaused(paused: boolean): void {
+    if (paused === this.paused) return;
+    this.paused = paused;
+    if (paused) this.stop();
+    else {
+      this.last = -1;
+      this.sampling = [];
+      this.requestFrame();
+    }
+  }
+
+  resize(width: number, height: number): void {
+    this.width = Math.max(1, Math.round(width));
+    this.height = Math.max(1, Math.round(height));
+    this.renderer.setPixelRatio(pixelRatioFor(this.tier, window.devicePixelRatio || 1));
+    this.renderer.setSize(this.width, this.height, false);
+    this.updateCamera(0);
+    this.requestFrame();
+  }
+
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.stop();
+    for (const off of this.cleanups) off();
+    this.disposeTier();
+    for (const g of this.staticGeometries) g.dispose();
+    for (const m of this.materials) m.dispose();
+    this.renderer.dispose();
+    const w = window as unknown as { __meadow?: Debug };
+    if (this.debug && w.__meadow === this.debug) w.__meadow = undefined;
+  }
+
+  // ---- building ---------------------------------------------------------------------------
+
+  private material(vertexShader: string, fragmentShader: string, extra: MaterialExtras = {}): ShaderMaterial {
+    const m = new ShaderMaterial({ vertexShader, fragmentShader, uniforms: this.u, ...extra });
+    this.materials.push(m);
+    return m;
+  }
+
+  private buildTier(): void {
+    const t = TIERS[this.tier];
+    this.u.uOctaves.value = t.cloudOctaves;
+    const add = (mesh: Mesh, order: number) => {
+      mesh.frustumCulled = false;
+      mesh.renderOrder = order;
+      this.scene.add(mesh);
+      this.tierMeshes.push(mesh);
+    };
+    const template = bladeTemplate(t.bladeSegments);
+    const stemTemplate = bladeTemplate(Math.max(3, t.bladeSegments - 1));
+    add(new Mesh(plantGeometry(template, buildBlades(t.blades)), this.mats.blade), 1);
+    const flowers = buildFlowers(t.flowers);
+    const stems = plantGeometry(stemTemplate, flowers);
+    add(new Mesh(stems, this.mats.stem), 2);
+    add(new Mesh(headGeometry(flowers, stems), this.mats.head), 3);
+    const fg = buildForeground(t.foreground);
+    add(new Mesh(plantGeometry(template, fg.blades), this.mats.bokehBlade), 20);
+    const fgStems = plantGeometry(stemTemplate, fg.flowers);
+    add(new Mesh(fgStems, this.mats.bokehBlade), 21);
+    add(new Mesh(headGeometry(fg.flowers, fgStems), this.mats.bokehHead), 22);
+    this.petals = particleSet(t.petals, this.mats.petal);
+    add(this.petals.mesh, 14);
+    this.fireflies = particleSet(t.fireflies, this.mats.firefly);
+    add(this.fireflies.mesh, 15);
+  }
+
+  private disposeTier(): void {
+    for (const m of this.tierMeshes) {
+      this.scene.remove(m);
+      m.geometry.dispose();
+    }
+    this.tierMeshes = [];
+    this.petals = null;
+    this.fireflies = null;
+  }
+
+  private setTier(tier: Tier): void {
+    if (tier === this.tier || this.disposed) return;
+    this.tier = tier;
+    this.disposeTier();
+    this.buildTier();
+    this.resize(this.width, this.height);
+  }
+
+  // ---- per frame --------------------------------------------------------------------------
+
+  private applyPalette(p: Palette): void {
+    const u = this.u;
+    const set = (name: keyof Uniforms, c: RGB) => {
+      const target = u[name].value;
+      if (target instanceof Vector3) v3(c, target);
+    };
+    set("uZenith", p.zenith);
+    set("uUpper", p.upper);
+    set("uHorizon", p.horizon);
+    set("uHaze", p.haze);
+    set("uGlow", p.glow);
+    set("uSunColor", p.sun);
+    set("uMoonColor", p.moon);
+    set("uCloudLit", p.cloudLit);
+    set("uCloudShade", p.cloudShade);
+    set("uCloudBase", p.cloudBase);
+    set("uCloudRim", p.cloudRim);
+    set("uMountain", p.mountain);
+    set("uHill", p.hill);
+    set("uTrees", p.trees);
+    set("uTreesLit", p.treesLit);
+    set("uGround", p.ground);
+    set("uGrassRoot", p.grassRoot);
+    set("uGrassMid", p.grassMid);
+    set("uGrassTip", p.grassTip);
+    set("uGrassDry", p.grassDry);
+    set("uAmbient", p.ambient);
+    set("uLight", p.light);
+    const mixFog = (i: 0 | 1 | 2) => p.horizon[i] * 0.3 + p.haze[i] * 0.7;
+    const fog: RGB = [mixFog(0), mixFog(1), mixFog(2)];
+    set("uFogColor", fog);
+    set("uFarGround", fog);
+    set("uSoftenTo", p.haze);
+    (u.uSunDir.value as Vector3).set(...directionFromAngles(p.sunAz, p.sunEl));
+    (u.uMoonDir.value as Vector3).set(...directionFromAngles(p.moonAz, p.moonEl));
+    (u.uLightDir.value as Vector3).set(...directionFromAngles(p.lightAz, Math.max(p.lightEl, 4 * DEG)));
+    (u.uCloudLight.value as Vector3).set(p.cloudLightX, p.cloudLightY, p.cloudLightZ).normalize();
+    u.uSunIntensity.value = p.sunIntensity;
+    u.uMoonIntensity.value = p.moonIntensity;
+    u.uStars.value = p.stars;
+    u.uNight.value = p.night;
+    u.uCloudOpacity.value = p.cloudOpacity;
+    u.uTranslucency.value = p.translucency;
+    u.uFlowerLight.value = p.flowerLight;
+    u.uCloudShadow.value = p.cloudShadow;
+    u.uFogDensity.value = p.fogDensity;
+    u.uExposure.value = p.exposure;
+  }
+
+  private updateCamera(dt: number): void {
+    const target = FRAMINGS[this.mode];
+    const f = this.framing;
+    const tau = this.reducedMotion ? 0 : 1.1;
+    for (const key of Object.keys(target) as (keyof Framing)[]) f[key] = approach(f[key], target[key], dt, tau);
+    this.journey = approach(this.journey, this.journeyTarget, dt, this.reducedMotion ? 0 : 0.45);
+
+    // pointer parallax: the near meadow shifts 1 to 2 % of the screen, the sky hardly at all
+    const pt = this.pointerTarget ?? [0, 0];
+    this.parallax[0] = approach(this.parallax[0], pt[0], dt, 0.9);
+    this.parallax[1] = approach(this.parallax[1], pt[1], dt, 0.9);
+
+    const aspect = this.width / this.height;
+    const vfov = verticalFov(aspect);
+    const j = journeyOffsets(this.journey);
+    const pitch = pitchForHorizon(f.horizon + j.horizon, vfov);
+    const cam = this.camera;
+    cam.position.set(f.x + this.parallax[0] * 0.09, f.height - j.down + this.parallax[1] * 0.035, -j.forward);
+    cam.rotation.set(pitch + this.parallax[1] * 0.002, f.yaw * DEG - this.parallax[0] * 0.004, 0);
+    if (cam.fov !== vfov || cam.aspect !== aspect) {
+      cam.fov = vfov;
+      cam.aspect = aspect;
+      cam.updateProjectionMatrix();
+    }
+    cam.updateMatrixWorld();
+
+    const u = this.u;
+    const e = cam.matrixWorld.elements;
+    (u.uCamRight.value as Vector3).set(e[0] ?? 1, e[1] ?? 0, e[2] ?? 0);
+    (u.uCamUp.value as Vector3).set(e[4] ?? 0, e[5] ?? 1, e[6] ?? 0);
+    (u.uCamFwd.value as Vector3).set(-(e[8] ?? 0), -(e[9] ?? 0), -(e[10] ?? 1));
+    const tanV = Math.tan((vfov * DEG) / 2);
+    (u.uTanHalf.value as Vector2).set(tanV * aspect, tanV);
+    const ratio = this.renderer.getPixelRatio();
+    u.uPxAngle.value = (vfov * DEG) / Math.max(1, this.height * ratio);
+    u.uDpr.value = ratio;
+    const halfH = Math.atan(tanV * aspect);
+    u.uWedge.value = Math.tan(Math.min(halfH + 8 * DEG, 80 * DEG));
+    u.uWindScale.value = f.wind;
+    u.uSoften.value = f.soften;
+  }
+
+  private updatePointer(dt: number): void {
+    const idle = this.wall - this.pointerMovedAt;
+    const want = this.pointerTarget ? (idle < 1.6 ? 1 : 0.35) : 0;
+    this.pointerStrength = approach(this.pointerStrength, want, dt, 0.35);
+    if (this.pointerTarget) this.pointerNdc = this.pointerTarget;
+    const pv = this.u.uPointer.value as Vector4;
+    const cam = this.camera;
+    const dir = this.scratch.set(this.pointerNdc[0], this.pointerNdc[1], 0.5).unproject(cam);
+    dir.sub(cam.position).normalize();
+    if (dir.y < -0.005 && this.pointerStrength > 0.001) {
+      const k = -cam.position.y / dir.y;
+      pv.set(cam.position.x + dir.x * k, cam.position.z + dir.z * k, this.pointerStrength * 0.6, 1);
+    } else pv.set(0, 50, 0, 1);
+  }
+
+  private updateLife(): void {
+    const gusts = activeGusts(this.time);
+    const [g0, g1] = gusts;
+    (this.u.uGust0.value as Vector4).set(g0.front, g0.strength, g0.width, 0);
+    (this.u.uGust1.value as Vector4).set(g1.front, g1.strength, g1.width, 0);
+
+    const night = this.u.uNight.value as number;
+    const wind = this.framing.wind;
+    const ps = this.petals;
+    if (ps) {
+      const P = ps.p.array as Float32Array;
+      const C = ps.c.array as Float32Array;
+      const R = ps.r.array as Float32Array;
+      for (let i = 0; i < ps.count; i++) {
+        const q = petalAt(i, this.time, gusts);
+        const col = PETAL_COLOURS[q.colour] ?? [1, 1, 1];
+        const k = i * 4;
+        P[k] = q.x;
+        P[k + 1] = q.y;
+        P[k + 2] = q.z;
+        P[k + 3] = q.size;
+        C[k] = col[0];
+        C[k + 1] = col[1];
+        C[k + 2] = col[2];
+        C[k + 3] = q.alpha * (1 - night * 0.6) * Math.min(1, wind * 1.2);
+        R[k] = q.turn;
+        R[k + 1] = q.squash;
+      }
+      ps.p.needsUpdate = true;
+      ps.c.needsUpdate = true;
+      ps.r.needsUpdate = true;
+    }
+    const fs = this.fireflies;
+    if (fs) {
+      fs.mesh.visible = night > 0.02;
+      if (!fs.mesh.visible) return;
+      const P = fs.p.array as Float32Array;
+      const C = fs.c.array as Float32Array;
+      const R = fs.r.array as Float32Array;
+      for (let i = 0; i < fs.count; i++) {
+        const q = fireflyAt(i, this.time);
+        const k = i * 4;
+        P[k] = q.x;
+        P[k + 1] = q.y;
+        P[k + 2] = q.z;
+        P[k + 3] = q.size;
+        C[k] = FIREFLY_GLOW[0];
+        C[k + 1] = FIREFLY_GLOW[1];
+        C[k + 2] = FIREFLY_GLOW[2];
+        C[k + 3] = q.alpha * night;
+        R[k] = 0;
+        R[k + 1] = 1;
+      }
+      fs.p.needsUpdate = true;
+      fs.c.needsUpdate = true;
+      fs.r.needsUpdate = true;
+    }
+  }
+
+  private requestFrame(): void {
+    if (this.disposed || this.lost || !this.ready || this.raf) return;
+    if (this.paused && !this.reducedMotion) return;
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  private stop(): void {
+    if (this.raf) cancelAnimationFrame(this.raf);
+    this.raf = 0;
+  }
+
+  private readonly frame = (now: number): void => {
+    this.raf = 0;
+    if (this.disposed || this.lost) return;
+    const interval = this.last < 0 ? 16.7 : now - this.last;
+    this.last = now;
+    const dt = Math.min(0.1, interval / 1000);
+    this.wall += dt;
+    if (this.freezeAt === undefined && !this.reducedMotion) {
+      this.time += dt;
+      this.cloudShift += dt * CLOUD_DRIFT * this.framing.drift;
+    }
+    this.u.uTime.value = this.time;
+    this.u.uCloudShift.value = this.cloudShift;
+    if (this.blender.update(this.reducedMotion ? 10 : dt)) this.applyPalette(this.blender.current);
+    this.updateCamera(dt);
+    this.updatePointer(dt);
+    this.updateLife();
+
+    const t0 = this.debug ? performance.now() : 0;
+    this.renderer.render(this.scene, this.camera);
+    if (this.debug) {
+      const px = new Uint8Array(4);
+      this.gl.readPixels(0, 0, 1, 1, this.gl.RGBA, this.gl.UNSIGNED_BYTE, px);
+      this.debug.frameMs.push(performance.now() - t0);
+      this.debug.intervalMs.push(interval);
+      if (this.debug.frameMs.length > 240) this.debug.frameMs.shift();
+      if (this.debug.intervalMs.length > 240) this.debug.intervalMs.shift();
+    }
+    this.frames++;
+    if (!this.firstDone) {
+      this.firstDone = true;
+      this.onFirstFrame?.();
+    }
+    if (this.reducedMotion) return;
+
+    // auto quality: measure ~90 frames after start-up, step down when slow (at most twice)
+    if (this.requested === "auto" && this.steps < 2 && this.frames > 12) {
+      this.sampling.push(interval);
+      if (this.sampling.length >= AUTO_SAMPLE_FRAMES) {
+        const lower = shouldStepDown(this.sampling) ? lowerTier(this.tier) : null;
+        this.sampling = [];
+        if (lower) {
+          this.steps++;
+          this.setTier(lower);
+        } else this.steps = 2;
+      }
+    }
+    this.requestFrame();
+  };
+}
 
 /**
- * Placeholder until the real meadow lands: returns null, so the still poster stays.
- * The scene module replaces this file with a Three.js WebGL 2 implementation.
+ * Create the living meadow on a canvas. Returns null when hardware WebGL 2 is not available, so
+ * the still poster stays in place.
  */
-export function createMeadowScene(_options: MeadowSceneOptions): MeadowScene | null {
-  return null;
+export function createMeadowScene(options: MeadowSceneOptions): MeadowScene | null {
+  let gl: WebGL2RenderingContext | null = null;
+  try {
+    gl = options.canvas.getContext("webgl2", {
+      alpha: false,
+      antialias: true,
+      depth: true,
+      stencil: false,
+      premultipliedAlpha: true,
+      preserveDrawingBuffer: false,
+      powerPreference: "high-performance",
+      failIfMajorPerformanceCaveat: true,
+    });
+  } catch {
+    gl = null;
+  }
+  if (!gl || gl.isContextLost()) return null;
+  try {
+    const meadow = new Meadow(options, gl);
+    meadow.start();
+    return meadow;
+  } catch {
+    return null;
+  }
 }
