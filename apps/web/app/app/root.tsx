@@ -48,7 +48,10 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <PhaseSync />
         <SceneCanvas />
-        <Outlet />
+        {/* the page layer of the view transitions (app.css, [data-page]) */}
+        <div data-page="">
+          <Outlet />
+        </div>
       </MotionConfig>
     </QueryClientProvider>
   );
