@@ -41,6 +41,8 @@ export interface DemoProject {
 
 interface ProjectsState {
   projects: Record<string, DemoProject>;
+  /** The examples were added once; deleting them must not bring them back. */
+  seeded: boolean;
   /** Creates a project from a typed idea and returns its id. */
   create: (idea: string) => string;
   update: (id: string, patch: Partial<Omit<DemoProject, "id">>) => void;
@@ -67,6 +69,7 @@ export const useProjects = create<ProjectsState>()(
   persist(
     (set, get) => ({
       projects: {},
+      seeded: false,
       create: (idea) => {
         const scenario = pickScenario(idea);
         const id = newId();
@@ -96,7 +99,11 @@ export const useProjects = create<ProjectsState>()(
           return { projects: rest };
         }),
       seedExamples: () => {
-        if (Object.keys(get().projects).length > 0) return;
+        if (get().seeded) return;
+        if (Object.keys(get().projects).length > 0) {
+          set({ seeded: true });
+          return;
+        }
         const scenario = scenarioById("table-ordering");
         if (!scenario) return;
         const at = now();
@@ -112,7 +119,7 @@ export const useProjects = create<ProjectsState>()(
           createdAt: at,
           updatedAt: at,
         };
-        set({ projects: { [example.id]: example } });
+        set({ projects: { [example.id]: example }, seeded: true });
       },
     }),
     { name: "mobigen-projects", storage: createJSONStorage(() => localStorage) },
