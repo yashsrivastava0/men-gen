@@ -1,4 +1,4 @@
-import { CLOUD_WRAP, MAX_CLOUDS, MAX_PUFFS, MAX_PUFFS_PER_CLOUD } from "../clouds";
+import { CLOUD_WRAP, MAX_CLOUDS, MAX_PUFFS_PER_CLOUD } from "../clouds";
 import { NOISE, OUTPUT, OUTPUT_TAIL } from "./common";
 
 export const SKY_VERTEX = /* glsl */ `
@@ -15,7 +15,6 @@ void main() {
  */
 export const SKY_FRAGMENT = /* glsl */ `
 #define MAX_CLOUDS ${MAX_CLOUDS}
-#define MAX_PUFFS ${MAX_PUFFS}
 #define MAX_PER_CLOUD ${MAX_PUFFS_PER_CLOUD}
 #define WRAP ${CLOUD_WRAP.toFixed(5)}
 
@@ -49,7 +48,7 @@ uniform vec3 uCloudLight;
 uniform float uCloudShift;
 uniform vec4 uClouds[MAX_CLOUDS];
 uniform vec4 uCloudInfo[MAX_CLOUDS];
-uniform vec4 uPuffs[MAX_PUFFS];
+uniform sampler2D uPuffTex;
 uniform int uCloudCount;
 uniform int uOctaves;
 
@@ -71,8 +70,8 @@ float smin(float a, float b, float k) {
 
 vec3 skyGradient(vec3 dir, float el) {
   float e = max(el, 0.0);
-  vec3 c = mix(uHorizon, uUpper, pow(smoothstep(0.0, 0.3, e), 0.75));
-  c = mix(c, uZenith, smoothstep(0.1, 0.78, e));
+  vec3 c = mix(uHorizon, uUpper, pow(smoothstep(0.0, 0.26, e), 0.7));
+  c = mix(c, uZenith, smoothstep(0.08, 0.62, e));
   // the bright band right at the horizon
   c = mix(c, uHaze, exp(-e * 34.0) * 0.8);
   // warm glow on the sun's side of the horizon (dawn, golden hour)
@@ -137,58 +136,70 @@ vec4 clouds(float az, float el, float angS, float angM) {
     vec4 cl = uClouds[c];
     vec4 info = uCloudInfo[c];
     float caz = mod(cl.x + uCloudShift + WRAP, 2.0 * WRAP) - WRAP;
+    float dx = az - caz;
+    float de = el - cl.y;
     float H = cl.w;
-    vec2 p = vec2(az - caz, el - cl.y) / H;
-    if (abs(p.x) > cl.z / H + 0.35 || p.y < -0.12 || p.y > 1.3) continue;
+    if (abs(dx) > cl.z || de < -0.03 * H || de > 1.45 * H) continue;
+    vec2 p = vec2(dx, de) / H;
     float seed = info.w;
-    float slow = uTime * 0.012;
-    vec2 warp = vec2(fbm(p * 2.1 + vec2(seed, slow), uOctaves), fbm(p * 2.1 + vec2(seed + 7.3, -slow), uOctaves));
-    vec2 q = p + warp * 0.075;
+    float slow = uTime * 0.01;
+    // the whole outline wobbles slowly, as cumulus do
+    vec2 warp = vec2(gnoise(p * 1.6 + vec2(seed, slow)), gnoise(p * 1.6 + vec2(seed + 7.3, -slow)));
+    vec2 q = p + warp * 0.07;
+    // smooth union of the puffs: the cloud's outline, with no seams inside
     float sdf = 1000.0;
-    float W = 0.0;
-    vec2 G = vec2(0.0);
+    float body = 1000.0;
     int first = int(info.x);
     int cnt = int(info.y);
     for (int i = 0; i < MAX_PER_CLOUD; i++) {
       if (i >= cnt) break;
-      vec4 pf = uPuffs[first + i];
-      vec2 d = q - pf.xy;
-      float d2 = dot(d, d);
-      float r = pf.z;
-      sdf = smin(sdf, sqrt(d2) - r, r * 0.45);
-      float z2 = r * r - d2;
-      if (z2 > 0.0) {
-        float z = sqrt(z2);
-        float w = exp((z + pf.w) * 5.0);
-        W += w;
-        G += w * (-d / max(z, r * 0.14));
-      }
+      vec4 pf = texelFetch(uPuffTex, ivec2(first + i, 0), 0);
+      float d = length(q - pf.xy) - pf.z;
+      sdf = smin(sdf, d, pf.z * 0.55);
+      body = smin(body, d, 0.32);
     }
-    float detail = fbm(q * 6.5 + vec2(seed * 2.0, slow * 2.0), uOctaves);
-    sdf += detail * 0.055;
-    float aa = fwidth(sdf) * 1.1 + 0.0015;
-    float cov = 1.0 - smoothstep(-aa, aa, sdf);
-    // flat, slightly ragged base
-    cov *= smoothstep(-0.03, 0.06, q.y + detail * 0.05);
-    if (cov < 0.002) continue;
-    vec3 nPuff = normalize(vec3(W > 0.0 ? -G / W : vec2(0.0), 1.0));
-    // the cloud as one rounded volume, with the billows on top of it
-    vec2 dome = vec2(q.x / (cl.z / H + 0.001) * 0.7, (q.y - 0.45) * 0.9);
-    vec3 nDome = normalize(vec3(dome, 0.75));
-    vec3 n = normalize(mix(nDome, nPuff, 0.55) + vec3(detail * 0.35, detail * 0.25, 0.0));
+    // cauliflower edge: rougher toward the top, calmer at the base
+    float top = smoothstep(0.1, 0.8, q.y);
+    float detail = fbm(q * 5.2 + vec2(seed * 2.0, slow * 1.5), uOctaves);
+    float lumps = gnoise(q * 3.1 + vec2(seed, slow));
+    float fine = gnoise(q * 6.7 - vec2(slow, seed));
+    float disp = detail * mix(0.035, 0.085, top) - abs(lumps + 0.5 * fine) * 0.035 * top;
+    // the noise roughens the outline only: it never eats holes into the body
+    disp = min(disp, max(-sdf, 0.0) * 0.6 + 0.012);
+    float edgeSdf = sdf + disp;
+    // pixel size in cloud units (no screen derivatives here: neighbours may have skipped this cloud)
+    float aa = uPxAngle / H * 1.3 + 0.004;
+    float cov = 1.0 - smoothstep(-aa, aa * 1.5, edgeSdf);
+    // inside, the cloud thins toward its rim a little (soft, not cut-out)
+    cov *= mix(0.82, 1.0, smoothstep(0.0, 0.1, -edgeSdf));
+    // a flat-ish base, feathered with noise
+    float baseLine = q.y + detail * 0.08 + lumps * 0.02;
+    cov *= smoothstep(-0.02, 0.16, baseLine);
+    // screen derivatives first (they need every pixel of the quad), then skip empty sky
+    vec2 g = vec2(dFdx(body), dFdy(body));
+    vec2 bulge = vec2(dFdx(lumps), dFdy(lumps)) * H / uPxAngle;
+    if (cov < 0.003) continue;
+    // normal: the edge turns away from the viewer, billows bulge, the whole cloud is round
+    vec2 n2 = g / max(length(g), 1e-6);
+    float edgeTilt = 1.0 - smoothstep(0.0, 0.32, max(-sdf, -body));
+    vec2 dome = vec2(q.x / (cl.z / H) * 0.6, (q.y - 0.42) * 0.8);
+    vec3 n = normalize(vec3(dome + n2 * edgeTilt * 1.1 - clamp(bulge * 0.05, -0.5, 0.5), 1.0));
     float ndl = dot(n, L);
-    float lit = smoothstep(-0.55, 0.9, ndl);
+    float lit = smoothstep(-0.55, 0.85, ndl);
     float hgt = clamp(q.y, 0.0, 1.0);
     vec3 col = mix(uCloudShade, uCloudLit, lit);
-    col = mix(uCloudBase, col, smoothstep(0.0, 0.45, hgt + lit * 0.18));
-    col *= 0.95 + 0.14 * detail;
-    // silver lining near the sun or moon, and light scattered forward through thin edges
-    float edge = 1.0 - smoothstep(0.0, 0.07, -sdf);
-    float rim = exp(-angS * 3.2) * uSunIntensity + exp(-angM * 5.0) * uMoonIntensity * 0.7;
-    col += uCloudRim * edge * rim * 0.85;
-    col += uSunColor * exp(-angS * 6.0) * uSunIntensity * 0.3;
+    // the base is in its own shade, cooler and darker, fading up into the body
+    col = mix(uCloudBase, col, smoothstep(0.02, 0.5, hgt + lit * 0.2 + detail * 0.12));
+    col *= 0.96 + 0.1 * detail;
+    // a gentle bright rim on the side the light comes from
+    float rimSide = max(dot(n2, normalize(L.xy + vec2(0.0001))), 0.0);
+    col += uCloudRim * edgeTilt * edgeTilt * rimSide * 0.28;
+    // silver lining when the sun or moon is close behind
+    float near = exp(-angS * 3.2) * uSunIntensity + exp(-angM * 4.5) * uMoonIntensity * 0.8;
+    col += uCloudRim * edgeTilt * near * 0.6;
+    col += uSunColor * exp(-angS * 6.0) * uSunIntensity * 0.25;
     col = mix(col, uHaze, info.z);
-    float a = cov * uCloudOpacity;
+    float a = cov * uCloudOpacity * mix(1.0, 0.8, info.z);
     acc = col * a + acc * (1.0 - a);
     alpha = a + alpha * (1.0 - a);
   }

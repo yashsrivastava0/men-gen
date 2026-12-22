@@ -1,14 +1,18 @@
 import {
   AdditiveBlending,
   BufferGeometry,
+  DataTexture,
   DoubleSide,
+  FloatType,
   Float32BufferAttribute,
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Mesh,
+  NearestFilter,
   NormalBlending,
   PerspectiveCamera,
   PlaneGeometry,
+  RGBAFormat,
   Scene,
   ShaderMaterial,
   Uint16BufferAttribute,
@@ -19,7 +23,7 @@ import {
 } from "three";
 import type { Phase } from "~/lib/phase";
 import type { SceneMode } from "~/state/ui";
-import { buildClouds, MAX_CLOUDS } from "./clouds";
+import { buildClouds, MAX_CLOUDS, MAX_PUFFS } from "./clouds";
 import { FIREFLY_GLOW, FLOWER_CENTRES, FLOWER_PETALS, FLOWER_SPECKS, PETAL_COLOURS } from "./colours";
 import { buildBlades, buildFlowers, buildForeground, FIELD_FAR, type FlowerBuffers, type PlantBuffers } from "./field";
 import {
@@ -130,6 +134,15 @@ function particleSet(count: number, material: ShaderMaterial): ParticleSet {
   return { mesh, p, c, r, count };
 }
 
+function puffTexture(data: Float32Array): DataTexture {
+  const t = new DataTexture(data, MAX_PUFFS, 1, RGBAFormat, FloatType);
+  t.minFilter = NearestFilter;
+  t.magFilter = NearestFilter;
+  t.generateMipmaps = false;
+  t.needsUpdate = true;
+  return t;
+}
+
 function makeUniforms() {
   const clouds = buildClouds();
   const vec = () => ({ value: new Vector3() });
@@ -171,7 +184,7 @@ function makeUniforms() {
     uCloudShift: { value: 0 },
     uClouds: { value: clouds.clouds },
     uCloudInfo: { value: clouds.info },
-    uPuffs: { value: clouds.puffs },
+    uPuffTex: { value: puffTexture(clouds.puffs) },
     uCloudCount: { value: Math.min(clouds.count, MAX_CLOUDS) },
     uOctaves: { value: 4 },
     uMountain: vec(),
@@ -463,6 +476,7 @@ class Meadow implements MeadowScene {
     this.disposeTier();
     for (const g of this.staticGeometries) g.dispose();
     for (const m of this.materials) m.dispose();
+    this.u.uPuffTex.value.dispose();
     this.renderer.dispose();
     const w = window as unknown as { __meadow?: Debug };
     if (this.debug && w.__meadow === this.debug) w.__meadow = undefined;

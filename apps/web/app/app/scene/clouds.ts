@@ -1,71 +1,157 @@
 import { range, seeded } from "./random";
 
 /**
- * Cumulus clouds as groups of "puffs" (spheres seen from the side). The sky shader unions the
- * puffs into one soft shape per cloud, bends its edge with noise, lights each puff as a sphere and
- * flattens the base, which gives the crisp, sunlit tops and shaded bases of a summer sky.
+ * Cumulus clouds. Each cloud's outline is a smooth union of "puffs" (circles on the sky) with
+ * noise on top for the cauliflower edge; the sky shader lights the result as one soft volume (no
+ * per-puff shading, so no seams), with a feathered, slightly flat base.
  *
  * Positions are angles on the sky (azimuth, elevation), so the clouds stay put when the camera
  * moves sideways and pan correctly when it turns. Inside a cloud, puffs are stored in units of the
- * cloud's height (base at y = 0, top near y = 1).
+ * cloud's height (base at y = 0, top near y = 1). Puffs go to the GPU as a float texture (one
+ * texel per puff), so a cloud can have many without running into uniform limits.
  */
 
 export const MAX_CLOUDS = 12;
-export const MAX_PUFFS = 132;
-export const MAX_PUFFS_PER_CLOUD = 16;
+export const MAX_PUFFS = 512;
+export const MAX_PUFFS_PER_CLOUD = 44;
 /** Clouds wrap around within +-WRAP radians of straight ahead while they drift. */
 export const CLOUD_WRAP = (88 * Math.PI) / 180;
 
 const DEG = Math.PI / 180;
 
+type Tower = readonly [centre: number, height: number, halfWidth: number];
+
 interface CloudSpec {
   /** Azimuth of the centre, degrees (0 ahead, + right). */
   az: number;
-  /** Elevation of the flat base, degrees. */
+  /** Elevation of the base, degrees (nearer clouds sit higher). */
   base: number;
   width: number;
   height: number;
   puffs: number;
   /** 0..1 aerial haze (far, low clouds are paler). */
   haze: number;
-  /** Where the top peaks, -1 (left) .. 1 (right). */
-  peak: number;
+  /** Towers across the cloud (-1..1), each with a relative height and half-width. */
+  towers: readonly Tower[];
 }
 
 /**
- * The art-directed layout for the hero framing (16:9, horizon at 60 %): a tall cumulus right of
- * the phone, a lower bank on the left, small clouds along the horizon, two light ones high in the
- * corners, and two more off-screen that drift in over the minutes. Nothing big sits behind the
- * headline (elevations above about 12 degrees stay calm).
+ * The art-directed layout for the hero framing (16:9, horizon at 60 %): two large, near cumulus
+ * either side of the phone, middle-sized ones further out, small far ones low on the horizon, one
+ * flat cloud high on the left, and two more off-screen that drift in over the minutes. Nothing big
+ * sits behind the headline (elevations above about 12 degrees stay calm near the centre).
  */
 const LAYOUT: readonly CloudSpec[] = [
-  { az: 25, base: 1.9, width: 17, height: 9.6, puffs: 16, haze: 0.06, peak: -0.15 },
-  { az: -26, base: 2.3, width: 15, height: 6.4, puffs: 15, haze: 0.08, peak: 0.25 },
-  { az: -8, base: 1.4, width: 9, height: 3.2, puffs: 10, haze: 0.22, peak: 0.1 },
-  { az: 7.5, base: 1.1, width: 6.5, height: 2.1, puffs: 8, haze: 0.28, peak: -0.2 },
-  { az: 46, base: 1.3, width: 12, height: 4.4, puffs: 11, haze: 0.16, peak: 0.3 },
-  { az: -48, base: 1.6, width: 13, height: 5.2, puffs: 12, haze: 0.14, peak: -0.25 },
-  { az: -39, base: 11.2, width: 6.5, height: 1.5, puffs: 8, haze: 0.04, peak: 0 },
-  { az: 38, base: 13.4, width: 5, height: 1.2, puffs: 7, haze: 0.04, peak: 0 },
-  { az: 70, base: 2.6, width: 16, height: 8.2, puffs: 15, haze: 0.08, peak: 0.1 },
-  { az: -74, base: 2.2, width: 12, height: 6, puffs: 13, haze: 0.1, peak: -0.1 },
+  {
+    az: 21,
+    base: 3.3,
+    width: 20,
+    height: 9,
+    puffs: 44,
+    haze: 0.02,
+    towers: [
+      [-0.1, 1, 0.55],
+      [0.45, 0.68, 0.48],
+      [-0.6, 0.5, 0.4],
+    ],
+  },
+  {
+    az: -24,
+    base: 3.7,
+    width: 17,
+    height: 6.6,
+    puffs: 40,
+    haze: 0.04,
+    towers: [
+      [0.22, 1, 0.58],
+      [-0.48, 0.72, 0.5],
+    ],
+  },
+  {
+    az: 45,
+    base: 2.3,
+    width: 12,
+    height: 4.4,
+    puffs: 28,
+    haze: 0.12,
+    towers: [
+      [0.3, 1, 0.6],
+      [-0.42, 0.66, 0.5],
+    ],
+  },
+  {
+    az: -48,
+    base: 2.5,
+    width: 13,
+    height: 5,
+    puffs: 30,
+    haze: 0.1,
+    towers: [
+      [-0.25, 1, 0.6],
+      [0.45, 0.6, 0.45],
+    ],
+  },
+  { az: -9, base: 0.75, width: 5.5, height: 1.5, puffs: 16, haze: 0.34, towers: [[0.1, 1, 0.8]] },
+  { az: 6, base: 0.6, width: 4.2, height: 1.15, puffs: 14, haze: 0.4, towers: [[-0.2, 1, 0.8]] },
+  { az: -33, base: 0.9, width: 4.6, height: 1.35, puffs: 14, haze: 0.32, towers: [[0, 1, 0.85]] },
+  {
+    az: 32,
+    base: 0.8,
+    width: 6.5,
+    height: 1.7,
+    puffs: 16,
+    haze: 0.3,
+    towers: [
+      [-0.3, 1, 0.55],
+      [0.4, 0.7, 0.5],
+    ],
+  },
+  { az: -38, base: 11.6, width: 6.5, height: 1.4, puffs: 14, haze: 0.04, towers: [[0, 1, 1]] },
+  {
+    az: 72,
+    base: 3,
+    width: 17,
+    height: 8,
+    puffs: 40,
+    haze: 0.04,
+    towers: [
+      [0, 1, 0.6],
+      [0.55, 0.55, 0.4],
+    ],
+  },
+  {
+    az: -75,
+    base: 3,
+    width: 13,
+    height: 6,
+    puffs: 32,
+    haze: 0.06,
+    towers: [
+      [-0.1, 1, 0.7],
+      [0.6, 0.5, 0.4],
+    ],
+  },
 ];
 
 export interface CloudData {
-  /** vec4 per cloud: centre azimuth, base elevation, half width, height (radians). */
+  /** vec4 per cloud: centre azimuth, base elevation, half width of its box, height (radians). */
   clouds: Float32Array;
   /** vec4 per cloud: first puff index, puff count, haze, noise seed. */
   info: Float32Array;
-  /** vec4 per puff: x, y, radius (cloud-height units), depth offset. */
+  /** RGBA per puff: x, y, radius (cloud-height units), unused. */
   puffs: Float32Array;
   count: number;
   puffCount: number;
 }
 
-/** The dome a cloud's top follows, 0..1 across x in -1..1. */
-function dome(x: number, peak: number): number {
-  const d = Math.abs(x - peak) / (1 + Math.abs(peak));
-  return Math.max(0, 1 - d ** 2.1) ** 0.65;
+/** Height of a cloud's top at x (-1..1 across the cloud), 0..1: the highest of its towers. */
+export function cloudProfile(x: number, towers: readonly Tower[]): number {
+  let top = 0;
+  for (const [c, h, w] of towers) {
+    const d = (x - c) / w;
+    if (Math.abs(d) < 1) top = Math.max(top, h * (1 - d * d) ** 0.7);
+  }
+  return top;
 }
 
 export function buildClouds(seed = 11): CloudData {
@@ -73,53 +159,64 @@ export function buildClouds(seed = 11): CloudData {
   const clouds = new Float32Array(MAX_CLOUDS * 4);
   const info = new Float32Array(MAX_CLOUDS * 4);
   const puffs = new Float32Array(MAX_PUFFS * 4);
-  // Small clouds first, big last: the shader paints in order, so big ones sit in front.
-  const specs = [...LAYOUT].sort((a, b) => a.height - b.height).slice(0, MAX_CLOUDS);
+  // Far (hazy) clouds first, near last: the shader paints in order, so near ones sit in front.
+  const specs = [...LAYOUT].sort((a, b) => b.haze - a.haze).slice(0, MAX_CLOUDS);
   let p = 0;
   let c = 0;
   for (const spec of specs) {
     const count = Math.min(spec.puffs, MAX_PUFFS_PER_CLOUD, MAX_PUFFS - p);
-    if (count < 3) break;
-    const halfW = spec.width / spec.height / 2; // half width in cloud-height units
+    if (count < 6) break;
+    const halfW = spec.width / spec.height / 2;
     const first = p;
-    const put = (x: number, y: number, r: number, z: number) => {
+    let extentX = 0;
+    const put = (x: number, y: number, r: number) => {
+      if (p - first >= count) return;
       puffs[p * 4] = x;
       puffs[p * 4 + 1] = y;
       puffs[p * 4 + 2] = r;
-      puffs[p * 4 + 3] = z;
+      extentX = Math.max(extentX, Math.abs(x) + r);
       p++;
     };
-    // a row of wide puffs along the flat base
-    const nBase = Math.max(3, Math.round(count * 0.34));
-    const rBase = Math.min(halfW / (nBase * 0.82), 0.5);
+    const top = (xn: number) => cloudProfile(xn, spec.towers);
+    // wide puffs along the base, lower toward the ends
+    const nBase = Math.max(3, Math.round(count * 0.18));
+    const rBase = Math.min(halfW / (nBase * 0.78), 0.4);
     for (let i = 0; i < nBase; i++) {
-      const t = nBase === 1 ? 0 : i / (nBase - 1);
-      const x = (-halfW + rBase * 0.9 + t * (2 * halfW - rBase * 1.8)) * range(rand, 0.96, 1.04);
-      const r = rBase * range(rand, 0.85, 1.1);
-      put(x, r * 0.5, r, range(rand, -0.05, 0.05));
+      const t = i / (nBase - 1);
+      const x = -halfW + rBase * 0.85 + t * (2 * halfW - rBase * 1.7) + range(rand, -0.04, 0.04);
+      const r = rBase * range(rand, 0.8, 1.1) * Math.min(1, Math.max(0.45, top(x / halfW) * 2.2));
+      put(x, r * 0.42, r);
     }
-    // a few big puffs that fill the body between the base and the top
-    const nBody = Math.max(1, Math.round(count * 0.2));
+    // big puffs that fill each tower's body
+    const nBody = Math.max(1, Math.round(count * 0.16));
     for (let i = 0; i < nBody; i++) {
-      const t = nBody === 1 ? 0.5 : i / (nBody - 1);
-      const xn = (t * 2 - 1) * 0.55 + spec.peak * 0.3 + range(rand, -0.06, 0.06);
-      const top = dome(xn, spec.peak);
-      const r = Math.min(0.46, halfW * 0.55) * range(rand, 0.9, 1.08);
-      put(xn * halfW, Math.max(r * 0.6, top * 0.72 - r * 0.55), r, range(rand, -0.2, -0.05));
+      const xn = range(rand, -0.72, 0.72);
+      const tp = top(xn);
+      if (tp < 0.3) continue;
+      const r = Math.min(0.42, halfW * 0.5, tp * 0.48) * range(rand, 0.85, 1.1);
+      put(xn * halfW, Math.max(r * 0.55, tp * 0.55 - r * 0.2), r);
     }
-    // billows that trace the dome, smaller toward the top (the cauliflower)
-    const rest = count - nBase - nBody;
-    for (let i = 0; i < rest; i++) {
-      const t = rest === 1 ? 0.5 : i / (rest - 1);
-      const xn = (t * 2 - 1) * 0.86 + range(rand, -0.08, 0.08);
-      const top = dome(xn, spec.peak);
-      const r = Math.max(0.09, (0.34 - 0.12 * top) * range(rand, 0.8, 1.12) * Math.min(1, top + 0.35));
-      const y = Math.max(r * 0.55, top - r * 0.92);
-      put(xn * halfW, y, r, range(rand, -0.12, 0.14));
+    // billows tracing the towers' tops
+    const nBill = Math.max(2, Math.round(count * 0.36));
+    for (let i = 0; i < nBill; i++) {
+      const xn = ((i + range(rand, 0.15, 0.85)) / nBill) * 2 - 1;
+      const tp = top(xn * 0.98);
+      if (tp < 0.12) continue;
+      const r = Math.max(0.07, (0.25 - 0.07 * tp) * range(rand, 0.7, 1.2) * Math.min(1, tp * 2.5));
+      put(xn * halfW * 0.98, Math.max(r * 0.5, tp - r * 0.95), r);
+    }
+    // small bumps on the outline (the cauliflower) until the cloud's puff budget is used
+    let guard = 0;
+    while (p - first < count && guard++ < 400) {
+      const xn = range(rand, -0.95, 0.95);
+      const tp = top(xn);
+      if (tp < 0.15) continue;
+      const r = range(rand, 0.05, 0.11);
+      put(xn * halfW, Math.max(r, tp - r * 0.5 + range(rand, -0.05, 0.02)), r);
     }
     clouds[c * 4] = spec.az * DEG;
     clouds[c * 4 + 1] = spec.base * DEG;
-    clouds[c * 4 + 2] = (spec.width / 2) * DEG;
+    clouds[c * 4 + 2] = (extentX + 0.25) * spec.height * DEG;
     clouds[c * 4 + 3] = spec.height * DEG;
     info[c * 4] = first;
     info[c * 4 + 1] = p - first;
