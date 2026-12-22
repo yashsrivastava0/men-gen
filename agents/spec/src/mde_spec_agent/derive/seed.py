@@ -396,6 +396,7 @@ def seed(
                 role_ids=sorted(r for r in kept_roles if a.id in role_apps.get(r, set())),
                 provenance=[Prov(kind="compass" if a.source_id else "assumed", ref=a.id)],
                 assumed=a.source_id is None or bool(a.note),
+                consent_id=f"consent:over_cap:{a.id}" if a.id in plan.consented_over_cap else None,
             ),
         )
 

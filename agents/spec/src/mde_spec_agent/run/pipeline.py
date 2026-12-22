@@ -11,6 +11,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from mde_spec_agent.calls.registry import all_steps
+from mde_spec_agent.derive.choices import stamp_consents
 
 from . import steps_code
 from .context import RunContext
@@ -26,7 +27,11 @@ def g15_needed(ctx: RunContext) -> bool:
 
 
 async def _noop(ctx: RunContext) -> None:
-    """The G1.5 stage does nothing itself: the orchestrator pauses before it until the gate is approved."""
+    """The G1.5 stage: the orchestrator pauses before it until the gate is approved; then the consents the person gave
+    there (an app over its cap, a capacity deferral) are written into the graph, which was derived before the gate."""
+    rec = ctx.store.get_run(ctx.run_id)
+    if stamp_consents(ctx.graph, rec):
+        ctx.emit("notice", step="g15", what="consents.recorded")
 
 
 def build_pipeline(

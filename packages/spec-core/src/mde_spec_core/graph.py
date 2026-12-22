@@ -80,6 +80,8 @@ class App(Envelope):
     role_ids: list[str] = Field(default_factory=list)
     module_ids: list[str] = Field(default_factory=list)
     scope_cap: int | None = None
+    # G1.5 consent record when its first release stays over the cap (V-28 accepts it)
+    consent_id: str | None = None
 
 
 class Module(Envelope):
