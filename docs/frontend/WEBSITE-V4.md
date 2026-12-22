@@ -21,10 +21,11 @@ The visual direction is ChatGPT's "Meadow Breeze" prototype, which the owner cal
 | 7 | Workspace: Brief (Gate 1) | stage `brief` | The plain-language Brief on the right; "Approve the Brief" with version and short hash |
 | 8 | Workspace: research | stage `research` | Live research feed (example events), coverage; skip button |
 | 9 | Workspace: Plan (Gate 2) | stage `plan` | Areas, screens with small phones, journeys, data, build order; "Approve the plan" with version and hash |
+| | Right-side tabs | all stages | Preview, Brief, Research, Plan (each enabled once it exists); the hand-off shows as a banner on the Plan tab |
 | 10 | Workspace: handed off | stage `handoff` | "Plan approved and sent to the builder", file name `APP_SPEC.md`, version, hash, what happens next |
 | (11) | Not found | `*` | The meadow at night, a short line, a way home |
 
-`?stage=interview|brief|research|plan|handoff` on a workspace URL jumps to a stage (for screenshots and demos). `?tod=dawn|day|golden|night` fixes the light, `?freeze=<seconds>` freezes the meadow's clock, `?still=1` shows one still frame, `?quality=low|medium|high` fixes the background quality.
+`/app/p/new?scenario=<id>` starts a project from one example (`table-ordering`, `yoga-studio`, `site-safety`, `clinic-appointments`). `?stage=interview|brief|research|plan|handoff` on a workspace URL jumps to a stage (for screenshots and demos). `?tod=dawn|day|golden|night` fixes the light, `?freeze=<seconds>` freezes the meadow's clock, `?still=1` shows one still frame, `?quality=low|medium|high` fixes the background quality.
 
 ## 3. Layout rules (what was "broken" before)
 

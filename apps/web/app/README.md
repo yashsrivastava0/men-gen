@@ -12,4 +12,4 @@ pnpm build && pnpm preview    # serve the static output on http://127.0.0.1:5190
 node scripts/shoot.mjs --paths / --sizes 1440x900,390x844 --tod day,night --out shots/home
 ```
 
-Address parameters for demos and screenshots: `?tod=dawn|day|golden|night`, `?freeze=<seconds>`, `?still=1`, `?quality=low|medium|high`, and on a workspace `?stage=interview|brief|research|plan|handoff`.
+Address parameters for demos and screenshots: `?tod=dawn|day|golden|night`, `?freeze=<seconds>`, `?still=1`, `?quality=low|medium|high`, on a workspace `?stage=interview|brief|research|plan|handoff`, and `/app/p/new?scenario=<id>` to start from one example (`table-ordering`, `yoga-studio`, `site-safety`, `clinic-appointments`).
