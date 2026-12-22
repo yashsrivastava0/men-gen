@@ -288,6 +288,7 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 
 - [x] Eight audits and the combined report (46f3dfa)
 - [x] Research made reusable: 78 findings merged, cited code read again at `b1bee73`, a hand-over contract with one worked card, a script that measures again, and one wrong count corrected (37 of 37 list operations, not 36)
+- [ ] The owner chose to go agent by agent, without credits and without drastic changes (2026-12-23): Compass, then Research, Spec and Verify, one session each. First: `docs/build-prompts/13-compass-context-fixes-prompt.md` (CMP-01, 02, 04, 05, 08, 09, 14). The steps below stay as the full list
 - [ ] Step 1, stop wrong output (plain code, no live cost): SPC-01, 02, 03, 06, 07, 08, 10, 12, 18, CMP-14, RES-01 to RES-04
 - [ ] Step 2, deliver what already exists: PCK-01 to PCK-05, PCK-08, DSG-01 to DSG-06
 - [ ] Step 3, fix Compass (CMP-01 to CMP-11), then one large live interview (SCL-08; owner or lead)
