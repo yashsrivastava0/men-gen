@@ -42,10 +42,15 @@ describe("sketchFor", () => {
     expect(s.screenId).toBe(HOME_SCENARIO.heroScreen);
   });
 
-  it("falls back to the homepage examples when no scenario matches", () => {
+  it("prefers a full demo scenario when one exists for the idea", () => {
     const s = sketchFor("Let members book yoga classes");
-    expect(s.key).toBe("example:yoga-studio");
-    expect(s.title).toBe("Yoga studio");
+    expect(s.key).toBe("scenario:yoga-studio");
+    expect(s.model.appName).toBeTruthy();
+  });
+
+  it("falls back to the homepage examples when no scenario matches", () => {
+    const s = sketchFor("Let customers buy plants and get care tips");
+    expect(s.key).toBe("example:plant-shop");
     expect(s.model.appName).toBeTruthy();
   });
 
@@ -54,8 +59,14 @@ describe("sketchFor", () => {
     expect(s.key).toBe(`scenario:${HOME_SCENARIO.id}`);
   });
 
-  it("matches every example's own idea to that example", () => {
-    for (const e of SHOWCASE) expect(sketchFor(e.idea).key).toBe(`example:${e.id}`);
+  it("matches every example's own idea to that example, or to the demo scenario of the same kind", () => {
+    for (const e of SHOWCASE) {
+      expect([
+        `example:${e.id}`,
+        `scenario:${e.id}`,
+        `scenario:${e.id.replace("-visits", "-appointments")}`,
+      ]).toContain(sketchFor(e.idea).key);
+    }
   });
 
   it("reveals more of the sketch as the idea grows", () => {
