@@ -6,7 +6,7 @@ import { cn } from "~/lib/cn";
 import { PREVIEW_SIDE } from "~/lib/layout";
 import { CrossfadePhone } from "./CrossfadePhone";
 import { ExampleChips } from "./ExampleChips";
-import { EASE_GLIDE } from "./motion";
+import { EASE_GLIDE, phoneMask } from "./motion";
 import { sketchFor } from "./sketch";
 
 /** The entrance plays once per visit (not again when the person comes back to the homepage). */
@@ -100,17 +100,6 @@ const C = {
 const pick = (part: { base: string; hero: string; compose: string }, composing: boolean) =>
   cn(part.base, composing ? part.compose : part.hero);
 
-/**
- * In the first screen the phone's base sinks into the glass box: the part under the box fades,
- * so the glass shows a soft hint of the phone instead of a bright blur. `fade` is 1 in the hero
- * and 0 while composing; at 0 the mask is removed, so the phone's own shadow is not clipped.
- */
-export function phoneMask(fade: number): string {
-  if (fade < 0.01) return "none";
-  const f = Math.min(1, fade).toFixed(3);
-  return `linear-gradient(to bottom, #000 calc(100% - 104px * ${f}), rgb(0 0 0 / calc(1 - 0.82 * ${f})) calc(100% - 40px * ${f}))`;
-}
-
 /** 9 : 19.4 is the phone's shape; the composing column is sized so phone + label fit the height. */
 const GRID_VARS = { "--phone-col": "min(calc((100svh - 190px) * 0.4639), 352px, 42%)" } as CSSProperties;
 
@@ -173,8 +162,8 @@ export function Hero({
         <div className={pick(C.grid, composing)} style={GRID_VARS}>
           <motion.p
             layout
-            {...enter({ opacity: 0, y: 12 }, 0.1)}
-            animate={{ opacity: 1, y: 0 }}
+            {...enter({ y: 12, scale: 0.96 }, 0.1)}
+            animate={{ y: 0, scale: 1 }}
             className={pick(C.pill, composing)}
           >
             AI mobile app builder
@@ -183,8 +172,8 @@ export function Hero({
           <motion.h1
             layout
             id="hero-title"
-            {...enter({ opacity: 0, y: 18 }, 0.2)}
-            animate={{ opacity: 1, y: 0 }}
+            {...enter({ y: 18, filter: "blur(14px)" }, 0.18)}
+            animate={{ y: 0, filter: "blur(0px)" }}
             className={pick(C.head, composing)}
           >
             Type it. Tap it.
@@ -194,11 +183,11 @@ export function Hero({
             <div className={pick(C.rail, composing)}>
               <motion.div
                 layout
-                initial={first ? { opacity: 0, y: 56, scale: 0.96 } : false}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
+                initial={first ? { y: 56, scale: 0.96, filter: "blur(8px)" } : false}
+                animate={{ y: 0, scale: 1, filter: "blur(0px)" }}
                 transition={{
                   default: { type: "spring", stiffness: 110, damping: 19, delay: 0.32 },
-                  opacity: { duration: 0.7, delay: 0.32 },
+                  filter: { duration: 0.7, ease: EASE_GLIDE, delay: 0.32 },
                   layout: BOX_SPRING,
                 }}
                 className={pick(C.phone, composing)}
@@ -233,8 +222,8 @@ export function Hero({
 
           <motion.div
             layout="position"
-            {...enter({ opacity: 0, y: 20 }, 0.5)}
-            animate={{ opacity: 1, y: 0 }}
+            {...enter({ y: 22, scale: 0.985 }, 0.45)}
+            animate={{ y: 0, scale: 1 }}
             className={pick(C.box, composing)}
           >
             <PromptBox
@@ -260,8 +249,8 @@ export function Hero({
 
           <motion.div
             layout="position"
-            {...enter({ opacity: 0 }, 0.75)}
-            animate={{ opacity: 1 }}
+            {...enter({ y: 8, filter: "blur(8px)" }, 0.7)}
+            animate={{ y: 0, filter: "blur(0px)" }}
             className={pick(C.note, composing)}
           >
             <AnimatePresence mode="wait" initial={false}>

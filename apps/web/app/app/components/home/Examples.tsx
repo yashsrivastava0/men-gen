@@ -22,8 +22,8 @@ export function Examples({ onTry }: { onTry: (idea: string) => void }) {
         {SHOWCASE.map((e, i) => (
           <motion.li
             key={e.id}
-            initial={{ opacity: 0, y: 36 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={{ y: 40 }}
+            whileInView={{ y: 0 }}
             viewport={{ once: true, margin: "0px 0px -8% 0px" }}
             transition={{ duration: 0.8, ease: EASE_GLIDE, delay: Math.min(i, 4) * 0.07 }}
             className="group w-[min(232px,64vw)] shrink-0 snap-center"

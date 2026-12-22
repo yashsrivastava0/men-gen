@@ -5,7 +5,7 @@ import { HOME_SCENARIO } from "~/demo";
 import { cn } from "~/lib/cn";
 import { PREVIEW_SIDE } from "~/lib/layout";
 import { CrossfadePhone } from "./CrossfadePhone";
-import { EASE_GLIDE } from "./motion";
+import { revealRise } from "./motion";
 import { SectionHead } from "./SectionHead";
 
 type StepId = "describe" | "answer" | "approve" | "build";
@@ -142,10 +142,7 @@ function StepItem({
   return (
     <li ref={ref} className="lg:flex lg:min-h-[76svh] lg:items-center">
       <motion.div
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-        transition={{ duration: 0.7, ease: EASE_GLIDE }}
+        {...revealRise()}
         className={cn(
           "glass glass-strong w-full max-w-[460px] rounded-[24px] p-6 transition-opacity duration-500 sm:p-8",
           !active && "lg:opacity-60",

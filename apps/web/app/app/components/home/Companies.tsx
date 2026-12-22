@@ -1,6 +1,6 @@
 import { History, LockKeyhole, ShieldCheck, UsersRound } from "lucide-react";
 import { motion } from "motion/react";
-import { EASE_GLIDE } from "./motion";
+import { revealRise } from "./motion";
 
 /** Why a company can trust it, in plain words. No customers, logos, numbers or quotes (none exist). */
 const POINTS = [
@@ -35,10 +35,7 @@ export function Companies() {
       className="scroll-mt-16 px-4 py-16 sm:px-6 sm:py-24"
     >
       <motion.div
-        initial={{ opacity: 0, y: 32 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-        transition={{ duration: 0.9, ease: EASE_GLIDE }}
+        {...revealRise()}
         className="glass glass-strong mx-auto grid max-w-[1120px] gap-10 rounded-[30px] p-7 sm:p-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:p-14"
       >
         <div>
