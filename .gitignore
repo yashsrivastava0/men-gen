@@ -16,6 +16,8 @@ htmlcov/
 *.egg-info/
 dist/
 build/
+# a saved Spec pack keeps its build plan (pack/build/build-plan.json): only this one build folder is tracked
+!docs/spec-agent/outputs/**/pack/build/
 
 # runtime data (gitignored per brief 5.1); anchored so packages/**/data/ (content YAML) is NOT ignored
 /data/
