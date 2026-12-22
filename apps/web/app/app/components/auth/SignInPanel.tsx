@@ -83,7 +83,7 @@ export function SignInPanel({
   const title = showDraft ? "Sign in to build your app" : "Sign in to Mobigen";
   // in the dialog the close button sits at the end of the title's line
   const titleClass = cn(
-    "text-[26px] leading-[1.15] font-[690] tracking-[-0.03em] text-balance sm:text-[28px]",
+    "text-[22px] leading-[1.2] font-[690] tracking-[-0.025em] text-balance sm:text-[28px] sm:leading-[1.15] sm:tracking-[-0.03em]",
     variant === "dialog" && "pr-10",
   );
 
@@ -170,7 +170,7 @@ export function SignInPanel({
       >
         <label
           htmlFor={emailId}
-          className="text-[13.5px] font-[600] text-[var(--ink)] [@media(max-height:760px)]:sr-only"
+          className="text-[13px] font-[600] text-[var(--ink)] [@media(max-height:760px)]:sr-only"
         >
           Email
         </label>
@@ -199,27 +199,29 @@ export function SignInPanel({
           />
         </div>
         {error && (
-          <p id={errorId} role="alert" className="pl-4 text-[13.5px] font-[560] text-[var(--ink)]">
+          <p id={errorId} role="alert" className="pl-4 text-[13px] font-[560] text-[var(--ink)]">
             {error}
           </p>
         )}
         <button
           type="submit"
-          className="btn-coral mt-1 h-12 [@media(max-height:760px)]:h-11 w-full rounded-full text-[15.5px] font-[640] tracking-[-0.01em]"
+          className="btn-coral mt-1 h-12 [@media(max-height:760px)]:h-11 w-full rounded-full text-[15px] font-[640] tracking-[-0.01em]"
         >
           Continue
         </button>
       </form>
 
       <div className="mt-5 border-t border-[var(--hairline)] pt-4 text-center [@media(max-height:760px)]:mt-3.5 [@media(max-height:760px)]:pt-2.5">
-        <p
-          id={noteId}
-          className="inline-flex items-center gap-1.5 text-[13px] leading-[1.45] font-[540] text-balance text-[var(--ink-soft)]"
-        >
-          <Info className="h-[15px] w-[15px] shrink-0" strokeWidth={2.1} aria-hidden="true" />
+        <p id={noteId} className="text-[13px] leading-[1.45] font-[540] text-balance text-[var(--ink-soft)]">
+          {/* inline, so it stays with the first word when the line wraps */}
+          <Info
+            className="mr-1.5 inline-block h-[15px] w-[15px] align-[-3px]"
+            strokeWidth={2.1}
+            aria-hidden="true"
+          />
           Example sign-in: no account is created in this demo.
         </p>
-        <p className="mt-1 text-[12.5px] leading-[1.45] text-balance text-[var(--ink-soft)]">
+        <p className="mt-1 text-[13px] leading-[1.45] text-balance text-[var(--ink-soft)]">
           By continuing you agree to the{" "}
           <a
             href="#terms"

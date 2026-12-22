@@ -147,12 +147,12 @@ function StepItem({
             >
               {index + 1}
             </span>
-            <h3 className="text-[26px] leading-[32px] font-[680] tracking-[-0.03em] text-balance sm:text-[28px]">
+            <h3 className="text-[22px] leading-[32px] font-[680] tracking-[-0.025em] text-balance sm:text-[28px] sm:tracking-[-0.03em]">
               <span className="sr-only">Step {index + 1}: </span>
               {step.title}
             </h3>
           </div>
-          <p className="mt-3 text-[16px] leading-[1.55] font-[460] text-pretty text-[var(--ink-soft)] sm:text-[17px]">
+          <p className="mt-3 text-[15px] leading-[1.55] font-[460] text-pretty text-[var(--ink-soft)] sm:text-[17px]">
             {step.body}
           </p>
           {/* what the person sees at this step (example data) */}
@@ -182,9 +182,9 @@ const planSummary = HOME_SCENARIO.plan.summary.split(". ")[0]?.replace(/\.$/, ""
 const CARDS: Record<StepId, () => ReactNode> = {
   describe: () => (
     <>
-      <p className="text-[12px] font-[650] tracking-[0.01em] text-[var(--ink-faint)]">You type</p>
-      <p className="mt-1.5 text-[15.5px] leading-[1.4] font-[560]">“{HOME_SCENARIO.idea}”</p>
-      <p className="mt-3 flex items-center gap-1.5 text-[12.5px] font-[560] text-[var(--ink-soft)]">
+      <p className="text-[13px] font-[600] text-[var(--ink-soft)]">You type</p>
+      <p className="mt-1.5 text-[15px] leading-[1.4] font-[560]">“{HOME_SCENARIO.idea}”</p>
+      <p className="mt-3 flex items-center gap-1.5 text-[13px] font-[560] text-[var(--ink-soft)]">
         <Smartphone className="h-3.5 w-3.5" strokeWidth={2} />A first sketch appears on the phone
       </p>
     </>
@@ -192,14 +192,14 @@ const CARDS: Record<StepId, () => ReactNode> = {
   answer: () =>
     question ? (
       <>
-        <p className="text-[12px] font-[650] tracking-[0.01em] text-[var(--ink-faint)]">{question.group}</p>
-        <p className="mt-1 text-[15.5px] leading-[1.35] font-[640]">{question.prompt}</p>
+        <p className="text-[13px] font-[600] text-[var(--ink-soft)]">{question.group}</p>
+        <p className="mt-1 text-[15px] leading-[1.35] font-[640]">{question.prompt}</p>
         <ul className="mt-3 flex flex-col gap-1.5">
           {question.options.map((o) => (
             <li
               key={o.id}
               className={cn(
-                "flex items-center gap-2 rounded-[12px] border px-3 py-2 text-[13.5px] font-[540]",
+                "flex items-center gap-2 rounded-[12px] border px-3 py-2 text-[13px] font-[540]",
                 o.recommended
                   ? "border-[var(--glass-text)]/25 bg-[var(--glass-text)]/[0.07]"
                   : "border-[var(--hairline)]",
@@ -217,11 +217,11 @@ const CARDS: Record<StepId, () => ReactNode> = {
               </span>
               <span className="min-w-0 flex-1 truncate">{o.label}</span>
               {o.recommended && (
-                <span className="text-[11px] font-[650] text-[var(--ink-faint)]">Suggested</span>
+                <span className="text-[12px] font-[600] text-[var(--ink-soft)]">Suggested</span>
               )}
             </li>
           ))}
-          <li className="rounded-[12px] border border-dashed border-[var(--hairline)] px-3 py-2 text-[13.5px] font-[540] text-[var(--ink-soft)]">
+          <li className="rounded-[12px] border border-dashed border-[var(--hairline)] px-3 py-2 text-[13px] font-[540] text-[var(--ink-soft)]">
             You decide
           </li>
         </ul>
@@ -229,8 +229,8 @@ const CARDS: Record<StepId, () => ReactNode> = {
     ) : null,
   approve: () => (
     <>
-      <p className="text-[12px] font-[650] tracking-[0.01em] text-[var(--ink-faint)]">The plan · version 1</p>
-      <p className="mt-1 text-[15.5px] leading-[1.35] font-[640]">{planSummary}</p>
+      <p className="text-[13px] font-[600] text-[var(--ink-soft)]">The plan · version 1</p>
+      <p className="mt-1 text-[15px] leading-[1.35] font-[640]">{planSummary}</p>
       <ul className="mt-3 flex flex-col gap-1 text-[13px]">
         {HOME_SCENARIO.plan.areas.slice(0, 4).map((a) => (
           <li
@@ -259,7 +259,7 @@ const CARDS: Record<StepId, () => ReactNode> = {
           <p className="text-[13px] text-[var(--ink-soft)]">Sent to the builder, as approved</p>
         </div>
       </div>
-      <ol className="mt-3 flex flex-col gap-1 text-[12.5px] text-[var(--ink-soft)]">
+      <ol className="mt-3 flex flex-col gap-1 text-[13px] text-[var(--ink-soft)]">
         {HOME_SCENARIO.plan.buildOrder.slice(0, 3).map((b, i) => (
           <li key={b} className="flex gap-2">
             <span className="tabular w-4 text-right font-[650]">{i + 1}</span>

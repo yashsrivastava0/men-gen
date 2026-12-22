@@ -29,7 +29,7 @@ export default function NotFound() {
           </p>
           <h1
             id="nf-title"
-            className="mt-2 text-[clamp(26px,4.2vw,32px)] leading-[1.12] font-[690] tracking-[-0.032em] text-balance"
+            className="mt-2 text-[28px] leading-[1.12] font-[690] tracking-[-0.03em] text-balance"
           >
             This path leads off the meadow.
           </h1>

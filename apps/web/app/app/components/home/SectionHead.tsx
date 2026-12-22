@@ -43,7 +43,7 @@ export function SectionHead({
       {lead && (
         <motion.p
           {...revealText(0.12)}
-          className="on-sky max-w-[34rem] text-[17px] leading-[1.5] font-[500] text-balance sm:text-[19px]"
+          className="on-sky max-w-[34rem] text-[17px] leading-[1.45] font-[500] text-balance sm:text-[22px] sm:leading-[1.4]"
         >
           {lead}
         </motion.p>

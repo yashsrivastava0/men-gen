@@ -10,7 +10,7 @@ const LINKS = [
 export function SiteFooter() {
   return (
     <footer className="px-3 pb-4 sm:px-4 sm:pb-6">
-      <div className="glass glass-strong mx-auto flex max-w-[1080px] flex-col gap-5 rounded-[var(--radius-glass)] px-6 py-6 text-[13.5px] sm:flex-row sm:items-center sm:justify-between sm:px-7">
+      <div className="glass glass-strong mx-auto flex max-w-[1080px] flex-col gap-5 rounded-[var(--radius-glass)] px-6 py-6 text-[13px] sm:flex-row sm:items-center sm:justify-between sm:px-7">
         <div className="flex flex-col gap-1.5">
           <Logo />
           <p className="text-[var(--ink-soft)]">AI mobile app builder</p>
@@ -28,7 +28,7 @@ export function SiteFooter() {
               </li>
             ))}
           </ul>
-          <p className="text-[12.5px] text-[var(--ink-soft)]">A demo with example data. © 2026 Mobigen</p>
+          <p className="text-[var(--ink-soft)]">A demo with example data. © 2026 Mobigen</p>
         </nav>
       </div>
     </footer>

@@ -51,7 +51,7 @@ export function TopNav({ className }: { className?: string }) {
         <Link to="/" className="mr-auto rounded-full" aria-label="Mobigen home">
           <Logo />
         </Link>
-        <ul className="hidden items-center gap-1 text-[14px] font-[520] md:flex">
+        <ul className="hidden items-center gap-1 text-[15px] font-[520] tracking-[-0.01em] md:flex">
           {LINKS.map((l) => (
             <li key={l.href}>
               <a
@@ -69,14 +69,14 @@ export function TopNav({ className }: { className?: string }) {
           {signedIn ? (
             <NavLink
               to="/app"
-              className="rounded-full px-4 py-2 text-[14px] font-[600] transition-colors hover:bg-white/30"
+              className="rounded-full px-4 py-2 text-[15px] font-[600] tracking-[-0.01em] transition-colors hover:bg-white/30"
             >
               My projects
             </NavLink>
           ) : onSignIn ? null : (
             <NavLink
               to="/sign-in"
-              className="rounded-full px-4 py-2 text-[14px] font-[600] transition-colors hover:bg-white/30"
+              className="rounded-full px-4 py-2 text-[15px] font-[600] tracking-[-0.01em] transition-colors hover:bg-white/30"
             >
               Sign in
             </NavLink>
