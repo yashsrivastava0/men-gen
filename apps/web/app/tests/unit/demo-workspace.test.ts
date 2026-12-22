@@ -254,12 +254,19 @@ describe("project titles", () => {
     expect(titleFromIdea("Let members book yoga classes and buy class passes")).toBe(
       "Let members book yoga classes",
     );
-    expect(titleFromIdea("Let patients book appointments at our clinic")).toBe(
+    expect(titleFromIdea("Let patients book appointments at our clinic and get reminders")).toBe(
       "Let patients book appointments",
+    );
+    expect(titleFromIdea("Let patients book appointments at our clinic")).toBe(
+      "Let patients book appointments at our clinic",
     );
     expect(titleFromIdea("Let guests order dinner and pay from their table")).toBe(
       "Let guests order dinner and pay",
     );
+    expect(titleFromIdea("Let site supervisors do daily safety checks and report hazards")).toBe(
+      "Let site supervisors do daily safety checks",
+    );
+    expect(titleFromIdea("Track my plants")).toBe("Track my plants");
     expect(titleFromIdea("  a dog walking app.  ")).toBe("A dog walking app");
     expect(titleFromIdea("")).toBe("New app");
   });

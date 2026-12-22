@@ -60,6 +60,23 @@ test("a new project goes from the questions to the hand-off, with two approvals"
   await expect(page.getByText(/your app is ready/i)).toHaveCount(0);
 });
 
+test("an answer in the person's own words reaches the Brief", async ({ page }) => {
+  await page.goto(`/app/p/new?scenario=table-ordering&${Q}`);
+  const first = page.getByRole("region", { name: "Questions: Who uses it" });
+  await first.getByRole("radio", { name: /Guests at the table/ }).click();
+  await first.getByRole("button", { name: "Something else" }).nth(1).click();
+  await first
+    .getByRole("textbox", { name: /Your own answer to: How do guests open it/ })
+    .fill("Tap an NFC tag");
+  await first.getByRole("button", { name: "Send answers" }).click();
+  await expect(page.locator('[data-entry="answers"]')).toContainText("Tap an NFC tag");
+  await page.getByRole("button", { name: "Decide the rest for me" }).click();
+  await page.getByRole("button", { name: "Yes, decide the rest" }).click();
+  const brief = page.getByRole("article", { name: "Brief" });
+  await expect(brief.getByText("Tap an NFC tag").first()).toBeVisible();
+  await expect(brief.getByText("Your answer").first()).toBeVisible();
+});
+
 test("?stage= jumps to a stage and leaves the address clean", async ({ page }) => {
   await page.goto(`/app/p/new?stage=plan&${Q}`);
   await expect(page.getByRole("button", { name: "Approve the plan" })).toBeVisible();

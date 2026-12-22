@@ -240,7 +240,11 @@ function MobigenMessage({ entry, ...p }: { entry: ThreadEntry } & ThreadProps) {
     default:
       body = null;
   }
-  const wide = entry.kind !== "bot" && entry.kind !== "intro" && entry.kind !== "typing";
+  const wide =
+    entry.kind !== "bot" &&
+    entry.kind !== "intro" &&
+    entry.kind !== "typing" &&
+    !(entry.kind === "research-done" && !entry.active);
   return (
     <>
       <LogoMark className={cn("mt-0.5 h-7 w-7 shrink-0", wide && "max-sm:hidden")} />

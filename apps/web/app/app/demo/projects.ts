@@ -91,10 +91,16 @@ export function titleFromIdea(idea: string): string {
     .trim()
     .replace(/\s+/g, " ")
     .replace(/[.!?]+$/, "");
-  const words = clean.split(" ").slice(0, 6);
-  // a title never ends on a joining word ("Let members book yoga classes and")
-  while (words.length > 3 && JOINERS.has((words.at(-1) ?? "").toLowerCase().replace(/[,;:]$/, "")))
-    words.pop();
+  const all = clean.split(" ");
+  const joiner = (w: string | undefined) => JOINERS.has((w ?? "").toLowerCase().replace(/[,;:]$/, ""));
+  let words = all.slice(0, 7);
+  // a long idea is cut at a natural break ("Let members book yoga classes | and buy passes")
+  if (all.length > 7) {
+    const cut = words.findLastIndex((w, i) => i >= 4 && joiner(w));
+    if (cut > 0) words = words.slice(0, cut);
+  }
+  // and a title never ends on a joining word ("... appointments at our")
+  while (words.length > 3 && joiner(words.at(-1))) words.pop();
   const title = words.join(" ").replace(/[,;:]$/, "");
   return title.length > 0 ? title.charAt(0).toUpperCase() + title.slice(1) : "New app";
 }
