@@ -1,0 +1,68 @@
+/**
+ * What the phone shows: a small, data-only description of an app screen. The same model draws
+ * the homepage example, the live sketch while someone types and the workspace preview, so parts
+ * can appear one by one ("reveal") as the interview goes on.
+ */
+
+/** Names of the small built-in illustrations (components/phone/PreviewArt.tsx). */
+export type ArtKey =
+  | "dish-pasta"
+  | "dish-salad"
+  | "dish-bowl"
+  | "dish-dessert"
+  | "drink"
+  | "yoga"
+  | "class"
+  | "pass"
+  | "hardhat"
+  | "checklist"
+  | "hazard"
+  | "map"
+  | "person"
+  | "calendar"
+  | "receipt"
+  | "plant";
+
+export type IconKey =
+  | "home"
+  | "menu"
+  | "bag"
+  | "receipt"
+  | "user"
+  | "calendar"
+  | "search"
+  | "bell"
+  | "check"
+  | "chart"
+  | "map"
+  | "chat"
+  | "settings";
+
+export type PreviewBlock =
+  | { kind: "appbar"; title: string; subtitle?: string; trailing?: "avatar" | "bell" | "bag" | "none" }
+  | { kind: "hero"; eyebrow?: string; title: string; body?: string; art?: ArtKey }
+  | { kind: "chips"; items: string[]; active?: number }
+  | { kind: "section"; title: string; action?: string }
+  | { kind: "item"; title: string; meta?: string; price?: string; art?: ArtKey; qty?: number; badge?: string }
+  | { kind: "stat"; items: { label: string; value: string }[] }
+  | { kind: "row"; label: string; value: string; strong?: boolean }
+  | { kind: "progress"; label: string; value: number }
+  | { kind: "notice"; text: string; tone?: "info" | "ok" | "warn" }
+  | { kind: "button"; label: string; tone?: "primary" | "secondary"; trailing?: string }
+  | { kind: "tabs"; items: { label: string; icon: IconKey }[]; active: number };
+
+export interface PreviewScreen {
+  id: string;
+  /** Shown above the phone in the workspace ("Menu", "Bill"). */
+  name: string;
+  blocks: PreviewBlock[];
+}
+
+export interface PreviewModel {
+  appName: string;
+  /** The app's own accent colour (CSS colour). Never the site's coral by default. */
+  accent: string;
+  /** Text colour on the accent. */
+  onAccent?: string;
+  screens: PreviewScreen[];
+}

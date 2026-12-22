@@ -1,0 +1,65 @@
+import { create } from "zustand";
+import { createJSONStorage, persist } from "zustand/middleware";
+import type { Phase, TimeMode } from "~/lib/phase";
+
+/**
+ * How the meadow frames the page:
+ * - hero: the homepage first screen (wide sky, phone in the middle)
+ * - composing: the person is typing on the homepage (phone moves to its side)
+ * - workspace: the signed-in workspace (calmer, softer light behind the panels)
+ * - page: any other page (sign-in, projects, not found)
+ */
+export type SceneMode = "hero" | "composing" | "workspace" | "page";
+
+export interface UiState {
+  /** Follow the clock, or a fixed light the visitor picked. Saved in this browser. */
+  timeMode: TimeMode;
+  /** The light in force now (resolved from timeMode, or from ?tod=). */
+  phase: Phase;
+  /** The idea typed on the homepage; kept through sign-in. */
+  draftIdea: string;
+  /** Example sign-in state for the front-end demo (no real account, no password). */
+  signedIn: boolean;
+  userName: string;
+  sceneMode: SceneMode;
+  /** 0..1 progress of the homepage scroll journey; the camera moves with it. */
+  journey: number;
+  setTimeMode: (mode: TimeMode) => void;
+  setPhase: (phase: Phase) => void;
+  setDraftIdea: (idea: string) => void;
+  signIn: (name?: string) => void;
+  signOut: () => void;
+  setSceneMode: (mode: SceneMode) => void;
+  setJourney: (progress: number) => void;
+}
+
+export const useUi = create<UiState>()(
+  persist(
+    (set) => ({
+      timeMode: "auto",
+      phase: "day",
+      draftIdea: "",
+      signedIn: false,
+      userName: "",
+      sceneMode: "hero",
+      journey: 0,
+      setTimeMode: (timeMode) => set({ timeMode }),
+      setPhase: (phase) => set({ phase }),
+      setDraftIdea: (draftIdea) => set({ draftIdea }),
+      signIn: (name) => set({ signedIn: true, userName: name?.trim() || "You" }),
+      signOut: () => set({ signedIn: false, userName: "" }),
+      setSceneMode: (sceneMode) => set({ sceneMode }),
+      setJourney: (journey) => set({ journey: Math.min(1, Math.max(0, journey)) }),
+    }),
+    {
+      name: "mobigen-ui",
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({
+        timeMode: s.timeMode,
+        draftIdea: s.draftIdea,
+        signedIn: s.signedIn,
+        userName: s.userName,
+      }),
+    },
+  ),
+);
