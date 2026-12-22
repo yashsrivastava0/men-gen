@@ -467,10 +467,11 @@ def main_flow(browser, f: Fake) -> None:
         ).count()
         == 0,
     )
-    check(
-        "XSS: the file name with markup is plain text",
-        "xss-<img src=x onerror=alert(8)>.json" in xt,
+    # the fake app escapes the tag in the file name on Windows, which forbids < and > (agents/research/tests/e2e/fake_app.py)
+    tag = (
+        "&lt;img src=x onerror=alert(8)&gt;" if os.name == "nt" else "<img src=x onerror=alert(8)>"
     )
+    check("XSS: the file name with markup is plain text", f"xss-{tag}.json" in xt)
     check(
         "XSS: right-to-left safe: dir=auto on the Brief text",
         xcard.locator(".summary [dir=auto]").count() >= 1,

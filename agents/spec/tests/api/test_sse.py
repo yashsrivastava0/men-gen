@@ -113,15 +113,18 @@ def test_active_run_tails_with_keepalives_and_new_events(tmp_path: Any) -> None:
     store.append_event(rid, "run.started")
 
     async def go() -> list[str]:
-        async def late() -> None:
-            await asyncio.sleep(0.15)
-            store.append_event(rid, "step.started", step="plan")
-
-        asyncio.get_running_loop().create_task(late())
-        gen = event_stream(
-            store, rid, 0, is_active=lambda: True, keepalive_s=0.05, poll_s=0.02, max_seconds=1.0
-        )
-        return await _collect(gen, 5)
+        # The new event is written after the first keepalive and the stream is read until it arrives, so a slow machine
+        # changes how many keepalives come first, never the outcome. max_seconds only ends a broken stream.
+        out: list[str] = []
+        async for chunk in event_stream(
+            store, rid, 0, is_active=lambda: True, keepalive_s=0.05, poll_s=0.02, max_seconds=30.0
+        ):
+            out.append(chunk)
+            if chunk == ": keepalive\n\n" and out.count(chunk) == 1:
+                store.append_event(rid, "step.started", step="plan")
+            if chunk.startswith("id: 2\n"):
+                break
+        return out
 
     chunks = asyncio.run(go())
     assert chunks[0] == "retry: 3000\n\n"

@@ -254,21 +254,25 @@ def test_missing_hindi_text_is_rejected(broken_catalog: Path) -> None:
 
 def test_string_key_mismatch_is_rejected(broken_catalog: Path) -> None:
     path = broken_catalog / "strings" / "hi.json"
-    path.write_text(path.read_text(encoding="utf-8").replace('"ui.back"', '"ui.backk"'))
+    path.write_text(
+        path.read_text(encoding="utf-8").replace('"ui.back"', '"ui.backk"'), encoding="utf-8"
+    )
     with pytest.raises(CatalogError, match="key mismatch"):
         _load_fresh()
 
 
 def test_placeholder_mismatch_is_rejected(broken_catalog: Path) -> None:
     path = broken_catalog / "strings" / "hi.json"
-    path.write_text(path.read_text(encoding="utf-8").replace("{items}", "{item}"))
+    path.write_text(path.read_text(encoding="utf-8").replace("{items}", "{item}"), encoding="utf-8")
     with pytest.raises(CatalogError, match="placeholder mismatch"):
         _load_fresh()
 
 
 def test_todo_text_is_rejected(broken_catalog: Path) -> None:
     path = broken_catalog / "strings" / "en.json"
-    path.write_text(path.read_text(encoding="utf-8").replace("Compass", "TODO", 1))
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("Compass", "TODO", 1), encoding="utf-8"
+    )
     with pytest.raises(CatalogError, match="TODO"):
         _load_fresh()
 

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import shutil
 import sys
 import tempfile
@@ -99,7 +100,11 @@ def write_inputs(folder: Path) -> None:
     idea["category"] = "<b onmouseover=alert(5)>yoga</b> javascript:alert(6)"
     for f in xss["consumer_views"]["research"].get("feature_intents", [])[:2]:
         f["name"] = "<img src=x onerror=alert(7)> " + str(f.get("name", ""))
-    _dump(folder / "xss-<img src=x onerror=alert(8)>.json", xss)
+    # Windows forbids < and > in file names, so there the name carries the escaped tag: it must show exactly as written.
+    tag = (
+        "&lt;img src=x onerror=alert(8)&gt;" if os.name == "nt" else "<img src=x onerror=alert(8)>"
+    )
+    _dump(folder / f"xss-{tag}.json", xss)
 
 
 def build(args: argparse.Namespace, root: Path) -> Any:

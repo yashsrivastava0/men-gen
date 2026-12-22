@@ -147,7 +147,8 @@ def test_research_runs_are_read_as_plain_json(make_run: Any) -> None:
         "bh",
         3,
     )
-    assert a.has_research and a.usable and a.research_path.endswith("rrn_A/research.json")
+    assert a.has_research and a.usable
+    assert Path(a.research_path).parts[-2:] == ("rrn_A", "research.json")
     assert b.status == "partial" and b.usable
     assert c.status == "failed" and not c.has_research and not c.usable and c.research_path == ""
 

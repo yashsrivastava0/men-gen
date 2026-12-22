@@ -157,7 +157,7 @@ def test_the_proposals_carry_the_best_research_run_for_each(
     make_run("rrn_freight", status="partial", export_hash=freight.export_hash)
     got = {p.compass_id: p for p in auto_select(nine, discover_research(make_run.runs_dir))}
     assert got[yoga.id].research_id == "rrn_yoga" and got[yoga.id].gaps == ()
-    assert got[yoga.id].research_path.endswith("rrn_yoga/research.json")
+    assert Path(got[yoga.id].research_path).parts[-2:] == ("rrn_yoga", "research.json")
     assert got[produce.id].research_id == "rrn_produce_new"
     assert got[freight.id].research_id == "rrn_freight" and "partial" in got[freight.id].gaps[0]
     assert "recorded input hash" in got[yoga.id].reason

@@ -7,10 +7,12 @@ import asyncio
 import json
 import os
 import shutil
+import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import httpx
+import pytest
 from support.compose import build_app_test_service
 
 from mde_research_agent.api import create_app
@@ -134,19 +136,29 @@ async def test_format_hash_and_approval_problems_are_listed_with_their_binding(
     await svc.aclose()
 
 
-async def test_same_content_under_two_names_lists_once_and_symlinks_out_are_refused(
-    tmp_path: Path,
-) -> None:
+async def test_same_content_under_two_names_lists_once(tmp_path: Path) -> None:
     inputs = tmp_path / "inputs"
     put(inputs, "one.json")
     put(inputs, "copy-of-one.json")
+    svc = build_app_test_service(tmp_path, inputs_dir=inputs)
+    async with client(make_app(svc, tmp_path)) as c:
+        body = (await c.get("/api/inputs")).json()
+    assert len(body["inputs"]) == 1 and body["inputs"][0]["also_named"]
+    assert body["skipped"] == []
+    await svc.aclose()
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="symlinks need privileges on Windows")
+async def test_symlinks_out_of_the_inputs_folder_are_refused(tmp_path: Path) -> None:
+    inputs = tmp_path / "inputs"
+    put(inputs, "one.json")
     outside = tmp_path / "outside.json"
     shutil.copy(FIX / f"{NASHIK}.json", outside)
     os.symlink(outside, inputs / "link.json")
     svc = build_app_test_service(tmp_path, inputs_dir=inputs)
     async with client(make_app(svc, tmp_path)) as c:
         body = (await c.get("/api/inputs")).json()
-    assert len(body["inputs"]) == 1 and body["inputs"][0]["also_named"]
+    assert [i["name"] for i in body["inputs"]] == ["one.json"]
     assert [(s["name"], s["reason"]) for s in body["skipped"]] == [("link.json", "unsafe_path")]
     await svc.aclose()
 
