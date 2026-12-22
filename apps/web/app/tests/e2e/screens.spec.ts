@@ -107,7 +107,7 @@ test("sign-in, projects and not found have no serious accessibility problems", a
   expect(await seriousA11yProblems(page)).toEqual([]);
 });
 
-test.fixme("sign-in and the typed idea survive a reload", async ({ page }) => {
+test("sign-in and the typed idea survive a reload", async ({ page }) => {
   // Fails today: state/ui.ts loads the saved state after hydration (skipHydration), but zustand's
   // persist writes the store on every set(), and pages call setSceneMode/setPhase before root.tsx
   // rehydrates, so the defaults overwrite the saved state. Requested fix: drop writes until

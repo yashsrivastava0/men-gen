@@ -34,6 +34,8 @@ export interface UiState {
   setJourney: (progress: number) => void;
 }
 
+const savedUi = createJSONStorage<Partial<UiState>>(() => localStorage);
+
 export const useUi = create<UiState>()(
   persist(
     (set) => ({
@@ -54,7 +56,16 @@ export const useUi = create<UiState>()(
     }),
     {
       name: "mobigen-ui",
-      storage: createJSONStorage(() => localStorage),
+      // Writes are dropped until the saved state has loaded: persist writes on every set(), and
+      // effects (phase, scene mode) run before the root's rehydrate, which would otherwise save
+      // the defaults over the visitor's sign-in and typed idea. Hydration's own set skips storage.
+      storage: {
+        getItem: (name) => savedUi?.getItem(name) ?? null,
+        setItem: (name, value) => {
+          if (useUi.persist.hasHydrated()) savedUi?.setItem(name, value);
+        },
+        removeItem: (name) => savedUi?.removeItem(name),
+      },
       // Pre-rendered pages are built with the defaults; the saved state is loaded after React
       // hydrates (root.tsx calls rehydrate), so the first client render matches the HTML.
       skipHydration: true,
