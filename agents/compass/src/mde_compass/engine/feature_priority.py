@@ -26,6 +26,7 @@ from pydantic import JsonValue
 
 from mde_compass.domain.brief import Brief, FeatureRecord, Priority
 from mde_compass.domain.interview import Fact
+from mde_compass.engine.facts import fact_number
 from mde_compass.engine.flows.priorities import FEATURES_SLOT
 from mde_compass.engine.flows.priorities import SLOT as PRIORITY_NEED
 from mde_compass.engine.slots import SlotStore, item_name
@@ -36,11 +37,6 @@ LEVEL_OF_ASPECT: Mapping[str, Priority] = {
 }
 # the history reason a review edit of the field leaves ("priority edited", "priority edited (was Locked)")
 HAND_EDIT_REASON = "priority edited"
-
-
-def _said_at(fact: Fact) -> int:
-    """The position of a fact in the conversation: fact ids are allocated in the order things were said."""
-    return int(fact.id.rsplit("-", 1)[1])
 
 
 def stated_level(fact: Fact) -> Priority | None:
@@ -55,7 +51,9 @@ def stated_priorities(brief: Brief, facts: Iterable[Fact]) -> dict[str, Priority
     features = {f.id for f in brief.scope}
     said = [f for f in facts if f.status == "active" and f.origin != "assumption"]
     out: dict[str, Priority] = {}
-    for fact in sorted(said, key=_said_at):
+    for fact in sorted(
+        said, key=lambda f: fact_number(f.id)
+    ):  # ids follow the order things were said
         level = stated_level(fact)
         if level is None:
             continue
