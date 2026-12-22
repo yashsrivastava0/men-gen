@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import math
 from pathlib import Path
+from typing import cast
 
 import pytest
 from hypothesis import given, settings
@@ -33,6 +34,7 @@ from mde_compass.engine.context_pack import full_ledger
 from mde_compass.engine.facts import fact_coverage
 from mde_compass.engine.ports import BriefCompilation, CompileRequest, TurnContext
 from mde_core.errors import ProviderError
+from mde_llm_gateway.registry import AnySpec
 from mde_llm_gateway.render import PromptRenderer
 
 EXAMPLES_DIR = Path(__file__).parents[3] / "src/mde_compass/calls/compile_brief/examples"
@@ -137,13 +139,13 @@ def test_per_section_mode_restricts_the_targets() -> None:
 
 def test_the_rendered_prompt_says_which_sections_and_lists_only_their_targets() -> None:
     wire = build_input(CATALOG, req(sections=["roles"]))
-    user = PromptRenderer().render(SPEC.spec, wire).user
+    user = PromptRenderer().render(cast("AnySpec", SPEC.spec), wire).user
     assert "Per-section compile. Sections: roles" in user
     assert (
         "- roles.list | Roles | object_list | filled: empty | keys: name, goal, permissions" in user
     )
     assert "- idea.summary" not in user
-    whole = PromptRenderer().render(SPEC.spec, build_input(CATALOG, req())).user
+    whole = PromptRenderer().render(cast("AnySpec", SPEC.spec), build_input(CATALOG, req())).user
     assert (
         "Whole Brief" in whole and "Per-section" not in whole and "Draft to reconcile" not in whole
     )
@@ -164,7 +166,7 @@ async def test_the_draft_goes_to_the_model_for_a_consistency_pass() -> None:
     await CompileAdapter(CallRunner(gateway), CATALOG).compile_brief(CTX, request)
     wire = gateway.calls[0][1]
     assert isinstance(wire, CompileInput) and wire.draft == ["idea.summary = old text FCT-001"]
-    assert "Draft to reconcile" in PromptRenderer().render(SPEC.spec, wire).user
+    assert "Draft to reconcile" in PromptRenderer().render(cast("AnySpec", SPEC.spec), wire).user
 
 
 # ----------------------------------------------------------------------------------------- redaction
@@ -180,7 +182,7 @@ def test_secrets_are_redacted_from_everything_that_carries_the_users_words() -> 
     wire = build_input(CATALOG, request)
     assert KEY not in wire.model_dump_json() and "[REDACTED]" in wire.model_dump_json()
     assert wire.assumptions == ["assume [REDACTED]"]
-    prompt = PromptRenderer().render(SPEC.spec, wire)
+    prompt = PromptRenderer().render(cast("AnySpec", SPEC.spec), wire)
     assert KEY not in prompt.user and KEY not in prompt.system
 
 
@@ -455,7 +457,7 @@ async def test_the_needle_a_fact_stated_early_in_a_300_line_ledger_is_still_refe
     sent = gateway.calls[0][1]
     assert isinstance(sent, CompileInput) and len(sent.ledger) >= 4
     assert set(ledger_ids("\n".join(sent.ledger))) == {f.id for f in facts}
-    prompt = PromptRenderer().render(SPEC.spec, sent)
+    prompt = PromptRenderer().render(cast("AnySpec", SPEC.spec), sent)
     assert "[truncated]" not in prompt.user and "nine pm sharp" in prompt.user
 
 

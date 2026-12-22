@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -20,6 +21,7 @@ from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.cards import Card, CardOption
 from mde_compass.engine.ports import SlotView, TurnContext
 from mde_llm_gateway import to_strict_schema
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES = sorted(
     (Path(__file__).parents[3] / "src/mde_compass/calls/answer/examples").glob("*.json")
@@ -237,7 +239,7 @@ def test_prompt_renders_with_untrusted_data_wrapped(path: Path) -> None:
     from mde_llm_gateway.render import PromptRenderer
 
     inp = AnswerInput.model_validate(json.loads(path.read_text(encoding="utf-8"))["input"])
-    rendered = PromptRenderer().render(SPEC.spec, inp)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "<untrusted_content" in rendered.user and "{{" not in rendered.user
     assert set(rendered.untrusted_fields) == {"question", "slots"}
     assert "price" in rendered.system

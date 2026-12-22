@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -25,6 +26,7 @@ from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.cards import Card, CardOption
 from mde_compass.engine.ports import RephraseRequest, TurnContext, TurnLine
 from mde_core.errors import ProviderError
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES_DIR = Path(__file__).parents[3] / "src/mde_compass/calls/rephrase_question/examples"
 EXAMPLES = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(EXAMPLES_DIR.glob("*.json"))]
@@ -160,12 +162,12 @@ def test_the_user_template_shows_the_question_the_options_and_the_untrusted_bloc
     from mde_llm_gateway.render import PromptRenderer
 
     inp = _input(EXAMPLES[0])
-    rendered = PromptRenderer().render(SPEC.spec, inp)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert inp.question in rendered.user and f"return exactly {len(inp.options)}" in rendered.user
     assert "<untrusted_content" in rendered.user and inp.recent_user_words in rendered.user
     assert "1. " in rendered.user and "3. " in rendered.user
     free = next(e for e in EXAMPLES if not e["input"]["options"])
-    assert "Options: none" in PromptRenderer().render(SPEC.spec, _input(free)).user
+    assert "Options: none" in PromptRenderer().render(cast("AnySpec", SPEC.spec), _input(free)).user
 
 
 # -------------------------------------------------------------------------------------------- the mock

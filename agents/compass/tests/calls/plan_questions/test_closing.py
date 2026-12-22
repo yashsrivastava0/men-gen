@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -28,6 +29,7 @@ from mde_compass.engine.question_validators import (
     validate_batch,
 )
 from mde_core.errors import ProviderError
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLE = json.loads(
     (
@@ -347,7 +349,7 @@ def test_the_rendered_closing_prompt_is_short_and_carries_the_candidates_and_rep
     from mde_llm_gateway.render import PromptRenderer
 
     inp = _example_input().model_copy(update={"style_notes": ["Repair: Q-012 was rejected (x)"]})
-    rendered = PromptRenderer().render(SPEC.spec, inp)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "LAST question" in rendered.system and "Modes" not in rendered.system
     assert (
         "weekly meal plans" in rendered.user
@@ -355,7 +357,9 @@ def test_the_rendered_closing_prompt_is_short_and_carries_the_candidates_and_rep
     )
     assert "untrusted_content" in rendered.user  # the candidate lists are wrapped as data
     assert "Q-012" in rendered.user and "Repair: Q-012 was rejected" in rendered.user
-    batch = PromptRenderer().render(SPEC.spec, inp.model_copy(update={"mode": "initial"}))
+    batch = PromptRenderer().render(
+        cast("AnySpec", SPEC.spec), inp.model_copy(update={"mode": "initial"})
+    )
     assert "Modes" in batch.system and "LAST question" not in batch.system
 
 
@@ -373,7 +377,7 @@ def test_the_input_prints_the_suggested_features_as_a_separate_list() -> None:
     assert wire.closing.features == ["daily menu"] and wire.closing.suggested_features == SUGGESTED
     from mde_llm_gateway.render import PromptRenderer
 
-    rendered = PromptRenderer().render(SPEC.spec, wire)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), wire)
     assert "suggested_features" in rendered.user and "pause a delivery" in rendered.user
     assert "suggested_features" in rendered.system and "NOT named by the person" in rendered.system
 
