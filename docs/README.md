@@ -38,6 +38,8 @@ Ignore the browser chrome and Windows capture notifications. The screenshots sho
 
 The design opportunity is to keep the first action as easy to find as in A while giving the page a distinct mood through the composition, texture or lettering in B. The subjects themselves are optional.
 
+**Since then (2026-12-23)** the owner chose the summer meadow homepage as the direction. Start with [frontend/CLAUDE-FRONTEND-HANDOFF.md](frontend/CLAUDE-FRONTEND-HANDOFF.md): the task (version 4), the folders, the owner's taste, what to fix and what is undecided. The stack is in ADR 0019.
+
 ## Architecture
 
 - [architecture/overview.md](architecture/overview.md): the one-page picture: six steps, two gates, the engines, the gateway, the data flow
