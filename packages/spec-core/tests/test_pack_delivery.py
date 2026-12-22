@@ -210,3 +210,10 @@ def test_every_file_is_on_a_reading_list_or_marked_data_or_evidence():
     for need in ("global/behaviors.md", "global/navigation.md", "global/roles-and-access.md"):
         assert need in foundation
     assert not [x for x in p.files if x.endswith(".could.md") and x not in read]
+
+
+def test_agents_md_says_deny_and_ask_for_access_money_and_status_and_keeps_design_free():
+    a = assemble(make_graph("small")).files["AGENTS.md"]
+    assert "how the app looks or is laid out, you decide" in a
+    rule = next(line for line in a.splitlines() if line.startswith("Access, money and status"))
+    assert "deny" in rule and "raise_decision" in rule
