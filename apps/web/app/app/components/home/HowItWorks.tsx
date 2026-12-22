@@ -72,12 +72,7 @@ export function HowItWorks() {
           lead="Four steps from a sentence to a plan the builder can follow. You stay in charge at every one."
         />
         <div className="mt-14 grid grid-cols-1 gap-x-16 lg:mt-4 lg:grid-cols-2">
-          <ol
-            className={cn(
-              "row-start-1 flex flex-col gap-6 md:grid md:grid-cols-2 md:gap-5 lg:flex lg:gap-0 lg:pb-[18svh]",
-              SIDE.text,
-            )}
-          >
+          <ol className={cn("row-start-1 flex flex-col gap-6 lg:gap-0 lg:pb-[18svh]", SIDE.text)}>
             {STEPS.map((s, i) => (
               <StepItem key={s.id} step={s} index={i} active={active === i} onActive={() => setActive(i)} />
             ))}
@@ -129,14 +124,14 @@ function StepItem({
         {...revealRise()}
         // at 1024 px and up the panel leans towards the phone, so the pair reads as one picture
         className={cn(
-          "glass glass-strong mx-auto w-full max-w-[460px] rounded-[var(--radius-glass)] p-6 sm:p-8 md:flex md:h-full md:max-w-none md:flex-col lg:block lg:h-auto lg:max-w-[460px]",
+          "glass glass-strong mx-auto w-full max-w-[560px] rounded-[var(--radius-glass)] p-6 sm:p-8 lg:max-w-[460px]",
           SIDE.panel,
         )}
       >
         {/* the step out of focus dims its words, never the glass (a faded panel reads as grey) */}
         <div
           className={cn(
-            "transition-opacity duration-500 ease-[var(--ease-soft)] md:flex md:h-full md:flex-col lg:block",
+            "transition-opacity duration-500 ease-[var(--ease-soft)]",
             !active && "lg:opacity-45",
           )}
         >
@@ -161,7 +156,7 @@ function StepItem({
             {step.body}
           </p>
           {/* what the person sees at this step (example data) */}
-          <div className="mt-6 md:mt-auto md:pt-6 lg:pt-0 lg:mt-6" aria-hidden="true">
+          <div className="mt-6" aria-hidden="true">
             <StepCard id={step.id} />
           </div>
         </div>
