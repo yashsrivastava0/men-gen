@@ -276,3 +276,7 @@ Safe point: tag `pre/spec-agent-20261114-0258` on `main` 4f16ded. The lines belo
 - Spend: the spend record reads USD 1.26 of the USD 5.00 cap (`uv run python scripts/spec_spend_check.py`, read-only, 2026-11-14). The eight saved reports add up to USD 1.08.
 - [ ] S7 Proof and big runs (live): price check, PS-3..PS-7, PS-12a to PS-12c, PS-8, PS-9 live part, PS-10, Bench smoke. Not run beyond the three single runs above.
 - [ ] Report: `docs/spec-agent/REPORT-<date>.md`, CURRENT_STATE, PROGRESS, Bench left running on 8130.
+
+## Owner catch-up (2026-12-22; decision D-201; safe-point tag `pre/status-page-20261222-0911`)
+
+- [x] Git, worktrees, local folders and `.env` checked (presence only); status page `docs/status/project-status-2026-12-22.html`, CURRENT_STATE banner, docs index entry (5726541)
