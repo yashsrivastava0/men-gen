@@ -1,4 +1,4 @@
-import { ArrowUpRight, WandSparkles } from "lucide-react";
+import { ArrowUpRight, FastForward } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { LogoMark } from "~/components/brand/Logo";
 import type { Answer, DemoProject } from "~/demo/projects";
@@ -100,11 +100,11 @@ function YourMessage({ entry, groups, project }: { entry: ThreadEntry } & Thread
             const a = project.answers[q.id];
             return (
               <div key={q.id}>
-                <p className="text-[12.5px] opacity-70">{q.prompt}</p>
+                <p className="text-[13px] opacity-70">{q.prompt}</p>
                 <p className="font-[560]">
                   {answerText(q, a)}
                   {isAssumed(a) && (
-                    <span className="ml-1.5 text-[12px] font-[500] opacity-75">(you decide)</span>
+                    <span className="ml-1.5 text-[13px] font-[500] opacity-75">(you decide)</span>
                   )}
                 </p>
               </div>
@@ -116,7 +116,7 @@ function YourMessage({ entry, groups, project }: { entry: ThreadEntry } & Thread
     case "decide-rest":
       return (
         <p className={cn(bubble, "inline-flex items-center gap-2 font-[560]")}>
-          <WandSparkles className="h-4 w-4" strokeWidth={2} /> Decide the rest for me
+          <FastForward className="h-4 w-4" strokeWidth={2} /> Decide the rest for me
         </p>
       );
     case "approved":
@@ -140,7 +140,9 @@ function MobigenMessage({ entry, ...p }: { entry: ThreadEntry } & ThreadProps) {
       body = (
         <div className="flex flex-col items-start gap-2">
           <p className="text-[15px] leading-relaxed">{entry.text}</p>
-          <Chip tone="example">Example interview · closest example: {p.scenario.title}</Chip>
+          <Chip tone="example" className="whitespace-normal">
+            Example interview · closest example: {p.scenario.title}
+          </Chip>
         </div>
       );
       break;
@@ -152,7 +154,7 @@ function MobigenMessage({ entry, ...p }: { entry: ThreadEntry } & ThreadProps) {
             <button
               type="button"
               onClick={() => entry.open && actions.open(entry.open)}
-              className="inline-flex items-center gap-1 text-[13.5px] font-[620] text-[var(--ink)] underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1 text-[13px] font-[620] text-[var(--ink)] underline-offset-4 hover:underline"
             >
               {OPEN_LABEL[entry.open]}
               <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />

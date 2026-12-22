@@ -32,9 +32,7 @@ export function PlanView({
 
       <header className="flex flex-col gap-3">
         <p className={ui.eyebrow}>Plan</p>
-        <h2 className="text-[clamp(1.5rem,1.1rem+1.4vw,2.1rem)] leading-[1.1] font-[700] tracking-[-0.03em]">
-          {title}
-        </h2>
+        <h2 className="text-[22px] sm:text-[28px] leading-[1.1] font-[700] tracking-[-0.03em]">{title}</h2>
         <div className="flex flex-wrap items-center gap-2">
           {approval ? (
             <Chip tone="ok">Approved</Chip>
@@ -43,7 +41,7 @@ export function PlanView({
           )}
           <VersionHash version={approval?.version ?? doc.version} hash={approval?.hash ?? hash} />
         </div>
-        <p className="max-w-[62ch] text-[16px] leading-relaxed text-[var(--ink-soft)]">{doc.summary}</p>
+        <p className="max-w-[62ch] text-[17px] leading-relaxed text-[var(--ink-soft)]">{doc.summary}</p>
       </header>
 
       <dl className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
@@ -56,8 +54,8 @@ export function PlanView({
           ] as const
         ).map(([label, n]) => (
           <div key={label} className={cn(ui.card, "px-4 py-3")}>
-            <dt className="text-[12.5px] font-[560] text-[var(--ink-soft)]">{label}</dt>
-            <dd className="tabular text-[26px] leading-tight font-[700] tracking-[-0.03em]">{n}</dd>
+            <dt className="text-[13px] font-[560] text-[var(--ink-soft)]">{label}</dt>
+            <dd className="tabular text-[28px] leading-tight font-[700] tracking-[-0.03em]">{n}</dd>
           </div>
         ))}
       </dl>
@@ -71,11 +69,11 @@ export function PlanView({
           return (
             <section key={area.id} aria-label={area.name} className={cn(ui.card, "p-4 sm:p-5")}>
               <div className="flex flex-wrap items-center gap-2">
-                <h4 className="text-[16px] font-[680] tracking-[-0.015em]">{area.name}</h4>
+                <h4 className="text-[17px] font-[680] tracking-[-0.015em]">{area.name}</h4>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--hairline)] px-2.5 py-0.5 text-[12px] font-[600] text-[var(--ink-soft)]">
                   <Users className="h-3 w-3" strokeWidth={2.2} /> {area.who}
                 </span>
-                <span className="tabular ml-auto text-[12.5px] text-[var(--ink-faint)]">
+                <span className="tabular ml-auto text-[13px] text-[var(--ink-faint)]">
                   {area.screens.length} screens
                 </span>
               </div>
@@ -83,11 +81,11 @@ export function PlanView({
                 <ol className="flex min-w-0 flex-1 flex-col gap-1">
                   {area.screens.map((s, si) => (
                     <li key={s.id} className="flex gap-3 rounded-xl px-1 py-1.5">
-                      <span className="tabular w-7 shrink-0 pt-px text-[12.5px] font-[600] text-[var(--ink-faint)]">
+                      <span className="tabular w-7 shrink-0 pt-px text-[13px] font-[600] text-[var(--ink-faint)]">
                         {ai + 1}.{si + 1}
                       </span>
                       <span className="min-w-0">
-                        <span className="block text-[14.5px] font-[600]">{s.name}</span>
+                        <span className="block text-[15px] font-[600]">{s.name}</span>
                         <span className="block text-[13px] text-[var(--ink-soft)]">{s.purpose}</span>
                       </span>
                     </li>
@@ -103,7 +101,7 @@ export function PlanView({
                           className="h-[230px]"
                           label={`Example ${s.name} screen`}
                         />
-                        <figcaption className="text-[12px] font-[600] text-[var(--ink-soft)]">
+                        <figcaption className="text-[13px] font-[600] text-[var(--ink-soft)]">
                           {s.name}
                         </figcaption>
                       </figure>
@@ -122,7 +120,7 @@ export function PlanView({
         </h3>
         {doc.journeys.map((j) => (
           <div key={j.name} className={cn(ui.card, "px-4 py-3")}>
-            <p className="text-[14.5px] font-[640]">{j.name}</p>
+            <p className="text-[15px] font-[640]">{j.name}</p>
             <ol
               className="mt-2 flex flex-wrap items-center gap-y-2"
               aria-label={`${j.name}, ${j.steps.length} steps`}
@@ -149,14 +147,14 @@ export function PlanView({
         <div className="grid gap-2 @lg:grid-cols-2">
           {doc.data.map((d) => (
             <div key={d.name} className={cn(ui.card, "px-4 py-3")}>
-              <p className="flex items-center gap-2 text-[14.5px] font-[640]">
+              <p className="flex items-center gap-2 text-[15px] font-[640]">
                 <Database className="h-4 w-4 text-[var(--ink-soft)]" strokeWidth={2} /> {d.name}
               </p>
               <ul className="mt-2 flex flex-wrap gap-1.5">
                 {d.fields.map((f) => (
                   <li
                     key={f}
-                    className="rounded-md bg-[var(--hairline)] px-2 py-0.5 text-[12.5px] text-[var(--ink-soft)]"
+                    className="rounded-md bg-[var(--hairline)] px-2 py-0.5 text-[13px] text-[var(--ink-soft)]"
                   >
                     {f}
                   </li>
@@ -196,13 +194,13 @@ export function PlanView({
           </h3>
           <ul className="flex flex-col gap-2">
             {doc.confirmed.map((c) => (
-              <li key={c.text} className={cn(ui.card, "px-4 py-2.5 text-[14px] leading-snug")}>
+              <li key={c.text} className={cn(ui.card, "px-4 py-2.5 text-[15px] leading-snug")}>
                 <span className="text-[var(--ink-soft)]">{c.text}</span>{" "}
                 <span className="font-[640]">{c.choice}</span>
               </li>
             ))}
             {doc.notes.map((n, i) => (
-              <li key={i} className={cn(ui.card, "px-4 py-2.5 text-[14px] leading-snug whitespace-pre-wrap")}>
+              <li key={i} className={cn(ui.card, "px-4 py-2.5 text-[15px] leading-snug whitespace-pre-wrap")}>
                 {n}
               </li>
             ))}
@@ -224,10 +222,10 @@ function HandoffBanner({ approval, firstStep }: { approval: Approval; firstStep?
           <CircleCheckBig className="h-6 w-6 text-ok" strokeWidth={2.2} />
         </span>
         <div>
-          <h2 className="text-[clamp(1.35rem,1.05rem+1vw,1.8rem)] leading-tight font-[700] tracking-[-0.03em]">
+          <h2 className="text-[22px] leading-tight font-[700] tracking-[-0.03em]">
             Plan approved and sent to the builder
           </h2>
-          <p className="mt-1 text-[14.5px] text-[var(--ink-soft)]">
+          <p className="mt-1 text-[15px] text-[var(--ink-soft)]">
             Approved {formatWhen(approval.at)}. This version can no longer change.
           </p>
         </div>
@@ -242,8 +240,8 @@ function HandoffBanner({ approval, firstStep }: { approval: Approval; firstStep?
         </div>
       </div>
       <div>
-        <h3 className="text-[14px] font-[680]">What happens next</h3>
-        <ol className="mt-2 flex flex-col gap-1.5 text-[14.5px] leading-snug">
+        <h3 className="text-[15px] font-[680]">What happens next</h3>
+        <ol className="mt-2 flex flex-col gap-1.5 text-[15px] leading-snug">
           <li className="flex gap-2.5">
             <span className="tabular font-[700] text-[var(--ink-faint)]">1</span>
             The builder reads APP_SPEC.md and starts with the first step

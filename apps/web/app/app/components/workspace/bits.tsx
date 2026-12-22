@@ -4,11 +4,19 @@ import { cn } from "~/lib/cn";
 
 /** Shared class names of the workspace (tokens only, no colours of their own). */
 export const ui = {
+  /**
+   * A tall glass panel that holds long text (the conversation, the documents). The usual
+   * `glass-strong` thins out towards the bottom, where these panels stand on the flowers and
+   * the colours bleed into the text; this one keeps the glass at the top, over the sky, and
+   * firms up below (a second layer of the same token), so text reads cleanly in every light.
+   */
+  sheet:
+    "glass glass-strong [background:linear-gradient(180deg,var(--glass-strong),var(--glass-strong)),linear-gradient(180deg,transparent_28%,var(--glass-strong)_78%)]!",
   /** A card inside a glass panel (a question group, a gate, a document block). */
   card: "rounded-[18px] border border-[var(--hairline)] bg-[var(--field)]",
   /** A quiet button next to the one coral action. */
   ghost:
-    "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--field)] px-4 text-[14px] font-[600] tracking-[-0.01em] text-[var(--ink)] transition-colors hover:bg-[var(--glass-strong)] disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex h-10 items-center justify-center gap-2 rounded-full border border-[var(--hairline)] bg-[var(--field)] px-4 text-[15px] font-[600] tracking-[-0.01em] text-[var(--ink)] transition-colors hover:bg-[var(--glass-strong)] disabled:cursor-not-allowed disabled:opacity-50",
   /** The coral main action (once per screen). */
   coral:
     "btn-coral inline-flex h-11 items-center justify-center gap-2 rounded-full px-5 text-[15px] font-[640] tracking-[-0.01em]",
@@ -28,7 +36,7 @@ export function VersionHash({
   className?: string;
 }) {
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-[12.5px] text-[var(--ink-soft)]", className)}>
+    <span className={cn("inline-flex items-center gap-1.5 text-[13px] text-[var(--ink-soft)]", className)}>
       <span className="tabular font-[600]">Version {version}</span>
       <span aria-hidden="true">·</span>
       <span className="sr-only">hash</span>
@@ -62,7 +70,7 @@ export function Chip({
   return (
     <span
       className={cn(
-        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-[620] whitespace-nowrap",
+        "inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[12px] font-[620] whitespace-nowrap",
         TONE[tone],
         className,
       )}
@@ -92,7 +100,7 @@ export function TypingDots({ label }: { label?: string }) {
           />
         ))}
       </span>
-      <span className="text-[14px] text-[var(--ink-soft)]">{label ?? "Mobigen is typing…"}</span>
+      <span className="text-[15px] text-[var(--ink-soft)]">{label ?? "Mobigen is typing…"}</span>
     </div>
   );
 }

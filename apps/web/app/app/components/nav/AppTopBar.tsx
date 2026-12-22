@@ -43,7 +43,7 @@ export function AppTopBar({ children, className }: { children?: ReactNode; class
               <Menu.Popup className="glass glass-strong min-w-52 rounded-2xl p-1.5 text-sm">
                 <div className="px-3 pt-2 pb-2.5">
                   <p className="font-[620]">{userName}</p>
-                  <p className="text-[12px] text-[var(--ink-faint)]">Example account</p>
+                  <p className="text-[13px] text-[var(--ink-faint)]">Example account</p>
                 </div>
                 <Menu.Item
                   onClick={() => navigate("/app")}
