@@ -82,7 +82,7 @@ async function pagePerf() {
     const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr });
     await context.addInitScript(
       ([ui]) => {
-        if (!sessionStorage.getItem("perf-seeded")) {
+        if (ui && !sessionStorage.getItem("perf-seeded")) {
           sessionStorage.setItem("perf-seeded", "1");
           localStorage.setItem("mobigen-ui", ui);
         }
@@ -94,7 +94,8 @@ async function pagePerf() {
           return clear.call(this, mask);
         };
       },
-      [signedIn],
+      // the sign-in page is only shown to visitors who are signed out
+      [name === "signin" ? "" : signedIn],
     );
     const page = await context.newPage();
     page.on("pageerror", (e) => console.error(`  page error: ${e.message}`));
