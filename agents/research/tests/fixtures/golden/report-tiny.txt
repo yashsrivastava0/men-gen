@@ -16,7 +16,7 @@
 | design | none | 0 of 0 | 0 | 0% |
 | integrations | none | 0 of 0 | 0 | 0% |
 | mock | none | 0 of 0 | 0 | 0% |
-| screens | strong | 0 of 0 | 7 | 100% |
+| screens | not measured | 0 of 0 | 7 | 100% |
 | verify | none | 0 of 0 | 0 | 0% |
 
 ## Builder-need coverage

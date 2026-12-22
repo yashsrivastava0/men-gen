@@ -1304,7 +1304,8 @@
             "strong",
             "partial",
             "thin",
-            "none"
+            "none",
+            "not_measured"
           ],
           "title": "Quality",
           "type": "string"

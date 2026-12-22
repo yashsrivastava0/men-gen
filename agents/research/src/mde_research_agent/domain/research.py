@@ -334,7 +334,8 @@ class Profile(Model):
     )
 
 
-LaneQualityValue = Literal["strong", "partial", "thin", "none"]
+# ``not_measured``: the lane has items but no required slot, so there is nothing to score it against (RES-11)
+LaneQualityValue = Literal["strong", "partial", "thin", "none", "not_measured"]
 BnValue = Literal["researched", "single_source_only", "defaulted_only", "gap"]
 
 

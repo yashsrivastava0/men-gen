@@ -32,6 +32,7 @@ BADGE = {
     "single_source": "SINGLE SOURCE",
     "unverified": "UNVERIFIED",
 }
+QUALITY = {"not_measured": "not measured"}  # a lane with items but no required slot (RES-11)
 LEVEL = {
     "core": "core",
     "common": "common",
@@ -166,7 +167,7 @@ def render_report(
     ]
     for lane, q in sorted(research.get("lane_quality", {}).items()):
         out.append(
-            f"| {lane} | {q['quality']} | {q['slots_filled']} of {q['slots_required']} | {q['items']} | {round(q['strong_share'] * 100)}% |"
+            f"| {lane} | {QUALITY.get(q['quality'], q['quality'])} | {q['slots_filled']} of {q['slots_required']} | {q['items']} | {round(q['strong_share'] * 100)}% |"
         )
     out += ["", "## Builder-need coverage", "", "| Need | Coverage |", "| --- | --- |"]
     for need, v in sorted(research.get("bn_coverage", {}).items()):
