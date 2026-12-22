@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS, scenarioById } from "~/demo";
-import type { DemoProject } from "~/demo/projects";
+import { type DemoProject, titleFromIdea } from "~/demo/projects";
 import type { Scenario } from "~/demo/types";
 import {
   ackAfterGroup,
@@ -246,5 +246,21 @@ describe("checkpoints and stage jumps", () => {
     const reset = await jumpPatch(table, p, "interview");
     expect(reset.answers).toEqual({});
     expect(reset.notes).toEqual([]);
+  });
+});
+
+describe("project titles", () => {
+  it("never end on a joining word", () => {
+    expect(titleFromIdea("Let members book yoga classes and buy class passes")).toBe(
+      "Let members book yoga classes",
+    );
+    expect(titleFromIdea("Let patients book appointments at our clinic")).toBe(
+      "Let patients book appointments",
+    );
+    expect(titleFromIdea("Let guests order dinner and pay from their table")).toBe(
+      "Let guests order dinner and pay",
+    );
+    expect(titleFromIdea("  a dog walking app.  ")).toBe("A dog walking app");
+    expect(titleFromIdea("")).toBe("New app");
   });
 });

@@ -91,10 +91,33 @@ export function titleFromIdea(idea: string): string {
     .trim()
     .replace(/\s+/g, " ")
     .replace(/[.!?]+$/, "");
-  const words = clean.split(" ");
-  const title = words.slice(0, 6).join(" ");
+  const words = clean.split(" ").slice(0, 6);
+  // a title never ends on a joining word ("Let members book yoga classes and")
+  while (words.length > 3 && JOINERS.has((words.at(-1) ?? "").toLowerCase().replace(/[,;:]$/, "")))
+    words.pop();
+  const title = words.join(" ").replace(/[,;:]$/, "");
   return title.length > 0 ? title.charAt(0).toUpperCase() + title.slice(1) : "New app";
 }
+
+const JOINERS = new Set([
+  "a",
+  "an",
+  "and",
+  "at",
+  "for",
+  "from",
+  "in",
+  "of",
+  "on",
+  "or",
+  "our",
+  "my",
+  "the",
+  "their",
+  "to",
+  "with",
+  "your",
+]);
 
 export const useProjects = create<ProjectsState>()(
   persist(

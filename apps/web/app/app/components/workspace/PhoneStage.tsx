@@ -89,27 +89,29 @@ export function PhoneStage({
       )}
       <div className="relative min-h-0 w-full flex-1">
         <div className="absolute inset-0 flex items-center justify-center">
-          <Phone
-            model={scenario.preview}
-            screenId={screenId}
-            reveal={reveal}
-            className="h-[min(100%,740px)]"
-            style={{ viewTransitionName: "app-phone" }}
-            label={`Example app preview: ${scenario.preview.appName}, ${screen?.name ?? ""} screen`}
-          />
+          <div className="relative aspect-[9/19.4] h-[min(100%,740px)]">
+            <Phone
+              model={scenario.preview}
+              screenId={screenId}
+              reveal={reveal}
+              className="h-full"
+              style={{ viewTransitionName: "app-phone" }}
+              label={`Example app preview: ${scenario.preview.appName}, ${screen?.name ?? ""} screen`}
+            />
+            <AnimatePresence>
+              {growing && reveal <= 1 && (
+                <motion.p
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="pointer-events-none absolute inset-x-[11%] top-1/2 -translate-y-1/2 rounded-2xl bg-[var(--color-navy)]/80 px-4 py-3 text-center text-[13.5px] leading-snug font-[560] text-white shadow-lg backdrop-blur"
+                >
+                  Your app appears here, part by part, as you answer.
+                </motion.p>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
-        <AnimatePresence>
-          {growing && reveal <= 1 && (
-            <motion.p
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              className="pointer-events-none absolute inset-x-0 top-1/2 mx-auto w-fit max-w-[min(250px,80%)] -translate-y-1/2 rounded-2xl bg-[var(--color-navy)]/80 px-4 py-3 text-center text-[13.5px] leading-snug font-[560] text-white shadow-lg backdrop-blur"
-            >
-              Your app appears here, part by part, as you answer.
-            </motion.p>
-          )}
-        </AnimatePresence>
       </div>
       <p className="on-sky tabular text-center text-[13px] font-[560]" aria-live="polite">
         {screen?.name} · {growing ? `${Math.min(reveal, total)} of ${total} parts` : "complete"}

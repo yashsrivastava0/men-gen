@@ -26,7 +26,7 @@ export function PlanView({
   return (
     <article
       aria-label="Plan"
-      className="mx-auto flex w-full max-w-[880px] flex-col gap-8 px-5 py-6 sm:px-9 sm:py-8"
+      className="@container mx-auto flex w-full max-w-[880px] flex-col gap-8 px-5 py-6 sm:px-9 sm:py-8"
     >
       {handedOff && approval && <HandoffBanner approval={approval} firstStep={doc.buildOrder[0]} />}
 
@@ -46,7 +46,7 @@ export function PlanView({
         <p className="max-w-[62ch] text-[16px] leading-relaxed text-[var(--ink-soft)]">{doc.summary}</p>
       </header>
 
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-2 @xl:grid-cols-4">
         {(
           [
             ["Areas", doc.counts.areas],
@@ -79,7 +79,7 @@ export function PlanView({
                   {area.screens.length} screens
                 </span>
               </div>
-              <div className="mt-3 flex flex-col gap-4 lg:flex-row">
+              <div className="mt-3 flex flex-col gap-4 @2xl:flex-row">
                 <ol className="flex min-w-0 flex-1 flex-col gap-1">
                   {area.screens.map((s, si) => (
                     <li key={s.id} className="flex gap-3 rounded-xl px-1 py-1.5">
@@ -146,7 +146,7 @@ export function PlanView({
         <h3 id="plan-data" className="text-[17px] font-[680] tracking-[-0.02em]">
           The data it keeps
         </h3>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid gap-2 @lg:grid-cols-2">
           {doc.data.map((d) => (
             <div key={d.name} className={cn(ui.card, "px-4 py-3")}>
               <p className="flex items-center gap-2 text-[14.5px] font-[640]">

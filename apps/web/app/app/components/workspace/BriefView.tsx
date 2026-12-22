@@ -19,7 +19,7 @@ export function BriefView({
   return (
     <article
       aria-label="Brief"
-      className="mx-auto flex w-full max-w-[780px] flex-col gap-7 px-5 py-6 sm:px-9 sm:py-8"
+      className="@container mx-auto flex w-full max-w-[780px] flex-col gap-7 px-5 py-6 sm:px-9 sm:py-8"
     >
       <header className="flex flex-col gap-3">
         <p className={ui.eyebrow}>Brief</p>
@@ -66,7 +66,7 @@ export function BriefView({
             {section.rows.map((row) => (
               <div
                 key={row.label}
-                className="grid gap-x-6 gap-y-0.5 py-2.5 sm:grid-cols-[170px_minmax(0,1fr)]"
+                className="grid gap-x-6 gap-y-0.5 py-2.5 @lg:grid-cols-[170px_minmax(0,1fr)]"
               >
                 <dt className="text-[13.5px] font-[560] text-[var(--ink-soft)]">{row.label}</dt>
                 <dd className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[15px] leading-snug">
