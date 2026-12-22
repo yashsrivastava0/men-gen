@@ -16,7 +16,9 @@ Order of events (plan section 5):
    the checks again;
 6. evidence from the person's own words (Locked where a verified fact says so), the provenance guard, the digests.
 
-A call that fails answers with its deterministic floor, flagged and counted. The result lists what is left over.
+A call that fails answers with its deterministic floor, flagged and counted; what the floor wrote carries
+``structure_merge.FLOOR_REF`` and its digest is not stored, so the next run drafts it again (CMP-01). The result lists
+what is left over.
 """
 
 from __future__ import annotations
@@ -528,6 +530,8 @@ async def compute_structure(inp: StructureInput, ports: Ports, ctx: TurnContext)
     full = inp.only_modules is None
     seg_all: dict[tuple[str, int], list[tuple[str, str]]] = {}
     det_all: dict[str, tuple[list[str], list[str]]] = {}
+    # the journeys a floor wrote (a part of) this run: their flows carry the mark
+    floor_journeys: set[str] = set()
 
     # 1. the outline
     redo_outline = full and (inp.force or not existing or stored.get(OUTLINE_KEY) != odigest)
@@ -540,7 +544,9 @@ async def compute_structure(inp: StructureInput, ports: Ports, ctx: TurnContext)
             res.notes.append("the outline call failed; it was asked once more")
             out = await ports.structure_outliner.outline(ctx, build_outline_input(inp))
         _count(res, out)
-        plan, _refmap = merge.merge_outline(work, out.output, inp.now)
+        plan, _refmap = merge.merge_outline(work, out.output, inp.now, floor=out.used_fallback)
+        if out.used_fallback:  # the floor's journeys are templates too (CMP-01)
+            floor_journeys.update(j.ref for j in plan.journeys)
     else:
         plan = merge.plan_from_existing(work)
 
@@ -585,14 +591,24 @@ async def compute_structure(inp: StructureInput, ports: Ports, ctx: TurnContext)
         groups, results = _expand(groups, results, retry, solo_by_module)
     for g, r in zip(groups, results, strict=True):
         _count(res, r)
-        merged = merge.merge_modules(work, r.output, [m.id for m in g], patch=False, now=inp.now)
+        merged = merge.merge_modules(
+            work, r.output, [m.id for m in g], patch=False, now=inp.now, floor=r.used_fallback
+        )
         seg_all.update(merged.segments)
         det_all.update(merged.details)
         res.drafted += [m.id for m in g]
+        if r.used_fallback:
+            floor_journeys.update(_journeys_of(merged))
 
     # 3. flows from the journey legs
     res.notes += merge.assemble_flows(
-        work, plan, seg_all, det_all, inp.now, keep_unplanned=not full
+        work,
+        plan,
+        seg_all,
+        det_all,
+        inp.now,
+        keep_unplanned=not full,
+        floor_journeys=floor_journeys,
     )
 
     # 4. fixes, checks, critic
@@ -626,13 +642,25 @@ async def compute_structure(inp: StructureInput, ports: Ports, ctx: TurnContext)
         det_fix: dict[str, tuple[list[str], list[str]]] = {}
         for m, r in zip(repair_modules, repaired, strict=True):
             _count(res, r)
-            merged = merge.merge_modules(work, r.output, [m.id], patch=True, now=inp.now)
+            merged = merge.merge_modules(
+                work, r.output, [m.id], patch=True, now=inp.now, floor=r.used_fallback
+            )
             seg_fix.update(merged.segments)
             det_fix.update(merged.details)
             if m.id not in res.drafted:
                 res.drafted.append(m.id)
+            if r.used_fallback:
+                floor_journeys.update(_journeys_of(merged))
         if repair_modules:
-            merge.assemble_flows(work, plan, seg_fix, det_fix, inp.now, keep_unplanned=True)
+            merge.assemble_flows(
+                work,
+                plan,
+                seg_fix,
+                det_fix,
+                inp.now,
+                keep_unplanned=True,
+                floor_journeys=floor_journeys,
+            )
             res.notes += checks.fix_flow_access(work)
             res.notes += checks.apply_fixes(work)
             issues = checks.run_checks(work, inp.band, facts=work.domain_facts, lang=inp.language)
@@ -648,7 +676,12 @@ async def compute_structure(inp: StructureInput, ports: Ports, ctx: TurnContext)
         verified={f.id for f in inp.facts if f.supports_locked()},
     )
     res.issues = issues
-    digests = {OUTLINE_KEY: odigest if full else stored.get(OUTLINE_KEY, odigest)}
+    # a module or an outline that fell back gets no digest, so the next run drafts it again (CMP-01; the text compile
+    # does the same). Read from the records, so a later run that drafted something else never settles it either.
+    digests: dict[str, str] = {}
+    if not any(merge.unsettled_floor(m) for m in work.modules):
+        digests[OUTLINE_KEY] = odigest if full else stored.get(OUTLINE_KEY, odigest)
+    held = set(merge.floor_held_modules(work))
     stale_inp = StructureInput(
         brief=work,
         facts=inp.facts,
@@ -660,9 +693,17 @@ async def compute_structure(inp: StructureInput, ports: Ports, ctx: TurnContext)
         now=inp.now,
     )
     for m in work.modules:
-        digests[MODULE_KEY + m.id] = module_digest(stale_inp, m.id)
+        if m.id not in held:
+            digests[MODULE_KEY + m.id] = module_digest(stale_inp, m.id)
     res.digests = digests
-    res.changed = structure_dump(work) != before or any(
-        stored.get(k) != v for k, v in digests.items()
+    res.changed = (
+        structure_dump(work) != before
+        or any(stored.get(k) != v for k, v in digests.items())
+        or any(k.startswith("structure:") and k not in digests for k in stored)
     )
     return res
+
+
+def _journeys_of(merged: merge.ModuleMerge) -> set[str]:
+    """The journeys a module answer wrote a segment or acceptance lines for."""
+    return {ref for ref, _leg in merged.segments} | set(merged.details)
