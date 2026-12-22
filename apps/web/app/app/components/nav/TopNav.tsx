@@ -1,3 +1,5 @@
+import { Menu } from "@base-ui/react/menu";
+import { Menu as MenuIcon } from "lucide-react";
 import { Link, NavLink } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { cn } from "~/lib/cn";
@@ -35,6 +37,7 @@ export function TopNav({ className }: { className?: string }) {
           ))}
         </ul>
         <div className="ml-auto flex items-center gap-1 md:ml-3">
+          <SectionMenu />
           <TimeToggle />
           {signedIn ? (
             <NavLink
@@ -54,5 +57,35 @@ export function TopNav({ className }: { className?: string }) {
         </div>
       </nav>
     </header>
+  );
+}
+
+/** On phones the section links live in a small menu (they do not fit in the bar). */
+function SectionMenu() {
+  return (
+    <Menu.Root>
+      <Menu.Trigger
+        aria-label="Sections"
+        className="grid h-9 w-9 place-items-center rounded-full text-[var(--glass-text)] transition-colors hover:bg-white/30 data-[popup-open]:bg-white/35 md:hidden"
+      >
+        <MenuIcon className="h-[18px] w-[18px]" strokeWidth={1.9} />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Positioner sideOffset={10} align="end" className="z-50">
+          <Menu.Popup className="glass glass-strong min-w-52 origin-[var(--transform-origin)] rounded-2xl p-1.5 text-[15px] font-[540] transition-[transform,opacity] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
+            {LINKS.map((l) => (
+              <Menu.LinkItem
+                key={l.href}
+                href={l.href}
+                closeOnClick
+                className="flex rounded-xl px-3.5 py-2.5 outline-none select-none data-[highlighted]:bg-white/45"
+              >
+                {l.label}
+              </Menu.LinkItem>
+            ))}
+          </Menu.Popup>
+        </Menu.Positioner>
+      </Menu.Portal>
+    </Menu.Root>
   );
 }
