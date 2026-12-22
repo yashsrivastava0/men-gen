@@ -15,7 +15,7 @@ The visual direction is ChatGPT's "Meadow Breeze" prototype, which the owner cal
 | 1 | Home, first screen | `/` | "AI mobile app builder", "Type it. Tap it.", the phone, the glass prompt box over the phone's base, "You approve the plan before anything is built." |
 | 2 | Home, composing | `/` (state) | On the first keystroke the phone glides **right** and grows; the box glides **left**, grows taller and shows example chips; the phone sketches the closest example live |
 | 3 | Home, scroll journey | `/#how`, `#examples`, `#companies` | Four steps (Describe, Answer, Approve, Build), example apps, why companies trust it, final call to action, footer. The camera drifts through the meadow as you scroll |
-| 4 | Sign in | `/sign-in` and a dialog on the homepage | Keeps the typed idea ("Your idea is saved"). Example only: no password, no real account |
+| 4 | Sign in | a dialog over the homepage ("Build my app" when signed out), and `/sign-in` for direct visits | Keeps the typed idea ("Your idea is saved"). Example only: no password, no real account. After sign-in the homepage makes the project and goes straight to `/app/p/<id>`, so the phone glides into the workspace |
 | 5 | Projects | `/app` | Cards with a small phone and a status (Interview, Brief approved, Researching, Plan ready, Handed off) |
 | 6 | Workspace: interview | `/app/p/:id` stage `interview` | Chat left with multiple-choice cards ("You decide", "Something else", why we ask); phone right builds up part by part |
 | 7 | Workspace: Brief (Gate 1) | stage `brief` | The plain-language Brief on the right; "Approve the Brief" with version and short hash |
@@ -100,3 +100,12 @@ The owner's words: premium, advanced, "wow", very smooth, easy to use, 2026-leve
 - **Icons.** Lucide only, one stroke weight per size, optically centred in buttons. No sparkles icon, no robot, no emoji in the interface.
 - **States.** Every control has hover, focus (visible ring), pressed and disabled states; every list has an empty state; anything that waits has a calm waiting state.
 - **Fit.** No horizontal scroll at any size; the main action within thumb reach on a phone; safe areas respected; nothing hidden under the top bar.
+
+## 9. Speed, stills and motion (as built after the review)
+
+- **Pacing.** The meadow draws at the display's full rate on the homepage hero and while composing. Behind the glass-heavy pages (workspace, projects, sign-in) it draws 30 times a second, and 20 after 8 s without input or when the window loses focus; any camera move runs at full rate. Each meadow frame makes the browser re-blur every glass panel above it, so this halves the glass cost where nothing needs 60 frames. On sharp screens the workspace draws at 0.85 of the pixel ratio (never below 1). `app/scene/pace.ts`.
+- **Quality.** `auto` starts high on desktops and lower on touch or small machines, and steps down (at most twice) when 90 frames average over 20.5 ms or more than 12 % of frames miss the display. Measured at 2560 x 1440 as a stand-in for an Iris Xe laptop: workspace and projects went from 35 to 50 fps with stutter to a steady 60.
+- **Stills first.** Three posters per light (`public/scene/poster-<phase>{,-wide,-tall}.jpg`: 1600 x 900, 2160 x 900, 720 x 1415), each matching the live camera at that shape; `public/phase.js` preloads the right one before the first paint and the live clock starts at the posters' moment, so the fade from still to live has no jump.
+- **Reduced motion.** One still frame in the hero framing; the camera does not follow the scroll; page changes switch the light as a cut.
+- **Page transitions.** The routes sit in a `[data-page]` wrapper that is the fading layer (the document root is not captured, because its snapshot is opaque and hid the meadow); the meadow is its own layer underneath and keeps moving; an element named `app-phone` glides between pages. Glass looks unblurred for the 0.3 s of the fade, a known limit of the API.
+- **Scroll journey.** The camera walks into the meadow through "How it works" and the examples, then rises, so the closing question sits on open sky.
