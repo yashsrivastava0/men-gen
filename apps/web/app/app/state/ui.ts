@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
+import type { Platform } from "~/components/phone/types";
 import type { Phase } from "~/lib/phase";
 
 /**
@@ -19,6 +20,8 @@ export interface UiState {
   phase: Phase;
   /** The visitor paused the meadow (the pause button beside the sun and moon). */
   motionPaused: boolean;
+  /** iPhone or Android, chosen on the homepage or in the workspace; previews picture that phone. */
+  platform: Platform;
   /** The idea typed on the homepage; kept through sign-in. */
   draftIdea: string;
   /** Example sign-in state for the front-end demo (no real account, no password). */
@@ -28,6 +31,7 @@ export interface UiState {
   setLight: (light: Phase) => void;
   setPhase: (phase: Phase) => void;
   setMotionPaused: (paused: boolean) => void;
+  setPlatform: (platform: Platform) => void;
   setDraftIdea: (idea: string) => void;
   signIn: (name?: string) => void;
   signOut: () => void;
@@ -42,6 +46,7 @@ export const useUi = create<UiState>()(
       light: "day",
       phase: "day",
       motionPaused: false,
+      platform: "ios",
       draftIdea: "",
       signedIn: false,
       userName: "",
@@ -49,6 +54,7 @@ export const useUi = create<UiState>()(
       setLight: (light) => set({ light }),
       setPhase: (phase) => set({ phase }),
       setMotionPaused: (motionPaused) => set({ motionPaused }),
+      setPlatform: (platform) => set({ platform }),
       setDraftIdea: (draftIdea) => set({ draftIdea }),
       signIn: (name) => set({ signedIn: true, userName: name?.trim() || "You" }),
       signOut: () => set({ signedIn: false, userName: "" }),
@@ -71,6 +77,7 @@ export const useUi = create<UiState>()(
       skipHydration: true,
       partialize: (s) => ({
         light: s.light,
+        platform: s.platform,
         draftIdea: s.draftIdea,
         signedIn: s.signedIn,
         userName: s.userName,

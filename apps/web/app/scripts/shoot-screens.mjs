@@ -96,7 +96,7 @@ try {
           state: {
             signedIn: Boolean(args.user),
             userName: args.user && args.user !== "1" ? args.user : "",
-            timeMode: "auto",
+            light: "day",
             draftIdea: args.draft && args.draft !== "1" ? args.draft : "",
           },
           version: 0,

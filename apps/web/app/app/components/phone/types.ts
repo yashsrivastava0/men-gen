@@ -104,3 +104,8 @@ export interface PreviewModel {
   onAccent?: string;
   screens: PreviewScreen[];
 }
+
+/** The phone pictured in previews: V3's iPhone / Android switch. */
+export type Platform = "ios" | "android";
+
+export const PLATFORM_LABEL: Record<Platform, string> = { ios: "iPhone", android: "Android" };
