@@ -16,9 +16,13 @@ export function appModel(
   look?: Look,
 ): PreviewModel {
   const base = recording ? drawingFor(recording, s) : liveModel(s);
-  if (!look) return base;
+  return look ? withLook(base, look) : base;
+}
+
+/** The same app in another look: its colour, corners, spacing, light or dark. */
+export function withLook(model: PreviewModel, look: Look): PreviewModel {
   const { accent, onAccent = "#ffffff", round, density, dark } = look;
-  return { ...base, accent, onAccent, look: { round, density, dark } };
+  return { ...model, accent, onAccent, look: { round, density, dark } };
 }
 
 function liveModel(s: Pick<ProjectState, "title" | "plan">): PreviewModel {

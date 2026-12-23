@@ -127,7 +127,7 @@ function NarrowFrame({ step }: { step: Step }) {
       <Stage step={step} className="flex-1" />
       <section
         aria-label={STEP_LABEL[step]}
-        className="paper relative z-20 flex max-h-[76dvh] shrink-0 flex-col rounded-t-[24px] shadow-[0_-18px_50px_-24px_rgb(4_36_62/0.5)]"
+        className="paper relative z-20 flex max-h-[max(76dvh,min(100dvh-52px,430px))] shrink-0 flex-col rounded-t-[24px] shadow-[0_-18px_50px_-24px_rgb(4_36_62/0.5)]"
       >
         <NowLine step={step} first />
         <Suspense fallback={null}>

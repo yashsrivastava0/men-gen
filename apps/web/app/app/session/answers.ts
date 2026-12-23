@@ -1,4 +1,4 @@
-import type { Answer, Batch, Card } from "./types";
+import type { Answer, Batch, Card, Progress } from "./types";
 
 /** The plain rules of answering a question. No React here; tests/unit/session-answers.test.ts. */
 
@@ -57,13 +57,96 @@ export function withOwnWords(card: Card, answer: Answer | undefined, text: strin
   return text ? { kind: "picks", ids, text } : { kind: "picks", ids };
 }
 
-/** Moves an option of a ranking up (-1) or down (+1), or to a place given by its index. */
+/** Moves an option of a ranking to a place given by its index. */
 export function movePick(ids: readonly string[], id: string, to: number): string[] {
   const from = ids.indexOf(id);
   if (from < 0) return [...ids];
   const next = ids.filter((x) => x !== id);
   next.splice(Math.max(0, Math.min(next.length, to)), 0, id);
   return next;
+}
+
+/** A ranking as a list: what has a number first, in order, then the rest as we asked it. */
+export function rankList(card: Card, answer: Answer | undefined): string[] {
+  const ranked = pickedIds(card, answer);
+  return [...ranked, ...card.options.map((o) => o.id).filter((id) => !ranked.includes(id))];
+}
+
+/** Puts the options of a ranking in a new order; the person's own words stay. */
+export function withRank(answer: Answer | undefined, ids: string[]): Answer {
+  const text = answer?.kind === "picks" ? answer.text : undefined;
+  return { kind: "picks", ids, ...(text ? { text } : {}) };
+}
+
+/**
+ * Taps an example of an open question: it goes into the empty field, or takes the place of another
+ * example. Words the person wrote themselves are kept in front of it. A second tap takes it out again.
+ */
+export function withExample(card: Card, answer: Answer | undefined, example: string): Answer {
+  const now = ownWords(answer).trim();
+  if (now === example) return { kind: "text", text: "" };
+  if (!now || card.examples?.includes(now)) return { kind: "text", text: example };
+  return { kind: "text", text: `${now} ${example}` };
+}
+
+/** The options "You decide" comes to: the ones named in the words that say what we would take. */
+export function usualIds(card: Card): string[] {
+  const said = card.decideAs?.toLowerCase() ?? "";
+  const letter = /[\p{L}\p{N}]/u;
+  return card.options
+    .filter((o) => {
+      const at = said.indexOf(o.label.toLowerCase());
+      return at >= 0 && !letter.test(said[at - 1] ?? "") && !letter.test(said[at + o.label.length] ?? "");
+    })
+    .map((o) => o.id);
+}
+
+/** The same in words: the options by their names, with a dot between them, and what we would add. */
+export const usualText = (card: Card): string | null =>
+  card.decideAs
+    ? card.options.reduce((text, o) => text.replace(`${o.label}, `, () => `${o.label} · `), card.decideAs)
+    : null;
+
+/** Only what we would add to the options: for where those are marked in the list. */
+export function usualExtra(card: Card): string {
+  const names = card.options.map((o) => o.label).sort((a, b) => b.length - a.length);
+  const rest = names.reduce((text, name) => text.replace(name, ""), card.decideAs ?? "");
+  return rest.replace(/^[\s,;.]+/, "").replace(/([,;])(\s*[,;])+/g, "$1");
+}
+
+/** One field of a form. */
+export function withField(answer: Answer | undefined, id: string, value: string): Answer {
+  return { kind: "fields", values: { ...(answer?.kind === "fields" ? answer.values : {}), [id]: value } };
+}
+
+/** The answers of a group as they are sent: a blank one is a skip, or ours to decide. */
+export function answersToSend(
+  batch: Batch,
+  drafts: Readonly<Record<string, Answer>>,
+  decideRest: boolean,
+): Record<string, Answer> {
+  return Object.fromEntries(
+    cardsOf(batch).map((card) => {
+      const answer = drafts[card.id];
+      return [card.id, answer && isAnswered(answer) ? answer : { kind: decideRest ? "decide" : "skip" }];
+    }),
+  );
+}
+
+/**
+ * How many questions "Decide the rest" leaves to us: the blank ones of this group, and the ones still to
+ * come (null when we cannot say how many).
+ */
+export function leftToUs(
+  batch: Batch,
+  drafts: Readonly<Record<string, Answer>>,
+  progress: Progress,
+): { here: number; later: number | null } {
+  const cards = cardsOf(batch);
+  const here = cards.filter((c) => !isAnswered(drafts[c.id])).length;
+  if (batch.closing) return { here, later: 0 };
+  if (progress.about === null) return { here, later: null };
+  return { here, later: Math.max(0, progress.about - progress.answered - cards.length) };
 }
 
 /** An answer in plain words, as the conversation and the Brief show it. */

@@ -1,19 +1,24 @@
 import { ChevronDown, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
+import { motion } from "motion/react";
+import { Fragment, memo, type ReactNode, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import {
-  type ReactNode,
-  type RefObject,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  ViewTransition,
-} from "react";
-import { AnswerLines, ChangedAnswer, SizeLine, Understood } from "~/components/questions/entries";
+  AnswerLines,
+  ChangedAnswer,
+  SizeLine,
+  ToldLine,
+  toldText,
+  Understood,
+} from "~/components/questions/entries";
+import { useFollowInSheet } from "~/components/questions/follow";
+import { asking, lift, useAsking } from "~/components/questions/store";
+import { inWords, sideAfter, useFolded, useSettle } from "~/components/questions/talk";
 import { Button, IconButton } from "~/components/ui/Button";
 import { Fold, Stamp, whenText } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
+import { RISE } from "~/lib/motion";
+import { cardsOf } from "~/session/answers";
 import { useProjects } from "~/session/projects";
-import { stepIndex } from "~/session/reducer";
+import { openBatch, stepIndex } from "~/session/reducer";
 import { useSend, useSession, useStudio } from "~/session/session";
 import { awayText, sinceLine } from "~/session/since";
 import type { ChatEntry, ProjectState, Step } from "~/session/types";
@@ -21,36 +26,123 @@ import { STEPS } from "~/session/types";
 import { count, GATE_NAME, SIZES, STEP_LABEL } from "~/session/wording";
 import { usePage } from "./desk";
 import { HandoverCard } from "./parts";
+import { Bubble, Written } from "./said";
+
+export { useFollow as useFollowEnd } from "~/components/questions/follow";
 
 /**
  * The left column's running text. Earlier steps are one line each and open where they stand; this step is
- * there in full, with what it needs from the person (`children`) right after its opening words.
+ * there in full. What it needs from the person or shows them (`children`) stands after the last stamp or
+ * hand-over, and what was said since then follows it, next to the text box.
+ *
+ * While a question is open under it, the conversation shows only what stands there whole: the newest
+ * words, and one line for everything older, which gives the conversation the whole column.
  */
 export function Conversation({ step, children }: { step: Step; children?: ReactNode }) {
+  const { narrow, readOnly } = usePage();
   const chat = useStudio((s) => s.chat);
   const mine = useMemo(() => chat.filter((e) => e.step === step), [chat, step]);
   const earlier = STEPS.slice(0, stepIndex(step)).filter((s) => chat.some((e) => e.step === s));
-  // the opening words: the hand-over that began the step
-  const split = mine.findIndex((e) => e.kind === "handover") + 1;
+  // what arrives from now on is new: it comes in, and our words are written out
+  const [opened] = useState(() => Date.now());
+
+  const box = useRef<HTMLDivElement>(null);
+  const interview = step === "questions" && !narrow;
+  const asked = useStudio((s) => s.idea !== "" && (!s.size || openBatch(s) !== null));
+  const reading = useAsking((s) => s.reading);
+  const docked = interview && !readOnly && asked;
+  const under = docked && !reading;
+  // while the first questions are open, what we understood is what the person has to check
+  const told = useStudio(toldText);
+  const { folded, lines } = useFolded(box, under, mine, told !== null);
+  const older = mine.slice(0, folded);
+  useSettle(box, interview, docked);
+  useFollowInSheet(box, narrow, step);
+
+  const item = (e: ChatEntry, i: number) => (
+    <motion.div
+      key={e.id}
+      data-said={e.id}
+      initial={e.at >= opened ? RISE.initial : false}
+      animate={RISE.animate}
+      transition={RISE.transition}
+      className={cn("flex flex-col", i < folded && "invisible absolute inset-x-5 bottom-0")}
+    >
+      <Entry entry={e} fresh={e.at >= opened} />
+    </motion.div>
+  );
+  // one list, so nothing starts again when the step's part moves behind a new stamp
+  const said = mine.map(item);
+  said.splice(sideAfter(mine), 0, <Fragment key="side">{children}</Fragment>);
   return (
-    <div className="flex flex-col gap-4 px-5 pt-5 pb-6">
-      <Since />
-      {earlier.length > 0 && (
-        <div className="-mx-2 border-b border-line pb-2">
-          {earlier.map((s) => (
-            <EarlierStep key={s} step={s} entries={chat.filter((e) => e.step === s)} />
-          ))}
-        </div>
+    // the outer box stays where it is while the words in it glide, so their end stays the end of the scroll
+    <div
+      className={cn(
+        interview && "flex flex-col overflow-clip",
+        interview && (under ? "h-full" : "min-h-full"),
       )}
-      {mine.slice(0, split).map((e) => (
-        <Entry key={e.id} entry={e} />
-      ))}
-      {children}
-      {mine.slice(split).map((e) => (
-        <Entry key={e.id} entry={e} />
-      ))}
+    >
+      <motion.div
+        ref={box}
+        style={interview ? { y: lift } : undefined}
+        className={cn(
+          "relative flex flex-col gap-3.5 px-5",
+          !interview && "pt-5 pb-6",
+          interview && "flex-1 justify-end",
+          interview && (under ? "min-h-0 pt-2 pb-3" : "pt-5 pb-4"),
+        )}
+      >
+        {!under && <Since />}
+        {earlier.length > 0 && (
+          <div className="-mx-2 border-b border-line pb-2">
+            {earlier.map((s) => (
+              <EarlierStep key={s} step={s} entries={chat.filter((e) => e.step === s)} />
+            ))}
+          </div>
+        )}
+        {told && older.some((e) => e.kind === "understood") ? (
+          <ToldLine text={told} lines={lines} onOpen={() => asking.set({ reading: true })} />
+        ) : (
+          folded > 0 && <EarlierLine entries={older} />
+        )}
+        {said}
+        {under && <Since />}
+        {docked && reading && <BackOnEscape />}
+      </motion.div>
     </div>
   );
+}
+
+/** Everything older than what stands over the question, in one line that opens the whole conversation. */
+function EarlierLine({ entries }: { entries: ChatEntry[] }) {
+  const text = useStudio((s) =>
+    inWords(entries, (id) => {
+      const batch = s.batches.find((b) => b.id === id);
+      return batch ? cardsOf(batch).length : 0;
+    }),
+  );
+  return (
+    <button
+      type="button"
+      aria-expanded={false}
+      onClick={() => asking.set({ reading: true })}
+      className="-mx-2 flex h-8 shrink-0 items-center gap-2 rounded-[10px] px-2 text-left hover:bg-hover"
+    >
+      <span className="t-mark shrink-0 text-ink-soft">Earlier</span>
+      <span className="t-small min-w-0 flex-1 truncate text-ink-faint">{text}</span>
+      <ChevronDown aria-hidden="true" className="h-4 w-4 text-ink-faint" />
+    </button>
+  );
+}
+function BackOnEscape() {
+  useEffect(() => {
+    const back = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) asking.back();
+    };
+    document.addEventListener("keydown", back);
+    return () => document.removeEventListener("keydown", back);
+  }, []);
+  return null;
 }
 
 /** What an earlier step came to, in a few words. */
@@ -75,7 +167,9 @@ function outcome(s: ProjectState, step: Step): string {
 }
 
 function EarlierStep({ step, entries }: { step: Step; entries: ChatEntry[] }) {
-  const [open, setOpen] = useState(false);
+  // an answer that is being changed is in this step: it opens by itself
+  const editing = useAsking((s) => s.editing !== null) && step === "questions";
+  const [open, setOpen] = useState(editing);
   const text = useStudio((s) => outcome(s, step));
   return (
     <section>
@@ -107,7 +201,19 @@ const NOTICE = {
   error: { icon: CircleAlert, look: "bg-bad-tint text-bad-ink" },
 } as const;
 
-function Entry({ entry: e, old }: { entry: ChatEntry; old?: boolean }) {
+/**
+ * One thing said. `old`: of a step that is over. `fresh`: it was said while the page was open. While one of
+ * them is still being written, the others are left alone.
+ */
+const Entry = memo(function Entry({
+  entry: e,
+  old,
+  fresh = false,
+}: {
+  entry: ChatEntry;
+  old?: boolean;
+  fresh?: boolean;
+}) {
   const { readOnly } = usePage();
   const send = useSend();
   switch (e.kind) {
@@ -126,7 +232,7 @@ function Entry({ entry: e, old }: { entry: ChatEntry; old?: boolean }) {
       return e.from === "you" ? (
         <Bubble about={e.about}>{e.text}</Bubble>
       ) : (
-        <p className="t-body max-w-[96%] text-ink">{e.text}</p>
+        <Written text={e.text} fresh={fresh} />
       );
     case "size":
       return <SizeLine size={e.size} />;
@@ -163,19 +269,7 @@ function Entry({ entry: e, old }: { entry: ChatEntry; old?: boolean }) {
       );
     }
   }
-}
-
-/** The person's own words. */
-function Bubble({ about, children }: { about?: string; children: ReactNode }) {
-  return (
-    <div className="flex max-w-[90%] flex-col items-end self-end">
-      {about && <p className="t-small mb-1 line-clamp-2 px-1 text-right text-ink-faint">“{about}”</p>}
-      <p className="t-body rounded-[18px] rounded-br-[6px] bg-tone-wash px-3.5 py-2.5 break-words whitespace-pre-wrap text-ink">
-        {children}
-      </p>
-    </div>
-  );
-}
+});
 
 /** For someone who comes back: what happened meanwhile, until they close it. */
 function Since() {
@@ -192,7 +286,11 @@ function Since() {
   }, [seen, session, now]);
   if (!seen || !open || lines.length === 0) return null;
   return (
-    <section aria-label="Since you left" className="rounded-[16px] bg-tone-tint px-4 pt-3 pb-3.5">
+    <section
+      aria-label="Since you left"
+      data-note=""
+      className="rounded-[16px] bg-tone-tint px-4 pt-3 pb-3.5"
+    >
       <div className="flex items-center gap-2">
         <h2 className="t-label flex-1 text-tone-ink">Since you left, {awayText(now - seen.at)} ago</h2>
         <IconButton label="Close" size={28} tip={false} onClick={() => setOpen(false)}>
@@ -209,42 +307,4 @@ function Since() {
       </ul>
     </section>
   );
-}
-
-/**
- * Keeps the newest words in view while the person is at the end, and leaves them alone when they have
- * scrolled up to read. A new step starts at its top.
- */
-export function useFollowEnd(scroller: RefObject<HTMLElement | null>, step: Step) {
-  const length = useStudio((s) => s.chat.length);
-  const atEnd = useRef(step === "questions");
-  const shown = useRef(step);
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    if (shown.current !== step) {
-      shown.current = step;
-      el.scrollTop = 0;
-      atEnd.current = false;
-      return;
-    }
-    if (length > 0 && atEnd.current) el.scrollTop = el.scrollHeight;
-  }, [length, step, scroller]);
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    const read = () => {
-      atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
-    };
-    // when the question below grows, the end stays in view
-    const watch = new ResizeObserver(() => {
-      if (atEnd.current) el.scrollTop = el.scrollHeight;
-    });
-    el.addEventListener("scroll", read, { passive: true });
-    watch.observe(el);
-    return () => {
-      el.removeEventListener("scroll", read);
-      watch.disconnect();
-    };
-  }, [scroller]);
 }
