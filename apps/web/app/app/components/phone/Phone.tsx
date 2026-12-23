@@ -529,7 +529,7 @@ const ROUND_BUTTON =
 const WELL =
   "rounded-[calc(4cqw*var(--round))] bg-(--app-card) shadow-[inset_0_0_0_0.3cqw_color-mix(in_oklab,var(--app-ink)_14%,transparent)]";
 
-const BADGE_TONE = {
+export const BADGE_TONE = {
   accent: "bg-(--app-tint) text-(--app-accent-ink)",
   ok: "bg-(--app-ok) text-(--app-ok-ink)",
   warn: "bg-(--app-warn) text-(--app-warn-ink)",
@@ -538,7 +538,7 @@ const BADGE_TONE = {
 } as const;
 
 /** The words, or a soft bar where a sketch has none. `w` is the bar's width in the text's own size. */
-function Words({ text, w = 7 }: { text: string | undefined; w?: number }) {
+export function Words({ text, w = 7 }: { text: string | undefined; w?: number }) {
   return text ? text : <span className="app-bar" style={{ width: `${w}em` }} />;
 }
 
@@ -948,7 +948,7 @@ export function Block({ block }: { block: PreviewBlock }) {
 }
 
 /** A few streets, some water, and where things are. */
-function MapBlock({ pins, route }: { pins: number; route?: boolean }) {
+export function MapBlock({ pins, route, className }: { pins: number; route?: boolean; className?: string }) {
   const at = [
     [58, 42],
     [26, 26],
@@ -961,7 +961,8 @@ function MapBlock({ pins, route }: { pins: number; route?: boolean }) {
     <svg
       viewBox="0 0 100 92"
       aria-hidden="true"
-      className="w-full rounded-[calc(4.8cqw*var(--round))]"
+      preserveAspectRatio="xMidYMid slice"
+      className={cn("w-full rounded-[calc(4.8cqw*var(--round))]", className)}
       style={{ background: "color-mix(in oklab, var(--accent) 9%, var(--app-well))" }}
     >
       <path
