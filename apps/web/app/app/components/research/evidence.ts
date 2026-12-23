@@ -24,7 +24,12 @@ const NOTHING = { change: null, fact: null, toFacts: null, toChange: null };
 
 export const useEvidence = create<EvidenceLink>()((set) => ({
   ...NOTHING,
-  pointChange: (change) => set({ change }),
+  pointChange: (change) =>
+    set((s) => {
+      // what a tap asked for stays: the focus leaves the suggestion when its list closes
+      if (change === null && s.toFacts) return s;
+      return { change, toFacts: s.toFacts?.change === change ? s.toFacts : null };
+    }),
   pointFact: (fact) => set({ fact }),
   showFacts: (change) => set({ change, fact: null, toFacts: { change } }),
   showChange: (change) => set({ change, fact: null, toChange: { change } }),

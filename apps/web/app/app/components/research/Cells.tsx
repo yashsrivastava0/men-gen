@@ -74,6 +74,7 @@ function Cell({
       </span>
       {last ? (
         <span className="research-latest">
+          <span className="sr-only">{count(facts.length, "finding")} so far, the last one:</span>
           <Dropped key={last.id} id={last.id} drops={last.id !== atFirst.current}>
             <span className={cn("line-clamp-2", last.state === "checking" && "text-ink-faint")}>
               {last.label}
@@ -99,11 +100,7 @@ function Cell({
           onOpenChange={onOpen}
           title={topic.label}
           className="scrollbar-soft max-h-[min(420px,56dvh)] w-[min(400px,calc(100vw-24px))] overflow-y-auto"
-          trigger={
-            <button type="button" aria-label={`${topic.label}: ${count(facts.length, "finding")} so far`}>
-              {inside}
-            </button>
-          }
+          trigger={<button type="button">{inside}</button>}
         >
           <ul className="-my-1">
             {facts.map((f) => (

@@ -80,7 +80,7 @@ describe("the report", () => {
       topic("left", "dropped"),
     ];
     const facts = [fact("1", "read"), fact("2", "left", "set_aside"), fact("3", "none", "checking")];
-    const report = reportOf({ topics, facts, result: resultOf() });
+    const report = reportOf({ topics, facts, result: resultOf(), status: "finished" });
     expect(report.read.map((t) => t.topic.id)).toEqual(["read"]);
     expect(report.also.map((t) => t.id)).toEqual(["also", "some"]);
     expect(report.nothing.map((t) => t.id)).toEqual(["none"]);
@@ -88,10 +88,17 @@ describe("the report", () => {
     expect(report).toMatchObject({ setAside: 1, shown: 1 });
   });
 
+  it("does not call a topic answered that was cut short", () => {
+    const topics = [topic("some", "partly", 1, 2), topic("left", "dropped")];
+    const report = reportOf({ topics, facts: [], result: resultOf(), status: "partial" });
+    expect(report.also).toEqual([]);
+    expect(report.dropped.map((t) => t.id)).toEqual(["some", "left"]);
+  });
+
   it("starts a topic with the findings that change something", () => {
     const facts = [fact("1", "a"), fact("2", "a"), fact("3", "a")];
     const result = resultOf(change("x", ["3"]));
-    const [part] = reportOf({ topics: [topic("a", "covered")], facts, result }).read;
+    const [part] = reportOf({ topics: [topic("a", "covered")], facts, result, status: "finished" }).read;
     expect(part?.facts.map((f) => f.id)).toEqual(["3", "1", "2"]);
   });
 
@@ -109,7 +116,7 @@ describe("the report", () => {
 
   it("finds every finding behind a suggestion of a real run", async () => {
     const { research } = await loadRecording("produce-market");
-    const report = reportOf(research);
+    const report = reportOf({ ...research, status: "finished" });
     const shown = new Set(report.read.flatMap((t) => t.facts.map((f) => f.id)));
     const wanted = research.result.changes.flatMap((c) => c.factIds);
     expect(wanted.length).toBeGreaterThan(0);

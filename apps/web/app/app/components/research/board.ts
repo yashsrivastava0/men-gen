@@ -28,7 +28,7 @@ export interface Report {
   also: Topic[];
   /** We looked and found nothing we could rely on. */
   nothing: Topic[];
-  /** Not looked at, because it was stopped. */
+  /** Not looked at, or not to the end, because it was stopped. */
   dropped: Topic[];
   /** Findings that did not hold up when we checked them. */
   setAside: number;
@@ -36,7 +36,7 @@ export interface Report {
   shown: number;
 }
 
-export function reportOf(r: Pick<ResearchState, "topics" | "facts" | "result">): Report {
+export function reportOf(r: Pick<ResearchState, "topics" | "facts" | "result" | "status">): Report {
   const numbers = changesBehind(r.result?.changes ?? []);
   const all = byTopic({ topics: r.topics, facts: r.facts.filter((f) => f.state === "checked") });
   const read = all
@@ -48,11 +48,12 @@ export function reportOf(r: Pick<ResearchState, "topics" | "facts" | "result">):
     }));
   const without = (state: TopicState) =>
     all.filter((t) => t.facts.length === 0 && t.topic.state === state).map((t) => t.topic);
+  const stopped = r.status === "partial";
   return {
     read,
-    also: [...without("covered"), ...without("partly")],
+    also: [...without("covered"), ...(stopped ? [] : without("partly"))],
     nothing: without("not_found"),
-    dropped: without("dropped"),
+    dropped: [...(stopped ? without("partly") : []), ...without("dropped")],
     setAside: r.facts.filter((f) => f.state === "set_aside").length,
     shown: read.reduce((n, t) => n + t.facts.length, 0),
   };

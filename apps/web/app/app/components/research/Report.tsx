@@ -89,7 +89,7 @@ export function ReportPage({
       {report.dropped.length > 0 && (
         <End id="dropped" title="Not checked">
           <p className="t-body text-ink-soft">
-            You stopped before we got to these. The plan follows your Brief there.
+            You stopped before we were done with these. The plan follows your Brief there.
           </p>
           <Topics topics={report.dropped} className="mt-2.5" />
         </End>

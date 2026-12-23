@@ -72,6 +72,7 @@ function ChangesAbove({ children }: { children: ReactNode }) {
     </NarrowDock>
   );
 }
+
 export function Main() {
   const research = useStudio((s) => s.research);
   const working = useStudio((s) => s.work?.kind === "researching" && !s.work.stopped);

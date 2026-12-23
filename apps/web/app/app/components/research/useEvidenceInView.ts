@@ -25,7 +25,7 @@ export function useEvidenceInView(
 
   useEffect(() => {
     const box = scroller.current;
-    if (!box) return;
+    if (!box || !changes) return;
     const mine = () => {
       touched.current = Date.now();
     };
@@ -34,7 +34,7 @@ export function useEvidenceInView(
     return () => {
       for (const e of how) box.removeEventListener(e, mine);
     };
-  }, [scroller]);
+  }, [scroller, changes]);
 
   useEffect(() => {
     const box = scroller.current;

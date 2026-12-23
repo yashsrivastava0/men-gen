@@ -50,7 +50,10 @@ export function InPlace({
     el.style.height = `${el.scrollHeight}px`;
   }, [text]);
   // the way out is as visible as the words
-  useLayoutEffect(() => whole.current?.scrollIntoView({ block: "nearest" }), []);
+  useLayoutEffect(() => {
+    // in braces: newer browsers return a promise here, which React would take for a clean-up
+    whole.current?.scrollIntoView({ block: "nearest" });
+  }, []);
 
   const save = async () => {
     if (!clean) return setProblem("This line needs some words.");
