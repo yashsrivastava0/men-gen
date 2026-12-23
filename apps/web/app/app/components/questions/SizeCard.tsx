@@ -54,7 +54,7 @@ export function SizeCard({ arrives }: { arrives: boolean }) {
       <div data-scroll="" className="scrollbar-soft min-h-0 overflow-y-auto data-[more]:fade-bottom">
         <div className="px-5 pt-5 pb-4">
           <h2 className="t-question">How big is your app?</h2>
-          <p className="t-small mt-1 text-ink-soft">
+          <p className="t-small mt-1 text-balance text-ink-soft">
             It sets how much we ask. You can add or drop things later.
           </p>
           <div className="mt-3 flex flex-col gap-2">

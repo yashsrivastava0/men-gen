@@ -58,7 +58,9 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
   const under = docked && !reading;
   // while the first questions are open, what we understood is what the person has to check
   const told = useStudio(toldText);
-  const { folded, lines } = useFolded(box, under, mine, told !== null);
+  // before that there is only their idea: as much of it as there is room for, in their words
+  const idea = mine.length === 1 && mine[0]?.kind === "idea" ? mine[0].text : null;
+  const { folded, lines } = useFolded(box, under, mine, told !== null || idea !== null);
   const older = mine.slice(0, folded);
   useSettle(box, interview, docked);
   useFollowInSheet(box, narrow, step);
@@ -106,6 +108,14 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
         )}
         {told && older.some((e) => e.kind === "understood") ? (
           <ToldLine text={told} lines={lines} onOpen={() => asking.set({ reading: true })} />
+        ) : idea && folded > 0 ? (
+          <ToldLine
+            title="Your idea:"
+            action="Show"
+            text={idea}
+            lines={lines}
+            onOpen={() => asking.set({ reading: true })}
+          />
         ) : (
           folded > 0 && <EarlierLine entries={older} />
         )}

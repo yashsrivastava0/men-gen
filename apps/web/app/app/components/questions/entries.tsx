@@ -270,11 +270,15 @@ export const toldText = (s: ProjectState): string | null =>
 
 /** The same where there is no room for all of it: a few lines that open the conversation. */
 export const ToldLine = ({
+  title = "I understood:",
+  action = "Check",
   text,
   lines,
   onOpen,
   className,
 }: {
+  title?: string;
+  action?: string;
   text: string;
   lines: number;
   onOpen: () => void;
@@ -292,9 +296,9 @@ export const ToldLine = ({
       className="t-small line-clamp-2 min-w-0 flex-1 leading-[18px] text-ink-soft"
       style={{ WebkitLineClamp: lines }}
     >
-      <span className="font-[640] text-ink">I understood:</span> {text}
+      <span className="font-[640] text-ink">{title}</span> {text}
     </span>
-    <span className="t-mark shrink-0 pl-2 text-tone-ink">Check</span>
+    <span className="t-mark shrink-0 pl-2 text-tone-ink">{action}</span>
     <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-ink-faint" />
   </button>
 );

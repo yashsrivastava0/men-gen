@@ -6,8 +6,8 @@ import { newestTurn } from "./talk";
 
 /** This close to the end counts as being there. */
 const NEAR = 80;
-/** The space over a stamp or a hand-over that starts at the top. */
-const OVER = 20;
+/** The space over a stamp or a hand-over that starts at the top: the line above it is just out of sight. */
+const OVER = 13;
 /**
  * In a window lower than this a step starts at its newest turn: the steps before it are one scroll up, and
  * the first thing to decide has its buttons in sight. (The column itself is not known yet: what stands under
