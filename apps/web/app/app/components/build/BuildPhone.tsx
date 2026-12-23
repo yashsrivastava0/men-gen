@@ -1,9 +1,10 @@
 import { type CSSProperties, useEffect, useMemo, useState } from "react";
+import { DinnerScreen } from "~/components/home/DinnerScreen";
 import { PhoneSlot } from "~/components/studio/phone";
 import { Back } from "./Back";
 import { useBench } from "./bench";
 import { Sketch } from "./Sketch";
-import { usePhoneNow, useStage } from "./state";
+import { useDinner, usePhoneNow, useStage } from "./state";
 
 /** The new screen is put on the phone once the sketch covers it: nobody sees it before it is finished. */
 function useUnderCover(id: string | undefined, covered: boolean): string | undefined {
@@ -44,6 +45,8 @@ export function BuildPhone({ className, style }: { className?: string; style?: C
     () => <Sketch screen={screen} model={model} on={covered} splash={writing} />,
     [screen, model, covered, writing],
   );
+  const dinner = useDinner(screenId);
+  const instead = useMemo(() => (dinner ? <DinnerScreen {...dinner} /> : undefined), [dinner]);
   const hasBack = stage === "server" || stage === "tests";
   const back = useMemo(() => (hasBack ? <Back /> : undefined), [hasBack]);
   const turned = stage === "server" && !front;
@@ -54,6 +57,7 @@ export function BuildPhone({ className, style }: { className?: string; style?: C
       model={model}
       screenId={screenId}
       screen={covered && !arrived ? EMPTY : undefined}
+      instead={instead}
       over={over}
       back={back}
       turned={turned}
