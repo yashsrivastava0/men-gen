@@ -48,7 +48,7 @@ export const Tag = ({
   </span>
 );
 
-const SOURCE_ICON: Record<Source, LucideIcon> = {
+export const SOURCE_ICON: Record<Source, LucideIcon> = {
   you: UserRound,
   file: FileText,
   assumed: CircleDashed,

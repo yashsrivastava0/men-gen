@@ -541,7 +541,7 @@
                 "examples": [
                   "Drivers: only their own trips and papers. Dispatchers and branch managers: their branch. Driver IDs: only compliance and the group admin. Finance: invoices, no driver papers. Customers: only their own bookings.",
                   "Only compliance changes licences; drivers upload their own",
-                  "The office sees everything, a driver only his own trips"
+                  "The office sees everything, drivers only their own trips"
                 ],
                 "allowOther": true,
                 "allowDecide": true,
@@ -2698,7 +2698,7 @@
         "id": "f096",
         "topicId": "t13",
         "label": "Tracking replaces the calls to the driver",
-        "claim": "Without it, the office has to phone the driver to learn where he is. With it, the position can be looked up at any time.",
+        "claim": "Without it, the office has to phone the driver to learn where the truck is. With it, the position can be looked up at any time.",
         "site": "macropoint.com",
         "url": "https://macropoint.com/news/what-is-load-tracking",
         "published": "2024-06-03",
@@ -2731,7 +2731,7 @@
         "id": "f042",
         "topicId": "t23",
         "label": "Drivers have 30 minutes to answer",
-        "claim": "At Uber Freight a driver has half an hour to accept or refuse a load from the dispatcher. Without an answer the load is booked.",
+        "claim": "At Uber Freight a driver has half an hour to accept or refuse a load from the dispatcher. If the driver does not answer, it is booked automatically.",
         "site": "uber.com",
         "url": "https://help.uber.com/en/freight/carrier/article/using-fleet-mode?nodeId=0bcbf15c-b4ff-4c9b-8d29-d2c9514de3bb",
         "evidence": "official",

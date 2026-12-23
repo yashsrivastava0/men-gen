@@ -157,6 +157,8 @@ describe("time", () => {
     expect(d.state().work).toBeNull();
     expect(r?.facts.every((f) => f.state !== "checking")).toBe(true);
     expect(r?.topics.every((t) => t.state !== "waiting" && t.state !== "checking")).toBe(true);
+    // what only a whole run can tell is not claimed
+    expect(r?.result).toMatchObject({ conflicts: [], gaps: [], seconds: 0 });
     // the plan can go on from it
     d.do({ type: "write_plan" }).settle();
     expect(d.state().plan?.doc).not.toBeNull();
@@ -266,6 +268,41 @@ describe("the Brief", () => {
     d.do({ type: "decide_assumption", id: a?.id ?? "", decision: "change", value: "Two owners" }).settle();
     expect(d.state().brief?.assumptions[0]).toMatchObject({ decision: "change", value: "Two owners" });
     expect(d.state().brief?.hash).not.toBe(hash);
+  });
+
+  it("its head says the same as its lines, in every example that has them", async () => {
+    for (const { slug } of CARDS) {
+      const recording = await loadRecording(slug);
+      const d = new Drive(recording).do({ type: "choose_size", size: recording.size }).answerAll();
+      const before = d.settle().state();
+      const rows = before.brief?.sections.flatMap((s) => s.rows) ?? [];
+      const line = rows.find((r) => r.id === "idea.1");
+      expect(line?.label, slug).toBe("In one line");
+      d.do({ type: "edit_row", rowId: "idea.1", value: "One short sentence" }).settle();
+      expect(d.state().brief?.oneLine, slug).toBe("One short sentence");
+      const name = rows.find((r) => r.label === "Name");
+      if (!name) continue;
+      d.do({ type: "edit_row", rowId: name.id, value: "Olive & Thyme" }).settle();
+      expect([d.state().brief?.title, d.state().title], slug).toEqual(["Olive & Thyme", "Olive & Thyme"]);
+      d.do({ type: "undo" }).settle();
+      expect([d.state().brief?.title, d.state().title], slug).toEqual([before.brief?.title, before.title]);
+      expect(d.state().brief?.oneLine, slug).toBe("One short sentence");
+    }
+  });
+
+  it("an answer left to us can be changed under Please check, and its line says so", () => {
+    const d = new Drive(table).do({ type: "choose_size", size: "small" }).answerAll(true);
+    const { brief } = d.settle().state();
+    const row = brief?.sections
+      .flatMap((s) => s.rows)
+      .find((r) => r.cardId && brief.assumptions.some((a) => a.id === `answer-${r.cardId}`));
+    const id = `answer-${row?.cardId}`;
+    d.do({ type: "decide_assumption", id, decision: "change", value: "Only hotel guests" }).settle();
+    const now = d
+      .state()
+      .brief?.sections.flatMap((s) => s.rows)
+      .find((r) => r.id === row?.id);
+    expect(now).toMatchObject({ value: "Only hotel guests", source: "you", changed: true });
   });
 
   it("an old version cannot be approved", () => {

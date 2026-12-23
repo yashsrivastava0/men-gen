@@ -49,8 +49,10 @@ export interface PhoneView {
   touchKey?: string | number;
   /** What a screen reader says for the picture. */
   label?: string;
-  /** Real content instead of the drawn parts. */
+  /** Real content instead of the drawn screen. */
   screen?: ReactNode;
+  /** Real content in place of the screen's parts; the app's tabs stay. */
+  instead?: ReactNode;
   /** Over the screen, for a moment (the water that turns a sketch into the real screen). */
   over?: ReactNode;
   /** What is on the back when the phone is turned around. */
@@ -349,7 +351,8 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
   const rotateY = useTransform([lean.ry, turn] as MotionValue<number>[], ([a = 0, b = 0]: number[]) => a + b);
   const glint = useTransform(lean.ry, (v) => v * 1.8);
 
-  const { model, screenId, reveal, touched, touchKey, label, screen, over, back, turned, tapAt } = view;
+  const { model, screenId, reveal, touched, touchKey, label, screen, instead, over, back, turned, tapAt } =
+    view;
   return (
     <ViewTransition name="app-phone" share={slot || !opened.current ? "phone-glide" : "none"} default="none">
       <motion.div
@@ -379,6 +382,7 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
               touchKey={touchKey}
               label={label}
               tapAt={turned ? undefined : tapAt}
+              instead={instead}
               className="w-full"
             >
               {screen}

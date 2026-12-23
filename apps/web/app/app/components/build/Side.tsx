@@ -298,8 +298,14 @@ function Finished() {
   const screens = useBuiltScreens().length;
   const files = useStudio((s) => s.build?.files.length ?? 0);
   const checks = useStudio((s) => s.build?.checks.length ?? 0);
+  const card = useRef<HTMLElement>(null);
+  // what came out is what someone sees first, also when they come back later
+  useEffect(() => {
+    const list = card.current?.closest("[data-scroll]");
+    list?.scrollTo({ top: list.scrollHeight, behavior: "smooth" });
+  }, []);
   return (
-    <section aria-label="Finished" className="row-card px-4 py-4">
+    <section ref={card} aria-label="Finished" className="row-card px-4 py-4">
       <p className="t-lead">The example build is finished</p>
       <p className="t-body mt-1 text-ink-soft">{text}</p>
       <dl className="mt-3 flex gap-6">

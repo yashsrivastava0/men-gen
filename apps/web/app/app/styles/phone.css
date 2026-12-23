@@ -119,6 +119,21 @@
   outline: 0.8cqw solid var(--accent);
   outline-offset: 0.6cqw;
 }
+/* a part that is a button itself */
+.phone-press {
+  cursor: pointer;
+  transition: filter 120ms var(--ease-soft);
+}
+.phone-press:hover {
+  filter: brightness(0.97);
+}
+.phone-press:active {
+  filter: brightness(0.9);
+}
+.phone-press:focus-visible {
+  outline: 0.8cqw solid var(--accent);
+  outline-offset: 0.6cqw;
+}
 /* a tap beside them shows where they are */
 .phone-tap-here {
   position: absolute;
