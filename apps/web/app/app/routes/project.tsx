@@ -6,6 +6,7 @@ import { openProject } from "~/session/open";
 import { useProjects } from "~/session/projects";
 import { SessionProvider, useStudio } from "~/session/session";
 import { stepFor } from "~/session/steps";
+import { isGone } from "~/session/trouble";
 import type { Step } from "~/session/types";
 import type { Route } from "./+types/project";
 
@@ -41,7 +42,7 @@ function OpenProject({ id, step, base }: { id: string; step: Step; base: string 
   useEffect(() => {
     if (project) last.current = project;
   }, [project]);
-  const gone = useStudio((s) => s.idea === "" && s.failure?.code === "not_found");
+  const gone = useStudio(isGone);
   if (!project && last.current) return <ProjectDeleted project={last.current} />;
   if (project && gone) return <ProjectGone project={project} />;
   return <Studio step={step} base={base} />;

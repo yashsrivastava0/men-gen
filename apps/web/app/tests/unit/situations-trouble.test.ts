@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { refusalOf, troubleLine, troubleOf } from "~/session/trouble";
+import { emptyState, reduce } from "~/session/reducer";
+import { isGone, refusalOf, troubleLine, troubleOf } from "~/session/trouble";
 import type { WorkKind } from "~/session/types";
 import { USUAL } from "~/session/wording";
 
@@ -75,6 +76,17 @@ describe("the words for a failure", () => {
       again: true,
     });
     expect(refusalOf("conflict", "No.")).toEqual({ title: "That did not work", text: "No.", again: true });
+  });
+
+  it("a project our agents do not know: a page of its own only when nothing else is there to read", () => {
+    const lost = [
+      { seq: 1, at: 1, type: "project.started", idea: "An app for my studio", title: "Studio" },
+      { seq: 2, at: 2, type: "work.failed", ...fail("not_found", false, "reading_idea") },
+    ] as const;
+    const gone = reduce(emptyState(), [...lost]);
+    expect(isGone(gone)).toBe(true);
+    expect(isGone({ ...gone, understood: { items: [], unclear: [] } })).toBe(false);
+    expect(isGone(reduce(emptyState(), [lost[0]]))).toBe(false);
   });
 
   it("the line of a list does not promise a second try that is not there", () => {

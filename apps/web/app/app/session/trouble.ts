@@ -128,6 +128,13 @@ export function troubleOf(failure: Failure): Trouble {
   return { title, text: say(why, safe, next, later), way: null };
 }
 
+/**
+ * Our agents do not know this project any more, and the page has nothing of it but the idea: then a page of
+ * its own says so. When there is something to read, it stays, and the failure stands beside it.
+ */
+export const isGone = (s: ProjectState): boolean =>
+  s.failure?.code === "not_found" && !s.understood && s.batches.length === 0 && !s.brief;
+
 /** Codes that say our side was not reached at all. */
 const NOT_REACHED = ["offline", "agent_down", "too_slow"];
 

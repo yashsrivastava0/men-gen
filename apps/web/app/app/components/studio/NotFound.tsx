@@ -51,7 +51,7 @@ export function ProjectDeleted({ project }: { project: SavedProject }) {
   );
 }
 
-/** A live project of which our agents know nothing any more, not even the idea. */
+/** A live project that our agents do not know any more. The browser still has the idea (trouble.ts, isGone). */
 export function ProjectGone({ project }: { project: SavedProject }) {
   const navigate = useNavigate();
   return (
