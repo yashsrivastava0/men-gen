@@ -19,7 +19,7 @@ export interface UiState {
   light: Phase;
   /** The light in force now: the visitor's choice, or a ?tod= in the address. */
   phase: Phase;
-  /** The visitor paused the meadow (the pause button beside the sun and moon). */
+  /** The visitor paused the meadow (the pause button beside the sun and moon). Saved in this browser. */
   motionPaused: boolean;
   /** iPhone or Android, chosen on the homepage or in the workspace; previews picture that phone. */
   platform: Platform;
@@ -28,6 +28,8 @@ export interface UiState {
   /** Example sign-in state for the front-end demo (no real account, no password). */
   signedIn: boolean;
   userName: string;
+  /** The person asked to be told by the browser when it is their turn (lib/notify.ts). */
+  tellMe: boolean;
   sceneMode: SceneMode;
   /** How many gusts of wind were asked for; the meadow blows once for each (components/scene). */
   gusts: number;
@@ -38,22 +40,28 @@ export interface UiState {
   setDraftIdea: (idea: string) => void;
   signIn: (name?: string) => void;
   signOut: () => void;
+  setTellMe: (tellMe: boolean) => void;
   setSceneMode: (mode: SceneMode) => void;
   /** A gust of wind crosses the meadow: something was approved. */
   gust: () => void;
 }
 
-type SavedUi = Pick<UiState, "light" | "platform" | "draftIdea" | "signedIn" | "userName">;
+type SavedUi = Pick<
+  UiState,
+  "light" | "motionPaused" | "platform" | "draftIdea" | "signedIn" | "userName" | "tellMe"
+>;
 
 /** Only what is what it should be: something saved by another version must not break the page. */
 function readUi(saved: unknown): Partial<SavedUi> {
   const s = (typeof saved === "object" && saved !== null ? saved : {}) as Record<string, unknown>;
   return {
     ...(s.light === "day" || s.light === "night" ? { light: s.light } : {}),
+    ...(typeof s.motionPaused === "boolean" ? { motionPaused: s.motionPaused } : {}),
     ...(s.platform === "ios" || s.platform === "android" ? { platform: s.platform } : {}),
     ...(typeof s.draftIdea === "string" ? { draftIdea: s.draftIdea } : {}),
     ...(typeof s.signedIn === "boolean" ? { signedIn: s.signedIn } : {}),
     ...(typeof s.userName === "string" ? { userName: s.userName } : {}),
+    ...(typeof s.tellMe === "boolean" ? { tellMe: s.tellMe } : {}),
   };
 }
 
@@ -67,6 +75,7 @@ export const useUi = create<UiState>()(
       draftIdea: "",
       signedIn: false,
       userName: "",
+      tellMe: false,
       sceneMode: "hero",
       gusts: 0,
       setLight: (light) => set({ light }),
@@ -76,6 +85,7 @@ export const useUi = create<UiState>()(
       setDraftIdea: (draftIdea) => set({ draftIdea }),
       signIn: (name) => set({ signedIn: true, userName: name?.trim() || "You" }),
       signOut: () => set({ signedIn: false, userName: "" }),
+      setTellMe: (tellMe) => set({ tellMe }),
       setSceneMode: (sceneMode) => set({ sceneMode }),
       gust: () => set((s) => ({ gusts: s.gusts + 1 })),
     }),
@@ -90,10 +100,12 @@ export const useUi = create<UiState>()(
       skipHydration: true,
       partialize: (s): SavedUi => ({
         light: s.light,
+        motionPaused: s.motionPaused,
         platform: s.platform,
         draftIdea: s.draftIdea,
         signedIn: s.signedIn,
         userName: s.userName,
+        tellMe: s.tellMe,
       }),
     },
   ),
