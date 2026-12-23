@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { persist } from "zustand/middleware";
 import { cardOf, closest, HOME_CARD, loadRecording } from "~/demo/recordings";
+import { keptStorage, putAside } from "~/lib/keep";
+import { readSaved, START } from "./saved";
 import type { ProjectSummary } from "./status";
 import { titleFromIdea } from "./title";
 import type { Answer, TimedCommand } from "./types";
@@ -59,29 +61,36 @@ interface ProjectsState {
   remove: (id: string) => void;
 }
 
-const START: ProjectSummary = {
-  step: "questions",
-  turn: "you",
-  line: "Choose how big your app is",
-  size: null,
-  screens: null,
-};
+type Saved = Pick<ProjectsState, "projects" | "seeded">;
 
-const KEY = "mobigen-studio";
-const saved = createJSONStorage<Partial<ProjectsState>>(() => localStorage);
+/** The name the projects are saved under. */
+export const PROJECTS_KEY = "mobigen-studio";
+
+const storage = keptStorage<Saved>((): boolean => useProjects.persist.hasHydrated());
+
+/** Another tab may have saved something this one has not heard of yet: take it in before changing anything. */
+const upToDate = () => {
+  if (storage.behind(PROJECTS_KEY)) void useProjects.persist.rehydrate();
+};
 
 export const useProjects = create<ProjectsState>()(
   persist(
     (set) => ({
       projects: {},
       seeded: false,
-      add: (project) => set((s) => ({ projects: { ...s.projects, [project.id]: project } })),
-      update: (id, patch) =>
+      add: (project) => {
+        upToDate();
+        set((s) => ({ projects: { ...s.projects, [project.id]: project } }));
+      },
+      update: (id, patch) => {
+        upToDate();
         set((s) => {
           const current = s.projects[id];
           return current ? { projects: { ...s.projects, [id]: { ...current, ...patch } } } : s;
-        }),
+        });
+      },
       command: (id, command, at) => {
+        upToDate();
         let time = at;
         set((s) => {
           const current = s.projects[id];
@@ -93,25 +102,28 @@ export const useProjects = create<ProjectsState>()(
         });
         return time;
       },
-      remove: (id) =>
+      remove: (id) => {
+        upToDate();
         set((s) => {
           const { [id]: _gone, ...rest } = s.projects;
           return { projects: rest };
-        }),
+        });
+      },
     }),
     {
-      name: KEY,
+      name: PROJECTS_KEY,
       version: 1,
-      // as in state/ui.ts: nothing is written before the saved projects are loaded
-      storage: {
-        getItem: (name) => saved?.getItem(name) ?? null,
-        setItem: (name, value) => {
-          if (useProjects.persist.hasHydrated()) saved?.setItem(name, value);
-        },
-        removeItem: (name) => saved?.removeItem(name),
+      storage,
+      // whatever version saved it, `merge` reads it
+      migrate: (saved) => saved as Saved,
+      merge: (saved, current) => {
+        if (saved === undefined) return current;
+        const { projects, seeded, lost } = readSaved(saved);
+        if (lost > 0) putAside(PROJECTS_KEY);
+        return { ...current, projects, seeded };
       },
       skipHydration: true,
-      partialize: (s) => ({ projects: s.projects, seeded: s.seeded }),
+      partialize: (s): Saved => ({ projects: s.projects, seeded: s.seeded }),
     },
   ),
 );
@@ -128,15 +140,6 @@ export function useProjectsReady(): boolean {
     () => useProjects.persist.hasHydrated(),
     () => false,
   );
-}
-
-/** Another tab changed something: take it over. Returns a function that stops listening. */
-export function followOtherTabs(): () => void {
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) void useProjects.persist.rehydrate();
-  };
-  window.addEventListener("storage", onStorage);
-  return () => window.removeEventListener("storage", onStorage);
 }
 
 const newId = () => `p${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`;

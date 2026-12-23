@@ -1,6 +1,7 @@
 import { cardsOf } from "./answers";
 import { pickedLook } from "./model";
 import { openBatch, type Turn, turnOf } from "./reducer";
+import { troubleLine } from "./trouble";
 import type { Look, ProjectState, SizeId, Step } from "./types";
 import { count, WORK_TEXT } from "./wording";
 
@@ -26,7 +27,7 @@ export interface ProjectSummary {
 
 /** One line about where a project stands. The page, the list and notifications all say the same. */
 export function statusLine(s: ProjectState): string {
-  if (s.failure) return "Something went wrong. You can try again";
+  if (s.failure) return troubleLine(s.failure);
   const work = s.work;
   if (work?.stopped) return `Stopped: ${lowerFirst(WORK_TEXT[work.kind])}`;
   if (work) {

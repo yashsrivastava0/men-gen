@@ -1,7 +1,8 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
-import { createJSONStorage, persist } from "zustand/middleware";
+import { persist } from "zustand/middleware";
 import type { Platform } from "~/components/phone/types";
+import { keptStorage } from "~/lib/keep";
 import type { Phase } from "~/lib/phase";
 
 /**
@@ -42,7 +43,19 @@ export interface UiState {
   gust: () => void;
 }
 
-const savedUi = createJSONStorage<Partial<UiState>>(() => localStorage);
+type SavedUi = Pick<UiState, "light" | "platform" | "draftIdea" | "signedIn" | "userName">;
+
+/** Only what is what it should be: something saved by another version must not break the page. */
+function readUi(saved: unknown): Partial<SavedUi> {
+  const s = (typeof saved === "object" && saved !== null ? saved : {}) as Record<string, unknown>;
+  return {
+    ...(s.light === "day" || s.light === "night" ? { light: s.light } : {}),
+    ...(s.platform === "ios" || s.platform === "android" ? { platform: s.platform } : {}),
+    ...(typeof s.draftIdea === "string" ? { draftIdea: s.draftIdea } : {}),
+    ...(typeof s.signedIn === "boolean" ? { signedIn: s.signedIn } : {}),
+    ...(typeof s.userName === "string" ? { userName: s.userName } : {}),
+  };
+}
 
 export const useUi = create<UiState>()(
   persist(
@@ -68,20 +81,14 @@ export const useUi = create<UiState>()(
     }),
     {
       name: "mobigen-ui",
-      // Writes are dropped until the saved state has loaded: persist writes on every set(), and
-      // effects (phase, scene mode) run before the root's rehydrate, which would otherwise save
-      // the defaults over the visitor's sign-in and typed idea. Hydration's own set skips storage.
-      storage: {
-        getItem: (name) => savedUi?.getItem(name) ?? null,
-        setItem: (name, value) => {
-          if (useUi.persist.hasHydrated()) savedUi?.setItem(name, value);
-        },
-        removeItem: (name) => savedUi?.removeItem(name),
-      },
+      // nothing is written before the saved state has loaded, or when the browser refuses (lib/keep.ts)
+      storage: keptStorage<SavedUi>((): boolean => useUi.persist.hasHydrated()),
+      migrate: (saved) => readUi(saved) as SavedUi,
+      merge: (saved, current) => ({ ...current, ...readUi(saved) }),
       // Pre-rendered pages are built with the defaults; the saved state is loaded after React
       // hydrates (root.tsx calls rehydrate), so the first client render matches the HTML.
       skipHydration: true,
-      partialize: (s) => ({
+      partialize: (s): SavedUi => ({
         light: s.light,
         platform: s.platform,
         draftIdea: s.draftIdea,

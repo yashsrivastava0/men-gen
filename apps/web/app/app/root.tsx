@@ -15,7 +15,8 @@ import {
 } from "react-router";
 import { PhaseSync } from "~/components/scene/PhaseSync";
 import { SceneCanvas } from "~/components/scene/SceneCanvas";
-import { followOtherTabs, projectsLoaded } from "~/session/projects";
+import { followTabs } from "~/lib/keep";
+import { PROJECTS_KEY, projectsLoaded, useProjects } from "~/session/projects";
 import { useUi } from "~/state/ui";
 import type { Route } from "./+types/root";
 
@@ -57,7 +58,10 @@ export default function App() {
   useEffect(() => {
     void useUi.persist.rehydrate();
     void projectsLoaded();
-    return followOtherTabs();
+    return followTabs({
+      "mobigen-ui": () => useUi.persist.rehydrate(),
+      [PROJECTS_KEY]: () => useProjects.persist.rehydrate(),
+    });
   }, []);
   return (
     <MotionConfig reducedMotion="user">

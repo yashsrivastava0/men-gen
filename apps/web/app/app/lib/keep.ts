@@ -88,12 +88,16 @@ export interface KeptStorage<S> extends PersistStorage<S> {
 /**
  * Where a store of the site is saved. `ready` is false until what was saved is loaded: effects run before
  * that, and would write the defaults over it. Nothing is written when nothing changed, so a tab in the
- * background never puts its older state over what was done in this one.
+ * background never puts its older state over what was done in this one. A store that loads again gets
+ * null when there is nothing newer to have: it keeps what it has.
  */
 export function keptStorage<S>(ready: () => boolean): KeptStorage<S> {
   let known: string | null = null;
+  // the last change is only in this tab: loading what is saved would lose it
+  let unsaved = false;
   return {
     getItem(name) {
+      if (unsaved) return null;
       known = keptText(name);
       if (known === null) return null;
       try {
@@ -106,13 +110,15 @@ export function keptStorage<S>(ready: () => boolean): KeptStorage<S> {
     setItem(name, value) {
       if (!ready()) return;
       const text = JSON.stringify(value);
-      if (text !== known && keep(name, text)) known = text;
+      if (text === known) return;
+      unsaved = !keep(name, text);
+      if (!unsaved) known = text;
     },
     removeItem(name) {
       known = null;
       area()?.removeItem(name);
     },
-    behind: (name) => ready() && area() !== null && keptText(name) !== known,
+    behind: (name) => ready() && !unsaved && area() !== null && keptText(name) !== known,
   };
 }
 
