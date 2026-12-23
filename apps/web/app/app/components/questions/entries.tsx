@@ -237,7 +237,7 @@ export function Understood() {
         ))}
       </dl>
       {understood.unclear.length > 0 && !old && (
-        <p className="t-small mt-1.5 text-ink-soft">
+        <p className="t-small mt-1.5 text-pretty text-ink-soft">
           <span className="font-[620] text-ink">Not clear yet:</span> {inOneLine(understood.unclear)}. I ask
           about that now.
         </p>
@@ -341,7 +341,7 @@ function UnderstoodLine({ item, locked }: { item: UnderstoodItem; locked: boolea
     return (
       <div className="flex items-baseline gap-3 py-[3px]">
         {label}
-        <dd className="t-body min-w-0 flex-1 leading-[1.4]">{item.value}</dd>
+        <dd className="t-body min-w-0 flex-1 text-pretty leading-[1.4]">{item.value}</dd>
       </div>
     );
   return (
@@ -354,7 +354,7 @@ function UnderstoodLine({ item, locked }: { item: UnderstoodItem; locked: boolea
           onClick={() => setText(item.value)}
           className="group/line t-body -ml-2 flex w-full items-baseline gap-2 rounded-[8px] px-2 py-[3px] text-left leading-[1.4] transition-[background-color] duration-150 hover:bg-hover"
         >
-          <span className="min-w-0 flex-1">{item.value}</span>
+          <span className="min-w-0 flex-1 text-pretty">{item.value}</span>
           <PenLine
             aria-hidden="true"
             className="h-3.5 w-3.5 shrink-0 self-center text-ink-faint opacity-0 transition-opacity duration-150 group-hover/line:opacity-100 group-focus-visible/line:opacity-100 pointer-coarse:opacity-70"

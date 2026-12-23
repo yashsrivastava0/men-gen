@@ -54,7 +54,7 @@ export function Looks({ card, answer, onAnswer, onEnter }: AnswerProps) {
                   <span className="t-mark min-w-0 pt-[3px] text-ink">{o.label}</span>
                 </span>
                 {o.description && (
-                  <span className="t-small mt-1 block text-balance leading-[1.35] text-ink-soft group-data-[density=dense]/q:hidden">
+                  <span className="t-small mt-1 block text-pretty leading-[1.35] text-ink-soft group-data-[density=dense]/q:hidden">
                     {o.description}
                   </span>
                 )}

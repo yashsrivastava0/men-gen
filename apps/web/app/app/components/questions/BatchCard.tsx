@@ -71,7 +71,7 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
       <Aside
         root={root}
         count={all ? `All ${cards.length} questions are open` : count}
-        line={all ? "Answer in any order, send them once." : card.question}
+        line={all ? "Answer them in any order." : card.question}
         back={all ? "One at a time" : "Back to the question"}
       />
     );
