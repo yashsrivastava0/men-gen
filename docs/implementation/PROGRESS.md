@@ -412,3 +412,10 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] Checks on the combined tree (Mac): offline suite 13,093 passed, 0 failed, 8 skipped, 47 xfailed; ruff and format clean; import layers 11 kept; docs check 0 problems; website lint, typecheck, 436 of 436 unit tests and build pass. Not run: pyright, integration, end-to-end, the website's browser tests, anything live
 - [x] Every other branch tip checked with `git merge-base --is-ancestor`, then the branches (local and GitHub) and the three worktrees deleted; all tags kept (D-256)
 - [ ] Merge `feat/combined-work` into `main`: the owner's yes
+
+## Clean-up: `.claude/` retired, caches in one place (owner request 2026-12-23; D-258, D-259; safe point `pre/cleanup-20261223-1539`)
+
+- [x] `.claude/{agents,rules,skills,sessions}` moved to `docs/ai/` with `git mv`; current documents, nested `CLAUDE.md` files, `docs_check.py` and `.gitignore` updated; `docs/ai/README.md` added
+- [x] One ignored `.cache/` for ruff, pytest, Hypothesis, import-linter and bytecode; `scripts/clean.py` and `just clean`, pinned by `tests/security/test_clean_script.py`
+- [x] Removed 253 cache paths (121.5 MB) and the 102 MB `data/worktree-leftovers-20261223/`; `CLAUDE.md` has a folder-structure section and `just clean`
+
