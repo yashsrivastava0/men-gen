@@ -181,7 +181,7 @@ test.describe("on a tablet", () => {
     expect(await what.boundingBox()).toEqual(before);
     // the same bar goes through the screens, and the code goes along
     await button(page, "The next screen").click();
-    await expect(code(page).getByText("Dish", { exact: true })).toBeVisible();
+    await expect(code(page).getByText("Dish details", { exact: true })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820);
   });
 

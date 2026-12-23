@@ -9,6 +9,7 @@ import { briefText } from "~/session/briefText";
 import { useStudio } from "~/session/session";
 import type { Approval, BriefDoc, PlanArea, Source } from "~/session/types";
 import { type BriefVersion, briefNumbers, saysOneLine } from "./brief";
+import { ExampleNote } from "./ExampleNote";
 import { Sources } from "./Sources";
 import { Versions } from "./Versions";
 
@@ -46,6 +47,7 @@ export function Head({
     );
   return (
     <header>
+      <ExampleNote />
       {/* the stamp lies in the free corner of the paper, so only a long title has to make room */}
       <h1 className={cn("t-page text-pretty", approval && "@min-[560px]/doc:pr-52")}>{brief.title}</h1>
       <div data-arrive="">

@@ -1,4 +1,5 @@
 import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { ExampleNote } from "~/components/brief/ExampleNote";
 import { NarrowDock } from "~/components/brief/NarrowDock";
 import { goTo } from "~/components/brief/Sections";
 import type { Places } from "~/components/brief/travel";
@@ -114,6 +115,7 @@ export function Main() {
         <div className="research-doc">
           <div className="research-page">
             <header>
+              <ExampleNote />
               <h1 className="t-page">Research</h1>
               {planned && <Lead />}
               {planned && <Counts />}

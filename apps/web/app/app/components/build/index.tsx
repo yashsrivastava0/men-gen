@@ -180,13 +180,14 @@ function OneAtATime() {
 /** The plan is approved and nobody builds it yet: say so, and show where it would happen. */
 function NoBuilder() {
   const { to, readOnly, narrow } = usePage();
+  const approved = useStudio((s) => Boolean(s.approvals.plan));
   const screens = useStudio((s) => s.plan?.doc?.screens.filter((x) => x.release === "first").length ?? 0);
   const words = (
     <section aria-label="What happens now" className="paper sheet w-full max-w-[340px] px-6 py-6">
       <h2 className="t-head">Here your app gets built</h2>
       <p className="t-body mt-2 text-ink-soft">
         {/* wider windows say this in the conversation, next to it */}
-        {narrow && "Your plan is approved and saved. "}
+        {narrow && approved && "Your plan is approved and saved. "}
         The builder is not connected yet. Once it is, {screens > 1 ? `the ${screens} screens` : "the screens"}{" "}
         of your plan are written here, file by file, and come to life on the phone.
       </p>

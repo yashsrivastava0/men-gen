@@ -36,12 +36,15 @@ export function ReportPage({
   const { counts } = research;
   const stopped = research.status === "partial";
   const foot = [
-    `We read ${count(counts.pages, "page")}${result.seconds > 0 && !stopped ? ` in ${lengthText(result.seconds)}` : ""}, after ${count(counts.searches, "search", "searches")}.`,
+    counts.searches > 0 &&
+      `We read ${count(counts.pages, "page")}${result.seconds > 0 && !stopped ? ` in ${lengthText(result.seconds)}` : ""}, after ${count(counts.searches, "search", "searches")}.`,
     report.setAside > 0 &&
       (stopped
         ? `${count(report.setAside, "finding")} we had not checked to the end ${report.setAside === 1 ? "is" : "are"} not here.`
         : `${count(report.setAside, "finding")} did not hold up when we checked, so ${report.setAside === 1 ? "it is" : "they are"} not here.`),
-  ];
+  ]
+    .filter(Boolean)
+    .join(" ");
   return (
     <div ref={page}>
       {report.read.map((t) => (
@@ -96,9 +99,11 @@ export function ReportPage({
           <Topics topics={report.dropped} className="mt-2.5" />
         </End>
       )}
-      <p data-arrive="" className="t-small mt-9 border-t border-line pt-4 text-pretty text-ink-faint">
-        {foot.filter(Boolean).join(" ")}
-      </p>
+      {foot && (
+        <p data-arrive="" className="t-small mt-9 border-t border-line pt-4 text-pretty text-ink-faint">
+          {foot}
+        </p>
+      )}
     </div>
   );
 }
