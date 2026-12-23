@@ -1,6 +1,6 @@
 import type { PreviewModel, PreviewScreen } from "~/components/phone/types";
 import { fitScore } from "~/demo/recordings";
-import type { Recording } from "~/demo/recordings/types";
+import type { RecordingCard } from "~/demo/recordings/types";
 import { accentFor, firstModel, sketchScreen } from "~/lib/screenSketch";
 import { cardsOf, pickedIds } from "./answers";
 import type { Answer, BriefScreen, Look, PlanScreen, ProjectState } from "./types";
@@ -12,7 +12,7 @@ import type { Answer, BriefScreen, Look, PlanScreen, ProjectState } from "./type
  */
 export function appModel(
   s: Pick<ProjectState, "idea" | "title" | "plan" | "sketch">,
-  recording: Recording | null,
+  recording: RecordingCard | null,
   look?: Look,
 ): PreviewModel {
   const base = recording ? drawingFor(recording, s) : liveModel(s);
@@ -36,7 +36,7 @@ function liveModel(s: Pick<ProjectState, "title" | "plan">): PreviewModel {
  * homepage showed: a neutral sketch with their title.
  */
 function drawingFor(
-  recording: Recording,
+  recording: RecordingCard,
   { idea, title, sketch }: Pick<ProjectState, "idea" | "title" | "sketch">,
 ): PreviewModel {
   const { preview } = recording.drawing;

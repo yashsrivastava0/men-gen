@@ -13,6 +13,8 @@ export interface ProjectSummary {
   size: SizeId | null;
   /** Screens in the first version, once they are known. */
   screens: number | null;
+  /** Our side could not finish something; the project says what to do. */
+  failed?: true;
   /** How its app is drawn: the look the person picked, and while the questions run, the part that is decided. */
   look?: Look;
   screen?: string;
@@ -88,6 +90,7 @@ export function summarize(s: ProjectState): ProjectSummary {
     screens: plan
       ? plan.screens.filter((x) => x.release === "first").length
       : (s.brief?.counts.screens ?? null),
+    ...(s.failure ? { failed: true } : {}),
     ...(look ? { look } : {}),
     ...(s.step === "questions" && s.sketch ? { screen: s.sketch.screenId, reveal: s.sketch.reveal } : {}),
     ...(plan ? { phones: plan.apps.length - webs, webs } : {}),
