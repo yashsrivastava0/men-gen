@@ -75,6 +75,7 @@ export function MarkedWords({
       {marked && (
         <motion.div
           key="ask"
+          data-marked-words
           className="absolute top-0 left-0 z-30"
           style={{ x: marked.x, y: marked.y }}
           initial={{ opacity: 0 }}

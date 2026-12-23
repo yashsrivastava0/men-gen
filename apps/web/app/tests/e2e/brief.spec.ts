@@ -92,7 +92,8 @@ test("what we assumed is judged one by one, and the next one opens by itself", a
 test("marked words can be asked about", async ({ page }) => {
   await openAt(page, "yoga-studio", "brief");
   await line(page, "idea.3").getByText("One studio in Indiranagar, Bengaluru").dblclick();
-  await page.getByRole("button", { name: "Ask about this" }).last().click();
+  // every folded line has a button of this name too; this is the one at the marked words
+  await page.locator("[data-marked-words]").getByRole("button", { name: "Ask about this" }).click();
   await expect(page.getByRole("region", { name: "Conversation" }).getByRole("textbox")).toBeFocused();
   await expect(page.getByRole("region", { name: "Conversation" }).getByText(/^About “/)).toBeVisible();
 });
