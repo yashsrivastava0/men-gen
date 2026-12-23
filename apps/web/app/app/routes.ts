@@ -4,7 +4,11 @@ import { index, type RouteConfig, route } from "@react-router/dev/routes";
 const dev =
   process.env.NODE_ENV === "production"
     ? []
-    : [route("dev/drawings", "routes/dev/drawings.tsx"), route("dev/states", "routes/dev/states.tsx")];
+    : [
+        route("dev/drawings", "routes/dev/drawings.tsx"),
+        route("dev/states", "routes/dev/states.tsx"),
+        route("dev/plan/:at?/:step?", "routes/dev/plan.tsx"),
+      ];
 
 export default [
   index("routes/home.tsx"),
