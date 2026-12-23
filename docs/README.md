@@ -11,7 +11,7 @@ Start with [../CLAUDE.md](../CLAUDE.md) (commands, hard rules) and [../README.md
 
 ### Mobigen website design references (2026-12-22)
 
-The owner shared two sets of references for future website work. **Set A shows how people start building an app. Set B shows the visual styles the owner likes.** No layout, artwork, palette, typeface or feature set has been chosen. The original PNGs are stored locally in `data/design-references/2026-12-22/` under the IDs below, in upload order. They stay out of Git.
+The owner shared two sets of references for future website work. **Set A shows how people start building an app. Set B shows the visual styles the owner likes.** No layout, artwork, palette, typeface or feature set has been chosen. The [tracked frontend design assets](frontend/design-assets/README.md) include the original PNGs under the IDs below, in upload order, and complete copies of the three meadow demos.
 
 **A · Five screenshots of four AI app builders.** The shared idea is that visitors can describe an app right on the landing page. A short headline and supporting line lead to a large multiline prompt box. Secondary controls sit around its edges. Examples help people who arrive without a fully formed idea.
 
