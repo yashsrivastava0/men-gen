@@ -56,13 +56,11 @@ export function statusLine(s: ProjectState): string {
   return "Getting ready";
 }
 
-/** Things on a step that wait for the person's yes or no; the narrow layout shows the number. */
+/**
+ * Things on a step that wait for the person's yes or no, behind the narrow layout's button to the
+ * conversation. The Brief and the research have their own place for them, right above that button.
+ */
 export function waitingOn(s: ProjectState, step: Step): number {
-  if (step === "brief")
-    return s.approvals.brief
-      ? 0
-      : (s.brief?.assumptions.filter((a) => !a.decision && a.important).length ?? 0);
-  if (step === "research") return s.research?.result?.changes.filter((c) => !c.decision).length ?? 0;
   if (step === "plan") {
     if (s.plan?.releases && !s.plan.releases.chosen) return 1;
     return s.approvals.plan ? 0 : (s.plan?.doc?.confirm.length ?? 0);

@@ -1,7 +1,7 @@
 import { ArrowRight, Check, CircleAlert, CirclePause, FastForward, Play, RotateCcw } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "~/components/ui/Button";
-import { Ring, Stamp } from "~/components/ui/bits";
+import { Fold, Ring, Stamp } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
 import { gateTarget } from "~/session/reducer";
 import { useMode, useSeconds, useSend, useStudio } from "~/session/session";
@@ -66,7 +66,9 @@ export function WorkLine({ className }: { className?: string }) {
         )}
       </div>
     );
-  if (!work) return null;
+  // most changes to a document are done in a moment: only a longer one gets a line of its own
+  const change = work?.kind === "updating_brief" || work?.kind === "updating_plan";
+  if (!work || (change && !work.stopped && seconds < 1)) return null;
   const usual = `Usually takes ${spanText(work.usual)}.${
     work.playsIn ? ` Played here in ${work.playsIn} seconds.` : ""
   }`;
@@ -129,27 +131,53 @@ function WorkButtons({ work }: { work: Work }) {
 
 // ---- from one step to the next ------------------------------------------------------------------------
 
+/** The work a hand-over announced has ended: from then on only what finished is worth its place. */
+function handoverIsOver(s: ProjectState, to: Handover["to"]): boolean {
+  switch (to) {
+    case "brief":
+      return s.brief !== null;
+    case "research":
+      return Boolean(s.research?.result);
+    case "plan":
+      return Boolean(s.plan?.doc);
+    case "build":
+      return Boolean(s.build?.look || s.build?.finished || s.approvals.look);
+    case "server":
+      return Boolean(s.build?.finished);
+    default:
+      return false;
+  }
+}
+
 /** What finished, what starts now, how long it takes and what to do meanwhile. */
 export function HandoverCard({ handover: h }: { handover: Handover }) {
+  const over = useStudio((s) => handoverIsOver(s, h.to));
   return (
-    <div className="row-card px-4 py-3.5">
+    <div
+      className={cn(
+        "transition-[padding,background-color,border-color] duration-300 ease-glide",
+        over ? "border border-transparent" : "row-card px-4 py-3.5",
+      )}
+    >
       <p className="t-label flex items-start gap-2">
         <Check className="mt-0.5 h-4 w-4 shrink-0 text-ok-ink" strokeWidth={2.6} aria-hidden="true" />
         {h.done}
       </p>
-      <p className="t-body mt-2 text-ink-soft">
-        {h.next} {h.usual}
-      </p>
-      {h.meanwhile && h.meanwhile.length > 0 && (
-        <ul className="t-small mt-2 space-y-0.5 text-ink-faint">
-          {h.meanwhile.map((line) => (
-            <li key={line} className="flex gap-2">
-              <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              {line}
-            </li>
-          ))}
-        </ul>
-      )}
+      <Fold open={!over}>
+        <p className="t-body pt-2 text-ink-soft">
+          {h.next} {h.usual}
+        </p>
+        {h.meanwhile && h.meanwhile.length > 0 && (
+          <ul className="t-small mt-2 space-y-0.5 text-ink-faint">
+            {h.meanwhile.map((line) => (
+              <li key={line} className="flex gap-2">
+                <ArrowRight className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                {line}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Fold>
     </div>
   );
 }
