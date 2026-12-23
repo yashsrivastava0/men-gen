@@ -29,7 +29,7 @@ export function OpenAnswer({ card, answer, onAnswer, onEnter, labelledBy }: Answ
       />
       {card.examples && card.examples.length > 0 && (
         <div className="mt-[calc(var(--part,12px)-2px)]">
-          <p className="t-small px-[13px] text-ink-faint">For example</p>
+          <p className="t-small px-[13px] text-ink-faint group-data-[density=dense]/q:sr-only">For example</p>
           <ul>
             {card.examples.map((example) => (
               <li key={example}>

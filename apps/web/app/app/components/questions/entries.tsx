@@ -89,8 +89,13 @@ function AnswerLine({
   const skipped = record.answer.kind === "skip";
   const said = (
     <span
-      className={cn("t-body block min-w-0 flex-1 truncate", skipped ? "text-ink-faint" : "text-ink")}
-      title={record.text}
+      // a line that opens may be cut; one that does not is all there is to read
+      className={cn(
+        "t-body block min-w-0 flex-1 leading-[1.4]",
+        onChange && "truncate",
+        skipped ? "text-ink-faint" : "text-ink",
+      )}
+      title={onChange && record.text}
     >
       {skipped ? "Left to us" : record.text}
       {record.assumed && <span className="t-small text-ink-faint"> · we chose</span>}
