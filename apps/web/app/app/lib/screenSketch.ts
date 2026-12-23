@@ -10,7 +10,8 @@ import type { ScreenPart, ScreenPattern } from "~/session/types";
 export interface SketchInput {
   id: string;
   name: string;
-  pattern: ScreenPattern;
+  /** Without one the drawing only has the screen's own words and soft bars. */
+  pattern?: ScreenPattern;
   parts?: readonly Pick<ScreenPart, "name">[];
   actions?: readonly string[];
 }
@@ -210,6 +211,8 @@ export function sketchScreen(screen: SketchInput, tabs?: SketchTabs): PreviewScr
         return [bar, chart(8), ...rows(1, 4), { kind: "section", title: part(5) }, ...items(6, 3)];
       case "notifications":
         return [{ kind: "appbar", title, trailing: "bell" }, ...items(0, 8, { badge: " " })];
+      case undefined:
+        return [bar, { kind: "section", title: part(0) }, ...items(1, 5), go()];
     }
   })();
   if (tabs && tabs.items.length > 1) body.push({ kind: "tabs", items: tabs.items, active: tabs.active });

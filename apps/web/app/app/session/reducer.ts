@@ -5,6 +5,7 @@ import type {
   DocVersion,
   Fact,
   Gate,
+  PlanOutline,
   PlanState,
   ProjectState,
   ResearchState,
@@ -70,6 +71,19 @@ function upsert<T extends { id: string }>(list: readonly T[], item: T): T[] {
   const next = [...list];
   next[at] = item;
   return next;
+}
+
+/** As long as the plan does not say what kind of screen it is, a screen is drawn as in the Brief. */
+function drawnAsBefore(plan: PlanOutline, brief: ProjectState["brief"]): PlanOutline {
+  if (!brief || plan.screens.every((x) => x.pattern)) return plan;
+  const kinds = new Map(brief.screens.map((x) => [x.id, x.pattern]));
+  return {
+    ...plan,
+    screens: plan.screens.map((x) => {
+      const pattern = x.pattern ?? kinds.get(x.id);
+      return pattern ? { ...x, pattern } : x;
+    }),
+  };
 }
 
 const versionOf = (
@@ -322,7 +336,7 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
     case "plan.phase":
       return { ...plan((p) => ({ ...p, phase: e.phase })), step: further(s.step, "plan") };
     case "plan.outline":
-      return plan((p) => ({ ...p, outline: e.outline }));
+      return plan((p) => ({ ...p, outline: drawnAsBefore(e.outline, s.brief) }));
     case "plan.releases.asked":
       return plan((p) => ({ ...p, releases: { first: e.first, later: e.later, chosen: null } }));
     case "plan.releases.chosen":
@@ -334,7 +348,7 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
         ...plan((p) => ({
           ...p,
           phase: "checks",
-          outline: e.plan,
+          outline: drawnAsBefore(e.plan, s.brief),
           doc: e.plan,
           written: e.plan.screens.map((x) => x.id),
         })),
@@ -342,7 +356,12 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
       };
     case "plan.changed":
       return {
-        ...plan((p) => ({ ...p, doc: e.plan, outline: e.plan, lastChange: e.summary || null })),
+        ...plan((p) => ({
+          ...p,
+          doc: e.plan,
+          outline: drawnAsBefore(e.plan, s.brief),
+          lastChange: e.summary || null,
+        })),
         refused: null,
         versions: [...s.versions, versionOf("plan", e.plan, e.at, e.summary)],
         chat: e.summary ? say({ kind: "text", from: "mobigen", text: e.summary }) : s.chat,

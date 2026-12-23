@@ -378,7 +378,8 @@ export interface PlanScreen {
   areaId: string;
   name: string;
   purpose: string;
-  pattern: ScreenPattern;
+  /** What kind of screen it is. Unknown for a while when our agents plan: they say it at the end. */
+  pattern?: ScreenPattern;
   roleIds: string[];
   /** In the first version, or later. */
   release: "first" | "later";
