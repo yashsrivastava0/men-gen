@@ -204,6 +204,18 @@
   border: 0;
   padding: 8px 16px 8px 0;
 }
+/* a page at 400 per cent has no room for both beside each other; there it scrolls (Studio.tsx) */
+@media (max-width: 479.98px) and (max-height: 499.98px) {
+  .dock-low {
+    display: block;
+  }
+  .dock-low > button {
+    width: 100%;
+  }
+  .dock-low > div {
+    padding: 0 16px 12px;
+  }
+}
 /* what comes next is said again by the step that comes next */
 .dock-low > div > p:last-child {
   display: none;
