@@ -17,6 +17,8 @@ export type SceneMode = "hero" | "composing" | "workspace" | "page";
 export interface UiState {
   /** The light the visitor chose with the sun and moon button. Saved in this browser. */
   light: Phase;
+  /** They chose it themselves; until then the homepage may let the evening fall. Saved in this browser. */
+  lightChosen: boolean;
   /** The light in force now: the visitor's choice, or a ?tod= in the address. */
   phase: Phase;
   /** The visitor paused the meadow (the pause button beside the sun and moon). Saved in this browser. */
@@ -48,7 +50,7 @@ export interface UiState {
 
 type SavedUi = Pick<
   UiState,
-  "light" | "motionPaused" | "platform" | "draftIdea" | "signedIn" | "userName" | "tellMe"
+  "light" | "lightChosen" | "motionPaused" | "platform" | "draftIdea" | "signedIn" | "userName" | "tellMe"
 >;
 
 /** Only what is what it should be: something saved by another version must not break the page. */
@@ -56,6 +58,8 @@ function readUi(saved: unknown): Partial<SavedUi> {
   const s = (typeof saved === "object" && saved !== null ? saved : {}) as Record<string, unknown>;
   return {
     ...(s.light === "day" || s.light === "night" ? { light: s.light } : {}),
+    // saved before this was kept: night can only have been chosen
+    ...(s.lightChosen === true || s.light === "night" ? { lightChosen: true } : {}),
     ...(typeof s.motionPaused === "boolean" ? { motionPaused: s.motionPaused } : {}),
     ...(s.platform === "ios" || s.platform === "android" ? { platform: s.platform } : {}),
     ...(typeof s.draftIdea === "string" ? { draftIdea: s.draftIdea } : {}),
@@ -69,6 +73,7 @@ export const useUi = create<UiState>()(
   persist(
     (set) => ({
       light: "day",
+      lightChosen: false,
       phase: "day",
       motionPaused: false,
       platform: "ios",
@@ -78,7 +83,7 @@ export const useUi = create<UiState>()(
       tellMe: false,
       sceneMode: "hero",
       gusts: 0,
-      setLight: (light) => set({ light }),
+      setLight: (light) => set({ light, lightChosen: true }),
       setPhase: (phase) => set({ phase }),
       setMotionPaused: (motionPaused) => set({ motionPaused }),
       setPlatform: (platform) => set({ platform }),
@@ -100,6 +105,7 @@ export const useUi = create<UiState>()(
       skipHydration: true,
       partialize: (s): SavedUi => ({
         light: s.light,
+        lightChosen: s.lightChosen,
         motionPaused: s.motionPaused,
         platform: s.platform,
         draftIdea: s.draftIdea,
