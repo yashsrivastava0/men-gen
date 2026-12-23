@@ -1,5 +1,4 @@
 import { type ComponentType, lazy, useState } from "react";
-import { warmCode } from "~/components/code/Code";
 import * as Questions from "~/components/questions";
 import { patiently } from "~/lib/online";
 import type { Step } from "~/session/types";
@@ -56,8 +55,5 @@ export const PARTS: Record<Step, Loaded & { load?: () => Promise<StepParts> }> =
   brief: later(() => import("~/components/brief")),
   research: later(() => import("~/components/research")),
   plan: later(() => import("~/components/plan")),
-  build: later(() => {
-    warmCode();
-    return import("~/components/build");
-  }),
+  build: later(() => import("~/components/build")),
 };

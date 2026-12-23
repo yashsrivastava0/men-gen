@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { Link, useNavigate } from "react-router";
+import { warmCode } from "~/components/code/Code";
 import { PartBoundary, StageBoundary } from "~/components/situations/Boundary";
 import { Since } from "~/components/situations/Since";
 import { StageWait } from "~/components/situations/StageWait";
@@ -340,9 +341,13 @@ function useWind() {
   );
 }
 
-/** Fetches the code of the next step while this one is open. */
+/**
+ * Fetches the code of the next step while this one is open. The editor is large and only the build shows it, so
+ * it comes with the build itself; until it is here the same text stands in its place (code/Code).
+ */
 function usePreload(step: Step) {
   useEffect(() => {
+    if (step === "build") warmCode();
     const next = STEPS[stepIndex(step) + 1];
     const id = window.setTimeout(() => next && void PARTS[next].load?.().catch(() => {}), 1500);
     return () => window.clearTimeout(id);
