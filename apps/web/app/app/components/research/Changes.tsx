@@ -66,7 +66,11 @@ export function Changes({ bare }: { /** Its heading is already there. */ bare?: 
         )}
       >
         <p className="t-small text-ink-soft">
-          {settled ? "The plan was written with these." : "What you leave open follows our suggestion."}
+          {settled
+            ? "The plan was written with these."
+            : open.length > 0
+              ? "What you leave open follows our suggestion."
+              : "You can change these until the plan is written."}
         </p>
         {!settled && open.length >= MANY && (
           <Button
@@ -132,9 +136,7 @@ function Change({
   return (
     <Decision
       id={`change-${c.id}`}
-      mark={
-        <Disc n={n} lit={picked || outcome === "add"} className={cn(outcome === "leave" && "opacity-70")} />
-      }
+      mark={<Disc n={n} lit={picked || outcome === "add"} />}
       text={c.text}
       outcome={outcome && OUTCOME[outcome]}
       open={open}

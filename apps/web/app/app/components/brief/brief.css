@@ -193,3 +193,23 @@
   box-shadow: var(--paper-lift);
   opacity: 1;
 }
+
+/* ---- the dock on a very low window: one line instead of three (NarrowDock.tsx) ------------------------ */
+.dock-low {
+  display: flex;
+  align-items: center;
+}
+.dock-low > div {
+  flex: 1;
+  border: 0;
+  padding: 8px 16px 8px 0;
+}
+/* what comes next is said again by the step that comes next */
+.dock-low > div > p:last-child {
+  display: none;
+}
+@media (max-height: 520px) {
+  .brief-ticks {
+    display: none;
+  }
+}

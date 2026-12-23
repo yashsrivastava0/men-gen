@@ -1,5 +1,5 @@
 import { Check } from "lucide-react";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { PhoneSlot } from "~/components/studio/phone";
@@ -11,9 +11,9 @@ import { count } from "~/session/wording";
 import "./brief.css";
 import { checksOf } from "./brief";
 import { Checks } from "./Checks";
-import { DockFold } from "./DockFold";
 import { BriefDocument } from "./Document";
 import { Draft } from "./Draft";
+import { NarrowDock } from "./NarrowDock";
 import { useScreenOnPhone } from "./Screens";
 import type { Places } from "./travel";
 
@@ -27,25 +27,26 @@ export function Dock() {
   const { narrow } = usePage();
   const approved = useStudio((s) => s.approvals.brief?.version);
   const left = useStudio((s) => (s.brief ? checksOf(s.brief).left : 0));
-  // the stamp itself is on the paper
+  // the stamp is on the paper and in the conversation, which a phone does not show
   if (approved !== undefined)
-    return (
+    return narrow ? (
       <p className="t-small flex items-start justify-center gap-2 border-t border-line px-5 py-4 text-ink-soft">
         <Check className="h-[18px] w-[18px] shrink-0 text-ok-ink" strokeWidth={2.4} aria-hidden="true" />
         Version {approved} is approved and saved. It does not change any more.
       </p>
-    );
+    ) : null;
   const next = "Next: we check on the web how apps like yours work.";
+  if (narrow)
+    return (
+      <ChecksAbove>
+        <ApprovalBar gate="brief" next={next} />
+      </ChecksAbove>
+    );
   const unchecked = `${count(left, "thing")} not checked yet; ${left === 1 ? "it stays as it is" : "they stay as they are"}.`;
-  return (
-    <>
-      {narrow && <ChecksInDock />}
-      <ApprovalBar gate="brief" next={left > 0 && !narrow ? `${unchecked} ${next}` : next} />
-    </>
-  );
+  return <ApprovalBar gate="brief" next={left > 0 ? `${unchecked} ${next}` : next} />;
 }
 
-function ChecksInDock() {
+function ChecksAbove({ children }: { children: ReactNode }) {
   const { readOnly } = usePage();
   const [open, setOpen] = useState(false);
   const left = useStudio((s) => {
@@ -53,15 +54,18 @@ function ChecksInDock() {
     const { important, done } = checksOf(s.brief);
     return important.length - done;
   });
-  if (left === null || readOnly) return null;
-  const title = left > 0 ? `Please check ${count(left, "thing")}` : "Everything important is checked";
+  const title = left ? `Please check ${count(left, "thing")}` : "Everything important is checked";
   return (
-    <DockFold title={title} open={open} onOpen={setOpen}>
-      <Checks bare />
-    </DockFold>
+    <NarrowDock
+      title={left === null || readOnly ? null : title}
+      list={<Checks bare />}
+      open={open}
+      onOpen={setOpen}
+    >
+      {children}
+    </NarrowDock>
   );
 }
-
 export function Main() {
   const { narrow } = usePage();
   const wide = useWide();

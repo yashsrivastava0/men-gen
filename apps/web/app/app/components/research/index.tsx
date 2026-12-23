@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from "react";
-import { DockFold } from "~/components/brief/DockFold";
+import { type ReactNode, useEffect, useRef, useState } from "react";
+import { NarrowDock } from "~/components/brief/NarrowDock";
 import { goTo } from "~/components/brief/Sections";
 import type { Places } from "~/components/brief/travel";
 import { usePage } from "~/components/studio/desk";
@@ -17,6 +17,8 @@ import { Now } from "./Now";
 import { ReportPage } from "./Report";
 import { Strip } from "./Strip";
 import { useEvidenceInView } from "./useEvidenceInView";
+// the dock and the travelling lines are shared with the Brief
+import "~/components/brief/brief.css";
 import "./research.css";
 
 /** Step 3: the stage shows what is checked and found; the left side turns findings into choices. */
@@ -31,26 +33,22 @@ export function Dock() {
   const left = useStudio((s) => s.research?.result?.changes.filter((c) => !c.decision).length ?? 0);
   const send = useSend();
   const next = "Next: every screen of your app, for you to approve.";
-  return (
-    <>
-      {narrow && <ChangesInDock />}
-      {ready && !readOnly && (
-        <div className="border-t border-line px-5 py-4">
-          <Button look="go" size="lg" className="w-full" onClick={() => void send({ type: "write_plan" })}>
-            Write my plan
-          </Button>
-          <p className="t-small mt-2 text-center text-ink-faint">
-            {left > 0 && !narrow
-              ? `${count(left, "open choice")} ${left === 1 ? "follows" : "follow"} our suggestion. ${next}`
-              : next}
-          </p>
-        </div>
-      )}
-    </>
+  const goOn = ready && !readOnly && (
+    <div className="border-t border-line px-5 py-4">
+      <Button look="go" size="lg" className="w-full" onClick={() => void send({ type: "write_plan" })}>
+        Write my plan
+      </Button>
+      <p className="t-small mt-2 text-center text-ink-faint">
+        {left > 0 && !narrow
+          ? `${count(left, "open choice")} ${left === 1 ? "follows" : "follow"} our suggestion. ${next}`
+          : next}
+      </p>
+    </div>
   );
+  return narrow ? <ChangesAbove>{goOn}</ChangesAbove> : goOn;
 }
 
-function ChangesInDock() {
+function ChangesAbove({ children }: { children: ReactNode }) {
   const { readOnly } = usePage();
   const [open, setOpen] = useState(false);
   const total = useStudio((s) => s.research?.result?.changes.length ?? 0);
@@ -66,16 +64,14 @@ function ChangesInDock() {
   useEffect(() => {
     if (toChange) setOpen(true);
   }, [toChange]);
-  if (total === 0) return null;
   const title =
     left > 0 && !readOnly ? `${count(left, "choice")} for you` : `${count(total, "change")} from research`;
   return (
-    <DockFold title={title} open={open} onOpen={setOpen}>
-      <Changes bare />
-    </DockFold>
+    <NarrowDock title={total === 0 ? null : title} list={<Changes bare />} open={open} onOpen={setOpen}>
+      {children}
+    </NarrowDock>
   );
 }
-
 export function Main() {
   const research = useStudio((s) => s.research);
   const working = useStudio((s) => s.work?.kind === "researching" && !s.work.stopped);

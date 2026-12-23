@@ -7,8 +7,6 @@
   container: board / inline-size;
 }
 .research-page {
-  max-width: 1080px;
-  margin-inline: auto;
   padding: 28px 24px 40px;
 }
 
