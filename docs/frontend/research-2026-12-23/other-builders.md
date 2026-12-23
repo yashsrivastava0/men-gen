@@ -7,7 +7,7 @@ Emergent, Lovable, Replit, Rork, Base44, v0 and others, from their own pages and
 **Bottom line**
 
 - Chat left, preview right is already the category standard, so layout alone won't set you apart. A short, plain interview can, if people can change answers and it ends in a plan showing every screen, its sources and its cost. (INFERRED)
-- Rork caps questions at two rounds "so a plan never turns into an interview" ([docs](https://docs.rork.com/features/plan-mode.md)). Yours will be judged on speed. (INFERRED)
+- Rork caps questions at two rounds, so that planning stays short ([docs](https://docs.rork.com/features/plan-mode.md)). Yours will be judged on speed. (INFERRED)
 - Since 17 December Lovable also builds Expo/React Native apps ([blog](https://lovable.dev/blog/native-mobile-apps-in-lovable)), so "a real mobile app from a prompt" is no longer a difference.
 
 **Labels.** Every fact is SEEN (product's own page, docs or docs screenshot) unless marked REPORTED (review, article), INFERRED (my conclusion) or unverified. Where I give no date, the page is undated and was read on 23 December 2026. Nothing was tested signed in.
@@ -28,7 +28,7 @@ Emergent, Lovable, Replit, Rork, Base44, v0 and others, from their own pages and
 - **Transition:** unverified for all eight. No docs I read describe the move from homepage to workspace.
 - **Pane width:** chat takes 25% (Base44), 35% (Rork) or 43% (Replit) of the window in docs screenshots (my measurement).
 - **Question length:** 15 questions visible in Rork, Replit, Base44 and Rocket.new screenshots run 5 to 15 words, median 7. Most offer three to five options of two to eight words, plus your own answer (my count).
-- **Re-asking:** TechRadar's reviewer found it "slightly disconcerting" when Emergent asked things the prompt already said. (REPORTED, 1 Jul)
+- **Re-asking:** TechRadar's reviewer was put off when Emergent asked things the prompt already said. (REPORTED, 1 Jul)
 
 ## 2. Code and progress while building
 
@@ -62,7 +62,7 @@ Emergent, Lovable, Replit, Rork, Base44, v0 and others, from their own pages and
 - **Lovable:** SSO, SCIM, five roles, 90-day audit logs and admin approval before publishing. Apps are sorted as "Self-service", "Admin supported" or "Governed" ([docs](https://docs.lovable.dev/introduction/lovable-for-enterprise.md)).
 - **Replit:** task board ([docs](https://docs.replit.com/learn/projects-and-artifacts/project-editor.md)), SSO, SCIM, audit logs, own cloud. It says its SOC 2 covers Replit, not the apps you build ([page](https://replit.com/enterprise)).
 - **Base44:** per-user credit caps, publish controls, data residency ([page](https://base44.com/enterprise)).
-- **Emergent:** "inside your cloud, under your governance" ([page](https://emergent.sh/enterprise)).
+- **Emergent:** offers to run inside the customer's own cloud ([page](https://emergent.sh/enterprise)).
 - **v0:** SAML SSO, roles, audit logs, "SOC 2, ISO, GDPR, HIPAA" ([page](https://v0.app/enterprise)).
 - **Rork and Vibecode:** no enterprise page found. Bolt's menu lists one that I did not read.
 
@@ -76,10 +76,10 @@ Approvals sit at publish. I found no plan sign-off by several people, and no doc
 | Reviews | 2,124 | 111 | 701 | 1,598 | 986 |
 | One-star | 16% | 28% | 51% | 35% | 54% |
 
-- **Paying for failed fixes**, the most common theme: "You will have to ask the same task again and again and you will still lose credits" ([Lovable](https://www.trustpilot.com/review/lovable.dev?sort=recency), 22 Dec).
-- **Ignored instructions:** "I had to repeat my instructions and spend credits correcting these mistakes." ([Emergent](https://www.trustpilot.com/review/emergent.sh?sort=recency), 9 Dec)
-- **Bills and lost work:** "documented billing shocks, lost codebases" ([Replit](https://www.trustpilot.com/review/replit.com?sort=recency), 21 Dec)
-- **Error loops:** "Many errors in every step." ([Rork](https://www.trustpilot.com/review/rork.com?sort=recency), 7 Dec)
+- **Paying for failed fixes**, the most common theme: people repeat a request, it fails again, and each try costs credits ([Lovable](https://www.trustpilot.com/review/lovable.dev?sort=recency), 22 Dec).
+- **Ignored instructions:** people pay to have the builder correct what it was already told ([Emergent](https://www.trustpilot.com/review/emergent.sh?sort=recency), 9 Dec)
+- **Bills and lost work:** unexpected charges and projects that disappeared ([Replit](https://www.trustpilot.com/review/replit.com?sort=recency), 21 Dec)
+- **Error loops:** errors at nearly every step ([Rork](https://www.trustpilot.com/review/rork.com?sort=recency), 7 Dec)
 - **Platforms closing:** Anything's hosting ends 4 January 2027 ([9to5Mac](https://9to5mac.com/2026/12/07/vibe-coding-platform-anything-is-shutting-down-hosted-apps-to-go-offline-soon/), 7 Dec). A plan customers can download and own answers this. (INFERRED)
 
 ## 6. Five things nobody does well (INFERRED)
@@ -88,7 +88,7 @@ Approvals sit at publish. I found no plan sign-off by several people, and no doc
 2. **Answers you can change.** Open with "Here is what I understood", ask only about the gaps, and show what each edited answer changes in the Brief.
 3. **Plans that scale.** Offer a searchable screen map for 100+ screens, approved area by area, with named approvers and versions.
 4. **Cost and checks agreed first.** Replit's budget is the best answer so far. Show a price range and acceptance checks at plan approval, then report against them.
-5. **Research tied to decisions.** Rocket.new sells "research, evidence, and a point of view" ([site](https://www.rocket.new)) but says "Copy key findings directly into your Build prompt" ([docs](https://docs.rocket.new/learn/workflows/research-to-launch.md)). Put the source and date beside each decision it changed.
+5. **Research tied to decisions.** Rocket.new sells research as part of the product ([site](https://www.rocket.new)) but tells people to copy the findings into the build prompt themselves ([docs](https://docs.rocket.new/learn/workflows/research-to-launch.md)). Put the source and date beside each decision it changed.
 
 ## Ten ideas to borrow (features sourced above, fit INFERRED)
 
