@@ -9,7 +9,7 @@ pnpm install
 pnpm dev                      # http://127.0.0.1:5180
 pnpm check                    # lint, typecheck, unit tests, build
 pnpm build && pnpm preview    # serve the static output on http://127.0.0.1:5190
-pnpm build && pnpm e2e        # browser tests, in Edge on Windows and Chrome elsewhere
+pnpm build && pnpm e2e        # browser tests, in Edge on Windows and Playwright's Chromium elsewhere
 pnpm shoot --out shots/home --sizes 1440x900,390x844 --light both home=/   # pictures (scripts/look.mjs)
 ```
 
