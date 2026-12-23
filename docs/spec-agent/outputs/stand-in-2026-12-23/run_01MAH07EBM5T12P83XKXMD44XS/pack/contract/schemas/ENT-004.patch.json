@@ -1,0 +1,74 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "areas": {
+   "description": "The areas where the professional works.",
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "average_stars": {
+   "type": "number"
+  },
+  "bank_account": {
+   "description": "Never shown to customers.",
+   "type": "string",
+   "writeOnly": true
+  },
+  "dropped_jobs_this_month": {
+   "type": "number"
+  },
+  "face_photo": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) A photo of the professional's face; shown to customers.",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "finished_jobs": {
+   "type": "number"
+  },
+  "left_on": {
+   "description": "RFC 3339, UTC The day the professional left; the deletion date of the papers is counted from it.",
+   "format": "date-time",
+   "type": "string"
+  },
+  "met_on": {
+   "description": "RFC 3339, UTC The day a field supervisor met the person before the first job.",
+   "format": "date-time",
+   "type": "string"
+  },
+  "mobile_number": {
+   "description": "E.164 Not shown to customers.",
+   "pattern": "^\\+[1-9][0-9]{6,14}$",
+   "type": "string"
+  },
+  "name": {
+   "description": "Shown to customers.",
+   "type": "string"
+  },
+  "pause_reason": {
+   "description": "Filled while the professional is paused.",
+   "type": "string"
+  },
+  "refusal_reason": {
+   "description": "Filled when the application is refused.",
+   "type": "string"
+  },
+  "skills": {
+   "description": "Each entry is one of cleaning, plumbing, electrical work, appliance repair or painting.",
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "verified_mark": {
+   "description": "Shown to customers.",
+   "type": "boolean"
+  }
+ },
+ "title": "Professional changes",
+ "type": "object",
+ "x-entity": "ENT-004"
+}

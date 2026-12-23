@@ -1,0 +1,57 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "area": {
+   "type": "string"
+  },
+  "building": {
+   "type": "string"
+  },
+  "customer": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "flat_number": {
+   "type": "string"
+  },
+  "label": {
+   "enum": [
+    "Home",
+    "Office",
+    "Family",
+    "Other"
+   ],
+   "type": "string"
+  },
+  "landmark": {
+   "description": "Helps the professional find the door.",
+   "type": "string"
+  },
+  "map_pin": {
+   "additionalProperties": false,
+   "description": "The pin the customer drops on the home.",
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  }
+ },
+ "title": "Saved address changes",
+ "type": "object",
+ "x-entity": "ENT-002"
+}

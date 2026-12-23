@@ -1,0 +1,228 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "bank_reference": "Transfer GSW-K7Q returned",
+   "bills_total": "₹6,400",
+   "cash_collected": "₹900",
+   "company_share": "₹1,280",
+   "paid_out": "₹4,220",
+   "payout_on": "now-40d",
+   "status": "bank_refused",
+   "week_from": "now-89d",
+   "week_to": "now-82d"
+  },
+  {
+   "bank_reference": "GSW-M3T",
+   "bills_total": "₹8,250",
+   "cash_collected": "₹1,200",
+   "company_share": "₹1,650",
+   "paid_out": "₹5,400",
+   "payout_on": "now-87d",
+   "status": "sent",
+   "week_from": "now-84d",
+   "week_to": "now-78d"
+  },
+  {
+   "bank_reference": "GSW-P9D",
+   "bills_total": "₹4,700",
+   "cash_collected": "₹0",
+   "company_share": "₹940",
+   "paid_out": "₹3,760",
+   "payout_on": "now-16d",
+   "status": "sent",
+   "week_from": "now-47d",
+   "week_to": "now-78d"
+  }
+ ],
+ "properties": {
+  "bank_reference": {
+   "type": "string"
+  },
+  "bills_total": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-writer": "server"
+  },
+  "cash_collected": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "company_share": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-derived": "RUL-S005"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "paid_out": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-derived": "RUL-S9037"
+  },
+  "payout_on": {
+   "description": "RFC 3339, UTC A Monday",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-derived": "RUL-S028"
+  },
+  "professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "status": {
+   "enum": [
+    "adding_up",
+    "sent",
+    "received",
+    "bank_refused"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "week_from": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "week_to": {
+   "description": "RFC 3339, UTC A Sunday; jobs finished until that night are counted",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "bills_total",
+  "company_share",
+  "id",
+  "paid_out",
+  "professional",
+  "week_from",
+  "week_to"
+ ],
+ "title": "Weekly payout",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "none"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "none"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-015",
+ "x-lifecycle": {
+  "initial": "adding_up",
+  "states": [
+   "adding_up",
+   "sent",
+   "received",
+   "bank_refused"
+  ],
+  "transitions": [
+   {
+    "from": "adding_up",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "sent"
+   },
+   {
+    "from": "received",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "bank_refused"
+   },
+   {
+    "from": "sent",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "received"
+   }
+  ]
+ }
+}

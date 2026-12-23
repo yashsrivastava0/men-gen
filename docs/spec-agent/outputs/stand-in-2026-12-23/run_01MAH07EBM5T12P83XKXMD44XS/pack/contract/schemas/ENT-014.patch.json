@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "about": {
+   "enum": [
+    "Bad work",
+    "Damage",
+    "Wrong bill",
+    "Behaviour",
+    "Did not come"
+   ],
+   "type": "string"
+  },
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "decision": {
+   "enum": [
+    "Free rework",
+    "Part refund",
+    "Full refund",
+    "No refund"
+   ],
+   "type": "string"
+  },
+  "decision_note": {
+   "type": "string"
+  },
+  "description": {
+   "type": "string"
+  },
+  "first_answer": {
+   "type": "string"
+  },
+  "photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Pictures added by the customer as evidence",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "raised_at": {
+   "description": "RFC 3339, UTC Within 7 days after the job",
+   "format": "date-time",
+   "type": "string"
+  },
+  "refund_amount": {
+   "additionalProperties": false,
+   "description": "Above Rs 5,000 the head office decides",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "rework_booking": {
+   "description": "Used only when the decision is Free rework",
+   "type": "string",
+   "x-ref": "ENT-007"
+  }
+ },
+ "title": "Complaint changes",
+ "type": "object",
+ "x-entity": "ENT-014"
+}

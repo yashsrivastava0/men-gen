@@ -1,0 +1,42 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "caption": {
+   "type": "string"
+  },
+  "picture": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "shows": {
+   "enum": [
+    "Problem",
+    "Before",
+    "After",
+    "Extra work",
+    "Complaint"
+   ],
+   "type": "string"
+  },
+  "taken_at": {
+   "description": "RFC 3339, UTC Time the picture was taken on the phone, not the time it was sent",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "picture",
+  "shows",
+  "taken_at"
+ ],
+ "title": "New Job photo",
+ "type": "object",
+ "x-entity": "ENT-008"
+}

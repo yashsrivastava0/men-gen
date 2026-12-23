@@ -1,0 +1,246 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "about": "Bad work",
+   "answer_by": "now-21d",
+   "answered_at": "now-45d",
+   "close_by": "now-89d",
+   "closed_at": "now-31d",
+   "decision": "No refund",
+   "decision_note": "Not decided yet",
+   "description": "The kitchen tap started leaking again the next morning.",
+   "first_answer": "No answer yet",
+   "raised_at": "now-21d",
+   "refund_amount": "₹0",
+   "status": "open"
+  },
+  {
+   "about": "Damage",
+   "answer_by": "now-48d",
+   "answered_at": "now-82d",
+   "close_by": "now-70d",
+   "closed_at": "now-72d",
+   "decision": "No refund",
+   "decision_note": "Not decided yet",
+   "description": "A tile near the washing machine cracked while it was being moved.",
+   "first_answer": "No answer yet",
+   "raised_at": "now-20d",
+   "refund_amount": "₹0",
+   "status": "open"
+  },
+  {
+   "about": "Wrong bill",
+   "answer_by": "now-64d",
+   "answered_at": "now-49d",
+   "close_by": "now-88d",
+   "closed_at": "now-40d",
+   "decision": "Part refund",
+   "decision_note": "The visit fee was counted twice, so it has been refunded.",
+   "description": "I was charged the visit fee again on top of the repair bill.",
+   "first_answer": "We are sorry. We are checking the bill and will correct it.",
+   "raised_at": "now-10d",
+   "refund_amount": "₹249",
+   "status": "closed"
+  }
+ ],
+ "properties": {
+  "about": {
+   "enum": [
+    "Bad work",
+    "Damage",
+    "Wrong bill",
+    "Behaviour",
+    "Did not come"
+   ],
+   "type": "string"
+  },
+  "answer_by": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-derived": "RUL-S11035"
+  },
+  "answered_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "close_by": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-derived": "RUL-S11036"
+  },
+  "closed_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "decision": {
+   "enum": [
+    "Free rework",
+    "Part refund",
+    "Full refund",
+    "No refund"
+   ],
+   "type": "string"
+  },
+  "decision_note": {
+   "type": "string"
+  },
+  "description": {
+   "type": "string"
+  },
+  "first_answer": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Pictures added by the customer as evidence",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "raised_at": {
+   "description": "RFC 3339, UTC Within 7 days after the job",
+   "format": "date-time",
+   "type": "string"
+  },
+  "refund_amount": {
+   "additionalProperties": false,
+   "description": "Above Rs 5,000 the head office decides",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "rework_booking": {
+   "description": "Used only when the decision is Free rework",
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "status": {
+   "enum": [
+    "open",
+    "answered",
+    "with_head_office",
+    "closed"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "about",
+  "answer_by",
+  "booking",
+  "close_by",
+  "description",
+  "id",
+  "raised_at"
+ ],
+ "title": "Complaint",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "view"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-014",
+ "x-lifecycle": {
+  "initial": "open",
+  "states": [
+   "open",
+   "answered",
+   "with_head_office",
+   "closed"
+  ],
+  "transitions": [
+   {
+    "from": "answered",
+    "on": "OP-S11064",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "closed"
+   },
+   {
+    "from": "answered",
+    "on": "OP-S11064",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "with_head_office"
+   },
+   {
+    "from": "open",
+    "on": "OP-S11063",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "answered"
+   },
+   {
+    "from": "with_head_office",
+    "on": "OP-S11065",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "closed"
+   }
+  ]
+ }
+}

@@ -6,6 +6,7 @@ This page is written by `scripts/spec_export_outputs.py` (also `python -m mde_sp
 
 | Run | Mode | Input | Profile | Status | Calls | USD |
 | --- | --- | --- | --- | --- | --- | --- |
+| [`stand-in-2026-12-23/run_01MAH07EBM5T12P83XKXMD44XS`](stand-in-2026-12-23/run_01MAH07EBM5T12P83XKXMD44XS/README.md) | STAND-IN | Home services, Pune: medium example for the front-end engine | standard | approved | 37 | 0.0000 |
 | [`stand-in-2026-12-23/run_01MAGYZRT0MW2MSN0MFMDSYR3C`](stand-in-2026-12-23/run_01MAGYZRT0MW2MSN0MFMDSYR3C/README.md) | STAND-IN | Freight fleet, India: enterprise example for the front-end engine | deep | approved | 145 | 0.0000 |
 | [`stand-in-2026-12-23/run_01MAGWXW3EPPG7BBG06Y9BDR4R`](stand-in-2026-12-23/run_01MAGWXW3EPPG7BBG06Y9BDR4R/README.md) | STAND-IN | Small app: yoga studio, Bengaluru | compact | approved | 16 | 0.0000 |
 | [`mock-2026-11-14/run_01M7E28TP85YAYZ9DDZDSM2MCQ`](mock-2026-11-14/run_01M7E28TP85YAYZ9DDZDSM2MCQ/README.md) | MOCK | synth-big | deep | approved | 75 | 0.0000 |

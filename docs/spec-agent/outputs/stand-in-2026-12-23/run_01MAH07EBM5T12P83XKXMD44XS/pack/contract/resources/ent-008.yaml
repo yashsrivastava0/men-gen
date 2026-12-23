@@ -1,0 +1,332 @@
+/job-photos/{id}/send:
+  post:
+    operationId: OP-S8065
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+              picture:
+                description: id of a file sent first with the upload operation (POST /uploads)
+                type: string
+                x-upload: POST /uploads
+              taken_at:
+                description: RFC 3339, UTC
+                format: date-time
+                type: string
+            required:
+            - id
+            - picture
+            - taken_at
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                status:
+                  enum:
+                  - waiting_to_send
+                  - sent
+                  type: string
+              required:
+              - status
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      '504':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Timed out: timeout'
+        x-error-codes:
+        - timeout
+        x-recovery:
+          timeout: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Send a waiting job photo
+    tags:
+    - APP-002
+    x-client-errors:
+    - unavailable
+    x-derived: false
+    x-entity: ENT-008
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-001
+    - ROL-002
+/job_photos:
+  get:
+    operationId: OP-S029
+    parameters:
+    - $ref: ../components.yaml#/parameters/Cursor
+    - $ref: ../components.yaml#/parameters/Limit
+    - description: one field; a leading minus sorts descending
+      in: query
+      name: sort
+      required: false
+      schema:
+        enum:
+        - -caption
+        - -created_at
+        - -shows
+        - -status
+        - -taken_at
+        - caption
+        - created_at
+        - shows
+        - status
+        - taken_at
+        type: string
+    - in: query
+      name: filter[booking]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[caption]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[shows]
+      required: false
+      schema:
+        enum:
+        - Problem
+        - Before
+        - After
+        - Extra work
+        - Complaint
+        type: string
+    - in: query
+      name: filter[status]
+      required: false
+      schema:
+        enum:
+        - waiting_to_send
+        - sent
+        type: string
+    - in: query
+      name: filter[taken_at]
+      required: false
+      schema:
+        format: date-time
+        type: string
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                items:
+                  items:
+                    $ref: ../schemas/ENT-008.json
+                  type: array
+                next_cursor:
+                  description: null on the last page
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - items
+              - next_cursor
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: go_back
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: list_job_photo
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-008
+    x-phase: now
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003
+  post:
+    operationId: OP-S031
+    parameters:
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ENT-008.create.json
+      required: true
+    responses:
+      '201':
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ENT-008.json
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: retry
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: create_job_photo
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-008
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-001
+    - ROL-002
+/job_photos/{id}:
+  get:
+    operationId: OP-S030
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ENT-008.json
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: go_back
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: get_job_photo
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-008
+    x-phase: now
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003

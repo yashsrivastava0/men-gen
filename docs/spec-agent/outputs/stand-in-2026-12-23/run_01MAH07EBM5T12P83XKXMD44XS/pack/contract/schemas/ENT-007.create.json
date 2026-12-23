@@ -1,0 +1,109 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "after_photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Photos taken after the work",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "agreed_price": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "before_photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Photos taken before the work",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "booking_number": {
+   "type": "string"
+  },
+  "cancel_reason": {
+   "type": "string"
+  },
+  "customer": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "home": {
+   "type": "string",
+   "x-ref": "ENT-002"
+  },
+  "problem_note": {
+   "description": "A short note about the problem",
+   "type": "string"
+  },
+  "problem_photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Up to 5 photos of the problem",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "professional_earning": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "service": {
+   "type": "string",
+   "x-ref": "ENT-003"
+  },
+  "slot_end": {
+   "description": "RFC 3339, UTC Two hours after slot_start, no later than 8 pm",
+   "format": "date-time",
+   "type": "string"
+  },
+  "slot_start": {
+   "description": "RFC 3339, UTC A day in the next 7 days; a two hour slot between 8 am and 8 pm",
+   "format": "date-time",
+   "type": "string"
+  },
+  "start_code": {
+   "description": "4 digits, given by the customer to start the job",
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking_number",
+  "customer",
+  "home",
+  "service",
+  "slot_end",
+  "slot_start",
+  "start_code"
+ ],
+ "title": "New Booking",
+ "type": "object",
+ "x-entity": "ENT-007"
+}

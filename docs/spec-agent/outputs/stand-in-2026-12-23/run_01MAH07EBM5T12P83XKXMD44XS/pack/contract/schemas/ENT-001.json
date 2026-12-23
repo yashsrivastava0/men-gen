@@ -1,0 +1,114 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "joined_on": "now-5d",
+   "language": "Marathi",
+   "mobile_number": "+91 98••• ••214",
+   "name": "Chandran Varma",
+   "next_booking_discount": "₹0"
+  },
+  {
+   "joined_on": "now-33d",
+   "language": "Hindi",
+   "mobile_number": "+91 90••• ••873",
+   "name": "अनिला भट",
+   "next_booking_discount": "₹150"
+  },
+  {
+   "joined_on": "now-41d",
+   "language": "English",
+   "mobile_number": "+91 77••• ••046",
+   "name": "भूषण कांबळे",
+   "next_booking_discount": "₹100"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "joined_on": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "language": {
+   "enum": [
+    "English",
+    "Hindi",
+    "Marathi"
+   ],
+   "type": "string"
+  },
+  "mobile_number": {
+   "description": "E.164 Used to sign in with a code sent by SMS; never shown to professionals in chat",
+   "pattern": "^\\+[1-9][0-9]{6,14}$",
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "next_booking_discount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-derived": "RUL-S5035"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "id",
+  "language",
+  "mobile_number",
+  "name"
+ ],
+ "title": "Customer",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-001"
+}

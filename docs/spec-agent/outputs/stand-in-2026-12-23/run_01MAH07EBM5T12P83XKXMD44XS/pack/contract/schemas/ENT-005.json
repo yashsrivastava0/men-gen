@@ -1,0 +1,228 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "agreed_at": "now-36d",
+   "checked_at": "now-12d",
+   "delete_after": "now-50d",
+   "issued_on": "now-40d",
+   "paper_kind": "Aadhaar",
+   "refusal_reason": "Not refused",
+   "status": "waiting",
+   "valid_until": "now+21d"
+  },
+  {
+   "agreed_at": "now-17d",
+   "checked_at": "now-61d",
+   "delete_after": "now-60d",
+   "issued_on": "now-76d",
+   "paper_kind": "PAN",
+   "refusal_reason": "The photo of the card is blurred and the name cannot be read.",
+   "status": "refused",
+   "valid_until": "now+19d"
+  },
+  {
+   "agreed_at": "now-20d",
+   "checked_at": "now-50d",
+   "delete_after": "now-85d",
+   "issued_on": "now-16d",
+   "paper_kind": "Police certificate",
+   "refusal_reason": "Not refused",
+   "status": "accepted",
+   "valid_until": "now+7d"
+  }
+ ],
+ "properties": {
+  "agreed_at": {
+   "description": "RFC 3339, UTC Set when the professional agrees in the app, before the upload.",
+   "format": "date-time",
+   "type": "string"
+  },
+  "checked_at": {
+   "description": "RFC 3339, UTC The day a field supervisor accepted or refused the paper.",
+   "format": "date-time",
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "delete_after": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "issued_on": {
+   "description": "RFC 3339, UTC Needed for a police certificate before it can be accepted.",
+   "format": "date-time",
+   "type": "string"
+  },
+  "paper_file": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Opened only by field supervisors.",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "paper_kind": {
+   "enum": [
+    "Aadhaar",
+    "PAN",
+    "Police certificate",
+    "Face photo"
+   ],
+   "type": "string"
+  },
+  "professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "refusal_reason": {
+   "description": "Filled when the paper is refused; shown to the professional.",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "waiting",
+    "accepted",
+    "refused",
+    "expired",
+    "deleted"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "valid_until": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "agreed_at",
+  "id",
+  "paper_file",
+  "paper_kind",
+  "professional",
+  "status"
+ ],
+ "title": "ID paper",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "none"
+  ],
+  "ROL-002": [
+   "create",
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-005",
+ "x-lifecycle": {
+  "initial": "waiting",
+  "states": [
+   "waiting",
+   "accepted",
+   "refused",
+   "expired",
+   "deleted"
+  ],
+  "transitions": [
+   {
+    "from": "accepted",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "deleted"
+   },
+   {
+    "from": "accepted",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "expired"
+   },
+   {
+    "from": "accepted",
+    "on": "OP-S10064",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "refused"
+   },
+   {
+    "from": "expired",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "deleted"
+   },
+   {
+    "from": "refused",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "deleted"
+   },
+   {
+    "from": "refused",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "expired"
+   },
+   {
+    "from": "waiting",
+    "on": "OP-S10063",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "accepted"
+   },
+   {
+    "from": "waiting",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "deleted"
+   },
+   {
+    "from": "waiting",
+    "on": "OP-S10064",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "refused"
+   }
+  ]
+ }
+}

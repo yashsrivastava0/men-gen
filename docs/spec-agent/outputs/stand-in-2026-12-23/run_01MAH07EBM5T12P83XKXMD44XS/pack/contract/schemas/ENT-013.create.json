@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "given_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "stars": {
+   "description": "Whole number from 1 to 5",
+   "type": "number"
+  },
+  "words": {
+   "description": "A few words",
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "given_at",
+  "professional",
+  "stars"
+ ],
+ "title": "New Rating",
+ "type": "object",
+ "x-entity": "ENT-013"
+}

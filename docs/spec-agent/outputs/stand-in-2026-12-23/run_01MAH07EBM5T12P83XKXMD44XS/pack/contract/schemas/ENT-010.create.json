@@ -1,0 +1,49 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "answered_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "extra_price": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "picture": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "what_is_needed": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "extra_price",
+  "what_is_needed"
+ ],
+ "title": "New Extra work",
+ "type": "object",
+ "x-entity": "ENT-010"
+}

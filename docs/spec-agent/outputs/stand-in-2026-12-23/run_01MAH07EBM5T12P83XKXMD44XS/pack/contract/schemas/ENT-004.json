@@ -1,0 +1,267 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "average_stars": "0",
+   "dropped_jobs_this_month": "0",
+   "finished_jobs": "0",
+   "left_on": "now-39d",
+   "met_on": "now-13d",
+   "mobile_number": "+91 98••• ••107",
+   "name": "Wridesh Lall",
+   "pause_reason": "Not paused",
+   "refusal_reason": "Not refused",
+   "status": "papers_accepted",
+   "verified_mark": "false"
+  },
+  {
+   "average_stars": "0",
+   "dropped_jobs_this_month": "0",
+   "finished_jobs": "0",
+   "left_on": "now-5d",
+   "met_on": "now-44d",
+   "mobile_number": "+91 97••• ••362",
+   "name": "प्रमोद खान",
+   "pause_reason": "Not paused",
+   "refusal_reason": "Not refused",
+   "status": "applied",
+   "verified_mark": "false"
+  },
+  {
+   "average_stars": "4.1",
+   "dropped_jobs_this_month": "3",
+   "finished_jobs": "86",
+   "left_on": "now-23d",
+   "met_on": "now-83d",
+   "mobile_number": "+91 90••• ••418",
+   "name": "प्रवीण शिंदे",
+   "pause_reason": "Police certificate has expired. New jobs start again once a new certificate is accepted.",
+   "refusal_reason": "Not refused",
+   "status": "paused",
+   "verified_mark": "false"
+  }
+ ],
+ "properties": {
+  "areas": {
+   "description": "The areas where the professional works.",
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "average_stars": {
+   "type": "number"
+  },
+  "bank_account": {
+   "description": "Never shown to customers.",
+   "type": "string",
+   "writeOnly": true
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "dropped_jobs_this_month": {
+   "type": "number"
+  },
+  "face_photo": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) A photo of the professional's face; shown to customers.",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "finished_jobs": {
+   "type": "number"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "left_on": {
+   "description": "RFC 3339, UTC The day the professional left; the deletion date of the papers is counted from it.",
+   "format": "date-time",
+   "type": "string"
+  },
+  "met_on": {
+   "description": "RFC 3339, UTC The day a field supervisor met the person before the first job.",
+   "format": "date-time",
+   "type": "string"
+  },
+  "mobile_number": {
+   "description": "E.164 Not shown to customers.",
+   "pattern": "^\\+[1-9][0-9]{6,14}$",
+   "type": "string"
+  },
+  "name": {
+   "description": "Shown to customers.",
+   "type": "string"
+  },
+  "pause_reason": {
+   "description": "Filled while the professional is paused.",
+   "type": "string"
+  },
+  "refusal_reason": {
+   "description": "Filled when the application is refused.",
+   "type": "string"
+  },
+  "skills": {
+   "description": "Each entry is one of cleaning, plumbing, electrical work, appliance repair or painting.",
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "status": {
+   "enum": [
+    "applied",
+    "papers_accepted",
+    "active",
+    "paused",
+    "refused",
+    "left"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "verified_mark": {
+   "description": "Shown to customers.",
+   "type": "boolean"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "areas",
+  "bank_account",
+  "face_photo",
+  "id",
+  "mobile_number",
+  "name",
+  "skills",
+  "status"
+ ],
+ "title": "Professional",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-004",
+ "x-lifecycle": {
+  "initial": "applied",
+  "states": [
+   "applied",
+   "papers_accepted",
+   "active",
+   "paused",
+   "refused",
+   "left"
+  ],
+  "transitions": [
+   {
+    "from": "active",
+    "on": "OP-S10070",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "left"
+   },
+   {
+    "from": "active",
+    "on": "OP-S10068",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "paused"
+   },
+   {
+    "from": "applied",
+    "on": "OP-S10063",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "papers_accepted"
+   },
+   {
+    "from": "applied",
+    "on": "OP-S10067",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "refused"
+   },
+   {
+    "from": "papers_accepted",
+    "on": "OP-S10066",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "active"
+   },
+   {
+    "from": "papers_accepted",
+    "on": "OP-S10067",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "refused"
+   },
+   {
+    "from": "paused",
+    "on": "OP-S10069",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "active"
+   },
+   {
+    "from": "paused",
+    "on": "OP-S10070",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "left"
+   },
+   {
+    "from": "paused",
+    "on": "OP-S10067",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "refused"
+   },
+   {
+    "from": "refused",
+    "on": "OP-S10070",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "left"
+   }
+  ]
+ }
+}
