@@ -29,6 +29,20 @@ export function Page({ title, above, children }: PageProps) {
   );
 }
 
+type CoverProps = { title: string; dish: string; children: ReactNode };
+/** A page that is mostly one picture, with what to do under it. */
+export function Cover({ title, dish, children }: CoverProps) {
+  return (
+    <View style={styles.cover}>
+      <Text role="heading" style={styles.big}>
+        {title}
+      </Text>
+      <Image source={{ uri: `/pictures/${dish}.webp` }} alt="" style={styles.photo} />
+      {children}
+    </View>
+  );
+}
+
 export function Notice({ words, late }: { words: string; late?: boolean }) {
   return (
     <Text aria-live="polite" style={[styles.notice, late && styles.late]}>
@@ -178,6 +192,9 @@ const line = { flexDirection: "row", alignItems: "center", gap: 12 } as const;
 const styles = StyleSheet.create({
   page: { backgroundColor: colour.paper },
   content: { width: "100%", maxWidth: 600, alignSelf: "center", padding: 20, gap: 12 },
+  cover: { flex: 1, padding: 20, gap: 18, backgroundColor: colour.paper },
+  big: { fontSize: 42, fontWeight: "700", color: colour.green, textAlign: "center" },
+  photo: { flex: 1, borderRadius: 28 },
   notice: { ...box, color: colour.green, backgroundColor: colour.tint },
   badge: { ...box, padding: 6, color: colour.green, backgroundColor: colour.tint },
   late: { color: colour.amber, backgroundColor: colour.sand },

@@ -82,6 +82,40 @@ describe("saving", () => {
   });
 });
 
+describe("the examples of a new list", () => {
+  it("come once and all together, and stay away once they are deleted", async () => {
+    const m = await load();
+    await m.projectsLoaded();
+    const mine = m.startProject("A yoga studio app");
+    const seen: number[] = [];
+    m.useProjects.subscribe((s) => seen.push(Object.keys(s.projects).length));
+    await Promise.all([m.addExamples(), m.addExamples()]);
+    expect(seen).toEqual([5]);
+    const list = Object.values(m.useProjects.getState().projects);
+    expect(new Set(list.map((p) => p.summary.step)).size).toBeGreaterThan(3);
+    for (const p of list) if (p.id !== mine) m.useProjects.getState().remove(p.id);
+    vi.resetModules();
+    const later = await load();
+    await later.addExamples();
+    expect(Object.keys(later.useProjects.getState().projects)).toEqual([mine]);
+  });
+
+  it("are left for the next visit when they cannot be loaded", async () => {
+    vi.doMock("~/demo/recordings", async (real) => ({
+      ...(await real<typeof import("~/demo/recordings")>()),
+      loadRecording: () => Promise.reject(new Error("offline")),
+    }));
+    const m = await load();
+    await m.addExamples();
+    expect(m.useProjects.getState()).toMatchObject({ seeded: false, projects: {} });
+    vi.doUnmock("~/demo/recordings");
+    vi.resetModules();
+    const later = await load();
+    await later.addExamples();
+    expect(Object.keys(later.useProjects.getState().projects)).toHaveLength(4);
+  });
+});
+
 describe("opening", () => {
   it("keeps the list in step with the open project, and knows what it does not have", async () => {
     const m = await load();

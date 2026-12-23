@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, CodeXml, Database, Smartphone } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, CodeXml, Database, Smartphone } from "lucide-react";
 import type { ReactNode } from "react";
 import { Button, IconButton } from "~/components/ui/Button";
 import { Segmented } from "~/components/ui/bits";
@@ -88,18 +88,24 @@ export function TryBar({ tight }: { tight?: boolean }) {
       </IconButton>
       {done &&
         (tight ? (
-          <select
-            aria-label="Show this screen"
-            value={situation}
-            onChange={(e) => pick({ situation: e.target.value as Situation })}
-            className="t-mark h-8 rounded-full bg-sunk px-3"
-          >
-            {situations.map((s) => (
-              <option key={s} value={s}>
-                {SITUATION_LABEL[s]}
-              </option>
-            ))}
-          </select>
+          <span className="relative shrink-0">
+            <select
+              aria-label="Show this screen"
+              value={situation}
+              onChange={(e) => pick({ situation: e.target.value as Situation })}
+              className="t-mark h-8 appearance-none rounded-full bg-sunk pr-8 pl-3.5 text-ink focus-visible:rounded-full"
+            >
+              {situations.map((s) => (
+                <option key={s} value={s}>
+                  {SITUATION_LABEL[s]}
+                </option>
+              ))}
+            </select>
+            <ChevronDown
+              aria-hidden="true"
+              className="pointer-events-none absolute top-2 right-2.5 h-4 w-4 text-ink-faint"
+            />
+          </span>
         ) : (
           <Segmented
             label="Show this screen"

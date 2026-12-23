@@ -16,6 +16,7 @@ test("a guest orders a dish and gets to the payment page", async ({ page }) => {
   await expect(page.getByText("Ready in about 15 minutes")).toBeVisible();
 
   await tap(/See the bill/);
+  await tap(/1 dish/);
   await expect(page.getByText("No parmesan").last()).toBeVisible();
   await tap(/Pay bill \$15.40/);
   await tap(/Continue to payment/);

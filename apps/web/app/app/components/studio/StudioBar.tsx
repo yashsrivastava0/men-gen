@@ -26,7 +26,8 @@ const BEFORE: Record<Step, string> = {
   build: "After you approve the plan",
 };
 
-type Mark = "done" | "you" | "working" | "locked";
+/** "open": reached, but there is nothing in it yet (the plan is approved and no builder is connected). */
+type Mark = "done" | "you" | "working" | "open" | "locked";
 
 function markOf(s: ProjectState, step: Step): Mark {
   const reached = stepIndex(s.step);
@@ -34,7 +35,8 @@ function markOf(s: ProjectState, step: Step): Mark {
   if (at > reached) return "locked";
   if (at < reached) return "done";
   const turn = turnOf(s);
-  return turn === "done" ? "done" : turn === "you" ? "you" : "working";
+  if (turn === "done") return step === "build" && !s.build ? "open" : "done";
+  return turn === "you" ? "you" : "working";
 }
 
 /** The page's top bar: where am I, whose app is this, how far is it. */
@@ -159,7 +161,8 @@ function StepMark({ mark, at }: { mark: Mark; at: number }) {
       className={cn(
         "relative grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] leading-none font-[700] transition-colors duration-500",
         mark === "done" && "bg-tone text-on-tone",
-        (mark === "you" || mark === "working") && "text-tone-ink shadow-[inset_0_0_0_2px_var(--tone-fill)]",
+        (mark === "you" || mark === "working" || mark === "open") &&
+          "text-tone-ink shadow-[inset_0_0_0_2px_var(--tone-fill)]",
         mark === "locked" && "shadow-[inset_0_0_0_1.5px_var(--paper-line-strong)]",
       )}
     >
