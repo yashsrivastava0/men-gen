@@ -1,5 +1,6 @@
 import { cardOf, loadRecording } from "~/demo/recordings";
-import { playTo } from "./director";
+import { aheadOf } from "./ahead";
+import { playTo, type Script } from "./director";
 import { projectsLoaded, type SavedProject, useProjects } from "./projects";
 import { lookTransport, replayTransport } from "./replay";
 import { Session } from "./session";
@@ -28,11 +29,12 @@ export async function openProject(id: string): Promise<Session | null> {
 async function exampleSession(project: SavedProject): Promise<Session> {
   const recording = await loadRecording(project.recording);
   const read = () => useProjects.getState().projects[project.id] ?? project;
+  const script = (): Script => {
+    const { idea, title, startedAt, own, commands } = read();
+    return { recording, project: { idea, title, startedAt, own }, commands };
+  };
   const transport = replayTransport({
-    script: () => {
-      const { idea, title, startedAt, own, commands } = read();
-      return { recording, project: { idea, title, startedAt, own }, commands };
-    },
+    script,
     save: (command, at) => {
       useProjects.getState().command(project.id, command, at);
     },
@@ -47,7 +49,9 @@ async function exampleSession(project: SavedProject): Promise<Session> {
     },
   });
   const session = new Session(project.id, transport, recording);
-  // the list of projects says the same as the page, also after it is closed
+  // the list of projects says the same as the page, also after it is closed: where it stands, and where this
+  // recording will stand when it has gone on by itself
+  let foreseen = -1;
   session.store.subscribe(({ state }) => {
     const { projects, update } = useProjects.getState();
     const known = projects[project.id];
@@ -56,8 +60,16 @@ async function exampleSession(project: SavedProject): Promise<Session> {
     const same = (Object.keys(summary) as (keyof typeof summary)[]).every(
       (key) => summary[key] === known.summary[key],
     );
-    if (same && known.title === state.title) return;
-    update(project.id, { summary, title: state.title });
+    const fresh = known.source === "example" && foreseen !== known.commands.length;
+    if (same && !fresh && known.title === state.title) return;
+    foreseen = known.commands.length;
+    update(project.id, {
+      summary,
+      title: state.title,
+      ...(fresh ? { ahead: aheadOf(script(), Date.now()) } : {}),
+      // a name given in the project itself is newer than the one from the list
+      ...(known.title !== state.title ? { name: undefined } : {}),
+    });
   });
   return session;
 }
