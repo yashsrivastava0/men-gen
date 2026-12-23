@@ -1,0 +1,32 @@
+import { Fragment } from "react";
+import { Card, Heading, Notice, Page } from "../../components/ui";
+import { minutes, useRead } from "../../lib/api";
+
+const groups = { new: "New", cooking: "Cooking", ready: "Ready" };
+
+export default function KitchenOrders() {
+  const open = useRead("/orders").filter((order) => !order.settled);
+
+  return (
+    <Page title="Orders" above={`Kitchen · ${open.length} open`}>
+      {open.length === 0 && <Notice words="Every table has its food." />}
+      {Object.entries(groups).map(([state, title]) => (
+        <Fragment key={state}>
+          <Heading words={title} />
+          {open
+            .filter((order) => order.state === state)
+            .map((order) => (
+              <Card
+                key={order.id}
+                name={`Table ${order.table_number}`}
+                note={order.lines.map((line) => line.name).join(", ")}
+                badge={`${minutes(order)} min`}
+                late={state !== "ready" && minutes(order) > 15}
+                to={`/ticket/${order.id}`}
+              />
+            ))}
+        </Fragment>
+      ))}
+    </Page>
+  );
+}
