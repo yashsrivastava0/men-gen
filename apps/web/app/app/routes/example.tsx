@@ -1,4 +1,5 @@
 import { data, replace } from "react-router";
+import { ExampleFrame } from "~/components/examples/ExampleFrame";
 import { Studio } from "~/components/studio/Studio";
 import { openExample } from "~/session/open";
 import { SessionProvider } from "~/session/session";
@@ -22,7 +23,9 @@ export default function Example({ loaderData, params }: Route.ComponentProps) {
   const { session, step } = loaderData;
   return (
     <SessionProvider session={session}>
-      <Studio key={session.id} step={step} base={`/examples/${params.slug}`} />
+      <ExampleFrame slug={params.slug} step={step} state={session.state}>
+        <Studio key={session.id} step={step} base={`/examples/${params.slug}`} />
+      </ExampleFrame>
     </SessionProvider>
   );
 }
