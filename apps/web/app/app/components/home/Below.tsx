@@ -1,7 +1,17 @@
 import { memo, Suspense } from "react";
+import { loadRecording } from "~/demo/recordings";
 import { later } from "./later";
+/* The parts are in the page's HTML before their scripts are, so their styles come with the page. */
+import "~/components/brief/brief.css";
+import "~/components/plan/map/map.css";
+import "./journey/journey.css";
+import "./map-picture.css";
 
-const HowItWorks = later("how", async () => (await import("./HowItWorks")).HowItWorks);
+const Journey = later("how", async () => {
+  // it reads the recording while it draws; the page's HTML is made of it as well
+  const [{ Journey }] = await Promise.all([import("./journey/Journey"), loadRecording("table-ordering")]);
+  return Journey;
+});
 const Examples = later("examples", async () => (await import("./Examples")).Examples);
 const Companies = later("companies", async () => (await import("./Companies")).Companies);
 const End = later("end", async () => (await import("./FinalCta")).FinalCta);
@@ -20,7 +30,7 @@ export const Below = memo(function Below({
   return (
     <>
       <Suspense fallback={<Room id="how" />}>
-        <HowItWorks />
+        <Journey />
       </Suspense>
       <Suspense fallback={<Room id="examples" />}>
         <Examples onTry={onTry} />

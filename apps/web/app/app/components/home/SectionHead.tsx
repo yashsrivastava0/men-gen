@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cn } from "~/lib/cn";
 import { revealRise, revealText } from "./motion";
 
-/** Eyebrow, title and one line of lead text for a homepage section, straight on the sky. */
+/** Title and one line of lead text for a homepage section, straight on the sky. */
 export function SectionHead({
   id,
   eyebrow,
@@ -13,7 +13,7 @@ export function SectionHead({
   className,
 }: {
   id: string;
-  eyebrow: string;
+  eyebrow?: string;
   title: ReactNode;
   lead?: ReactNode;
   align?: "center" | "left";
@@ -27,12 +27,14 @@ export function SectionHead({
         className,
       )}
     >
-      <motion.p
-        {...revealRise()}
-        className="on-sky w-fit text-[17px] font-[595] tracking-[-0.028em] sm:text-[21px]"
-      >
-        {eyebrow}
-      </motion.p>
+      {eyebrow && (
+        <motion.p
+          {...revealRise()}
+          className="on-sky w-fit text-[17px] font-[595] tracking-[-0.028em] sm:text-[21px]"
+        >
+          {eyebrow}
+        </motion.p>
+      )}
       <motion.h2
         {...revealText(0.05)}
         id={id}
