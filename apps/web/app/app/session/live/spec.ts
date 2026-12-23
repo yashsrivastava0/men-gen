@@ -1,10 +1,10 @@
 import type { SendResult } from "../types";
 import type { AgentPart, AgentSink, LiveEvent, RunAgent } from "./agent";
 import { ask, type Reply, read } from "./http";
-import { codeIn, type Json, number, object, rows, text } from "./json";
+import { codeIn, type Json, object, rows, text } from "./json";
+import { followRun } from "./run-feed";
 import { filesToRead, NO_VIEWS, type SpecViews, screensWithoutKind } from "./spec-plan";
 import { isLast, needsOf, type SpecEvent, SpecStory, specEvent } from "./spec-story";
-import { follow as followStream } from "./stream";
 
 /**
  * Spec, which writes the plan. It works in runs: a run is started from an approved Brief and then tells
@@ -100,35 +100,21 @@ function answersOf(run: string) {
 function follow(run: string, sink: AgentSink): AgentPart {
   const path = `/spec/runs/${run}`;
   const story = new SpecStory();
-  /** Events that came and are not told yet. */
-  let waiting: SpecEvent[] = [];
-  /** The last event there was when the page came: until then everything is told at once. */
-  let until: number | null = null;
-  let seen = 0;
-  let ended = false;
-  let busy = false;
-  let closed = false;
-  /** The finished plan could not be read. Its event waits until the person tries again. */
-  let stuck = false;
 
-  const say = (events: LiveEvent[]) => {
-    if (!closed && events.length > 0) sink.events(events);
-  };
-
-  async function pump() {
-    if (busy || closed || stuck || until === null || seen < until) return;
-    busy = true;
-    while (waiting.length > 0 && !closed) {
-      const batch = waiting;
-      waiting = [];
+  const feed = followRun<SpecEvent>({
+    path,
+    work: "planning",
+    sink,
+    event: specEvent,
+    isLast,
+    async tell(events) {
       const answers = answersOf(run);
       const told: LiveEvent[] = [];
-      for (const [i, e] of batch.entries()) {
+      for (const [i, e] of events.entries()) {
         const needs = needsOf(e);
         const views = needs && (await answers[needs]());
+        // a plan that could not be read is not offered; its event waits until the person tries again
         if (needs === "plan" && !views && e.type === "gate.opened") {
-          stuck = true;
-          waiting = [...batch.slice(i), ...waiting];
           told.push({
             at: Date.now(),
             type: "work.failed",
@@ -137,54 +123,14 @@ function follow(run: string, sink: AgentSink): AgentPart {
             text: "The plan is written, but it could not be loaded.",
             retry: true,
           });
-          break;
+          return { told, left: events.slice(i) };
         }
         told.push(...story.tell(e, views ?? NO_VIEWS));
       }
-      say(told);
-      if (stuck) break;
-    }
-    busy = false;
-  }
-
-  const stream = followStream({
-    path: `${path}/events`,
-    after: 0,
-    event: (sent, seq) => {
-      const e = specEvent(sent, seq);
-      seen = seq;
-      ended = isLast(e);
-      waiting.push(e);
-      void pump();
+      return { told };
     },
-    link: sink.link,
-    // Spec closes the stream after the last event of a run, also when the run went on later
-    more: () => !ended || seen < (until ?? 0),
   });
-
-  /** The run as it is now, or null when it cannot be read. */
-  const look = async (): Promise<Json | null> => {
-    const reply = await read(path);
-    return reply.ok ? object(reply.data) : null;
-  };
-
-  void read(path).then((reply) => {
-    if (closed) return;
-    until = reply.ok ? (number(object(reply.data).last_seq) ?? 0) : 0;
-    if (!reply.ok && reply.code === "not_found")
-      return say([
-        {
-          at: Date.now(),
-          type: "work.failed",
-          work: "planning",
-          code: "not_found",
-          text: reply.text,
-          retry: false,
-        },
-      ]);
-    if (seen < until) stream.wake();
-    void pump();
-  });
+  const { say, look } = feed;
 
   async function choose(later: readonly string[]): Promise<SendResult> {
     story.chosen = [...later];
@@ -199,7 +145,7 @@ function follow(run: string, sink: AgentSink): AgentPart {
         return no(reply, reply.unsure && !now ? UNKNOWN : reply.text);
       }
     }
-    stream.wake();
+    feed.wake();
     return OK;
   }
 
@@ -210,11 +156,11 @@ function follow(run: string, sink: AgentSink): AgentPart {
     });
     if (reply.ok) {
       // the page says "approved" when the run says it
-      stream.wake();
+      feed.wake();
       return OK;
     }
     const now = await look();
-    stream.wake();
+    feed.wake();
     if (text(now?.approved_hash) === hash) return OK;
     if (reply.unsure)
       return no(
@@ -251,17 +197,16 @@ function follow(run: string, sink: AgentSink): AgentPart {
   }
 
   async function goOn(): Promise<SendResult> {
-    if (stuck) {
-      stuck = false;
+    if (feed.stuck) {
       say([story.again(Date.now())]);
-      void pump();
+      feed.again();
       return OK;
     }
     const reply = await ask("POST", `${path}/resume`, { body: {}, timeoutMs: MINUTE });
     // somewhere else it may have been asked to go on already
     const goes = reply.ok || !["partial", ""].includes(text((await look())?.status));
     if (!goes) return no(reply);
-    stream.wake();
+    feed.wake();
     return OK;
   }
 
@@ -293,7 +238,7 @@ function follow(run: string, sink: AgentSink): AgentPart {
           return story.running ? once(stop) : null;
         case "resume":
         case "retry":
-          return stuck || story.halted ? once(goOn) : null;
+          return feed.stuck || story.halted ? once(goOn) : null;
         default:
           return null;
       }
@@ -309,18 +254,17 @@ function follow(run: string, sink: AgentSink): AgentPart {
       texts.set(name, asked);
       return asked;
     },
-    close() {
-      closed = true;
-      stream.close();
-    },
+    close: feed.close,
   };
 }
 
 export const spec: RunAgent = {
   async start(brief) {
     const reply = await ask("POST", "/spec/runs", { body: brief, timeoutMs: START_MS });
-    const run = reply.ok ? text(object(reply.data).run_id) : "";
-    if (run) return { ok: true, run };
+    const answer = object(reply.data);
+    const run = reply.ok ? text(answer.run_id) : "";
+    // false: Spec could not see the research it was given, and plans from the Brief alone
+    if (run) return { ok: true, run, ...(brief.research ? { research: answer.research === true } : {}) };
     return {
       ok: false,
       code: reply.ok ? "agent_down" : codeIn(reply.data) || reply.code,
