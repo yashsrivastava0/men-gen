@@ -430,7 +430,10 @@ export type Access = "full" | "some" | "none";
 /** What Verify found: passed, or needs the person's decision. */
 export interface PlanCheck {
   state: "passed" | "needs_you" | "not_run";
-  items: { id: string; text: string; where?: string; blocking: boolean }[];
+  /** `ours`: a gap in our own work, which the person can only know about, not decide. */
+  items: { id: string; text: string; where?: string; blocking: boolean; ours?: boolean }[];
+  /** What was found in the checker's own words, for whoever builds. */
+  details?: string[];
 }
 
 /** One file of the plan. Its text is loaded when someone opens it. */
@@ -458,6 +461,8 @@ export interface PlanDoc extends PlanOutline {
   access: { areaId: string; levels: Access[] }[];
   /** How the plan differs from the Brief, and why. */
   differences: string[];
+  /** Differences only a builder can read, as the agent wrote them. */
+  differenceDetails?: string[];
   /** To confirm before building, the most important first. */
   confirm: { id: string; about: string; text: string }[];
   risks: { text: string; level: "blocker" | "warning" | "note" }[];

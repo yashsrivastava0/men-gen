@@ -6,6 +6,7 @@ import { Tag, whenText } from "~/components/ui/bits";
 import { shortHash } from "~/session/hash";
 import { useStudio } from "~/session/session";
 import type { ChatEntry, PlanDoc } from "~/session/types";
+import { Details } from "./Details";
 import { Group } from "./Group";
 import { type RecordLine, recordOf } from "./record";
 
@@ -38,7 +39,12 @@ export function Before({ doc }: { doc: PlanDoc }) {
         <Group title="To confirm before building" items={doc.confirm} peek={text} startOpen>
           {(c) => <Question confirm={c} answer={answers.get(c.text)} />}
         </Group>
-        <Group title="Different from your Brief" items={doc.differences} peek={(d) => d}>
+        <Group
+          title="Different from your Brief"
+          items={doc.differences}
+          peek={(d) => d}
+          after={<Details lines={doc.differenceDetails} />}
+        >
           {(d) => <p className="t-body text-ink-soft">{d}</p>}
         </Group>
         <Group title="Risks" items={sorted(doc.risks)} peek={text}>

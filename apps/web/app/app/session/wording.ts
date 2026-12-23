@@ -140,3 +140,11 @@ export const questionCount = (n: number, about: number | null): string =>
 
 export const count = (n: number, one: string, many = `${one}s`): string =>
   `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;
+
+/** What is open in a plan. The person decides about some of it; the rest are gaps in our own work. */
+export function openPoints(items: readonly { ours?: boolean }[]): string {
+  const n = items.length;
+  if (items.some((i) => !i.ours))
+    return n === 1 ? "1 thing needs your decision" : `${n} things need your decision`;
+  return n === 1 ? "1 gap in the plan is still open" : `${n} gaps in the plan are still open`;
+}

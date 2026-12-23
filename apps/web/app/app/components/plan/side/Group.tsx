@@ -16,6 +16,7 @@ export function Group<T>({
   items,
   peek,
   startOpen = false,
+  after,
   children,
 }: {
   title: string;
@@ -23,6 +24,8 @@ export function Group<T>({
   /** The words of an item, for the one line that is seen while the group is closed. */
   peek: (item: T) => string;
   startOpen?: boolean;
+  /** Below the last item. */
+  after?: ReactNode;
   /** One item. */
   children: (item: T) => ReactNode;
 }) {
@@ -79,6 +82,7 @@ export function Group<T>({
             {rest <= MORE ? `Show all ${items.length}` : `Show ${MORE} more of ${items.length}`}
           </button>
         )}
+        {after && rest === 0 && <div className="-mt-1.5 px-4 pb-2 empty:hidden">{after}</div>}
       </Fold>
     </section>
   );

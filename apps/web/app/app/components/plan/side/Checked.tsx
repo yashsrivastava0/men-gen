@@ -5,13 +5,14 @@ import { Fold } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
 import { useMedia } from "~/lib/media";
 import type { PlanCheck } from "~/session/types";
-import { count } from "~/session/wording";
+import { count, openPoints } from "~/session/wording";
+import { Details } from "./Details";
 
 /**
  * What the second reading of the plan found, right above the button it matters for. What needs a decision
  * can always be seen; what is only good to know, and what was found to be in order, is one press away.
  */
-export function Checked({ check: { state, items } }: { check: PlanCheck }) {
+export function Checked({ check: { state, items, details } }: { check: PlanCheck }) {
   const [all, setAll] = useState(false);
   const { narrow } = usePage();
   // where the screens or the summary need the room, the line says how many and a press says which
@@ -26,7 +27,7 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
   const open = items.filter((i) => i.blocking);
   const rest = items.filter((i) => !i.blocking);
   const folded = tight && !all;
-  const more = tight ? items : rest;
+  const more = tight || details ? items : rest;
   return (
     <section aria-label="What the check of the plan found" className="border-t border-line py-1.5">
       <button
@@ -41,7 +42,7 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
         ) : (
           <CircleAlert className="h-4 w-4 shrink-0 text-warn-ink" aria-hidden="true" />
         )}
-        <span className="t-label min-w-0 flex-1">{result(good, open.length)}</span>
+        <span className="t-label min-w-0 flex-1">{result(good, open)}</span>
         {more.length > 0 && (
           <>
             {rest.length > 0 && !folded && (
@@ -63,7 +64,7 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
         {open.length > 0 && !folded && (
           <ul className="space-y-2 pt-0.5 pb-1.5 pl-[26px]">
             {open.map((item) => (
-              <Decision key={item.id} text={item.text} where={item.where} />
+              <Decision key={item.id} text={item.text} where={item.where} ours={item.ours} />
             ))}
           </ul>
         )}
@@ -83,20 +84,31 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
               </li>
             ))}
           </ul>
+          <Details lines={details} />
         </Fold>
       </div>
     </section>
   );
 }
 
-const result = (good: boolean, open: number) => {
+const result = (good: boolean, open: PlanCheck["items"]) => {
   if (good) return "Checked for gaps, none found";
-  if (open === 0) return "Checked for gaps";
-  return open === 1 ? "1 thing needs your decision" : `${open} things need your decision`;
+  return open.length === 0 ? "Checked for gaps" : openPoints(open);
 };
 
-/** Something only the person can say. The whole of it is one button that opens the text box about it. */
-function Decision({ text, where }: { text: string; where: string | undefined }) {
+/**
+ * Something only the person can say. The whole of it is one button that opens the text box about it. A gap
+ * in our own work is told, not asked: there is nothing the person could answer.
+ */
+function Decision({
+  text,
+  where,
+  ours,
+}: {
+  text: string;
+  where: string | undefined;
+  ours: boolean | undefined;
+}) {
   const { readOnly } = usePage();
   const ask = useDesk((s) => s.ask);
   const words = (
@@ -105,7 +117,7 @@ function Decision({ text, where }: { text: string; where: string | undefined }) 
       {where && <span className="sr-only"> It is about {where}.</span>}
     </>
   );
-  if (readOnly) return <li className="t-small text-ink">{words}</li>;
+  if (readOnly || ours) return <li className="t-small text-ink">{words}</li>;
   return (
     <li>
       <button

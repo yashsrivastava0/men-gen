@@ -1,6 +1,6 @@
 import { ApprovalBar } from "~/components/studio/parts";
 import { useStudio } from "~/session/session";
-import { count } from "~/session/wording";
+import { count, openPoints } from "~/session/wording";
 import { Before } from "./side/Before";
 import { Checked } from "./side/Checked";
 import { useChoosing } from "./usePlan";
@@ -21,13 +21,13 @@ export function Side() {
 
 export function Dock() {
   const check = useStudio((s) => s.plan?.doc?.check);
-  const open = check?.items.filter((i) => i.blocking).length ?? 0;
+  const open = check?.items.filter((i) => i.blocking) ?? [];
   return (
     <>
       {check && <Checked check={check} />}
       <ApprovalBar
         gate="plan"
-        known={open === 1 ? "One decision is still open." : `${open} decisions are still open.`}
+        known={`${openPoints(open)}.`}
         next="Next: we build the screens. You see them before the data is built."
       />
     </>
