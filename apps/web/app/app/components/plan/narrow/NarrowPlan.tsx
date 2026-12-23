@@ -10,6 +10,7 @@ import { Finder } from "../find/Finder";
 import { ALL, type Place } from "../find/find";
 import { JourneysPanel } from "../journeys/JourneysPanel";
 import type { PlanIndex } from "../planIndex";
+import { Controls } from "../sheet/Controls";
 import { headline } from "../sheet/headline";
 import { OtherView } from "../sheet/OtherView";
 import { useShown } from "../sheet/useShown";
@@ -85,10 +86,10 @@ export function NarrowPlan({ plan, index }: { plan: PlanNow; index: PlanIndex })
               />
             </Scroll>
             {controls && (
-              <div className="absolute inset-x-3 bottom-3 flex flex-wrap gap-2">
+              <Controls>
                 {needsFilters(index) && <Filters index={index} filter={filter} onChange={setFilter} />}
                 {looked && <AreasLooked short index={index} looked={looked} onVisit={visit} />}
-              </div>
+              </Controls>
             )}
           </>
         ) : journey ? (

@@ -22,7 +22,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
           <tr>
             <th
               scope="col"
-              className="sticky top-0 left-0 z-20 min-w-34 border-b border-line bg-paper py-3 pr-3 pl-4 @min-[560px]/sheet:min-w-36 @min-[560px]/sheet:pl-6"
+              className="sticky top-0 left-0 z-20 min-w-34 border-b border-line bg-paper py-3 pr-3 pl-4 @min-[560px]/sheet:min-w-32 @min-[560px]/sheet:pl-6"
             >
               <span className="sr-only">Area</span>
             </th>

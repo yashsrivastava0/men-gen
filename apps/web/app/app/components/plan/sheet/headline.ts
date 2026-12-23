@@ -46,7 +46,7 @@ export function headline(
     return { title: count(index.journeys.length, "journey"), line: "What people do, step by step" };
   if (view === "data")
     return {
-      title: `${count(doc?.data.length ?? 0, "thing")} to remember`,
+      title: `${count(doc?.data.length ?? 0, "kind")} of data`,
       line: "What the app keeps, and what happens to it",
     };
   if (view === "access")

@@ -229,7 +229,7 @@ test("the other views: a list, the data, who can do what, and the files", async 
   await view(page, "List").click();
   await expect(page.getByRole("table").getByRole("link")).toHaveCount(141);
   await view(page, "Data").click();
-  await expect(title(page)).toHaveText(/things to remember$/);
+  await expect(title(page)).toHaveText(/kinds of data$/);
   await view(page, "Who can do what").click();
   await expect(page.getByRole("table").getByRole("columnheader")).toHaveCount(12);
   // it can be read without colours

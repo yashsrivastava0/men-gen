@@ -23,10 +23,11 @@ export function FindButton({ wide, onOpen }: { wide: boolean; onOpen: () => void
           look="quiet"
           onClick={onOpen}
           aria-keyshortcuts="Control+K Meta+K"
-          className="hidden h-10 w-52 justify-start gap-2 rounded-full bg-sunk px-3.5 font-[540] text-ink-soft @min-[940px]/sheet:inline-flex"
+          // a long title takes some of its width, so that the views never jump to another line
+          className="hidden h-10 w-52 min-w-28 shrink justify-start gap-2 rounded-full bg-sunk px-3.5 font-[540] text-ink-soft @min-[940px]/sheet:inline-flex"
         >
           <Search className="h-4 w-4" aria-hidden="true" />
-          <span className="flex-1 text-left">Find a screen</span>
+          <span className="min-w-0 flex-1 truncate text-left">Find a screen</span>
           <Kbd>{FIND_KEYS}</Kbd>
         </Button>
       )}

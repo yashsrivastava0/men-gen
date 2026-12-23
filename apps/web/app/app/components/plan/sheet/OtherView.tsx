@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import type { ReactNode } from "react";
 import { usePage } from "~/components/studio/desk";
 import { Scroll } from "~/components/ui/Scroll";
+import { cn } from "~/lib/cn";
 import { EASE, TIME } from "~/lib/motion";
 import type { PlanNavigation, PlanView } from "../address";
 import type { Looked } from "../areas/useLooked";
@@ -11,6 +12,7 @@ import { AccessView } from "../views/AccessView";
 import { FilesView } from "../views/FilesView";
 import { ListView } from "../views/ListView";
 import { RemembersView } from "../views/RemembersView";
+import { Controls } from "./Controls";
 
 /** A view of the plan in the place of the map, under the head of the sheet. */
 export function OtherView({
@@ -29,7 +31,7 @@ export function OtherView({
   top: number;
   /** A screen is open over it. */
   covered: boolean;
-  /** What lies over the map at the bottom left; the list has the same. */
+  /** What lies over the map at the bottom left; the list has the same. Null: a small plan needs none. */
   controls: ReactNode;
   plan: PlanNow;
   index: PlanIndex;
@@ -49,7 +51,7 @@ export function OtherView({
     >
       {view === "list" && (
         <>
-          <Scroll label="All screens" className="h-full scroll-pt-10 pb-20">
+          <Scroll label="All screens" className={cn("h-full scroll-pt-10", controls && "pb-20")}>
             <ListView
               index={index}
               model={model}
@@ -59,7 +61,7 @@ export function OtherView({
               onOpen={(screen) => open({ screen })}
             />
           </Scroll>
-          <div className="absolute bottom-3 left-3 z-10 flex gap-2">{controls}</div>
+          {controls && <Controls>{controls}</Controls>}
         </>
       )}
       {view === "data" && (
@@ -71,7 +73,7 @@ export function OtherView({
         <Scroll
           label="Who can do what"
           // on a narrow sheet it goes on to the side
-          className="h-full overflow-x-auto @max-[720px]/sheet:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]"
+          className="h-full overflow-x-auto @max-[960px]/sheet:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]"
         >
           <AccessView index={index} access={doc?.access ?? []} />
         </Scroll>

@@ -74,7 +74,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
     else open({ view: onMap || view === "list" ? view : "map", screen: id, step: null });
   };
 
-  const controls = (
+  const controls = (needsFilters(index) || looked) && (
     <>
       {needsFilters(index) && <Filters index={index} filter={filter} onChange={setFilter} />}
       {looked && (
@@ -133,7 +133,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
           key={view}
           top={top}
           covered={covered}
-          controls={controls}
+          controls={controls || null}
           plan={plan}
           index={index}
           {...shown}
