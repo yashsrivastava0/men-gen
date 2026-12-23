@@ -91,7 +91,9 @@ export function SignInPanel({
     <section
       aria-labelledby={titleId}
       className={cn(
-        "glass glass-sheet w-full rounded-[var(--radius-glass)] p-6 sm:p-8 [@media(max-height:760px)]:sm:p-6",
+        // over the homepage it is one of V3's dialogs (light paper by day); on its own page, glass
+        variant === "dialog" ? "dialog-surface" : "glass glass-sheet rounded-[var(--radius-glass)]",
+        "w-full p-6 sm:p-8 [@media(max-height:760px)]:sm:p-6",
         className,
       )}
     >

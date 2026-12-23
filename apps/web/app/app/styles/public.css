@@ -325,7 +325,8 @@
   }
 }
 
-/* The first visit: the words rise out of a soft blur, then the phone, then the composer. */
+/* The first visit: the words rise out of a soft blur, then the phone, then the composer. Words
+ * never fade: they are readable (and pass contrast checks) from the first frame. */
 @media (prefers-reduced-motion: no-preference) {
   .hero[data-enter] .hero-eyebrow {
     animation: hero-rise 0.8s var(--ease-glide) 0.1s both;
@@ -343,7 +344,6 @@
 }
 @keyframes hero-rise {
   from {
-    opacity: 0;
     translate: 0 18px;
     filter: blur(12px);
   }

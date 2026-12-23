@@ -29,7 +29,7 @@ export function SectionHead({
     >
       <motion.p
         {...revealRise()}
-        className="glass glass-thin w-fit rounded-full px-3.5 py-1.5 text-[13px] font-[600] tracking-[0.01em]"
+        className="on-sky w-fit text-[17px] font-[595] tracking-[-0.028em] sm:text-[21px]"
       >
         {eyebrow}
       </motion.p>

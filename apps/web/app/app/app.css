@@ -93,6 +93,12 @@
   --dialog-soft: #314d5d;
   --dialog-rim: #ffffff;
   --dialog-scrim: rgb(7 42 68 / 0.36);
+  --dialog-faint: rgb(20 44 56 / 0.62);
+  --dialog-hairline: rgb(20 44 56 / 0.14);
+  --dialog-field: rgb(20 44 56 / 0.045);
+  --dialog-field-rim: rgb(20 44 56 / 0.22);
+  --dialog-focus: #1d5fa8;
+  --dialog-scheme: light;
   --toast-bg: rgb(13 48 72 / 0.95);
   --toast-ink: #ffffff;
   --focus: #f9cf61;
@@ -123,6 +129,12 @@
   --dialog-soft: rgb(244 250 255 / 0.78);
   --dialog-rim: rgb(181 206 239 / 0.38);
   --dialog-scrim: rgb(1 8 20 / 0.5);
+  --dialog-faint: rgb(244 250 255 / 0.62);
+  --dialog-hairline: rgb(255 255 255 / 0.16);
+  --dialog-field: rgb(255 255 255 / 0.06);
+  --dialog-field-rim: rgb(181 206 239 / 0.4);
+  --dialog-focus: #f9cf61;
+  --dialog-scheme: dark;
   --toast-bg: #f0f6ff;
   --toast-ink: #0a1b36;
 }
@@ -395,8 +407,18 @@
   }
 }
 
-/* V3's dialogs: light paper by day, deep navy at night. */
+/* V3's dialogs: light paper by day, deep navy at night. The page's colour tokens take the
+ * dialog's values inside it, so everything in a dialog follows without colours of its own. */
 @utility dialog-surface {
+  --ink: var(--dialog-ink);
+  --ink-soft: var(--dialog-soft);
+  --ink-faint: var(--dialog-faint);
+  --glass-text: var(--dialog-ink);
+  --hairline: var(--dialog-hairline);
+  --field: var(--dialog-field);
+  --field-rim: var(--dialog-field-rim);
+  --focus: var(--dialog-focus);
+  color-scheme: var(--dialog-scheme);
   color: var(--dialog-ink);
   background: var(--dialog-bg);
   border: 1px solid var(--dialog-rim);

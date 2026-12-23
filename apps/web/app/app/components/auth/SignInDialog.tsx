@@ -22,7 +22,7 @@ export function SignInDialog({ open, onOpenChange, next, resolveNext }: SignInDi
   return (
     <Dialog.Root open={open} onOpenChange={(value) => onOpenChange(value)}>
       <Dialog.Portal>
-        <Dialog.Backdrop className="fixed inset-0 z-50 bg-[var(--color-navy)]/25 backdrop-blur-[3px] transition-opacity duration-300 ease-[var(--ease-glide)] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
+        <Dialog.Backdrop className="fixed inset-0 z-50 bg-[var(--dialog-scrim)] backdrop-blur-[6px] transition-opacity duration-300 ease-[var(--ease-glide)] data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Viewport className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-4 py-[max(24px,6vh)] sm:items-center">
           <Dialog.Popup className="relative w-full max-w-[440px] transition-[opacity,transform] duration-300 ease-[var(--ease-glide)] data-[ending-style]:translate-y-2 data-[ending-style]:scale-[0.98] data-[ending-style]:opacity-0 data-[starting-style]:translate-y-3 data-[starting-style]:scale-[0.97] data-[starting-style]:opacity-0">
             <SignInPanel
@@ -39,7 +39,7 @@ export function SignInDialog({ open, onOpenChange, next, resolveNext }: SignInDi
             <Dialog.Close
               aria-label="Close"
               // centred on the title's first line, its icon on the panel's right edge of text
-              className="absolute top-[21px] right-[15px] grid h-9 w-9 place-items-center rounded-full sm:top-[30px] sm:right-[23px] [@media(max-height:760px)]:sm:top-[21px] [@media(max-height:760px)]:sm:right-[15px] text-[var(--ink-soft)] transition-colors hover:bg-[var(--field)] hover:text-[var(--ink)]"
+              className="absolute top-[21px] right-[15px] grid h-9 w-9 place-items-center rounded-full sm:top-[30px] sm:right-[23px] [@media(max-height:760px)]:sm:top-[21px] [@media(max-height:760px)]:sm:right-[15px] text-[var(--dialog-soft)] transition-colors hover:bg-[var(--dialog-field)] hover:text-[var(--dialog-ink)] focus-visible:outline-[var(--dialog-focus)]"
             >
               <X className="h-[18px] w-[18px]" strokeWidth={2} />
             </Dialog.Close>
