@@ -28,6 +28,12 @@ describe("how closely the answers are set", () => {
     expect(chooseDensity(410, needs, (d) => heights[d], "snug").density).toBe("tight");
     expect(chooseDensity(900, needs, (d) => heights[d], "dense").density).toBe("dense");
   });
+  it("scrolls instead of shortening the words where that is easier", () => {
+    expect(chooseDensity(300, needs, (d) => heights[d], "roomy", "tight")).toEqual({
+      density: "tight",
+      most: 256,
+    });
+  });
   it("measures no more than it has to", () => {
     const measure = vi.fn((d: Density) => heights[d]);
     chooseDensity(900, needs, measure);

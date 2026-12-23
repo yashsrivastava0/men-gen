@@ -120,7 +120,13 @@ export const AnswerText = ({
   reason?: string;
 }) => (
   <span className="min-w-0 flex-1 group-data-[density=dense]/q:flex group-data-[density=dense]/q:items-baseline group-data-[density=dense]/q:gap-2">
-    <span className="t-label block group-data-[density=dense]/q:max-w-[76%] group-data-[density=dense]/q:shrink-0 group-data-[density=tight]/q:leading-5">
+    <span
+      className={cn(
+        "t-label block group-data-[density=tight]/q:leading-5",
+        (description || reason) &&
+          "group-data-[density=dense]/q:max-w-[76%] group-data-[density=dense]/q:shrink-0",
+      )}
+    >
       {label}
     </span>
     {(description || reason) && (
@@ -216,7 +222,8 @@ export function YouDecide({ card, on, onPick }: { card: Card; on: boolean; onPic
 }
 
 /** What "You decide" comes to, in words. */
-function usually({ decideAs, examples }: Card): string {
+function usually({ type, decideAs, examples }: Card): string {
+  if (type === "file") return "We go on without one.";
   if (!decideAs) return "We take the usual choice, and you check it in your Brief.";
   const example = examples?.indexOf(decideAs) ?? -1;
   if (example === 0) return "We take the first example.";

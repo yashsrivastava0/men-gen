@@ -72,14 +72,14 @@ export function SizeCard({ arrives }: { arrives: boolean }) {
                   onPointerLeave={() => point(null)}
                   onFocus={() => point(id)}
                   onBlur={() => point(null)}
-                  className="group/row row-card flex items-center gap-3.5 py-2.5 pr-4 pl-3 text-left disabled:opacity-50"
+                  className="group/row row-card flex items-center gap-3 py-2.5 pr-3.5 pl-2.5 text-left disabled:opacity-50"
                 >
-                  <SizePicture size={id} />
+                  <SizePicture size={id} className={narrow ? "w-[54px]" : "w-[66px]"} />
                   <span className="min-w-0 flex-1">
                     <span className="t-label block">{s.label}</span>
                     <span className="t-small block text-ink-soft">{narrow ? s.screens : s.for}</span>
                   </span>
-                  <span className="t-small shrink-0 text-right text-ink-faint">
+                  <span className="t-small shrink-0 text-right whitespace-nowrap text-ink-faint">
                     {!narrow && <span className="block text-ink-soft">{s.screens}</span>}
                     <span className="block">{s.questions}</span>
                   </span>
@@ -93,8 +93,8 @@ export function SizeCard({ arrives }: { arrives: boolean }) {
   );
 }
 
-const FRAME = { w: 60, h: 44 };
-const PHONE = { w: 14, h: 30 };
+const FRAME = { w: 84, h: 52 };
+const PHONE = { w: 17, h: 36 };
 
 /** The same in small: a phone with its screens behind it. */
 function SizePicture({ size, className }: { size: SizeId; className?: string }) {
@@ -102,12 +102,10 @@ function SizePicture({ size, className }: { size: SizeId; className?: string }) 
   return (
     <svg
       viewBox={`${-FRAME.w / 2} ${-FRAME.h / 2} ${FRAME.w} ${FRAME.h}`}
-      width={FRAME.w}
-      height={FRAME.h}
       aria-hidden="true"
       className={cn("shrink-0", className)}
     >
-      {[...places].reverse().map((p, i) => (
+      {places.map((p, i) => (
         <rect
           key={i}
           x={-52 * p.scale}
@@ -116,9 +114,8 @@ function SizePicture({ size, className }: { size: SizeId; className?: string }) 
           height={224 * p.scale}
           rx={13 * p.scale}
           transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${p.turn.toFixed(1)})`}
-          fill="var(--tone-wash)"
-          stroke="var(--paper-row)"
-          strokeWidth="0.7"
+          fill="var(--tone-rim)"
+          opacity="0.5"
         />
       ))}
       <rect

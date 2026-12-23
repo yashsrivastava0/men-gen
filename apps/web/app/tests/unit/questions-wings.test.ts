@@ -21,8 +21,8 @@ describe.each(Object.entries(stages))("the screens behind the phone at %s", (_, 
       for (const p of fanOut(SCREENS[size], stage, phone)) {
         const half = { w: (SHEET.w * p.scale) / 2, h: (SHEET.h * p.scale) / 2 };
         expect(Math.abs(p.y) + half.h).toBeLessThan(stage.h / 2 + 8);
-        expect(Math.abs(p.x) + half.w, `${size} seen`).toBeGreaterThan(phone.w / 2 + half.w * 0.5);
-        expect(Math.abs(p.x), `${size} on the stage`).toBeLessThan(stage.w / 2);
+        expect(Math.abs(p.x), `${size} beside the phone`).toBeGreaterThan(phone.w / 2);
+        expect(Math.abs(p.x) + half.w, `${size} on the stage`).toBeLessThan(stage.w / 2 + 4);
       }
     }
   });

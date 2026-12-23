@@ -96,7 +96,7 @@ export function FormAnswer({ card, answer, onAnswer, onEnter }: AnswerProps) {
             id={`${id}-${f.id}`}
             data-start={i === 0 ? "" : undefined}
             value={values[f.id] ?? ""}
-            placeholder={f.placeholder}
+            placeholder={f.placeholder && `e.g. ${f.placeholder}`}
             onChange={(e) => onAnswer(withField(answer, f.id, e.target.value))}
             onKeyDown={(e) => {
               if (e.key !== "Enter" || e.nativeEvent.isComposing) return;

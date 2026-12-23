@@ -50,6 +50,8 @@ export function useColumn(card: RefObject<HTMLElement | null>, turn: string, arr
       },
       // while someone writes, the answers may move closer together, never apart again
       same ? (el.dataset.density as Density) : "roomy",
+      // a finger scrolls easily, and has no pointer to read a shortened explanation with
+      alone ? "tight" : "dense",
     );
     el.dataset.density = density;
     el.style.maxHeight = `${Math.floor(most)}px`;

@@ -83,9 +83,9 @@ function Why({ card }: { card: Card }): ReactNode {
   const how = HOW[card.type];
   if (!card.why && !how) return null;
   return (
+    // with little room there is one line for it, and how to answer matters more than why we ask
     <p className="t-small mt-1 text-ink-soft group-data-[density=dense]/q:line-clamp-1">
-      {card.why}
-      {card.why && how && " "}
+      <span className={cn(how && "group-data-[density=dense]/q:sr-only")}>{card.why} </span>
       {how && <span className="text-ink-faint">{how}</span>}
     </p>
   );

@@ -37,7 +37,7 @@ const START: Asking = {
   reading: false,
   editing: null,
   heard: null,
-  needs: { least: LINE + 16, nice: 0, must: 0 },
+  needs: { least: LINE + 20, nice: 0, must: 0 },
 };
 
 export const useAsking = create<Asking>()(() => START);

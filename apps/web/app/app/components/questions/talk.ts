@@ -9,7 +9,7 @@ import { asking, LINE, lift, useAsking } from "./store";
 
 /** Between two things said, and the space above and below them all. */
 const GAP = 14;
-const AROUND = 16;
+const AROUND = 20;
 /** One line of what we understood, and the space around them. */
 const TEXT = { line: 18, around: 12 } as const;
 

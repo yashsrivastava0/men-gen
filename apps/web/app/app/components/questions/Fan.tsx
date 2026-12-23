@@ -65,7 +65,7 @@ export function Fan({ chosen }: { chosen: boolean }) {
             style={lie(out?.[i], i, chosen, places.phone.w)}
             role="presentation"
           >
-            <use href={`#blank-${i % BLANKS.length}`} />
+            <use href={`#blank-${(Math.floor(i / 2) + (i % 2) * 2) % BLANKS.length}`} />
           </svg>
         ))}
     </div>
@@ -82,9 +82,9 @@ function lie(place: Lying | undefined, i: number, chosen: boolean, phone: number
     y: peeks ? 24 - deep * 16 : 0,
     turn: peeks ? side * (4 + deep * 3.5) : 0,
     scale: peeks ? 0.98 - deep * 0.06 : 0.7,
-    row: 0,
+    column: 0,
   };
-  const wait = place ? place.row * 45 + deep * 7 : 0;
+  const wait = place ? place.column * 40 + (deep % 6) * 12 : 0;
   return {
     marginLeft: -SHEET.w / 2,
     marginTop: -SHEET.h / 2,
@@ -119,7 +119,7 @@ const BLANKS = [
     line(12, 112, 78, 4),
     line(12, 122, 70, 4),
     line(12, 132, 48, 4),
-    block(12, 184, 80, 20, "var(--tone-fill)"),
+    block(12, 184, 80, 20, "var(--tone-rim)"),
   ],
   [
     line(12, 22, 36, 7),

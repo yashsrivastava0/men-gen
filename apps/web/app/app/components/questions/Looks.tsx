@@ -48,16 +48,16 @@ export function Looks({ card, answer, onAnswer, onEnter }: AnswerProps) {
                   />
                 )}
               </span>
-              <span className="flex w-full items-center gap-2 px-2.5 py-2">
-                <Mark n={i + 1} on={on} />
-                <span className="min-w-0">
-                  <span className="t-mark block text-ink">{o.label}</span>
-                  {o.description && (
-                    <span className="t-small block text-ink-soft group-data-[density=dense]/q:hidden">
-                      {o.description}
-                    </span>
-                  )}
+              <span className="block w-full px-2.5 pt-2 pb-2.5">
+                <span className="flex items-center gap-2">
+                  <Mark n={i + 1} on={on} />
+                  <span className="t-mark min-w-0 text-ink">{o.label}</span>
                 </span>
+                {o.description && (
+                  <span className="t-small mt-1 block leading-[1.35] text-ink-soft group-data-[density=dense]/q:hidden">
+                    {o.description}
+                  </span>
+                )}
               </span>
             </button>
           );

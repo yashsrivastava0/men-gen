@@ -30,6 +30,8 @@ export function chooseDensity(
   { least, nice, must }: TalkNeeds,
   heightOf: (density: Density) => number,
   from: Density = "roomy",
+  /** The closest it may get; after that the answers scroll. */
+  to: Density = "dense",
 ): { density: Density; most: number } {
   const floor = Math.max(least, must);
   const known = new Map<Density, number>();
@@ -39,11 +41,11 @@ export function chooseDensity(
     return h;
   };
   const wish = Math.max(floor, nice);
-  const open = DENSITIES.slice(DENSITIES.indexOf(from));
+  const open = DENSITIES.slice(DENSITIES.indexOf(from), DENSITIES.indexOf(to) + 1);
   const density =
     open.find((d) => d !== "dense" && height(d) + wish <= room) ??
     open.find((d) => height(d) + floor <= room) ??
-    "dense";
+    to;
   return { density, most: Math.max(0, room - floor) };
 }
 

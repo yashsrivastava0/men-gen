@@ -58,7 +58,7 @@ export function Main() {
     <div className="relative flex h-full items-center justify-center gap-[clamp(20px,3.4vw,56px)] px-6 py-5">
       {fan && <Fan chosen={!choosing} />}
       <PhoneSlot {...view} className="h-[min(660px,100%)] shrink-0" />
-      <SoFar className="hidden w-[316px] shrink min-[1024px]:flex" />
+      <SoFar className="hidden w-[clamp(300px,24vw,380px)] shrink min-[1024px]:flex" />
     </div>
   );
 }

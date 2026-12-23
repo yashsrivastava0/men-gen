@@ -84,7 +84,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
       className={cn(
         "relative flex flex-col gap-3.5 px-5",
         !interview && "pt-5 pb-6",
-        interview && "justify-end pt-2 pb-2",
+        interview && "justify-end pt-2 pb-3",
         interview && (under ? "h-full overflow-clip" : "min-h-full pt-5 pb-4"),
       )}
     >
