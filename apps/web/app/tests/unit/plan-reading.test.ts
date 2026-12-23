@@ -6,6 +6,7 @@ import { readPlan } from "~/components/plan/planIndex";
 import { featuresOf, waitingScreens } from "~/components/plan/releases/split";
 import { headline, viewsOf } from "~/components/plan/sheet/headline";
 import { recordOf } from "~/components/plan/side/record";
+import { codesIn, subjectOf } from "~/components/plan/views/codes";
 import { foldersOf, wayTo } from "~/components/plan/views/folders";
 import { sketchScreen } from "~/lib/screenSketch";
 import { freightOutline, freightPlan, freightReleases } from "~/routes/dev/freightPlan";
@@ -228,6 +229,38 @@ describe("the files", () => {
     expect(top.folders[0]?.folders[0]?.path).toBe("screens/classes");
     expect(wayTo("screens/classes/week.md")).toEqual(["screens", "screens/classes"]);
     expect(wayTo("README.md")).toEqual([]);
+  });
+});
+
+describe("the codes in the files", () => {
+  const SCREEN = `---
+id: SCR-006   kind: screen   name: New booking
+app: APP-005   module: MOD-002   surface: web
+roles: [ROL-001, ROL-007, ROL-008]
+reached_from: [SCR-004.open_new_booking, SCR-005.book_another_load]   leads_to: [SCR-S007]
+---`;
+
+  it("are said in plain words, the most frequent first, and only those we know", () => {
+    expect(codesIn(SCREEN)).toEqual([
+      { code: "SCR", means: "a screen" },
+      { code: "ROL", means: "a kind of user" },
+      { code: "APP", means: "an app" },
+      { code: "MOD", means: "an area" },
+    ]);
+    expect(codesIn("UTF-8, SHA-256 and ISO-8601")).toEqual([]);
+  });
+
+  it("a file that is only called by a code says what it is about", () => {
+    expect(subjectOf("screens/SCR-006.md", SCREEN)).toEqual({ kind: "screen", name: "New booking" });
+    expect(subjectOf("modules/MOD-002/module.md", "# Customer Bookings\nManage them.")).toEqual({
+      kind: "area",
+      name: "Customer Bookings",
+    });
+    expect(subjectOf("apps/APP-005/app.md", "# Customer portal   surface: web")).toEqual({
+      kind: "app",
+      name: "Customer portal",
+    });
+    expect(subjectOf("global/rules.md", "# Rules")).toBeNull();
   });
 });
 
