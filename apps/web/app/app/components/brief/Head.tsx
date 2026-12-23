@@ -8,9 +8,8 @@ import { useStill } from "~/lib/media";
 import { briefText } from "~/session/briefText";
 import { useStudio } from "~/session/session";
 import type { Approval, BriefDoc, PlanArea, Source } from "~/session/types";
-import { briefNumbers, saysOneLine } from "./brief";
+import { type BriefVersion, briefNumbers, saysOneLine } from "./brief";
 import { Sources } from "./Sources";
-import type { Changes } from "./useChanges";
 import { Versions } from "./Versions";
 
 /** The head of the document: what the app is in a sentence, how big, which version, and says who. */
@@ -18,7 +17,7 @@ export function Head({
   brief,
   areas,
   scroller,
-  changes,
+  history,
   onGo,
   onUndo,
   counts,
@@ -28,7 +27,7 @@ export function Head({
   brief: BriefDoc;
   areas: readonly PlanArea[];
   scroller: RefObject<HTMLElement | null>;
-  changes: Changes;
+  history: readonly BriefVersion[];
   onGo: (id: string) => void;
   onUndo?: () => void;
   counts: readonly { source: Source; lines: number }[];
@@ -62,8 +61,8 @@ export function Head({
         )}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line pt-3">
           <Numbers brief={brief} />
-          <div className="-mr-3 flex items-center gap-2">
-            <Versions brief={brief} changes={changes} onGo={onGo} onUndo={onUndo} />
+          <div className="-mx-2.5 flex items-center gap-1 @min-[560px]/doc:-mr-3 @min-[560px]/doc:ml-0 @min-[560px]/doc:gap-2">
+            <Versions brief={brief} history={history} onGo={onGo} onUndo={onUndo} />
             <Button size="sm" look="quiet" onClick={save}>
               <Download className="h-4 w-4" aria-hidden="true" /> Download
             </Button>
@@ -75,13 +74,17 @@ export function Head({
   );
 }
 
+/** With room one line; on a narrow sheet a row of figures, each over what it counts. */
 const Numbers = ({ brief }: { brief: BriefDoc }) => (
-  <ul className="t-small flex flex-wrap gap-x-4 gap-y-0.5 text-ink-soft">
+  <ul className="t-small flex w-full justify-between gap-x-3 text-ink-soft @min-[560px]/doc:w-auto @min-[560px]/doc:flex-wrap @min-[560px]/doc:gap-x-4 @min-[560px]/doc:gap-y-0.5">
     {briefNumbers(brief).map((text) => {
       const [number, ...words] = text.split(" ");
       return (
         <li key={text}>
-          <span className="tabular font-[640] text-ink">{number}</span> {words.join(" ")}
+          <span className="tabular t-lead block font-[640] text-ink @min-[560px]/doc:inline @min-[560px]/doc:text-[length:inherit]">
+            {number}
+          </span>{" "}
+          {words.join(" ")}
         </li>
       );
     })}

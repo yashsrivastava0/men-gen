@@ -1,7 +1,7 @@
 import { CircleDashed, MessageCircle, Pencil, Undo2 } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button, IconButton } from "~/components/ui/Button";
-import { Fold, SOURCE_ICON } from "~/components/ui/bits";
+import { Fold, SOURCE_ICON, Tag } from "~/components/ui/bits";
 import { Tip } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
 import type { SendResult, Source } from "~/session/types";
@@ -135,11 +135,20 @@ export function Line({
           />
         ) : (
           <div className="flex items-baseline justify-between gap-4">
-            <Words lines={lines} className={cn("transition-colors", saved !== null && "text-ink-soft")} />
-            {tag && <span className="t-small shrink-0 text-ink-faint">{tag}</span>}
+            {lines.length > 0 && (
+              <Words lines={lines} className={cn("transition-colors", saved !== null && "text-ink-soft")} />
+            )}
+            {tag && <Tag>{tag}</Tag>}
           </div>
         )}
-        {note && !editing && <p className="t-small mt-0.5 text-pretty text-ink-soft">{note}</p>}
+        {(note || missing) && !editing && (
+          <p className="t-small mt-0.5 text-pretty text-ink-soft">{note || "Not said yet."}</p>
+        )}
+        {missing && onSave && !editing && !open && (
+          <Button size="sm" className="mt-2 mb-1 max-md:h-11" onClick={() => setEditing(true)}>
+            <Pencil className="h-3.5 w-3.5" aria-hidden="true" /> Fill it in
+          </Button>
+        )}
         {changed && !editing && <ChangedNote {...changed} />}
         <Fold open={open}>
           <div id={details} className="pt-2 pb-1">

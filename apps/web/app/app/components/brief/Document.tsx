@@ -5,7 +5,17 @@ import { useSend, useStudio } from "~/session/session";
 import type { BriefDoc, BriefRow, BriefScreen, Source } from "~/session/types";
 import { count, SOURCE_LABEL } from "~/session/wording";
 import { AssumedLine } from "./AssumedLine";
-import { canUndo, countSources, lineKey, onlyFrom, screensByArea, shownBrief, wasUndone } from "./brief";
+import {
+  briefHistory,
+  canUndo,
+  countSources,
+  lineKey,
+  onlyFrom,
+  screensByArea,
+  sharedTag,
+  shownBrief,
+  wasUndone,
+} from "./brief";
 import { Head } from "./Head";
 import { Line, Words } from "./Line";
 import { MarkedWords } from "./MarkedWords";
@@ -15,7 +25,6 @@ import { Screens } from "./Screens";
 import { goTo, type SectionLink, Sections, useReading } from "./Sections";
 import type { Places } from "./travel";
 import { useArrivals } from "./useArrivals";
-import { useChanges } from "./useChanges";
 
 const NO_AREAS: never[] = [];
 
@@ -45,7 +54,9 @@ export function BriefDocument({
   const areas = useStudio((s) => s.plan?.outline?.areas ?? NO_AREAS);
   const told = useStudio((s) => ({ batches: s.batches, answers: s.answers, idea: s.idea }));
   const originOf = useMemo(() => originsOf(told), [told]);
-  const changes = useChanges(brief);
+  const history = useMemo(() => briefHistory(versions), [versions]);
+  // what is different since the version before
+  const changed = useMemo(() => new Map(history.at(-1)?.lines.map((l) => [l.id, l.was])), [history]);
   const page = useRef<HTMLElement>(null);
 
   const [picked, setPicked] = useState<Source | null>(null);
@@ -74,7 +85,7 @@ export function BriefDocument({
   );
   const here = useReading(scroller, links);
 
-  const line = (row: BriefRow) => (
+  const line = (row: BriefRow, shared: string | null) => (
     <Line
       key={row.id}
       id={`line-${row.id}`}
@@ -86,10 +97,10 @@ export function BriefDocument({
       missing={row.missing}
       origin={originOf(row)}
       note={row.note}
-      tag={row.tag}
+      tag={row.tag === shared ? undefined : row.tag}
       changed={
-        editable && row.changed && brief.version > 1
-          ? { was: changes.was.get(row.id), undo, undone: wasUndone(versions) }
+        editable && changed.has(row.id)
+          ? { was: changed.get(row.id), undo, undone: wasUndone(versions) }
           : undefined
       }
       onSave={
@@ -108,7 +119,7 @@ export function BriefDocument({
             brief={brief}
             areas={areas}
             scroller={scroller}
-            changes={changes}
+            history={history}
             onGo={(id) => goTo(scroller.current, `line-${id}`, { still, gap: 140 })}
             onUndo={undo}
             counts={counts}
@@ -128,18 +139,22 @@ export function BriefDocument({
             </p>
           )}
 
-          {shown.sections.map((s) => (
-            <Part
-              key={s.id}
-              id={s.id}
-              title={s.title}
-              folds={s.folded}
-              open={only !== undefined}
-              lines={s.rows.length}
-            >
-              <dl>{s.rows.map(line)}</dl>
-            </Part>
-          ))}
+          {shown.sections.map((s) => {
+            const shared = sharedTag(s.rows);
+            return (
+              <Part
+                key={s.id}
+                id={s.id}
+                title={s.title}
+                all={shared}
+                folds={s.folded}
+                open={only !== undefined}
+                lines={s.rows.length}
+              >
+                <dl>{s.rows.map((row) => line(row, shared))}</dl>
+              </Part>
+            );
+          })}
           {shown.assumed.length > 0 && (
             <Part id="assumed" title="What we assumed">
               <dl>

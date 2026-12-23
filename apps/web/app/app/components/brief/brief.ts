@@ -14,13 +14,24 @@ import { count } from "~/session/wording";
 
 /** What the Brief's page works out from the document. No React here; tests/unit/brief.test.ts. */
 
-/** How big the app is, in words. */
-export const briefNumbers = ({ counts }: BriefDoc): string[] => [
-  count(counts.screens, "screen"),
-  count(counts.areas, "area"),
-  count(counts.roles, "kind of user", "kinds of users"),
-  count(counts.journeys, "journey"),
-];
+/** How big the app is, in words. What nobody has counted yet is left out. */
+export const briefNumbers = ({ counts }: BriefDoc): string[] =>
+  [
+    counts.screens > 0 && count(counts.screens, "screen"),
+    counts.areas > 0 && count(counts.areas, "area"),
+    counts.roles > 0 && count(counts.roles, "kind of user", "kinds of users"),
+    counts.journeys > 0 && count(counts.journeys, "journey"),
+  ].filter((n) => n !== false);
+
+/**
+ * What nearly every line of a section is marked with ("First version"): said once above them, so that only
+ * the exceptions carry a mark of their own.
+ */
+export function sharedTag(rows: readonly BriefRow[]): string | null {
+  const of = (tag?: string) => rows.filter((r) => r.tag === tag).length;
+  const most = rows.map((r) => r.tag).find((tag) => tag && of(tag) > 2 && of(tag) * 2 >= rows.length);
+  return most && of(undefined) < 2 ? most : null;
+}
 
 /** A value as its lines: a list stays a list, also after someone edited it as text. */
 export const linesOf = (value: string | readonly string[]): string[] =>
@@ -175,17 +186,52 @@ export function canUndo(versions: readonly DocVersion[]): boolean {
   return pile > 0;
 }
 
-/** What a version changed: its marked rows, and what we had assumed and they said differently. */
-export function changedLines(brief: BriefDoc, before?: BriefDoc): { id: string; text: string }[] {
-  const old = new Map(before?.assumptions.map((a) => [a.id, a.value]));
+/** A line that says something else than in the version before. */
+export interface ChangedLine {
+  /** Of the row or the assumption. */
+  id: string;
+  /** What the line is about; for something we had assumed, what they said instead. */
+  text: string;
+  was?: string;
+}
+
+/** What is different between two versions of the Brief, as it is read: its lines, and what we had assumed. */
+export function changedLines(now: BriefDoc, before: BriefDoc): ChangedLine[] {
+  const words = (r: BriefRow) => linesOf(r.value).join(", ");
+  const old = shownBrief(before);
+  const rows = new Map(old.sections.flatMap((s) => s.rows.map((r) => [r.id, words(r)] as const)));
+  const values = new Map(before.assumptions.map((a) => [a.id, a.value]));
+  const { sections, assumed } = shownBrief(now);
   return [
-    ...brief.sections.flatMap((s) =>
-      s.rows.filter((r) => r.changed).map((r) => ({ id: r.id, text: r.label })),
+    ...sections.flatMap((s) =>
+      s.rows.flatMap((r): ChangedLine[] => {
+        const was = rows.get(r.id);
+        return was === words(r) ? [] : [{ id: r.id, text: r.label, ...(was ? { was } : {}) }];
+      }),
     ),
-    ...brief.assumptions.flatMap((a) =>
-      before && a.value && a.value !== old.get(a.id) ? [{ id: a.id, text: a.value }] : [],
-    ),
+    ...assumed.flatMap((a): ChangedLine[] => {
+      const was = values.get(a.id);
+      return a.value && a.value !== was ? [{ id: a.id, text: a.value, was: was ?? a.text }] : [];
+    }),
   ];
+}
+
+export interface BriefVersion {
+  version: number;
+  at: number;
+  summary: string;
+  /** Empty when nobody told us what that version said. */
+  lines: ChangedLine[];
+}
+
+/** Every version of the Brief, oldest first, with what it changed: read from the project's own events. */
+export function briefHistory(versions: readonly DocVersion[]): BriefVersion[] {
+  let last: BriefDoc | undefined;
+  return briefVersions(versions).map(({ version, at, summary, brief }) => {
+    const lines = brief && last ? changedLines(brief, last) : [];
+    last = brief ?? last;
+    return { version, at, summary, lines };
+  });
 }
 
 // ---- the screens ---------------------------------------------------------------------------------------

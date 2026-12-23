@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from "vitest";
 import {
   areaName,
+  briefHistory,
+  briefNumbers,
   canUndo,
   changedLines,
   checksOf,
@@ -11,6 +13,7 @@ import {
   onlyFrom,
   saysOneLine,
   screensByArea,
+  sharedTag,
   shownBrief,
   wasUndone,
 } from "~/components/brief/brief";
@@ -247,17 +250,74 @@ describe("versions", () => {
     expect(briefOf(undone).sections[0]?.rows[0]?.value).toEqual(row.value);
   });
 
-  it("names what changed", () => {
+  it("names what changed, and what it said before", () => {
     const before = briefOf(atBrief());
     const row = before.sections[0]?.rows[0];
     const a = before.assumptions[0];
     if (!row || !a) throw new Error("nothing to change");
     const edited = briefOf(atBrief([{ type: "edit_row", rowId: row.id, value: "New words" }]));
-    expect(changedLines(edited, before)).toEqual([{ id: row.id, text: row.label }]);
+    expect(changedLines(edited, before)).toEqual([
+      { id: row.id, text: row.label, was: linesOf(row.value).join(", ") },
+    ]);
     const decided = briefOf(
       atBrief([{ type: "decide_assumption", id: a.id, decision: "change", value: "Other words" }]),
     );
-    expect(changedLines(decided, before)).toEqual([{ id: a.id, text: "Other words" }]);
+    expect(changedLines(decided, before)).toEqual([{ id: a.id, text: "Other words", was: a.text }]);
+    expect(changedLines(before, before)).toEqual([]);
+  });
+
+  it("knows every version from the project's events, not from what this page has seen", () => {
+    const { rows } = briefOf(atBrief()).sections[0] ?? { rows: [] };
+    const [one, two] = rows;
+    if (!one || !two) throw new Error("no lines");
+    const project = atBrief([
+      { type: "edit_row", rowId: one.id, value: "New words" },
+      { type: "edit_row", rowId: two.id, value: "A new name" },
+      { type: "undo" },
+    ]);
+    const history = briefHistory(project.versions);
+    expect(history.map((v) => v.version)).toEqual([1, 2, 3, 4]);
+    expect(history.map((v) => v.lines.map((l) => l.id))).toEqual([[], [one.id], [two.id], [two.id]]);
+    expect(history.at(-1)?.lines[0]?.was).toBe("A new name");
+  });
+
+  it("passes over a version nobody told us the words of", () => {
+    const first = briefOf(atBrief());
+    const row = first.sections[0]?.rows[0];
+    if (!row) throw new Error("no line");
+    const third = briefOf(atBrief([{ type: "edit_row", rowId: row.id, value: "New words" }]));
+    const heard = { ...v(2, "Noted."), brief: undefined };
+    const history = briefHistory([{ ...v(1, ""), brief: first }, heard, { ...v(3, ""), brief: third }]);
+    expect(history.map((x) => x.lines.length)).toEqual([0, 0, 1]);
+  });
+});
+
+describe("what is said once", () => {
+  const row = (id: string, tag?: string) => ({
+    id,
+    label: id,
+    value: id,
+    source: "you" as const,
+    editable: true,
+    ...(tag ? { tag } : {}),
+  });
+  const FIRST = "First version";
+
+  it("a mark that nearly every line has is said above them", () => {
+    const list = [row("a"), row("b", FIRST), row("c", FIRST), row("d", FIRST), row("e", "Later")];
+    expect(sharedTag(list)).toBe(FIRST);
+    // two lines without a mark: it would say something about them that nobody said
+    expect(sharedTag([...list, row("f")])).toBeNull();
+    expect(sharedTag([row("a", "Later"), row("b"), row("c")])).toBeNull();
+    expect(sharedTag([])).toBeNull();
+  });
+
+  it("leaves out what nobody has counted yet", () => {
+    const brief = briefOf(atBrief());
+    expect(briefNumbers(brief)).toHaveLength(4);
+    expect(briefNumbers({ ...brief, counts: { screens: 0, areas: 0, roles: 1, journeys: 0 } })).toEqual([
+      "1 kind of user",
+    ]);
   });
 });
 

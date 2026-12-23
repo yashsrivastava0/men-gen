@@ -8,6 +8,7 @@ import { count } from "~/session/wording";
 export function Part({
   id,
   title,
+  all,
   apart,
   folds,
   lines = 0,
@@ -16,6 +17,8 @@ export function Part({
 }: {
   id: string;
   title: string;
+  /** What its lines have in common, unless a line says otherwise. */
+  all?: string | null;
   /** Set off with a line: something else than the Brief's own words. */
   apart?: boolean;
   folds?: boolean;
@@ -51,6 +54,7 @@ export function Part({
         ) : (
           title
         )}
+        {all && <span className="t-small ml-2.5 text-ink-faint">{all}, unless marked</span>}
       </h2>
       {folds ? (
         // the light behind a line reaches past the words; the fold must not cut it off

@@ -19,8 +19,8 @@ export function Sources({
       aria-label="Show only the lines that came from"
       value={only ? [only] : []}
       onValueChange={(next) => onOnly((next[0] as Source | undefined) ?? null)}
-      // on a narrow sheet they stay on one line that scrolls sideways
-      className="scrollbar-none -mx-6 flex gap-x-1 overflow-x-auto px-3.5 @min-[560px]/doc:mx-0 @min-[560px]/doc:-ml-2.5 @min-[560px]/doc:flex-wrap @min-[560px]/doc:overflow-visible @min-[560px]/doc:px-0"
+      // on a narrow sheet they stand in two columns: all of them can be seen, none is cut off
+      className="-mx-2.5 grid grid-cols-2 gap-x-1 @min-[560px]/doc:mr-0 @min-[560px]/doc:flex @min-[560px]/doc:flex-wrap"
     >
       {counts.map(({ source, lines }) => {
         const Icon = SOURCE_ICON[source];

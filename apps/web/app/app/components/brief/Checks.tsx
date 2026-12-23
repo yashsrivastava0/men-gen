@@ -137,7 +137,11 @@ function Check1({
       }}
     >
       <Reasons
-        rows={[own ? ["Before", a.text] : null, ["Why", a.why], a.effect ? ["If not", a.effect] : null]}
+        rows={[
+          own ? ["Before", a.text] : null,
+          a.why ? ["Why", a.why] : null,
+          a.effect ? ["If not", a.effect] : null,
+        ]}
       />
       {!settled &&
         (changing ? (

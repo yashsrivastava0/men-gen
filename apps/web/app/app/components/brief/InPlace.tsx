@@ -5,7 +5,8 @@ import type { SendResult } from "~/session/types";
 
 /**
  * Changing words where they stand. The text box has the size and the place of the words it replaces, so
- * nothing moves when it opens. Enter saves, Escape leaves; a list has one item on each line.
+ * nothing moves when it opens. Enter saves, Escape leaves; a list has one item on each line, and on a
+ * touch keyboard, which has no Shift and Enter, Enter begins the next one.
  */
 export function InPlace({
   label,
@@ -27,6 +28,7 @@ export function InPlace({
   const whole = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const hint = useId();
+  const [keys] = useState(() => window.matchMedia("(hover: hover)").matches);
   const [text, setText] = useState(value);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -69,7 +71,7 @@ export function InPlace({
       e.preventDefault();
       e.stopPropagation();
       onLeave();
-    } else if (e.key === "Enter" && !e.shiftKey) {
+    } else if (e.key === "Enter" && !e.shiftKey && (keys || !list)) {
       e.preventDefault();
       void save();
     }
@@ -93,14 +95,22 @@ export function InPlace({
         />
       </div>
       <div className={cn("flex flex-wrap items-center gap-x-1 gap-y-2", inCard ? "mt-2.5" : "mt-4")}>
-        <Button size="sm" look="tone" busy={busy} disabled={!clean} onClick={() => void save()}>
+        <Button
+          size="sm"
+          look="tone"
+          busy={busy}
+          disabled={!clean}
+          onClick={() => void save()}
+          className="max-md:h-11"
+        >
           Save
         </Button>
-        <Button size="sm" look="quiet" onClick={onLeave}>
+        <Button size="sm" look="quiet" onClick={onLeave} className="max-md:h-11">
           Leave it
         </Button>
         <p id={hint} className="t-small ml-2 text-ink-faint">
-          {list ? "One on each line: Shift and Enter. " : ""}Enter saves, Escape leaves.
+          {list && (keys ? "One on each line: Shift and Enter. " : "One on each line.")}
+          {keys && "Enter saves, Escape leaves."}
         </p>
       </div>
       {problem && (

@@ -55,9 +55,14 @@ test("a line is changed where it stands, with the keyboard, and can be put back"
   await expect(earns.getByText(/^Before: Packs of classes, and a monthly/)).toBeVisible();
   await expect(page.getByRole("button", { name: /Approve the Brief version 2/ })).toBeEnabled();
 
+  // what changed is known from the project itself, also by a page that was not there when it happened
+  await page.reload();
+  await expect(earns.getByText(/^Before: Packs of classes, and a monthly/)).toBeVisible();
   await paper(page).getByRole("button", { name: "Version 2" }).click();
-  await expect(page.getByRole("dialog").getByRole("button", { name: "How the studio earns" })).toBeVisible();
-  await page.keyboard.press("Escape");
+  const versions = page.getByRole("dialog");
+  await expect(versions.getByText(/^Before: Packs of classes, and a monthly/)).toBeVisible();
+  await versions.getByRole("button", { name: "How the studio earns" }).click();
+  await expect(versions).toBeHidden();
 
   await earns.getByRole("button", { name: "Undo" }).click();
   await expect(earns).toContainText("Packs of classes, and a monthly unlimited pass for regulars");
@@ -151,6 +156,9 @@ test.describe("on a phone", () => {
 
   test("the checks open above the approval, and a screen opens in a quick look", async ({ page }) => {
     await openAt(page, "yoga-studio", "brief");
+    // nothing on the paper is cut off at its edge
+    const sources = paper(page).getByRole("group", { name: "Show only the lines that came from" });
+    for (const one of await sources.getByRole("button").all()) await expect(one).toBeInViewport({ ratio: 1 });
     await page.getByRole("button", { name: "Please check 4 things" }).tap();
     await checks(page).getByRole("button", { name: "Keep", exact: true }).first().tap();
     await expect(page.getByRole("button", { name: "Please check 3 things" })).toBeVisible();
