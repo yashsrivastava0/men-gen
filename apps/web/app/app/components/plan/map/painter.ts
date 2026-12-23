@@ -5,6 +5,8 @@ import type { View } from "./view";
 const NAMES_FROM = 62;
 const FROM: Record<string, number> = { phone: NAMES_FROM, web: 46 };
 const WORDS_FROM = 168;
+/** Names are wrapped for the zoom the map was drawn at. This much further away they would run together. */
+const TOO_FAR = 1.3;
 
 /** The name of an area never comes closer to the window's edge, or to the head of the sheet at its top. */
 const EDGE = { side: 12, top: -4, bottom: 12 };
@@ -121,8 +123,8 @@ export class Painter {
     const zoomed = view.z !== this.view.z;
     this.view = view;
     if (!this.world) return;
-    if (zoomed) this.level();
     if (!this.drawn) this.draw();
+    if (zoomed) this.level();
     const { x, y, z } = view;
     this.world.style.transform = `${to(x, y)} scale(${z / this.drawn})`;
     for (const group of this.groups) this.move(group, zoomed);
@@ -139,7 +141,8 @@ export class Painter {
         x: stick(left, EDGE.side, left + room - Math.min(w * grown, room)),
         y: stick(foot, this.top + EDGE.top + h * grown, y + (box.y + box.h) * z - EDGE.bottom),
       };
-      el.style.transform = `${to(at.x, at.y - h * grown)} scale(${grown})`;
+      // hung from its foot: words that wrap into two lines on the way grow upwards
+      el.style.transform = `${to(at.x, at.y)} scale(${grown}) translateY(-100%)`;
       flag(el, "stuck", at.y > foot + 1);
     }
     for (const { el, box, h } of this.apps)
@@ -150,7 +153,10 @@ export class Painter {
   rest(view: View): void {
     if (!this.root) return;
     this.view = view;
-    if (!this.inside) this.draw();
+    if (!this.inside) {
+      this.draw();
+      this.view = { ...view, z: 0 };
+    }
     this.paint(view);
     this.root.removeAttribute("data-moving");
     this.hang();
@@ -240,9 +246,10 @@ export class Painter {
   /** Names appear when there is room for them, with a little slack so that they do not flicker. */
   private level(): void {
     let named = true;
+    const apart = this.drawn / this.view.z < TOO_FAR;
     for (const { el } of this.groups) {
       const from = FROM[el.dataset.names ?? ""] ?? 0;
-      const shown = this.phone >= from * (el.dataset.shown === "" ? 0.94 : 1);
+      const shown = apart && this.phone >= from * (el.dataset.shown === "" ? 0.94 : 1);
       flag(el, "shown", shown);
       named &&= shown;
     }

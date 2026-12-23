@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
 import { usePlanPlace } from "../address";
+import { AreasLooked } from "../areas/AreasLooked";
+import { useLooked } from "../areas/useLooked";
 import { Filters, needsFilters } from "../find/Filters";
 import { Finder, useFindKeys } from "../find/Finder";
 import { ALL, litBy, type Place } from "../find/find";
@@ -13,7 +15,9 @@ import type { PlanIndex } from "../planIndex";
 import type { PlanNow } from "../usePlan";
 import { Head } from "./Head";
 import { headline, viewsOf } from "./headline";
+import { OtherView } from "./OtherView";
 import { type Over, OverSheet, screenOf } from "./OverSheet";
+import { useArrival } from "./useArrival";
 
 /** The journeys beside the map. */
 const PANEL = 340;
@@ -26,7 +30,7 @@ const LARGE = 20;
  */
 export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) {
   const { doc, written } = plan;
-  const { model } = usePage();
+  const { model, narrow } = usePage();
   const sheet = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLElement>(null);
   const map = useRef<MapHandle>(null);
@@ -53,6 +57,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
     return ids.size > 0 ? ids : null;
   }, [journey]);
   const filtered = useMemo(() => litBy(index, filter), [index, filter]);
+  const looked = useLooked(index);
 
   const screen = index.screen(place.screen);
   const over: Over | null = screen
@@ -67,6 +72,8 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
     if (size) shown.current = true;
   }, [size]);
 
+  useArrival({ ready: onMap && !covered && !narrow, sheet, map, index, mapped: Boolean(size && top) });
+
   /** An area is visited once the map can be seen again. */
   const [visiting, setVisiting] = useState<string | null>(null);
   useEffect(() => {
@@ -74,15 +81,22 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
     map.current?.visit(visiting);
     setVisiting(null);
   }, [visiting, view, covered]);
-  const go = ({ kind, id }: Place) => {
-    const free = { screen: null, step: null };
-    if (kind === "screen") open({ ...free, screen: id, view: onMap || view === "list" ? view : "map" });
-    else if (kind === "journey") open({ ...free, view: "journeys", journey: id });
-    else {
-      setVisiting(id);
-      if (view !== "map" || covered) open({ ...free, view: "map" });
-    }
+  const visit = (areaId: string) => {
+    setVisiting(areaId);
+    if (view !== "map" || covered) open({ view: "map", screen: null, step: null });
   };
+  const go = ({ kind, id }: Place) => {
+    if (kind === "area") visit(id);
+    else if (kind === "journey") open({ view: "journeys", journey: id, screen: null, step: null });
+    else open({ view: onMap || view === "list" ? view : "map", screen: id, step: null });
+  };
+
+  const controls = (
+    <>
+      {needsFilters(index) && <Filters index={index} filter={filter} onChange={setFilter} />}
+      {looked && <AreasLooked index={index} looked={looked} onVisit={visit} />}
+    </>
+  );
 
   return (
     <div ref={sheet} className="paper sheet relative h-full overflow-clip">
@@ -102,9 +116,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
           hidden={!onMap}
           covered={covered}
         >
-          {view === "map" && needsFilters(index) && (
-            <Filters index={index} filter={filter} onChange={setFilter} />
-          )}
+          {view === "map" && controls}
         </PlanMap>
       )}
       <Head
@@ -130,6 +142,20 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
             onWalk={(id, step) => open({ journey: id, step })}
           />
         </div>
+      )}
+      {!onMap && top !== undefined && (
+        <OtherView
+          key={view}
+          view={view}
+          top={top}
+          covered={covered}
+          controls={controls}
+          plan={plan}
+          index={index}
+          lit={filtered}
+          looked={looked}
+          navigation={navigation}
+        />
       )}
       <OverSheet
         over={size ? over : null}

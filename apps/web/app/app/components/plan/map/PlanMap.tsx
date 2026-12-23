@@ -38,7 +38,7 @@ export interface MapHandle {
   /** The camera goes into a screen until it lies at `place`, in pixels of the map's window. */
   enter: (screenId: string, place: Box, how: "rise" | "turn" | "there") => void;
   /** Out again, to where it was. `landing` is called with the screen where it will lie in the end. */
-  leave: (screenId: string, landing: (tile: HTMLElement | null) => void) => void;
+  leave: (screenId: string, landing: (tile: HTMLElement | null) => void, seconds?: number) => void;
 }
 
 /** Room around the map: over it is the head of the sheet, under it are the controls. */
@@ -47,8 +47,9 @@ const AIR = { x: 24, top: 4, bottom: 62 };
 const CLOSE = 300;
 const FRAMED = 150;
 /** The same springs as the phone's own (components/studio/phone.tsx), so the two stay together. */
-const RISE = { seconds: 0.8, bounce: SPRING.camera.bounce, straight: true };
-const LAND = { seconds: 0.5, bounce: SPRING.camera.bounce, straight: true };
+const WITH_PHONE = { bounce: SPRING.camera.bounce, straight: true };
+const RISE = { ...WITH_PHONE, seconds: 0.8 };
+const LAND = 0.5;
 
 const WAYS: Record<string, Way> = {
   ArrowLeft: "left",
@@ -193,7 +194,7 @@ export function PlanMap(props: PlanMapProps) {
       if (how === "there") camera.jump(to);
       else void camera.glide(to, how === "rise" ? RISE : { seconds: 0.5 });
     },
-    leave: (id, landing) => {
+    leave: (id, landing, seconds = LAND) => {
       const at = box(id);
       const back = before.current ?? home;
       before.current = null;
@@ -204,7 +205,7 @@ export function PlanMap(props: PlanMapProps) {
       }
       const to = reveal(back, at, room);
       camera.peek(to, () => landing(tile(id)));
-      void camera.glide(to, LAND);
+      void camera.glide(to, { ...WITH_PHONE, seconds });
     },
   }));
 

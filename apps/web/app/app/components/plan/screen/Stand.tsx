@@ -28,7 +28,8 @@ export const tileOf = (sheet: HTMLElement | null, id: string): HTMLElement | nul
     (el) => el.offsetParent !== null,
   ) ?? null;
 
-function boxIn(el: Element, sheet: Element): Box {
+/** Where something is seen, measured in the sheet. */
+export function boxIn(el: Element, sheet: Element): Box {
   const a = el.getBoundingClientRect();
   const b = sheet.getBoundingClientRect();
   return { x: a.left - b.left, y: a.top - b.top, w: a.width, h: a.height };

@@ -158,13 +158,8 @@ export class Camera {
     for (const type of ["pointerup", "pointercancel"] as const) el.addEventListener(type, up, { signal });
     // the browser's own dragging of links and pictures would take the pointer away
     el.addEventListener("dragstart", (e) => e.preventDefault(), { signal });
-    return () => {
-      off.abort();
-      this.halt();
-      clearTimeout(this.quiet);
-      cancelAnimationFrame(this.frame);
-      this.frame = 0;
-    };
+    // a move under way ends by itself, also when nobody looks any more
+    return () => off.abort();
   }
 
   // ---- the hand -------------------------------------------------------------------------------------------
