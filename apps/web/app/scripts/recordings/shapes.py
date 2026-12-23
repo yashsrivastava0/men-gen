@@ -39,6 +39,9 @@ ART = frozenset(
         "heart",
         "ticket",
         "dumbbell",
+        "truck",
+        "crops",
+        "grapes",
         "photo",
     ]
 )
@@ -66,6 +69,8 @@ ICONS = frozenset(
         "cart",
         "clock",
         "plus",
+        "list",
+        "truck",
     ]
 )
 

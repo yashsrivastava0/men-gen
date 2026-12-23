@@ -121,7 +121,7 @@ def buyer_tabs(active: int) -> dict:
 
 
 def farmer_tabs(active: int) -> dict:
-    return tabs(active, ("Listings", "bag"), ("Orders", "receipt"), ("Profile", "user"))
+    return tabs(active, ("Listings", "list"), ("Orders", "receipt"), ("Profile", "user"))
 
 
 def manager_tabs(active: int) -> dict:
@@ -130,7 +130,7 @@ def manager_tabs(active: int) -> dict:
         ("Overview", "chart"),
         ("Sellers", "users"),
         ("Orders", "receipt"),
-        ("Delivery", "map"),
+        ("Delivery", "truck"),
     )
 
 
@@ -139,7 +139,7 @@ SCREENS = [
         "weekly",
         "Weekly produce",
         appbar("Weekly produce", "For Kothrud Kitchen, Pune", "bag"),
-        hero("Wednesday, 3 Feb", "To Pune and Nashik city", "Next delivery", "parcel"),
+        hero("Wednesday, 3 Feb", "To Pune and Nashik city", "Next delivery", "crops"),
         chips("All", "Vegetables", "Grapes", "Leafy greens"),
         section("Grapes"),
         item("Thompson seedless", "Dindori · from 10 kg", "₹72/kg", badge="640 kg", tone="ok"),
@@ -189,11 +189,11 @@ SCREENS = [
         appbar("Update delivery", "Stop 5 of 6 · Wednesday 3 Feb"),
         map_view(3, True),
         item(
-            "Kothrud Kitchen", "Back door, before 1 pm", art="parcel", badge="Next", tone="accent"
+            "Kothrud Kitchen", "Back door, before 1 pm", art="crops", badge="Next", tone="accent"
         ),
         row("Load", "110 kg in 6 crates"),
         row("Picked up", "Niphad, Dindori, Sinnar"),
-        item("Lakeside Hotel", "220 kg · before 2 pm", art="parcel", badge="Stop 6"),
+        item("Lakeside Hotel", "220 kg · before 2 pm", art="crops", badge="Stop 6"),
         button("Delivered"),
         button("I cannot deliver this", secondary=True),
     ),
@@ -201,7 +201,7 @@ SCREENS = [
         "produce",
         "Produce details",
         appbar("Thompson seedless", "Produce details · Dindori"),
-        hero("₹72 a kilo", "640 kg on sale this week", "Grapes", "photo"),
+        hero("₹72 a kilo", "640 kg on sale this week", "Grapes", "grapes"),
         section("Your order"),
         field("How much", "20 kg"),
         row("Smallest order", "10 kg"),
@@ -254,7 +254,7 @@ SCREENS = [
         "pay",
         "Pay for order",
         appbar("Pay for order", "Order 1042"),
-        item("Wednesday 3 February", "3 kinds of produce, 110 kg", "₹3,610", "parcel"),
+        item("Wednesday 3 February", "3 kinds of produce, 110 kg", "₹3,610", "crops"),
         section("Pay with"),
         chips("UPI", "Card"),
         field("Your UPI ID", "kitchen@bank"),
@@ -312,7 +312,7 @@ SCREENS = [
         item("कोबी", "0 किलो शिल्लक", "₹12/किलो", badge="संपला"),
         notice("यादीत माल टाकणे मोफत आहे. विक्री झाल्यावरच 4% कमिशन."),
         button("माल जोडा"),
-        tabs(0, ("माल", "bag"), ("ऑर्डर", "receipt"), ("प्रोफाइल", "user")),
+        tabs(0, ("माल", "list"), ("ऑर्डर", "receipt"), ("प्रोफाइल", "user")),
     ),
     screen(
         "deliveries",
@@ -324,12 +324,12 @@ SCREENS = [
         item("Grape farm, Dindori", "60 kg grapes", badge="6:10 am", tone="ok"),
         item("Vegetable farm, Sinnar", "100 kg tomato", badge="6:50 am", tone="ok"),
         section("To deliver"),
-        item("Corner Grocery, Nashik", "110 kg", art="parcel", badge="Delivered", tone="ok"),
+        item("Corner Grocery, Nashik", "110 kg", art="crops", badge="Delivered", tone="ok"),
         item(
-            "Kothrud Kitchen, Pune", "110 kg · by 1 pm", art="parcel", badge="Next", tone="accent"
+            "Kothrud Kitchen, Pune", "110 kg · by 1 pm", art="crops", badge="Next", tone="accent"
         ),
-        item("Lakeside Hotel, Pune", "220 kg · by 2 pm", art="parcel", badge="On board"),
-        tabs(0, ("Deliveries", "map"), ("Done", "check"), ("Profile", "user")),
+        item("Lakeside Hotel, Pune", "220 kg · by 2 pm", art="crops", badge="On board"),
+        tabs(0, ("Deliveries", "truck"), ("Done", "check"), ("Profile", "user")),
     ),
     screen(
         "overview",
@@ -347,7 +347,7 @@ SCREENS = [
             badge="New",
             tone="accent",
         ),
-        item("Friday has no driver yet", "4 orders to Pune", art="map", badge="Today", tone="warn"),
+        item("Friday has no driver yet", "4 orders to Pune", art="truck", badge="Today", tone="warn"),
         item("A payment failed twice", "Order 1039, Nashik", art="receipt"),
         manager_tabs(0),
     ),

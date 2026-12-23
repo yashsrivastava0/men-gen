@@ -125,7 +125,7 @@ def driver_tabs(active: int) -> dict:
 def dispatch_menu(active: int) -> dict:
     return tabs(
         active,
-        ("Bookings", "receipt"),
+        ("Bookings", "list"),
         ("Waiting", "clock"),
         ("Notices", "bell"),
         ("Settings", "settings"),
@@ -136,7 +136,7 @@ def manager_menu(active: int) -> dict:
     return tabs(
         active,
         ("Branches", "chart"),
-        ("Trucks", "wrench"),
+        ("Trucks", "truck"),
         ("People", "users"),
         ("Settings", "settings"),
     )
@@ -155,7 +155,7 @@ def finance_menu(active: int) -> dict:
 def customer_menu(active: int) -> dict:
     return tabs(
         active,
-        ("Bookings", "calendar"),
+        ("Bookings", "list"),
         ("Tracking", "map"),
         ("Invoices", "receipt"),
         ("Company", "users"),
@@ -168,7 +168,7 @@ SCREENS = [
         "trips",
         "My trips",
         appbar("My trips", "Tuesday, 10 Nov", "avatar", "S"),
-        hero("Pune to Chennai", "Loading at Chakan, 2:00 pm", "Next trip", "map"),
+        hero("Pune to Chennai", "Loading at Chakan, 2:00 pm", "Next trip", "truck"),
         button("Accept trip"),
         section("Later"),
         item("Chennai to Bengaluru", "Mon 16 Nov · trip 4133", badge="Planned"),

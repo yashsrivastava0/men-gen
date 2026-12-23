@@ -63,7 +63,7 @@
               "eyebrow": "Next delivery",
               "title": "Wednesday, 3 Feb",
               "body": "To Pune and Nashik city",
-              "art": "parcel"
+              "art": "crops"
             },
             {
               "kind": "chips",
@@ -300,7 +300,7 @@
               "kind": "item",
               "title": "Kothrud Kitchen",
               "meta": "Back door, before 1 pm",
-              "art": "parcel",
+              "art": "crops",
               "badge": "Next",
               "badgeTone": "accent"
             },
@@ -318,7 +318,7 @@
               "kind": "item",
               "title": "Lakeside Hotel",
               "meta": "220 kg · before 2 pm",
-              "art": "parcel",
+              "art": "crops",
               "badge": "Stop 6"
             },
             {

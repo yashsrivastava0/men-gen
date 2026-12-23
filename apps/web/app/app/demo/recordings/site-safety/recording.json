@@ -78,7 +78,7 @@
                 },
                 {
                   "label": "My reports",
-                  "icon": "book"
+                  "icon": "list"
                 }
               ],
               "active": 0
@@ -154,7 +154,7 @@
                 },
                 {
                   "label": "My reports",
-                  "icon": "book"
+                  "icon": "list"
                 }
               ],
               "active": 0
@@ -216,7 +216,7 @@
                 },
                 {
                   "label": "My reports",
-                  "icon": "book"
+                  "icon": "list"
                 }
               ],
               "active": 1
@@ -289,7 +289,7 @@
                 },
                 {
                   "label": "Weekly report",
-                  "icon": "book"
+                  "icon": "receipt"
                 }
               ],
               "active": 0
@@ -441,7 +441,7 @@
                 },
                 {
                   "label": "My reports",
-                  "icon": "book"
+                  "icon": "list"
                 }
               ],
               "active": 2
@@ -572,7 +572,7 @@
                 },
                 {
                   "label": "Weekly report",
-                  "icon": "book"
+                  "icon": "receipt"
                 }
               ],
               "active": 1

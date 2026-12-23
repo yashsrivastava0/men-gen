@@ -3501,7 +3501,7 @@
               "eyebrow": "Next delivery",
               "title": "Wednesday, 3 Feb",
               "body": "To Pune and Nashik city",
-              "art": "parcel"
+              "art": "crops"
             },
             {
               "kind": "chips",
@@ -3738,7 +3738,7 @@
               "kind": "item",
               "title": "Kothrud Kitchen",
               "meta": "Back door, before 1 pm",
-              "art": "parcel",
+              "art": "crops",
               "badge": "Next",
               "badgeTone": "accent"
             },
@@ -3756,7 +3756,7 @@
               "kind": "item",
               "title": "Lakeside Hotel",
               "meta": "220 kg · before 2 pm",
-              "art": "parcel",
+              "art": "crops",
               "badge": "Stop 6"
             },
             {
@@ -3784,7 +3784,7 @@
               "eyebrow": "Grapes",
               "title": "₹72 a kilo",
               "body": "640 kg on sale this week",
-              "art": "photo"
+              "art": "grapes"
             },
             {
               "kind": "section",
@@ -3927,7 +3927,7 @@
               "items": [
                 {
                   "label": "Listings",
-                  "icon": "bag"
+                  "icon": "list"
                 },
                 {
                   "label": "Orders",
@@ -4035,7 +4035,7 @@
               "items": [
                 {
                   "label": "Listings",
-                  "icon": "bag"
+                  "icon": "list"
                 },
                 {
                   "label": "Orders",
@@ -4064,7 +4064,7 @@
               "title": "Wednesday 3 February",
               "meta": "3 kinds of produce, 110 kg",
               "price": "₹3,610",
-              "art": "parcel"
+              "art": "crops"
             },
             {
               "kind": "section",
@@ -4346,7 +4346,7 @@
               "items": [
                 {
                   "label": "माल",
-                  "icon": "bag"
+                  "icon": "list"
                 },
                 {
                   "label": "ऑर्डर",
@@ -4409,7 +4409,7 @@
               "kind": "item",
               "title": "Corner Grocery, Nashik",
               "meta": "110 kg",
-              "art": "parcel",
+              "art": "crops",
               "badge": "Delivered",
               "badgeTone": "ok"
             },
@@ -4417,7 +4417,7 @@
               "kind": "item",
               "title": "Kothrud Kitchen, Pune",
               "meta": "110 kg · by 1 pm",
-              "art": "parcel",
+              "art": "crops",
               "badge": "Next",
               "badgeTone": "accent"
             },
@@ -4425,7 +4425,7 @@
               "kind": "item",
               "title": "Lakeside Hotel, Pune",
               "meta": "220 kg · by 2 pm",
-              "art": "parcel",
+              "art": "crops",
               "badge": "On board"
             },
             {
@@ -4433,7 +4433,7 @@
               "items": [
                 {
                   "label": "Deliveries",
-                  "icon": "map"
+                  "icon": "truck"
                 },
                 {
                   "label": "Done",
@@ -4503,7 +4503,7 @@
               "kind": "item",
               "title": "Friday has no driver yet",
               "meta": "4 orders to Pune",
-              "art": "map",
+              "art": "truck",
               "badge": "Today",
               "badgeTone": "warn"
             },
@@ -4530,7 +4530,7 @@
                 },
                 {
                   "label": "Delivery",
-                  "icon": "map"
+                  "icon": "truck"
                 }
               ],
               "active": 0
@@ -4624,7 +4624,7 @@
                 },
                 {
                   "label": "Delivery",
-                  "icon": "map"
+                  "icon": "truck"
                 }
               ],
               "active": 1
