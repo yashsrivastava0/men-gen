@@ -22,7 +22,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
           <tr>
             <th
               scope="col"
-              className="sticky top-0 left-0 z-20 min-w-34 border-b border-line bg-paper py-3 pr-3 pl-4 @min-[560px]/sheet:min-w-44 @min-[560px]/sheet:pl-6"
+              className="sticky top-0 left-0 z-20 min-w-34 border-b border-line bg-paper py-3 pr-3 pl-4 @min-[560px]/sheet:min-w-36 @min-[560px]/sheet:pl-6"
             >
               <span className="sr-only">Area</span>
             </th>
@@ -30,7 +30,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
               <th
                 key={r.id}
                 scope="col"
-                className="t-mark sticky top-0 z-10 min-w-[78px] border-b border-line bg-paper px-2 py-3 align-bottom text-balance last:pr-6"
+                className="t-mark sticky top-0 z-10 min-w-[68px] border-b border-line bg-paper px-1.5 py-3 align-bottom text-balance last:pr-5"
               >
                 {r.name}
               </th>
@@ -61,7 +61,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
                     {index.roles.map((r, i) => (
                       <td
                         key={r.id}
-                        className="border-b border-line px-2 py-2.5 group-hover:bg-[color-mix(in_oklab,var(--paper-ink)_4%,var(--paper))] last:pr-6"
+                        className="border-b border-line px-1.5 py-2.5 group-hover:bg-[color-mix(in_oklab,var(--paper-ink)_4%,var(--paper))] last:pr-6"
                       >
                         <Level level={levels.get(area.id)?.[i] ?? "none"} />
                       </td>

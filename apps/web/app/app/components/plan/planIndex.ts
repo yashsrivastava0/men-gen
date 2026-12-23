@@ -96,6 +96,12 @@ export function readPlan(outline: PlanOutline, waiting: readonly string[] = []):
   };
 }
 
+/** The menu of a portal: its areas, and the one this screen lies in. */
+export function menuOf(index: PlanIndex, { app, area }: ScreenEntry): { items: string[]; active: number } {
+  const areas = index.areas.filter((a) => a.app.id === app.id).map((a) => a.area);
+  return { items: areas.map((a) => a.name), active: areas.indexOf(area) };
+}
+
 /** The place of an app's screens that wait: a field of its own, after the others. */
 export const laterField = (appId: string) => `${appId}:later`;
 

@@ -10,7 +10,7 @@ import { drawScreen } from "~/session/model";
 import type { PlanNavigation } from "../address";
 import { OUTSIDE } from "../journeys/Outside";
 import { StepWords } from "../journeys/StepWords";
-import type { PlanIndex, ScreenEntry } from "../planIndex";
+import { menuOf, type PlanIndex, type ScreenEntry } from "../planIndex";
 import { ScreenWords } from "../screen/ScreenWords";
 import type { Over } from "../sheet/OverSheet";
 
@@ -65,7 +65,7 @@ export function OverPage({
       line: `${index.apps.length > 1 ? `${app.name}, ` : ""}${area.name} · ${at + 1} of ${index.screens.length}`,
       body: (
         <>
-          <Picture entry={entry} model={model} />
+          <Picture entry={entry} index={index} model={model} />
           <p className="t-body mt-5">{screen.purpose}</p>
           <ScreenWords
             entry={entry}
@@ -98,7 +98,12 @@ export function OverPage({
         <>
           <p className="t-lead mb-4 text-balance">{step.text}</p>
           {step.entry && (
-            <Picture entry={step.entry} model={model} over={step.outside ? OUTSIDE : undefined} />
+            <Picture
+              entry={step.entry}
+              index={index}
+              model={model}
+              over={step.outside ? OUTSIDE : undefined}
+            />
           )}
           <StepWords
             journey={journey}
@@ -133,11 +138,30 @@ function Top() {
   return <span ref={el} aria-hidden="true" className="block h-0" />;
 }
 
-function Picture({ entry, model, over }: { entry: ScreenEntry; model: PreviewModel; over?: ReactNode }) {
+function Picture({
+  entry,
+  index,
+  model,
+  over,
+}: {
+  entry: ScreenEntry;
+  index: PlanIndex;
+  model: PreviewModel;
+  over?: ReactNode;
+}) {
   const picture = drawScreen(model, entry.screen);
   const label = `${entry.screen.name}, as it is planned`;
   if (entry.app.kind === "web")
-    return <WebWindow model={model} screen={picture} address={entry.app.name} label={label} over={over} />;
+    return (
+      <WebWindow
+        model={model}
+        screen={picture}
+        nav={menuOf(index, entry)}
+        address={entry.app.name}
+        label={label}
+        over={over}
+      />
+    );
   return (
     <div className="relative mx-auto w-[min(66vw,270px)]">
       <Phone still model={{ ...model, screens: [picture] }} screenId={picture.id} label={label} />

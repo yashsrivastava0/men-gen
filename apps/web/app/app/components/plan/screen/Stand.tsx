@@ -8,7 +8,7 @@ import { SPRING } from "~/lib/motion";
 import { drawScreen } from "~/session/model";
 import type { Box } from "../map/layout";
 import type { MapHandle } from "../map/PlanMap";
-import type { ScreenEntry } from "../planIndex";
+import type { menuOf, ScreenEntry } from "../planIndex";
 
 /** What the stand needs from the sheet it is on. */
 export interface Ground {
@@ -21,6 +21,9 @@ export interface Ground {
   /** How wide the sheet is: on a narrow one the words go under the screen. */
   width: number;
 }
+
+/** What stands in the menu of the portal it belongs to. */
+export type Menu = ReturnType<typeof menuOf>;
 
 /** The small picture of a screen that can be seen now: on the map or in a list. */
 export const tileOf = (sheet: HTMLElement | null, id: string): HTMLElement | null =>
@@ -41,11 +44,13 @@ export function boxIn(el: Element, sheet: Element): Box {
  */
 export function Stand({
   entry,
+  menu,
   model,
   ground: { sheet, map, there },
   over,
 }: {
   entry: ScreenEntry;
+  menu: Menu;
   model: PreviewModel;
   ground: Ground;
   over?: PhoneView["over"];
@@ -89,6 +94,7 @@ export function Stand({
         screen={picture}
         model={model}
         entry={entry}
+        menu={menu}
         sheet={sheet}
         there={there}
         over={over}
@@ -152,6 +158,7 @@ function WebStand({
   screen,
   model,
   entry,
+  menu,
   sheet,
   there,
   over,
@@ -159,6 +166,7 @@ function WebStand({
   screen: PreviewScreen;
   model: PreviewModel;
   entry: ScreenEntry;
+  menu: Menu;
   sheet: RefObject<HTMLElement | null>;
   there: boolean;
   over: PhoneView["over"];
@@ -209,6 +217,7 @@ function WebStand({
       <WebWindow
         model={model}
         screen={screen}
+        nav={menu}
         address={entry.app.name}
         label={`${entry.screen.name}, as it is planned`}
         over={over}

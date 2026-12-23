@@ -7,7 +7,7 @@ import { IconButton } from "~/components/ui/Button";
 import { cn } from "~/lib/cn";
 import { EASE, SPRING, TIME } from "~/lib/motion";
 import type { ScreenEntry } from "../planIndex";
-import { type Ground, Stand } from "./Stand";
+import { type Ground, type Menu, Stand } from "./Stand";
 
 /** From this width of the sheet on, the words have room beside the screen. */
 const BESIDE = 700;
@@ -23,11 +23,18 @@ export interface Turn {
 }
 
 /**
+ * The sheet clips its corners, but not in Chrome once the phone lies on it in a layer of its own: what
+ * reaches into a corner is round by itself.
+ */
+const CORNERS = { all: "rounded-[20px]", right: "rounded-r-[20px]", bottom: "rounded-b-[20px]" } as const;
+
+/**
  * A screen over the sheet: the camera is inside the map, the screen stands large on the left, its words
  * are on the right. The arrow keys turn to the next one, Escape or a tap beside it goes back.
  */
 export function Opened({
   entry,
+  menu,
   model,
   ground,
   turn,
@@ -36,6 +43,7 @@ export function Opened({
   children,
 }: {
   entry: ScreenEntry;
+  menu: Menu;
   model: PreviewModel;
   ground: Ground;
   turn: Turn;
@@ -61,7 +69,7 @@ export function Opened({
         tabIndex={-1}
         aria-label={`Back to ${turn.back}`}
         onClick={turn.close}
-        className="absolute inset-0 cursor-default bg-paper"
+        className={cn("absolute inset-0 cursor-default bg-paper", CORNERS.all)}
         initial={ground.there ? false : { opacity: 0 }}
         animate={{ opacity: 0.86 }}
         exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE.soft } }}
@@ -79,7 +87,7 @@ export function Opened({
         )}
       >
         <div className="relative flex min-h-0 items-center justify-center *:pointer-events-auto">
-          <Stand entry={entry} model={model} ground={ground} over={over} />
+          <Stand entry={entry} menu={menu} model={model} ground={ground} over={over} />
           <Arrow side="left" to={turn.previous} below={web} />
           <Arrow side="right" to={turn.next} below={web} />
         </div>
@@ -87,7 +95,9 @@ export function Opened({
           ref={words}
           className={cn(
             "paper pointer-events-auto flex min-h-0 flex-col",
-            beside ? "shadow-[-1px_0_0_var(--paper-line)]" : "shadow-[0_-1px_0_var(--paper-line)]",
+            beside
+              ? cn("shadow-[-1px_0_0_var(--paper-line)]", CORNERS.right)
+              : cn("shadow-[0_-1px_0_var(--paper-line)]", CORNERS.bottom),
           )}
           initial={ground.there ? false : { opacity: 0, x: 28 }}
           animate={{ opacity: 1, x: 0 }}

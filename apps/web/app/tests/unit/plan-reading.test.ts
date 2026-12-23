@@ -8,7 +8,7 @@ import { headline, viewsOf } from "~/components/plan/sheet/headline";
 import { recordOf } from "~/components/plan/side/record";
 import { foldersOf, wayTo } from "~/components/plan/views/folders";
 import { sketchScreen } from "~/lib/screenSketch";
-import { freightOutline, freightPlan } from "~/routes/dev/freightPlan";
+import { freightOutline, freightPlan, freightReleases } from "~/routes/dev/freightPlan";
 import type { PlanOutline, PlanScreen, ScreenPattern } from "~/session/types";
 
 const screen = (id: string, areaId: string, more: Partial<PlanScreen> = {}): PlanScreen => ({
@@ -238,10 +238,24 @@ describe("first version, or later", () => {
       later: [{ id: "online", name: "Online classes", why: "Needs video" }],
       chosen: null,
     };
-    expect(featuresOf(releases, OUTLINE.screens)).toEqual([
+    expect(featuresOf(releases, readPlan(OUTLINE))).toEqual([
       { id: "book", name: "Booking", suggested: false, screens: 0 },
-      { id: "online", name: "Online classes", why: "Needs video", suggested: true, screens: 1 },
+      {
+        id: "online",
+        name: "Online classes",
+        why: "Needs video",
+        suggested: true,
+        screens: 1,
+        app: "Member app",
+      },
     ]);
+  });
+
+  it("says which app a feature is in, when there are several and it is only in one", () => {
+    const releases = freightReleases();
+    const features = featuresOf({ ...releases, chosen: null }, readPlan(freightOutline()));
+    expect(features.find((f) => f.name === "Dock")).toMatchObject({ app: "Shipper app", screens: 3 });
+    expect(features.every((f) => f.app || f.screens === 0)).toBe(true);
   });
 
   it("a screen waits only when all its features do", () => {

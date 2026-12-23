@@ -5,7 +5,7 @@ import type { PlanNavigation } from "../address";
 import { OUTSIDE } from "../journeys/Outside";
 import { StepPanel } from "../journeys/StepPanel";
 import type { Step } from "../journeys/steps";
-import type { PlanIndex, ScreenEntry } from "../planIndex";
+import { menuOf, type PlanIndex, type ScreenEntry } from "../planIndex";
 import { Opened, type Turn } from "../screen/Opened";
 import { ScreenPanel } from "../screen/ScreenPanel";
 import type { Ground } from "../screen/Stand";
@@ -40,6 +40,7 @@ export function OverSheet({
         <Opened
           key="over"
           entry={entry}
+          menu={menuOf(index, entry)}
           model={model}
           ground={ground}
           label={

@@ -13,7 +13,7 @@ export function Side() {
     return (
       <p className="t-body text-ink">
         Your app has {count(choosing.first.length + choosing.later.length, "feature")}. Before I write every
-        screen, please say what belongs into the first version.
+        screen, please say what belongs in the first version.
       </p>
     );
   return doc && <Before doc={doc} />;

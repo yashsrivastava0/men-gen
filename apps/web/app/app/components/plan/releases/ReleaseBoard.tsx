@@ -13,7 +13,7 @@ import type { PlanIndex } from "../planIndex";
 import { type Feature, featuresOf, type Releases, waitingScreens } from "./split";
 
 /**
- * Before a large app is planned in full: what belongs into its first version, and what waits. Two fields,
+ * Before a large app is planned in full: what belongs in its first version, and what waits. Two fields,
  * like the ones on the map; a feature changes sides by hand or with its button. We say what we would let
  * wait and why. Nothing is decided until the one button is pressed.
  */
@@ -21,7 +21,7 @@ export function ReleaseBoard({ releases, index }: { releases: Releases; index: P
   const { narrow } = usePage();
   const send = useSend();
   const screens = useMemo(() => index.screens.map((s) => s.screen), [index]);
-  const features = useMemo(() => featuresOf(releases, screens), [releases, screens]);
+  const features = useMemo(() => featuresOf(releases, index), [releases, index]);
   const suggested = useMemo(() => new Set(releases.later.map((f) => f.id)), [releases]);
   const [later, setLater] = useState<ReadonlySet<string>>(suggested);
   const [busy, setBusy] = useState(false);
@@ -230,11 +230,12 @@ function Card({
     >
       <div className="min-w-0 flex-1 select-none">
         <p className="t-label leading-[1.3]">{f.name}</p>
-        {f.why ? (
-          <p className="t-small text-ink-faint">{f.why}</p>
-        ) : (
-          f.screens > 0 && <p className="t-small tabular text-ink-faint">{count(f.screens, "screen")}</p>
+        {f.screens > 0 && (
+          <p className="t-small tabular text-ink-faint">
+            {[f.app, count(f.screens, "screen")].filter(Boolean).join(" · ")}
+          </p>
         )}
+        {f.why && <p className="t-small mt-0.5 text-ink-soft">{f.why}</p>}
       </div>
       <Button
         id={`move-${f.id}`}

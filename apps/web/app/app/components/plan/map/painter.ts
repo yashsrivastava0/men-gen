@@ -41,14 +41,24 @@ const flag = (el: HTMLElement, name: string, on: boolean) => {
   }
 };
 
-/** Names of areas grow slowly with the map: 13 pixels when a phone is 40 wide, 18 up close. */
-const textSize = (phone: number) => Math.min(18, Math.max(13, 13 + 2.4 * Math.log2(phone / 40)));
+/**
+ * Names of areas: 13 pixels when a phone is 40 wide, more with larger screens, and half as fast as the map
+ * when somebody goes nearer than the whole of it. The strip over the screens grows with the map; a name
+ * that stayed small would hang at the foot of an empty one.
+ */
+const textSize = (phone: number, zoom: number) =>
+  Math.min(26, edgeSize(phone) * Math.sqrt(Math.max(1, zoom)));
+
+/** The size of a name that waits at the edge, over the screens: no larger than it has to be. */
+const edgeSize = (phone: number) => Math.min(18, Math.max(13, 13 + 2.4 * Math.log2(phone / 40)));
+/** So far past the edge, in pixels, it has shrunk to that. */
+const SHRINKS = 40;
 
 /**
  * Writes a view into the page. The world (land and screens) is one layer: while the map moves, the browser
  * only moves and stretches the picture it has of it, and when the map rests it is drawn again, sharp. Names
  * lie over it at their own size, so they can be read at every zoom: the names of screens move with the
- * world, the name of an area stays at the window's edge while something of the area is in sight.
+ * world, the names of areas and apps stay at the window's edge while something of them is in sight.
  */
 export class Painter {
   private root: HTMLElement | null = null;
@@ -131,7 +141,8 @@ export class Painter {
     this.world.style.transform = `${to(x, y)} scale(${z / this.drawn})`;
     for (const group of this.groups) this.move(group, zoomed);
     const { pad, above } = this.air();
-    const grown = textSize(this.phone) / this.text;
+    const grown = textSize(this.phone, z) / this.text;
+    const small = edgeSize(this.phone) / this.text;
     for (const mark of this.areas) {
       const { el, box, w, h } = mark;
       const left = x + box.x * z + pad;
@@ -139,16 +150,24 @@ export class Painter {
       // a new width is a new layout of the words: not while they still fit
       if (room / grown < mark.room * 0.8) this.widen(mark, room / grown);
       const foot = y + (box.y + box.head) * z - above;
+      const edge = this.top + EDGE.top;
+      const past = Math.min(1, Math.max(0, (edge + h * grown - foot) / SHRINKS));
+      const size = grown + (small - grown) * past;
       const at = {
-        x: stick(left, EDGE.side, left + room - Math.min(w * grown, room)),
-        y: stick(foot, this.top + EDGE.top + h * grown, y + (box.y + box.h) * z - EDGE.bottom),
+        x: stick(left, EDGE.side, left + room - Math.min(w * size, room)),
+        y: stick(foot, edge + h * size, y + (box.y + box.h) * z - EDGE.bottom),
       };
       // hung from its foot: words that wrap into two lines on the way grow upwards
-      el.style.transform = `${to(at.x, at.y)} scale(${grown}) translateY(-100%)`;
+      el.style.transform = `${to(at.x, at.y)} scale(${size}) translateY(-100%)`;
       flag(el, "stuck", at.y > foot + 1);
     }
-    for (const { el, box, h } of this.apps)
-      el.style.transform = `${to(x + box.x * z + Math.max(8, pad), y + (box.y + box.head) * z - h * grown)} scale(${grown})`;
+    for (const { el, box, w, h } of this.apps) {
+      // on its own strip it waits at the side as well, so that the land in sight always has its name
+      const left = x + box.x * z + Math.max(8, pad);
+      const strip = (box.rows[0]?.w ?? box.w) * z;
+      const at = stick(left, EDGE.side, x + box.x * z + strip - w * grown - EDGE.side);
+      el.style.transform = `${to(at, y + (box.y + box.head) * z - h * grown)} scale(${grown})`;
+    }
   }
 
   /** The map lies still: everything is drawn at the size it has now, with the names wrapped for it. */
@@ -197,7 +216,7 @@ export class Painter {
       el.style.setProperty("--lines", near || (page && phone < NAMES_FROM) ? "1" : "2");
       flag(el, "near", near);
     }
-    this.text = textSize(phone);
+    this.text = textSize(phone, z);
     for (const { el } of this.apps) el.style.fontSize = px(this.text + 2);
     for (const mark of this.areas) {
       mark.el.style.fontSize = px(this.text);

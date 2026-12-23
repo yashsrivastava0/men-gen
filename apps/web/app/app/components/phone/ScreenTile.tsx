@@ -2,6 +2,7 @@ import { type CSSProperties, memo, useMemo } from "react";
 import { cn } from "~/lib/cn";
 import { appStyle } from "./Phone";
 import type { PreviewBlock, PreviewModel, PreviewScreen } from "./types";
+import { layOut, type Of, type Piece } from "./webPage";
 
 /**
  * A screen as a small picture: the phone of the stage in miniature (its band, its black edge, the screen)
@@ -321,71 +322,179 @@ function drawBlock(pen: Pen, block: PreviewBlock, x: number, y: number, w: numbe
   }
 }
 
-/** A web page: its menu at the side, the title, figures in a row, then a table beside the details. */
+/** Where the content of a web page begins, how wide it is, and where the window ends. */
+const PAGE = { left: 36, wide: 118.4, foot: 101 } as const;
+
+/** A web page, laid out as in its window (webPage.ts): the menu, the title, figures, a table, facts. */
 function drawPage(screen: PreviewScreen): Ink {
+  const page = layOut(screen);
   const pen = new Pen();
   pen.box("card", 0, 0, 160, 9);
-  for (const [i, c] of (["soft", "soft", "soft"] as const).entries()) pen.dot(c, 5 + i * 4.4, 4.5, 1.3);
+  for (let i = 0; i < 3; i++) pen.dot("soft", 5 + i * 4.4, 4.5, 1.3);
   pen.box("soft", 50, 2.8, 60, 3.4, 1.7);
   pen.box("tint", 0, 9, 30, 95);
   pen.line("accent", 5, 15, 13, 3);
-  const tabs = screen.blocks.find((b) => b.kind === "tabs");
-  const active = tabs?.kind === "tabs" ? tabs.active : 0;
   for (let i = 0; i < 6; i++) {
-    if (i === active) pen.box("card", 3, 23.4 + i * 8, 24, 6.4, 2);
-    pen.line(i === active ? "strong" : "soft", 6, 25.6 + i * 8, 12 + ((i * 5) % 8), 2);
+    const active = i === (page.menu?.active ?? 0);
+    if (active) pen.box("card", 3, 23.4 + i * 8, 24, 6.4, 2);
+    pen.line(active ? "strong" : "soft", 6, 25.6 + i * 8, 12 + ((i * 5) % 8), 2);
   }
-  const bar = screen.blocks.find((b) => b.kind === "appbar");
-  const name = bar?.kind === "appbar" ? bar.title : screen.name;
-  pen.write(name, 36, 20, 7, 95);
-  pen.box("accent", 134, 13.4, 20, 7.6, 2.4);
+  pen.write(page.title, PAGE.left, 20, 7, page.action ? 95 : PAGE.wide);
+  if (page.action) pen.box("accent", 134, 13.4, 20, 7.6, 2.4);
   let y = 27;
-  const stats = screen.blocks.find((b) => b.kind === "stat" || b.kind === "progress");
-  if (stats) {
-    for (let i = 0; i < 4; i++) {
-      pen.box("card", 36 + i * 30.2, y, 27.4, 13, 2.4);
-      pen.line("soft", 39 + i * 30.2, y + 3, 11, 1.7);
-      pen.line("strong", 39 + i * 30.2, y + 7, 8, 3);
-    }
-    y += 16.4;
+  const figures = Math.min(4, page.figures.length);
+  for (let i = 0; i < figures; i++) {
+    const each = (PAGE.wide + 3) / figures;
+    const x = PAGE.left + i * each;
+    pen.box("card", x, y, each - 3, 13, 2.4);
+    pen.line("soft", x + 3, y + 3, 11, 1.7);
+    pen.line("strong", x + 3, y + 7, 8, 3);
   }
-  const picture = screen.blocks.find((b) => ["map", "chart", "calendar", "chat"].includes(b.kind));
-  const main = 74;
-  pen.box("card", 36, y, main, 100 - y, 2.4);
-  if (picture?.kind === "chart") {
-    const step = (main - 8) / picture.values.length;
-    picture.values.forEach((v, i) => {
-      const h = Math.max(2, Math.min(1, v) * (86 - y));
-      pen.box(
-        i === picture.values.length - 1 ? "accent" : "tint",
-        40 + step * i + step * 0.14,
-        96 - h,
-        step * 0.72,
-        h,
-        1.2,
-      );
-    });
-  } else if (picture?.kind === "map") {
-    pen.box("tint", 38, y + 2, main - 4, 96 - y, 1.6);
-    pen.box("card", 38, y + 18, main - 4, 2.4);
-    pen.box("card", 62, y + 2, 2.4, 96 - y);
-    pen.box("card", 92, y + 2, 2.4, 96 - y);
-    pen.dot("accent", 72, y + 26, 3);
-    pen.dot("strong", 50, y + 14, 2);
-    pen.dot("strong", 98, y + 34, 2);
-  } else {
-    for (let row = 0; y + 4 + row * 7 < 97; row++) {
-      const at = y + 4 + row * 7;
-      pen.line(row === 0 ? "soft" : "strong", 40, at, 16 + ((row * 7) % 12), 1.9);
-      pen.line("soft", 70, at, 12, 1.9);
-      if (row > 0) pen.box("tint", 94, at - 1.1, 11, 4, 2);
-    }
-  }
-  pen.box("card", 113, y, 41.4, 100 - y, 2.4);
-  for (let row = 0; y + 4 + row * 6.4 < 88; row++) {
-    pen.line("soft", 117, y + 4 + row * 6.4, 12, 1.8);
-    pen.line("strong", 137, y + 4 + row * 6.4, 13 - ((row * 3) % 6), 1.8);
-  }
-  pen.box("accent", 117, 90.6, 33.4, 6.4, 2);
+  if (figures > 0) y += 16.4;
+  const beside = page.side.length > 0;
+  drawColumn(pen, page.main, PAGE.left, y, beside ? 75 : PAGE.wide);
+  if (beside) drawColumn(pen, page.side, 114.4, y, 40);
   return { d: pen.d, title: pen.title };
+}
+
+function drawColumn(pen: Pen, pieces: readonly Piece[], x: number, top: number, w: number) {
+  let y = top;
+  for (const { title, blocks } of pieces) {
+    if (title !== undefined) {
+      pen.word("strong", title, x, y + 0.6, w * 0.5, 2.2);
+      y += 5.4;
+    }
+    if (y > PAGE.foot - 6) return;
+    y = drawPiece(pen, blocks, x, y, w) + 3;
+  }
+}
+
+/** Lines under each other on one card, as many as there is room for; gives the y of its lower edge. */
+function drawLines(
+  pen: Pen,
+  many: number,
+  x: number,
+  y: number,
+  w: number,
+  line: (at: number, i: number) => void,
+) {
+  const shown = Math.min(many, Math.floor((PAGE.foot - y - 1) / 7));
+  pen.box("card", x, y, w, shown * 7 + 1, 2.4);
+  for (let i = 0; i < shown; i++) line(y + 3.2 + i * 7, i);
+  return y + shown * 7 + 1;
+}
+
+/** Neighbours of one kind, `w` wide at (x, y); gives the y of their lower edge. */
+function drawPiece(pen: Pen, blocks: readonly PreviewBlock[], x: number, y: number, w: number): number {
+  const first = blocks[0];
+  const room = PAGE.foot - y;
+  switch (first?.kind) {
+    case "item":
+      return drawLines(pen, blocks.length, x, y, w, (at, i) => {
+        const b = blocks[i] as Of<"item">;
+        // a sketch has no words here: lines of different lengths, so it does not look like a barcode
+        if (b.title) pen.word("strong", b.title, x + 4, at, w * 0.34, 1.9);
+        else pen.line("strong", x + 4, at, 14 + ((i * 7) % 12), 1.9);
+        pen.line("soft", x + w * 0.46, at, 10 + ((i * 5) % 7), 1.9);
+        if (b.badge !== undefined) pen.box("tint", x + w - 15, at - 1.1, 11, 4, 2);
+        else if (b.price !== undefined) pen.line("strong", x + w - 13, at, 9, 1.9);
+      });
+    case "row":
+      return drawLines(pen, blocks.length, x, y, w, (at, i) => {
+        const b = blocks[i] as Of<"row">;
+        pen.word(b.strong ? "strong" : "soft", b.label, x + 4, at, w * 0.42, 1.8);
+        pen.line("strong", x + w - 16 + ((i * 3) % 6), at, 12 - ((i * 3) % 6), 1.8);
+      });
+    case "toggle":
+      return drawLines(pen, blocks.length, x, y, w, (at, i) => {
+        const b = blocks[i] as Of<"toggle">;
+        pen.word("strong", b.label, x + 4, at, w * 0.5, 1.8);
+        pen.box(b.on ? "accent" : "soft", x + w - 11, at - 1, 7, 3.8, 1.9);
+      });
+    case "field": {
+      const each = (w - 3) / 2;
+      blocks.forEach((b, i) => {
+        const at = y + Math.floor(i / 2) * 13;
+        if (b.kind !== "field" || at + 11 > PAGE.foot) return;
+        const left = x + (i % 2) * (each + 3);
+        pen.word("soft", b.label, left + 0.5, at, each * 0.6, 1.7);
+        pen.box("card", left, at + 3.4, b.icon ? w : each, 7.4, 2);
+        if (b.value) pen.word("strong", b.value, left + 3, at + 6.2, each * 0.6, 1.8);
+      });
+      return y + Math.ceil(blocks.length / 2) * 13 - 2;
+    }
+    case "hero":
+      pen.box("accent", x, y, w, 15, 2.4);
+      pen.word("over", first.title, x + 4, y + 4, w * 0.5, 2.6);
+      pen.line("over", x + 4, y + 9.4, w * 0.36, 1.7);
+      return y + 15;
+    case "chart": {
+      const h = Math.min(34, room);
+      const step = (w - 8) / first.values.length;
+      pen.box("card", x, y, w, h, 2.4);
+      first.values.forEach((v, i) => {
+        const high = Math.max(2, Math.min(1, v) * (h - 8));
+        const colour = i === first.values.length - 1 ? "accent" : "tint";
+        pen.box(colour, x + 4 + step * (i + 0.14), y + h - 3 - high, step * 0.72, high, 1.2);
+      });
+      return y + h;
+    }
+    case "map": {
+      const h = Math.min(44, room);
+      pen.box("tint", x, y, w, h, 2.4);
+      for (const part of [0.34, 0.72]) {
+        pen.box("card", x, y + h * part, w, 2.2);
+        pen.box("card", x + w * part, y, 2.2, h);
+      }
+      pen.dot("accent", x + w * 0.5, y + h * 0.5, 3);
+      pen.dot("strong", x + w * 0.2, y + h * 0.24, 2);
+      pen.dot("strong", x + w * 0.84, y + h * 0.66, 2);
+      return y + h;
+    }
+    case "chips":
+      first.items.forEach((_, i) => {
+        pen.box(i === (first.active ?? 0) ? "strong" : "card", x + i * 14, y, 12, 4.8, 2.4);
+      });
+      return y + 4.8;
+    case "progress":
+      pen.box("card", x, y, w, 11, 2.4);
+      pen.word("strong", first.label, x + 4, y + 2.8, w * 0.5, 1.9);
+      pen.line("soft", x + 4, y + 7, w - 8, 1.7);
+      pen.line("accent", x + 4, y + 7, (w - 8) * Math.max(0.05, Math.min(1, first.value)), 1.7);
+      return y + 11;
+    case "notice":
+      pen.box("tint", x, y, w, 8, 2.4);
+      pen.word("strong", first.text, x + 4, y + 3, w - 8, 1.8);
+      return y + 8;
+    case "button":
+      pen.box("card", x, y, w, 7.6, 2.4);
+      pen.word("strong", first.label, x + w * 0.3, y + 2.9, w * 0.4, 1.8);
+      return y + 7.6;
+    case "calendar": {
+      const h = Math.min(46, room);
+      pen.box("card", x, y, w * 0.7, h, 2.4);
+      for (let i = 1; i < 32; i++) {
+        const on = i === first.active;
+        const cx = x + (w * 0.7 * (((i + 1) % 7) + 0.7)) / 7.4;
+        const cy = y + 6 + 8.4 * Math.floor((i + 1) / 7);
+        if (cy < y + h - 3)
+          pen.dot(on ? "accent" : first.marked?.includes(i) ? "strong" : "soft", cx, cy, on ? 2.8 : 1.3);
+      }
+      return y + h;
+    }
+    case "chat": {
+      let at = y;
+      for (const { from } of first.lines) {
+        if (at + 8 > PAGE.foot) break;
+        const [mine, width] = [from === "me", w * (from === "me" ? 0.4 : 0.52)];
+        const left = mine ? x + w - width : x;
+        pen.box(mine ? "accent" : "card", left, at, width, 8, 2.8);
+        pen.line(mine ? "over" : "soft", left + 4, at + 3.2, width * 0.6, 1.7);
+        at += 10.4;
+      }
+      return at;
+    }
+    default:
+      return y;
+  }
 }

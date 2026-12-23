@@ -28,7 +28,7 @@ export function Before({ doc }: { doc: PlanDoc }) {
   return (
     <section aria-labelledby="before">
       <h2 id="before" className="t-lead">
-        What you approve
+        {approvals.plan ? "What you approved" : "What you approve"}
       </h2>
       <p className="t-body mt-1 text-ink-soft">{doc.summary}</p>
       <div className="row-card mt-3.5 divide-y divide-line overflow-hidden">

@@ -585,10 +585,9 @@ export const freightOutline = (): PlanOutline => outlineOf(false);
 
 export function freightReleases() {
   const outline = outlineOf(false);
-  const appName = new Map(outline.apps.map((a) => [a.id, a.name]));
   const area = (id: string) => {
     const a = outline.areas.find((x) => x.id === id);
-    return { id: `f.${id}`, name: a ? `${a.name} (${appName.get(a.appId)})` : id };
+    return { id: `f.${id}`, name: a?.name ?? id };
   };
   const waits = [
     ["f.refer-a-driver", "Refer a driver", "Nobody asked for it in the interview."],
@@ -596,16 +595,8 @@ export function freightReleases() {
     ["f.customs-files", "Customs files", "You said that loads across the border come next year."],
     ["f.fuel-tax-by-state", "Fuel tax by state", "Your bookkeeper does it today, four times a year."],
     ["f.partner-accounts", "Partner accounts", "It depends on which bookkeeping system you choose."],
-    [
-      "f.ship.dock",
-      "Dock (Shipper app)",
-      "It only helps when the warehouses use it too, and two of five would.",
-    ],
-    [
-      "f.money.disputes",
-      "Disputes (Finance desk)",
-      "Fewer than ten a month: the message thread is enough at first.",
-    ],
+    ["f.ship.dock", "Dock", "It only helps when the warehouses use it too, and two of five would."],
+    ["f.money.disputes", "Disputes", "Fewer than ten a month: the message thread is enough at first."],
   ] as const;
   const later = waits.map(([id, name, why]) => ({
     id: id as string,
