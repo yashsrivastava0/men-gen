@@ -195,6 +195,9 @@ describe("what may be asked", () => {
     "/agents/spec/runs/run_1/views/needs",
     "/agents/spec/runs/run_1/views/g15/more",
     "/agents/spec/runs/run_1/views/journey/a/b",
+    // a run of the other agent
+    "/agents/spec/runs/rrn_1",
+    "/agents/research/runs/run_1/result",
     // Research tells its token here
     "/agents/research/session",
     "/agents/research/api/session",
@@ -555,7 +558,8 @@ describe("starting a run from an approved Brief", () => {
       if (url.endsWith("/export")) return json(res, 200, document);
       if (url === "/api/health") return json(res, 200, { mode });
       if (url === "/api/inputs/upload") return json(res, 201, { id: "input-1" });
-      if (method === "POST" && url.endsWith("/runs")) return json(res, 202, { run_id: "run_01XYZ" });
+      if (method === "POST" && url === "/api/runs") return json(res, 202, { run_id: "run_01XYZ" });
+      if (method === "POST" && url === "/v1/research/runs") return json(res, 201, { run_id: "rrn_01XYZ" });
       json(res, 404, {});
     };
   });
@@ -571,7 +575,8 @@ describe("starting a run from an approved Brief", () => {
   });
 
   it("carries it to Research byte for byte", async () => {
-    expect((await post("/agents/research/runs", approval)).status).toBe(200);
+    const got = await post("/agents/research/runs", approval);
+    expect([got.status, got.data]).toEqual([200, { run_id: "rrn_01XYZ" }]);
     expect(sent("/v1/research/runs")).toBe(`{"brief_export":${document}}`);
     expect(sent("/v1/research/runs")).toContain(written);
   });
@@ -612,7 +617,7 @@ describe("starting a run from an approved Brief", () => {
   });
 
   describe("with the research the person has read", () => {
-    const paired = { ...approval, research: "run_01RES" };
+    const paired = { ...approval, research: "rrn_01RES" };
     let result: { status: number; body: unknown };
     let specKnows: boolean;
     beforeEach(() => {
@@ -620,7 +625,7 @@ describe("starting a run from an approved Brief", () => {
       specKnows = true;
       const usual = agent;
       agent = (req, res) => {
-        if (req.url === "/v1/research/runs/run_01RES/result") return json(res, result.status, result.body);
+        if (req.url === "/v1/research/runs/rrn_01RES/result") return json(res, result.status, result.body);
         if (req.url === "/api/runs" && !specKnows && JSON.parse(req.body.toString()).research_id)
           return json(res, 404, { error: { code: "not_found", message: "There is no usable Research run" } });
         usual(req, res);
@@ -632,7 +637,7 @@ describe("starting a run from an approved Brief", () => {
       result.body = { status, brief_hash: HASH };
       const got = await post("/agents/spec/runs", paired);
       expect([got.status, got.data]).toEqual([200, { run_id: "run_01XYZ", research: true }]);
-      expect(orders()).toEqual([{ compass_id: "input-1", offline: true, research_id: "run_01RES" }]);
+      expect(orders()).toEqual([{ compass_id: "input-1", offline: true, research_id: "rrn_01RES" }]);
       // Research wants to know who asks: it only answers about runs of that person
       expect(seen.find((s) => s.url.endsWith("/result"))?.headers["x-user-id"]).toBe("visitor");
     });
@@ -665,7 +670,7 @@ describe("starting a run from an approved Brief", () => {
       const got = await post("/agents/spec/runs", paired);
       expect([got.status, got.data]).toEqual([200, { run_id: "run_01XYZ", research: false }]);
       expect(orders()).toEqual([
-        { compass_id: "input-1", offline: true, research_id: "run_01RES" },
+        { compass_id: "input-1", offline: true, research_id: "rrn_01RES" },
         { compass_id: "input-1", offline: true },
       ]);
     });

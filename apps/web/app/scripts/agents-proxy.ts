@@ -43,7 +43,8 @@ interface Rule {
 }
 
 const S = "(ses_[0-9A-Za-z]{1,40})";
-const R = "(run_[0-9A-Za-z]{1,40})";
+/** Each agent has its own names for its runs. */
+const RUN_OF = { spec: "(run_[0-9A-Za-z]{1,40})", research: "(rrn_[0-9A-Za-z]{1,40})" };
 const NUMBER = /^\d{1,9}$/;
 const HASH = /^[0-9a-f]{64}$/;
 const isHash = (x: unknown): x is string => typeof x === "string" && HASH.test(x);
@@ -59,14 +60,14 @@ const compass = (method: Rule["method"], path: string, rest: Partial<Rule> = {})
 });
 const spec = (method: Rule["method"], path: string, rest: Partial<Rule> = {}): Rule => ({
   method,
-  path: at(`/spec/runs/${R}${path}`),
+  path: at(`/spec/runs/${RUN_OF.spec}${path}`),
   agent: "spec",
   to: ([id, part]) => `/api/runs/${id}${path.replace(/\(.*\)/, part ?? "")}`,
   ...rest,
 });
 const research = (method: Rule["method"], path: string, rest: Partial<Rule> = {}): Rule => ({
   method,
-  path: at(`/research/runs/${R}${path}`),
+  path: at(`/research/runs/${RUN_OF.research}${path}`),
   agent: "research",
   to: ([id]) => `/v1/research/runs/${id}${path}`,
   ...rest,
@@ -136,12 +137,12 @@ const RULES: Rule[] = [
 // ---- answers of our own -----------------------------------------------------------------------------
 
 class Refusal extends Error {
-  constructor(
-    readonly status: number,
-    readonly code: string,
-    message: string,
-  ) {
+  readonly status: number;
+  readonly code: string;
+  constructor(status: number, code: string, message: string) {
     super(message);
+    this.status = status;
+    this.code = code;
   }
 }
 const notFound = () => new Refusal(404, "not_found", "There is nothing at this address.");
@@ -391,8 +392,8 @@ async function status(ports: AgentPorts) {
 }
 
 const SESSION = at(S);
-const RUN = at(R);
-const isRun = (x: unknown): x is string => typeof x === "string" && RUN.test(x);
+const RUNS = { spec: at(RUN_OF.spec), research: at(RUN_OF.research) };
+const isRun = (of: keyof typeof RUNS, x: unknown): x is string => typeof x === "string" && RUNS[of].test(x);
 
 /** Research that ended with something to read, also when it did not find everything or was cut short. */
 const FINISHED = new Set(["complete", "partial", "skipped"]);
@@ -418,7 +419,7 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
   if (typeof session !== "string" || !SESSION.test(session)) throw notFound();
   if (!isVersion(version) || !isHash(hash))
     throw badRequest("Name the version and the hash that were approved.");
-  if (about !== undefined && (agent !== "spec" || !isRun(about)))
+  if (about !== undefined && (agent !== "spec" || !isRun("research", about)))
     throw badRequest("This cannot be started from research.");
 
   const found = await askAgent(
@@ -474,7 +475,7 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
   }
   if (started.status >= 300) return { status: started.status, body: refusalOf(started.data) };
   const run = started.data?.run_id;
-  if (!isRun(run)) throw new Refusal(502, "agent_down", "No run was started.");
+  if (!isRun(agent, run)) throw new Refusal(502, "agent_down", "No run was started.");
   return { status: 200, body: { run_id: run, ...(agent === "spec" ? { research: used } : {}) } };
 }
 
