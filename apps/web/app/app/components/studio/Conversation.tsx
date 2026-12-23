@@ -260,7 +260,8 @@ const Entry = memo(function Entry({
     case "handover":
       return <HandoverCard handover={e.handover} />;
     case "approved":
-      return old ? (
+      // the stamp stands on what was approved; how the app looks has no paper, so there it stands here
+      return old || e.approval.gate !== "look" ? (
         <p className="t-small text-ink-soft">
           You approved {GATE_NAME[e.approval.gate]}, version {e.approval.version}, {whenText(e.approval.at)}
         </p>
