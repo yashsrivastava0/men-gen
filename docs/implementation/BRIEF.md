@@ -474,9 +474,9 @@ These are estimates; Luna is cheap, so calibrate from L0 and shrink or grow the 
 
 ### 10.2 Parallel work protocol
 
-- Each subagent works in its own git worktree and branch (`git worktree add ../wt-<name> -b feat/<name>`), owns specific directories, and **must not edit files it does not own**. Shared files (root `pyproject.toml`, root `CLAUDE.md`, `docs/README.md`, `justfile`, `.importlinter`, `contracts`) are edited by the lead only; others request changes through the lead.
+- Each subagent works in the lead's checkout, on the branch that is checked out (no branch or worktree of its own; D-257), owns specific directories, and **must not edit files it does not own**. Shared files (root `pyproject.toml`, root `CLAUDE.md`, `docs/README.md`, `justfile`, `.importlinter`, `contracts`) are edited by the lead only; others request changes through the lead.
 - Subagents do not inherit your context. Give each a self-contained prompt: mission, the relevant spec sections, the contracts they must honor, owned paths, the tests that define "done", the rule "mock or replay only, never live", the commit protocol, and a structured report format (what changed, tests run and results, open issues, decisions made).
-- Merge in dependency order; the lead runs `just ci` after every merge, resolves conflicts, and updates `PROGRESS.md`.
+- The lead runs `just ci` after each agent's work lands on the branch, resolves overlaps, and updates `PROGRESS.md`.
 - If a contract needs to change after the freeze: ADR, version bump, update every consumer in one change.
 
 ### 10.3 Subagent roster (write each as `.claude/agents/<name>.md`)

@@ -404,3 +404,9 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [ ] Phase 3, around it: homepage below the first screen and example pages, projects, settings and every situation, the connection to Compass, Spec and Research (begun: `8cf197c`, not in use yet). Paused on 2026-12-23 and handed over to the MacBook; task sheets in `docs/frontend/handoff-2026-12-23/TASKS-PHASE-3.md`
 - [ ] Phase 4, review by three reviewers (design; keyboard, screen reader and phone; speed), then fixes
 - [ ] Phase 5, finish: all tests, pictures of every screen, documents, report
+
+## Two branches only, no branch per task (owner request 2026-12-23; D-256, D-257; safe point `pre/combine-all-20261223-1441`)
+
+- [x] Merged into `feat/combined-work` with `--no-ff`: `origin/feat/frontend-engine-inputs` (5f6dcea), `origin/feat/web-studio` (3d0d75a), `origin/main` 17d42bf (dc9d1e6); every other branch had no commit outside it
+- [x] Branch rule: work on the checked-out branch, a new branch only for a complete overhaul with the owner's yes, no branch or worktree per subagent (`CLAUDE.md`, `AGENTS.md`, `GLOBAL_RULES.md`, `AGENT_PROTOCOL.md`, `BRIEF.md`)
+- [ ] Checks on the combined tree, then delete the other branches and worktrees (local and GitHub) after the ancestry check

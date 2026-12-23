@@ -68,10 +68,12 @@ Commit policy, tags, branch and merge rules, and the `agents/` and `apps/web/` r
 
 A git safety net for traceability and an easy revert, nothing more. It says nothing about how you plan, reason, use tools or subagents; work the way you work.
 
+**Branches (owner's order, 2026-12-23, D-257): work on the branch that is checked out, and never create a branch on your own.** The repository has two branches, `main` and the working branch named in `docs/implementation/CURRENT_STATE.md` (today `feat/combined-work`). Small, medium and major tasks are committed on the current branch. A new branch is made only for a complete overhaul, and only after the owner's yes.
+
 | Task size | Before you start | While you work and when done |
 | --- | --- | --- |
-| **Small**: a typo, a one-file fix, a doc edit, a config tweak | nothing extra | commit when done, with a proper message |
-| **Medium or major**: several files or more than one package, a behavior change, a call spec, schema, data files, migration or dependency, or more than one sitting | **commit first.** `git status`; commit anything already uncommitted as `chore(wip): checkpoint existing changes before <task>` (never mixed with the new work); tag that commit `pre/<task>-<yyyymmdd-hhmm>` | commit in logical steps, each `type(scope): summary` with a body (what, why, tests run); tick `docs/implementation/PROGRESS.md`; push the branch and tags with plain `git push` |
+| **Small**: a typo, a one-file fix, a doc edit, a config tweak | nothing extra | commit when done on the current branch, with a proper message |
+| **Medium or major**: several files or more than one package, a behavior change, a call spec, schema, data files, migration or dependency, or more than one sitting | **commit first.** `git status`; commit anything already uncommitted as `chore(wip): checkpoint existing changes before <task>` (never mixed with the new work); tag that commit `pre/<task>-<yyyymmdd-hhmm>`. No new branch | commit in logical steps on the current branch, each `type(scope): summary` with a body (what, why, tests run); tick `docs/implementation/PROGRESS.md`; push the current branch and tags with plain `git push` |
 | **Complete overhaul**: replacing or rewriting a subsystem, a large move or rename, a change that makes current work obsolete | everything in the row above, **then stop**: write the plan (what is replaced, why, how to go back) and get the owner's yes. Only then create a new branch `feat/<area>-<overhaul>` from the checkpoint tag | never on `main` or on another agent's branch; merge to `main` only with the owner's yes |
 
 When unsure between two sizes, take the larger: a checkpoint costs seconds. A subagent that finds its task is an overhaul stops and reports; the lead asks the owner. Undo with `git revert <hash>` (one commit), `git revert -m 1 <merge-hash>` (a merged task) or `git switch -c recover/<name> <tag>` (back to a checkpoint, history kept). Never force-push, `reset --hard`, or delete or move tags and branches without the owner's yes. Full wording: `docs/implementation/GLOBAL_RULES.md` section A.
@@ -90,29 +92,11 @@ At the start of every session or after compaction, read in this order: `docs/imp
 
 ## Subagent / worktree protocol
 
-- Rules every subagent follows: `docs/implementation/AGENT_PROTOCOL.md`. Each subagent works in its own git worktree and branch (`git worktree add ../wt-<name> -b feat/<name>`), owns specific directories and edits **nothing else**. Shared files (root `pyproject.toml`, root `CLAUDE.md`, `docs/README.md`, `justfile`, `.importlinter`, `mde_contracts`) belong to the lead.
+- Rules every subagent follows: `docs/implementation/AGENT_PROTOCOL.md`. Each subagent works in the same checkout and on the same branch as the lead (no branch or worktree of its own), owns specific directories and edits **nothing else**. A throwaway check may use a detached worktree (`git worktree add --detach ../tmp-<name> HEAD`, no branch), removed as soon as its result is read. Shared files (root `pyproject.toml`, root `CLAUDE.md`, `docs/README.md`, `justfile`, `.importlinter`, `mde_contracts`) belong to the lead.
 - Subagents run **mock or replay only**, never live. Only the lead or `live-runner` runs live batches, one at a time.
-- Commit small, often, on your branch, message `<area>: <what>`; never commit `uv.lock` from a worktree (`git add -A ':!uv.lock'`); keep `just ci-fast` green for your package; the lead merges in dependency order and runs `just ci`. Before removing a worktree check `git status` is clean and the branch is merged (D-063); before committing a merge run `git grep '^<<<<<<<'` (D-067).
+- Commit small, often, on the current branch, only the paths you own (`git add <your paths>`), message `<area>: <what>`; keep `just ci-fast` green for your package; the lead runs `just ci`. Before committing a merge run `git grep '^<<<<<<<'` (D-067).
 - Report format: what changed / tests run + results / open issues / decisions made.
 - Roster and standing missions: `.claude/agents/*.md`. Procedures: `.claude/skills/*/SKILL.md` (`add-llm-call`, `add-question-card`, `add-domain-pack`, `run-live-eval`, `write-adr`). Path rules: `.claude/rules/*.md`.
-
-## Parallel agent sessions (owner's order, 2026-12-23)
-
-Three sessions fix the context findings at the same time, on two computers. Each one has its own agent, branch and folder, so they cannot collide. If your branch is in this table, these rules come before any other rule about where to write status:
-
-| Session | Branch | May edit, and nothing else |
-| --- | --- | --- |
-| Compass | `feat/compass-context` | `agents/compass/`, `apps/web/console/agents/compass/`, `docs/packages/compass.md`, `docs/runbooks/compass.md`, `docs/status/context-fixes/compass.md` |
-| Research | `feat/research-context` | `agents/research/`, `apps/research-console/`, `apps/web/console/agents/research/`, `docs/packages/research-agent.md`, `docs/runbooks/research-agent.md`, `docs/status/context-fixes/research.md` |
-| Spec, with Verify | `feat/spec-context` | `agents/spec/`, `agents/verify/`, `packages/spec-core/`, `packages/compass-intake/`, `apps/spec-bench/`, `evals/spec/`, `docs/packages/{spec-agent,verify-agent,spec-core,compass-intake}.md`, `docs/runbooks/spec-agent.md`, `docs/status/context-fixes/spec.md` |
-
-1. All three branches start at the tag `pre/context-fixes-20261223-0150`. Work in your own folder: `git worktree add ../wt-<agent>-context <branch>`, then `uv sync --all-packages`.
-2. **Never commit to, merge into or push `main`**, and never switch the branch of the main folder. Do not merge or edit another session's branch. Push only your own branch and tags.
-3. Every file outside your row is read-only, also `docs/README.md`, `CURRENT_STATE.md`, `PROGRESS.md`, `DECISIONS.md` and the audit's `findings.md`. Need a change there? Write it under "Requests" on your status page and work without it.
-4. Write results, decisions (`CMP-D1`, `RES-D1`, `SPC-D1`) and test runs on your own status page. They move to the shared pages when the branch is merged.
-5. The owner says when to merge: one branch at a time, Compass, then Research, then Spec, with `git merge --no-ff` and the tests after each.
-
-This section goes away when the three branches are merged.
 
 ## Windows notes (and the Mac)
 

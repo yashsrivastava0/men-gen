@@ -1,6 +1,6 @@
 # Context fixes: one status page per agent
 
-From 2026-12-23 three sessions fix the findings of the [context audit](../context-audit-2026-12-22/README.md) at the same time, each on its own branch. The rule and the folders each may edit are in `CLAUDE.md`, section "Parallel agent sessions".
+From 2026-12-23 three sessions fix the findings of the [context audit](../context-audit-2026-12-22/README.md) at the same time, each on its own branch. The rule and the folders each may edit were in `CLAUDE.md`, section "Parallel agent sessions"; the section was removed on 2026-12-23 when every branch was combined into `feat/combined-work` (D-256).
 
 | Agent | Branch | Prompt | Status page |
 | --- | --- | --- | --- |
