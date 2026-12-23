@@ -85,8 +85,8 @@ CARD = {
     ],
     "on": "2026-11-10",
     "note": (
-        "A saved run of our agents, shortened and tidied: repeated questions are left out, and the order of "
-        "the web searches is ours."
+        "The questions, the Brief and the research are a saved run of our agents, shortened and tidied. The "
+        "plan is from a test of our planner, with stand-in answers instead of a live model."
     ),
     "screens": ["timetable", "class", "packs", "schedule"],
     "heroScreen": "timetable",

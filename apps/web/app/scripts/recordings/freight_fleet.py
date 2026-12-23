@@ -95,8 +95,9 @@ CARD = {
     ],
     "on": "2026-11-10",
     "note": (
-        "A saved run of our agents, shortened and tidied: repeated questions are left out, one question is "
-        "translated, and the plan is shortened and put in plainer words."
+        "The questions and the research are a saved run of our agents, shortened and tidied. The Brief's "
+        "screen list and the plan are from a test of our planner, with stand-in answers instead of a live "
+        "model."
     ),
     "screens": ["status", "trips", "proof", "costs"],
     "heroScreen": "status",

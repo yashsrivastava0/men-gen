@@ -58,7 +58,10 @@ export async function loadRecording(slug: string): Promise<Recording> {
 }
 
 /** The text of an example's plan files, by path, where the saved run has them. */
-const FILES: Record<string, () => Promise<{ default: Record<string, string> }>> = {};
+const FILES: Record<string, () => Promise<{ default: Record<string, string> }>> = {
+  "yoga-studio": () => import("./yoga-studio/files.json"),
+  "freight-fleet": () => import("./freight-fleet/files.json"),
+};
 
 /** One file of an example's plan, or null when the example only has its name. */
 export async function loadPlanFile(slug: string, path: string): Promise<string | null> {
