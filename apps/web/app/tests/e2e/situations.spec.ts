@@ -107,6 +107,7 @@ test.describe("a browser that does not save", () => {
     // the site goes on: an answer can be picked, another page opened, and the text is still there
     await page.locator("fieldset button[aria-pressed]").first().click();
     await note.getByRole("link", { name: "Go to your projects" }).click();
+    await expect(page).toHaveURL(/\/app(\?|$)/);
     await expect(page.getByText("Your last changes are not saved")).toBeVisible();
     await page.goBack();
     await expect(typing(page)).toHaveValue("Saved before, and more");

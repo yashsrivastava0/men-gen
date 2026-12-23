@@ -56,7 +56,7 @@ export function NarrowDock({
       <div className="flex min-h-0 flex-col">
         {trigger}
         <Fold open={open}>
-          <div className="scrollbar-soft max-h-[46dvh] overflow-y-auto overscroll-contain px-5 pb-3">
+          <div className="scrollbar-soft max-h-[46dvh] [@media(max-height:499.98px)]:max-h-none overflow-y-auto overscroll-contain px-5 pb-3">
             {list}
           </div>
         </Fold>

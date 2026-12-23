@@ -92,6 +92,39 @@ test("every step has an address; Back works; a step not reached yet opens where 
   await expect(page).toHaveURL(/\/questions(\?|$)/);
 });
 
+// a laptop's window at 200 and at 400 per cent
+for (const [width, height] of [
+  [764, 366],
+  [320, 256],
+] as const) {
+  test(`enlarged to ${width}x${height} the page scrolls to everything`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const [place, action] of [
+      ["brief", /^Approve the Brief/],
+      ["plan", /^Approve the plan/],
+    ] as const) {
+      await openAt(page, "clinic-appointments", place);
+      const stage = page.locator("main#stage");
+      expect((await stage.boundingBox())?.height).toBeGreaterThan(400);
+      await expect(stage.getByRole("heading").first()).toBeInViewport();
+      const go = page.getByRole("button", { name: action });
+      await go.scrollIntoViewIfNeeded();
+      await expect(go).toBeInViewport({ ratio: 1 });
+      const talk = page.getByRole("button", { name: /^Ask or change anything/ });
+      await talk.scrollIntoViewIfNeeded();
+      await expect(talk).toBeInViewport({ ratio: 1 });
+    }
+  });
+}
+
+test("a small phone is not a low window: the page itself does not scroll", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 640 });
+  await openAt(page, "clinic-appointments", "brief");
+  const tall = await page.evaluate(() => document.documentElement.scrollHeight);
+  expect(tall).toBe(640);
+  await expect(page.getByRole("button", { name: /^Approve the Brief/ })).toBeInViewport({ ratio: 1 });
+});
+
 test("the button that led to a step is gone, so the step's heading has the focus", async ({ page }) => {
   await openAt(page, "clinic-appointments", "brief");
   await page.getByRole("button", { name: /^Approve the Brief/ }).click();

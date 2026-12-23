@@ -24,6 +24,8 @@ export const Scroll = ({
     tabIndex={0}
     className={cn(
       "scrollbar-soft overflow-y-auto overscroll-contain focus-visible:outline-offset-[-3px]",
+      // in a very low window the page scrolls too, and has to go on where this one ends
+      "[@media(max-height:499.98px)]:overscroll-auto",
       className,
     )}
   >

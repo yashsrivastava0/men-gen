@@ -48,6 +48,12 @@ import { PARTS } from "./steps";
 
 const NO_DRAFTS: Record<string, Answer> = {};
 
+/*
+ * A window under 500 px of height is a page at 200 or 400 per cent, or a phone held sideways. Then the frame
+ * is taller than the window and the page scrolls: nothing is pinned, and every part keeps the room it needs.
+ * `--window` is the height that a step may reckon with.
+ */
+
 /**
  * The page of one project, at one step. The frame stays while steps change: the bar, the conversation on
  * the left, the stage on the right, and the one phone that moves between them. `base` is the address
@@ -87,7 +93,7 @@ export function Studio({ step, base }: { step: Step; base: string }) {
         <div
           data-tone=""
           data-studio={step}
-          className="flex h-dvh flex-col overflow-clip"
+          className="flex h-dvh flex-col overflow-clip [@media(max-height:499.98px)]:h-auto [@media(max-height:499.98px)]:min-h-dvh"
           style={{ "--tone": model.accent } as CSSProperties}
         >
           <StudioBar step={step} />
@@ -105,7 +111,7 @@ function WideFrame({ step }: { step: Step }) {
   useFollowEnd(scroller, step);
   const { Side, Dock } = PARTS[step];
   return (
-    <div className="grid min-h-0 flex-1 grid-cols-[clamp(360px,30.6vw,468px)_minmax(0,1fr)]">
+    <div className="grid min-h-0 flex-1 grid-cols-[clamp(360px,30.6vw,468px)_minmax(0,1fr)] [@media(max-height:499.98px)]:h-[584px] [@media(max-height:499.98px)]:flex-none [@media(max-height:499.98px)]:[--window:640px]">
       <section
         aria-label="Conversation"
         className="paper relative z-10 flex min-h-0 flex-col shadow-[1px_0_0_var(--paper-line)]"
@@ -149,10 +155,13 @@ function NarrowFrame({ step }: { step: Step }) {
   const { Side, Dock } = PARTS[step];
   return (
     <>
-      <Stage step={step} className="flex-1" />
+      <Stage
+        step={step}
+        className="flex-1 [@media(max-height:499.98px)]:h-[420px] [@media(max-height:499.98px)]:flex-none [@media(max-height:499.98px)]:[--window:472px]"
+      />
       <section
         aria-label={STEP_LABEL[step]}
-        className="paper relative z-20 flex max-h-[max(76dvh,min(100dvh-52px,430px))] shrink-0 flex-col rounded-t-[24px] shadow-[0_-18px_50px_-24px_rgb(4_36_62/0.5)]"
+        className="paper relative z-20 flex max-h-[max(76dvh,min(100dvh-52px,430px))] [@media(max-height:499.98px)]:max-h-[600px] shrink-0 flex-col rounded-t-[24px] shadow-[0_-18px_50px_-24px_rgb(4_36_62/0.5)]"
       >
         <Since line className="rounded-t-[24px]" />
         <Strip />

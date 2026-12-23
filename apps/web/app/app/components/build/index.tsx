@@ -32,9 +32,9 @@ export function Dock() {
 
 /**
  * The phone's size on the stage. The stage is the window without the bar on top (56 px) and its own edge
- * (16 px above and below); reckoned from the window, so that new lines of code never move it.
+ * (16 px above and below); reckoned from the window (in a very low one from the taller page, Studio.tsx), so that new lines of code never move it.
  */
-const STAGE = "(100dvh - 88px)";
+const STAGE = "(var(--window, 100dvh) - 88px)";
 const size = (height: string) =>
   ({ "--h": height, height: "var(--h)", width: "calc(var(--h) * 0.4639)" }) as CSSProperties;
 const BESIDE = `min(640px, ${STAGE} - 52px)`;
