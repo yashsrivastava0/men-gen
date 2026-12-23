@@ -1,0 +1,28 @@
+import QRCode from "react-native-qrcode-svg";
+import { Button, Card, Notice, Page } from "../../components/ui";
+import { useRead } from "../../lib/api";
+
+export default function TablesAndCodes() {
+  const tables = useRead("/orders/tables");
+  const open = useRead("/orders").filter((order) => !order.settled);
+  const busy = new Set(open.map((order) => order.table_number));
+
+  return (
+    <Page title="Tables and codes" above={`${tables.length} tables, ${busy.size} in use`}>
+      <Notice
+        late
+        words="Check each code when you set the table: a sticker on top is a warning sign."
+      />
+      <Button label="Print all codes" onPress={() => window.print()} />
+      {tables.map(({ number, seats, code }) => (
+        <Card
+          key={number}
+          start={<QRCode value={`${window.location.origin}/t/${code}`} size={88} />}
+          name={`Table ${number}`}
+          note={`${seats} seats`}
+          badge={busy.has(number) ? "In use" : "Free"}
+        />
+      ))}
+    </Page>
+  );
+}

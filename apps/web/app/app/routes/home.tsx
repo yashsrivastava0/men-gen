@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
-import { SignInDialog } from "~/components/auth/SignInDialog";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { PrefetchPageLinks, useNavigate } from "react-router";
 import { Companies } from "~/components/home/Companies";
 import { Examples } from "~/components/home/Examples";
 import { FinalCta } from "~/components/home/FinalCta";
@@ -9,7 +8,7 @@ import { HowItWorks } from "~/components/home/HowItWorks";
 import { scrollToTop, useSmoothHashLinks } from "~/components/home/motion";
 import { SiteFooter } from "~/components/home/SiteFooter";
 import { TopNav } from "~/components/nav/TopNav";
-import { projectsLoaded, startProject } from "~/session/projects";
+import { projectsLoaded, startProject, warmProject } from "~/session/projects";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/home";
 
@@ -21,6 +20,11 @@ export const meta: Route.MetaFunction = () => [
       "Describe your app in plain words. Mobigen asks a few questions, writes a plan, and builds only after you approve it.",
   },
 ];
+
+/** Fetched when the first word is typed: most visitors only look, and it brings the dialogs with it. */
+const SignInDialog = lazy(async () => ({
+  default: (await import("~/components/auth/SignInDialog")).SignInDialog,
+}));
 
 /**
  * "Build my app" makes the project from the typed idea and goes straight to its page, so the phone and
@@ -41,6 +45,7 @@ export default function Home() {
   const setSceneMode = useUi((s) => s.setSceneMode);
   const [value, setValue] = useState("");
   const [composing, setComposing] = useState(false);
+  const [typed, setTyped] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -55,7 +60,17 @@ export default function Home() {
     if (saved) setValue((current) => current || saved);
   }, [ready]);
 
-  useEffect(() => setSceneMode(composing ? "composing" : "hero"), [composing, setSceneMode]);
+  useEffect(() => {
+    setSceneMode(composing ? "composing" : "hero");
+    if (composing) setTyped(true);
+  }, [composing, setSceneMode]);
+
+  // while the idea is typed, the project's page is fetched: "Build my app" then moves at once
+  useEffect(() => {
+    if (!composing || !value.trim()) return;
+    const id = window.setTimeout(() => warmProject(value), 500);
+    return () => window.clearTimeout(id);
+  }, [composing, value]);
 
   const onValueChange = useCallback(
     (v: string) => {
@@ -97,6 +112,7 @@ export default function Home() {
 
   return (
     <>
+      {composing && <PrefetchPageLinks page="/app/p/new/questions" />}
       <TopNav />
       <main>
         <Hero
@@ -113,12 +129,16 @@ export default function Home() {
         <FinalCta onStart={focusPrompt} />
       </main>
       <SiteFooter />
-      <SignInDialog
-        open={signingIn}
-        onOpenChange={setSigningIn}
-        next={NEW_PROJECT}
-        resolveNext={projectFromDraft}
-      />
+      {typed && (
+        <Suspense fallback={null}>
+          <SignInDialog
+            open={signingIn}
+            onOpenChange={setSigningIn}
+            next={NEW_PROJECT}
+            resolveNext={projectFromDraft}
+          />
+        </Suspense>
+      )}
     </>
   );
 }

@@ -104,7 +104,7 @@ function WideFrame({ step }: { step: Step }) {
             </Suspense>
           </Conversation>
         </Scroll>
-        <WorkLine />
+        <NowLine step={step} />
         <Suspense fallback={null}>
           <Dock />
         </Suspense>
@@ -129,7 +129,7 @@ function NarrowFrame({ step }: { step: Step }) {
         aria-label={STEP_LABEL[step]}
         className="paper relative z-20 flex max-h-[76dvh] shrink-0 flex-col rounded-t-[24px] shadow-[0_-18px_50px_-24px_rgb(4_36_62/0.5)]"
       >
-        <WorkLine className="border-t-0" />
+        <NowLine step={step} first />
         <Suspense fallback={null}>
           <Dock />
         </Suspense>
@@ -179,7 +179,6 @@ function Stage({ step, className }: { step: Step; className?: string }) {
         <AnimatePresence initial={false}>
           <StepPane key={step} step={step} />
         </AnimatePresence>
-        <Ahead step={step} />
       </main>
     </PhoneStage>
   );
@@ -228,35 +227,24 @@ function useSketchView(step: Step): PhoneView {
   }, [model, hero, sketch, answered, step]);
 }
 
-/** The project is further than the page: say so, and offer the way. */
-function Ahead({ step }: { step: Step }) {
-  const { to } = usePage();
+/** What is going on, above the dock. When the project is further than this page, that line is the way there. */
+function NowLine({ step, first }: { step: Step; first?: boolean }) {
+  const { to, readOnly } = usePage();
   const reached = useStudio((s) => s.step);
   const line = useStudio(statusLine);
-  const ahead = stepIndex(reached) > stepIndex(step);
+  if (readOnly || stepIndex(reached) <= stepIndex(step))
+    return <WorkLine className={first ? "border-t-0" : undefined} />;
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-4">
-      <AnimatePresence>
-        {ahead && (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0, transition: { delay: 0.5, duration: 0.3, ease: EASE.glide } }}
-            exit={{ opacity: 0, transition: { duration: 0.12 } }}
-          >
-            <Link
-              to={to(reached)}
-              className="paper t-mark pointer-events-auto flex h-10 max-w-[92vw] items-center gap-2 rounded-full px-4 shadow-[var(--paper-lift)] focus-visible:rounded-full"
-            >
-              <span className="h-2 w-2 shrink-0 rounded-full bg-tone" aria-hidden="true" />
-              <span className="truncate">{line}</span>
-              <span className="flex items-center gap-1 text-tone-ink">
-                {STEP_LABEL[reached]} <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </span>
-            </Link>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+    <Link
+      to={to(reached)}
+      className={`t-mark flex min-h-12 shrink-0 items-center gap-2.5 bg-tone-wash px-5 hover:bg-tone-tint ${first ? "rounded-t-[24px]" : "border-t border-line"}`}
+    >
+      <span className="h-2 w-2 shrink-0 rounded-full bg-tone" aria-hidden="true" />
+      <span className="min-w-0 flex-1 truncate">{line}</span>
+      <span className="flex shrink-0 items-center gap-1 text-tone-ink">
+        {STEP_LABEL[reached]} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+      </span>
+    </Link>
   );
 }
 

@@ -1,4 +1,5 @@
 import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { getCookie, setCookie } from "hono/cookie";
 import { HTTPException } from "hono/http-exception";
@@ -35,8 +36,11 @@ app.use("/api/*", (c, next) =>
     if (c.error) throw c.error;
   }),
 );
-
 app.route("/api/menu", menu);
 app.route("/api/orders", orders);
 app.route("/api/bill", bill);
+
+// Everything else is the app itself, the way `npm run build` left it.
+app.use(serveStatic({ root: "dist" }));
+app.get("*", serveStatic({ path: "dist/index.html" }));
 serve(app);

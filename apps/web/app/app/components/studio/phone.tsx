@@ -22,7 +22,7 @@ import {
   ViewTransition,
 } from "react";
 import { createStore, type StoreApi, useStore } from "zustand";
-import { Phone } from "~/components/phone/Phone";
+import { Phone, type TapAt } from "~/components/phone/Phone";
 import type { PreviewModel } from "~/components/phone/types";
 import { cn } from "~/lib/cn";
 import { useStill } from "~/lib/media";
@@ -58,8 +58,8 @@ export interface PhoneView {
   turned?: boolean;
   /** Leans a little towards the pointer. */
   tilt?: boolean;
-  /** The person can tap in it. */
-  live?: boolean;
+  /** The person can use it: what a tap on each part does. */
+  tapAt?: TapAt;
 }
 
 interface Place {
@@ -342,7 +342,7 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
   const rotateY = useTransform([lean.ry, turn] as MotionValue<number>[], ([a = 0, b = 0]: number[]) => a + b);
   const glint = useTransform(lean.ry, (v) => v * 1.8);
 
-  const { model, screenId, reveal, touched, touchKey, label, screen, over, back, turned, live } = view;
+  const { model, screenId, reveal, touched, touchKey, label, screen, over, back, turned, tapAt } = view;
   return (
     <ViewTransition name="app-phone" share={slot || !opened.current ? "phone-glide" : "none"} default="none">
       <motion.div
@@ -350,7 +350,7 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
         data-phone=""
         className={cn(
           "pointer-events-none absolute top-0 left-0 z-20 [perspective:1500px]",
-          live && "[&_[data-face]]:pointer-events-auto",
+          tapAt && "[&_[data-face]]:pointer-events-auto",
         )}
         style={{ x, y, scale: s, opacity: o, originX: 0, originY: 0, width: BASE, height: BASE * RATIO }}
       >
@@ -371,12 +371,13 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
               touched={touched}
               touchKey={touchKey}
               label={label}
+              tapAt={turned ? undefined : tapAt}
               className="w-full"
             >
               {screen}
             </Phone>
             {over && (
-              <div className="pointer-events-none absolute top-[1.42%] left-[3.05%] h-[97.2%] w-[93.9%] overflow-hidden rounded-[13%/6%]">
+              <div className="pointer-events-none absolute top-[1.42%] z-40 left-[3.05%] h-[97.2%] w-[93.9%] overflow-hidden rounded-[13%/6%]">
                 {over}
               </div>
             )}
@@ -384,7 +385,7 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
           {back && (
             <div
               data-face="back"
-              className="absolute inset-0 [transform:rotateY(180deg)] [backface-visibility:hidden]"
+              className="absolute inset-0 [container-type:inline-size] [transform:rotateY(180deg)] [backface-visibility:hidden]"
               inert={!turned}
             >
               {back}

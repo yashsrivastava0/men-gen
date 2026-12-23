@@ -19,6 +19,7 @@ export const Scroll = ({
   <section
     ref={ref}
     aria-label={label}
+    data-scroll=""
     // biome-ignore lint/a11y/noNoninteractiveTabindex: a scrolling area must be reachable by keyboard
     tabIndex={0}
     className={cn(

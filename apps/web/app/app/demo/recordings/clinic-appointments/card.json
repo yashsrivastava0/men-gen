@@ -47,28 +47,35 @@
               "title": "Book a visit",
               "subtitle": "Riverside Clinic",
               "trailing": "avatar",
-              "initials": "LT"
+              "initials": "NH"
             },
             {
               "kind": "chips",
-              "items": ["General", "Children", "Physio", "Dental"],
+              "items": ["General", "Children", "Skin"],
               "active": 0
             },
             {
               "kind": "hero",
               "eyebrow": "First free time",
-              "title": "Today at 3:40 pm",
-              "body": "Dr. Okafor · Room 4",
+              "title": "Today at 4:50 pm",
+              "body": "Dr. Menon · Room 2",
               "art": "calendar"
             },
             {
               "kind": "section",
               "title": "Doctors",
-              "action": "See all"
+              "action": "All 6"
             },
             {
               "kind": "item",
               "title": "Dr. Amara Okafor",
+              "meta": "General practice",
+              "badge": "Thursday",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Ravi Menon",
               "meta": "General practice",
               "badge": "Today",
               "art": "person"
@@ -81,13 +88,6 @@
               "art": "person"
             },
             {
-              "kind": "item",
-              "title": "Dr. Ravi Menon",
-              "meta": "General practice",
-              "badge": "Fri",
-              "art": "person"
-            },
-            {
               "kind": "button",
               "label": "Choose a time"
             },
@@ -95,20 +95,12 @@
               "kind": "tabs",
               "items": [
                 {
-                  "label": "Home",
+                  "label": "Book",
                   "icon": "home"
                 },
                 {
                   "label": "Visits",
                   "icon": "calendar"
-                },
-                {
-                  "label": "Messages",
-                  "icon": "chat"
-                },
-                {
-                  "label": "Me",
-                  "icon": "user"
                 }
               ],
               "active": 0
@@ -126,61 +118,55 @@
             },
             {
               "kind": "chips",
-              "items": ["Mon 22", "Tue 23", "Wed 24", "Thu 25"],
-              "active": 1
+              "items": ["Today", "Wed 9", "Thu 10", "Fri 11"],
+              "active": 2
             },
             {
               "kind": "section",
-              "title": "Tuesday 23"
+              "title": "Thursday 10"
+            },
+            {
+              "kind": "item",
+              "title": "9:20 am",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "11:40 am",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
             },
             {
               "kind": "item",
               "title": "3:40 pm",
-              "meta": "15 min · in person",
-              "badge": "Free",
-              "art": "calendar"
-            },
-            {
-              "kind": "item",
-              "title": "4:20 pm",
-              "meta": "15 min · video",
-              "badge": "Free",
-              "art": "calendar"
-            },
-            {
-              "kind": "item",
-              "title": "5:00 pm",
-              "meta": "30 min · in person",
-              "badge": "Last one",
+              "meta": "15 minutes",
+              "badge": "Chosen",
+              "badgeTone": "accent",
               "art": "calendar"
             },
             {
               "kind": "notice",
-              "text": "We'll remind you the day before and 2 hours before",
-              "tone": "info"
+              "text": "We'll remind you the day before and 2 hours before"
             },
             {
               "kind": "button",
-              "label": "Book 3:40 pm"
+              "label": "Take 3:40 pm"
             },
             {
               "kind": "tabs",
               "items": [
                 {
-                  "label": "Home",
+                  "label": "Book",
                   "icon": "home"
                 },
                 {
                   "label": "Visits",
                   "icon": "calendar"
-                },
-                {
-                  "label": "Messages",
-                  "icon": "chat"
-                },
-                {
-                  "label": "Me",
-                  "icon": "user"
                 }
               ],
               "active": 0
@@ -194,12 +180,12 @@
             {
               "kind": "appbar",
               "title": "Your visit",
-              "subtitle": "Tuesday 23 · 3:40 pm",
+              "subtitle": "Today · 3:40 pm",
               "trailing": "bell"
             },
             {
               "kind": "notice",
-              "text": "Booked. We'll remind you tomorrow.",
+              "text": "Check in from 3:25 pm, right here",
               "tone": "ok"
             },
             {
@@ -220,8 +206,8 @@
             },
             {
               "kind": "row",
-              "label": "Check in from",
-              "value": "3:25 pm",
+              "label": "Length",
+              "value": "15 minutes",
               "strong": true
             },
             {
@@ -237,20 +223,12 @@
               "kind": "tabs",
               "items": [
                 {
-                  "label": "Home",
+                  "label": "Book",
                   "icon": "home"
                 },
                 {
                   "label": "Visits",
                   "icon": "calendar"
-                },
-                {
-                  "label": "Messages",
-                  "icon": "chat"
-                },
-                {
-                  "label": "Me",
-                  "icon": "user"
                 }
               ],
               "active": 1
@@ -289,6 +267,7 @@
               "title": "Ana Pereira",
               "meta": "3:20 pm · Dr. Okafor",
               "badge": "Checked in",
+              "badgeTone": "ok",
               "art": "person"
             },
             {
@@ -303,6 +282,7 @@
               "title": "Noor Haddad",
               "meta": "3:40 pm · Dr. Okafor",
               "badge": "Booked",
+              "badgeTone": "muted",
               "art": "person"
             },
             {

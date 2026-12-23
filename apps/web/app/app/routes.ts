@@ -7,6 +7,7 @@ const dev =
     : [
         route("dev/drawings", "routes/dev/drawings.tsx"),
         route("dev/states", "routes/dev/states.tsx"),
+        route("dev/code", "routes/dev/code.tsx"),
         route("dev/plan/:at?/:step?", "routes/dev/plan.tsx"),
       ];
 

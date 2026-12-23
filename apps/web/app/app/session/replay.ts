@@ -14,8 +14,8 @@ export interface ReplaySource {
   onChange?(listener: () => void): () => void;
 }
 
-/** Events closer together than this arrive together: at most once per frame. */
-const STEP_MS = 16;
+/** Events closer together than this arrive together. Text is written evenly by the page (smooth.ts). */
+const STEP_MS = 50;
 /** Timers longer than this are cut into pieces, because a sleeping computer stretches them. */
 const LONGEST_WAIT = 20_000;
 

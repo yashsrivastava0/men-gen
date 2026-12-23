@@ -1,4 +1,5 @@
 import clinicAppointments from "./clinic-appointments/card.json";
+import freightFleet from "./freight-fleet/card.json";
 import produceMarket from "./produce-market/card.json";
 import siteSafety from "./site-safety/card.json";
 import tableOrdering from "./table-ordering/card.json";
@@ -18,6 +19,7 @@ export const CARDS: readonly RecordingCard[] = [
   siteSafety as RecordingCard,
   yogaStudio as RecordingCard,
   produceMarket as RecordingCard,
+  freightFleet as RecordingCard,
 ];
 
 /** The recording's own file: everything the card does not say, and the fuller drawing if there is one. */
@@ -29,6 +31,7 @@ const BODIES: Record<string, () => Promise<{ default: unknown }>> = {
   "site-safety": () => import("./site-safety/recording.json"),
   "yoga-studio": () => import("./yoga-studio/recording.json"),
   "produce-market": () => import("./produce-market/recording.json"),
+  "freight-fleet": () => import("./freight-fleet/recording.json"),
 };
 
 /** The homepage's own example, also the one we show when nothing fits an idea. */
@@ -55,7 +58,10 @@ export async function loadRecording(slug: string): Promise<Recording> {
 }
 
 /** The text of an example's plan files, by path, where the saved run has them. */
-const FILES: Record<string, () => Promise<{ default: Record<string, string> }>> = {};
+const FILES: Record<string, () => Promise<{ default: Record<string, string> }>> = {
+  "yoga-studio": () => import("./yoga-studio/files.json"),
+  "freight-fleet": () => import("./freight-fleet/files.json"),
+};
 
 /** One file of an example's plan, or null when the example only has its name. */
 export async function loadPlanFile(slug: string, path: string): Promise<string | null> {

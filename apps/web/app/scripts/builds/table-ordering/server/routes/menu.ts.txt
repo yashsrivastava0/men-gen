@@ -4,10 +4,14 @@ import { dishChange } from "../../lib/contract.ts";
 import type { Env } from "../index.ts";
 
 export const menu = new Hono<Env>()
-  .get("/", async (c) => c.json(await c.var.db`select * from dishes order by name`))
-  // Staff only. Every table sees the change the next time it looks.
-  .patch("/:id", zValidator("json", dishChange), async (c) => {
+  .get("/", async (c) => {
+    const dishes = await c.var.db`select * from dishes order by pick desc, price desc`;
+    return c.json(dishes);
+  })
+  // Every table sees the change the next time it looks.
+  .post("/dish", zValidator("json", dishChange), async (c) => {
     const { db } = c.var;
-    await db`update dishes set ${db(c.req.valid("json"))} where id = ${c.req.param("id")}`;
+    const { id, ...change } = c.req.valid("json");
+    await db`update dishes set ${db(change)} where id = ${id}`;
     return c.json({});
   });
