@@ -1,10 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { PrefetchPageLinks, useNavigate } from "react-router";
-import { Companies } from "~/components/home/Companies";
-import { Examples } from "~/components/home/Examples";
-import { FinalCta } from "~/components/home/FinalCta";
+import { Below } from "~/components/home/Below";
 import { Hero } from "~/components/home/Hero";
-import { HowItWorks } from "~/components/home/HowItWorks";
 import { scrollToTop, useSmoothHashLinks } from "~/components/home/motion";
 import { SiteFooter } from "~/components/home/SiteFooter";
 import { TopNav } from "~/components/nav/TopNav";
@@ -123,10 +120,7 @@ export default function Home() {
           onSubmit={submit}
           textareaRef={textareaRef}
         />
-        <HowItWorks />
-        <Examples onTry={startFrom} />
-        <Companies />
-        <FinalCta onStart={focusPrompt} />
+        <Below onTry={startFrom} onStart={focusPrompt} />
       </main>
       <SiteFooter />
       {typed && (

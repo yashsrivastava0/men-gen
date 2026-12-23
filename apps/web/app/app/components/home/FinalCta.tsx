@@ -12,6 +12,7 @@ export function FinalCta({ onStart }: { onStart: () => void }) {
     // the window: the bottom space (relative to the window) keeps the question in the sky and
     // the field on the horizon, at every window height.
     <section
+      id="end"
       aria-labelledby="cta-title"
       className="px-4 pt-24 pb-[max(6rem,calc(44svh_-_150px))] sm:px-6 sm:pt-32 sm:pb-[max(8rem,calc(48svh_-_150px))]"
     >

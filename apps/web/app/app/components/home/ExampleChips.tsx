@@ -1,6 +1,12 @@
 import { motion } from "motion/react";
 import { cn } from "~/lib/cn";
-import { SHOWCASE } from "./showcase";
+
+const CHIPS = [
+  { chip: "Class bookings", idea: "Let members book yoga classes and buy class passes" },
+  { chip: "Safety checks", idea: "Let site crews log daily safety checks and report hazards" },
+  { chip: "Clinic visits", idea: "Let patients book clinic visits and get reminders" },
+  { chip: "Online shop", idea: "Sell our plants online with delivery to the door" },
+] as const;
 
 /** A few example ideas under the text while composing. Picking one replaces the text. */
 export function ExampleChips({
@@ -12,7 +18,6 @@ export function ExampleChips({
   onPick: (idea: string) => void;
   className?: string;
 }) {
-  const chips = SHOWCASE.slice(0, 4);
   return (
     <motion.div
       layout="position"
@@ -27,11 +32,11 @@ export function ExampleChips({
       )}
     >
       <span className="mr-1 shrink-0 text-[13px] font-[600] text-[var(--glass-text)]/60">Try</span>
-      {chips.map((c) => {
+      {CHIPS.map((c) => {
         const active = current === c.idea;
         return (
           <button
-            key={c.id}
+            key={c.chip}
             type="button"
             aria-pressed={active}
             // keep the focus in the text field, so picking a chip never closes the composer
