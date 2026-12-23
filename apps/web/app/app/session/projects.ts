@@ -33,6 +33,8 @@ export interface SavedProject {
   drafts: Record<string, Answer>;
   /** What is typed in the text box and not sent yet. */
   say: string;
+  /** Areas of a large plan the person has ticked off while reading it. */
+  looked?: string[];
   /** The last event the person has seen, and when: for "Since you left". */
   seen: { seq: number; at: number };
   /** Where it stood when it was last open. */
