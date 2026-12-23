@@ -119,6 +119,16 @@ describe("what we would take", () => {
   });
 });
 
+describe("an answer in words", () => {
+  it("sets several picks apart, so that no capital stands inside a sentence", () => {
+    const many = card("m", "pick_many");
+    expect(answerText(many, { kind: "picks", ids: ["a"] })).toBe("Alpha");
+    expect(answerText(many, { kind: "picks", ids: ["a", "c"], text: "In Hindi too" })).toBe(
+      "Alpha · Gamma · In Hindi too",
+    );
+  });
+});
+
 describe("a form", () => {
   it("keeps its other fields", () => {
     const form = card("f", "form", {
@@ -129,7 +139,7 @@ describe("a form", () => {
       ],
     });
     const answer = withField(withField(undefined, "city", "Pune"), "lang", "Marathi");
-    expect(answerText(form, answer)).toBe("City: Pune, Languages: Marathi");
+    expect(answerText(form, answer)).toBe("City: Pune · Languages: Marathi");
     expect(answerText(form, withField(answer, "city", " "))).toBe("Languages: Marathi");
   });
 });

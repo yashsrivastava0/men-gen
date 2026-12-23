@@ -104,7 +104,10 @@ export function usualIds(card: Card): string[] {
 /** The same in words: the options by their names, with a dot between them, and what we would add. */
 export const usualText = (card: Card): string | null =>
   card.decideAs
-    ? card.options.reduce((text, o) => text.replace(`${o.label}, `, () => `${o.label} · `), card.decideAs)
+    ? card.options.reduce(
+        (text, o) => text.replace(`${o.label}, `, () => `${o.label}${BETWEEN}`),
+        card.decideAs,
+      )
     : null;
 
 /** Only what we would add to the options: for where those are marked in the list. */
@@ -149,6 +152,12 @@ export function leftToUs(
   return { here, later: Math.max(0, progress.about - progress.answered - cards.length) };
 }
 
+/**
+ * Stands between the parts of one answer. Each part is a line of its own with a capital, and a name in it
+ * ("Hindi", "WhatsApp") may not lose that, so they are set apart instead of being put into a sentence.
+ */
+export const BETWEEN = " · ";
+
 /** An answer in plain words, as the conversation and the Brief show it. */
 export function answerText(card: Card, answer: Answer | undefined): string {
   if (!answer) return "Not answered yet";
@@ -164,12 +173,12 @@ export function answerText(card: Card, answer: Answer | undefined): string {
         .map((f) => ({ label: f.label, value: answer.values[f.id]?.trim() }))
         .filter((f) => f.value)
         .map((f) => `${f.label}: ${f.value}`)
-        .join(", ");
+        .join(BETWEEN);
     case "picks": {
       const labels = pickedIds(card, answer).map((id) => card.options.find((o) => o.id === id)?.label ?? id);
       const text = answer.text?.trim();
       if (text) labels.push(text);
-      return labels.length > 0 ? labels.join(", ") : "Skipped";
+      return labels.length > 0 ? labels.join(BETWEEN) : "Skipped";
     }
   }
 }

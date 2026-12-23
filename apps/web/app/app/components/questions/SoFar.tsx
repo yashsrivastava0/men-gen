@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { usePage } from "~/components/studio/desk";
 import { cn } from "~/lib/cn";
 import { useStill } from "~/lib/media";
+import { BETWEEN } from "~/session/answers";
 import { openBatch } from "~/session/reducer";
 import { useSession, useStudio } from "~/session/session";
 import { useDrafts, useGoTo } from "./answering";
@@ -92,7 +93,7 @@ function Line({
   now: boolean;
   onOpen?: () => void;
 }) {
-  const value = Array.isArray(l.value) ? l.value.join(", ") : l.value;
+  const value = Array.isArray(l.value) ? l.value.join(BETWEEN) : l.value;
   const long = l.label.length > 16;
   const body = (
     <>

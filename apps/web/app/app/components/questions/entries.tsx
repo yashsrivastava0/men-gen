@@ -414,6 +414,7 @@ function CorrectForm({
 
 /** "how members pay, what happens when someone cancels and who else needs the app" */
 function inOneLine(topics: readonly string[]): string {
-  const low = topics.map((t) => t.charAt(0).toLowerCase() + t.slice(1));
+  // "UPI or card" keeps its capitals
+  const low = topics.map((t) => (/^\p{Lu}(\p{Lu}|$)/u.test(t) ? t : t.charAt(0).toLowerCase() + t.slice(1)));
   return low.length < 2 ? (low[0] ?? "") : `${low.slice(0, -1).join(", ")} and ${low.at(-1)}`;
 }
