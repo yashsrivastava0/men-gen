@@ -16,7 +16,3 @@ export function timeAgo(at: number, now = Date.now()): string {
   if (d < 30) return plural(Math.floor(d / 7), "week");
   return new Date(at).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
-
-/** Newest first. */
-export const sortByUpdated = <T extends { updatedAt: number }>(projects: readonly T[]): T[] =>
-  [...projects].sort((a, b) => b.updatedAt - a.updatedAt);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { sortByUpdated, timeAgo } from "~/components/projects/format";
+import { timeAgo } from "~/components/projects/format";
 
 const NOW = Date.parse("2026-12-23T12:00:00Z");
 const ago = (seconds: number) => NOW - seconds * 1000;
@@ -20,17 +20,5 @@ describe("timeAgo", () => {
 
   it("treats a time in the future as now", () => {
     expect(timeAgo(ago(-300), NOW)).toBe("just now");
-  });
-});
-
-describe("sortByUpdated", () => {
-  it("puts the newest first and leaves the list alone", () => {
-    const list = [
-      { id: "a", updatedAt: ago(300) },
-      { id: "b", updatedAt: ago(10) },
-      { id: "c", updatedAt: ago(86400) },
-    ];
-    expect(sortByUpdated(list).map((p) => p.id)).toEqual(["b", "a", "c"]);
-    expect(list.map((p) => p.id)).toEqual(["a", "b", "c"]);
   });
 });
