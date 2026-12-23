@@ -74,7 +74,8 @@ export default function Projects() {
       <AppTopBar title="Projects">
         {looked && !empty && next && (
           <Button size="sm" onClick={() => setStarting(true)} aria-expanded={starting}>
-            <Plus className="h-4 w-4" aria-hidden="true" /> New app
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span className="max-[359px]:sr-only">New app</span>
           </Button>
         )}
       </AppTopBar>

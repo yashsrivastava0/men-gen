@@ -114,7 +114,15 @@ test("light and the paused meadow are kept", async ({ page }) => {
     );
   await pressed("Light", "Night");
   await pressed("Moving meadow", "Off");
+  await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
   expect(await seriousA11y(page)).toEqual([]);
+});
+
+test("a night chosen here wins over the light in the address", async ({ page }) => {
+  await seed(page);
+  await page.goto(`/app/settings?${DAY}`);
+  await page.getByRole("group", { name: "Light" }).getByRole("button", { name: "Night" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
 });
 
 test("what this browser keeps can be saved as a file", async ({ page }) => {

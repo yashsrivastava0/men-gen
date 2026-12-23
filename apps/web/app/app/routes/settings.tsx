@@ -8,6 +8,7 @@ import { Button, buttonClass } from "~/components/ui/Button";
 import { Segmented } from "~/components/ui/bits";
 import { useStill } from "~/lib/media";
 import { startTelling, stopTelling, useTelling } from "~/lib/notify";
+import { clearPhaseOverride } from "~/lib/phase";
 import { projectsLoaded, useProjects, useProjectsReady } from "~/session/projects";
 import { bringExamplesBack } from "~/session/seeds";
 import { useUi, useUiReady } from "~/state/ui";
@@ -67,14 +68,18 @@ function Row({ title, text, children }: { title: string; text: string; children?
 }
 
 function Light() {
-  const light = useUi((s) => s.light);
+  // the light in force: an address with ?tod= can differ from the saved choice, until someone chooses here
+  const light = useUi((s) => s.phase);
   const setLight = useUi((s) => s.setLight);
   return (
     <Row title="Light" text="The meadow and every page, by day or by night.">
       <Segmented
         label="Light"
         value={light}
-        onChange={setLight}
+        onChange={(light) => {
+          clearPhaseOverride();
+          setLight(light);
+        }}
         items={[
           { id: "day", label: "Day" },
           { id: "night", label: "Night" },

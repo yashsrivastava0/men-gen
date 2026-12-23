@@ -57,7 +57,7 @@ test("email sign-in names the person on the projects page", async ({ page }) => 
   await signInWithEmail(page);
   await expect(page).toHaveURL(/\/app$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("What should your app do?");
-  await page.getByRole("button", { name: /Asha/ }).click();
+  await page.getByRole("button", { name: /your account/ }).click();
   await expect(page.getByRole("menu")).toContainText("Asha");
 });
 

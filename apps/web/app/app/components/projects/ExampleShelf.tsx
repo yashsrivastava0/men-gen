@@ -33,7 +33,7 @@ export function ExampleShelf({
 }) {
   const [open, setOpen] = useState(!folded);
   return (
-    <section aria-labelledby="examples" className="paper sheet px-4 py-5 sm:px-8 sm:py-7">
+    <section aria-labelledby="examples" className="paper sheet relative px-4 py-5 sm:px-8 sm:py-7">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-72">
           <h2 id="examples" className="t-lead">

@@ -89,14 +89,22 @@ export function Facts({
     { text: timeAgo(lastMove(project, now), now), when: true },
     { text: project.source === "example" && !project.seeded ? "example" : "" },
   ].filter((fact) => fact.text);
+  // each fact brings the dot before it; at the start of a line the dot is outside the edge and cut off
   return (
-    <p className={cn("t-small text-ink-faint", className)}>
-      {facts.map((fact, i) => (
-        <span key={fact.text} className={cn(brief && fact.when && "max-sm:hidden")}>
-          {i > 0 && " · "}
-          <span className="whitespace-nowrap">{fact.text}</span>
-        </span>
-      ))}
+    <p className={cn("t-small overflow-hidden text-ink-faint", className)}>
+      <span className="-ml-3 flex flex-wrap">
+        {facts.map((fact) => (
+          <span
+            key={fact.text}
+            className={cn(
+              "relative pl-3 before:absolute before:left-1 before:content-['·'/'']",
+              brief && fact.when && "max-sm:hidden",
+            )}
+          >
+            {fact.text}{" "}
+          </span>
+        ))}
+      </span>
     </p>
   );
 }

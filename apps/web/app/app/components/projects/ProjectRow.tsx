@@ -35,7 +35,7 @@ export function ProjectRow({
       <div
         className={cn(
           "shrink-0 overflow-hidden rounded-[9px] bg-tone-wash",
-          small ? "w-[92px]" : "w-[112px] sm:w-[164px]",
+          small ? "w-[72px] min-[360px]:w-[92px]" : "w-[72px] min-[360px]:w-[104px] sm:w-[164px]",
         )}
       >
         <Family
@@ -59,7 +59,7 @@ export function ProjectRow({
         )}
         <p className="t-body flex items-start gap-1.5 text-ink-soft">
           <TurnMark summary={summary} className="mt-[3px] -ml-0.5" />
-          <span className={small ? "truncate" : "line-clamp-2"}>{summary.line}</span>
+          <span className={cn(small && "sm:truncate")}>{summary.line}</span>
         </p>
         <Facts project={project} summary={summary} now={now} brief className="mt-0.5" />
       </div>
