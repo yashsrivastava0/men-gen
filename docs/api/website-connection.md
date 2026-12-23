@@ -39,6 +39,12 @@ cd apps/web/app && pnpm dev        # http://127.0.0.1:5180
 ```
 
 - `curl http://127.0.0.1:5180/agents/status` says which agents answer.
+- **Name the city and the country in the idea,** and tap a line or two in the last question, "What matters most". In practice mode
+  this one goes all the way to an approved plan: "An app for my yoga studio in Bengaluru, India: members book classes, pay for a
+  monthly pass and get reminders". A bakery does not: its practice features all stay "nice to have", and Spec then stops with
+  `missing_need`.
+- `node scripts/live-walk.mjs --out <folder>` (from `apps/web/app`) walks the same way by itself, in a browser of its own, with a
+  picture of every step, a refresh in the middle and the refusal of an old version.
 - The ports are fixed in `scripts/agents-proxy.ts`: Compass 8110, Research 8120, Spec 8130.
 - The proxy exists only in the dev server. The built site (`pnpm preview`) is plain files and always plays the examples.
 - Nothing about live models is set in the website. `LLM_MODE` belongs to the agents: it is their one switch.

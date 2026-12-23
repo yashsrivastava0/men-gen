@@ -3,8 +3,9 @@
 // be the dev server, which passes requests on to them (scripts/agents-proxy.ts).
 //
 //   node scripts/live-walk.mjs --out <folder> [--base http://127.0.0.1:5180] [--sizes 1528x732,390x844]
-//        [--light day|night] [--app small|medium|large] [--idea "..."] [--pace 700]
+//        [--light day|night] [--app small|medium|large] [--idea "..."] [--pace 700] [--away]
 //
+// With --away it asks for Spec to be stopped while it plans, and to be started again, and waits for both.
 // On the way it opens the page again, sends a file, changes an answer, and approves an old version of the
 // Brief, which has to be refused. Ends with 1 when a step does not come or the page complains.
 
@@ -22,8 +23,13 @@ const base = option("base", "http://127.0.0.1:5180");
 const sizes = option("sizes", "1528x732").split(",");
 const light = option("light", "day");
 const app = option("app", "small");
-const idea = option("idea", "Let people in Porto order our bakery's cakes and pick them up at the shop");
+// in practice mode not every idea gets to a plan: this one does (docs/api/website-connection.md, "Run it")
+const idea = option(
+  "idea",
+  "An app for my yoga studio in Bengaluru, India: members book classes, pay for a monthly pass and get reminders",
+);
 const pace = Number(option("pace", "700"));
+const away = args.includes("--away");
 mkdirSync(out, { recursive: true });
 
 const status = await fetch(`${base}/agents/status`)
@@ -91,7 +97,8 @@ async function walk(browser, size) {
   };
 
   // ---- the idea, the size, the questions
-  await page.goto(`${base}/app`);
+  // a dev server that has just started builds the page at the first visit
+  await page.goto(`${base}/app`, { timeout: 120_000 });
   const field = page.getByRole("textbox", { name: "Describe your new app" });
   await field.or(button("New app")).first().waitFor();
   if (!(await field.isVisible())) await button("New app").first().click();
@@ -121,8 +128,15 @@ async function walk(browser, size) {
     if (!arrived) break;
     const options = question.locator("fieldset button[aria-pressed]");
     const box = question.getByRole("textbox").first();
-    if (n % 4 < 2 && (await options.count()) > 0) await options.first().click();
-    else if (n % 4 === 2 && (await box.isVisible())) await box.fill("Customers choose the size and the day");
+    const asks = (await question.innerText()).replace(/\s+/g, " ");
+    // without features of one's own, and one that matters most, there is no first version to plan
+    if (/\bFeatures\b/.test(asks) && (await box.isVisible()))
+      await box.fill("Book a class, pay for a monthly pass, get a reminder");
+    else if (/matters most/.test(asks)) {
+      await shot("what-matters-most");
+      for (let i = 0; i < Math.min(3, await options.count()); i++) await options.nth(i).click();
+    } else if (n % 4 < 2 && (await options.count()) > 0) await options.first().click();
+    else if (n % 4 === 2 && (await box.isVisible())) await box.fill("People choose the day and the time");
     if (n === 1) {
       await page.reload();
       await go.waitFor();
@@ -186,6 +200,15 @@ async function walk(browser, size) {
   }
   await page.waitForURL(/\/plan/);
   await shot("plan-begins");
+  if (away) {
+    const lost = page.getByText("Mobigen is not answering");
+    console.log("STOP SPEC NOW");
+    await lost.waitFor({ timeout: 5 * 60_000 });
+    await shot("spec-is-gone");
+    console.log("START SPEC AGAIN");
+    await lost.waitFor({ state: "hidden", timeout: 5 * 60_000 });
+    await shot("spec-is-back");
+  }
   const ready = button("Approve the plan");
   const choice = button(/first version|Keep|Continue|Go on/i);
   await ready
