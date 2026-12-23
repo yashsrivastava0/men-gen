@@ -853,7 +853,7 @@ BATCHES = [
                 ),
                 or_says=(
                     "Only compliance changes licences; drivers upload their own",
-                    "The office sees everything, a driver only his own trips",
+                    "The office sees everything, drivers only their own trips",
                 ),
                 shows=("costs", 12, 1),
             ),
@@ -1726,7 +1726,7 @@ FACTS = [
     fact(
         "RI-096",
         "Tracking replaces the calls to the driver",
-        "Without it, the office has to phone the driver to learn where he is. With it, the position can be looked up "
+        "Without it, the office has to phone the driver to learn where the truck is. With it, the position can be looked up "
         "at any time.",
     ),
     fact(
@@ -1742,8 +1742,8 @@ FACTS = [
     fact(
         "RI-042",
         "Drivers have 30 minutes to answer",
-        "At Uber Freight a driver has half an hour to accept or refuse a load from the dispatcher. Without an answer "
-        "the load is booked.",
+        "At Uber Freight a driver has half an hour to accept or refuse a load from the dispatcher. If the "
+        "driver does not answer, it is booked automatically.",
         under="T-23",
     ),
     fact(
