@@ -76,9 +76,12 @@ describe("a run from beginning to end", () => {
     expect(states).not.toContain("checking");
   });
 
-  it("offers no suggestions, because no agent takes the answer", () => {
-    expect(rows((savedResult().suggestions as Json).features).length).toBeGreaterThan(0);
-    expect(state.research?.result?.changes).toEqual([]);
+  it("shows what similar apps have to read, not to decide", () => {
+    const { changes, ideas = [] } = state.research?.result ?? { changes: null };
+    expect(changes).toEqual([]);
+    expect(ideas[0]).toMatchObject({ kind: "feature", text: "Customers", seen: "11 of 23 sources" });
+    const onPage = new Set(state.research?.facts.map((f) => f.id));
+    expect(ideas.every((i) => i.factIds.length > 0 && i.factIds.every((id) => onPage.has(id)))).toBe(true);
   });
 
   it("is the same page when only the last words are told, with far fewer events", () => {
@@ -98,6 +101,28 @@ describe("real results", () => {
     const ids = [...new Set(rows(result.items).map((i) => String(i.target_id)))];
     return stateOf(tellAll([planned(...ids), event("run.finished")], result)).research;
   };
+
+  it.each([
+    [
+      "claude-2026-11-13/big-freight-fleet-india",
+      "field",
+      /^Claim: attached evidence, claim amount, .* and 5 more$/,
+    ],
+    [
+      "claude-2026-11-13/big-freight-fleet-india",
+      "state",
+      /^Freight booking: acceptance confirmed, response unclear, status resolved$/,
+    ],
+    ["claude-2026-11-13/small-bike-repair-porto", "feature", /^Automated SMS and email reminders$/],
+    ["claude-2026-11-13/medium-produce-marketplace-nashik", "field", /^Order: /],
+  ])("gathers the details of one thing in one line: %s, %s", (name, kind, words) => {
+    const ideas = show(name)?.result?.ideas ?? [];
+    expect(ideas.filter((i) => i.kind === kind).map((i) => i.text)).toContainEqual(
+      expect.stringMatching(words),
+    );
+    expect(JSON.stringify(ideas)).not.toMatch(/\(None\)|epoch milliseconds/);
+    expect(new Set(ideas.map((i) => i.id)).size).toBe(ideas.length);
+  });
 
   it("shows all 885 findings of a large run, the well supported ones first", () => {
     const research = show("claude-2026-11-13/big-freight-fleet-india");

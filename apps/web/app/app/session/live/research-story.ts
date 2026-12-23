@@ -1,4 +1,4 @@
-import type { Evidence, Fact, ResearchCounts, ResearchResult, Topic } from "../types";
+import type { Evidence, Fact, ResearchCounts, ResearchIdea, ResearchResult, Topic } from "../types";
 import { spanText, USUAL } from "../wording";
 import type { LiveEvent } from "./agent";
 import { capital, type Json, number, object, rows, text, texts, time } from "./json";
@@ -214,7 +214,7 @@ export class ResearchStory {
     const told = [...this.begin(at), ...this.counted(e)];
     this.running = false;
     const saved = object(sent);
-    const facts = factsOf(saved, this.topics, this.shown);
+    const { facts, places } = factsOf(saved, this.topics, this.shown);
     const found = new Set(facts.map((f) => f.topicId));
     // ended early by itself: no topic is "not checked because you stopped"
     if (!this.stopped)
@@ -227,7 +227,7 @@ export class ResearchStory {
       {
         at,
         type: "research.finished",
-        result: resultOf(saved, number(e.detail.elapsed_s) ?? 0),
+        result: resultOf(saved, places, number(e.detail.elapsed_s) ?? 0),
         partial: this.stopped,
         // without the saved file the page keeps what it has seen
         ...(facts.length > 0 ? { facts } : {}),
@@ -256,10 +256,14 @@ export class ResearchStory {
 
 const nameOf = (topic: string, label: string) => `${topic} ${label.toLowerCase()}`;
 
-/** The saved findings, the best first. A finding that is on the board already keeps its place there. */
-function factsOf(saved: Json, topics: Map<string, Topic>, shown: Map<string, string>): Fact[] {
+/**
+ * The saved findings, the best first. A finding that is on the board already keeps its place there, so
+ * `places` says where each saved one went.
+ */
+function factsOf(saved: Json, topics: Map<string, Topic>, shown: Map<string, string>) {
   const taken = new Set<string>();
-  return rows(saved.items)
+  const places = new Map<string, string>();
+  const facts = rows(saved.items)
     .filter((i) => topics.has(text(i.target_id)) && text(i.label) && !texts(i.flags).includes("withdrawn"))
     .sort((a, b) => (number(a.rank) ?? 1e9) - (number(b.rank) ?? 1e9))
     .map((i): Fact => {
@@ -269,6 +273,7 @@ function factsOf(saved: Json, topics: Map<string, Topic>, shown: Map<string, str
       // two saved findings can have one name
       const id = before && !taken.has(before) ? before : text(i.id);
       taken.add(id);
+      places.set(text(i.id), id);
       const page = rows(i.sources)[0] ?? {};
       const url = text(page.url);
       const published = text(page.published_on);
@@ -285,16 +290,70 @@ function factsOf(saved: Json, topics: Map<string, Topic>, shown: Map<string, str
         state: "checked",
       };
     });
+  return { facts, places };
 }
 
-function resultOf(saved: Json, took: number): ResearchResult {
+function resultOf(saved: Json, places: Map<string, string>, took: number): ResearchResult {
+  const ideas = ideasOf(saved, places);
   return {
-    // Research also has suggestions, but no agent takes an answer to them yet: buttons would do nothing
+    // no agent takes a yes or no to a suggestion yet, so they are there to read
     changes: [],
+    ...(ideas.length > 0 ? { ideas } : {}),
     conflicts: conflictsOf(saved),
     gaps: gapsOf(saved),
     seconds: number(object(saved.budget).seconds) ?? took,
   };
+}
+
+const IDEAS: [list: string, kind: ResearchIdea["kind"]][] = [
+  ["features", "feature"],
+  ["screens", "screen"],
+  ["fields", "field"],
+  ["states", "state"],
+  ["validations", "check"],
+];
+/** Research writes its labels in small letters only. */
+const SHORT = /\b(ai|api|b2b|b2c|gps|id|otp|pdf|qr|sms|upi)\b/g;
+/** Every screen of every app has these. */
+const EVERYWHERE = new Set(["default", "empty", "error", "loading", "success"]);
+
+/**
+ * What similar apps have and the Brief does not name. What they keep and which states they know comes one
+ * detail at a time ("order: payment id (None)"); the details of one thing belong in one line.
+ */
+function ideasOf(saved: Json, places: Map<string, string>): ResearchIdea[] {
+  const lists = object(saved.suggestions);
+  return IDEAS.flatMap(([list, kind]) => {
+    const about = new Map<string, { details: Set<string>; factIds: Set<string>; seen: string }>();
+    for (const s of rows(lists[list])) {
+      // behind a detail stands its kind of value, which is for the build; Research writes "(None)" without one
+      const label = text(s.label)
+        .replace(kind === "field" ? /\s*\([^()]*\)$/ : /\s*\(None\)$/, "")
+        .replace(SHORT, (word) => word.toUpperCase())
+        .trim();
+      const [, thing = label, detail = ""] =
+        (kind === "field" || kind === "state" ? /^(.+?): (.+)$/.exec(label) : null) ?? [];
+      const factIds = texts(s.item_ids).flatMap((id) => places.get(id) ?? []);
+      if (!thing || factIds.length === 0 || EVERYWHERE.has(detail)) continue;
+      const { seen_in, of } = object(s.prevalence);
+      const seen = number(seen_in) && number(of) ? `${seen_in} of ${of} sources` : "";
+      const idea = about.get(thing) ?? { details: new Set(), factIds: new Set(), seen };
+      about.set(thing, idea);
+      if (detail) idea.details.add(detail);
+      for (const id of factIds) idea.factIds.add(id);
+    }
+    return [...about].map(([thing, { details, factIds, seen }], i): ResearchIdea => {
+      const more = details.size - NAMED;
+      const named = [...details].slice(0, more > 1 ? NAMED : details.size).join(", ");
+      return {
+        id: `${kind}-${i + 1}`,
+        kind,
+        text: `${capital(thing)}${named && `: ${named}`}${more > 1 ? ` and ${more} more` : ""}`,
+        factIds: [...factIds],
+        ...(seen ? { seen } : {}),
+      };
+    });
+  });
 }
 
 /** Only where the web and the Brief disagree; that two websites differ is no question to the person. */
