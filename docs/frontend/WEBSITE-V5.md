@@ -143,13 +143,20 @@ Rules: a move never blocks typing or a tap; content that is still leaving is `in
 
 ### 8.5 Build (`components/build/`, `components/code/`)
 
-- The engines do not exist yet. One example (the restaurant) plays a build written for it; every page of it says "Example build". The events the engines must send are in `docs/api/build-events.md`.
-- **Left:** the parts being built, in plain words: done, now, next. The one being written says its file and line.
-- **Middle:** the code. A file tree with what is written, being written and still to come; the file with line numbers and colours; the line being written in view, until someone scrolls away ("Follow" brings it back). CodeMirror 6 draws only the visible lines (measured 60 frames a second against 46 for a plain page).
-- **Right:** the phone. A sketch clears into the real screen when its file is finished.
-- **Trying it:** when the screens are done the phone comes forward and works: tabs, buttons and rows lead to the other screens; a switch shows a screen empty, loading or offline. Then the person approves the look.
-- **Data:** the phone turns around and its back shows the tables and rules being written; it can be turned back at any time and stays usable. Then the tests, one line each.
-- **On a phone** the app comes first and the code is one tap away.
+The engines do not exist yet. One example (the restaurant) plays a build written for it, and the left column says so. A project without a builder ends at "Your plan is approved and saved" with a way to that example. The events the engines must send are in `docs/api/build-events.md`.
+
+- **Left, four parts** (`Side.tsx`): Screens, How it looks, Data, Tests. The part being worked on is open: its pieces as chips (done, now, next), the file and line being written, the checks folded once they passed. A finished screen can be opened from its chip.
+- **Middle, the code** (`CodePanel.tsx`, `Files.tsx`): files by folder with what is written, being written and still to come; the line being written stays in view until someone scrolls away, and there is a button back. From 640 px the list stands beside the code, below that it opens in a sheet.
+- **Right, the phone** (`BuildPhone.tsx`, `Sketch.tsx`): a sketch with a light moving over it. When the file is finished it clears, the first time like water (`water.ts`), afterwards with a fade. A finished screen stays 1.7 s before the next sketch.
+- **Trying it** (`Bars.tsx`, `AboutScreen.tsx`): when the screens are done the phone comes forward and works: tabs, buttons, rows and choices do what the plan says, a tap beside them shows where they are. A bar steps through the screens and shows one loading, empty or without a signal. Beside the phone stands what the plan asked for, with "Change something here". The bill is the dinner screen from the homepage, and its code is the code of that screen.
+- **Data** (`Back.tsx`): after the yes the phone turns around. Its back shows what the app remembers (the tables, read from the database file while it is written) and what it can do. It can be turned back at any time and stays usable. Then the tests.
+- **Under 1120 px** there is one thing at a time: the app first, the code one tap away.
+
+What keeps it smooth, measured on the owner's laptop (6 frames a second before, 57 to 60 after):
+
+- Text arrives every 50 ms and only the two parts that show it listen to it; the file list and the bars do not draw again.
+- No CSS size container stands around the code. The browser checks such a container again with every new line. The editor and the panel measure themselves when their size changes.
+- The editor is loaded while the plan is open. The water is given to the graphics card 2 s after the step opened and never asked for early. The screen under the sketch is painted when the phone has arrived.
 
 ## 9. Small, medium and large apps
 
