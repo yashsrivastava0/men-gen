@@ -155,6 +155,11 @@
       "text": "Every text stands out clearly from its background."
     },
     {
+      "afterTask": "sent",
+      "name": "Without a connection",
+      "text": "The app says so and keeps what the guest has chosen."
+    },
+    {
       "afterTask": "receipt",
       "name": "Guest screens",
       "text": "8 screens done. Every button on them leads somewhere."
@@ -176,6 +181,11 @@
       "afterTask": "test-split",
       "name": "To the cent",
       "text": "3 of 3 passed. The parts always make the whole bill."
+    },
+    {
+      "afterTask": "test-journey",
+      "name": "Order and pay",
+      "text": "2 of 2 passed in a browser, with stand-ins for the database and the payment."
     }
   ],
   "links": [

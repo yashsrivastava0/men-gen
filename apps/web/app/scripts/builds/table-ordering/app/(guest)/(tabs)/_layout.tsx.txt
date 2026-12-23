@@ -13,8 +13,9 @@ const tab = (title: string, name: "restaurant" | "bag" | "receipt") => ({
 
 export default function GuestTabs() {
   const chosen = useBasket(({ choices }) => choices.length) || undefined;
+  const look = { tabBarActiveTintColor: colour.green, tabBarStyle: { height: 64 } };
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colour.green }}>
+    <Tabs screenOptions={{ ...look, headerShown: false }}>
       <Tabs.Screen name="index" options={tab("Menu", "restaurant")} />
       <Tabs.Screen name="order" options={{ ...tab("Order", "bag"), tabBarBadge: chosen }} />
       <Tabs.Screen name="bill" options={tab("Bill", "receipt")} />
