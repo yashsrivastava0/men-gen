@@ -8,6 +8,12 @@ import { newestTurn } from "./talk";
 const NEAR = 80;
 /** The space over a stamp or a hand-over that starts at the top. */
 const OVER = 20;
+/**
+ * In a window lower than this a step starts at its newest turn: the steps before it are one scroll up, and
+ * the first thing to decide has its buttons in sight. (The column itself is not known yet: what stands under
+ * it is still being loaded.)
+ */
+const LOW = 700;
 
 /**
  * What the conversation holds on to while things come and go in it. `end`: the newest words stay in view.
@@ -39,7 +45,7 @@ export function useFollowInSheet(box: RefObject<HTMLElement | null>, on: boolean
 }
 
 /**
- * A new step starts at its top. A new stamp or hand-over goes to the top. Someone who writes to us goes to
+ * A new step starts at its top, or, in a low window, at its newest stamp. A new stamp or hand-over goes to the top. Someone who writes to us goes to
  * the end: that is where the reply comes. Scrolling up lets go of all of it.
  */
 export function useFollow(scroller: RefObject<HTMLElement | null>, step: Step): void {
@@ -48,7 +54,11 @@ export function useFollow(scroller: RefObject<HTMLElement | null>, step: Step): 
   const turn = useStudio((s) => newestTurn(s.chat.filter((e) => e.step === step)));
   const editing = useAsking((s) => s.editing !== null);
   const holds = useRef<Holds>(step === "questions" ? "end" : null);
-  const was = useRef({ step, written, turn });
+  const was = useRef<{ step: Step | null; written?: string; turn: string | null }>({
+    step: null,
+    written,
+    turn,
+  });
   /** Where we put it ourselves: a scroll to there is not the person's. */
   const placed = useRef(-1);
   /** There was not enough under the turn yet to bring it to the top. */
@@ -83,9 +93,11 @@ export function useFollow(scroller: RefObject<HTMLElement | null>, step: Step): 
   useLayoutEffect(() => {
     const before = was.current;
     was.current = { step, written, turn };
-    if (before.step !== step) {
-      holds.current = null;
-      if (scroller.current) scroller.current.scrollTop = 0;
+    if (before.step !== step && !(before.step === null && step === "questions")) {
+      const low = turn !== null && window.innerHeight < LOW;
+      holds.current = low ? "turn" : null;
+      if (low) keep();
+      else if (scroller.current) scroller.current.scrollTop = 0;
       return;
     }
     if (turn !== before.turn) holds.current = "turn";
