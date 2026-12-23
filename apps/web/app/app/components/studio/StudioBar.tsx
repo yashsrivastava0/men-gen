@@ -51,7 +51,15 @@ export function StudioBar({ step }: { step: Step }) {
   const title = useProjectName();
   const mode = useMode();
   return (
-    <header className="paper relative z-30 grid h-[52px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line px-3 md:h-14 md:px-4">
+    <header
+      className={cn(
+        "paper relative z-30 grid h-[52px] shrink-0 items-center gap-3 border-b border-line px-3 md:h-14 md:px-4",
+        // on a phone the step takes the room the two ends leave, so it never runs under "Build yours"
+        narrow
+          ? "grid-cols-[auto_minmax(0,1fr)_auto] max-sm:gap-2"
+          : "grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]",
+      )}
+    >
       <div className="flex min-w-0 items-center gap-2.5">
         <Link
           to={readOnly ? "/" : "/app"}
@@ -60,7 +68,9 @@ export function StudioBar({ step }: { step: Step }) {
         >
           <LogoMark tile className="h-8 w-8" />
         </Link>
-        {!narrow && (
+        {narrow ? (
+          <h1 className="sr-only">{title}</h1>
+        ) : (
           <>
             <h1 className="t-label min-w-0 truncate" title={title}>
               {title}
@@ -202,11 +212,18 @@ function StepButton({ step }: { step: Step }) {
         type="button"
         aria-haspopup="dialog"
         onClick={() => setOpen(true)}
-        className="t-mark flex h-9 items-center gap-1.5 rounded-full bg-sunk px-3.5 text-ink focus-visible:rounded-full"
+        className="t-mark flex h-11 min-w-0 max-w-full flex-col items-center justify-center justify-self-center rounded-full bg-sunk px-4 text-ink focus-visible:rounded-full"
       >
-        <span className="text-ink-faint">Step {stepIndex(step) + 1} of 5</span>
-        {STEP_LABEL[step]}
-        <ChevronDown className="h-3.5 w-3.5 text-ink-faint" aria-hidden="true" />
+        {/* whose project it is, and that it is an example, is never only in the menu */}
+        <span className="flex max-w-[min(168px,100%)] text-[12px] leading-[15px] font-[500] text-ink-faint">
+          <span className="truncate">{title}</span>
+          {mode !== "live" && <span className="shrink-0 whitespace-pre"> · Example</span>}
+        </span>
+        <span className="flex items-center gap-1.5 leading-[18px]">
+          <span className="text-ink-faint max-[349px]:sr-only">Step {stepIndex(step) + 1} of 5</span>
+          {STEP_LABEL[step]}
+          <ChevronDown className="h-3.5 w-3.5 text-ink-faint" aria-hidden="true" />
+        </span>
       </button>
       <Sheet
         open={open}

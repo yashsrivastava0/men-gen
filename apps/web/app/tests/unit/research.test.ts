@@ -142,7 +142,7 @@ describe("the report", () => {
       leadOf({ ...all, facts, status });
     expect(of([], "running")).toContain("We are checking 1 topic on the web");
     expect(of([fact("1", "a"), fact("2", "a")])).toMatch(/Everything we found is below\.$/);
-    expect(of([fact("1", "a")])).toMatch(/The one that matters most for your app is below\.$/);
+    expect(of([fact("1", "a")])).toMatch(/The one fact that matters most for your app is below\.$/);
     // answered, and nothing stood out: there is no "below"
     expect(of([])).toBe("What the web says about apps like yours.");
     expect(of([], "partial")).toMatch(/^You stopped early\./);

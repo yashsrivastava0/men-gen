@@ -20,7 +20,7 @@ export function Checked({ check: { state, items, details } }: { check: PlanCheck
   if (state === "not_run")
     return (
       <p className="t-small border-t border-line px-5 py-2.5 text-ink-faint">
-        This plan was not read a second time to look for gaps.
+        We did not check this plan for gaps. Please read it before you approve.
       </p>
     );
   const good = state === "passed";

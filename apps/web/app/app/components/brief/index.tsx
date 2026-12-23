@@ -26,7 +26,7 @@ export function Side() {
 export function Dock() {
   const { narrow } = usePage();
   const approved = useStudio((s) => s.approvals.brief?.version);
-  const left = useStudio((s) => (s.brief ? checksOf(s.brief).left : 0));
+  const unchecked = useStudio((s) => (s.brief ? uncheckedText(checksOf(s.brief)) : null));
   const skips = useStudio((s) => s.skipsResearch);
   // the stamp is on the paper and in the conversation, which a phone does not show
   if (approved !== undefined)
@@ -36,15 +36,26 @@ export function Dock() {
         Version {approved} is approved and saved. It does not change any more.
       </p>
     ) : null;
-  const next = skips ? "Next: we plan every screen." : "Next: we check on the web how apps like yours work.";
+  const after = skips ? "Next: we plan every screen." : "Next: we check on the web how apps like yours work.";
+  // on every window: what nobody checked goes into the approved version as it is
+  const next = unchecked ? `${unchecked} ${after}` : after;
   if (narrow)
     return (
       <ChecksAbove>
         <ApprovalBar gate="brief" next={next} />
       </ChecksAbove>
     );
-  const unchecked = `${count(left, "thing")} not checked yet; ${left === 1 ? "it stays as it is" : "they stay as they are"}.`;
-  return <ApprovalBar gate="brief" next={left > 0 ? `${unchecked} ${next}` : next} />;
+  return <ApprovalBar gate="brief" next={next} />;
+}
+
+/** The same two numbers as in the list above: the important ones, and the smaller ones it keeps folded. */
+function uncheckedText({ important, done, left }: ReturnType<typeof checksOf>): string | null {
+  if (left === 0) return null;
+  const big = important.length - done;
+  const small = left - big;
+  const what =
+    big > 0 && small > 0 ? `${big} important and ${count(small, "smaller thing")}` : count(left, "thing");
+  return `${what} not checked yet; ${left === 1 ? "it stays as it is" : "they stay as they are"}.`;
 }
 
 function ChecksAbove({ children }: { children: ReactNode }) {

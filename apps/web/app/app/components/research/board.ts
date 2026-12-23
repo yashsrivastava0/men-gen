@@ -111,7 +111,7 @@ export function leadOf(r: ResearchState, working = true): string {
       : "What the web says about apps like yours.";
   if (shown === 0) return start;
   if (shown >= r.counts.facts) return `${start} Everything we found is below.`;
-  return `${start} The ${shown === 1 ? "one that matters" : `${shown} that matter`} most for your app ${shown === 1 ? "is" : "are"} below.`;
+  return `${start} The ${shown === 1 ? "one fact that matters" : `${shown} facts that matter`} most for your app ${shown === 1 ? "is" : "are"} below.`;
 }
 
 /** A suggestion as a finding refers to it: by its number in the list. */
