@@ -218,6 +218,48 @@ for (const wait of [40, 150, 400])
     await typeWhileOpening(page, wait > 100 ? 12 : 0);
   });
 
+test("the conversation keeps its place while the next step comes", async ({ page }) => {
+  await openAt(page, "yoga-studio", "research");
+  const said = page.getByRole("region", { name: "What was said" });
+  await expect(button(page, "Write my plan")).toBeVisible();
+  await said.evaluate((el) => el.scrollTo({ top: el.scrollHeight }));
+  await expect.poll(() => said.evaluate((el) => el.scrollTop)).toBeGreaterThan(60);
+  // where the newest stamp stands in every frame that is painted, until the step changes
+  await said.evaluate((el) => {
+    const stamp = el.querySelector("[data-said]");
+    const seen: number[] = [];
+    Object.assign(window, { seen });
+    const { port1, port2 } = new MessageChannel();
+    port1.onmessage = () => {
+      if (!stamp?.isConnected) return;
+      seen.push(Math.round(stamp.getBoundingClientRect().top));
+      requestAnimationFrame(() => port2.postMessage(0));
+    };
+    port2.postMessage(0);
+  });
+  await button(page, "Write my plan").click();
+  await expect(page).toHaveURL(/\/plan/);
+  const seen = await page.evaluate(() => (window as unknown as { seen: number[] }).seen);
+  expect(seen.length).toBeGreaterThan(2);
+  expect(Math.max(...seen) - Math.min(...seen)).toBeLessThan(3);
+});
+
+test("in a low window the first suggestion has its buttons in sight", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await openAt(page, "yoga-studio", "research");
+  const add = button(page, /^Add/).first();
+  await expect(add).toBeVisible();
+  // nothing lies over it, neither the button below nor the edge of the column
+  await expect
+    .poll(() =>
+      add.evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        return el.contains(document.elementFromPoint(r.x + r.width / 2, r.bottom - 2));
+      }),
+    )
+    .toBe(true);
+});
+
 test("in every step the newest stamp comes before the step's own part, and talk after it", async ({
   page,
 }) => {
