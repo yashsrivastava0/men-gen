@@ -1,0 +1,211 @@
+{
+  "tasks": [
+    {
+      "id": "base",
+      "engine": "app",
+      "title": "The base of the app",
+      "files": ["package.json", "app.json", "theme.ts"]
+    },
+    {
+      "id": "parts",
+      "engine": "app",
+      "title": "Buttons, lists and prices",
+      "files": ["components/ui.tsx"]
+    },
+    { "id": "talk", "engine": "app", "title": "Reading and sending", "files": ["lib/api.ts"] },
+    {
+      "id": "menu",
+      "engine": "app",
+      "title": "Menu",
+      "screen": "menu",
+      "files": ["app/(guest)/(tabs)/index.tsx"]
+    },
+    {
+      "id": "frame",
+      "engine": "app",
+      "title": "Getting around",
+      "files": ["app/_layout.tsx", "app/(guest)/(tabs)/_layout.tsx"]
+    },
+    {
+      "id": "dish",
+      "engine": "app",
+      "title": "Dish details",
+      "screen": "dish",
+      "files": ["app/(guest)/dish/[id].tsx"]
+    },
+    {
+      "id": "order",
+      "engine": "app",
+      "title": "Your order",
+      "screen": "order",
+      "files": ["app/(guest)/(tabs)/order.tsx"]
+    },
+    {
+      "id": "sent",
+      "engine": "app",
+      "title": "Order sent",
+      "screen": "sent",
+      "files": ["app/(guest)/sent.tsx"]
+    },
+    { "id": "sums", "engine": "app", "title": "How a bill adds up", "files": ["lib/contract.ts"] },
+    {
+      "id": "bill",
+      "engine": "app",
+      "title": "Bill",
+      "screen": "bill",
+      "files": ["app/(guest)/(tabs)/bill.tsx"]
+    },
+    {
+      "id": "split",
+      "engine": "app",
+      "title": "Split the bill",
+      "screen": "split",
+      "files": ["app/(guest)/split.tsx"]
+    },
+    { "id": "pay", "engine": "app", "title": "Pay", "screen": "pay", "files": ["app/(guest)/pay.tsx"] },
+    {
+      "id": "receipt",
+      "engine": "app",
+      "title": "Receipt",
+      "screen": "receipt",
+      "files": ["app/(guest)/receipt.tsx"]
+    },
+    {
+      "id": "queue",
+      "engine": "app",
+      "title": "Orders in the kitchen",
+      "screen": "queue",
+      "files": ["app/(kitchen)/queue.tsx"]
+    },
+    {
+      "id": "ticket",
+      "engine": "app",
+      "title": "Order details",
+      "screen": "ticket",
+      "files": ["app/(kitchen)/ticket/[id].tsx"]
+    },
+    {
+      "id": "today",
+      "engine": "app",
+      "title": "Today",
+      "screen": "today",
+      "files": ["app/(manager)/today.tsx"]
+    },
+    {
+      "id": "editor",
+      "engine": "app",
+      "title": "Menu editor",
+      "screen": "editor",
+      "files": ["app/(manager)/editor.tsx"]
+    },
+    {
+      "id": "tables",
+      "engine": "app",
+      "title": "Tables and codes",
+      "screen": "tables",
+      "files": ["app/(manager)/tables.tsx"]
+    },
+    {
+      "id": "store",
+      "engine": "server",
+      "title": "Where orders are kept",
+      "files": ["server/db/tables.sql", "server/db/seed.sql"]
+    },
+    {
+      "id": "door",
+      "engine": "server",
+      "title": "Who may come in",
+      "files": ["tsconfig.json", "server/index.ts"]
+    },
+    {
+      "id": "dishes",
+      "engine": "server",
+      "title": "The menu and its changes",
+      "files": ["server/routes/menu.ts"]
+    },
+    {
+      "id": "orders",
+      "engine": "server",
+      "title": "Orders for the kitchen",
+      "files": ["server/routes/orders.ts"]
+    },
+    {
+      "id": "money",
+      "engine": "server",
+      "title": "Bills and payments",
+      "files": ["server/routes/bill.ts"]
+    },
+    {
+      "id": "test-split",
+      "engine": "tests",
+      "title": "Splitting a bill",
+      "files": ["tests/split.test.ts"]
+    },
+    {
+      "id": "test-journey",
+      "engine": "tests",
+      "title": "Order and pay",
+      "files": ["tests/order-and-pay.spec.ts"]
+    }
+  ],
+  "checks": [
+    {
+      "afterTask": "parts",
+      "name": "Easy to read",
+      "text": "Every text stands out clearly from its background."
+    },
+    {
+      "afterTask": "receipt",
+      "name": "Guest screens",
+      "text": "8 screens done. Every button on them leads somewhere."
+    },
+    {
+      "afterTask": "tables",
+      "name": "Names for screen readers",
+      "text": "Every button, switch and field says what it does."
+    },
+    { "afterTask": "tables", "name": "Types", "text": "All 21 files fit together, no mistakes." },
+    { "afterTask": "store", "name": "Database files", "text": "Both files read without a mistake." },
+    {
+      "afterTask": "orders",
+      "name": "Staff only",
+      "text": "A guest cannot change an order, a price or the menu."
+    },
+    { "afterTask": "money", "name": "Types", "text": "App and server use the same shapes and sums." },
+    {
+      "afterTask": "test-split",
+      "name": "To the cent",
+      "text": "3 of 3 passed. The parts always make the whole bill."
+    }
+  ],
+  "links": [
+    { "from": "menu", "block": 2, "to": "dish" },
+    { "from": "menu", "block": 8, "item": 1, "to": "order" },
+    { "from": "menu", "block": 8, "item": 2, "to": "bill" },
+    { "from": "dish", "block": 0, "to": "menu" },
+    { "from": "dish", "block": 9, "to": "menu" },
+    { "from": "order", "block": 4, "to": "menu" },
+    { "from": "order", "block": 7, "to": "sent" },
+    { "from": "order", "block": 8, "item": 0, "to": "menu" },
+    { "from": "order", "block": 8, "item": 2, "to": "bill" },
+    { "from": "sent", "block": 7, "to": "bill" },
+    { "from": "sent", "block": 8, "to": "menu" },
+    { "from": "bill", "block": 7, "to": "pay" },
+    { "from": "bill", "block": 8, "to": "split" },
+    { "from": "bill", "block": 9, "item": 0, "to": "menu" },
+    { "from": "bill", "block": 9, "item": 1, "to": "order" },
+    { "from": "split", "block": 0, "to": "bill" },
+    { "from": "split", "block": 9, "to": "pay" },
+    { "from": "pay", "block": 0, "to": "bill" },
+    { "from": "pay", "block": 8, "to": "receipt" },
+    { "from": "receipt", "block": 8, "to": "menu" },
+    { "from": "queue", "block": 2, "to": "ticket" },
+    { "from": "ticket", "block": 0, "to": "queue" },
+    { "from": "ticket", "block": 7, "to": "queue" },
+    { "from": "ticket", "block": 8, "to": "queue" },
+    { "from": "today", "block": 7, "to": "editor" },
+    { "from": "today", "block": 8, "to": "tables" },
+    { "from": "editor", "block": 0, "to": "today" },
+    { "from": "tables", "block": 0, "to": "today" }
+  ]
+}

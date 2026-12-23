@@ -1,0 +1,33 @@
+import { useLocalSearchParams } from "expo-router";
+import { Share } from "react-native";
+import { Button, Heading, Notice, Page, Row } from "../../components/ui";
+import { useRead } from "../../lib/api";
+import { serviceIn } from "../../lib/contract";
+import { money } from "../../theme";
+
+const clock = new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short" });
+
+export default function Receipt() {
+  const { payment } = useLocalSearchParams<{ payment: string }>();
+  const receipt = useRead(`/bill/${payment}`);
+  const { table, left } = useRead("/bill");
+  if (!receipt) return <Page title="Waiting for the payment" />;
+
+  const { amount, paid } = receipt;
+  const service = serviceIn(amount);
+  const when = clock.format(new Date(paid));
+  const message = `Garden Kitchen, ${when}: ${money(amount)}`;
+
+  return (
+    <Page title="Thank you for coming" above={`Paid · ${when}`}>
+      <Heading words={`Table ${table}`} />
+      <Row label="Dishes" value={money(amount - service)} />
+      <Row label="Service, 10%" value={money(service)} />
+      <Row strong label="Paid" value={money(amount)} />
+      <Row label="Still to pay at your table" value={money(left)} />
+      <Notice words="Your receipt also comes by email. Leave whenever you like." />
+      <Button label="Share the receipt" onPress={() => Share.share({ message })} />
+      <Button quiet label="Back to the menu" to="/" />
+    </Page>
+  );
+}

@@ -1,0 +1,55 @@
+import { useState } from "react";
+import {
+  Button,
+  Card,
+  Chips,
+  Heading,
+  Notice,
+  Page,
+  Progress,
+  Row,
+} from "../../components/ui";
+import { useRead } from "../../lib/api";
+import { serviceIn, share } from "../../lib/contract";
+import { money } from "../../theme";
+
+const ways = ["By dish", "2 people", "3 people", "4 people"];
+
+export default function SplitBill() {
+  const bill = useRead("/bill");
+  const [way, setWay] = useState("By dish");
+  const [picked, setPicked] = useState<number[]>([]);
+  const people = Number.parseInt(way, 10) || 1;
+  const lines = people > 1 ? [] : picked;
+  const yours = people > 1 || lines.length > 0 ? share(bill, people, lines) : 0;
+  const rest = bill.left - yours;
+  const flip = (id: number) =>
+    setPicked(picked.includes(id) ? picked.filter((one) => one !== id) : [...picked, id]);
+  const mark = (id: number) => (lines.includes(id) ? "Yours" : undefined);
+
+  return (
+    <Page title="Split the bill" above={`Table ${bill.table} · ${money(bill.left)} to pay`}>
+      <Chips label="How to split" options={ways} value={way} onChange={setWay} />
+      <Heading words={people > 1 ? "Everything on the table" : "Tap what you had"} />
+      {bill.lines.map((line) => (
+        <Card
+          key={line.id}
+          {...line}
+          badge={line.payment ? "Paid" : mark(line.id)}
+          off={people > 1 || line.payment !== null}
+          onPress={() => flip(line.id)}
+        />
+      ))}
+      <Row label="Your part of the service" value={money(serviceIn(yours))} />
+      <Row strong label="You pay" value={money(yours)} />
+      <Progress label="The bill after your part" done={1 - rest / bill.total} />
+      <Notice words={`${money(rest)} stays open for the others at your table.`} />
+      <Button
+        label="Pay my part"
+        price={yours}
+        off={yours === 0}
+        to={`/pay?people=${people}&lines=${lines}`}
+      />
+    </Page>
+  );
+}

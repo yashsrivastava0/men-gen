@@ -1,0 +1,30 @@
+import { router } from "expo-router";
+import { Button, Card, Notice, Page, Row } from "../../../components/ui";
+import { send, useBasket, useRead } from "../../../lib/api";
+import { dishes, money } from "../../../theme";
+
+export default function YourOrder() {
+  const { table } = useRead("/bill");
+  const { choices } = useBasket();
+  const total = choices.reduce((sum, choice) => sum + choice.price, 0);
+  const remove = (id: number) =>
+    useBasket.setState({ choices: choices.filter((choice) => choice.id !== id) });
+  const order = async () => {
+    await send("/orders", { lines: choices });
+    useBasket.setState({ choices: [] });
+    router.push("/sent");
+  };
+
+  return (
+    <Page title="Your order" above={`Table ${table}`}>
+      {choices.map((choice) => (
+        <Card key={choice.id} {...choice} onPress={() => remove(choice.id)} />
+      ))}
+      <Notice words={total ? "Tap a dish to take it off." : "Nothing here yet."} />
+      <Button quiet label="Add another dish" to="/" />
+      <Row strong label={dishes(choices.length)} value={money(total)} />
+      <Notice words="10% service is added on the bill. No tip expected." />
+      <Button label="Send to the kitchen" off={total === 0} onPress={order} />
+    </Page>
+  );
+}

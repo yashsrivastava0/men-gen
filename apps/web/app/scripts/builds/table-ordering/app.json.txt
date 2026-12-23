@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Garden Kitchen",
+    "slug": "garden-kitchen",
+    "scheme": "gardenkitchen",
+    "userInterfaceStyle": "light",
+    "plugins": ["expo-router"],
+    "web": { "bundler": "metro", "output": "single" },
+    "experiments": { "typedRoutes": true }
+  }
+}

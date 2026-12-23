@@ -1,0 +1,31 @@
+import { Button, Card, Heading, Notice, Page, Row } from "../../../components/ui";
+import { useRead } from "../../../lib/api";
+import { dishes, money } from "../../../theme";
+
+export default function TableBill() {
+  const { table, lines, service, total, left } = useRead("/bill");
+  const cooking = useRead("/orders").some((order) => order.state !== "ready");
+  if (lines.length === 0) {
+    return (
+      <Page title={`Table ${table}`} above="Garden Kitchen">
+        <Notice words="Nothing to pay yet." />
+        <Button label="Open the menu" to="/" />
+      </Page>
+    );
+  }
+
+  return (
+    <Page title={`Table ${table}`} above="Garden Kitchen">
+      {cooking && <Notice words="Your order is in the kitchen" />}
+      <Heading words={dishes(lines.length)} />
+      {lines.map((line) => (
+        <Card key={line.id} {...line} badge={line.payment ? "Paid" : undefined} />
+      ))}
+      <Row label="Service, 10%" value={money(service)} />
+      <Row strong label="Total" value={money(total)} />
+      {left < total && <Row label="Still to pay" value={money(left)} />}
+      <Button label="Pay bill" price={left} to="/pay" />
+      <Button quiet label="Split the bill" to="/split" />
+    </Page>
+  );
+}
