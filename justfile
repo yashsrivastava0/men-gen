@@ -3,6 +3,9 @@
 set windows-shell := ["powershell.exe", "-NoLogo", "-NoProfile", "-Command"]
 set dotenv-load := false
 
+# Python writes its bytecode into .cache/pycache, not into __pycache__ folders in the source tree (D-259).
+export PYTHONPYCACHEPREFIX := justfile_directory() + "/.cache/pycache"
+
 default:
     @just --list
 
@@ -91,7 +94,7 @@ typecheck:
     uv run pyright
 
 layers:
-    uv run lint-imports
+    uv run lint-imports --cache-dir .cache/import-linter
 
 # --- tests ----------------------------------------------------------------
 test:
@@ -132,6 +135,10 @@ gen-docs:
 
 docs-check:
     uv run python scripts/docs_check.py
+
+# remove caches and build output, nothing else (D-259); add --dry-run to only list, --web for the website's build output
+clean *ARGS:
+    uv run python scripts/clean.py {{ARGS}}
 
 # --- aggregates -----------------------------------------------------------
 ci-fast: lint typecheck layers test

@@ -15,9 +15,21 @@ Normative docs: product spec `docs/product/context-engine-spec.md` (rev 3; wins 
 
 Plain code controls flow. LLM calls are single, structured, schema-validated. No agent loops.
 
-## Layout notes
+## Folder structure
 
-`data/` is runtime, gitignored, and always lives in the MAIN checkout (hand-off repos, budget ledger, private Postgres).
+| Folder | What lives there |
+| --- | --- |
+| `agents/` | the four agents, one self-contained folder each: `compass` (the interview and the Brief), `research`, `spec` (the build pack), `verify` (checks Spec packs) |
+| `apps/` | `cli` (`mde`), `context-api`, `llm-gateway-api`, `research-console`, `spec-bench`, and `web` (`web/app` the React website, `web/console` the test console, `web/tests`) |
+| `packages/` | shared libraries: `core`, `contracts` (frozen), `llm-gateway` (the only vendor-SDK importer), `prompts`, `content`, `persistence`, `flow`, `compass-intake`, `spec-core`, and the older engines `discovery`, `research`, `spec-builder`, `spec-loader` |
+| `evals/` | quality measurements (datasets, graders, runners; `evals/spec` holds the stand-in tools) |
+| `tests/` | cross-package tests (contract, scenarios, edge, security, integration, e2e, live) and `cassettes/` |
+| `scripts/` | dev database, doctor, docs check, `clean.py`, exporters and app starters |
+| `docs/` | every document (index: `docs/README.md`); `docs/ai/` holds the subagent roster, procedures, path rules and chat history (the old `.claude/` folder, D-258) |
+| `infra/` | reserved, empty |
+| not in git | `data/` (runtime: hand-off repos, budget ledger, private Postgres; always in the MAIN checkout), `agents/*/.runtime/` (each agent's runs and spend record), `.cache/` (all tool caches, D-259), `.venv/`, `apps/web/app/node_modules/` |
+
+There is no project `.claude/` folder: Claude Code runs on its default settings (D-247, D-258); a local `.claude/` it creates is gitignored. `just clean` removes caches and build output and nothing else.
 
 Engines never import each other (the flow wires them through ports in `mde_contracts`); only `mde_llm_gateway` imports a model vendor's SDK (`openai`, `anthropic`, any future one). Layering is enforced by `just layers` (`docs/architecture/repo-layout.md` says why). One package page each: `docs/packages/<name>.md`.
 
@@ -38,6 +50,7 @@ Engines never import each other (the flow wires them through ports in `mde_contr
 | `just live-smoke` / `just live-eval BATCH` | live LLM batches L0 / L1..L4: lead or the user only, with `LLM_MODE=live` (rule 3; `docs/runbooks/live-llm-budget.md`) |
 | `just ci-fast` | lint, typecheck, layers, unit. Keep green on `main` at all times |
 | `just ci` | everything offline: ci-fast, integration, e2e, docs-check, secret scan |
+| `just clean` | remove caches and build output, nothing else (`--dry-run` lists, `--web` adds the website's build output); without `just`: `uv run python scripts/clean.py` |
 
 Other recipes (setup, lint, format, typecheck, layers, unit tests, secret scan, eval-mock, schemas, docs checks, compass-*): `just --list`.
 
@@ -60,7 +73,7 @@ Single package: `uv run pytest packages/<dir>` (config in the root `pyproject.to
 13. **Live mode is one switch: `LLM_MODE=live` (strict owner policy, D-140).** Never add a second live-call key, an extra permission or approval variable, an extra readiness check for live mode, or a hook or check that blocks `LLM_MODE=live`: not in code, tests, docs, `.claude/`, prompts or messages to the owner. When the owner asks to run something live, run it with `LLM_MODE=live` within the budget caps. `tests/security/test_single_live_switch.py` fails if such a gate reappears.
 14. **No agent or engine depends on a model vendor (owner policy, D-171).** Any agent or engine, today's and every future one, must run on OpenAI, Claude, Gemini, a Chinese model or any other vendor without a code change in the engine. Vendors, model names, prices, effort names, schema dialects, token accounting and error mapping live ONLY in `mde_llm_gateway` and its config (`pricing.yaml`, `Settings`, `MODEL_ROUTES`); engines name a route (`fast`, `standard`, `deep`), never a model or a vendor, and never branch on one (no `if "claude" in model`, no vendor string in a prompt, call spec or report logic). Switching one route or all of them is a configuration change (`MODEL_ROUTES=fast=claude-haiku-5-5,standard=claude-sonnet-5-5,deep=claude-haiku-5-5`, or one model id for all three). Adding a vendor is: a provider in the gateway, a builder in `factory._VENDORS`, its key in `gating.VENDOR_KEYS`, a `vendor:` on each of its `pricing.yaml` rows, and the provider contract tests passing for it; nothing else. If a prompt needs a vendor tweak, the tweak goes in the provider's request building, not in the call spec. A vendor's API key is a credential, not a gate: rule 13 is unchanged (`LLM_MODE=live` is the only switch).
 
-Related hard limits: no SQLite anywhere (not even tests); no `.md` outside `README.md`, `CLAUDE.md`, `AGENTS.md`, nested `CLAUDE.md`, `.claude/**`, `docs/**` (prompt templates are `.jinja`); money is `Decimal` or integer micro-dollars, never float; timestamps are timezone-aware UTC; IDs are prefixed ULIDs (`ses_`, `evt_`, `call_`).
+Related hard limits: no SQLite anywhere (not even tests); no `.md` outside `README.md`, `CLAUDE.md`, `AGENTS.md`, nested `CLAUDE.md`, `docs/**` (prompt templates are `.jinja`); money is `Decimal` or integer micro-dollars, never float; timestamps are timezone-aware UTC; IDs are prefixed ULIDs (`ses_`, `evt_`, `call_`).
 
 Commit policy, tags, branch and merge rules, and the `agents/` and `apps/web/` repository layout: `docs/implementation/GLOBAL_RULES.md` (applies first; the owner's recorded overrides are at its end).
 
@@ -80,15 +93,15 @@ When unsure between two sizes, take the larger: a checkpoint costs seconds. A su
 
 ## Resume protocol (context gets compacted; the job is long)
 
-Past chat sessions (all laptops), one-screen map, loaded automatically; details in `.claude/sessions/log/`, regenerate with `python3 -I .claude/sessions/export_sessions.py`:
+Past chat sessions (all laptops), one-screen map, loaded automatically; details in `docs/ai/sessions/log/`, regenerate with `uv run python -I docs/ai/sessions/export_sessions.py`:
 
-@.claude/sessions/REFERENCE.md
+@docs/ai/sessions/REFERENCE.md
 
 At the start of every session or after compaction, read in this order: `docs/implementation/CURRENT_STATE.md` (where the project is right now: branch, what we are working on, what is done and not, how to run it), then `docs/implementation/BRIEF.md`, `docs/product/context-engine-spec.md`, `docs/implementation/PROGRESS.md` and `DECISIONS.md`; run `git log --oneline -20` and `git status`; continue from the first unchecked item **of the section for the active work** (the Phase 0 to 5 and Definition of Done boxes at the top of `PROGRESS.md` are historical and stale; `CURRENT_STATE.md` section 4 explains). After every finished task tick it in `PROGRESS.md` (one line, with commit hash) and commit; when the state of the work changes (branch, focus, what is open), update `CURRENT_STATE.md` in the same commit. Never rely on memory of earlier turns, and never rely on a private per-user memory: everything a fresh session needs is in this repository.
 
 ## Contract-change rule
 
-`mde_contracts` is frozen at v1 (tag `contracts-v1`): only the lead changes it; anyone else asks the lead in their report ("Requested contract changes"). Full rule (additive vs breaking, ADRs, schema export): `.claude/rules/contracts.md`.
+`mde_contracts` is frozen at v1 (tag `contracts-v1`): only the lead changes it; anyone else asks the lead in their report ("Requested contract changes"). Full rule (additive vs breaking, ADRs, schema export): `docs/ai/rules/contracts.md`.
 
 ## Subagent / worktree protocol
 
@@ -96,7 +109,7 @@ At the start of every session or after compaction, read in this order: `docs/imp
 - Subagents run **mock or replay only**, never live. Only the lead or `live-runner` runs live batches, one at a time.
 - Commit small, often, on the current branch, only the paths you own (`git add <your paths>`), message `<area>: <what>`; keep `just ci-fast` green for your package; the lead runs `just ci`. Before committing a merge run `git grep '^<<<<<<<'` (D-067).
 - Report format: what changed / tests run + results / open issues / decisions made.
-- Roster and standing missions: `.claude/agents/*.md`. Procedures: `.claude/skills/*/SKILL.md` (`add-llm-call`, `add-question-card`, `add-domain-pack`, `run-live-eval`, `write-adr`). Path rules: `.claude/rules/*.md`.
+- Roster and standing missions: `docs/ai/agents/*.md` (give a general-purpose subagent the role's file as its brief). Procedures: `docs/ai/skills/*/SKILL.md` (`add-llm-call`, `add-question-card`, `add-domain-pack`, `run-live-eval`, `write-adr`). Path rules: `docs/ai/rules/*.md`. These are plain documents (`docs/ai/README.md`), not built-in tools.
 
 ## Windows notes (and the Mac)
 
