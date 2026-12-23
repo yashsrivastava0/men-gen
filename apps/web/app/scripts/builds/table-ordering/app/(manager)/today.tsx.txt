@@ -22,7 +22,11 @@ export default function Today() {
 
   return (
     <Page title="Today" above={new Date().toDateString()}>
-      <Row strong label={`${orders.length} orders`} value={money(taken)} />
+      <Row
+        strong
+        label={orders.length === 1 ? "1 order" : `${orders.length} orders`}
+        value={money(taken)}
+      />
       <Heading words="Orders by hour, 5 to 10 pm" />
       <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
         {evening.map((hour) => (

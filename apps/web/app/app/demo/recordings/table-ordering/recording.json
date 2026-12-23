@@ -743,6 +743,14 @@
               "badge": "Free",
               "badgeTone": "muted",
               "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 7",
+              "meta": "4 seats",
+              "badge": "In use",
+              "badgeTone": "accent",
+              "art": "ticket"
             }
           ]
         },
@@ -849,16 +857,18 @@
                   {
                     "id": "guests",
                     "label": "Guests at the table",
+                    "description": "They order and pay themselves",
                     "suggested": true
                   },
                   {
                     "id": "guests-staff",
-                    "label": "Guests and staff",
-                    "description": "Adds a kitchen screen"
+                    "label": "Guests and waiters",
+                    "description": "Waiters can order for a table too"
                   },
                   {
                     "id": "staff",
-                    "label": "Staff only"
+                    "label": "Staff only",
+                    "description": "Waiters take orders on their own phones"
                   }
                 ],
                 "allowOther": true,
@@ -871,20 +881,24 @@
                 "id": "entry",
                 "type": "choose_one",
                 "question": "How do guests open it?",
-                "why": "A code on the table needs no download; a store app needs an account.",
+                "why": "A code on the table needs no download. A store app has to be found and installed first.",
                 "options": [
                   {
                     "id": "qr",
                     "label": "Scan a code on the table",
-                    "suggested": true
+                    "description": "Opens at once in the phone's browser",
+                    "suggested": true,
+                    "reason": "Nobody wants to install an app for one dinner"
                   },
                   {
                     "id": "store",
-                    "label": "Download it from the app store"
+                    "label": "Download it from the app store",
+                    "description": "Guests install it before their first order"
                   },
                   {
                     "id": "link",
-                    "label": "Open a link we text them"
+                    "label": "Open a link we text them",
+                    "description": "We need each guest's phone number"
                   }
                 ],
                 "allowOther": true,
@@ -913,34 +927,41 @@
                   {
                     "id": "menu",
                     "label": "See the menu with pictures",
+                    "description": "Dishes by course, with prices",
                     "suggested": true
                   },
                   {
                     "id": "order",
                     "label": "Order dishes",
+                    "description": "Straight from the phone to the kitchen",
                     "suggested": true
                   },
                   {
                     "id": "waiter",
-                    "label": "Call a waiter"
+                    "label": "Call a waiter",
+                    "description": "One tap, and someone comes over"
                   },
                   {
                     "id": "split",
-                    "label": "Split the bill"
+                    "label": "Split the bill",
+                    "description": "Everyone pays their own part",
+                    "suggested": true
                   },
                   {
                     "id": "tip",
-                    "label": "Leave a tip"
+                    "label": "Leave a tip",
+                    "description": "Guests choose an amount when they pay"
                   },
                   {
                     "id": "rate",
-                    "label": "Rate the meal"
+                    "label": "Rate the meal",
+                    "description": "One question after paying"
                   }
                 ],
                 "allowOther": true,
                 "allowDecide": true,
                 "allowSkip": true,
-                "decideAs": "See the menu with pictures, Order dishes",
+                "decideAs": "See the menu, order dishes and split the bill",
                 "language": "en"
               },
               {
@@ -952,15 +973,19 @@
                   {
                     "id": "screen",
                     "label": "A screen in the kitchen",
-                    "suggested": true
+                    "description": "Every order in one list, oldest first",
+                    "suggested": true,
+                    "reason": "Nothing gets lost between the table and the stove"
                   },
                   {
                     "id": "phone",
-                    "label": "The waiter's phone"
+                    "label": "The waiter's phone",
+                    "description": "A waiter passes each order on"
                   },
                   {
                     "id": "print",
-                    "label": "A printed ticket"
+                    "label": "A printed ticket",
+                    "description": "Needs a printer next to the stove"
                   }
                 ],
                 "allowOther": true,
@@ -979,31 +1004,35 @@
                 "id": "pay",
                 "type": "pick_many",
                 "question": "How do guests pay?",
-                "why": "Payment choices decide which payment service the plan names.",
+                "why": "It decides which payment service the plan names.",
                 "options": [
                   {
                     "id": "card",
                     "label": "Card",
+                    "description": "Typed in once, on a secure page",
                     "suggested": true
                   },
                   {
                     "id": "wallet",
                     "label": "Phone wallet",
+                    "description": "Apple Pay or Google Pay, one tap",
                     "suggested": true
                   },
                   {
                     "id": "upi",
-                    "label": "UPI"
+                    "label": "UPI",
+                    "description": "Paying from a bank app, common in India"
                   },
                   {
                     "id": "cash",
-                    "label": "Cash with the waiter"
+                    "label": "Cash with the waiter",
+                    "description": "The app shows the bill, a waiter collects"
                   }
                 ],
                 "allowOther": true,
                 "allowDecide": true,
                 "allowSkip": true,
-                "decideAs": "Card, Phone wallet",
+                "decideAs": "Card and phone wallet",
                 "language": "en"
               }
             ]
@@ -1026,21 +1055,24 @@
                   {
                     "id": "speed",
                     "label": "Speed: no waiting for the bill",
+                    "description": "Fewest taps from hungry to paid",
                     "suggested": true
                   },
                   {
                     "id": "accuracy",
-                    "label": "Fewer mistakes in orders"
+                    "label": "Fewer mistakes in orders",
+                    "description": "Guests check everything twice before sending"
                   },
                   {
                     "id": "spend",
-                    "label": "Guests adding more to their order"
+                    "label": "Guests adding more to their order",
+                    "description": "The app suggests drinks and desserts"
                   }
                 ],
                 "allowOther": true,
                 "allowDecide": true,
                 "allowSkip": true,
-                "decideAs": "Speed: no waiting for the bill",
+                "decideAs": "Speed, so nobody waits for the bill",
                 "language": "en"
               }
             ]
@@ -1060,7 +1092,7 @@
       },
       "actions": {
         "kind": "picks",
-        "ids": ["menu", "order"]
+        "ids": ["menu", "order", "split"]
       },
       "kitchen": {
         "kind": "picks",
@@ -1136,7 +1168,7 @@
       {
         "id": "does",
         "label": "Guests can",
-        "value": ["See the menu with pictures", "Order dishes"],
+        "value": ["See the menu with pictures", "Order dishes", "Split the bill"],
         "source": "you",
         "after": "actions"
       },
@@ -1202,6 +1234,7 @@
             "label": "In one line",
             "value": "Guests scan a code on their table, order from the menu and pay without waiting for the bill.",
             "source": "suggested",
+            "quote": "Let guests order dinner and pay from their table",
             "editable": true
           },
           {
@@ -1209,6 +1242,7 @@
             "label": "For",
             "value": "One restaurant with about 20 tables",
             "source": "suggested",
+            "note": "Change this if there is more than one place",
             "editable": true
           }
         ]
@@ -1222,24 +1256,25 @@
             "label": "Users",
             "value": "Guests at the table, with a kitchen screen for staff",
             "source": "you",
-            "editable": true,
-            "cardId": "who"
+            "note": "You chose guests. The kitchen screen comes from your answer about orders.",
+            "cardId": "who",
+            "editable": true
           },
           {
             "id": "people.2",
             "label": "Guests",
             "value": "Open it from the table code; no account needed",
             "source": "you",
-            "editable": true,
-            "cardId": "entry"
+            "cardId": "entry",
+            "editable": true
           },
           {
             "id": "people.3",
             "label": "Kitchen",
             "value": "Sees new orders on a screen and marks them ready",
             "source": "you",
-            "editable": true,
-            "cardId": "kitchen"
+            "cardId": "kitchen",
+            "editable": true
           },
           {
             "id": "people.4",
@@ -1257,10 +1292,10 @@
           {
             "id": "does.1",
             "label": "Guests can",
-            "value": "See the menu with pictures and order dishes",
+            "value": ["See the menu with pictures", "Order dishes", "Split the bill"],
             "source": "you",
-            "editable": true,
-            "cardId": "actions"
+            "cardId": "actions",
+            "editable": true
           },
           {
             "id": "does.2",
@@ -1281,14 +1316,55 @@
             "label": "Paying",
             "value": "Card or phone wallet, with an emailed receipt",
             "source": "you",
-            "editable": true,
-            "cardId": "pay"
+            "cardId": "pay",
+            "editable": true
           },
           {
             "id": "does.5",
             "label": "Splitting",
-            "value": "Each guest can pay their part",
+            "value": "By dish, or in equal parts for 2, 3 or 4 people",
             "source": "assumed",
+            "editable": true
+          },
+          {
+            "id": "does.6",
+            "label": "Service",
+            "value": "10% is added to the dishes, on its own line",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "Limits",
+        "rows": [
+          {
+            "id": "limits.1",
+            "label": "No sign-in",
+            "value": "Guests never make an account; staff use a private code",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "limits.2",
+            "label": "Time",
+            "value": "Food in about 15 minutes; after that the order stands out in the kitchen",
+            "source": "assumed",
+            "editable": true
+          },
+          {
+            "id": "limits.3",
+            "label": "Works on",
+            "value": "Any phone with a browser; a tablet or screen in the kitchen",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "limits.4",
+            "label": "Card details",
+            "value": "Stay with the payment service, never with the restaurant",
+            "source": "suggested",
             "editable": true
           }
         ]
@@ -1309,14 +1385,15 @@
             "label": "Matters most",
             "value": "Speed: nobody waits for the bill",
             "source": "you",
-            "editable": true,
-            "cardId": "priority"
+            "cardId": "priority",
+            "editable": true
           },
           {
             "id": "size.3",
             "label": "Not in the first version",
-            "value": "Loyalty points, table booking, delivery",
+            "value": ["Loyalty points", "Table booking", "Delivery", "An app in the stores"],
             "source": "suggested",
+            "tag": "Later",
             "editable": true
           },
           {
@@ -1327,49 +1404,117 @@
             "editable": true
           }
         ]
+      },
+      {
+        "id": "words",
+        "title": "Words the app uses",
+        "folded": true,
+        "rows": [
+          {
+            "id": "words.1",
+            "label": "Order",
+            "value": "Dishes that go to the kitchen together",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.2",
+            "label": "Bill",
+            "value": "Everything a table has ordered, until it is paid",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.3",
+            "label": "Service",
+            "value": "The 10% that is added to the dishes",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.4",
+            "label": "Table code",
+            "value": "The square code on a table that opens its menu",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.5",
+            "label": "Sold out",
+            "value": "Off the menu at every table until the manager puts it back",
+            "source": "suggested",
+            "editable": true
+          }
+        ]
       }
     ],
     "assumptions": [
       {
         "id": "asm-1",
-        "text": "Manager: Changes the menu, prices and tables",
-        "why": "Nobody said, so we took the usual choice for an app like this.",
+        "text": "10% service is added to every bill, and no tip is asked",
+        "why": "One clear line is quicker than a question about tips, and speed matters most to you.",
+        "effect": "Without it, the total is only the dishes, and we would ask about a tip.",
         "important": true
       },
       {
         "id": "asm-2",
-        "text": "Splitting: Each guest can pay their part",
-        "why": "Nobody said, so we took the usual choice for an app like this.",
-        "important": false
+        "text": "Prices are in US dollars",
+        "why": "You did not name a country, and the payment service needs one currency.",
+        "effect": "Another currency changes every price, and which rules apply.",
+        "important": true
       },
       {
         "id": "asm-3",
-        "text": "Language: English",
-        "why": "Nobody said, so we took the usual choice for an app like this.",
+        "text": "One manager changes the menu, prices and tables",
+        "why": "Somebody has to, and you did not say who.",
+        "effect": "Without a manager, three of the 13 screens go away.",
+        "important": false
+      },
+      {
+        "id": "asm-4",
+        "text": "A bill is split by dish or in equal parts",
+        "why": "You asked for splitting, but did not say how.",
+        "effect": "With one way only, the screen gets shorter.",
+        "important": false
+      },
+      {
+        "id": "asm-5",
+        "text": "The app is in English only",
+        "why": "You wrote to us in English.",
+        "effect": "A second language means translating every dish as well.",
         "important": false
       }
     ],
-    "open": [],
+    "open": [
+      {
+        "id": "open-1",
+        "text": "Which country the restaurant is in"
+      }
+    ],
     "lookup": [
       {
         "id": "look-1",
-        "text": "Ordering"
+        "text": "How guests pay from a code on the table"
       },
       {
         "id": "look-2",
-        "text": "Splitting the bill"
+        "text": "What a menu must say about allergens"
       },
       {
         "id": "look-3",
-        "text": "Tips"
+        "text": "Rules for tips and service charges"
       },
       {
         "id": "look-4",
-        "text": "Kitchen screens"
+        "text": "How groups split one bill"
       },
       {
         "id": "look-5",
-        "text": "Payment rules"
+        "text": "How kitchen screens show late orders"
+      },
+      {
+        "id": "look-6",
+        "text": "What the app stores say about paying for food"
       }
     ],
     "screens": [
@@ -1489,37 +1634,50 @@
   "research": {
     "topics": [
       {
+        "state": "covered",
         "id": "t1",
-        "label": "Ordering",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Paying at the table",
+        "helps": "How guests open it",
+        "filled": 2,
+        "needed": 2
       },
       {
+        "state": "covered",
         "id": "t2",
-        "label": "Splitting the bill",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Allergens",
+        "helps": "What a dish must show",
+        "filled": 3,
+        "needed": 3
       },
       {
+        "state": "partly",
         "id": "t3",
-        "label": "Tips",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Tips and service",
+        "helps": "The bill",
+        "filled": 2,
+        "needed": 3
       },
       {
+        "state": "covered",
         "id": "t4",
-        "label": "Kitchen screens",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Splitting a bill",
+        "helps": "How groups pay",
+        "filled": 3,
+        "needed": 3
       },
       {
-        "id": "t5",
-        "label": "Payment rules",
         "state": "covered",
+        "id": "t5",
+        "label": "Kitchen screens",
+        "helps": "The kitchen's order list",
+        "filled": 2,
+        "needed": 2
+      },
+      {
+        "state": "covered",
+        "id": "t6",
+        "label": "App store rules",
+        "helps": "How payment works",
         "filled": 1,
         "needed": 1
       }
@@ -1528,71 +1686,323 @@
       {
         "id": "f1",
         "topicId": "t1",
-        "label": "Most apps let each guest pay their own dishes or an equal share",
-        "claim": "Most apps let each guest pay their own dishes or an equal share",
-        "site": "4 of 6 sources agree",
+        "label": "A code per table opens the menu, with no download",
+        "claim": "Each code belongs to one table. Guests scan it, order and pay in the browser of their own phone. Several providers work this way.",
+        "site": "squareup.com",
+        "url": "https://squareup.com/gb/en/online-ordering/self-serve-ordering",
         "evidence": "several",
         "state": "checked"
       },
       {
         "id": "f2",
-        "topicId": "t2",
-        "label": "A code on the table that opens a web page is the usual way in; no download",
-        "claim": "A code on the table that opens a web page is the usual way in; no download",
-        "site": "5 of 6 sources agree",
-        "evidence": "several",
+        "topicId": "t1",
+        "label": "False codes get stuck over real ones",
+        "claim": "The US consumer agency warns of false codes placed over real ones on parking meters, and advises people to check the web address first.",
+        "site": "consumer.ftc.gov",
+        "url": "https://www.consumer.ftc.gov/consumer-alerts/2026/09/see-qr-code-parked-somewhere-dont-scan-ityet",
+        "published": "2026-09-03",
+        "evidence": "official",
         "state": "checked"
       },
       {
         "id": "f3",
+        "topicId": "t1",
+        "label": "Guests who order by phone spend 9 to 42 percent more",
+        "claim": "Set aside: companies that sell such systems name very different numbers, and none of them shows how they were measured.",
+        "site": "get.chownow.com",
+        "url": "https://get.chownow.com/blog/qr-code-ordering-restaurants/",
+        "evidence": "unchecked",
+        "state": "set_aside"
+      },
+      {
+        "id": "f4",
+        "topicId": "t2",
+        "label": "In the EU, restaurants must tell guests about allergens",
+        "claim": "Allergen information is required for food that is not packed, and that includes meals in restaurants and cafes.",
+        "site": "food.ec.europa.eu",
+        "url": "https://food.ec.europa.eu/food-safety/labelling-and-nutrition/food-information-consumers-legislation_en",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f5",
+        "topicId": "t2",
+        "label": "In the UK, 14 allergens count, best in writing",
+        "claim": "The guidance asks for correct details on 14 allergens, in writing and with a talk. In an app, guests should see them before they order.",
+        "site": "gov.uk",
+        "url": "https://www.gov.uk/government/publications/allergen-information-for-non-prepacked-foods-best-practice/allergen-information-for-non-prepacked-foods-best-practice",
+        "published": "2025-02-24",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f6",
+        "topicId": "t2",
+        "label": "In Ireland, guests must not have to ask",
+        "claim": "Allergens must be written down, belong to the exact dish, and be easy to see before someone buys.",
+        "site": "fsai.ie",
+        "url": "https://www.fsai.ie/Business-Advice/Running-a-Food-Business/Allergens/Allergen-Information-for-Non-prepacked-Food",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f7",
         "topicId": "t3",
-        "label": "Kitchens group orders by table and show how long each has waited",
-        "claim": "Kitchens group orders by table and show how long each has waited",
-        "site": "3 sources agree",
+        "label": "An automatic percentage is a service charge, not a tip",
+        "claim": "For the US tax office it is only a tip when the guest is free to decide whether to give it and how much.",
+        "site": "irs.gov",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/tip-recordkeeping-and-reporting",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f8",
+        "topicId": "t3",
+        "label": "California wants a service charge shown next to prices",
+        "claim": "A restaurant may add a charge there, but it has to say so clearly, and what it is for, wherever prices are shown.",
+        "site": "gtlaw.com",
+        "url": "https://www.gtlaw.com/en/insights/2024/7/california-junk-fee-bill-sb-1524-becomes-law-what-it-means-for-restaurants",
+        "published": "2024-07-02",
         "evidence": "several",
+        "state": "checked"
+      },
+      {
+        "id": "f9",
+        "topicId": "t4",
+        "label": "Groups split by dish or in equal parts",
+        "claim": "A large payment provider lets restaurants divide a check by item, by seat or evenly. One item can also be shared.",
+        "site": "squareup.com",
+        "url": "https://squareup.com/help/gb/en/article/8165",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f10",
+        "topicId": "t4",
+        "label": "Guests can split evenly on their own phones",
+        "claim": "Another provider for restaurants offers an even split right on the guest's phone, without a waiter.",
+        "site": "support.toasttab.com",
+        "url": "https://support.toasttab.com/en/article/Toast-Mobile-Payments-Digital-Menus-FAQ",
+        "published": "2026-12-18",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f11",
+        "topicId": "t4",
+        "label": "A card payment can be sent twice and still charge once",
+        "claim": "When the same payment is asked for again with the same key, the payment service answers with the first result.",
+        "site": "docs.stripe.com",
+        "url": "https://docs.stripe.com/api/idempotent_requests",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f12",
+        "topicId": "t5",
+        "label": "Late orders change colour on kitchen screens",
+        "claim": "The header of an order changes colour the longer it waits. The restaurant sets the minutes, and can use several levels.",
+        "site": "doc.toasttab.com",
+        "url": "https://doc.toasttab.com/doc/platformguide/adminKitchenDiningRoomReference.html",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f13",
+        "topicId": "t5",
+        "label": "The restaurant chooses when an order counts as late",
+        "claim": "A second provider shows yellow and red timers after a number of minutes that the restaurant sets, with a sound for new orders.",
+        "site": "squareup.com",
+        "url": "https://squareup.com/help/us/en/article/7944",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f14",
+        "topicId": "t6",
+        "label": "Food at the table is paid by card, not through the app store",
+        "claim": "Apple asks apps to use other ways to pay, such as Apple Pay or a card, for goods and services people use outside the app.",
+        "site": "developer.apple.com",
+        "url": "https://developer.apple.com/app-store/review/guidelines/",
+        "evidence": "official",
         "state": "checked"
       }
     ],
     "activities": [
       {
         "kind": "search",
-        "text": "How do table-ordering apps let a group split one bill?",
+        "text": "How do guests order and pay from a code on the table?",
         "topicId": "t1"
       },
       {
         "kind": "read",
-        "text": "a payments provider's guide to paying at the table",
+        "text": "How one provider sets up a code for each table",
+        "site": "squareup.com",
+        "topicId": "t1"
+      },
+      {
+        "kind": "read",
+        "text": "A warning about false codes in public places",
+        "site": "consumer.ftc.gov",
+        "topicId": "t1"
+      },
+      {
+        "kind": "check",
+        "text": "Do guests really spend more? The numbers do not agree",
         "topicId": "t1"
       },
       {
         "kind": "search",
-        "text": "Do guests need to download anything?",
+        "text": "Which allergens must a restaurant show, and when?",
         "topicId": "t2"
       },
       {
         "kind": "read",
-        "text": "two restaurant trade articles about kitchen order screens",
+        "text": "Food information rules in the European Union",
+        "site": "food.ec.europa.eu",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "Guidance for food that is not packed, United Kingdom",
+        "site": "gov.uk",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "The rules for food businesses in Ireland",
+        "site": "fsai.ie",
+        "topicId": "t2"
+      },
+      {
+        "kind": "search",
+        "text": "Is an added 10 percent a tip or a service charge?",
         "topicId": "t3"
+      },
+      {
+        "kind": "read",
+        "text": "What counts as a tip in the United States",
+        "site": "irs.gov",
+        "topicId": "t3"
+      },
+      {
+        "kind": "read",
+        "text": "California's rule for restaurant charges",
+        "site": "gtlaw.com",
+        "topicId": "t3"
+      },
+      {
+        "kind": "search",
+        "text": "How do groups split one bill on their phones?",
+        "topicId": "t4"
+      },
+      {
+        "kind": "read",
+        "text": "Splitting by item, by seat or evenly",
+        "site": "squareup.com",
+        "topicId": "t4"
+      },
+      {
+        "kind": "read",
+        "text": "Questions and answers about paying by phone",
+        "site": "support.toasttab.com",
+        "topicId": "t4"
+      },
+      {
+        "kind": "check",
+        "text": "What happens when someone taps Pay twice",
+        "topicId": "t4"
+      },
+      {
+        "kind": "search",
+        "text": "How do kitchen screens show that an order is late?",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "Settings for order colours and minutes",
+        "site": "doc.toasttab.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "Timers and sounds for new orders",
+        "site": "squareup.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "search",
+        "text": "May an app take card payments for a meal?",
+        "topicId": "t6"
+      },
+      {
+        "kind": "read",
+        "text": "Apple's rules for paying inside apps",
+        "site": "developer.apple.com",
+        "topicId": "t6"
       }
     ],
     "counts": {
-      "searches": 2,
-      "pages": 2,
-      "facts": 3
+      "searches": 6,
+      "pages": 12,
+      "facts": 13
     },
     "result": {
       "changes": [
         {
           "id": "c1",
-          "kind": "rule",
-          "text": "Yes, offer a tip",
-          "why": "Tipping customs differ by country: please confirm whether to offer a tip",
-          "factIds": [],
+          "kind": "field",
+          "text": "Show the allergens on every dish, before ordering",
+          "why": "The EU requires this information. The UK and Ireland also want guests to see it before they order.",
+          "factIds": ["f4", "f5", "f6"],
           "suggested": "add"
+        },
+        {
+          "id": "c2",
+          "kind": "rule",
+          "text": "Say on the menu that 10% service is added",
+          "why": "Some places want the charge next to the prices. It also saves a surprise on the bill.",
+          "factIds": ["f7", "f8"],
+          "suggested": "add"
+        },
+        {
+          "id": "c3",
+          "kind": "state",
+          "text": "Show what is still to pay when a group splits the bill",
+          "why": "With several people paying, nobody else at the table knows what is left.",
+          "factIds": ["f9", "f10"],
+          "seen": "2 of 2 providers we read about offer splitting",
+          "suggested": "add"
+        },
+        {
+          "id": "c4",
+          "kind": "state",
+          "text": "Turn an order amber when it waits too long",
+          "why": "Two kitchen systems do this, and speed is what matters most to you.",
+          "factIds": ["f12", "f13"],
+          "suggested": "add"
+        },
+        {
+          "id": "c5",
+          "kind": "feature",
+          "text": "Ask for a tip on top of the service charge",
+          "why": "10% is already added. A second request slows guests down, and tip rules differ by country.",
+          "factIds": ["f7"],
+          "suggested": "leave"
         }
       ],
-      "conflicts": [],
-      "gaps": [],
+      "conflicts": [
+        {
+          "id": "x1",
+          "text": "One provider also lets guests share a single dish. Your Brief says by dish or in equal parts, so we keep it that simple."
+        }
+      ],
+      "gaps": [
+        {
+          "id": "g1",
+          "text": "We do not know the country, so we could not settle the exact rules for tips and allergens. The plan asks you about it."
+        }
+      ],
       "seconds": 0
     }
   },
@@ -2478,7 +2888,23 @@
     "added": [
       {
         "id": "c1",
-        "text": "Yes, offer a tip"
+        "text": "Every dish shows its allergens before ordering"
+      },
+      {
+        "id": "c2",
+        "text": "The menu says that 10% service is added"
+      },
+      {
+        "id": "c3",
+        "text": "The bill shows what is still to pay when a group splits it"
+      },
+      {
+        "id": "c4",
+        "text": "An order that waits too long turns amber in the kitchen"
+      },
+      {
+        "id": "c5",
+        "text": "Guests can add a tip on the bill"
       }
     ],
     "notes": [],
@@ -2852,7 +3278,7 @@
         "engine": "app",
         "taskId": "frame",
         "language": "tsx",
-        "text": "import Ionicons from \"@expo/vector-icons/Ionicons\";\nimport { Tabs } from \"expo-router/js-tabs\";\nimport type { ColorValue } from \"react-native\";\nimport { useBasket } from \"../../../lib/api\";\nimport { colour } from \"../../../theme\";\n\nconst tab = (title: string, name: \"restaurant\" | \"bag\" | \"receipt\") => ({\n  title,\n  tabBarIcon: ({ color }: { color: ColorValue }) => (\n    <Ionicons name={name} size={22} style={{ color }} />\n  ),\n});\n\nexport default function GuestTabs() {\n  const chosen = useBasket(({ choices }) => choices.length) || undefined;\n  return (\n    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: colour.green }}>\n      <Tabs.Screen name=\"index\" options={tab(\"Menu\", \"restaurant\")} />\n      <Tabs.Screen name=\"order\" options={{ ...tab(\"Order\", \"bag\"), tabBarBadge: chosen }} />\n      <Tabs.Screen name=\"bill\" options={tab(\"Bill\", \"receipt\")} />\n    </Tabs>\n  );\n}\n"
+        "text": "import Ionicons from \"@expo/vector-icons/Ionicons\";\nimport { Tabs } from \"expo-router/js-tabs\";\nimport type { ColorValue } from \"react-native\";\nimport { useBasket } from \"../../../lib/api\";\nimport { colour } from \"../../../theme\";\n\nconst tab = (title: string, name: \"restaurant\" | \"bag\" | \"receipt\") => ({\n  title,\n  tabBarIcon: ({ color }: { color: ColorValue }) => (\n    <Ionicons name={name} size={22} style={{ color }} />\n  ),\n});\n\nexport default function GuestTabs() {\n  const chosen = useBasket(({ choices }) => choices.length) || undefined;\n  const look = { tabBarActiveTintColor: colour.green, tabBarStyle: { height: 64 } };\n  return (\n    <Tabs screenOptions={{ ...look, headerShown: false }}>\n      <Tabs.Screen name=\"index\" options={tab(\"Menu\", \"restaurant\")} />\n      <Tabs.Screen name=\"order\" options={{ ...tab(\"Order\", \"bag\"), tabBarBadge: chosen }} />\n      <Tabs.Screen name=\"bill\" options={tab(\"Bill\", \"receipt\")} />\n    </Tabs>\n  );\n}\n"
       },
       {
         "path": "app/(guest)/dish/[id].tsx",
@@ -2929,7 +3355,7 @@
         "engine": "app",
         "taskId": "today",
         "language": "tsx",
-        "text": "import { View } from \"react-native\";\nimport { Button, Card, Heading, Page, Row } from \"../../components/ui\";\nimport { useRead } from \"../../lib/api\";\nimport { colour, money } from \"../../theme\";\n\nconst evening = [17, 18, 19, 20, 21, 22];\nconst bar = { flex: 1, borderRadius: 4, backgroundColor: colour.green };\n\nexport default function Today() {\n  const orders = useRead(\"/orders\");\n  const lines = orders.flatMap((order) => order.lines);\n  const taken = lines.reduce((sum, line) => sum + line.price, 0);\n  const at = (hour: number) =>\n    orders.filter((order) => new Date(order.sent).getHours() === hour).length;\n  const best = useRead(\"/menu\")\n    .map((dish) => ({\n      ...dish,\n      sold: lines.filter((line) => line.dish === dish.id).length,\n    }))\n    .sort((a, b) => b.sold - a.sold)\n    .slice(0, 3);\n\n  return (\n    <Page title=\"Today\" above={new Date().toDateString()}>\n      <Row strong label={`${orders.length} orders`} value={money(taken)} />\n      <Heading words=\"Orders by hour, 5 to 10 pm\" />\n      <View style={{ flexDirection: \"row\", alignItems: \"flex-end\", gap: 8 }}>\n        {evening.map((hour) => (\n          <View key={hour} style={{ ...bar, height: 4 + at(hour) * 8 }} />\n        ))}\n      </View>\n      <Heading words=\"Most ordered\" />\n      {best.map(({ id, name, sold, price }) => (\n        <Card key={id} dish={id} name={name} note={`${sold} today`} price={sold * price} />\n      ))}\n      <Button label=\"Edit the menu\" to=\"/editor\" />\n      <Button quiet label=\"Tables and codes\" to=\"/tables\" />\n    </Page>\n  );\n}\n"
+        "text": "import { View } from \"react-native\";\nimport { Button, Card, Heading, Page, Row } from \"../../components/ui\";\nimport { useRead } from \"../../lib/api\";\nimport { colour, money } from \"../../theme\";\n\nconst evening = [17, 18, 19, 20, 21, 22];\nconst bar = { flex: 1, borderRadius: 4, backgroundColor: colour.green };\n\nexport default function Today() {\n  const orders = useRead(\"/orders\");\n  const lines = orders.flatMap((order) => order.lines);\n  const taken = lines.reduce((sum, line) => sum + line.price, 0);\n  const at = (hour: number) =>\n    orders.filter((order) => new Date(order.sent).getHours() === hour).length;\n  const best = useRead(\"/menu\")\n    .map((dish) => ({\n      ...dish,\n      sold: lines.filter((line) => line.dish === dish.id).length,\n    }))\n    .sort((a, b) => b.sold - a.sold)\n    .slice(0, 3);\n\n  return (\n    <Page title=\"Today\" above={new Date().toDateString()}>\n      <Row\n        strong\n        label={orders.length === 1 ? \"1 order\" : `${orders.length} orders`}\n        value={money(taken)}\n      />\n      <Heading words=\"Orders by hour, 5 to 10 pm\" />\n      <View style={{ flexDirection: \"row\", alignItems: \"flex-end\", gap: 8 }}>\n        {evening.map((hour) => (\n          <View key={hour} style={{ ...bar, height: 4 + at(hour) * 8 }} />\n        ))}\n      </View>\n      <Heading words=\"Most ordered\" />\n      {best.map(({ id, name, sold, price }) => (\n        <Card key={id} dish={id} name={name} note={`${sold} today`} price={sold * price} />\n      ))}\n      <Button label=\"Edit the menu\" to=\"/editor\" />\n      <Button quiet label=\"Tables and codes\" to=\"/tables\" />\n    </Page>\n  );\n}\n"
       },
       {
         "path": "app/(manager)/editor.tsx",
@@ -3016,6 +3442,11 @@
         "text": "Every text stands out clearly from its background."
       },
       {
+        "afterTask": "sent",
+        "name": "Without a connection",
+        "text": "The app says so and keeps what the guest has chosen."
+      },
+      {
         "afterTask": "receipt",
         "name": "Guest screens",
         "text": "8 screens done. Every button on them leads somewhere."
@@ -3049,6 +3480,11 @@
         "afterTask": "test-split",
         "name": "To the cent",
         "text": "3 of 3 passed. The parts always make the whole bill."
+      },
+      {
+        "afterTask": "test-journey",
+        "name": "Order and pay",
+        "text": "2 of 2 passed in a browser, with stand-ins for the database and the payment."
       }
     ],
     "ready": {
