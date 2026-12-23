@@ -1,0 +1,58 @@
+/* Only the Mobigen chrome and surroundings respond to the scene.
+   The restaurant's light palette belongs to the app being previewed. */
+#scenery{position:absolute;inset:0;pointer-events:none;isolation:isolate;overflow:hidden;background:#0d4776}
+#scenery>img,#garden{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:100.5%;height:100.5%;object-fit:cover;pointer-events:none}
+#nightSky{opacity:0}
+#garden{z-index:1}
+#light{background:linear-gradient(#001c3912,transparent 32%,transparent 65%,#061e255e 99%),radial-gradient(ellipse 57% 22% at 50% 101%,#022a1da9,transparent)}
+#light::after{content:'';display:block;position:absolute;inset:0;opacity:0;background:linear-gradient(#030e215c,transparent 32%,transparent 62%,#000916a3)}
+#menu{padding-right:28px;justify-content:normal;background-color:#05345757;box-shadow:inset 2px 2.5px 3px #fff8,inset -2px -2px 2px #fff4,inset 5px 0 9px #f3fcff28,0 8px 30px #0c25401d,0 2px 5px #002f4c16}
+#links{flex:1;margin:0 33px 0 178px;width:auto}
+#workspaceNav{right:168px;left:290px}
+#workspaceNav .switch{left:calc(50% - 61px)}
+.weather{display:flex;align-items:center;border-left:1px solid #ffffff52;padding-left:18px;margin-left:auto;gap:4px}
+.weather button{width:44px;height:44px;border-radius:50%;position:relative;color:#fff}
+.weather button:hover,.weather button:focus-visible{background:#badaff36}
+.weather button svg{position:absolute;inset:auto;width:25px;height:25px;stroke-width:1.8}
+.weather #pause svg{width:21px;height:21px}
+.weather #pause .resume-mark{fill:currentColor;stroke-width:1.2}
+.weather [aria-pressed="false"] .positive,.weather [aria-pressed="true"] .negative{opacity:0;transform:rotate(-24deg) scale(.45)}
+#pause[aria-pressed="true"]{background:#b9dcff21}
+#hero p{font-weight:595}
+#hero h1{text-shadow:0 2px 20px #002d5220}
+#composer{background:linear-gradient(125deg,#f8feff21,#f9ffff03 42%,#efffff06),rgba(7,37,55,var(--tint,.48))}
+#composer #idea{color:#fff}
+#approval,#underPhone{text-shadow:0 1px 5px #011923,0 2px 11px #001521b0}
+#approval{font-weight:595}
+.primary{background:linear-gradient(170deg,#ff6653,#fa4737 46%,#f13a2b);color:white;font-weight:710;box-shadow:inset 0 2px 3px #ffbdae9c,0 5px 18px #a734212a;text-shadow:0 1px 2px #92261542}
+.primary:hover{filter:none;background:linear-gradient(170deg,#ff624e,#f34131 45%,#de3427)}
+#approve,.primary#sampleDemo,.primary#savePlan{background:linear-gradient(170deg,#f45444,#d32f22 36%,#d02a20)}
+#idea::placeholder,.reply input::placeholder{color:#f4f8ff;opacity:.95}
+.reply{background:#1735444d}
+.reply:focus-within{background:#1c374c63}
+[data-scene=night] #menu{
+  background-color:#03142aac;
+  box-shadow:inset 1px 1.7px 3px #dcf2ff6b,inset -1px -1px 3px #afc9f033,0 8px 30px #020b1b30;
+  border-color:#cbdef577
+}
+[data-scene=night] #light::after{opacity:1}
+[data-scene=night] #hero{text-shadow:0 2px 18px #01081042}
+[data-scene=night] #composer{
+  background-color:rgba(4,15,33,calc(var(--tint,.5) + .11));
+  box-shadow:0 14px 50px #01081850,inset 2px 2px 4px #f8fdff70,inset 1px -2px 3px #d0e8ff3b,inset -2px 0 4px #c7def833,inset 0 2px 32px #81ade917;
+  border-color:#cde3ff84
+}
+[data-scene=night] .switch{background:#15294096;border-color:#a6c6ed82;box-shadow:inset 0 1px 4px #bfdcff33,0 2px 4px #0002}
+[data-scene=night] .switch button[aria-pressed=true]{background:linear-gradient(#f8fcff,#dfebff);color:#081b30}
+[data-scene=night] dialog{color:#f4faff;background:#0b2036;border:1px solid #b5ceef61}
+[data-scene=night] dialog .secondary{background:#213e5b}
+[data-scene=night] #toast{background:#f0f6ff;color:#0a1b36}
+body:not(.capture):not(.still) #menu,body:not(.capture):not(.still) #composer,body:not(.capture):not(.still) .switch,body:not(.capture):not(.still) #light::after{transition:box-shadow 1.15s,border-color 1.15s,background-color 1.35s,opacity 1.35s}
+body:not(.capture):not(.still) .weather button svg{transition:transform .28s cubic-bezier(.21,.8,.21,1),opacity .18s}
+#idea:focus-visible,#change:focus-visible{outline:none}
+#composer:has(#idea:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.reply:focus-within{outline:2px solid #fff;outline-offset:2px}
+#menu button:focus-visible{outline-offset:1px}
+#phone button:focus-visible{outline-color:#c77400;outline-offset:1px}
+@media(max-width:1220px),(max-height:690px){#build{background:linear-gradient(175deg,#ef5040,#d32f22 36%,#d02a20)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}

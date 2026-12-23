@@ -1,0 +1,21 @@
+Mobigen • Meadow Breeze
+
+Open Mobigen-Breeze.html in Chrome or Edge. The demo works offline. The background moves as soon as the page opens. For the bumblebee, watch the pink and white flowers at the upper left during the first 12 seconds.
+
+The motion repeats every 24 seconds. The breeze settles when the idea field has focus. If the computer requests reduced motion, the page shows the still meadow. The MP4 contains one full cycle at 60 frames per second. Use your player's repeat option to keep it running.
+
+Try the demo
+1. Select Build my app.
+2. Review the proposed plan and select Approve & build.
+3. Select Add bill splitting, then Split bill on the phone.
+
+This local restaurant example simulates the app builder and checkout. It creates no accounts, generates no native app, and makes no charges.
+
+Editing
+The Source folder contains the photos, code, font, license and test scripts. With Node.js installed, open a terminal in Source and run node build.cjs to generate outputs/Mobigen-Breeze.html there. The two files beside this note stay unchanged.
+
+The motion code is in work/air.js for wind, grass, clouds and flowers, work/bee.js for the bumblebee, and work/garden.js for loose petals, timing and reduced motion. The existing interaction flow is in work/motion.js.
+
+Optional checks and video rendering require Playwright and Chrome. Run node work/check-loop.cjs or node work/test.cjs after building. For an MP4, make FFmpeg with libx264 available on PATH or set FFMPEG_PATH to its executable. Run node work/render.cjs --fps 60 --width 1600.
+
+The preceding version is preserved in the neighboring 01 Original folder.

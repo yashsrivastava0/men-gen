@@ -308,3 +308,7 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Integration and end-to-end on the private Postgres: 763 of 763 passed. Lint, format, layers (11 kept) and docs check pass
 - [ ] Type check: only the 11 changed files were checked; the 5 errors there are on older lines. The whole-repo state (486 errors on 2026-11-11) was not measured again
 - [ ] `credits.py` has no cross-process lock on Windows (D-203)
+
+## Frontend assets on GitHub main
+
+- [x] Added the complete V1–V3 references and V4 starting assets under [frontend design assets](../frontend/design-assets/README.md) (D-206).
