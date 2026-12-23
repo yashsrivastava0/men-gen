@@ -13,7 +13,15 @@ import { SIZES, spanText, USUAL } from "../wording";
 import type { LiveEvent } from "./agent";
 import { newValue } from "./compass-brief";
 import { type Asked, askedCard, askedGroups, decided, recordOf, toCompass } from "./compass-cards";
-import { languages, plain, sourceFrom, topicLabel, topicPath, valueWords } from "./compass-words";
+import {
+  languages,
+  plain,
+  readingWords,
+  sourceFrom,
+  topicLabel,
+  topicPath,
+  valueWords,
+} from "./compass-words";
 import { type Json, number, object, rows, text, texts, time } from "./json";
 
 /*
@@ -137,6 +145,9 @@ export class CompassStory {
   /** The last work Compass could not finish, until it is asked again. */
   failed: { turn: string; sent: Json } | null = null;
 
+  /** What could not be done, for the place where it was asked for: a line that did not change, a link. */
+  readonly problems = new Map<string, string>();
+
   private turns = new Map<string, Turn>();
   /** What Compass works on, or will: it does one thing after the other. */
   private works = new Map<string, WorkKind>();
@@ -186,6 +197,18 @@ export class CompassStory {
 
   isOver(turn: string): boolean {
     return this.turns.get(turn)?.over ?? false;
+  }
+
+  /** Something is under way that was not sent from this page: Compass works on it, or has forgotten it. */
+  unfinished(mine: ReadonlySet<string>): boolean {
+    return [...this.turns].some(
+      ([id, t]) => !mine.has(id) && (this.works.has(id) || (t.kind === "source" && !t.over)),
+    );
+  }
+
+  /** What Compass has of the beginning. */
+  get begun(): { size: boolean; idea: boolean } {
+    return { size: this.size !== null, idea: [...this.turns.values()].some((t) => t.kind === "idea") };
   }
 
   /** Compass still has something to do, or its next questions are on their way. */
@@ -560,6 +583,33 @@ export class CompassStory {
     return [{ at, type: "work.failed", work: turn.work ?? "replying", ...why }];
   }
 
+  /** The same event goes out once more: nobody knows whether it arrived the first time. */
+  again(id: string, at: number): LiveEvent[] {
+    const turn = this.turns.get(id);
+    if (!turn) return [];
+    turn.over = false;
+    this.failed = null;
+    return turn.work ? this.start(id, turn.work, at) : [];
+  }
+
+  /** Compass is free and has said all it had to say: what still waits for it now will not come by itself. */
+  settle(at: number, why: { code: string; text: string; retry: boolean }): LiveEvent[] {
+    const told: LiveEvent[] = [];
+    for (const id of this.waiting) {
+      const kind = this.turns.get(id)?.kind;
+      const lost = kind === "idea" || kind === "answers" || (kind === "message" && !this.approved);
+      told.push(...(lost || this.inside(id) ? this.fail(id, at, why) : this.over(id, at)));
+    }
+    const [left] = this.works.keys();
+    return left ? [...told, ...this.fail("", at, why)] : told;
+  }
+
+  /** A step of Compass's own, while the idea still waits for its questions. */
+  private inside(id: string): boolean {
+    const [first] = this.works.keys();
+    return first !== undefined && first !== id && this.turns.get(first)?.over === true;
+  }
+
   private isOld = (approval: Json) =>
     approval.version !== this.version || (this.hash !== "" && approval.brief_hash !== this.hash);
 
@@ -619,7 +669,7 @@ export class CompassStory {
           break;
         }
         case "assistant_message": {
-          const words = plain(payload.text);
+          const words = readingWords(text(payload.text)) ?? plain(payload.text);
           const next = outs[i + 1];
           // "The Brief is not ready to approve yet": the page shows what is missing in its own place
           const gate = next?.type === "brief_ready" && next.payload.approvable !== true;
@@ -639,9 +689,16 @@ export class CompassStory {
       }
     }
 
-    if (kind === "correction" && turn?.item && outs.some((o) => o.payload.code === "change_failed"))
-      told.push(...this.correct(at, turn.item, turn.item.value));
-    if (kind === "source") told.push(this.source(at, id, turn?.sent ?? {}, outs));
+    if (outs.some((o) => o.payload.code === "change_failed")) {
+      this.problems.set(id, "That did not fit here. You can say it in the conversation instead.");
+      if (turn?.item) told.push(...this.correct(at, turn.item, turn.item.value));
+    }
+    if (kind === "source") {
+      // when it could not read it, Compass says so and goes no further
+      const read = outs.some((o) => o.type !== "assistant_message" || readingWords(text(o.payload.text)));
+      if (!read) this.problems.set(id, plain(outs[0]?.payload.text));
+      told.push(this.source(at, id, turn?.sent ?? {}, read ? "read" : "failed"));
+    }
     if (kind === "undo" && patches.length > 0) this.changes = Math.max(0, this.changes - 1);
     else this.changes += patches.filter((p) => p.undoable === true).length;
 
@@ -755,7 +812,7 @@ export class CompassStory {
     ];
   }
 
-  private source(at: number, id: string, sent: Json, outs: readonly Item[]): LiveEvent {
+  private source(at: number, id: string, sent: Json, state: "read" | "failed"): LiveEvent {
     const url = text(sent.url);
     const files = [...this.turns].filter(([, t]) => t.kind === "source" && !t.sent.url).map(([turn]) => turn);
     return {
@@ -765,8 +822,7 @@ export class CompassStory {
         id,
         kind: url ? "link" : "file",
         name: url ? siteName(url) : (this.files[files.indexOf(id)] ?? "Your file"),
-        // when it could not read it, Compass says so and goes no further
-        state: outs.some((o) => o.type !== "assistant_message") ? "read" : "failed",
+        state,
       },
     };
   }

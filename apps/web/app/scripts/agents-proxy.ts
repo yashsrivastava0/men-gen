@@ -78,6 +78,8 @@ const EVENTS = new Set([
   "user_message",
   "batch_answer",
   "card_answer",
+  "card_skip",
+  "card_you_decide",
   "answer_edit",
   "brief_edit",
   "assumption_decision",

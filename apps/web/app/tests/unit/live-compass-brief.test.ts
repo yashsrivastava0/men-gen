@@ -4,6 +4,7 @@ import { areaId, briefDoc, newValue } from "~/session/live/compass-brief";
 import {
   languages,
   plain,
+  readingWords,
   sourceFrom,
   topicLabel,
   topicPath,
@@ -232,6 +233,23 @@ describe("Compass's words", () => {
     expect(languages("pt-BR")).toBe("Brazilian Portuguese");
     for (const same of ["Hindi", "Languages: as many as we can", "xx", ""])
       expect(languages(same)).toBe(same);
+  });
+
+  it("say what was found in a file without a programmer's numbers", () => {
+    const read = (rest: string) => readingWords(`I read menu.pdf: ${rest}.`);
+    expect(read("read 100%; 1 statement; 0 need confirming; 0 conflict")).toBe(
+      "I read menu.pdf. I found 1 point about your app in it.",
+    );
+    expect(
+      read(
+        "read 60%; 187 statements; 1 needs confirming; 4 conflict; 2 pages could not be read (3, 4); 1 open question",
+      ),
+    ).toBe(
+      "I read menu.pdf. I could read 60% of it. 2 pages could not be read. I found 187 points about your app in it. I am not sure about 1 point. 4 points said something different from what I had.",
+    );
+    expect(readingWords("I already have this file.")).toBe("I already have this file.");
+    expect(read("I found no readable text in it.")).toBeNull();
+    expect(readingWords("menu.pdf is password protected, so I could not open it.")).toBeNull();
   });
 
   it("name every topic, also one made up for this idea", () => {

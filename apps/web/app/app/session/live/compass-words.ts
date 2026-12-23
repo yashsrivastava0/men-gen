@@ -89,6 +89,31 @@ export const languages = (words: string): string => {
   return codes ? before + codes.split(/, ?/).map(languageOf).join(", ") : words;
 };
 
+const READ =
+  /^(I read .+): read (\d+)%; (\d+) statements?; (\d+) needs? confirming; (\d+) conflicts?(; .+)?\.$/s;
+
+/**
+ * What Compass found in a file or on a page. It writes "I read menu.pdf: read 100%; 12 statements; 3 need
+ * confirming; 1 conflicts.": numbers for a programmer. Null when it says that it could not read it.
+ */
+export function readingWords(words: string): string | null {
+  // given a second time: it was read the first time
+  if (words === "I already have this file.") return words;
+  const [, read, percent, found, confirm, conflicts, more = ""] = words.match(READ) ?? [];
+  if (!read) return null;
+  const pages = /; (\d+) pages? could not be read/.exec(more)?.[1];
+  const things = (n: string | undefined) => (n === "1" ? "1 point" : `${n} points`);
+  return [
+    percent === "100" ? "" : ` I could read ${percent}% of it.`,
+    pages ? ` ${pages === "1" ? "1 page" : `${pages} pages`} could not be read.` : "",
+    found === "0"
+      ? " I found nothing about your app in it."
+      : ` I found ${things(found)} about your app in it.`,
+    confirm === "0" ? "" : ` I am not sure about ${things(confirm)}.`,
+    conflicts === "0" ? "" : ` ${things(conflicts)} said something different from what I had.`,
+  ].reduce((all, part) => all + part, `${read}.`);
+}
+
 const isWords = (x: string | null): x is string => Boolean(x);
 
 /** A value of Compass: words, a list, or a few named parts ({"city": "Pune"}), as one text or several. */

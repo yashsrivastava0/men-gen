@@ -282,6 +282,9 @@ describe("what may be asked", () => {
     expect((await post("/agents/compass/sessions", { mode: "enterprise" })).status).toBe(400);
     expect(seen).toHaveLength(0);
     expect((await post(events, { type: "command", event_id: "e", name: "undo" })).status).toBe(200);
+    // a question that came alone can be skipped or left to us
+    for (const type of ["card_skip", "card_you_decide"])
+      expect((await post(events, { type, event_id: "e", card_id: "Q-012" })).status).toBe(200);
   });
 
   it("takes an approval only with the version and the hash it is for", async () => {
