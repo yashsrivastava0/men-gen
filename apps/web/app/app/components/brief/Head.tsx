@@ -47,8 +47,10 @@ export function Head({
     );
   return (
     <header>
-      <ExampleNote />
-      {/* the stamp lies in the free corner of the paper, so only a long title has to make room */}
+      {/* the stamp lies in the free corner of the paper, so only the note and a long title have to make room */}
+      <div className={cn(approval && "@min-[560px]/doc:pr-52")}>
+        <ExampleNote />
+      </div>
       <h1 className={cn("t-page text-pretty", approval && "@min-[560px]/doc:pr-52")}>{brief.title}</h1>
       <div data-arrive="">
         {!repeated && !saysOneLine(brief) && (
