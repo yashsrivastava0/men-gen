@@ -9,6 +9,7 @@ import { count, TOPIC_LABEL } from "~/session/wording";
 import { byTopic, sameFindings, type TopicFindings } from "./board";
 import { Finding } from "./Finding";
 import { TopicMark } from "./TopicMark";
+import { useTopics } from "./useTopics";
 
 /** With more topics than this a cell only has room for its name. */
 const MANY = 24;
@@ -27,7 +28,7 @@ export function Cells({
   open: string | null;
   onOpen: (topicId: string | null) => void;
 }) {
-  const topics = useStudio((s) => s.research?.topics ?? []);
+  const topics = useTopics();
   const facts = useStudio((s) => s.research?.facts ?? []);
   const readAt = useStudio((s) => s.research?.startedAt ?? 0);
   const now = useStudio((s) => s.research?.now?.topicId);
@@ -86,6 +87,12 @@ function PlainCell({ cell: { topic, facts }, readAt, now, open, onOpen }: CellPr
             </span>
           </Dropped>
           {facts.length > 1 && <span className="tabular shrink-0 text-ink-faint">+{facts.length - 1}</span>}
+        </span>
+      ) : topic.state === "waiting" ? (
+        // until it is its turn a cell says what the topic is for; its ring says that it is still to come
+        <span className="research-latest text-ink-faint">
+          <span className="sr-only">Still to come. </span>
+          {topic.helps && `For: ${topic.helps.toLowerCase()}`}
         </span>
       ) : (
         <span className="research-latest text-ink-faint">{TOPIC_LABEL[topic.state]}</span>

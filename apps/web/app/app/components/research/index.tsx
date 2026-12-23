@@ -8,6 +8,7 @@ import { Scroll } from "~/components/ui/Scroll";
 import { useStill } from "~/lib/media";
 import { useSend, useStudio } from "~/session/session";
 import { count } from "~/session/wording";
+import { Before } from "./Before";
 import { leadOf, listedIn } from "./board";
 import { Cells } from "./Cells";
 import { Changes } from "./Changes";
@@ -103,7 +104,6 @@ export function Main() {
     },
     [still],
   );
-  if (!planned) return <div className="paper sheet absolute inset-3 md:inset-4" />;
   return (
     <div className="flex h-full justify-center p-3 md:p-4">
       <Scroll
@@ -115,11 +115,13 @@ export function Main() {
           <div className="research-page">
             <header>
               <h1 className="t-page">Research</h1>
-              <Lead />
-              <Counts />
+              {planned && <Lead />}
+              {planned && <Counts />}
             </header>
-            <Strip onGo={go} />
-            {report?.result && reading === null ? (
+            {planned && <Strip onGo={go} />}
+            {!planned ? (
+              <Before />
+            ) : report?.result && reading === null ? (
               <ReportPage research={report} result={report.result} places={places} scroller={scroller} />
             ) : (
               <>
@@ -135,7 +137,9 @@ export function Main() {
 }
 
 function Lead() {
-  const text = useStudio((s) => s.research && leadOf(s.research));
+  const text = useStudio(
+    (s) => s.research && leadOf(s.research, s.work?.kind === "researching" && !s.work.stopped),
+  );
   return <p className="t-lead mt-2 max-w-[780px] font-[500] text-pretty text-ink-soft">{text}</p>;
 }
 

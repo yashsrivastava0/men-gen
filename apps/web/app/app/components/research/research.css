@@ -139,14 +139,22 @@
 /* the site and how sure it is: one line under the words, or a column beside them */
 .finding-source {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0 18px;
+  gap: 18px;
+}
+/* a long address is cut short before the words about it are */
+.finding-source > :last-child {
+  flex-shrink: 0;
 }
 .research-end {
   margin-top: 30px;
   padding-top: 22px;
   border-top: 1px solid var(--paper-line);
+}
+/* right under the strip, which has a line of its own */
+.research-end:first-child {
+  margin-top: 0;
+  border-top: 0;
 }
 
 @container board (min-width: 560px) {

@@ -1,6 +1,7 @@
 import type {
   Evidence,
   Fact,
+  ProjectState,
   ResearchChange,
   ResearchIdea,
   ResearchState,
@@ -18,8 +19,28 @@ export interface TopicFindings {
   facts: Fact[];
 }
 
+/** Why there is no topic yet: they are being chosen, nothing has begun, or the plan was written without. */
+export function beforeTopics(
+  s: Pick<ProjectState, "work" | "failure" | "plan">,
+): "choosing" | "not_begun" | "left_out" {
+  if (s.plan || s.work?.kind === "planning" || s.failure?.work === "planning") return "left_out";
+  return s.work?.kind === "researching" && !s.work.stopped ? "choosing" : "not_begun";
+}
+
+/** The topics as they stand. After a stop or a problem nothing is being checked, whatever was said last. */
+export function topicsNow(topics: readonly Topic[], working: boolean): readonly Topic[] {
+  if (working || !topics.some((t) => t.state === "checking")) return topics;
+  return topics.map((t) => (t.state === "checking" ? { ...t, state: "waiting" } : t));
+}
+
 /** Every topic with its findings so far. What did not hold up is not a finding. */
-export function byTopic({ topics, facts }: Pick<ResearchState, "topics" | "facts">): TopicFindings[] {
+export function byTopic({
+  topics,
+  facts,
+}: {
+  topics: readonly Topic[];
+  facts: readonly Fact[];
+}): TopicFindings[] {
   const of = new Map<string, Fact[]>();
   for (const f of facts) {
     if (f.state === "set_aside") continue;
@@ -73,14 +94,21 @@ export function reportOf(r: Pick<ResearchState, "topics" | "facts" | "result" | 
 }
 
 /** The sentence under the heading: what is going on, or how much of what we found is on the page. */
-export function leadOf(r: ResearchState): string {
+export function leadOf(r: ResearchState, working = true): string {
+  const topics = count(r.topics.length, "topic");
   if (r.status === "running")
-    return `We are checking ${count(r.topics.length, "topic")} on the web, so your plan rests on what really works.`;
+    return working
+      ? `We are checking ${topics} on the web, so your plan rests on what really works.`
+      : `We were checking ${topics} on the web. What we have found so far is kept.`;
+  const { shown, also } = reportOf(r);
+  if (shown + also.length === 0)
+    return r.status === "partial"
+      ? "You stopped before we had found anything we can rely on."
+      : "We looked, and found nothing we can rely on.";
   const start =
     r.status === "partial"
       ? "You stopped early. What we had found by then is kept."
       : "What the web says about apps like yours.";
-  const { shown } = reportOf(r);
   if (shown === 0) return start;
   if (shown >= r.counts.facts) return `${start} Everything we found is below.`;
   return `${start} The ${shown === 1 ? "one that matters" : `${shown} that matter`} most for your app ${shown === 1 ? "is" : "are"} below.`;

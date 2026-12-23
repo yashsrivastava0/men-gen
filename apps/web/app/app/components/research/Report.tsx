@@ -123,7 +123,7 @@ function TopicPart({
   return (
     <section id={`topic-${topic.id}`} aria-labelledby={`topic-${topic.id}-name`} className="research-topic">
       <div data-arrive="" className="research-topic-name">
-        <h2 id={`topic-${topic.id}-name`} className="t-lead text-pretty @min-[800px]/board:text-[15px]">
+        <h2 id={`topic-${topic.id}-name`} className="t-head text-pretty @min-[800px]/board:text-[15px]">
           {topic.label}
         </h2>
         {topic.state === "partly" && (

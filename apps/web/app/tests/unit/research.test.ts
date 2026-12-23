@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   answered,
+  beforeTopics,
   byTopic,
   changesBehind,
   leadOf,
@@ -11,9 +12,10 @@ import {
   sameFindings,
   siteName,
   tally,
+  topicsNow,
 } from "~/components/research/board";
 import { loadRecording } from "~/demo/recordings";
-import type { Fact, ResearchChange, ResearchResult, Topic, TopicState } from "~/session/types";
+import type { Fact, ProjectState, ResearchChange, ResearchResult, Topic, TopicState } from "~/session/types";
 
 const topic = (id: string, state: TopicState, filled = 0, needed = 1): Topic => ({
   id,
@@ -52,6 +54,24 @@ describe("the board while it runs", () => {
     const board = byTopic({ topics, facts });
     expect(board.map((t) => t.topic.id)).toEqual(["a", "b", "c"]);
     expect(board.map((t) => t.facts.map((f) => f.id))).toEqual([["2"], [], ["1"]]);
+  });
+
+  it("checks nothing while the work stands still", () => {
+    const topics = [topic("a", "covered"), topic("b", "checking"), topic("c", "waiting")];
+    expect(topicsNow(topics, true)).toBe(topics);
+    expect(topicsNow(topics, false).map((t) => t.state)).toEqual(["covered", "waiting", "waiting"]);
+  });
+
+  it("says why there is no topic yet", () => {
+    const none = { work: null, failure: null, plan: null };
+    const work = (kind: "researching" | "planning", stopped = false) => ({
+      ...none,
+      work: { kind, since: 0, usual: [1, 2] as [number, number], stopped } as unknown as ProjectState["work"],
+    });
+    expect(beforeTopics(work("researching"))).toBe("choosing");
+    expect(beforeTopics(work("researching", true))).toBe("not_begun");
+    expect(beforeTopics(none)).toBe("not_begun");
+    expect(beforeTopics(work("planning"))).toBe("left_out");
   });
 
   it("fills a topic's piece as far as it is answered, and never more", () => {
@@ -123,8 +143,14 @@ describe("the report", () => {
     expect(of([], "running")).toContain("We are checking 1 topic on the web");
     expect(of([fact("1", "a"), fact("2", "a")])).toMatch(/Everything we found is below\.$/);
     expect(of([fact("1", "a")])).toMatch(/The one that matters most for your app is below\.$/);
+    // answered, and nothing stood out: there is no "below"
     expect(of([])).toBe("What the web says about apps like yours.");
     expect(of([], "partial")).toMatch(/^You stopped early\./);
+    const nothing = { ...all, topics: [topic("a", "not_found")], facts: [] };
+    expect(leadOf({ ...nothing, status: "finished" })).toMatch(/found nothing we can rely on\.$/);
+    expect(leadOf({ ...nothing, status: "partial" })).toMatch(/^You stopped before/);
+    // a problem in the middle: nothing is being checked now
+    expect(leadOf({ ...all, facts: [], status: "running" }, false)).toMatch(/^We were checking 1 topic/);
   });
 
   it("numbers the suggestions the way the list does", () => {

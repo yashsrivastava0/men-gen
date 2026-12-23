@@ -2,11 +2,11 @@ import { ChevronDown } from "lucide-react";
 import { memo, useState } from "react";
 import { Pop, Tip } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
-import { useStudio } from "~/session/session";
 import type { Topic, TopicState } from "~/session/types";
 import { count, TOPIC_LABEL } from "~/session/wording";
 import { answered, tally } from "./board";
 import { TopicMark } from "./TopicMark";
+import { useTopics } from "./useTopics";
 
 const LEGEND: Record<TopicState, string> = {
   covered: "answered",
@@ -22,9 +22,11 @@ const LEGEND: Record<TopicState, string> = {
  * on top while the page scrolls and is the way to a topic: a piece with the mouse, the list for everyone.
  */
 export function Strip({ onGo }: { onGo: (topicId: string) => void }) {
-  const topics = useStudio((s) => s.research?.topics ?? []);
+  const topics = useTopics();
   const [open, setOpen] = useState(false);
-  const left = topics.filter((t) => t.state === "waiting" || t.state === "checking").length;
+  const how = (...states: TopicState[]) => topics.filter((t) => states.includes(t.state)).length;
+  const left = how("waiting", "checking");
+  const [covered, partly] = [how("covered"), how("partly")];
   return (
     <div className="research-strip">
       <div aria-hidden="true" className="flex h-6 items-center gap-[3px] max-md:pointer-events-none">
@@ -33,19 +35,17 @@ export function Strip({ onGo }: { onGo: (topicId: string) => void }) {
         ))}
       </div>
       <div className="flex items-center justify-between gap-3">
-        {/* while it runs the parts come and go; on a narrow sheet one line that never wraps says it all */}
-        {left > 0 && (
-          <p className="t-small text-ink-soft @min-[560px]/board:hidden">
-            <span className="tabular font-[640] text-ink">{topics.length - left}</span> of {topics.length}{" "}
-            done
-          </p>
-        )}
-        <ul
-          className={cn(
-            "t-small min-w-0 flex-wrap gap-x-4 text-ink-soft",
-            left > 0 ? "hidden @min-[560px]/board:flex" : "flex",
+        {/* a narrow sheet has room for one line that never wraps */}
+        <p className="t-small text-ink-soft @min-[560px]/board:hidden">
+          <span className="tabular font-[640] text-ink">{left > 0 ? topics.length - left : covered}</span> of{" "}
+          {topics.length} {left > 0 ? "done" : "answered"}
+          {left === 0 && partly > 0 && (
+            <>
+              , <span className="tabular font-[640] text-ink">{partly}</span> partly
+            </>
           )}
-        >
+        </p>
+        <ul className="t-small hidden min-w-0 flex-wrap gap-x-4 text-ink-soft @min-[560px]/board:flex">
           {tally(topics).map(({ state, topics: n }) => (
             <li key={state} className="flex items-center gap-1.5">
               <TopicMark state={state} className="h-3.5 w-3.5" />

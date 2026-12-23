@@ -44,10 +44,15 @@ export function Changes({ bare }: { /** Its heading is already there. */ bare?: 
   }, [asked, setOpen]);
 
   if (!result) return null;
+  const found = facts.some((f) => f.state === "checked");
   if (changes.length === 0 && result.ideas) return <Ideas ideas={result.ideas} bare={bare} />;
   if (changes.length === 0)
     return (
-      <p className="t-body text-ink-soft">Nothing we found changes your app. The plan follows your Brief.</p>
+      <p className="t-body text-ink-soft">
+        {found
+          ? "Nothing here needs a decision from you. The plan uses your Brief and what we found."
+          : "Nothing here needs a decision from you. The plan follows your Brief."}
+      </p>
     );
   return (
     <section ref={list} tabIndex={-1} aria-labelledby="changes" className="scroll-mt-4 outline-none">
@@ -57,7 +62,8 @@ export function Changes({ bare }: { /** Its heading is already there. */ bare?: 
         </h2>
         {!settled && (
           <p className="t-small tabular shrink-0 text-ink-faint">
-            {changes.length - open.length} of {changes.length} decided
+            {changes.length - open.length} of {changes.length}
+            <span className="max-[1119px]:sr-only"> decided</span>
           </p>
         )}
       </div>
