@@ -2,46 +2,33 @@
  * The homepage below its journey: the examples, the companies' part and the end. They keep the journey's
  * column (1240 px) and its left edge, so the page is read down one line.
  */
-.section-head {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 16px;
-}
-/* it comes up a little as it comes into the window; the browser does that by itself or not at all */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    .section-head > * {
-      animation: section-head-rise linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 140%;
-    }
-  }
-}
-@keyframes section-head-rise {
-  from {
-    transform: translateY(26px);
-  }
+.section-title {
+  max-width: 18ch;
+  margin-inline: auto;
+  text-align: center;
+  text-wrap: balance;
+  font-size: clamp(2rem, 1.3rem + 2.4vw, 3.5rem) !important;
 }
 .examples,
 .companies {
   max-width: 1240px;
   margin-inline: auto;
-  padding: 112px 16px 0;
+  padding: 72px 12px 0;
 }
 .examples-list {
   display: grid;
   gap: 20px;
-  margin-top: 36px;
+  margin-top: 28px;
 }
 
 /* ---- an example: its words, and everyone who gets an app -------------------------------------------- */
 .example {
-  display: grid;
+  display: flex;
+  flex-direction: column;
   overflow: clip;
 }
 .example-words {
-  padding: 24px 20px 20px;
+  padding: 20px 20px 22px;
 }
 .example-words blockquote {
   padding-left: 14px;
@@ -50,33 +37,26 @@
 .example-numbers {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 26px;
-  margin-top: 18px;
-}
-.example-numbers > div {
-  display: flex;
-  flex-direction: column-reverse;
-}
-.example-numbers dd {
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 660;
-  letter-spacing: -0.035em;
+  gap: 2px 18px;
+  margin-top: 14px;
+  color: var(--ink-soft);
+  b {
+    font-weight: 680;
+    color: var(--ink);
+  }
 }
 .example-stage {
   position: relative;
+  order: -1;
+  height: 236px;
   min-width: 0;
   overflow: clip;
   background: var(--tone-wash);
   transition: background-color 0.6s;
 }
-.cast {
-  position: relative;
-  height: 300px;
-}
 .cast-phones {
   position: absolute;
-  inset: 26px 16px auto;
+  inset: 20px 14px auto;
   display: flex;
   justify-content: center;
   gap: 12px;
@@ -107,8 +87,8 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.example[data-size="large"] .cast {
-  height: 330px;
+.example[data-size="medium"] .cast-phones {
+  top: 14px;
 }
 .example[data-size="large"] .cast-phones {
   inset: auto 20px -96px auto;
@@ -118,67 +98,68 @@
 .example[data-size="large"] .cast-name {
   display: none;
 }
-
-@media (min-width: 640px) {
-  .example-words {
-    padding: 32px 32px 28px;
-  }
-}
 @media (min-width: 1024px) {
   .examples,
   .companies {
-    padding: 144px 32px 0;
+    padding: 88px 32px 0;
   }
-  /* the sheets grow with the apps they are about */
-  .example {
-    grid-template-columns: 392px minmax(0, 1fr);
-    min-height: 408px;
+  .examples-list {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 8fr);
   }
-  .example[data-size="small"] {
-    width: 66%;
-    min-width: 760px;
+  .example-words {
+    padding: 24px 28px 26px;
   }
-  .example[data-size="medium"] {
-    width: 86%;
-    min-width: 940px;
-  }
-  .example[data-size="large"] {
-    min-height: 500px;
-  }
-  .cast,
-  .example[data-size="large"] .cast {
-    position: absolute;
-    inset: 0;
-    height: auto;
-  }
-  .cast-phones {
-    top: 40px;
+  .example-stage {
+    height: 252px;
   }
   .example[data-size="medium"] .cast-phones {
-    top: 28px;
     inset-inline: 24px;
+    gap: 20px;
+  }
+  .example[data-size="medium"] .cast-phone {
+    flex-basis: 150px;
+  }
+  .example[data-size="large"] {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 396px minmax(0, 1fr);
+  }
+  .example[data-size="large"] .example-stage {
+    order: 0;
+    height: auto;
+    min-height: 410px;
   }
   .cast-webs {
-    inset: 32px 28px auto;
+    inset: 28px 28px auto;
     gap: 18px;
   }
   .example[data-size="large"] .cast-phones {
     inset: auto 40px -84px auto;
-    width: 172px;
+    width: 164px;
   }
 }
 
 /* ---- for companies ------------------------------------------------------------------------------------- */
 .companies-sheet {
-  margin-top: 36px;
   overflow: clip;
+}
+.companies-head {
+  max-width: 46rem;
+  padding: 24px 20px 0;
+}
+.companies-title {
+  font-size: clamp(1.875rem, 1.4rem + 1.5vw, 2.75rem);
+  line-height: 1.06;
+  font-weight: 680;
+  letter-spacing: -0.042em;
+  text-wrap: balance;
 }
 .companies-roles {
   display: flex;
   /* a fieldset is as wide as what it holds, and would not scroll */
   min-width: 0;
   gap: 6px;
-  padding: 20px 20px 14px;
+  padding: 16px 20px 12px;
   overflow-x: auto;
 }
 .companies-role {
@@ -209,7 +190,7 @@
 }
 /* on a phone the apps stand under each other, so the map is a tall one */
 .companies-map {
-  height: 880px;
+  height: 680px;
 }
 .companies-answers {
   display: grid;
@@ -234,14 +215,17 @@
   color: var(--ink-soft);
 }
 @media (min-width: 640px) {
+  .companies-head {
+    padding: 32px 28px 0;
+  }
   .companies-roles {
     flex-wrap: wrap;
-    padding: 24px 28px 14px;
+    padding: 18px 28px 12px;
   }
   .companies-map {
-    height: 66svh;
-    min-height: 460px;
-    max-height: 640px;
+    height: 60svh;
+    min-height: 430px;
+    max-height: 600px;
     margin-inline: 20px;
   }
   .companies-answers {
@@ -255,54 +239,61 @@
   }
 }
 
-/* ---- the end --------------------------------------------------------------------------------------------- */
+/* ---- the end: one more sheet, and the phone where it stood all the time ---------------------------------- */
 .end {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 32px;
   max-width: 1240px;
   margin-inline: auto;
-  padding: 160px 16px 48px;
+  padding: 88px 12px 40px;
 }
-.end-words {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  color: #fff;
-}
-.end-words h2 {
-  font-size: clamp(2.35rem, 1.1rem + 3.4vw, 4.4rem);
-  line-height: 1;
-  font-weight: 670;
-  letter-spacing: -0.05em;
-  text-wrap: balance;
-  text-shadow: var(--on-sky-shadow);
-}
-.end-words p {
-  max-width: 30rem;
-  margin: 18px 0 28px;
-  font-size: clamp(1.0625rem, 0.98rem + 0.4vw, 1.375rem);
-  line-height: 1.42;
-  font-weight: 520;
-  letter-spacing: -0.014em;
-  text-wrap: pretty;
-  text-shadow: var(--on-sky-small-shadow);
+.end-sheet {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 28px 24px 30px;
 }
 .end-phone {
-  width: 200px;
+  order: -1;
+  width: 190px;
+  margin-bottom: -84px;
 }
 @media (min-width: 1024px) {
   .end {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.72fr);
-    column-gap: 56px;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: 32px;
     align-items: center;
-    min-height: 100svh;
-    padding: 176px 32px 64px;
+    padding: 64px 32px 48px;
+  }
+  .end-sheet {
+    padding: 48px 48px 52px;
   }
   .end-phone {
+    order: 0;
     justify-self: center;
-    width: calc(min(100svh - 200px, 620px) * 9 / 19.4);
+    width: calc(min(100svh - 280px, 580px) * 9 / 19.4);
+    margin: 0;
+  }
+}
+/* like a screen on the map that is not drawn yet */
+.end-screen {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  padding: 0 7cqw 16cqw;
+  background: #fbfcfd;
+  color: #5b6f7e;
+  span {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    border: 0.5cqw dashed #b9c6d0;
+    border-radius: 6cqw;
+    font-size: 6.4cqw;
+    font-weight: 620;
+    letter-spacing: -0.02em;
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 /** Shared motion values for the homepage (brief section 4). */
 
@@ -26,6 +26,18 @@ export function scrollToElement(el: Element, block: ScrollLogicalPosition = "sta
 export function scrollToTop() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+}
+
+/** Whether the first screen has mostly gone: true after half a window, false again near the top. */
+export function useBelow(): boolean {
+  const [below, setBelow] = useState(false);
+  useEffect(() => {
+    const look = () => setBelow((was) => window.scrollY > window.innerHeight * (was ? 0.25 : 0.4));
+    look();
+    window.addEventListener("scroll", look, { passive: true });
+    return () => window.removeEventListener("scroll", look);
+  }, []);
+  return below;
 }
 
 /** The address of the box an idea is typed in: "/#idea" is the homepage, ready to type. */

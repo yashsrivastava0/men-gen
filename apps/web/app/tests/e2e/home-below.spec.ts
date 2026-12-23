@@ -107,3 +107,84 @@ test("without a connection the lower parts stay readable, and work once there is
   broken = false;
   await expect(driver).toHaveAttribute("aria-pressed", "true", { timeout: 12_000 });
 });
+
+/** What the travelling phone covers at this moment: words and buttons that can be seen. */
+const covered = (page: Page) =>
+  page.evaluate(() => {
+    const phone = document.querySelector<HTMLElement>(".journey-phone");
+    if (!phone || phone.style.visibility === "hidden" || Number(phone.style.opacity) < 0.1) return [];
+    const at = phone.getBoundingClientRect();
+    const seen = (el: Element | null): boolean => {
+      for (let e = el; e && e !== document.body; e = e.parentElement) {
+        const css = getComputedStyle(e);
+        if (css.visibility === "hidden" || css.display === "none" || Number(css.opacity) < 0.35) return false;
+      }
+      return true;
+    };
+    /** The part of a word's box that is not cut off by the windows it lies in. */
+    const shown = (el: Element, box: DOMRect) => {
+      let { left, right, top, bottom } = box;
+      for (let e: Element | null = el; e && e !== document.body; e = e.parentElement) {
+        if (getComputedStyle(e).overflow === "visible") continue;
+        const r = e.getBoundingClientRect();
+        [left, right] = [Math.max(left, r.left), Math.min(right, r.right)];
+        [top, bottom] = [Math.max(top, r.top), Math.min(bottom, r.bottom)];
+      }
+      return { left, right, top, bottom };
+    };
+    const hits: string[] = [];
+    // the prompt box lies over the phone, so nothing of it is ever covered
+    const words = document.createTreeWalker(document.querySelector("main") as Element, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = words.nextNode(); node; node = words.nextNode()) {
+      const el = node.parentElement;
+      if (
+        !node.textContent?.trim() ||
+        !el ||
+        el.closest(".journey-phone, .hero-float, .hero-box, .sr-only, svg")
+      )
+        continue;
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        const box = shown(el, rect);
+        const [w, h] = [
+          Math.min(box.right, at.right) - Math.max(box.left, at.left),
+          Math.min(box.bottom, at.bottom) - Math.max(box.top, at.top),
+        ];
+        if (w > 2 && h > 2 && box.bottom > 0 && box.top < window.innerHeight && seen(el))
+          hits.push(node.textContent.trim().slice(0, 40));
+      }
+    }
+    return hits;
+  });
+
+for (const [w, h] of [
+  [1528, 732],
+  [1440, 900],
+  [1920, 1080],
+  [1366, 650],
+  [1024, 768],
+] as const)
+  test(`the phone never stands on a word or a button at ${w} x ${h}`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto("/?tod=day");
+    await page.mouse.wheel(0, 30);
+    await expect(page.locator(".journey-phone")).toBeAttached();
+    const end = await page.evaluate(() => {
+      const how = document.getElementById("how") as HTMLElement;
+      return how.offsetTop + how.offsetHeight;
+    });
+    const found: Record<string, string[]> = {};
+    for (let y = 0; y < end; y += 36) {
+      await page.evaluate((to) => window.scrollTo(0, to), y);
+      // the names on the map fade within a quarter of a second
+      await page.waitForTimeout(40);
+      let hits = await covered(page);
+      if (hits.length) {
+        await page.waitForTimeout(320);
+        hits = await covered(page);
+      }
+      if (hits.length) found[y] = hits;
+    }
+    expect(found).toEqual({});
+  });

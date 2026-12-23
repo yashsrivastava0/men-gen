@@ -1,66 +1,77 @@
 /*
- * The homepage's journey (Journey.tsx): four scenes, and one phone that goes through them.
+ * The homepage's journey (Journey.tsx): four sheets, and one phone that goes past them in a lane of its own.
  *
  * Without a script, or for someone who asked for less motion, the scenes are ordinary parts of the page,
- * each with its phone and everything in it done. With both, every scene stays in the window for a moment
+ * each with its phone and everything on it done. With both, every scene stays in the window for a moment
  * while it happens. Which of the two it is, is decided here and not by the script, so nothing moves when
  * the script arrives.
  */
 .journey {
-  --stay: 60svh;
+  --bar: 76px;
+  /* how high a scene is, and how much longer than that the page scrolls while it stays */
+  --high: 0px;
+  --stay: 0px;
 }
-.journey-scene {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+.journey > ol {
   max-width: 1240px;
   margin-inline: auto;
-  padding: 84px 16px 28px;
+  padding: 24px 12px 0;
 }
-.journey-words p {
-  max-width: 34rem;
+.journey-scene {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--high);
+  margin-bottom: 24px;
 }
-.journey-words h3 {
-  color: #fff;
-  font-size: clamp(1.75rem, 1.2rem + 1.9vw, 2.75rem);
-  line-height: 1.08;
-  font-weight: 670;
-  letter-spacing: -0.042em;
-  text-shadow: var(--on-sky-shadow);
+.journey-sheet {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
-.journey-words p {
-  margin-top: 10px;
-  color: #fff;
-  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.1875rem);
-  line-height: 1.42;
-  font-weight: 540;
-  letter-spacing: -0.014em;
-  text-wrap: pretty;
-  text-shadow: var(--on-sky-small-shadow);
+.journey-head {
+  padding: 22px 20px 14px;
+}
+.journey-ask {
+  padding: 0 20px 20px;
+}
+.brief-page.journey-brief {
+  max-width: none;
+  padding: 0 20px 22px;
 }
 .journey-spot {
-  position: relative;
-  aspect-ratio: 9 / 19.4;
-  height: 46svh;
-  min-height: 260px;
+  /* over the sheet, which covers the lower part of the phone */
+  order: -1;
   align-self: center;
+  width: 148px;
+  aspect-ratio: 9 / 19.4;
+  margin-bottom: -96px;
+}
+.journey-scene[data-scene="map"] .journey-spot {
+  display: none;
+}
+.journey-corner {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px 12px;
 }
 .journey-map {
-  height: 62svh;
-  min-height: 380px;
+  height: 440px;
+  margin: 0 12px 14px;
 }
 .journey-code {
-  height: 44svh;
-  min-height: 300px;
+  height: 300px;
+  margin: 0 12px 12px;
 }
 
 /* ---- the phone's layer: from the top of the page to the end of the journey -------------------------- */
 .journey-layer {
   position: absolute;
   inset: 0;
-  /* over the map, under the papers and under the first screen's prompt box (.hero-box, 3) */
-  z-index: 1;
+  /* over the sheets, whose words it never crosses, and under the first screen's prompt box (.hero-box, 3) */
+  z-index: 2;
   display: none;
   pointer-events: none;
 }
@@ -77,114 +88,159 @@
   transform-origin: 0 0;
   will-change: transform;
 }
-/* the first screen has given its phone to the journey */
+/* the first screen has given its phone to the journey, and what stood under it makes way */
 .hero[data-handed] .hero-float {
   visibility: hidden;
 }
+.hero[data-handed] .hero-note {
+  opacity: calc(1 - var(--gone, 0));
+}
+/* the prompt box is gone before it comes to the menu */
+@supports (animation-timeline: scroll()) {
+  .hero:not([data-composing]) .prompt-hero {
+    animation: prompt-leaves linear both;
+    animation-timeline: scroll(root);
+    animation-range: 30svh 54svh;
+  }
+}
+@keyframes prompt-leaves {
+  to {
+    opacity: 0;
+  }
+}
 
 @media (min-width: 1024px) {
+  .journey {
+    --high: min(calc(100svh - 124px), 660px);
+  }
+  .journey > ol {
+    padding: 24px 32px 0;
+  }
   .journey-scene {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(300px, 0.72fr);
-    column-gap: 56px;
-    align-content: center;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: 32px;
     align-items: center;
-    padding: 88px 32px 32px;
   }
-  .journey-side {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-    min-width: 0;
+  .journey-head {
+    padding: 28px 32px 16px;
+  }
+  .journey-ask {
+    padding: 0 32px 24px;
+  }
+  .brief-page.journey-brief {
+    padding: 4px 32px 28px;
   }
   .journey-spot {
-    height: min(calc(100svh - 132px), 700px);
+    order: 0;
     justify-self: center;
-  }
-  .journey-scene[data-scene="brief"] {
-    grid-template-columns: minmax(0, 1fr) minmax(240px, 0.5fr);
-  }
-  .journey-scene[data-scene="brief"] .journey-spot {
-    height: min(calc(100svh - 200px), 580px);
+    width: auto;
+    height: min(var(--high), 580px);
+    margin: 0;
   }
   .journey-scene[data-scene="map"] {
     grid-template-columns: minmax(0, 1fr);
-    row-gap: 20px;
-  }
-  .journey-scene[data-scene="map"] .journey-map {
-    height: min(calc(100svh - 268px), 620px);
-  }
-  /* before it goes into the map the phone stands over its right side */
-  .journey-scene[data-scene="map"] .journey-spot {
-    position: absolute;
-    right: 88px;
-    bottom: 56px;
-    height: min(calc(100svh - 250px), 520px);
-  }
-  .journey-code {
-    height: min(calc(100svh - 300px), 480px);
-  }
-}
-@media (max-width: 1023.98px) {
-  .journey-side {
-    display: contents;
-  }
-  .journey-words {
-    order: -2;
-  }
-  .journey-spot {
-    order: -1;
-    margin-bottom: -44px;
-  }
-  .journey-scene > :not(.journey-spot, .journey-side),
-  .journey-side > :not(.journey-words) {
+    align-items: stretch;
     position: relative;
-    z-index: 1;
+    .journey-head {
+      width: 66%;
+      min-height: 132px;
+    }
+    /* its own corner of the sheet: nothing is written there until it has gone on to the map */
+    .journey-spot {
+      position: absolute;
+      z-index: 1;
+      display: block;
+      top: 18px;
+      right: 40px;
+      height: 118px;
+    }
+    .journey-corner {
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      padding: 0;
+    }
+    .journey-map {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 300px;
+      margin: 0 20px 20px;
+    }
   }
-  .journey-scene[data-scene="map"] .journey-spot {
-    display: none;
+  .journey-scene[data-scene="code"] {
+    align-items: stretch;
+    .journey-spot {
+      align-self: center;
+    }
+    .journey-code {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 280px;
+      margin: 0 20px 14px;
+    }
   }
 }
 
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 560px) {
   .journey-step {
-    height: calc(100svh + var(--stay));
-  }
-  .journey-step[data-step="map"] {
-    --stay: 100svh;
-  }
-  .journey-step[data-step="code"] {
-    --stay: 90svh;
+    height: calc(var(--high) + var(--stay));
+    margin-bottom: 24px;
+    &[data-step="ask"] {
+      --stay: 20svh;
+    }
+    &[data-step="brief"] {
+      --stay: 18svh;
+    }
+    &[data-step="map"] {
+      --stay: 54svh;
+    }
+    &[data-step="code"] {
+      --stay: 34svh;
+    }
   }
   .journey-scene {
     position: sticky;
-    top: 0;
-    z-index: 2;
-    height: 100svh;
-    overflow: clip;
+    top: calc((100svh + var(--bar) - var(--high)) / 2);
+    height: var(--high);
+    margin-bottom: 0;
   }
   .journey-scene[data-scene="map"] {
-    z-index: 0;
+    position: sticky;
   }
   @media (max-width: 1023.98px) {
-    .journey-scene {
-      padding: 76px 12px 14px;
-      gap: 12px;
+    .journey {
+      --high: calc(100svh - 92px);
     }
+    .journey-step[data-step="ask"],
+    .journey-step[data-step="brief"] {
+      --stay: 14svh;
+    }
+    .journey-step[data-step="map"] {
+      --stay: 40svh;
+    }
+    .journey-step[data-step="code"] {
+      --stay: 26svh;
+    }
+    /* what the sheet leaves free shows as much of the phone as there is room for */
     .journey-spot {
       flex: 1 1 0;
-      height: auto;
+      width: auto;
       min-height: 0;
-      margin-bottom: -28px;
+      margin-bottom: -20px;
+      aspect-ratio: auto;
+    }
+    .journey-spot > * {
+      width: 148px !important;
+    }
+    .journey-scene[data-scene="map"] {
+      justify-content: center;
     }
     .journey-map {
-      flex: 1 1 0;
-      height: auto;
-      min-height: 0;
+      height: min(52svh, 480px);
     }
     .journey-code {
-      height: 40svh;
-      min-height: 0;
+      height: 34svh;
     }
   }
   @media (min-width: 1024px) {

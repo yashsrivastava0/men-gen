@@ -9,24 +9,18 @@ import { cardOf } from "~/demo/recordings";
 import type { RecordingCard } from "~/demo/recordings/types";
 import { count, SIZES } from "~/session/wording";
 import { type AppFact, EXAMPLES, type ExampleFacts } from "./facts";
-import { SectionHead } from "./SectionHead";
-
-const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
 /**
  * Three real examples, and how large each is can be seen before it is read: a studio is one phone, a market
  * is the four phones of its four kinds of people, a freight company is a desk of portals with a driver's
- * phone in front. Each stands in its app's own colour.
+ * phone in front. Each stands in its app's own colour, and the last one takes the whole row.
  */
 export function Examples() {
-  const most = EXAMPLES.at(-1)?.apps.length ?? 0;
   return (
     <section id="examples" aria-labelledby="examples-title" className="examples scroll-mt-16">
-      <SectionHead
-        id="examples-title"
-        title={`From one app to ${NUMBER[most] ?? most}`}
-        lead="Three examples, open from the first question to the approved plan. You do not have to sign in."
-      />
+      <h2 id="examples-title" className="section-title display on-sky">
+        A small, a medium and a large app
+      </h2>
       <ul className="examples-list">
         {EXAMPLES.map((facts) => {
           const card = cardOf(facts.slug);
@@ -63,11 +57,11 @@ function Example({ facts, card }: { facts: ExampleFacts; card: RecordingCard }) 
         <h3 className="t-page mt-1">{title}</h3>
         <p className="t-body mt-0.5 text-ink-soft">{about}</p>
         <blockquote className="t-body mt-4 text-pretty">“{opening(idea)}”</blockquote>
-        <dl className="example-numbers tabular">
+        <ul className="example-numbers tabular">
           <Fact n={facts.questions} what={facts.questions === 1 ? "question" : "questions"} />
-          <Fact n={facts.screens} what="screens" />
+          <Fact n={facts.screens} what={facts.later ? `screens first, ${facts.later} later` : "screens"} />
           <Fact n={facts.pages} what="web pages read" />
-        </dl>
+        </ul>
         <div className="mt-5">
           <Link to={`/examples/${slug}`} className={buttonClass("tone")}>
             Look through {title}
@@ -87,10 +81,9 @@ function Example({ facts, card }: { facts: ExampleFacts; card: RecordingCard }) 
 }
 
 const Fact = ({ n, what }: { n: number; what: string }) => (
-  <div>
-    <dt className="t-small text-ink-soft">{what}</dt>
-    <dd>{n}</dd>
-  </div>
+  <li>
+    <b>{n}</b> {what}
+  </li>
 );
 
 /** Everyone who gets an app, side by side: portals at the back, phones in front. */

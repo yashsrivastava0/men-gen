@@ -16,9 +16,13 @@ export function End({ onStart }: { onStart: () => void }) {
   useEvening(part);
   return (
     <section ref={part} id="end" aria-labelledby="end-title" className="end">
-      <div className="end-words">
-        <h2 id="end-title">The next one is yours</h2>
-        <p>Say what your app should do. You see and approve every screen before any code is written.</p>
+      <div className="end-sheet paper sheet">
+        <h2 id="end-title" className="companies-title">
+          The next one is yours
+        </h2>
+        <p className="t-lead mt-3 mb-7 max-w-[34rem] text-pretty text-ink-soft">
+          Say what your app should do. You see and approve every screen before any code is written.
+        </p>
         {/* a link, so that it leads up to the box before this part's script is there (routes/home.tsx) */}
         <a
           href={TO_IDEA}
@@ -33,7 +37,11 @@ export function End({ onStart }: { onStart: () => void }) {
         </a>
       </div>
       <div aria-hidden="true" className="end-phone">
-        <Phone still platform={platform} className="w-full" />
+        <Phone still platform={platform} className="w-full">
+          <div className="end-screen">
+            <span>Your app</span>
+          </div>
+        </Phone>
       </div>
     </section>
   );

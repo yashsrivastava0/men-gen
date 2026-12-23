@@ -7,7 +7,6 @@ import { recordingNow } from "~/demo/recordings";
 import { count, GATE_LABEL } from "~/session/wording";
 import { COMPANY } from "./facts";
 import { MapPicture } from "./MapPicture";
-import { SectionHead } from "./SectionHead";
 
 const ROOM = { w: 1140, h: 520 };
 
@@ -29,7 +28,7 @@ export function Companies() {
     [index, roleId],
   );
   if (!recording || !index) return null;
-  const { title, drawing } = recording;
+  const { title, about, drawing } = recording;
   const seen = theirs ? index.screens.filter((s) => !s.later && theirs.has(s.screen.id)).length : index.first;
   const { decision, approvals, open } = COMPANY;
   return (
@@ -39,16 +38,20 @@ export function Companies() {
       aria-labelledby="companies-title"
       className="companies scroll-mt-16"
     >
-      <SectionHead
-        id="companies-title"
-        title="A plan your whole company can check"
-        lead={`${title} is our largest example: ${recording.about.charAt(0).toLowerCase()}${recording.about.slice(1)}. Pick someone who works there and see what they may open.`}
-      />
       <div
         data-tone=""
         style={{ "--tone": drawing.preview.accent } as CSSProperties}
         className="companies-sheet paper sheet"
       >
+        <header className="companies-head">
+          <h2 id="companies-title" className="companies-title">
+            A plan your whole company can check
+          </h2>
+          <p className="t-body mt-2 text-pretty text-ink-soft">
+            This is the plan of {title}, our largest example: {about.charAt(0).toLowerCase()}
+            {about.slice(1)}. Pick someone who works there and see what they may open.
+          </p>
+        </header>
         <fieldset className="companies-roles scrollbar-none">
           <legend className="sr-only">Whose screens are shown on the map</legend>
           <Role on={roleId === null} onPick={() => setRole(null)}>
@@ -64,12 +67,12 @@ export function Companies() {
           {role ? (
             <>
               <b className="font-[640] text-ink">{role.name}</b> opens {seen} of the {index.first} screens
-              built first.
+              that are built first.
             </>
           ) : (
             <>
-              <b className="font-[640] text-ink">{count(index.first, "screen")} are built first,</b>{" "}
-              {index.screens.length - index.first} wait for a later version.
+              <b className="font-[640] text-ink">{count(index.first, "screen")} first,</b>{" "}
+              {index.screens.length - index.first} later.
             </>
           )}
         </p>

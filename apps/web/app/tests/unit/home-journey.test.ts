@@ -26,7 +26,9 @@ describe("the journey on the homepage", () => {
       corrected: false,
       drawn: 0,
       landed: false,
+      complete: false,
       approved: false,
+      left: false,
       written: 0,
       real: false,
     } satisfies Beats);

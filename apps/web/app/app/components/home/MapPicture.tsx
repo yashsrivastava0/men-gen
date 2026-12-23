@@ -23,6 +23,7 @@ export function MapPicture({
   model,
   written,
   lit = null,
+  named = true,
   room,
   late = false,
   className,
@@ -33,6 +34,8 @@ export function MapPicture({
   written: ReadonlySet<string>;
   /** Only these stay lit, the rest steps back. Null: all of them. */
   lit?: ReadonlySet<string> | null;
+  /** Its names are written on it. */
+  named?: boolean;
   room: Size;
   /** The screens themselves are drawn once the page is alive: a large map is a lot of HTML. */
   late?: boolean;
@@ -53,6 +56,7 @@ export function MapPicture({
           className="app-screen map-sheet map-picture-sheet"
           data-dark={model.look?.dark || undefined}
           data-dim={lit ? "" : undefined}
+          data-unnamed={named ? undefined : ""}
           style={
             {
               ...appStyle(model),

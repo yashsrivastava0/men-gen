@@ -1,13 +1,13 @@
 import { type CSSProperties, useCallback, useMemo, useRef, useState } from "react";
 import { Sketch } from "~/components/build/Sketch";
 import { Phone } from "~/components/phone/Phone";
+import type { PreviewModel } from "~/components/phone/types";
 import { readPlan } from "~/components/plan/planIndex";
 import { TipProvider } from "~/components/ui/Tip";
 import { recordingNow } from "~/demo/recordings";
 import { useMedia } from "~/lib/media";
-import { count } from "~/session/wording";
+import { CrossfadePhone } from "../CrossfadePhone";
 import { DinnerScreen } from "../DinnerScreen";
-import { SectionHead } from "../SectionHead";
 import { useAlive } from "../useAlive";
 import "./journey.css";
 import { type Beats, beatsAt, DONE, type Spans } from "./path";
@@ -43,20 +43,14 @@ export function Journey() {
   if (!recording || !index) return null;
 
   const model = recording.drawing.preview;
-  const answered = own || beats.picked > 0;
+  const picked = own ? 2 : beats.picked;
   const phone = (scene: "ask" | "later" | "code") => (
-    <JourneyPhone
-      scene={scene}
-      reveal={answered || scene !== "ask" ? story.reveal.after : story.reveal.before}
-      real={beats.real}
-      model={model}
-    />
+    <JourneyPhone scene={scene} picked={picked} real={beats.real} model={model} />
   );
   /** Where the one phone travels, the places in the scenes stay empty for it. */
   const travels = live && wide;
   const inScene = (scene: "ask" | "later" | "code") => (travels ? null : phone(scene));
   const now = beats.landed ? "code" : beats.corrected ? "later" : "ask";
-  const screens = count(index.first, "screen");
   return (
     <TipProvider>
       <section
@@ -69,16 +63,14 @@ export function Journey() {
         style={{ "--tone": model.accent } as CSSProperties}
         className="journey relative scroll-mt-16"
       >
-        <div className="mx-auto max-w-[1240px] px-4 pt-[18svh] pb-[8svh] lg:px-8">
-          <SectionHead
-            id="how-title"
-            title="What happens after “Build my app”"
-            lead={`One example, from a question to its code: ${recording.title}. ${recording.origin.note}`}
-          />
-        </div>
         <ol>
           <SceneFrame
             id="ask"
+            over={
+              <h2 id="how-title" className="t-label mb-2 text-tone-ink">
+                What happens after “Build my app”
+              </h2>
+            }
             title="You answer a few questions"
             words="Tap what fits. When you leave one to us, we take the usual answer and mark it as ours."
             phone={inScene("ask")}
@@ -88,7 +80,7 @@ export function Journey() {
           <SceneFrame
             id="brief"
             title="You correct what we understood"
-            words="The Brief is one page in plain words. Every line says where it came from, and you can change it in place."
+            words={`The Brief for ${story.title} is one page in plain words. Every line says where it came from, and you can change it in place.`}
             phone={inScene("later")}
           >
             <BriefPaper story={story} corrected={beats.corrected} />
@@ -96,10 +88,15 @@ export function Journey() {
           <SceneFrame
             id="map"
             title="You see every screen before any code is written"
-            words={`All ${screens} on one map, and nothing is built until you approve them.`}
+            words={`All ${index.first} screens in ${index.areas.length} areas. Nothing is built until you approve them.`}
             phone={null /* it is one of the screens on the map */}
           >
-            <MapPaper index={index} model={model} beats={beats} />
+            <MapPaper
+              index={index}
+              model={model}
+              beats={beats}
+              named={!travels || (beats.landed && !beats.left)}
+            />
           </SceneFrame>
           <SceneFrame
             id="code"
@@ -108,6 +105,9 @@ export function Journey() {
             phone={inScene("code")}
           >
             <CodePaper story={story} written={beats.written} />
+            <p className="t-small px-6 pb-5 text-ink-faint">
+              The example is {story.title}. {recording.origin.note}
+            </p>
           </SceneFrame>
         </ol>
         {travels && (
@@ -121,29 +121,44 @@ export function Journey() {
   );
 }
 
-/** The phone as it stands in a scene: the sketch the answers fill in, or the screen that is being written. */
+/** Its place among the bill's parts: the button that an answer about paying brings. */
+const PAY = "Pay bill";
+
+/**
+ * What the phone shows. It starts as the finished screen the visitor knows from above; the first answer
+ * turns it into the plan's bill without a way to pay, the second adds that. At every moment it is a whole
+ * screen, never a pale one.
+ */
 function JourneyPhone({
   scene,
-  reveal,
+  picked,
   real,
   model,
 }: {
   scene: "ask" | "later" | "code";
-  reveal: number;
+  picked: Beats["picked"];
   real: boolean;
-  model: Parameters<typeof Phone>[0]["model"] & object;
+  model: PreviewModel;
 }) {
   const bill = model.screens.find((s) => s.id === "bill");
+  const before = useMemo(() => {
+    const pay = bill?.blocks.findIndex((b) => "label" in b && b.label === PAY) ?? -1;
+    if (!bill || pay < 0) return model;
+    const blocks = bill.blocks.filter((b, i) => i < pay || b.kind === "tabs");
+    return { ...model, screens: [{ ...bill, blocks }] };
+  }, [bill, model]);
+  const start = scene === "ask" && picked === 0;
   if (scene !== "code")
     return (
-      <Phone
-        model={model}
+      <CrossfadePhone
+        contentKey={start ? "start" : "bill"}
+        model={scene === "ask" && picked < 2 ? before : model}
         screenId="bill"
-        reveal={scene === "ask" ? reveal : undefined}
-        placeholders
-        label={`${model.appName}: the bill, as a sketch`}
-        className="w-full"
-      />
+        label={start ? `${model.appName}: the bill` : `${model.appName}: the bill, as it is planned`}
+        className="aspect-[9/19.4] w-full"
+      >
+        {start ? <DinnerScreen /> : undefined}
+      </CrossfadePhone>
     );
   return (
     <div className="relative">

@@ -10,21 +10,23 @@ import { Question } from "~/components/questions/Question";
 import { Button } from "~/components/ui/Button";
 import { Stamp } from "~/components/ui/bits";
 import type { Answer, BriefRow } from "~/session/types";
-import { count } from "~/session/wording";
 import { MapPicture } from "../MapPicture";
 import { useAlive } from "../useAlive";
 import type { Beats, Scene } from "./path";
 import type { Story } from "./story";
 
-/** One scene: a sentence with its idea, the piece of the workspace it is about, and the phone's place. */
+/** One scene: a sheet with its idea and the piece of the workspace it is about, and the phone's place. */
 export function SceneFrame({
   id,
+  over,
   title,
   words,
   phone,
   children,
 }: {
   id: Scene;
+  /** The title of the whole journey, on its first sheet. */
+  over?: ReactNode;
   title: string;
   words: ReactNode;
   phone: ReactNode;
@@ -33,11 +35,14 @@ export function SceneFrame({
   return (
     <li className="journey-step" data-step={id}>
       <article data-scene={id} aria-labelledby={`journey-${id}`} className="journey-scene">
-        <div className="journey-side">
-          <div className="journey-words">
-            <h3 id={`journey-${id}`}>{title}</h3>
-            <p>{words}</p>
-          </div>
+        <div className="journey-sheet paper sheet">
+          <header className="journey-head">
+            {over}
+            <h3 id={`journey-${id}`} className="t-page">
+              {title}
+            </h3>
+            <p className="t-body mt-1.5 text-pretty text-ink-soft">{words}</p>
+          </header>
           {children}
         </div>
         <div className="journey-spot" data-spot="">
@@ -63,7 +68,7 @@ export function AskPaper({
   const recorded: Answer | undefined =
     picked === 0 ? undefined : { kind: "picks", ids: story.ask.picks.slice(0, picked) };
   return (
-    <div className="paper sheet px-5 pt-4 pb-5">
+    <div className="journey-ask">
       <p className="t-label tabular mb-1.5 text-ink-soft">
         Question {story.ask.number} of {story.ask.of}
       </p>
@@ -87,9 +92,8 @@ export function BriefPaper({ story, corrected }: { story: Story; corrected: bool
   const said = (row: BriefRow) =>
     own[row.id] ?? (corrected && row.id === story.correction.rowId ? story.correction.value : row.value);
   return (
-    <div className="brief-doc paper sheet">
+    <div className="brief-doc">
       <div className="brief-page journey-brief">
-        <p className="t-label mb-2 text-ink-soft">The Brief for {story.title}</p>
         <dl>
           {story.rows.map((row) => {
             const value = said(row);
@@ -124,20 +128,26 @@ export function BriefPaper({ story, corrected }: { story: Story; corrected: bool
   );
 }
 
-/** The plan's map. The screens are drawn one after another, the phone's own last, and then it is approved. */
+/**
+ * The plan's map. The phone's screen is the first on it, the others are drawn around it, and then the plan
+ * can be approved: the button takes the corner of the sheet in which the phone stood before.
+ */
 export function MapPaper({
   index,
   model,
   beats,
+  named,
 }: {
   index: PlanIndex;
   model: PreviewModel;
-  beats: Pick<Beats, "drawn" | "landed" | "approved">;
+  beats: Pick<Beats, "drawn" | "landed" | "complete" | "approved">;
+  /** No phone is on its way over the map. */
+  named: boolean;
 }) {
   const written = useMemo(() => {
     const others = index.screens.map((s) => s.screen.id).filter((id) => id !== "bill");
     const some = others.slice(0, Math.round(others.length * beats.drawn));
-    return new Set(beats.landed ? [...some, "bill"] : some);
+    return new Set(beats.landed ? ["bill", ...some] : some);
   }, [index, beats.drawn, beats.landed]);
   const alive = useAlive();
   const [pressed, setPressed] = useState(false);
@@ -148,20 +158,18 @@ export function MapPaper({
     if (approved) setAt(Date.now());
   }, [approved]);
   return (
-    <div className="journey-map paper sheet relative flex flex-col">
-      <div className="flex h-[68px] shrink-0 items-center justify-between gap-3 pr-4 pl-5">
-        <p className="min-w-0">
-          <span className="t-lead block truncate">{model.appName}</span>
-          <span className="t-small tabular block text-ink-soft">
-            {count(index.first, "screen")} in {count(index.areas.length, "area")}
-          </span>
-        </p>
+    <>
+      <div className="journey-corner">
         {alive && approved && at > 0 ? (
           <Stamp approval={{ gate: "plan", version: 1, hash: "", at, by: "You" }} press />
         ) : approved ? (
           <p className="t-lead text-ok-ink">Plan approved</p>
         ) : (
-          <Button look="approve" onClick={() => setPressed(true)}>
+          <Button
+            look="approve"
+            className={`transition-opacity duration-300 ${beats.complete ? "" : "invisible opacity-0"}`}
+            onClick={() => setPressed(true)}
+          >
             Approve the plan
           </Button>
         )}
@@ -170,15 +178,16 @@ export function MapPaper({
         index={index}
         model={model}
         written={written}
+        named={named}
         room={ROOM}
-        className="mx-4 mb-4 min-h-0 flex-1"
+        className="journey-map"
       />
       <p className="sr-only">
         {index.areas
           .map((a) => `${a.area.name}: ${a.screens.map((s) => s.screen.name).join(", ")}.`)
           .join(" ")}
       </p>
-    </div>
+    </>
   );
 }
 const ROOM = { w: 1080, h: 420 };
@@ -192,7 +201,7 @@ export function CodePaper({ story, written }: { story: Story; written: number })
   return (
     <section
       aria-label="Code"
-      className="journey-code paper flex min-w-0 flex-col overflow-hidden rounded-[20px] bg-code text-code-ink shadow-[var(--paper-shadow)]"
+      className="journey-code flex min-w-0 flex-col overflow-hidden rounded-[14px] bg-code text-code-ink"
     >
       <header className="flex h-11 shrink-0 items-center border-b border-code-line px-4 text-[13px]">
         <p className="min-w-0 truncate">

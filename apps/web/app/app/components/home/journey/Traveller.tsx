@@ -1,7 +1,18 @@
 import { animate } from "motion/react";
 import { type ReactNode, type RefObject, useLayoutEffect, useRef } from "react";
 import { useStill } from "~/lib/media";
-import { clearAt, DIVE, type Key, type Place, partOf, placeAt, SCENES, type Scene, type Spans } from "./path";
+import {
+  clearAt,
+  DIVE,
+  type Key,
+  type Place,
+  partOf,
+  placeAt,
+  SCENES,
+  type Scene,
+  type Span,
+  type Spans,
+} from "./path";
 
 /** The phone is drawn this wide and scaled to its place, like the project page's (studio/phone.tsx). */
 const BASE = 360;
@@ -16,6 +27,9 @@ const scenesIn = (root: HTMLElement) =>
     SCENES.map((id) => [id, root.querySelector<HTMLElement>(`[data-scene="${id}"]`)]),
   ) as Record<Scene, HTMLElement | null>;
 
+/** How far from the window's top a scene stays. */
+const restOf = (scene: Element) => Number.parseFloat(getComputedStyle(scene).top) || 0;
+
 /** Where every scene stays while the page scrolls on, in scroll positions. */
 export function spansOf(root: HTMLElement): Spans | null {
   const scenes = scenesIn(root);
@@ -24,7 +38,7 @@ export function spansOf(root: HTMLElement): Spans | null {
     const scene = scenes[id];
     const step = scene?.parentElement;
     if (!scene || !step) return null;
-    const from = step.getBoundingClientRect().top + window.scrollY;
+    const from = step.getBoundingClientRect().top + window.scrollY - restOf(scene);
     spans[id] = { from, to: from + step.offsetHeight - scene.offsetHeight };
   }
   return spans;
@@ -34,24 +48,29 @@ export function spansOf(root: HTMLElement): Spans | null {
 function keysOf(root: HTMLElement, spans: Spans, hero: Place | null): Key[] {
   const scenes = scenesIn(root);
   const at = (scene: Scene, what: string): Place | null => {
-    const box = scenes[scene]?.getBoundingClientRect();
-    const spot = scenes[scene]?.querySelector(what)?.getBoundingClientRect();
-    // the scene is as high as the window, but not as wide
-    return box && spot ? { x: spot.left, y: spot.top - box.top, s: spot.width / BASE } : null;
+    const el = scenes[scene];
+    const box = el?.getBoundingClientRect();
+    const spot = el?.querySelector(what)?.getBoundingClientRect();
+    return el && box && spot
+      ? { x: spot.left, y: spot.top - box.top + restOf(el), s: spot.width / BASE }
+      : null;
   };
   const keys: Key[] = [];
-  const stay = (place: Place | null, { from, to }: { from: number; to: number }) => {
-    if (place) keys.push({ ...place, at: from }, { ...place, at: to });
+  const stay = (place: Place | null, { from, to }: Span, first?: Key["first"]) => {
+    if (place) keys.push({ ...place, at: from, first }, { ...place, at: to });
   };
   const ask = at("ask", "[data-spot]");
   if (hero) keys.push({ ...hero, at: 0 });
   else if (ask) keys.push({ ...ask, y: ask.y + window.innerHeight, at: spans.ask.from - window.innerHeight });
-  stay(ask, spans.ask);
+  // beside the papers it has a lane of its own
+  stay(ask, spans.ask, "x");
   stay(at("brief", "[data-spot]"), spans.brief);
   const dive = partOf(spans.map, DIVE);
   stay(at("map", "[data-spot]"), { from: spans.map.from, to: dive.from });
-  stay(at("map", '[data-tile="bill"]'), { from: dive.to, to: spans.map.to });
-  stay(at("code", "[data-spot]"), spans.code);
+  stay(at("map", '[data-tile="bill"]'), { from: dive.to, to: spans.map.to }, "y");
+  // back in its lane before the next paper comes up beside it
+  const back = spans.map.to + (spans.code.from - spans.map.to) * 0.45;
+  stay(at("code", "[data-spot]"), { from: back, to: spans.code.to }, "x");
   return keys;
 }
 
@@ -119,6 +138,7 @@ export function Traveller({
     const giveBack = () => {
       if (!handed) return;
       delete handed.dataset.handed;
+      handed.style.removeProperty("--gone");
       handed = null;
     };
     const draw = () => {
@@ -130,6 +150,8 @@ export function Traveller({
       const away = y < 1 || composing;
       if (away) giveBack();
       else take(y, to);
+      // the line under the prompt box is where the phone goes through
+      handed?.style.setProperty("--gone", String(Math.min(1, y / 40)));
       const x = to.x + late.x * late.k;
       const top = to.y + late.y * late.k;
       node.style.transform = `translate3d(${x}px, ${top}px, 0) scale(${to.s + late.s * late.k})`;

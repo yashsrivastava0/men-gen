@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { PrefetchPageLinks, useNavigate } from "react-router";
 import { Below } from "~/components/home/Below";
 import { Hero } from "~/components/home/Hero";
-import { scrollToTop, TO_IDEA, useSmoothHashLinks } from "~/components/home/motion";
+import { scrollToTop, TO_IDEA, useBelow, useSmoothHashLinks } from "~/components/home/motion";
 import { SiteFooter } from "~/components/home/SiteFooter";
 import { TopNav } from "~/components/nav/TopNav";
 import { projectsLoaded, startProject, warmProject } from "~/session/projects";
@@ -57,10 +57,13 @@ export default function Home() {
     if (saved) setValue((current) => current || saved);
   }, [ready]);
 
+  // under the first screen everything lies on paper, and the meadow goes out of focus behind it as it does
+  // behind a project ("workspace"); its moving layer rests there
+  const below = useBelow();
   useEffect(() => {
-    setSceneMode(composing ? "composing" : "hero");
+    setSceneMode(composing ? "composing" : below ? "workspace" : "hero");
     if (composing) setTyped(true);
-  }, [composing, setSceneMode]);
+  }, [composing, below, setSceneMode]);
 
   // while the idea is typed, the project's page is fetched: "Build my app" then moves at once
   useEffect(() => {

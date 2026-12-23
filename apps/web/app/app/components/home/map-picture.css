@@ -59,7 +59,10 @@
 /* names lie on the veil, except those of a part in which nothing is lit */
 .map-picture :is(.map-picture-area, .map-picture-app, .map-picture-name) {
   z-index: 2;
-  transition: opacity 0.32s;
+  transition: opacity 0.24s;
+}
+.map-picture [data-unnamed] > p {
+  opacity: 0;
 }
 .map-picture [data-dim]:is(p) {
   opacity: 0.4;
