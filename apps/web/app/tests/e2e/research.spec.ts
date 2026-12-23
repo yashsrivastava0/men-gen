@@ -23,7 +23,13 @@ test("it runs as a board with every topic in its place, and ends as a report", a
     const box = await cells.last().boundingBox();
     return box && [box.x, box.y, box.width, box.height].map(Math.round);
   };
-  const before = await place();
+  // they rise into their places first
+  let before = await place();
+  await expect(async () => {
+    const last = before;
+    before = await place();
+    expect(before).toEqual(last);
+  }).toPass({ intervals: [150] });
   const topic = found(page).getByRole("button", {
     name: /^Similar markets and their screens \d findings? so far/,
   });
