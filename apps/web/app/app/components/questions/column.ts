@@ -7,6 +7,9 @@ import { lift, useAsking } from "./store";
 /** A question finding its place: quick, and over before the eye gets there. */
 const GLIDE = { type: "spring", visualDuration: 0.26, bounce: 0.05 } as const;
 
+/** A phone held sideways, or a page at 200 %: only the question, its answers and the button (`data-low`). */
+const LOW = 340;
+
 /** How much of the end of a list fades out (`fade-bottom` in app.css), and a little air. */
 const FADE = 36;
 
@@ -43,6 +46,8 @@ export function useColumn(card: RefObject<HTMLElement | null>, turn: string, arr
       el.toggleAttribute("data-over", typing !== null);
       el.style.bottom = typing ? `${typing.hidden}px` : "";
       const { room, alone } = typing ? { room: typing.room, alone: true } : roomIn(column, el);
+      const low = alone && room < LOW;
+      el.toggleAttribute("data-low", low);
       const before = last.current;
       const same = before?.turn === turn && Math.abs(before.room - room) < 1;
       const { density, most } = chooseDensity(
@@ -55,7 +60,7 @@ export function useColumn(card: RefObject<HTMLElement | null>, turn: string, arr
         // while someone writes, the answers may move closer together, never apart again
         same ? (el.dataset.density as Density) : "roomy",
         // a finger scrolls easily, and has no pointer to read a shortened explanation with
-        alone ? "tight" : "dense",
+        alone && !low ? "tight" : "dense",
       );
       el.dataset.density = density;
       el.style.maxHeight = `${Math.floor(most)}px`;

@@ -47,7 +47,9 @@ export function CardShell({
           {problem}
         </p>
       )}
-      {footer && <div className="flex items-center gap-2 px-5 pt-1 pb-4">{footer}</div>}
+      {footer && (
+        <div className="flex items-center gap-2 px-5 pt-1 pb-4 group-data-[low]/q:pb-2">{footer}</div>
+      )}
     </section>
   );
 }

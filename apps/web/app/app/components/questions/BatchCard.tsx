@@ -117,7 +117,7 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
           text={told}
           lines={1}
           onOpen={() => useDesk.getState().setTalking(true)}
-          className="mx-3 mt-1.5 -mb-0.5"
+          className="mx-3 mt-1.5 -mb-0.5 group-data-[low]/q:hidden"
         />
       )}
       {cards.length > 1 && <Segments cards={cards} at={at} drafts={drafts} />}
@@ -176,7 +176,7 @@ function Segments({
   drafts: Readonly<Record<string, Answer>>;
 }) {
   return (
-    <div aria-hidden="true" className="flex gap-1.5 px-5 pt-3">
+    <div aria-hidden="true" className="flex gap-1.5 px-5 pt-3 group-data-[low]/q:hidden">
       {cards.map((c, i) => (
         <span key={c.id} className="h-[3px] flex-1 overflow-clip rounded-full bg-line-strong/55">
           <span
