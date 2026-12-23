@@ -76,7 +76,12 @@ export function Sheet({
   footer,
   className,
   side = "bottom",
-}: Props & { side?: "bottom" | "right" }) {
+  finalFocus = true,
+}: Props & {
+  side?: "bottom" | "right";
+  /** Where the focus goes when it closes; left out: to what had it before. */
+  finalFocus?: NonNullable<Drawer.Popup.Props["finalFocus"]>;
+}) {
   const bottom = side === "bottom";
   return (
     <Drawer.Root open={open} onOpenChange={onOpenChange} swipeDirection={bottom ? "down" : "right"}>
@@ -84,6 +89,7 @@ export function Sheet({
         <Drawer.Backdrop className={BACKDROP} />
         <Drawer.Viewport className="fixed inset-0 z-50 flex items-end justify-end">
           <Drawer.Popup
+            finalFocus={finalFocus}
             className={cn(
               "paper flex flex-col shadow-[var(--paper-shadow)] outline-none transition-transform duration-[420ms] ease-glide data-[swiping]:transition-none data-[swiping]:select-none",
               bottom
