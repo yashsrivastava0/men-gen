@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router";
+import { PrefetchPageLinks, useNavigate } from "react-router";
 import { SignInDialog } from "~/components/auth/SignInDialog";
 import { Companies } from "~/components/home/Companies";
 import { Examples } from "~/components/home/Examples";
@@ -9,7 +9,7 @@ import { HowItWorks } from "~/components/home/HowItWorks";
 import { scrollToTop, useSmoothHashLinks } from "~/components/home/motion";
 import { SiteFooter } from "~/components/home/SiteFooter";
 import { TopNav } from "~/components/nav/TopNav";
-import { projectsLoaded, startProject } from "~/session/projects";
+import { projectsLoaded, startProject, warmProject } from "~/session/projects";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/home";
 
@@ -57,6 +57,13 @@ export default function Home() {
 
   useEffect(() => setSceneMode(composing ? "composing" : "hero"), [composing, setSceneMode]);
 
+  // while the idea is typed, the project's page is fetched: "Build my app" then moves at once
+  useEffect(() => {
+    if (!composing || !value.trim()) return;
+    const id = window.setTimeout(() => warmProject(value), 500);
+    return () => window.clearTimeout(id);
+  }, [composing, value]);
+
   const onValueChange = useCallback(
     (v: string) => {
       setValue(v);
@@ -97,6 +104,7 @@ export default function Home() {
 
   return (
     <>
+      {composing && <PrefetchPageLinks page="/app/p/new/questions" />}
       <TopNav />
       <main>
         <Hero
