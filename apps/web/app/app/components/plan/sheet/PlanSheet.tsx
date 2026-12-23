@@ -17,7 +17,7 @@ import { Head } from "./Head";
 import { headline, viewsOf } from "./headline";
 import { OtherView } from "./OtherView";
 import { type Over, OverSheet, screenOf } from "./OverSheet";
-import { useArrival } from "./useArrival";
+import { usePhoneOnMap } from "./usePhoneOnMap";
 
 /** The journeys beside the map. */
 const PANEL = 340;
@@ -72,7 +72,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
     if (size) shown.current = true;
   }, [size]);
 
-  useArrival({ ready: onMap && !covered && !narrow, sheet, map, index, mapped: Boolean(size && top) });
+  usePhoneOnMap({ ready: onMap && !covered && !narrow, sheet, map, index, mapped: Boolean(size && top) });
 
   /** An area is visited once the map can be seen again. */
   const [visiting, setVisiting] = useState<string | null>(null);

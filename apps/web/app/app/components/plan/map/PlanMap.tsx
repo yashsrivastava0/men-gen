@@ -269,6 +269,7 @@ export function PlanMap(props: PlanMapProps) {
   return (
     <section
       ref={root}
+      data-map=""
       hidden={hidden}
       inert={props.covered}
       aria-label="Map of all screens. The arrow keys move it, plus and minus zoom, 0 shows all of it."
