@@ -475,7 +475,9 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
       started = await begin({});
     }
   }
-  if (started.status >= 300) return { status: started.status, body: refusalOf(started.data) };
+  // two windows, or a page that was closed too early: the research about this Brief is already going on
+  const running = agent === "research" && started.status === 409 && started.data?.code === "run_active";
+  if (started.status >= 300 && !running) return { status: started.status, body: refusalOf(started.data) };
   const run = started.data?.run_id;
   if (!isRun(agent, run)) throw new Refusal(502, "agent_down", "No run was started.");
   return { status: 200, body: { run_id: run, ...(agent === "spec" ? { research: used } : {}) } };

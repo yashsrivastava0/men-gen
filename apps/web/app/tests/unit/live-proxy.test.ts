@@ -584,6 +584,23 @@ describe("starting a run from an approved Brief", () => {
     expect(sent("/v1/research/runs")).toContain(written);
   });
 
+  it("follows research about this Brief that is already going on", async () => {
+    let said: [number, object] = [409, { code: "run_active", message: "x", run_id: "rrn_01OLD" }];
+    agent = (req, res) => {
+      if (req.url?.endsWith("/export")) return json(res, 200, document);
+      return json(res, said[0], said[1]);
+    };
+    const started = async () => {
+      const got = await post("/agents/research/runs", approval);
+      return [got.status, got.data.run_id ?? got.data.code];
+    };
+    expect(await started()).toEqual([200, "rrn_01OLD"]);
+    said = [409, { code: "run_active", message: "x", run_id: "../session" }];
+    expect(await started()).toEqual([502, "agent_down"]);
+    said = [409, { code: "not_ready", message: "x", run_id: "rrn_01OLD" }];
+    expect(await started()).toEqual([409, "not_ready"]);
+  });
+
   it("leaves it to Spec how it works", async () => {
     mode = "live";
     await post("/agents/spec/runs", approval);
