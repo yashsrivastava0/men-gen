@@ -409,4 +409,6 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 
 - [x] Merged into `feat/combined-work` with `--no-ff`: `origin/feat/frontend-engine-inputs` (5f6dcea), `origin/feat/web-studio` (3d0d75a), `origin/main` 17d42bf (dc9d1e6); every other branch had no commit outside it
 - [x] Branch rule: work on the checked-out branch, a new branch only for a complete overhaul with the owner's yes, no branch or worktree per subagent (`CLAUDE.md`, `AGENTS.md`, `GLOBAL_RULES.md`, `AGENT_PROTOCOL.md`, `BRIEF.md`)
-- [ ] Checks on the combined tree, then delete the other branches and worktrees (local and GitHub) after the ancestry check
+- [x] Checks on the combined tree (Mac): offline suite 13,093 passed, 0 failed, 8 skipped, 47 xfailed; ruff and format clean; import layers 11 kept; docs check 0 problems; website lint, typecheck, 436 of 436 unit tests and build pass. Not run: pyright, integration, end-to-end, the website's browser tests, anything live
+- [x] Every other branch tip checked with `git merge-base --is-ancestor`, then the branches (local and GitHub) and the three worktrees deleted; all tags kept (D-256)
+- [ ] Merge `feat/combined-work` into `main`: the owner's yes
