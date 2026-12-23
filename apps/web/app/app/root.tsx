@@ -1,4 +1,5 @@
-import "@fontsource-variable/inter/opsz.css";
+// V3's exact font: its inter.woff2 is this package's Latin weight-axis file, byte for byte
+import "@fontsource-variable/inter/wght.css";
 import "./app.css";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";

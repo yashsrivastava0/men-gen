@@ -131,11 +131,9 @@
 @layer base {
   html {
     font-family: var(--font-sans);
-    font-optical-sizing: auto;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
-    font-feature-settings: "cv11", "ss01", "ss03";
     background: var(--scenery);
     color: var(--ink);
   }
@@ -349,7 +347,6 @@
   line-height: 1.05;
   letter-spacing: -0.054em;
   font-weight: 670;
-  font-variation-settings: "opsz" 32;
 }
 
 /* V3's segmented switch (iPhone / Android, and the like): use on the group; the pressed or

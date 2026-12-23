@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from "motion/react";
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Phone } from "~/components/phone/Phone";
-import type { PreviewModel } from "~/components/phone/types";
+import type { Platform, PreviewModel } from "~/components/phone/types";
 import { cn } from "~/lib/cn";
 import { EASE_GLIDE } from "./motion";
 
@@ -19,6 +19,8 @@ export function CrossfadePhone({
   label,
   className,
   style,
+  platform,
+  children,
 }: {
   /** Changes when the screen or app changes (not when only `reveal` grows). */
   contentKey: string;
@@ -28,6 +30,10 @@ export function CrossfadePhone({
   label?: string;
   className?: string;
   style?: CSSProperties;
+  /** Which phone to picture (V3's iPhone / Android switch). */
+  platform?: Platform;
+  /** A custom screen instead of the model's (the homepage's restaurant at rest). */
+  children?: ReactNode;
 }) {
   return (
     <div className={cn("relative", className)} style={style}>
@@ -39,7 +45,16 @@ export function CrossfadePhone({
           animate={{ opacity: 1, transition: { duration: 0.32, ease: EASE_GLIDE } }}
           exit={{ opacity: 1, transition: { duration: 0.34 } }}
         >
-          <Phone model={model} screenId={screenId} reveal={reveal} label={label} className="h-full w-full" />
+          <Phone
+            model={model}
+            screenId={screenId}
+            reveal={reveal}
+            label={label}
+            platform={platform}
+            className="h-full w-full"
+          >
+            {children}
+          </Phone>
         </motion.div>
       </AnimatePresence>
     </div>

@@ -1,4 +1,505 @@
 /*
- * Styles for the public pages (homepage, its sections, sign-in, not found), in V3's look.
- * Imported by app/app.css; the shared tokens and utilities stay there.
+ * Styles for the public pages (homepage, its sections, sign-in, not found), in the look of
+ * ChatGPT's V3 "Living Meadow" (docs/frontend/design-assets/frontend-gpt-generated/03 Living
+ * Meadow/Source/work: style.css, themes.css, motion.js). Imported by app/app.css; the shared
+ * tokens and utilities stay there.
+ *
+ * V3 lays out a 1600 × 900 design scaled to the window. Here one unit, --u, is one pixel of that
+ * design: wide windows (1024 px and up, wider than about 8 : 7) place the menu and the first screen
+ * exactly as V3 does, at any size, with crisp text. Tablets and phones get a column layout with the
+ * same type, glass and colours.
  */
+:root {
+  --u: min(calc(100vw / 1600), calc(100svh / 900));
+}
+
+/* ---- brand ------------------------------------------------------------------------------- */
+.brand-lockup {
+  gap: 10px;
+}
+.brand-mark {
+  width: 34px;
+  height: 26px;
+}
+.brand-word {
+  font-size: 21px;
+  font-weight: 735;
+  letter-spacing: -0.037em;
+}
+
+/* ---- the menu (V3 #menu) ---------------------------------------------------------------- */
+.site-menu-wrap {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 40;
+  display: flex;
+  justify-content: center;
+  padding: 12px 12px 0;
+  pointer-events: none;
+}
+.site-menu {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 1080px;
+  height: 58px;
+  padding: 0 8px 0 18px;
+  border-radius: 999px;
+}
+.site-menu-tint {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  border-radius: inherit;
+  background: var(--glass-sheet);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s var(--ease-soft);
+}
+.site-menu[data-scrolled] .site-menu-tint {
+  opacity: 1;
+}
+.site-brand {
+  margin-right: auto;
+  border-radius: 999px;
+}
+.site-links {
+  display: none;
+}
+.site-link {
+  display: inline-block;
+  padding: 8px 10px;
+  border-radius: 10px;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 590;
+  letter-spacing: -0.028em;
+  text-shadow: 0 1px 6px #17468429;
+  text-underline-offset: 6px;
+  white-space: nowrap;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+.site-menu-end {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.site-menu .scene-controls {
+  margin-left: 4px;
+  padding-left: 10px;
+}
+@media (min-width: 768px) {
+  .site-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 6px 0 auto;
+  }
+  .site-sections,
+  .site-account-compact {
+    display: none;
+  }
+  .site-brand {
+    margin-right: 0;
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 8 / 7) {
+  .site-menu-wrap {
+    padding: calc(20 * var(--u)) 0 0;
+  }
+  .site-menu {
+    gap: 0;
+    width: calc(1416 * var(--u));
+    max-width: none;
+    height: calc(65 * var(--u));
+    padding: 0 calc(28 * var(--u)) 0 calc(37 * var(--u));
+    border-radius: calc(50 * var(--u));
+  }
+  .site-brand .brand-lockup {
+    gap: calc(12 * var(--u));
+  }
+  .site-brand .brand-mark {
+    width: calc(46 * var(--u));
+    height: calc(37 * var(--u));
+  }
+  .site-brand .brand-word {
+    font-size: calc(30 * var(--u));
+    letter-spacing: calc(-1.1 * var(--u));
+  }
+  .site-links {
+    flex: 1;
+    justify-content: space-between;
+    gap: 0;
+    margin: 0 calc(33 * var(--u)) 0 calc(178 * var(--u));
+  }
+  .site-link {
+    padding: calc(10 * var(--u)) calc(5 * var(--u));
+    font-size: calc(21 * var(--u));
+    letter-spacing: calc(-0.58 * var(--u));
+  }
+  .site-menu .scene-controls {
+    margin-left: 0;
+    padding-left: calc(18 * var(--u));
+    gap: calc(4 * var(--u));
+  }
+  .site-menu .scene-button {
+    width: calc(44 * var(--u));
+    height: calc(44 * var(--u));
+  }
+  .site-menu .scene-icon {
+    width: calc(25 * var(--u));
+    height: calc(25 * var(--u));
+  }
+  .site-menu .scene-pause {
+    width: calc(21 * var(--u));
+    height: calc(21 * var(--u));
+  }
+}
+
+/* ---- the first screen (V3 #hero, #phone, #composer, #approval) ------------------------------
+ * Phones and narrow windows: a column. The headline, the phone, the composer over the phone's
+ * base, the approval line. Composing, the phone steps back and the composer grows in place.
+ */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  padding: 86px 16px 22px;
+}
+.hero-copy {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+.hero-eyebrow {
+  color: #fff;
+  font-size: 17px;
+  line-height: 1.35;
+  font-weight: 595;
+  letter-spacing: -0.028em;
+  text-shadow: var(--on-sky-shadow);
+}
+.hero-title {
+  margin-top: 4px;
+  color: #fff;
+  font-size: clamp(2.9rem, 13vw, 5rem);
+  line-height: 1.05;
+  font-weight: 670;
+  letter-spacing: -0.054em;
+  white-space: nowrap;
+  text-shadow: var(--on-sky-shadow);
+}
+.hero-phone {
+  position: relative;
+  z-index: 1;
+  height: min(46svh, 560px);
+  aspect-ratio: 9 / 19.4;
+  margin-top: 14px;
+  transition: height 0.55s var(--ease-glide);
+}
+.hero-float {
+  width: 100%;
+  height: 100%;
+  /* V3: the phone rises and falls 1.75 px, three times in 24 s */
+  animation: hero-float 4s ease-in-out infinite alternate;
+}
+.hero[data-composing] .hero-float {
+  animation: none;
+}
+.hero[data-paused] .hero-float {
+  animation-play-state: paused;
+}
+@keyframes hero-float {
+  from {
+    translate: 0 calc(1.75 * var(--u));
+  }
+  to {
+    translate: 0 calc(-1.75 * var(--u));
+  }
+}
+.hero-phone-label {
+  display: none;
+}
+.hero-box {
+  position: relative;
+  z-index: 3;
+  width: min(640px, 100%);
+  /* over the phone's base, below its pay button, as V3 */
+  margin-top: -22px;
+  transition: margin 0.55s var(--ease-glide);
+}
+.hero[data-composing] .hero-phone {
+  height: min(26svh, 300px);
+}
+.hero[data-composing] .hero-box {
+  margin-top: 12px;
+}
+.hero-note {
+  margin-top: 14px;
+  color: #fff;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 595;
+  letter-spacing: -0.02em;
+  text-shadow: var(--on-sky-small-shadow);
+  text-wrap: balance;
+}
+
+/* Wide windows: V3's places, from its layout() (stage pixels minus the stage centre, 800 × 450).
+ * --f is V3's focus (0 first screen, 1 composing); --f-cx, --f-cy and --f-cs are its eases over
+ * parts of the glide; --f-arc lifts the composer in a slight arc; --side mirrors V3's phone-left
+ * layout to ours (the preview on the right). Hero.tsx animates them. */
+@media (min-width: 1024px) and (min-aspect-ratio: 8 / 7) {
+  .hero {
+    display: block;
+    height: 100svh;
+    min-height: 560px;
+    padding: 0;
+  }
+  .hero-copy {
+    position: absolute;
+    width: calc(1120 * var(--u));
+    left: calc(50% + (var(--side, -1) * 229 * var(--f-cx, 0) - 560) * var(--u));
+    top: calc(50% + (147 * var(--f-cy, 0) - 346) * var(--u));
+    transform: scale(calc(1 - 0.31 * var(--f-cs, 0)));
+    transform-origin: 50% 0;
+  }
+  .hero-eyebrow {
+    font-size: calc(23 * var(--u));
+    line-height: calc(31 * var(--u));
+    letter-spacing: calc(-0.65 * var(--u));
+  }
+  .hero-title {
+    margin-top: calc(5 * var(--u));
+    font-size: calc(108 * var(--u));
+    letter-spacing: calc(-5.85 * var(--u));
+  }
+  .hero-phone {
+    position: absolute;
+    margin: 0;
+    height: calc(664 * var(--u));
+    left: calc(50% + (-324 * var(--side, -1) * var(--f, 0) - 154) * var(--u));
+    top: calc(50% + (4 * var(--f, 0) - 305) * var(--u));
+    transform: scale(calc(0.643 + 0.299 * var(--f, 0)));
+    transition: none;
+  }
+  .hero[data-composing] .hero-phone {
+    height: calc(664 * var(--u));
+  }
+  .hero-phone-label {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    width: max-content;
+    margin-top: calc(16 * var(--u));
+    translate: -50% 0;
+    color: #fff;
+    font-size: calc(17 * var(--u));
+    font-weight: 620;
+    letter-spacing: calc(-0.3 * var(--u));
+    text-shadow: var(--on-sky-small-shadow);
+  }
+  .hero-box,
+  .hero[data-composing] .hero-box {
+    position: absolute;
+    margin: 0;
+    width: calc((1030 - 336 * var(--f, 0)) * var(--u));
+    left: calc(50% + (var(--side, -1) * 229 * var(--f, 0) - 515 + 168 * var(--f, 0)) * var(--u));
+    top: calc(50% + (215 - 240 * var(--f, 0) - 100 * var(--f-arc, 0)) * var(--u));
+    transition: none;
+  }
+  .hero-note {
+    margin-top: calc(19 * var(--u));
+    font-size: calc(20 * var(--u));
+    letter-spacing: calc(-0.43 * var(--u));
+    opacity: var(--f-note, 1);
+  }
+}
+
+/* The first visit: the words rise out of a soft blur, then the phone, then the composer. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero[data-enter] .hero-eyebrow {
+    animation: hero-rise 0.8s var(--ease-glide) 0.1s both;
+  }
+  .hero[data-enter] .hero-title {
+    animation: hero-rise 0.8s var(--ease-glide) 0.18s both;
+  }
+  .hero[data-enter] .hero-phone {
+    animation: hero-rise-phone 0.9s var(--ease-glide) 0.32s both;
+  }
+  /* no filter and no fade on the composer: either would cut its backdrop blur */
+  .hero[data-enter] .hero-box {
+    animation: hero-rise-box 0.8s var(--ease-glide) 0.45s both;
+  }
+}
+@keyframes hero-rise {
+  from {
+    opacity: 0;
+    translate: 0 18px;
+    filter: blur(12px);
+  }
+}
+@keyframes hero-rise-phone {
+  from {
+    opacity: 0;
+    translate: 0 56px;
+    filter: blur(8px);
+  }
+}
+@keyframes hero-rise-box {
+  from {
+    translate: 0 22px;
+  }
+}
+
+/* ---- the composer (V3 #composer, #idea, .tools, .switch, #build) ----------------------------- */
+.prompt-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px;
+  border-radius: 30px;
+  outline: 1px solid #0825331c;
+}
+.prompt-hero-text {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+  padding: 6px 4px 0;
+  resize: none;
+  border: 0;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  caret-color: #fff;
+  font-size: 19px;
+  line-height: 1.32;
+  font-weight: 545;
+  letter-spacing: -0.028em;
+  text-shadow: 0 1px 4px #0a213f42;
+  &::placeholder {
+    color: #f4f8ff;
+    opacity: 0.95;
+  }
+}
+.prompt-hero:has(.prompt-hero-text:focus-visible) {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.prompt-hero-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.prompt-hero-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 44px;
+  border-radius: 16px;
+  color: #fff;
+  & svg {
+    width: 26px;
+    height: 26px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  &:disabled {
+    opacity: 0.62;
+    cursor: not-allowed;
+  }
+  &:not(:disabled):hover {
+    background: #ffffff26;
+  }
+}
+.platform-switch {
+  margin: 0;
+  min-inline-size: 0;
+}
+.platform-option {
+  flex: 1;
+  height: 100%;
+  padding: 0 14px;
+  border-radius: 36px;
+  color: #fff;
+  white-space: nowrap;
+  &[aria-pressed="true"] {
+    color: var(--switch-on-ink);
+  }
+}
+.prompt-hero-switch {
+  height: 42px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.028em;
+}
+.prompt-hero-build {
+  margin-left: auto;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: 999px;
+  font-size: 17px;
+  letter-spacing: -0.028em;
+  white-space: nowrap;
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 8 / 7) {
+  .prompt-hero {
+    min-height: calc((166 + 8 * var(--f, 0)) * var(--u));
+    padding: calc(23 * var(--u)) calc((32 - 7 * var(--f, 0)) * var(--u)) calc(24 * var(--u));
+    border-radius: calc((51 - 9 * var(--f, 0)) * var(--u));
+  }
+  .prompt-hero-text {
+    min-height: calc(56 * var(--u));
+    padding: calc(8 * var(--u)) calc(8 * var(--u)) 0;
+    font-size: calc((30 - 6 * var(--f, 0)) * var(--u));
+    line-height: 1.3;
+    letter-spacing: calc(-0.85 * var(--u));
+  }
+  .prompt-hero-tools {
+    flex-wrap: nowrap;
+    gap: calc((13 - 6 * var(--f, 0)) * var(--u));
+    padding-top: calc(3 * var(--u));
+  }
+  .prompt-hero-icon {
+    width: calc(46 * var(--u));
+    height: calc(52 * var(--u));
+    border-radius: calc(20 * var(--u));
+    & svg {
+      width: calc(32 * var(--u));
+      height: calc(32 * var(--u));
+    }
+  }
+  .prompt-hero-switch {
+    width: calc((285 - 39 * var(--f, 0)) * var(--u));
+    height: calc(52 * var(--u));
+    font-size: calc(20 * var(--u));
+    letter-spacing: calc(-0.55 * var(--u));
+  }
+  .prompt-hero-switch .platform-option {
+    padding: 0;
+  }
+  .prompt-hero-build {
+    width: calc((241 - 46 * var(--f, 0)) * var(--u));
+    height: calc(60 * var(--u));
+    padding: 0;
+    border-radius: calc(44 * var(--u));
+    font-size: calc((25 - 4 * var(--f, 0)) * var(--u));
+    letter-spacing: calc(-0.7 * var(--u));
+  }
+}

@@ -128,11 +128,11 @@ function StepItem({
           SIDE.panel,
         )}
       >
-        {/* the step out of focus dims its words, never the glass (a faded panel reads as grey) */}
+        {/* the step out of focus dims its words, never the glass or its example card */}
         <div
           className={cn(
             "transition-opacity duration-500 ease-[var(--ease-soft)]",
-            !active && "lg:opacity-45",
+            !active && "lg:opacity-70",
           )}
         >
           <div className="flex items-start gap-3">
@@ -155,10 +155,10 @@ function StepItem({
           <p className="mt-3 text-[15px] leading-[1.55] font-[460] text-pretty text-[var(--ink-soft)] sm:text-[17px]">
             {step.body}
           </p>
-          {/* what the person sees at this step (example data) */}
-          <div className="mt-6" aria-hidden="true">
-            <StepCard id={step.id} />
-          </div>
+        </div>
+        {/* what the person sees at this step (example data); never dimmed, so it stays legible */}
+        <div className="mt-6" aria-hidden="true">
+          <StepCard id={step.id} />
         </div>
       </motion.div>
     </li>
@@ -242,7 +242,7 @@ const CARDS: Record<StepId, () => ReactNode> = {
           </li>
         ))}
       </ul>
-      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[var(--color-ok)] px-3.5 py-2 text-[13px] font-[650] text-white">
+      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#d9f5db] px-3.5 py-2 text-[13px] font-[650] text-[#104932]">
         <Check className="h-3.5 w-3.5" strokeWidth={2.6} />
         Approve the plan
       </p>
@@ -251,7 +251,7 @@ const CARDS: Record<StepId, () => ReactNode> = {
   build: () => (
     <>
       <div className="flex items-center gap-3">
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-ok)] text-white">
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#d9f5db] text-[#104932]">
           <Check className="h-4.5 w-4.5" strokeWidth={2.6} />
         </span>
         <div className="min-w-0">

@@ -14,7 +14,8 @@ const heroPhone = (page: Page) => page.getByRole("figure", { name: /^Example app
 const promptBox = (page: Page) => page.locator("form").filter({ has: field(page) });
 
 // The five window sizes of the brief: nothing overlaps the headline, the phone is never tiny or
-// cut off, and the box sits over the phone's base, inside the window.
+// cut off, and the box covers only the phone's base (V3's first screen), inside the window with the
+// approval line under it.
 for (const [w, h] of [
   [1440, 900],
   [1920, 1080],
@@ -35,8 +36,10 @@ for (const [w, h] of [
     expect(phone.x).toBeGreaterThanOrEqual(0);
     expect(phone.x + phone.width).toBeLessThanOrEqual(w);
     expect(form.y).toBeLessThan(phone.y + phone.height);
-    expect(form.y + form.height).toBeLessThanOrEqual(phone.y + phone.height + 40);
-    expect(form.y + form.height).toBeLessThanOrEqual(h);
+    expect(form.y).toBeGreaterThan(phone.y + phone.height * 0.85);
+    const note = await rect(page.locator("#hero-note"));
+    expect(note.y).toBeGreaterThanOrEqual(form.y + form.height - 1);
+    expect(note.y + note.height).toBeLessThanOrEqual(h);
   });
 }
 

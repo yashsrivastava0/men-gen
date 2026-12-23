@@ -26,61 +26,46 @@ function useScrolled(threshold = 8): boolean {
 }
 
 /**
- * The slim glass menu of the public pages. Over the sky it is clear glass; once the page scrolls,
- * a denser tint fades in under it, so the text of the sections passing beneath never shows
- * through the menu's own words.
+ * The menu of the public pages, as in ChatGPT's V3 (#menu): a wide glass pill with the folded-M
+ * brand, the section links spread across the middle (Sign in last), then a thin rule and the
+ * sun, moon and pause buttons. Sized on V3's 1600 × 900 design on wide windows
+ * (app/styles/public.css); on phones the links fold into a small menu. Once the page scrolls a
+ * denser tint fades in under it, so the sections passing beneath never show through its words.
  */
 export function TopNav({ className }: { className?: string }) {
   const signedIn = useUi((s) => s.signedIn);
   const onSignIn = useLocation().pathname.startsWith("/sign-in");
   const scrolled = useScrolled();
+  const account = signedIn ? (
+    <NavLink to="/app" className="site-link">
+      My projects
+    </NavLink>
+  ) : onSignIn ? null : (
+    <NavLink to="/sign-in" className="site-link">
+      Sign in
+    </NavLink>
+  );
   return (
-    <header className={cn("fixed inset-x-0 top-0 z-40 flex justify-center px-3 pt-3 sm:pt-4", className)}>
-      <nav
-        aria-label="Main"
-        data-scrolled={scrolled || undefined}
-        className="glass flex h-[52px] w-full max-w-[1080px] items-center gap-2 rounded-full pr-2 pl-4 sm:pl-5"
-      >
-        <span
-          aria-hidden="true"
-          className={cn(
-            "pointer-events-none absolute inset-0 -z-[2] rounded-[inherit] bg-[var(--glass-strong)] transition-opacity duration-500 ease-[var(--ease-soft)]",
-            scrolled ? "opacity-100" : "opacity-0",
-          )}
-        />
-        <Link to="/" className="mr-auto rounded-full" aria-label="Mobigen home">
+    <header className={cn("site-menu-wrap", className)}>
+      <nav aria-label="Main" data-scrolled={scrolled || undefined} className="site-menu glass">
+        <span aria-hidden="true" className="site-menu-tint" />
+        <Link to="/" className="site-brand" aria-label="Mobigen home">
           <Logo />
         </Link>
-        <ul className="hidden items-center gap-1 text-[15px] font-[520] tracking-[-0.01em] md:flex">
+        <ul className="site-links">
           {LINKS.map((l) => (
             <li key={l.href}>
-              <a
-                href={l.href}
-                className="rounded-full px-3.5 py-2 text-[var(--glass-text)]/80 transition-colors hover:bg-white/30 hover:text-[var(--glass-text)]"
-              >
+              <a href={l.href} className="site-link">
                 {l.label}
               </a>
             </li>
           ))}
+          {account && <li>{account}</li>}
         </ul>
-        <div className="ml-auto flex items-center gap-1 md:ml-3">
+        <div className="site-menu-end">
           <SectionMenu />
+          <span className="site-account-compact">{account}</span>
           <SceneControls />
-          {signedIn ? (
-            <NavLink
-              to="/app"
-              className="rounded-full px-4 py-2 text-[15px] font-[600] tracking-[-0.01em] transition-colors hover:bg-white/30"
-            >
-              My projects
-            </NavLink>
-          ) : onSignIn ? null : (
-            <NavLink
-              to="/sign-in"
-              className="rounded-full px-4 py-2 text-[15px] font-[600] tracking-[-0.01em] transition-colors hover:bg-white/30"
-            >
-              Sign in
-            </NavLink>
-          )}
         </div>
       </nav>
     </header>
@@ -93,7 +78,7 @@ function SectionMenu() {
     <Menu.Root>
       <Menu.Trigger
         aria-label="Sections"
-        className="grid h-9 w-9 place-items-center rounded-full text-[var(--glass-text)] transition-colors hover:bg-white/30 data-[popup-open]:bg-white/35 md:hidden"
+        className="site-sections grid h-10 w-10 place-items-center rounded-full text-[var(--glass-text)] transition-colors hover:bg-white/20 data-[popup-open]:bg-white/25"
       >
         <MenuIcon className="h-[18px] w-[18px]" strokeWidth={1.9} />
       </Menu.Trigger>
@@ -105,7 +90,7 @@ function SectionMenu() {
                 key={l.href}
                 href={l.href}
                 closeOnClick
-                className="flex rounded-xl px-3.5 py-2.5 outline-none select-none data-[highlighted]:bg-white/45"
+                className="flex rounded-xl px-3.5 py-2.5 outline-none select-none data-[highlighted]:bg-white/15"
               >
                 {l.label}
               </Menu.LinkItem>

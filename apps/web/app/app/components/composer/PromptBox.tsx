@@ -12,6 +12,7 @@ import {
   useRef,
 } from "react";
 import { cn } from "~/lib/cn";
+import { PlatformSwitch } from "./PlatformSwitch";
 
 /** Spring used when the box changes place or size (brief section 4: stiffness 220 to 280). */
 export const BOX_SPRING = { type: "spring", stiffness: 230, damping: 29, mass: 1 } as const;
@@ -44,6 +45,11 @@ export interface PromptBoxProps {
   children?: ReactNode;
   /** Animate moves and size changes with Motion layout animations (use inside a LayoutGroup). */
   animateLayout?: boolean;
+  /**
+   * "hero": ChatGPT's V3 composer on the homepage (large white idea, then the paperclip, the iPhone /
+   * Android switch and "Build my app"); sized by the homepage CSS (app/styles/public.css).
+   */
+  variant?: "default" | "hero";
 }
 
 /**
@@ -69,6 +75,7 @@ export function PromptBox({
   textareaRef,
   children,
   animateLayout = false,
+  variant = "default",
 }: PromptBoxProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(textareaRef, () => ref.current as HTMLTextAreaElement, []);
@@ -86,8 +93,11 @@ export function PromptBox({
     const el = ref.current;
     if (!el) return;
     el.style.height = "auto";
-    el.style.height = `${Math.min(el.scrollHeight, tall ? 220 : 120)}px`;
-  }, [value, tall]);
+    // the hero box shows up to three lines of the idea; the others a fixed height
+    const limit =
+      variant === "hero" ? 3.4 * Number.parseFloat(getComputedStyle(el).fontSize) : tall ? 220 : 120;
+    el.style.height = `${Math.min(el.scrollHeight, limit)}px`;
+  }, [value, tall, variant]);
 
   const submit = (e?: FormEvent) => {
     e?.preventDefault();
@@ -102,6 +112,47 @@ export function PromptBox({
       onEscape();
     }
   };
+
+  if (variant === "hero") {
+    return (
+      <form onSubmit={submit} className={cn("prompt-hero glass glass-strong", className)}>
+        <label htmlFor={id} className="sr-only">
+          {label}
+        </label>
+        <textarea
+          ref={ref}
+          id={id}
+          name="idea"
+          value={value}
+          disabled={disabled}
+          rows={1}
+          aria-describedby={describedBy}
+          onChange={(e) => onChange(e.target.value)}
+          onKeyDown={onKeyDown}
+          onFocus={onFocus}
+          onBlur={onBlur}
+          placeholder={placeholder}
+          className="prompt-hero-text"
+        />
+        {children}
+        <div className="prompt-hero-tools">
+          <button type="button" disabled title="Attach a document (coming soon)" className="prompt-hero-icon">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.5 11.3 11 20.6A6.35 6.35 0 0 1 2 11.7l9.1-9a4.32 4.32 0 0 1 6.1 6.1l-8.8 8.8a2.2 2.2 0 0 1-3.1-3.1l8-8"
+                transform="translate(1 0)"
+              />
+            </svg>
+            <span className="sr-only">Attach a document (coming soon)</span>
+          </button>
+          <PlatformSwitch className="prompt-hero-switch" />
+          <button type="submit" disabled={actionDisabled} className="btn-coral prompt-hero-build">
+            {action}
+          </button>
+        </div>
+      </form>
+    );
+  }
 
   const layout = animateLayout ? true : undefined;
   const childLayout = animateLayout ? ("position" as const) : undefined;
