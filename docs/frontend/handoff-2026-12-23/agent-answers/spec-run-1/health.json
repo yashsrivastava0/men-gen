@@ -1,0 +1,1 @@
+{"status":200,"body":{"ready":false,"mode":"offline_only","reasons":["LLM_MODE=live in the launch environment","OPENAI_API_KEY (route fast uses gpt-6-luna)"],"fake":false,"version":"0.1.0"}}

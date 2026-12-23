@@ -389,7 +389,7 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 
 - [x] Phase 0, safety: tag and branch, Node 24 kept in `data/tools/`, all research saved in `docs/frontend/research-2026-12-23/` (tag `web-studio/safety-p0`)
 - [x] Phase 1, base: paper, motion values, resting meadow and gust, step addresses, event log and replay, the project's frame with the phone that stays (tag `web-studio/base-p1`, 51 browser tests)
-- [ ] Phase 2, the five steps: questions and conversation, Brief and research, the plan's map, the build with the code view (`23c2eb2`); real recordings for three examples
-- [ ] Phase 3, around it: homepage below the first screen and example pages, projects, settings and every situation, the connection to Compass, Spec and Research
+- [ ] Phase 2, the five steps: questions and conversation (`bd8a287`), Brief and research (`d305234`), the plan's map (`a492dad`), the build with the code view (`23c2eb2`, `bcb71f0`); real recordings for three examples. All merged; open before the tick: the points in `docs/frontend/handoff-2026-12-23/HANDOFF.md`, section 5
+- [ ] Phase 3, around it: homepage below the first screen and example pages, projects, settings and every situation, the connection to Compass, Spec and Research (begun: `8cf197c`, not in use yet). Paused on 2026-12-23 and handed over to the MacBook; task sheets in `docs/frontend/handoff-2026-12-23/TASKS-PHASE-3.md`
 - [ ] Phase 4, review by three reviewers (design; keyboard, screen reader and phone; speed), then fixes
 - [ ] Phase 5, finish: all tests, pictures of every screen, documents, report

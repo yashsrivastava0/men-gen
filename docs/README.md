@@ -44,6 +44,8 @@ The design opportunity is to keep the first action as easy to find as in A while
 
 **Version 5, the rebuilt workspace** (branch `feat/web-studio`): [frontend/WEBSITE-V5.md](frontend/WEBSITE-V5.md) is the design and build brief (the journey, one event log, paper and motion, each step in detail, limits, checklist). Everything looked up and measured before it, in full, is in [frontend/research-2026-12-23/README.md](frontend/research-2026-12-23/README.md): how the four agents really behave, other builders, motion and code-view options, speed on the owner's laptop.
 
+**Going on with version 5 on another computer:** [frontend/handoff-2026-12-23/HANDOFF.md](frontend/handoff-2026-12-23/HANDOFF.md) (state, set-up on a Mac, next steps), with [the prompt to start with](frontend/handoff-2026-12-23/NEXT-SESSION-PROMPT.md), [the approved plan](frontend/handoff-2026-12-23/APPROVED-PLAN.md), [the task sheets of phase 3](frontend/handoff-2026-12-23/TASKS-PHASE-3.md) and [the rules for helpers](frontend/handoff-2026-12-23/HELPER-RULES.md).
+
 ## Architecture
 
 - [architecture/overview.md](architecture/overview.md): the one-page picture: six steps, two gates, the engines, the gateway, the data flow
