@@ -211,7 +211,8 @@ export class ResearchStory {
   }
 
   private finished(at: number, e: ResearchEvent, sent: unknown): LiveEvent[] {
-    const told = [...this.begin(at), ...this.counted(e)];
+    // stopped before it knew what to look for: the page learns that there were no topics, and can go on
+    const told = [...(this.topics.size > 0 ? this.begin(at) : this.planned(at, {})), ...this.counted(e)];
     this.running = false;
     const saved = object(sent);
     const { facts, places } = factsOf(saved, this.topics, this.shown);

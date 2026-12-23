@@ -68,10 +68,12 @@ export class Research extends Played {
       run.status = "skipped";
       return ok({}, 202);
     }
-    if (path.endsWith("/result"))
-      return run.status
-        ? ok({ ...RESEARCH.result, status: run.status, brief_hash: run.hash })
-        : { status: 409, body: { code: "conflict", message: "still running" } };
+    if (path.endsWith("/result")) {
+      if (!run.status) return { status: 409, body: { code: "conflict", message: "still running" } };
+      // nobody saved a run that was stopped: it says no more than its events did
+      const found = run.status === "skipped" ? {} : RESEARCH.result;
+      return ok({ ...found, status: run.status, brief_hash: run.hash });
+    }
     return ok({ status: run.status ?? "running", last_seq: run.feed.last });
   }
 

@@ -162,6 +162,12 @@ describe("ends that are not the usual one", () => {
     expect(early.research?.topics.map((t) => t.state)).toEqual(["not_found", "not_found"]);
   });
 
+  it("has a page and a way on when it was stopped before there were topics", () => {
+    const state = stateOf(tellAll([event("run.started"), event("run.skipped")], { status: "skipped" }));
+    expect(state.research).toMatchObject({ status: "partial", topics: [], result: { changes: [] } });
+    expect(state.work).toBeNull();
+  });
+
   it("keeps what was seen when the saved file cannot be read", () => {
     const state = stateOf(tellAll(savedEvents(), null));
     expect(state.research?.status).toBe("finished");

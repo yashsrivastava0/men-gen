@@ -27,6 +27,8 @@ export function Strip({ onGo }: { onGo: (topicId: string) => void }) {
   const how = (...states: TopicState[]) => topics.filter((t) => states.includes(t.state)).length;
   const left = how("waiting", "checking");
   const [covered, partly] = [how("covered"), how("partly")];
+  // the person stopped before there were any
+  if (topics.length === 0) return null;
   return (
     <div className="research-strip">
       <div aria-hidden="true" className="flex h-6 items-center gap-[3px] max-md:pointer-events-none">
