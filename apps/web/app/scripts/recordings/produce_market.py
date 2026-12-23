@@ -491,7 +491,7 @@ BATCHES = [
     ],
     [
         group(
-            "What it costs",
+            "How the marketplace works",
             ask(
                 "free",
                 "Q-034",
@@ -1187,7 +1187,7 @@ CONFLICTS = [
     "commission. Please ask a lawyer whether that covers your app.",
 ]
 GAPS = [
-    "What similar markets in Nashik charge: nothing we could rely on, so your 4% and your delivery fee stand.",
+    "What similar markets in Nashik charge: nothing we could rely on, so your two fees are not compared.",
     "How buyers look through a weekly list: nothing certain, so the plan follows what you told us.",
     "How long Marathi and Hindi words get: nothing found, so the plan leaves extra room.",
 ]
