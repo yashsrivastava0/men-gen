@@ -2,6 +2,7 @@ import { Check, CircleDashed, PenLine } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
+import { useTyped } from "~/lib/typed";
 import { usualExtra, usualIds, usualText } from "~/session/answers";
 import type { Card } from "~/session/types";
 
@@ -154,6 +155,7 @@ export function OwnWords({
   onEnter?: () => void;
 }) {
   const field = useRef<HTMLTextAreaElement>(null);
+  const [typed] = useTyped(field, text, onText);
   useGrow(field, text, 116);
   const on = text.trim() !== "";
   return (
@@ -178,8 +180,7 @@ export function OwnWords({
         rows={1}
         aria-label="Something else"
         placeholder="Something else"
-        value={text}
-        onChange={(e) => onText(e.target.value)}
+        {...typed}
         onKeyDown={(e) => {
           if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || !onEnter) return;
           e.preventDefault();

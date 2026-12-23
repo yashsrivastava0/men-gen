@@ -2,6 +2,7 @@ import { Check, CornerLeftUp } from "lucide-react";
 import { useId, useRef } from "react";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
+import { useTyped } from "~/lib/typed";
 import { ownWords, withExample, withField } from "~/session/answers";
 import type { AnswerProps } from "./Question";
 
@@ -9,6 +10,7 @@ import type { AnswerProps } from "./Question";
 export function OpenAnswer({ card, answer, onAnswer, onEnter, labelledBy }: AnswerProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   const text = ownWords(answer);
+  const [typed] = useTyped(field, text, (now) => onAnswer({ kind: "text", text: now }));
   useGrow(field, text, 200);
   return (
     <>
@@ -18,8 +20,7 @@ export function OpenAnswer({ card, answer, onAnswer, onEnter, labelledBy }: Answ
         rows={1}
         aria-labelledby={labelledBy}
         placeholder="Your answer"
-        value={text}
-        onChange={(e) => onAnswer({ kind: "text", text: e.target.value })}
+        {...typed}
         onKeyDown={(e) => {
           if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || !onEnter) return;
           e.preventDefault();
@@ -92,21 +93,50 @@ export function FormAnswer({ card, answer, onAnswer, onEnter }: AnswerProps) {
           <label htmlFor={`${id}-${f.id}`} className="t-small w-[34%] shrink-0 py-3 text-ink-soft">
             {f.label}
           </label>
-          <input
+          <ShortField
             id={`${id}-${f.id}`}
-            data-start={i === 0 ? "" : undefined}
-            value={values[f.id] ?? ""}
-            placeholder={f.placeholder && `e.g. ${f.placeholder}`}
-            onChange={(e) => onAnswer(withField(answer, f.id, e.target.value))}
-            onKeyDown={(e) => {
-              if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
-              e.preventDefault();
-              next(i);
-            }}
-            className="t-body h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-faint"
+            first={i === 0}
+            text={values[f.id] ?? ""}
+            hint={f.placeholder}
+            onText={(text) => onAnswer(withField(answer, f.id, text))}
+            onEnter={() => next(i)}
           />
         </div>
       ))}
     </div>
+  );
+}
+
+function ShortField({
+  id,
+  first,
+  text,
+  hint,
+  onText,
+  onEnter,
+}: {
+  id: string;
+  first: boolean;
+  text: string;
+  hint?: string;
+  onText: (text: string) => void;
+  onEnter: () => void;
+}) {
+  const field = useRef<HTMLInputElement>(null);
+  const [typed] = useTyped(field, text, onText);
+  return (
+    <input
+      ref={field}
+      id={id}
+      data-start={first ? "" : undefined}
+      {...typed}
+      placeholder={hint && `e.g. ${hint}`}
+      onKeyDown={(e) => {
+        if (e.key !== "Enter" || e.nativeEvent.isComposing) return;
+        e.preventDefault();
+        onEnter();
+      }}
+      className="t-body h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-faint"
+    />
   );
 }

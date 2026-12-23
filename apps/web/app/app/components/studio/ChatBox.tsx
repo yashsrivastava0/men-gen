@@ -4,6 +4,7 @@ import { Busy, IconButton } from "~/components/ui/Button";
 import { MENU_ITEM, Pop } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
+import { useTyped } from "~/lib/typed";
 import { useProjects } from "~/session/projects";
 import { useSend, useSession, useStudio } from "~/session/session";
 import type { ProjectSource, Step } from "~/session/types";
@@ -34,6 +35,7 @@ export function ChatBox({ step, className }: { step: Step; className?: string })
   const box = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
   const id = useId();
+  const [typed, put] = useTyped(box, say, setSay);
   useGrow(box, say, 148);
 
   useEffect(() => {
@@ -54,7 +56,7 @@ export function ChatBox({ step, className }: { step: Step; className?: string })
     setProblem(null);
     const result = await send({ type: "say", text, ...(about ? { about } : {}) });
     if (!result.ok) return setProblem(result.text);
-    setSay("");
+    put("");
     setAbout(null);
   };
   const give = async (name: string, how: () => Promise<{ ok: true } | { ok: false; text: string }>) => {
@@ -137,9 +139,8 @@ export function ChatBox({ step, className }: { step: Step; className?: string })
           id={id}
           ref={box}
           rows={1}
-          value={say}
+          {...typed}
           placeholder={HINT[step]}
-          onChange={(e) => setSay(e.target.value)}
           onKeyDown={(e) => {
             if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
             e.preventDefault();
