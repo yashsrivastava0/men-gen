@@ -12,6 +12,8 @@ export function useArrivals(
   /** Where the answers lay while the Brief was being written; empty when nobody was watching. */
   written: RefObject<Places>,
   shown: unknown,
+  /** `wait`: seconds before the rest comes in. `inView`: lines that end below the fold do not travel. */
+  { wait = 0.34, inView = false }: { wait?: number; inView?: boolean } = {},
 ): (change: () => void) => void {
   const still = useStill();
   const before = useRef<Places | null>(null);
@@ -23,13 +25,15 @@ export function useArrivals(
     written.current = new Map();
     if (still) return fadeIn(root);
     let slips = 0;
+    const end = scroller.current?.getBoundingClientRect().bottom ?? window.innerHeight;
     for (const el of root.querySelectorAll<HTMLElement>("[data-line], [data-arrive]")) {
       const old = from.get(el.dataset.line ?? "");
-      if (old) travel(el, old, { delay: 0.018 * slips++, lifted: true });
+      const below = el.getBoundingClientRect().top > end;
+      if (old && !(inView && below)) travel(el, old, { delay: 0.018 * slips++, lifted: true });
       // the rest comes in section by section, from the top, while the slips are still landing
-      else arrive(el, Math.floor(el.offsetTop / 160), 0.34);
+      else if (!below) arrive(el, Math.floor(el.offsetTop / 160), wait);
     }
-  }, [page, written, still]);
+  }, [page, scroller, written, still, wait, inView]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: it runs when other lines are shown
   useLayoutEffect(() => {

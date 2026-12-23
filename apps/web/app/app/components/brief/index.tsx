@@ -1,11 +1,9 @@
-import { Check, ChevronUp } from "lucide-react";
+import { Check } from "lucide-react";
 import { useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { PhoneSlot } from "~/components/studio/phone";
-import { Fold } from "~/components/ui/bits";
 import { Scroll } from "~/components/ui/Scroll";
-import { cn } from "~/lib/cn";
 import { useWide } from "~/lib/media";
 import { useStudio } from "~/session/session";
 import type { BriefScreen } from "~/session/types";
@@ -13,13 +11,17 @@ import { count } from "~/session/wording";
 import "./brief.css";
 import { checksOf } from "./brief";
 import { Checks } from "./Checks";
+import { DockFold } from "./DockFold";
 import { BriefDocument } from "./Document";
 import { Draft } from "./Draft";
 import { useScreenOnPhone } from "./Screens";
 import type { Places } from "./travel";
 
 /** Step 2: the Brief is the document on the stage; what we assumed is on the left, to say yes or no to. */
-export const Side = () => <Checks />;
+export function Side() {
+  // on a phone they have their place in the dock
+  return usePage().narrow ? null : <Checks />;
+}
 
 export function Dock() {
   const { narrow } = usePage();
@@ -43,7 +45,6 @@ export function Dock() {
   );
 }
 
-/** On a phone what there is to check opens right above the approval, over the document it is about. */
 function ChecksInDock() {
   const { readOnly } = usePage();
   const [open, setOpen] = useState(false);
@@ -53,28 +54,11 @@ function ChecksInDock() {
     return important.length - done;
   });
   if (left === null || readOnly) return null;
+  const title = left > 0 ? `Please check ${count(left, "thing")}` : "Everything important is checked";
   return (
-    <div className="flex min-h-0 flex-col">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="t-label flex min-h-12 items-center gap-2 rounded-t-[24px] px-5 text-left"
-      >
-        <span className="flex-1">
-          {left > 0 ? `Please check ${count(left, "thing")}` : "Everything important is checked"}
-        </span>
-        <ChevronUp
-          aria-hidden="true"
-          className={cn("h-5 w-5 text-ink-faint transition-transform duration-200", open && "rotate-180")}
-        />
-      </button>
-      <Fold open={open}>
-        <div className="scrollbar-soft max-h-[46dvh] overflow-y-auto overscroll-contain px-5 pb-3">
-          <Checks bare />
-        </div>
-      </Fold>
-    </div>
+    <DockFold title={title} open={open} onOpen={setOpen}>
+      <Checks bare />
+    </DockFold>
   );
 }
 

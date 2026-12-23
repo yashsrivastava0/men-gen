@@ -209,9 +209,11 @@ describe("the screens", () => {
     expect(areas.flatMap((a) => a.screens)).toHaveLength(screens.length);
     expect(new Set(areas.map((a) => a.id)).size).toBe(areas.length);
     const first = areas[0];
-    expect(screensByArea(screens, [{ id: first?.id ?? "", name: "Real name", purpose: "" }])[0]?.name).toBe(
-      "Real name",
-    );
+    expect(
+      screensByArea(screens, [
+        { id: first?.id ?? "", name: "Real name", purpose: "", appId: "app", roleIds: [] },
+      ])[0]?.name,
+    ).toBe("Real name");
   });
 
   it("have an area name only when it is a word", () => {

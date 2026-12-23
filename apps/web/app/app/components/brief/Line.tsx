@@ -146,7 +146,7 @@ export function Line({
               </blockquote>
             )}
             {!editing && (more || onSave || onAsk) && (
-              <div className="mt-2.5 -ml-1 flex flex-wrap items-center gap-1.5">
+              <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
                 {more}
                 {onSave && (
                   <Button size="sm" onClick={() => setEditing(true)} className="max-md:h-11">
@@ -173,34 +173,56 @@ export function Line({
 }
 
 const ChangedNote = ({ was, undo, undone }: NonNullable<LineProps["changed"]>) => (
-  <p className="t-small mt-1 flex flex-wrap items-baseline gap-x-2 text-tone-ink">
-    <span className="font-[620]">{undone ? "Put back" : "Changed"}</span>
-    {was && <span className="min-w-0 text-ink-faint">Before: {was}</span>}
-    {undo && (
-      <button
-        type="button"
-        onClick={undo}
-        className="-my-1 inline-flex min-h-7 items-center gap-1 rounded-full px-2 font-[620] hover:bg-tone-tint max-md:min-h-11"
-      >
-        <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Undo
-      </button>
-    )}
-  </p>
+  <div className="t-small mt-1">
+    <p className="flex items-center gap-1.5 text-tone-ink">
+      <span className="font-[620]">{undone ? "Put back" : "Changed"}</span>
+      {undo && (
+        <button
+          type="button"
+          onClick={undo}
+          className="-my-1 inline-flex min-h-7 items-center gap-1 rounded-full px-2 font-[620] hover:bg-tone-tint max-md:min-h-11"
+        >
+          <Undo2 className="h-3.5 w-3.5" aria-hidden="true" /> Undo
+        </button>
+      )}
+    </p>
+    {was && <p className="text-pretty text-ink-faint">Before: {was}</p>}
+  </div>
 );
 
+/** A longer list than this shows its beginning, and the rest when asked. */
+const LONG = 10;
+const BEGINNING = 7;
+
 /** One sentence, or a list as a list. */
-export const Words = ({ lines, className }: { lines: readonly string[]; className?: string }) =>
-  lines.length > 1 ? (
-    <ul className={cn("t-body min-w-0 flex-1 space-y-0.5 font-[500]", className)}>
-      {lines.map((l) => (
-        <li
-          key={l}
-          className="relative pl-3.5 break-words before:absolute before:top-[0.62em] before:left-0.5 before:h-[5px] before:w-[5px] before:rounded-full before:bg-tone-rim"
+export function Words({ lines, className }: { lines: readonly string[]; className?: string }) {
+  const [all, setAll] = useState(lines.length <= LONG);
+  if (lines.length < 2)
+    return (
+      <p className={cn("t-body min-w-0 flex-1 font-[500] text-pretty break-words", className)}>{lines[0]}</p>
+    );
+  const shown = all ? lines : lines.slice(0, BEGINNING);
+  return (
+    <div className="min-w-0 flex-1">
+      <ul className={cn("t-body space-y-0.5 font-[500]", className)}>
+        {shown.map((l, i) => (
+          <li
+            key={`${i} ${l}`}
+            className="relative pl-3.5 break-words before:absolute before:top-[0.62em] before:left-0.5 before:h-[5px] before:w-[5px] before:rounded-full before:bg-tone-rim"
+          >
+            {l}
+          </li>
+        ))}
+      </ul>
+      {!all && (
+        <button
+          type="button"
+          onClick={() => setAll(true)}
+          className="t-small mt-1 min-h-7 rounded-full font-[620] text-tone-ink hover:underline max-md:min-h-11"
         >
-          {l}
-        </li>
-      ))}
-    </ul>
-  ) : (
-    <p className={cn("t-body min-w-0 flex-1 font-[500] text-pretty break-words", className)}>{lines[0]}</p>
+          Show {lines.length - BEGINNING} more
+        </button>
+      )}
+    </div>
   );
+}

@@ -141,8 +141,9 @@ function Check1({
       />
       {!settled &&
         (changing ? (
-          <div className="mt-5 ml-3 mr-3">
+          <div className="mt-3">
             <InPlace
+              inCard
               label="What it should be"
               value={own ? (a.value ?? "") : a.text}
               onLeave={() => setChanging(false)}

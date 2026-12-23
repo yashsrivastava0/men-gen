@@ -56,7 +56,7 @@ export function Versions({
                           setOpen(false);
                           onGo(l.id);
                         }}
-                        className="block min-h-6 max-w-full truncate text-left font-[560] text-tone-ink hover:underline"
+                        className="-my-0.5 block min-h-6 max-w-full truncate text-left font-[560] text-tone-ink hover:underline"
                       >
                         {l.text}
                       </button>

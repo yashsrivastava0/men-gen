@@ -1,5 +1,6 @@
 import { type KeyboardEvent, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "~/components/ui/Button";
+import { cn } from "~/lib/cn";
 import type { SendResult } from "~/session/types";
 
 /**
@@ -10,6 +11,7 @@ export function InPlace({
   label,
   value,
   list,
+  inCard,
   onSave,
   onLeave,
 }: {
@@ -17,9 +19,12 @@ export function InPlace({
   label: string;
   value: string;
   list?: boolean;
+  /** Under other words instead of in the place of some: the box keeps inside its column. */
+  inCard?: boolean;
   onSave: (value: string) => Promise<SendResult>;
   onLeave: () => void;
 }) {
+  const whole = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const hint = useId();
   const [text, setText] = useState(value);
@@ -44,6 +49,8 @@ export function InPlace({
     el.style.height = "auto";
     el.style.height = `${el.scrollHeight}px`;
   }, [text]);
+  // the way out is as visible as the words
+  useLayoutEffect(() => whole.current?.scrollIntoView({ block: "nearest" }), []);
 
   const save = async () => {
     if (!clean) return setProblem("This line needs some words.");
@@ -66,8 +73,8 @@ export function InPlace({
   };
 
   return (
-    <div>
-      <div className="field-box -mx-[11.5px] -my-[7.5px] rounded-[12px] px-2.5 py-1.5">
+    <div ref={whole} className="scroll-my-5">
+      <div className={cn("field-box rounded-[12px] px-2.5 py-1.5", !inCard && "-mx-[11.5px] -my-[7.5px]")}>
         <textarea
           ref={box}
           rows={1}
@@ -82,7 +89,7 @@ export function InPlace({
           className="t-body block w-full resize-none overflow-hidden bg-transparent outline-none"
         />
       </div>
-      <div className="mt-4 flex flex-wrap items-center gap-x-1 gap-y-2">
+      <div className={cn("flex flex-wrap items-center gap-x-1 gap-y-2", inCard ? "mt-2.5" : "mt-4")}>
         <Button size="sm" look="tone" busy={busy} disabled={!clean} onClick={() => void save()}>
           Save
         </Button>
