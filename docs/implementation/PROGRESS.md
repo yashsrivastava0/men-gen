@@ -374,6 +374,7 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 ## Frontend assets on GitHub main
 
 - [x] Added the complete V1–V3 references and V4 starting assets under [frontend design assets](../frontend/design-assets/README.md) (afadda1, D-237).
+- [x] ChatGPT's frontend reduced to one version, Living Meadow; V1 and V2 removed, their useful notes merged into its guide (D-240)
 
 ## Combined branch `feat/combined-work` (owner 2026-12-23: all the work in one branch, not `main`; safe point `pre/combine-branches-20261223-1003`; D-239)
 

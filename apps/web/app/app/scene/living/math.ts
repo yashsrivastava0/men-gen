@@ -1,6 +1,6 @@
 /**
  * Shared numbers of the living meadow, ported from ChatGPT's V3 "Living Meadow"
- * (docs/frontend/design-assets/frontend-gpt-generated/03 Living Meadow/Source/work).
+ * (docs/frontend/design-assets/frontend-gpt-generated/Source/work).
  * Everything in this folder works in the photograph's own pixels, 1672 × 941, with the origin at
  * the top left; the canvas is that size and CSS covers the window with it, like the photo.
  */

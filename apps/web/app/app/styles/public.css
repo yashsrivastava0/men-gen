@@ -1,7 +1,7 @@
 /*
  * Styles for the public pages (homepage, its sections, sign-in, not found), in the look of
- * ChatGPT's V3 "Living Meadow" (docs/frontend/design-assets/frontend-gpt-generated/03 Living
- * Meadow/Source/work: style.css, themes.css, motion.js). Imported by app/app.css; the shared
+ * ChatGPT's V3 "Living Meadow" (docs/frontend/design-assets/frontend-gpt-generated/Source/work:
+ * style.css, themes.css, motion.js). Imported by app/app.css; the shared
  * tokens and utilities stay there.
  *
  * V3 lays out a 1600 × 900 design scaled to the window. Here one unit, --u, is one pixel of that

@@ -1,6 +1,6 @@
 # Claude Frontend: handoff for the next chat
 
-**For a fresh checkout** use the [tracked design assets](design-assets/README.md) for the complete V1–V3 references and V4 starting files. The local paths below describe the original Windows layout.
+**For a fresh checkout** use the [tracked design assets](design-assets/README.md) for ChatGPT's design and the V4 starting files. **Since 2026-12-23 ChatGPT's design is one version there, Living Meadow; V1 and V2 were removed (D-240).** This page is the record of an earlier chat: the local paths below describe the original Windows layout, and version 4 is now built in `apps/web/app/`.
 
 Written 2026-12-23 at the end of the design chat. Read this page first, then [ADR 0019](../adr/0019-customer-website-frontend-stack.md) (the technology choice and its reasons). `CLAUDE.md` and `docs/implementation/GLOBAL_RULES.md` still apply.
 
