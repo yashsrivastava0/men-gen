@@ -44,6 +44,9 @@ export interface Script {
   commands: readonly TimedCommand[];
 }
 
+/** The Brief's line "In one line", in every recording. */
+const ONE_LINE = "idea.1";
+
 /** How long things take when a recording plays, in milliseconds. The page says that it plays faster. */
 export const PACE = {
   reading: 2600,
@@ -403,7 +406,12 @@ class Director {
     const done = at + PACE.smallChange;
     this.plan(done, { type: "work.finished", work: "updating_brief" });
     this.briefVersion += 1;
-    this.plan(done, { type: "brief.changed", brief: this.briefDoc(this.briefVersion), summary });
+    const brief = this.briefDoc(this.briefVersion);
+    // a name given in the Brief is the project's name; undoing it brings the old one back
+    const { own, title } = this.script.project;
+    const name = own && brief.title === this.rec.brief.title ? title : brief.title;
+    if (name !== this.state.title) this.plan(done, { type: "project.named", title: name });
+    this.plan(done, { type: "brief.changed", brief, summary });
   }
 
   /** An event whose content is worked out only when its time comes: answers and notes may still arrive. */
@@ -429,7 +437,11 @@ class Director {
     const before = this.state.brief;
     const old = new Map(before?.sections.flatMap((s) => s.rows).map((r) => [r.id, r]) ?? []);
     const rowNow = (row: BriefRow): BriefRow => {
-      const edit = this.rowEdits[row.id] ?? this.corrected(row.understoodId, row.cardId);
+      const edit =
+        this.rowEdits[row.id] ??
+        // "Please check" shows the same decision once more; changing it there changes this line
+        (row.cardId ? this.assumptionEdits[`answer-${row.cardId}`] : undefined) ??
+        this.corrected(row.understoodId, row.cardId);
       if (edit) return { ...row, value: edit, source: "you", quote: undefined, note: undefined };
       if (!row.cardId) return row;
       const card = this.card(row.cardId);
@@ -472,10 +484,20 @@ class Director {
       if (edit) return { ...a, decision: "change" as const, value: edit };
       return this.kept.has(a.id) ? { ...a, decision: "keep" as const } : a;
     });
+    // the head of the page says the same as the lines it is taken from
+    const rewritten = (is: (row: BriefRow) => boolean): string | undefined => {
+      const before = brief.sections.flatMap((s) => s.rows).find(is);
+      const now = sections.flatMap((s) => s.rows).find(is);
+      return typeof now?.value === "string" && now.value !== before?.value ? now.value : undefined;
+    };
     const doc: BriefDoc = {
       ...brief,
       // under a person's own idea the Brief keeps the example's name: it is not their app
-      title: this.corrections.name?.value ?? (this.script.project.own ? brief.title : this.state.title),
+      title:
+        rewritten((r) => r.understoodId === "name") ??
+        this.corrections.name?.value ??
+        (this.script.project.own ? brief.title : this.script.project.title),
+      oneLine: rewritten((r) => r.id === ONE_LINE) ?? brief.oneLine,
       sections: sections.map((s) => ({
         ...s,
         rows: s.rows.map((r) => {
@@ -754,7 +776,13 @@ class Director {
       this.plan(at, {
         type: "research.finished",
         partial: true,
-        result: { ...result, changes: result.changes.filter((c) => c.factIds.every((id) => found.has(id))) },
+        // what only the whole run could tell stays out: its length, what it missed, where it disagrees
+        result: {
+          changes: result.changes.filter((c) => c.factIds.every((id) => found.has(id))),
+          conflicts: [],
+          gaps: [],
+          seconds: 0,
+        },
       });
       return;
     }
