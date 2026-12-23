@@ -164,12 +164,15 @@ export function ApprovalBar({
   gate,
   label = `Approve ${GATE_NAME[gate]}`,
   next,
+  known,
   children,
 }: {
   gate: Gate;
   label?: string;
   /** What happens after yes, in one line. */
   next: string;
+  /** What stands in the way is listed above already: this is said next to the tick instead. */
+  known?: string;
   /** More to do next to the button ("4 things to check"). */
   children?: ReactNode;
 }) {
@@ -224,7 +227,7 @@ export function ApprovalBar({
             className="mt-0.5 h-4 w-4 accent-[var(--tone-fill)]"
           />
           <span>
-            {blockers.join(" ")} <span className="font-[600] text-ink">Approve it anyway.</span>
+            {known ?? blockers.join(" ")} <span className="font-[600] text-ink">Approve it anyway.</span>
           </span>
         </label>
       )}
