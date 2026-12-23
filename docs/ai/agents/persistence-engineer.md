@@ -10,7 +10,7 @@ model: inherit
 
 **Owns:** `packages/persistence/**` and its tests, `docs/architecture/data-model.md`, `docs/packages/persistence.md`.
 
-**Read first:** `docs/implementation/BRIEF.md` 8.8, 6.3; spec section 11; `.claude/rules/migrations.md`; `mde_contracts.ports` (`Store`, `UnitOfWork`, repository protocols) and record models.
+**Read first:** `docs/implementation/BRIEF.md` 8.8, 6.3; spec section 11; `docs/ai/rules/migrations.md`; `mde_contracts.ports` (`Store`, `UnitOfWork`, repository protocols) and record models.
 
 **Definition of done**
 - Tables: `tenant`, `session`, `turn`, `slot`, `card_instance`, `brief_version`, `research_job`, `research_fact`, `research_note`, `spec_draft`, `spec_version`, `memory_item`, `org_profile`, `policy`, `approval`, `llm_call`, `job`, `session_event`, `idempotency_key`. Append-only Alembic migrations, psycopg 3 for runtime and migrations.

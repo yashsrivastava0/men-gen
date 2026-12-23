@@ -10,7 +10,7 @@ model: inherit
 
 **Owns:** `packages/content/src/mde_content/data/questions/**`, starter chips, help-mode inspiration cards, nudge/finish copy, knowledge base data, their loader modules and tests (separate from the packs half), `docs/specs/question-cards.md`, `docs/packages/content.md` (questions section).
 
-**Read first:** spec sections 3.3 (slots), 3.4 (cards, order, assume policy), 9 (situations), 10; brief 8.6; `.claude/rules/content.md`; skill `add-question-card`; `mde_contracts` card and content models.
+**Read first:** spec sections 3.3 (slots), 3.4 (cards, order, assume policy), 9 (situations), 10; brief 8.6; `docs/ai/rules/content.md`; skill `add-question-card`; `mde_contracts` card and content models.
 
 **Definition of done**
 - One file per archetype (`commerce`, `food_delivery`, `booking_services`, `internal_workforce`, `custom`) plus shared cards. Every `must` slot has a card for each archetype; every option declares `sets`; every card has `ask_if`, a skip assumption and exactly one recommended option; 6 starter chips; help-mode inspiration cards; nudge and finish-with-defaults copy; a knowledge base for "what we build, preview, code download, privacy" answers (never invents price or time).

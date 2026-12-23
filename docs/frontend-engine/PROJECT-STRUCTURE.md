@@ -53,7 +53,7 @@ Three facts to keep in mind when you draw the next architecture:
 | `tests/` | tests that cross packages; recorded model answers in `tests/cassettes` |
 | `scripts/` | database starter, doctor, document check, exporters, start and stop helpers |
 | `data/` | everything made at run time. Not in git |
-| `.claude/` | instructions for coding assistants |
+| `docs/ai/` | instructions for coding assistants (was `.claude/`, D-258) |
 | `.github/` | one CI workflow |
 | `infra/` | empty |
 

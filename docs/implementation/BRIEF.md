@@ -55,7 +55,7 @@ At the start of every session or after compaction: read this brief, the spec, `P
 | Content | Everything that varies by archetype, company or policy is data (YAML/JSON), never hardcoded in Python. Nothing is hardcoded to one company. |
 | Secrets | `.env` is never printed, logged, committed or copied. |
 | Offline-first | Every test passes offline (mock or replay). Network and live LLM only in explicit `live` tests. |
-| Markdown | Outside `README.md`, `CLAUDE.md`, `AGENTS.md`, nested `CLAUDE.md` files, `.claude/**` and `docs/**`, there are no `.md` files. Prompt templates use `.jinja`, not `.md`. |
+| Markdown | Outside `README.md`, `CLAUDE.md`, `AGENTS.md`, nested `CLAUDE.md` files and `docs/**`, there are no `.md` files. Prompt templates use `.jinja`, not `.md`. |
 
 ### 2.1 Facts verified on 2026-11-08 (secondary sources; verify against the live API)
 
@@ -109,12 +109,8 @@ At the start of every session or after compaction: read this brief, the spec, `P
 ├── .gitignore  .editorconfig  .pre-commit-config.yaml
 ├── .importlinter                 # layering and "only the gateway imports openai"
 ├── .github/workflows/ci.yml
-├── .claude/
-│   ├── settings.json             # removed (D-247): Claude Code defaults
-│   ├── rules/                    # path-scoped rules (prompts, migrations, tests, content)
-│   ├── agents/                   # subagent definitions (section 10.3)
-│   └── skills/                   # add-llm-call, add-question-card, add-domain-pack, run-live-eval, write-adr
 ├── docs/
+│   ├── ai/                       # was .claude/ (D-258): rules/, agents/ (section 10.3), skills/, sessions/
 │   ├── README.md                 # index of everything below
 │   ├── product/                  # context-engine-spec.md, glossary.md
 │   ├── architecture/             # overview.md, flow-and-gates.md, llm-gateway.md, data-model.md, repo-layout.md, security.md
@@ -180,9 +176,9 @@ Rules: engines never import each other directly (`flow` wires them through proto
 
 - **Root `CLAUDE.md` (under 200 lines):** one-paragraph purpose; the six-step flow; the repo map; the exact commands (`just ...`); the twelve hard rules (section 13); where docs live. It is an index, not a manual.
 - **Nested `CLAUDE.md` (under 40 lines each)** in every package and app: its job, its public interface, its test command, its local conventions. These load only when the folder is touched.
-- **`.claude/rules/*.md`** with `paths:` front matter for cross-cutting constraints: prompt/call-spec files (bump `version`, add mock handler and fixtures, never inline prompts in engines), migrations (append-only, never edit an applied migration), tests (offline only unless `live` marker), content files (schema-validated, no code).
-- **`.claude/skills/<name>/SKILL.md`** for procedures: `add-llm-call`, `add-question-card`, `add-domain-pack`, `run-live-eval` (budget checks first), `write-adr`.
-- **`.claude/agents/*.md`** for the subagents in section 10.3.
+- **`docs/ai/rules/*.md`** (until D-258 `.claude/rules/`, loaded by path) with `paths:` front matter for cross-cutting constraints: prompt/call-spec files (bump `version`, add mock handler and fixtures, never inline prompts in engines), migrations (append-only, never edit an applied migration), tests (offline only unless `live` marker), content files (schema-validated, no code).
+- **`docs/ai/skills/<name>/SKILL.md`** (until D-258 `.claude/skills/`) for procedures: `add-llm-call`, `add-question-card`, `add-domain-pack`, `run-live-eval` (budget checks first), `write-adr`.
+- **`docs/ai/agents/*.md`** (until D-258 `.claude/agents/`) for the subagents in section 10.3.
 - **`.claude/settings.json`** (removed on the owner's order, D-241 and D-247; the original text follows)**:** allow `uv`, `just`, `git`, `pytest`, `ruff`, `pyright`, `docker compose`, `alembic`; **deny** reading `.env*` and shell commands that print it; optional hook: format Python files after edits.
 - **Docs hygiene:** every behavior change updates `docs/`. `docs/README.md` indexes everything. ADR template in `docs/adr/TEMPLATE.md`.
 
@@ -479,7 +475,7 @@ These are estimates; Luna is cheap, so calibrate from L0 and shrink or grow the 
 - The lead runs `just ci` after each agent's work lands on the branch, resolves overlaps, and updates `PROGRESS.md`.
 - If a contract needs to change after the freeze: ADR, version bump, update every consumer in one change.
 
-### 10.3 Subagent roster (write each as `.claude/agents/<name>.md`)
+### 10.3 Subagent roster (each is `docs/ai/agents/<name>.md`)
 
 | Agent | Owns | Mission |
 | --- | --- | --- |

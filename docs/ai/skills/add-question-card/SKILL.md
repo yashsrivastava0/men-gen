@@ -23,4 +23,4 @@ The bank is data in `packages/content/src/mde_content/data/questions/`: one file
 7. **Tests.** `uv run pytest packages/content` checks unique ids and the id pattern, valid slots and values, one recommended option (except `multi`), that `skip.assumes` is the recommended option, that `ask_if` parses over real slots, themes, `hi` and `hi-Latn` completeness, copy length and tone, `must` coverage per archetype and mode, and the simulated Guided path (about seven cards, never more than ten).
 8. **Discover.** If the card changes what the selector asks, run `uv run pytest packages/discovery`.
 9. **Docs.** Update `docs/specs/question-cards.md` if you changed the format or the slot vocabulary, and the card inventory in `docs/packages/content.md`.
-10. **Rules.** `.claude/rules/content.md`. Cards are data: no logic, nothing hardcoded to one company or app type.
+10. **Rules.** `docs/ai/rules/content.md`. Cards are data: no logic, nothing hardcoded to one company or app type.

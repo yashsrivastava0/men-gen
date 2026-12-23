@@ -10,7 +10,7 @@ model: inherit
 
 **Owns:** `packages/content/src/mde_content/data/{packs,recipes,themes,stack,policies}/**`, their loader modules and tests (separate from the questions half), `docs/specs/policy-format.md`, `docs/packages/content.md` (packs section).
 
-**Read first:** spec sections 5, 6, 10 (policy example), 4.4; brief 8.4, 8.6; `.claude/rules/content.md`; skill `add-domain-pack`; `mde_contracts` content, spec and policy models.
+**Read first:** spec sections 5, 6, 10 (policy example), 4.4; brief 8.4, 8.6; `docs/ai/rules/content.md`; skill `add-domain-pack`; `mde_contracts` content, spec and policy models.
 
 **Definition of done**
 - Domain packs for `commerce`, `food_delivery`, `booking_services`, `internal_workforce` (default features with ids/labels/tiers, roles, entities with fields, flows with ordered screens, recipe mapping, navigation, API operation skeletons, default integrations, compliance triggers) and the base recipe library (auth, profile, settings, list, detail, form, search, notifications, empty/error/loading) for `custom`.

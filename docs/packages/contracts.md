@@ -1,6 +1,6 @@
 # `mde_contracts`
 
-The vocabulary of the whole system (`packages/contracts`): Pydantic models and `Protocol`s only, **no I/O**. It depends only on `mde_core` (and Pydantic). It was frozen at v1 (git tag `contracts-v1`); `CONTRACTS_VERSION` is `1.0.1` (ADR 0003). Pyright strict. Owner: **the lead only**; everyone else asks for a change in their report. Evolution policy: [ADR 0011](../adr/0011-contract-evolution-additive-only.md) and `.claude/rules/contracts.md`.
+The vocabulary of the whole system (`packages/contracts`): Pydantic models and `Protocol`s only, **no I/O**. It depends only on `mde_core` (and Pydantic). It was frozen at v1 (git tag `contracts-v1`); `CONTRACTS_VERSION` is `1.0.1` (ADR 0003). Pyright strict. Owner: **the lead only**; everyone else asks for a change in their report. Evolution policy: [ADR 0011](../adr/0011-contract-evolution-additive-only.md) and `docs/ai/rules/contracts.md`.
 
 ## Modules
 

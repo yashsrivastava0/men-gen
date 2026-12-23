@@ -16,10 +16,10 @@ Every subagent on the Context Engine job follows this protocol. The lead (the ma
 
 ## 2. Read first, in this order
 
-1. `CLAUDE.md` (root hard rules), your agent definition `.claude/agents/<role>.md`, your package's nested `CLAUDE.md`.
+1. `CLAUDE.md` (root hard rules), your agent definition `docs/ai/agents/<role>.md`, your package's nested `CLAUDE.md`.
 2. The sections of `docs/implementation/BRIEF.md` and `docs/product/context-engine-spec.md` named in your prompt (the brief wins on *how*, the spec on *what*).
 3. `docs/implementation/DECISIONS.md` (decisions D-001..D-022 already taken).
-4. The contract modules you need in `packages/contracts/src/mde_contracts/` (frozen; see `.claude/rules/contracts.md`).
+4. The contract modules you need in `packages/contracts/src/mde_contracts/` (frozen; see `docs/ai/rules/contracts.md`).
 
 ## 3. Hard rules
 
@@ -29,7 +29,7 @@ Every subagent on the Context Engine job follows this protocol. The lead (the ma
 4. Respect the layering enforced by `uv run lint-imports` (contracts/core at the bottom; engines never import each other; `flow` wires them through contracts ports).
 5. Money is integer micro-dollars, timestamps are timezone-aware UTC, ids are prefixed ULIDs (`mde_core.ids.new_id`). Frozen Pydantic models where practical. No `Any` in public signatures.
 6. Do **not** ask the user or the lead questions. When something is ambiguous, pick the most reasonable option and list it under "decisions made" in your report.
-7. Markdown files only under `docs/**` (and `README.md`, `CLAUDE.md`, `AGENTS.md`, `.claude/**`). Prompt templates are `.jinja`.
+7. Markdown files only under `docs/**` (and `README.md`, `CLAUDE.md`, `AGENTS.md`). Prompt templates are `.jinja`.
 
 ## 4. Contracts: you do not edit them
 

@@ -13,7 +13,7 @@ A uv workspace monorepo. Each package and app is a workspace member with its own
 ├── conftest.py                       root pytest guard: mock mode, MDE_FORBID_LIVE=1, live tests skip
 ├── docker-compose.yml  .env.example  .pre-commit-config.yaml  .editorconfig  .gitattributes
 ├── .github/workflows/ci.yml          `just ci` on Linux with a Postgres service
-├── .claude/                          rules/, agents/, skills/ (no settings.json, no hooks: D-247)
+├── .cache/                           tool caches: ruff, pytest, hypothesis, import-linter, pycache (ignored, D-259)
 ├── apps/
 │   ├── context-api/                  FastAPI service: sessions, events, gates, SSE      (mde_context_api)
 │   ├── llm-gateway-api/              the gateway over HTTP                              (mde_llm_gateway_api)
@@ -97,7 +97,7 @@ Exceptions the layering allows and the code uses: `mde_flow` imports `mde_spec_l
 * Money is integer micro-dollars (or `Decimal`), never float; timestamps are timezone-aware UTC; ids are prefixed ULIDs (`ses_`, `evt_`, `call_`, `job_`, `apr_` from `mde_core.ids.new_id`); Pydantic models are frozen where practical; no `Any` in public signatures.
 * Content that varies by archetype, company or policy is data, never Python. Prompt text lives only in `.jinja` files under `mde_prompts` (and test fixtures).
 * Tests are offline and deterministic (fake clock, seeded ids, no network). Markers: `integration` (needs `just db-up`), `e2e`, `live`. pytest runs with `--import-mode=importlib`, so test modules cannot import each other: shared helpers live in a real package module (`mde_core.testing`, `mde_flow.testing`, `mde_context_api.testing`, ...), as D-017 requires.
-* Markdown lives only in `README.md`, `CLAUDE.md`, `AGENTS.md` (any depth), `.claude/**` and `docs/**` (`scripts/docs_check.py` enforces it).
+* Markdown lives only in `README.md`, `CLAUDE.md`, `AGENTS.md` (any depth) and `docs/**` (`scripts/docs_check.py` enforces it).
 
 ## Where to start for a task
 

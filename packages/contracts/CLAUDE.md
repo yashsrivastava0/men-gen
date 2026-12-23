@@ -7,7 +7,7 @@
 **Test:** `uv run pytest packages/contracts`
 
 **Conventions**
-- Frozen at v1 (tag `contracts-v1`): additive changes only through the lead and logged in `DECISIONS.md`; breaking changes need an ADR + version bump. See `.claude/rules/contracts.md`.
+- Frozen at v1 (tag `contracts-v1`): additive changes only through the lead and logged in `DECISIONS.md`; breaking changes need an ADR + version bump. See `docs/ai/rules/contracts.md`.
 - LLM output models must convert to OpenAI strict schema: no open objects, no free-form JSON, depth 5 or less; slot values as `value_text | value_list | value_bool`.
 - Models are frozen where practical; IDs are prefixed ULIDs; money is integer micro-dollars; timestamps are UTC-aware.
 - Owner: the lead only. Others request changes in their report.

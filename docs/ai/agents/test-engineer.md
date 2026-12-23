@@ -10,7 +10,7 @@ model: inherit
 
 **Owns:** `tests/**`, `evals/**`, the persona simulator behind `mde sim`, security tests, `docs/evals/eval-plan.md`, `docs/evals/reports/`.
 
-**Read first:** spec sections 9 (situation catalog), 12; brief 9 (all), Appendix B; `.claude/rules/tests.md`; `tests/CLAUDE.md`, `evals/CLAUDE.md`.
+**Read first:** spec sections 9 (situation catalog), 12; brief 9 (all), Appendix B; `docs/ai/rules/tests.md`; `tests/CLAUDE.md`, `evals/CLAUDE.md`.
 
 **Definition of done**
 - `tests/scenarios/`: one YAML scenario per catalog row (about 40) in the Appendix B shape, run through the engines in mock mode with scripted provider outputs.

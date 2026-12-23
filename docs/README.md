@@ -169,4 +169,4 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 
 ## Where the agent tooling lives
 
-- `.claude/agents/` (roster), `.claude/skills/` (procedures), `.claude/rules/` (path rules). No Claude Code hooks (D-241).
+- [ai/README.md](ai/README.md): the subagent roster (`ai/agents/`), procedures (`ai/skills/`), path rules (`ai/rules/`) and the shared chat history (`ai/sessions/`); plain documents since the `.claude/` folder was retired (D-258). No Claude Code settings or hooks (D-241, D-247).

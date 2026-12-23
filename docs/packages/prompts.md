@@ -29,7 +29,7 @@ packages/prompts/src/mde_prompts/
 
 Call counts the engines promise (tests assert them): a tap costs 0 calls, typed text 1 (C1), a first idea or an upload 2 (C1 and C2), a question or chat 2 (C1 and C3), `compile_brief` 1 (C11). See [discovery](discovery.md), [research](research.md) and [spec-builder](spec-builder.md) for each engine's calls, fallbacks and budgets.
 
-## Rules (also `.claude/rules/prompts.md`)
+## Rules (also `docs/ai/rules/prompts.md`)
 
 * One job per call; pass only the context the call needs (slots, the last few turns, a rolling summary), never whole transcripts. Field descriptions in the output models are part of the prompt.
 * **Bump `version` on any change** to a template, an input or output model or a schema. A new version makes every older cassette stale (a replay miss): flag re-recording to the lead.

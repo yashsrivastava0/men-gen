@@ -18,7 +18,7 @@ model: inherit
 - `docs/packages/`: one short page per package and app (job, public interface, how to test).
 - `docs/runbooks/`: local-dev (Windows, private Postgres on 54329, `just` targets), live-llm-budget (USD 6.00 cap, tripwires, how to enable live, ledger), troubleshooting.
 - `docs/evals/eval-plan.md`; ADRs reviewed against `docs/adr/TEMPLATE.md`; `just docs-check` passes (index complete, links resolve).
-- Markdown only inside `docs/**`, `README.md`, `CLAUDE.md`, `AGENTS.md`, nested `CLAUDE.md`, `.claude/**`.
+- Markdown only inside `docs/**`, `README.md`, `CLAUDE.md`, `AGENTS.md`, nested `CLAUDE.md`.
 
 **Rules:** never read `.env`; never paste secrets or key-like strings into docs; mock/replay only. Read before you write: verify every command, path and name you document by running or opening it. Commit small and often (`docs: <what>`).
 
