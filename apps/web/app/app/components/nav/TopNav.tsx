@@ -5,7 +5,7 @@ import { Link, NavLink, useLocation } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { cn } from "~/lib/cn";
 import { useUi } from "~/state/ui";
-import { TimeToggle } from "./TimeToggle";
+import { SceneControls } from "./SceneControls";
 
 const LINKS = [
   { href: "/#how", label: "How it works" },
@@ -65,7 +65,7 @@ export function TopNav({ className }: { className?: string }) {
         </ul>
         <div className="ml-auto flex items-center gap-1 md:ml-3">
           <SectionMenu />
-          <TimeToggle />
+          <SceneControls />
           {signedIn ? (
             <NavLink
               to="/app"

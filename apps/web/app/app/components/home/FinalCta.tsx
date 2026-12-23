@@ -33,7 +33,7 @@ export function FinalCta({ onStart }: { onStart: () => void }) {
           <span className="min-w-0 flex-1 truncate text-[15px] font-[480] tracking-[-0.01em] text-[var(--glass-text)]/62 sm:text-[17px]">
             Describe your app in a sentence
           </span>
-          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--glass-text)] text-[var(--poster-horizon)] transition-transform duration-300 ease-[var(--ease-glide)] group-hover:-translate-y-0.5">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[var(--glass-text)] text-[var(--ink-inverse)] transition-transform duration-300 ease-[var(--ease-glide)] group-hover:-translate-y-0.5">
             <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.3} aria-hidden="true" />
           </span>
         </motion.button>

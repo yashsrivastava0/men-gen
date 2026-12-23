@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Phase, TimeMode } from "~/lib/phase";
+import type { Phase } from "~/lib/phase";
 
 /**
  * How the meadow frames the page:
@@ -12,35 +12,26 @@ import type { Phase, TimeMode } from "~/lib/phase";
  */
 export type SceneMode = "hero" | "composing" | "workspace" | "page";
 
-/**
- * What is drawn behind the pages: the living meadow (Three.js, drawn in code), or the owner's
- * reference picture from ChatGPT's prototype brought to life (only when it has been imported).
- */
-export type Background = "meadow" | "reference";
-
 export interface UiState {
-  /** Follow the clock, or a fixed light the visitor picked. Saved in this browser. */
-  timeMode: TimeMode;
-  /** The light in force now (resolved from timeMode, or from ?tod=). */
+  /** The light the visitor chose with the sun and moon button. Saved in this browser. */
+  light: Phase;
+  /** The light in force now: the visitor's choice, or a ?tod= in the address. */
   phase: Phase;
+  /** The visitor paused the meadow (the pause button beside the sun and moon). */
+  motionPaused: boolean;
   /** The idea typed on the homepage; kept through sign-in. */
   draftIdea: string;
   /** Example sign-in state for the front-end demo (no real account, no password). */
   signedIn: boolean;
   userName: string;
   sceneMode: SceneMode;
-  /** 0..1 progress of the homepage scroll journey; the camera moves with it. */
-  journey: number;
-  /** Living meadow or the reference picture. Saved in this browser; ?background= overrides. */
-  background: Background;
-  setTimeMode: (mode: TimeMode) => void;
+  setLight: (light: Phase) => void;
   setPhase: (phase: Phase) => void;
+  setMotionPaused: (paused: boolean) => void;
   setDraftIdea: (idea: string) => void;
   signIn: (name?: string) => void;
   signOut: () => void;
   setSceneMode: (mode: SceneMode) => void;
-  setJourney: (progress: number) => void;
-  setBackground: (background: Background) => void;
 }
 
 const savedUi = createJSONStorage<Partial<UiState>>(() => localStorage);
@@ -48,22 +39,20 @@ const savedUi = createJSONStorage<Partial<UiState>>(() => localStorage);
 export const useUi = create<UiState>()(
   persist(
     (set) => ({
-      timeMode: "auto",
+      light: "day",
       phase: "day",
+      motionPaused: false,
       draftIdea: "",
       signedIn: false,
       userName: "",
       sceneMode: "hero",
-      journey: 0,
-      background: "meadow",
-      setTimeMode: (timeMode) => set({ timeMode }),
+      setLight: (light) => set({ light }),
       setPhase: (phase) => set({ phase }),
+      setMotionPaused: (motionPaused) => set({ motionPaused }),
       setDraftIdea: (draftIdea) => set({ draftIdea }),
       signIn: (name) => set({ signedIn: true, userName: name?.trim() || "You" }),
       signOut: () => set({ signedIn: false, userName: "" }),
       setSceneMode: (sceneMode) => set({ sceneMode }),
-      setJourney: (journey) => set({ journey: Math.min(1, Math.max(0, journey)) }),
-      setBackground: (background) => set({ background }),
     }),
     {
       name: "mobigen-ui",
@@ -81,11 +70,10 @@ export const useUi = create<UiState>()(
       // hydrates (root.tsx calls rehydrate), so the first client render matches the HTML.
       skipHydration: true,
       partialize: (s) => ({
-        timeMode: s.timeMode,
+        light: s.light,
         draftIdea: s.draftIdea,
         signedIn: s.signedIn,
         userName: s.userName,
-        background: s.background,
       }),
     },
   ),

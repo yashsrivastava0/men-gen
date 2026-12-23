@@ -1,27 +1,31 @@
 import { useEffect, useRef, useState } from "react";
-import { phaseFromUrl } from "~/lib/phase";
-import { loadReferenceManifest, referenceImageFor } from "~/scene/reference";
-import type { MeadowScene, MeadowSceneOptions, SceneQuality } from "~/scene/types";
+import type { LivingMeadow } from "~/scene/living/meadow";
 import { useUi } from "~/state/ui";
-import { ScenePoster } from "./ScenePoster";
-
-const QUALITIES: readonly SceneQuality[] = ["auto", "low", "medium", "high"];
 
 /**
- * Mounts the living meadow once, behind every page, and keeps it running across navigations.
- * The still poster paints first; Three.js loads after the first paint and fades in when its
- * first frame is ready. The scene follows the UI store (light, page mode, scroll journey).
+ * The day photograph (public/meadow/); the night one is a CSS background (app.css, .meadow-night).
+ * public/phase.js preloads the one in force with high priority before the first paint.
+ */
+const DAY_PHOTO = "/meadow/day.webp";
+
+/**
+ * The living meadow behind every page, mounted once and kept running across navigations: ChatGPT's
+ * V3 photographs with their moving plants, insects and fireflies (app/scene/living/). The still
+ * photograph paints first (the day <img>, or the night picture by CSS when <html data-phase="night">);
+ * the moving layer loads after the first paint and draws over the same photograph, the same size
+ * and covered the same way, so nothing jumps when it starts. The scene follows the UI store: the
+ * light, the kind of page and the pause button.
  */
 export function SceneCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const dayRef = useRef<HTMLImageElement>(null);
   const [live, setLive] = useState(false);
-  // the reference picture shows as the still poster while its living version loads
-  const [referencePoster, setReferencePoster] = useState<string | null>(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
-    let scene: MeadowScene | null = null;
+    const dayPhoto = dayRef.current;
+    if (!canvas || !dayPhoto) return;
+    let scene: LivingMeadow | null = null;
     let cancelled = false;
     let cleanups: Array<() => void> = [];
     const teardown = () => {
@@ -32,82 +36,45 @@ export function SceneCanvas() {
     };
 
     const params = new URLSearchParams(window.location.search);
-    const q = params.get("quality");
-    const quality: SceneQuality = QUALITIES.includes(q as SceneQuality) ? (q as SceneQuality) : "auto";
     const freezeRaw = params.get("freeze");
     const freezeAt = freezeRaw !== null && freezeRaw !== "" ? Number(freezeRaw) || 0 : undefined;
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const boot = async () => {
+      const { createLivingMeadow } = await import("~/scene/living/meadow");
+      if (cancelled) return;
       const state = useUi.getState();
-      const options: MeadowSceneOptions = {
+      const s = createLivingMeadow({
         canvas,
-        phase: phaseFromUrl(window.location.search) ?? state.phase,
+        dayPhoto,
+        light: state.phase,
         mode: state.sceneMode,
         reducedMotion: motionQuery.matches || params.get("still") === "1",
-        quality,
         freezeAt,
-        onFirstFrame: () => !cancelled && setLive(true),
-      };
-      // the owner's reference picture, when chosen and imported; else the living meadow
-      const wanted = params.get("background") ?? state.background;
-      const manifest = wanted === "reference" ? await loadReferenceManifest() : null;
-      if (cancelled) return;
-      if (manifest) {
-        setReferencePoster(referenceImageFor(manifest, options.phase, window.innerWidth));
-        const { createPlateScene } = await import("~/scene/plate");
-        if (cancelled) return;
-        scene = createPlateScene(options, manifest);
-      } else {
-        setReferencePoster(null);
-        const { createMeadowScene } = await import("~/scene/meadow");
-        if (cancelled) return;
-        scene = createMeadowScene(options);
-      }
-      if (!scene) return;
-      const s = scene;
-      s.resize(window.innerWidth, window.innerHeight);
-      s.setJourney(state.journey);
+        onError: (error) =>
+          console.warn("The meadow's moving layer could not load; the photograph stays.", error),
+      });
+      scene = s;
+      if (params.get("scene-debug") === "1") (window as Window & { __meadow?: LivingMeadow }).__meadow = s;
+      s.setPaused(state.motionPaused);
+      s.setFocused(document.hasFocus());
+      s.setHidden(document.hidden);
+      void s.ready.then(() => !cancelled && setLive(true));
 
       cleanups.push(
         useUi.subscribe((next, prev) => {
-          if (next.background !== prev.background && !params.get("background")) {
-            // the visitor switched backgrounds: start again with the other one
-            queueMicrotask(() => {
-              teardown();
-              void boot();
-            });
-            return;
-          }
-          if (next.phase !== prev.phase) s.setPhase(next.phase);
+          if (next.phase !== prev.phase) s.setLight(next.phase);
           if (next.sceneMode !== prev.sceneMode) s.setMode(next.sceneMode);
-          if (next.journey !== prev.journey) s.setJourney(next.journey);
+          if (next.motionPaused !== prev.motionPaused) s.setPaused(next.motionPaused);
         }),
       );
-      const onResize = () => s.resize(window.innerWidth, window.innerHeight);
-      const onPointer = (e: PointerEvent) =>
-        s.setPointer((e.clientX / window.innerWidth) * 2 - 1, -((e.clientY / window.innerHeight) * 2 - 1));
-      const onLeave = () => s.setPointer(null, null);
-      const onVisibility = () => s.setPaused(document.hidden);
-      // calm pages slow down after a while without input (app/scene/pace.ts); any input wakes them
-      const onInput = () => s.wake();
+      const onVisibility = () => s.setHidden(document.hidden);
       const onFocus = () => s.setFocused(document.hasFocus());
-      const quiet = { passive: true, capture: true } as const;
-      const inputs = ["keydown", "wheel", "scroll", "pointerdown", "touchstart"] as const;
-      s.setFocused(document.hasFocus());
-      window.addEventListener("resize", onResize);
-      window.addEventListener("pointermove", onPointer, { passive: true });
-      document.documentElement.addEventListener("pointerleave", onLeave);
       document.addEventListener("visibilitychange", onVisibility);
-      for (const type of inputs) window.addEventListener(type, onInput, quiet);
       window.addEventListener("focus", onFocus);
       window.addEventListener("blur", onFocus);
       cleanups.push(() => {
-        window.removeEventListener("resize", onResize);
-        window.removeEventListener("pointermove", onPointer);
-        document.documentElement.removeEventListener("pointerleave", onLeave);
         document.removeEventListener("visibilitychange", onVisibility);
-        for (const type of inputs) window.removeEventListener(type, onInput, quiet);
         window.removeEventListener("focus", onFocus);
         window.removeEventListener("blur", onFocus);
       });
@@ -117,7 +84,7 @@ export function SceneCanvas() {
       window.requestIdleCallback?.bind(window) ??
       ((cb: () => void) => window.setTimeout(cb, 1) as unknown as number);
     const handle = idle(() => void boot(), { timeout: 700 });
-    // the visitor turned reduced motion on or off: start the scene again with the new setting
+    // the visitor turned reduced motion on or off: start again with the new setting
     const onMotionChange = () => {
       teardown();
       void boot();
@@ -133,16 +100,21 @@ export function SceneCanvas() {
   }, []);
 
   return (
-    <div className="pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-scene-live={live}>
-      <ScenePoster />
-      {referencePoster && (
-        <img src={referencePoster} alt="" className="absolute inset-0 h-full w-full object-cover" />
-      )}
-      <canvas
-        ref={canvasRef}
-        className="absolute inset-0 h-full w-full transition-opacity duration-[1200ms] ease-out"
-        style={{ opacity: live ? 1 : 0 }}
+    <div className="meadow pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-scene-live={live}>
+      <img
+        ref={dayRef}
+        className="meadow-layer"
+        src={DAY_PHOTO}
+        alt=""
+        width={1672}
+        height={941}
+        decoding="async"
+        // low: React adds no preload of its own; public/phase.js raises the light in force
+        fetchPriority="low"
       />
+      <div className="meadow-layer meadow-night" />
+      <canvas ref={canvasRef} className="meadow-layer" width={1672} height={941} />
+      <div className="meadow-light" />
     </div>
   );
 }

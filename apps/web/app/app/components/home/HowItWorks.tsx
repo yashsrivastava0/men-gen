@@ -140,7 +140,7 @@ function StepItem({
               className={cn(
                 "grid h-8 w-8 shrink-0 place-items-center rounded-full border text-[14px] font-[700] tabular transition-colors duration-500",
                 active
-                  ? "border-transparent bg-[var(--glass-text)] text-[var(--poster-horizon)]"
+                  ? "border-transparent bg-[var(--glass-text)] text-[var(--ink-inverse)]"
                   : "border-[var(--hairline)] bg-[var(--field)] text-[var(--glass-text)]",
               )}
               aria-hidden="true"
@@ -209,7 +209,7 @@ const CARDS: Record<StepId, () => ReactNode> = {
                 className={cn(
                   "grid h-4 w-4 shrink-0 place-items-center rounded-full border",
                   o.recommended
-                    ? "border-transparent bg-[var(--glass-text)] text-[var(--poster-horizon)]"
+                    ? "border-transparent bg-[var(--glass-text)] text-[var(--ink-inverse)]"
                     : "border-[var(--ink-faint)]",
                 )}
               >

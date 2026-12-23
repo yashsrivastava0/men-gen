@@ -1,34 +1,43 @@
-import { describe, expect, it } from "vitest";
-import { isPhase, phaseAt, resolvePhase } from "~/lib/phase";
+import { beforeEach, describe, expect, it } from "vitest";
+import { clearPhaseOverride, isPhase, phaseFromUrl } from "~/lib/phase";
 
-const at = (h: number, m = 0) => new Date(2026, 11, 23, h, m);
-
-describe("phaseAt", () => {
-  it("follows the clock", () => {
-    expect(phaseAt(at(4, 59))).toBe("night");
-    expect(phaseAt(at(5))).toBe("dawn");
-    expect(phaseAt(at(7, 59))).toBe("dawn");
-    expect(phaseAt(at(8))).toBe("day");
-    expect(phaseAt(at(16, 59))).toBe("day");
-    expect(phaseAt(at(17))).toBe("golden");
-    expect(phaseAt(at(19, 29))).toBe("golden");
-    expect(phaseAt(at(19, 30))).toBe("night");
-    expect(phaseAt(at(23, 59))).toBe("night");
-  });
-});
-
-describe("resolvePhase", () => {
-  it("uses the clock only in auto mode", () => {
-    expect(resolvePhase("auto", at(12))).toBe("day");
-    expect(resolvePhase("night", at(12))).toBe("night");
-    expect(resolvePhase("golden", at(2))).toBe("golden");
-  });
+// Unit tests run in Node: a small in-memory session storage stands in for the browser's.
+const kept = new Map<string, string>();
+Object.defineProperty(globalThis, "sessionStorage", {
+  configurable: true,
+  value: {
+    getItem: (k: string) => kept.get(k) ?? null,
+    setItem: (k: string, v: string) => void kept.set(k, v),
+    removeItem: (k: string) => void kept.delete(k),
+    clear: () => kept.clear(),
+  },
 });
 
 describe("isPhase", () => {
-  it("accepts only the four lights", () => {
-    expect(isPhase("dawn")).toBe(true);
-    expect(isPhase("noon")).toBe(false);
+  it("accepts only day and night, the two lights of the meadow", () => {
+    expect(isPhase("day")).toBe(true);
+    expect(isPhase("night")).toBe(true);
+    expect(isPhase("dawn")).toBe(false);
+    expect(isPhase("golden")).toBe(false);
     expect(isPhase(null)).toBe(false);
+  });
+});
+
+describe("phaseFromUrl", () => {
+  beforeEach(() => sessionStorage.clear());
+
+  it("reads ?tod= and keeps it for the tab's session", () => {
+    expect(phaseFromUrl("?tod=night")).toBe("night");
+    expect(phaseFromUrl("")).toBe("night");
+  });
+
+  it("ignores lights that no longer exist", () => {
+    expect(phaseFromUrl("?tod=golden")).toBeNull();
+  });
+
+  it("lets the visitor's own choice take over again", () => {
+    phaseFromUrl("?tod=night");
+    clearPhaseOverride();
+    expect(phaseFromUrl("")).toBeNull();
   });
 });
