@@ -27,7 +27,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import type { CSSProperties, ReactNode } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 import { cn } from "~/lib/cn";
 import { PreviewArt } from "./PreviewArt";
 import type { IconKey, Platform, PreviewBlock, PreviewModel, PreviewScreen } from "./types";
@@ -57,6 +57,15 @@ const ICONS: Record<IconKey, typeof Home> = {
   plus: Plus,
 };
 
+/** What a tap on a part does. */
+export interface Tap {
+  go: () => void;
+  /** The name of the screen it opens. */
+  opens?: string;
+}
+/** `item`: one tab of the bar, or one chip of a row. Null: a tap does nothing there. */
+export type TapAt = (block: number, item?: number) => Tap | null;
+
 export interface PhoneProps {
   /** The app to show. Without one the phone shows a calm, empty screen. */
   model?: PreviewModel | null;
@@ -81,6 +90,8 @@ export interface PhoneProps {
   /** The part an answer just changed (its place among the blocks): it lights up once per `touchKey`. */
   touched?: number;
   touchKey?: string | number;
+  /** The app can be used: parts that lead somewhere are buttons, long screens scroll. */
+  tapAt?: TapAt;
   /**
    * The phone to picture (V3's iPhone / Android switch): an iPhone has the camera island, an
    * Android phone a single punch-hole camera. The app inside is the same.
@@ -133,6 +144,7 @@ export function Phone({
   placeholders,
   touched,
   touchKey,
+  tapAt,
   platform = "ios",
 }: PhoneProps) {
   const screen: PreviewScreen | undefined = model
@@ -175,6 +187,7 @@ export function Phone({
                     placeholders={placeholders}
                     touched={touched}
                     touchKey={touchKey}
+                    tapAt={tapAt}
                   />
                 ) : (
                   <EmptyScreen />
@@ -331,6 +344,7 @@ function ScreenBlocks({
   placeholders,
   touched,
   touchKey,
+  tapAt,
 }: {
   screen: PreviewScreen;
   reveal?: number;
@@ -338,7 +352,10 @@ function ScreenBlocks({
   placeholders?: boolean;
   touched?: number;
   touchKey?: string | number;
+  tapAt?: TapAt;
 }) {
+  // a tap beside the buttons shows for a moment where they are
+  const [missed, setMissed] = useState(0);
   const limit = reveal ?? screen.blocks.length;
   const tabs = screen.blocks.find((b) => b.kind === "tabs");
   const body = screen.blocks.filter((b) => b.kind !== "tabs");
@@ -355,6 +372,8 @@ function ScreenBlocks({
         shown={i < limit}
         still={still}
         touchKey={touched === i ? (touchKey ?? i) : undefined}
+        tapAt={tapAt && ((item) => tapAt(screen.blocks.indexOf(block), item))}
+        missed={missed}
       />
     ));
     const bar = tabs?.kind === "tabs" && (
@@ -364,7 +383,11 @@ function ScreenBlocks({
         animate={showTabs ? DECIDED : UNDECIDED}
         transition={SLOT_MOVE}
       >
-        <TabBar tabs={tabs} />
+        <TabBar
+          tabs={tabs}
+          tapAt={tapAt && ((item) => tapAt(screen.blocks.indexOf(tabs), item))}
+          missed={missed}
+        />
       </motion.div>
     );
     if (still) {
@@ -380,11 +403,16 @@ function ScreenBlocks({
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div
             key={screen.id}
-            className={LIST}
+            className={cn(
+              LIST,
+              tapAt && "scrollbar-none overflow-y-auto overscroll-contain",
+              tapAt && tabs && "pb-[24cqw]",
+            )}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: tapAt ? 0.22 : 0.35, ease: [0.22, 1, 0.36, 1] }}
+            onClick={tapAt && ((e) => !(e.target as Element).closest("button") && setMissed((n) => n + 1))}
           >
             {slots}
           </motion.div>
@@ -461,11 +489,15 @@ function Slot({
   shown,
   still,
   touchKey,
+  tapAt,
+  missed = 0,
 }: {
   block: PreviewBlock;
   shown: boolean;
   still?: boolean;
   touchKey?: string | number;
+  tapAt?: (item?: number) => Tap | null;
+  missed?: number;
 }) {
   if (still) {
     return (
@@ -474,21 +506,56 @@ function Slot({
       </div>
     );
   }
+  const tap = tapAt?.();
   return (
-    <div className="relative">
+    <div className="relative shrink-0">
       <motion.div initial={false} animate={shown ? DECIDED : UNDECIDED} transition={SLOT_MOVE}>
-        <Block block={block} />
+        <Block block={block} tapAt={tapAt} />
       </motion.div>
+      {tap && (
+        <button
+          type="button"
+          {...(block.kind === "toggle" && { role: "switch", "aria-checked": block.on })}
+          aria-label={tapName(block, tap)}
+          onClick={tap.go}
+          className="phone-tap"
+        >
+          {missed > 0 && <span key={missed} className="phone-tap-here" />}
+        </button>
+      )}
       {touchKey !== undefined && <span key={touchKey} className="app-touched" aria-hidden="true" />}
     </div>
   );
 }
 
+/** What a button over a part is called: its own words, then what it opens. */
+function tapName(block: PreviewBlock, { opens }: Tap): string {
+  const words =
+    block.kind === "button" || block.kind === "toggle" || block.kind === "field"
+      ? block.label
+      : block.kind === "appbar"
+        ? "Back"
+        : "title" in block
+          ? block.title
+          : "";
+  if (!opens) return words ?? "";
+  return words ? `${words}, opens ${opens}` : `Open ${opens}`;
+}
+
 /** The floating glass tab bar of a 2026 app. */
-function TabBar({ tabs }: { tabs: Extract<PreviewBlock, { kind: "tabs" }> }) {
+function TabBar({
+  tabs,
+  tapAt,
+  missed = 0,
+}: {
+  tabs: Extract<PreviewBlock, { kind: "tabs" }>;
+  tapAt?: (item?: number) => Tap | null;
+  missed?: number;
+}) {
   return (
     <nav
-      aria-hidden="true"
+      aria-hidden={tapAt ? undefined : "true"}
+      aria-label={tapAt ? "Tabs of the app" : undefined}
       className="absolute inset-x-[4.4cqw] bottom-[5.6cqw] z-10 flex items-stretch rounded-full bg-[color-mix(in_oklab,var(--app-card)_82%,transparent)] p-[1.1cqw]"
       style={{
         backdropFilter: "blur(3cqw) saturate(1.6)",
@@ -500,11 +567,12 @@ function TabBar({ tabs }: { tabs: Extract<PreviewBlock, { kind: "tabs" }> }) {
       {tabs.items.map((t, i) => {
         const Icon = ICONS[t.icon] ?? Home;
         const active = i === tabs.active;
+        const tap = tapAt?.(i);
         return (
           <span
             key={`${t.label}-${i}`}
             className={cn(
-              "flex flex-1 flex-col items-center justify-center gap-[0.5cqw] rounded-full py-[1.5cqw] text-[2.5cqw] leading-none font-[620] tracking-[-0.005em]",
+              "relative flex flex-1 flex-col items-center justify-center gap-[0.5cqw] rounded-full py-[1.5cqw] text-[2.5cqw] leading-none font-[620] tracking-[-0.005em]",
               active
                 ? "bg-(--app-tint) text-(--app-accent-ink)"
                 : "text-[color-mix(in_oklab,var(--app-ink)_55%,transparent)]",
@@ -512,6 +580,11 @@ function TabBar({ tabs }: { tabs: Extract<PreviewBlock, { kind: "tabs" }> }) {
           >
             <Icon className="h-[5cqw] w-[5cqw]" strokeWidth={active ? 2.3 : 2} />
             {t.label}
+            {tap && (
+              <button type="button" aria-label={t.label} onClick={tap.go} className="phone-tap rounded-full!">
+                {missed > 0 && <span key={missed} className="phone-tap-here" />}
+              </button>
+            )}
           </span>
         );
       })}
@@ -543,7 +616,7 @@ export function Words({ text, w = 7 }: { text: string | undefined; w?: number })
 }
 
 /** One part of an app's screen. Sizes are in cqw: the nearest container's width decides the scale. */
-export function Block({ block }: { block: PreviewBlock }) {
+export function Block({ block, tapAt }: { block: PreviewBlock; tapAt?: (item?: number) => Tap | null }) {
   switch (block.kind) {
     case "appbar":
       return (
@@ -624,13 +697,22 @@ export function Block({ block }: { block: PreviewBlock }) {
             <span
               key={`${c}-${i}`}
               className={cn(
-                "shrink-0 rounded-full px-[3.6cqw] py-[1.7cqw] text-[3.05cqw] leading-none font-[620] tracking-[-0.005em]",
+                "relative shrink-0 rounded-full px-[3.6cqw] py-[1.7cqw] text-[3.05cqw] leading-none font-[620] tracking-[-0.005em]",
                 i === (block.active ?? 0)
                   ? "bg-(--app-ink) text-(--app-card) shadow-[0_0.6cqw_1.6cqw_-0.4cqw_rgb(16_24_40/0.35)]"
                   : cn(CARD, "text-[color-mix(in_oklab,var(--app-ink)_65%,transparent)]"),
               )}
             >
               {c}
+              {tapAt?.(i) && (
+                <button
+                  type="button"
+                  aria-label={c}
+                  aria-pressed={i === (block.active ?? 0)}
+                  onClick={() => tapAt(i)?.go()}
+                  className="phone-tap rounded-full!"
+                />
+              )}
             </span>
           ))}
         </div>

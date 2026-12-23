@@ -76,6 +76,8 @@ const GLIDE = 110;
 /** New text goes in at most this often; the page still glides on every frame. */
 const BEAT = 30;
 const KEPT = 40;
+/** From this width there is room for the overview beside the code. */
+const ROOMY = 620;
 
 const clean = (text: string) => (text.includes("\r") ? text.replace(/\r\n?/g, "\n") : text);
 
@@ -92,6 +94,18 @@ export function codeEditor(parent: HTMLElement, onFollow: (following: boolean) =
   let still = false;
   let shown = "";
   let smooth: Smoother | null = null;
+
+  // ---- how much room there is, and the ring of the keyboard ----
+  // Marks for the stylesheet, on the parent: the editor writes the classes of its own element itself.
+  const room = new ResizeObserver(([entry]) => {
+    const { width = 0, height = 0 } = entry?.contentRect ?? {};
+    parent.toggleAttribute("data-roomy", width >= ROOMY);
+    parent.style.setProperty("--high", `${Math.round(height)}px`);
+  });
+  room.observe(parent);
+  const ring = () => parent.toggleAttribute("data-ringed", view.contentDOM.matches(":focus-visible"));
+  view.contentDOM.addEventListener("focus", ring);
+  view.contentDOM.addEventListener("blur", ring);
 
   // ---- following the writing ----
   let following = true;
@@ -236,6 +250,7 @@ export function codeEditor(parent: HTMLElement, onFollow: (following: boolean) =
     destroy() {
       cancelAnimationFrame(frame);
       smooth?.stop();
+      room.disconnect();
       for (const [name, run] of Object.entries(listen)) scroller.removeEventListener(name, run);
       view.destroy();
     },

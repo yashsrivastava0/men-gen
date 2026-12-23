@@ -1,9 +1,11 @@
 /*
  * The code view (components/code): ink navy by day and at night. CodeMirror draws the lines; its own
- * styles come first in the page and are not in a layer, so these are not either.
+ * styles come first in the page and are not in a layer, so these are not either. No size containers here:
+ * with every new line the browser would check them again. The editor says how much room there is
+ * (`data-roomy`, `--high`).
  */
 .code-view {
-  container-type: size;
+  contain: strict;
   background: var(--code-bg);
   color: var(--code-ink);
   --writing: color-mix(in oklab, var(--tone-fill, var(--color-sky)) 58%, white);
@@ -32,12 +34,12 @@
 }
 /* the end of the file can stand two thirds down, where the writing is watched */
 .code-view .cm-content {
-  padding: 14px 0 34cqh;
+  padding: 14px 0 calc(var(--high, 400px) * 0.34);
 }
 .code-view .cm-content ::selection {
   background: rgb(142 203 255 / 0.3);
 }
-.code-view:has(.cm-content:focus-visible)::after {
+.code-view [data-ringed]::after {
   position: absolute;
   inset: 0;
   z-index: 2;
@@ -148,27 +150,47 @@
 .code-overview:hover .code-overview-here {
   background: rgb(214 232 250 / 0.13);
 }
-@container (min-width: 620px) {
-  .code-overview {
-    display: block;
+[data-roomy] .code-overview {
+  display: block;
+}
+.code-view [data-roomy] .cm-line {
+  padding-right: 124px;
+}
+/* the overview is the scroll bar for up and down; long lines keep theirs */
+@supports selector(::-webkit-scrollbar) {
+  .code-view [data-roomy] .cm-scroller {
+    scrollbar-width: auto;
+    scrollbar-color: auto;
   }
-  .code-view .cm-line {
-    padding-right: 124px;
+  .code-view [data-roomy] .cm-scroller::-webkit-scrollbar {
+    width: 0;
+    height: 12px;
   }
-  /* the overview is the scroll bar for up and down; long lines keep theirs */
-  @supports selector(::-webkit-scrollbar) {
-    .code-view .cm-scroller {
-      scrollbar-width: auto;
-      scrollbar-color: auto;
-    }
-    .code-view .cm-scroller::-webkit-scrollbar {
-      width: 0;
-      height: 12px;
-    }
-    .code-view .cm-scroller::-webkit-scrollbar-thumb {
-      border: 4px solid transparent;
-      border-radius: 99px;
-      background: color-mix(in srgb, var(--code-faint) 55%, transparent) content-box;
-    }
+  .code-view [data-roomy] .cm-scroller::-webkit-scrollbar-thumb {
+    border: 4px solid transparent;
+    border-radius: 99px;
+    background: color-mix(in srgb, var(--code-faint) 55%, transparent) content-box;
+  }
+}
+
+/* the mark of a file or a part being written: a caret, not a spinner */
+.code-pulse {
+  display: inline-block;
+  width: 3px;
+  height: 13px;
+  flex: none;
+  border-radius: 2px;
+  background: var(--tone-fill, var(--color-sky));
+  animation: code-pulse 1.1s steps(2, jump-none) infinite;
+}
+.code-files .code-pulse {
+  background: color-mix(in oklab, var(--tone-fill, var(--color-sky)) 58%, white);
+}
+@keyframes code-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.25;
   }
 }

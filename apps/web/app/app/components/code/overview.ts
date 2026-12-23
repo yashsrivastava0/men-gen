@@ -9,7 +9,7 @@ const COLUMN = 1.05;
 const INSET = 8;
 const LEFT = 14;
 /** At most this often, while a file is being written. */
-const PAUSE = 90;
+const PAUSE = 180;
 /** The canvas grows in steps of this many lines, so a growing file is not drawn again from the top. */
 const STEP = 160;
 /** Lines above the end whose colours may still change while text is added. */
@@ -29,6 +29,15 @@ class Overview {
   /** The first line that has to be drawn again (1: all of it). */
   private from = 1;
   private lines = 0;
+  /** Kept from the observer: asking the page for it while text goes in makes it lay itself out again. */
+  private width = 0;
+  private readonly size = new ResizeObserver(([entry]) => {
+    const width = entry?.contentRect.width ?? 0;
+    if (width === this.width) return;
+    this.width = width;
+    this.from = 1;
+    this.later();
+  });
 
   constructor(private readonly view: EditorView) {
     this.root.className = "code-overview";
@@ -38,7 +47,7 @@ class Overview {
     view.dom.append(this.root);
     this.root.addEventListener("pointerdown", this.press);
     view.scrollDOM.addEventListener("scroll", this.move, { passive: true });
-    this.later();
+    this.size.observe(this.root);
   }
 
   update(u: ViewUpdate) {
@@ -54,12 +63,13 @@ class Overview {
 
   destroy() {
     window.clearTimeout(this.timer);
+    this.size.disconnect();
     this.view.scrollDOM.removeEventListener("scroll", this.move);
     this.root.remove();
   }
 
   private later() {
-    if (this.timer) return;
+    if (this.timer || !this.width) return;
     const wait = Math.max(0, PAUSE - (performance.now() - this.drawn));
     this.timer = window.setTimeout(() => {
       this.timer = 0;
@@ -78,6 +88,7 @@ class Overview {
   }
 
   private readonly move = () => {
+    if (!this.width) return;
     const shift = this.offset();
     this.canvas.style.transform = `translateY(${-shift}px)`;
     const { scrollTop, clientHeight } = this.view.scrollDOM;
@@ -108,8 +119,7 @@ class Overview {
   };
 
   private draw() {
-    const width = this.root.clientWidth;
-    if (!width) return;
+    const { width } = this;
     const { doc } = this.view.state;
     const c = this.canvas.getContext("2d");
     if (!c) return;

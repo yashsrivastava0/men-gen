@@ -59,7 +59,7 @@ describe("a recorded example as a connection", () => {
     expect(session.state.idea).toBe(table.idea);
     expect(session.store.getState()).toMatchObject({ link: "open", mode: "example" });
     await session.send({ type: "choose_size", size: "small" });
-    vi.advanceTimersByTime(20);
+    vi.advanceTimersByTime(60);
     expect(session.state.work?.kind).toBe("reading_idea");
     expect(session.state.understood).toBeNull();
     vi.advanceTimersByTime(4000);

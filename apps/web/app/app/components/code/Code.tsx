@@ -1,12 +1,14 @@
 import { lazy, Suspense } from "react";
 import { cn } from "~/lib/cn";
 import type { CodeViewProps } from "./CodeView";
+import { loadLanguage } from "./language";
 
 const load = () => import("./CodeView");
 const CodeView = lazy(load);
 
-/** Loads the editor early, so the first file is there at once. */
-export const warmCode = () => void load();
+/** Loads the editor and the colours of the first files early, so nothing waits when the writing starts. */
+export const warmCode = () =>
+  void Promise.all([load(), loadLanguage("tsx"), loadLanguage("json")]).catch(() => {});
 
 /** A file in the look of an editor. Until the editor is loaded, the same text stands in the same place. */
 export function Code(props: CodeViewProps) {
