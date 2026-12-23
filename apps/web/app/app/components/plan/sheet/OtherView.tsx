@@ -68,7 +68,11 @@ export function OtherView({
         </Scroll>
       )}
       {view === "access" && (
-        <Scroll label="Who can do what" className="h-full overflow-x-auto">
+        <Scroll
+          label="Who can do what"
+          // on a narrow sheet it goes on to the side
+          className="h-full overflow-x-auto @max-[720px]/sheet:[mask-image:linear-gradient(to_right,#000_calc(100%-24px),transparent)]"
+        >
           <AccessView index={index} access={doc?.access ?? []} />
         </Scroll>
       )}

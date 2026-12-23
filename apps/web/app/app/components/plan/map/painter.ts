@@ -1,9 +1,8 @@
-import type { Box, MapLayout, PlacedApp, PlacedArea, Size } from "./layout";
+import { type Box, type MapLayout, type PlacedApp, type PlacedArea, type Size, TWO_LINES } from "./layout";
 import type { View } from "./view";
 
 /** From these widths of a phone on, in pixels on the page, there is room for names and for more words. */
-const NAMES_FROM = 62;
-const FROM: Record<string, number> = { phone: NAMES_FROM, web: 46 };
+const FROM: Record<string, number> = { phone: 58, web: 46 };
 const WORDS_FROM = 168;
 /** Names are wrapped for the zoom the map was drawn at. This much further away they would run together. */
 const TOO_FAR = 1.3;
@@ -70,9 +69,10 @@ export class Painter {
   private areas: Mark<PlacedArea>[] = [];
   private apps: Mark<PlacedApp>[] = [];
   private pointed: Box | null = null;
-  /** A phone's width in map units, and the room beside the screens of a field. */
+  /** A phone's width in map units, and the room beside the screens of a field and under each of them. */
   private screen = 1;
   private pad = 0;
+  private under = 0;
   private view: View = { x: 0, y: 0, z: 0 };
   /** The zoom and the text size everything was drawn with last; 0 when it has to be drawn. */
   private drawn = 0;
@@ -89,6 +89,7 @@ export class Painter {
     this.top = top;
     this.screen = layout.screen;
     this.pad = layout.pad;
+    this.under = layout.name;
     this.view = { ...this.view, z: 0 };
     this.drawn = 0;
     const screens = new Map(layout.screens.map((s) => [s.id, s]));
@@ -195,7 +196,9 @@ export class Painter {
   }
 
   private roomIn(box: PlacedArea): number {
-    return Math.max(40, box.w * this.view.z - 2 * this.air().pad);
+    const { pad } = this.air();
+    // up to the edge of its area: the next name keeps its own distance from there
+    return Math.max(40, box.w * this.view.z - pad - Math.min(pad, 5));
   }
 
   /** The one expensive step: the world and all words, at this zoom. */
@@ -213,7 +216,7 @@ export class Painter {
       const page = el.dataset.names === "web";
       const near = phone >= WORDS_FROM * (page ? 0.72 : 1);
       el.style.setProperty("--name-w", px(Math.max(56, phone * (page ? 2 : 1.12))));
-      el.style.setProperty("--lines", near || (page && phone < NAMES_FROM) ? "1" : "2");
+      el.style.setProperty("--lines", near || this.under * z < TWO_LINES ? "1" : "2");
       flag(el, "near", near);
     }
     this.text = textSize(phone, z);

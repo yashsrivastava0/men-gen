@@ -29,7 +29,7 @@ import { Painter } from "./painter";
 import { Tiles } from "./Tiles";
 import { type Trail, TrailLine, TrailStops } from "./Trail";
 import { useMapLayout } from "./useMapLayout";
-import { around, fitView, nextTo, reveal, type View, viewOnto, type Way } from "./view";
+import { around, fitView, keepIn, nextTo, reveal, type View, viewOnto, type Way } from "./view";
 
 /** What the rest of the plan can ask of the map. */
 export interface MapHandle {
@@ -58,13 +58,17 @@ const WAYS: Record<string, Way> = {
   ArrowDown: "down",
 };
 
-/** These screens, all of them, with a little of what is around. */
+/** The names of the areas stay at the top of the window while their screens go under it. */
+const NAMES = 40;
+
+/** These screens, all of them, with a little of what is around; no empty window beside the map. */
 function viewOf(layout: MapLayout, ids: ReadonlySet<string>, room: Box): View | null {
   const all = around(layout.screens.filter((s) => ids.has(s.id)));
   if (!all) return null;
   const air = layout.screen * 0.6;
   const wide = { x: all.x - air, y: all.y - air, w: all.w + 2 * air, h: all.h + 2 * air };
-  return fitView(wide, room, Math.max(1, FRAMED / layout.screen));
+  const under = { ...room, y: room.y + NAMES, h: room.h - NAMES };
+  return keepIn(fitView(wide, under, Math.max(1, FRAMED / layout.screen)), layout, under, 0);
 }
 
 const same = (a: View, b: View) =>
@@ -216,6 +220,13 @@ export function PlanMap(props: PlanMapProps) {
     },
   }));
 
+  /** Nearer to the screen with the focus, or to the one closest to the middle; of those that are lit. */
+  const nearer = (factor: number) => {
+    const focus = box(document.activeElement?.getAttribute("data-tile"));
+    const all = layout?.screens.filter((s) => !lit || lit.has(s.id)) ?? [];
+    camera.nearer(factor, focus ? [focus] : all);
+  };
+
   const onClick = (e: MouseEvent) => {
     const { target } = e;
     if (!(target instanceof Element) || target.closest("[data-map-control]")) return;
@@ -244,7 +255,7 @@ export function PlanMap(props: PlanMapProps) {
         way === "left" ? -step : way === "right" ? step : 0,
         way === "up" ? -step : way === "down" ? step : 0,
       );
-    } else if (e.key === "+" || e.key === "=") camera.zoom(1.35);
+    } else if (e.key === "+" || e.key === "=") nearer(1.35);
     else if (e.key === "-" || e.key === "_") camera.zoom(1 / 1.35);
     else if (e.key === "0") home && void camera.glide(home);
     else return;
@@ -333,7 +344,7 @@ export function PlanMap(props: PlanMapProps) {
           <IconButton label="Zoom out" keys="−" onClick={() => camera.zoom(1 / 1.5)}>
             <Minus className="h-[18px] w-[18px]" />
           </IconButton>
-          <IconButton label="Zoom in" keys="+" onClick={() => camera.zoom(1.5)}>
+          <IconButton label="Zoom in" keys="+" onClick={() => nearer(1.5)}>
             <Plus className="h-[18px] w-[18px]" />
           </IconButton>
           <IconButton label="Show all of it" keys="0" onClick={() => home && void camera.glide(home)}>

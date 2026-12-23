@@ -1,6 +1,6 @@
 import { animate } from "motion/react";
 import type { Box, Size } from "./layout";
-import { between, keepIn, stretch, type View, zoomAt } from "./view";
+import { between, keepIn, stretch, type View, zoomAt, zoomOnto } from "./view";
 
 /** What the camera looks at, and through which window. */
 export interface Scene {
@@ -120,6 +120,13 @@ export class Camera {
     const from = this.goal ?? this.view;
     const z = clamp(from.z * factor, this.scene.least, this.scene.most);
     this.follow(this.kept(zoomAt(from, z, at.x, at.y)));
+  }
+
+  /** Larger by a factor, and closer to the nearest of these boxes. */
+  nearer(factor: number, boxes: readonly Box[]): void {
+    const from = this.goal ?? this.view;
+    const { least, most, room } = this.scene;
+    this.follow(this.kept(zoomOnto(from, clamp(from.z * factor, least, most), boxes, room)));
   }
 
   /** Moves the window over the map; the keys use it. */

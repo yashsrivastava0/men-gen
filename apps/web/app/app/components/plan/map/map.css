@@ -165,7 +165,10 @@
 .map-name > span {
   display: block;
   width: var(--name-w, 90px);
-  margin-left: calc(var(--name-w, 90px) / -2);
+  /* a long word stays whole: its neighbours are seldom as wide */
+  min-width: min-content;
+  max-width: calc(var(--name-w, 90px) * 1.4);
+  transform: translateX(-50%);
   padding-top: 6px;
   text-align: center;
   transition: opacity 0.32s;
@@ -183,7 +186,7 @@
   line-height: 1.22;
   letter-spacing: -0.008em;
   text-wrap: balance;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 .map-name i {
   display: none;

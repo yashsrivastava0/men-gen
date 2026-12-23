@@ -117,7 +117,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
       {journey && journeys && top !== undefined && (
         <div
           inert={covered}
-          className="absolute right-0 bottom-0 z-[7] bg-paper pt-3 shadow-[0_0_0_1px_var(--paper-line)]"
+          className="absolute right-0 bottom-0 z-[7] bg-paper pt-3 shadow-[0_0_0_1px_var(--paper-line)] transition-opacity duration-300 inert:opacity-0"
           style={journeys.right ? { width: PANEL, top: top - 12 } : { left: 0, height: journeys.bottom }}
         >
           <JourneysPanel

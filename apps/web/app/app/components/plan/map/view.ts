@@ -26,15 +26,33 @@ export function zoomAt(v: View, z: number, x: number, y: number): View {
 }
 
 /**
- * The nearest view that does not lose the map. What is smaller than the window lies in its middle; what is
- * larger can be moved until its edge has come in a little. The two meet without a jump.
+ * Nearer to what is in the middle of the window. Between two lands nothing is: there the box closest to it
+ * keeps its place and comes half of the way, so that a few steps never end in an empty part of the map.
  */
-export function keepIn(v: View, map: Size, room: Box): View {
+export function zoomOnto(v: View, z: number, boxes: readonly Box[], room: Box): View {
+  const [x, y] = [room.x + room.w / 2, room.y + room.h / 2];
+  let near = { x, y, far: Number.POSITIVE_INFINITY };
+  for (const box of boxes) {
+    const b = seen(v, box);
+    const at = { x: clamp(x, b.x, b.x + b.w), y: clamp(y, b.y, b.y + b.h) };
+    const far = Math.hypot(at.x - x, at.y - y);
+    if (far < near.far) near = { ...at, far };
+  }
+  const to = zoomAt(v, z, near.x, near.y);
+  return { z, x: to.x + (x - near.x) / 2, y: to.y + (y - near.y) / 2 };
+}
+
+/**
+ * The nearest view that does not lose the map. What is smaller than the window lies in its middle; what is
+ * larger can be moved until its edge has come in a little (`give`, a share of the window). The two meet
+ * without a jump.
+ */
+export function keepIn(v: View, map: Size, room: Box, give = 0.22): View {
   const axis = (at: number, size: number, from: number, space: number) => {
     const over = size - space;
     if (over <= 0) return from - over / 2;
-    const give = space * 0.22 * Math.min(1, over / (space * 0.5));
-    return clamp(at, from - over - give, from + give);
+    const past = space * give * Math.min(1, over / (space * 0.5));
+    return clamp(at, from - over - past, from + past);
   };
   return { z: v.z, x: axis(v.x, map.w * v.z, room.x, room.w), y: axis(v.y, map.h * v.z, room.y, room.h) };
 }

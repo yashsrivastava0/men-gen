@@ -81,6 +81,8 @@ export interface MapLayout extends Size {
   /** The water between two lands, and the room between the edge of a field and its screens. */
   sea: number;
   pad: number;
+  /** The room under a screen for its name. */
+  name: number;
   apps: PlacedApp[];
   areas: PlacedArea[];
   screens: PlacedScreen[];
@@ -93,13 +95,16 @@ const SHAPE = { phone: { w: 1, h: 215.6 / 100 }, web: { w: 1.9, h: (1.9 * 104) /
 const LARGEST = 118;
 const SMALLEST = 9;
 
+/** How high the name of a screen is when it takes two lines (map.css). */
+export const TWO_LINES = 38;
+
 /** All the distances, from the width of a phone. Names need a readable size, whatever the map's. */
 function measures(screen: number, several: boolean) {
   const small = screen < 56;
   return {
     /** Between two screens, and the room under one for its name. */
     gap: screen * 0.2,
-    name: screen * 0.46,
+    name: Math.max(screen * 0.46, Math.min(TWO_LINES + 1, (screen - 40) * 2.2)),
     /** Inside a field; between two fields. */
     pad: Math.max(6, screen * 0.17),
     lane: Math.max(5, screen * 0.09),
@@ -300,7 +305,17 @@ export function place(all: readonly MapApp[], arrangement: Arrangement): MapLayo
   const { screen } = arrangement;
   const apps = filled(all);
   const m = measures(screen, apps.length > 1);
-  const out: MapLayout = { w: 0, h: 0, screen, sea: m.sea, pad: m.pad, apps: [], areas: [], screens: [] };
+  const out: MapLayout = {
+    w: 0,
+    h: 0,
+    screen,
+    sea: m.sea,
+    pad: m.pad,
+    name: m.name,
+    apps: [],
+    areas: [],
+    screens: [],
+  };
 
   /** Puts one app down with its corner at (x, y), and says how much room it took. */
   const land = (app: MapApp, x: number, y: number): Size => {

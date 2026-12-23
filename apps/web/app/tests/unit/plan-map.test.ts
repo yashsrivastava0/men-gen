@@ -19,6 +19,7 @@ import {
   seen,
   viewOnto,
   zoomAt,
+  zoomOnto,
 } from "~/components/plan/map/view";
 import { laterField, mapApps, readPlan } from "~/components/plan/planIndex";
 import { freightOutline } from "~/routes/dev/freightPlan";
@@ -167,11 +168,37 @@ describe("the view", () => {
     expect((260 - to.y) / to.z).toBeCloseTo((260 - from.y) / from.z);
   });
 
+  it("a step nearer goes to the closest screen, not into the empty middle", () => {
+    const [left, right] = [
+      { x: 100, y: 200, w: 60, h: 120 },
+      { x: 900, y: 200, w: 60, h: 120 },
+    ];
+    const middle = { x: room.x + room.w / 2, y: room.y + room.h / 2 };
+    let view = { x: 20, y: 80, z: 1 };
+    const away = () => {
+      const b = seen(view, left);
+      return middle.x - b.x - b.w;
+    };
+    const before = away();
+    for (let i = 0; i < 4; i++) view = zoomOnto(view, view.z * 1.5, [left, right], room);
+    expect(away()).toBeLessThan(before / 8);
+    // over a screen it is the usual zoom around the middle
+    const over = { x: middle.x - 130, y: middle.y - 260, z: 1 };
+    expect(zoomOnto(over, 2, [left], room)).toEqual(zoomAt(over, 2, middle.x, middle.y));
+  });
+
   it("the map cannot be lost, and a small one lies in the middle", () => {
     const small = keepIn({ x: -5000, y: 5000, z: 0.2 }, map, room);
     expect(small.x + (map.w * 0.2) / 2).toBeCloseTo(room.x + room.w / 2);
     const lost = seen(keepIn({ x: -9000, y: 9000, z: 2 }, map, room), { x: 0, y: 0, ...map });
     expect(overlap(lost, room)).toBe(true);
+  });
+
+  it("a part of the map leaves no empty window beside it", () => {
+    const first = fitView({ x: 0, y: 0, w: 100, h: 300 }, room);
+    const box = seen(keepIn(first, map, room, 0), { x: 0, y: 0, ...map });
+    expect(first.x).toBeGreaterThan(room.x);
+    expect(box.x).toBeCloseTo(room.x);
   });
 
   it("a flight begins at its beginning and ends at its end", () => {

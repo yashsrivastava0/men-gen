@@ -71,7 +71,7 @@ export function Opened({
         onClick={turn.close}
         className={cn("absolute inset-0 cursor-default bg-paper", CORNERS.all)}
         initial={ground.there ? false : { opacity: 0 }}
-        animate={{ opacity: 0.86 }}
+        animate={{ opacity: 1 }}
         exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE.soft } }}
         transition={{ duration: 0.5, ease: EASE.soft }}
       />
