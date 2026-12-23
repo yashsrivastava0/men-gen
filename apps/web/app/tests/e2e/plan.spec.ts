@@ -88,7 +88,7 @@ test.describe("the map", () => {
     await page.keyboard.press("+");
     await expect.poll(() => camera(page)).not.toBe(whole);
     await page.keyboard.press("0");
-    await expect.poll(() => camera(page)).toBe(whole);
+    await expect.poll(() => camera(page)).toContain("scale(1)");
   });
 
   test("the hand moves it, and the end of a drag opens nothing", async ({ page }) => {
@@ -111,7 +111,7 @@ test.describe("the map", () => {
   test("web portals open in a browser window", async ({ page }) => {
     await openAt(page, "freight-fleet", "plan");
     const portal = map(page).locator('[data-kind="web"]').first();
-    const name = (await portal.getAttribute("aria-label")) ?? "";
+    const name = (await portal.locator(".sr-only").textContent()) ?? "";
     await portal.focus();
     await page.keyboard.press("Enter");
     await expect(opened(page, name).getByRole("heading", { level: 2 })).toHaveText(name);

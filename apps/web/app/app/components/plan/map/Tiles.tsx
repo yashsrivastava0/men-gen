@@ -75,10 +75,14 @@ const Tile = memo(function Tile({
         data-lit={lit}
         draggable={false}
         tabIndex={reachable ? 0 : -1}
-        aria-label={`${name}${state === "frame" ? ", not written yet" : ""}`}
         className="map-tile"
         style={{ left: box.x, top: box.y, width: box.w, height: box.h }}
       >
+        {/* as text and not as a label: the drawing has a title of its own, which may be another one */}
+        <span className="sr-only">
+          {name}
+          {state === "frame" && ", not written yet"}
+        </span>
         <ScreenTile screen={picture} kind={box.kind} />
       </a>
     </li>
