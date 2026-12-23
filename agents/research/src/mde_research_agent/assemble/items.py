@@ -24,12 +24,23 @@ from mde_research_agent.core.applies import BriefIndex, retag
 from mde_research_agent.core.norm_keys import clean_key, match_brief, reconcile
 from mde_research_agent.core.numbers import figures
 from mde_research_agent.core.prevalence import is_fee_text, is_stale, recency_of
-from mde_research_agent.core.sources import can_support_high_impact, independent_count
+from mde_research_agent.core.sources import (
+    can_support_high_impact,
+    independent_count,
+    matches_suffix_pattern,
+)
 from mde_research_agent.core.text import stem_set
+from mde_research_agent.core.urls import host_of
 from mde_research_agent.domain.atoms import ORDERED_FIELDS
 from mde_research_agent.domain.input import ResearchInput
 from mde_research_agent.domain.plan import Target
-from mde_research_agent.domain.research import AppliesTo, Item, Recency, SourceRef
+from mde_research_agent.domain.research import (
+    AppliesTo,
+    EvidenceBasis,
+    Item,
+    Recency,
+    SourceRef,
+)
 from mde_research_agent.engine.checking import passage_window
 from mde_research_agent.engine.context import RunContext
 from mde_research_agent.engine.state import AtomRecord, PageRecord
@@ -319,13 +330,66 @@ def evidence_of(
         return "unverified"
     if "number_widened" in flags and independent < 2:
         return "unverified"
-    # official_inferred (official by public-suffix pattern, or a provider's own domain) counts as official here; it stays
-    # visible as the source class of the item's sources, so Spec and the owner can tell it from a registry match
+    # official_inferred (official by public-suffix pattern, or a provider's own domain) and help pages count as official
+    # here; the item's ``evidence_basis`` (``evidence_basis_of`` below) says which of them carries the label (RES-06)
     if any(c in ("official", "official_inferred", "help") for c in classes):
         return "official"
     if independent_non_low >= 2:
         return "corroborated"
     return "single_source"
+
+
+# RES-06: what the ``official`` label rests on, strongest first; the other labels have one basis each
+OFFICIAL_BASES: tuple[EvidenceBasis, ...] = (
+    "registry",
+    "official_pattern",
+    "docs_site",
+    "vendor_self",
+    "help_page",
+)
+LADDER_BASIS: dict[str, EvidenceBasis] = {
+    "corroborated": "independent_sources",
+    "single_source": "one_source",
+    "unverified": "none",
+}
+
+
+def _page_basis(source_class: str, url: str, cat: Catalog) -> EvidenceBasis | None:
+    """Why ONE page counts as official for the ladder, from its class and host only (no country, so the validator gets
+    the same answer from the evidence file). ``official`` is the authority registry or a documentation subdomain;
+    ``official_inferred`` is a public-body suffix pattern or a provider's own domain; ``help`` is a help page."""
+    host = host_of(url)
+    if source_class == "help":
+        return "help_page"
+    if source_class == "official":
+        registry = any(
+            e.class_ == "official" and (host == e.domain or host.endswith("." + e.domain))
+            for e in cat.authority
+        )
+        return "registry" if registry else "docs_site"
+    if source_class == "official_inferred":
+        patterns = cat.source_rules.official_suffix_patterns
+        return (
+            "official_pattern"
+            if any(matches_suffix_pattern(host, p) for p in patterns)
+            else "vendor_self"
+        )
+    return None
+
+
+def evidence_basis_of(
+    *, evidence: str, classes: list[str], urls: list[str], cat: Catalog
+) -> EvidenceBasis:
+    """What ``evidence`` rests on (RES-06). The label itself is unchanged: this says which of its sources carries it, the
+    strongest basis winning (registry > official_pattern > docs_site > vendor_self > help_page)."""
+    if evidence != "official":
+        return LADDER_BASIS.get(evidence) or "none"
+    found = {b for c, u in zip(classes, urls, strict=True) if (b := _page_basis(c, u, cat))}
+    for basis in OFFICIAL_BASES:
+        if basis in found:
+            return basis
+    # not reached: the ladder says official only when one source has an official class
+    return "none"
 
 
 def confidence_of(
@@ -463,6 +527,9 @@ def build_items(ctx: RunContext, index: BriefIndex) -> list[BuiltItem]:
             independent=independent,
             independent_non_low=independent_non_low,
         )
+        basis = evidence_basis_of(
+            evidence=evidence, classes=classes, urls=[p.url for p in pages], cat=cat
+        )
         conf = confidence_of(
             flags,
             independent,
@@ -513,6 +580,7 @@ def build_items(ctx: RunContext, index: BriefIndex) -> list[BuiltItem]:
             sources=[_source_ref(p, src_ids) for p in pages],
             independent_domains=independent,
             evidence=evidence,  # type: ignore[arg-type]
+            evidence_basis=basis,
             source_language=primary_page_language(pages, primary, pages_by_id),
             about_region=primary.about_region,
             recency=Recency(

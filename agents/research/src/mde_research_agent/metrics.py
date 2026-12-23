@@ -162,6 +162,10 @@ def run_metrics(research: dict[str, Any], evidence: dict[str, Any]) -> dict[str,
         "by_job": dict(Counter(i["job"] for i in items)),
         "flags": dict(Counter(f for i in items for f in i.get("flags", []))),
         "evidence": dict(Counter(i.get("evidence") for i in items)),
+        # RES-06: what the labels rest on (registry, vendor about itself, help page...); empty for a file without it
+        "evidence_basis": dict(
+            Counter(i["evidence_basis"] for i in items if i.get("evidence_basis"))
+        ),
         "confidence": dict(Counter(i.get("confidence") for i in items)),
         "source_classes": dict(
             Counter(s["source_class"] for i in items for s in i.get("sources", []))

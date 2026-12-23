@@ -236,6 +236,23 @@ def test_each_validator_catches_its_failure(good, rule: str, mutate) -> None:
     assert rule in rules_of(got), f"{rule} did not fire: {got}"
 
 
+def test_rv23_catches_a_wrong_or_missing_evidence_basis(good) -> None:
+    """RES-06: the basis is recomputed like the label; a wrong one (or none on a fresh run) is an RV-23 error."""
+    assert run_all(vctx(good), only=["RV-23"]) == []
+
+    def wrong(o, e, ev) -> None:
+        it = o["items"][0]
+        it["evidence_basis"] = "registry" if it["evidence_basis"] != "registry" else "vendor_self"
+
+    def missing(o, e, ev) -> None:
+        o["items"][0].pop("evidence_basis")
+
+    for mutate in (wrong, missing):
+        got = run_all(vctx(good, mutate), only=["RV-23"])
+        assert [(v.rule, v.severity) for v in got] == [("RV-23", "error")], got
+        assert "evidence_basis" in got[0].message
+
+
 def test_rv17_catches_page_text_in_an_event(good) -> None:
     def mutate(o, e, ev) -> None:
         quote = next(a["quote"] for a in e["atoms"] if len(a["quote"]) > 40)

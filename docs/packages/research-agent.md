@@ -4,7 +4,7 @@ Package `mde_research_agent` (`agents/research/`, distribution `mde-research-age
 
 ## Boundaries
 
-Imports only `mde_core`, `mde_contracts`, `mde_llm_gateway` and third-party libraries (`httpx`, `trafilatura`, `pypdf`, `lxml`, `jsonschema`, `regex`, FastAPI, SQLAlchemy). Never another agent, an app, or the older research package; enforced by `just layers` (contract `research-agent-isolated`) and by a scan in `tests/test_generality.py`. Only the gateway imports `openai`. It is the only part of the repository that fetches web pages, through its own `FetchPort` (SSRF checks on every hop, robots, size caps).
+Imports only `mde_core`, `mde_contracts`, `mde_llm_gateway` and third-party libraries (`httpx`, `trafilatura`, `pypdf`, `lxml`, `jsonschema`, `regex`, FastAPI, SQLAlchemy). Never another agent, an app, or the older research package; enforced by `just layers` (contract `research-agent-isolated`) and by a scan in `tests/test_generality.py`. Only the gateway imports `openai`. It is the only part of the repository that fetches web pages, through its own `FetchPort` (SSRF checks on every hop, robots.txt read by our own RFC 9309 matcher since D-207, size caps).
 
 ## Interface
 
@@ -18,7 +18,7 @@ from mde_research_agent.run import run_export          # headless: export in, re
 
 ## Model calls (14 specs, all with mock handler, fallback and must-not tests)
 
-`rsch.plan`, `rsch.write_queries`, `rsch.gap_analyst`, `rsch.extract.<job>` for the eight jobs (features, structure, flows, data, services, design, screens, local), `rsch.assemble`, `rsch.check`, `rsch.bakeoff_judge` (the live bake-off only). Routes: writers use `fast` and `deep`; the **`standard` route is reserved for the checker** (D-127), flagged `checker_vendor: same`. Untrusted page text travels as one `text` field with no tools and no URL, action or tool fields in any output schema. Spend is booked in the shared ledger under `rsch.` ids; search cost is booked through the guard as `rsch.search.<provider>`.
+`rsch.plan`, `rsch.write_queries`, `rsch.gap_analyst`, `rsch.extract.<job>` for each job (version 3 since D-209: the topic block names the kind of app, and a fact about another kind of business is noise), `rsch.assemble`, `rsch.check`, `rsch.bakeoff_judge` (the live bake-off only). Routes: writers use `fast` and `deep`; the **`standard` route is reserved for the checker** (D-127), flagged `checker_vendor: same`. Untrusted page text travels as one `text` field with no tools and no URL, action or tool fields in any output schema. Spend is booked in the shared ledger under `rsch.` ids; search cost is booked through the guard as `rsch.search.<provider>`.
 
 ## Data files (`src/mde_research_agent/data/`)
 

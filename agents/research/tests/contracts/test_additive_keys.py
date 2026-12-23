@@ -58,6 +58,8 @@ def test_the_new_keys_are_in_the_schema_and_none_is_required(schema: dict[str, A
         assert key in props, key
         assert key not in required, f"{key} must be optional so an older output still validates"
     assert "variants" not in set(schema["$defs"]["Item"]["required"])
+    assert "evidence_basis" not in set(schema["$defs"]["Item"]["required"])  # RES-06, optional
+    assert "not_measured" in schema["$defs"]["LaneQuality"]["properties"]["quality"]["enum"]
     assert "digest_tokens_cap_per_lane" not in set(schema["$defs"]["Profile"].get("required", []))
 
 
@@ -69,6 +71,7 @@ def test_an_output_without_the_new_keys_still_validates(
         old.pop(key)
     for item in old["items"]:
         item.pop("variants", None)
+        item.pop("evidence_basis", None)
     old["profile"].pop("digest_tokens_cap_per_lane", None)
     for c in old["confirm"]:
         for k in ("rank", "group", "class", "top"):

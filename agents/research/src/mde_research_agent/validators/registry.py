@@ -19,7 +19,7 @@ import jsonschema
 
 from mde_research_agent.assemble.decisions import build_decisions
 from mde_research_agent.assemble.dossier import build_dossiers
-from mde_research_agent.assemble.items import LOW_CLASSES, evidence_of
+from mde_research_agent.assemble.items import LOW_CLASSES, evidence_basis_of, evidence_of
 from mde_research_agent.assemble.notes import openers
 from mde_research_agent.assemble.platform import build_platform_constraints
 from mde_research_agent.assemble.quality import TargetInfo, bn_coverage, lane_quality
@@ -671,7 +671,8 @@ def rv22_store(v: ValidationContext) -> list[Violation]:
 
 
 def rv23_recomputed(v: ValidationContext) -> list[Violation]:
-    """``evidence``, ``lane_quality`` and ``bn_coverage`` recomputed from the items equal the stored values."""
+    """``evidence``, ``evidence_basis``, ``lane_quality`` and ``bn_coverage`` recomputed from the items equal the stored
+    values."""
     out = []
     tmap = _target_of(v)
     by_item = _item_atoms(v)
@@ -698,6 +699,17 @@ def rv23_recomputed(v: ValidationContext) -> list[Violation]:
             out.append(
                 Violation(
                     "RV-23", f"evidence is {i.get('evidence')!r}, recomputed {got!r}", i["id"]
+                )
+            )
+        basis = evidence_basis_of(
+            evidence=got, classes=[c for _, c, _ in w], urls=[u for u, _, _ in w], cat=v.catalog
+        )
+        if basis != i.get("evidence_basis"):
+            out.append(
+                Violation(
+                    "RV-23",
+                    f"evidence_basis is {i.get('evidence_basis')!r}, recomputed {basis!r}",
+                    i["id"],
                 )
             )
     infos = [

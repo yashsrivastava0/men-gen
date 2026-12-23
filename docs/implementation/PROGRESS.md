@@ -324,3 +324,17 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Verified offline on the final head: Compass 3,523 passed, 3 skipped, 8 xfailed (3,277 at 8fc4e6e; 246 new tests; existing tests changed only at type level, plus two batch-plan tests that now take their price from the routes and one emptiness check written as a list instead of a set); `compass-intake`, web console, security, contract and Research intake tests 695 passed; ruff, pyright, layers (11 kept) and docs check clean. Batch H in mock mode on yoga, marketplace, freight and hospital and the ten-persona eval give the same numbers as 8fc4e6e. Compass's Postgres integration tests passed (77) on the wave 1 code; wave 2 does not touch the store
 - [ ] When credits return: the three live checks in `docs/runbooks/compass.md`, "First live checks after prompt 13" (owner or lead)
 - [ ] Merge into `main`: the owner's yes. Research and Spec work on their own branches at the same time; decision numbers were split between the sessions (Research D-206 to D-214, Compass D-215 to D-224, Spec D-225 to D-234)
+
+## Research improvements, small and safe (owner request 2026-12-23; branch `feat/research-improve`; safe-point tag `pre/research-improve-20261223-0209`; decisions D-206 to D-211)
+
+Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); four subagents in worktrees, merged by the lead.
+
+- [x] Plan: scope, four work streams, what is left out and why (8e3f882)
+- [x] robots.txt by our own RFC 9309 matcher; the three D-200 tests pass (8e1e314, D-207)
+- [x] Store purchase rules only for digital goods and paid in-app content: 9 of 9 saved inputs to 0 of 9 (ac4e320, D-208)
+- [x] The extractor is told the app kind, `rsch.extract.*` v3 (00d9737); a Brief conflict needs a fact about this app: 3 noise conflicts in the saved runs to 0 (a9f4c19, D-209)
+- [x] `not_measured` lane score (6b27fb0) and `evidence_basis` on every item (35e0c12, D-210)
+- [x] The second extraction try receives its retry keys; re-extraction sends the app line (424c04c, D-211)
+- [ ] A live run to measure D-208 and D-209 (Small yoga Brief: the cancellation topic should hold class-cancellation facts); re-record extraction cassettes. Owner or lead, `LLM_MODE=live`
+- [ ] RES-01 to RES-04 in Spec's reader (outside this branch's scope; the largest gain)
+- [ ] Merge `feat/research-improve` into `main` (with the owner's yes)
