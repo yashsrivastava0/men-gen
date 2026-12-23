@@ -17,7 +17,7 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "e2e": "playwright test",
-    "shoot": "node scripts/shoot.mjs",
+    "shoot": "node scripts/look.mjs",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build"
   },
   "dependencies": {

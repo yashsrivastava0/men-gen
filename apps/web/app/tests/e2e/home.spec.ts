@@ -49,8 +49,8 @@ test("typing glides the phone aside and sketches the closest example; Escape gli
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(HOME);
   await field(page).click();
-  await field(page).pressSequentially("Let members book yoga classes", { delay: 5 });
-  await expect(page.getByText(/Example preview · Yoga studio/)).toBeVisible();
+  await field(page).pressSequentially("Let patients book clinic visits", { delay: 5 });
+  await expect(page.getByText(/Example preview · Riverside Clinic/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Safety checks", exact: true })).toBeVisible();
   await page.waitForTimeout(900);
   const phone = await rect(heroPhone(page));
@@ -60,7 +60,7 @@ test("typing glides the phone aside and sketches the closest example; Escape gli
 
   await field(page).press("Escape");
   await expect(page.getByText(/Example preview/)).toBeHidden();
-  await expect(field(page)).toHaveValue("Let members book yoga classes");
+  await expect(field(page)).toHaveValue("Let patients book clinic visits");
 });
 
 test("under 768 px the box grows in place and the phone stays above it", async ({ page }) => {
@@ -156,7 +156,8 @@ test("an example fills the prompt and goes back up to it", async ({ page }) => {
   await page.getByRole("button", { name: /Start from this idea.*Plant shop/ }).click();
   await expect(field(page)).toHaveValue("Sell our plants online with delivery to the door");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
-  await expect(page.getByText(/Example preview · Plant shop/)).toBeVisible();
+  // none of our examples is a plant shop: the phone says that this is only a first sketch
+  await expect(page.getByText("A first sketch", { exact: true })).toBeVisible();
 });
 
 test("the journey has its sections and reports scroll progress", async ({ page }) => {
@@ -177,8 +178,8 @@ test("with reduced motion the composer still opens", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(HOME);
   await field(page).click();
-  await field(page).pressSequentially("Plan delivery routes for drivers", { delay: 5 });
-  await expect(page.getByText(/Example preview · Delivery routes/)).toBeVisible();
+  await field(page).pressSequentially("Let patients book clinic visits", { delay: 5 });
+  await expect(page.getByText(/Example preview · Riverside Clinic/)).toBeVisible();
 });
 
 test("the microphone says the demo takes typed ideas, as V3 does", async ({ page }) => {

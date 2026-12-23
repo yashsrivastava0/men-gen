@@ -10,6 +10,8 @@ const ANGLE = process.platform === "darwin" ? "metal" : process.platform === "wi
 
 export default defineConfig({
   testDir: "tests/e2e",
+  // works out the example projects the tests start from
+  globalSetup: "./tests/e2e/setup.ts",
   timeout: 30_000,
   // the demo waits on purpose ("Writing your Brief..."), which can take longer under load
   expect: { timeout: 10_000 },

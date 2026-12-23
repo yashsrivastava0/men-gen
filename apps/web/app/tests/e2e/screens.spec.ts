@@ -80,8 +80,6 @@ test("projects send a signed-out visitor to sign in, then back", async ({ page }
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Good to see you");
 });
 
-const EXAMPLES = ["Table ordering", "Site safety checks", "Yoga studio", "Clinic appointments"];
-
 async function deleteCard(page: Page, name: string) {
   const card = page.getByRole("article", { name });
   await card.getByRole("button", { name: `More for ${name}` }).click();
@@ -90,45 +88,46 @@ async function deleteCard(page: Page, name: string) {
   await expect(card).toBeHidden();
 }
 
-test("a first visit lists one example per scenario, each at another stage", async ({ page }) => {
+/** The projects page of a first visit, with the names of the examples on it. */
+async function firstVisit(page: Page): Promise<string[]> {
   await page.goto("/sign-in?still=1");
   await signInWithEmail(page);
-  await expect(page.getByRole("article")).toHaveCount(EXAMPLES.length);
-  const stages = [];
-  for (const name of EXAMPLES) {
+  await expect(page.getByRole("article").first()).toBeVisible();
+  return page.getByRole("article").getByRole("heading").allInnerTexts();
+}
+
+test("a first visit lists examples, each at another step", async ({ page }) => {
+  const names = await firstVisit(page);
+  const steps = new Set<string>();
+  for (const name of names) {
     const card = page.getByRole("article", { name });
     await expect(card.getByText("Example", { exact: true })).toBeVisible();
     await expect(card.getByRole("figure")).toHaveAccessibleName(`Example preview of ${name}`);
-    stages.push(
-      await card.locator("span", { hasText: /^(Questions|Brief|Research|Plan|Handed off)$/ }).innerText(),
-    );
+    steps.add(await card.locator("span", { hasText: /^(Questions|Brief|Research|Plan|Build)$/ }).innerText());
   }
-  expect(new Set(stages).size).toBe(EXAMPLES.length);
+  expect(steps.size).toBe(names.length);
 });
 
-test("each example opens at its own stage", async ({ page }) => {
-  await page.goto("/sign-in?still=1");
-  await signInWithEmail(page);
-  await page.getByRole("link", { name: "Yoga studio" }).click();
-  await expect(page.getByRole("button", { name: "Approve the Brief" })).toBeVisible();
-  await page.goto("/app?still=1");
-  await page.getByRole("link", { name: "Clinic appointments" }).click();
-  await expect(page.getByRole("heading", { name: "Plan approved and sent to the builder" })).toBeVisible();
-  await expect(page.getByText("Approved the Brief")).toBeVisible();
+test("an example opens where it stands", async ({ page }) => {
+  await firstVisit(page);
+  await page.getByRole("link", { name: "Garden Kitchen" }).click();
+  await expect(page).toHaveURL(/\/app\/p\/\w+\/build(\?|$)/);
+  await expect(page.getByText("Plan version 1 approved and saved.")).toBeVisible();
 });
 
 test("deleting a project asks on the card, then the empty state shows", async ({ page }) => {
-  await page.goto("/sign-in?still=1");
-  await signInWithEmail(page);
-  const card = page.getByRole("article", { name: "Table ordering" });
-  await expect(card).toBeVisible();
-  await card.getByRole("button", { name: "More for Table ordering" }).click();
+  const names = await firstVisit(page);
+  const card = page.getByRole("article", { name: "Garden Kitchen" });
+  await card.getByRole("button", { name: "More for Garden Kitchen" }).click();
   await page.getByRole("menuitem", { name: "Delete" }).click();
   const ask = card.getByRole("alertdialog");
-  await expect(ask).toContainText("Delete “Table ordering”?");
+  await expect(ask).toContainText("Delete “Garden Kitchen”?");
   await ask.getByRole("button", { name: "Cancel" }).click();
   await expect(ask).toBeHidden();
-  for (const name of EXAMPLES) await deleteCard(page, name);
+  for (const name of names) await deleteCard(page, name);
+  await expect(page.getByRole("heading", { name: "No projects yet" })).toBeVisible();
+  // deleted examples do not come back
+  await page.reload();
   await expect(page.getByRole("heading", { name: "No projects yet" })).toBeVisible();
 });
 
@@ -141,7 +140,7 @@ test("New app opens a prompt that starts a project", async ({ page }) => {
   await dialog.getByLabel("Describe your new app").fill("Let parents see the school bus on a map");
   await dialog.getByRole("button", { name: /Build my app/ }).click();
   // /app/p/new makes the project and replaces the address with the project's own
-  await expect(page).toHaveURL(/\/app\/p\/p-[a-z0-9]+$/);
+  await expect(page).toHaveURL(/\/app\/p\/\w+\/questions(\?|$)/);
   await expect(page.getByText("Let parents see the school bus on a map").first()).toBeVisible();
 });
 
@@ -164,10 +163,6 @@ test("sign-in, projects and not found have no serious accessibility problems", a
 });
 
 test("sign-in and the typed idea survive a reload", async ({ page }) => {
-  // Fails today: state/ui.ts loads the saved state after hydration (skipHydration), but zustand's
-  // persist writes the store on every set(), and pages call setSceneMode/setPhase before root.tsx
-  // rehydrates, so the defaults overwrite the saved state. Requested fix: drop writes until
-  // useUi.persist.hasHydrated() (see the screens agent's report).
   await page.goto("/sign-in?still=1");
   await signInWithEmail(page);
   await expect(page).toHaveURL(/\/app$/);
