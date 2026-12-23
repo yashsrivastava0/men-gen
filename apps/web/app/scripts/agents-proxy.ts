@@ -392,6 +392,21 @@ async function status(ports: AgentPorts) {
 
 const SESSION = at(S);
 const RUN = at(R);
+const isRun = (x: unknown): x is string => typeof x === "string" && RUN.test(x);
+
+/** Research that ended with something to read, also when it did not find everything or was cut short. */
+const FINISHED = new Set(["complete", "partial", "skipped"]);
+
+/** Spec finds a Research run by its name alone; whether it is about this Brief is for us to check. */
+async function checkResearch(ports: AgentPorts, run: string, hash: string) {
+  const path = `/v1/research/runs/${run}/result`;
+  const found = await askAgent(ports, { agent: "research", method: "GET", path, patience: MINUTE }, 32 * MB);
+  const known = found.status === 200 && found.data !== null;
+  // cut off or in trouble: that says nothing about the run, and trying again may help
+  if (!known && found.status !== 404) throw new Refusal(502, "agent_down", "The research is not there now.");
+  if (!known || found.data?.brief_hash !== hash || !FINISHED.has(String(found.data.status)))
+    throw new Refusal(409, "research_mismatch", "That research is not finished, or not about this Brief.");
+}
 
 /**
  * Starts Spec or Research from an approved Brief. The Brief goes from agent to agent here, so the page
@@ -399,10 +414,12 @@ const RUN = at(R);
  */
 async function startRun(ports: AgentPorts, agent: "spec" | "research", req: IncomingMessage) {
   if (!isJson(req)) throw wrongType();
-  const { session, version, hash } = parsed(await collect(req, 2 * KB));
+  const { session, version, hash, research: about } = parsed(await collect(req, 2 * KB));
   if (typeof session !== "string" || !SESSION.test(session)) throw notFound();
   if (!isVersion(version) || !isHash(hash))
     throw badRequest("Name the version and the hash that were approved.");
+  if (about !== undefined && (agent !== "spec" || !isRun(about)))
+    throw badRequest("This cannot be started from research.");
 
   const found = await askAgent(
     ports,
@@ -419,11 +436,14 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
   if (!same(approved.version, approved.hash) || !same(head.brief_version, head.brief_hash))
     throw new Refusal(409, "not_approved", "This version of the Brief is not the approved one.");
 
+  if (about !== undefined) await checkResearch(ports, about, hash);
+
   // The document goes on as Compass wrote it, byte for byte: written again by us, 1.0 would become 1 and
   // a fingerprint over the content would no longer fit.
   const post = (path: string, body: Buffer, patience: number) =>
     askAgent(ports, { agent, method: "POST", path, type: "application/json", body, patience });
   let started: Awaited<ReturnType<typeof post>>;
+  let used = about !== undefined;
   if (agent === "research") {
     started = await post(
       "/v1/research/runs",
@@ -441,13 +461,21 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
     if (taken.status >= 300 || !taken.data) return { status: taken.status, body: refusalOf(taken.data) };
     // the agent says which way it can work; the website neither knows nor decides it
     const offline = health.data?.mode !== "live";
-    const order = JSON.stringify({ compass_id: taken.data.id, offline });
-    started = await post("/api/runs", Buffer.from(order), 2 * MINUTE);
+    const order = { compass_id: taken.data.id, offline };
+    const begin = (more: Json) =>
+      post("/api/runs", Buffer.from(JSON.stringify({ ...order, ...more })), 2 * MINUTE);
+    started = await begin(used ? { research_id: about } : {});
+    // Spec looks for the research in Research's own folder. Where it cannot, the plan is still worth writing
+    // from the Brief, as long as the page knows
+    if (used && started.status === 404) {
+      used = false;
+      started = await begin({});
+    }
   }
   if (started.status >= 300) return { status: started.status, body: refusalOf(started.data) };
   const run = started.data?.run_id;
-  if (typeof run !== "string" || !RUN.test(run)) throw new Refusal(502, "agent_down", "No run was started.");
-  return { status: 200, body: { run_id: run } };
+  if (!isRun(run)) throw new Refusal(502, "agent_down", "No run was started.");
+  return { status: 200, body: { run_id: run, ...(agent === "spec" ? { research: used } : {}) } };
 }
 
 /** An agent's "no", in one shape and without anything it says about its own computer. */

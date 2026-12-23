@@ -565,7 +565,7 @@ describe("starting a run from an approved Brief", () => {
 
   it("carries the document from Compass to Spec byte for byte", async () => {
     const got = await post("/agents/spec/runs", approval);
-    expect([got.status, got.text]).toEqual([200, '{"run_id":"run_01XYZ"}']);
+    expect([got.status, got.text]).toEqual([200, '{"run_id":"run_01XYZ","research":false}']);
     expect(sha(sent("/api/inputs/upload"))).toBe(sha(document));
     expect(JSON.parse(sent("/api/runs"))).toEqual({ compass_id: "input-1", offline: true });
   });
@@ -609,6 +609,89 @@ describe("starting a run from an approved Brief", () => {
     expect((await post("/agents/spec/runs", approval, { "content-type": "text/plain" })).status).toBe(415);
     expect((await post("/agents/spec/runs", approval, { origin: "http://evil.example" })).status).toBe(403);
     expect(seen).toHaveLength(0);
+  });
+
+  describe("with the research the person has read", () => {
+    const paired = { ...approval, research: "run_01RES" };
+    let result: { status: number; body: unknown };
+    let specKnows: boolean;
+    beforeEach(() => {
+      result = { status: 200, body: { status: "complete", brief_hash: HASH, items: [] } };
+      specKnows = true;
+      const usual = agent;
+      agent = (req, res) => {
+        if (req.url === "/v1/research/runs/run_01RES/result") return json(res, result.status, result.body);
+        if (req.url === "/api/runs" && !specKnows && JSON.parse(req.body.toString()).research_id)
+          return json(res, 404, { error: { code: "not_found", message: "There is no usable Research run" } });
+        usual(req, res);
+      };
+    });
+    const orders = () => seen.filter((s) => s.url === "/api/runs").map((s) => JSON.parse(s.body.toString()));
+
+    it.each(["complete", "partial", "skipped"])("gives Spec research that is %s", async (status) => {
+      result.body = { status, brief_hash: HASH };
+      const got = await post("/agents/spec/runs", paired);
+      expect([got.status, got.data]).toEqual([200, { run_id: "run_01XYZ", research: true }]);
+      expect(orders()).toEqual([{ compass_id: "input-1", offline: true, research_id: "run_01RES" }]);
+      // Research wants to know who asks: it only answers about runs of that person
+      expect(seen.find((s) => s.url.endsWith("/result"))?.headers["x-user-id"]).toBe("visitor");
+    });
+
+    it.each([
+      ["about another Brief", { status: 200, body: { status: "complete", brief_hash: OTHER } }],
+      ["that names no Brief", { status: 200, body: { status: "complete" } }],
+      ["that failed", { status: 200, body: { status: "failed", brief_hash: HASH } }],
+      ["that is still at work", { status: 404, body: { detail: "result not committed yet" } }],
+    ])("does not pair a plan with research %s", async (_, said) => {
+      result = said;
+      const got = await post("/agents/spec/runs", paired);
+      expect([got.status, got.data.code]).toEqual([409, "research_mismatch"]);
+      expect(seen.every((s) => s.method === "GET")).toBe(true);
+    });
+
+    it("does not call research wrong that it could not look at", async () => {
+      result = { status: 500, body: {} };
+      expect((await post("/agents/spec/runs", paired)).data.code).toBe("agent_down");
+      result = { status: 200, body: '{"status":"complete","brief_ha' };
+      expect((await post("/agents/spec/runs", paired)).data.code).toBe("agent_down");
+      ports.research = dead;
+      const got = await post("/agents/spec/runs", paired);
+      expect([got.status, got.data.code]).toEqual([502, "agent_down"]);
+      expect(seen.every((s) => s.method === "GET")).toBe(true);
+    });
+
+    it("starts from the Brief alone when Spec cannot see the research, and says so", async () => {
+      specKnows = false;
+      const got = await post("/agents/spec/runs", paired);
+      expect([got.status, got.data]).toEqual([200, { run_id: "run_01XYZ", research: false }]);
+      expect(orders()).toEqual([
+        { compass_id: "input-1", offline: true, research_id: "run_01RES" },
+        { compass_id: "input-1", offline: true },
+      ]);
+    });
+
+    it("takes nothing but the name of a run, and only for Spec", async () => {
+      for (const research of [
+        "",
+        "ses_1",
+        "run_",
+        "run_1/../run_2",
+        "run_1?x=1",
+        "/tmp/research.json",
+        null,
+        7,
+        {},
+      ])
+        expect((await post("/agents/spec/runs", { ...approval, research })).status).toBe(400);
+      expect((await post("/agents/research/runs", paired)).status).toBe(400);
+      // Spec would also read a file by its path: the page has no way to ask for that
+      await post("/agents/spec/runs", {
+        ...approval,
+        research_id: "run_01EVIL",
+        research_path: "/etc/passwd",
+      });
+      expect(orders()).toEqual([{ compass_id: "input-1", offline: true }]);
+    });
   });
 
   it("says no as the agent says no, without its own words", async () => {
