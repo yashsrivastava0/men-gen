@@ -9,7 +9,7 @@ import type {
 } from "../types";
 import { USUAL } from "../wording";
 import type { AgentPart, AgentSink, ApprovedBrief, LiveEvent, RunAgent } from "./agent";
-import { talk, type Unsent } from "./compass";
+import { newConversation, talk, type Unsent } from "./compass";
 import { read } from "./http";
 import { object, rows, text, texts } from "./json";
 import { research } from "./research";
@@ -87,6 +87,22 @@ const unsentIn = (json: string | undefined): Unsent[] =>
 
 type Run = "research" | "spec";
 const WORK = { research: "researching", spec: "planning" } as const;
+
+/**
+ * Makes sure the project has its conversation with Compass. False: Compass is not there and the project has
+ * not begun with it. A project that has begun stays with our agents, whether they answer now or not.
+ */
+export async function conversationFor({ project, live, keep }: LiveSource): Promise<boolean> {
+  if (live().compass) return true;
+  const status = await read("/status");
+  if (!status.ok || object(status.data).compass !== true) return false;
+  return alone(`mobigen:${project.id}:compass`, async () => {
+    if (live().compass) return true;
+    const made = await newConversation();
+    if ("session" in made) keep({ compass: made.session });
+    return "session" in made;
+  });
+}
 
 export interface LiveTransport extends Transport {
   /** Everything there was before has been told, or it is certain that it cannot be told now. */
