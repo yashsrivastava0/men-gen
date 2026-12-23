@@ -64,6 +64,7 @@ The design opportunity is to keep the first action as easy to find as in A while
 - [spec-agent/BUILD-PLAN.md](spec-agent/BUILD-PLAN.md): the Spec agent build plan (prompt 12 v4): phases, exit checks, resume point
 - [spec-agent/improvements-2026-12-23.md](spec-agent/improvements-2026-12-23.md): the Spec agent context repairs of 2026-12-23: baseline, scope, four streams, results
 - [api/research-agent.md](api/research-agent.md): the Research agent HTTP API (`/v1/research`): runs, snapshot, resumable SSE events, skip, per-topic cancel, review, reject, errors
+- [api/website-connection.md](api/website-connection.md): how the website talks to Compass, Spec and Research: every address, the dev server's proxy, the rules, and what a real server has to do in its place
 - [api/build-events.md](api/build-events.md): **proposed** events the coding engines will send to the website (tasks, files as they are written, tests, the look's approval); the site draws them already, no engine exists
 - [specs/question-cards.md](specs/question-cards.md): cards, the `ask_if` language, the slot vocabulary
 - [specs/policy-format.md](specs/policy-format.md): policies (Guided, Enterprise, regulated)
