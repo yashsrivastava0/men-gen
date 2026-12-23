@@ -106,6 +106,43 @@ describe("the document", () => {
     expect(linesOf("One line")).toEqual(["One line"]);
   });
 
+  it("counts a line that waits for its words under no source, and finds an assumption by its name", () => {
+    const brief = briefOf(atBrief());
+    const [assumption] = brief.assumptions;
+    if (!assumption) throw new Error("nothing assumed");
+    const waiting = {
+      id: "geo",
+      label: "Where",
+      value: "",
+      source: "assumed",
+      editable: true,
+      missing: true,
+    };
+    const same = { id: "x", label: "X", value: "x", source: "assumed", editable: true } as const;
+    const more: BriefDoc = {
+      ...brief,
+      sections: [
+        ...brief.sections,
+        {
+          id: "more",
+          title: "More",
+          rows: [
+            { ...waiting, source: "assumed" },
+            { ...same, assumptionId: assumption.id },
+          ],
+        },
+      ],
+    };
+    const lines = (b: BriefDoc) => countSources(shownBrief(b)).reduce((n, c) => n + c.lines, 0);
+    // one line more, one assumption less, and the waiting line not at all
+    expect(lines(more)).toBe(lines(brief));
+    const assumed = onlyFrom(shownBrief(more), "assumed").sections.flatMap((s) => s.rows.map((r) => r.id));
+    expect(assumed).toContain("x");
+    expect(assumed).not.toContain("geo");
+    const say = originsOf({ batches: [], answers: {}, idea: "" });
+    expect(say({ ...waiting, source: "assumed" }).text).toContain("not said this yet");
+  });
+
   it("knows when a line repeats the sentence about the app", () => {
     const row = (value: string | string[]): BriefDoc => ({
       ...briefOf(atBrief()),

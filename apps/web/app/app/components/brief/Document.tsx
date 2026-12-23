@@ -83,6 +83,7 @@ export function BriefDocument({
       called={row.label}
       value={row.value}
       source={row.source}
+      missing={row.missing}
       origin={originOf(row)}
       note={row.note}
       tag={row.tag}

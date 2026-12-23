@@ -54,6 +54,7 @@ const part = (title: string, lines: string[], between = "\n") =>
   lines.length > 0 ? `## ${plain(title)}\n\n${lines.join(between)}` : "";
 
 function rowText(row: BriefRow): string {
+  if (row.missing) return `- **${plain(row.label)}:** not said yet`;
   const lines = linesOf(row.value).map(plain);
   const tag = row.tag ? ` [${plain(row.tag)}]` : "";
   const from = row.quote

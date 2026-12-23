@@ -252,6 +252,12 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
         versions: [...s.versions, versionOf("brief", e.brief, e.at, e.summary)],
         chat: e.summary ? say({ kind: "text", from: "mobigen", text: e.summary }) : s.chat,
       };
+    case "brief.version":
+      return {
+        ...s,
+        versions: [...s.versions, versionOf("brief", e, e.at, e.summary)],
+        chat: e.summary ? say({ kind: "text", from: "mobigen", text: e.summary }) : s.chat,
+      };
     case "assumption.decided":
       if (!s.brief) return s;
       return {

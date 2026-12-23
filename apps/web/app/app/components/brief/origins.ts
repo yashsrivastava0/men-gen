@@ -16,6 +16,7 @@ export function originsOf({
 }: Pick<ProjectState, "batches" | "answers" | "idea">): (row: BriefRow) => Origin {
   const cards = new Map(batches.flatMap(cardsOf).map((c) => [c.id, c]));
   return (row) => {
+    if (row.missing) return { text: "You have not said this yet, and we did not want to guess." };
     const card = row.cardId ? cards.get(row.cardId) : undefined;
     const record = row.cardId ? answers[row.cardId] : undefined;
     switch (row.source) {

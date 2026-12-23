@@ -53,7 +53,7 @@ export function shownBrief(brief: BriefDoc): ShownBrief {
   const byId = new Map(brief.assumptions.map((a) => [a.id, a]));
   const said = new Set<string>();
   const rowNow = (row: BriefRow): BriefRow => {
-    const a = row.cardId ? byId.get(answerId(row.cardId)) : undefined;
+    const a = byId.get(row.assumptionId ?? (row.cardId ? answerId(row.cardId) : ""));
     if (!a) return row;
     said.add(a.id);
     return a.decision === "change" && a.value ? { ...row, value: a.value, source: "you" } : row;
@@ -69,7 +69,8 @@ const SOURCE_ORDER: readonly Source[] = ["you", "file", "researched", "suggested
 
 /** How many lines came from where. */
 export function countSources({ sections, assumed }: ShownBrief): { source: Source; lines: number }[] {
-  const all = [...sections.flatMap((s) => s.rows.map((r) => r.source)), ...assumed.map(sourceOf)];
+  const said = sections.flatMap((s) => s.rows.filter((r) => !r.missing).map((r) => r.source));
+  const all = [...said, ...assumed.map(sourceOf)];
   return SOURCE_ORDER.map((source) => ({ source, lines: all.filter((x) => x === source).length })).filter(
     (c) => c.lines > 0,
   );
@@ -80,7 +81,7 @@ export function onlyFrom(shown: ShownBrief, source: Source | null): ShownBrief {
   if (!source) return shown;
   return {
     sections: shown.sections
-      .map((s) => ({ ...s, rows: s.rows.filter((r) => r.source === source) }))
+      .map((s) => ({ ...s, rows: s.rows.filter((r) => r.source === source && !r.missing) }))
       .filter((s) => s.rows.length > 0),
     assumed: shown.assumed.filter((a) => sourceOf(a) === source),
   };

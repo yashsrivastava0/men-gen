@@ -1,4 +1,4 @@
-import { MessageCircle, Pencil, Undo2 } from "lucide-react";
+import { CircleDashed, MessageCircle, Pencil, Undo2 } from "lucide-react";
 import { type MouseEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { Button, IconButton } from "~/components/ui/Button";
 import { Fold, SOURCE_ICON } from "~/components/ui/bits";
@@ -20,6 +20,8 @@ export interface LineProps {
   called: string;
   value: string | readonly string[];
   source: Source;
+  /** Nobody has said it yet: it has no words and no source. */
+  missing?: boolean;
   origin: Origin;
   note?: string;
   tag?: string;
@@ -43,6 +45,7 @@ export function Line({
   called,
   value,
   source,
+  missing,
   origin,
   note,
   tag,
@@ -72,7 +75,8 @@ export function Line({
     if (!fine && !(e.target as Element).closest("button, textarea")) setOpen((v) => !v);
   };
   const lines = linesOf(saved ?? value);
-  const Icon = SOURCE_ICON[source];
+  const Icon = missing ? CircleDashed : SOURCE_ICON[source];
+  const from = missing ? "Not said yet" : SOURCE_LABEL[source];
   return (
     // biome-ignore lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: a large target for a finger; the mark at the end of the line is the button
     <div
@@ -98,10 +102,10 @@ export function Line({
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
           </IconButton>
         )}
-        <Tip text={SOURCE_LABEL[source]}>
+        <Tip text={from}>
           <IconButton
             ref={mark}
-            label={`${SOURCE_LABEL[source]}: ${called}`}
+            label={`${from}: ${called}`}
             tip={false}
             size={28}
             aria-expanded={open}

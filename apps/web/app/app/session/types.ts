@@ -187,6 +187,10 @@ export interface BriefRow {
   cardId?: string;
   /** The line of "Here is what I understood" it repeats: a correction there shows here. */
   understoodId?: string;
+  /** What we assumed, when this line says the same: it is asked on the line, not once more below. */
+  assumptionId?: string;
+  /** Nobody has said this yet, and the Brief needs it: the line waits to be filled in. */
+  missing?: boolean;
   /** A short mark after the value ("First version", "Later"). */
   tag?: string;
   editable: boolean;
@@ -597,6 +601,8 @@ export type StudioEventBody =
   // the Brief
   | { type: "brief.ready"; brief: BriefDoc }
   | { type: "brief.changed"; brief: BriefDoc; summary: string }
+  /** A version between two others: that there was one, without its text. */
+  | { type: "brief.version"; version: number; hash: string; summary: string }
   | { type: "assumption.decided"; id: string; decision: "keep" | "change"; value?: string }
   // approvals
   | { type: "approved"; approval: Approval }
