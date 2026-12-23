@@ -384,3 +384,12 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] Offline checks on the combined tree: Compass 3,523 passed after its merge, Research 2,267 passed after its merge; full offline suite on the final merge: 13,093 passed, 1 failed, 8 skipped, 47 xfailed (the one failure was a stale check for `apps/web/app/.gitkeep`, fixed in ad30fae; the web console tests then pass, 199 of 199); ruff, format, import layers (11 kept) and docs check pass
 - [ ] Not run here: integration, end-to-end, pyright, the website's own tests (its files are identical to `feat/web-app`), anything live
 - [ ] Merge `feat/combined-work` into `main`: the owner's yes
+
+## Website version 5: from the idea to the code (owner request 2026-12-23, plan approved; branch `feat/web-studio`; safe-point tag `pre/web-studio-20261223-1304`; decisions D-250 to D-255; brief `docs/frontend/WEBSITE-V5.md`)
+
+- [x] Phase 0, safety: tag and branch, Node 24 kept in `data/tools/`, all research saved in `docs/frontend/research-2026-12-23/` (tag `web-studio/safety-p0`)
+- [x] Phase 1, base: paper, motion values, resting meadow and gust, step addresses, event log and replay, the project's frame with the phone that stays (tag `web-studio/base-p1`, 51 browser tests)
+- [ ] Phase 2, the five steps: questions and conversation, Brief and research, the plan's map, the build with the code view (`23c2eb2`); real recordings for three examples
+- [ ] Phase 3, around it: homepage below the first screen and example pages, projects, settings and every situation, the connection to Compass, Spec and Research
+- [ ] Phase 4, review by three reviewers (design; keyboard, screen reader and phone; speed), then fixes
+- [ ] Phase 5, finish: all tests, pictures of every screen, documents, report
