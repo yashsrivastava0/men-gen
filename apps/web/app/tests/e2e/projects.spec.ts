@@ -139,6 +139,11 @@ test("a project is renamed in its place, by menu and by F2", async ({ page }) =>
   await expect(link).toBeFocused();
   await page.reload();
   await expect(card(page, "Harbour deliveries")).toBeVisible();
+  // inside the project it is called the same, in the bar and in the tab
+  await page.getByRole("link", { name: "Harbour deliveries" }).click();
+  await expect(page.locator("[data-studio]")).toBeVisible();
+  await expect(page.getByRole("banner").getByRole("heading", { level: 1 })).toHaveText("Harbour deliveries");
+  await expect(page).toHaveTitle(/Harbour deliveries · Plan · Mobigen$/);
 });
 
 test("a deleted project leaves its place with a way back", async ({ page }) => {
