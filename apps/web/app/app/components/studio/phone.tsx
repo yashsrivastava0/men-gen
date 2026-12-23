@@ -257,7 +257,11 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
     const area = box.current;
     if (!node || !area) return;
     if (!el) {
-      if (!there.current) return;
+      if (!there.current) {
+        // never shown yet: its opacity has not changed, so the rule below has not hidden it either
+        if (!opened.current) node.style.visibility = "hidden";
+        return;
+      }
       there.current = false;
       const { into } = store.getState();
       if (into && !still) {

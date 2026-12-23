@@ -55,7 +55,7 @@ async function act(page, script) {
   }
 }
 
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? "msedge" });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome") });
 let problems = 0;
 for (const size of sizes) {
   const [width, height] = size.split("x").map(Number);

@@ -103,6 +103,7 @@ test("the answers are on the page while the Brief is written, and in the documen
   await openAt(page, "yoga-studio", "questions");
   const question = page.getByRole("region", { name: "Question", exact: true });
   await question.getByRole("button", { name: "Decide the rest for me" }).click();
+  await question.getByRole("button", { name: "Yes, decide the rest" }).click();
   await expect(page).toHaveURL(/\/brief/);
   await expect(paper(page).getByText("and what we chose where you left it to us")).toBeVisible();
   await expect(paper(page).getByRole("definition").first()).toBeVisible();

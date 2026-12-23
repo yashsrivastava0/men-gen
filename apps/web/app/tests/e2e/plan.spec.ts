@@ -9,6 +9,9 @@ const view = (page: Page, name: string) =>
   page.getByRole("group", { name: "View" }).getByRole("button", { name, exact: true });
 const opened = (page: Page, name: string) => page.getByRole("region", { name: `The screen ${name}` });
 const title = (page: Page) => page.getByRole("main").getByRole("heading", { level: 1 });
+/** In the journey that is open; the folded ones have the same button, switched off (`inert`). */
+const walk = (page: Page) =>
+  page.locator("div:not([inert]) > div > button").filter({ hasText: "Walk through it" });
 /** Where the camera is: the map's one layer that moves. */
 const camera = (page: Page) => map(page).locator("[data-world]").getAttribute("style");
 
@@ -69,6 +72,8 @@ test.describe("the map", () => {
   test("works with the keyboard alone", async ({ page }) => {
     await openAt(page, "yoga-studio", "plan");
     const first = tile(page, "Weekly timetable");
+    await expect(first).toBeVisible();
+    const whole = await camera(page);
     await first.focus();
     await page.keyboard.press("ArrowRight");
     await expect(tile(page, "Class details")).toBeFocused();
@@ -79,11 +84,12 @@ test.describe("the map", () => {
 
     // plus comes nearer, 0 shows all of it again
     await map(page).focus();
-    const before = await camera(page);
-    await page.keyboard.press("+");
-    await expect.poll(() => camera(page)).not.toBe(before);
     await page.keyboard.press("0");
-    await expect.poll(() => camera(page)).toBe(before);
+    await expect.poll(() => camera(page)).toBe(whole);
+    await page.keyboard.press("+");
+    await expect.poll(() => camera(page)).not.toBe(whole);
+    await page.keyboard.press("0");
+    await expect.poll(() => camera(page)).toBe(whole);
   });
 
   test("the hand moves it, and the end of a drag opens nothing", async ({ page }) => {
@@ -190,7 +196,7 @@ test("a journey lies on the map with its numbers and is walked step by step", as
   await expect(map(page).locator('[data-lit="true"]').first()).toBeAttached();
   await expect(map(page).locator('[data-lit="false"]').first()).toBeAttached();
 
-  await page.getByRole("button", { name: "Walk through it" }).click();
+  await walk(page).click();
   await expect(page.getByRole("region", { name: "Book a class, step 1 of 4" })).toBeVisible();
   await page.getByRole("button", { name: "Next step", exact: true }).last().click();
   const second = page.getByRole("region", { name: "Book a class, step 2 of 4" });
@@ -264,7 +270,7 @@ test.describe("on a phone", () => {
   test("a journey is walked, and the finder leads to an area", async ({ page }) => {
     await openAt(page, "freight-fleet", "plan");
     await view(page, "Journeys").tap();
-    await page.getByRole("button", { name: "Walk through it" }).tap();
+    await walk(page).tap();
     await expect(page.getByRole("dialog")).toContainText("Step 1 of");
     await page.getByRole("dialog").getByRole("button", { name: "Next step" }).tap();
     await expect(page.getByRole("dialog")).toContainText("Step 2 of");

@@ -126,10 +126,13 @@ test("all questions of a group at once, with the same answers and one button", a
 
 test("what we understood can be put right, and the new name is used at once", async ({ page }) => {
   await openQuestions(page, "yoga-studio");
-  // folded over the question on a low screen
+  // on a low screen it folds over the question, a moment after the page is there
   const check = button(page, /I understood:.*Check/);
-  if (await check.isVisible()) await check.click();
-  await button(page, /Sunrise Yoga\s*, correct this/).click();
+  const correct = button(page, /Sunrise Yoga\s*, correct this/);
+  await expect(async () => {
+    if (await check.isVisible()) await check.click();
+    await correct.click({ timeout: 1000 });
+  }).toPass();
   const name = conversation(page).getByRole("textbox", { name: "Working name" });
   await expect(name).toBeFocused();
   await name.fill("Morning Yoga");
