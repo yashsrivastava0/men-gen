@@ -315,8 +315,12 @@ export interface ResearchChange {
   decision?: "add" | "leave";
 }
 
+/** Something apps like this one have and the Brief does not name: to read, because no agent takes a yes or no. */
+export type ResearchIdea = Pick<ResearchChange, "id" | "kind" | "text" | "factIds" | "seen">;
+
 export interface ResearchResult {
   changes: ResearchChange[];
+  ideas?: ResearchIdea[];
   /** Where the web and the Brief disagree; the Brief wins. */
   conflicts: { id: string; text: string }[];
   /** Topics with no answer, said plainly. */
@@ -712,6 +716,8 @@ export interface DocVersion {
   hash: string;
   at: number;
   summary: string;
+  /** What this version of the Brief said, so that what changed is known line by line, also after a refresh. */
+  brief?: BriefDoc;
 }
 
 export interface ResearchState {

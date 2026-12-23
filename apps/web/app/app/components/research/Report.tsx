@@ -6,7 +6,7 @@ import { useDesk, usePage } from "~/components/studio/desk";
 import { Button } from "~/components/ui/Button";
 import type { ResearchResult, ResearchState, Topic } from "~/session/types";
 import { count, lengthText } from "~/session/wording";
-import { changesBehind, type NumberedChange, reportOf, type TopicFindings } from "./board";
+import { behindSome, changesBehind, type NumberedChange, reportOf, type TopicFindings } from "./board";
 import { Finding } from "./Finding";
 import { TopicMark } from "./TopicMark";
 
@@ -25,6 +25,7 @@ export function ReportPage({
   const page = useRef<HTMLDivElement>(null);
   const report = useMemo(() => reportOf(research), [research]);
   const numbers = useMemo(() => changesBehind(result.changes), [result.changes]);
+  const named = useMemo(() => behindSome(result), [result]);
   // the board becomes a page: it is read from its beginning
   useLayoutEffect(() => {
     if (places.current.size > 0) scroller.current?.scrollTo({ top: 0 });
@@ -43,7 +44,7 @@ export function ReportPage({
   return (
     <div ref={page}>
       {report.read.map((t) => (
-        <TopicPart key={t.topic.id} part={t} numbers={numbers} readAt={research.startedAt} />
+        <TopicPart key={t.topic.id} part={t} numbers={numbers} named={named} readAt={research.startedAt} />
       ))}
       {report.also.length > 0 && (
         <End id="also" title="Also answered">
@@ -107,14 +108,16 @@ const FIRST = 6;
 function TopicPart({
   part: { topic, facts },
   numbers,
+  named,
   readAt,
 }: {
   part: TopicFindings;
   numbers: ReadonlyMap<string, NumberedChange[]>;
+  named: ReadonlySet<string>;
   readAt: number;
 }) {
   const [all, setAll] = useState(false);
-  const first = Math.max(FIRST, facts.filter((f) => numbers.has(f.id)).length);
+  const first = Math.max(FIRST, facts.filter((f) => named.has(f.id)).length);
   // one more line is shorter than a button that hides it
   const shown = all || facts.length <= first + 1 ? facts : facts.slice(0, first);
   return (

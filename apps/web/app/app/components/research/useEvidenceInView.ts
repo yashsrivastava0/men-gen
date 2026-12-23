@@ -16,7 +16,7 @@ const TOP = 104;
  */
 export function useEvidenceInView(
   scroller: RefObject<HTMLElement | null>,
-  changes: readonly ResearchChange[] | undefined,
+  changes: readonly Pick<ResearchChange, "id" | "factIds">[] | undefined,
 ): void {
   const change = useEvidence((s) => s.change);
   const asked = useEvidence((s) => s.toFacts);

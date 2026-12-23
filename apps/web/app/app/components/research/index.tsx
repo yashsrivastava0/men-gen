@@ -8,7 +8,7 @@ import { Scroll } from "~/components/ui/Scroll";
 import { useStill } from "~/lib/media";
 import { useSend, useStudio } from "~/session/session";
 import { count } from "~/session/wording";
-import { leadOf } from "./board";
+import { leadOf, listedIn } from "./board";
 import { Cells } from "./Cells";
 import { Changes } from "./Changes";
 import { useEvidence } from "./evidence";
@@ -54,6 +54,7 @@ function ChangesAbove({ children }: { children: ReactNode }) {
   const { readOnly } = usePage();
   const [open, setOpen] = useState(false);
   const total = useStudio((s) => s.research?.result?.changes.length ?? 0);
+  const ideas = useStudio((s) => s.research?.result?.ideas?.length ?? 0);
   const left = useStudio((s) =>
     s.plan ? 0 : (s.research?.result?.changes.filter((c) => !c.decision).length ?? 0),
   );
@@ -67,9 +68,18 @@ function ChangesAbove({ children }: { children: ReactNode }) {
     if (toChange) setOpen(true);
   }, [toChange]);
   const title =
-    left > 0 && !readOnly ? `${count(left, "choice")} for you` : `${count(total, "change")} from research`;
+    left > 0 && !readOnly
+      ? `${count(left, "choice")} for you`
+      : total > 0
+        ? `${count(total, "change")} from research`
+        : "What apps like yours also have";
   return (
-    <NarrowDock title={total === 0 ? null : title} list={<Changes bare />} open={open} onOpen={setOpen}>
+    <NarrowDock
+      title={total + ideas === 0 ? null : title}
+      list={<Changes bare />}
+      open={open}
+      onOpen={setOpen}
+    >
       {children}
     </NarrowDock>
   );
@@ -84,7 +94,7 @@ export function Main() {
   const still = useStill();
   // someone reading a topic when the research ends keeps it until they close it
   const [reading, setReading] = useState<string | null>(null);
-  useEvidenceInView(scroller, report?.result?.changes);
+  useEvidenceInView(scroller, report?.result ? listedIn(report.result) : undefined);
   const go = useCallback(
     (topicId: string) => {
       // a topic without findings has no part of its own: what we did not find is told at the end

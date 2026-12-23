@@ -1,4 +1,12 @@
-import type { Evidence, Fact, ResearchChange, ResearchState, Topic, TopicState } from "~/session/types";
+import type {
+  Evidence,
+  Fact,
+  ResearchChange,
+  ResearchIdea,
+  ResearchState,
+  Topic,
+  TopicState,
+} from "~/session/types";
 import { count } from "~/session/wording";
 
 /**
@@ -42,14 +50,14 @@ export interface Report {
 }
 
 export function reportOf(r: Pick<ResearchState, "topics" | "facts" | "result" | "status">): Report {
-  const numbers = changesBehind(r.result?.changes ?? []);
+  const named = behindSome(r.result);
   const all = byTopic({ topics: r.topics, facts: r.facts.filter((f) => f.state === "checked") });
   const read = all
     .filter((t) => t.facts.length > 0)
     // what changes the app comes first, so it is never behind "Show more"
     .map((t) => ({
       ...t,
-      facts: [...t.facts.filter((f) => numbers.has(f.id)), ...t.facts.filter((f) => !numbers.has(f.id))],
+      facts: [...t.facts.filter((f) => named.has(f.id)), ...t.facts.filter((f) => !named.has(f.id))],
     }));
   const without = (state: TopicState) =>
     all.filter((t) => t.facts.length === 0 && t.topic.state === state).map((t) => t.topic);
@@ -95,6 +103,15 @@ export function changesBehind(changes: readonly ResearchChange[]): Map<string, N
   return of;
 }
 
+const NOTHING: readonly ResearchIdea[] = [];
+/** What stands on the left: things to decide, or else things to read. */
+export const listedIn = (result: ResearchState["result"]): readonly (ResearchChange | ResearchIdea)[] =>
+  result?.changes.length ? result.changes : (result?.ideas ?? NOTHING);
+
+/** The findings something on the left rests on: they are always on the page, so one can go there. */
+export const behindSome = (result: ResearchState["result"]): ReadonlySet<string> =>
+  new Set(listedIn(result).flatMap((c) => c.factIds));
+
 /** How full a topic's piece of the strip is, from 0 to 1. */
 export function answered(t: Topic): number {
   if (t.state === "covered") return 1;
@@ -118,6 +135,10 @@ export function siteName(site: string | undefined): string | null {
   const name = site?.trim().replace(/^www\./i, "") ?? "";
   return /^[\p{L}\p{N}-]+(\.[\p{L}\p{N}-]+)+$/u.test(name) ? name : null;
 }
+
+/** The sites behind something on the left, each once, three at most. */
+export const sitesOf = (facts: readonly Fact[]): string[] =>
+  [...new Set(facts.flatMap((f) => (siteName(f.site) ? [f.site ?? ""] : [])))].slice(0, 3);
 
 /** The same site always gets the same look, out of `looks`. */
 export function lookOf(name: string, looks: number): number {

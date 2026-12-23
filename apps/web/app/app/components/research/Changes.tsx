@@ -7,9 +7,10 @@ import { cn } from "~/lib/cn";
 import { useSend, useStudio } from "~/session/session";
 import type { Fact, ResearchChange } from "~/session/types";
 import { count } from "~/session/wording";
-import { outcomeOf, siteName } from "./board";
+import { outcomeOf, sitesOf } from "./board";
 import { useEvidence } from "./evidence";
 import { Disc } from "./Finding";
+import { Ideas } from "./Ideas";
 import { SiteMark } from "./Site";
 
 const OUTCOME = { add: "Added", leave: "Left out" } as const;
@@ -43,6 +44,7 @@ export function Changes({ bare }: { /** Its heading is already there. */ bare?: 
   }, [asked, setOpen]);
 
   if (!result) return null;
+  if (changes.length === 0 && result.ideas) return <Ideas ideas={result.ideas} bare={bare} />;
   if (changes.length === 0)
     return (
       <p className="t-body text-ink-soft">Nothing we found changes your app. The plan follows your Brief.</p>
@@ -191,7 +193,3 @@ function Change({
 /** The one we suggest is filled in; once decided, neither asks for attention any more. */
 const look = (c: ResearchChange, action: "add" | "leave") =>
   !c.decision && c.suggested === action ? "tone" : "paper";
-
-/** The sites behind a suggestion, each once, three at most. */
-const sitesOf = (facts: readonly Fact[]) =>
-  [...new Set(facts.flatMap((f) => (siteName(f.site) ? [f.site ?? ""] : [])))].slice(0, 3);
