@@ -52,12 +52,8 @@ def test_bg_01_shared_account_notification_and_help_screens_are_specified_once()
 
 
 @case("spc-bg-01")
-@pytest.mark.xfail(
-    strict=True,
-    reason="GAP-BG-1: a shared system screen belongs to ONE app (Screen.app_id is a single id), so the app map counts "
-    "it for that app only; doc 19 says it is counted once per app that includes it, which the model cannot express",
-)
 def test_bg_01_a_shared_screen_is_counted_once_per_app_that_includes_it():
+    # GAP-BG-1 closed (SPC-07): a shared screen lists every app that uses it (Screen.app_ids)
     from mde_spec_agent.derive import derive_graph
 
     d = derive_graph(load_input("thorough"))

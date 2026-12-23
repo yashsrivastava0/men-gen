@@ -25,6 +25,17 @@ import yaml
 
 from .canon import normalise_text
 from .config import SpecConfig, default_config
+from .contract_rules import (
+    callback_moves,
+    callback_prefix,
+    field_writer,
+    fill_writers,
+    signature_rule,
+    standard_by_route,
+    standard_for,
+    std_fields,
+    upload_route,
+)
 from .graph import Entity, FieldDef, Integration, Operation, SpecGraph
 from .validators.base import Finding
 
@@ -202,7 +213,8 @@ def _roles_for(ent: Entity, verb: str) -> list[str]:
 # ---------------------------------------------------------------- schemas
 
 
-def _field_schema(f: FieldDef, ent: Entity) -> dict[str, Any]:
+def _field_schema(f: FieldDef, ent: Entity, *, writers: bool = False) -> dict[str, Any]:
+    """JSON Schema of one field. ``writers``: mark server-written fields readOnly (entity schemas only)."""
     t = f.type
     s: dict[str, Any]
     if t == "number":
@@ -228,7 +240,15 @@ def _field_schema(f: FieldDef, ent: Entity) -> dict[str, Any]:
     elif t == "email":
         s = {"type": "string", "format": "email"}
     elif t == "file":
-        s = {"type": "string", "description": "file reference id; bytes go through the media route"}
+        up = upload_route()
+        s = {
+            "type": "string",
+            "description": f"id of a file sent first with the upload operation ({up})"
+            if up
+            else "file reference id",
+        }
+        if up:
+            s["x-upload"] = up
     elif t == "location":
         s = {
             "type": "object",
@@ -261,6 +281,9 @@ def _field_schema(f: FieldDef, ent: Entity) -> dict[str, Any]:
     if f.derived:
         s["readOnly"] = True
         s["x-derived"] = f.derived
+    elif writers and field_writer(f, ent) == "server":
+        s["readOnly"] = True
+        s["x-writer"] = "server"
     return s
 
 
@@ -269,7 +292,7 @@ def entity_schema(ent: Entity, *, fixtures: list[dict[str, Any]] | None = None) 
     props: dict[str, Any] = {}
     required: list[str] = []
     for f in sorted(ent.fields, key=lambda x: x.key):
-        sch = _field_schema(f, ent)
+        sch = _field_schema(f, ent, writers=True)
         if f.key == "id" or f.type == "id":
             sch = {"type": "string", "readOnly": True, "description": "stable opaque id"}
         props[f.key] = sch
@@ -281,7 +304,9 @@ def entity_schema(ent: Entity, *, fixtures: list[dict[str, Any]] | None = None) 
         props["status"] = {
             "type": "string",
             "enum": list(ent.lifecycle.states),
+            "readOnly": True,
             "x-derived-from": "lifecycle",
+            "x-writer": "server",
         }
     props.setdefault("created_at", {"type": "string", "format": "date-time", "readOnly": True})
     props.setdefault("updated_at", {"type": "string", "format": "date-time", "readOnly": True})
@@ -330,7 +355,7 @@ def entity_schema(ent: Entity, *, fixtures: list[dict[str, Any]] | None = None) 
 
 
 def patch_schema(ent: Entity, base: dict[str, Any]) -> dict[str, Any]:
-    """The update body: writable properties only, all optional, at least one present."""
+    """The update body: the fields the client writes, all optional, at least one present."""
     props = {k: v for k, v in base["properties"].items() if not v.get("readOnly")}
     return {
         "title": f"{ent.name} changes",
@@ -340,6 +365,22 @@ def patch_schema(ent: Entity, base: dict[str, Any]) -> dict[str, Any]:
         "properties": props,
         "x-entity": ent.id,
     }
+
+
+def create_schema(ent: Entity, base: dict[str, Any]) -> dict[str, Any]:
+    """The create body: the fields the client writes; the server sets id, status, totals, times and owner."""
+    props = {k: v for k, v in base["properties"].items() if not v.get("readOnly")}
+    out: dict[str, Any] = {
+        "title": f"New {ent.name}",
+        "type": "object",
+        "additionalProperties": False,
+        "properties": props,
+        "x-entity": ent.id,
+    }
+    req = [k for k in base.get("required", []) if k in props]
+    if req:
+        out["required"] = req
+    return out
 
 
 def _editable(ent: Entity) -> bool:
@@ -378,6 +419,9 @@ class _Op:
     app_tags: list[str]
     request: list[FieldDef]
     response: list[FieldDef]
+    std: str | None = None  # key of a standard operation (data/contract/standard-operations.yaml)
+    public: bool = False  # no user login (security: [])
+    multipart: bool = False  # the body is a file upload
 
 
 def _verb_of(op: Operation) -> str:
@@ -390,6 +434,59 @@ def _verb_of(op: Operation) -> str:
     if op.method == "DELETE":
         return "delete"
     return "create"
+
+
+def crud_verb(op: Operation) -> str:
+    """list get create update delete for a CRUD operation of an entity, else custom."""
+    return _verb_of(op)
+
+
+def crud_fields(ent: Entity, verb: str) -> tuple[list[FieldDef], list[FieldDef]]:
+    """(request, response) fields of a CRUD operation, from the entity AS IT IS NOW (SPC-02).
+
+    Create and update take only the fields the client writes (SPC-03: never the id, a lifecycle status, a derived
+    total, a server time or the owner); every read answers with the whole record, server fields included."""
+    fields = [f for f in ent.fields if f.key != "id"]
+    request = (
+        [f.model_copy() for f in fields if f.derived is None and field_writer(f, ent) == "client"]
+        if verb in ("create", "update")
+        else []
+    )
+    response = (
+        [FieldDef(key="id", type="id"), *(f.model_copy() for f in fields)]
+        if verb in ("list", "get", "create", "update")
+        else []
+    )
+    return request, response
+
+
+@dataclass
+class ContractSync:
+    writers_filled: int = 0
+    bodies_rebuilt: list[str] = field(default_factory=list)  # operation ids whose bodies changed
+
+
+def sync_contract(graph: SpecGraph) -> ContractSync:
+    """Make the graph's CRUD bodies follow the final entities (SPC-02, SPC-03). Idempotent, deterministic.
+
+    Fills each field's ``writer`` from the rules, then rewrites the request and response of every CRUD operation from
+    its entity. Run after any step that may change entities (the seed, the Product join, assembly)."""
+    out = ContractSync(writers_filled=fill_writers(graph))
+    for oid in sorted(graph.operations):
+        op = graph.operations[oid]
+        ent = graph.entities.get(op.entity or "")
+        verb = _verb_of(op)
+        if op.kind != "crud" or ent is None or verb == "custom":
+            continue
+        req, res = crud_fields(ent, verb)
+        if _keys(req) != _keys(op.request) or _keys(res) != _keys(op.response):
+            out.bodies_rebuilt.append(oid)
+        op.request, op.response = req, res
+    return out
+
+
+def _keys(fields: list[FieldDef]) -> list[str]:
+    return [f.key for f in fields]
 
 
 def _entity_phase(ent: Entity | None) -> str:
@@ -435,6 +532,7 @@ def collect_operations(graph: SpecGraph) -> tuple[list[_Op], list[Finding]]:
         seen[key] = o.id
         if o.entity:
             covered.setdefault(o.entity, set()).add(verb)
+        std = standard_by_route(o.method, path) if not o.entity else None
         ops.append(
             _Op(
                 o.id,
@@ -452,6 +550,9 @@ def collect_operations(graph: SpecGraph) -> tuple[list[_Op], list[Finding]]:
                 sorted(o.app_tags),
                 list(o.request),
                 list(o.response),
+                std=std.key if std else None,
+                public=bool(std and std.public),
+                multipart=bool(std and std.multipart),
             )
         )
     for eid in sorted(graph.entities):
@@ -494,6 +595,34 @@ def collect_operations(graph: SpecGraph) -> tuple[list[_Op], list[Finding]]:
                     [],
                 )
             )
+    # the standard operations (sign-in, session, current user, device, upload) the graph does not hold yet (SPC-06)
+    everyone = sorted(graph.roles)
+    for so in standard_for(graph):
+        if (so.method, so.path) in seen or not everyone:
+            continue
+        seen[(so.method, so.path)] = f"std_{so.key}"
+        ops.append(
+            _Op(
+                f"std_{so.key}",
+                "custom",
+                so.method,
+                so.path,
+                so.name,
+                None,
+                everyone,
+                "now",
+                True,
+                so.idempotent,
+                False,
+                [(e.code, e.recovery) for e in so.errors],
+                [],
+                std_fields(so, "request"),
+                std_fields(so, "response"),
+                std=so.key,
+                public=so.public,
+                multipart=so.multipart,
+            )
+        )
     ops.sort(key=lambda x: (x.path, x.method))
     return ops, findings
 
@@ -722,7 +851,7 @@ def _error_responses(op: _Op, ent: Entity | None, refs: _Refs) -> tuple[dict[str
         recovery[code] = rec or "stay"
     responses: dict[str, Any] = {}
     std: dict[int, str] = {401: "Unauthenticated", 429: "RateLimited"}
-    if op.roles or op.derived:
+    if (op.roles or op.derived) and not op.public:
         std[403] = "Forbidden"
     if _path_params(op.path):
         std[404] = "NotFound"
@@ -744,12 +873,28 @@ def _error_responses(op: _Op, ent: Entity | None, refs: _Refs) -> tuple[dict[str
     return responses, sorted(set(client_only))
 
 
+def _multipart_schema(fields: list[FieldDef]) -> dict[str, Any]:
+    props: dict[str, Any] = {}
+    for f in sorted(fields, key=lambda x: x.key):
+        if f.type == "file":
+            props[f.key] = {"type": "string", "contentMediaType": "application/octet-stream"}
+        else:
+            props[f.key] = _field_schema(f, Entity(id="ENT-0", name="inline"))
+        if f.constraint:
+            props[f.key]["description"] = f.constraint
+    out: dict[str, Any] = {"type": "object", "properties": props}
+    req = sorted(f.key for f in fields if f.required)
+    if req:
+        out["required"] = req
+    return out
+
+
 def _operation_object(
     op: _Op,
     graph: SpecGraph,
     refs: _Refs,
     app_for_roles: dict[str, set[str]],
-    patch_stems: set[str],
+    schema_stems: set[str],
 ) -> dict[str, Any]:
     ent = graph.entities.get(op.entity or "")
     tags = list(op.app_tags)
@@ -758,36 +903,52 @@ def _operation_object(
             graph.apps
         )
     errors, client = _error_responses(op, ent, refs)
+    crud = op.verb != "custom" and ent is not None
     body: dict[str, Any] = {}
     if op.method in ("POST", "PATCH", "PUT"):
         sch: dict[str, Any] | None = None
-        if op.request:
+        media = "application/json"
+        if crud and op.verb == "create" and f"{ent.id}.create" in schema_stems:  # type: ignore[union-attr]
+            sch = refs.schema(f"{ent.id}.create")  # type: ignore[union-attr]
+        elif crud and op.verb == "update" and f"{ent.id}.patch" in schema_stems:  # type: ignore[union-attr]
+            sch = refs.schema(f"{ent.id}.patch")  # type: ignore[union-attr]
+        elif op.multipart:
+            media = "multipart/form-data"
+            sch = _multipart_schema(op.request)
+        elif op.request:
             sch = _fields_schema(op.request, ent)
-        elif op.verb == "create" and ent is not None:
-            sch = refs.schema(ent.id)
-        elif op.verb == "update" and ent is not None and f"{ent.id}.patch" in patch_stems:
-            sch = refs.schema(f"{ent.id}.patch")
         if sch is not None:
-            body = {
-                "requestBody": {"required": True, "content": {"application/json": {"schema": sch}}}
-            }
+            body = {"requestBody": {"required": True, "content": {media: {"schema": sch}}}}
     ok_code = {"create": "201", "delete": "204"}.get(op.verb, "200")
+    if not op.response and not crud and op.verb == "custom" and op.std:
+        ok_code = "204"  # a standard operation that answers with nothing
     ok: dict[str, Any] = {"description": "Success"}
     if ok_code != "204":
-        rsch: dict[str, Any] | None
-        if op.verb == "list" and ent is not None and not op.response:
+        rsch: dict[str, Any]
+        if op.verb == "list" or op.paged:
+            # a list answers with one page, whatever the operation's kind (SPC-01)
+            if crud or (ent is not None and not op.response):
+                item: dict[str, Any] = refs.schema(ent.id)  # type: ignore[union-attr]
+            elif op.response:
+                item = _fields_schema(op.response, ent)
+            else:
+                item = {"type": "object"}
             rsch = {
                 "type": "object",
-                "required": ["items"],
+                "required": ["items", "next_cursor"],
+                "additionalProperties": False,
                 "properties": {
-                    "items": {"type": "array", "items": refs.schema(ent.id)},
-                    "next_cursor": {"type": ["string", "null"]},
+                    "items": {"type": "array", "items": item},
+                    "next_cursor": {
+                        "type": ["string", "null"],
+                        "description": "null on the last page",
+                    },
                 },
             }
+        elif crud:
+            rsch = refs.schema(ent.id)  # type: ignore[union-attr]  # the record as it is now (SPC-02)
         elif op.response:
             rsch = _fields_schema(op.response, ent)
-        elif op.verb in ("get", "create", "update") and ent is not None:
-            rsch = refs.schema(ent.id)
         else:
             rsch = {"type": "object"}
         ok["content"] = {"application/json": {"schema": rsch}}
@@ -800,12 +961,16 @@ def _operation_object(
         "tags": tags,
         "parameters": _params_for(op, ent, refs),
         "responses": responses,
-        "security": [{"bearerAuth": []}],
+        "security": [] if op.public else [{"bearerAuth": []}],
         "x-roles": op.roles,
         "x-phase": op.phase,
         "x-derived": op.derived,
         **body,
     }
+    if op.public:
+        out["x-public"] = True  # no user login: listed in auth-matrix public_operations
+    if op.std:
+        out["x-standard"] = op.std
     if not out["parameters"]:
         del out["parameters"]
     if op.entity:
@@ -821,26 +986,90 @@ def _operation_object(
     return out
 
 
-def _webhooks(graph: SpecGraph, refs: _Refs) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for iid in sorted(graph.integrations):
-        i = graph.integrations[iid]
-        if not (i.provider_side_flow or i.events) or i.status == "out":
-            continue
-        out[f"{iid}-callback"] = {
-            "post": {
-                "operationId": f"callback_{iid}",
-                "summary": f"{i.name}: provider callback",
-                "description": "Signed by the provider; the receiver dedupes on the event id.",
-                "requestBody": {
-                    "required": True,
-                    "content": {"application/json": {"schema": refs.comp("schemas", "Event")}},
-                },
-                "responses": {"200": {"description": "Accepted"}},
-                "x-integration": iid,
-                "x-phase": "later" if i.status == "later" else "now",
-            }
+def _callback_integrations(graph: SpecGraph) -> list[Integration]:
+    return [
+        graph.integrations[iid]
+        for iid in sorted(graph.integrations)
+        if graph.integrations[iid].status != "out"
+        and (graph.integrations[iid].provider_side_flow or graph.integrations[iid].events)
+    ]
+
+
+def callback_paths(graph: SpecGraph) -> dict[str, str]:
+    """Integration id -> the path the provider calls (one path per integration, the same in every file)."""
+    out: dict[str, str] = {}
+    taken: set[str] = set()
+    for i in _callback_integrations(graph):
+        path = f"{callback_prefix()}/{_slug(i.need_key or i.id)}"
+        if path in taken:
+            path = f"{path}-{_slug(i.id)}"
+        taken.add(path)
+        out[i.id] = path
+    return out
+
+
+def _moves(graph: SpecGraph, i: Integration) -> list[dict[str, str]]:
+    """The status moves the integration's events cause (event -> entity transition), for x-transitions and events."""
+    ops_by_on = set(graph.operations)
+    rows = []
+    for ev, eid, t in callback_moves(graph, i):
+        row = {
+            "event": _event_type(i, ev),
+            "entity": eid,
+            "from": t.from_state,
+            "to": t.to_state,
         }
+        if t.on and t.on in ops_by_on:
+            row["same_as"] = t.on  # the transition operation that makes the same move by hand
+        rows.append(row)
+    return rows
+
+
+def _callbacks(graph: SpecGraph, refs: _Refs) -> dict[str, Any]:
+    """Provider callbacks as real paths (SPC-12): no user login, a signature required, linked to the status moves."""
+    out: dict[str, Any] = {}
+    paths = callback_paths(graph)
+    sig = signature_rule()
+    for i in _callback_integrations(graph):
+        moves = _moves(graph, i)
+        op: dict[str, Any] = {
+            "operationId": f"callback_{i.id}",
+            "summary": f"{i.name}: provider callback",
+            "description": (
+                "Called by the provider, never by a signed-in user, so no user login applies. "
+                "Check the signature first (x-signature) and apply nothing when it fails; "
+                "dedupe on the event id; then make the status moves in x-transitions."
+            ),
+            "tags": sorted(graph.apps),
+            "security": [],
+            "requestBody": {
+                "required": True,
+                "content": {"application/json": {"schema": refs.comp("schemas", "Event")}},
+            },
+            "responses": {
+                "200": {"description": "Accepted, also when the event id was already applied"},
+                "401": {
+                    "description": "Signature missing, wrong or outside the replay window: nothing is applied",
+                    "content": {"application/json": {"schema": refs.comp("schemas", "Error")}},
+                },
+                "default": refs.comp("responses", "Default"),
+            },
+            "x-integration": i.id,
+            "x-phase": "later" if i.status == "later" else "now",
+            "x-roles": [],  # no role calls it: the provider does, and its signature is checked instead
+            "x-public": True,
+            "x-callback": True,
+            "x-signature": {
+                "required": sig["required"],
+                "replay_window_seconds": sig["replay_window_seconds"],
+                "on_failure": sig["on_failure"],
+                "rule": "info x-conventions callback_signature",
+            },
+            "x-events": [_event_type(i, ev) for ev in sorted(set(i.events))],
+        }
+        if moves:
+            op["x-transitions"] = moves
+        out[paths[i.id]] = {"post": op}
     return out
 
 
@@ -865,9 +1094,14 @@ def _info(graph: SpecGraph) -> dict[str, Any]:
             "errors": "one shape (spec.error.v1): code, message, request_id, retryable, details",
             "idempotency": "Idempotency-Key header on operations marked x-idempotent",
             "concurrency": "ETag out and If-Match in on editable entities (version field)",
-            "auth": "default deny: x-roles lists who may call; see auth-matrix.json",
+            "auth": "default deny: x-roles lists who may call; see auth-matrix.json; "
+            "public_operations need no user login (security: [])",
+            "writers": "readOnly fields (x-writer server) are set by the server and never sent by the app",
+            "files": "a file field holds the id the upload operation returns",
+            "callbacks": "provider callbacks are paths with no user login and a required signature (x-signature)",
             "phase": "x-phase later marks operations that exist only for later features",
             "fixtures": "contract/fixtures/<ENT>.json (hook; absent until fixtures are written)",
+            "callback_signature": signature_rule(),
         },
     }
 
@@ -880,6 +1114,7 @@ def build_document(
     schemas: dict[str, dict[str, Any]],
     patch_stems: set[str],
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]], dict[str, Any]]:
+    # `patch_stems` names every body schema file (ENT-x.patch, ENT-x.create) the operations may point at
     """(root, resource key -> {path: path item}, shared components file). Inline mode: root holds all paths."""
     refs = _Refs(split)
     app_for_roles: dict[str, set[str]] = {}
@@ -888,7 +1123,8 @@ def build_document(
             app_for_roles.setdefault(r, set()).add(aid)
     resources: dict[str, dict[str, Any]] = {}
     for op in ops:
-        item = resources.setdefault(op.entity or "general", {}).setdefault(op.path, {})
+        res_key = op.entity or ("standard" if op.std else "general")
+        item = resources.setdefault(res_key, {}).setdefault(op.path, {})
         item[op.method.lower()] = _operation_object(op, graph, refs, app_for_roles, patch_stems)
     codes = _error_codes(ops)
     shared: dict[str, Any] = {}
@@ -906,11 +1142,9 @@ def build_document(
         "security": [{"bearerAuth": []}],
         "components": comps,
     }
-    hooks = _webhooks(graph, refs)
-    if hooks and not split:
-        doc["webhooks"] = hooks
-    elif hooks:
-        resources["webhooks"] = hooks  # its own file; the root points at each callback
+    hooks = _callbacks(graph, refs)
+    if hooks:
+        resources["callbacks"] = hooks  # real paths the provider calls (SPC-12)
     if split:
         doc["paths"] = {}
     else:
@@ -932,11 +1166,15 @@ def build_auth_matrix(graph: SpecGraph, ops: list[_Op]) -> dict[str, Any]:
     for op in sorted(ops, key=lambda x: x.id):
         sets.setdefault(tuple(op.roles), "")
     names = {k: f"RS-{i:02d}" for i, k in enumerate(sorted(sets), start=1)}
+    callbacks = sorted(f"callback_{iid}" for iid in callback_paths(graph))
     return {
         "schema": "spec.auth-matrix.v1",
         "default": "deny",
-        "note": "an operation, role or entity action not listed here is denied; role_sets lists who may call",
-        "public_operations": [],
+        # kept short: this file sits near its 4,000-token cap on large apps (SCL-03); a callback is public by its
+        # `callback_` id prefix, so it needs no list of its own
+        "note": "an operation, role or entity action not listed here is denied; role_sets lists who may call; "
+        "public_operations need no login (callback_*: the provider's signature)",
+        "public_operations": sorted({op.id for op in ops if op.public} | set(callbacks)),
         "roles": {
             rid: {"name": r.name, "apps": sorted(r.app_ids)}
             for rid, r in sorted(graph.roles.items())
@@ -968,6 +1206,8 @@ def _event_type(i: Integration, name: str) -> str:
 def build_events(graph: SpecGraph) -> dict[str, Any]:
     events: list[dict[str, Any]] = []
     callbacks: list[dict[str, Any]] = []
+    paths = callback_paths(graph)
+    sig = signature_rule()
     for iid in sorted(graph.integrations):
         i = graph.integrations[iid]
         if i.status == "out":
@@ -983,20 +1223,22 @@ def build_events(graph: SpecGraph) -> dict[str, Any]:
                     "at_least_once": True,
                 }
             )
-        if i.provider_side_flow:
-            callbacks.append(
-                {
-                    "integration": iid,
-                    "name": i.name,
-                    "method": "POST",
-                    "path": f"/callbacks/{_slug(i.need_key or iid)}",
-                    "signed": True,
-                    "dedupe_on": "event id",
-                    "interruption": i.interruption,
-                    "pending_timeout": i.pending_timeout,
-                    "mode": i.mode,
-                }
-            )
+        if iid in paths:
+            row: dict[str, Any] = {
+                "integration": iid,
+                "name": i.name,
+                "method": "POST",
+                "path": paths[iid],
+                "signed": True,  # no user login; the rule is callback_signature below
+                "dedupe_on": "event id",
+                "interruption": i.interruption,
+                "pending_timeout": i.pending_timeout,
+                "mode": i.mode,
+            }
+            moves = _moves(graph, i)
+            if moves:
+                row["moves"] = moves
+            callbacks.append(row)
     for eid in sorted(graph.entities):
         e = graph.entities[eid]
         if e.lifecycle.transitions and e.status != "out":
@@ -1011,7 +1253,7 @@ def build_events(graph: SpecGraph) -> dict[str, Any]:
                     "states": list(e.lifecycle.states),
                 }
             )
-    return {
+    out: dict[str, Any] = {
         "schema": "spec.events.v1",
         "envelope": {
             "required": ["id", "type", "occurred_at", "data"],
@@ -1021,6 +1263,9 @@ def build_events(graph: SpecGraph) -> dict[str, Any]:
         "events": sorted(events, key=lambda x: (x["kind"], x["type"], x["source"])),
         "callbacks": callbacks,
     }
+    if callbacks:
+        out["callback_signature"] = sig  # one provider-neutral rule for every callback (SPC-12)
+    return out
 
 
 # ---------------------------------------------------------------- validation and the public builder
@@ -1071,6 +1316,9 @@ def build_contract(
         if any(o.verb == "update" and o.entity == eid for o in ops) and _editable(ent):
             schemas[f"{eid}.patch"] = patch_schema(ent, base)
             patch_stems.add(f"{eid}.patch")
+        if any(o.verb == "create" and o.entity == eid for o in ops):
+            schemas[f"{eid}.create"] = create_schema(ent, base)
+            patch_stems.add(f"{eid}.create")
     # an update operation of an entity that is not editable still needs a body schema
     for o in ops:
         if (
@@ -1112,8 +1360,7 @@ def build_contract(
                 fname = f"resources/{_slug(key)}{'' if len(chunks) == 1 else f'-{n}'}.yaml"
                 files[f"contract/{fname}"] = dump_yaml(chunk)
                 for p in sorted(chunk):
-                    target = root.setdefault("webhooks", {}) if key == "webhooks" else paths
-                    target[p] = {"$ref": f"{fname}#/{_pointer(p)}"}
+                    paths[p] = {"$ref": f"{fname}#/{_pointer(p)}"}
         root["paths"] = paths
         root_text = dump_yaml(root)
         if _tokens(root_text, factor) > cap:

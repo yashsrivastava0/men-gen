@@ -29,13 +29,17 @@ def capped(n: int):
 # ---------------------------------------------------------------- the real exports
 
 
-def test_quick_nothing_deferred_and_the_extended_screens_are_pulled_in(export) -> None:
+def test_quick_only_the_persons_deferrals_wait_and_the_extended_screens_are_pulled_in(
+    export,
+) -> None:
     _inv, pl = plan_of(export("quick"))
-    assert pl.later_by_reason() == {} and not pl.consent_required
+    # "Reminders and the attendance list can come in the second version" (FCT-033): their own deferral, nothing else
+    assert pl.later_by_reason() == {"user": ["FTR-004", "FTR-006"]} and not pl.consent_required
     # sign-in, verify and language settings were `extended` in Compass; the release has them (system set, claimed by Compass)
     for sid in ("SCR-001", "SCR-002", "SCR-013"):
         assert sid in pl.release_screens
-    assert pl.core_report.compass_core == 10 and pl.core_report.core_in_release == 10
+    assert pl.core_report.compass_core == 10 and pl.core_report.core_in_release == 8
+    assert all(pl.deferred_screens[s] == "user" for s in pl.core_report.core_not_in_release)
     assert pl.per_app["APP-001"].release == len(pl.release_screens) <= pl.cap
 
 
@@ -55,18 +59,22 @@ def test_standard_live_tracking_is_a_user_deferral_with_an_outline_and_no_screen
 
 def test_thorough_dispatch_lands_in_phase_one(export) -> None:
     si = export("thorough")
-    _inv, pl = plan_of(si)
+    inv, pl = plan_of(si)
     mod = next(m for m in pl.modules if m.name == "Dispatch")
-    assert (mod.core, mod.extended) == (0, 19)  # Compass: nothing core
+    # "Dispatch and driver trips must be ready on day one" (FCT-122): Compass's own rule now marks them core
+    assert (mod.core, mod.extended) == (9, 10)
     assert mod.in_release > 0, (
         "a freight app whose first release has no dispatch cannot dispatch a truck"
     )
-    assert pl.features["FTR-002"].status == "in" and pl.features["FTR-002"].pulled_in
-    rules = {x.rule for x in pl.core_report.extended_pulled_in}
-    assert "role_journey" in rules
-    assert any(x.compass_id == "SCR-081" for x in pl.core_report.extended_pulled_in)
-    # G1.5 is a hard gate for deep: the move is a consent
-    assert any(c.kind == "pull_in" and "FTR-002" in c.feature_ids for c in pl.needs_consent)
+    assert pl.features["FTR-002"].status == "in" and pl.features["FTR-002"].user_evidenced_must
+    names = {inv.proposal(i).name for i in pl.release_screens}
+    assert {
+        "Dispatch Board",
+        "Assign Truck Driver",
+    } <= names  # the real dispatch screens, not only placeholders
+    # the dispatcher's core journey still runs end to end, through the placeholders it names
+    assert pl.journeys["ROL-002"] in ("FLW-006", "FLW-007")
+    assert any(x.rule == "role_journey" and x.compass_id == "SCR-081" for x in pl.pulled_in)
     # every app stays far below the cap; the backlog has first-release features with outlines
     assert all(c.release < pl.cap for c in pl.per_app.values())
     later = pl.later_by_reason()
@@ -79,7 +87,9 @@ def test_core_report_accounts_for_every_core_screen(export) -> None:
         _inv, pl = plan_of(export(key))
         r = pl.core_report
         assert r.core_in_release + len(r.core_not_in_release) == r.compass_core
-        assert not r.core_not_in_release  # no export defers a core screen
+        # a core screen waits only when the person deferred its features, or it is a template placeholder of a
+        # feature whose real screens are built (SPC-08); never for the first release or capacity
+        assert {pl.deferred_screens[s] for s in r.core_not_in_release} <= {"user", "template"}
 
 
 def test_a_user_evidenced_must_always_has_a_screen(export) -> None:

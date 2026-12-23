@@ -23,6 +23,14 @@ from mde_compass_intake.spec_input import Entity as InEntity
 from mde_spec_core import libraries, vocab
 from mde_spec_core.callkit.ladder import RCodeLog
 from mde_spec_core.canon import sha256_json
+from mde_spec_core.contract import crud_fields
+from mde_spec_core.contract_rules import (
+    field_writer,
+    fill_writers,
+    screen_calls,
+    standard_for,
+    standard_operation,
+)
 from mde_spec_core.graph import (
     AccessRow,
     Action,
@@ -56,16 +64,26 @@ from mde_spec_core.graph import (
 from mde_spec_core.graph import Feature as GFeature
 from mde_spec_core.ids import namespaced_copy_key
 from mde_spec_core.rcode import instantiate_behaviors, run_rcode
-from mde_spec_core.validators.structure import entry_screens
+from mde_spec_core.validators.structure import entry_screens, route_key
 
 from ._data import facts_data, inventory_data, seed_data
 from .inventory import Inventory, ScreenProposal, _entity_classes
+from .providers import choose as choose_providers
 from .release import ReleasePlan
 from .text import humanize, plural, slug
 
-_RULE_NUMBER = re.compile(
-    r"(\d+(?:[.,]\d+)?)\s?(%|percent|rs|inr|usd|€|\$|₹|days?|hours?|minutes?|km|kg)", re.IGNORECASE
-)
+
+def _rule_number() -> re.Pattern[str]:
+    """A number followed by one of the units of `seed.yaml` rule_units (longest first, a whole word) (SPC-16)."""
+    units = sorted({u.lower() for u in seed_data().rule_units}, key=lambda u: (-len(u), u))
+    alt = "|".join(re.escape(u) for u in units)
+    return re.compile(rf"(\d+(?:[.,]\d+)?)\s?({alt})(?![A-Za-z])", re.IGNORECASE)
+
+
+def _same_rule(statement: str) -> str:
+    return " ".join(statement.casefold().split()).strip(" .,;:!")
+
+
 _LEVELS = ("none", "view", "create", "edit", "manage")
 
 
@@ -396,6 +414,7 @@ def seed(
                 role_ids=sorted(r for r in kept_roles if a.id in role_apps.get(r, set())),
                 provenance=[Prov(kind="compass" if a.source_id else "assumed", ref=a.id)],
                 assumed=a.source_id is None or bool(a.note),
+                consent_id=f"consent:over_cap:{a.id}" if a.id in plan.consented_over_cap else None,
             ),
         )
 
@@ -464,6 +483,8 @@ def seed(
         if e.later:
             e.status = "later"
             e.later_reason = "first_release"
+    # who writes each field: client or server (SPC-03, data/contract/field-writers.yaml)
+    fill_writers(g)
 
     # ---------------------------------------------------------------- operations (CRUD from entities and the access matrix)
     ops_of: dict[str, dict[str, str]] = {}
@@ -509,7 +530,7 @@ def seed(
             )
         for verb, method, path, rset, kind, idem, paged in plan_ops:
             oid = reg.mint("OP")
-            writable = [f for f in e.fields if f.key != "id" and f.derived is None]
+            request, response = crud_fields(e, verb)  # the same rule the contract and the join use
             op = Operation(
                 id=oid,
                 name=f"{verb}_{key}",
@@ -517,10 +538,8 @@ def seed(
                 method=method,  # type: ignore[arg-type]
                 path=path,
                 kind="crud",
-                request=[f.model_copy() for f in writable] if verb in ("create", "update") else [],
-                response=[FieldDef(key="id", type="id")] + [f.model_copy() for f in writable]
-                if verb != "delete"
-                else [],
+                request=request,
+                response=response,
                 errors=[OpError(**x) for x in sd.operation_errors[kind]],
                 roles=sorted(rset & kept_roles),
                 idempotent=idem,
@@ -535,18 +554,40 @@ def seed(
             ops[verb] = oid
         ops_of[eid] = ops
 
+    # ---------------------------------------------------------------- standard operations (SPC-06)
+    # sign-in per method, session, current user, device token, account deletion and upload, from data
+    std_ops: dict[str, str] = {}
+    if kept_roles:
+        for so in standard_for(g):
+            oid = reg.mint("OP")
+            g.add(
+                "operations",
+                standard_operation(so, oid, sorted(kept_roles), sorted(a.id for a in inv.apps)),
+            )
+            std_ops[so.key] = oid
+
     # ---------------------------------------------------------------- rules
     modules_of_entity = {e.id: e.owner_module for e in g.entities.values()}
+    rule_number = _rule_number()
+    rule_of: dict[str, str] = {}  # the same statement twice is one rule with both sources (SPC-16)
     for fact in si.rules_and_numbers:
-        m = _RULE_NUMBER.search(fact.statement)
+        m = rule_number.search(fact.statement)
         evidenced = fact.trust.grade == "locked" and fact.has_quote
+        same = rule_of.get(_same_rule(fact.statement))
+        if same is not None:
+            g.rules[same].provenance.append(
+                Prov(kind="user" if evidenced else "compass", ref=fact.id)
+            )
+            continue
         ref_mod = next(
             (modules_of_entity.get(x) for x in fact.entities if modules_of_entity.get(x)), None
         )
+        rid = reg.mint("RUL")
+        rule_of[_same_rule(fact.statement)] = rid
         g.add(
             "rules",
             Rule(
-                id=reg.mint("RUL"),
+                id=rid,
                 subject=" ".join(fact.statement.split()[:6]).strip(".,") or fact.id,
                 statement=fact.statement,
                 value=m.group(1).replace(",", ".") if m else None,
@@ -608,12 +649,9 @@ def seed(
             for d in dossiers
             if need in {_norm_key(x) for x in (*d.integrations, *d.needs, d.capability)}
         ]
-        good = [
-            d
-            for d in matched
-            if d.item_ids and all(label.get(x) in ("official", "corroborated") for x in d.item_ids)
-        ]
-        cited = sorted({x for d in good for x in d.item_ids})
+        # judged per fact; the Brief's own and local providers first (RES-08)
+        choice = choose_providers(matched, research_view, si, need=need, key=_norm_key)
+        good, cited = list(choice.dossiers), list(choice.cited)
         for x in cited:
             claims[x] = label[x]
         g.add(
@@ -664,6 +702,7 @@ def seed(
         profile,
         langs[0],
         result_repairs,
+        std_ops,
     )
     for sid in release_ids:
         g.add("screens", builder.build(release[sid]))
@@ -788,9 +827,12 @@ class _ScreenBuilder:
         profile: str,
         lang: str,
         repairs: list[str],
+        std_ops: dict[str, str] | None = None,
     ) -> None:
         self.si, self.inv, self.plan, self.g = si, inv, plan, g
         self.ops_of, self.integ = ops_of, integ_by_need
+        self.std_ops = dict(std_ops or {})  # standard operation key -> graph operation id
+        self.route_paths: dict[str, set[str]] = {}  # app id -> route keys already used (SPC-20)
         self.kept_roles, self.facts, self.profile, self.lang = kept_roles, facts, profile, lang
         self.repairs = repairs
         self.sd = seed_data()
@@ -900,6 +942,11 @@ class _ScreenBuilder:
                 if sa.when is not None and not vocab.evaluate_predicate(sa.when, self.facts):
                     continue
                 steps = self._system_steps(p, sdef.id, sa.key)
+                called = [
+                    g.operations[st.target]
+                    for st in steps
+                    if st.verb == "call" and st.target in g.operations
+                ]
                 sys_actions.append(
                     Action(
                         key=sa.key,
@@ -907,7 +954,9 @@ class _ScreenBuilder:
                         intent=sa.intent,
                         what=sa.what,
                         effect=steps,
-                        errors=["network"]
+                        errors=[e.code for o in called for e in o.errors]
+                        if called
+                        else ["network"]
                         if steps
                         and steps[0].verb == "go"
                         and sdef.id
@@ -1076,18 +1125,13 @@ class _ScreenBuilder:
             if eids
             else sd.placeholders.purpose_plain.format(name=p.name)
         )
-        needs_params = p.screen_type in ("detail", "status", "confirmation") and eids
+        id_ent, optional = self._record_param(p, eids, actions)
+        pname = f"{slug(g.entities[id_ent].name)}_id" if id_ent else ""
+        rname, rpath = self._unique_route(p, slug(p.name))
         route = Route(
-            name=slug(p.name),
-            path=f"/{slug(p.name)}"
-            + (f"/:{slug(g.entities[eids[0]].name)}_id" if needs_params else ""),
-            params=[
-                RouteParam(
-                    name=f"{slug(g.entities[eids[0]].name)}_id", type="id", source=f"{eids[0]}.id"
-                )
-            ]
-            if needs_params
-            else [],
+            name=rname,
+            path=rpath + (f"/:{pname}{'?' if optional else ''}" if id_ent else ""),
+            params=[RouteParam(name=pname, type="id", source=f"{id_ent}.id")] if id_ent else [],
             guards=[]
             if p.screen_type in sd.open_types or "accounts" not in self.facts
             else [Guard(pred="signed_in"), Guard(pred="role_has_access")],
@@ -1108,6 +1152,8 @@ class _ScreenBuilder:
             id=p.id,
             name=p.name,
             app_id=p.app,
+            # a shared screen reaches every app that uses it (SPC-07): each app has its sign-in, profile and settings
+            app_ids=sorted(set(p.shared_apps) & set(g.apps)) if len(set(p.shared_apps)) > 1 else [],
             module_id=p.module,
             screen_type=p.screen_type,
             surface=app.surface,
@@ -1128,16 +1174,75 @@ class _ScreenBuilder:
 
     # -- pieces ------------------------------------------------------------------------------------------------------------
 
+    def _record_param(
+        self, p: ScreenProposal, eids: list[str], actions: list[Action]
+    ) -> tuple[str | None, bool]:
+        """(entity, optional) of the record id the screen's route carries, or (None, False) (SPC-10).
+
+        A detail, status or confirmation screen shows one record; a screen that calls an operation on `/{id}` works on
+        one record (optional when the same screen also creates one); a checkout pays for the record it shows."""
+        if not eids:
+            return None, False
+        if p.screen_type in ("detail", "status", "confirmation"):
+            return eids[0], False
+        called = [
+            self.g.operations[st.target]
+            for a in actions
+            for st in a.effect
+            if st.verb == "call" and st.target in self.g.operations
+        ]
+        on_record = [o for o in called if o.entity in eids and "{" in o.path]
+        if on_record:
+            creates = any(o.entity == on_record[0].entity and "{" not in o.path for o in called)
+            return on_record[0].entity, creates
+        if p.screen_type == "checkout":
+            made = {o.entity for o in called if o.method == "POST"}
+            paid_for = [e for e in eids if e not in made]
+            if paid_for:
+                return paid_for[0], False
+        return None, False
+
+    def _unique_route(self, p: ScreenProposal, name: str) -> tuple[str, str]:
+        """(route name, path without parameters), unique in the app: a clash gets the screen id as a stable suffix
+        (SPC-20)."""
+        taken = self.route_paths.setdefault(p.app, set())
+        path = f"/{name}"
+        if route_key(path) in taken:
+            suffix = slug(p.id)
+            name, path = f"{name}_{suffix}", f"/{name}_{suffix}"
+        taken.add(route_key(path))
+        return name, path
+
     def _writable(self, e: Entity, web: bool) -> list[FieldDef]:
         cap = self.sd.web_form_inputs if web else self.mf.max_form_inputs
-        fields = [f for f in e.fields if f.key not in ("id", "status") and f.derived is None]
+        fields = [
+            f
+            for f in e.fields
+            if f.key not in ("id", "status")
+            and f.derived is None
+            and field_writer(f, e) == "client"  # never a server-written field (SPC-03)
+        ]
         fields.sort(key=lambda f: (not f.required, e.fields.index(f)))
         return fields[:cap]
 
     def _system_steps(self, p: ScreenProposal, sysid: str, key: str) -> list[Step]:
         steps = self.sd.system_effects.get(f"{sysid}.{key}")
+        call: Step | None = None
+        # the standard operation the action calls (SPC-06)
+        for c in screen_calls().get(f"{sysid}.{key}", []):
+            if c.op in self.std_ops:
+                call = Step(verb="call", target=self.std_ops[c.op])
+                if c.go:
+                    steps = [f"go:{c.go}"]
+                break
+        if call is not None:
+            rest = [s for s in self._effect_steps(p, steps or []) if s.verb != "stay"]
+            return [call, *rest[:2]]
         if not steps:
             return [Step(verb="stay")]
+        return self._effect_steps(p, steps)
+
+    def _effect_steps(self, p: ScreenProposal, steps: list[str]) -> list[Step]:
         out: list[Step] = []
         for tok in steps:
             if tok == "stay":

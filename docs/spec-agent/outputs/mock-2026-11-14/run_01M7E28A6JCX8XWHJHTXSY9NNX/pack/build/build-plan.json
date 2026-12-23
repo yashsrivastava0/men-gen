@@ -1,0 +1,1188 @@
+{
+ "prefix_files": [
+  "AGENTS.md",
+  "INDEX.md",
+  "global/glossary.md",
+  "global/design-direction.md",
+  "global/rules.md"
+ ],
+ "tasks": [
+  {
+   "app": "APP-001",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint"
+   ],
+   "complexity": "M",
+   "depends_on": [],
+   "escalate_after": 2,
+   "id": "T-0001",
+   "module": null,
+   "owns": [
+    "app/APP-001/foundation"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "total": 6500
+   },
+   "reads": {
+    "global": [
+     "global/routes.json",
+     "global/tokens.dtcg.json"
+    ],
+    "module": null,
+    "prefix": "prefix.bundle.md",
+    "screens": []
+   },
+   "title": "Foundation of Farmer or FPO app: tokens, route map, types, API client",
+   "wave": "W0"
+  },
+  {
+   "app": "APP-002",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint"
+   ],
+   "complexity": "M",
+   "depends_on": [],
+   "escalate_after": 2,
+   "id": "T-0002",
+   "module": null,
+   "owns": [
+    "app/APP-002/foundation"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "total": 6500
+   },
+   "reads": {
+    "global": [
+     "global/routes.json",
+     "global/tokens.dtcg.json"
+    ],
+    "module": null,
+    "prefix": "prefix.bundle.md",
+    "screens": []
+   },
+   "title": "Foundation of Buyer app: tokens, route map, types, API client",
+   "wave": "W0"
+  },
+  {
+   "app": "APP-003",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint"
+   ],
+   "complexity": "M",
+   "depends_on": [],
+   "escalate_after": 2,
+   "id": "T-0003",
+   "module": null,
+   "owns": [
+    "app/APP-003/foundation"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "total": 6500
+   },
+   "reads": {
+    "global": [
+     "global/routes.json",
+     "global/tokens.dtcg.json"
+    ],
+    "module": null,
+    "prefix": "prefix.bundle.md",
+    "screens": []
+   },
+   "title": "Foundation of Transport partner app: tokens, route map, types, API client",
+   "wave": "W0"
+  },
+  {
+   "app": "APP-004",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint"
+   ],
+   "complexity": "M",
+   "depends_on": [],
+   "escalate_after": 2,
+   "id": "T-0004",
+   "module": null,
+   "owns": [
+    "app/APP-004/foundation"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "total": 6500
+   },
+   "reads": {
+    "global": [
+     "global/routes.json",
+     "global/tokens.dtcg.json"
+    ],
+    "module": null,
+    "prefix": "prefix.bundle.md",
+    "screens": []
+   },
+   "title": "Foundation of Manager side: tokens, route map, types, API client",
+   "wave": "W0"
+  },
+  {
+   "app": "APP-001",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0005",
+   "module": "MOD-002",
+   "owns": [
+    "app/APP-001/screens/SCR-007"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 127,
+    "prefix": 2500,
+    "shards": 415,
+    "slices": 1663,
+    "total": 8705
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-002-1.md"
+    ],
+    "module": "modules/MOD-002/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-007.md"
+    ]
+   },
+   "title": "Screens SCR-007",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-001",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0006",
+   "module": "MOD-002",
+   "owns": [
+    "app/APP-001/screens/SCR-008"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 127,
+    "prefix": 2500,
+    "shards": 8586,
+    "slices": 2615,
+    "total": 17828
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-003-1.yaml",
+     "contract/resources/ent-003-2.yaml",
+     "contract/resources/ent-003-3.yaml",
+     "data-model/MOD-002-1.md"
+    ],
+    "module": "modules/MOD-002/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-008.md"
+    ]
+   },
+   "title": "Screens SCR-008",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-001",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0007",
+   "module": "MOD-003",
+   "owns": [
+    "app/APP-001/screens/SCR-017"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 135,
+    "prefix": 2500,
+    "shards": 319,
+    "slices": 1611,
+    "total": 8565
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-003-1.md"
+    ],
+    "module": "modules/MOD-003/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-017.md"
+    ]
+   },
+   "title": "Screens SCR-017",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-002",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0008",
+   "module": "MOD-002",
+   "owns": [
+    "app/APP-002/screens/SCR-005"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 127,
+    "prefix": 2500,
+    "shards": 415,
+    "slices": 1559,
+    "total": 8601
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-002-1.md"
+    ],
+    "module": "modules/MOD-002/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-005.md"
+    ]
+   },
+   "title": "Screens SCR-005",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-002",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0009",
+   "module": "MOD-002",
+   "owns": [
+    "app/APP-002/screens/SCR-006"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 127,
+    "prefix": 2500,
+    "shards": 415,
+    "slices": 1503,
+    "total": 8545
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-002-1.md"
+    ],
+    "module": "modules/MOD-002/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-006.md"
+    ]
+   },
+   "title": "Screens SCR-006",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-002",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0010",
+   "module": "MOD-003",
+   "owns": [
+    "app/APP-002/screens/SCR-012"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 135,
+    "prefix": 2500,
+    "shards": 6825,
+    "slices": 2163,
+    "total": 15623
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-006-1.yaml",
+     "contract/resources/ent-006-2.yaml",
+     "data-model/MOD-003-1.md"
+    ],
+    "module": "modules/MOD-003/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-012.md"
+    ]
+   },
+   "title": "Screens SCR-012",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-003",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0011",
+   "module": "MOD-004",
+   "owns": [
+    "app/APP-003/screens/SCR-019"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 115,
+    "prefix": 2500,
+    "shards": 306,
+    "slices": 1551,
+    "total": 8472
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-004-1.md"
+    ],
+    "module": "modules/MOD-004/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-019.md"
+    ]
+   },
+   "title": "Screens SCR-019",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-003",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0012",
+   "module": "MOD-004",
+   "owns": [
+    "app/APP-003/screens/SCR-020"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 115,
+    "prefix": 2500,
+    "shards": 306,
+    "slices": 1585,
+    "total": 8506
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-004-1.md"
+    ],
+    "module": "modules/MOD-004/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-020.md"
+    ]
+   },
+   "title": "Screens SCR-020",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-003",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0013",
+   "module": "MOD-004",
+   "owns": [
+    "app/APP-003/screens/SCR-021"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 115,
+    "prefix": 2500,
+    "shards": 10678,
+    "slices": 2184,
+    "total": 19477
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-008-1.yaml",
+     "contract/resources/ent-008-2.yaml",
+     "contract/resources/ent-008-3.yaml",
+     "data-model/MOD-004-1.md"
+    ],
+    "module": "modules/MOD-004/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-021.md"
+    ]
+   },
+   "title": "Screens SCR-021",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-004",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0014",
+   "module": "MOD-002",
+   "owns": [
+    "app/APP-004/screens/SCR-010"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 127,
+    "prefix": 2500,
+    "shards": 415,
+    "slices": 1482,
+    "total": 8524
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-002-1.md"
+    ],
+    "module": "modules/MOD-002/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-010.md"
+    ]
+   },
+   "title": "Screens SCR-010",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-004",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0015",
+   "module": "MOD-003",
+   "owns": [
+    "app/APP-004/screens/SCR-018"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 135,
+    "prefix": 2500,
+    "shards": 319,
+    "slices": 1378,
+    "total": 8332
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-003-1.md"
+    ],
+    "module": "modules/MOD-003/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-018.md"
+    ]
+   },
+   "title": "Screens SCR-018",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-004",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004"
+   ],
+   "escalate_after": 2,
+   "id": "T-0016",
+   "module": "MOD-004",
+   "owns": [
+    "app/APP-004/screens/SCR-022"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 115,
+    "prefix": 2500,
+    "shards": 10678,
+    "slices": 2355,
+    "total": 19648
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-008-1.yaml",
+     "contract/resources/ent-008-2.yaml",
+     "contract/resources/ent-008-3.yaml",
+     "data-model/MOD-004-1.md"
+    ],
+    "module": "modules/MOD-004/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-022.md"
+    ]
+   },
+   "title": "Screens SCR-022",
+   "wave": "W2"
+  },
+  {
+   "app": "APP-001",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "M",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004",
+    "T-0005",
+    "T-0006",
+    "T-0007",
+    "T-0008",
+    "T-0009",
+    "T-0010",
+    "T-0011",
+    "T-0012",
+    "T-0013",
+    "T-0014",
+    "T-0015",
+    "T-0016"
+   ],
+   "escalate_after": 2,
+   "id": "T-0017",
+   "module": "MOD-001",
+   "owns": [
+    "app/APP-001/screens/SCR-001",
+    "app/APP-001/screens/SCR-004",
+    "app/APP-001/screens/SCR-028",
+    "app/APP-001/screens/SCR-S004",
+    "app/APP-001/screens/SCR-S005",
+    "app/APP-001/screens/SCR-S006",
+    "app/APP-001/screens/SCR-S007",
+    "app/APP-001/screens/SCR-S008",
+    "app/APP-001/screens/SCR-S009",
+    "app/APP-001/screens/SCR-S010"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 181,
+    "prefix": 2500,
+    "shards": 301,
+    "slices": 13505,
+    "total": 20487
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-001-1.md"
+    ],
+    "module": "modules/MOD-001/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-001.md",
+     "screens/SCR-004.md",
+     "screens/SCR-028.md",
+     "screens/SCR-S004.md",
+     "screens/SCR-S005.md",
+     "screens/SCR-S006.md",
+     "screens/SCR-S007.md",
+     "screens/SCR-S008.md",
+     "screens/SCR-S009.md",
+     "screens/SCR-S010.md"
+    ]
+   },
+   "title": "Screens SCR-001, SCR-004, SCR-028, SCR-S004, SCR-S005, SCR-S006, SCR-S007, SCR-S008, SCR-S009, SCR-S010",
+   "wave": "W3"
+  },
+  {
+   "app": "APP-001",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "M",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004",
+    "T-0005",
+    "T-0006",
+    "T-0007",
+    "T-0008",
+    "T-0009",
+    "T-0010",
+    "T-0011",
+    "T-0012",
+    "T-0013",
+    "T-0014",
+    "T-0015",
+    "T-0016"
+   ],
+   "escalate_after": 2,
+   "id": "T-0018",
+   "module": "MOD-002",
+   "owns": [
+    "app/APP-001/screens/SCR-S001",
+    "app/APP-001/screens/SCR-S002"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 127,
+    "prefix": 2500,
+    "shards": 7411,
+    "slices": 4005,
+    "total": 18043
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-004.yaml",
+     "contract/resources/ent-005.yaml",
+     "data-model/MOD-002-1.md"
+    ],
+    "module": "modules/MOD-002/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-S001.md",
+     "screens/SCR-S002.md"
+    ]
+   },
+   "title": "Screens SCR-S001, SCR-S002",
+   "wave": "W3"
+  },
+  {
+   "app": "APP-001",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "S",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004",
+    "T-0005",
+    "T-0006",
+    "T-0007",
+    "T-0008",
+    "T-0009",
+    "T-0010",
+    "T-0011",
+    "T-0012",
+    "T-0013",
+    "T-0014",
+    "T-0015",
+    "T-0016"
+   ],
+   "escalate_after": 2,
+   "id": "T-0019",
+   "module": "MOD-003",
+   "owns": [
+    "app/APP-001/screens/SCR-016"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 135,
+    "prefix": 2500,
+    "shards": 319,
+    "slices": 1383,
+    "total": 8337
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-003-1.md"
+    ],
+    "module": "modules/MOD-003/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-016.md"
+    ]
+   },
+   "title": "Screens SCR-016",
+   "wave": "W3"
+  },
+  {
+   "app": "APP-002",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "M",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004",
+    "T-0005",
+    "T-0006",
+    "T-0007",
+    "T-0008",
+    "T-0009",
+    "T-0010",
+    "T-0011",
+    "T-0012",
+    "T-0013",
+    "T-0014",
+    "T-0015",
+    "T-0016"
+   ],
+   "escalate_after": 2,
+   "id": "T-0020",
+   "module": "MOD-001",
+   "owns": [
+    "app/APP-002/screens/SCR-002",
+    "app/APP-002/screens/SCR-003"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 181,
+    "prefix": 2500,
+    "shards": 301,
+    "slices": 2645,
+    "total": 9627
+   },
+   "reads": {
+    "global": [
+     "data-model/MOD-001-1.md"
+    ],
+    "module": "modules/MOD-001/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-002.md",
+     "screens/SCR-003.md"
+    ]
+   },
+   "title": "Screens SCR-002, SCR-003",
+   "wave": "W3"
+  },
+  {
+   "app": "APP-002",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "M",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004",
+    "T-0005",
+    "T-0006",
+    "T-0007",
+    "T-0008",
+    "T-0009",
+    "T-0010",
+    "T-0011",
+    "T-0012",
+    "T-0013",
+    "T-0014",
+    "T-0015",
+    "T-0016"
+   ],
+   "escalate_after": 2,
+   "id": "T-0021",
+   "module": "MOD-003",
+   "owns": [
+    "app/APP-002/screens/SCR-011",
+    "app/APP-002/screens/SCR-013",
+    "app/APP-002/screens/SCR-014",
+    "app/APP-002/screens/SCR-015"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 135,
+    "prefix": 2500,
+    "shards": 5008,
+    "slices": 6523,
+    "total": 18166
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-007-1.yaml",
+     "contract/resources/ent-007-2.yaml",
+     "data-model/MOD-003-1.md"
+    ],
+    "module": "modules/MOD-003/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-011.md",
+     "screens/SCR-013.md",
+     "screens/SCR-014.md",
+     "screens/SCR-015.md"
+    ]
+   },
+   "title": "Screens SCR-011, SCR-013, SCR-014, SCR-015",
+   "wave": "W3"
+  },
+  {
+   "app": "APP-004",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "M",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004",
+    "T-0005",
+    "T-0006",
+    "T-0007",
+    "T-0008",
+    "T-0009",
+    "T-0010",
+    "T-0011",
+    "T-0012",
+    "T-0013",
+    "T-0014",
+    "T-0015",
+    "T-0016"
+   ],
+   "escalate_after": 2,
+   "id": "T-0022",
+   "module": "MOD-004",
+   "owns": [
+    "app/APP-004/screens/SCR-023",
+    "app/APP-004/screens/SCR-S003"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 115,
+    "prefix": 2500,
+    "shards": 3765,
+    "slices": 3439,
+    "total": 13819
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-009.yaml",
+     "data-model/MOD-004-1.md"
+    ],
+    "module": "modules/MOD-004/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-023.md",
+     "screens/SCR-S003.md"
+    ]
+   },
+   "title": "Screens SCR-023, SCR-S003",
+   "wave": "W3"
+  },
+  {
+   "app": "APP-004",
+   "capability_class": "standard",
+   "checks": [
+    "tsc",
+    "lint",
+    "render-all-states",
+    "a11y-labels",
+    "token-lint"
+   ],
+   "complexity": "M",
+   "depends_on": [
+    "T-0001",
+    "T-0002",
+    "T-0003",
+    "T-0004",
+    "T-0005",
+    "T-0006",
+    "T-0007",
+    "T-0008",
+    "T-0009",
+    "T-0010",
+    "T-0011",
+    "T-0012",
+    "T-0013",
+    "T-0014",
+    "T-0015",
+    "T-0016"
+   ],
+   "escalate_after": 2,
+   "id": "T-0023",
+   "module": "MOD-005",
+   "owns": [
+    "app/APP-004/screens/SCR-024",
+    "app/APP-004/screens/SCR-025",
+    "app/APP-004/screens/SCR-026",
+    "app/APP-004/screens/SCR-027"
+   ],
+   "parallelism_hint": 4,
+   "read_tokens": {
+    "budget": 28000,
+    "front_end": 4000,
+    "module": 93,
+    "prefix": 2500,
+    "shards": 6582,
+    "slices": 6155,
+    "total": 19330
+   },
+   "reads": {
+    "global": [
+     "contract/resources/ent-010-1.yaml",
+     "contract/resources/ent-010-2.yaml",
+     "data-model/MOD-003-1.md",
+     "data-model/MOD-005-1.md"
+    ],
+    "module": "modules/MOD-005/module.md",
+    "prefix": "prefix.bundle.md",
+    "screens": [
+     "screens/SCR-024.md",
+     "screens/SCR-025.md",
+     "screens/SCR-026.md",
+     "screens/SCR-027.md"
+    ]
+   },
+   "title": "Screens SCR-024, SCR-025, SCR-026, SCR-027",
+   "wave": "W3"
+  }
+ ],
+ "waves": {
+  "W0": [
+   "T-0001",
+   "T-0002",
+   "T-0003",
+   "T-0004"
+  ],
+  "W1": [],
+  "W2": [
+   "T-0005",
+   "T-0006",
+   "T-0007",
+   "T-0008",
+   "T-0009",
+   "T-0010",
+   "T-0011",
+   "T-0012",
+   "T-0013",
+   "T-0014",
+   "T-0015",
+   "T-0016"
+  ],
+  "W3": [
+   "T-0017",
+   "T-0018",
+   "T-0019",
+   "T-0020",
+   "T-0021",
+   "T-0022",
+   "T-0023"
+  ],
+  "W4": [],
+  "W5": [],
+  "W6": [
+   "polish pass: apply COULD entries and motion intents (the front end's own)"
+  ],
+  "W7": [
+   "self-check: run the scenarios on the mock profiles"
+  ]
+ }
+}

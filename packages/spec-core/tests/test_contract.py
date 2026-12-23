@@ -83,7 +83,10 @@ def test_files_and_tags(bundles):
 def test_every_operation_is_role_gated_and_carries_phase(bundles):
     doc = bundles["small"].document
     ops = [op for item in doc["paths"].values() for op in item.values()]
-    assert ops and all(op["x-roles"] and op["x-phase"] == "now" for op in ops)
+    # a provider callback is called by the provider, not by a role: it is gated by its signature instead (SPC-12)
+    assert ops and all(
+        (op["x-roles"] or op.get("x-callback")) and op["x-phase"] == "now" for op in ops
+    )
 
 
 def test_crud_is_derived_from_the_access_matrix_only_where_the_graph_has_none():
@@ -140,7 +143,11 @@ def test_auth_matrix_is_default_deny_and_matches_roles():
     g = make_graph("small")
     b = build_contract(g)
     am = b.auth_matrix
-    assert am["default"] == "deny" and am["public_operations"] == []
+    assert am["default"] == "deny"
+    # SPC-06, SPC-12: what needs no user login is listed (the session refresh, provider callbacks), nothing else
+    assert am["public_operations"] == sorted(
+        {"std_refresh_session"} | {f"callback_{i}" for i in g.integrations}
+    )
     assert set(am["roles"]) == set(g.roles)
     ops = {o["id"]: o["roles"] for o in b.operations}
     assert set(am["operations"]) == set(ops)
@@ -166,7 +173,10 @@ def test_later_flags_events_and_fixture_hook():
     ev = b.events
     assert {e["source"] for e in ev["events"] if e["kind"] == "integration"} == set(g.integrations)
     assert ev["callbacks"] and all(c["signed"] for c in ev["callbacks"])
-    assert "webhooks" in b.document
+    # SPC-12: a callback is a real path (the same in both files) with no user login, not an OpenAPI webhook
+    assert "webhooks" not in b.document
+    for c in ev["callbacks"]:
+        assert b.document["paths"][c["path"]]["post"]["security"] == []
     fx = {"ENT-001": [{"id": "demo-1", "name": "Sample"}]}
     c = build_contract(g, fixtures=fx)
     assert c.schemas["ENT-001"]["examples"] == fx["ENT-001"]

@@ -80,6 +80,8 @@ class App(Envelope):
     role_ids: list[str] = Field(default_factory=list)
     module_ids: list[str] = Field(default_factory=list)
     scope_cap: int | None = None
+    # G1.5 consent record when its first release stays over the cap (V-28 accepts it)
+    consent_id: str | None = None
 
 
 class Module(Envelope):
@@ -104,6 +106,10 @@ class FieldDef(Node):
     derived: str | None = None  # a rule id (RUL-..), never an expression string
     constraint: str = ""
     media: bool = False  # drives data-bound asset needs by code
+    # who writes the field: `client` (sent in create and update bodies) or `server` (session, clock, calculation or a
+    # lifecycle transition sets it; it stays in responses). None = not decided yet: code fills it from
+    # `data/contract/field-writers.yaml` (mde_spec_core.contract_rules), so old graphs load unchanged.
+    writer: Literal["client", "server"] | None = None
 
 
 class Transition(Node):
@@ -146,7 +152,9 @@ class Operation(Envelope):
     entity: str | None = None
     method: Literal["GET", "POST", "PUT", "PATCH", "DELETE"] = "GET"
     path: str = ""
-    kind: Literal["crud", "custom"] = "crud"
+    # crud: from an entity; custom: written for this app (a transition, a search); standard: sign-in, session, current
+    # user, device, upload, from data/contract/standard-operations.yaml (SPC-06)
+    kind: Literal["crud", "custom", "standard"] = "crud"
     request: list[FieldDef] = Field(default_factory=list)
     response: list[FieldDef] = Field(default_factory=list)
     errors: list[OpError] = Field(default_factory=list)
@@ -294,7 +302,10 @@ class Could(Node):
 
 class Screen(Envelope):
     name: str
-    app_id: str
+    app_id: str  # its primary app
+    # every app that uses it when it is shared (sign-in, profile, settings, a screen Compass lists for several apps): one
+    # node, specified once, built in each of these apps; empty for a screen of one app (``apps()`` reads both)
+    app_ids: list[str] = Field(default_factory=list)
     module_id: str | None = None
     screen_type: str
     surface: Surface = "phone"
@@ -320,6 +331,10 @@ class Screen(Envelope):
     confirm: list[str] = Field(default_factory=list)
     claims_used: list[str] = Field(default_factory=list)
     system: bool = False  # from the system set (provenance policy or library)
+
+    def apps(self) -> list[str]:
+        """Every app that uses this screen: ``app_ids`` when it is shared, else its one app."""
+        return list(self.app_ids) or [self.app_id]
 
 
 # ---------------------------------------------------------------- why layer
@@ -399,6 +414,9 @@ class Direction(Envelope):
         default_factory=list
     )  # deep: how consumer and admin directions differ
     personality: str = ""
+    # the one direction the pack ships (DSG-02): marked by code (`direction.mark_chosen`), never by a model
+    chosen: bool = False
+    chosen_reason: str = ""
 
 
 class AssetNeed(Envelope):

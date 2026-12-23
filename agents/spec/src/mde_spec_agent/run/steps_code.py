@@ -13,7 +13,11 @@ from typing import Any
 
 from mde_compass_intake import intake as read_intake
 from mde_compass_intake import read_research
-from mde_spec_agent.derive.choices import everything_in_one_release, moves_in_force
+from mde_spec_agent.derive.choices import (
+    consents_in_force,
+    everything_in_one_release,
+    moves_in_force,
+)
 from mde_spec_agent.derive.honesty import policy_sheet_stale_note
 from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.derive.seed import research_adapter
@@ -24,6 +28,8 @@ from mde_spec_core.assets import data_bound_asset_needs
 from mde_spec_core.callkit.ladder import weak_route_banner
 from mde_spec_core.canon import canonical_json
 from mde_spec_core.check import spec_check
+from mde_spec_core.contract import sync_contract
+from mde_spec_core.direction import mark_chosen
 from mde_spec_core.pack import PackBreach, PackOptions, assemble
 from mde_spec_core.rcode import run_rcode
 from mde_spec_core.synth import make_graph
@@ -69,6 +75,7 @@ async def intake(ctx: RunContext) -> None:
         ctx.research,
         ctx.config,
         everything_in_one_release=everything_in_one_release(rec),
+        consented=consents_in_force(rec),
         moves=moves_in_force(rec),
     )
     ctx.derived = dec
@@ -114,6 +121,7 @@ async def join(ctx: RunContext) -> None:
     ctx.rcode.extend(log)
     if len(log):
         ctx.emit("repair.rcode", step="join", count=len(log), by_kind=log.counts())
+    _sync_contract(ctx, "join")
     findings = run_all(_vocab_ctx(ctx), gate=2)
     blockers = [f for f in findings if f.severity == "blocker"]
     ctx.emit(
@@ -127,6 +135,20 @@ async def join(ctx: RunContext) -> None:
         ctx.flags.append({"kind": "gate2_blocker", **f.as_dict()})
 
 
+def _sync_contract(ctx: RunContext, step: str) -> None:
+    """CRUD bodies follow the entities as Product left them, and server-written fields leave the request bodies
+    (SPC-02, SPC-03). Deterministic; an event says how many bodies changed."""
+    done = sync_contract(ctx.graph)
+    if done.bodies_rebuilt or done.writers_filled:
+        ctx.emit(
+            "notice",
+            step=step,
+            what="contract.synced",
+            bodies=len(done.bodies_rebuilt),
+            writers=done.writers_filled,
+        )
+
+
 async def freeze(ctx: RunContext) -> None:
     """The Freeze: roles, entities, operations, inventory, navigation, tokens, direction, personas, stories, journeys,
     integrations, the glossary and the hero skeleton become read-only for Screens."""
@@ -134,8 +156,9 @@ async def freeze(ctx: RunContext) -> None:
     if not g.hero:
         for hid, rec in hero_mod.mint_hero_skeleton(g, _seed(ctx)).items():
             g.hero[hid] = rec
-    dirs = sorted(g.directions.values(), key=lambda d: d.id)
-    gl = glossary_mod.build_glossary(g, dirs[0] if dirs else None)
+    # the one direction the pack ships is marked here at the latest (a graph from before the mark gets the same pick);
+    # the copy's voice comes from it (DSG-02)
+    gl = glossary_mod.build_glossary(g, mark_chosen(g.directions.values()))
     flat: dict[str, str] = {}
     for group in ("entities", "roles", "terms"):
         for k, v in sorted(gl.get(group, {}).items()):
@@ -180,6 +203,7 @@ async def assemble_and_check(ctx: RunContext) -> None:
     """Assemble the pack (code) and run gate 3 (`spec check`): the whole suite, the builder-needs rule, the coverage matrix."""
     log = run_rcode(ctx.graph, ctx.facts)
     ctx.rcode.extend(log)
+    _sync_contract(ctx, "assemble")
     # data-bound asset needs by code (media fields and hero image briefs exist only after the Freeze and hero records)
     for need in data_bound_asset_needs(ctx.graph):
         ctx.graph.assets.setdefault(need.id, need)

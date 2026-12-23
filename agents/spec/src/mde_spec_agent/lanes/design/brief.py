@@ -24,30 +24,80 @@ class BrandFacts:
     ref: str  # the Brief id of the quote that supports it
 
 
+def _brand_settings(spec_input: Any) -> list[Any]:
+    """The brand name setting and the brand sentence the person gave (colour words, logo), when present (DSG-01)."""
+    return [
+        x
+        for x in (getattr(spec_input, k, None) for k in ("brand", "brand_assets"))
+        if x is not None
+    ]
+
+
 def brand_facts(spec_input: Any) -> BrandFacts:
-    """A brand colour counts only when the Brief's brand setting is Locked and carries a hex colour (FN-27, FN-28)."""
-    brand = getattr(spec_input, "brand", None)
-    if brand is None:
+    """A brand colour counts only when a brand setting of the Brief is Locked and carries a hex colour (FN-27, FN-28);
+    a logo counts when the person mentions one in the brand name or the brand sentence."""
+    settings = _brand_settings(spec_input)
+    if not settings:
         return BrandFacts(None, False, "")
     pat = re.compile(design_data().brand_colour_pattern)
+    logo_pat = re.compile(design_data().logo_pattern, re.I)
     colour: str | None = None
-    if getattr(brand.trust, "grade", "") == "locked":
-        for v in brand.values:
-            m = pat.search(v)
-            if m:
-                try:
-                    colour = tokens.to_hex(m.group(0))
-                except tokens.TokenError:
-                    colour = None
-                break
-    logo = any(re.search(r"\blogo\b", v, re.I) for v in brand.values)
-    quotes = getattr(brand.trust, "quote_ids", ())
-    return BrandFacts(colour, logo, quotes[0] if quotes else "")
+    ref = ""
+    for brand in settings:
+        if colour is None and getattr(brand.trust, "grade", "") == "locked":
+            for v in brand.values:
+                m = pat.search(v)
+                if m:
+                    try:
+                        colour = tokens.to_hex(m.group(0))
+                    except tokens.TokenError:
+                        colour = None
+                    break
+        quotes = getattr(brand.trust, "quote_ids", ())
+        ref = ref or (quotes[0] if quotes else "")
+    logo = any(logo_pat.search(v) for b in settings for v in b.values)
+    return BrandFacts(colour, logo, ref)
 
 
 def _brand_words(spec_input: Any) -> list[str]:
     pat = re.compile(design_data().brand_colour_pattern)
     return [pat.sub("", v).strip() for v in spec_input.brand.values if pat.sub("", v).strip()]
+
+
+def _liked(app: Any) -> str:
+    """`Label (borrow: a, b; avoid: c)`: an app the person likes and what to take from it or leave."""
+    notes = [
+        f"{what}: {', '.join(xs)}"
+        for what, xs in (("borrow", app.borrow), ("avoid", app.avoid))
+        if xs
+    ]
+    return f"{app.label} ({'; '.join(notes)})" if notes else str(app.label)
+
+
+def _liked_apps(si: Any) -> list[Any]:
+    """The liked apps worth showing: what the person named, or a guess that says what to borrow or avoid."""
+    return [
+        a
+        for a in getattr(si, "liked_apps", ()) or ()
+        if a.borrow or a.avoid or not getattr(a.trust, "assumed", False)
+    ]
+
+
+def _said(si: Any, name: str) -> tuple[str, ...]:
+    setting = getattr(si, name, None)
+    return tuple(getattr(setting, "values", ()) or ())
+
+
+def _look_and_use_lines(si: Any) -> list[str]:
+    """What the person said about the look and the use (DSG-01, SPC-17), one line each and only when said: the brand
+    sentence (colour words, logo), who the users are, where the app is used, apps they like and what to take from them."""
+    rows = (
+        ("Brand colours and logo", "; ".join(_said(si, "brand_assets"))),
+        ("The users", ", ".join(_said(si, "traits"))),
+        ("Where it is used", ", ".join(_said(si, "usage_context"))),
+        ("Apps they like", "; ".join(_liked(a) for a in _liked_apps(si))),
+    )
+    return [f"{name}: {text}" for name, text in rows if text]
 
 
 def brief_text(spec_input: Any, graph: SpecGraph) -> str:
@@ -60,6 +110,7 @@ def brief_text(spec_input: Any, graph: SpecGraph) -> str:
         f"Idea: {idea.summary}",
         f"Category: {idea.category} / {idea.subcategory}; business model: {idea.business_model}",
         f"Brand: {'; '.join(_brand_words(si))}",
+        *_look_and_use_lines(si),
         f"Tone words: {', '.join(si.tone.values)}",
         f"Density asked for: {', '.join(si.density.values)}",
         f"Devices: {', '.join(si.devices.values)}",

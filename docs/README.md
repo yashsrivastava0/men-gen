@@ -58,6 +58,7 @@ The design opportunity is to keep the first action as easy to find as in A while
 - [spec-agent/README.md](spec-agent/README.md): the Spec agent in one page and where everything is
 - [packages/spec-core.md](packages/spec-core.md), [packages/compass-intake.md](packages/compass-intake.md), [packages/spec-agent.md](packages/spec-agent.md), [packages/verify-agent.md](packages/verify-agent.md): the Spec engine's package pages
 - [spec-agent/BUILD-PLAN.md](spec-agent/BUILD-PLAN.md): the Spec agent build plan (prompt 12 v4): phases, exit checks, resume point
+- [spec-agent/improvements-2026-12-23.md](spec-agent/improvements-2026-12-23.md): the Spec agent context repairs of 2026-12-23: baseline, scope, four streams, results
 - [api/research-agent.md](api/research-agent.md): the Research agent HTTP API (`/v1/research`): runs, snapshot, resumable SSE events, skip, per-topic cancel, review, reject, errors
 - [specs/question-cards.md](specs/question-cards.md): cards, the `ask_if` language, the slot vocabulary
 - [specs/policy-format.md](specs/policy-format.md): policies (Guided, Enterprise, regulated)

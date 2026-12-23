@@ -310,7 +310,9 @@ def test_fn_30_a_small_pack_fits_one_file_for_the_weak_consumer_and_the_tree_is_
     p = pack_of(g)
     assert p.manifest["pack_form"] == "one_file_and_tree"
     assert "prefix.bundle.md" in p.files and "INDEX.md" in p.files  # the tree is always produced
-    assert p.budget_report["total_tokens"] <= p.manifest["whole_pack_tokens"]
+    assert (
+        p.budget_report["whole_file_tokens"] <= p.manifest["whole_pack_tokens"]
+    )  # the one file its reader reads
 
 
 @case("spc-fn-30")

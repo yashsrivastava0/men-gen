@@ -1,6 +1,7 @@
 """PS-6, the consumer probe (doc 16 section 4): can the weakest configured consumer build a screen from what it is given?
 
-Three arms per sampled screen: A the task card's reads, B the whole pack (only where it fits `whole_pack_tokens`; else
+Three arms per sampled screen: A the task card's reads, B the whole pack as its one-file form holds it (only where it
+fits `whole_pack_tokens`; else
 skipped with the reason), C the card alone (no prefix, no global files). The consumer returns
 `{outline, blocking_questions, assumptions, acceptance_coverage}` (the canary's own call, run through the guarded
 runner). Metrics per arm, the two comparisons of the doc, the developer-test hook and the owner's sample file.
@@ -34,6 +35,7 @@ from evals.spec.packs import (
 from mde_spec_agent.calls.base import CallRunner, RunResult, SpecCallSpec
 from mde_spec_core.config import SpecConfig, default_config
 from mde_spec_core.libraries import form_word_findings
+from mde_spec_core.packform import whole_file_paths
 from mde_spec_core.vocab import behavior_categories
 from mde_verify_agent.calls.canary.schema import CanaryIn, CanaryOut
 from mde_verify_agent.calls.canary.spec import SPEC as CANARY_PORT_SPEC
@@ -229,6 +231,12 @@ def compare_arms(
     return {"slice_not_worse_than_whole": slice_ok, "card_alone_clearly_worse": worse}
 
 
+def whole_reads(pack: ProofPack) -> dict[str, str]:
+    """Arm B's reads: the whole pack file by file, exactly the files the one-file form holds (no prefix bundle, which
+    repeats them, no build plan, no evidence, no manifest or index)."""
+    return {p: pack.files[p] for p in whole_file_paths(pack.files)}
+
+
 def arm_reads(pack: ProofPack, sid: str, arm: str) -> tuple[dict[str, str] | None, str]:
     """(reads, skip reason). A: the card's own reads; B: every file, if the pack fits; C: the card alone."""
     if arm == "A":
@@ -238,15 +246,14 @@ def arm_reads(pack: ProofPack, sid: str, arm: str) -> tuple[dict[str, str] | Non
         return card_reads(pack, task), ""
     if arm == "B":
         whole = int(pack.manifest.get("whole_pack_tokens", 0))
-        total = pack.total_tokens
+        reads = whole_reads(pack)
+        total = sum(count(t) for t in reads.values())
         if not whole or total > whole:
             return (
                 None,
                 f"the pack is {total} tokens and the profile's whole_pack_tokens is {whole}: it does not fit",
             )
-        return {
-            p: t for p, t in sorted(pack.files.items()) if p not in ("MANIFEST.json", "index.json")
-        }, ""
+        return reads, ""
     path = f"screens/{sid}.md"
     return ({path: pack.files[path]}, "") if path in pack.files else (None, f"no file {path}")
 

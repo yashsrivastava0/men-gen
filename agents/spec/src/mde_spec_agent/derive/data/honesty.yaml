@@ -72,6 +72,11 @@ provider:
   unverified: "Choose a provider: research named providers but could not verify them, so the spec wrote a provider-neutral flow and a stand-in until you do."
 
 # --- Compass's own structure issues, shown at G1.5 (SPC-IN-17) ---------------------------------------------------------------
+# --- a structure that is partly Compass's placeholder template (SPC-18): drafting steps failed, Compass filled the gap ------------
+structure_template:
+  banner: "Part of the approved structure is Compass's placeholder template, not a real draft: {screens} of {screens_total} screens and {entities} of {entities_total} data records were filled in after a drafting step failed. The first release builds a feature's real screens before its placeholders, and a placeholder that only repeats a real screen waits."
+  fix: "Ask Compass to draft the failed parts again, or check the placeholder screens and their thin data records at the structure check."
+
 structure_issues:
   heading: "Compass's structure had {n} {problem_word} that the spec handled"
   screen_entity_access_conflict: "Access conflict: some roles can open {screens} but are not allowed to see the information it shows; the spec took those roles off the screen or narrowed what it shows."

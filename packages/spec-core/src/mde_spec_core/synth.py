@@ -187,6 +187,14 @@ PRESETS: dict[str, SynthSpec] = {
 }
 
 
+def _route_path(taken: dict[str, set[str]], app_id: str, base: str, sid: str) -> str:
+    """Unique per app, like a derived graph: a clash gets the screen id as a suffix (V-31)."""
+    seen = taken.setdefault(app_id, set())
+    path = base if base not in seen else f"{base}-{sid.lower()}"
+    seen.add(path)
+    return f"{path}/:id"
+
+
 def make_graph(spec: SynthSpec | str) -> SpecGraph:
     sp = PRESETS[spec] if isinstance(spec, str) else spec
     rnd = random.Random(sp.seed)  # noqa: S311 - seeded fixture generator, not security
@@ -341,6 +349,7 @@ def make_graph(spec: SynthSpec | str) -> SpecGraph:
 
     # screens
     n_scr = 0
+    routes_taken: dict[str, set[str]] = {}
     per_module: dict[str, list[str]] = {m: [] for m in mod_ids}
     for a, app_id in enumerate(app_ids):
         for s in range(sp.screens_per_app):
@@ -416,7 +425,7 @@ def make_graph(spec: SynthSpec | str) -> SpecGraph:
                     purpose=f"The user handles a {ent.name.lower()} so the job gets done.",
                     route=Route(
                         name=sid.lower(),
-                        path=f"/{stype}/{eid.lower()}/:id",
+                        path=_route_path(routes_taken, app_id, f"/{stype}/{eid.lower()}", sid),
                         params=[RouteParam(name="id", type="id", source=f"{eid}.id")],
                     ),
                     regions=reg,

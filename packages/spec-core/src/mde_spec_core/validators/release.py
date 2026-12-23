@@ -88,7 +88,19 @@ def v28(ctx: Context) -> list[Finding]:
     for app_id, app in g.apps.items():
         cap = app.scope_cap or ctx.config.scope.scope_cap_per_app_phase
         n = sum(1 for s in g.screens.values() if s.app_id == app_id and s.status == "in")
-        if n > cap:
+        if n > cap and app.consent_id:
+            # the person said yes to a bigger first release (everything in one release, or the over-cap conflict at G1.5)
+            out.append(
+                Finding(
+                    "V-28",
+                    "warning",
+                    app_id,
+                    f"{n} release screens against a cap of {cap}, with the person's consent ({app.consent_id})",
+                    "a bigger first release takes longer; nothing to fix",
+                    "C",
+                )
+            )
+        elif n > cap:
             out.append(
                 Finding(
                     "V-28",

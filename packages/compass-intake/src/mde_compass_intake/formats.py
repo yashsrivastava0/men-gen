@@ -33,6 +33,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any
 
+from mde_compass_intake.cleaning import load_cleaning
 from mde_compass_intake.countries import code_for_name
 from mde_compass_intake.countries import languages as known_languages
 from mde_compass_intake.models import (
@@ -122,6 +123,10 @@ class Normalised:
         ""  # folded text of the interview, to verify a quote against what the person said
     )
     drift_flags: tuple[str, ...] = field(default=())
+    # fact id -> (when it was stated, its aspects), from the interview's record of facts (the Brief's facts lack aspects)
+    fact_marks: Mapping[str, tuple[str, tuple[str, ...]]] = field(default_factory=dict)
+    # the Brief paths the person changed by hand (``scope.FTR-004.priority``), from the export's change sets
+    hand_edits: frozenset[str] = field(default=frozenset())
 
 
 # --- binding -------------------------------------------------------------------------------------------
@@ -389,6 +394,30 @@ def _interview_text(data: Mapping[str, Any]) -> str:
     return fold("\n".join(out))
 
 
+def _fact_marks(data: Mapping[str, Any]) -> dict[str, tuple[str, tuple[str, ...]]]:
+    """Fact id -> (when, aspects) of the interview's live facts. A superseded fact is left out."""
+    out: dict[str, tuple[str, tuple[str, ...]]] = {}
+    for f in rows(m(data.get("interview")).get("facts"), "id"):
+        if s(f.get("status")) not in ("", "active"):
+            continue
+        out[str(f["id"])] = (s(f.get("created_at")), strs(f.get("aspects")))
+    return out
+
+
+def _hand_edits(data: Mapping[str, Any], user_types: tuple[str, ...]) -> frozenset[str]:
+    """The Brief paths a change set op set with the person's own provenance (an edit by hand)."""
+    found: set[str] = set()
+    for cs in rows(data.get("change_sets")):
+        for op in rows(cs.get("ops"), "path"):
+            prov = op.get("provenance")
+            if s(op.get("op")) == "set" and any(
+                isinstance(p, Mapping) and s(p.get("type")) in user_types
+                for p in (prov if isinstance(prov, list) else [])
+            ):
+                found.add(s(op.get("path")))
+    return frozenset(found)
+
+
 def _tier(meta: Mapping[str, Any]) -> tuple[str, str]:
     """``(tier, source)``: the interview budget the person chose (quick, standard, thorough), else the plan depth."""
     plan = m(meta.get("plan"))
@@ -532,4 +561,6 @@ def normalise(
         readiness=_readiness(brief),
         interview_text=_interview_text(data),
         drift_flags=tuple(_drift(fmt, tier, tier_source, band, band_source)),
+        fact_marks=_fact_marks(data),
+        hand_edits=_hand_edits(data, load_cleaning().user_provenance_types),
     )

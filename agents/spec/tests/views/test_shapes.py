@@ -242,8 +242,14 @@ def test_g15_phase_split_matches_the_release_plan(built):
 
 def test_thorough_g15_shows_the_pull_in_and_the_hard_gate(thorough):
     v = V.g15(thorough.graph, thorough.derived)
-    assert v["consent_required"] and v["needs_consent"]
-    assert v["phases"][0]["pulled_in"], "the Dispatch module must be pulled into Phase 1"
+    # the person asked for dispatch on day one, so Compass's own rule makes it core: no consent is needed to pull it in
+    # (the deep G1.5 gate still opens: pipeline.g15_needed); the dispatcher's journey pulls the placeholders it names
+    assert (
+        v["consent_required"] == bool(v["needs_consent"]) == thorough.derived.plan.consent_required
+    )
+    assert v["phases"][0]["pulled_in"], (
+        "the dispatcher's core journey must run end to end in Phase 1"
+    )
     assert (
         v["compass_core"]["added_by_spec"] >= 0 and "Compass marked" in v["compass_core"]["plain"]
     )

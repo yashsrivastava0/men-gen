@@ -57,7 +57,8 @@ def test_ux_01_everything_in_one_release_is_recorded_with_its_consent_and_the_pa
         assert (
             rec["decision"] == "approved" and rec["everything_in_one_release"] is True
         )  # recorded
-        assert rec["consents"]  # with what the person consented to
+        # with what the person consented to (the consents the page showed; none is needed when nothing moves)
+        assert isinstance(rec["consents"], list)
         graph = client.service.load(rid).graph
         assert not [
             s for s in graph.screens.values() if s.status == "later"
