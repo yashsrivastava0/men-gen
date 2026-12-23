@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import type { LivingMeadow } from "~/scene/living/meadow";
-import { useUi } from "~/state/ui";
+import { type SceneMode, useUi } from "~/state/ui";
 
 /**
  * The day photograph (public/meadow/); the night one is a CSS background (app.css, .meadow-night).
  * public/phase.js preloads the one in force with high priority before the first paint.
  */
 const DAY_PHOTO = "/meadow/day.webp";
+/** The same photographs, blurred once (scripts/soften-meadow.mjs), for the pages with paper on them. */
+const SOFT_PHOTOS = ["/meadow/day-soft.webp", "/meadow/night-soft.webp"] as const;
+const isSoft = (mode: SceneMode) => mode === "workspace";
+/** The soft picture is fully in after this long (app.css, .meadow-soft). */
+const SOFT_IN_MS = 850;
+/** How long the wind shows through the soft picture. */
+const GUST_SHOWS_MS = 1900;
 
 /**
  * The living meadow behind every page, mounted once and kept running across navigations: ChatGPT's
@@ -15,11 +22,16 @@ const DAY_PHOTO = "/meadow/day.webp";
  * the moving layer loads after the first paint and draws over the same photograph, the same size
  * and covered the same way, so nothing jumps when it starts. The scene follows the UI store: the
  * light, the kind of page and the pause button.
+ *
+ * On a project's pages the meadow goes out of focus: a picture blurred once is faded over it and the
+ * moving layer stops, which leaves the computer to the page. An approval lets a gust through.
  */
 export function SceneCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const dayRef = useRef<HTMLImageElement>(null);
   const [live, setLive] = useState(false);
+  const [gusting, setGusting] = useState(false);
+  const soft = useUi((s) => isSoft(s.sceneMode));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -60,11 +72,47 @@ export function SceneCanvas() {
       s.setFocused(document.hasFocus());
       s.setHidden(document.hidden);
       void s.ready.then(() => !cancelled && setLive(true));
+      for (const src of SOFT_PHOTOS) new Image().src = src;
+
+      // rest once the soft picture covers everything; wake before it thins or goes
+      let restTimer = 0;
+      let gustTimer = 0;
+      const rest = (after: number) => {
+        window.clearTimeout(restTimer);
+        restTimer = window.setTimeout(() => s.setResting(isSoft(useUi.getState().sceneMode)), after);
+      };
+      const wake = () => {
+        window.clearTimeout(restTimer);
+        s.setResting(false);
+      };
+      const blow = () => {
+        const now = useUi.getState();
+        if (now.motionPaused || motionQuery.matches) return;
+        wake();
+        s.gust();
+        if (!isSoft(now.sceneMode)) return;
+        setGusting(true);
+        window.clearTimeout(gustTimer);
+        gustTimer = window.setTimeout(() => {
+          setGusting(false);
+          rest(SOFT_IN_MS);
+        }, GUST_SHOWS_MS);
+      };
+      if (isSoft(state.sceneMode)) void s.ready.then(() => rest(SOFT_IN_MS));
+      cleanups.push(() => {
+        window.clearTimeout(restTimer);
+        window.clearTimeout(gustTimer);
+      });
 
       cleanups.push(
         useUi.subscribe((next, prev) => {
           if (next.phase !== prev.phase) s.setLight(next.phase);
-          if (next.sceneMode !== prev.sceneMode) s.setMode(next.sceneMode);
+          if (next.sceneMode !== prev.sceneMode) {
+            s.setMode(next.sceneMode);
+            if (isSoft(next.sceneMode)) rest(SOFT_IN_MS);
+            else wake();
+          }
+          if (next.gusts !== prev.gusts) blow();
           if (next.motionPaused !== prev.motionPaused) s.setPaused(next.motionPaused);
         }),
       );
@@ -100,7 +148,13 @@ export function SceneCanvas() {
   }, []);
 
   return (
-    <div className="meadow pointer-events-none fixed inset-0 -z-10" aria-hidden="true" data-scene-live={live}>
+    <div
+      className="meadow pointer-events-none fixed inset-0 -z-10"
+      aria-hidden="true"
+      data-scene-live={live}
+      data-soft={soft}
+      data-gust={gusting}
+    >
       <img
         ref={dayRef}
         className="meadow-layer"
@@ -114,6 +168,10 @@ export function SceneCanvas() {
       />
       <div className="meadow-layer meadow-night" />
       <canvas ref={canvasRef} className="meadow-layer" width={1672} height={941} />
+      <div className="meadow-layer meadow-soft">
+        <div className="meadow-soft-day" />
+        <div className="meadow-soft-night" />
+      </div>
       <div className="meadow-light" />
     </div>
   );

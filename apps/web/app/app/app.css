@@ -1,9 +1,10 @@
 @import "tailwindcss";
 @import "./styles/public.css";
-@import "./styles/signed-in.css";
+@import "./styles/paper.css";
 
 /*
- * Mobigen website design tokens (version 4, in the look of ChatGPT's V3 "Living Meadow").
+ * Mobigen website design tokens (version 5: the look of ChatGPT's V3 "Living Meadow", and paper for
+ * everything people read; docs/frontend/WEBSITE-V5.md).
  * One source of truth for colour, type, radius, glass and motion. Components use these through
  * Tailwind utilities (bg-coral, text-ink, ...) or var(--name); they define no colours. The values
  * are V3's own (docs/frontend/design-assets/frontend-gpt-generated/Source/work,
@@ -19,10 +20,6 @@
   --color-coral: #fa4737;
   --color-coral-strong: #f13a2b;
   --color-coral-soft: #ffe1d8;
-  --color-ink: var(--ink);
-  --color-ink-soft: var(--ink-soft);
-  --color-ink-faint: var(--ink-faint);
-  --color-paper: #fffdf8;
   --color-navy: #0b1a33;
   --color-meadow: #104931;
   --color-leaf: #d9f5db;
@@ -38,6 +35,8 @@
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-swap: cubic-bezier(0.21, 0.8, 0.21, 1);
+  /* a camera move: starts gently, arrives softly */
+  --ease-camera: cubic-bezier(0.32, 0.02, 0.12, 1);
 
   /* V3's headline: 108 px at its 1600 × 900 design size, weight 670, letter-spacing -5.85 px. */
   --text-display: clamp(2.75rem, 0.9rem + 5.6vw, 6.75rem);
@@ -46,6 +45,44 @@
   --text-display--font-weight: 670;
 
   --breakpoint-xs: 26rem;
+}
+
+/* Colours that follow the surface they are on (glass, a dialog, paper) and the light. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--hairline);
+  --color-line-strong: var(--field-rim);
+
+  /* paper: rows lie on it, wells are sunk into it */
+  --color-paper: var(--paper);
+  --color-row: var(--paper-row);
+  --color-sunk: var(--paper-sunk);
+  --color-hover: var(--paper-hover);
+
+  /* the project's own colour (see [data-tone]) */
+  --color-tone: var(--tone-fill);
+  --color-on-tone: var(--on-tone);
+  --color-tone-ink: var(--tone-ink);
+  --color-tone-tint: var(--tone-tint);
+  --color-tone-wash: var(--tone-wash);
+  --color-tone-rim: var(--tone-rim);
+
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-tint: var(--ok-tint);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad-ink: var(--bad-ink);
+  --color-bad-tint: var(--bad-tint);
+
+  /* the code view: ink navy by day and at night */
+  --color-code: var(--code-bg);
+  --color-code-raised: var(--code-raised);
+  --color-code-line: var(--code-line);
+  --color-code-ink: var(--code-ink);
+  --color-code-soft: var(--code-soft);
+  --color-code-faint: var(--code-faint);
 }
 
 /* ---- the light: day and night ------------------------------------------------------------- */
@@ -82,6 +119,8 @@
   --field: rgb(23 53 68 / 0.3);
   --field-focus: rgb(28 55 76 / 0.39);
   --field-rim: rgb(255 255 255 / 0.61);
+  /* the edge of the text box someone is writing in */
+  --field-line: #ffffff;
   --hairline: rgb(255 255 255 / 0.21);
   --chip-rim: rgb(255 255 255 / 0.5);
   --switch-bg: rgb(146 185 202 / 0.15);
@@ -103,6 +142,43 @@
   --toast-ink: #ffffff;
   --focus: #f9cf61;
   color-scheme: dark;
+
+  /* paper: solid reading surfaces, a cool white by day and deep navy at night (paper.css) */
+  --paper: #fbfdff;
+  --paper-row: #ffffff;
+  --paper-sunk: #eef4f9;
+  --paper-ink: #10283a;
+  --paper-soft: #486072;
+  --paper-faint: #5b7083;
+  --paper-line: rgb(16 40 58 / 0.11);
+  --paper-line-strong: rgb(16 40 58 / 0.24);
+  --paper-hover: rgb(16 40 58 / 0.05);
+  --paper-rim: rgb(255 255 255 / 0.92);
+  --paper-shadow:
+    0 0 0 1px rgb(9 40 66 / 0.05), 0 2px 6px -2px rgb(6 40 66 / 0.14), 0 30px 72px -34px rgb(4 36 62 / 0.52);
+  --paper-lift: 0 0 0 1px rgb(9 40 66 / 0.06), 0 10px 28px -14px rgb(6 40 66 / 0.34);
+  --paper-focus: #1d5fa8;
+  --paper-scheme: light;
+  --ok-ink: #12663f;
+  --ok-tint: #e4f5ec;
+  --warn-ink: #7a4f00;
+  --warn-tint: #fff3dc;
+  --bad-ink: #a3261a;
+  --bad-tint: #ffece8;
+
+  --code-bg: #0c1b2a;
+  --code-raised: #122536;
+  --code-line: rgb(214 232 250 / 0.1);
+  --code-ink: #dce8f2;
+  --code-soft: #a9bfd1;
+  --code-faint: #7f98ad;
+  --code-keyword: #8ecbff;
+  --code-string: #a6dfae;
+  --code-number: #f3cf7a;
+  --code-name: #e6d6ff;
+  --code-type: #7fd8d0;
+  --code-tag: #ffb199;
+  --code-attribute: #cfe3a1;
 }
 
 :root[data-phase="night"] {
@@ -137,6 +213,27 @@
   --dialog-scheme: dark;
   --toast-bg: #f0f6ff;
   --toast-ink: #0a1b36;
+
+  --paper: #0b2036;
+  --paper-row: #122b43;
+  --paper-sunk: #081a2c;
+  --paper-ink: #f4faff;
+  --paper-soft: #b9cbdb;
+  --paper-faint: #93abc0;
+  --paper-line: rgb(214 232 250 / 0.13);
+  --paper-line-strong: rgb(214 232 250 / 0.3);
+  --paper-hover: rgb(214 232 250 / 0.07);
+  --paper-rim: rgb(181 206 239 / 0.2);
+  --paper-shadow: 0 0 0 1px rgb(3 12 26 / 0.5), 0 30px 76px -30px rgb(0 5 14 / 0.9);
+  --paper-lift: 0 0 0 1px rgb(214 232 250 / 0.08), 0 12px 30px -12px rgb(0 5 14 / 0.8);
+  --paper-focus: #f9cf61;
+  --paper-scheme: dark;
+  --ok-ink: #8fe0b4;
+  --ok-tint: rgb(63 190 128 / 0.17);
+  --warn-ink: #f7cf7c;
+  --warn-tint: rgb(249 207 97 / 0.15);
+  --bad-ink: #ffb3a6;
+  --bad-tint: rgb(250 90 72 / 0.18);
 }
 
 /* ---- base ------------------------------------------------------------------------------ */
@@ -204,6 +301,39 @@
 :root[data-phase="night"] .meadow-night {
   background-image: url("/meadow/night.webp");
   opacity: 1;
+}
+/* Behind the paper of a project the meadow goes out of focus: a picture blurred once, faded in, and
+ * the moving layer stops underneath. A gust thins it for a moment, so the wind shows. */
+.meadow-soft {
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-soft);
+}
+.meadow-soft-day,
+.meadow-soft-night {
+  position: absolute;
+  inset: 0;
+  background: no-repeat var(--meadow-focus) / cover;
+}
+.meadow-soft-night {
+  opacity: 0;
+  transition: opacity 1.35s;
+}
+/* the pictures are fetched when a project is opened, not on the homepage */
+[data-soft="true"] .meadow-soft-day {
+  background-image: url("/meadow/day-soft.webp");
+}
+[data-soft="true"] .meadow-soft-night {
+  background-image: url("/meadow/night-soft.webp");
+}
+:root[data-phase="night"] .meadow-soft-night {
+  opacity: 1;
+}
+[data-soft="true"] > .meadow-soft {
+  opacity: 1;
+}
+[data-soft="true"][data-gust="true"] > .meadow-soft {
+  opacity: 0.3;
+  transition-duration: 0.45s;
 }
 .meadow-light {
   position: absolute;
@@ -403,7 +533,7 @@
     border-color 0.2s;
   &:focus-within {
     background: var(--field-focus);
-    border-color: #fff;
+    border-color: var(--field-line);
   }
 }
 
@@ -417,6 +547,7 @@
   --hairline: var(--dialog-hairline);
   --field: var(--dialog-field);
   --field-rim: var(--dialog-field-rim);
+  --field-line: var(--dialog-focus);
   --focus: var(--dialog-focus);
   color-scheme: var(--dialog-scheme);
   color: var(--dialog-ink);
@@ -468,17 +599,18 @@
   background: linear-gradient(170deg, #f45444, #d32f22 36%, #d02a20);
 }
 
-/* ---- page transitions (View Transitions API; React Router `viewTransition`) -------------
- * The page (the wrapper around the routes, [data-page]) cross-fades with a slight lift. The
- * meadow is its own layer under it that does not fade, so it keeps moving; an element named
- * app-phone glides between pages. The document root is not captured: its snapshot is opaque
- * and would hide the meadow for the length of the fade.
+/* ---- page moves (React's <ViewTransition>; root.tsx, components/studio) -------------------
+ * One kind of page gives way to another with a short cross-fade and a slight lift (class "page"). The
+ * meadow is its own layer under it that does not fade, so it keeps moving. The phone (class
+ * "phone-glide") and the idea (class "idea-rise") travel from the homepage into the project. The
+ * document root is not captured: its picture is opaque and would hide the meadow meanwhile. Nothing
+ * waits for a move: clicks and typing go through to the page underneath.
  */
 :root {
   view-transition-name: none;
 }
-[data-page] {
-  view-transition-name: page;
+::view-transition {
+  pointer-events: none;
 }
 [data-scene-live] {
   view-transition-name: meadow;
@@ -492,27 +624,52 @@
 ::view-transition-new(meadow) {
   animation: none;
 }
-::view-transition-old(page) {
-  animation: 0.32s var(--ease-soft) both vt-out;
+::view-transition-old(.page) {
+  animation: 0.3s var(--ease-soft) both vt-out;
 }
-::view-transition-new(page) {
-  animation: 0.48s var(--ease-glide) both vt-in;
+::view-transition-new(.page) {
+  animation: 0.5s var(--ease-glide) 0.06s both vt-in;
 }
-::view-transition-group(app-phone) {
-  animation-duration: 0.62s;
-  animation-timing-function: var(--ease-glide);
+::view-transition-group(.phone-glide) {
+  z-index: 2;
+  animation-duration: 0.9s;
+  animation-timing-function: var(--ease-camera);
+}
+::view-transition-old(.phone-glide),
+::view-transition-new(.phone-glide) {
+  height: 100%;
+  animation-duration: 0.5s;
+}
+::view-transition-group(.idea-rise) {
+  z-index: 3;
+  animation-duration: 0.7s;
+  animation-timing-function: var(--ease-camera);
+}
+::view-transition-old(.idea-rise) {
+  animation: 0.22s var(--ease-soft) both vt-fade;
+}
+::view-transition-new(.idea-rise) {
+  animation: 0.42s var(--ease-soft) 0.2s both vt-show;
 }
 @keyframes vt-out {
   to {
     opacity: 0;
-    filter: blur(6px);
   }
 }
 @keyframes vt-in {
   from {
     opacity: 0;
     transform: translateY(10px);
-    filter: blur(6px);
+  }
+}
+@keyframes vt-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-show {
+  from {
+    opacity: 0;
   }
 }
 
@@ -524,5 +681,19 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+  /* page moves become a short fade in place */
+  ::view-transition-group(*) {
+    animation-duration: 0.001ms !important;
+  }
+  ::view-transition-old(*) {
+    animation: 0.12s linear both vt-fade !important;
+  }
+  ::view-transition-new(*) {
+    animation: 0.16s linear both vt-show !important;
+  }
+  ::view-transition-old(meadow),
+  ::view-transition-new(meadow) {
+    animation: none !important;
   }
 }
