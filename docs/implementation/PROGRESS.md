@@ -400,10 +400,21 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 
 - [x] Phase 0, safety: tag and branch, Node 24 kept in `data/tools/`, all research saved in `docs/frontend/research-2026-12-23/` (tag `web-studio/safety-p0`)
 - [x] Phase 1, base: paper, motion values, resting meadow and gust, step addresses, event log and replay, the project's frame with the phone that stays (tag `web-studio/base-p1`, 51 browser tests)
-- [ ] Phase 2, the five steps: questions and conversation (`bd8a287`), Brief and research (`d305234`), the plan's map (`a492dad`), the build with the code view (`23c2eb2`, `bcb71f0`); real recordings for three examples. All merged; open before the tick: the points in `docs/frontend/handoff-2026-12-23/HANDOFF.md`, section 5
-- [ ] Phase 3, around it: homepage below the first screen and example pages, projects, settings and every situation, the connection to Compass, Spec and Research (begun: `8cf197c`, not in use yet). Paused on 2026-12-23 and handed over to the MacBook; task sheets in `docs/frontend/handoff-2026-12-23/TASKS-PHASE-3.md`
-- [ ] Phase 4, review by three reviewers (design; keyboard, screen reader and phone; speed), then fixes
+- [x] Phase 2, the five steps: questions and conversation (`bd8a287`), Brief and research (`d305234`), the plan's map (`a492dad`), the build with the code view (`23c2eb2`, `bcb71f0`); real recordings for three examples. The points left open at the hand-over are closed: the lost message (`f15fc29`), the plan's finder on a phone (`6887b8d`), the drawings' titles (see the open list)
+- [x] Phase 3, around it, finished on the MacBook on 2026-12-23 (safe point `pre/web-studio-finish-20261223-2109`): homepage below the first screen and the example pages (`c4cad0f`, `c58e340`), projects and settings (`1edb83d`), every situation (`51d286d`, page `/dev/situations`), the connection to Compass, Spec and Research through the dev server's proxy (`d626acc`, `ef45320`, contract `docs/api/website-connection.md`). Walked with the real Compass and Spec in practice mode (`LLM_MODE=mock`): an own idea to "Plan version 1 approved", small and medium, with refreshes and a refused old version (`26fd2a2`, `scripts/live-walk.mjs`)
+- [x] Phase 4, review, shortened by the owner at 23:06 (D-260): design, and keyboard, screen reader and phone. All three defects that break something and the ones that hurt most are fixed (rename, pause button on phones, 200 and 400 per cent zoom, focus after a step, wording before an approval). No separate speed review
 - [ ] Phase 5, finish: all tests, pictures of every screen, documents, report
+
+Open, for later (dropped or found on 2026-12-23, none of it stops anybody from using the site):
+
+- [ ] Weight (gzip, scripts): homepage 226.7 KB until loaded (goal 200); an open project 398 to 543 KB depending on the step (goal 350 before the code view). Known cuts: the drawn app screens of the homepage only when somebody types (about 15 KB), Research fetches the plan ahead (about 63 KB), Base UI's drawer and pop-up parts in every step (about 25 KB)
+- [ ] Review of speed: frames per second, long tasks, layout shift and memory of the finished site (single measurements only: meadow 60 a second, plan map about 60)
+- [ ] Keyboard and screen reader: a "Skip to the content" link, focus after a page change and after buttons that go away ("Take all", "Keep them all", "Close" of notes), targets under 44 px on phones, names that run together in drawings. White on the coral button measures 3.5:1; the homepage button's look is the owner's decision
+- [ ] Never looked at: a real screen reader, a real iPhone, the Build step's code view by keyboard, WebKit for the whole journey, all six sizes in both lights
+- [ ] Plan: ten small drawings in four examples show a title that is not the screen's name (`components/phone/ScreenTile.tsx`); names on the small map sit close to the phone below them
+- [ ] Questions: "You decide" cuts its text before all answers are named (`components/questions/rows.tsx`). Brief: the text box still offers changes after the approval, in examples
+- [ ] Live projects: not tried are two windows at once, stop and resume of the plan, a large idea, real Research. Gaps in the agents: Compass approves a Brief with an empty first version, Spec takes no changes to a plan, a failed Research run cannot be resumed (`docs/api/website-connection.md`)
+- [ ] Not part of this round: going online (sign-in provider, domain, a server in place of the dev server's proxy), live models, the coding engine
 
 ## Two branches only, no branch per task (owner request 2026-12-23; D-256, D-257; safe point `pre/combine-all-20261223-1441`)
 

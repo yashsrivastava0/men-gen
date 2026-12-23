@@ -1,5 +1,7 @@
 # Handoff: Mobigen website, version 5
 
+> **Done on 2026-12-23, late evening:** the work this file hands over is finished for this round. The state is in `docs/implementation/CURRENT_STATE.md` (first banner), what is open in `docs/implementation/PROGRESS.md`, "Website version 5". This file stays as the record of the hand-over.
+
 Written 2026-12-23, evening, on the Windows laptop, for the Claude session that goes on with this task on the owner's MacBook.
 The owner asked for a pause here and a move to the other computer. Nothing is running any more, all code is on one branch, and
 this folder holds everything that existed only on the laptop.
