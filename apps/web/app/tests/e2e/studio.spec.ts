@@ -130,6 +130,11 @@ test("the button that led to a step is gone, so the step's heading has the focus
   await page.getByRole("button", { name: /^Approve the Brief/ }).click();
   await expect(page).toHaveURL(/\/research(\?|$)/);
   await expect(page.getByRole("heading", { level: 1, name: "Research" })).toBeFocused();
+  // the heading of the wait gives way to the plan's own
+  await page.getByRole("button", { name: "Write my plan" }).click();
+  await expect(page).toHaveURL(/\/plan(\?|$)/);
+  await expect(page.getByRole("button", { name: /^Approve the plan/ })).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator("main#stage").getByRole("heading").first()).toBeFocused();
   // someone who came by a link keeps the focus where it is
   const back = page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Questions" });
   await back.click();

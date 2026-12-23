@@ -259,18 +259,35 @@ function Arrived({
   shown: RefObject<Step | null>;
   pane: RefObject<HTMLElement | null>;
 }) {
+  const given = useRef<HTMLElement>(null);
   useEffect(() => {
     const before = shown.current;
     shown.current = step;
     const nowhere = document.activeElement === document.body || document.activeElement === null;
-    if (!before || before === step || !nowhere) return;
-    const heading = pane.current?.querySelector<HTMLElement>("h1, h2");
-    if (!heading) return;
-    heading.tabIndex = -1;
-    heading.style.outline = "none";
-    heading.focus({ preventScroll: true });
+    if (before && before !== step && nowhere) given.current = focusHeading(pane.current);
   }, [step, shown, pane]);
+  // "Your plan is being written" gives way to the plan: then the plan's heading has it
+  useEffect(() => {
+    const el = pane.current;
+    if (!el) return;
+    const replaced = new MutationObserver(() => {
+      if (!given.current || given.current.isConnected) return;
+      if (document.activeElement !== document.body) given.current = null;
+      else given.current = focusHeading(el) ?? given.current;
+    });
+    replaced.observe(el, { childList: true, subtree: true });
+    return () => replaced.disconnect();
+  }, [pane]);
   return null;
+}
+
+function focusHeading(pane: HTMLElement | null): HTMLElement | null {
+  const heading = pane?.querySelector<HTMLElement>("h1, h2") ?? null;
+  if (!heading) return null;
+  heading.tabIndex = -1;
+  heading.style.outline = "none";
+  heading.focus({ preventScroll: true });
+  return heading;
 }
 
 /** What the phone shows by itself: the person's app, as far as it is decided. */
