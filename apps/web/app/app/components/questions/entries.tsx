@@ -6,7 +6,7 @@ import { Button, IconButton } from "~/components/ui/Button";
 import { Fold } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
-import { BETWEEN, cardsOf, isAnswered } from "~/session/answers";
+import { BETWEEN, cardsOf, heldTogether, isAnswered } from "~/session/answers";
 import { useSend, useSession, useStudio } from "~/session/session";
 import type { Answer, AnswerRecord, Card, ProjectState, SizeId, UnderstoodItem } from "~/session/types";
 import { SIZES } from "~/session/wording";
@@ -277,13 +277,10 @@ export function Understood() {
   );
 }
 
-/** Between two parts of a text that may be cut short: held on both sides, so no "·" stands before the "…". */
-const HELD = "\u00a0·\u00a0";
-
 /** What we understood as one text, until the first answers are sent. */
 export const toldText = (s: ProjectState): string | null =>
   s.understood && !s.batches.some((b) => b.sentAt !== null)
-    ? s.understood.items.map((i) => i.value).join(HELD)
+    ? heldTogether(s.understood.items.map((i) => i.value).join(BETWEEN))
     : null;
 
 /** The same where there is no room for all of it: a few lines that open the conversation. */

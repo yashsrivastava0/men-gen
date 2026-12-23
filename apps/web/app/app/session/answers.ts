@@ -159,6 +159,9 @@ export function leftToUs(
  */
 export const BETWEEN = "\u00a0· ";
 
+/** The same for a text that may be cut short: held on both sides, so no "·" stands before the "…". */
+export const heldTogether = (text: string): string => text.replaceAll(BETWEEN, "\u00a0·\u00a0");
+
 /** An answer in plain words, as the conversation and the Brief show it. */
 export function answerText(card: Card, answer: Answer | undefined): string {
   if (!answer) return "Not answered yet";

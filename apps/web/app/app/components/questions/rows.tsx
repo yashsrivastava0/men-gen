@@ -3,7 +3,7 @@ import { type ReactNode, useRef } from "react";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
 import { useTyped } from "~/lib/typed";
-import { usualExtra, usualIds, usualText } from "~/session/answers";
+import { heldTogether, usualExtra, usualIds, usualText } from "~/session/answers";
 import type { Card } from "~/session/types";
 
 /**
@@ -239,5 +239,5 @@ function usually(card: Card): string {
   const example = card.examples?.indexOf(text) ?? -1;
   if (example === 0) return "We take the first example.";
   if (example > 0) return `We take example ${example + 1}.`;
-  return `We would take: ${text}`;
+  return `We would take: ${heldTogether(text)}`;
 }
