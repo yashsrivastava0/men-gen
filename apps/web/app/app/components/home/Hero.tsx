@@ -12,6 +12,7 @@ import { PromptBox } from "~/components/composer/PromptBox";
 import { HOME_CARD } from "~/demo/recordings";
 import { PREVIEW_SIDE } from "~/lib/layout";
 import { useUi } from "~/state/ui";
+import { Continue } from "./Continue";
 import { CrossfadePhone } from "./CrossfadePhone";
 import { DinnerScreen } from "./DinnerScreen";
 import { ExampleChips } from "./ExampleChips";
@@ -120,7 +121,9 @@ export function Hero({
       style={glide}
     >
       <div className="hero-copy">
-        <p className="hero-eyebrow">AI mobile app builder</p>
+        <p className="hero-eyebrow">
+          <Continue>AI mobile app builder</Continue>
+        </p>
         <h1 id="hero-title" className="hero-title">
           Type it. Tap it.
         </h1>
