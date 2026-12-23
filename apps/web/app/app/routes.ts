@@ -1,5 +1,8 @@
 import { index, type RouteConfig, route } from "@react-router/dev/routes";
 
+/** Pages for building the site itself; the real site does not have them. */
+const dev = process.env.NODE_ENV === "production" ? [] : [route("dev/drawings", "routes/dev/drawings.tsx")];
+
 export default [
   index("routes/home.tsx"),
   route("sign-in", "routes/sign-in.tsx"),
@@ -7,5 +10,6 @@ export default [
     index("routes/projects.tsx"),
     route("p/:projectId", "routes/project.tsx"),
   ]),
+  ...dev,
   route("*", "routes/not-found.tsx"),
 ] satisfies RouteConfig;

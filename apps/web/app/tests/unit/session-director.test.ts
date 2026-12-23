@@ -314,6 +314,19 @@ describe("the plan", () => {
     expect(v2?.notes).toEqual(["Show allergens on every dish"]);
     expect(v2?.hash).not.toBe(v1?.hash);
   });
+
+  it("hears what is said while it is being written, also after a stop", () => {
+    const d = new Drive(table)
+      .do({ type: "choose_size", size: "small" })
+      .answerAll()
+      .approve("brief")
+      .settle();
+    d.do({ type: "write_plan" }).wait(6000).do({ type: "say", text: "Add a tip" });
+    d.wait(1500).do({ type: "stop" }).do({ type: "say", text: "Big text on the bill" }).wait(9000);
+    expect(d.state().plan?.doc).toBeNull();
+    d.do({ type: "resume" }).settle();
+    expect(d.state().plan?.doc).toMatchObject({ version: 1, notes: ["Add a tip", "Big text on the bill"] });
+  });
 });
 
 describe("an idea of their own, with no agent connected", () => {

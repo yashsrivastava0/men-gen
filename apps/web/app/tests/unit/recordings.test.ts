@@ -139,6 +139,13 @@ describe.each(CARDS.map((c) => c.slug))("the recorded example %s", (slug) => {
       expect(tasks.get(f.taskId), f.path).toBe(f.engine);
       expect(f.text.length, f.path).toBeGreaterThan(0);
     }
+    const blocks = new Map(drawing.preview.screens.map((s) => [s.id, s.blocks]));
+    for (const l of build.links) {
+      const block = blocks.get(l.from)?.[l.block];
+      expect(block, `${l.from} ${l.block}`).toBeDefined();
+      expect(blocks.has(l.to), l.to).toBe(true);
+      if (l.item !== undefined && block && "items" in block) expect(l.item).toBeLessThan(block.items.length);
+    }
     for (const [task, screen] of Object.entries(build.ready)) {
       expect(tasks.has(task)).toBe(true);
       expect(drawing.preview.screens.map((s) => s.id)).toContain(screen);

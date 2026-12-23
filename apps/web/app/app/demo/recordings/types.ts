@@ -104,6 +104,11 @@ export interface RecordedBuild {
   checks: { afterTask: string; name: string; text: string }[];
   /** The screens of the preview model that become real, by task id. */
   ready: Record<string, string>;
-  /** Which engine each part belongs to is on the tasks; this is the order they run in. */
+  /** The order the engines run in. */
   engines: Engine[];
+  /**
+   * What a tap does when someone tries the finished app: block `block` of screen `from` (and, in a tab
+   * bar or a row of chips, its item `item`) opens screen `to`.
+   */
+  links: { from: string; block: number; item?: number; to: string }[];
 }

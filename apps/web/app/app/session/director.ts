@@ -174,7 +174,8 @@ class Director {
       case "decide_assumption":
         return this.decideAssumption(at, c.id, c.decision, c.value);
       case "decide_change":
-        if (this.state.research?.result)
+        // once the plan is being written it follows these choices; later changes are said in the chat
+        if (this.state.research?.result && !this.state.plan)
           this.plan(at, { type: "research.decided", id: c.id, decision: c.decision });
         return;
       case "choose_releases":
@@ -405,8 +406,8 @@ class Director {
     this.plan(done, { type: "brief.changed", brief: this.briefDoc(this.briefVersion), summary });
   }
 
-  /** An event whose content is worked out only when its time comes (answers may still change). */
-  private planLater(at: number, make: () => StudioEventBody) {
+  /** An event whose content is worked out only when its time comes: answers and notes may still arrive. */
+  private planLater(at: number, make: () => StudioEventBody, run?: string) {
     const body = {} as StudioEventBody;
     let made: StudioEventBody | null = null;
     const get = () => {
@@ -419,7 +420,7 @@ class Director {
       getOwnPropertyDescriptor: (_, key) => Object.getOwnPropertyDescriptor(get(), key),
       has: (_, key) => Reflect.has(get(), key),
     });
-    this.plan(at, lazy);
+    this.plan(at, lazy, run);
   }
 
   /** The Brief as it stands: the recording, with everything the person said instead. */
@@ -703,12 +704,7 @@ class Director {
     const end = written + PACE.finishPlan;
     this.plan(end, { type: "work.finished", work: "planning" }, run);
     this.planVersion = 1;
-    this.queue.push({
-      at: end,
-      order: this.order++,
-      body: { type: "plan.ready", plan: this.planDoc(1) },
-      run,
-    });
+    this.planLater(end, () => ({ type: "plan.ready", plan: this.planDoc(1) }), run);
   }
 
   private screens() {

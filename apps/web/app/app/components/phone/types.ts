@@ -94,6 +94,8 @@ export interface PreviewScreen {
   /** Shown above the phone in the workspace ("Menu", "Bill"). */
   name: string;
   blocks: PreviewBlock[];
+  /** Drawn by hand as well; shown once the screen is really built ("dinner": home/DinnerScreen.tsx). */
+  finished?: "dinner";
 }
 
 export interface PreviewModel {
