@@ -1733,9 +1733,9 @@ PLAN = {
         ),
     ],
     "differences": [
+        "Entering the code, help and deleting an account are in it although you did not ask: an app that people sign in to needs them.",
         "Live tracking of deliveries waits for a later version, as you said.",
         "Adding and changing a listing became one screen instead of two.",
-        "Ten screens were added that you did not ask for but every app needs, such as entering the code, help and deleting an account.",
         "All four apps are phone apps, also the manager's.",
     ],
     # the run asked about signing in and slow payments; the rest is what an owner has to settle before selling

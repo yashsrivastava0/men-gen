@@ -1391,9 +1391,9 @@ PLAN = {
         ),
     ],
     "differences": [
+        "Settings, help and a way to delete the account are in it because the app stores expect them.",
         "Reminders wait for the second version, as you said.",
         "The attendance list waits too. Until then the schedule shows how many people booked, not who.",
-        "Five screens were added that the app stores expect: Profile, Settings, Notifications, Help and Delete account.",
         "Instructors can look at the studio schedule, but not change it.",
     ],
     # the run asked 24 questions; these are the ones an owner can and should answer, money first

@@ -8,7 +8,9 @@ import { useStudio } from "~/session/session";
 import type { ChatEntry, PlanDoc } from "~/session/types";
 import { Details } from "./Details";
 import { Group } from "./Group";
+import { NewScreens } from "./NewScreens";
 import { type RecordLine, recordOf } from "./record";
+import { changedInShort, screensChanged } from "./screensChanged";
 
 type Confirm = PlanDoc["confirm"][number];
 type Risk = PlanDoc["risks"][number];
@@ -26,6 +28,8 @@ export function Before({ doc }: { doc: PlanDoc }) {
   const record = useMemo(() => recordOf(versions, approvals), [versions, approvals]);
   const chat = useStudio((s) => s.chat);
   const answers = useMemo(() => answersIn(chat), [chat]);
+  const brief = useStudio((s) => s.brief?.screens);
+  const changed = useMemo(() => screensChanged(brief ?? [], doc.screens), [brief, doc.screens]);
   return (
     <section aria-labelledby="before">
       <h2 id="before" className="t-lead">
@@ -41,11 +45,17 @@ export function Before({ doc }: { doc: PlanDoc }) {
         </Group>
         <Group
           title="Different from your Brief"
-          items={doc.differences}
-          peek={(d) => d}
+          items={changed ? [changed, ...doc.differences] : doc.differences}
+          peek={(d) => (typeof d === "string" ? d : changedInShort(d))}
           after={<Details lines={doc.differenceDetails} />}
         >
-          {(d) => <p className="t-body text-ink-soft">{d}</p>}
+          {(d) =>
+            typeof d === "string" ? (
+              <p className="t-body text-ink-soft">{d}</p>
+            ) : (
+              <NewScreens changed={d} doc={doc} />
+            )
+          }
         </Group>
         <Group title="Risks" items={sorted(doc.risks)} peek={text}>
           {(r) => <OneRisk risk={r} />}

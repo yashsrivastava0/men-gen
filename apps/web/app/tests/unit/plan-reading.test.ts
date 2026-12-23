@@ -6,8 +6,10 @@ import { readPlan } from "~/components/plan/planIndex";
 import { featuresOf, waitingScreens } from "~/components/plan/releases/split";
 import { headline, viewsOf } from "~/components/plan/sheet/headline";
 import { recordOf } from "~/components/plan/side/record";
+import { changedInShort, changedInWords, screensChanged } from "~/components/plan/side/screensChanged";
 import { codesIn, subjectOf } from "~/components/plan/views/codes";
 import { foldersOf, wayTo } from "~/components/plan/views/folders";
+import { CARDS, loadRecording } from "~/demo/recordings";
 import { sketchScreen } from "~/lib/screenSketch";
 import { freightOutline, freightPlan, freightReleases } from "~/routes/dev/freightPlan";
 import type { PlanOutline, PlanScreen, ScreenPattern } from "~/session/types";
@@ -229,6 +231,38 @@ describe("the files", () => {
     expect(top.folders[0]?.folders[0]?.path).toBe("screens/classes");
     expect(wayTo("screens/classes/week.md")).toEqual(["screens", "screens/classes"]);
     expect(wayTo("README.md")).toEqual([]);
+  });
+});
+
+describe("the screens of the Brief and of the plan", () => {
+  it.each(CARDS.map((c) => c.slug))("%s: every screen more or less is named", async (slug) => {
+    const { brief, plan } = await loadRecording(slug);
+    const changed = screensChanged(brief.screens, plan.screens);
+    const [added, gone] = [changed?.added.length ?? 0, changed?.gone.length ?? 0];
+    expect(brief.screens.length + added - gone).toBe(plan.screens.length);
+  });
+
+  it("says it in one line, and in full", async () => {
+    const said = async (slug: string) => {
+      const { brief, plan } = await loadRecording(slug);
+      const changed = screensChanged(brief.screens, plan.screens);
+      return changed && [changedInShort(changed), changedInWords(changed)];
+    };
+    expect(await said("freight-fleet")).toEqual([
+      "141 screens instead of 132",
+      "The plan has 141 screens, 107 for now and 34 for later. Your Brief had 132: 9 are new.",
+    ]);
+    expect(await said("produce-market")).toEqual([
+      "37 screens instead of 28",
+      "The plan has 37 screens. Your Brief had 28: 10 are new, 1 is no longer there.",
+    ]);
+    expect(await said("clinic-appointments")).toBeNull();
+  });
+
+  it("a new id with the old name is the same screen; without a Brief there is nothing to compare", () => {
+    const brief = [{ id: "SCR-001", name: "Sign in", purpose: "", pattern: "auth" as const, areaId: "" }];
+    expect(screensChanged(brief, [screen("SCR-S009", "a", { name: "Sign-In" })])).toBeNull();
+    expect(screensChanged([], [screen("x", "a")])).toBeNull();
   });
 });
 

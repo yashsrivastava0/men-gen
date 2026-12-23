@@ -246,6 +246,45 @@ test("the other views: a list, the data, who can do what, and the files", async 
   expect(problems).toEqual([]);
 });
 
+test("what is first and what waits: moved by hand and with the keyboard", async ({ page }) => {
+  await page.goto("/dev/plan/releases/plan");
+  const first = page.getByRole("region", { name: "First version", exact: true });
+  const later = page.getByRole("region", { name: "Later", exact: true });
+  const waits = later.getByRole("listitem").filter({ hasText: "Documents" });
+  await expect(first.getByText("21 features, 109 screens")).toBeVisible();
+
+  const card = await first.getByRole("listitem").filter({ hasText: "Documents" }).boundingBox();
+  const place = await later.boundingBox();
+  if (!card || !place) throw new Error("nothing to move");
+  await page.mouse.move(card.x + 60, card.y + 20);
+  await page.mouse.down();
+  await page.mouse.move(place.x + 80, place.y + 200, { steps: 12 });
+  await page.mouse.up();
+  await expect(waits).toBeVisible();
+  await expect(first.getByText("20 features, 104 screens")).toBeVisible();
+
+  // back with the keyboard: the focus goes along, and a screen reader hears where it went
+  await page.getByRole("button", { name: "Move to the first version: Documents" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(waits).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Move to later: Documents" })).toBeFocused();
+  await expect(page.getByText("Documents is in the first version.")).toBeAttached();
+
+  await page.getByRole("button", { name: "Plan the first version" }).click();
+  await expect(title(page)).toHaveText("120 screens");
+});
+
+test("says why there are more screens than in the Brief, and leads to each of them", async ({ page }) => {
+  await openAt(page, "freight-fleet", "plan");
+  const group = page.getByRole("button", { name: /^Different from your Brief/ });
+  await expect(group).toContainText("141 screens instead of 132");
+  await group.click();
+  await expect(page.getByText("Your Brief had 132: 9 are new.")).toBeVisible();
+  await page.getByRole("button", { name: "Show which" }).click();
+  await page.getByRole("button", { name: /^Add a driver/ }).click();
+  await expect(opened(page, "Add a driver")).toBeVisible();
+});
+
 test("open decisions are named, and the approval needs a yes to them", async ({ page }) => {
   await openAt(page, "freight-fleet", "plan");
   const found = page.getByRole("region", { name: "What the check of the plan found" });

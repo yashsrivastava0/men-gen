@@ -2979,10 +2979,10 @@ PLAN = {
         ),
     ],
     "differences": [
+        "Settings, help, your agreement and deleting an account are in it although you did not ask: an app that people sign in to needs them.",
         "You asked for one app and portal. The plan has six: apps for drivers and the workshop, and portals for "
         "customers, dispatch, finance and managers.",
         "The truck register is planned on its own, apart from fleet care, because dispatch cannot work without it.",
-        "Nine screens were added that you did not ask for, such as settings, help, your agreement and adding a driver.",
         "Customers can cancel a booking until the truck sets off. You did not mention it.",
     ],
     # The run's own list was mostly lines from web pages; the check of the plan said so and named what a person has
