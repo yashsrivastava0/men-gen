@@ -51,7 +51,7 @@ export const WORK_TEXT: Record<WorkKind, string> = {
   planning_questions: "Reading your answers",
   writing_brief: "Writing your Brief",
   updating_brief: "Updating your Brief",
-  researching: "Checking how apps like yours work",
+  researching: "Checking similar apps",
   planning: "Planning every screen",
   updating_plan: "Updating your plan",
   building: "Building your app",

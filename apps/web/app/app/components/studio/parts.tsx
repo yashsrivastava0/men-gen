@@ -73,7 +73,7 @@ export function WorkLine() {
             <span className={cn("h-2 w-2 rounded-full", work.stopped ? "bg-ink-faint" : "bg-tone")} />
           </span>
         )}
-        <p className={cn("t-label min-w-0 flex-1 truncate", !work.stopped && "working-text")}>
+        <p className={cn("t-label min-w-0 flex-1 text-pretty", !work.stopped && "working-text")}>
           {work.stopped ? `Stopped: ${WORK_TEXT[work.kind].toLowerCase()}` : WORK_TEXT[work.kind]}
         </p>
         {!work.stopped && (
@@ -85,7 +85,7 @@ export function WorkLine() {
       </div>
       <div className="t-small pl-8">
         {detail && !work.stopped && <p className="truncate text-ink-soft">{detail}</p>}
-        <p className="text-ink-faint">
+        <p className="text-pretty text-ink-faint">
           {work.stopped ? "What is done is kept. You can go on at any time." : usual}
         </p>
       </div>
