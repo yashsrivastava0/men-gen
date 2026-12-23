@@ -32,6 +32,8 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
   const earlier = STEPS.slice(0, stepIndex(step)).filter((s) => chat.some((e) => e.step === s));
   // the opening words: the hand-over that began the step
   const split = mine.findIndex((e) => e.kind === "handover") + 1;
+  // the plan is there: what was said about waiting for it is over, and its place is needed
+  const waited = useStudio((s) => step === "plan" && Boolean(s.plan?.doc));
   return (
     <div className="flex flex-col gap-4 px-5 pt-5 pb-6">
       <Since />
@@ -42,9 +44,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
           ))}
         </div>
       )}
-      {mine.slice(0, split).map((e) => (
-        <Entry key={e.id} entry={e} />
-      ))}
+      {!waited && mine.slice(0, split).map((e) => <Entry key={e.id} entry={e} />)}
       {children}
       {mine.slice(split).map((e) => (
         <Entry key={e.id} entry={e} />
