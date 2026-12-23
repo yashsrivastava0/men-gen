@@ -92,6 +92,18 @@ test("every step has an address; Back works; a step not reached yet opens where 
   await expect(page).toHaveURL(/\/questions(\?|$)/);
 });
 
+test("the button that led to a step is gone, so the step's heading has the focus", async ({ page }) => {
+  await openAt(page, "clinic-appointments", "brief");
+  await page.getByRole("button", { name: /^Approve the Brief/ }).click();
+  await expect(page).toHaveURL(/\/research(\?|$)/);
+  await expect(page.getByRole("heading", { level: 1, name: "Research" })).toBeFocused();
+  // someone who came by a link keeps the focus where it is
+  const back = page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Questions" });
+  await back.click();
+  await expect(page).toHaveURL(/\/questions(\?|$)/);
+  await expect(back).toBeFocused();
+});
+
 test("a refresh keeps the place, the picked answers and the text not sent yet", async ({ page }) => {
   await openAt(page, "table-ordering", "questions");
   await question(page)

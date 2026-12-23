@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import {
   type CSSProperties,
   type ReactNode,
+  type RefObject,
   Suspense,
   useCallback,
   useEffect,
@@ -199,11 +200,12 @@ function NarrowFrame({ step }: { step: Step }) {
 /** The right side: the step's own things, and the phone above them. */
 function Stage({ step, className }: { step: Step; className?: string }) {
   const view = useSketchView(step);
+  const shown = useRef<Step>(null);
   return (
     <PhoneStage view={view} className={`min-h-0 min-w-0 overflow-clip ${className ?? ""}`}>
       <main id="stage" aria-label={STEP_LABEL[step]} className="absolute inset-0">
         <AnimatePresence initial={false}>
-          <StepPane key={step} step={step} />
+          <StepPane key={step} step={step} shown={shown} />
         </AnimatePresence>
       </main>
     </PhoneStage>
@@ -211,11 +213,13 @@ function Stage({ step, className }: { step: Step; className?: string }) {
 }
 
 /** One step on the stage. While it leaves it can no longer be used, or read by a screen reader. */
-function StepPane({ step }: { step: Step }) {
+function StepPane({ step, shown }: { step: Step; shown: RefObject<Step | null> }) {
   const { Main } = PARTS[step];
   const here = useIsPresent();
+  const pane = useRef<HTMLDivElement>(null);
   return (
     <motion.div
+      ref={pane}
       className="absolute inset-0"
       inert={!here}
       aria-hidden={!here || undefined}
@@ -226,10 +230,38 @@ function StepPane({ step }: { step: Step }) {
       <StageBoundary>
         <Suspense fallback={<StageWait />}>
           <Main />
+          <Arrived step={step} shown={shown} pane={pane} />
         </Suspense>
       </StageBoundary>
     </motion.div>
   );
+}
+
+/**
+ * The button that led to this step went away with the step before, and took the focus with it. Then the
+ * new step's heading has it, for a keyboard and a screen reader. Beside <Main>, so that it waits for it.
+ */
+function Arrived({
+  step,
+  shown,
+  pane,
+}: {
+  step: Step;
+  shown: RefObject<Step | null>;
+  pane: RefObject<HTMLElement | null>;
+}) {
+  useEffect(() => {
+    const before = shown.current;
+    shown.current = step;
+    const nowhere = document.activeElement === document.body || document.activeElement === null;
+    if (!before || before === step || !nowhere) return;
+    const heading = pane.current?.querySelector<HTMLElement>("h1, h2");
+    if (!heading) return;
+    heading.tabIndex = -1;
+    heading.style.outline = "none";
+    heading.focus({ preventScroll: true });
+  }, [step, shown, pane]);
+  return null;
 }
 
 /** What the phone shows by itself: the person's app, as far as it is decided. */
