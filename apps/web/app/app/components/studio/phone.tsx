@@ -1,12 +1,4 @@
-import {
-  animate,
-  type MotionValue,
-  motion,
-  useMotionValue,
-  useMotionValueEvent,
-  useSpring,
-  useTransform,
-} from "motion/react";
+import { animate, type MotionValue, motion, useMotionValue, useSpring, useTransform } from "motion/react";
 import {
   type CSSProperties,
   createContext,
@@ -257,11 +249,7 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
     const area = box.current;
     if (!node || !area) return;
     if (!el) {
-      if (!there.current) {
-        // never shown yet: its opacity has not changed, so the rule below has not hidden it either
-        if (!opened.current) node.style.visibility = "hidden";
-        return;
-      }
+      if (!there.current) return;
       there.current = false;
       const { into } = store.getState();
       if (into && !still) {
@@ -336,10 +324,8 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
     };
   }, [el, box, moves, still]);
 
-  // gone means gone: nothing invisible in the way of a tap or of a screen reader
-  useMotionValueEvent(o, "change", (v) => {
-    if (outer.current) outer.current.style.visibility = v < 0.01 ? "hidden" : "visible";
-  });
+  // gone means gone, also before it has ever come: nothing invisible in the way of a tap or a screen reader
+  const visibility = useTransform(o, (v) => (v < 0.01 ? "hidden" : "visible"));
 
   const lean = useLean(box, x, y, s, Boolean(view.tilt) && Boolean(slot) && !still);
   const turn = useMotionValue(view.turned ? 180 : 0);
@@ -366,7 +352,17 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
           "pointer-events-none absolute top-0 left-0 z-20 [perspective:1500px]",
           tapAt && "[&_[data-face]]:pointer-events-auto",
         )}
-        style={{ x, y, scale: s, opacity: o, originX: 0, originY: 0, width: BASE, height: BASE * RATIO }}
+        style={{
+          x,
+          y,
+          scale: s,
+          opacity: o,
+          visibility,
+          originX: 0,
+          originY: 0,
+          width: BASE,
+          height: BASE * RATIO,
+        }}
       >
         <motion.div
           className="absolute inset-0 [transform-style:preserve-3d]"

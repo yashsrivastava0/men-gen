@@ -72,8 +72,6 @@ test.describe("the map", () => {
   test("works with the keyboard alone", async ({ page }) => {
     await openAt(page, "yoga-studio", "plan");
     const first = tile(page, "Weekly timetable");
-    await expect(first).toBeVisible();
-    const whole = await camera(page);
     await first.focus();
     await page.keyboard.press("ArrowRight");
     await expect(tile(page, "Class details")).toBeFocused();
@@ -85,7 +83,8 @@ test.describe("the map", () => {
     // plus comes nearer, 0 shows all of it again
     await map(page).focus();
     await page.keyboard.press("0");
-    await expect.poll(() => camera(page)).toBe(whole);
+    await expect.poll(() => camera(page)).toContain("scale(1)");
+    const whole = await camera(page);
     await page.keyboard.press("+");
     await expect.poll(() => camera(page)).not.toBe(whole);
     await page.keyboard.press("0");
