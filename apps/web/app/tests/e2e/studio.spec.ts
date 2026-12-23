@@ -8,6 +8,12 @@ const question = (page: Page) => page.getByRole("region", { name: "Question", ex
 const conversation = (page: Page) => page.getByRole("region", { name: "Conversation" });
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
+/** We say first what that means; a second tap does it. */
+async function decideTheRest(page: Page) {
+  await question(page).getByRole("button", { name: "Decide the rest for me" }).click();
+  await question(page).getByRole("button", { name: "Yes, decide the rest" }).click();
+}
+
 /** Answers the open question with its first option and goes on. Returns false after "Send answers". */
 async function answerNext(page: Page): Promise<boolean> {
   await question(page).locator("fieldset button[aria-pressed]").first().click();
@@ -29,10 +35,15 @@ test("from the first idea to the approved plan, with both approvals", async ({ p
   // the size comes first; then the idea is read and the questions begin
   await button(page, /^Small/).click();
   await button(page, "Skip").click();
-  await expect(conversation(page).getByText("Here is what I understood")).toBeVisible();
   await expect(question(page).getByText("Question 1 of about 6")).toBeVisible();
+  // whole where there is room for it, else as one line that opens
+  await expect(
+    conversation(page)
+      .getByText(/^(Here is what I understood|I understood:)/)
+      .filter({ visible: true }),
+  ).toHaveCount(1);
   while (await answerNext(page));
-  await question(page).getByRole("button", { name: "Decide the rest for me" }).click();
+  await decideTheRest(page);
 
   // the page goes along to the Brief by itself
   await expect(page).toHaveURL(/\/brief(\?|$)/);
@@ -53,7 +64,7 @@ test("from the first idea to the approved plan, with both approvals", async ({ p
 test("an answer in the person's own words reaches the Brief", async ({ page }) => {
   await openAt(page, "table-ordering", "questions");
   await question(page).getByRole("textbox", { name: "Something else" }).fill("Guests and food critics");
-  await question(page).getByRole("button", { name: "Decide the rest for me" }).click();
+  await decideTheRest(page);
   await expect(page).toHaveURL(/\/brief/);
   await button(page, "Skip").click();
   await expect(page.getByRole("article").getByText("Guests and food critics").first()).toBeVisible();

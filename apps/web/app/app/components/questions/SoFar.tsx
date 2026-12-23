@@ -30,7 +30,7 @@ export function SoFar({ className }: { className?: string }) {
   const editing = useAsking((s) => s.editing);
   const goTo = useGoTo(asked.batch);
   const lines = useMemo(() => soFarLines(asked, recording, drafts), [asked, recording, drafts]);
-  const list = useRef<HTMLDListElement>(null);
+  const list = useRef<HTMLUListElement>(null);
   const still = useStill();
 
   // the question on the card, or the answer being changed; in a long list its line stays in sight
@@ -58,7 +58,7 @@ export function SoFar({ className }: { className?: string }) {
         </h2>
         {open > 0 && <p className="t-small tabular text-ink-faint">{open} to decide</p>}
       </div>
-      <dl ref={list} className="scrollbar-soft min-h-0 overflow-y-auto px-2.5 pb-2">
+      <ul ref={list} className="scrollbar-soft min-h-0 overflow-y-auto px-2.5 pb-2">
         {lines.map((l, i) => {
           const id = l.cardId;
           const asks = id !== undefined && inBatch(id);
@@ -74,7 +74,7 @@ export function SoFar({ className }: { className?: string }) {
             />
           );
         })}
-      </dl>
+      </ul>
     </section>
   );
 }
@@ -100,7 +100,7 @@ function Line({
   const long = l.label.length > 16;
   const body = (
     <>
-      <dt
+      <span
         className={cn(
           "t-small text-ink-faint",
           long && value === null ? "max-w-[72%]" : "w-[94px]",
@@ -108,9 +108,9 @@ function Line({
         )}
       >
         {l.label}
-      </dt>
+      </span>
       {value !== null ? (
-        <dd
+        <span
           key={l.state === "open" ? "open" : value}
           className={cn(
             "min-w-0 flex-1 text-[14px] leading-[1.35] font-[580] tracking-[-0.008em] transition-[color,opacity,translate] duration-300 ease-glide starting:translate-y-1 starting:opacity-0",
@@ -121,9 +121,9 @@ function Line({
         >
           {value}
           {l.state === "picked" && <span className="sr-only"> (not sent yet)</span>}
-        </dd>
+        </span>
       ) : (
-        <dd className="flex min-w-10 flex-1 items-center self-stretch">
+        <span className="flex min-w-10 flex-1 items-center self-stretch">
           {l.state === "left" ? (
             <span className="t-small text-ink-faint">Left to us</span>
           ) : (
@@ -139,7 +139,7 @@ function Line({
               <span className="sr-only">Still to decide</span>
             </>
           )}
-        </dd>
+        </span>
       )}
     </>
   );
@@ -149,7 +149,7 @@ function Line({
     now && "bg-tone-tint",
   );
   return onOpen ? (
-    <div>
+    <li>
       <button
         type="button"
         onClick={onOpen}
@@ -158,10 +158,10 @@ function Line({
       >
         {body}
       </button>
-    </div>
+    </li>
   ) : (
-    <div className={look} data-now={now ? "" : undefined}>
+    <li className={look} data-now={now ? "" : undefined}>
       {body}
-    </div>
+    </li>
   );
 }
