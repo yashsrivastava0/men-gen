@@ -144,7 +144,7 @@ export function ChatBox({ step, className }: { step: Step; className?: string })
             e.preventDefault();
             void submit();
           }}
-          className="t-body scrollbar-soft min-h-9 min-w-0 flex-1 resize-none bg-transparent px-1 py-[7px] outline-none placeholder:text-ink-faint"
+          className="t-body scrollbar-soft min-h-9 min-w-0 flex-1 resize-none bg-transparent px-1 py-[7px] outline-none placeholder:text-ink-faint placeholder-shown:overflow-hidden placeholder-shown:whitespace-nowrap placeholder-shown:[mask-image:linear-gradient(90deg,#000_calc(100%-28px),transparent)]"
         />
         <IconButton
           label="Send"

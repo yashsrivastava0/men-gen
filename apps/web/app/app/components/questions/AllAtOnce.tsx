@@ -20,7 +20,7 @@ export function AllAtOnce({ batch }: { batch: Batch }) {
   const done = cards.filter((c) => isAnswered(drafts[c.id])).length;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
-  const title = batch.groups.map((g) => g.title).join(", ");
+  const title = `${cards.length} questions, in any order`;
 
   const send = (
     <div className="flex items-center gap-3">
@@ -28,9 +28,6 @@ export function AllAtOnce({ batch }: { batch: Batch }) {
         {done === cards.length ? "All answered" : `${done} of ${cards.length} answered`}
         {done > 0 && done < cards.length && <span className="text-ink-faint">, blank ones are skipped</span>}
       </p>
-      <Button look="quiet" size="sm" onClick={asking.back}>
-        One at a time
-      </Button>
       <Button look={done > 0 ? "go" : "paper"} busy={busy} onClick={() => void submit(false)}>
         {done > 0 ? "Send answers" : "Skip and send"}
       </Button>

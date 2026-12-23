@@ -63,7 +63,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
   const told = useStudio(toldText);
   const { folded, lines } = useFolded(box, under, mine, told !== null);
   const older = mine.slice(0, folded);
-  useSettle(box, docked);
+  useSettle(box, interview, docked);
 
   const item = (e: ChatEntry, i: number) => (
     <motion.div
@@ -78,35 +78,43 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
     </motion.div>
   );
   return (
-    <motion.div
-      ref={box}
-      style={interview ? { y: lift } : undefined}
+    // the outer box stays where it is while the words in it glide, so their end stays the end of the scroll
+    <div
       className={cn(
-        "relative flex flex-col gap-3.5 px-5",
-        !interview && "pt-5 pb-6",
-        interview && "justify-end pt-2 pb-3",
-        interview && (under ? "h-full overflow-clip" : "min-h-full pt-5 pb-4"),
+        interview && "flex flex-col overflow-clip",
+        interview && (under ? "h-full" : "min-h-full"),
       )}
     >
-      {!under && <Since />}
-      {earlier.length > 0 && (
-        <div className="-mx-2 border-b border-line pb-2">
-          {earlier.map((s) => (
-            <EarlierStep key={s} step={s} entries={chat.filter((e) => e.step === s)} />
-          ))}
-        </div>
-      )}
-      {told && older.some((e) => e.kind === "understood") ? (
-        <ToldLine text={told} lines={lines} onOpen={() => asking.set({ reading: true })} />
-      ) : (
-        folded > 0 && <EarlierLine entries={older} />
-      )}
-      {mine.slice(0, split).map(item)}
-      {children}
-      {mine.slice(split).map((e, i) => item(e, i + split))}
-      {under && <Since />}
-      {docked && reading && <BackOnEscape />}
-    </motion.div>
+      <motion.div
+        ref={box}
+        style={interview ? { y: lift } : undefined}
+        className={cn(
+          "relative flex flex-col gap-3.5 px-5",
+          !interview && "pt-5 pb-6",
+          interview && "flex-1 justify-end",
+          interview && (under ? "min-h-0 pt-2 pb-3" : "pt-5 pb-4"),
+        )}
+      >
+        {!under && <Since />}
+        {earlier.length > 0 && (
+          <div className="-mx-2 border-b border-line pb-2">
+            {earlier.map((s) => (
+              <EarlierStep key={s} step={s} entries={chat.filter((e) => e.step === s)} />
+            ))}
+          </div>
+        )}
+        {told && older.some((e) => e.kind === "understood") ? (
+          <ToldLine text={told} lines={lines} onOpen={() => asking.set({ reading: true })} />
+        ) : (
+          folded > 0 && <EarlierLine entries={older} />
+        )}
+        {mine.slice(0, split).map(item)}
+        {children}
+        {mine.slice(split).map((e, i) => item(e, i + split))}
+        {under && <Since />}
+        {docked && reading && <BackOnEscape />}
+      </motion.div>
+    </div>
   );
 }
 
@@ -301,8 +309,17 @@ function Since() {
  */
 export function useFollowEnd(scroller: RefObject<HTMLElement | null>, step: Step) {
   const length = useStudio((s) => s.chat.length);
+  const editing = useAsking((s) => s.editing !== null);
   const atEnd = useRef(step === "questions");
   const shown = useRef(step);
+  // an answer that is being changed stays in view; after that the newest words are at the end again
+  useLayoutEffect(() => {
+    if (!editing) return;
+    atEnd.current = false;
+    return () => {
+      atEnd.current = true;
+    };
+  }, [editing]);
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
@@ -317,8 +334,12 @@ export function useFollowEnd(scroller: RefObject<HTMLElement | null>, step: Step
   useLayoutEffect(() => {
     const el = scroller.current;
     if (!el) return;
+    let top = el.scrollTop;
     const read = () => {
-      atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight < 80;
+      // only going up is leaving the end: while things grow we may be far from it for a moment
+      if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) atEnd.current = true;
+      else if (el.scrollTop < top) atEnd.current = false;
+      top = el.scrollTop;
     };
     // when the question below grows, the end stays in view
     const watch = new ResizeObserver(() => {

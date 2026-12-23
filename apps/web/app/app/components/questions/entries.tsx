@@ -54,7 +54,8 @@ export function AnswerLines({ batchId }: { batchId: string }) {
                 <EditAnswer card={card} record={record} />
               ) : (
                 <AnswerLine
-                  name={names[card.id] ?? card.question}
+                  name={names[card.id]}
+                  question={card.question}
                   record={record}
                   onChange={readOnly || fixed ? undefined : () => asking.edit(card.id)}
                 />
@@ -75,29 +76,42 @@ export function AnswerLines({ batchId }: { batchId: string }) {
 
 function AnswerLine({
   name,
+  question,
   record,
   onChange,
 }: {
-  name: string;
+  /** Its short name, if it has one; else the question itself stands over the answer. */
+  name?: string;
+  question: string;
   record: AnswerRecord;
   onChange?: () => void;
 }) {
   const skipped = record.answer.kind === "skip";
-  const body = (
+  const said = (
+    <span
+      className={cn("t-body block min-w-0 flex-1 truncate", skipped ? "text-ink-faint" : "text-ink")}
+      title={record.text}
+    >
+      {skipped ? "Left to us" : record.text}
+      {record.assumed && <span className="t-small text-ink-faint"> · we chose</span>}
+    </span>
+  );
+  const body = name ? (
     <>
       <span className="t-small w-[96px] shrink-0 truncate text-ink-faint">{name}</span>
-      <span className={cn("t-body min-w-0 flex-1 truncate", skipped ? "text-ink-faint" : "text-ink")}>
-        {skipped ? "Left to us" : record.text}
-        {record.assumed && <span className="t-small text-ink-faint"> · we chose</span>}
-      </span>
+      {said}
     </>
+  ) : (
+    <span className="min-w-0 flex-1">
+      <span className="t-small block truncate text-ink-faint">{question}</span>
+      {said}
+    </span>
   );
   const look = "flex min-h-9 w-full items-baseline gap-3 px-3.5 py-[7px] text-left";
   return onChange ? (
     <button
       type="button"
       onClick={onChange}
-      title={record.text}
       className={cn(look, "group/line transition-[background-color] duration-150 hover:bg-tone-wash")}
     >
       {body}
@@ -121,7 +135,9 @@ function EditAnswer({ card, record }: { card: Card; record: AnswerRecord }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const root = useRef<HTMLDivElement>(null);
-  useEffect(() => root.current?.scrollIntoView({ block: "nearest" }), []);
+  useEffect(() => {
+    root.current?.scrollIntoView({ block: "nearest" });
+  }, []);
   const save = async () => {
     setBusy(true);
     setProblem(null);
@@ -135,7 +151,7 @@ function EditAnswer({ card, record }: { card: Card; record: AnswerRecord }) {
     // biome-ignore lint/a11y/noStaticElementInteractions: a key for what the Cancel button does
     <div
       ref={root}
-      className={cn(DENSITY, "px-4 pt-3.5 pb-4")}
+      className={cn(DENSITY, "px-4 pt-3 pb-3.5")}
       data-density="snug"
       onKeyDown={(e) => {
         if (e.key !== "Escape") return;
@@ -143,7 +159,15 @@ function EditAnswer({ card, record }: { card: Card; record: AnswerRecord }) {
         asking.back();
       }}
     >
-      <Question card={card} answer={answer} onAnswer={setAnswer} onEnter={() => void save()} level={3} take />
+      <Question
+        card={card}
+        answer={answer}
+        onAnswer={setAnswer}
+        onEnter={() => void save()}
+        level={3}
+        small
+        take
+      />
       {problem && (
         <p role="alert" className="t-small mt-2 text-bad-ink">
           {problem}

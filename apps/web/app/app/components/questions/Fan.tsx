@@ -2,7 +2,7 @@ import { spring } from "motion/react";
 import { type CSSProperties, useEffect, useMemo, useRef, useState } from "react";
 import type { SizeId } from "~/session/types";
 import { useAsking } from "./store";
-import { fanOut, type Lying, SCREENS, SHEET } from "./wings";
+import { type Box, fanOut, type Lying, SCREENS, SHEET } from "./wings";
 
 /** The springs run in the browser's compositor, not in our code: 48 screens move without a dropped frame. */
 const OUT = spring(0.5, 0.2).toString();
@@ -18,23 +18,24 @@ const RESTING = 6;
 export function Fan({ chosen }: { chosen: boolean }) {
   const size = useAsking((s) => s.size);
   const box = useRef<HTMLDivElement>(null);
-  const [stage, setStage] = useState<{ w: number; h: number } | null>(null);
+  const [room, setRoom] = useState<{ stage: Box; phone: Box } | null>(null);
   useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const watch = new ResizeObserver(() => setStage({ w: el.clientWidth, h: el.clientHeight }));
-    watch.observe(el);
+    const stage = box.current;
+    // the place of the phone comes right after this one (index.tsx)
+    const phone = stage?.nextElementSibling;
+    if (!stage || !phone) return;
+    const size = (el: Element): Box => ({ w: el.clientWidth, h: el.clientHeight });
+    const watch = new ResizeObserver(() => setRoom({ stage: size(stage), phone: size(phone) }));
+    watch.observe(stage);
+    watch.observe(phone);
     return () => watch.disconnect();
   }, []);
 
   const places = useMemo(() => {
-    if (!stage) return null;
-    // the phone as index.tsx places it: 660 high, or as high as the stage allows
-    const h = Math.min(660, stage.h - 40);
-    const phone = { w: (h * 9) / 19.4, h };
-    const of = (id: SizeId) => fanOut(SCREENS[id], stage, phone);
-    return { small: of("small"), medium: of("medium"), large: of("large"), phone };
-  }, [stage]);
+    if (!room) return null;
+    const of = (id: SizeId) => fanOut(SCREENS[id], room.stage, room.phone);
+    return { small: of("small"), medium: of("medium"), large: of("large") };
+  }, [room]);
 
   const out = chosen || !size ? null : places?.[size];
   return (
@@ -54,7 +55,7 @@ export function Fan({ chosen }: { chosen: boolean }) {
           ))}
         </defs>
       </svg>
-      {places &&
+      {room &&
         Array.from({ length: SCREENS.large }, (_, i) => (
           <svg
             key={i}
@@ -62,7 +63,7 @@ export function Fan({ chosen }: { chosen: boolean }) {
             width={SHEET.w}
             height={SHEET.h}
             className="absolute top-1/2 left-1/2 rounded-[13px] will-change-transform"
-            style={lie(out?.[i], i, chosen, places.phone.w)}
+            style={lie(out?.[i], i, chosen, room.phone.w)}
             role="presentation"
           >
             <use href={`#blank-${(Math.floor(i / 2) + (i % 2) * 2) % BLANKS.length}`} />

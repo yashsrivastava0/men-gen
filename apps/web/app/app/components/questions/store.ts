@@ -14,6 +14,8 @@ interface Asking {
   look: Look | null;
   /** The question on the card. */
   cardId: string | null;
+  /** How the person came to it: from which side (1 is on, -1 is back), and how often they moved. */
+  turn: { way: 1 | -1; count: number };
   /** The whole group is open on the stage. */
   all: boolean;
   /** The conversation has the column for a moment; the question waits as one line under it. */
@@ -33,6 +35,7 @@ const START: Asking = {
   size: null,
   look: null,
   cardId: null,
+  turn: { way: 1, count: 0 },
   all: false,
   reading: false,
   editing: null,

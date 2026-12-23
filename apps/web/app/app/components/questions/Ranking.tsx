@@ -107,7 +107,7 @@ function RankRow({
       dragListener={false}
       dragControls={drag}
       transition={{ layout: SPRING.settle }}
-      whileDrag={{ scale: 1.015, boxShadow: "var(--paper-lift)" }}
+      whileDrag={{ borderRadius: 13, boxShadow: "var(--paper-lift)" }}
       className={cn(
         "group/row relative flex items-center",
         !first && "border-t border-line",

@@ -3,11 +3,12 @@ import { AnimatePresence } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useDesk, usePage } from "~/components/studio/desk";
 import { Button, IconButton } from "~/components/ui/Button";
+import { cn } from "~/lib/cn";
 import { cardsOf, isAnswered, leftToUs } from "~/session/answers";
-import { useSession, useStudio } from "~/session/session";
+import { useStudio } from "~/session/session";
 import type { Answer, Batch, Card } from "~/session/types";
 import { questionCount } from "~/session/wording";
-import { useAnswering } from "./answering";
+import { useAnswering, useGoTo, useTurnBack } from "./answering";
 import { Aside, CardShell, EnterHint, Turning } from "./CardShell";
 import { useColumn } from "./column";
 import { DecideRest } from "./DecideRest";
@@ -22,7 +23,6 @@ import { useAnswerKeys } from "./useAnswerKeys";
  */
 export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }) {
   const { narrow } = usePage();
-  const session = useSession();
   const progress = useStudio((s) => s.progress);
   const told = useStudio(toldText);
   const { drafts, answer, busy, problem, submit } = useAnswering(batch);
@@ -43,14 +43,9 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
   const cardId = card?.id ?? "";
   useEffect(() => asking.set({ cardId }), [cardId]);
 
-  const [turn, setTurn] = useState({ way: 1, count: 0 });
-  const go = (to: number) => {
-    const next = cards[to];
-    if (!next) return;
-    setTurn((t) => ({ way: to >= at ? 1 : -1, count: t.count + 1 }));
-    // what was said until now has been read; the question may have its room again
-    asking.set({ cardId: next.id, heard: session.state.chat.at(-1)?.id ?? null });
-  };
+  const turn = useAsking((s) => s.turn);
+  const goTo = useGoTo(batch);
+  const go = (to: number) => cards[to] && goTo(cards[to].id);
 
   const value = card ? drafts[card.id] : undefined;
   const answered = isAnswered(value);
@@ -61,6 +56,7 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
 
   const mode = aside ? "aside" : resting ? "rest" : cardId;
   useColumn(root, mode, arrives);
+  useTurnBack(root);
   if (!card) return null;
 
   const left = leftToUs(batch, drafts, progress);
@@ -103,7 +99,8 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
           <Button
             look={main.go ? "go" : "paper"}
             data-main=""
-            className="ml-auto min-w-28"
+            // coral at once: half way there, dark words stand on it
+            className="ml-auto min-w-28 transition-[transform,filter]"
             busy={busy}
             onClick={main.run}
           >
@@ -122,8 +119,8 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
         />
       )}
       {cards.length > 1 && <Segments cards={cards} at={at} drafts={drafts} />}
-      <div className="flex h-9 items-center gap-1 px-5 pt-1">
-        {at > 0 && !resting && (
+      <div className={cn("flex h-9 items-center gap-1 px-5 pt-1", resting && "hidden")}>
+        {at > 0 && (
           <IconButton label="The question before" size={28} className="-ml-1.5" onClick={() => go(at - 1)}>
             <ArrowLeft className="h-4 w-4" />
           </IconButton>
@@ -132,7 +129,7 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
           {batch.groups.find((g) => g.cards.includes(card))?.title}
         </p>
         <p className="t-small tabular shrink-0 text-ink-faint">{count}</p>
-        {cards.length > 1 && !resting && (
+        {cards.length > 1 && (
           <IconButton
             label={`Show all ${cards.length} questions`}
             size={28}
@@ -155,7 +152,7 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
                   answer={value}
                   onAnswer={(a) => answer(card.id, a)}
                   onEnter={next}
-                  take={turn.count > 0}
+                  take={arrives || turn.count > 0}
                 />
               )}
             </Turning>

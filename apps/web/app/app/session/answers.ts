@@ -101,6 +101,19 @@ export function usualIds(card: Card): string[] {
     .map((o) => o.id);
 }
 
+/** The same in words: the options by their names, with a dot between them, and what we would add. */
+export const usualText = (card: Card): string | null =>
+  card.decideAs
+    ? card.options.reduce((text, o) => text.replace(`${o.label}, `, () => `${o.label} · `), card.decideAs)
+    : null;
+
+/** Only what we would add to the options: for where those are marked in the list. */
+export function usualExtra(card: Card): string {
+  const names = card.options.map((o) => o.label).sort((a, b) => b.length - a.length);
+  const rest = names.reduce((text, name) => text.replace(name, ""), card.decideAs ?? "");
+  return rest.replace(/^[\s,;.]+/, "").replace(/([,;])(\s*[,;])+/g, "$1");
+}
+
 /** One field of a form. */
 export function withField(answer: Answer | undefined, id: string, value: string): Answer {
   return { kind: "fields", values: { ...(answer?.kind === "fields" ? answer.values : {}), [id]: value } };

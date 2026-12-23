@@ -15,7 +15,7 @@ export function OpenAnswer({ card, answer, onAnswer, onEnter, labelledBy }: Answ
       <textarea
         ref={field}
         data-start=""
-        rows={2}
+        rows={1}
         aria-labelledby={labelledBy}
         placeholder="Your answer"
         value={text}
@@ -25,7 +25,7 @@ export function OpenAnswer({ card, answer, onAnswer, onEnter, labelledBy }: Answ
           e.preventDefault();
           onEnter();
         }}
-        className="field-box t-body scrollbar-soft block min-h-[66px] w-full resize-none rounded-[16px] px-3.5 py-2.5 outline-none placeholder:text-ink-faint"
+        className="field-box t-body scrollbar-soft block min-h-[66px] w-full resize-none group-data-[density=dense]/q:min-h-[44px] rounded-[16px] px-3.5 py-2.5 outline-none placeholder:text-ink-faint"
       />
       {card.examples && card.examples.length > 0 && (
         <div className="mt-[calc(var(--part,12px)-2px)]">

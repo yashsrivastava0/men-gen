@@ -28,7 +28,7 @@ export interface Lying {
   column: number;
 }
 
-interface Box {
+export interface Box {
   w: number;
   h: number;
 }

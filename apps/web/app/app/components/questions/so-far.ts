@@ -1,6 +1,6 @@
 import type { Recording } from "~/demo/recordings/types";
-import { answerText, cardsOf, isAnswered, sameAnswer } from "~/session/answers";
-import type { Answer, Batch, ProjectState, Sketch } from "~/session/types";
+import { answerText, cardsOf, isAnswered, pickedIds, sameAnswer } from "~/session/answers";
+import type { Answer, Batch, Card, ProjectState, Sketch } from "~/session/types";
 
 /**
  * "Your app so far" as a page with blanks: every line has its place from the start, and an answer fills
@@ -107,9 +107,21 @@ export function draftSketch(
     const draft = drafts[card.id];
     const sketch = recording.interview.sketches[card.id];
     if (!sketch || !draft || !isAnswered(draft)) continue;
-    // a new pick lights the part up again; one more letter in their own words does not
-    const what = draft.kind === "picks" ? draft.ids.join("+") : draft.kind;
-    return { ...sketch, touchKey: `${card.id}:${what}` };
+    if (agrees(card, draft, recording.interview.answers[card.id])) {
+      // a new pick lights the part up again; one more letter in their own words does not
+      const what = draft.kind === "picks" ? draft.ids.join("+") : draft.kind;
+      return { ...sketch, touchKey: `${card.id}:${what}` };
+    }
+    // another pick than the one we know: the screen it is about, with nothing on it lit up
+    if (draft.kind === "picks")
+      return { screenId: sketch.screenId, reveal: sketch.reveal, touchKey: card.id };
+    // their own words: we cannot draw what they come to, so the phone stays as it is
   }
   return null;
 }
+
+/** The recording knows the app after one answer: is this that answer, or does it at least overlap it? */
+const agrees = (card: Card, draft: Answer, known: Answer | undefined): boolean =>
+  draft.kind === "decide" ||
+  sameAnswer(draft, known) ||
+  pickedIds(card, draft).some((id) => pickedIds(card, known).includes(id));

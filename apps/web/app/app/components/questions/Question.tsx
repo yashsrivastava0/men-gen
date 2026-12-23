@@ -28,9 +28,12 @@ export function Question({
   onAnswer,
   onEnter,
   level = 2,
+  small,
   take,
 }: Omit<AnswerProps, "labelledBy"> & {
   level?: 2 | 3;
+  /** The question in a smaller text, inside the conversation. */
+  small?: boolean;
   /** Takes the focus when it appears: the person has just gone to it. */
   take?: boolean;
 }) {
@@ -52,7 +55,7 @@ export function Question({
         className={cn(
           "outline-none",
           // three lines at most, also for the longest ones
-          card.question.length > 92 ? "t-lead leading-[1.3]" : "t-question",
+          small || card.question.length > 92 ? "t-lead leading-[1.3]" : "t-question",
           card.question.length > 60 && "group-data-[density=dense]/q:t-lead",
         )}
       >
@@ -180,9 +183,11 @@ function Confirm(p: AnswerProps) {
 /**
  * Where someone starts on a question they have just gone to. With a mouse and a keyboard an open
  * question starts in its field; everywhere else the focus is on the question itself, so a screen reader
- * reads it and no on-screen keyboard jumps up.
+ * reads it and no on-screen keyboard jumps up. Someone who writes in the text box is left alone.
  */
 function startAt(root: HTMLElement | null, heading: HTMLElement | null) {
+  const now = document.activeElement;
+  if (now?.matches("textarea, input") && !now.closest("[data-density]")) return;
   const field = root?.querySelector<HTMLElement>("[data-start]");
   const target = field && window.matchMedia("(pointer: fine)").matches ? field : heading;
   target?.focus({ preventScroll: true });

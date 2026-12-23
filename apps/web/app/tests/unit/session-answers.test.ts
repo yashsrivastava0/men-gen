@@ -6,7 +6,9 @@ import {
   movePick,
   rankList,
   togglePick,
+  usualExtra,
   usualIds,
+  usualText,
   withExample,
   withField,
   withRank,
@@ -88,6 +90,32 @@ describe("what we would take", () => {
     });
     expect(usualIds(people)).toEqual(["f", "s", "d"]);
     expect(usualIds(card("q", "choose_one"))).toEqual([]);
+  });
+  it("reads as a list: a dot between the options, commas stay inside our own words", () => {
+    const options = [
+      { id: "p", label: "Buy a pack" },
+      { id: "m", label: "Join a plan" },
+    ];
+    const said = (decideAs?: string) => usualText(card("p", "pick_many", { options, decideAs }));
+    expect(said("Buy a pack, Join a plan, Also a pass, for regulars")).toBe(
+      "Buy a pack · Join a plan · Also a pass, for regulars",
+    );
+    expect(said("Join a plan")).toBe("Join a plan");
+    expect(said()).toBeNull();
+  });
+  it("knows what we would add to the options that are marked", () => {
+    const options = [
+      { id: "c", label: "Phone and code" },
+      { id: "e", label: "Email" },
+      { id: "s", label: "Shared accounts" },
+    ];
+    const extra = (decideAs?: string) => usualExtra(card("p", "pick_many", { options, decideAs }));
+    expect(extra("Phone and code, Shared accounts, Phone for drivers, email for the manager")).toBe(
+      "Phone for drivers, email for the manager",
+    );
+    expect(extra("Phone and code, Email")).toBe("");
+    expect(extra("Only by invitation")).toBe("Only by invitation");
+    expect(extra()).toBe("");
   });
 });
 

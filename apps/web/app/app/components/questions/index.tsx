@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
 import { PhoneSlot, type PhoneView } from "~/components/studio/phone";
+import { cn } from "~/lib/cn";
 import { useWide } from "~/lib/media";
 import { withLook } from "~/session/model";
 import { openBatch } from "~/session/reducer";
@@ -37,7 +38,8 @@ export function Main() {
   const batch = useStudio(openBatch);
   const choosing = useStudio((s) => s.idea !== "" && !s.size) && !readOnly;
   const all = useAsking((s) => s.all) && batch !== null;
-  const view = usePreview();
+  // drawing the whole app again takes a moment: the pick on the left is there before it
+  const view = useDeferredValue(usePreview());
   const fan = useStays(choosing, 700);
 
   if (narrow)
@@ -55,10 +57,27 @@ export function Main() {
       </div>
     );
   return (
-    <div className="relative flex h-full items-center justify-center gap-[clamp(20px,3.4vw,56px)] px-6 py-5">
+    <div
+      className={cn(
+        "relative flex h-full items-center justify-center gap-[clamp(20px,3.4vw,56px)] px-6 py-5",
+        // a tablet held upright has its room under the phone, not beside it
+        "[@media(max-width:1023px)_and_(min-height:980px)]:flex-col",
+      )}
+    >
       {fan && <Fan chosen={!choosing} />}
-      <PhoneSlot {...view} className="h-[min(660px,100%)] shrink-0" />
-      <SoFar className="hidden w-[clamp(300px,24vw,380px)] shrink min-[1024px]:flex" />
+      <PhoneSlot
+        {...view}
+        className={cn(
+          "h-[min(660px,100%)] shrink-0 min-[1700px]:h-[min(100%,max(660px,74%))]",
+          "[@media(max-width:1023px)_and_(min-height:980px)]:h-[56%]",
+        )}
+      />
+      <SoFar
+        className={cn(
+          "hidden min-h-0 w-[clamp(300px,24vw,380px)] shrink min-[1024px]:flex",
+          "[@media(max-width:1023px)_and_(min-height:980px)]:flex [@media(max-width:1023px)_and_(min-height:980px)]:w-[min(100%,400px)]",
+        )}
+      />
     </div>
   );
 }

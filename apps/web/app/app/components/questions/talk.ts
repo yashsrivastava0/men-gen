@@ -1,11 +1,10 @@
-import { animate } from "motion/react";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useStill } from "~/lib/media";
 import type { ChatEntry } from "~/session/types";
-import { SIZES } from "~/session/wording";
+import { glide } from "./column";
 import { firstWhole } from "./fit";
-import { asking, LINE, lift, useAsking } from "./store";
+import { asking, LINE, useAsking } from "./store";
 
 /** Between two things said, and the space above and below them all. */
 const GAP = 14;
@@ -85,30 +84,38 @@ function replyFrom(entries: readonly ChatEntry[], heard: string | null): number 
   return asked >= 0 ? asked : entries.length - 1;
 }
 
-/** When the question goes away the words above it come down to their new place, they do not jump. */
-export function useSettle(box: RefObject<HTMLElement | null>, docked: boolean): void {
+/**
+ * When something under the words goes away or comes (the question, the line about our work), they glide to
+ * their new place. While a question is open it moves them along with itself (column.ts).
+ */
+export function useSettle(box: RefObject<HTMLElement | null>, on: boolean, docked: boolean): void {
   const still = useStill();
-  const before = useRef<{ docked: boolean; bottom: number } | null>(null);
-  useLayoutEffect(() => {
-    const el = box.current?.parentElement;
-    if (!el) return;
-    const bottom = el.getBoundingClientRect().bottom;
-    const was = before.current;
-    before.current = { docked, bottom };
-    if (!was?.docked || docked || still) return;
-    lift.jump(was.bottom - bottom);
-    animate(lift, 0, { type: "spring", visualDuration: 0.34, bounce: 0.06 });
-  });
+  const before = useRef<number | null>(null);
+  const settle = useCallback(() => {
+    const scroller = box.current?.closest("section");
+    if (!scroller || !on) return;
+    const { bottom } = scroller.getBoundingClientRect();
+    const was = before.current ?? bottom;
+    before.current = bottom;
+    if (!docked && !still && Math.abs(was - bottom) >= 1) glide(was - bottom);
+  }, [box, on, docked, still]);
+  useLayoutEffect(settle);
+  useEffect(() => {
+    const scroller = box.current?.closest("section");
+    if (!scroller || !on) return;
+    const watch = new ResizeObserver(settle);
+    watch.observe(scroller);
+    return () => watch.disconnect();
+  }, [box, on, settle]);
 }
 
-/** "Your idea, small app, 5 answers": what is in the line for older things. */
+/** "Your idea, 5 answers, 2 messages": what is in the line for older things. */
 export function inWords(entries: readonly ChatEntry[], answersIn: (batchId: string) => number): string {
   const parts: string[] = [];
   let answers = 0;
   let messages = 0;
   for (const e of entries) {
     if (e.kind === "idea") parts.push("your idea");
-    else if (e.kind === "size") parts.push(`${SIZES[e.size].label.toLowerCase()} app`);
     else if (e.kind === "understood") parts.push("what I understood");
     else if (e.kind === "answers") answers += answersIn(e.batchId);
     else if (e.kind === "text") messages += 1;

@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef } from "react";
 import { usePage } from "~/components/studio/desk";
 import { cn } from "~/lib/cn";
+import { useStill } from "~/lib/media";
 import { openBatch } from "~/session/reducer";
 import { useSession, useStudio } from "~/session/session";
-import { useDrafts } from "./answering";
+import { useDrafts, useGoTo } from "./answering";
 import { type SoFarLine, soFarLines } from "./so-far";
 import { asking, useAsking } from "./store";
 
@@ -26,19 +27,22 @@ export function SoFar({ className }: { className?: string }) {
   const fixed = useStudio((s) => Boolean(s.approvals.brief));
   const drafts = useDrafts();
   const cardId = useAsking((s) => s.cardId);
+  const editing = useAsking((s) => s.editing);
+  const goTo = useGoTo(asked.batch);
   const lines = useMemo(() => soFarLines(asked, recording, drafts), [asked, recording, drafts]);
   const list = useRef<HTMLDListElement>(null);
+  const still = useStill();
 
-  // in a long list the line of the question on the card stays in sight
-  const now = asked.batch ? cardId : null;
+  // the question on the card, or the answer being changed; in a long list its line stays in sight
+  const now = editing ?? (asked.batch ? cardId : null);
   useEffect(() => {
     const el = list.current;
     const line = now && el?.querySelector<HTMLElement>("[data-now]");
     if (!el || !line) return;
     const top = line.offsetTop - el.offsetTop;
     if (top < el.scrollTop + 24 || top + line.offsetHeight > el.scrollTop + el.clientHeight - 24)
-      el.scrollTo({ top: top - el.clientHeight / 2, behavior: "smooth" });
-  }, [now]);
+      el.scrollTo({ top: top - el.clientHeight / 2, behavior: still ? "auto" : "smooth" });
+  }, [now, still]);
 
   if (asked.soFar.length === 0) return null;
   const open = lines.filter((l) => l.state === "open").length;
@@ -66,7 +70,7 @@ export function SoFar({ className }: { className?: string }) {
               i={i}
               tight={lines.length > MANY}
               now={now !== null && id === now}
-              onOpen={asks ? () => asking.set({ cardId: id }) : change ? () => asking.edit(id) : undefined}
+              onOpen={asks ? () => goTo(id) : change ? () => asking.edit(id) : undefined}
             />
           );
         })}

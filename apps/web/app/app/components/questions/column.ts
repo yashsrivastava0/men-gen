@@ -28,77 +28,81 @@ export function useColumn(card: RefObject<HTMLElement | null>, turn: string, arr
   const last = useRef<{ turn: string; room: number; top: number } | null>(null);
   const comes = useRef(arrives);
 
-  const place = useCallback(() => {
-    const el = card.current;
-    const column = el?.parentElement;
-    const list = el?.querySelector<HTMLElement>("[data-scroll]");
-    const inner = list?.firstElementChild as HTMLElement | null | undefined;
-    if (!el || !column || !list || !inner) return;
+  const place = useCallback(
+    (typed = false) => {
+      const el = card.current;
+      const column = el?.parentElement;
+      const list = el?.querySelector<HTMLElement>("[data-scroll]");
+      const inner = list?.firstElementChild as HTMLElement | null | undefined;
+      if (!el || !column || !list || !inner) return;
 
-    const typing = overKeyboard(el);
-    el.toggleAttribute("data-over", typing !== null);
-    el.style.bottom = typing ? `${typing.hidden}px` : "";
-    const { room, alone } = typing ? { room: typing.room, alone: true } : roomIn(column, el);
-    const before = last.current;
-    const same = before?.turn === turn && Math.abs(before.room - room) < 1;
-    const { density, most } = chooseDensity(
-      room,
-      alone ? NO_NEEDS : useAsking.getState().needs,
-      (d) => {
-        if (el.dataset.density !== d) el.dataset.density = d;
-        return el.offsetHeight - list.clientHeight + inner.offsetHeight;
-      },
-      // while someone writes, the answers may move closer together, never apart again
-      same ? (el.dataset.density as Density) : "roomy",
-      // a finger scrolls easily, and has no pointer to read a shortened explanation with
-      alone ? "tight" : "dense",
-    );
-    el.dataset.density = density;
-    el.style.maxHeight = `${Math.floor(most)}px`;
+      const typing = overKeyboard(el);
+      el.toggleAttribute("data-over", typing !== null);
+      el.style.bottom = typing ? `${typing.hidden}px` : "";
+      const { room, alone } = typing ? { room: typing.room, alone: true } : roomIn(column, el);
+      const before = last.current;
+      const same = before?.turn === turn && Math.abs(before.room - room) < 1;
+      const { density, most } = chooseDensity(
+        room,
+        alone ? NO_NEEDS : useAsking.getState().needs,
+        (d) => {
+          if (el.dataset.density !== d) el.dataset.density = d;
+          return el.offsetHeight - list.clientHeight + inner.offsetHeight;
+        },
+        // while someone writes, the answers may move closer together, never apart again
+        same ? (el.dataset.density as Density) : "roomy",
+        // a finger scrolls easily, and has no pointer to read a shortened explanation with
+        alone ? "tight" : "dense",
+      );
+      el.dataset.density = density;
+      el.style.maxHeight = `${Math.floor(most)}px`;
 
-    hintAtMore(list);
-    const top = el.getBoundingClientRect().top;
-    last.current = { turn, room, top };
-    if (still) return lift.jump(0);
-    if (!before) {
-      if (comes.current) glide(el.offsetHeight);
-    } else if (Math.abs(before.top - top) >= 1 && !(same && isWriting())) glide(before.top - top);
-  }, [card, turn, still]);
+      hintAtMore(list);
+      const top = el.getBoundingClientRect().top;
+      last.current = { turn, room, top };
+      if (still) return lift.jump(0);
+      if (!before) {
+        if (comes.current) glide(el.offsetHeight);
+      } else if (Math.abs(before.top - top) >= 1 && !(typed && same && isWriting())) glide(before.top - top);
+    },
+    [card, turn, still],
+  );
 
   // every render may have changed how tall it is: another question, a longer text, a problem to tell
-  useLayoutEffect(place);
+  useLayoutEffect(() => place(true));
 
   useEffect(() => {
     const el = card.current;
     const column = el?.parentElement;
     if (!el || !column) return;
-    const around = new ResizeObserver(place);
+    const again = () => place();
+    const around = new ResizeObserver(again);
     const watch = () => {
       for (const child of column.children) if (child !== el && !takesTheRest(child)) around.observe(child);
     };
     // the line about our work and the text box come, go and grow
     const neighbours = new MutationObserver(() => {
       watch();
-      place();
+      again();
     });
     neighbours.observe(column, { childList: true });
     watch();
     const scrolled = (e: Event) => hintAtMore(e.target as HTMLElement);
     el.addEventListener("scroll", scrolled, { capture: true, passive: true });
     const seen = window.visualViewport;
-    window.addEventListener("resize", place);
-    seen?.addEventListener("resize", place);
-    seen?.addEventListener("scroll", place);
+    window.addEventListener("resize", again);
+    seen?.addEventListener("resize", again);
+    seen?.addEventListener("scroll", again);
     const unsubscribe = useAsking.subscribe((s, was) => {
-      if (s.needs !== was.needs) place();
+      if (s.needs !== was.needs) again();
     });
     return () => {
       around.disconnect();
       neighbours.disconnect();
       el.removeEventListener("scroll", scrolled, { capture: true });
-      window.removeEventListener("resize", place);
-      seen?.removeEventListener("resize", place);
-      seen?.removeEventListener("scroll", place);
+      window.removeEventListener("resize", again);
+      seen?.removeEventListener("resize", again);
+      seen?.removeEventListener("scroll", again);
       unsubscribe();
     };
   }, [card, place]);

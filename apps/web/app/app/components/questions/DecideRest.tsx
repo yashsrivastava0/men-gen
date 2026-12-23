@@ -9,7 +9,7 @@ export function DecideRest({ left }: { left: Left }) {
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   return (
-    <div>
+    <div className="pt-3">
       <h2 ref={heading} tabIndex={-1} className="t-question outline-none">
         Shall we decide the rest?
       </h2>

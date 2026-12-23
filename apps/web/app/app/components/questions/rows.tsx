@@ -2,6 +2,7 @@ import { Check, CircleDashed, PenLine } from "lucide-react";
 import { type ReactNode, useRef } from "react";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
+import { usualExtra, usualIds, usualText } from "~/session/answers";
 import type { Card } from "~/session/types";
 
 /**
@@ -201,7 +202,7 @@ export function YouDecide({ card, on, onPick }: { card: Card; on: boolean; onPic
       data-decide=""
       aria-pressed={on}
       onClick={onPick}
-      className="group/row mt-[calc(var(--part,12px)-7px)] flex w-full items-start gap-3 rounded-[13px] px-[13px] py-1 text-left transition-[background-color] duration-150 hover:bg-hover aria-pressed:bg-tone-tint"
+      className="group/row mt-[calc(var(--part,12px)-5px)] flex w-full items-start gap-3 rounded-[13px] px-[13px] py-1 text-left transition-[background-color] duration-150 hover:bg-hover aria-pressed:bg-tone-tint"
     >
       {on ? (
         <Mark on />
@@ -215,18 +216,27 @@ export function YouDecide({ card, on, onPick }: { card: Card; on: boolean; onPic
             "line-clamp-2 group-data-[density=dense]/q:line-clamp-1 group-data-[density=tight]/q:line-clamp-1",
         )}
       >
-        <span className="font-[620] text-ink">You decide.</span> {usually(card)}
+        <span className="font-[620] text-ink">You decide.</span> {on ? marked(card) : usually(card)}
       </span>
     </button>
   );
 }
 
+/** Picked, the list above shows most of what it comes to; here is the rest. */
+function marked(card: Card): string {
+  const n = usualIds(card).length;
+  if (n === 0) return usually(card);
+  const extra = usualExtra(card);
+  return `We take ${n === 1 ? "the one" : `the ${n}`} marked above${extra ? `, and: ${extra}` : "."}`;
+}
+
 /** What "You decide" comes to, in words. */
-function usually({ type, decideAs, examples }: Card): string {
-  if (type === "file") return "We go on without one.";
-  if (!decideAs) return "We take the usual choice, and you check it in your Brief.";
-  const example = examples?.indexOf(decideAs) ?? -1;
+function usually(card: Card): string {
+  if (card.type === "file") return "We go on without one.";
+  const text = usualText(card);
+  if (!text) return "We take the usual choice, and you check it in your Brief.";
+  const example = card.examples?.indexOf(text) ?? -1;
   if (example === 0) return "We take the first example.";
   if (example > 0) return `We take example ${example + 1}.`;
-  return `We would take: ${decideAs}`;
+  return `We would take: ${text}`;
 }

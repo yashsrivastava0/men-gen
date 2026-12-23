@@ -106,7 +106,29 @@ describe("the phone while answers are picked", () => {
     expect(key({ kind: "picks", ids: [one?.id ?? ""] }, "pay")).not.toBe(
       key({ kind: "picks", ids: [two?.id ?? ""] }, "pay"),
     );
-    expect(key({ kind: "text", text: "Ind" }, "place")).toBe(key({ kind: "text", text: "Indir" }, "place"));
+    const ids = [one?.id ?? ""];
+    expect(key({ kind: "picks", ids, text: "Al" }, "pay")).toBe(
+      key({ kind: "picks", ids, text: "Also" }, "pay"),
+    );
+  });
+
+  it("claims nothing the recording does not know", () => {
+    const known = yoga.interview.sketches.pay;
+    const [, two] = first.groups[0]?.cards[0]?.options ?? [];
+    // another pick: the screen it is about, with nothing on it lit up
+    const other = draftSketch(first, yoga, { pay: { kind: "picks", ids: [two?.id ?? ""] } }, "pay");
+    expect(other).toMatchObject({ screenId: known?.screenId, reveal: known?.reveal });
+    expect(other?.touched).toBeUndefined();
+    // their own words: the phone stays as it is
+    const words: Answer = { kind: "text", text: "One studio, and English is enough" };
+    expect(draftSketch(first, yoga, { place: words }, "place")).toBeNull();
+    expect(draftSketch(first, yoga, { pay: answer("pay"), place: words }, "place")).toMatchObject(
+      known ?? {},
+    );
+    // left to us, it is the answer the recording has
+    expect(draftSketch(first, yoga, { place: { kind: "decide" } }, "place")).toMatchObject(
+      yoga.interview.sketches.place ?? {},
+    );
   });
 
   it("knows nothing about a live project", () => {
