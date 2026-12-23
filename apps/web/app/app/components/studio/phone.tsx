@@ -81,8 +81,11 @@ interface PhoneState {
   slots: Slot[];
   /** Where the phone comes from when it next appears, and where it goes when nobody wants it. */
   from: Place | null;
-  into: Place | null;
+  into: (Place & { seconds: number }) | null;
 }
+
+/** An element, or anything that knows where it is on the page. */
+type Seen = Pick<Element, "getBoundingClientRect">;
 
 interface Stage {
   store: StoreApi<PhoneState>;
@@ -170,9 +173,13 @@ export function usePhoneMoves() {
       riseFrom(el: Element | null) {
         store.setState({ from: el && box.current ? seenAt(el, box.current) : null });
       },
-      /** When its slot goes away the phone shrinks into here. */
-      settleInto(el: Element | null) {
-        store.setState({ into: el && box.current ? seenAt(el, box.current) : null });
+      /**
+       * When its slot goes away the phone shrinks into here. `now`: it goes at once, also when the step that
+       * had it is still fading out.
+       */
+      settleInto(el: Seen | null, { seconds = 0.5, now = false } = {}) {
+        const into = el && box.current ? { ...seenAt(el, box.current), seconds } : null;
+        store.setState(now ? { into, slots: [] } : { into });
       },
     }),
     [store, box],
@@ -193,7 +200,7 @@ function placeOf(el: HTMLElement, box: HTMLElement): Place {
 }
 
 /** Where something is seen now, zoomed and scrolled. */
-function seenAt(el: Element, box: HTMLElement): Place {
+function seenAt(el: Seen, box: HTMLElement): Place {
   const a = el.getBoundingClientRect();
   const b = box.getBoundingClientRect();
   return { x: a.left - b.left, y: a.top - b.top, s: a.width / BASE };
@@ -254,8 +261,8 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
       there.current = false;
       const { into } = store.getState();
       if (into && !still) {
-        moves.glide(into, 0.5);
-        animate(o, 0, { duration: 0.18, delay: 0.42 });
+        moves.glide(into, into.seconds);
+        animate(o, 0, { duration: 0.18, delay: into.seconds * 0.84 });
       } else animate(o, 0, { duration: still ? 0.1 : 0.22 });
       store.setState({ into: null });
       return;
@@ -269,10 +276,11 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
     there.current = true;
     const { from } = store.getState();
     store.setState({ from: null, into: null });
-    if (!opened.current) {
+    const first = !opened.current;
+    opened.current = true;
+    if (first && !from) {
       // The page has just opened. React takes its picture for the move from the homepage right after
       // this, before Motion's next frame: the place is written by hand once.
-      opened.current = true;
       moves.set(to);
       o.jump(1);
       node.style.transform = `translateX(${to.x}px) translateY(${to.y}px) scale(${to.s})`;

@@ -41,7 +41,12 @@ export { useFollow as useFollowEnd } from "~/components/questions/follow";
 export function Conversation({ step, children }: { step: Step; children?: ReactNode }) {
   const { narrow, readOnly } = usePage();
   const chat = useStudio((s) => s.chat);
-  const mine = useMemo(() => chat.filter((e) => e.step === step), [chat, step]);
+  // the plan is there: what was said about waiting for it is over, and its place is needed
+  const waited = useStudio((s) => step === "plan" && Boolean(s.plan?.doc));
+  const mine = useMemo(() => {
+    const all = chat.filter((e) => e.step === step);
+    return waited ? all.slice(all.findIndex((e) => e.kind === "handover") + 1) : all;
+  }, [chat, step, waited]);
   const earlier = STEPS.slice(0, stepIndex(step)).filter((s) => chat.some((e) => e.step === s));
   // what arrives from now on is new: it comes in, and our words are written out
   const [opened] = useState(() => Date.now());

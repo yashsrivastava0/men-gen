@@ -59,6 +59,11 @@ export function useFollow(scroller: RefObject<HTMLElement | null>, step: Step): 
     short.current = false;
     if (!el || !holds.current) return;
     const start = el.querySelector<HTMLElement>(`[data-said="${was.current.turn}"]`);
+    // it is not shown any more (the plan is there, and waiting for it is over): nothing to hold on to
+    if (holds.current === "turn" && !start) {
+      holds.current = null;
+      return;
+    }
     const to = holds.current === "turn" && start ? topIn(el, start) - OVER : el.scrollHeight;
     el.scrollTop = to;
     placed.current = el.scrollTop;

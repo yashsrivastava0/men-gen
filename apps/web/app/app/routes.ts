@@ -9,6 +9,7 @@ const dev =
         route("dev/states", "routes/dev/states.tsx"),
         route("dev/questions", "routes/dev/questions.tsx"),
         route("dev/code", "routes/dev/code.tsx"),
+        route("dev/plan/:at?/:step?", "routes/dev/plan.tsx"),
       ];
 
 export default [

@@ -4,13 +4,15 @@ import { appStyle } from "./Phone";
 import type { PreviewBlock, PreviewModel, PreviewScreen } from "./types";
 
 /**
- * A screen as a small picture: a few shapes gathered into one path per colour, and the title. A map of
+ * A screen as a small picture: the phone of the stage in miniature (its band, its black edge, the screen)
+ * or a page in a browser window. A few shapes gathered into one path per colour, and the title. A map of
  * 140 of these stays smooth where 140 phones drop to 5 frames a second (research-2026-12-23/README.md).
  * It has no name of its own for screen readers; the button or link around it says what it is.
  */
 export interface ScreenTileProps {
   screen: PreviewScreen;
-  model: Pick<PreviewModel, "accent" | "onAccent" | "look">;
+  /** The app's look. Leave it out where the page around already sets it for all tiles (the map). */
+  model?: Pick<PreviewModel, "accent" | "onAccent" | "look">;
   /** A phone screen, or a web page in a browser window. */
   kind?: "phone" | "web";
   className?: string;
@@ -24,22 +26,34 @@ export const ScreenTile = memo(function ScreenTile({
   className,
   style,
 }: ScreenTileProps) {
-  const { width, height } = SIZE[kind];
-  const ink = useMemo(() => (kind === "web" ? drawPage(screen) : drawScreen(screen)), [screen, kind]);
+  const { width, height } = TILE_SIZE[kind];
+  const web = kind === "web";
+  const ink = useMemo(() => (web ? drawPage(screen) : drawScreen(screen)), [screen, web]);
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`}
       aria-hidden="true"
-      className={cn("app-screen block w-full", className)}
-      data-dark={model.look?.dark || undefined}
-      style={{ ...appStyle(model as PreviewModel), ...style }}
+      className={cn("block w-full", model && "app-screen", className)}
+      data-dark={model?.look?.dark || undefined}
+      style={model ? { ...appStyle(model as PreviewModel), background: "none", ...style } : style}
     >
+      {/* the colours of the device belong to the picture, as in Phone.tsx */}
+      {web ? (
+        <rect width="160" height="104" rx="3.4" fill={SCREEN_PAPER} />
+      ) : (
+        <>
+          <rect width="100" height="215.6" rx="16" fill="#c3c9d1" />
+          <rect x="0.9" y="0.9" width="98.2" height="213.8" rx="15.1" fill="#07090d" />
+          <rect x="3" y="3" width="94" height="209.6" rx="13" fill={SCREEN_PAPER} />
+          <rect x="36.8" y="5.3" width="26.4" height="7.3" rx="3.65" fill="#07090d" />
+        </>
+      )}
       {ink.d.card && <path d={ink.d.card} fill="var(--app-card)" />}
       {ink.d.tint && <path d={ink.d.tint} fill="var(--app-tint)" />}
       {ink.d.accent && <path d={ink.d.accent} fill="var(--accent)" />}
-      {ink.d.soft && <path d={ink.d.soft} fill="var(--app-ink)" opacity="0.2" />}
-      {ink.d.strong && <path d={ink.d.strong} fill="var(--app-ink)" opacity="0.62" />}
-      {ink.d.over && <path d={ink.d.over} fill="var(--on-accent)" opacity="0.8" />}
+      {ink.d.soft && <path d={ink.d.soft} fill="var(--app-ink)" fillOpacity="0.2" />}
+      {ink.d.strong && <path d={ink.d.strong} fill="var(--app-ink)" fillOpacity="0.62" />}
+      {ink.d.over && <path d={ink.d.over} fill="var(--on-accent)" fillOpacity="0.8" />}
       {ink.title && (
         <text
           x={ink.title.x}
@@ -56,9 +70,14 @@ export const ScreenTile = memo(function ScreenTile({
   );
 });
 
-/** A phone's screen is 100 by 215.6 (9 : 19.4); a web page 160 by 104. */
-const SIZE = { phone: { width: 100, height: 215.6 }, web: { width: 160, height: 104 } } as const;
+/** A phone is 100 by 215.6 (9 : 19.4); a web page 160 by 104. */
+const TILE_SIZE = { phone: { width: 100, height: 215.6 }, web: { width: 160, height: 104 } } as const;
 
+/** One gradient for all tiles of a map, when the page has one; plain paper otherwise. */
+const SCREEN_PAPER = "var(--tile-paper, var(--app-paper))";
+
+/** The screen inside the phone's edge: a little longer than the phone itself. */
+const SCREEN_HEIGHT = 223;
 type Colour = "card" | "tint" | "accent" | "soft" | "strong" | "over";
 
 interface Ink {
@@ -68,19 +87,38 @@ interface Ink {
 
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
+/**
+ * Gathers the shapes. It draws `scale` times smaller and `edge` further in: the screen lies inside the
+ * phone. Done here and not with a transform, which would cost every tile a step of its own on the page.
+ */
 class Pen {
   readonly d: Partial<Record<Colour, string>> = {};
   title: Ink["title"] = null;
 
+  constructor(
+    private readonly edge = 0,
+    private readonly scale = 1,
+  ) {}
+
+  private at(v: number): number {
+    return r1(this.edge + v * this.scale);
+  }
+
   box(colour: Colour, x: number, y: number, w: number, h: number, r = 0) {
     if (w <= 0 || h <= 0) return;
+    const s = this.scale;
     const c = Math.min(r, w / 2, h / 2);
-    const [a, b, i, j, k] = [r1(x + c), r1(y), r1(w - 2 * c), r1(h - 2 * c), r1(c)];
+    const [a, b, i, j, k] = [this.at(x + c), this.at(y), r1((w - 2 * c) * s), r1((h - 2 * c) * s), r1(c * s)];
     const path =
       k > 0
         ? `M${a} ${b}h${i}a${k} ${k} 0 0 1 ${k} ${k}v${j}a${k} ${k} 0 0 1-${k} ${k}h-${i}a${k} ${k} 0 0 1-${k}-${k}v-${j}a${k} ${k} 0 0 1 ${k}-${k}z`
-        : `M${a} ${b}h${i}v${r1(h)}h-${i}z`;
+        : `M${a} ${b}h${i}v${r1(h * s)}h-${i}z`;
     this.d[colour] = (this.d[colour] ?? "") + path;
+  }
+
+  /** The name at the top. */
+  write(text: string, x: number, y: number, size: number) {
+    this.title ??= { text, x: this.at(x), y: this.at(y), size: r1(size * this.scale) };
   }
 
   dot(colour: Colour, x: number, y: number, r: number) {
@@ -102,26 +140,26 @@ const shorten = (text: string, most: number) =>
   text.length <= most ? text : `${text.slice(0, most - 1).trimEnd()}…`;
 
 function drawScreen(screen: PreviewScreen): Ink {
-  const pen = new Pen();
-  // the status bar: the time, the camera, the battery
+  const pen = new Pen(3, 0.94);
+  // the status bar: the time and the battery beside the camera
   pen.line("strong", 12, 6.4, 9, 2.6);
-  pen.box("strong", 37, 4.4, 26, 7, 3.5);
   pen.line("strong", 79, 6.4, 9, 2.6);
-  pen.line("strong", 33, 210, 34, 1.6);
+  pen.line("strong", 33, SCREEN_HEIGHT - 5.6, 34, 1.6);
   const tabs = screen.blocks.find((b) => b.kind === "tabs");
-  const bottom = tabs ? 186 : 205;
+  const bottom = SCREEN_HEIGHT - (tabs ? 30 : 11);
   let y = 18;
   for (const block of screen.blocks) {
     if (y > bottom - 6) break;
     y = drawBlock(pen, block, 6, y, 88, bottom);
   }
   if (tabs?.kind === "tabs") {
-    pen.box("card", 5, 188, 90, 17, 8.5);
+    const top = SCREEN_HEIGHT - 28;
+    pen.box("card", 5, top, 90, 17, 8.5);
     const step = 84 / tabs.items.length;
     tabs.items.forEach((_, i) => {
       const x = 8 + step * (i + 0.5);
-      if (i === tabs.active) pen.box("tint", x - step / 2 + 1, 190, step - 2, 13, 6.5);
-      pen.dot(i === tabs.active ? "accent" : "soft", x, 196.5, 2.6);
+      if (i === tabs.active) pen.box("tint", x - step / 2 + 1, top + 2, step - 2, 13, 6.5);
+      pen.dot(i === tabs.active ? "accent" : "soft", x, top + 8.5, 2.6);
     });
   }
   return { d: pen.d, title: pen.title };
@@ -134,7 +172,7 @@ function drawBlock(pen: Pen, block: PreviewBlock, x: number, y: number, w: numbe
     case "appbar":
       if (pen.title === null) {
         const most = Math.round((w - (block.trailing ? 14 : 2)) / 4.3);
-        pen.title = { text: shorten(block.title, most), x: x + 0.5, y: y + 9, size: 8.2 };
+        pen.write(shorten(block.title, most), x + 0.5, y + 9, 8.2);
       }
       if (block.trailing && block.trailing !== "none")
         pen.dot(block.trailing === "avatar" ? "accent" : "card", x + w - 5, y + 6, 4.6);
@@ -296,7 +334,7 @@ function drawPage(screen: PreviewScreen): Ink {
   }
   const bar = screen.blocks.find((b) => b.kind === "appbar");
   const name = bar?.kind === "appbar" ? bar.title : screen.name;
-  pen.title = { text: shorten(name, 26), x: 36, y: 20, size: 7 };
+  pen.write(shorten(name, 26), 36, 20, 7);
   pen.box("accent", 134, 13.4, 20, 7.6, 2.4);
   let y = 27;
   const stats = screen.blocks.find((b) => b.kind === "stat" || b.kind === "progress");
