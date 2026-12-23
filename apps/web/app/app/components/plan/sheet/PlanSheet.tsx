@@ -14,6 +14,7 @@ import { Head } from "./Head";
 import { headline } from "./headline";
 import { OtherView } from "./OtherView";
 import { OverSheet, screenOf } from "./OverSheet";
+import { useFocusBack } from "./useFocusBack";
 import { usePhoneOnMap } from "./usePhoneOnMap";
 import { useShown } from "./useShown";
 import { useViewInSight } from "./useViewInSight";
@@ -68,7 +69,9 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
 
   usePhoneOnMap({ ready: onMap && !covered, sheet, map, index, mapped: Boolean(size && top) });
   const visit = useVisiting(view === "map" && !covered, open, (areaId) => map.current?.visit(areaId));
+  const elsewhere = useFocusBack(sheet, screenOf(over)?.screen.id, over !== null);
   const go = ({ kind, id }: Place) => {
+    if (kind !== "screen") elsewhere();
     if (kind === "area") visit(id);
     else if (kind === "journey") open({ view: "journeys", journey: id, screen: null, step: null });
     else open({ view: onMap || view === "list" ? view : "map", screen: id, step: null });

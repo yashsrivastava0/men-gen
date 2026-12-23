@@ -173,6 +173,7 @@ function Row({
       </td>
       <th scope="row" className="py-2.5 pr-4 font-normal">
         <a
+          data-entry={screen.id}
           href={`?view=list&screen=${encodeURIComponent(screen.id)}`}
           onClick={(e) => {
             if (e.metaKey || e.ctrlKey || e.shiftKey) return;

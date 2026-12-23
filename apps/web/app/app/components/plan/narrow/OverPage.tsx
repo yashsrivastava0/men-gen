@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, MessageCircle } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { Phone } from "~/components/phone/Phone";
 import type { PreviewModel } from "~/components/phone/types";
 import { WebWindow } from "~/components/phone/WebWindow";
@@ -13,6 +13,7 @@ import { StepWords } from "../journeys/StepWords";
 import { menuOf, type PlanIndex, type ScreenEntry } from "../planIndex";
 import { ScreenWords } from "../screen/ScreenWords";
 import type { Over } from "../sheet/OverSheet";
+import { entryTo } from "../sheet/useFocusBack";
 
 /**
  * A screen on a phone: a page of its own from the bottom, the screen as large as it is in the hand, and
@@ -24,22 +25,33 @@ export function OverPage({
   model,
   written,
   navigation: { open, turn, close },
+  rows,
 }: {
   over: Over | null;
   index: PlanIndex;
   model: PreviewModel;
   written: ReadonlySet<string>;
   navigation: PlanNavigation;
+  /** The screens it can have come from. */
+  rows: RefObject<HTMLElement | null>;
 }) {
   // it still says what it said while it goes down
   const last = useRef(over);
   if (over) last.current = over;
   const now = over ?? last.current;
+  // the screen it was opened with; null once the person asks about it and goes on in the conversation
+  const from = useRef<string | null>(null);
+  const isOpen = over !== null;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only when it opens, not at every turn
+  useEffect(() => {
+    if (over) from.current = "screen" in over ? over.screen.screen.id : null;
+  }, [isOpen]);
   const leave = () => close(now && "screen" in now ? { screen: null } : { step: null });
   const words = now && ("screen" in now ? aboutScreen(now.screen) : aboutStep(now));
   return (
     <Sheet
-      open={over !== null}
+      open={isOpen}
+      finalFocus={() => (from.current && entryTo(rows.current, from.current)) || true}
       onOpenChange={(o) => !o && leave()}
       title={words?.title ?? ""}
       description={words?.line}
@@ -81,7 +93,13 @@ export function OverPage({
           next={{ go: go(index.screens[at + 1]) }}
           names={["The screen before", "The next screen"]}
         >
-          <Ask about={screen.name} onAsk={leave} />
+          <Ask
+            about={screen.name}
+            onAsk={() => {
+              from.current = null;
+              leave();
+            }}
+          />
         </Turns>
       ),
     };

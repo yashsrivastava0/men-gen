@@ -111,7 +111,14 @@ export function NarrowPlan({ plan, index }: { plan: PlanNow; index: PlanIndex })
           />
         )}
       </div>
-      <OverPage over={over} index={index} model={model} written={plan.written} navigation={navigation} />
+      <OverPage
+        over={over}
+        index={index}
+        model={model}
+        written={plan.written}
+        navigation={navigation}
+        rows={rows}
+      />
       <Finder open={finding} onOpenChange={setFinding} index={index} model={model} onGo={go} />
     </div>
   );

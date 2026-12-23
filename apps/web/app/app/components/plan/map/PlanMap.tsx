@@ -276,8 +276,9 @@ export function PlanMap(props: PlanMapProps) {
     e.target.setAttribute("tabindex", "0");
     if (!e.target.matches(":focus-visible")) return;
     setHint(at.id);
-    const to = reveal(camera.view, at, room);
-    if (!same(to, camera.view)) void camera.glide(to, { seconds: 0.36 });
+    // from where the camera is going: it may still be on its way out of a screen
+    const to = reveal(camera.heading, at, room);
+    if (!same(to, camera.heading)) void camera.glide(to, { seconds: 0.36 });
   };
   const onPointerOver = (e: PointerEvent) => {
     if (e.pointerType !== "mouse" || !(e.target instanceof Element)) return;

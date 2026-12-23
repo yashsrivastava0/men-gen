@@ -130,7 +130,12 @@ function OneScreen({
   const corner = web ? "rounded-[5px]" : "rounded-[15.5px]";
   return (
     <li className={cn("shrink-0 snap-start", web ? "w-[176px]" : "w-[96px]")}>
-      <button type="button" onClick={onOpen} className="block w-full rounded-[14px] text-left">
+      <button
+        type="button"
+        data-entry={screen.id}
+        onClick={onOpen}
+        className="block w-full rounded-[14px] text-left"
+      >
         {written ? (
           <ScreenTile
             screen={drawScreen(model, screen)}

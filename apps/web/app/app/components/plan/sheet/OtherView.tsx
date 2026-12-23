@@ -51,7 +51,7 @@ export function OtherView({
     >
       {view === "list" && (
         <>
-          <Scroll label="All screens" className={cn("h-full scroll-pt-10", controls && "pb-20")}>
+          <Scroll label="All screens" className={cn("h-full scroll-pt-10", controls && "scroll-pb-20 pb-20")}>
             <ListView
               index={index}
               model={model}

@@ -56,6 +56,7 @@ test.describe("the map", () => {
     await expect(opened(page, "My bookings")).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(opened(page, "My bookings")).toHaveCount(0);
+    await expect(tile(page, "My bookings")).toBeFocused();
     await expect(page).not.toHaveURL(/[?&]screen=/);
     await expect(page).toHaveURL(/\/plan(\?|$)/);
   });
@@ -81,6 +82,17 @@ test.describe("the map", () => {
     await expect(opened(page, "Class details").getByRole("heading", { level: 2 })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(opened(page, "Class details")).toHaveCount(0);
+    // the focus is where the person was, or at the screen they turned to, and the arrows go on from there
+    await expect(tile(page, "Class details")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(opened(page, "Class details")).toBeVisible();
+    await page.keyboard.press("ArrowRight");
+    await expect(opened(page, "My bookings")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tile(page, "My bookings")).toBeFocused();
+    await expect.poll(() => camera(page)).toContain("scale(1)");
+    await page.keyboard.press("ArrowLeft");
+    await expect(tile(page, "Class details")).toBeFocused();
 
     // plus comes nearer, 0 shows all of it again
     await map(page).focus();
@@ -151,6 +163,8 @@ test.describe("finding something in a large plan", () => {
     await page.keyboard.press("Enter");
     await expect(finder).toBeHidden();
     await expect(opened(page, "Accept a trip")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(tile(page, "Accept a trip")).toBeFocused();
   });
 
   test("the field is ready with the click, before the first letter can come", async ({ page }) => {
@@ -229,7 +243,17 @@ test("the other views: a list, the data, who can do what, and the files", async 
   const problems = pageProblems(page);
   await openAt(page, "freight-fleet", "plan");
   await view(page, "List").click();
-  await expect(page.getByRole("table").getByRole("link")).toHaveCount(141);
+  const rows = page.getByRole("table").getByRole("link");
+  await expect(rows).toHaveCount(141);
+  // a row opens its screen; ten screens on, the list has kept up and the focus is in that row
+  await rows.first().click();
+  for (let at = 2; at <= 11; at++) {
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByText(`${at} of 141`, { exact: true })).toBeVisible();
+  }
+  await page.keyboard.press("Escape");
+  await expect(rows.nth(10)).toBeFocused();
+  await expect(rows.nth(10)).toBeInViewport();
   await view(page, "Data").click();
   await expect(title(page)).toHaveText(/kinds of data$/);
   await view(page, "Who can do what").click();
@@ -362,6 +386,15 @@ test.describe("on a phone", () => {
       .last()
       .tap();
     await expect(page.getByRole("region", { name: "Invoices", exact: true })).toBeInViewport();
+
+    // a screen the finder led to goes back to its place in the rows
+    await page.getByRole("button", { name: "Find a screen, an area or a journey" }).tap();
+    await page.keyboard.type("accept a tr");
+    await page.getByRole("option").first().tap();
+    await expect(page.getByRole("dialog", { name: "Accept a trip" })).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Accept a trip" })).toBeFocused();
   });
 });
 
