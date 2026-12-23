@@ -6,6 +6,7 @@ import "~/components/brief/brief.css";
 import "~/components/plan/map/map.css";
 import "./journey/journey.css";
 import "./map-picture.css";
+import "./sections.css";
 
 const Journey = later("how", async () => {
   // it reads the recording while it draws; the page's HTML is made of it as well
@@ -13,27 +14,24 @@ const Journey = later("how", async () => {
   return Journey;
 });
 const Examples = later("examples", async () => (await import("./Examples")).Examples);
-const Companies = later("companies", async () => (await import("./Companies")).Companies);
-const End = later("end", async () => (await import("./FinalCta")).FinalCta);
+const Companies = later("companies", async () => {
+  const [{ Companies }] = await Promise.all([import("./Companies"), loadRecording("freight-fleet")]);
+  return Companies;
+});
+const End = later("end", async () => (await import("./End")).End);
 
 /**
  * Everything under the first screen, in the order a visitor asks: what happens, is it real, can a company
  * trust it, and how do I start. It draws once; typing above must not reach it (later.tsx).
  */
-export const Below = memo(function Below({
-  onTry,
-  onStart,
-}: {
-  onTry: (idea: string) => void;
-  onStart: () => void;
-}) {
+export const Below = memo(function Below({ onStart }: { onStart: () => void }) {
   return (
     <>
       <Suspense fallback={<Room id="how" />}>
         <Journey />
       </Suspense>
       <Suspense fallback={<Room id="examples" />}>
-        <Examples onTry={onTry} />
+        <Examples />
       </Suspense>
       <Suspense fallback={<Room id="companies" />}>
         <Companies />

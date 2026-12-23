@@ -150,27 +150,12 @@ test("the menu's section links scroll to their sections", async ({ page }) => {
     .toBeLessThan(120);
 });
 
-test("an example fills the prompt and goes back up to it", async ({ page }) => {
+test("the end of the page leads back up to the prompt, ready to type", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(HOME);
-  await page.getByRole("button", { name: /Start from this idea.*Plant shop/ }).click();
-  await expect(field(page)).toHaveValue("Sell our plants online with delivery to the door");
+  await page.locator("#end").getByRole("link", { name: "Describe your app" }).click();
+  await expect(field(page)).toBeFocused();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(5);
-  // none of our examples is a plant shop: the phone says that this is only a first sketch
-  await expect(page.getByText("A first sketch", { exact: true })).toBeVisible();
-});
-
-test("the journey has its sections and reports scroll progress", async ({ page }) => {
-  await page.goto(HOME);
-  for (const name of [
-    /From an idea to an approved plan/,
-    /Any kind of app/,
-    /Careful by design/,
-    /What will you build/,
-  ])
-    await expect(page.getByRole("heading", { level: 2, name })).toBeAttached();
-  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-  await expect.poll(() => page.evaluate(() => window.scrollY > 0)).toBe(true);
 });
 
 test("with reduced motion the composer still opens", async ({ page }) => {

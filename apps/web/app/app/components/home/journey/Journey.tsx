@@ -62,6 +62,7 @@ export function Journey() {
       <section
         ref={root}
         id="how"
+        data-later=""
         aria-labelledby="how-title"
         data-live={live || undefined}
         data-tone=""
@@ -71,7 +72,6 @@ export function Journey() {
         <div className="mx-auto max-w-[1240px] px-4 pt-[18svh] pb-[8svh] lg:px-8">
           <SectionHead
             id="how-title"
-            align="left"
             title="What happens after “Build my app”"
             lead={`One example, from a question to its code: ${recording.title}. ${recording.origin.note}`}
           />
@@ -97,7 +97,7 @@ export function Journey() {
             id="map"
             title="You see every screen before any code is written"
             words={`All ${screens} on one map, and nothing is built until you approve them.`}
-            phone={inScene("later")}
+            phone={null /* it is one of the screens on the map */}
           >
             <MapPaper index={index} model={model} beats={beats} />
           </SceneFrame>

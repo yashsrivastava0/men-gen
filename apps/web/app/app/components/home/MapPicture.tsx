@@ -22,6 +22,7 @@ export function MapPicture({
   index,
   model,
   written,
+  lit = null,
   room,
   late = false,
   className,
@@ -30,6 +31,8 @@ export function MapPicture({
   model: PreviewModel;
   /** Screens already drawn; the others are empty frames. */
   written: ReadonlySet<string>;
+  /** Only these stay lit, the rest steps back. Null: all of them. */
+  lit?: ReadonlySet<string> | null;
   room: Size;
   /** The screens themselves are drawn once the page is alive: a large map is a lot of HTML. */
   late?: boolean;
@@ -41,13 +44,15 @@ export function MapPicture({
   const free = useMemo(() => size ?? room, [size, room]);
   const apps = useMemo(() => mapApps(index), [index]);
   const layout = useMapLayout(apps, free);
+  const dim = (part: (s: { areaId: string; appId: string }) => boolean) =>
+    (lit !== null && !layout?.screens.some((s) => part(s) && lit.has(s.id))) || undefined;
   return (
     <div ref={box} inert aria-hidden="true" className={`map-picture ${className ?? ""}`}>
       {layout && (
         <div
           className="app-screen map-sheet map-picture-sheet"
           data-dark={model.look?.dark || undefined}
-          data-measured={size ? "" : undefined}
+          data-dim={lit ? "" : undefined}
           style={
             {
               ...appStyle(model),
@@ -61,12 +66,14 @@ export function MapPicture({
         >
           <Ground layout={layout} />
           {(alive || !late) && (
-            <Tiles layout={layout} index={index} model={model} written={written} lit={null} />
+            <Tiles layout={layout} index={index} model={model} written={written} lit={lit} />
           )}
+          <div className="map-veil" />
           {layout.areas.map((a) => (
             <p
               key={a.id}
               className="map-picture-area"
+              data-dim={dim((s) => s.areaId === a.id)}
               style={{ left: a.x + layout.pad, top: a.y, width: a.w - 2 * layout.pad, height: a.head }}
             >
               <span>
@@ -82,6 +89,7 @@ export function MapPicture({
                 <p
                   key={a.id}
                   className="map-picture-app"
+                  data-dim={dim((s) => s.appId === a.id)}
                   style={{ left: a.x + layout.pad, top: a.y, height: a.head }}
                 >
                   <Icon className="h-[1.1em] w-[1.1em] text-tone-ink" strokeWidth={2.2} />

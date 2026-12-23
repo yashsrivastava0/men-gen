@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
 import { PrefetchPageLinks, useNavigate } from "react-router";
 import { Below } from "~/components/home/Below";
 import { Hero } from "~/components/home/Hero";
-import { scrollToTop, useSmoothHashLinks } from "~/components/home/motion";
+import { scrollToTop, TO_IDEA, useSmoothHashLinks } from "~/components/home/motion";
 import { SiteFooter } from "~/components/home/SiteFooter";
 import { TopNav } from "~/components/nav/TopNav";
 import { projectsLoaded, startProject, warmProject } from "~/session/projects";
@@ -90,20 +90,26 @@ export default function Home() {
   };
   const projectFromDraft = useCallback(() => newProject(useUi.getState().draftIdea.trim() || value), [value]);
 
-  // back up to the prompt box (examples and the last call to action)
+  // back up to the prompt box (the end of the page leads there)
   const focusPrompt = useCallback(() => {
     textareaRef.current?.focus({ preventScroll: true });
     scrollToTop();
   }, []);
-  const startFrom = useCallback(
-    (idea: string) => {
-      onValueChange(idea);
-      setComposing(true);
+  // "/#idea", from the end of the page or from anywhere else; the address is cleared for the next time
+  useEffect(() => {
+    const toIdea = () => {
+      if (window.location.hash !== TO_IDEA) return;
       focusPrompt();
-      requestAnimationFrame(() => textareaRef.current?.setSelectionRange(idea.length, idea.length));
-    },
-    [onValueChange, focusPrompt],
-  );
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    };
+    toIdea();
+    window.addEventListener("hashchange", toIdea);
+    return () => window.removeEventListener("hashchange", toIdea);
+  }, [focusPrompt]);
 
   useSmoothHashLinks();
 
@@ -111,7 +117,7 @@ export default function Home() {
     <>
       {composing && <PrefetchPageLinks page="/app/p/new/questions" />}
       <TopNav />
-      <main>
+      <main id="idea">
         <Hero
           value={value}
           onValueChange={onValueChange}
@@ -120,7 +126,7 @@ export default function Home() {
           onSubmit={submit}
           textareaRef={textareaRef}
         />
-        <Below onTry={startFrom} onStart={focusPrompt} />
+        <Below onStart={focusPrompt} />
       </main>
       <SiteFooter />
       {typed && (

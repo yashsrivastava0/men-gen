@@ -1,59 +1,121 @@
-import { ArrowUpRight } from "lucide-react";
-import { motion } from "motion/react";
+import { ArrowRight } from "lucide-react";
+import type { CSSProperties } from "react";
+import { Link } from "react-router";
 import { Phone } from "~/components/phone/Phone";
-import { EASE_GLIDE } from "./motion";
+import type { PreviewModel } from "~/components/phone/types";
+import { WebWindow } from "~/components/phone/WebWindow";
+import { buttonClass } from "~/components/ui/buttonClass";
+import { cardOf } from "~/demo/recordings";
+import type { RecordingCard } from "~/demo/recordings/types";
+import { count, SIZES } from "~/session/wording";
+import { type AppFact, EXAMPLES, type ExampleFacts } from "./facts";
 import { SectionHead } from "./SectionHead";
-import { SHOWCASE } from "./showcase";
 
-/** Screen 3 of the brief, part two: a row of phones, each a different kind of app (examples). */
-export function Examples({ onTry }: { onTry: (idea: string) => void }) {
+const NUMBER = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
+
+/**
+ * Three real examples, and how large each is can be seen before it is read: a studio is one phone, a market
+ * is the four phones of its four kinds of people, a freight company is a desk of portals with a driver's
+ * phone in front. Each stands in its app's own colour.
+ */
+export function Examples() {
+  const most = EXAMPLES.at(-1)?.apps.length ?? 0;
   return (
-    <section id="examples" aria-labelledby="examples-title" className="scroll-mt-16 py-24 sm:py-32">
-      <div className="px-4 sm:px-6">
-        <SectionHead
-          id="examples-title"
-          eyebrow="Examples"
-          title="Any kind of app, in plain words."
-          lead="Each example below begins with one sentence. Pick one to start from it."
-        />
-      </div>
-      {/* scrolls sideways when the phones do not fit; centred when they do */}
-      <ul className="mx-auto mt-14 flex w-fit max-w-full snap-x snap-mandatory scroll-px-6 gap-5 overflow-x-auto px-6 pt-2 pb-8 scrollbar-none sm:gap-6">
-        {SHOWCASE.map((e, i) => (
-          <motion.li
-            key={e.id}
-            initial={{ y: 40 }}
-            whileInView={{ y: 0 }}
-            viewport={{ once: true, margin: "0px 0px -8% 0px" }}
-            transition={{ duration: 0.8, ease: EASE_GLIDE, delay: Math.min(i, 4) * 0.07 }}
-            className="group flex w-[min(232px,64vw)] shrink-0 snap-center flex-col"
-          >
-            <motion.div
-              whileHover={{ y: -6 }}
-              transition={{ type: "spring", stiffness: 260, damping: 24 }}
-              className="[filter:drop-shadow(0_18px_28px_rgb(10_25_50/0.22))]"
-            >
-              <Phone model={e.preview} label={`Example app preview: ${e.title}`} className="w-full" />
-            </motion.div>
-            <div className="glass glass-sheet mt-5 flex flex-1 flex-col items-start rounded-[20px] p-4">
-              <p className="text-[13px] font-[600] text-[var(--ink-soft)]">{e.kind}</p>
-              <h3 className="mt-0.5 text-[17px] leading-[1.25] font-[660] tracking-[-0.015em]">{e.title}</h3>
-              <p className="mt-1.5 mb-4 text-[15px] leading-[1.45] text-pretty text-[var(--ink-soft)]">
-                “{e.idea}”
-              </p>
-              <button
-                type="button"
-                onClick={() => onTry(e.idea)}
-                className="mt-auto inline-flex items-center gap-1 rounded-full border border-[var(--hairline)] bg-[var(--field)] px-3 py-1.5 text-[13px] font-[620] transition-colors hover:bg-[var(--glass-text)]/10"
-              >
-                Start from this idea
-                <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={2.2} />
-                <span className="sr-only">: {e.title}</span>
-              </button>
-            </div>
-          </motion.li>
-        ))}
+    <section id="examples" aria-labelledby="examples-title" className="examples scroll-mt-16">
+      <SectionHead
+        id="examples-title"
+        title={`From one app to ${NUMBER[most] ?? most}`}
+        lead="Three examples, open from the first question to the approved plan. You do not have to sign in."
+      />
+      <ul className="examples-list">
+        {EXAMPLES.map((facts) => {
+          const card = cardOf(facts.slug);
+          return card && <Example key={facts.slug} facts={facts} card={card} />;
+        })}
       </ul>
     </section>
+  );
+}
+
+/** The first words of what the person typed: whole sentences, about as long as a tweet. */
+export function opening(idea: string, most = 190): string {
+  const sentences = idea.match(/[^.!?]+[.!?]+/g) ?? [idea];
+  let text = "";
+  for (const s of sentences) {
+    if (text && text.length + s.length > most) break;
+    text += s;
+  }
+  return text.trim();
+}
+
+function Example({ facts, card }: { facts: ExampleFacts; card: RecordingCard }) {
+  const { slug, title, about, idea, size, origin } = card;
+  const apps = facts.apps.length;
+  return (
+    <li
+      data-size={size}
+      data-tone=""
+      style={{ "--tone": card.drawing.preview.accent } as CSSProperties}
+      className="example paper sheet"
+    >
+      <div className="example-words">
+        <p className="t-label text-tone-ink">{SIZES[size].label}</p>
+        <h3 className="t-page mt-1">{title}</h3>
+        <p className="t-body mt-0.5 text-ink-soft">{about}</p>
+        <blockquote className="t-body mt-4 text-pretty">“{opening(idea)}”</blockquote>
+        <dl className="example-numbers tabular">
+          <Fact n={facts.questions} what={facts.questions === 1 ? "question" : "questions"} />
+          <Fact n={facts.screens} what="screens" />
+          <Fact n={facts.pages} what="web pages read" />
+        </dl>
+        <div className="mt-5">
+          <Link to={`/examples/${slug}`} className={buttonClass("tone")}>
+            Look through {title}
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+        <p className="t-small mt-4 text-pretty text-ink-faint">{origin.note}</p>
+      </div>
+      <div className="example-stage">
+        <p className="sr-only">
+          {count(apps, "app")}: {facts.apps.map((a) => a.name).join(", ")}.
+        </p>
+        <Cast apps={facts.apps} model={card.drawing.preview} />
+      </div>
+    </li>
+  );
+}
+
+const Fact = ({ n, what }: { n: number; what: string }) => (
+  <div>
+    <dt className="t-small text-ink-soft">{what}</dt>
+    <dd>{n}</dd>
+  </div>
+);
+
+/** Everyone who gets an app, side by side: portals at the back, phones in front. */
+function Cast({ apps, model }: { apps: readonly AppFact[]; model: PreviewModel }) {
+  const webs = apps.filter((a) => a.kind === "web");
+  const phones = apps.filter((a) => a.kind === "phone");
+  return (
+    <div aria-hidden="true" className="cast">
+      {webs.length > 0 && (
+        <div className="cast-webs">
+          {webs.map((a) => (
+            <div key={a.id} className="cast-web">
+              <WebWindow model={model} screen={a.screen} address={a.name} />
+            </div>
+          ))}
+        </div>
+      )}
+      <div className="cast-phones">
+        {phones.map((a) => (
+          <div key={a.id} className="cast-phone">
+            <Phone model={{ ...model, screens: [a.screen] }} still className="w-full" />
+            {apps.length > 1 && <span className="cast-name">{a.name}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }

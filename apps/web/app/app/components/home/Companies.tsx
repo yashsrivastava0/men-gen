@@ -1,72 +1,146 @@
-import { History, LockKeyhole, ShieldCheck, UsersRound } from "lucide-react";
-import { motion } from "motion/react";
-import { revealRise } from "./motion";
+import { ArrowRight } from "lucide-react";
+import { type CSSProperties, type ReactNode, useMemo, useState } from "react";
+import { Link } from "react-router";
+import { readPlan } from "~/components/plan/planIndex";
+import { buttonClass } from "~/components/ui/buttonClass";
+import { recordingNow } from "~/demo/recordings";
+import { count, GATE_LABEL } from "~/session/wording";
+import { COMPANY } from "./facts";
+import { MapPicture } from "./MapPicture";
+import { SectionHead } from "./SectionHead";
 
-/** Why a company can trust it, in plain words. No customers, logos, numbers or quotes (none exist). */
-const POINTS = [
-  {
-    icon: ShieldCheck,
-    title: "Two approvals before anything is built",
-    body: "You approve the brief, then the plan. Each approval is tied to one exact version, so what you approved is what goes to the builder.",
-  },
-  {
-    icon: LockKeyhole,
-    title: "Your data stays yours",
-    body: "Your ideas, answers and documents are used to plan your app, and for nothing else.",
-  },
-  {
-    icon: UsersRound,
-    title: "Roles and sign-in for teams",
-    body: "Everyone signs in with their own account and has a role: who describes, who reviews, who approves.",
-  },
-  {
-    icon: History,
-    title: "Every change recorded",
-    body: "Each version of the brief and the plan is kept, with who changed it and when. You can always see what was agreed.",
-  },
-] as const;
+const ROOM = { w: 1140, h: 520 };
 
-/** Screen 3 of the brief, part three: for companies. */
+/**
+ * For companies: one real, large plan, and the four things a careful company asks about it. Who may see
+ * what is answered by the map itself. Nothing is claimed here that the product does not do.
+ */
 export function Companies() {
+  const recording = recordingNow("freight-fleet");
+  const index = useMemo(() => (recording ? readPlan(recording.plan) : null), [recording]);
+  const [roleId, setRole] = useState<string | null>(null);
+  const role = index?.roles.find((r) => r.id === roleId);
+  const written = useMemo(() => new Set(index?.screens.map((s) => s.screen.id)), [index]);
+  const theirs = useMemo(
+    () =>
+      roleId === null
+        ? null
+        : new Set(index?.screens.filter((s) => s.screen.roleIds.includes(roleId)).map((s) => s.screen.id)),
+    [index, roleId],
+  );
+  if (!recording || !index) return null;
+  const { title, drawing } = recording;
+  const seen = theirs ? index.screens.filter((s) => !s.later && theirs.has(s.screen.id)).length : index.first;
+  const { decision, approvals, open } = COMPANY;
   return (
     <section
       id="companies"
+      data-later=""
       aria-labelledby="companies-title"
-      className="scroll-mt-16 px-4 py-16 sm:px-6 sm:py-24"
+      className="companies scroll-mt-16"
     >
-      <motion.div
-        {...revealRise()}
-        className="glass glass-sheet mx-auto grid max-w-[1120px] gap-10 rounded-[30px] p-7 sm:p-12 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-14 lg:p-14"
+      <SectionHead
+        id="companies-title"
+        title="A plan your whole company can check"
+        lead={`${title} is our largest example: ${recording.about.charAt(0).toLowerCase()}${recording.about.slice(1)}. Pick someone who works there and see what they may open.`}
+      />
+      <div
+        data-tone=""
+        style={{ "--tone": drawing.preview.accent } as CSSProperties}
+        className="companies-sheet paper sheet"
       >
-        <div>
-          <p className="w-fit rounded-full border border-[var(--hairline)] bg-[var(--field)] px-3.5 py-1.5 text-[13px] font-[600]">
-            For companies
-          </p>
-          <h2
-            id="companies-title"
-            className="display mt-5 text-balance [font-size:clamp(2.2rem,1.2rem+2.6vw,3.6rem)]!"
-          >
-            Careful by design.
-          </h2>
-          <p className="mt-5 max-w-[30rem] text-[17px] leading-[1.55] text-pretty text-[var(--ink-soft)]">
-            Mobigen is made for work where a wrong app is expensive. It asks, writes things down in plain
-            words, and waits for a person to say yes before anything moves forward.
-          </p>
-        </div>
-        <ul className="grid gap-x-8 gap-y-8 sm:grid-cols-2">
-          {POINTS.map(({ icon: Icon, title, body }) => (
-            <li key={title}>
-              <span className="grid h-11 w-11 place-items-center rounded-[14px] border border-[var(--hairline)] bg-[var(--field)]">
-                <Icon className="h-5 w-5" strokeWidth={1.9} aria-hidden="true" />
-              </span>
-              <h3 className="mt-4 text-[17px] leading-[1.3] font-[660] tracking-[-0.015em] text-balance">
-                {title}
-              </h3>
-              <p className="mt-2 text-[15px] leading-[1.55] text-pretty text-[var(--ink-soft)]">{body}</p>
-            </li>
+        <fieldset className="companies-roles scrollbar-none">
+          <legend className="sr-only">Whose screens are shown on the map</legend>
+          <Role on={roleId === null} onPick={() => setRole(null)}>
+            Everyone
+          </Role>
+          {index.roles.map((r) => (
+            <Role key={r.id} on={roleId === r.id} onPick={() => setRole(r.id)}>
+              {r.name}
+            </Role>
           ))}
-        </ul>
-      </motion.div>
+        </fieldset>
+        <p aria-live="polite" className="t-body tabular px-5 pb-2 text-ink-soft sm:px-7">
+          {role ? (
+            <>
+              <b className="font-[640] text-ink">{role.name}</b> opens {seen} of the {index.first} screens
+              built first.
+            </>
+          ) : (
+            <>
+              <b className="font-[640] text-ink">{count(index.first, "screen")} are built first,</b>{" "}
+              {index.screens.length - index.first} wait for a later version.
+            </>
+          )}
+        </p>
+        <MapPicture
+          index={index}
+          model={drawing.preview}
+          written={written}
+          lit={theirs}
+          room={ROOM}
+          late
+          className="companies-map"
+        />
+        <div className="companies-answers">
+          <Asked question="Why is it planned like this?">
+            <p>
+              <b>{decision.text}.</b> {decision.why}
+            </p>
+            <p className="t-small mt-2 text-ink-soft">
+              Found on{" "}
+              {decision.sources.map((s, i) => (
+                <span key={s.url}>
+                  {i > 0 && " and "}
+                  <a href={s.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                    {s.site}
+                  </a>
+                </span>
+              ))}
+              . Every suggestion from the web names its pages, and you say yes or no.
+            </p>
+          </Asked>
+          <Asked question="Who agreed to what?">
+            <dl className="companies-record tabular">
+              {approvals.map((a) => (
+                <div key={a.gate}>
+                  <dt>
+                    {GATE_LABEL[a.gate]}, version {a.version}
+                  </dt>
+                  <dd title={a.hash}>{a.hash.slice(0, 8)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="t-small mt-2 text-ink-soft">
+              An approval belongs to one exact text, by its fingerprint. After any change it has to be given
+              again.
+            </p>
+          </Asked>
+          <Asked question="What is not settled yet?">
+            <p>{open}</p>
+            <p className="t-small mt-2 text-ink-soft">The plan says this itself, before you approve it.</p>
+          </Asked>
+        </div>
+        <div className="px-5 pb-6 sm:px-7">
+          <Link to="/examples/freight-fleet/plan" className={buttonClass("paper")}>
+            Walk around this plan
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
     </section>
   );
 }
+
+const Role = ({ on, onPick, children }: { on: boolean; onPick: () => void; children: ReactNode }) => (
+  <button type="button" aria-pressed={on} onClick={onPick} className="companies-role">
+    {children}
+  </button>
+);
+
+const Asked = ({ question, children }: { question: string; children: ReactNode }) => (
+  <div className="companies-asked">
+    <h3 className="t-lead">{question}</h3>
+    <div className="t-body mt-2 text-pretty">{children}</div>
+  </div>
+);

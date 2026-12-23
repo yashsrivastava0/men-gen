@@ -16,25 +16,6 @@ export function phoneMask(fade: number): string {
   return `linear-gradient(to bottom, #000 calc(100% - 104px * ${f}), rgb(0 0 0 / calc(1 - 0.82 * ${f})) calc(100% - 40px * ${f}))`;
 }
 
-/**
- * Text on the sky rises out of a soft blur when it scrolls into view. It stays fully opaque, so
- * it is readable without script and passes contrast checks before it is seen.
- */
-export const revealText = (delay = 0) => ({
-  initial: { y: 22, filter: "blur(10px)" },
-  whileInView: { y: 0, filter: "blur(0px)" },
-  viewport: { once: true, margin: "0px 0px -10% 0px" },
-  transition: { duration: 0.8, ease: EASE_GLIDE, delay },
-});
-
-/** Glass pieces only rise (a filter on them, or a parent, would cut their backdrop blur). */
-export const revealRise = (delay = 0) => ({
-  initial: { y: 18 },
-  whileInView: { y: 0 },
-  viewport: { once: true, margin: "0px 0px -10% 0px" },
-  transition: { duration: 0.8, ease: EASE_GLIDE, delay },
-});
-
 /** Scrolls to an element, smoothly unless the person asked for reduced motion. */
 export function scrollToElement(el: Element, block: ScrollLogicalPosition = "start") {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -46,6 +27,9 @@ export function scrollToTop() {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
 }
+
+/** The address of the box an idea is typed in: "/#idea" is the homepage, ready to type. */
+export const TO_IDEA = "#idea";
 
 /**
  * Links to a section of this page ("/#how", "#examples") scroll there smoothly instead of
