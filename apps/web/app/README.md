@@ -1,6 +1,6 @@
 # apps/web/app: the Mobigen website (version 4)
 
-The customer website (homepage, sign-in, projects and the workspace) as a static React and TypeScript app (ADR 0019): React 19, React Router 8 in framework mode with `ssr: false` (public pages pre-rendered), Vite 8, Tailwind 4, Base UI, Motion, Three.js (the living meadow), Zustand, TanStack Query. It is a **front-end demo with example data** until it is connected to the Python services.
+The customer website (homepage, sign-in, projects and the workspace) as a static React and TypeScript app (ADR 0019): React 19, React Router 8 in framework mode with `ssr: false` (public pages pre-rendered), Vite 8, Tailwind 4, Base UI, Motion, Zustand, TanStack Query; the living meadow is ChatGPT's V3 ported to TypeScript and Canvas 2D (`app/scene/living/`). It is a **front-end demo with example data** until it is connected to the Python services.
 
 Design and build brief: `docs/frontend/WEBSITE-V4.md`.
 
@@ -12,15 +12,9 @@ pnpm build && pnpm preview    # serve the static output on http://127.0.0.1:5190
 node scripts/shoot.mjs --paths / --sizes 1440x900,390x844 --tod day,night --out shots/home
 ```
 
-Address parameters for demos and screenshots: `?tod=dawn|day|golden|night`, `?freeze=<seconds>`, `?still=1`, `?quality=low|medium|high`, on a workspace `?stage=interview|brief|research|plan|handoff`, and `/app/p/new?scenario=<id>` to start from one example (`table-ordering`, `yoga-studio`, `site-safety`, `clinic-appointments`).
+Address parameters for demos and screenshots: `?tod=day|night`, `?freeze=<seconds>` (hold the meadow's clock), `?still=1` (the still photographs), `?scene-debug=1` (`window.__meadow.stats()`), on a workspace `?stage=interview|brief|research|plan|handoff`, and `/app/p/new?scenario=<id>` to start from one example (`table-ordering`, `yoga-studio`, `site-safety`, `clinic-appointments`).
 
-## ChatGPT's reference pictures
+## ChatGPT's V3 meadow
 
-The living meadow is drawn in code. To also use the exact pictures of ChatGPT's meadow prototype, copy its folder to this machine (for example the whole `data/design-references/` folder into the main checkout's `data/`), then:
+The background, the look and the first screen follow ChatGPT's V3 "Living Meadow" exactly (D-238). Its files are in `docs/frontend/design-assets/frontend-gpt-generated/03 Living Meadow/`; `public/meadow/` holds byte-identical copies of its pictures, and `app/scene/living/` is its motion ported line by line (wind springs, the cut-out flowers, grass and cloud, the bee, petals, ladybird, moth and fireflies, the day and night blend). Keep the numbers in step with V3 when changing either side; `docs/frontend/WEBSITE-V4.md` sections 9 and 10 say how it was checked.
 
-```bash
-node scripts/import-reference.mjs                      # or: node scripts/import-reference.mjs "<path to the prototype folder>"
-pnpm build && pnpm preview
-```
-
-The script reads every picture, also the ones embedded in the prototype's HTML, takes the widest landscape as the meadow (one per light when the file names say morning, golden hour or night; otherwise the day picture is graded for each light, with stars at night), measures its horizon and writes WebP files and `manifest.json` to `public/reference/`. The light menu then offers **Background: Living meadow / Reference picture**, and `?background=reference` shows it directly. Commit `public/reference/` to ship the pictures with the site. Nothing in the source folder is changed.
