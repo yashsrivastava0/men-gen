@@ -260,8 +260,9 @@ function follow(run: string, sink: AgentSink): AgentPart {
     const reply = await ask("POST", `${path}/resume`, { body: {}, timeoutMs: MINUTE });
     // somewhere else it may have been asked to go on already
     const goes = reply.ok || !["partial", ""].includes(text((await look())?.status));
-    if (goes) stream.wake();
-    return goes || reply.ok ? OK : no(reply);
+    if (!goes) return no(reply);
+    stream.wake();
+    return OK;
   }
 
   async function stop(): Promise<SendResult> {
