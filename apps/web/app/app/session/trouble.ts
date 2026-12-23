@@ -42,7 +42,7 @@ const WHY: Record<string, string> = {
   stalled: "It went quiet and did not come back.",
   broken: "Something went wrong on our side.",
   plan_invalid: "Our own check found mistakes in the plan, so you do not get to see it like this.",
-  run_failed: "This plan cannot be finished any more. It takes a new one from the same Brief.",
+  run_failed: "This plan cannot be finished any more.",
   missing_need:
     "Everything in your Brief waits for a later version, so there is nothing to plan for the first one.",
   not_approved: "It needs an approved Brief, and the approval did not arrive.",
@@ -77,18 +77,33 @@ const own = (table: Record<string, string>, key: string): string | undefined =>
 
 const kindOf = (code: string): string => own(SAME, code) ?? code;
 
+/** Trying again would end the same way in the same project, but not in a new one. */
+const DEAD = ["run_failed", "plan_invalid", "interrupted", "stalled", "broken", "cancelled"];
+
 export function troubleOf(failure: Failure): Trouble {
   const { title, safe } = WORK[failure.work];
   const kind = kindOf(failure.code);
   const why = own(WHY, kind) ?? failure.text.trim();
+  const say = (...parts: string[]) => parts.filter(Boolean).join(" ");
   if (kind === "not_found")
     return {
       title: "This project is gone at Mobigen",
-      text: `${why} You can start again with the same idea.`,
+      text: say(why, "You can start again with the same idea."),
       way: "restart",
     };
-  const next = !failure.retry ? "" : kind === "budget" ? "It can go on when the limit is raised." : "";
-  return { title, text: [why, safe, next].filter(Boolean).join(" "), way: failure.retry ? "retry" : null };
+  if (failure.retry)
+    return {
+      title,
+      text: say(why, safe, kind === "budget" ? "It can go on when the limit is raised." : ""),
+      way: "retry",
+    };
+  if (DEAD.includes(kind))
+    return {
+      title,
+      text: say(why, "You can start again with the same idea; this project stays as it is."),
+      way: "restart",
+    };
+  return { title, text: say(why, safe), way: null };
 }
 
 /** The same in one line, for a list. */

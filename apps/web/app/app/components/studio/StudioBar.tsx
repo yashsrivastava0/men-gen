@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import { LogoMark } from "~/components/brand/Logo";
 import { AccountMenu } from "~/components/nav/AccountMenu";
 import { SceneControls } from "~/components/nav/SceneControls";
+import { useLinkNews } from "~/components/situations/linkNews";
 import { buttonClass } from "~/components/ui/Button";
 import { Tag } from "~/components/ui/bits";
 import { Sheet } from "~/components/ui/Modal";
@@ -79,13 +80,19 @@ export function StudioBar({ step }: { step: Step }) {
   );
 }
 
-/** Only when something is wrong: no news is good news. */
+/** Only when it matters: a connection that is back within a moment is not worth a word. */
 function LinkState() {
-  const link = useLink();
-  if (link === "open" || link === "connecting") return null;
+  const shown = useLinkNews(useLink());
+  if (!shown) return null;
+  if (shown === "back")
+    return (
+      <Tag tone="ok" icon={Check}>
+        Connected again
+      </Tag>
+    );
   return (
     <Tag tone="warn" icon={CloudOff}>
-      {link === "offline" ? "Offline" : "Connecting again"}
+      {shown === "offline" ? "No connection" : "Connecting again"}
     </Tag>
   );
 }

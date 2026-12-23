@@ -40,7 +40,9 @@ describe("the words for a failure", () => {
 
   it("offers only what can work", () => {
     expect(troubleOf(fail("too_slow", true)).way).toBe("retry");
-    expect(troubleOf(fail("run_failed", false)).way).toBeNull();
+    expect(troubleOf(fail("run_failed", false)).way).toBe("restart");
+    expect(troubleOf(fail("budget_cap", false)).way).toBeNull();
+    expect(troubleOf(fail("still_unknown", false)).way).toBeNull();
     expect(troubleOf(fail("not_found", false)).way).toBe("restart");
   });
 

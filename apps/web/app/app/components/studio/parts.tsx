@@ -1,5 +1,8 @@
-import { ArrowRight, Check, CircleAlert, CirclePause, FastForward, Play, RotateCcw } from "lucide-react";
+import { ArrowRight, Check, CirclePause, FastForward, Play } from "lucide-react";
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { TellMe } from "~/components/projects/TellMe";
+import { Failure } from "~/components/situations/Failure";
+import { useOldVersion } from "~/components/situations/oldVersion";
 import { Button } from "~/components/ui/Button";
 import { Fold, Ring, Stamp } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
@@ -43,29 +46,14 @@ function partOf(s: ProjectState): number | null {
  * One calm line while our side works: what is happening to what, how long it has been going on, how long
  * it usually takes, and a way to stop. Never a bare spinner, never a stage we cannot see.
  */
-export function WorkLine({ className }: { className?: string }) {
+export function WorkLine() {
   const work = useStudio((s) => s.work);
   const failure = useStudio((s) => s.failure);
   const detail = useStudio(detailOf);
   const part = useStudio(partOf);
   const mode = useMode();
-  const send = useSend();
   const seconds = useSeconds(work && !work.stopped ? work.since : null);
-  if (failure)
-    return (
-      <div role="alert" className={cn("flex items-start gap-3 border-t border-line px-5 py-4", className)}>
-        <CircleAlert className="mt-0.5 h-5 w-5 shrink-0 text-bad-ink" aria-hidden="true" />
-        <div className="min-w-0 flex-1">
-          <p className="t-label">{WORK_TEXT[failure.work]} did not finish</p>
-          <p className="t-small text-ink-soft">{failure.text}</p>
-        </div>
-        {failure.retry && (
-          <Button size="sm" look="tone" onClick={() => void send({ type: "retry" })}>
-            <RotateCcw className="h-4 w-4" /> Try again
-          </Button>
-        )}
-      </div>
-    );
+  if (failure) return <Failure failure={failure} />;
   // most changes to a document are done in a moment: only a longer one gets a line of its own
   const change = work?.kind === "updating_brief" || work?.kind === "updating_plan";
   if (!work || (change && !work.stopped && seconds < 1)) return null;
@@ -73,7 +61,7 @@ export function WorkLine({ className }: { className?: string }) {
     work.playsIn ? ` Played here in ${work.playsIn} seconds.` : ""
   }`;
   return (
-    <div className={cn("border-t border-line px-5 py-3", className)}>
+    <div className="border-t border-line px-5 py-3 first:border-t-0">
       <div className="flex min-h-9 items-center gap-3">
         {part !== null && !work.stopped ? (
           <Ring value={part} />
@@ -101,6 +89,8 @@ export function WorkLine({ className }: { className?: string }) {
           {work.stopped ? "What is done is kept. You can go on at any time." : usual}
         </p>
       </div>
+      {/* only worth asking for when even a quick one takes a minute */}
+      {!work.stopped && work.usual[0] >= 60 && mode !== "look" && <TellMe className="mt-2 pl-8" />}
     </div>
   );
 }
@@ -214,6 +204,7 @@ export function ApprovalBar({
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [accept, setAccept] = useState(false);
+  const old = useOldVersion(gate, target?.version ?? null);
   // set down with a thud only when it happens while the person is looking
   const wasApproved = useRef(Boolean(approval));
   useEffect(() => {
@@ -231,11 +222,12 @@ export function ApprovalBar({
   const approve = async () => {
     setBusy(true);
     setProblem(null);
+    old.approving(target.version);
     const result = await send({ type: "approve", gate, ...target, acceptBlockers: accept });
     if (!result.ok) setProblem(result.text);
     setBusy(false);
   };
-  const say = problem ?? refused?.text;
+  const say = busy ? null : (old.text ?? problem ?? refused?.text);
   return (
     <div className="border-t border-line px-5 py-4">
       {say && (

@@ -63,7 +63,9 @@ export function SignInPanel({
     signIn(name);
     const to = resolveNext ? safeNext(resolveNext(), next) : next;
     onSignedIn?.();
-    navigate(to, { replace: variant === "page" });
+    // back where they already are (the sign-in ended while they worked): Back must not lead here again
+    const stay = to === window.location.pathname + window.location.search;
+    navigate(to, { replace: variant === "page" || stay });
   };
 
   const withProvider = () => finish(isEmail(email) ? nameFromEmail(email) : "You");

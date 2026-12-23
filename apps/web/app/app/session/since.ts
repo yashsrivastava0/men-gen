@@ -1,3 +1,4 @@
+import { troubleOf } from "./trouble";
 import type { StudioEvent } from "./types";
 import { count } from "./wording";
 
@@ -24,7 +25,7 @@ export function sinceLine(e: StudioEvent): string | null {
     case "build.finished":
       return e.text;
     case "work.failed":
-      return `Something went wrong: ${e.text}`;
+      return troubleOf(e).title;
     default:
       return null;
   }

@@ -23,7 +23,14 @@ export interface SessionData {
   mode: Mode;
   link: Link;
   state: ProjectState;
+  /** The last command that was not taken and has no place of its own to say so. Another one replaces it. */
+  unsent: { command: StudioCommand; text: string; at: number } | null;
 }
+
+/** Where these are given there is no room to say what went wrong; the page says it in one place (Strip). */
+const saysNothing = (c: StudioCommand): boolean =>
+  ["decide_change", "write_plan", "stop", "resume", "retry", "skip", "undo"].includes(c.type) ||
+  (c.type === "decide_assumption" && c.decision === "keep");
 
 /**
  * One open project: its state, and the only two ways in and out of it. `send` gives a command; the
@@ -49,6 +56,7 @@ export class Session {
       mode: transport.mode,
       link: "connecting",
       state: emptyState(),
+      unsent: null,
     }));
   }
 
@@ -81,7 +89,29 @@ export class Session {
     this.close = null;
   }
 
-  readonly send = (command: StudioCommand): Promise<SendResult> => this.transport.send(command);
+  readonly send = async (command: StudioCommand): Promise<SendResult> => {
+    let result: SendResult;
+    try {
+      result = await this.transport.send(command);
+    } catch (error) {
+      console.error(error);
+      result = {
+        ok: false,
+        code: "broken",
+        text: "That did not work. Your work is saved; please try again.",
+      };
+    }
+    if (!result.ok && saysNothing(command))
+      this.store.setState({ unsent: { command, text: result.text, at: Date.now() } });
+    else if (result.ok && this.store.getState().unsent) this.store.setState({ unsent: null });
+    return result;
+  };
+
+  /** The command that was not taken, once more. */
+  readonly sendAgain = async (): Promise<void> => {
+    const { unsent } = this.store.getState();
+    if (unsent) await this.send(unsent.command);
+  };
 
   get attach(): ((file: File) => Promise<SendResult>) | undefined {
     return this.transport.attach?.bind(this.transport);
@@ -125,7 +155,10 @@ export function useLink(): Link {
   return useStore(useSession().store, (d) => d.link);
 }
 
-/** Gives a command, and says so when it was refused. */
+/** What was not taken and still waits to be sent again. */
+export const useUnsent = (): SessionData["unsent"] => useStore(useSession().store, (d) => d.unsent);
+
+/** Gives a command. When it is refused, the answer says why, for the place where it was given. */
 export function useSend(): (command: StudioCommand) => Promise<SendResult> {
   return useSession().send;
 }

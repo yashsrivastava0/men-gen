@@ -1,6 +1,7 @@
 import { type ComponentType, type LazyExoticComponent, lazy } from "react";
 import { warmCode } from "~/components/code/Code";
 import * as Questions from "~/components/questions";
+import { patiently } from "~/lib/online";
 import type { Step } from "~/session/types";
 
 /**
@@ -20,9 +21,10 @@ type Loaded = Record<keyof StepParts, ComponentType | LazyExoticComponent<Compon
 
 const Nothing = () => null;
 
-/** The steps after the questions are fetched when the step before them is open. */
+/** The steps after the questions are fetched when the step before them is open. Offline they wait. */
 function later(load: () => Promise<StepParts>): Loaded & { load: () => Promise<StepParts> } {
-  const part = (key: keyof StepParts) => lazy(async () => ({ default: (await load())[key] ?? Nothing }));
+  const part = (key: keyof StepParts) =>
+    lazy(async () => ({ default: (await patiently(load))[key] ?? Nothing }));
   return { Side: part("Side"), Dock: part("Dock"), Main: part("Main"), load };
 }
 

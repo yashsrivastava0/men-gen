@@ -12,6 +12,10 @@ import {
   useState,
 } from "react";
 import { Link, useNavigate } from "react-router";
+import { PartBoundary, StageBoundary } from "~/components/situations/Boundary";
+import { Since } from "~/components/situations/Since";
+import { StageWait } from "~/components/situations/StageWait";
+import { Strip } from "~/components/situations/Strip";
 import { Sheet } from "~/components/ui/Modal";
 import { Scroll } from "~/components/ui/Scroll";
 import { TipProvider } from "~/components/ui/Tip";
@@ -99,21 +103,29 @@ function WideFrame({ step }: { step: Step }) {
       >
         <Scroll ref={scroller} label="What was said" className="min-h-0 flex-1">
           <Conversation step={step}>
-            <Suspense fallback={null}>
+            <Part>
               <Side />
-            </Suspense>
+            </Part>
           </Conversation>
         </Scroll>
+        <Strip />
         <NowLine step={step} />
-        <Suspense fallback={null}>
+        <Part>
           <Dock />
-        </Suspense>
+        </Part>
         {!readOnly && <ChatBox step={step} className="border-t border-line" />}
       </section>
       <Stage step={step} />
     </div>
   );
 }
+
+/** What a step brings to the column: it may still be on its way, or broken, without the rest being so. */
+const Part = ({ children }: { children: ReactNode }) => (
+  <PartBoundary>
+    <Suspense fallback={null}>{children}</Suspense>
+  </PartBoundary>
+);
 
 /** On a phone the thing itself fills the page, what we need is under it, the conversation is one tap away. */
 function NarrowFrame({ step }: { step: Step }) {
@@ -129,10 +141,12 @@ function NarrowFrame({ step }: { step: Step }) {
         aria-label={STEP_LABEL[step]}
         className="paper relative z-20 flex max-h-[max(76dvh,min(100dvh-52px,430px))] shrink-0 flex-col rounded-t-[24px] shadow-[0_-18px_50px_-24px_rgb(4_36_62/0.5)]"
       >
-        <NowLine step={step} first />
-        <Suspense fallback={null}>
+        <Since line className="rounded-t-[24px]" />
+        <Strip />
+        <NowLine step={step} />
+        <Part>
           <Dock />
-        </Suspense>
+        </Part>
         <div className="border-t border-line px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
           <button
             type="button"
@@ -160,9 +174,9 @@ function NarrowFrame({ step }: { step: Step }) {
       >
         <div className="-mx-5">
           <Conversation step={step}>
-            <Suspense fallback={null}>
+            <Part>
               <Side />
-            </Suspense>
+            </Part>
           </Conversation>
         </div>
       </Sheet>
@@ -197,15 +211,14 @@ function StepPane({ step }: { step: Step }) {
       animate={{ opacity: 1, y: 0, transition: { duration: TIME.move, ease: EASE.glide, delay: 0.08 } }}
       exit={{ opacity: 0, scale: 0.985, transition: { duration: TIME.base, ease: EASE.soft } }}
     >
-      <Suspense fallback={<StageWait />}>
-        <Main />
-      </Suspense>
+      <StageBoundary>
+        <Suspense fallback={<StageWait />}>
+          <Main />
+        </Suspense>
+      </StageBoundary>
     </motion.div>
   );
 }
-
-/** While a step's code is on its way (a moment, once): an empty sheet, not a spinner. */
-const StageWait = () => <div className="paper sheet absolute inset-3 opacity-70 md:inset-4" />;
 
 /** What the phone shows by itself: the person's app, as far as it is decided. */
 function useSketchView(step: Step): PhoneView {
@@ -228,16 +241,15 @@ function useSketchView(step: Step): PhoneView {
 }
 
 /** What is going on, above the dock. When the project is further than this page, that line is the way there. */
-function NowLine({ step, first }: { step: Step; first?: boolean }) {
+function NowLine({ step }: { step: Step }) {
   const { to, readOnly } = usePage();
   const reached = useStudio((s) => s.step);
   const line = useStudio(statusLine);
-  if (readOnly || stepIndex(reached) <= stepIndex(step))
-    return <WorkLine className={first ? "border-t-0" : undefined} />;
+  if (readOnly || stepIndex(reached) <= stepIndex(step)) return <WorkLine />;
   return (
     <Link
       to={to(reached)}
-      className={`t-mark flex min-h-12 shrink-0 items-center gap-2.5 bg-tone-wash px-5 hover:bg-tone-tint ${first ? "rounded-t-[24px]" : "border-t border-line"}`}
+      className="t-mark flex min-h-12 shrink-0 items-center gap-2.5 border-t border-line bg-tone-wash px-5 first:rounded-t-[24px] first:border-t-0 hover:bg-tone-tint"
     >
       <span className="h-2 w-2 shrink-0 rounded-full bg-tone" aria-hidden="true" />
       <span className="min-w-0 flex-1 truncate">{line}</span>
@@ -333,7 +345,10 @@ function TabTitle({ step }: { step: Step }) {
   return <title>{`${yours ? "● " : ""}${title || "New app"} · ${STEP_LABEL[step]} · Mobigen`}</title>;
 }
 
-/** Says our words and the few big moments aloud for screen readers. Small progress stays quiet. */
+/**
+ * Says our words and the few big moments aloud for screen readers. Small progress stays quiet; a failure
+ * speaks for itself where it stands (situations/Failure).
+ */
 function Announcer(): ReactNode {
   const [text, setText] = useState("");
   useStudioEvents(
@@ -341,7 +356,7 @@ function Announcer(): ReactNode {
       for (const e of events) {
         if (e.type === "handover") setText(`${e.handover.done} ${e.handover.next}`);
         else if (e.type === "said" && e.from === "mobigen") setText(e.text);
-        else if (e.type === "notice" || e.type === "work.failed") setText(e.text);
+        else if (e.type === "notice") setText(e.text);
         else if (e.type === "questions.asked") setText("New questions are ready.");
         else if (e.type === "brief.ready") setText("Your Brief is ready to read.");
         else if (e.type === "research.finished") setText("Research is finished.");

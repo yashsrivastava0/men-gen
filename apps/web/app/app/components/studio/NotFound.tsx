@@ -1,25 +1,74 @@
-import { Link } from "react-router";
-import { AppTopBar } from "~/components/nav/AppTopBar";
-import { buttonClass } from "~/components/ui/Button";
+import { Link, useNavigate } from "react-router";
+import { SituationPage, YourProjects } from "~/components/situations/Sheet";
+import { Button, buttonClass } from "~/components/ui/Button";
+import { type SavedProject, startProject, useProjects } from "~/session/projects";
+import { nameOf } from "~/session/standing";
+
+const toProjects = (look: "go" | "paper") => (
+  <Link to="/app" className={buttonClass(look)}>
+    Go to your projects
+  </Link>
+);
 
 /** A project id this browser does not know. */
 export function ProjectNotFound() {
   return (
-    <div className="flex h-dvh flex-col">
-      <title>Project not found · Mobigen</title>
-      <AppTopBar title="Project not found" />
-      <main className="grid flex-1 place-items-center p-6">
-        <div className="paper sheet w-full max-w-md px-8 py-9 text-center">
-          <h1 className="t-page text-balance">We couldn't find that project</h1>
-          <p className="t-body mt-2 text-pretty text-ink-soft">
-            Projects are saved in the browser they were made in. This one may be in another browser, or it was
-            deleted.
-          </p>
-          <Link to="/app" className={buttonClass("go", "md", "mt-6")}>
-            Go to your projects
-          </Link>
-        </div>
-      </main>
-    </div>
+    <SituationPage
+      name="Project not found"
+      title="We couldn't find that project"
+      actions={toProjects("go")}
+      more={<YourProjects />}
+    >
+      <p>
+        Projects are saved in the browser they were made in. This one may be in another browser, or it was
+        deleted.
+      </p>
+    </SituationPage>
+  );
+}
+
+/** It was deleted in another tab while it was open here. This tab still has it, with everything typed. */
+export function ProjectDeleted({ project }: { project: SavedProject }) {
+  const add = useProjects((s) => s.add);
+  return (
+    <SituationPage
+      name="Deleted"
+      title={`${nameOf(project)} was deleted`}
+      actions={
+        <>
+          <Button look="go" onClick={() => add(project)}>
+            Bring it back
+          </Button>
+          {toProjects("paper")}
+        </>
+      }
+    >
+      <p>
+        That happened in another tab of this browser. This page still has all of it, also what you typed last.
+        Close this page and it is gone.
+      </p>
+    </SituationPage>
+  );
+}
+
+/** A live project of which our agents know nothing any more, not even the idea. */
+export function ProjectGone({ project }: { project: SavedProject }) {
+  const navigate = useNavigate();
+  return (
+    <SituationPage
+      name="Project gone"
+      title={`${nameOf(project)} is gone at Mobigen`}
+      actions={
+        <>
+          <Button look="go" onClick={() => void navigate(`/app/p/${startProject(project.idea)}`)}>
+            Start again with this idea
+          </Button>
+          {toProjects("paper")}
+        </>
+      }
+    >
+      <p>It was deleted there, or it was kept on another computer. Your idea is still here:</p>
+      <p className="rounded-[14px] bg-sunk px-4 py-3 text-ink">{project.idea}</p>
+    </SituationPage>
   );
 }

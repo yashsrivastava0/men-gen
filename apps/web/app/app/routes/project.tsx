@@ -1,9 +1,12 @@
+import { useEffect, useRef } from "react";
 import { replace } from "react-router";
-import { ProjectNotFound } from "~/components/studio/NotFound";
+import { ProjectDeleted, ProjectGone, ProjectNotFound } from "~/components/studio/NotFound";
 import { Studio } from "~/components/studio/Studio";
 import { openProject } from "~/session/open";
-import { SessionProvider } from "~/session/session";
+import { useProjects } from "~/session/projects";
+import { SessionProvider, useStudio } from "~/session/session";
 import { stepFor } from "~/session/steps";
+import type { Step } from "~/session/types";
 import type { Route } from "./+types/project";
 
 /** /app/p/:projectId/:step. Without a step, or with one that is not reached yet: where the project is. */
@@ -26,7 +29,20 @@ export default function Project({ loaderData, params }: Route.ComponentProps) {
   if (!session || !step) return <ProjectNotFound />;
   return (
     <SessionProvider session={session}>
-      <Studio key={session.id} step={step} base={`/app/p/${params.projectId}`} />
+      <OpenProject key={session.id} id={session.id} step={step} base={`/app/p/${params.projectId}`} />
     </SessionProvider>
   );
+}
+
+function OpenProject({ id, step, base }: { id: string; step: Step; base: string }) {
+  const project = useProjects((s) => s.projects[id]);
+  // as it was last, with everything typed: another tab can delete it while it is open here
+  const last = useRef(project);
+  useEffect(() => {
+    if (project) last.current = project;
+  }, [project]);
+  const gone = useStudio((s) => s.idea === "" && s.failure?.code === "not_found");
+  if (!project && last.current) return <ProjectDeleted project={last.current} />;
+  if (project && gone) return <ProjectGone project={project} />;
+  return <Studio step={step} base={base} />;
 }

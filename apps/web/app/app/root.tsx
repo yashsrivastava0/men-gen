@@ -4,17 +4,10 @@ import "./app.css";
 
 import { MotionConfig } from "motion/react";
 import { type ReactNode, useEffect, ViewTransition } from "react";
-import {
-  isRouteErrorResponse,
-  Links,
-  Meta,
-  Outlet,
-  Scripts,
-  ScrollRestoration,
-  useLocation,
-} from "react-router";
+import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import { PhaseSync } from "~/components/scene/PhaseSync";
 import { SceneCanvas } from "~/components/scene/SceneCanvas";
+import { buttonClass } from "~/components/ui/Button";
 import { followTabs } from "~/lib/keep";
 import { PROJECTS_KEY, projectsLoaded, useProjects } from "~/session/projects";
 import { useUi } from "~/state/ui";
@@ -81,24 +74,31 @@ export function HydrateFallback() {
   return <title>Mobigen</title>;
 }
 
+/**
+ * The last resort: the frame around the pages (routes/frame.tsx) shows every other trouble. Something in
+ * the site itself is broken here, so this uses nothing of it but its paper.
+ */
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  let title = "Something went wrong";
-  let detail = "Please reload the page.";
-  if (isRouteErrorResponse(error)) {
-    title = error.status === 404 ? "Page not found" : `Error ${error.status}`;
-    detail = error.statusText || detail;
-  } else if (import.meta.env.DEV && error instanceof Error) {
-    detail = error.message;
-  }
   return (
-    <main className="grid min-h-dvh place-items-center p-6">
-      <div className="glass glass-strong max-w-md rounded-[var(--radius-glass)] p-8 text-center">
-        <h1 className="text-2xl font-[680] tracking-[-0.02em]">{title}</h1>
-        <p className="mt-2 text-[var(--ink-soft)]">{detail}</p>
-        <a href="/" className="btn-coral mt-6 inline-flex rounded-full px-5 py-2.5 font-[620]">
-          Back to the meadow
-        </a>
-      </div>
+    <main className="grid min-h-dvh place-items-center p-4">
+      <title>Something went wrong · Mobigen</title>
+      <section className="paper sheet w-full max-w-[520px] px-6 py-7 sm:px-9 sm:py-8">
+        <h1 className="t-page">Something went wrong</h1>
+        <p className="t-body mt-2.5 text-ink-soft">
+          It is on our side, not on yours. Your projects are saved in this browser.
+        </p>
+        {import.meta.env.DEV && error instanceof Error && (
+          <p className="t-small mt-2 text-ink-faint">{error.message}</p>
+        )}
+        <div className="mt-6 flex flex-wrap gap-2.5">
+          <button type="button" className={buttonClass("go")} onClick={() => window.location.reload()}>
+            Load the page again
+          </button>
+          <a href="/" className={buttonClass("paper")}>
+            Back to the homepage
+          </a>
+        </div>
+      </section>
     </main>
   );
 }

@@ -1,4 +1,4 @@
-import { ChevronDown, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
+import { ChevronDown, CircleAlert, Info, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { Fragment, memo, type ReactNode, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import {
@@ -12,15 +12,14 @@ import {
 import { useFollowInSheet } from "~/components/questions/follow";
 import { asking, lift, useAsking } from "~/components/questions/store";
 import { inWords, sideAfter, useFolded, useSettle } from "~/components/questions/talk";
-import { Button, IconButton } from "~/components/ui/Button";
+import { Since } from "~/components/situations/Since";
+import { Button } from "~/components/ui/Button";
 import { Fold, Stamp, whenText } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
 import { RISE } from "~/lib/motion";
 import { cardsOf } from "~/session/answers";
-import { useProjects } from "~/session/projects";
 import { openBatch, stepIndex } from "~/session/reducer";
-import { useSend, useSession, useStudio } from "~/session/session";
-import { awayText, sinceLine } from "~/session/since";
+import { useSend, useStudio } from "~/session/session";
 import type { ChatEntry, ProjectState, Step } from "~/session/types";
 import { STEPS } from "~/session/types";
 import { count, GATE_NAME, SIZES, STEP_LABEL } from "~/session/wording";
@@ -97,7 +96,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
           interview && (under ? "min-h-0 pt-2 pb-3" : "pt-5 pb-4"),
         )}
       >
-        {!under && <Since />}
+        {!under && !narrow && <Since />}
         {earlier.length > 0 && (
           <div className="-mx-2 border-b border-line pb-2">
             {earlier.map((s) => (
@@ -111,7 +110,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
           folded > 0 && <EarlierLine entries={older} />
         )}
         {said}
-        {under && <Since />}
+        {under && !narrow && <Since />}
         {docked && reading && <BackOnEscape />}
       </motion.div>
     </div>
@@ -275,41 +274,3 @@ const Entry = memo(function Entry({
     }
   }
 });
-
-/** For someone who comes back: what happened meanwhile, until they close it. */
-function Since() {
-  const session = useSession();
-  // as it was when the page was opened; the person's place is saved again when they leave
-  const [seen] = useState(() => useProjects.getState().projects[session.id]?.seen);
-  const [open, setOpen] = useState(true);
-  const [now] = useState(() => Date.now());
-  const lines = useMemo(() => {
-    if (!seen || seen.seq === 0 || now - seen.at < 60_000) return [];
-    return session.notable
-      .filter((e) => e.seq > seen.seq && e.at <= now)
-      .map((e) => ({ seq: e.seq, at: e.at, text: sinceLine(e) ?? "" }));
-  }, [seen, session, now]);
-  if (!seen || !open || lines.length === 0) return null;
-  return (
-    <section
-      aria-label="Since you left"
-      data-note=""
-      className="rounded-[16px] bg-tone-tint px-4 pt-3 pb-3.5"
-    >
-      <div className="flex items-center gap-2">
-        <h2 className="t-label flex-1 text-tone-ink">Since you left, {awayText(now - seen.at)} ago</h2>
-        <IconButton label="Close" size={28} tip={false} onClick={() => setOpen(false)}>
-          <X className="h-4 w-4" />
-        </IconButton>
-      </div>
-      <ul className="t-body mt-1 space-y-1">
-        {lines.map((l) => (
-          <li key={l.seq} className="flex gap-3">
-            <span className="tabular shrink-0 text-ink-faint">{whenText(l.at, now)}</span>
-            {l.text}
-          </li>
-        ))}
-      </ul>
-    </section>
-  );
-}
