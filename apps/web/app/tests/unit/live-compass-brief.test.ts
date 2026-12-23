@@ -168,17 +168,20 @@ describe("what keeps it from being approved", () => {
 
   it("names a missing answer in plain words and gives it a line to fill in", () => {
     const doc = blockedBy([
-      "Some required answers are still empty: idea.subcategory, access.auth_methods, roles.list",
+      "Some required answers are still empty: idea.subcategory, auth.methods, locales, roles.list",
     ]);
     expect(doc.blockers).toEqual([
-      "Still needed: Kind of app, in detail; Auth methods; Who does what. Fill it in here or tell me in the conversation.",
+      "Still needed: Kind of app, in detail; How people sign in; Languages; Roles. Fill it in here or tell me in the conversation.",
     ]);
     expect(line(doc, "roles")).toBeUndefined();
     const waiting = lines(doc).filter((r) => r.missing);
     expect(waiting.map((r) => [r.id, r.value, r.editable])).toEqual([
       ["idea.subcategory", "", true],
+      ["experience.locales", "", true],
       ["access.auth_methods", "", true],
     ]);
+    // Compass says the sentence in the language of the conversation; its names stay the same
+    expect(blockedBy(["कुछ ज़रूरी जवाब अभी खाली हैं: context.geo"]).blockers[0]).toContain("Country and city");
   });
 
   it("says what is not detailed enough, not which of our engines is unhappy", () => {
@@ -188,9 +191,8 @@ describe("what keeps it from being approved", () => {
       gap,
     ]);
     expect(blockedBy([said]).blockers).toEqual(["Some parts are not detailed enough yet."]);
-    expect(blockedBy(["A question is still open: Which country is it for?"]).blockers).toEqual([
-      "A question is still open: Which country is it for?",
-    ]);
+    const open = "A question is still open: Design: 2 colours, or more?";
+    expect(blockedBy([open]).blockers).toEqual([open]);
   });
 });
 

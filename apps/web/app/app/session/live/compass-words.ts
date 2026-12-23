@@ -2,34 +2,35 @@ import type { Source } from "../types";
 import { capital, object, text } from "./json";
 
 /**
- * Compass keeps what it knows under names of its own ("audience.segments"). Here they are in the site's
- * words, with the place each has in Compass's Brief when that is another one.
+ * Compass keeps what it knows under names of its own ("audience.segments"). These are the words it uses for
+ * them in its Brief, so a topic has the same name in the questions; with the place it has in the Brief, when
+ * that is another one.
  */
 const TOPICS: Record<string, { label: string; path?: string }> = {
-  "idea.summary": { label: "Your idea" },
+  "idea.summary": { label: "Your idea in one line" },
   "idea.category": { label: "Kind of app" },
   "idea.subcategory": { label: "Kind of app, in detail" },
   "idea.business_model": { label: "How it earns money" },
-  "idea.problem_value": { label: "What it solves" },
+  "idea.problem_value": { label: "The problem it solves" },
   "idea.differentiator": { label: "What makes it different" },
   "context.geo": { label: "Country and city" },
-  "context.scale_launch": { label: "Size at the start" },
+  "context.scale_launch": { label: "Size and timing of launch" },
   "goals.primary": { label: "Main goal", path: "context.goals" },
-  "goals.success_measures": { label: "How you know it works", path: "context.success_measures" },
+  "goals.success_measures": { label: "How success is measured", path: "context.success_measures" },
   "audience.segments": { label: "Who it is for" },
-  "audience.traits": { label: "What they are like" },
-  "audience.usage_context": { label: "Where they use it" },
-  "apps.list": { label: "Which apps", path: "apps" },
-  "roles.list": { label: "Who does what", path: "roles" },
-  "scope.features": { label: "What it does", path: "scope" },
-  "scope.priority": { label: "First version" },
+  "audience.traits": { label: "What the users are like" },
+  "audience.usage_context": { label: "Where and how it is used" },
+  "apps.list": { label: "Apps needed", path: "apps" },
+  "roles.list": { label: "Roles", path: "roles" },
+  "scope.features": { label: "Features", path: "scope" },
+  "scope.priority": { label: "What must be in the first version" },
   "scope.must_not": { label: "What it must not do" },
   "scope.references": { label: "Apps you like", path: "references" },
   "auth.methods": { label: "How people sign in", path: "access.auth_methods" },
-  "auth.account_model": { label: "Accounts", path: "access.account_model" },
+  "auth.account_model": { label: "Account model", path: "access.account_model" },
   "onboarding.approvals": { label: "Who may join", path: "access.onboarding_approvals" },
-  "brand.name": { label: "Name", path: "experience.brand.name" },
-  "brand.assets": { label: "Logo and brand", path: "experience.brand.assets" },
+  "brand.name": { label: "App or business name", path: "experience.brand.name" },
+  "brand.assets": { label: "Logo and brand files", path: "experience.brand.assets" },
   "look.tone_words": { label: "Tone and mood", path: "experience.tone_words" },
   "look.visual_references": { label: "Looks you like", path: "experience.visual_references" },
   "look.density_mode": { label: "How full the screens are", path: "experience.density_mode" },
@@ -37,14 +38,14 @@ const TOPICS: Record<string, { label: string; path?: string }> = {
   "devices.profile": { label: "Devices", path: "experience.devices" },
   "integrations.wanted": { label: "Services to connect", path: "integrations" },
   "integrations.mode": { label: "Real or sample connections", path: "integrations.preference" },
-  "data.existing_systems": { label: "What you use today" },
-  "data.sensitive": { label: "Private information" },
-  "constraints.offline": { label: "Without internet" },
-  "constraints.performance": { label: "Speed" },
-  "constraints.accessibility": { label: "Accessibility" },
-  "constraints.must_use": { label: "Must use" },
-  "constraints.must_not": { label: "Must avoid" },
-  "glossary.terms": { label: "Your words", path: "glossary" },
+  "data.existing_systems": { label: "Existing systems and data" },
+  "data.sensitive": { label: "Sensitive information" },
+  "constraints.offline": { label: "Offline use" },
+  "constraints.performance": { label: "Speed and load" },
+  "constraints.accessibility": { label: "Accessibility needs" },
+  "constraints.must_use": { label: "Things it must use" },
+  "constraints.must_not": { label: "Things it must avoid" },
+  "glossary.terms": { label: "Words we will use", path: "glossary" },
 };
 
 const topicOf = (id: string) => (Object.hasOwn(TOPICS, id) ? TOPICS[id] : undefined);

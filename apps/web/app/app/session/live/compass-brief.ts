@@ -1,6 +1,6 @@
 import type { Assumption, BriefDoc, BriefRow, BriefScreen, BriefSection, ScreenPattern } from "../types";
 import { SCREEN_PATTERNS } from "../types";
-import { plain, sourceFrom, topicLabel, topicPath } from "./compass-words";
+import { isTopic, plain, sourceFrom, topicLabel, topicPath } from "./compass-words";
 import { type Json, object, rows, text, texts } from "./json";
 
 /**
@@ -111,8 +111,8 @@ function detailRows(given: Json[]): BriefRow[] {
 
 // ---- what keeps it from being approved ---------------------------------------------------------------
 
-/** Compass names what is missing by its own names: "Some required answers are still empty: context.geo". */
-const NAMES = /\b[a-z]+\.[a-z_]+\b/g;
+/** Compass's own checks: is there enough for Research, for Spec, for the design? */
+const PROBES = new Set(["research", "blueprint", "design"]);
 
 interface Missing {
   /** Answers it cannot do without. */
@@ -132,12 +132,14 @@ function missingIn(view: Json): Missing {
     .filter((r) => r.ready === false)
     .flatMap((r) => texts(r.gaps).map(plain));
   for (const said of texts(object(view.footer).blockers)) {
-    const named = said.match(NAMES);
-    const [, after = ""] = said.split(/:\s*/, 2);
-    if (named) topics.push(...named);
-    else if (/^[\s,]*(research|blueprint|design)\b/.test(after))
+    // "Some required answers are still empty: context.geo, locales"
+    const [, after = ""] = said.split(/:\s*(.*)/s);
+    const items = after.split(/,\s*/);
+    if (items.every(isTopic)) topics.push(...items);
+    else if (items.every((i) => PROBES.has(i)))
       reasons.push(...(gaps.length > 0 ? gaps : ["Some parts are not detailed enough yet."]));
-    else if (!/\d/.test(said)) reasons.push(plain(said));
+    // only a number of things: those that approving settles
+    else if (after || !/\d/.test(said)) reasons.push(plain(said));
   }
   return { topics, reasons: [...new Set(reasons)] };
 }
