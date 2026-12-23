@@ -1,5 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
-import { DAY, NIGHT, openAt, pageProblems, seriousA11y } from "./help";
+import { standIn } from "../stand-in";
+import { IDEA } from "../stand-in/compass";
+import { DAY, NIGHT, openAt, pageProblems, seriousA11y, startWith } from "./help";
 
 // The plan: every screen of the app before any of it is built. Found, read, walked through, approved.
 
@@ -246,32 +248,54 @@ test("the other views: a list, the data, who can do what, and the files", async 
   expect(problems).toEqual([]);
 });
 
-test("what is first and what waits: moved by hand and with the keyboard", async ({ page }) => {
-  await page.goto("/dev/plan/releases/plan");
-  const first = page.getByRole("region", { name: "First version", exact: true });
-  const later = page.getByRole("region", { name: "Later", exact: true });
-  const waits = later.getByRole("listitem").filter({ hasText: "Documents" });
-  await expect(first.getByText("21 features, 109 screens")).toBeVisible();
+// no example asks this question: agents that play a saved practice run do (tests/stand-in)
+test("what is first and what waits: moved by hand and with the keyboard", async ({
+  browser,
+  contextOptions,
+  baseURL,
+}) => {
+  test.setTimeout(90_000);
+  const agents = await standIn(baseURL ?? "");
+  agents.research.goAway();
+  const context = await browser.newContext({ ...contextOptions, baseURL: agents.url });
+  try {
+    const page = await context.newPage();
+    const press = (name: string | RegExp) => page.getByRole("button", { name }).click();
+    await startWith(page, IDEA);
+    await press(/^Small/);
+    await press("Decide the rest for me");
+    await press("Yes, decide the rest");
+    await press("Approve the Brief");
+    // what was assumed makes a new version, which wants its own yes
+    await expect(page.getByText(/Please look at version/)).toBeVisible();
+    await press("Approve the Brief");
+    await expect(title(page)).toHaveText("First version, or later?");
 
-  const card = await first.getByRole("listitem").filter({ hasText: "Documents" }).boundingBox();
-  const place = await later.boundingBox();
-  if (!card || !place) throw new Error("nothing to move");
-  await page.mouse.move(card.x + 60, card.y + 20);
-  await page.mouse.down();
-  await page.mouse.move(place.x + 80, place.y + 200, { steps: 12 });
-  await page.mouse.up();
-  await expect(waits).toBeVisible();
-  await expect(first.getByText("20 features, 104 screens")).toBeVisible();
+    const first = page.getByRole("region", { name: "First version", exact: true });
+    const later = page.getByRole("region", { name: "Later", exact: true });
+    const card = first.getByRole("listitem").first();
+    const name = (await card.getByRole("button").getAttribute("aria-label"))?.replace("Move to later: ", "");
+    const toLater = page.getByRole("button", { name: `Move to later: ${name}`, exact: true });
+    const toFirst = page.getByRole("button", { name: `Move to the first version: ${name}`, exact: true });
 
-  // back with the keyboard: the focus goes along, and a screen reader hears where it went
-  await page.getByRole("button", { name: "Move to the first version: Documents" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(waits).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Move to later: Documents" })).toBeFocused();
-  await expect(page.getByText("Documents is in the first version.")).toBeAttached();
+    const [from, to] = [await card.boundingBox(), await later.boundingBox()];
+    if (!from || !to) throw new Error("nothing to move");
+    await page.mouse.move(from.x + 40, from.y + 14);
+    await page.mouse.down();
+    await page.mouse.move(to.x + to.width / 2, to.y + 60, { steps: 12 });
+    await page.mouse.up();
+    await expect(later.getByRole("listitem").filter({ has: toFirst })).toBeVisible();
 
-  await page.getByRole("button", { name: "Plan the first version" }).click();
-  await expect(title(page)).toHaveText("120 screens");
+    // back with the keyboard: the focus goes along, and a screen reader hears where it went
+    await toFirst.focus();
+    await page.keyboard.press("Enter");
+    await expect(first.getByRole("listitem").filter({ has: toLater })).toBeVisible();
+    await expect(toLater).toBeFocused();
+    await expect(page.getByText(`${name} is in the first version.`)).toBeAttached();
+  } finally {
+    await context.close();
+    await agents.stop();
+  }
 });
 
 test("says why there are more screens than in the Brief, and leads to each of them", async ({ page }) => {

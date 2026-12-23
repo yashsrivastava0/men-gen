@@ -30,7 +30,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
               <th
                 key={r.id}
                 scope="col"
-                className="t-mark sticky top-0 z-10 min-w-[68px] border-b border-line bg-paper px-1.5 py-3 align-bottom text-balance last:pr-5"
+                className="t-mark sticky top-0 z-10 min-w-[68px] border-b border-line bg-paper px-[5px] py-3 align-bottom text-balance last:pr-5"
               >
                 {r.name}
               </th>
@@ -61,7 +61,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
                     {index.roles.map((r, i) => (
                       <td
                         key={r.id}
-                        className="border-b border-line px-1.5 py-2.5 group-hover:bg-[color-mix(in_oklab,var(--paper-ink)_4%,var(--paper))] last:pr-6"
+                        className="border-b border-line px-[5px] py-2.5 group-hover:bg-[color-mix(in_oklab,var(--paper-ink)_4%,var(--paper))] last:pr-6"
                       >
                         <Level level={levels.get(area.id)?.[i] ?? "none"} />
                       </td>
