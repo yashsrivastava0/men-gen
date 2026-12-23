@@ -6,46 +6,40 @@ import type { SavedProject } from "~/session/projects";
 import type { ProjectSummary } from "~/session/status";
 import { devicesOf, EMPTY_SCREEN, otherScreens, pictureOf } from "./picture";
 
+/** `n` times the picture's unit. */
+const u = (n: number) => `calc(${n.toFixed(3)} * var(--u))`;
+
 /**
  * A project's own picture: its first screen in its own colour, and around it the other apps it has. One phone,
  * a row of phones, or phones in front of pages for a desk, so small, medium and large differ at a glance.
- * They stand on the lower edge, which cuts them off. `fine` draws the first phone as on the stage.
+ * They stand on the lower edge, which cuts them off. The class says how high the picture is and, as `--u`, how
+ * big its devices are; `fine` draws the first phone as on the stage.
  */
 export function Family({
   project,
   summary,
-  height,
-  scale = 1,
   fine,
   className,
 }: {
   project: SavedProject;
   summary: ProjectSummary;
-  /** The picture's height in pixels; the devices are sized by it. */
-  height: number;
-  /** Smaller devices for a narrow picture. */
-  scale?: number;
   fine?: boolean;
-  className?: string;
+  className: string;
 }) {
   const picture = useMemo(() => pictureOf(project, summary), [project, summary]);
   const devices = useMemo(() => devicesOf(summary), [summary]);
   const others = useMemo(() => otherScreens(picture), [picture]);
-  const unit = height * scale;
   const { model, screenId, reveal } = picture;
   const first = model.screens.find((s) => s.id === screenId) ?? model.screens[0] ?? EMPTY_SCREEN;
   let next = 0;
   return (
-    <div
-      aria-hidden="true"
-      className={cn("pointer-events-none relative overflow-hidden", className)}
-      style={{ height }}
-    >
+    <div aria-hidden="true" className={cn("pointer-events-none relative overflow-hidden", className)}>
       {devices.map((d, i) => {
         const place: CSSProperties = {
-          width: d.width * unit,
-          left: `calc(50% + ${(d.x - d.width / 2) * unit}px)`,
-          top: d.y * height + (height - unit) * 0.06,
+          position: "absolute",
+          width: u(d.width),
+          left: `calc(50% + ${(d.x - d.width / 2).toFixed(3)} * var(--u))`,
+          top: u(d.y),
         };
         if (d.main && fine)
           return (
@@ -55,19 +49,20 @@ export function Family({
               screenId={first.id}
               {...(reveal === undefined ? {} : { reveal, placeholders: true })}
               still
-              className="absolute"
-              style={{ ...place, position: "absolute" }}
+              style={place}
             />
           );
-        const screen = d.main ? first : (others[next++ % others.length] ?? EMPTY_SCREEN);
         return (
           <ScreenTile
             key={i}
-            screen={screen}
+            screen={d.main ? first : (others[next++ % others.length] ?? EMPTY_SCREEN)}
             model={model}
             kind={d.kind}
-            className="absolute drop-shadow-[0_6px_10px_rgb(8_22_48/0.2)]"
-            style={{ ...place, ...(screen === EMPTY_SCREEN ? { opacity: 0.72 } : {}) }}
+            className={cn(
+              "drop-shadow-[0_6px_10px_rgb(8_22_48/0.2)]",
+              d.kind === "web" && "overflow-hidden rounded-[6px]",
+            )}
+            style={place}
           />
         );
       })}

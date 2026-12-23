@@ -65,29 +65,32 @@ export function sizeText(s: ProjectSummary): string {
   return parts.filter(Boolean).join(", ");
 }
 
-/** "Small, 13 screens · 24 minutes ago", and whose drawing it is. */
+/** "Small, 13 screens · 24 minutes ago", and whether a recorded example plays in it. */
 export function Facts({
   project,
   summary,
   now,
+  brief,
   className,
 }: {
   project: SavedProject;
   summary: ProjectSummary;
   now: number;
+  /** Without the time where there is little room. */
+  brief?: boolean;
   className?: string;
 }) {
   const facts = [
-    sizeText(summary),
-    timeAgo(lastMove(project, now), now),
-    project.source === "example" && !project.seeded ? "plays an example" : "",
-  ];
+    { text: sizeText(summary) },
+    { text: timeAgo(lastMove(project, now), now), when: true },
+    { text: project.source === "example" && !project.seeded ? "example" : "" },
+  ].filter((fact) => fact.text);
   return (
     <p className={cn("t-small text-ink-faint", className)}>
-      {facts.filter(Boolean).map((fact, i) => (
-        <span key={fact}>
-          {i > 0 && <span className="px-1.5">·</span>}
-          <span className="whitespace-nowrap">{fact}</span>
+      {facts.map((fact, i) => (
+        <span key={fact.text} className={cn(brief && fact.when && "max-sm:hidden")}>
+          {i > 0 && " · "}
+          <span className="whitespace-nowrap">{fact.text}</span>
         </span>
       ))}
     </p>

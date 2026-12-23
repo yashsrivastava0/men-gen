@@ -4,7 +4,7 @@ import { appModel } from "~/session/model";
 import type { SavedProject } from "~/session/projects";
 import type { ProjectSummary } from "~/session/status";
 
-/** One device of a project's picture. Places and widths are parts of the picture's height. */
+/** One device of a project's picture. Places and widths are in the picture's unit, about its height. */
 export interface Device {
   kind: "phone" | "web";
   /** Its middle, from the middle of the picture. */
@@ -28,11 +28,11 @@ const ROW: readonly Device[] = [
   { kind: "phone", x: -0.82, y: 0.36, width: 0.34 },
 ];
 const DESKS: readonly Device[] = [
-  { kind: "web", x: 0.44, y: 0.07, width: 1.16 },
-  { kind: "web", x: -0.62, y: 0.27, width: 0.98 },
-  { kind: "web", x: 0.72, y: 0.5, width: 1.1 },
-  { kind: "phone", x: -0.2, y: 0.18, width: 0.46, main: true },
-  { kind: "phone", x: 0.24, y: 0.46, width: 0.32 },
+  { kind: "web", x: 0.12, y: 0.07, width: 1 },
+  { kind: "web", x: -0.72, y: 0.34, width: 0.9 },
+  { kind: "web", x: 0.62, y: 0.5, width: 0.96 },
+  { kind: "phone", x: -0.28, y: 0.2, width: 0.46, main: true },
+  { kind: "phone", x: 0.16, y: 0.48, width: 0.32 },
 ];
 
 /** The devices of a project: what its plan says once there is one, what its size means before. */

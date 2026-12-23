@@ -41,16 +41,17 @@ export function ProjectRow({
         <Family
           project={project}
           summary={summary}
-          height={small ? 64 : 108}
-          scale={small ? 0.86 : 0.88}
-          className="transition-transform duration-300 ease-glide group-hover:-translate-y-0.5"
+          className={cn(
+            "transition-transform duration-300 ease-glide group-hover:-translate-y-0.5",
+            small ? "h-16 [--u:56px]" : "h-[108px] [--u:96px]",
+          )}
         />
       </div>
       <div className="min-w-0 flex-1 py-1">
         {naming ? (
           <NameField project={project} onDone={onNamed} className="t-label -ml-2 h-8" />
         ) : (
-          <h3 className="t-label truncate">
+          <h3 className={cn("t-label", small ? "truncate" : "line-clamp-2")}>
             <Link to={href} {...keys} className={COVER}>
               {name}
             </Link>
@@ -60,7 +61,7 @@ export function ProjectRow({
           <TurnMark summary={summary} className="mt-[3px] -ml-0.5" />
           <span className={small ? "truncate" : "line-clamp-2"}>{summary.line}</span>
         </p>
-        <Facts project={project} summary={summary} now={now} className={cn("mt-0.5", small && "truncate")} />
+        <Facts project={project} summary={summary} now={now} brief className="mt-0.5" />
       </div>
       <ProjectMenu name={name} {...menu} className="z-10 self-start" />
     </article>

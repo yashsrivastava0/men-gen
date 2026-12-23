@@ -83,10 +83,8 @@ function Example({ entry: { project, summary } }: { entry: Entry }) {
         <Family
           project={project}
           summary={summary}
-          height={176}
-          scale={0.9}
           fine
-          className="transition-transform duration-300 ease-glide group-hover:-translate-y-1"
+          className="h-44 transition-transform duration-300 ease-glide [--u:160px] group-hover:-translate-y-1"
         />
       </div>
       <div className="relative bg-row px-3.5 pt-3 pb-3.5">

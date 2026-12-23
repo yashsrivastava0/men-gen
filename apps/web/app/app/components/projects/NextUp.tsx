@@ -30,8 +30,12 @@ export function NextUp({
     >
       <div className="relative h-[190px] rounded-t-[20px] bg-tone-wash md:order-last md:h-auto md:rounded-l-none md:rounded-r-[20px]">
         <div className="absolute inset-x-0 -top-10 bottom-0 overflow-hidden md:-top-[72px] md:rounded-br-[20px]">
-          <Family project={project} summary={summary} height={230} fine className="md:hidden" />
-          <Family project={project} summary={summary} height={372} fine className="hidden md:block" />
+          <Family
+            project={project}
+            summary={summary}
+            fine
+            className="h-full [--u:230px] md:[--u:330px] lg:[--u:372px]"
+          />
         </div>
       </div>
       <div className="flex min-w-0 flex-col px-5 pt-4 pb-6 sm:px-8 md:py-8 lg:px-10">

@@ -81,7 +81,7 @@ export default function Projects() {
     <>
       {looked && waiting > 0 && <title>{`● ${waitingText(waiting)} · Mobigen`}</title>}
       <AppTopBar title="Projects">
-        {!empty && looked && (
+        {looked && !empty && next && (
           <Button size="sm" onClick={() => setStarting(true)} aria-expanded={starting}>
             <Plus className="h-4 w-4" aria-hidden="true" /> New app
           </Button>
@@ -91,7 +91,6 @@ export default function Projects() {
         <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-3 pt-4 pb-14 sm:px-6 md:pt-6">
           {(empty || starting) && <StartSheet onClose={empty ? undefined : () => setStarting(false)} />}
           {next && <NextUp entry={next} now={now} onDelete={remove} key={next.project.id} />}
-          {!next && !empty && <h1 className="sr-only">{waitingText(0)}</h1>}
           <Groups
             groups={groups}
             after={next?.summary.turn === "you"}
@@ -100,7 +99,23 @@ export default function Projects() {
             find={find}
             onDelete={remove}
             onUndo={undo}
-          />
+          >
+            {!next && !empty && (
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-1 pt-1 pb-7 sm:px-2">
+                <div className="min-w-0 flex-1 basis-72">
+                  <h1 className="t-page">{waitingText(0)}</h1>
+                  <p className="t-body mt-1.5 text-ink-soft">
+                    Everything you approved is kept here. You can start the next app whenever you like.
+                  </p>
+                </div>
+                {!starting && (
+                  <Button look="go" onClick={() => setStarting(true)}>
+                    <Plus className="h-[18px] w-[18px]" aria-hidden="true" /> New app
+                  </Button>
+                )}
+              </div>
+            )}
+          </Groups>
           {examples.length > 0 && (
             <ExampleShelf
               key={count > 0 ? "folded" : "open"}

@@ -1,5 +1,5 @@
 import { Search, X } from "lucide-react";
-import { type RefObject, useEffect, useState } from "react";
+import { type ReactNode, type RefObject, useEffect, useState } from "react";
 import { Button, IconButton } from "~/components/ui/Button";
 import { Kbd } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
@@ -31,8 +31,11 @@ export function Groups({
   groups,
   after,
   find,
+  children,
   ...shared
 }: Shared & {
+  /** What stands above the list when no project needs a sheet of its own. */
+  children?: ReactNode;
   groups: Record<GroupId, Entry[]>;
   /** The first sheet already shows one of the waiting projects. */
   after: boolean;
@@ -48,7 +51,8 @@ export function Groups({
   const total = shown.reduce((n, g) => n + g.entries.filter((e) => !e.gone).length, 0);
   if (shown.length === 0 && !searching) return null;
   return (
-    <section aria-label="All projects" className="paper sheet px-4 py-5 sm:px-6 sm:py-6">
+    <section aria-label="All projects" className="paper sheet px-4 py-5 sm:px-6 sm:py-6 relative">
+      {children}
       {shared.many && (
         <div className="mb-5 flex flex-wrap items-center gap-3">
           <Find query={query} onQuery={setQuery} field={find} />
@@ -81,7 +85,7 @@ export function Groups({
           </Button>
         </div>
       )}
-      <div className="flex flex-col gap-7">
+      <div className="grid gap-x-3 gap-y-7 lg:grid-cols-2">
         {shown
           .filter((g) => !only || g.id === only || searching)
           .map(({ id, entries }) => (
@@ -111,14 +115,16 @@ function Group({
 }: Shared & { id: GroupId; entries: Entry[]; also: boolean; all: boolean }) {
   const [open, setOpen] = useState(false);
   const here = entries.filter((e) => !e.gone).length;
+  const alone = !many && entries.length === 1;
   const shown = many && !all && !open ? entries.slice(0, FIRST) : entries;
   return (
-    <section aria-labelledby={`group-${id}`}>
+    // two short groups share a line
+    <section aria-labelledby={`group-${id}`} className={cn("min-w-0", alone || "lg:col-span-2")}>
       <h2 id={`group-${id}`} className="t-lead px-1">
         {also ? "Also waiting for you" : HEAD[id]}
         {here > 3 && <span className="tabular ml-2 font-[480] text-ink-faint">{here}</span>}
       </h2>
-      <ul className={cn("mt-3 grid lg:grid-cols-2", many ? "gap-2" : "gap-3")}>
+      <ul className={cn("mt-3 grid", alone || "lg:grid-cols-2", many ? "gap-2" : "gap-3")}>
         {shown.map((e) => (
           <li key={e.project.id} className="flex min-w-0 items-center">
             {e.gone ? (
