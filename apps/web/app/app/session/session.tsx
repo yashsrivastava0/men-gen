@@ -1,0 +1,165 @@
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
+import { type StoreApi, useStore } from "zustand";
+import { useShallow } from "zustand/react/shallow";
+import { createStore } from "zustand/vanilla";
+import type { Recording } from "~/demo/recordings/types";
+import { useProjects } from "./projects";
+import { emptyState, reduce } from "./reducer";
+import type {
+  Answer,
+  Drawing,
+  Link,
+  Mode,
+  ProjectState,
+  SendResult,
+  StudioCommand,
+  StudioEvent,
+  Transport,
+} from "./types";
+
+/** What the page of one project draws from. */
+export interface SessionData {
+  mode: Mode;
+  link: Link;
+  state: ProjectState;
+}
+
+/**
+ * One open project: its state, and the only two ways in and out of it. `send` gives a command; the
+ * answer comes back as events. `onEvents` tells what happens while the page is open (an approval, a
+ * finished step), for things that belong to the moment and not to the state: the wind, the follow to
+ * the next step, a spoken notice.
+ */
+export class Session {
+  readonly store: StoreApi<SessionData>;
+  private listeners = new Set<(events: StudioEvent[]) => void>();
+  private close: (() => void) | null = null;
+
+  constructor(
+    /** The project's id, or the example's name when it is only looked at. */
+    readonly id: string,
+    private readonly transport: Transport,
+    /** The recorded example behind it, if there is one: its drawings and what a tap opens. */
+    readonly recording: Recording | null,
+  ) {
+    this.store = createStore<SessionData>(() => ({
+      mode: transport.mode,
+      link: "connecting",
+      state: emptyState(),
+    }));
+  }
+
+  get state(): ProjectState {
+    return this.store.getState().state;
+  }
+
+  get mode(): Mode {
+    return this.transport.mode;
+  }
+
+  /** Takes in everything so far at once, then follows. Safe to call twice (React's strict mode). */
+  open(): void {
+    if (this.close) return;
+    const opened = Date.now();
+    this.close = this.transport.open(this.state.seq, {
+      link: (link) => this.store.setState({ link }),
+      event: (events) => {
+        const before = this.state.seq;
+        this.store.setState((d) => ({ state: reduce(d.state, events) }));
+        const fresh = events.filter((e) => e.seq > before && e.at >= opened);
+        if (fresh.length > 0) for (const tell of this.listeners) tell(fresh);
+      },
+    });
+  }
+
+  shut(): void {
+    this.close?.();
+    this.close = null;
+  }
+
+  readonly send = (command: StudioCommand): Promise<SendResult> => this.transport.send(command);
+
+  get attach(): ((file: File) => Promise<SendResult>) | undefined {
+    return this.transport.attach?.bind(this.transport);
+  }
+
+  /** Events as they happen while the page is open; not the ones from before. */
+  onEvents(listener: (events: StudioEvent[]) => void): () => void {
+    this.listeners.add(listener);
+    return () => this.listeners.delete(listener);
+  }
+}
+
+const SessionContext = createContext<Session | null>(null);
+
+export function SessionProvider({ session, children }: { session: Session; children: ReactNode }) {
+  return <SessionContext value={session}>{children}</SessionContext>;
+}
+
+export function useSession(): Session {
+  const session = useContext(SessionContext);
+  if (!session) throw new Error("useSession: not inside a project's page");
+  return session;
+}
+
+/** A piece of the project's state. Objects and lists made in the selector are compared by content. */
+export function useStudio<T>(select: (s: ProjectState) => T): T {
+  const { store } = useSession();
+  return useStore(
+    store,
+    useShallow((d: SessionData) => select(d.state)),
+  );
+}
+
+/** Our agents answer, a recording plays, or a finished example is only looked at. */
+export const useMode = (): Mode => useSession().mode;
+
+export function useLink(): Link {
+  return useStore(useSession().store, (d) => d.link);
+}
+
+/** Gives a command, and says so when it was refused. */
+export function useSend(): (command: StudioCommand) => Promise<SendResult> {
+  return useSession().send;
+}
+
+/** Runs for events that happen while the page is open. */
+export function useStudioEvents(listener: (events: StudioEvent[]) => void): void {
+  const session = useSession();
+  useEffect(() => session.onEvents(listener), [session, listener]);
+}
+
+/** The drawings of the recorded example, when one is playing. */
+export const useDrawing = (): Drawing | null => useSession().recording?.drawing ?? null;
+
+/** Seconds since a moment, counted while the page is open. */
+export function useSeconds(since: number | null, everyMs = 1000): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (since === null) return;
+    setNow(Date.now());
+    const id = window.setInterval(() => setNow(Date.now()), everyMs);
+    return () => window.clearInterval(id);
+  }, [since, everyMs]);
+  return since === null ? 0 : Math.max(0, (now - since) / 1000);
+}
+
+/**
+ * The answer being put together for a question: kept in the browser until the batch is sent, so a
+ * refresh loses nothing.
+ */
+export function useDraft(cardId: string): [Answer | undefined, (answer: Answer | undefined) => void] {
+  const { id } = useSession();
+  const draft = useProjects((s) => s.projects[id]?.drafts[cardId]);
+  const setDraft = useCallback(
+    (answer: Answer | undefined) => {
+      const { projects, update } = useProjects.getState();
+      const drafts = { ...projects[id]?.drafts };
+      if (answer) drafts[cardId] = answer;
+      else delete drafts[cardId];
+      update(id, { drafts });
+    },
+    [id, cardId],
+  );
+  return [draft, setDraft];
+}

@@ -227,7 +227,6 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
       return {
         ...s,
         brief: e.brief,
-        title: e.brief.title || s.title,
         step: further(s.step, "brief"),
         versions: [...s.versions, versionOf("brief", e.brief, e.at, "First version")],
       };
@@ -236,7 +235,6 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
         ...s,
         brief: e.brief,
         refused: null,
-        title: e.brief.title || s.title,
         versions: [...s.versions, versionOf("brief", e.brief, e.at, e.summary)],
         chat: e.summary ? say({ kind: "text", from: "mobigen", text: e.summary }) : s.chat,
       };

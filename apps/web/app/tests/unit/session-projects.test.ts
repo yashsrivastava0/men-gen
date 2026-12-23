@@ -1,0 +1,120 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+/** The saved projects of a browser: a plain storage that a test can look into. */
+class FakeStorage {
+  data = new Map<string, string>();
+  getItem = (key: string) => this.data.get(key) ?? null;
+  setItem = (key: string, value: string) => void this.data.set(key, value);
+  removeItem = (key: string) => void this.data.delete(key);
+}
+
+let storage: FakeStorage;
+beforeEach(() => {
+  vi.resetModules();
+  storage = new FakeStorage();
+  vi.stubGlobal("localStorage", storage);
+  vi.stubGlobal("window", { addEventListener: () => {}, removeEventListener: () => {} });
+  vi.stubGlobal("document", Object.assign(new EventTarget(), { hidden: false }));
+});
+
+const load = async () => {
+  const projects = await import("~/session/projects");
+  const { openProject, openExample } = await import("~/session/open");
+  const { CARDS, HOME_CARD } = await import("~/demo/recordings");
+  return { ...projects, openProject, openExample, CARDS, HOME_CARD };
+};
+
+describe("starting a project", () => {
+  it("an idea of their own is theirs; the closest example plays beside it", async () => {
+    const m = await load();
+    await m.projectsLoaded();
+    const id = m.startProject("  Appointments for our dental clinic  ");
+    const project = m.useProjects.getState().projects[id];
+    expect(project).toMatchObject({
+      idea: "Appointments for our dental clinic",
+      recording: "clinic-appointments",
+      own: true,
+      source: "example",
+      commands: [],
+    });
+    expect(project?.title).not.toBe(m.CARDS.find((c) => c.slug === "clinic-appointments")?.title);
+  });
+
+  it("an example's own words are that example, and nothing that fits gives the homepage's", async () => {
+    const m = await load();
+    await m.projectsLoaded();
+    const saved = (id: string) => m.useProjects.getState().projects[id];
+    const same = saved(m.startProject(m.HOME_CARD.idea));
+    expect(same).toMatchObject({ own: false, title: m.HOME_CARD.title, recording: m.HOME_CARD.slug });
+    const other = saved(m.startProject("zzz qqq"));
+    expect(other).toMatchObject({ own: true, recording: m.HOME_CARD.slug });
+  });
+});
+
+describe("saving", () => {
+  it("nothing is written before the saved projects are loaded, and they come back", async () => {
+    const first = await load();
+    await first.projectsLoaded();
+    const id = first.startProject("A yoga studio app");
+    expect(storage.data.get("mobigen-studio")).toContain(id);
+
+    vi.resetModules();
+    const second = await load();
+    const before = storage.data.get("mobigen-studio");
+    second.startProject("Written too early");
+    expect(storage.data.get("mobigen-studio")).toBe(before);
+    await second.projectsLoaded();
+    expect(second.useProjects.getState().projects[id]?.idea).toBe("A yoga studio app");
+  });
+
+  it("the times of a project's commands only grow", async () => {
+    const m = await load();
+    await m.projectsLoaded();
+    const id = m.startProject("A yoga studio app");
+    const { command } = m.useProjects.getState();
+    const at = Date.now() + 1000;
+    const a = command(id, { type: "choose_size", size: "small" }, at);
+    const b = command(id, { type: "say", text: "Hello" }, at);
+    const c = command(id, { type: "say", text: "Clock went back" }, at - 60_000);
+    expect(b).toBeGreaterThan(a);
+    expect(c).toBeGreaterThan(b);
+    expect(m.useProjects.getState().projects[id]?.commands.map((x) => x.at)).toEqual([a, b, c]);
+  });
+});
+
+describe("opening", () => {
+  it("keeps the list in step with the open project, and knows what it does not have", async () => {
+    const m = await load();
+    expect(await m.openProject("nope")).toBeNull();
+    expect(await m.openExample("nope")).toBeNull();
+    const id = m.startProject(m.HOME_CARD.idea);
+    const session = await m.openProject(id);
+    expect(session?.state.idea).toBe(m.HOME_CARD.idea);
+    await session?.send({ type: "choose_size", size: "small" });
+    await vi.waitFor(() => expect(session?.state.size).toBe("small"));
+    expect(m.useProjects.getState().projects[id]?.commands).toHaveLength(1);
+    expect(m.useProjects.getState().projects[id]?.summary).toMatchObject({
+      size: "small",
+      turn: "mobigen",
+      line: "Reading your idea",
+    });
+    // the same page again is the same session
+    expect(await m.openProject(id)).toBe(session);
+    session?.shut();
+  });
+
+  it("a project that is already at a step says so in the list", async () => {
+    const m = await load();
+    await m.projectsLoaded();
+    const project = await m.projectAt("table-ordering", "brief", 30);
+    m.useProjects.getState().add(project);
+    expect(project.summary).toMatchObject({
+      step: "brief",
+      turn: "you",
+      line: "Your Brief is waiting for you",
+    });
+    const session = await m.openProject(project.id);
+    expect(session?.state.step).toBe("brief");
+    session?.shut();
+  });
+});

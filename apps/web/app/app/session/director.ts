@@ -474,7 +474,8 @@ class Director {
     });
     const doc: BriefDoc = {
       ...brief,
-      title: this.corrections.name?.value ?? this.state.title ?? brief.title,
+      // under a person's own idea the Brief keeps the example's name: it is not their app
+      title: this.corrections.name?.value ?? (this.script.project.own ? brief.title : this.state.title),
       sections: sections.map((s) => ({
         ...s,
         rows: s.rows.map((r) => {
