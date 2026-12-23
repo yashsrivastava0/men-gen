@@ -11,7 +11,7 @@ async function readBill({ db, table }: Env["Variables"]) {
   const lines = await db<(Line & { sent: Date })[]>`
     select lines.*, name, contains, sent from lines
       join dishes on dishes.id = dish join orders on orders.id = order_id
-    where table_number = ${table} and not settled order by sent, lines.id`;
+    where table_number = ${table} and not settled order by lines.id`;
   const [{ paid }] = await db<[{ paid: number }]>`
     select coalesce(sum(amount), 0)::int as paid from payments
     where table_number = ${table} and paid > ${lines[0]?.sent ?? null}`;
@@ -20,37 +20,33 @@ async function readBill({ db, table }: Env["Variables"]) {
 
 export const bill = new Hono<Env>()
   .get("/", async (c) => c.json(await readBill(c.var)))
-  // The phone makes up the id. A second tap finds the first payment, so nobody pays twice.
+  .get("/:id", async (c) => {
+    const [payment] = await c.var.db`
+      select amount, paid from payments where id = ${c.req.param("id")}`;
+    return c.json(payment ?? null);
+  })
+  // The phone makes up the id. A second tap finds the same payment, not a new one.
   .post("/", zValidator("json", part), async (c) => {
-    const { db, table } = c.var;
     const { id, people, lines } = c.req.valid("json");
-    const amount = share(await readBill(c.var), people, lines);
-    await db`insert into payments (id, table_number, lines, amount)
-      values (${id}, ${table}, ${lines}, ${amount}) on conflict do nothing`;
-    const dinner = {
+    const open = await readBill(c.var);
+    const price_data = {
       currency: "usd",
-      unit_amount: amount,
-      product_data: { name: "Dinner" },
+      unit_amount: share(open, people, lines),
+      product_data: { name: "Dinner at Garden Kitchen" },
     };
     const { url } = await stripe.checkout.sessions.create(
       {
         mode: "payment",
         client_reference_id: id,
-        line_items: [{ quantity: 1, price_data: dinner }],
+        line_items: [{ quantity: 1, price_data }],
+        metadata: { table: open.table, lines: lines.join() },
         success_url: `${SITE}/receipt?payment=${id}`,
       },
       { idempotencyKey: id },
     );
     return c.json({ url });
   })
-  .get("/:id", async (c) => {
-    const [payment] = await c.var.db`
-      select amount, paid, array(select name from lines join dishes on dishes.id = dish
-        where payment = payments.id) as dishes
-      from payments where id = ${c.req.param("id")}`;
-    return c.json(payment ?? null);
-  })
-  // Stripe calls this when the money is there, and signs the call.
+  // Stripe signs this call when the money is there. The same one may come twice.
   .post("/paid", async (c) => {
     const { db } = c.var;
     const signature = c.req.header("stripe-signature") ?? "";
@@ -61,11 +57,13 @@ export const bill = new Hono<Env>()
       STRIPE_SIGNING_SECRET,
     );
     if (event.type !== "checkout.session.completed") return c.json({});
-    const id = event.data.object.client_reference_id;
-    const [{ table, lines }] = await db<[{ table: number; lines: number[] }]>`
-      update payments set paid = now() where id = ${id} returning table_number as table, lines`;
+    const { client_reference_id: id, amount_total, metadata } = event.data.object;
+    const table = Number(metadata?.table);
+    await db`insert into payments (id, table_number, amount)
+      values (${id}, ${table}, ${amount_total}) on conflict do nothing`;
     await db`update lines set payment = ${id} from orders
-      where orders.id = order_id and table_number = ${table} and lines.id = any(${lines})`;
+      where orders.id = order_id and table_number = ${table}
+        and lines.id = any(string_to_array(${metadata?.lines ?? ""}, ',')::int[])`;
     const { left } = await readBill({ db, table });
     if (left <= 0) await db`update orders set settled = true where table_number = ${table}`;
     return c.json({});

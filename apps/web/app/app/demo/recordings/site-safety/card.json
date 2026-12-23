@@ -50,19 +50,20 @@
             },
             {
               "kind": "progress",
-              "label": "Checks done today",
-              "value": 0.6
+              "label": "2 of 5 checks done",
+              "value": 0.4
             },
             {
               "kind": "section",
               "title": "Morning walk-round",
-              "action": "See all"
+              "action": "All 5"
             },
             {
               "kind": "item",
               "title": "Scaffold tags",
               "meta": "Level 2 · due 9:00",
               "badge": "Done",
+              "badgeTone": "ok",
               "art": "checklist"
             },
             {
@@ -70,6 +71,7 @@
               "title": "Edge protection",
               "meta": "Roof · due 9:30",
               "badge": "Open",
+              "badgeTone": "accent",
               "art": "hazard"
             },
             {
@@ -77,13 +79,15 @@
               "title": "Fire points",
               "meta": "Ground floor · due 10:00",
               "badge": "Open",
+              "badgeTone": "accent",
               "art": "checklist"
             },
             {
               "kind": "item",
               "title": "Toolbox talk",
-              "meta": "12 of 14 crew signed",
+              "meta": "12 of 14 have signed",
               "badge": "2 left",
+              "badgeTone": "warn",
               "art": "person"
             },
             {
@@ -106,8 +110,8 @@
                   "icon": "map"
                 },
                 {
-                  "label": "Me",
-                  "icon": "user"
+                  "label": "My reports",
+                  "icon": "book"
                 }
               ],
               "active": 0
@@ -121,7 +125,7 @@
             {
               "kind": "appbar",
               "title": "Edge protection",
-              "subtitle": "Roof · check 2 of 5"
+              "subtitle": "Roof · check 3 of 5"
             },
             {
               "kind": "notice",
@@ -133,6 +137,7 @@
               "title": "Guard rails in place",
               "meta": "Top and middle rail",
               "badge": "Yes",
+              "badgeTone": "ok",
               "art": "checklist"
             },
             {
@@ -140,6 +145,7 @@
               "title": "Toe boards fitted",
               "meta": "East edge",
               "badge": "No",
+              "badgeTone": "warn",
               "art": "hazard"
             },
             {
@@ -147,6 +153,7 @@
               "title": "No gaps at the edge",
               "meta": "Checked by eye",
               "badge": "Yes",
+              "badgeTone": "ok",
               "art": "checklist"
             },
             {
@@ -179,8 +186,8 @@
                   "icon": "map"
                 },
                 {
-                  "label": "Me",
-                  "icon": "user"
+                  "label": "My reports",
+                  "icon": "book"
                 }
               ],
               "active": 0
@@ -213,12 +220,13 @@
               "title": "Missing toe board",
               "meta": "Photo attached",
               "badge": "High",
+              "badgeTone": "warn",
               "art": "hazard"
             },
             {
               "kind": "row",
               "label": "Goes to",
-              "value": "Site manager"
+              "value": "Rosa Marin, site manager"
             },
             {
               "kind": "button",
@@ -240,8 +248,8 @@
                   "icon": "map"
                 },
                 {
-                  "label": "Me",
-                  "icon": "user"
+                  "label": "My reports",
+                  "icon": "book"
                 }
               ],
               "active": 1
@@ -255,7 +263,7 @@
             {
               "kind": "appbar",
               "title": "Site overview",
-              "subtitle": "Manager · this week",
+              "subtitle": "North Yard · this week",
               "trailing": "avatar",
               "initials": "RM"
             },
@@ -274,14 +282,14 @@
             },
             {
               "kind": "section",
-              "title": "Open hazards",
-              "action": "See all"
+              "title": "Open hazards"
             },
             {
               "kind": "item",
               "title": "Missing toe board",
-              "meta": "Roof · 2 h ago",
+              "meta": "Roof · 2 hours ago",
               "badge": "High",
+              "badgeTone": "warn",
               "art": "hazard"
             },
             {
@@ -289,6 +297,7 @@
               "title": "Blocked fire exit",
               "meta": "Ground floor · 1 day",
               "badge": "Medium",
+              "badgeTone": "accent",
               "art": "hazard"
             },
             {
@@ -296,11 +305,12 @@
               "title": "Loose cable",
               "meta": "Level 1 · 3 days",
               "badge": "Low",
+              "badgeTone": "muted",
               "art": "hazard"
             },
             {
               "kind": "button",
-              "label": "Export the weekly report",
+              "label": "See the weekly report",
               "tone": "secondary"
             },
             {
@@ -311,16 +321,8 @@
                   "icon": "chart"
                 },
                 {
-                  "label": "Hazards",
-                  "icon": "bell"
-                },
-                {
-                  "label": "Sites",
-                  "icon": "map"
-                },
-                {
-                  "label": "Me",
-                  "icon": "user"
+                  "label": "Weekly report",
+                  "icon": "book"
                 }
               ],
               "active": 0

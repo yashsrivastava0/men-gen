@@ -1,0 +1,36 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { addUp, type Line, share } from "../lib/contract.ts";
+
+const line = (id: number, price: number, payment: string | null = null): Line => ({
+  id,
+  price,
+  payment,
+  dish: "pasta",
+  name: "Tomato basil pasta",
+  note: "",
+  contains: "wheat, milk",
+});
+const dinner = [line(1, 1400), line(2, 1100)];
+
+test("a bill is the dishes and 10% service", () => {
+  const { service, total } = addUp(dinner, 0);
+  assert.deepEqual([service, total], [250, 2750]);
+});
+
+test("by dish, two guests pay the whole bill", () => {
+  const first = share(addUp(dinner, 0), 1, [1]);
+  const rest = [line(1, 1400, "paid"), line(2, 1100)];
+  const second = share(addUp(rest, first), 1, [2]);
+  assert.deepEqual([first, second], [1540, 1210]);
+});
+
+test("three equal parts leave no cent over", () => {
+  let paid = 0;
+  const parts = [1, 2, 3].map(() => {
+    const part = share(addUp(dinner, paid), 3, []);
+    paid += part;
+    return part;
+  });
+  assert.deepEqual(parts, [917, 917, 916]);
+});

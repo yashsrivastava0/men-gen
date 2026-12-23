@@ -1,0 +1,25 @@
+import { StyleSheet } from "react-native";
+
+export const colour = {
+  green: "#1f6f5c",
+  tint: "#e3f0ec",
+  ink: "#17261f",
+  quiet: "#5d6b64",
+  paper: "#f7f6f1",
+  card: "#ffffff",
+  amber: "#8a4b00",
+  sand: "#fdf0dc",
+};
+
+export const text = StyleSheet.create({
+  title: { fontSize: 30, fontWeight: "700", color: colour.ink },
+  heading: { fontSize: 18, fontWeight: "600", color: colour.ink, marginTop: 8 },
+  strong: { fontSize: 17, fontWeight: "600", color: colour.ink },
+  quiet: { fontSize: 15, color: colour.quiet },
+});
+
+const dollars = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
+/** Cents the way people read them: 2750 is $27.50. */
+export const money = (cents: number) => dollars.format(cents / 100);
+export const dishes = (count: number) => (count === 1 ? "1 dish" : `${count} dishes`);

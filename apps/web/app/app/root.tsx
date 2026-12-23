@@ -2,9 +2,8 @@
 import "@fontsource-variable/inter/wght.css";
 import "./app.css";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
-import { type ReactNode, useEffect, useState, ViewTransition } from "react";
+import { type ReactNode, useEffect, ViewTransition } from "react";
 import {
   isRouteErrorResponse,
   Links,
@@ -54,9 +53,6 @@ function kindOfPage(pathname: string): string {
 
 export default function App() {
   const kind = kindOfPage(useLocation().pathname);
-  const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }),
-  );
   // Load what is saved in this browser only after hydration (see skipHydration in state/ui.ts).
   useEffect(() => {
     void useUi.persist.rehydrate();
@@ -64,17 +60,15 @@ export default function App() {
     return followOtherTabs();
   }, []);
   return (
-    <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user">
-        <PhaseSync />
-        <SceneCanvas />
-        <ViewTransition key={kind} default="none" enter="page" exit="page">
-          <div data-page={kind}>
-            <Outlet />
-          </div>
-        </ViewTransition>
-      </MotionConfig>
-    </QueryClientProvider>
+    <MotionConfig reducedMotion="user">
+      <PhaseSync />
+      <SceneCanvas />
+      <ViewTransition key={kind} default="none" enter="page" exit="page">
+        <div data-page={kind}>
+          <Outlet />
+        </div>
+      </ViewTransition>
+    </MotionConfig>
   );
 }
 

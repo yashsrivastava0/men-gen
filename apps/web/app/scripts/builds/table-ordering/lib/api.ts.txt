@@ -1,0 +1,80 @@
+import { QueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import type { z } from "zod";
+import { create } from "zustand";
+import type { Bill, dishChange, Line, newOrder, nextStep, part } from "./contract";
+
+type Dish = {
+  id: string;
+  course: string;
+  name: string;
+  about: string;
+  contains: string;
+  price: number;
+  choices: string[];
+  pick: boolean;
+  available: boolean;
+};
+type Order = {
+  id: number;
+  table_number: number;
+  state: "new" | "cooking" | "ready";
+  sent: string;
+  settled: boolean;
+  lines: Line[];
+};
+
+/** What every address answers. */
+type Answers = {
+  "/menu": Dish[];
+  "/orders": Order[];
+  "/orders/tables": { number: number; seats: number; code: string }[];
+  "/bill": Bill & { table: number };
+  [payment: `/bill/${string}`]: { amount: number; paid: string } | null;
+};
+
+/** What every address takes. */
+type Bodies = {
+  "/orders": z.infer<typeof newOrder>;
+  "/orders/step": z.infer<typeof nextStep>;
+  "/menu/dish": z.infer<typeof dishChange>;
+  "/bill": z.infer<typeof part>;
+};
+
+async function call(path: string, body?: object) {
+  const answer = await fetch(`/api${path}`, {
+    method: body ? "POST" : "GET",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  }).catch(() => null);
+  if (answer?.ok) return answer.json();
+  const known = answer && answer.status < 500;
+  throw new Error(known ? await answer.text() : "Please try again in a moment.");
+}
+
+export const queries = new QueryClient();
+
+/** Reads something and keeps it fresh. app/_layout.tsx shows waiting and errors. */
+export function useRead<P extends keyof Answers>(path: P) {
+  return useSuspenseQuery<Answers[P]>({
+    queryKey: [path],
+    queryFn: () => call(path),
+    refetchInterval: 5000,
+    notifyOnChangeProps: "all", // draws again every time, so waiting minutes go on
+    retry: 1,
+  }).data;
+}
+
+/** Sends something. After that, every screen reads fresh data. */
+export async function send<P extends keyof Bodies>(path: P, body: Bodies[P]) {
+  const answer = await call(path, body);
+  await queries.invalidateQueries();
+  return answer;
+}
+
+/** Minutes since an order was sent. We promise 15. */
+export const minutes = ({ sent }: Order) =>
+  Math.floor((Date.now() - Date.parse(sent)) / 60_000);
+
+/** What this phone has chosen and not sent yet. */
+type Choice = Pick<Line, "id" | "dish" | "name" | "note" | "price">;
+export const useBasket = create<{ choices: Choice[] }>(() => ({ choices: [] }));

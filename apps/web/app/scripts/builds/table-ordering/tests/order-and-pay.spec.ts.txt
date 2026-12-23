@@ -1,0 +1,29 @@
+import { expect, test } from "@playwright/test";
+
+const { SITE, TABLE_CODE } = process.env;
+
+test("a guest orders a dish and gets to the payment page", async ({ page }) => {
+  const tap = (name: RegExp) => page.getByRole("button", { name }).click();
+
+  await page.goto(`${SITE}/t/${TABLE_CODE}`);
+  await tap(/Tomato basil pasta/);
+  await expect(page.getByText("Contains: wheat, milk")).toBeVisible();
+  await page.getByRole("switch", { name: "No parmesan" }).click();
+  await tap(/Add to order/);
+
+  await page.getByRole("tab", { name: /Order/ }).click();
+  await tap(/Send to the kitchen/);
+  await expect(page.getByText("Ready in about 15 minutes")).toBeVisible();
+
+  await tap(/See the bill/);
+  await expect(page.getByText("No parmesan").last()).toBeVisible();
+  await tap(/Pay bill \$15.40/);
+  await tap(/Continue to payment/);
+  await expect(page).toHaveURL(/checkout\.stripe\.com/);
+  await expect(page.getByText("$15.40").first()).toBeVisible();
+});
+
+test("a code that does not exist opens no menu", async ({ page }) => {
+  await page.goto(`${SITE}/t/made-up`);
+  await expect(page.getByText("Please scan your code again.")).toBeVisible();
+});

@@ -10,15 +10,14 @@ create table dishes (
   name text not null,
   about text not null,
   contains text not null,
-  price int not null,
-  choices text[] not null default '{}',
-  pick boolean not null default false,
+  price int not null check (price > 0),
+  choices text[] not null,
+  pick boolean not null,
   available boolean not null default true
 );
 create table orders (
   id int generated always as identity (start 2041) primary key,
   table_number int not null references tables,
-  note text not null,
   state text not null default 'new',
   sent timestamptz not null default now(),
   settled boolean not null default false
@@ -26,9 +25,8 @@ create table orders (
 create table payments (
   id uuid primary key,
   table_number int not null references tables,
-  lines int[] not null,
   amount int not null check (amount > 0),
-  paid timestamptz
+  paid timestamptz not null default now()
 );
 create table lines (
   id int generated always as identity primary key,

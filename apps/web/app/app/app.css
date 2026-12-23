@@ -2,6 +2,7 @@
 @import "./styles/public.css";
 @import "./styles/paper.css";
 @import "./styles/phone.css";
+@import "./styles/code.css";
 
 /*
  * Mobigen website design tokens (version 5: the look of ChatGPT's V3 "Living Meadow", and paper for
@@ -17,6 +18,7 @@
 @theme {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", Menlo, Consolas, monospace;
 
   --color-coral: #fa4737;
   --color-coral-strong: #f13a2b;
