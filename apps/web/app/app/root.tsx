@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, ViewTransition } from "react";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration, useLocation } from "react-router";
 import { PhaseSync } from "~/components/scene/PhaseSync";
 import { SceneCanvas } from "~/components/scene/SceneCanvas";
-import { buttonClass } from "~/components/ui/Button";
+import { buttonClass } from "~/components/ui/buttonClass";
 import { followTabs } from "~/lib/keep";
 import { PROJECTS_KEY, projectsLoaded, useProjects } from "~/session/projects";
 import { useUi } from "~/state/ui";
