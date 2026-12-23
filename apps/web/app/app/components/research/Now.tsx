@@ -52,7 +52,7 @@ export function Now({
           <p className="t-small truncate text-ink-soft">
             {DOING[now.kind]}
             {site && <span className="font-[600] text-ink"> {site}</span>}
-            {topic && <span className="text-ink-faint"> for “{topic.label}”</span>}
+            {topic && ` for “${topic.label}”`}
           </p>
           <p className="t-lead truncate font-[560]">{now.text}</p>
         </div>
