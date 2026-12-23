@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { briefNumbers, countSources, screensByArea, shownBrief } from "~/components/brief/brief";
 import { areaId, briefDoc, newValue } from "~/session/live/compass-brief";
-import { plain, sourceFrom, topicLabel, topicPath, valueWords } from "~/session/live/compass-words";
+import {
+  languages,
+  plain,
+  sourceFrom,
+  topicLabel,
+  topicPath,
+  valueWords,
+} from "~/session/live/compass-words";
 import { type Json, object, rows } from "~/session/live/json";
 import type { BriefDoc } from "~/session/types";
 import { saved } from "./live-compass-saved";
@@ -114,7 +121,7 @@ describe("Compass's Brief as our document", () => {
     expect(doc.assumptions).toHaveLength(13);
     expect(doc.assumptions[0]).toEqual({
       id: "ASM-001",
-      text: "Languages: en",
+      text: "Languages: English",
       why: "A typical choice for this kind of app.",
       important: true,
     });
@@ -217,6 +224,14 @@ describe("Compass's words", () => {
     expect(plain("See https://a.example/my_page")).toBe("See https://a.example/my_page");
     expect(plain("Ask me@my_shop.example")).toBe("Ask me@my_shop.example");
     expect(plain(undefined)).toBe("");
+  });
+
+  it("call a language by its name", () => {
+    expect(languages("Languages: mr, en")).toBe("Languages: Marathi, English");
+    expect(languages("hi")).toBe("Hindi");
+    expect(languages("pt-BR")).toBe("Brazilian Portuguese");
+    for (const same of ["Hindi", "Languages: as many as we can", "xx", ""])
+      expect(languages(same)).toBe(same);
   });
 
   it("name every topic, also one made up for this idea", () => {

@@ -1,6 +1,6 @@
 import type { Assumption, BriefDoc, BriefRow, BriefScreen, BriefSection, ScreenPattern } from "../types";
 import { SCREEN_PATTERNS } from "../types";
-import { isTopic, plain, sourceFrom, topicLabel, topicPath } from "./compass-words";
+import { isTopic, languages, plain, sourceFrom, topicLabel, topicPath } from "./compass-words";
 import { type Json, object, rows, text, texts } from "./json";
 
 /**
@@ -88,7 +88,8 @@ function rowOf(row: Json, raw: Json): BriefRow {
       ...(tag ? { tag } : {}),
     };
   }
-  return { ...same, id, label, value: oneOrMany(lines), ...(quote ? { quote } : {}) };
+  const value = oneOrMany(id === topicPath("locales") ? lines.map(languages) : lines);
+  return { ...same, id, label, value, ...(quote ? { quote } : {}) };
 }
 
 /** Facts with one subject each: a line for every subject, with the facts as its list. */
@@ -171,7 +172,7 @@ const waiting = (topic: string): BriefRow => ({
 const FILLER = /^(Changing this updates what|What we build for this part)/;
 
 function assumptionOf(a: Json): Assumption {
-  const claim = plain(a.claim);
+  const claim = languages(plain(a.claim));
   // "Decided for you: Who will use it? Members and teachers"
   const [, question, answer] = claim.match(/^Decided for you: (.+?\?)\s+(.+)$/s) ?? [];
   const effect = plain(a.what_changes);

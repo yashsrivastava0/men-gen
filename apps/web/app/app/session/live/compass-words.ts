@@ -73,6 +73,22 @@ export function plain(words: unknown): string {
   return clean === said ? said : /^[a-z0-9_]+$/.test(said) ? capital(clean) : clean;
 }
 
+const LANGUAGES = new Intl.DisplayNames(["en"], { type: "language", fallback: "none" });
+const languageOf = (code: string): string => {
+  try {
+    return LANGUAGES.of(code) ?? code;
+  } catch {
+    return code;
+  }
+};
+
+/** Compass keeps languages as codes: "Languages: mr, en" reads "Languages: Marathi, English". */
+export const languages = (words: string): string => {
+  const [, before = "", codes = ""] =
+    words.match(/^((?:Languages: )?)([a-z]{2,3}(?:-[A-Z]{2})?(?:, ?[a-z]{2,3}(?:-[A-Z]{2})?)*)$/) ?? [];
+  return codes ? before + codes.split(/, ?/).map(languageOf).join(", ") : words;
+};
+
 const isWords = (x: string | null): x is string => Boolean(x);
 
 /** A value of Compass: words, a list, or a few named parts ({"city": "Pune"}), as one text or several. */
