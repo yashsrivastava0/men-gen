@@ -36,10 +36,36 @@ test.describe("reduced motion", () => {
   });
 });
 
+/**
+ * Frames the meadow drew and frames the browser had to give, over the same time. The browser's own rate
+ * is not always 60: a laptop whose battery runs low gets 30, a busy one fewer.
+ */
+function drawsAndFrames(page: Page, ms: number) {
+  return page.evaluate(
+    (ms) =>
+      new Promise<{ draws: number; frames: number; seconds: number }>((done) => {
+        const drawn = () => (window as DebugWindow).__meadow?.stats().draws ?? 0;
+        const before = drawn();
+        const from = performance.now();
+        let frames = 0;
+        const next = () => {
+          frames += 1;
+          const seconds = (performance.now() - from) / 1000;
+          if (seconds * 1000 < ms) requestAnimationFrame(next);
+          else done({ draws: drawn() - before, frames, seconds });
+        };
+        requestAnimationFrame(next);
+      }),
+    ms,
+  );
+}
+
 test("the hero draws at the display's rate", async ({ page }) => {
   await openLive(page, "/");
   await page.waitForTimeout(600);
-  expect(await drawsOver(page, 2000)).toBeGreaterThan(70);
+  const { draws, frames, seconds } = await drawsAndFrames(page, 2000);
+  // every frame there is, up to 60 a second (a faster display may get every second one)
+  expect(draws).toBeGreaterThan(Math.min(frames, seconds * 60) * 0.9);
 });
 
 test("behind a project the meadow rests, and an approval sends a gust through it", async ({ page }) => {
