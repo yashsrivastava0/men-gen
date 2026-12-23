@@ -1052,17 +1052,6 @@
         "state": "checked"
       },
       {
-        "id": "f060",
-        "topicId": "t05",
-        "label": "A valid pack before joining the waiting list",
-        "claim": "A studio can ask for a valid pass or enough credits at the moment someone joins the list, not only when a spot comes free.",
-        "site": "bsport.io",
-        "url": "https://pro.bsport.io/blog/fitness-studio-waitlist-management",
-        "published": "2026-08-31",
-        "evidence": "one",
-        "state": "checked"
-      },
-      {
         "id": "f034",
         "topicId": "t06",
         "label": "Staff can add or correct a pack by hand",

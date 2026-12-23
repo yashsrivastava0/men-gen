@@ -812,12 +812,6 @@ FACTS = [
         "Studios write when someone joins the list, moves up, is offered a spot, and when that offer runs out.",
     ),
     fact(
-        "RI-060",
-        "A valid pack before joining the waiting list",
-        "A studio can ask for a valid pass or enough credits at the moment someone joins the list, not only when "
-        "a spot comes free.",
-    ),
-    fact(
         "RI-034",
         "Staff can add or correct a pack by hand",
         "In Momoyoga the studio opens a member's profile, adds a pass, and can change its credits and its end "
