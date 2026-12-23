@@ -2,6 +2,7 @@ import clinicAppointments from "./clinic-appointments/card.json";
 import siteSafety from "./site-safety/card.json";
 import tableOrdering from "./table-ordering/card.json";
 import type { Recording, RecordingCard } from "./types";
+import yogaStudio from "./yoga-studio/card.json";
 
 /**
  * Every recorded example. `card.json` is small and comes with the page (homepage, projects list);
@@ -14,6 +15,7 @@ export const CARDS: readonly RecordingCard[] = [
   tableOrdering as RecordingCard,
   clinicAppointments as RecordingCard,
   siteSafety as RecordingCard,
+  yogaStudio as RecordingCard,
 ];
 
 /** The recording's own file: everything the card does not say, and the fuller drawing if there is one. */
@@ -23,6 +25,7 @@ const BODIES: Record<string, () => Promise<{ default: unknown }>> = {
   "table-ordering": () => import("./table-ordering/recording.json"),
   "clinic-appointments": () => import("./clinic-appointments/recording.json"),
   "site-safety": () => import("./site-safety/recording.json"),
+  "yoga-studio": () => import("./yoga-studio/recording.json"),
 };
 
 /** The homepage's own example, also the one we show when nothing fits an idea. */
