@@ -188,9 +188,9 @@
     background: var(--tone-fill);
   }
 }
-/* on a phone the apps stand under each other, so the map is a tall one */
 .companies-map {
-  height: 680px;
+  height: 300px;
+  margin-inline: 12px;
 }
 .companies-answers {
   display: grid;

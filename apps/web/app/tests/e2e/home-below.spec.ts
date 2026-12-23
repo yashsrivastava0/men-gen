@@ -188,3 +188,32 @@ for (const [w, h] of [
     }
     expect(found).toEqual({});
   });
+
+test("on a phone the sheet covers the phone, and never the phone a word", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?tod=day");
+  await page.mouse.wheel(0, 30);
+  const end = await page.evaluate(() => {
+    const how = document.getElementById("how") as HTMLElement;
+    return how.offsetTop + how.offsetHeight;
+  });
+  const found: Record<string, string[]> = {};
+  for (let y = 0; y < end; y += 60) {
+    await page.evaluate((to) => window.scrollTo(0, to), y);
+    await page.waitForTimeout(40);
+    const hits = await page.evaluate(() => {
+      const under: string[] = [];
+      for (const el of document.querySelectorAll(".journey-sheet :is(h2, h3, p, button, dt, dd)")) {
+        const box = el.getBoundingClientRect();
+        for (const x of [0.1, 0.3, 0.5, 0.7])
+          for (const spot of [box.top + 4, box.bottom - 4]) {
+            const top = document.elementFromPoint(box.left + box.width * x, spot);
+            if (top?.closest(".journey-spot")) under.push(el.textContent?.trim().slice(0, 40) ?? "");
+          }
+      }
+      return [...new Set(under)];
+    });
+    if (hits.length) found[y] = hits;
+  }
+  expect(found).toEqual({});
+});
