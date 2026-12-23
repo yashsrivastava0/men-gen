@@ -246,7 +246,7 @@
         "groups": [
           {
             "id": "b3-g1",
-            "title": "What it costs",
+            "title": "How the marketplace works",
             "cards": [
               {
                 "id": "free",
@@ -1869,7 +1869,7 @@
       "gaps": [
         {
           "id": "g1",
-          "text": "What similar markets in Nashik charge: nothing we could rely on, so your 4% and your delivery fee stand."
+          "text": "What similar markets in Nashik charge: nothing we could rely on, so your two fees are not compared."
         },
         {
           "id": "g2",
