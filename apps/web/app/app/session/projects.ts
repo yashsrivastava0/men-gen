@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
+import { warmStudio } from "~/components/studio/load";
 import { cardOf, closest, HOME_CARD, loadRecording } from "~/demo/recordings";
 import { keptStorage, putAside } from "~/lib/keep";
 import { agentsHere } from "./live/here";
@@ -174,7 +175,10 @@ export const blankProject = (
 const cardFor = (idea: string) => closest(idea) ?? HOME_CARD;
 
 /** Fetches what a project from this idea needs, while it is still being typed. */
-export const warmProject = (idea: string) => void loadRecording(cardFor(idea.trim()).slug).catch(() => {});
+export function warmProject(idea: string): void {
+  warmStudio();
+  void loadRecording(cardFor(idea.trim()).slug).catch(() => {});
+}
 
 /**
  * Starts a project from an idea and returns its id. An idea of one's own goes to our agents where there are any
