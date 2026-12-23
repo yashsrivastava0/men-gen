@@ -112,19 +112,18 @@ function Tree({ top, file, onFile }: { top: Folder; file: string | null; onFile:
 }
 
 function OneFile({ path, onBack }: { path: string; onBack: () => void }) {
-  const { recording } = useSession();
+  const { recording, file: ask } = useSession();
   /** Undefined while it is loading, null when there is only the name. */
   const [text, setText] = useState<string | null>();
   const slug = recording?.slug;
   useEffect(() => {
     let current = true;
     const show = (t: string | null) => current && setText(t);
-    if (slug) loadPlanFile(slug, path).then(show, () => show(null));
-    else show(null);
+    (slug ? loadPlanFile(slug, path) : ask(path)).then(show, () => show(null));
     return () => {
       current = false;
     };
-  }, [slug, path]);
+  }, [slug, ask, path]);
   return (
     <>
       <div className="flex min-h-12 items-center gap-2 px-5 py-1.5">

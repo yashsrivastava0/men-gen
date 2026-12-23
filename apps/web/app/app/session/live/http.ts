@@ -21,6 +21,8 @@ export type Reply =
 export interface Question {
   body?: unknown;
   form?: FormData;
+  /** The answer is a file's text, not JSON. */
+  asText?: boolean;
   /** A turn of an agent can take minutes; everything else should not. */
   timeoutMs?: number;
 }
@@ -62,13 +64,16 @@ const failed = (status: number, code: string, unsure: boolean, data: unknown = n
 
 /** Sends one request, once. Nothing here repeats a request: that is for the caller to decide. */
 export async function ask(method: "GET" | "POST", path: string, question: Question = {}): Promise<Reply> {
-  const { body, form, timeoutMs = SHORT_MS } = question;
+  const { body, form, asText = false, timeoutMs = SHORT_MS } = question;
   let res: Response;
   let text: string;
   try {
     res = await fetch(AGENTS + path, {
       method,
-      headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}) },
+      headers: {
+        Accept: asText ? "text/plain" : "application/json",
+        ...(body ? { "Content-Type": "application/json" } : {}),
+      },
       ...(form ? { body: form } : body ? { body: JSON.stringify(body) } : {}),
       cache: "no-store",
       credentials: "same-origin",
@@ -82,7 +87,12 @@ export async function ask(method: "GET" | "POST", path: string, question: Questi
   }
   let data: unknown = null;
   // a plain file server answers any address with the site's own page; that is not an agent
-  const json = (res.headers.get("content-type") ?? "").includes("json");
+  const type = res.headers.get("content-type") ?? "";
+  const json = type.includes("json");
+  if (asText && res.ok)
+    return type.includes("html")
+      ? failed(res.status, "agent_down", false)
+      : { ok: true, status: res.status, data: text };
   try {
     if (json && text) data = JSON.parse(text);
   } catch {
@@ -96,12 +106,12 @@ export async function ask(method: "GET" | "POST", path: string, question: Questi
 const AGAIN_AFTER_MS = [400, 1500];
 
 /** Reads something. Reading changes nothing, so a failure that may pass is tried again, twice. */
-export async function read(path: string, timeoutMs?: number): Promise<Reply> {
-  let reply = await ask("GET", path, { timeoutMs });
+export async function read(path: string, question: Omit<Question, "body" | "form"> = {}): Promise<Reply> {
+  let reply = await ask("GET", path, question);
   for (const wait of AGAIN_AFTER_MS) {
     if (reply.ok || (reply.status > 0 && reply.status < 500 && reply.status !== 429)) return reply;
     await new Promise((resolve) => setTimeout(resolve, wait));
-    reply = await ask("GET", path, { timeoutMs });
+    reply = await ask("GET", path, question);
   }
   return reply;
 }

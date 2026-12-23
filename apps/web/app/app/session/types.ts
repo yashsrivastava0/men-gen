@@ -796,6 +796,8 @@ export interface Transport {
   send(command: StudioCommand): Promise<SendResult>;
   /** Gives the agents a file, where they can take one. */
   attach?(file: File): Promise<SendResult>;
+  /** The text of one file of the plan, asked for when someone opens it. */
+  file?(path: string): Promise<string | null>;
 }
 
 /** What the phone and the map need to draw this project, whatever step it is in. */

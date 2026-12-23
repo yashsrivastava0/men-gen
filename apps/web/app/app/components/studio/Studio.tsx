@@ -268,19 +268,22 @@ function useTone(accent: string) {
  * finished it. Someone reading an older step, or writing, is left where they are (see <Ahead>).
  */
 function useFollowProject(step: Step, to: (step: Step) => string) {
+  const session = useSession();
   const navigate = useNavigate();
   useStudioEvents(
     useCallback(
       (events: StudioEvent[]) => {
         for (const e of events) {
           if (e.type !== "handover" || e.handover.to === "server") continue;
-          if (stepIndex(e.handover.to) !== stepIndex(step) + 1) continue;
+          // without research the plan comes straight after the Brief
+          const skipped = step === "brief" && e.handover.to === "plan" && !session.state.research;
+          if (stepIndex(e.handover.to) !== stepIndex(step) + 1 && !skipped) continue;
           const el = document.activeElement;
           const writing = el instanceof HTMLTextAreaElement && el.value.trim().length > 0;
           if (!writing) void navigate(to(e.handover.to));
         }
       },
-      [step, to, navigate],
+      [session, step, to, navigate],
     ),
   );
 }

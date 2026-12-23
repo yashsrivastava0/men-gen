@@ -87,6 +87,9 @@ export class Session {
     return this.transport.attach?.bind(this.transport);
   }
 
+  /** The text of a file of the plan. Null when there is none to be had. */
+  readonly file = async (path: string): Promise<string | null> => (await this.transport.file?.(path)) ?? null;
+
   /** Events as they happen while the page is open; not the ones from before. */
   onEvents(listener: (events: StudioEvent[]) => void): () => void {
     this.listeners.add(listener);

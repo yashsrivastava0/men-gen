@@ -19,6 +19,8 @@ export interface AgentSink {
 export interface AgentPart {
   /** Gives the agent a command. Null: this agent has nothing to do with it now. */
   send: (command: StudioCommand) => Promise<SendResult> | null;
+  /** The text of one file the agent wrote, or null when it cannot be had. */
+  file?: (path: string) => Promise<string | null>;
   close: () => void;
 }
 

@@ -304,6 +304,13 @@ describe("asking an agent", () => {
     expect(await ask("GET", "/status")).toMatchObject({ ok: false, code: "agent_down" });
   });
 
+  it("reads a file's text, and does not take a page for it", async () => {
+    answers = [() => new Response("# INDEX", { headers: { "content-type": "text/plain; charset=utf-8" } })];
+    expect(await read("/x", { asText: true })).toMatchObject({ ok: true, data: "# INDEX" });
+    answers = [() => new Response("<!doctype html>", { headers: { "content-type": "text/html" } })];
+    expect(await read("/x", { asText: true })).toMatchObject({ ok: false, code: "agent_down" });
+  });
+
   it("reads again after a failure that may pass, not after a refusal", async () => {
     answers = [json({}, 503), json({ ok: 1 })];
     const reading = read("/x");
