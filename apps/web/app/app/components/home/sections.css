@@ -255,6 +255,8 @@
   padding: 28px 24px 30px;
 }
 .end-phone {
+  /* what lies on its screen stays behind the sheet with it */
+  isolation: isolate;
   order: -1;
   width: 190px;
   margin-bottom: -84px;
