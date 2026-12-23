@@ -181,15 +181,42 @@ test("a ranking: taps number the answers, and the buttons move them", async ({ p
   await expect(question(page).getByRole("status")).toHaveText("Class booking is number 1 now.");
 });
 
-test("a message sent while the page is still opening is not lost", async ({ page }) => {
+/** Types a message into a project whose page is still opening, Enter in the same moment as the last letter. */
+async function typeWhileOpening(page: Page, delay = 0) {
   const saved = savedAt("table-ordering", "brief");
   await seed(page, saved);
   await page.goto(`/app/p/${saved.id}/brief?${DAY}`, { waitUntil: "commit" });
-  await chatBox(page).pressSequentially("Split the bill by dish");
+  await chatBox(page).pressSequentially("Split the bill by dish", { delay });
   await page.keyboard.press("Enter");
-  await expect(conversation(page).getByText("Split the bill by dish")).toBeVisible();
+  await expect(conversation(page).getByText("Split the bill by dish", { exact: true })).toBeVisible();
   await expect(conversation(page).getByText(/^Noted\./)).toBeVisible();
+  await expect(chatBox(page)).toHaveValue("");
+}
+
+test("a message sent while the page is still opening is not lost", async ({ page }) => {
+  await typeWhileOpening(page);
 });
+
+for (const wait of [40, 150, 400])
+  test(`nor when its first letters come before the font, ${wait} ms late`, async ({ page }) => {
+    // Where scroll bars take room (Windows), React's page move notices the font and waits for it: the box
+    // is on the page and is typed in, but its first effect has not run yet. Here every computer does so.
+    await page.addInitScript(() => {
+      const own = Object.getOwnPropertyDescriptor(Element.prototype, "clientHeight");
+      Object.defineProperty(Element.prototype, "clientHeight", {
+        ...own,
+        get() {
+          if (this === document.documentElement) document.body?.getBoundingClientRect();
+          return own?.get?.call(this);
+        },
+      });
+    });
+    await page.route(/\.woff2/, async (route) => {
+      await new Promise((go) => setTimeout(go, wait));
+      await route.continue();
+    });
+    await typeWhileOpening(page, wait > 100 ? 12 : 0);
+  });
 
 test("in every step the newest stamp comes before the step's own part, and talk after it", async ({
   page,

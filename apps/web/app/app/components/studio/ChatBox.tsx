@@ -34,6 +34,7 @@ export function ChatBox({ step, className }: { step: Step; className?: string })
   const [added, setAdded] = useState<string | null>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const file = useRef<HTMLInputElement>(null);
+  const sending = useRef(false);
   const id = useId();
   const [typed, put] = useTyped(box, say, setSay);
   useGrow(box, say, 148);
@@ -49,14 +50,20 @@ export function ChatBox({ step, className }: { step: Step; className?: string })
     return () => window.clearTimeout(timer);
   }, [added]);
 
+  /** What is in the box now: while a page is still opening, the last drawing may be behind the typing. */
+  const typedNow = () => useProjects.getState().projects[session.id]?.say ?? "";
   const submit = async () => {
-    // what is in the box now: while a page is still opening, the last drawing may be behind the typing
-    const text = (useProjects.getState().projects[session.id]?.say ?? "").trim();
-    if (!text) return;
+    const text = typedNow();
+    if (!text.trim() || sending.current) return;
     setProblem(null);
-    const result = await send({ type: "say", text, ...(about ? { about } : {}) });
+    sending.current = true;
+    const result = await send({ type: "say", text: text.trim(), ...(about ? { about } : {}) }).finally(() => {
+      sending.current = false;
+    });
     if (!result.ok) return setProblem(result.text);
-    put("");
+    // what was typed while the message was on its way stays for the next one
+    const now = typedNow();
+    put(now.startsWith(text) ? now.slice(text.length).trimStart() : now);
     setAbout(null);
   };
   const give = async (name: string, how: () => Promise<{ ok: true } | { ok: false; text: string }>) => {

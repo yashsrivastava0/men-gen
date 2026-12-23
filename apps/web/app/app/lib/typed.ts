@@ -17,8 +17,16 @@ export function useTyped<F extends Field>(
   onText: (text: string) => void,
 ) {
   const [first] = useState(text);
+  /** The last text React drew. The field was made with the first one, so that is no news for it. */
+  const drawn = useRef(text);
   const pending = useRef<string[]>([]);
+  /** The field as the typing knows it: `field` is only filled when the page has been laid out. */
+  const typedIn = useRef<F>(null);
   useLayoutEffect(() => {
+    // This can run long after the field is on the page: in a page move React waits for the fonts first
+    // (up to half a second), and someone may be typing by then.
+    if (text === drawn.current) return;
+    drawn.current = text;
     const rest = afterDrawn(pending.current, text);
     pending.current = rest ?? [];
     const el = field.current;
@@ -29,10 +37,15 @@ export function useTyped<F extends Field>(
     onText(now);
   };
   const put = (now: string) => {
-    if (field.current) field.current.value = now;
+    const el = field.current ?? typedIn.current;
+    if (el) el.value = now;
     take(now);
   };
-  return [{ defaultValue: first, onChange: (e: ChangeEvent<F>) => take(e.target.value) }, put] as const;
+  const onChange = (e: ChangeEvent<F>) => {
+    typedIn.current = e.currentTarget;
+    take(e.currentTarget.value);
+  };
+  return [{ defaultValue: first, onChange }, put] as const;
 }
 
 /** What was typed after `text` and has not been drawn yet; null when `text` was not typed here. */
