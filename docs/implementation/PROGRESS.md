@@ -351,3 +351,17 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] Final combined offline suite on 8840ee0 (spec-core, compass-intake, Spec, Verify, Bench, edge, evals/spec, intake parity, security): 2,345 passed, 0 failed, 2 skipped, 39 xfailed (one strict xfail fewer: GAP-BG-1 is closed). The Bench server on this branch ran an offline freight run through G1.5 and G2 to an approved pack
 - [ ] Not done here: a live run (owner or lead, rule 13); SPC-04, SPC-05, SPC-09, SPC-13, SCL-03, the rest listed on the page; merging into `main` (owner)
 
+## Website version 4 in `apps/web/app/` (owner goal 2026-12-23; branch `feat/web-app`; safe-point tag `pre/web-app-20261223-0229`; decision D-235; brief `docs/frontend/WEBSITE-V4.md`)
+
+- [x] Stack installed and scaffolded (ADR 0019 versions), tokens for four lights, liquid glass, logo, top menu, phone, prompt box, demo data contract, screenshot tool (e52191f, be9b52b)
+- [x] Playwright against the static build, smoke and accessibility checks, unit tests (d2601ed)
+- [x] Living meadow in Three.js (sky, clouds, wind, flowers, four lights, quality tiers, poster stills) (79d92e3)
+- [x] Homepage: hero at every size, the composing transition, the scroll journey; section menu on phones (e88f6f5, 2199960)
+- [x] Workspace: questions, Brief (Gate 1), research, Plan (Gate 2), handed off; three more example scenarios (dd0a2a7)
+- [x] Sign in, projects, not found; phone polish (3dad87c); reload no longer signs out (f122982)
+- [x] Integrated on `feat/web-app` and pushed: 128 unit tests, 34 e2e (79d92e3)
+- [x] Review wave over the live meadow (public pages, signed-in area, motion and speed) against the quality bar (WEBSITE-V4.md section 8); page transitions fade the page layer (818ea3d, 62c83ea, 8579278, D-236)
+- [x] Final check: 149 unit tests, 46 of 46 e2e, lint, typecheck, build, docs check; screens shot across the five sizes and four lights (b4c840f)
+- [x] Path for ChatGPT's own pictures: `scripts/import-reference.mjs` and the "Reference picture" background (709ba43), rehearsed with a stand-in
+- [ ] Owner copies `data/design-references/` from the Windows laptop to this Mac and runs the import (the files are not in git)
+- [ ] Owner looks at it and decides on merging `feat/web-app` into `main`

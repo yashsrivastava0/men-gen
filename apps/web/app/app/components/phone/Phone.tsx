@@ -1,0 +1,909 @@
+import {
+  Bell,
+  BookOpen,
+  CalendarDays,
+  ChartNoAxesColumn,
+  Check,
+  CircleCheck,
+  Clock,
+  Heart,
+  Home,
+  Info,
+  Map as MapIcon,
+  MessageCircle,
+  Plus,
+  ReceiptText,
+  Search,
+  Settings,
+  ShieldCheck,
+  ShoppingBag,
+  ShoppingCart,
+  Star,
+  TriangleAlert,
+  User,
+  Users,
+  UtensilsCrossed,
+  Wrench,
+} from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import type { CSSProperties, ReactNode } from "react";
+import { cn } from "~/lib/cn";
+import { PreviewArt } from "./PreviewArt";
+import type { IconKey, PreviewBlock, PreviewModel, PreviewScreen } from "./types";
+
+const ICONS: Record<IconKey, typeof Home> = {
+  home: Home,
+  menu: UtensilsCrossed,
+  bag: ShoppingBag,
+  receipt: ReceiptText,
+  user: User,
+  calendar: CalendarDays,
+  search: Search,
+  bell: Bell,
+  check: Check,
+  chart: ChartNoAxesColumn,
+  map: MapIcon,
+  chat: MessageCircle,
+  settings: Settings,
+  heart: Heart,
+  star: Star,
+  users: Users,
+  shield: ShieldCheck,
+  wrench: Wrench,
+  book: BookOpen,
+  cart: ShoppingCart,
+  clock: Clock,
+  plus: Plus,
+};
+
+export interface PhoneProps {
+  /** The app to show. Without one the phone shows a calm, empty screen. */
+  model?: PreviewModel | null;
+  /** Which screen of the model (default: the first). */
+  screenId?: string;
+  /** How many blocks are visible, counted from the top; newly visible ones animate in. */
+  reveal?: number;
+  className?: string;
+  style?: CSSProperties;
+  /** Replaces the app screen with custom content (still inside the frame and status bar). */
+  children?: ReactNode;
+  /** Accessible name; the phone is a picture of an example app, not a real device. */
+  label?: string;
+  /** Draws without animation (thumbnails and long lists): nothing is measured or animated. */
+  still?: boolean;
+  /**
+   * With `reveal`: the parts not shown yet are drawn as faint outlines of their final shape, and
+   * each one turns into the real part in place, so the screen never jumps as it fills in.
+   * Without it, hidden parts take no room (the homepage sketch grows from the top).
+   */
+  placeholders?: boolean;
+}
+
+/*
+ * The device: a titanium band with machined highlights, a thin black border, the screen, a
+ * camera island and the home indicator. Everything inside is sized in container units
+ * (1cqw = 1% of the phone's width), so the same phone scales from a 120 px thumbnail to the hero
+ * without a second design. These colours belong to the pictured device and the example app,
+ * not to the site's palette.
+ */
+const BAND =
+  "linear-gradient(140deg, #f7f8fa 0%, #c4c9d0 16%, #eceef1 34%, #a9afb8 58%, #e2e5e9 80%, #b3b9c2 100%)";
+const BAND_SHADOW = [
+  "0 0 0 0.14cqw rgb(62 66 74 / 0.55)",
+  "inset 0 0 0 0.22cqw rgb(255 255 255 / 0.75)",
+  "inset 0 0 0 0.6cqw rgb(140 146 156 / 0.45)",
+  "0 1.2cqw 2.4cqw -0.6cqw rgb(8 22 48 / 0.28)",
+  "0 6cqw 14cqw -4cqw rgb(8 22 48 / 0.5)",
+].join(", ");
+const BUTTON = "linear-gradient(90deg, #8d939c, #e9ecef 45%, #b2b8c0)";
+
+/**
+ * One unbranded phone, real HTML. Width comes from the parent: give the wrapper a height (the
+ * width follows the 9:19.4 shape) or a width.
+ */
+export function Phone({
+  model,
+  screenId,
+  reveal,
+  className,
+  style,
+  children,
+  label,
+  still,
+  placeholders,
+}: PhoneProps) {
+  const screen: PreviewScreen | undefined = model
+    ? (model.screens.find((s) => s.id === screenId) ?? model.screens[0])
+    : undefined;
+  const accent = model?.accent ?? "#2f6fd6";
+  const onAccent = model?.onAccent ?? "#ffffff";
+
+  return (
+    <figure
+      className={cn("relative m-0 aspect-[9/19.4] select-none [container-type:inline-size]", className)}
+      style={style}
+      aria-label={label ?? (model ? `Example app preview: ${model.appName}` : "Phone preview")}
+    >
+      {/* soft contact shadow on the meadow */}
+      <div className="absolute -bottom-[2.2%] left-[12%] h-[4.5%] w-[76%] rounded-[50%] bg-black/30 blur-[4.5cqw]" />
+      {/* buttons: action and volume on the left, power on the right */}
+      <SideButton side="left" top="17%" height="4.4%" />
+      <SideButton side="left" top="24%" height="7.6%" />
+      <SideButton side="left" top="33%" height="7.6%" />
+      <SideButton side="right" top="26.5%" height="11.5%" />
+      {/* titanium band */}
+      <div
+        className="absolute inset-0 rounded-[16cqw] p-[1.3cqw]"
+        style={{ background: BAND, boxShadow: BAND_SHADOW }}
+      >
+        {/* black border around the screen */}
+        <div className="relative h-full w-full rounded-[14.7cqw] bg-[#040507] p-[1.75cqw] shadow-[inset_0_0_0_0.35cqw_#171a20]">
+          {/* screen */}
+          <div
+            className="relative h-full w-full overflow-hidden rounded-[13cqw] text-[#10151f]"
+            style={
+              {
+                "--accent": accent,
+                "--on-accent": onAccent,
+                background:
+                  "linear-gradient(180deg, color-mix(in oklab, var(--accent) 9%, #f8f7f4) 0%, #f8f7f4 32%, #f4f3ef 100%)",
+              } as CSSProperties
+            }
+          >
+            <div className="absolute inset-x-0 top-[12.6cqw] bottom-0 flex flex-col">
+              {children ??
+                (screen ? (
+                  <ScreenBlocks screen={screen} reveal={reveal} still={still} placeholders={placeholders} />
+                ) : (
+                  <EmptyScreen />
+                ))}
+            </div>
+            <StatusBar />
+            <Island />
+            {/* home indicator */}
+            <div className="absolute bottom-[1.9cqw] left-1/2 z-20 h-[1.3cqw] w-[34cqw] -translate-x-1/2 rounded-full bg-[#10151f]/85" />
+            {/* the glass: a faint reflection and an inner edge */}
+            <div
+              className="pointer-events-none absolute inset-0 z-30 rounded-[inherit]"
+              style={{
+                background:
+                  "linear-gradient(117deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.06) 24%, rgb(255 255 255 / 0) 24.2%, rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.05) 100%)",
+                boxShadow: "inset 0 0 0 0.2cqw rgb(0 0 0 / 0.05), inset 0 0 3cqw rgb(0 0 0 / 0.04)",
+              }}
+            />
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+function SideButton({ side, top, height }: { side: "left" | "right"; top: string; height: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={cn(
+        "absolute w-[1.25cqw]",
+        side === "left" ? "-left-[0.8cqw] rounded-l-[0.7cqw]" : "-right-[0.8cqw] rounded-r-[0.7cqw]",
+      )}
+      style={{
+        top,
+        height,
+        background: BUTTON,
+        boxShadow: "inset 0 0.3cqw 0 rgb(255 255 255 / 0.6), inset 0 -0.3cqw 0 rgb(0 0 0 / 0.18)",
+      }}
+    />
+  );
+}
+
+function Island() {
+  return (
+    <div className="absolute top-[2.6cqw] left-1/2 z-20 flex h-[7.6cqw] w-[27cqw] -translate-x-1/2 items-center justify-end rounded-full bg-black pr-[2.3cqw]">
+      {/* the camera behind the glass */}
+      <span
+        className="block h-[3.4cqw] w-[3.4cqw] rounded-full"
+        style={{
+          background: "radial-gradient(circle at 35% 35%, #3a4a6e 0%, #121a2c 45%, #05070c 75%)",
+          boxShadow: "0 0 0 0.35cqw #0c0e12",
+        }}
+      />
+    </div>
+  );
+}
+
+function StatusBar() {
+  return (
+    <div
+      className="absolute inset-x-0 top-0 z-10 flex h-[12.6cqw] items-center pt-[0.8cqw] text-[#10151f]"
+      aria-hidden="true"
+    >
+      <span className="tabular flex-1 pl-[3cqw] text-center text-[4.15cqw] font-[640] tracking-[-0.02em]">
+        9:41
+      </span>
+      <span className="w-[30cqw] shrink-0" />
+      <span className="flex flex-1 items-center justify-center gap-[1.3cqw] pr-[3cqw]">
+        <svg viewBox="0 0 17 11" className="h-[2.75cqw]">
+          <rect x="0" y="7" width="3" height="4" rx=".9" fill="currentColor" />
+          <rect x="4.6" y="4.8" width="3" height="6.2" rx=".9" fill="currentColor" />
+          <rect x="9.2" y="2.5" width="3" height="8.5" rx=".9" fill="currentColor" />
+          <rect x="13.8" y="0" width="3" height="11" rx=".9" fill="currentColor" />
+        </svg>
+        <svg viewBox="0 0 15 11" className="h-[2.75cqw]">
+          <path
+            d="M7.5 10.6 5.3 8.3a3.1 3.1 0 0 1 4.4 0ZM3.2 6.2a6.1 6.1 0 0 1 8.6 0l-1.1 1.1a4.5 4.5 0 0 0-6.4 0ZM1 4a9.2 9.2 0 0 1 13 0l-1.1 1.1a7.6 7.6 0 0 0-10.8 0Z"
+            fill="currentColor"
+          />
+        </svg>
+        <svg viewBox="0 0 25 12" className="h-[2.9cqw]">
+          <rect
+            x=".6"
+            y=".6"
+            width="21"
+            height="10.8"
+            rx="3.2"
+            fill="none"
+            stroke="currentColor"
+            opacity=".38"
+          />
+          <rect x="2.2" y="2.2" width="15.4" height="7.6" rx="1.9" fill="currentColor" />
+          <path d="M23 4.2v3.6c.8-.3 1.3-1 1.3-1.8s-.5-1.5-1.3-1.8Z" fill="currentColor" opacity=".4" />
+        </svg>
+      </span>
+    </div>
+  );
+}
+
+function EmptyScreen() {
+  return (
+    <div className="flex flex-1 flex-col gap-[3cqw] px-[5.4cqw] pt-[3.4cqw]" aria-hidden="true">
+      <div className="flex items-center justify-between">
+        <div className="flex flex-col gap-[1.6cqw]">
+          <div className="h-[2.6cqw] w-[24cqw] rounded-full bg-black/[0.06]" />
+          <div className="h-[5.2cqw] w-[42cqw] rounded-full bg-black/[0.08]" />
+        </div>
+        <div className="h-[9cqw] w-[9cqw] rounded-full bg-black/[0.06]" />
+      </div>
+      <div className="h-[30cqw] rounded-[5cqw] bg-[linear-gradient(135deg,color-mix(in_oklab,var(--accent)_16%,white),color-mix(in_oklab,var(--accent)_7%,white))]" />
+      {[0, 1, 2].map((i) => (
+        <div key={i} className="flex items-center gap-[3cqw] rounded-[4.6cqw] bg-white/80 p-[2.6cqw]">
+          <div className="h-[11cqw] w-[11cqw] rounded-[3.2cqw] bg-black/[0.05]" />
+          <div className="flex flex-1 flex-col gap-[1.6cqw]">
+            <div className="h-[2.8cqw] w-[60%] rounded-full bg-black/[0.08]" />
+            <div className="h-[2.2cqw] w-[38%] rounded-full bg-black/[0.05]" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+const LIST = "flex flex-1 flex-col gap-[2.7cqw] overflow-hidden px-[5cqw] pt-[2.2cqw] pb-[4cqw]";
+
+function ScreenBlocks({
+  screen,
+  reveal,
+  still,
+  placeholders,
+}: {
+  screen: PreviewScreen;
+  reveal?: number;
+  still?: boolean;
+  placeholders?: boolean;
+}) {
+  const limit = reveal ?? screen.blocks.length;
+  const tabs = screen.blocks.find((b) => b.kind === "tabs");
+  const body = screen.blocks.filter((b) => b.kind !== "tabs");
+  const visible = body.slice(0, limit);
+  const showTabs = tabs?.kind === "tabs" && limit >= screen.blocks.length ? tabs : null;
+  const ghostTabs = placeholders && tabs?.kind === "tabs" && !showTabs ? tabs : null;
+
+  if (placeholders) {
+    // Every part is laid out from the start, so the screen keeps its final shape: a part not
+    // drawn yet is a faint outline of itself, and turns into the real part in place.
+    const slots = body.map((block, i) => (
+      <Slot key={`${screen.id}-${i}-${block.kind}`} block={block} shown={i < limit} still={still} />
+    ));
+    const bar = (
+      <>
+        {showTabs && <TabBar tabs={showTabs} />}
+        {ghostTabs && <TabBar tabs={ghostTabs} ghost />}
+      </>
+    );
+    if (still) {
+      return (
+        <>
+          <div className={LIST}>{slots}</div>
+          {bar}
+        </>
+      );
+    }
+    return (
+      <>
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={screen.id}
+            className={LIST}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {slots}
+          </motion.div>
+        </AnimatePresence>
+        <AnimatePresence initial={false} mode="popLayout">
+          <motion.div
+            key={showTabs ? "tabs" : ghostTabs ? "ghost-tabs" : "none"}
+            className="absolute inset-x-0 bottom-0 z-10"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+          >
+            {bar}
+          </motion.div>
+        </AnimatePresence>
+      </>
+    );
+  }
+
+  if (still) {
+    return (
+      <>
+        <div className={LIST}>
+          {visible.map((block, i) => (
+            <Block key={`${screen.id}-${i}-${block.kind}`} block={block} />
+          ))}
+        </div>
+        {showTabs && <TabBar tabs={showTabs} />}
+      </>
+    );
+  }
+
+  return (
+    <>
+      {/* A new screen replaces the old one in place (the old one is popped out of the layout and
+          fades), so its blocks never render below the leaving ones and jump up. */}
+      <AnimatePresence initial={false} mode="popLayout">
+        <motion.div
+          key={screen.id}
+          className={LIST}
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <AnimatePresence initial={false}>
+            {visible.map((block, i) => (
+              <motion.div
+                key={`${screen.id}-${i}-${block.kind}`}
+                layout="position"
+                initial={{ opacity: 0, y: 10, scale: 0.97, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -6, transition: { duration: 0.2 } }}
+                transition={{ type: "spring", stiffness: 260, damping: 28, mass: 0.9 }}
+              >
+                <Block block={block} />
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </AnimatePresence>
+      <AnimatePresence>
+        {showTabs && (
+          <motion.div
+            className="absolute inset-x-0 bottom-0 z-10"
+            initial={{ y: "120%", opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: "120%", opacity: 0 }}
+            transition={{ type: "spring", stiffness: 240, damping: 30 }}
+          >
+            <TabBar tabs={showTabs} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+/**
+ * One part of a screen that fills in: the real part, invisible until it is shown, with its
+ * outline drawn over the same box. The two cross-fade, so nothing around it moves.
+ */
+function Slot({ block, shown, still }: { block: PreviewBlock; shown: boolean; still?: boolean }) {
+  if (still) {
+    return (
+      <div className="relative">
+        <div className={cn(!shown && "invisible")}>
+          <Block block={block} />
+        </div>
+        {!shown && <Ghost block={block} />}
+      </div>
+    );
+  }
+  return (
+    <div className="relative">
+      <motion.div
+        aria-hidden={shown ? undefined : true}
+        initial={false}
+        animate={
+          shown
+            ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+            : { opacity: 0, y: 6, scale: 0.98, filter: "blur(3px)" }
+        }
+        transition={{ type: "spring", stiffness: 240, damping: 28, mass: 0.9 }}
+      >
+        <Block block={block} />
+      </motion.div>
+      <AnimatePresence initial={false}>
+        {!shown && (
+          <motion.div
+            className="absolute inset-0"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }}
+          >
+            <Ghost block={block} />
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+/* The outline of a part not drawn yet: the same shape, in two faint greys of the app's paper. */
+const GHOST_FILL = "bg-[#10151f]/[0.045]";
+const GHOST_BAR = "rounded-full bg-[#10151f]/[0.08]";
+const GHOST_TINT = "bg-[color-mix(in_oklab,var(--accent)_10%,transparent)]";
+
+function Ghost({ block }: { block: PreviewBlock }) {
+  const box = "absolute inset-0";
+  switch (block.kind) {
+    case "appbar":
+      return (
+        <div className={cn(box, "flex items-center justify-between gap-[2cqw] pt-[1.2cqw] pb-[0.6cqw]")}>
+          <div className="flex flex-col gap-[1.4cqw]">
+            {block.subtitle && <span className={cn(GHOST_BAR, "h-[2.4cqw] w-[24cqw] opacity-70")} />}
+            <span className={cn(GHOST_BAR, "h-[5.2cqw] w-[42cqw]")} />
+          </div>
+          {block.trailing && block.trailing !== "none" && (
+            <span className={cn(GHOST_FILL, "h-[9.4cqw] w-[9.4cqw] shrink-0 rounded-full")} />
+          )}
+        </div>
+      );
+    case "hero":
+      return (
+        <div
+          className={cn(
+            box,
+            GHOST_TINT,
+            "flex flex-col justify-center gap-[1.8cqw] rounded-[5.4cqw] p-[4.6cqw]",
+          )}
+        >
+          <span className="h-[2.2cqw] w-[18cqw] rounded-full bg-white/70" />
+          <span className="h-[4cqw] w-[46%] rounded-full bg-white/80" />
+          <span className="h-[2.4cqw] w-[38%] rounded-full bg-white/60" />
+        </div>
+      );
+    case "chips":
+      return (
+        <div className={cn(box, "flex gap-[1.8cqw] overflow-hidden")}>
+          {block.items.map((c, i) => (
+            <span
+              key={`${c}-${i}`}
+              className={cn(
+                "h-full shrink-0 rounded-full",
+                i === (block.active ?? 0) ? GHOST_BAR : GHOST_FILL,
+              )}
+              style={{ width: `${Math.min(26, 8 + c.length * 1.7)}cqw` }}
+            />
+          ))}
+        </div>
+      );
+    case "section":
+      return (
+        <div className={cn(box, "flex items-center justify-between pt-[1.4cqw]")}>
+          <span className={cn(GHOST_BAR, "h-[3.4cqw] w-[30cqw]")} />
+          {block.action && <span className={cn(GHOST_BAR, "h-[2.4cqw] w-[14cqw] opacity-70")} />}
+        </div>
+      );
+    case "item":
+      return (
+        <div
+          className={cn(
+            box,
+            GHOST_FILL,
+            "flex items-center gap-[3cqw] rounded-[4.8cqw] p-[2.3cqw] pr-[3.2cqw]",
+          )}
+        >
+          {block.art && (
+            <span className={cn(GHOST_FILL, "h-[13.4cqw] w-[13.4cqw] shrink-0 rounded-[3.6cqw]")} />
+          )}
+          <span className="flex min-w-0 flex-1 flex-col gap-[1.4cqw]">
+            <span className={cn(GHOST_BAR, "h-[3cqw] w-[62%]")} />
+            {block.meta && <span className={cn(GHOST_BAR, "h-[2.3cqw] w-[40%] opacity-70")} />}
+          </span>
+          {(block.price || block.badge || block.qty !== undefined) && (
+            <span className={cn(GHOST_BAR, "h-[3cqw] w-[10cqw] shrink-0")} />
+          )}
+        </div>
+      );
+    case "stat":
+      return (
+        <div className={cn(box, "grid grid-cols-2 gap-[2.2cqw]")}>
+          {block.items.map((s, i) => (
+            <span
+              key={`${s.label}-${i}`}
+              className={cn(
+                GHOST_FILL,
+                "flex flex-col justify-center gap-[1.6cqw] rounded-[4.4cqw] p-[3.2cqw]",
+              )}
+            >
+              <span className={cn(GHOST_BAR, "h-[2.3cqw] w-[60%] opacity-70")} />
+              <span className={cn(GHOST_BAR, "h-[4.4cqw] w-[40%]")} />
+            </span>
+          ))}
+        </div>
+      );
+    case "row":
+      return (
+        <div
+          className={cn(box, "flex items-center justify-between px-[1.2cqw]", block.strong && "pt-[2.4cqw]")}
+        >
+          <span className={cn(GHOST_BAR, block.strong ? "h-[3.2cqw] w-[18cqw]" : "h-[2.6cqw] w-[22cqw]")} />
+          <span className={cn(GHOST_BAR, block.strong ? "h-[3.2cqw] w-[14cqw]" : "h-[2.6cqw] w-[11cqw]")} />
+        </div>
+      );
+    case "progress":
+      return (
+        <div
+          className={cn(
+            box,
+            GHOST_FILL,
+            "flex flex-col justify-center gap-[2.4cqw] rounded-[4.4cqw] p-[3.2cqw]",
+          )}
+        >
+          <span className={cn(GHOST_BAR, "h-[2.6cqw] w-[44%]")} />
+          <span className={cn(GHOST_BAR, "h-[2cqw] w-full opacity-70")} />
+        </div>
+      );
+    case "notice":
+      return <div className={cn(box, GHOST_FILL, "rounded-[3.8cqw]")} />;
+    case "button":
+      return (
+        <div
+          className={cn(
+            "absolute inset-x-0 top-[1.2cqw] bottom-0 rounded-[4.8cqw]",
+            block.tone === "secondary" ? GHOST_FILL : GHOST_TINT,
+          )}
+        />
+      );
+    case "tabs":
+      return null;
+  }
+}
+
+/** The floating glass tab bar of a 2026 app (or its outline, before it is drawn). */
+function TabBar({ tabs, ghost }: { tabs: Extract<PreviewBlock, { kind: "tabs" }>; ghost?: boolean }) {
+  if (ghost) {
+    return (
+      <nav
+        aria-hidden="true"
+        className={cn(
+          GHOST_FILL,
+          "absolute inset-x-[4.4cqw] bottom-[5.6cqw] z-10 flex items-stretch rounded-full p-[1.1cqw]",
+        )}
+      >
+        {tabs.items.map((t, i) => (
+          <span
+            key={`${t.label}-${i}`}
+            className="flex flex-1 flex-col items-center justify-center gap-[0.5cqw] py-[1.5cqw] text-[2.5cqw] leading-none"
+          >
+            <span className={cn(GHOST_BAR, "h-[5cqw] w-[5cqw]")} />
+            <span className={cn(GHOST_BAR, "h-[1.6cqw] w-[8cqw] opacity-70")} />
+          </span>
+        ))}
+      </nav>
+    );
+  }
+  return (
+    <nav
+      aria-hidden="true"
+      className="absolute inset-x-[4.4cqw] bottom-[5.6cqw] z-10 flex items-stretch rounded-full bg-white/80 p-[1.1cqw]"
+      style={{
+        backdropFilter: "blur(3cqw) saturate(1.6)",
+        WebkitBackdropFilter: "blur(3cqw) saturate(1.6)",
+        boxShadow:
+          "0 0 0 0.25cqw rgb(255 255 255 / 0.9), 0 0 0 0.45cqw rgb(16 24 40 / 0.05), 0 2.6cqw 6cqw -2cqw rgb(16 24 40 / 0.26)",
+      }}
+    >
+      {tabs.items.map((t, i) => {
+        const Icon = ICONS[t.icon] ?? Home;
+        const active = i === tabs.active;
+        return (
+          <span
+            key={`${t.label}-${i}`}
+            className={cn(
+              "flex flex-1 flex-col items-center justify-center gap-[0.5cqw] rounded-full py-[1.5cqw] text-[2.5cqw] leading-none font-[620] tracking-[-0.005em]",
+              active
+                ? "bg-[color-mix(in_oklab,var(--accent)_13%,white)] text-[var(--accent)]"
+                : "text-[#10151f]/55",
+            )}
+          >
+            <Icon className="h-[5cqw] w-[5cqw]" strokeWidth={active ? 2.3 : 2} />
+            {t.label}
+          </span>
+        );
+      })}
+    </nav>
+  );
+}
+
+/** A white card on the app's paper background. */
+const CARD = "bg-white shadow-[0_0_0_0.22cqw_rgb(16_24_40/0.045),0_0.5cqw_1.8cqw_-0.6cqw_rgb(16_24_40/0.12)]";
+const ROUND_BUTTON =
+  "grid h-[9.4cqw] w-[9.4cqw] shrink-0 place-items-center rounded-full bg-white text-[#10151f] shadow-[0_0_0_0.22cqw_rgb(16_24_40/0.06),0_0.6cqw_1.6cqw_-0.4cqw_rgb(16_24_40/0.16)]";
+
+const BADGE_TONE = {
+  accent: "bg-[color-mix(in_oklab,var(--accent)_13%,white)] text-[var(--accent)]",
+  ok: "bg-[#e3f5ea] text-[#137544]",
+  warn: "bg-[#fff1d6] text-[#8a5a00]",
+  muted: "bg-[#10151f]/[0.06] text-[#10151f]/60",
+} as const;
+
+function Block({ block }: { block: PreviewBlock }) {
+  switch (block.kind) {
+    case "appbar":
+      return (
+        <div className="flex items-center justify-between gap-[2cqw] pt-[1.2cqw] pb-[0.6cqw]">
+          <div className="min-w-0">
+            {block.subtitle && (
+              <p className="truncate text-[3.1cqw] leading-[1.3] font-[560] text-[#10151f]/50">
+                {block.subtitle}
+              </p>
+            )}
+            <p className="truncate text-[7cqw] leading-[1.08] font-[730] tracking-[-0.035em]">
+              {block.title}
+            </p>
+          </div>
+          {block.trailing === "avatar" && (
+            <span
+              className="grid h-[9.4cqw] w-[9.4cqw] shrink-0 place-items-center rounded-full text-[3.3cqw] font-[700] tracking-[0.01em] text-[var(--on-accent)] shadow-[0_0_0_0.5cqw_white,0_0.8cqw_2cqw_-0.6cqw_rgb(16_24_40/0.3)]"
+              style={{
+                background:
+                  "linear-gradient(145deg, color-mix(in oklab, var(--accent) 78%, white), var(--accent))",
+              }}
+            >
+              {block.initials?.trim() ? (
+                block.initials.trim().slice(0, 2).toUpperCase()
+              ) : (
+                <User className="h-[4.6cqw] w-[4.6cqw]" strokeWidth={2.2} />
+              )}
+            </span>
+          )}
+          {block.trailing === "bell" && (
+            <span className={cn(ROUND_BUTTON, "relative")}>
+              <Bell className="h-[4.4cqw] w-[4.4cqw]" strokeWidth={2} />
+              <span className="absolute top-[2.1cqw] right-[2.3cqw] h-[1.9cqw] w-[1.9cqw] rounded-full bg-[#ff4d3d] shadow-[0_0_0_0.4cqw_white]" />
+            </span>
+          )}
+          {block.trailing === "bag" && (
+            <span className={ROUND_BUTTON}>
+              <ShoppingBag className="h-[4.4cqw] w-[4.4cqw]" strokeWidth={2} />
+            </span>
+          )}
+        </div>
+      );
+    case "hero":
+      return (
+        <div
+          className="relative overflow-hidden rounded-[5.4cqw] p-[4.6cqw] pr-[3cqw] text-[var(--on-accent)]"
+          style={{
+            background: [
+              "radial-gradient(90% 120% at 0% 0%, rgb(255 255 255 / 0.22), transparent 55%)",
+              "radial-gradient(60% 80% at 100% 100%, rgb(0 0 0 / 0.22), transparent 70%)",
+              "linear-gradient(140deg, color-mix(in oklab, var(--accent) 92%, white), color-mix(in oklab, var(--accent) 78%, black))",
+            ].join(", "),
+            boxShadow:
+              "inset 0 0.3cqw 0 rgb(255 255 255 / 0.22), 0 2cqw 5cqw -2.4cqw color-mix(in oklab, var(--accent) 70%, black)",
+          }}
+        >
+          {block.eyebrow && (
+            <p className="text-[2.8cqw] font-[640] tracking-[0.02em] uppercase opacity-80">{block.eyebrow}</p>
+          )}
+          <p className="mt-[0.8cqw] max-w-[64%] text-[5.2cqw] leading-[1.12] font-[720] tracking-[-0.025em]">
+            {block.title}
+          </p>
+          {block.body && (
+            <p className="mt-[1.4cqw] max-w-[62%] text-[2.95cqw] leading-[1.35] opacity-85">{block.body}</p>
+          )}
+          {block.art && (
+            <PreviewArt
+              art={block.art}
+              className="absolute top-1/2 -right-[1.5cqw] h-[29cqw] w-[29cqw] -translate-y-1/2 drop-shadow-[0_1.4cqw_1.6cqw_rgb(0_0_0/0.22)]"
+            />
+          )}
+        </div>
+      );
+    case "chips":
+      return (
+        <div className="flex gap-[1.8cqw] overflow-hidden">
+          {block.items.map((c, i) => (
+            <span
+              key={`${c}-${i}`}
+              className={cn(
+                "shrink-0 rounded-full px-[3.6cqw] py-[1.7cqw] text-[3.05cqw] leading-none font-[620] tracking-[-0.005em]",
+                i === (block.active ?? 0)
+                  ? "bg-[#10151f] text-white shadow-[0_0.6cqw_1.6cqw_-0.4cqw_rgb(16_24_40/0.35)]"
+                  : cn(CARD, "text-[#10151f]/65"),
+              )}
+            >
+              {c}
+            </span>
+          ))}
+        </div>
+      );
+    case "section":
+      return (
+        <div className="flex items-baseline justify-between pt-[1.4cqw]">
+          <p className="text-[4.3cqw] font-[710] tracking-[-0.02em]">{block.title}</p>
+          {block.action && (
+            <p className="text-[3.1cqw] font-[640] text-[var(--accent)]">
+              {block.action}
+              <span aria-hidden="true"> ›</span>
+            </p>
+          )}
+        </div>
+      );
+    case "item":
+      return (
+        <div className={cn("flex items-center gap-[3cqw] rounded-[4.8cqw] p-[2.3cqw] pr-[3.2cqw]", CARD)}>
+          {block.art && (
+            <span className="grid h-[13.4cqw] w-[13.4cqw] shrink-0 place-items-center rounded-[3.6cqw] bg-[color-mix(in_oklab,var(--accent)_7%,#f4f1eb)]">
+              <PreviewArt art={block.art} className="h-[11.6cqw] w-[11.6cqw]" />
+            </span>
+          )}
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[3.8cqw] leading-[1.25] font-[650] tracking-[-0.015em]">
+              {block.title}
+            </p>
+            {block.meta && (
+              <p className="mt-[0.4cqw] truncate text-[2.95cqw] leading-[1.3] text-[#10151f]/50">
+                {block.meta}
+              </p>
+            )}
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-[1cqw]">
+            {block.price && (
+              <p className="tabular text-[3.7cqw] leading-none font-[710] tracking-[-0.01em]">
+                {block.price}
+              </p>
+            )}
+            {block.qty !== undefined && (
+              <span className="tabular rounded-full bg-[color-mix(in_oklab,var(--accent)_12%,white)] px-[2cqw] py-[0.6cqw] text-[2.6cqw] leading-none font-[700] text-[var(--accent)]">
+                ×{block.qty}
+              </span>
+            )}
+            {block.badge && (
+              <span
+                className={cn(
+                  "rounded-full px-[2.2cqw] py-[0.9cqw] text-[2.55cqw] leading-none font-[660]",
+                  BADGE_TONE[block.badgeTone ?? "muted"],
+                )}
+              >
+                {block.badge}
+              </span>
+            )}
+          </div>
+        </div>
+      );
+    case "stat":
+      return (
+        <div className="grid grid-cols-2 gap-[2.2cqw]">
+          {block.items.map((s, i) => (
+            <div key={`${s.label}-${i}`} className={cn("rounded-[4.4cqw] p-[3.2cqw]", CARD)}>
+              <p className="flex items-center gap-[1.2cqw] text-[2.8cqw] font-[560] text-[#10151f]/50">
+                <span className="h-[1.6cqw] w-[1.6cqw] rounded-full bg-[var(--accent)]" />
+                {s.label}
+              </p>
+              <p className="tabular mt-[1cqw] text-[5.8cqw] leading-none font-[730] tracking-[-0.03em]">
+                {s.value}
+              </p>
+            </div>
+          ))}
+        </div>
+      );
+    case "row":
+      return (
+        <div
+          className={cn(
+            "flex items-center justify-between px-[1.2cqw]",
+            block.strong
+              ? "mt-[0.4cqw] border-t border-[#10151f]/10 pt-[2.4cqw] text-[3.9cqw] font-[730] tracking-[-0.015em]"
+              : "text-[3.3cqw] font-[500] text-[#10151f]/58",
+          )}
+        >
+          <span>{block.label}</span>
+          <span className="tabular">{block.value}</span>
+        </div>
+      );
+    case "progress": {
+      const pct = Math.round(Math.min(1, Math.max(0, block.value)) * 100);
+      return (
+        <div className={cn("rounded-[4.4cqw] p-[3.2cqw]", CARD)}>
+          <div className="flex items-baseline justify-between text-[3.1cqw] font-[630]">
+            <span>{block.label}</span>
+            <span className="tabular text-[#10151f]/50">{pct}%</span>
+          </div>
+          <div className="mt-[2cqw] h-[2cqw] overflow-hidden rounded-full bg-[#10151f]/[0.07]">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${pct}%`,
+                background:
+                  "linear-gradient(90deg, color-mix(in oklab, var(--accent) 70%, white), var(--accent))",
+              }}
+            />
+          </div>
+        </div>
+      );
+    }
+    case "notice": {
+      const tone = block.tone ?? "info";
+      const Icon = tone === "ok" ? CircleCheck : tone === "warn" ? TriangleAlert : Info;
+      return (
+        <div
+          className={cn(
+            "flex items-center gap-[2.2cqw] rounded-[3.8cqw] px-[3.2cqw] py-[2.5cqw] text-[3cqw] leading-[1.3] font-[580]",
+            tone === "ok" && "bg-[#e3f5ea] text-[#137544]",
+            tone === "warn" && "bg-[#fff1d6] text-[#8a5a00]",
+            tone === "info" &&
+              "bg-[color-mix(in_oklab,var(--accent)_10%,white)] text-[color-mix(in_oklab,var(--accent)_88%,black)]",
+          )}
+        >
+          <Icon className="h-[4cqw] w-[4cqw] shrink-0" strokeWidth={2.2} />
+          <span className="min-w-0">{block.text}</span>
+        </div>
+      );
+    }
+    case "button": {
+      const secondary = block.tone === "secondary";
+      return (
+        <div
+          className={cn(
+            "mt-[1.2cqw] flex items-center justify-between rounded-[4.8cqw] py-[3.5cqw] pr-[2.6cqw] pl-[4.8cqw] text-[3.9cqw] leading-none font-[700] tracking-[-0.01em]",
+            secondary ? cn(CARD, "text-[#10151f]") : "text-[var(--on-accent)]",
+          )}
+          style={
+            secondary
+              ? undefined
+              : {
+                  background:
+                    "linear-gradient(180deg, color-mix(in oklab, var(--accent) 86%, white), var(--accent) 60%)",
+                  boxShadow:
+                    "inset 0 0.3cqw 0 rgb(255 255 255 / 0.25), 0 2.2cqw 4.6cqw -2.2cqw color-mix(in oklab, var(--accent) 75%, black)",
+                }
+          }
+        >
+          <span>{block.label}</span>
+          {block.trailing ? (
+            <span
+              className={cn(
+                "tabular rounded-full px-[2.6cqw] py-[1.3cqw] text-[3.3cqw]",
+                secondary ? "bg-[#10151f]/[0.06]" : "bg-white/20",
+              )}
+            >
+              {block.trailing}
+            </span>
+          ) : (
+            <span className="pr-[1.8cqw] text-[4.4cqw] opacity-85" aria-hidden="true">
+              →
+            </span>
+          )}
+        </div>
+      );
+    }
+    case "tabs":
+      return null;
+  }
+}
