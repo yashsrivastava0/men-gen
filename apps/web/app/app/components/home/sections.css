@@ -19,6 +19,16 @@
   display: grid;
   gap: 20px;
   margin-top: 28px;
+  /* the column is as wide as the page, however long a word or a button in it is */
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 399.98px) {
+  .examples-list a {
+    height: auto;
+    min-height: 44px;
+    padding-block: 8px;
+    white-space: normal;
+  }
 }
 
 /* ---- an example: its words, and everyone who gets an app -------------------------------------------- */
