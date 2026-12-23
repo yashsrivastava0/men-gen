@@ -127,7 +127,7 @@ function keepWriting(list: HTMLElement) {
 }
 
 /** While there is more below, the last answer in sight fades out instead of being cut. */
-const hintAtMore = (list: HTMLElement) =>
+export const hintAtMore = (list: HTMLElement) =>
   list.toggleAttribute("data-more", list.scrollHeight - list.clientHeight - list.scrollTop > 2);
 
 const takesTheRest = (el: Element) => getComputedStyle(el).flexGrow !== "0";

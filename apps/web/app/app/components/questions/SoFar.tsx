@@ -6,6 +6,7 @@ import { BETWEEN } from "~/session/answers";
 import { openBatch } from "~/session/reducer";
 import { useSession, useStudio } from "~/session/session";
 import { useDrafts, useGoTo } from "./answering";
+import { hintAtMore } from "./column";
 import { type SoFarLine, soFarLines } from "./so-far";
 import { asking, useAsking } from "./store";
 
@@ -45,7 +46,22 @@ export function SoFar({ className }: { className?: string }) {
       el.scrollTo({ top: top - el.clientHeight / 2, behavior: still ? "auto" : "smooth" });
   }, [now, still]);
 
-  if (asked.soFar.length === 0) return null;
+  // where it does not fit, its last line in sight fades out
+  const shown = asked.soFar.length > 0;
+  useEffect(() => {
+    const el = list.current;
+    if (!shown || !el) return;
+    const again = () => hintAtMore(el);
+    const size = new ResizeObserver(again);
+    size.observe(el);
+    el.addEventListener("scroll", again, { passive: true });
+    return () => {
+      size.disconnect();
+      el.removeEventListener("scroll", again);
+    };
+  }, [shown]);
+
+  if (!shown) return null;
   const inBatch = (id: string) => asked.batch?.groups.some((g) => g.cards.some((c) => c.id === id)) ?? false;
   return (
     <section
@@ -55,7 +71,7 @@ export function SoFar({ className }: { className?: string }) {
       <h2 id="so-far" className="t-lead px-5 pb-2">
         Your app so far
       </h2>
-      <ul ref={list} className="scrollbar-soft min-h-0 overflow-y-auto px-2.5 pb-2">
+      <ul ref={list} className="scrollbar-soft min-h-0 overflow-y-auto px-2.5 pb-2 data-[more]:fade-bottom">
         {lines.map((l, i) => {
           const id = l.cardId;
           const asks = id !== undefined && inBatch(id);
@@ -99,7 +115,8 @@ function Line({
     <>
       <span
         className={cn(
-          "t-small text-ink-faint",
+          "t-small",
+          now ? "text-ink-soft" : "text-ink-faint",
           long && value === null ? "max-w-[72%]" : "w-[94px]",
           "shrink-0",
         )}
@@ -129,7 +146,7 @@ function Line({
                 aria-hidden="true"
                 className={cn(
                   "h-2 rounded-full transition-colors duration-300",
-                  now ? "bg-tone-rim/45" : "bg-sunk",
+                  now ? "bg-tone-rim/45" : "bg-ink/8",
                 )}
                 style={{ width: `${BARS[i % BARS.length]}%` }}
               />

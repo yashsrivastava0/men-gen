@@ -63,6 +63,9 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
 
   const left = leftToUs(batch, drafts, progress);
   const count = questionCount(progress.answered + at + 1, progress.about);
+  const group = batch.groups.find((g) => g.cards.includes(card))?.title;
+  // in a small column a long name needs the room of the word "Question"
+  const longName = (group?.length ?? 0) > 20;
   if (aside)
     return (
       <Aside
@@ -127,10 +130,17 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
             <ArrowLeft className="h-4 w-4" />
           </IconButton>
         )}
-        <p className="t-mark min-w-0 flex-1 truncate text-tone-ink">
-          {batch.groups.find((g) => g.cards.includes(card))?.title}
+        <p className="t-mark min-w-0 flex-1 truncate text-tone-ink">{group}</p>
+        <p className="t-small tabular shrink-0 text-ink-faint">
+          {longName ? (
+            <>
+              <span className="max-[900px]:sr-only">Question </span>
+              {count.replace("Question ", "")}
+            </>
+          ) : (
+            count
+          )}
         </p>
-        <p className="t-small tabular shrink-0 text-ink-faint">{count}</p>
         {cards.length > 1 && (
           <IconButton
             label={`Show all ${cards.length} questions`}

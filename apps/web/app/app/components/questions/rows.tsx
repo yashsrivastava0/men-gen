@@ -134,7 +134,7 @@ export const AnswerText = ({
     {(description || reason) && (
       <span
         title={description}
-        className="t-small block text-ink-soft group-data-[density=dense]/q:min-w-0 group-data-[density=dense]/q:flex-1 group-data-[density=dense]/q:truncate group-data-[density=tight]/q:leading-[17px]"
+        className="t-small block text-pretty text-ink-soft group-data-[density=dense]/q:min-w-0 group-data-[density=dense]/q:flex-1 group-data-[density=dense]/q:truncate group-data-[density=tight]/q:leading-[17px]"
       >
         {description}
         {description && reason && " "}

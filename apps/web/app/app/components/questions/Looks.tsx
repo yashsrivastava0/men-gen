@@ -19,7 +19,7 @@ export function Looks({ card, answer, onAnswer, onEnter }: AnswerProps) {
   useEffect(() => () => asking.set({ look: null }), []);
   return (
     <>
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(104px,1fr))] gap-2">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(84px,1fr))] gap-2">
         {card.options.map((o, i) => {
           const on = picked.includes(o.id);
           const tryOn = () => asking.set({ look: o.look ?? null });
@@ -49,9 +49,9 @@ export function Looks({ card, answer, onAnswer, onEnter }: AnswerProps) {
                 )}
               </span>
               <span className="block w-full px-2.5 pt-2 pb-2.5">
-                <span className="flex items-center gap-2">
+                <span className="flex items-start gap-2">
                   <Mark n={i + 1} on={on} />
-                  <span className="t-mark min-w-0 text-ink">{o.label}</span>
+                  <span className="t-mark min-w-0 pt-[3px] text-ink">{o.label}</span>
                 </span>
                 {o.description && (
                   <span className="t-small mt-1 block leading-[1.35] text-ink-soft group-data-[density=dense]/q:hidden">

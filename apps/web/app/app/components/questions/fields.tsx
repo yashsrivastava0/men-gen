@@ -67,7 +67,7 @@ function ExampleRow({ text, on, onPick }: { text: string; on: boolean; onPick: (
           <CornerLeftUp aria-hidden="true" className="h-3.5 w-3.5" strokeWidth={2.2} />
         )}
       </span>
-      <span className="min-w-0 flex-1 group-data-[density=dense]/q:line-clamp-2">{text}</span>
+      <span className="min-w-0 flex-1 text-pretty group-data-[density=dense]/q:line-clamp-2">{text}</span>
     </button>
   );
 }
@@ -136,7 +136,7 @@ function ShortField({
         e.preventDefault();
         onEnter();
       }}
-      className="t-body h-11 min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-faint"
+      className="t-body h-11 min-w-0 flex-1 bg-transparent text-ellipsis outline-none placeholder:text-ink-faint"
     />
   );
 }

@@ -69,7 +69,11 @@ export function FileAnswer({ answer, onAnswer }: AnswerProps) {
             <span className="min-w-0">
               <span className="t-label block">
                 {busy ? "Adding your file" : "Choose a file"}
-                {!busy && <span className="group-data-[density=dense]/q:sr-only">, or drop it here</span>}
+                {!busy && (
+                  <span className="group-data-[density=dense]/q:sr-only pointer-coarse:hidden">
+                    , or drop it here
+                  </span>
+                )}
               </span>
               <span className="t-small block text-ink-soft group-data-[density=dense]/q:hidden">
                 A logo, a menu, a price list, a brand guide
