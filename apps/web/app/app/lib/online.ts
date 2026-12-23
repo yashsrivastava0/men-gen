@@ -20,6 +20,10 @@ export const useOnline = (): boolean =>
 const backOnline = () =>
   new Promise<void>((resolve) => window.addEventListener("online", () => resolve(), { once: true }));
 
+/** A part of the site that could not be fetched, in the words of the different browsers. */
+export const notFetched = (error: unknown): boolean =>
+  error instanceof TypeError && /fetch|import|load|network/i.test(error.message);
+
 /**
  * Loads a part of the site. Without a network it waits for one instead of failing; a failure that may
  * pass is tried twice more.

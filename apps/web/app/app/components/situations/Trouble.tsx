@@ -1,31 +1,20 @@
-import { useEffect } from "react";
 import { isRouteErrorResponse, Link, useLocation, useRevalidator } from "react-router";
 import { Button, buttonClass } from "~/components/ui/Button";
 import { CARDS } from "~/demo/recordings";
-import { useOnline } from "~/lib/online";
+import { notFetched, useOnline } from "~/lib/online";
 import { SituationPage, Ways, YourProjects } from "./Sheet";
-
-/** A part of the site that could not be fetched, in the words of the different browsers. */
-const NOT_FETCHED = /fetch|import|load|network/i;
 
 /**
  * A page that could not be shown. The meadow and the menus are still there; what is saved is safe, and
- * the way on is one button.
+ * the way on is one button. routes/frame.tsx loads it when a page breaks, opens again what only waited for
+ * the connection, and has a plain page for when this one cannot be loaded.
  */
 export function PageTrouble({ error }: { error: unknown }) {
   const { pathname } = useLocation();
   const online = useOnline();
-  const { revalidate, state } = useRevalidator();
+  const { state } = useRevalidator();
   const inApp = pathname.startsWith("/app");
-  const fetching = error instanceof TypeError && NOT_FETCHED.test(error.message);
-
-  // what only waited for the connection opens by itself
-  useEffect(() => {
-    if (!fetching) return;
-    const again = () => void revalidate();
-    window.addEventListener("online", again);
-    return () => window.removeEventListener("online", again);
-  }, [fetching, revalidate]);
+  const fetching = notFetched(error);
 
   if (isRouteErrorResponse(error) && error.status === 404) return <NoExample />;
 
