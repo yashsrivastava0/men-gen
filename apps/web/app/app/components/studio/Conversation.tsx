@@ -1,19 +1,32 @@
 import { ChevronDown, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
+import { motion } from "motion/react";
 import {
   type ReactNode,
   type RefObject,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
   useState,
   ViewTransition,
 } from "react";
-import { AnswerLines, ChangedAnswer, SizeLine, Understood } from "~/components/questions/entries";
+import {
+  AnswerLines,
+  ChangedAnswer,
+  SizeLine,
+  ToldLine,
+  toldText,
+  Understood,
+} from "~/components/questions/entries";
+import { asking, lift, useAsking } from "~/components/questions/store";
+import { inWords, useFolded, useSettle } from "~/components/questions/talk";
 import { Button, IconButton } from "~/components/ui/Button";
 import { Fold, Stamp, whenText } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
+import { RISE } from "~/lib/motion";
+import { cardsOf } from "~/session/answers";
 import { useProjects } from "~/session/projects";
-import { stepIndex } from "~/session/reducer";
+import { openBatch, stepIndex } from "~/session/reducer";
 import { useSend, useSession, useStudio } from "~/session/session";
 import { awayText, sinceLine } from "~/session/since";
 import type { ChatEntry, ProjectState, Step } from "~/session/types";
@@ -21,20 +34,61 @@ import { STEPS } from "~/session/types";
 import { count, GATE_NAME, SIZES, STEP_LABEL } from "~/session/wording";
 import { usePage } from "./desk";
 import { HandoverCard } from "./parts";
+import { Bubble, Written } from "./said";
 
 /**
  * The left column's running text. Earlier steps are one line each and open where they stand; this step is
  * there in full, with what it needs from the person (`children`) right after its opening words.
+ *
+ * While a question is open under it, the conversation shows only what stands there whole: the newest
+ * words, and one line for everything older, which gives the conversation the whole column.
  */
 export function Conversation({ step, children }: { step: Step; children?: ReactNode }) {
+  const { narrow, readOnly } = usePage();
   const chat = useStudio((s) => s.chat);
   const mine = useMemo(() => chat.filter((e) => e.step === step), [chat, step]);
   const earlier = STEPS.slice(0, stepIndex(step)).filter((s) => chat.some((e) => e.step === s));
   // the opening words: the hand-over that began the step
   const split = mine.findIndex((e) => e.kind === "handover") + 1;
+  // what arrives from now on is new: it comes in, and our words are written out
+  const [opened] = useState(() => Date.now());
+
+  const box = useRef<HTMLDivElement>(null);
+  const interview = step === "questions" && !narrow;
+  const asked = useStudio((s) => s.idea !== "" && (!s.size || openBatch(s) !== null));
+  const reading = useAsking((s) => s.reading);
+  const docked = interview && !readOnly && asked;
+  const under = docked && !reading;
+  // while the first questions are open, what we understood is what the person has to check
+  const told = useStudio(toldText);
+  const { folded, lines } = useFolded(box, under, mine, told !== null);
+  const older = mine.slice(0, folded);
+  useSettle(box, docked);
+
+  const item = (e: ChatEntry, i: number) => (
+    <motion.div
+      key={e.id}
+      data-said=""
+      initial={e.at >= opened ? RISE.initial : false}
+      animate={RISE.animate}
+      transition={RISE.transition}
+      className={cn("flex flex-col", i < folded && "invisible absolute inset-x-5 bottom-0")}
+    >
+      <Entry entry={e} fresh={e.at >= opened} />
+    </motion.div>
+  );
   return (
-    <div className="flex flex-col gap-4 px-5 pt-5 pb-6">
-      <Since />
+    <motion.div
+      ref={box}
+      style={interview ? { y: lift } : undefined}
+      className={cn(
+        "relative flex flex-col gap-3.5 px-5",
+        !interview && "pt-5 pb-6",
+        interview && "justify-end pt-2 pb-2",
+        interview && (under ? "h-full overflow-clip" : "min-h-full pt-5 pb-4"),
+      )}
+    >
+      {!under && <Since />}
       {earlier.length > 0 && (
         <div className="-mx-2 border-b border-line pb-2">
           {earlier.map((s) => (
@@ -42,15 +96,50 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
           ))}
         </div>
       )}
-      {mine.slice(0, split).map((e) => (
-        <Entry key={e.id} entry={e} />
-      ))}
+      {told && older.some((e) => e.kind === "understood") ? (
+        <ToldLine text={told} lines={lines} onOpen={() => asking.set({ reading: true })} />
+      ) : (
+        folded > 0 && <EarlierLine entries={older} />
+      )}
+      {mine.slice(0, split).map(item)}
       {children}
-      {mine.slice(split).map((e) => (
-        <Entry key={e.id} entry={e} />
-      ))}
-    </div>
+      {mine.slice(split).map((e, i) => item(e, i + split))}
+      {under && <Since />}
+      {docked && reading && <BackOnEscape />}
+    </motion.div>
   );
+}
+
+/** Everything older than what stands over the question, in one line that opens the whole conversation. */
+function EarlierLine({ entries }: { entries: ChatEntry[] }) {
+  const text = useStudio((s) =>
+    inWords(entries, (id) => {
+      const batch = s.batches.find((b) => b.id === id);
+      return batch ? cardsOf(batch).length : 0;
+    }),
+  );
+  return (
+    <button
+      type="button"
+      aria-expanded={false}
+      onClick={() => asking.set({ reading: true })}
+      className="-mx-2 flex h-8 shrink-0 items-center gap-2 rounded-[10px] px-2 text-left hover:bg-hover"
+    >
+      <span className="t-mark shrink-0 text-ink-soft">Earlier</span>
+      <span className="t-small min-w-0 flex-1 truncate text-ink-faint">{text}</span>
+      <ChevronDown aria-hidden="true" className="h-4 w-4 text-ink-faint" />
+    </button>
+  );
+}
+function BackOnEscape() {
+  useEffect(() => {
+    const back = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && !e.defaultPrevented) asking.back();
+    };
+    document.addEventListener("keydown", back);
+    return () => document.removeEventListener("keydown", back);
+  }, []);
+  return null;
 }
 
 /** What an earlier step came to, in a few words. */
@@ -75,7 +164,9 @@ function outcome(s: ProjectState, step: Step): string {
 }
 
 function EarlierStep({ step, entries }: { step: Step; entries: ChatEntry[] }) {
-  const [open, setOpen] = useState(false);
+  // an answer that is being changed is in this step: it opens by itself
+  const editing = useAsking((s) => s.editing !== null) && step === "questions";
+  const [open, setOpen] = useState(editing);
   const text = useStudio((s) => outcome(s, step));
   return (
     <section>
@@ -107,7 +198,8 @@ const NOTICE = {
   error: { icon: CircleAlert, look: "bg-bad-tint text-bad-ink" },
 } as const;
 
-function Entry({ entry: e, old }: { entry: ChatEntry; old?: boolean }) {
+/** One thing said. `old`: of a step that is over. `fresh`: it was said while the page was open. */
+function Entry({ entry: e, old, fresh = false }: { entry: ChatEntry; old?: boolean; fresh?: boolean }) {
   const { readOnly } = usePage();
   const send = useSend();
   switch (e.kind) {
@@ -126,7 +218,7 @@ function Entry({ entry: e, old }: { entry: ChatEntry; old?: boolean }) {
       return e.from === "you" ? (
         <Bubble about={e.about}>{e.text}</Bubble>
       ) : (
-        <p className="t-body max-w-[96%] text-ink">{e.text}</p>
+        <Written text={e.text} fresh={fresh} />
       );
     case "size":
       return <SizeLine size={e.size} />;
@@ -165,18 +257,6 @@ function Entry({ entry: e, old }: { entry: ChatEntry; old?: boolean }) {
   }
 }
 
-/** The person's own words. */
-function Bubble({ about, children }: { about?: string; children: ReactNode }) {
-  return (
-    <div className="flex max-w-[90%] flex-col items-end self-end">
-      {about && <p className="t-small mb-1 line-clamp-2 px-1 text-right text-ink-faint">“{about}”</p>}
-      <p className="t-body rounded-[18px] rounded-br-[6px] bg-tone-wash px-3.5 py-2.5 break-words whitespace-pre-wrap text-ink">
-        {children}
-      </p>
-    </div>
-  );
-}
-
 /** For someone who comes back: what happened meanwhile, until they close it. */
 function Since() {
   const session = useSession();
@@ -192,7 +272,11 @@ function Since() {
   }, [seen, session, now]);
   if (!seen || !open || lines.length === 0) return null;
   return (
-    <section aria-label="Since you left" className="rounded-[16px] bg-tone-tint px-4 pt-3 pb-3.5">
+    <section
+      aria-label="Since you left"
+      data-note=""
+      className="rounded-[16px] bg-tone-tint px-4 pt-3 pb-3.5"
+    >
       <div className="flex items-center gap-2">
         <h2 className="t-label flex-1 text-tone-ink">Since you left, {awayText(now - seen.at)} ago</h2>
         <IconButton label="Close" size={28} tip={false} onClick={() => setOpen(false)}>

@@ -1,10 +1,18 @@
+import { useEffect, useMemo, useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
-import { PhoneSlot } from "~/components/studio/phone";
+import { PhoneSlot, type PhoneView } from "~/components/studio/phone";
+import { useWide } from "~/lib/media";
+import { withLook } from "~/session/model";
 import { openBatch } from "~/session/reducer";
-import { useStudio } from "~/session/session";
+import { useSession, useStudio } from "~/session/session";
+import { AllAtOnce } from "./AllAtOnce";
+import { useDrafts } from "./answering";
 import { BatchCard } from "./BatchCard";
+import { Fan } from "./Fan";
 import { SizeCard } from "./SizeCard";
 import { SoFar } from "./SoFar";
+import { draftSketch } from "./so-far";
+import { asking, useAsking } from "./store";
 
 /** Step 1: what we ask is on the left, the app it makes is on the right. */
 export function Dock() {
@@ -12,23 +20,83 @@ export function Dock() {
   const started = useStudio((s) => s.idea !== "");
   const size = useStudio((s) => s.size);
   const batch = useStudio(openBatch);
+  // what is there when the page opens is simply there; what comes later glides in
+  const opened = useRef(false);
+  useEffect(() => {
+    opened.current = true;
+    return asking.clear;
+  }, []);
   if (readOnly || !started) return null;
-  if (!size) return <SizeCard />;
-  return batch ? <BatchCard key={batch.id} batch={batch} /> : null;
+  if (!size) return <SizeCard arrives={opened.current} />;
+  return batch ? <BatchCard key={batch.id} batch={batch} arrives={opened.current} /> : null;
 }
 
 export function Main() {
-  const { narrow } = usePage();
+  const { narrow, readOnly } = usePage();
+  const wide = useWide();
+  const batch = useStudio(openBatch);
+  const choosing = useStudio((s) => s.idea !== "" && !s.size) && !readOnly;
+  const all = useAsking((s) => s.all) && batch !== null;
+  const view = usePreview();
+  const fan = useStays(choosing, 700);
+
   if (narrow)
     return (
       <div className="flex h-full justify-center overflow-clip pt-4">
-        <PhoneSlot className="h-[444px] shrink-0" />
+        <PhoneSlot {...view} className="h-[444px] shrink-0" />
+        {all && <AllAtOnce key={batch.id} batch={batch} />}
+      </div>
+    );
+  if (all)
+    return (
+      <div className="flex h-full justify-center gap-8 p-4">
+        <AllAtOnce key={batch.id} batch={batch} />
+        {wide && <PhoneSlot {...view} className="my-auto h-[min(560px,88%)] shrink-0" />}
       </div>
     );
   return (
-    <div className="flex h-full items-center justify-center gap-[clamp(20px,3.4vw,56px)] px-6 py-5">
-      <PhoneSlot className="h-[min(660px,100%)] shrink-0" />
-      <SoFar className="hidden w-[300px] shrink min-[1024px]:block" />
+    <div className="relative flex h-full items-center justify-center gap-[clamp(20px,3.4vw,56px)] px-6 py-5">
+      {fan && <Fan chosen={!choosing} />}
+      <PhoneSlot {...view} className="h-[min(660px,100%)] shrink-0" />
+      <SoFar className="hidden w-[316px] shrink min-[1024px]:flex" />
     </div>
   );
+}
+
+/** The phone answers at once: it shows the app as it is after a pick, long before the group is sent. */
+function usePreview(): Partial<PhoneView> {
+  const { model } = usePage();
+  const { recording } = useSession();
+  const batch = useStudio(openBatch);
+  const drafts = useDrafts();
+  const cardId = useAsking((s) => s.cardId);
+  const look = useAsking((s) => s.look);
+  // before the idea is read nothing in the app is decided
+  const unread = useStudio((s) => s.sketch === null && s.understood === null);
+  return useMemo(() => {
+    const sketch = draftSketch(batch, recording, drafts, cardId);
+    return {
+      ...(unread ? { reveal: 0 } : {}),
+      ...(sketch
+        ? {
+            screenId: sketch.screenId,
+            reveal: sketch.reveal,
+            touched: sketch.touched,
+            touchKey: sketch.touchKey,
+          }
+        : {}),
+      ...(look ? { model: withLook(model, look) } : {}),
+    };
+  }, [batch, recording, drafts, cardId, look, model, unread]);
+}
+
+/** True while `on`, and a little longer, so that what it shows can put itself away. */
+function useStays(on: boolean, ms: number): boolean {
+  const [stays, setStays] = useState(on);
+  useEffect(() => {
+    if (on) return setStays(true);
+    const id = window.setTimeout(() => setStays(false), ms);
+    return () => window.clearTimeout(id);
+  }, [on, ms]);
+  return on || stays;
 }

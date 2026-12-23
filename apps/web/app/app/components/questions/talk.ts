@@ -1,0 +1,120 @@
+import { animate } from "motion/react";
+import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
+import { useStill } from "~/lib/media";
+import type { ChatEntry } from "~/session/types";
+import { SIZES } from "~/session/wording";
+import { firstWhole } from "./fit";
+import { asking, LINE, lift, useAsking } from "./store";
+
+/** Between two things said, and the space above and below them all. */
+const GAP = 14;
+const AROUND = 16;
+/** One line of what we understood, and the space around them. */
+const TEXT = { line: 18, around: 12 } as const;
+
+/**
+ * Over a question the conversation shows only what stands there whole, counted from the newest. This
+ * says how many of the older ones are folded into one line, and how many lines that one may have when it
+ * says what we understood (`told`). It also tells the question how much room the newest words need. In
+ * the box, `[data-said]` are the things said, in order, and `[data-note]` a note that is always there.
+ */
+export function useFolded(
+  box: RefObject<HTMLElement | null>,
+  on: boolean,
+  entries: readonly ChatEntry[],
+  told: boolean,
+): { folded: number; lines: number } {
+  const [folded, setFolded] = useState(0);
+  const [lines, setLines] = useState(2);
+  const heard = useAsking((s) => s.heard);
+  const reply = replyFrom(entries, heard);
+  const said = entries.length;
+
+  const measure = useCallback(() => {
+    const el = box.current;
+    if (!el) return;
+    if (!on) return setFolded(0);
+    const line = told ? 2 * TEXT.line + TEXT.around : LINE;
+    const heights = [...el.querySelectorAll<HTMLElement>("[data-said]")].map((x) => x.offsetHeight);
+    const note = el.querySelector<HTMLElement>("[data-note]")?.offsetHeight ?? 0;
+    const always = AROUND + (note > 0 ? note + GAP : 0);
+    const from = (i: number) => heights.slice(i).reduce((sum, h) => sum + h + GAP, always);
+
+    const first = firstWhole(heights, el.clientHeight - always, { gap: GAP, line });
+    setFolded(first);
+    const spare = el.clientHeight - from(first) - TEXT.around;
+    setLines(Math.max(2, Math.min(4, Math.floor(spare / TEXT.line))));
+
+    const least = line + always;
+    const nice = said > 0 ? line + from(said - 1) : 0;
+    const must = reply < 0 ? 0 : line + from(reply);
+    const { needs } = useAsking.getState();
+    if (needs.least !== least || needs.nice !== nice || needs.must !== must)
+      asking.set({ needs: { least, nice, must } });
+  }, [box, on, told, reply, said]);
+  useLayoutEffect(measure);
+  useEffect(() => {
+    const el = box.current;
+    if (!el || !on || said === 0) return;
+    // the question below took or gave room: fold in the same frame
+    const room = new ResizeObserver(() => flushSync(measure));
+    room.observe(el);
+    // a reply that is still being written grows by itself
+    let frame = 0;
+    const words = new ResizeObserver(() => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => flushSync(measure));
+    });
+    for (const x of el.querySelectorAll("[data-said], [data-note]")) words.observe(x);
+    return () => {
+      room.disconnect();
+      words.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [box, on, measure, said]);
+
+  return { folded: on ? folded : 0, lines };
+}
+
+/** Where the newest exchange starts, while the person has not gone on from it; else -1. */
+function replyFrom(entries: readonly ChatEntry[], heard: string | null): number {
+  const last = entries.at(-1);
+  if (last?.kind !== "text" || last.id === heard) return -1;
+  const asked = entries.findLastIndex((e) => e.kind === "text" && e.from === "you");
+  return asked >= 0 ? asked : entries.length - 1;
+}
+
+/** When the question goes away the words above it come down to their new place, they do not jump. */
+export function useSettle(box: RefObject<HTMLElement | null>, docked: boolean): void {
+  const still = useStill();
+  const before = useRef<{ docked: boolean; bottom: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = box.current?.parentElement;
+    if (!el) return;
+    const bottom = el.getBoundingClientRect().bottom;
+    const was = before.current;
+    before.current = { docked, bottom };
+    if (!was?.docked || docked || still) return;
+    lift.jump(was.bottom - bottom);
+    animate(lift, 0, { type: "spring", visualDuration: 0.34, bounce: 0.06 });
+  });
+}
+
+/** "Your idea, small app, 5 answers": what is in the line for older things. */
+export function inWords(entries: readonly ChatEntry[], answersIn: (batchId: string) => number): string {
+  const parts: string[] = [];
+  let answers = 0;
+  let messages = 0;
+  for (const e of entries) {
+    if (e.kind === "idea") parts.push("your idea");
+    else if (e.kind === "size") parts.push(`${SIZES[e.size].label.toLowerCase()} app`);
+    else if (e.kind === "understood") parts.push("what I understood");
+    else if (e.kind === "answers") answers += answersIn(e.batchId);
+    else if (e.kind === "text") messages += 1;
+  }
+  if (answers > 0) parts.push(answers === 1 ? "1 answer" : `${answers} answers`);
+  if (messages > 0) parts.push(messages === 1 ? "1 message" : `${messages} messages`);
+  const text = parts.join(", ");
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
