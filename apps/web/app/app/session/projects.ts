@@ -3,6 +3,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { cardOf, closest, HOME_CARD, loadRecording } from "~/demo/recordings";
 import { keptStorage, putAside } from "~/lib/keep";
+import { agentsHere } from "./live/here";
 import { readSaved, START } from "./saved";
 import type { ProjectSummary } from "./status";
 import { titleFromIdea } from "./title";
@@ -46,7 +47,7 @@ export interface SavedProject {
    * homepage and a notification can say it without playing (standing.ts). Our agents never tell this.
    */
   ahead?: { at: number; summary: ProjectSummary };
-  /** Ids at our agents, by agent ("compass": "ses_..."). */
+  /** Ids at our agents, by agent ("compass": "ses_..."), and what they do not know yet (session/live/). */
   live?: Record<string, string>;
 }
 
@@ -133,6 +134,12 @@ export async function projectsLoaded(): Promise<void> {
   if (!useProjects.persist.hasHydrated()) await useProjects.persist.rehydrate();
 }
 
+/** A project as it is saved now, also when another tab has just changed it. */
+export function savedNow(id: string): SavedProject | undefined {
+  upToDate();
+  return useProjects.getState().projects[id];
+}
+
 /** True once the saved projects are loaded; pages built ahead of time start without them. */
 export function useProjectsReady(): boolean {
   return useSyncExternalStore(
@@ -170,16 +177,17 @@ const cardFor = (idea: string) => closest(idea) ?? HOME_CARD;
 export const warmProject = (idea: string) => void loadRecording(cardFor(idea.trim()).slug).catch(() => {});
 
 /**
- * Starts a project from an idea and returns its id. Without our agents the closest recorded example
- * plays (the homepage's own when none fits), and the page says so. An idea that is word for word an
- * example's is that example.
+ * Starts a project from an idea and returns its id. An idea of one's own goes to our agents where there are any
+ * (open.ts makes sure of it); without them the closest recorded example plays (the homepage's own when none
+ * fits), and the page says so. An idea that is word for word an example's is that example.
  */
 export function startProject(idea: string, slug?: string): string {
   const text = idea.trim();
   const card = cardOf(slug) ?? cardFor(text);
   const own = card.idea.trim().toLowerCase() !== text.toLowerCase();
   const title = own ? titleFromIdea(text) : card.title;
-  const project = blankProject({ idea: text, title, recording: card.slug, own });
+  const source = own && !slug && agentsHere() ? "live" : "example";
+  const project = { ...blankProject({ idea: text, title, recording: card.slug, own }), source } as const;
   useProjects.getState().add(project);
   return project.id;
 }
