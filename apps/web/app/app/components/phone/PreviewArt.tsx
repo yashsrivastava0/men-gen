@@ -697,6 +697,93 @@ const ART: Record<ArtKey, (p: Paint) => ReactNode> = {
       <rect x="39.4" y="24" width="3" height="2.2" rx="1" fill="#fff6c2" />
     </>
   ),
+  truck: (p) => (
+    <>
+      {p.shadow(24, 41.8, 19, 2.2)}
+      <defs>
+        {p.lin("box", "#ffffff", "#dbe3ec")}
+        {p.lin("cab", "#6a9bee", "#2b5dbd")}
+      </defs>
+      <rect x="3.6" y="11.4" width="25.2" height="22.8" rx="2.4" fill={p.url("box")} />
+      <path d="M3.6 24.4h25.2v3.4H3.6Z" fill="#3f78d8" />
+      <path d="M10 13.4v9M16.2 13.4v9M22.4 13.4v9" stroke="#c3ced9" strokeWidth=".8" strokeLinecap="round" />
+      <path d="M29.8 17h6.2a4 4 0 0 1 3.5 2.1l3.7 6.8a5 5 0 0 1 .6 2.4v5.9h-14Z" fill={p.url("cab")} />
+      <path d="M32.4 19.8h3.3a1.8 1.8 0 0 1 1.6 1l2.6 4.8h-7.5Z" fill="#d8eaf9" />
+      <rect x="42" y="29" width="1.8" height="2.8" rx=".8" fill="#fff3b8" />
+      <rect x="3.6" y="33.6" width="40.4" height="2.8" rx="1.2" fill="#39434f" />
+      {[11.4, 20.4, 36.4].map((x) => (
+        <g key={x}>
+          <circle cx={x} cy="36.8" r="4.2" fill="#232d38" />
+          <circle cx={x} cy="36.8" r="1.7" fill="#b9c3cf" />
+        </g>
+      ))}
+    </>
+  ),
+  crops: (p) => (
+    <>
+      {p.shadow(24, 41.6, 19, 2.6)}
+      <defs>
+        {p.rad("tomato", "#ff9170", "#cb371c")}
+        {p.rad("onion", "#e2a1c2", "#8c3565")}
+        {p.lin("green", "#8fd16a", "#3a8238", "diag")}
+        {p.lin("wood", "#e8b878", "#bd8142")}
+      </defs>
+      <path d="M12 27c-5.6-4-6.4-10.4-3.4-15.4 5.2 2.4 7.6 8.4 6.4 15.4Z" fill={p.url("green")} />
+      <path d="M15 27c-2.4-6.4-.6-12.8 4.4-16.6 3.4 5.4 2.6 11.8-1.4 16.6Z" fill={p.url("green")} />
+      <path d="M12 26c-1-4.4-2-8.4-2.8-12M16.4 26c.8-4.8 1.8-9 2.8-13" stroke="#2f6b2c" strokeWidth=".6" />
+      <circle cx="38" cy="22.4" r="6" fill={p.url("tomato")} />
+      <path d="M35.4 16.8l2.6 1.4 2.6-1.6-1.6 2.8h-2Z" fill="#3a8238" />
+      <path
+        d="M27 11c-.4 2.6-1.4 3.8-3.4 5.2a7 7 0 1 0 7.6 0c-2.2-1.4-3-2.6-3.2-5.2Z"
+        fill={p.url("onion")}
+      />
+      <path
+        d="M25 16.4a11 11 0 0 0-1.6 11M29.8 16.4a11 11 0 0 1 1.6 11"
+        stroke="#7a2b57"
+        strokeWidth=".6"
+        fill="none"
+        opacity=".6"
+      />
+      <rect x="5" y="26" width="38" height="6.4" rx="1.4" fill={p.url("wood")} />
+      <rect x="5" y="34" width="38" height="6.4" rx="1.4" fill={p.url("wood")} />
+      <path d="M8 25.4h4.4v15.6H8ZM35.6 25.4H40v15.6h-4.4Z" fill="#a86f35" />
+      {gloss("M13.6 27.2h20v1.2h-20Z", 0.35)}
+    </>
+  ),
+  grapes: (p) => (
+    <>
+      {p.disc("#f7f8ea", "#e2ead0")}
+      <defs>
+        {p.rad("grape", "#e6f4a8", "#86b035")}
+        {p.lin("leaf", "#7cc262", "#357a35", "diag")}
+      </defs>
+      <path
+        d="M25 17c.2-3.4 1-5.6 3-7.6"
+        stroke="#7b5a32"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        fill="none"
+      />
+      <path d="M24.6 13.6c-4.2 2.4-8.8 1.2-11.4-2.6 4-2.8 9-1.8 11.4 2.6Z" fill={p.url("leaf")} />
+      {[
+        [15.4, 19.6],
+        [21.8, 19],
+        [28.2, 19],
+        [34.2, 19.8],
+        [18.6, 25],
+        [25, 24.8],
+        [31.2, 25.2],
+        [21.8, 30.8],
+        [28, 31],
+        [24.8, 36.6],
+      ].map(([x, y]) => (
+        <g key={`${x}-${y}`}>
+          <circle cx={x} cy={y} r="3.9" fill={p.url("grape")} />
+          <circle cx={(x ?? 0) - 1.3} cy={(y ?? 0) - 1.4} r=".9" fill="#fff" opacity=".7" />
+        </g>
+      ))}
+    </>
+  ),
   chat: (p) => (
     <>
       {p.disc("#eef3fc", "#d6e0f5")}

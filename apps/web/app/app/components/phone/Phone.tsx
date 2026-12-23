@@ -9,6 +9,7 @@ import {
   Heart,
   Home,
   Info,
+  List,
   Lock,
   Map as MapIcon,
   MessageCircle,
@@ -21,6 +22,7 @@ import {
   ShoppingCart,
   Star,
   TriangleAlert,
+  Truck,
   User,
   Users,
   UtensilsCrossed,
@@ -55,6 +57,8 @@ const ICONS: Record<IconKey, typeof Home> = {
   cart: ShoppingCart,
   clock: Clock,
   plus: Plus,
+  list: List,
+  truck: Truck,
 };
 
 /** What a tap on a part does. */

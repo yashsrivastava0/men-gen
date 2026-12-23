@@ -32,6 +32,9 @@ export type ArtKey =
   | "heart"
   | "ticket"
   | "dumbbell"
+  | "truck"
+  | "crops"
+  | "grapes"
   /** A neutral picture tile; also drawn for any unknown key. */
   | "photo";
 
@@ -57,7 +60,9 @@ export type IconKey =
   | "book"
   | "cart"
   | "clock"
-  | "plus";
+  | "plus"
+  | "list"
+  | "truck";
 
 /** Text left empty ("") is drawn as a soft bar: a sketch never invents words. */
 export type PreviewBlock =
