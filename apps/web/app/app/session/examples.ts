@@ -1,71 +1,73 @@
-import { cardOf, loadRecording } from "~/demo/recordings";
+import { loadRecording } from "~/demo/recordings";
 import { direct, playTo, type Until } from "./director";
-import { blankProject, projectsLoaded, type SavedProject, useProjects } from "./projects";
+import { blankProject, type SavedProject } from "./projects";
 import { emptyState, reduce } from "./reducer";
+import { grown, type Seed } from "./seeds";
 import { type ProjectSummary, summarize } from "./status";
 
 /*
- * What needs the director: projects that begin at some later step, and where one stands by now. It is
- * apart from projects.ts because the homepage only saves an idea and must not load the playing for that.
+ * What needs the director and a recording: projects that begin at some later step, and a project that is
+ * being worked on while its page is closed. The list of projects fetches this only for such a project; the
+ * examples it starts with come ready-made (seeds.ts).
  */
 
-/** A project that is already at some step, as if someone had agreed with everything until now. */
-export async function projectAt(slug: string, until: Until, minutesAgo = 0): Promise<SavedProject> {
+/** An example at some step, as if someone had agreed with everything until now; its times count back from 0. */
+async function seedAt(slug: string, until: Until, minutesAgo: number): Promise<Seed> {
   const recording = await loadRecording(slug);
   const { idea, title } = recording;
-  const end = Date.now() - minutesAgo * 60_000;
-  const { startedAt, commands } = playTo(recording, { idea, title }, until, end);
+  const played = playTo(recording, { idea, title }, until, 0);
+  const startedAt = Math.round(played.startedAt);
+  const commands = played.commands.map((c) => ({ ...c, at: Math.round(c.at) }));
   const log = direct({ recording, project: { idea, title, startedAt }, commands });
-  return {
-    ...blankProject({ idea, title, recording: slug, own: false }),
-    startedAt,
-    commands,
-    updatedAt: end,
-    seen: { seq: log.at(-1)?.seq ?? 0, at: end },
-    summary: summarize(reduce(emptyState(), log)),
-  };
+  const summary = summarize(reduce(emptyState(), log));
+  return { slug, minutesAgo, startedAt, commands, seq: log.at(-1)?.seq ?? 0, summary };
+}
+
+/** A project that is already at some step. */
+export async function projectAt(slug: string, until: Until, minutesAgo = 0): Promise<SavedProject> {
+  const { idea, title } = await loadRecording(slug);
+  return grown(
+    blankProject({ idea, title, recording: slug, own: false }),
+    await seedAt(slug, until, minutesAgo),
+  );
 }
 
 /** What a new list starts with: one example at every kind of moment. */
-const SEEDS: readonly { slug: string; until: Until; minutesAgo: number }[] = [
-  { slug: "yoga-studio", until: "brief", minutesAgo: 24 },
-  { slug: "table-ordering", until: "build", minutesAgo: 95 },
-  { slug: "produce-market", until: "research", minutesAgo: 60 * 5 },
-  { slug: "freight-fleet", until: "plan", minutesAgo: 60 * 26 },
+const SEEDS: readonly [slug: string, until: Until, minutesAgo: number][] = [
+  ["yoga-studio", "brief", 24],
+  ["table-ordering", "build", 95],
+  ["produce-market", "research", 60 * 5],
+  ["freight-fleet", "plan", 60 * 26],
 ];
 
-let adding: Promise<void> | null = null;
+/** The content of demo/recordings/seeds.json; tests/unit/projects-seeds.test.ts writes and checks it. */
+export const exampleSeeds = (): Promise<Seed[]> => Promise.all(SEEDS.map((seed) => seedAt(...seed)));
 
-/**
- * Puts the examples in the list, once and all together. Deleting them does not bring them back. A visit
- * that ends before they are here, or has no connection, leaves them for the next one.
- */
-export async function addExamples(): Promise<void> {
-  await projectsLoaded();
-  if (useProjects.getState().seeded) return;
-  const seeds = SEEDS.filter(({ slug }) => cardOf(slug));
-  adding ??= Promise.all(seeds.map((x) => projectAt(x.slug, x.until, x.minutesAgo)))
-    .then((list) => {
-      const examples = Object.fromEntries(list.map((p) => [p.id, { ...p, seeded: true }]));
-      useProjects.setState((s) => ({ seeded: true, projects: { ...s.projects, ...examples } }));
+/** Follows a project that is being worked on: calls back with where it stands, until it waits again. */
+export function follow(project: SavedProject, tell: (summary: ProjectSummary) => void): () => void {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let over = false;
+  void loadRecording(project.recording)
+    .then((recording) => {
+      const log = direct({ recording, project, commands: project.commands });
+      let state = emptyState();
+      let given = 0;
+      const step = () => {
+        if (over) return;
+        const due = log.slice(given).filter((e) => e.at <= Date.now());
+        given += due.length;
+        if (due.length > 0) {
+          state = reduce(state, due);
+          tell(summarize(state));
+        }
+        if (given < log.length) timer = setTimeout(step, 1000);
+      };
+      step();
     })
-    .catch(() => {})
-    .finally(() => {
-      adding = null;
-    });
-  await adding;
-}
-
-/** Where a project stands now, also when it went on by itself since it was last open. */
-export async function summaryNow(project: SavedProject): Promise<ProjectSummary> {
-  if (project.source !== "example" || project.summary.turn !== "mobigen") return project.summary;
-  const recording = await loadRecording(project.recording);
-  const now = Date.now();
-  const log = direct({ recording, project, commands: project.commands });
-  return summarize(
-    reduce(
-      emptyState(),
-      log.filter((e) => e.at <= now),
-    ),
-  );
+    // without a connection the list keeps saying what it knew
+    .catch(() => {});
+  return () => {
+    over = true;
+    clearTimeout(timer);
+  };
 }

@@ -1,0 +1,629 @@
+[
+  {
+    "slug": "yoga-studio",
+    "minutesAgo": 24,
+    "startedAt": -26250,
+    "commands": [
+      {
+        "at": -22750,
+        "command": {
+          "type": "choose_size",
+          "size": "small"
+        }
+      },
+      {
+        "at": -16300,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b1",
+          "answers": {
+            "pay": {
+              "kind": "picks",
+              "ids": ["buy-a-pack-of-classes"],
+              "text": "Also a monthly unlimited pass for regulars"
+            },
+            "place": {
+              "kind": "text",
+              "text": "A single studio in Indiranagar, Bengaluru. Members speak English and Kannada, so the app should be in both languages."
+            },
+            "cancel": {
+              "kind": "text",
+              "text": "A member can cancel up to 4 hours before and the credit goes back. Later, or a no-show, loses it. If the class was full, the first person waiting gets the spot."
+            }
+          }
+        }
+      },
+      {
+        "at": -11100,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b2",
+          "answers": {
+            "launch": {
+              "kind": "text",
+              "text": "Only Indiranagar for now; a second studio may come later. Members pay the studio in the app by UPI or card, and the app itself is free."
+            },
+            "team": {
+              "kind": "picks",
+              "ids": ["members", "studio-owner", "studio-staff"],
+              "text": "Our 6 instructors, who only need to see who has booked for their class"
+            }
+          }
+        }
+      },
+      {
+        "at": -5900,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b3",
+          "answers": {
+            "used": {
+              "kind": "picks",
+              "ids": ["members-at-home", "members-on-the-go", "members-at-the-studio", "staff-at-the-studio"]
+            },
+            "first": {
+              "kind": "picks",
+              "ids": ["class-booking", "weekly-class-timetable", "class-packs", "class-management"],
+              "text": "Reminders and the attendance list can come in the second version"
+            }
+          }
+        }
+      }
+    ],
+    "seq": 27,
+    "summary": {
+      "step": "brief",
+      "turn": "you",
+      "line": "Your Brief is waiting for you",
+      "size": "small",
+      "screens": 13
+    }
+  },
+  {
+    "slug": "table-ordering",
+    "minutesAgo": 95,
+    "startedAt": -150650,
+    "commands": [
+      {
+        "at": -147150,
+        "command": {
+          "type": "choose_size",
+          "size": "small"
+        }
+      },
+      {
+        "at": -140700,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b1",
+          "answers": {
+            "who": {
+              "kind": "picks",
+              "ids": ["guests"]
+            },
+            "entry": {
+              "kind": "picks",
+              "ids": ["qr"]
+            }
+          }
+        }
+      },
+      {
+        "at": -135500,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b2",
+          "answers": {
+            "actions": {
+              "kind": "picks",
+              "ids": ["menu", "order", "split"]
+            },
+            "kitchen": {
+              "kind": "picks",
+              "ids": ["screen"]
+            },
+            "pay": {
+              "kind": "picks",
+              "ids": ["card", "wallet"]
+            }
+          }
+        }
+      },
+      {
+        "at": -130300,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b3",
+          "answers": {
+            "priority": {
+              "kind": "picks",
+              "ids": ["speed"]
+            }
+          }
+        }
+      },
+      {
+        "at": -120900,
+        "command": {
+          "type": "approve",
+          "gate": "brief",
+          "version": 1,
+          "hash": "f4f313e1384bde8f6550685e2677de38ffded7e6a0764bc0443e2bb37e1dd565",
+          "acceptBlockers": true
+        }
+      },
+      {
+        "at": -94000,
+        "command": {
+          "type": "decide_change",
+          "id": "c1",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -93600,
+        "command": {
+          "type": "decide_change",
+          "id": "c2",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -93200,
+        "command": {
+          "type": "decide_change",
+          "id": "c3",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -92800,
+        "command": {
+          "type": "decide_change",
+          "id": "c4",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -92400,
+        "command": {
+          "type": "decide_change",
+          "id": "c5",
+          "decision": "leave"
+        }
+      },
+      {
+        "at": -88900,
+        "command": {
+          "type": "write_plan"
+        }
+      },
+      {
+        "at": -66700,
+        "command": {
+          "type": "approve",
+          "gate": "plan",
+          "version": 1,
+          "hash": "b02f17bc9958085b843bde53066e62559fddbb0ad31e9bc1fa87a3eafb3d1ea8",
+          "acceptBlockers": true
+        }
+      }
+    ],
+    "seq": 3257,
+    "summary": {
+      "step": "build",
+      "turn": "you",
+      "line": "Your app's look is waiting for you",
+      "size": "small",
+      "screens": 13,
+      "phones": 1,
+      "webs": 0
+    }
+  },
+  {
+    "slug": "produce-market",
+    "minutesAgo": 300,
+    "startedAt": -61450,
+    "commands": [
+      {
+        "at": -57950,
+        "command": {
+          "type": "choose_size",
+          "size": "medium"
+        }
+      },
+      {
+        "at": -51500,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b1",
+          "answers": {
+            "people": {
+              "kind": "picks",
+              "ids": [
+                "farmers-listing-produce",
+                "restaurants-ordering-produce",
+                "shops-ordering-produce",
+                "transport-partners"
+              ],
+              "text": "Farmer groups (FPOs) who list for many small farmers; farmers are in Nashik district, buyers in Nashik city and Pune"
+            },
+            "screens": {
+              "kind": "picks",
+              "ids": [
+                "farmers-list-produce",
+                "shops-and-restaurants-order",
+                "manager-oversees-orders",
+                "transport-partner-handles-delivery"
+              ],
+              "text": "Farmer groups (FPOs) who list produce on behalf of small farmers"
+            }
+          }
+        }
+      },
+      {
+        "at": -46300,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b2",
+          "answers": {
+            "earn": {
+              "kind": "picks",
+              "ids": [],
+              "text": "About 4% commission paid by the farmer on each sale, plus a delivery fee paid by the buyer"
+            },
+            "place": {
+              "kind": "text",
+              "text": "Farmers in Nashik district (Sinnar, Dindori, Niphad), buyers in Nashik city and Pune. They speak Marathi, Hindi and English, so the app should support all three."
+            },
+            "apps": {
+              "kind": "picks",
+              "ids": ["farmer-or-fpo-app", "buyer-app", "transport-partner-app", "manager-side"]
+            },
+            "checks": {
+              "kind": "picks",
+              "ids": [],
+              "text": "Our marketplace manager checks every FPO and farmer before they can list, and spot-checks listings"
+            }
+          }
+        }
+      },
+      {
+        "at": -41100,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b3",
+          "answers": {
+            "free": {
+              "kind": "text",
+              "text": "The app is free for farmers and buyers to join and to browse. The only charges are the 4% commission on a sale and the delivery fee on an order. Listing produce is free."
+            },
+            "kind": {
+              "kind": "picks",
+              "ids": ["yes-bulk-produce-orders"]
+            },
+            "sign-in": {
+              "kind": "picks",
+              "ids": [
+                "phone-and-one-time-code",
+                "email-and-password",
+                "individual-accounts",
+                "shared-business-accounts"
+              ],
+              "text": "Phone code for farmers and drivers, email and password for the manager; a restaurant or shop can add its own staff under one business account"
+            }
+          }
+        }
+      },
+      {
+        "at": -35900,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b4",
+          "answers": {
+            "orders": {
+              "kind": "text",
+              "text": "At a restaurant or shop the purchase manager or owner places orders and pays; for farmers, either the farmer or the FPO coordinator manages the produce listings and sees the orders."
+            },
+            "first": {
+              "kind": "picks",
+              "ids": [
+                "list-produce-and-set-quantity-and-price",
+                "browse-weekly-availability",
+                "place-bulk-orders-for-a-delivery-day",
+                "pay-for-orders-online",
+                "arrange-local-delivery"
+              ],
+              "text": "Live delivery tracking for buyers can wait for a later version; a simple delivery status is enough on day one"
+            }
+          }
+        }
+      },
+      {
+        "at": -26500,
+        "command": {
+          "type": "approve",
+          "gate": "brief",
+          "version": 1,
+          "hash": "01af68814aeed89bda7bcfe0c5e947b30b7db6adb250940b7c882729f9cec10c",
+          "acceptBlockers": true
+        }
+      }
+    ],
+    "seq": 178,
+    "summary": {
+      "step": "research",
+      "turn": "you",
+      "line": "Research is in: 6 choices for you",
+      "size": "medium",
+      "screens": 28
+    }
+  },
+  {
+    "slug": "freight-fleet",
+    "minutesAgo": 1560,
+    "startedAt": -95650,
+    "commands": [
+      {
+        "at": -92150,
+        "command": {
+          "type": "choose_size",
+          "size": "large"
+        }
+      },
+      {
+        "at": -85700,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b1",
+          "answers": {
+            "job": {
+              "kind": "text",
+              "text": "Customers book and track loads, dispatchers assign our own and hired trucks, drivers record every trip with proof of delivery, and the office keeps trucks and drivers legal, maintained and billed."
+            },
+            "start": {
+              "kind": "text",
+              "text": "We start in Pune and Mumbai, then roll out to Delhi, Chennai, Kolkata and Ahmedabad. Our teams and drivers use English, Hindi and Marathi."
+            },
+            "screens": {
+              "kind": "picks",
+              "ids": ["drivers-on-their-phone", "dispatchers", "managers", "finance-and-compliance"],
+              "text": "Customers need a portal to book and track loads, and fleet maintenance needs its own screens"
+            },
+            "kind": {
+              "kind": "picks",
+              "ids": [],
+              "text": "We assign our own 400 trucks and hired trucks from independent owners in peak season"
+            },
+            "done": {
+              "kind": "picks",
+              "ids": [],
+              "text": "The driver uploads the proof of delivery photo and the dispatcher confirms it before the trip is closed"
+            }
+          }
+        }
+      },
+      {
+        "at": -80500,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b2",
+          "answers": {
+            "pay": {
+              "kind": "text",
+              "text": "The customer pays per load, by distance, weight and truck type, plus waiting time and extra stops. Large customers get a monthly contract. We pay hired trucks per trip and settle our own drivers."
+            },
+            "services": {
+              "kind": "picks",
+              "ids": [
+                "gps-in-the-trucks",
+                "fastag",
+                "e-way-bill-portal",
+                "gst-e-invoice-portal",
+                "online-payment",
+                "sms-and-whatsapp",
+                "tally"
+              ]
+            },
+            "sign-in": {
+              "kind": "picks",
+              "ids": ["phone-number-and-a-code", "email-and-password"],
+              "text": "Customers and drivers use phone codes; staff sign in through the company single sign-on with email"
+            },
+            "accounts": {
+              "kind": "picks",
+              "ids": [],
+              "text": "A customer admin can add and remove the users of their own company"
+            },
+            "first": {
+              "kind": "picks",
+              "ids": [
+                "booking-and-tracking-for-customers",
+                "dispatch-and-driver-trips",
+                "invoices-and-payments"
+              ],
+              "text": "Fleet maintenance and compliance, and branch approvals can follow in the second version"
+            },
+            "problem": {
+              "kind": "text",
+              "text": "Bookings come by phone and WhatsApp, so customers keep calling to ask where their load is, dispatchers lose time matching trucks, and drivers' papers and expenses arrive late."
+            },
+            "success": {
+              "kind": "picks",
+              "ids": [
+                "trucks-are-assigned-faster",
+                "more-loads-arrive-on-time",
+                "less-office-work",
+                "trucks-stand-still-less"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "at": -75300,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b3",
+          "answers": {
+            "goal": {
+              "kind": "text",
+              "text": "On-time delivery: from about 82% to 92% in six months. And the time a dispatcher spends assigning a load: from 25 minutes to under 10."
+            },
+            "sensitive": {
+              "kind": "picks",
+              "ids": [
+                "ids-and-driving-licences",
+                "money-details",
+                "vehicle-papers",
+                "customer-details",
+                "trips-and-locations"
+              ]
+            },
+            "today": {
+              "kind": "text",
+              "text": "Spreadsheets for bookings and trips, Tally for accounts, and a basic GPS tracking portal from our telematics vendor. Driver documents are kept in folders and WhatsApp."
+            }
+          }
+        }
+      },
+      {
+        "at": -70100,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b4",
+          "answers": {
+            "words": {
+              "kind": "text",
+              "text": "Use \"booking\" for a customer order, \"trip\" for one run of a truck, \"POD\" for the signed delivery photo, and \"LR\", \"e-way bill\" and \"challan\" for the papers. Avoid the word \"parcel\"; we move full loads."
+            },
+            "brand": {
+              "kind": "text",
+              "text": "Our colours are deep blue and orange; the logo is a truck-and-bridge mark. There is no full brand guide yet."
+            },
+            "access": {
+              "kind": "text",
+              "text": "Drivers: only their own trips and papers. Dispatchers and branch managers: their branch. Driver IDs: only compliance and the group admin. Finance: invoices, no driver papers. Customers: only their own bookings."
+            }
+          }
+        }
+      },
+      {
+        "at": -64900,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b5",
+          "answers": {
+            "people": {
+              "kind": "picks",
+              "ids": ["some-are-new-to-apps", "some-know-apps-well", "several-languages"],
+              "text": "Many drivers use mid-range Android phones with weak network on the road"
+            },
+            "most": {
+              "kind": "picks",
+              "ids": [
+                "customers-book-and-track-loads",
+                "loads-get-a-truck-faster",
+                "drivers-send-updates-and-proof",
+                "invoices-and-payments",
+                "customers-see-only-their-bookings",
+                "drivers-see-only-their-trips",
+                "data-stays-in-india"
+              ],
+              "text": "Fleet maintenance, compliance and branch dashboards can follow in the second version"
+            }
+          }
+        }
+      },
+      {
+        "at": -55500,
+        "command": {
+          "type": "approve",
+          "gate": "brief",
+          "version": 1,
+          "hash": "63b9cc3e6374648e6e7f2b169653fad16f5289ea7107211da45e9e234c9b3ff4",
+          "acceptBlockers": true
+        }
+      },
+      {
+        "at": -28600,
+        "command": {
+          "type": "decide_change",
+          "id": "answer-time",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -28200,
+        "command": {
+          "type": "decide_change",
+          "id": "paper-reminders",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -27800,
+        "command": {
+          "type": "decide_change",
+          "id": "hold-trip",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -27400,
+        "command": {
+          "type": "decide_change",
+          "id": "proof-first",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -27000,
+        "command": {
+          "type": "decide_change",
+          "id": "bill-runs-out",
+          "decision": "add"
+        }
+      },
+      {
+        "at": -26600,
+        "command": {
+          "type": "decide_change",
+          "id": "vahan",
+          "decision": "leave"
+        }
+      },
+      {
+        "at": -26200,
+        "command": {
+          "type": "decide_change",
+          "id": "toll-statement",
+          "decision": "leave"
+        }
+      },
+      {
+        "at": -22700,
+        "command": {
+          "type": "write_plan"
+        }
+      },
+      {
+        "at": -16200,
+        "command": {
+          "type": "choose_releases",
+          "later": ["services", "workshop", "compliance", "dashboards"]
+        }
+      }
+    ],
+    "seq": 247,
+    "summary": {
+      "step": "plan",
+      "turn": "you",
+      "line": "Your plan is waiting for you",
+      "size": "large",
+      "screens": 107,
+      "phones": 2,
+      "webs": 4
+    }
+  }
+]

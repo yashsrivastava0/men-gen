@@ -6,8 +6,8 @@ import { sortByUpdated } from "~/components/projects/format";
 import { EmptyProjects, NewAppCard } from "~/components/projects/NewAppCard";
 import { NewAppDialog } from "~/components/projects/NewAppDialog";
 import { ProjectCard } from "~/components/projects/ProjectCard";
-import { addExamples, summaryNow } from "~/session/examples";
 import { useProjects } from "~/session/projects";
+import { addExamples } from "~/session/seeds";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/projects";
 
@@ -48,13 +48,18 @@ export default function Projects() {
   // the examples of a new list, and where projects that went on by themselves stand now
   useEffect(() => {
     if (!ready || !signedIn) return;
+    const stops: (() => void)[] = [];
     void addExamples().then(async () => {
       setLooked(true);
-      for (const p of Object.values(useProjects.getState().projects)) {
-        if (p.summary.turn !== "mobigen") continue;
-        useProjects.getState().update(p.id, { summary: await summaryNow(p) });
-      }
+      const { projects, update } = useProjects.getState();
+      const working = Object.values(projects).filter((p) => p.summary.turn === "mobigen");
+      if (working.length === 0) return;
+      const { follow } = await import("~/session/examples");
+      stops.push(...working.map((p) => follow(p, (summary) => update(p.id, { summary }))));
     });
+    return () => {
+      for (const stop of stops) stop();
+    };
   }, [ready, signedIn]);
 
   const projects = useMemo(() => sortByUpdated(Object.values(projectsById)), [projectsById]);

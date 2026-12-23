@@ -20,9 +20,11 @@ beforeEach(() => {
 const load = async () => {
   const projects = await import("~/session/projects");
   const examples = await import("~/session/examples");
+  const seeds = await import("~/session/seeds");
+  const standing = await import("~/session/standing");
   const { openProject, openExample } = await import("~/session/open");
   const { CARDS, HOME_CARD } = await import("~/demo/recordings");
-  return { ...projects, ...examples, openProject, openExample, CARDS, HOME_CARD };
+  return { ...projects, ...examples, ...seeds, ...standing, openProject, openExample, CARDS, HOME_CARD };
 };
 
 describe("starting a project", () => {
@@ -102,18 +104,76 @@ describe("the examples of a new list", () => {
   });
 
   it("are left for the next visit when they cannot be loaded", async () => {
-    vi.doMock("~/demo/recordings", async (real) => ({
-      ...(await real<typeof import("~/demo/recordings")>()),
-      loadRecording: () => Promise.reject(new Error("offline")),
-    }));
+    vi.doMock("~/demo/recordings/seeds.json", () => {
+      throw new Error("offline");
+    });
     const m = await load();
     await m.addExamples();
     expect(m.useProjects.getState()).toMatchObject({ seeded: false, projects: {} });
-    vi.doUnmock("~/demo/recordings");
+    vi.doUnmock("~/demo/recordings/seeds.json");
     vi.resetModules();
     const later = await load();
     await later.addExamples();
     expect(Object.keys(later.useProjects.getState().projects)).toHaveLength(4);
+  });
+});
+
+describe("putting the examples away", () => {
+  it("takes only the ones nobody has touched, and brings them back", async () => {
+    const m = await load();
+    await m.addExamples();
+    const list = () => Object.values(m.useProjects.getState().projects);
+    const taken = list().find((p) => p.recording === "yoga-studio");
+    if (!taken) throw new Error("no yoga studio");
+    m.useProjects.getState().command(taken.id, { type: "say", text: "Hello" }, Date.now());
+    expect(m.putExamplesAway()).toHaveLength(3);
+    expect(list().map((p) => p.id)).toEqual([taken.id]);
+    // the next visit does not bring them by itself
+    await m.addExamples();
+    expect(list()).toHaveLength(1);
+    await m.bringExamplesBack();
+    expect(list()).toHaveLength(5);
+    await m.bringExamplesBack();
+    expect(list()).toHaveLength(5);
+  });
+});
+
+describe("where a project stands while nobody looks", () => {
+  it("is known as soon as our side begins to work, and holds when its time has come", async () => {
+    const m = await load();
+    await m.projectsLoaded();
+    const project = await m.projectAt("yoga-studio", "brief", 10);
+    m.useProjects.getState().add(project);
+    const now = () => m.useProjects.getState().projects[project.id] ?? project;
+    const session = await m.openProject(project.id);
+    const brief = session?.state.brief;
+    if (!session || !brief) throw new Error("no Brief");
+    await session.send({ type: "approve", gate: "brief", version: brief.version, hash: brief.hash });
+    await vi.waitFor(() => expect(now().summary.turn).toBe("mobigen"), 4000);
+    session.shut();
+    const { ahead } = now();
+    expect(ahead?.at).toBeGreaterThan(Date.now());
+    expect(m.standing(now(), Date.now()).turn).toBe("mobigen");
+    expect(m.nextWaiting({ x: now() }, Date.now())).toBeNull();
+    const later = (ahead?.at ?? 0) + 1;
+    expect(m.standing(now(), later)).toMatchObject({ step: "research", turn: "you" });
+    expect(m.standing(now(), later).line).toMatch(/^Research is in/);
+    expect(m.nextWaiting({ x: now() }, later)?.id).toBe(project.id);
+    expect(m.lastMove(now(), later)).toBe(ahead?.at);
+  });
+
+  it("a name from the list stays, until the project gets a newer one", async () => {
+    const m = await load();
+    await m.projectsLoaded();
+    const id = m.startProject("An app for our dental clinic");
+    m.useProjects.getState().update(id, { name: "Teeth" });
+    const now = () => m.useProjects.getState().projects[id];
+    const session = await m.openProject(id);
+    await session?.send({ type: "choose_size", size: "small" });
+    await vi.waitFor(() => expect(now()?.summary.size).toBe("small"));
+    session?.shut();
+    expect(m.nameOf(now() ?? { title: "" })).toBe("Teeth");
+    expect(m.nameOf({ title: "Dental clinic" })).toBe("Dental clinic");
   });
 });
 

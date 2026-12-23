@@ -1,6 +1,7 @@
 import { cardsOf } from "./answers";
+import { pickedLook } from "./model";
 import { openBatch, type Turn, turnOf } from "./reducer";
-import type { ProjectState, SizeId, Step } from "./types";
+import type { Look, ProjectState, SizeId, Step } from "./types";
 import { count, WORK_TEXT } from "./wording";
 
 /** What a list, the homepage and the tab's title say about a project without opening it. */
@@ -12,6 +13,13 @@ export interface ProjectSummary {
   size: SizeId | null;
   /** Screens in the first version, once they are known. */
   screens: number | null;
+  /** How its app is drawn: the look the person picked, and while the questions run, the part that is decided. */
+  look?: Look;
+  screen?: string;
+  reveal?: number;
+  /** What the plan holds: apps for a phone, and pages for a desk. */
+  phones?: number;
+  webs?: number;
 }
 
 /** One line about where a project stands. The page, the list and notifications all say the same. */
@@ -69,15 +77,20 @@ export function waitingOn(s: ProjectState, step: Step): number {
 }
 
 export function summarize(s: ProjectState): ProjectSummary {
-  const screens = s.plan?.doc ?? s.plan?.outline;
+  const plan = s.plan?.doc ?? s.plan?.outline;
+  const webs = plan?.apps.filter((a) => a.kind === "web").length ?? 0;
+  const look = pickedLook(s);
   return {
     step: s.step,
     turn: turnOf(s),
     line: statusLine(s),
     size: s.size,
-    screens: screens
-      ? screens.screens.filter((x) => x.release === "first").length
+    screens: plan
+      ? plan.screens.filter((x) => x.release === "first").length
       : (s.brief?.counts.screens ?? null),
+    ...(look ? { look } : {}),
+    ...(s.step === "questions" && s.sketch ? { screen: s.sketch.screenId, reveal: s.sketch.reveal } : {}),
+    ...(plan ? { phones: plan.apps.length - webs, webs } : {}),
   };
 }
 

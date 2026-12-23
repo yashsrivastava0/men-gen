@@ -19,10 +19,12 @@ export interface SavedProject {
   recording: string;
   /** The person typed this idea; the recording is only the closest example to it. */
   own: boolean;
-  /** One of the examples every new list starts with. */
+  /** One of the examples every new list starts with; no longer once the person has done something in it. */
   seeded?: boolean;
   idea: string;
   title: string;
+  /** What the person calls it in their list; it wins over the title (standing.ts, `nameOf`). */
+  name?: string;
   /** Epoch milliseconds. */
   startedAt: number;
   updatedAt: number;
@@ -37,6 +39,11 @@ export interface SavedProject {
   seen: { seq: number; at: number };
   /** Where it stood when it was last open. */
   summary: ProjectSummary;
+  /**
+   * Where it will stand when it next waits for the person. A recording is known to its end, so the list, the
+   * homepage and a notification can say it without playing (standing.ts). Our agents never tell this.
+   */
+  ahead?: { at: number; summary: ProjectSummary };
   /** Ids at our agents, by agent ("compass": "ses_..."). */
   live?: Record<string, string>;
 }
@@ -81,7 +88,8 @@ export const useProjects = create<ProjectsState>()(
           if (!current) return s;
           time = Math.max(at, (current.commands.at(-1)?.at ?? current.startedAt) + 1);
           const commands = [...current.commands, { at: time, command }];
-          return { projects: { ...s.projects, [id]: { ...current, commands, updatedAt: time } } };
+          const { seeded: _taken, ...rest } = current;
+          return { projects: { ...s.projects, [id]: { ...rest, commands, updatedAt: time } } };
         });
         return time;
       },
