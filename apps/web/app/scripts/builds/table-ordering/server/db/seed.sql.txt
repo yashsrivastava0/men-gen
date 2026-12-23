@@ -1,0 +1,10 @@
+-- The staff, 20 tables and the first menu. The manager changes the rest in the app.
+insert into tables (number, seats) select n, 4 from generate_series(0, 20) n;
+insert into dishes (id, course, name, about, contains, price, choices) values
+  ('pasta', 'Mains', 'Tomato basil pasta', 'Slow-cooked tomatoes, fresh basil',
+    'Wheat, milk', 1400, '{No parmesan,Gluten-free pasta}'),
+  ('salad', 'Starters', 'Summer salad', 'Leaves, peach, feta',
+    'Milk', 1100, '{Dressing on the side}'),
+  ('bowl', 'Mains', 'Harvest bowl', 'Grains, roast squash', 'Sesame', 1300, '{No seeds}'),
+  ('tart', 'Desserts', 'Lemon tart', 'Made in house', 'Wheat, egg, milk', 700, '{}'),
+  ('tea', 'Drinks', 'Peach iced tea', 'Brewed cold, no sugar', 'No allergens', 500, '{}');
