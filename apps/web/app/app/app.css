@@ -1,136 +1,130 @@
 @import "tailwindcss";
+@import "./styles/public.css";
+@import "./styles/signed-in.css";
 
 /*
- * Mobigen website design tokens (version 4).
- * One source of truth for colour, type, radius, glass and motion. Components use these
- * through Tailwind utilities (bg-coral, text-ink, ...) or var(--name); they define no colours.
- * The light changes with the time of day: <html data-phase="dawn|day|golden|night">.
+ * Mobigen website design tokens (version 4, in the look of ChatGPT's V3 "Living Meadow").
+ * One source of truth for colour, type, radius, glass and motion. Components use these through
+ * Tailwind utilities (bg-coral, text-ink, ...) or var(--name); they define no colours. The values
+ * are V3's own (docs/frontend/design-assets/frontend-gpt-generated/03 Living Meadow/Source/work,
+ * style.css and themes.css): white type on the photograph, blue-tinted glass by day, navy at night.
+ * The light: <html data-phase="day|night">. The phone's screens keep their own light palette
+ * ("the restaurant stays light"), in components/phone.
  */
 
 @theme {
   --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
 
-  --color-coral: #ff6a45;
-  --color-coral-strong: #f4532c;
+  --color-coral: #fa4737;
+  --color-coral-strong: #f13a2b;
   --color-coral-soft: #ffe1d8;
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
   --color-ink-faint: var(--ink-faint);
-  --color-paper: #fbfcfe;
+  --color-paper: #fffdf8;
   --color-navy: #0b1a33;
-  --color-meadow: #4f9a35;
-  --color-leaf: #a8d45a;
+  --color-meadow: #104931;
+  --color-leaf: #d9f5db;
   --color-sky: #3f8de0;
-  --color-sun: #ffd23f;
+  --color-sun: #f9cf61;
   --color-ok: #1f9d63;
   --color-warn: #c98a00;
 
-  --radius-glass: 22px;
+  --radius-glass: 24px;
   --radius-pill: 999px;
   --radius-card: 18px;
 
   --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-swap: cubic-bezier(0.21, 0.8, 0.21, 1);
 
-  --text-display: clamp(2.6rem, 1.2rem + 5.2vw, 6.25rem);
-  --text-display--line-height: 1;
-  --text-display--letter-spacing: -0.045em;
-  --text-display--font-weight: 680;
+  /* V3's headline: 108 px at its 1600 × 900 design size, weight 670, letter-spacing -5.85 px. */
+  --text-display: clamp(2.75rem, 0.9rem + 5.6vw, 6.75rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.054em;
+  --text-display--font-weight: 670;
 
   --breakpoint-xs: 26rem;
 }
 
-/* ---- the light of the day ---------------------------------------------------------- */
+/* ---- the light: day and night ------------------------------------------------------------- */
 :root,
 :root[data-phase="day"] {
-  --ink: #0b1a33;
-  --ink-soft: rgb(11 26 51 / 0.7);
-  --ink-faint: rgb(11 26 51 / 0.48);
-  --on-sky: #0b1a33;
-  --on-sky-shadow: 0 1px 1px rgb(255 255 255 / 0.28);
-  --glass-tint: rgb(255 255 255 / 0.36);
-  --glass-tint-2: rgb(255 255 255 / 0.16);
-  --glass-strong: rgb(255 255 255 / 0.72);
-  --glass-rim: rgb(255 255 255 / 0.62);
-  --glass-rim-low: rgb(255 255 255 / 0.14);
-  --glass-shade: rgb(16 40 80 / 0.22);
-  --glass-text: #0b1a33;
-  --field: rgb(255 255 255 / 0.55);
-  --hairline: rgb(11 26 51 / 0.1);
-  --poster-top: #2f78d6;
-  --poster-mid: #7db8ef;
-  --poster-horizon: #d7ecfa;
-  --poster-grass: #5f9f3a;
-  --poster-grass-deep: #2f6a22;
-  color-scheme: light;
-}
-
-:root[data-phase="dawn"] {
-  --ink: #1a1838;
-  --ink-soft: rgb(26 24 56 / 0.72);
-  --ink-faint: rgb(26 24 56 / 0.5);
-  --on-sky: #1a1838;
-  --on-sky-shadow: 0 1px 1px rgb(255 246 238 / 0.3);
-  --glass-tint: rgb(255 248 244 / 0.36);
-  --glass-tint-2: rgb(255 240 232 / 0.16);
-  --glass-strong: rgb(255 250 246 / 0.74);
-  --glass-rim: rgb(255 255 255 / 0.6);
-  --glass-shade: rgb(60 30 70 / 0.2);
-  --glass-text: #1a1838;
-  --field: rgb(255 252 250 / 0.55);
-  --hairline: rgb(26 24 56 / 0.1);
-  --poster-top: #6f8fcf;
-  --poster-mid: #f2b9b0;
-  --poster-horizon: #ffe2c6;
-  --poster-grass: #5d8f3e;
-  --poster-grass-deep: #2c5626;
-  color-scheme: light;
-}
-
-:root[data-phase="golden"] {
-  --ink: #2a1606;
-  --ink-soft: rgb(42 22 6 / 0.72);
-  --ink-faint: rgb(42 22 6 / 0.5);
-  --on-sky: #2a1606;
-  --on-sky-shadow: 0 1px 1px rgb(255 240 214 / 0.3);
-  --glass-tint: rgb(255 246 232 / 0.34);
-  --glass-tint-2: rgb(255 236 214 / 0.14);
-  --glass-strong: rgb(255 249 240 / 0.74);
-  --glass-rim: rgb(255 246 230 / 0.62);
-  --glass-shade: rgb(90 40 0 / 0.22);
-  --glass-text: #2a1606;
-  --field: rgb(255 250 242 / 0.55);
-  --hairline: rgb(42 22 6 / 0.1);
-  --poster-top: #4f74c4;
-  --poster-mid: #f6a96b;
-  --poster-horizon: #ffd99a;
-  --poster-grass: #7c9a32;
-  --poster-grass-deep: #3d5a1c;
-  color-scheme: light;
+  --scenery: #0d4776;
+  --ink: #ffffff;
+  --ink-soft: rgb(236 244 252 / 0.9);
+  --ink-faint: rgb(226 238 250 / 0.68);
+  /* text on a white chip or the selected half of a switch */
+  --ink-inverse: #12232d;
+  --on-sky: #ffffff;
+  /* the headline's soft shadow; small text straight on the photograph gets a tighter, darker one */
+  --on-sky-shadow: 0 2px 20px rgb(0 45 82 / 0.16);
+  --on-sky-small-shadow: 0 1px 5px #011923, 0 2px 11px rgb(0 21 33 / 0.69);
+  --glass-text: #ffffff;
+  /* the menu and small controls */
+  --glass-tint: rgb(5 52 87 / 0.34);
+  /* switches and tags inside the glass */
+  --glass-tint-2: rgb(146 185 202 / 0.15);
+  /* the prompt box at rest */
+  --glass-strong: rgb(7 37 55 / 0.52);
+  /* tall panels of text (the plan, the conversation, sign-in) */
+  --glass-sheet: rgb(7 37 55 / 0.7);
+  --glass-rim: rgb(252 254 255 / 0.67);
+  --glass-rim-low: rgb(255 255 255 / 0.27);
+  --glass-shade: rgb(8 44 73 / 0.15);
+  --glass-shadow:
+    inset 2px 2.5px 3px #fff8, inset -2px -2px 2px #fff4, inset 5px 0 9px #f3fcff28, 0 8px 30px #0c25401d,
+    0 2px 5px #002f4c16;
+  --panel-shadow:
+    0 11px 45px #082c4926, inset 3px 3px 5px #fff9, inset 2px -3px 3px #fff7, inset -2px 0 4px #fff5,
+    inset 0 2px 32px #f1fcff22;
+  --field: rgb(23 53 68 / 0.3);
+  --field-focus: rgb(28 55 76 / 0.39);
+  --field-rim: rgb(255 255 255 / 0.61);
+  --hairline: rgb(255 255 255 / 0.21);
+  --chip-rim: rgb(255 255 255 / 0.5);
+  --switch-bg: rgb(146 185 202 / 0.15);
+  --switch-rim: rgb(255 255 255 / 0.58);
+  --switch-on: linear-gradient(#fff, #eff6f7e6);
+  --switch-on-ink: #12232d;
+  --dialog-bg: #f9fcff;
+  --dialog-ink: #142c38;
+  --dialog-soft: #314d5d;
+  --dialog-rim: #ffffff;
+  --dialog-scrim: rgb(7 42 68 / 0.36);
+  --toast-bg: rgb(13 48 72 / 0.95);
+  --toast-ink: #ffffff;
+  --focus: #f9cf61;
+  color-scheme: dark;
 }
 
 :root[data-phase="night"] {
-  --ink: #f2f5ff;
-  --ink-soft: rgb(232 238 255 / 0.74);
-  --ink-faint: rgb(232 238 255 / 0.5);
-  --on-sky: #f4f6ff;
-  --on-sky-shadow: 0 1px 2px rgb(2 6 22 / 0.5);
-  --glass-tint: rgb(28 38 72 / 0.42);
-  --glass-tint-2: rgb(16 22 48 / 0.26);
-  --glass-strong: rgb(24 32 62 / 0.82);
-  --glass-rim: rgb(190 210 255 / 0.3);
-  --glass-rim-low: rgb(190 210 255 / 0.06);
-  --glass-shade: rgb(0 4 20 / 0.5);
-  --glass-text: #f2f5ff;
-  --field: rgb(18 26 54 / 0.55);
-  --hairline: rgb(220 230 255 / 0.12);
-  --poster-top: #050b22;
-  --poster-mid: #14204a;
-  --poster-horizon: #2d3a6a;
-  --poster-grass: #1d3a2a;
-  --poster-grass-deep: #0b1a14;
-  color-scheme: dark;
+  --scenery: #040e1f;
+  --ink-inverse: #081b30;
+  --on-sky-shadow: 0 2px 18px rgb(1 8 16 / 0.26);
+  --glass-tint: rgb(3 20 42 / 0.67);
+  --glass-tint-2: rgb(21 41 64 / 0.59);
+  --glass-strong: rgb(4 15 33 / 0.63);
+  --glass-sheet: rgb(4 15 33 / 0.81);
+  --glass-rim: rgb(203 222 245 / 0.47);
+  --glass-rim-low: rgb(175 201 240 / 0.2);
+  --glass-shade: rgb(1 8 24 / 0.31);
+  --glass-shadow: inset 1px 1.7px 3px #dcf2ff6b, inset -1px -1px 3px #afc9f033, 0 8px 30px #020b1b30;
+  --panel-shadow:
+    0 14px 50px #01081850, inset 2px 2px 4px #f8fdff70, inset 1px -2px 3px #d0e8ff3b,
+    inset -2px 0 4px #c7def833, inset 0 2px 32px #81ade917;
+  --switch-bg: rgb(21 41 64 / 0.59);
+  --switch-rim: rgb(166 198 237 / 0.51);
+  --switch-on: linear-gradient(#f8fcff, #dfebff);
+  --switch-on-ink: #081b30;
+  --dialog-bg: #0b2036;
+  --dialog-ink: #f4faff;
+  --dialog-soft: rgb(244 250 255 / 0.78);
+  --dialog-rim: rgb(181 206 239 / 0.38);
+  --dialog-scrim: rgb(1 8 20 / 0.5);
+  --toast-bg: #f0f6ff;
+  --toast-ink: #0a1b36;
 }
 
 /* ---- base ------------------------------------------------------------------------------ */
@@ -142,19 +136,18 @@
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
     font-feature-settings: "cv11", "ss01", "ss03";
-    background: var(--poster-horizon);
+    background: var(--scenery);
     color: var(--ink);
-    transition: color 1.2s var(--ease-soft);
   }
   body {
     min-height: 100dvh;
     overflow-x: clip;
   }
   ::selection {
-    background: rgb(255 106 69 / 0.28);
+    background: rgb(249 207 97 / 0.38);
   }
   :focus-visible {
-    outline: 2px solid var(--color-coral);
+    outline: 3px solid var(--focus);
     outline-offset: 3px;
     border-radius: 10px;
   }
@@ -164,81 +157,254 @@
   }
 }
 
-/* ---- liquid glass ------------------------------------------------------------------------
- * Layered: tinted body, backdrop blur + saturation, a bright top rim, a soft inner shade at
- * the bottom, a specular sheen (::before) and a drop shadow that lifts it off the meadow.
- * Shadows fall a little to the right: the light comes from the top left, as in the pictures.
+/* ---- the meadow (components/scene/SceneCanvas.tsx) -------------------------------------------
+ * The photograph covers the window with a hair of overscan, as in V3; the moving canvas on top is
+ * the same size and covered the same way. On tall windows the crop moves left to keep the white
+ * cosmos, the bee's flower, in view.
+ */
+:root {
+  --meadow-focus: 50% 50%;
+}
+@media (max-aspect-ratio: 4 / 5) {
+  :root {
+    --meadow-focus: 27% 50%;
+  }
+}
+.meadow {
+  background: var(--scenery);
+  overflow: hidden;
+  isolation: isolate;
+}
+.meadow-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100.5%;
+  height: 100.5%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  object-position: var(--meadow-focus);
+  pointer-events: none;
+}
+.meadow-night {
+  background: no-repeat var(--meadow-focus) / cover;
+  opacity: 0;
+}
+:root[data-phase="night"] .meadow-night {
+  background-image: url("/meadow/night.webp");
+  opacity: 1;
+}
+.meadow-light {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#001c3912, transparent 32%, transparent 65%, #061e255e 99%),
+    radial-gradient(ellipse 57% 22% at 50% 101%, #022a1da9, transparent);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(#030e215c, transparent 32%, transparent 62%, #000916a3);
+    transition: opacity 1.35s;
+  }
+}
+:root[data-phase="night"] .meadow-light::after {
+  opacity: 1;
+}
+
+/* ---- the sun, moon and pause buttons (components/nav/SceneControls.tsx) --------------------- */
+.scene-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  min-inline-size: 0;
+  border: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.32);
+}
+.scene-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  transition: background-color 0.2s;
+  &:hover,
+  &:focus-visible {
+    background: rgb(186 218 255 / 0.21);
+  }
+  &:focus-visible {
+    border-radius: 50%;
+  }
+}
+.scene-button[aria-pressed="true"]:has(.scene-pause) {
+  background: rgb(185 220 255 / 0.13);
+}
+.scene-icon {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.28s var(--ease-swap),
+    opacity 0.18s;
+}
+.scene-pause {
+  width: 21px;
+  height: 21px;
+}
+.scene-play {
+  fill: currentColor;
+  stroke-width: 1.2;
+}
+.scene-button[aria-pressed="false"] .scene-on,
+.scene-button[aria-pressed="true"] .scene-off {
+  opacity: 0;
+  transform: rotate(-24deg) scale(0.45);
+}
+
+/* ---- liquid glass, as in V3 ---------------------------------------------------------------
+ * A blue-tinted (by day) or navy (at night) body, backdrop blur, bright inner rims at the top left
+ * and a fine white edge. `glass` is the menu's; add `glass-strong` for the prompt box and controls
+ * that hold text, `glass-sheet` for tall panels of reading. Colours glide when the light changes.
  */
 @utility glass {
   position: relative;
   isolation: isolate;
   color: var(--glass-text);
-  background: linear-gradient(180deg, var(--glass-tint), var(--glass-tint-2));
-  -webkit-backdrop-filter: blur(22px) saturate(var(--glass-sat, 1.8)) brightness(1.04);
-  backdrop-filter: blur(22px) saturate(var(--glass-sat, 1.8)) brightness(1.04);
-  border: 1px solid var(--glass-rim);
-  box-shadow:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.7),
-    inset 0 -1px 0 0 var(--glass-rim-low, rgb(255 255 255 / 0.14)),
-    inset 0 -18px 32px -22px var(--glass-shade),
-    0 1px 1px rgb(10 25 50 / 0.06),
-    4px 18px 48px -18px var(--glass-shade);
+  border: 1.6px solid var(--glass-rim);
+  background-color: var(--glass-tint);
+  background-image: linear-gradient(
+    115deg,
+    rgb(235 251 255 / 0.18),
+    rgb(245 253 255 / 0.04) 42%,
+    rgb(250 254 255 / 0.05) 72%,
+    rgb(247 255 255 / 0.14)
+  );
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(13px) saturate(1.24);
+  backdrop-filter: blur(13px) saturate(1.24);
+  transition:
+    box-shadow 1.15s,
+    border-color 1.15s,
+    background-color 1.35s;
   &::before {
     content: "";
     position: absolute;
-    inset: 0;
+    inset: 1.8px;
     border-radius: inherit;
     pointer-events: none;
-    z-index: -1;
-    background:
-      radial-gradient(120% 60% at 18% -10%, rgb(255 255 255 / 0.55), transparent 55%),
-      linear-gradient(115deg, transparent 38%, rgb(255 255 255 / 0.1) 48%, transparent 58%);
-    mix-blend-mode: soft-light;
+    box-shadow:
+      inset 0.7px 0.6px 1px #fff7,
+      inset -1.2px -1.3px 1px #fff5,
+      inset 5px 2px 8px #fff1;
   }
 }
 
 @utility glass-strong {
-  background: linear-gradient(180deg, var(--glass-strong), var(--glass-tint));
+  background-color: var(--glass-strong);
+  background-image: linear-gradient(125deg, #f8feff21, #f9ffff03 42%, #efffff06);
+  box-shadow: var(--panel-shadow);
+  -webkit-backdrop-filter: blur(15px) saturate(1.15);
+  backdrop-filter: blur(15px) saturate(1.15);
 }
 
-/*
- * Tall text panels that stand on the flowers (journey steps, the companies panel, example
- * cards, sign-in, the prompt box). Use with `glass`, instead of `glass-strong`. The strong tint
- * holds at the top, where a panel is over the sky, and a second layer of the same token firms
- * it up from about a third of the way down, where it stands on the flowers; the backdrop
- * saturation is lower than plain glass, so a red or blue flower behind the text becomes a soft
- * wash, not a coloured blot. Same recipe as `ui.sheet` in the workspace (components/workspace/
- * bits.tsx), which can become `glass glass-sheet`.
- */
 @utility glass-sheet {
-  --glass-sat: 1.25;
-  background:
-    linear-gradient(180deg, var(--glass-strong), var(--glass-strong)),
-    linear-gradient(180deg, transparent 28%, var(--glass-strong) 78%);
+  background-color: var(--glass-sheet);
+  background-image: linear-gradient(125deg, #f8feff21, #f9ffff03 42%, #efffff06);
+  box-shadow: var(--panel-shadow);
+  -webkit-backdrop-filter: blur(15px) saturate(1.15);
+  backdrop-filter: blur(15px) saturate(1.15);
 }
 
 @utility glass-thin {
-  -webkit-backdrop-filter: blur(14px) saturate(var(--glass-sat, 1.6));
-  backdrop-filter: blur(14px) saturate(var(--glass-sat, 1.6));
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
 }
 
-/*
- * Large text straight on the sky (headlines). Dark ink by day with a 1 px light edge under
- * the letters, white at night with a tight dark one: crisp, never a halo. Small text never
- * sits bare on the meadow: it goes on a slim strip of `glass glass-sheet glass-thin`.
- */
+/* Large type straight on the photograph: white, with V3's soft shadow. */
 @utility on-sky {
   color: var(--on-sky);
   text-shadow: var(--on-sky-shadow);
 }
 
+/* Small type straight on the photograph (the approval line, captions): V3's tighter shadow. */
+@utility on-sky-small {
+  color: var(--on-sky);
+  text-shadow: var(--on-sky-small-shadow);
+}
+
 @utility display {
   font-family: var(--font-display);
   font-size: var(--text-display);
-  line-height: 0.98;
-  letter-spacing: -0.045em;
-  font-weight: 680;
+  line-height: 1.05;
+  letter-spacing: -0.054em;
+  font-weight: 670;
   font-variation-settings: "opsz" 32;
+}
+
+/* V3's segmented switch (iPhone / Android, and the like): use on the group; the pressed or
+ * checked button gets `switch-on`. */
+@utility switch-track {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 40px;
+  border: 1.6px solid var(--switch-rim);
+  background: var(--switch-bg);
+  box-shadow:
+    inset 0 1px 4px #fff5,
+    0 2px 4px #1232;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@utility switch-on {
+  color: var(--switch-on-ink);
+  background: var(--switch-on);
+  box-shadow:
+    0 2px 5px #152c461f,
+    inset 0 0 1px #fff;
+}
+
+/* V3's outlined pill (Edit plan, suggestions): white edge, faint fill on hover. */
+@utility chip {
+  border: 1px solid var(--chip-rim);
+  border-radius: 24px;
+  transition: background-color 0.2s;
+  &:hover {
+    background-color: rgb(255 255 255 / 0.13);
+  }
+}
+
+/* V3's text box on glass ("Ask for a change…"). */
+@utility field-box {
+  border: 1.5px solid var(--field-rim);
+  background: var(--field);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+  &:focus-within {
+    background: var(--field-focus);
+    border-color: #fff;
+  }
+}
+
+/* V3's dialogs: light paper by day, deep navy at night. */
+@utility dialog-surface {
+  color: var(--dialog-ink);
+  background: var(--dialog-bg);
+  border: 1px solid var(--dialog-rim);
+  box-shadow: 0 10px 120px #0324394d;
+  border-radius: 30px;
 }
 
 @utility tabular {
@@ -252,33 +418,35 @@
   }
 }
 
-/* The coral action: the only coral thing on the homepage. */
+/* The coral action, V3's "Build my app": the only coral thing on a screen. */
 @utility btn-coral {
   color: #fff;
-  background: linear-gradient(180deg, #ff7c5a, var(--color-coral) 55%, var(--color-coral-strong));
+  font-weight: 710;
+  border: 1.4px solid #ffa592;
+  background: linear-gradient(170deg, #ff6653, #fa4737 46%, #f13a2b);
+  text-shadow: 0 1px 2px #92261542;
   box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.45),
-    inset 0 -1px 0 rgb(120 20 0 / 0.18),
-    2px 8px 22px -8px rgb(244 83 44 / 0.65);
+    inset 0 2px 3px #ffbdae9c,
+    0 5px 18px #a734212a;
   transition:
     transform 0.25s var(--ease-glide),
-    box-shadow 0.25s var(--ease-glide),
     filter 0.25s var(--ease-glide);
   &:hover {
-    filter: brightness(1.04) saturate(1.05);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.5),
-      inset 0 -1px 0 rgb(120 20 0 / 0.2),
-      2px 12px 28px -8px rgb(244 83 44 / 0.75);
+    background: linear-gradient(170deg, #ff624e, #f34131 45%, #de3427);
   }
   &:active {
-    transform: translateY(1px) scale(0.985);
+    transform: scale(0.98);
   }
   &:disabled {
     filter: saturate(0.5) brightness(1.05);
     opacity: 0.6;
     cursor: not-allowed;
   }
+}
+
+/* V3's "Approve & build": the same action, a deeper red, for the moment of approval. */
+@utility btn-approve {
+  background: linear-gradient(170deg, #f45444, #d32f22 36%, #d02a20);
 }
 
 /* ---- page transitions (View Transitions API; React Router `viewTransition`) -------------

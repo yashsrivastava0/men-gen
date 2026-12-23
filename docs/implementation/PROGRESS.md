@@ -363,7 +363,8 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] Review wave over the live meadow (public pages, signed-in area, motion and speed) against the quality bar (WEBSITE-V4.md section 8); page transitions fade the page layer (818ea3d, 62c83ea, 8579278, D-236)
 - [x] Final check: 149 unit tests, 46 of 46 e2e, lint, typecheck, build, docs check; screens shot across the five sizes and four lights (b4c840f)
 - [x] Path for ChatGPT's own pictures: `scripts/import-reference.mjs` and the "Reference picture" background (709ba43), rehearsed with a stand-in
-- [ ] Owner copies `data/design-references/` from the Windows laptop to this Mac and runs the import (the files are not in git)
+- [x] ChatGPT's pictures came on `main` (afadda1); the background is V3's own photographs and motion, ported exactly, with day/night, pause and V3's tokens; the importer is removed (5ff3f12, ba56de6, D-238). Checked against V3's page: night pixel-identical, day 0.3/255 mean difference
+- [ ] Restyle the pages in V3's look: the public pages (hero to V3's proportions, V3 logo, composer with the iPhone/Android switch, the pasta phone screen) and the signed-in pages (denser reading panels, V3 bubbles, chips, fields, approve buttons). Started in two worktrees, stopped on the owner's word before any commit
 - [ ] Owner looks at it and decides on merging `feat/web-app` into `main`
 
 ## Frontend assets on GitHub main

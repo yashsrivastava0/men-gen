@@ -1,4 +1,3 @@
-import { useMotionValueEvent, useScroll } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { SignInDialog } from "~/components/auth/SignInDialog";
@@ -41,7 +40,6 @@ export default function Home() {
   const navigate = useNavigate();
   const setDraft = useUi((s) => s.setDraftIdea);
   const setSceneMode = useUi((s) => s.setSceneMode);
-  const setJourney = useUi((s) => s.setJourney);
   const [value, setValue] = useState("");
   const [composing, setComposing] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
@@ -59,11 +57,6 @@ export default function Home() {
   }, [ready]);
 
   useEffect(() => setSceneMode(composing ? "composing" : "hero"), [composing, setSceneMode]);
-
-  // scroll progress through the journey moves the meadow's camera
-  const { scrollYProgress } = useScroll();
-  useMotionValueEvent(scrollYProgress, "change", (v) => setJourney(Math.round(v * 1000) / 1000));
-  useEffect(() => () => setJourney(0), [setJourney]);
 
   const onValueChange = useCallback(
     (v: string) => {

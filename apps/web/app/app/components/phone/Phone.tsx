@@ -29,7 +29,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { CSSProperties, ReactNode } from "react";
 import { cn } from "~/lib/cn";
 import { PreviewArt } from "./PreviewArt";
-import type { IconKey, PreviewBlock, PreviewModel, PreviewScreen } from "./types";
+import type { IconKey, Platform, PreviewBlock, PreviewModel, PreviewScreen } from "./types";
 
 const ICONS: Record<IconKey, typeof Home> = {
   home: Home,
@@ -77,6 +77,11 @@ export interface PhoneProps {
    * Without it, hidden parts take no room (the homepage sketch grows from the top).
    */
   placeholders?: boolean;
+  /**
+   * The phone to picture (V3's iPhone / Android switch): an iPhone has the camera island, an
+   * Android phone a single punch-hole camera. The app inside is the same.
+   */
+  platform?: Platform;
 }
 
 /*
@@ -111,6 +116,7 @@ export function Phone({
   label,
   still,
   placeholders,
+  platform = "ios",
 }: PhoneProps) {
   const screen: PreviewScreen | undefined = model
     ? (model.screens.find((s) => s.id === screenId) ?? model.screens[0])
@@ -159,7 +165,7 @@ export function Phone({
                 ))}
             </div>
             <StatusBar />
-            <Island />
+            {platform === "android" ? <PunchHole /> : <Island />}
             {/* home indicator */}
             <div className="absolute bottom-[1.9cqw] left-1/2 z-20 h-[1.3cqw] w-[34cqw] -translate-x-1/2 rounded-full bg-[#10151f]/85" />
             {/* the glass: a faint reflection and an inner edge */}
@@ -208,6 +214,21 @@ function Island() {
         }}
       />
     </div>
+  );
+}
+
+/** Android: one round camera in the middle of the status bar (V3: 20 px on a 332 px phone). */
+function PunchHole() {
+  return (
+    <span
+      className="absolute top-[3.4cqw] left-1/2 z-20 block h-[6cqw] w-[6cqw] -translate-x-1/2 rounded-full bg-black"
+      style={{ boxShadow: "inset 0 0 0 1.2cqw #0a0c0b" }}
+    >
+      <span
+        className="absolute inset-[1.6cqw] rounded-full"
+        style={{ background: "radial-gradient(circle at 65% 30%, #38414c, #0d1321 36%, #060b17)" }}
+      />
+    </span>
   );
 }
 

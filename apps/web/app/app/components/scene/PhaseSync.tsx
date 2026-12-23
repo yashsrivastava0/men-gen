@@ -1,25 +1,20 @@
 import { useEffect } from "react";
-import { phaseFromUrl, resolvePhase } from "~/lib/phase";
+import { phaseFromUrl } from "~/lib/phase";
 import { useUi } from "~/state/ui";
 
 /**
- * Keeps the light of the day in step: ?tod= in the address, else the visitor's choice, else
- * their clock (checked every minute). Writes <html data-phase> and the store.
+ * Keeps the light in step: a ?tod= in the address (kept for the tab's session), else the visitor's
+ * choice. Writes <html data-phase> and the store; the meadow and the glass follow it.
  */
 export function PhaseSync() {
-  const timeMode = useUi((s) => s.timeMode);
+  const light = useUi((s) => s.light);
   const setPhase = useUi((s) => s.setPhase);
 
   useEffect(() => {
-    const apply = () => {
-      const phase = phaseFromUrl(window.location.search) ?? resolvePhase(timeMode);
-      document.documentElement.setAttribute("data-phase", phase);
-      setPhase(phase);
-    };
-    apply();
-    const id = window.setInterval(apply, 60_000);
-    return () => window.clearInterval(id);
-  }, [timeMode, setPhase]);
+    const phase = phaseFromUrl(window.location.search) ?? light;
+    document.documentElement.setAttribute("data-phase", phase);
+    setPhase(phase);
+  }, [light, setPhase]);
 
   return null;
 }

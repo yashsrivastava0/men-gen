@@ -5,7 +5,7 @@ import { Link, useNavigate } from "react-router";
 import { LogoMark } from "~/components/brand/Logo";
 import { cn } from "~/lib/cn";
 import { useUi } from "~/state/ui";
-import { TimeToggle } from "./TimeToggle";
+import { SceneControls } from "./SceneControls";
 
 /** A menu row: the highlight uses the field token, so text keeps its contrast in every light. */
 const MENU_ITEM =
@@ -34,7 +34,7 @@ export function AppTopBar({ children, className }: { children?: ReactNode; class
           <LogoMark className="h-8 w-8" />
         </Link>
         <div className="flex min-w-0 flex-1 items-center gap-3">{children}</div>
-        <TimeToggle />
+        <SceneControls />
         <Menu.Root>
           <Menu.Trigger
             aria-label="Account"
