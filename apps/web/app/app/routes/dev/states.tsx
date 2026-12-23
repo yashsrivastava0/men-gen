@@ -1,21 +1,23 @@
 import { Link, replace } from "react-router";
 import { CARDS, cardOf } from "~/demo/recordings";
 import type { Until } from "~/session/director";
-import { projectAt, projectsLoaded, useProjects } from "~/session/projects";
+import { projectAt, projectsLoaded, startProject, useProjects } from "~/session/projects";
 
 const PLACES: readonly Until[] = ["questions", "brief", "research", "plan", "build", "end"];
 
 /**
  * /dev/states: every example at every step, for looking at and for pictures.
  * `?example=table-ordering&at=plan&after=4000` opens a project that got there 4 seconds ago and goes on
- * from there; `&step=brief` opens another step of it.
+ * from there; `&step=brief` opens another step of it. `&at=size` is a project that has just begun, with
+ * the example's idea or with `&idea=` one of your own.
  */
 export async function clientLoader({ request }: { request: Request }) {
   const q = new URL(request.url).searchParams;
   const card = cardOf(q.get("example"));
   const at = PLACES.find((p) => p === q.get("at"));
-  if (!card || !at) return null;
+  if (!card || (!at && q.get("at") !== "size")) return null;
   await projectsLoaded();
+  if (!at) throw replace(`/app/p/${startProject(q.get("idea") ?? card.idea, card.slug)}`);
   const project = await projectAt(card.slug, at, Number(q.get("after") ?? 0) / 60_000);
   const id = `dev-${card.slug}-${at}`;
   useProjects.getState().add({ ...project, id });
@@ -31,7 +33,7 @@ export default function States() {
           <li key={c.slug}>
             <p className="t-label">{c.title}</p>
             <p className="t-body flex gap-4">
-              {PLACES.map((p) => (
+              {["size", ...PLACES].map((p) => (
                 <Link key={p} to={`?example=${c.slug}&at=${p}`} className="underline">
                   {p}
                 </Link>

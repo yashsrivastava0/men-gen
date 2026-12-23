@@ -217,7 +217,7 @@ function Since() {
  */
 export function useFollowEnd(scroller: RefObject<HTMLElement | null>, step: Step) {
   const length = useStudio((s) => s.chat.length);
-  const atEnd = useRef(true);
+  const atEnd = useRef(step === "questions");
   const shown = useRef(step);
   useLayoutEffect(() => {
     const el = scroller.current;

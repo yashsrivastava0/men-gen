@@ -54,6 +54,15 @@ export async function loadRecording(slug: string): Promise<Recording> {
   return recording;
 }
 
+/** The text of an example's plan files, by path, where the saved run has them. */
+const FILES: Record<string, () => Promise<{ default: Record<string, string> }>> = {};
+
+/** One file of an example's plan, or null when the example only has its name. */
+export async function loadPlanFile(slug: string, path: string): Promise<string | null> {
+  const files = await FILES[slug]?.();
+  return files?.default[path] ?? null;
+}
+
 const escapeRegex = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** A keyword as a whole word or phrase, also in the plural ("class" finds "classes", not "classic"). */

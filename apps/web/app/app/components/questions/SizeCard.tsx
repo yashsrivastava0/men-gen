@@ -12,9 +12,7 @@ export function SizeCard() {
       <h2 id="size-title" className="t-question">
         How big is your app?
       </h2>
-      <p className="t-small mt-1 text-ink-soft">
-        It decides how much we ask. You can change your mind later.
-      </p>
+      <p className="t-small mt-1 text-ink-soft">It decides how much we ask.</p>
       <div className="mt-3 flex flex-col gap-2">
         {(Object.keys(SIZES) as SizeId[]).map((id) => {
           const s = SIZES[id];
