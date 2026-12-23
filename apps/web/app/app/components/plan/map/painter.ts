@@ -6,8 +6,8 @@ const NAMES_FROM = 62;
 const FROM: Record<string, number> = { phone: NAMES_FROM, web: 46 };
 const WORDS_FROM = 168;
 
-/** The name of an area never comes closer to the window's edge; at the top is the head of the sheet. */
-const EDGE = { side: 12, top: 74, bottom: 12 };
+/** The name of an area never comes closer to the window's edge, or to the head of the sheet at its top. */
+const EDGE = { side: 12, top: -4, bottom: 12 };
 
 /** The name of an area or an app, written over the map. */
 interface Mark<T extends Box> {
@@ -52,6 +52,8 @@ export class Painter {
   private root: HTMLElement | null = null;
   private world: HTMLElement | null = null;
   private window: Size = { w: 0, h: 0 };
+  /** How much of the window's top the head of the sheet covers. */
+  private top = 0;
   private groups: Group[] = [];
   private areas: Mark<PlacedArea>[] = [];
   private apps: Mark<PlacedApp>[] = [];
@@ -63,13 +65,15 @@ export class Painter {
   private drawn = 0;
   private text = 0;
   private inside = false;
+  private numbered = false;
 
   /** Finds everything it moves; again after every change of the plan, the layout or the journey. */
-  bind(root: HTMLElement, layout: MapLayout, window: Size): void {
+  bind(root: HTMLElement, layout: MapLayout, window: Size, top: number): void {
     const all = (attribute: string) => [...root.querySelectorAll<HTMLElement>(`[${attribute}]`)];
     this.root = root;
     this.world = root.querySelector<HTMLElement>("[data-world]");
     this.window = window;
+    this.top = top;
     this.screen = layout.screen;
     this.view = { ...this.view, z: 0 };
     this.drawn = 0;
@@ -83,6 +87,7 @@ export class Painter {
         return box && y !== undefined ? [{ el, x: box.x + box.w / 2, y, hidden: el.hidden === true }] : [];
       }),
     }));
+    this.numbered = this.groups.some((g) => g.el.dataset.names === "stops");
     const marks = <T extends Box & { id: string }>(attribute: string, boxes: readonly T[]) => {
       const els = new Map(all(attribute).map((el) => [el.getAttribute(attribute), el]));
       return boxes.flatMap((box): Mark<T>[] => {
@@ -132,7 +137,7 @@ export class Painter {
       const foot = y + (box.y + box.head) * z - above;
       const at = {
         x: stick(left, EDGE.side, left + room - Math.min(w * grown, room)),
-        y: stick(foot, EDGE.top + h * grown, y + (box.y + box.h) * z - EDGE.bottom),
+        y: stick(foot, this.top + EDGE.top + h * grown, y + (box.y + box.h) * z - EDGE.bottom),
       };
       el.style.transform = `${to(at.x, at.y - h * grown)} scale(${grown})`;
       flag(el, "stuck", at.y > foot + 1);
@@ -156,9 +161,10 @@ export class Painter {
     return this.screen * this.view.z;
   }
 
-  /** The room beside and under the name of an area, on the page. */
+  /** The room beside and under the name of an area, on the page. The numbers of a journey need more. */
   private air(): { pad: number; above: number } {
-    return { pad: this.phone * 0.17, above: Math.min(9, 3 + this.phone * 0.05) };
+    const above = Math.min(9, 3 + this.phone * 0.05) + (this.numbered ? 14 : 0);
+    return { pad: this.phone * 0.17, above };
   }
 
   private roomIn(box: PlacedArea): number {

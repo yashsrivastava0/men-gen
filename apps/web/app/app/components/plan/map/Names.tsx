@@ -1,7 +1,7 @@
 import { AppWindow, Smartphone } from "lucide-react";
 import { memo } from "react";
 import type { PlanIndex } from "../planIndex";
-import type { MapLayout, TileKind } from "./layout";
+import type { MapLayout, PlacedScreen, TileKind } from "./layout";
 
 const KINDS: readonly TileKind[] = ["phone", "web"];
 
@@ -18,6 +18,9 @@ export const Names = memo(function Names({
   index: PlanIndex;
   lit: ReadonlySet<string> | null;
 }) {
+  /** Nothing that is lit lies in it: its name steps back with it. */
+  const dim = (part: (s: PlacedScreen) => boolean) =>
+    (lit !== null && !layout.screens.some((s) => part(s) && lit.has(s.id))) || undefined;
   return (
     <div aria-hidden="true">
       {KINDS.map((kind) => (
@@ -43,7 +46,14 @@ export const Names = memo(function Names({
         </div>
       ))}
       {layout.areas.map((a) => (
-        <button key={a.id} type="button" tabIndex={-1} className="map-area" data-area={a.id}>
+        <button
+          key={a.id}
+          type="button"
+          tabIndex={-1}
+          className="map-area"
+          data-area={a.id}
+          data-dim={dim((s) => s.areaId === a.id)}
+        >
           <span className="line-clamp-2">
             {a.name}
             {/* stays with the last word */}
@@ -57,7 +67,14 @@ export const Names = memo(function Names({
         .map((a) => {
           const Icon = a.kind === "web" ? AppWindow : Smartphone;
           return (
-            <button key={a.id} type="button" tabIndex={-1} className="map-app" data-app={a.id}>
+            <button
+              key={a.id}
+              type="button"
+              tabIndex={-1}
+              className="map-app"
+              data-app={a.id}
+              data-dim={dim((s) => s.appId === a.id)}
+            >
               <Icon className="h-[1.1em] w-[1.1em] text-tone-ink" strokeWidth={2.2} />
               {a.name}
               <span className="tabular text-[0.8em] font-[560] text-ink-faint">{a.count}</span>

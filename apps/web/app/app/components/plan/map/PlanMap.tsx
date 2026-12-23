@@ -21,7 +21,7 @@ import { SPRING } from "~/lib/motion";
 import { mapApps, type PlanIndex } from "../planIndex";
 import { Camera } from "./camera";
 import { Ground } from "./Ground";
-import type { Box, Size } from "./layout";
+import type { Box, MapLayout, Size } from "./layout";
 import "./map.css";
 import { Names } from "./Names";
 import { Pointed } from "./Pointed";
@@ -33,8 +33,6 @@ import { around, fitView, nextTo, reveal, type View, viewOnto, type Way } from "
 
 /** What the rest of the plan can ask of the map. */
 export interface MapHandle {
-  /** Brings these screens into view, all of them, not larger than is good to read. */
-  show: (ids: readonly string[]) => void;
   /** An area or an app, as large as it goes. */
   visit: (id: string) => void;
   /** The camera goes into a screen until it lies at `place`, in pixels of the map's window. */
@@ -43,10 +41,11 @@ export interface MapHandle {
   leave: (screenId: string, landing: (tile: HTMLElement | null) => void) => void;
 }
 
-/** Room around the map: over it the head of the sheet, under it the controls. */
-const AIR = { x: 24, top: 84, bottom: 62 };
-/** The largest a phone gets by zooming, in pixels on the page. */
+/** Room around the map: over it is the head of the sheet, under it are the controls. */
+const AIR = { x: 24, top: 4, bottom: 62 };
+/** The largest a phone gets by zooming, and when only a few screens are shown, in pixels on the page. */
 const CLOSE = 300;
+const FRAMED = 150;
 /** The same springs as the phone's own (components/studio/phone.tsx), so the two stay together. */
 const RISE = { seconds: 0.8, bounce: SPRING.camera.bounce, straight: true };
 const LAND = { seconds: 0.5, bounce: SPRING.camera.bounce, straight: true };
@@ -58,19 +57,31 @@ const WAYS: Record<string, Way> = {
   ArrowDown: "down",
 };
 
+/** These screens, all of them, with a little of what is around. */
+function viewOf(layout: MapLayout, ids: ReadonlySet<string>, room: Box): View | null {
+  const all = around(layout.screens.filter((s) => ids.has(s.id)));
+  if (!all) return null;
+  const air = layout.screen * 0.6;
+  const wide = { x: all.x - air, y: all.y - air, w: all.w + 2 * air, h: all.h + 2 * air };
+  return fitView(wide, room, Math.max(1, FRAMED / layout.screen));
+}
+
 const same = (a: View, b: View) =>
   Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.z / b.z - 1) < 0.002;
 
 export interface PlanMapProps {
   ref?: Ref<MapHandle>;
-  /** The window the map is seen through. */
+  /** The window the map is seen through, and how much of its top the head of the sheet covers. */
   size: Size;
+  top: number;
   index: PlanIndex;
   model: PreviewModel;
   /** Screens already written; the others are empty frames. */
   written: ReadonlySet<string>;
   /** Only these stay lit, the rest steps back. Null: all of them. */
   lit?: ReadonlySet<string> | null;
+  /** The camera shows these screens instead of the whole map, and follows when they change. */
+  frame?: ReadonlySet<string> | null;
   /** A journey: a line through its screens. */
   trail?: Trail | null;
   /** How much of the right side a panel covers. */
@@ -89,7 +100,20 @@ export interface PlanMapProps {
  * fits the window when it opens; the hand, the wheel, two fingers and the keys all move it.
  */
 export function PlanMap(props: PlanMapProps) {
-  const { ref, size, index, model, written, lit = null, trail = null, panel = 0, onOpen } = props;
+  const {
+    ref,
+    size,
+    top,
+    index,
+    model,
+    written,
+    lit = null,
+    frame = null,
+    trail = null,
+    panel = 0,
+    onOpen,
+    hidden,
+  } = props;
   const root = useRef<HTMLElement>(null);
   const [{ camera, painter }] = useState(() => {
     const painter = new Painter();
@@ -105,9 +129,9 @@ export function PlanMap(props: PlanMapProps) {
   const apps = useMemo(() => mapApps(index), [index]);
   /** The free part of the window; the layout does not care whether a panel is open. */
   const { free, room } = useMemo(() => {
-    const free = { w: size.w - 2 * AIR.x, h: size.h - AIR.top - AIR.bottom };
-    return { free, room: { x: AIR.x, y: AIR.top, w: free.w - panel, h: free.h } };
-  }, [size, panel]);
+    const free = { w: size.w - 2 * AIR.x, h: size.h - top - AIR.top - AIR.bottom };
+    return { free, room: { x: AIR.x, y: top + AIR.top, w: free.w - panel, h: free.h } };
+  }, [size, top, panel]);
   const layout = useMapLayout(apps, free);
   const home = useMemo(
     () => layout && fitView({ x: 0, y: 0, w: layout.w, h: layout.h }, room, 1),
@@ -115,26 +139,32 @@ export function PlanMap(props: PlanMapProps) {
   );
 
   /** What the camera was fitted to last, and where it was before a screen was opened. */
-  const fitted = useRef<{ home: View; size: Size } | null>(null);
+  const fitted = useRef<{ goal: View; size: Size; frame: PlanMapProps["frame"] } | null>(null);
   const before = useRef<View | null>(null);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: the marks of a journey are parts to find as well
   useLayoutEffect(() => {
     if (!root.current || !layout) return;
-    painter.bind(root.current, layout, size);
+    painter.bind(root.current, layout, size, top);
     if (fitted.current) painter.paint(camera.view);
-  }, [layout, trail, size, painter, camera]);
+  }, [layout, trail, size, top, painter, camera]);
 
-  // a new window, a panel or a changed plan: whoever saw all of it still does
+  // a new window, a panel, a changed plan or another journey: whoever saw all of it still does
   useLayoutEffect(() => {
     if (!layout || !home) return;
     camera.look({ map: layout, room, least: home.z, most: Math.max(CLOSE / layout.screen, home.z * 1.6) });
+    const goal = (frame && viewOf(layout, frame, room)) ?? home;
     const last = fitted.current;
-    fitted.current = { home, size };
-    if (before.current) before.current = home;
-    else if (!last || last.size !== size || same(camera.view, home)) camera.jump(home);
-    else if (Math.abs(camera.view.z / last.home.z - 1) < 0.02) void camera.glide(home);
-  }, [layout, room, home, size, camera]);
+    fitted.current = { goal, size, frame };
+    if (before.current) before.current = goal;
+    else if (!last || last.size !== size) camera.jump(goal);
+    else if (last.frame !== frame || same(camera.heading, last.goal)) void camera.glide(goal);
+  }, [layout, room, home, frame, size, camera]);
+
+  // behind another view nothing has a size: it is drawn again when it comes back
+  useLayoutEffect(() => {
+    if (!hidden && fitted.current) painter.rest(camera.view);
+  }, [hidden, painter, camera]);
 
   useLayoutEffect(() => (root.current ? camera.attach(root.current) : undefined), [camera]);
 
@@ -142,20 +172,18 @@ export function PlanMap(props: PlanMapProps) {
   const tile = (id: string) =>
     root.current?.querySelector<HTMLElement>(`[data-tile="${CSS.escape(id)}"]`) ?? null;
 
+  /** Goes there; while a screen is open the map only keeps it for when it is closed. */
+  const go = (to: View) => {
+    if (before.current) before.current = to;
+    else void camera.glide(to);
+  };
   const visit = (id: string | undefined) => {
     const place = layout?.areas.find((a) => a.id === id) ?? layout?.apps.find((a) => a.id === id);
-    if (place && layout) void camera.glide(fitView(place, room, 220 / layout.screen));
+    if (place && layout) go(fitView(place, room, 220 / layout.screen));
   };
 
   useImperativeHandle(ref, () => ({
     visit,
-    show: (ids) => {
-      const all = around(ids.flatMap((id) => box(id) ?? []));
-      if (!all || !layout) return;
-      const air = layout.screen * 0.7;
-      const wide = { x: all.x - air, y: all.y - air, w: all.w + 2 * air, h: all.h + 2 * air };
-      void camera.glide(fitView(wide, room, Math.max(1, 200 / layout.screen)));
-    },
     enter: (id, place, how) => {
       const at = box(id);
       if (!at) return;
@@ -240,7 +268,7 @@ export function PlanMap(props: PlanMapProps) {
   return (
     <section
       ref={root}
-      hidden={props.hidden}
+      hidden={hidden}
       inert={props.covered}
       aria-label="Map of all screens. The arrow keys move it, plus and minus zoom, 0 shows all of it."
       // biome-ignore lint/a11y/noNoninteractiveTabindex: the arrow keys move the map

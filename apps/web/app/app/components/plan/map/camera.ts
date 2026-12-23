@@ -47,7 +47,7 @@ export class Camera {
 
   private scene: Scene = { map: { w: 1, h: 1 }, room: { x: 0, y: 0, w: 1, h: 1 }, least: 1, most: 1 };
   private goal: View | null = null;
-  private flight: { stop: () => void } | null = null;
+  private flight: { to: View; stop: () => void } | null = null;
   private frame = 0;
   private quiet: ReturnType<typeof setTimeout> | undefined;
   private moving = false;
@@ -59,6 +59,11 @@ export class Camera {
 
   look(scene: Scene): void {
     this.scene = scene;
+  }
+
+  /** Where it is, or where it will be when it has arrived. */
+  get heading(): View {
+    return this.flight?.to ?? this.goal ?? this.view;
   }
 
   /** There at once: the first view, or a new window. */
@@ -94,6 +99,7 @@ export class Camera {
         },
       });
       this.flight = {
+        to,
         stop: () => {
           run.stop();
           done();

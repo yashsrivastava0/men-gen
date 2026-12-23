@@ -9,11 +9,14 @@ import { EASE, SPRING, TIME } from "~/lib/motion";
 import type { ScreenEntry } from "../planIndex";
 import { type Ground, Stand } from "./Stand";
 
+/** From this width of the sheet on, the words have room beside the screen. */
+const BESIDE = 700;
+
 /** Going on from here: to the one before, the one after, or back to where it was opened. */
 export interface Turn {
   /** What the arrows lead to ("Next: Class details"). */
-  next?: { label: string; go: () => void };
-  previous?: { label: string; go: () => void };
+  next?: { label: string; go: () => void } | undefined;
+  previous?: { label: string; go: () => void } | undefined;
   close: () => void;
   /** What closing leads back to ("the map"). */
   back: string;
@@ -45,12 +48,14 @@ export function Opened({
   useTurnKeys(turn);
   const words = useRef<HTMLDivElement>(null);
   const web = entry.app.kind === "web";
+  // by its width and not by a container query: those are checked again in every frame of a move
+  const beside = ground.width >= BESIDE;
   // the words are what a screen reader and the keyboard go on from
   useEffect(() => {
     words.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   }, []);
   return (
-    <section aria-label={label} className="absolute inset-0 z-10 @container">
+    <section aria-label={label} className="absolute inset-0 z-10">
       <motion.button
         type="button"
         tabIndex={-1}
@@ -64,10 +69,13 @@ export function Opened({
       />
       <div
         className={cn(
-          "pointer-events-none relative grid h-full grid-rows-[56%_minmax(0,1fr)] @min-[700px]:grid-rows-1",
-          web
-            ? "@min-[700px]:grid-cols-[minmax(0,1fr)_clamp(320px,33%,400px)]"
-            : "@min-[700px]:grid-cols-[minmax(0,1fr)_clamp(330px,38%,430px)]",
+          "pointer-events-none relative grid h-full",
+          !beside && "grid-rows-[56%_minmax(0,1fr)]",
+          beside && "grid-rows-1",
+          beside &&
+            (web
+              ? "grid-cols-[minmax(0,1fr)_clamp(320px,33%,400px)]"
+              : "grid-cols-[minmax(0,1fr)_clamp(330px,38%,430px)]"),
         )}
       >
         <div className="relative flex min-h-0 items-center justify-center *:pointer-events-auto">
@@ -77,7 +85,10 @@ export function Opened({
         </div>
         <motion.div
           ref={words}
-          className="paper pointer-events-auto flex min-h-0 flex-col shadow-[0_-1px_0_var(--paper-line)] @min-[700px]:shadow-[-1px_0_0_var(--paper-line)]"
+          className={cn(
+            "paper pointer-events-auto flex min-h-0 flex-col",
+            beside ? "shadow-[-1px_0_0_var(--paper-line)]" : "shadow-[0_-1px_0_var(--paper-line)]",
+          )}
           initial={ground.there ? false : { opacity: 0, x: 28 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: 16, transition: { duration: TIME.base, ease: EASE.soft } }}

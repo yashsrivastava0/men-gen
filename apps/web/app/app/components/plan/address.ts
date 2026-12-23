@@ -43,7 +43,17 @@ export function writePlace(q: URLSearchParams, place: PlanPlace): string {
 /** Marks an address that was opened from inside the page: leaving it is going back. */
 const OPENED = { opened: "plan" };
 
-export function usePlanPlace() {
+export interface PlanNavigation {
+  place: PlanPlace;
+  /** Opens something; Back returns to where the person was. */
+  open: (to: Partial<PlanPlace>) => void;
+  /** Goes on inside what is open (the next screen, the next step): no new entry for Back. */
+  turn: (to: Partial<PlanPlace>) => void;
+  /** Leaves what is open: back when it was opened here, else the address without it. */
+  close: (to: Partial<PlanPlace>) => void;
+}
+
+export function usePlanPlace(): PlanNavigation {
   const [q] = useSearchParams();
   const navigate = useNavigate();
   const { state } = useLocation();
@@ -57,12 +67,9 @@ export function usePlanPlace() {
       );
     return {
       place,
-      /** Opens something; Back returns to where the person was. */
-      open: (to: Partial<PlanPlace>) => go(to, false),
-      /** Goes on inside what is open (the next screen, the next step): no new entry for Back. */
-      turn: (to: Partial<PlanPlace>) => go(to, true),
-      /** Leaves what is open: back when it was opened here, else the address without it. */
-      close: (to: Partial<PlanPlace>) => (inside ? void navigate(-1) : go(to, true)),
+      open: (to) => go(to, false),
+      turn: (to) => go(to, true),
+      close: (to) => (inside ? void navigate(-1) : go(to, true)),
     };
   }, [q, navigate, inside]);
 }

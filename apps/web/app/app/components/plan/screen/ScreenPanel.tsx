@@ -18,15 +18,12 @@ export function ScreenPanel({
   entry,
   index,
   written,
-  place,
   onClose,
   onJourney,
 }: {
   entry: ScreenEntry;
   index: PlanIndex;
   written: boolean;
-  /** "3 of 18". */
-  place: string;
   onClose: () => void;
   onJourney: (journeyId: string, step: number) => void;
 }) {
@@ -46,7 +43,9 @@ export function ScreenPanel({
           {index.apps.length > 1 && `${app.name} · `}
           {area.name}
         </p>
-        <p className="t-small tabular text-ink-faint">{place}</p>
+        <p className="t-small tabular text-ink-faint">
+          {index.screens.indexOf(entry) + 1} of {index.screens.length}
+        </p>
         <IconButton label="Close" keys="Esc" onClick={onClose}>
           <X className="h-5 w-5" />
         </IconButton>

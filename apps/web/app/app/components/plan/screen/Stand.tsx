@@ -14,10 +14,12 @@ import type { ScreenEntry } from "../planIndex";
 export interface Ground {
   /** The sheet; places are measured in it. */
   sheet: RefObject<HTMLElement | null>;
-  /** The map behind, when it is on the sheet. Its camera goes into the screen and out again. */
-  map: RefObject<MapHandle | null>;
+  /** The map behind; its camera goes into the screen and out again. Null: another view is on the sheet. */
+  map: RefObject<MapHandle | null> | null;
   /** The page opened with this screen: it is there at once, without the way. */
   there: boolean;
+  /** How wide the sheet is: on a narrow one the words go under the screen. */
+  width: number;
 }
 
 /** The small picture of a screen that can be seen now: on the map or in a list. */
@@ -60,12 +62,12 @@ export function Stand({
     const how = opened.current ? "turn" : there ? "there" : "rise";
     opened.current = true;
     if (how === "rise" && !web) riseFrom(tileOf(sheet.current, id));
-    map.current?.enter(id, boxIn(place.current, sheet.current), how);
+    map?.current?.enter(id, boxIn(place.current, sheet.current), how);
     // another window: the map keeps the screen under the phone
     let first = true;
     const watch = new ResizeObserver(() => {
       if (!first && place.current && sheet.current)
-        map.current?.enter(id, boxIn(place.current, sheet.current), "there");
+        map?.current?.enter(id, boxIn(place.current, sheet.current), "there");
       first = false;
     });
     watch.observe(place.current);
@@ -75,13 +77,21 @@ export function Stand({
   useLayoutEffect(() => {
     if (here) return;
     const land = web ? () => {} : settleInto;
-    if (map.current) map.current.leave(id, land);
+    if (map?.current) map.current.leave(id, land);
     else land(tileOf(sheet.current, id));
   }, [here, id, web, map, sheet, settleInto]);
 
   return web ? (
     <div ref={place} className="aspect-[16/10.4] w-[min(100%-48px,980px)]">
-      <WebStand key={entry.app.id} screen={picture} model={model} entry={entry} sheet={sheet} there={there} />
+      <WebStand
+        key={entry.app.id}
+        screen={picture}
+        model={model}
+        entry={entry}
+        sheet={sheet}
+        there={there}
+        over={over}
+      />
     </div>
   ) : (
     <div ref={place} className="aspect-[9/19.4] h-[min(100%-52px,760px)]">
@@ -143,12 +153,14 @@ function WebStand({
   entry,
   sheet,
   there,
+  over,
 }: {
   screen: PreviewScreen;
   model: PreviewModel;
   entry: ScreenEntry;
   sheet: RefObject<HTMLElement | null>;
   there: boolean;
+  over: PhoneView["over"];
 }) {
   const el = useRef<HTMLDivElement>(null);
   const [here, gone] = usePresence();
@@ -198,6 +210,7 @@ function WebStand({
         screen={screen}
         address={entry.app.name}
         label={`${entry.screen.name}, as it is planned`}
+        over={over}
       />
     </div>
   );
