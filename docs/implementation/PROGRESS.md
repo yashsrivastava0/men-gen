@@ -323,3 +323,7 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Path for ChatGPT's own pictures: `scripts/import-reference.mjs` and the "Reference picture" background (709ba43), rehearsed with a stand-in
 - [ ] Owner copies `data/design-references/` from the Windows laptop to this Mac and runs the import (the files are not in git)
 - [ ] Owner looks at it and decides on merging `feat/web-app` into `main`
+
+## Frontend assets on GitHub main
+
+- [x] Added the complete V1–V3 references and V4 starting assets under [frontend design assets](../frontend/design-assets/README.md) (D-206).
