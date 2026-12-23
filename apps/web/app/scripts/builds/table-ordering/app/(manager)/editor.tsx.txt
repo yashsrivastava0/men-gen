@@ -1,0 +1,45 @@
+import { useState } from "react";
+import { Button, Card, Chips, Field, Notice, Page, Toggle } from "../../components/ui";
+import { send, useRead } from "../../lib/api";
+
+export default function MenuEditor() {
+  const menu = useRead("/menu");
+  const names = menu.map((one) => one.name);
+  const [dish, setDish] = useState(menu[0]);
+  const [price, setPrice] = useState((dish.price / 100).toFixed(2));
+  const [published, setPublished] = useState("");
+  const change = (values: Partial<typeof dish>) => setDish({ ...dish, ...values });
+  const open = (name: string) => {
+    const next = menu.find((one) => one.name === name) ?? dish;
+    setDish(next);
+    setPrice((next.price / 100).toFixed(2));
+  };
+  const cents = Math.round(Number(price) * 100) || 0;
+  const complete = cents > 0 && dish.contains.trim() !== "";
+  const publish = async () => {
+    await send("/menu/dish", { ...dish, price: cents });
+    setPublished(`${dish.name} is up to date at every table.`);
+  };
+
+  return (
+    <Page title="Menu editor" above="Changes show at every table at once">
+      <Chips label="Dish" options={names} value={dish.name} onChange={open} />
+      <Card dish={dish.id} name={dish.name} note="As guests see it" price={cents} />
+      <Field label="Price" value={price} onChange={setPrice} />
+      <Field
+        label="Contains"
+        value={dish.contains}
+        onChange={(contains) => change({ contains })}
+      />
+      <Toggle
+        label="On the menu tonight"
+        value={dish.available}
+        onChange={(available) => change({ available })}
+      />
+      <Toggle label="Chef's pick" value={dish.pick} onChange={(pick) => change({ pick })} />
+      {!complete && <Notice late words="A dish needs a price and what it contains." />}
+      <Button label="Publish changes" off={!complete} onPress={publish} />
+      {!!published && <Notice words={published} />}
+    </Page>
+  );
+}

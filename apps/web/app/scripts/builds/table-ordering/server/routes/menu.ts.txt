@@ -1,0 +1,17 @@
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { dishChange } from "../../lib/contract.ts";
+import type { Env } from "../index.ts";
+
+export const menu = new Hono<Env>()
+  .get("/", async (c) => {
+    const dishes = await c.var.db`select * from dishes order by pick desc, price desc`;
+    return c.json(dishes);
+  })
+  // Every table sees the change the next time it looks.
+  .post("/dish", zValidator("json", dishChange), async (c) => {
+    const { db } = c.var;
+    const { id, ...change } = c.req.valid("json");
+    await db`update dishes set ${db(change)} where id = ${id}`;
+    return c.json({});
+  });

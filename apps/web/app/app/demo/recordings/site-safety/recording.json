@@ -1,0 +1,2373 @@
+{
+  "drawing": {
+    "preview": {
+      "appName": "SiteCheck",
+      "accent": "#b45309",
+      "onAccent": "#ffffff",
+      "screens": [
+        {
+          "id": "today",
+          "name": "Today",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Today's checks",
+              "subtitle": "North Yard · Block C",
+              "trailing": "bell"
+            },
+            {
+              "kind": "progress",
+              "label": "2 of 5 checks done",
+              "value": 0.4
+            },
+            {
+              "kind": "section",
+              "title": "Morning walk-round",
+              "action": "All 5"
+            },
+            {
+              "kind": "item",
+              "title": "Scaffold tags",
+              "meta": "Level 2 · due 9:00",
+              "badge": "Done",
+              "badgeTone": "ok",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "Edge protection",
+              "meta": "Roof · due 9:30",
+              "badge": "Open",
+              "badgeTone": "accent",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "Fire points",
+              "meta": "Ground floor · due 10:00",
+              "badge": "Open",
+              "badgeTone": "accent",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "Toolbox talk",
+              "meta": "12 of 14 have signed",
+              "badge": "2 left",
+              "badgeTone": "warn",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Start the next check"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Today",
+                  "icon": "check"
+                },
+                {
+                  "label": "Report",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Site map",
+                  "icon": "map"
+                },
+                {
+                  "label": "My reports",
+                  "icon": "book"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "name": "Check",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Edge protection",
+              "subtitle": "Roof · check 3 of 5"
+            },
+            {
+              "kind": "notice",
+              "text": "Add a photo for anything that fails",
+              "tone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Guard rails in place",
+              "meta": "Top and middle rail",
+              "badge": "Yes",
+              "badgeTone": "ok",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "Toe boards fitted",
+              "meta": "East edge",
+              "badge": "No",
+              "badgeTone": "warn",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "No gaps at the edge",
+              "meta": "Checked by eye",
+              "badge": "Yes",
+              "badgeTone": "ok",
+              "art": "checklist"
+            },
+            {
+              "kind": "section",
+              "title": "Photos",
+              "action": "1 added"
+            },
+            {
+              "kind": "button",
+              "label": "Take another photo",
+              "tone": "secondary"
+            },
+            {
+              "kind": "button",
+              "label": "Sign and send"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Today",
+                  "icon": "check"
+                },
+                {
+                  "label": "Report",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Site map",
+                  "icon": "map"
+                },
+                {
+                  "label": "My reports",
+                  "icon": "book"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "name": "Report",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Report a hazard",
+              "subtitle": "Takes under a minute"
+            },
+            {
+              "kind": "chips",
+              "items": ["Fall", "Trip", "Electrical", "Fire"],
+              "active": 0
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Where",
+              "title": "Roof, east edge",
+              "body": "Pinned on the site map",
+              "art": "map"
+            },
+            {
+              "kind": "item",
+              "title": "Missing toe board",
+              "meta": "Photo attached",
+              "badge": "High",
+              "badgeTone": "warn",
+              "art": "hazard"
+            },
+            {
+              "kind": "row",
+              "label": "Goes to",
+              "value": "Rosa Marin, site manager"
+            },
+            {
+              "kind": "button",
+              "label": "Send report"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Today",
+                  "icon": "check"
+                },
+                {
+                  "label": "Report",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Site map",
+                  "icon": "map"
+                },
+                {
+                  "label": "My reports",
+                  "icon": "book"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "overview",
+          "name": "Overview",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Site overview",
+              "subtitle": "North Yard · this week",
+              "trailing": "avatar",
+              "initials": "RM"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Checks done",
+                  "value": "94%"
+                },
+                {
+                  "label": "Open hazards",
+                  "value": "3"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "Open hazards"
+            },
+            {
+              "kind": "item",
+              "title": "Missing toe board",
+              "meta": "Roof · 2 hours ago",
+              "badge": "High",
+              "badgeTone": "warn",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "Blocked fire exit",
+              "meta": "Ground floor · 1 day",
+              "badge": "Medium",
+              "badgeTone": "accent",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "Loose cable",
+              "meta": "Level 1 · 3 days",
+              "badge": "Low",
+              "badgeTone": "muted",
+              "art": "hazard"
+            },
+            {
+              "kind": "button",
+              "label": "See the weekly report",
+              "tone": "secondary"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Overview",
+                  "icon": "chart"
+                },
+                {
+                  "label": "Weekly report",
+                  "icon": "book"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "sent",
+          "name": "Check sent",
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Edge protection · 9:34 am",
+              "title": "Saved on this phone",
+              "art": "checklist"
+            },
+            {
+              "kind": "notice",
+              "text": "No signal here. We send it as soon as it is back.",
+              "tone": "warn"
+            },
+            {
+              "kind": "section",
+              "title": "Waiting to be sent"
+            },
+            {
+              "kind": "item",
+              "title": "Edge protection",
+              "meta": "3 answers, 1 photo, signed",
+              "badge": "Waiting",
+              "badgeTone": "warn",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "Scaffold tags",
+              "meta": "Sent at 9:02 am",
+              "badge": "Sent",
+              "badgeTone": "ok",
+              "art": "checklist"
+            },
+            {
+              "kind": "row",
+              "label": "Checks done today",
+              "value": "3 of 5",
+              "strong": true
+            },
+            {
+              "kind": "button",
+              "label": "Report the missing toe board"
+            },
+            {
+              "kind": "button",
+              "label": "Next check: Fire points",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "talk",
+          "name": "Toolbox talk",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Toolbox talk",
+              "subtitle": "About 5 minutes · 7:30 am"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Today's topic",
+              "title": "Working near edges",
+              "art": "hazard"
+            },
+            {
+              "kind": "row",
+              "label": "Ask the crew",
+              "value": "Where could you fall today?"
+            },
+            {
+              "kind": "progress",
+              "label": "12 of 14 have signed",
+              "value": 0.86
+            },
+            {
+              "kind": "section",
+              "title": "Still to sign"
+            },
+            {
+              "kind": "item",
+              "title": "Tomas Varga",
+              "meta": "Roofing",
+              "badge": "Sign",
+              "badgeTone": "accent",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Ife Bello",
+              "meta": "Electrical",
+              "badge": "Sign",
+              "badgeTone": "accent",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Finish the talk"
+            }
+          ]
+        },
+        {
+          "id": "map",
+          "name": "Site map",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Site map",
+              "subtitle": "North Yard · 3 open hazards"
+            },
+            {
+              "kind": "map",
+              "pins": 3
+            },
+            {
+              "kind": "item",
+              "title": "Missing toe board",
+              "meta": "Roof, east edge",
+              "badge": "High",
+              "badgeTone": "warn",
+              "art": "hazard"
+            },
+            {
+              "kind": "button",
+              "label": "Report a hazard here"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Today",
+                  "icon": "check"
+                },
+                {
+                  "label": "Report",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Site map",
+                  "icon": "map"
+                },
+                {
+                  "label": "My reports",
+                  "icon": "book"
+                }
+              ],
+              "active": 2
+            }
+          ]
+        },
+        {
+          "id": "hazard",
+          "name": "Hazard details",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Missing toe board",
+              "subtitle": "Roof, east edge · North Yard"
+            },
+            {
+              "kind": "item",
+              "title": "Photo from the check",
+              "meta": "Dana Reyes, 9:36 am",
+              "badge": "High",
+              "badgeTone": "warn",
+              "art": "photo"
+            },
+            {
+              "kind": "notice",
+              "text": "Keep the east edge closed until this is fixed",
+              "tone": "warn"
+            },
+            {
+              "kind": "row",
+              "label": "Given to",
+              "value": "Carlos Mendes, scaffold crew"
+            },
+            {
+              "kind": "row",
+              "label": "Fix by",
+              "value": "Today, 12:00",
+              "strong": true
+            },
+            {
+              "kind": "section",
+              "title": "What happened"
+            },
+            {
+              "kind": "item",
+              "title": "Reported",
+              "meta": "9:36 am · Dana Reyes",
+              "badge": "Done",
+              "badgeTone": "ok",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Given to the scaffold crew",
+              "meta": "9:41 am · Rosa Marin",
+              "badge": "Done",
+              "badgeTone": "ok",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Mark as fixed"
+            },
+            {
+              "kind": "button",
+              "label": "Write a comment",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "weekly",
+          "name": "Weekly report",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Weekly report",
+              "subtitle": "North Yard · this week"
+            },
+            {
+              "kind": "chart",
+              "label": "Checks done, Monday to Friday",
+              "value": "94%",
+              "values": [0.9, 0.96, 0.94, 0.92, 0.98]
+            },
+            {
+              "kind": "row",
+              "label": "Hazards reported",
+              "value": "14"
+            },
+            {
+              "kind": "row",
+              "label": "Fixed",
+              "value": "11"
+            },
+            {
+              "kind": "row",
+              "label": "Still open",
+              "value": "3",
+              "strong": true
+            },
+            {
+              "kind": "section",
+              "title": "In the report"
+            },
+            {
+              "kind": "item",
+              "title": "47 of 50 checks",
+              "meta": "Three missed, with the reason",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "14 hazards",
+              "meta": "With photo, place and who fixed it",
+              "art": "hazard"
+            },
+            {
+              "kind": "button",
+              "label": "Export as PDF"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Overview",
+                  "icon": "chart"
+                },
+                {
+                  "label": "Weekly report",
+                  "icon": "book"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "today"
+  },
+  "interview": {
+    "about": 6,
+    "understood": {
+      "items": [
+        {
+          "id": "what",
+          "label": "What it does",
+          "value": "Supervisors do daily checks and report hazards",
+          "source": "you"
+        },
+        {
+          "id": "for",
+          "label": "Who it is for",
+          "value": "Site supervisors of one builder",
+          "source": "assumed"
+        },
+        {
+          "id": "name",
+          "label": "Working name",
+          "value": "SiteCheck",
+          "source": "suggested"
+        }
+      ],
+      "unclear": ["How many sites use it", "Whether there is phone signal", "What a hazard report holds"]
+    },
+    "batches": [
+      {
+        "id": "b1",
+        "groups": [
+          {
+            "id": "b1-g1",
+            "title": "Who uses it",
+            "cards": [
+              {
+                "id": "who",
+                "type": "choose_one",
+                "question": "Who will use the app?",
+                "why": "It decides which screens we plan: supervisors only, or a manager overview too.",
+                "options": [
+                  {
+                    "id": "supervisors",
+                    "label": "Supervisors only",
+                    "description": "Reports go out by email"
+                  },
+                  {
+                    "id": "supervisors-managers",
+                    "label": "Supervisors and site managers",
+                    "description": "Adds a manager overview",
+                    "suggested": true
+                  },
+                  {
+                    "id": "everyone",
+                    "label": "Everyone on site",
+                    "description": "The whole crew can report hazards"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Supervisors and site managers",
+                "language": "en"
+              },
+              {
+                "id": "sites",
+                "type": "choose_one",
+                "question": "How many sites will use it?",
+                "why": "More than one site means a site picker and a report for each site.",
+                "options": [
+                  {
+                    "id": "one",
+                    "label": "One site",
+                    "description": "No need to choose a site"
+                  },
+                  {
+                    "id": "few",
+                    "label": "A few sites (2 to 10)",
+                    "description": "Choose the site once a day",
+                    "suggested": true
+                  },
+                  {
+                    "id": "many",
+                    "label": "Many sites in several regions",
+                    "description": "Adds regions and a search"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "A few sites (2 to 10)",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "groups": [
+          {
+            "id": "b2-g1",
+            "title": "The checks",
+            "cards": [
+              {
+                "id": "checks",
+                "type": "pick_many",
+                "question": "Which checks should the app cover?",
+                "why": "Each kind of check becomes a checklist in the plan.",
+                "options": [
+                  {
+                    "id": "walk",
+                    "label": "Daily walk-round",
+                    "description": "Edges, fire points, tidy ways",
+                    "suggested": true
+                  },
+                  {
+                    "id": "scaffold",
+                    "label": "Scaffold inspections",
+                    "description": "Tags, ties and boards",
+                    "suggested": true
+                  },
+                  {
+                    "id": "talks",
+                    "label": "Toolbox talks",
+                    "description": "A short talk, and everyone signs",
+                    "suggested": true
+                  },
+                  {
+                    "id": "permits",
+                    "label": "Permits to work",
+                    "description": "For hot work and digging"
+                  },
+                  {
+                    "id": "equipment",
+                    "label": "Equipment checks",
+                    "description": "Lifts, ladders and tools"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Walk-round, scaffolds and toolbox talks",
+                "language": "en"
+              },
+              {
+                "id": "offline",
+                "type": "choose_one",
+                "question": "Is there phone signal on site?",
+                "why": "Without signal, the app has to keep checks on the phone and send them later.",
+                "options": [
+                  {
+                    "id": "offline",
+                    "label": "Often not: it must work offline",
+                    "description": "Checks wait on the phone and go out later",
+                    "suggested": true,
+                    "reason": "Basements and roofs often have no signal"
+                  },
+                  {
+                    "id": "good",
+                    "label": "Yes, almost everywhere",
+                    "description": "Checks go out right away"
+                  },
+                  {
+                    "id": "office",
+                    "label": "Only Wi-Fi in the site office",
+                    "description": "Checks go out in the site office"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Often not: it must work offline",
+                "language": "en"
+              }
+            ]
+          },
+          {
+            "id": "b2-g2",
+            "title": "Reporting hazards",
+            "cards": [
+              {
+                "id": "report",
+                "type": "pick_many",
+                "question": "What goes into a hazard report?",
+                "why": "It decides the fields of the report screen and what the manager sees.",
+                "options": [
+                  {
+                    "id": "photo",
+                    "label": "A photo",
+                    "description": "Shows the problem better than words",
+                    "suggested": true
+                  },
+                  {
+                    "id": "pin",
+                    "label": "A pin on the site map",
+                    "description": "Everybody finds the place",
+                    "suggested": true
+                  },
+                  {
+                    "id": "severity",
+                    "label": "How serious it is",
+                    "description": "Low, medium or high",
+                    "suggested": true
+                  },
+                  {
+                    "id": "voice",
+                    "label": "A voice note",
+                    "description": "For when typing is hard"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "A photo, a map pin and how serious it is",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "groups": [
+          {
+            "id": "b3-g1",
+            "title": "Last question",
+            "cards": [
+              {
+                "id": "priority",
+                "type": "choose_one",
+                "question": "What matters most in the first version?",
+                "why": "When two good choices compete, the plan favours this one.",
+                "options": [
+                  {
+                    "id": "fast",
+                    "label": "Quick checks, even with gloves on",
+                    "description": "Large buttons, no typing",
+                    "suggested": true
+                  },
+                  {
+                    "id": "audit",
+                    "label": "A clean record for audits",
+                    "description": "Every check signed and easy to find"
+                  },
+                  {
+                    "id": "alerts",
+                    "label": "Hazards reach the manager at once",
+                    "description": "Managers hear about it in seconds"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Quick checks, even with gloves on",
+                "language": "en"
+              }
+            ]
+          }
+        ],
+        "closing": true
+      }
+    ],
+    "answers": {
+      "who": {
+        "kind": "picks",
+        "ids": ["supervisors-managers"]
+      },
+      "sites": {
+        "kind": "picks",
+        "ids": ["few"]
+      },
+      "checks": {
+        "kind": "picks",
+        "ids": ["walk", "scaffold", "talks"]
+      },
+      "offline": {
+        "kind": "picks",
+        "ids": ["offline"]
+      },
+      "report": {
+        "kind": "picks",
+        "ids": ["photo", "pin", "severity"]
+      },
+      "priority": {
+        "kind": "picks",
+        "ids": ["fast"]
+      }
+    },
+    "start": {
+      "screenId": "today",
+      "reveal": 2
+    },
+    "sketches": {
+      "who": {
+        "screenId": "today",
+        "reveal": 2,
+        "touched": 1
+      },
+      "sites": {
+        "screenId": "today",
+        "reveal": 3,
+        "touched": 2
+      },
+      "checks": {
+        "screenId": "today",
+        "reveal": 7,
+        "touched": 6
+      },
+      "offline": {
+        "screenId": "sent",
+        "reveal": 4,
+        "touched": 3
+      },
+      "report": {
+        "screenId": "report",
+        "reveal": 6,
+        "touched": 5
+      },
+      "priority": {
+        "screenId": "check",
+        "reveal": 8,
+        "touched": 7
+      }
+    },
+    "soFar": [
+      {
+        "id": "name",
+        "label": "Working name",
+        "value": "SiteCheck",
+        "source": "assumed",
+        "after": "idea"
+      },
+      {
+        "id": "for",
+        "label": "For",
+        "value": "Supervisors and site managers",
+        "source": "you",
+        "after": "who"
+      },
+      {
+        "id": "sites",
+        "label": "Where",
+        "value": "A few sites (2 to 10)",
+        "source": "you",
+        "after": "sites"
+      },
+      {
+        "id": "does",
+        "label": "Checks",
+        "value": ["Daily walk-round", "Scaffold inspections", "Toolbox talks"],
+        "source": "you",
+        "after": "checks"
+      },
+      {
+        "id": "offline",
+        "label": "Signal on site",
+        "value": "Often not: it must work offline",
+        "source": "you",
+        "after": "offline"
+      },
+      {
+        "id": "report",
+        "label": "Hazard reports",
+        "value": ["A photo", "A pin on the site map", "How serious it is"],
+        "source": "you",
+        "after": "report"
+      },
+      {
+        "id": "first",
+        "label": "Matters most",
+        "value": "Quick checks, even with gloves on",
+        "source": "you",
+        "after": "priority"
+      }
+    ],
+    "open": [
+      {
+        "text": "Who it is for",
+        "until": "who"
+      },
+      {
+        "text": "How many sites use it",
+        "until": "sites"
+      },
+      {
+        "text": "Which checks it covers",
+        "until": "checks"
+      },
+      {
+        "text": "Whether there is signal",
+        "until": "offline"
+      },
+      {
+        "text": "What a hazard report holds",
+        "until": "report"
+      },
+      {
+        "text": "What matters most",
+        "until": "priority"
+      }
+    ]
+  },
+  "brief": {
+    "title": "SiteCheck",
+    "oneLine": "Supervisors do their daily safety checks on the phone, report hazards with a photo and a pin, and managers see every site at a glance.",
+    "sections": [
+      {
+        "id": "idea",
+        "title": "The idea",
+        "rows": [
+          {
+            "id": "idea.1",
+            "label": "In one line",
+            "value": "Supervisors do their daily safety checks on the phone, report hazards with a photo and a pin, and managers see every site at a glance.",
+            "source": "suggested",
+            "quote": "Let site supervisors do daily safety checks and report hazards",
+            "editable": true
+          },
+          {
+            "id": "idea.2",
+            "label": "For",
+            "value": "A builder with a few sites and about 60 supervisors",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "title": "Who uses it",
+        "rows": [
+          {
+            "id": "people.1",
+            "label": "Users",
+            "value": "Supervisors, with an overview for site managers",
+            "source": "you",
+            "cardId": "who",
+            "editable": true
+          },
+          {
+            "id": "people.2",
+            "label": "Sites",
+            "value": "A few sites (2 to 10), each with its own checklists",
+            "source": "you",
+            "cardId": "sites",
+            "editable": true
+          },
+          {
+            "id": "people.3",
+            "label": "Supervisors",
+            "value": "Do checks, report hazards, collect sign-offs",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "people.4",
+            "label": "Site managers",
+            "value": "See open hazards and export the weekly report",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "people.5",
+            "label": "Admin",
+            "value": "Edits checklists and adds sites",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "does",
+        "title": "What it does",
+        "rows": [
+          {
+            "id": "does.1",
+            "label": "Checks",
+            "value": "Daily walk-round, scaffold inspections and toolbox talks",
+            "source": "you",
+            "cardId": "checks",
+            "editable": true
+          },
+          {
+            "id": "does.2",
+            "label": "No signal",
+            "value": "Works offline; sends checks when back online",
+            "source": "you",
+            "cardId": "offline",
+            "editable": true
+          },
+          {
+            "id": "does.3",
+            "label": "Hazard reports",
+            "value": "A photo, a map pin and how serious it is",
+            "source": "you",
+            "cardId": "report",
+            "editable": true
+          },
+          {
+            "id": "does.4",
+            "label": "Alerts",
+            "value": "A high hazard notifies the site manager at once",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "Limits",
+        "rows": [
+          {
+            "id": "limits.1",
+            "label": "Gloves",
+            "value": "Every button is large; no typing is needed for a check",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "limits.2",
+            "label": "Records",
+            "value": "A signed check cannot be changed, only added to",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "limits.3",
+            "label": "Accidents",
+            "value": "Serious accidents are reported by phone, not in the app",
+            "source": "suggested",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "title": "Size and first version",
+        "rows": [
+          {
+            "id": "size.1",
+            "label": "App size",
+            "value": "Small app: 13 screens",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "size.2",
+            "label": "Matters most",
+            "value": "Quick checks, even with gloves on",
+            "source": "you",
+            "cardId": "priority",
+            "editable": true
+          },
+          {
+            "id": "size.3",
+            "label": "Not in the first version",
+            "value": ["Timesheets", "Deliveries", "Payroll"],
+            "source": "suggested",
+            "tag": "Later",
+            "editable": true
+          },
+          {
+            "id": "size.4",
+            "label": "Language",
+            "value": "English",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "asm-1",
+        "text": "A high hazard notifies the site manager at once",
+        "why": "Somebody has to decide quickly when people could get hurt.",
+        "effect": "Without it, managers see hazards only when they open the app.",
+        "important": true
+      },
+      {
+        "id": "asm-2",
+        "text": "About 60 supervisors use it",
+        "why": "You said 2 to 10 sites. We counted about six supervisors for each.",
+        "effect": "Many more people would need groups and a search.",
+        "important": true
+      },
+      {
+        "id": "asm-3",
+        "text": "One admin keeps the checklists and the sites",
+        "why": "Checklists change, and you did not say who changes them.",
+        "effect": "Without an admin, three of the 13 screens go to the managers.",
+        "important": false
+      },
+      {
+        "id": "asm-4",
+        "text": "The app is in English only",
+        "why": "You wrote to us in English.",
+        "effect": "Another language means translating every checklist as well.",
+        "important": false
+      }
+    ],
+    "open": [
+      {
+        "id": "open-1",
+        "text": "Which country the sites are in"
+      }
+    ],
+    "lookup": [
+      {
+        "id": "look-1",
+        "text": "How often scaffolds must be checked"
+      },
+      {
+        "id": "look-2",
+        "text": "What a daily walk-round covers"
+      },
+      {
+        "id": "look-3",
+        "text": "What makes a good toolbox talk"
+      },
+      {
+        "id": "look-4",
+        "text": "Which accidents must be reported"
+      },
+      {
+        "id": "look-5",
+        "text": "How apps work without signal"
+      }
+    ],
+    "screens": [
+      {
+        "id": "today",
+        "name": "Today's checks",
+        "purpose": "Checks that are due, by time and place",
+        "pattern": "list",
+        "areaId": "checks",
+        "previewId": "today"
+      },
+      {
+        "id": "do-check",
+        "name": "Do a check",
+        "purpose": "Answer yes or no, add photos, sign",
+        "pattern": "form",
+        "areaId": "checks",
+        "previewId": "check"
+      },
+      {
+        "id": "sent",
+        "name": "Check sent",
+        "purpose": "Saved on the phone, sent when online",
+        "pattern": "confirmation",
+        "areaId": "checks",
+        "previewId": "sent"
+      },
+      {
+        "id": "talk",
+        "name": "Toolbox talk",
+        "purpose": "Today's topic, and who has signed",
+        "pattern": "form",
+        "areaId": "checks",
+        "previewId": "talk"
+      },
+      {
+        "id": "report",
+        "name": "Report a hazard",
+        "purpose": "Photo, place and how serious it is",
+        "pattern": "form",
+        "areaId": "hazards",
+        "previewId": "report"
+      },
+      {
+        "id": "map",
+        "name": "Site map",
+        "purpose": "Open hazards, pinned where they are",
+        "pattern": "map",
+        "areaId": "hazards",
+        "previewId": "map"
+      },
+      {
+        "id": "mine",
+        "name": "My reports",
+        "purpose": "Your reports, and what was fixed",
+        "pattern": "list",
+        "areaId": "hazards"
+      },
+      {
+        "id": "overview",
+        "name": "Site overview",
+        "purpose": "Checks done and hazards still open",
+        "pattern": "dashboard",
+        "areaId": "overview",
+        "previewId": "overview"
+      },
+      {
+        "id": "hazard",
+        "name": "Hazard details",
+        "purpose": "Give it to someone, comment, close it",
+        "pattern": "detail",
+        "areaId": "overview",
+        "previewId": "hazard"
+      },
+      {
+        "id": "weekly",
+        "name": "Weekly report",
+        "purpose": "Checks and hazards, ready to export",
+        "pattern": "report",
+        "areaId": "overview",
+        "previewId": "weekly"
+      },
+      {
+        "id": "checklists",
+        "name": "Checklists",
+        "purpose": "Change the questions of each check",
+        "pattern": "list",
+        "areaId": "admin"
+      },
+      {
+        "id": "sites",
+        "name": "Sites",
+        "purpose": "Add a site and its areas",
+        "pattern": "list",
+        "areaId": "admin"
+      },
+      {
+        "id": "people",
+        "name": "People",
+        "purpose": "Who may check, and on which sites",
+        "pattern": "list",
+        "areaId": "admin"
+      }
+    ],
+    "counts": {
+      "screens": 13,
+      "areas": 4,
+      "roles": 3,
+      "journeys": 3
+    },
+    "blockers": []
+  },
+  "research": {
+    "topics": [
+      {
+        "state": "partly",
+        "id": "t1",
+        "label": "Scaffold inspections",
+        "helps": "When a check is due",
+        "filled": 3,
+        "needed": 4
+      },
+      {
+        "state": "covered",
+        "id": "t2",
+        "label": "Daily walk-rounds",
+        "helps": "The checklists",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "state": "covered",
+        "id": "t3",
+        "label": "Toolbox talks",
+        "helps": "The talk screen",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "state": "covered",
+        "id": "t4",
+        "label": "Serious accidents",
+        "helps": "What the app leaves to people",
+        "filled": 2,
+        "needed": 2
+      },
+      {
+        "state": "covered",
+        "id": "t5",
+        "label": "Phones on site",
+        "helps": "No signal, photos and gloves",
+        "filled": 3,
+        "needed": 3
+      }
+    ],
+    "facts": [
+      {
+        "id": "f1",
+        "topicId": "t1",
+        "label": "In the US, scaffolds are checked before every shift",
+        "claim": "A competent person looks at the scaffold before each shift, and again after anything that could have made it weaker.",
+        "site": "osha.gov",
+        "url": "https://www.osha.gov/etools/scaffolding/faqs",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f2",
+        "topicId": "t1",
+        "label": "In Great Britain, at least every seven days",
+        "claim": "Before first use, then every seven days until it is taken down, and also after bad weather or a big change.",
+        "site": "hse.gov.uk",
+        "url": "https://www.hse.gov.uk/construction/faq-height.htm",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f3",
+        "topicId": "t1",
+        "label": "The result of an inspection is written down and kept",
+        "claim": "For tower scaffolds, the British safety body wants a record that is kept at least until the next inspection is recorded.",
+        "site": "hse.gov.uk",
+        "url": "https://www.hse.gov.uk/construction/safetytopics/scaffold.htm",
+        "published": "2026-03-10",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f4",
+        "topicId": "t2",
+        "label": "Sites, materials and equipment need regular checks",
+        "claim": "US rules ask builders for frequent, regular inspections by people who know what to look for.",
+        "site": "osha.gov",
+        "url": "https://www.osha.gov/laws-regs/regulations/standardnumber/1926/1926.20",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f5",
+        "topicId": "t3",
+        "label": "A good toolbox talk is short and ends with questions",
+        "claim": "The US research body for safety at work builds its talks from one hazard, a short true story, questions for the crew and a picture.",
+        "site": "cdc.gov",
+        "url": "https://www.cdc.gov/niosh/construction/toolbox-talks/index.html",
+        "published": "2026-10-28",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f6",
+        "topicId": "t4",
+        "label": "US employers report serious accidents within hours",
+        "claim": "A death must be reported within 8 hours. A hospital stay, an amputation or the loss of an eye within 24.",
+        "site": "osha.gov",
+        "url": "https://www.osha.gov/report",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f7",
+        "topicId": "t4",
+        "label": "Some collapses count even when nobody is hurt",
+        "claim": "In Great Britain, a big part of a scaffold over five metres falling down must be reported in any case.",
+        "site": "hse.gov.uk",
+        "url": "https://www.hse.gov.uk/riddor/dangerous-occurences.htm",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f8",
+        "topicId": "t5",
+        "label": "What matters is saved on the phone first",
+        "claim": "Google's guide for Android apps says: when data must not get lost, store it on the phone, and send it once there is a connection.",
+        "site": "developer.android.com",
+        "url": "https://developer.android.com/topic/architecture/data-layer/offline-first",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f9",
+        "topicId": "t5",
+        "label": "An app may not ask for all photos just to add one",
+        "claim": "On Google Play, only apps that need photos all the time may ask for the whole library. Others use the phone's own picker.",
+        "site": "support.google.com",
+        "url": "https://support.google.com/googleplay/android-developer/answer/14115180",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f10",
+        "topicId": "t5",
+        "label": "Everything people tap has a smallest size",
+        "claim": "The web standard asks for at least 24 by 24 pixels, with a few exceptions. It is a minimum, and says nothing about gloves.",
+        "site": "w3.org",
+        "url": "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html",
+        "evidence": "official",
+        "state": "checked"
+      }
+    ],
+    "activities": [
+      {
+        "kind": "search",
+        "text": "How often must a scaffold be inspected?",
+        "topicId": "t1"
+      },
+      {
+        "kind": "read",
+        "text": "Questions and answers on scaffolds, United States",
+        "site": "osha.gov",
+        "topicId": "t1"
+      },
+      {
+        "kind": "read",
+        "text": "Questions and answers on work at height, Great Britain",
+        "site": "hse.gov.uk",
+        "topicId": "t1"
+      },
+      {
+        "kind": "check",
+        "text": "Two countries, two rhythms: every shift or every seven days",
+        "topicId": "t1"
+      },
+      {
+        "kind": "search",
+        "text": "What do the rules say about daily site checks?",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "The US rule for safety on building sites",
+        "site": "osha.gov",
+        "topicId": "t2"
+      },
+      {
+        "kind": "search",
+        "text": "What makes a good toolbox talk?",
+        "topicId": "t3"
+      },
+      {
+        "kind": "read",
+        "text": "Ready-made talks for building crews",
+        "site": "cdc.gov",
+        "topicId": "t3"
+      },
+      {
+        "kind": "search",
+        "text": "Which accidents must be reported, and how fast?",
+        "topicId": "t4"
+      },
+      {
+        "kind": "read",
+        "text": "How US employers report an accident",
+        "site": "osha.gov",
+        "topicId": "t4"
+      },
+      {
+        "kind": "read",
+        "text": "Dangerous events that count in Great Britain",
+        "site": "hse.gov.uk",
+        "topicId": "t4"
+      },
+      {
+        "kind": "search",
+        "text": "How do apps keep working without signal?",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "Google's guide to apps that work offline",
+        "site": "developer.android.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "The Google Play rule about photos",
+        "site": "support.google.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "How big a button must be",
+        "site": "w3.org",
+        "topicId": "t5"
+      }
+    ],
+    "counts": {
+      "searches": 5,
+      "pages": 9,
+      "facts": 10
+    },
+    "result": {
+      "changes": [
+        {
+          "id": "c1",
+          "kind": "rule",
+          "text": "Ask for a new scaffold check after bad weather or a change",
+          "why": "Both rule books we read ask for it, not only for checks on fixed days.",
+          "factIds": ["f1", "f2"],
+          "suggested": "add"
+        },
+        {
+          "id": "c2",
+          "kind": "state",
+          "text": "Show which checks are saved on the phone but not sent yet",
+          "why": "Supervisors often have no signal and must see that nothing got lost.",
+          "factIds": ["f8"],
+          "suggested": "add"
+        },
+        {
+          "id": "c3",
+          "kind": "feature",
+          "text": "Add a form for reporting serious accidents to the authorities",
+          "why": "The rules differ by country and the hours are short. That is a call, not a form in this app.",
+          "factIds": ["f6", "f7"],
+          "suggested": "leave"
+        }
+      ],
+      "conflicts": [
+        {
+          "id": "x1",
+          "text": "The rules want a competent person to check scaffolds. Your Brief lets every supervisor do it, so the plan asks who may sign."
+        }
+      ],
+      "gaps": [
+        {
+          "id": "g1",
+          "text": "We do not know the country, so how often a scaffold check is due stays open: before every shift, or every seven days."
+        }
+      ],
+      "seconds": 0
+    }
+  },
+  "plan": {
+    "summary": "Supervisors do checks and report hazards, with or without signal. Site managers see what is open and give it to someone, and an admin keeps the checklists. 13 screens in 4 areas.",
+    "apps": [
+      {
+        "id": "app",
+        "name": "SiteCheck",
+        "kind": "phone"
+      }
+    ],
+    "roles": [
+      {
+        "id": "supervisors",
+        "name": "Supervisors",
+        "goal": "Finish a check in a few minutes"
+      },
+      {
+        "id": "managers",
+        "name": "Site managers",
+        "goal": "See every site at a glance"
+      },
+      {
+        "id": "admin",
+        "name": "Admin",
+        "goal": "Keep checklists and sites up to date"
+      }
+    ],
+    "areas": [
+      {
+        "id": "checks",
+        "appId": "app",
+        "name": "Checks",
+        "roleIds": ["supervisors"]
+      },
+      {
+        "id": "hazards",
+        "appId": "app",
+        "name": "Hazards",
+        "roleIds": ["supervisors"]
+      },
+      {
+        "id": "overview",
+        "appId": "app",
+        "name": "Overview",
+        "roleIds": ["managers"]
+      },
+      {
+        "id": "admin",
+        "appId": "app",
+        "name": "Admin",
+        "roleIds": ["admin"]
+      }
+    ],
+    "screens": [
+      {
+        "id": "today",
+        "areaId": "checks",
+        "name": "Today's checks",
+        "purpose": "Checks that are due, by time and place",
+        "pattern": "list",
+        "roleIds": ["supervisors"],
+        "release": "first",
+        "previewId": "today",
+        "parts": [
+          {
+            "name": "Progress",
+            "text": "How many checks are done",
+            "importance": "must"
+          },
+          {
+            "name": "Checks",
+            "text": "Name, place and when it is due",
+            "importance": "must"
+          },
+          {
+            "name": "Toolbox talk",
+            "text": "Who still has to sign",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "All done",
+            "text": "Says so and shows when the next check is due"
+          },
+          {
+            "name": "Late",
+            "text": "Moves to the top and stands out"
+          },
+          {
+            "name": "Offline",
+            "text": "Works as usual; checks wait on the phone"
+          }
+        ],
+        "actions": ["Start the next check", "Report a hazard", "Change the site"],
+        "fromResearch": ["Bad weather or a change makes a new scaffold check due."]
+      },
+      {
+        "id": "do-check",
+        "areaId": "checks",
+        "name": "Do a check",
+        "purpose": "Answer yes or no, add photos, sign",
+        "pattern": "form",
+        "roleIds": ["supervisors"],
+        "release": "first",
+        "previewId": "check",
+        "parts": [
+          {
+            "name": "Questions",
+            "text": "One tap for yes or no",
+            "importance": "must"
+          },
+          {
+            "name": "Photos",
+            "text": "Needed for anything that fails",
+            "importance": "must"
+          },
+          {
+            "name": "Signature",
+            "text": "Name and time, at the end",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Something fails",
+            "text": "Asks for a photo and offers a hazard report"
+          },
+          {
+            "name": "Half done",
+            "text": "Is still there after a break"
+          }
+        ],
+        "actions": ["Answer a question", "Take a photo", "Sign and send"]
+      },
+      {
+        "id": "sent",
+        "areaId": "checks",
+        "name": "Check sent",
+        "purpose": "Saved on the phone, sent when online",
+        "pattern": "confirmation",
+        "roleIds": ["supervisors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Saved",
+            "text": "Says that nothing got lost",
+            "importance": "must"
+          },
+          {
+            "name": "Waiting",
+            "text": "Checks that are not sent yet",
+            "importance": "must"
+          },
+          {
+            "name": "Next",
+            "text": "The next check that is due",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Offline",
+            "text": "Saved on the phone, sent later"
+          },
+          {
+            "name": "Online",
+            "text": "Sent, with the time"
+          }
+        ],
+        "actions": ["Go to the next check", "Report what failed"],
+        "fromResearch": ["Checks that wait for signal are listed."],
+        "previewId": "sent"
+      },
+      {
+        "id": "talk",
+        "areaId": "checks",
+        "name": "Toolbox talk",
+        "purpose": "Today's topic, and who has signed",
+        "pattern": "form",
+        "roleIds": ["supervisors"],
+        "release": "first",
+        "previewId": "talk"
+      },
+      {
+        "id": "report",
+        "areaId": "hazards",
+        "name": "Report a hazard",
+        "purpose": "Photo, place and how serious it is",
+        "pattern": "form",
+        "roleIds": ["supervisors"],
+        "release": "first",
+        "previewId": "report",
+        "parts": [
+          {
+            "name": "Kind",
+            "text": "Fall, trip, electrical or fire",
+            "importance": "must"
+          },
+          {
+            "name": "Place",
+            "text": "A pin on the site map",
+            "importance": "must"
+          },
+          {
+            "name": "How serious",
+            "text": "Low, medium or high",
+            "importance": "must"
+          },
+          {
+            "name": "Goes to",
+            "text": "Who will see it",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Sent",
+            "text": "Shows it in My reports"
+          },
+          {
+            "name": "Offline",
+            "text": "Waits on the phone and says so"
+          }
+        ],
+        "actions": ["Take a photo", "Move the pin", "Send the report"]
+      },
+      {
+        "id": "map",
+        "areaId": "hazards",
+        "name": "Site map",
+        "purpose": "Open hazards, pinned where they are",
+        "pattern": "map",
+        "roleIds": ["supervisors", "managers"],
+        "release": "first",
+        "previewId": "map"
+      },
+      {
+        "id": "mine",
+        "areaId": "hazards",
+        "name": "My reports",
+        "purpose": "Your reports, and what was fixed",
+        "pattern": "list",
+        "roleIds": ["supervisors"],
+        "release": "first"
+      },
+      {
+        "id": "overview",
+        "areaId": "overview",
+        "name": "Site overview",
+        "purpose": "Checks done and hazards still open",
+        "pattern": "dashboard",
+        "roleIds": ["managers"],
+        "release": "first",
+        "previewId": "overview",
+        "parts": [
+          {
+            "name": "Checks done",
+            "text": "For this week, in percent",
+            "importance": "must"
+          },
+          {
+            "name": "Open hazards",
+            "text": "The most serious first",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nothing open",
+            "text": "Says that every hazard is fixed"
+          },
+          {
+            "name": "A new high hazard",
+            "text": "Stands at the top and sends a notification"
+          }
+        ],
+        "actions": ["Open a hazard", "Change the site", "See the weekly report"]
+      },
+      {
+        "id": "hazard",
+        "areaId": "overview",
+        "name": "Hazard details",
+        "purpose": "Give it to someone, comment, close it",
+        "pattern": "detail",
+        "roleIds": ["managers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Photo and place",
+            "text": "What is wrong, and where",
+            "importance": "must"
+          },
+          {
+            "name": "Given to",
+            "text": "Who fixes it, and by when",
+            "importance": "must"
+          },
+          {
+            "name": "What happened",
+            "text": "Every step, with name and time",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "New",
+            "text": "Asks who should fix it"
+          },
+          {
+            "name": "Late",
+            "text": "Reminds the person and the manager"
+          },
+          {
+            "name": "Fixed",
+            "text": "Keeps who fixed it and when"
+          }
+        ],
+        "actions": ["Give it to someone", "Write a comment", "Mark as fixed"],
+        "previewId": "hazard"
+      },
+      {
+        "id": "weekly",
+        "areaId": "overview",
+        "name": "Weekly report",
+        "purpose": "Checks and hazards, ready to export",
+        "pattern": "report",
+        "roleIds": ["managers"],
+        "release": "first",
+        "previewId": "weekly"
+      },
+      {
+        "id": "checklists",
+        "areaId": "admin",
+        "name": "Checklists",
+        "purpose": "Change the questions of each check",
+        "pattern": "list",
+        "roleIds": ["admin"],
+        "release": "first"
+      },
+      {
+        "id": "sites",
+        "areaId": "admin",
+        "name": "Sites",
+        "purpose": "Add a site and its areas",
+        "pattern": "list",
+        "roleIds": ["admin"],
+        "release": "first"
+      },
+      {
+        "id": "people",
+        "areaId": "admin",
+        "name": "People",
+        "purpose": "Who may check, and on which sites",
+        "pattern": "list",
+        "roleIds": ["admin"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Invitation",
+            "text": "A link that opens the app, without a password",
+            "importance": "must"
+          },
+          {
+            "name": "Sites",
+            "text": "Where this person works",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Invited",
+            "text": "The link was not opened yet"
+          },
+          {
+            "name": "Left",
+            "text": "The app no longer opens; signed checks stay"
+          }
+        ],
+        "actions": ["Invite someone", "Change the sites", "Take someone off"]
+      }
+    ],
+    "journeys": [
+      {
+        "id": "j1",
+        "name": "Daily check",
+        "goal": "Finish a check in a few minutes, with gloves on",
+        "roleIds": ["supervisors"],
+        "steps": [
+          {
+            "text": "See which check is next",
+            "screenId": "today"
+          },
+          {
+            "text": "Answer yes or no",
+            "screenId": "do-check"
+          },
+          {
+            "text": "Take a photo of what fails",
+            "screenId": "do-check"
+          },
+          {
+            "text": "Sign with one tap",
+            "screenId": "do-check"
+          },
+          {
+            "text": "See that it is saved",
+            "screenId": "sent"
+          }
+        ],
+        "exceptions": ["There is no signal: the check waits on the phone and goes out later by itself."]
+      },
+      {
+        "id": "j2",
+        "name": "Report a hazard",
+        "goal": "Get a danger fixed before someone gets hurt",
+        "roleIds": ["supervisors", "managers"],
+        "steps": [
+          {
+            "text": "Take a photo and choose the kind",
+            "screenId": "report"
+          },
+          {
+            "text": "Pin the place",
+            "screenId": "map"
+          },
+          {
+            "text": "Send it to the site manager",
+            "screenId": "report"
+          },
+          {
+            "text": "The manager gives it to someone",
+            "screenId": "hazard"
+          },
+          {
+            "text": "It is marked as fixed",
+            "screenId": "hazard"
+          }
+        ],
+        "exceptions": [
+          "A high hazard is not picked up in 15 minutes: the manager gets a second notification."
+        ]
+      },
+      {
+        "id": "j3",
+        "name": "Weekly report",
+        "goal": "Have a clean record for the site file",
+        "roleIds": ["managers"],
+        "steps": [
+          {
+            "text": "Look at the week",
+            "screenId": "overview"
+          },
+          {
+            "text": "Open the weekly report",
+            "screenId": "weekly"
+          },
+          {
+            "text": "Export it for the site file",
+            "screenId": "weekly"
+          }
+        ],
+        "exceptions": ["Checks are still waiting on a phone: the report says which ones are missing."]
+      }
+    ],
+    "data": [
+      {
+        "id": "site",
+        "name": "Site",
+        "plain": "A place where people build",
+        "fields": ["name", "areas", "manager"],
+        "states": ["open", "closed"]
+      },
+      {
+        "id": "checklist",
+        "name": "Checklist",
+        "plain": "The questions of one kind of check",
+        "fields": ["name", "questions", "how often"],
+        "states": ["in use", "retired"]
+      },
+      {
+        "id": "check",
+        "name": "Check",
+        "plain": "One checklist, answered at one place",
+        "fields": ["site", "checklist", "answers", "photos", "signed by", "time"],
+        "states": ["due", "saved on the phone", "sent"]
+      },
+      {
+        "id": "hazard",
+        "name": "Hazard",
+        "plain": "Something that could hurt people",
+        "fields": ["site", "place", "photo", "how serious", "given to"],
+        "states": ["new", "given to someone", "fixed"]
+      },
+      {
+        "id": "person",
+        "name": "Person",
+        "plain": "Someone who works with the app",
+        "fields": ["name", "role", "sites"],
+        "states": ["active", "left"]
+      }
+    ],
+    "access": [
+      {
+        "areaId": "checks",
+        "levels": ["full", "some", "none"]
+      },
+      {
+        "areaId": "hazards",
+        "levels": ["full", "some", "none"]
+      },
+      {
+        "areaId": "overview",
+        "levels": ["none", "full", "none"]
+      },
+      {
+        "areaId": "admin",
+        "levels": ["none", "none", "full"]
+      }
+    ],
+    "differences": [
+      "A finished check has its own screen, so nobody wonders whether it was sent.",
+      "What fails in a check becomes a hazard report with one tap, with the photo already in it."
+    ],
+    "confirm": [
+      {
+        "id": "confirm-1",
+        "about": "Country",
+        "text": "Which country are the sites in? It decides how often a scaffold check is due."
+      },
+      {
+        "id": "confirm-2",
+        "about": "Scaffolds",
+        "text": "Who may sign a scaffold check? The rules ask for a competent person."
+      },
+      {
+        "id": "confirm-3",
+        "about": "Checklists",
+        "text": "Do you have checklists on paper? We would start with your own questions."
+      }
+    ],
+    "risks": [
+      {
+        "text": "A phone that is lost before it finds signal loses its checks. Send them at least once a day in the office.",
+        "level": "warning"
+      },
+      {
+        "text": "Quick taps can turn into habit. A photo now and then keeps checks honest.",
+        "level": "warning"
+      }
+    ],
+    "storeRules": [
+      {
+        "store": "Google Play",
+        "text": "The app takes or picks single photos and never asks for the whole photo library.",
+        "url": "https://support.google.com/googleplay/android-developer/answer/14115180"
+      },
+      {
+        "store": "App Store",
+        "text": "Before the app uses the camera or the location, it says clearly what for.",
+        "url": "https://developer.apple.com/app-store/review/guidelines/"
+      }
+    ],
+    "later": [
+      {
+        "name": "Timesheets",
+        "why": "Another job, for other people"
+      },
+      {
+        "name": "Deliveries",
+        "why": "They do not make the site safer"
+      },
+      {
+        "name": "Payroll",
+        "why": "It belongs in the office"
+      },
+      {
+        "name": "Permits to work",
+        "why": "You left them out for now"
+      }
+    ],
+    "added": [
+      {
+        "id": "c1",
+        "text": "Bad weather or a change makes a new scaffold check due"
+      },
+      {
+        "id": "c2",
+        "text": "Checks that wait for signal are listed until they are sent"
+      },
+      {
+        "id": "c3",
+        "text": "A form for reporting serious accidents"
+      }
+    ],
+    "notes": [],
+    "look": {
+      "words": ["Sturdy", "Clear", "Quick"],
+      "accent": "#b45309",
+      "note": "Large buttons, strong contrast for bright sun, and one amber button for the next step."
+    },
+    "check": {
+      "state": "passed",
+      "items": [
+        {
+          "id": "check-1",
+          "text": "Every journey starts and ends on a screen that exists.",
+          "blocking": false
+        },
+        {
+          "id": "check-2",
+          "text": "Every check and every report also works without signal.",
+          "blocking": false
+        },
+        {
+          "id": "check-3",
+          "text": "No screen shows something that role may not see.",
+          "blocking": false
+        }
+      ]
+    },
+    "files": [
+      {
+        "path": "README.md",
+        "size": 3562
+      },
+      {
+        "path": "screens/01-today-s-checks.md",
+        "size": 2212
+      },
+      {
+        "path": "screens/02-do-a-check.md",
+        "size": 2441
+      },
+      {
+        "path": "screens/03-check-sent.md",
+        "size": 2200
+      },
+      {
+        "path": "screens/04-toolbox-talk.md",
+        "size": 2217
+      },
+      {
+        "path": "screens/05-report-a-hazard.md",
+        "size": 2770
+      },
+      {
+        "path": "screens/06-site-map.md",
+        "size": 2338
+      },
+      {
+        "path": "screens/07-my-reports.md",
+        "size": 2286
+      },
+      {
+        "path": "screens/08-site-overview.md",
+        "size": 2492
+      },
+      {
+        "path": "screens/09-hazard-details.md",
+        "size": 2837
+      },
+      {
+        "path": "screens/10-weekly-report.md",
+        "size": 2118
+      },
+      {
+        "path": "screens/11-checklists.md",
+        "size": 2240
+      },
+      {
+        "path": "screens/12-sites.md",
+        "size": 2812
+      },
+      {
+        "path": "screens/13-people.md",
+        "size": 2108
+      },
+      {
+        "path": "journeys/daily-check.md",
+        "size": 1994
+      },
+      {
+        "path": "journeys/report-a-hazard.md",
+        "size": 2096
+      },
+      {
+        "path": "journeys/weekly-report.md",
+        "size": 2044
+      },
+      {
+        "path": "data/site.md",
+        "size": 1593
+      },
+      {
+        "path": "data/checklist.md",
+        "size": 1349
+      },
+      {
+        "path": "data/check.md",
+        "size": 1572
+      },
+      {
+        "path": "data/hazard.md",
+        "size": 952
+      },
+      {
+        "path": "data/person.md",
+        "size": 1181
+      },
+      {
+        "path": "rules/checks.md",
+        "size": 1168
+      },
+      {
+        "path": "rules/without-signal.md",
+        "size": 1668
+      },
+      {
+        "path": "rules/who-sees-what.md",
+        "size": 1360
+      },
+      {
+        "path": "rules/app-stores.md",
+        "size": 1738
+      },
+      {
+        "path": "design/tokens.json",
+        "size": 1830
+      },
+      {
+        "path": "design/words.md",
+        "size": 1940
+      },
+      {
+        "path": "api/openapi.yaml",
+        "size": 8712
+      },
+      {
+        "path": "tasks/01-base.md",
+        "size": 1300
+      },
+      {
+        "path": "tasks/02-checks.md",
+        "size": 1472
+      },
+      {
+        "path": "tasks/03-hazards.md",
+        "size": 1248
+      },
+      {
+        "path": "tasks/04-overview.md",
+        "size": 1651
+      },
+      {
+        "path": "tasks/05-admin.md",
+        "size": 1142
+      },
+      {
+        "path": "tasks/06-server.md",
+        "size": 1383
+      },
+      {
+        "path": "tasks/07-tests.md",
+        "size": 1296
+      }
+    ]
+  },
+  "build": null,
+  "took": {}
+}

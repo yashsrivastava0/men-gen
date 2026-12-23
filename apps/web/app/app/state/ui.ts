@@ -8,7 +8,7 @@ import type { Phase } from "~/lib/phase";
  * How the meadow frames the page:
  * - hero: the homepage first screen (wide sky, phone in the middle)
  * - composing: the person is typing on the homepage (phone moves to its side)
- * - workspace: the signed-in workspace (calmer, softer light behind the panels)
+ * - workspace: a project, the projects list, settings (out of focus behind the paper, and at rest)
  * - page: any other page (sign-in, projects, not found)
  */
 export type SceneMode = "hero" | "composing" | "workspace" | "page";
@@ -28,6 +28,8 @@ export interface UiState {
   signedIn: boolean;
   userName: string;
   sceneMode: SceneMode;
+  /** How many gusts of wind were asked for; the meadow blows once for each (components/scene). */
+  gusts: number;
   setLight: (light: Phase) => void;
   setPhase: (phase: Phase) => void;
   setMotionPaused: (paused: boolean) => void;
@@ -36,6 +38,8 @@ export interface UiState {
   signIn: (name?: string) => void;
   signOut: () => void;
   setSceneMode: (mode: SceneMode) => void;
+  /** A gust of wind crosses the meadow: something was approved. */
+  gust: () => void;
 }
 
 const savedUi = createJSONStorage<Partial<UiState>>(() => localStorage);
@@ -51,6 +55,7 @@ export const useUi = create<UiState>()(
       signedIn: false,
       userName: "",
       sceneMode: "hero",
+      gusts: 0,
       setLight: (light) => set({ light }),
       setPhase: (phase) => set({ phase }),
       setMotionPaused: (motionPaused) => set({ motionPaused }),
@@ -59,6 +64,7 @@ export const useUi = create<UiState>()(
       signIn: (name) => set({ signedIn: true, userName: name?.trim() || "You" }),
       signOut: () => set({ signedIn: false, userName: "" }),
       setSceneMode: (sceneMode) => set({ sceneMode }),
+      gust: () => set((s) => ({ gusts: s.gusts + 1 })),
     }),
     {
       name: "mobigen-ui",

@@ -395,3 +395,12 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] Guides, three reading tests (3 of 19 screens buildable without inventing a fact), `AGENT-HANDOFFS.md`, `PROJECT-STRUCTURE.md` (9c2568d)
 - [x] Checks: `evals/spec`, the exporter tests and `tests/security` pass; docs check 0 problems. Not run: the 5 to 7 security tests that need PostgreSQL (it was not running), the full suite
 - [ ] Not done: anything live; the engine defects of D-246 are open; the design of agent 5 is the owner's; merging into `main` (owner)
+
+## Website version 5: from the idea to the code (owner request 2026-12-23, plan approved; branch `feat/web-studio`; safe-point tag `pre/web-studio-20261223-1304`; decisions D-250 to D-255; brief `docs/frontend/WEBSITE-V5.md`)
+
+- [x] Phase 0, safety: tag and branch, Node 24 kept in `data/tools/`, all research saved in `docs/frontend/research-2026-12-23/` (tag `web-studio/safety-p0`)
+- [x] Phase 1, base: paper, motion values, resting meadow and gust, step addresses, event log and replay, the project's frame with the phone that stays (tag `web-studio/base-p1`, 51 browser tests)
+- [ ] Phase 2, the five steps: questions and conversation (`bd8a287`), Brief and research (`d305234`), the plan's map (`a492dad`), the build with the code view (`23c2eb2`, `bcb71f0`); real recordings for three examples. All merged; open before the tick: the points in `docs/frontend/handoff-2026-12-23/HANDOFF.md`, section 5
+- [ ] Phase 3, around it: homepage below the first screen and example pages, projects, settings and every situation, the connection to Compass, Spec and Research (begun: `8cf197c`, not in use yet). Paused on 2026-12-23 and handed over to the MacBook; task sheets in `docs/frontend/handoff-2026-12-23/TASKS-PHASE-3.md`
+- [ ] Phase 4, review by three reviewers (design; keyboard, screen reader and phone; speed), then fixes
+- [ ] Phase 5, finish: all tests, pictures of every screen, documents, report

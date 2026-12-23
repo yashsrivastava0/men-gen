@@ -39,14 +39,12 @@ export default function NotFound() {
           <div className="mt-7 flex flex-col-reverse gap-2.5 sm:flex-row sm:justify-center">
             <Link
               to="/app"
-              viewTransition
               className="inline-flex h-11 items-center justify-center rounded-full border border-[var(--hairline)] bg-[var(--field)] px-5 text-[15px] font-[600] text-[var(--ink)] transition-colors hover:bg-[var(--glass-strong)]"
             >
               My projects
             </Link>
             <Link
               to="/"
-              viewTransition
               className="btn-coral inline-flex h-11 items-center justify-center gap-2 rounded-full pr-5 pl-4 text-[15px] font-[640]"
             >
               <ArrowLeft className="h-4 w-4" strokeWidth={2.3} aria-hidden="true" />

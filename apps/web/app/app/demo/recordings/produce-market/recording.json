@@ -1,0 +1,4638 @@
+{
+  "interview": {
+    "about": 12,
+    "understood": {
+      "items": [
+        {
+          "id": "what",
+          "label": "What it does",
+          "value": "Farmers sell vegetables and grapes in bulk; a local partner delivers",
+          "source": "you"
+        },
+        {
+          "id": "for",
+          "label": "Who it is for",
+          "value": "Farmers, restaurants, small grocery shops and drivers",
+          "source": "you"
+        },
+        {
+          "id": "where",
+          "label": "Where",
+          "value": "Around Nashik",
+          "source": "you"
+        },
+        {
+          "id": "name",
+          "label": "Working name",
+          "value": "Nashik Produce Market",
+          "source": "suggested"
+        }
+      ],
+      "unclear": ["How the market earns money", "Who checks the produce", "Which languages people use"]
+    },
+    "batches": [
+      {
+        "id": "b1",
+        "groups": [
+          {
+            "id": "b1-g1",
+            "title": "Who uses the market",
+            "cards": [
+              {
+                "id": "people",
+                "type": "pick_many",
+                "question": "Who would use the app to sell or buy grapes and vegetables, and where would they use it?",
+                "why": "Farmers, restaurants and shops may each need their own way to list, browse or order.",
+                "options": [
+                  {
+                    "id": "farmers-listing-produce",
+                    "label": "Farmers listing produce",
+                    "description": "Farmers show what they have available to sell"
+                  },
+                  {
+                    "id": "restaurants-ordering-produce",
+                    "label": "Restaurants ordering produce",
+                    "description": "Restaurants browse and order for their kitchens"
+                  },
+                  {
+                    "id": "shops-ordering-produce",
+                    "label": "Shops ordering produce",
+                    "description": "Shops browse and order stock to sell"
+                  },
+                  {
+                    "id": "other-local-buyers",
+                    "label": "Other local buyers",
+                    "description": "Other people or businesses buy from farmers"
+                  },
+                  {
+                    "id": "transport-partners",
+                    "label": "Transport partners",
+                    "description": "Transport partners help deliver orders"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Farmers listing produce, Restaurants ordering produce, Shops ordering produce, Transport partners, Farmer groups (FPOs) who list for many small farmers; farmers are in Nashik district, buyers in Nashik city and Pune",
+                "language": "en"
+              },
+              {
+                "id": "screens",
+                "type": "pick_many",
+                "question": "Who needs their own screen to list produce, place orders, manage the marketplace or arrange delivery?",
+                "why": "Farmers, buyers and delivery partners may need different ways to handle an order.",
+                "options": [
+                  {
+                    "id": "farmers-list-produce",
+                    "label": "Farmers list produce",
+                    "description": "Farmers add available grapes or vegetables and prices"
+                  },
+                  {
+                    "id": "shops-and-restaurants-order",
+                    "label": "Shops and restaurants order",
+                    "description": "Buyers browse produce and place orders"
+                  },
+                  {
+                    "id": "manager-oversees-orders",
+                    "label": "Manager oversees orders",
+                    "description": "A manager handles marketplace activity and approvals"
+                  },
+                  {
+                    "id": "transport-partner-handles-delivery",
+                    "label": "Transport partner handles delivery",
+                    "description": "A partner manages delivery for orders"
+                  },
+                  {
+                    "id": "one-shared-app-for-everyone",
+                    "label": "One shared app for everyone",
+                    "description": "Farmers, buyers and partners use the same app"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Farmers list produce, Shops and restaurants order, Manager oversees orders, Transport partner handles delivery, Farmer groups (FPOs) who list produce on behalf of small farmers",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "groups": [
+          {
+            "id": "b2-g1",
+            "title": "Money and places",
+            "cards": [
+              {
+                "id": "earn",
+                "type": "choose_one",
+                "question": "When a buyer in Pune orders produce, how will the marketplace earn money?",
+                "why": "It decides which amounts a farmer and a buyer see on every order.",
+                "options": [
+                  {
+                    "id": "fee-on-each-produce-sale",
+                    "label": "Fee on each produce sale",
+                    "description": "The marketplace keeps a fee from each order"
+                  },
+                  {
+                    "id": "delivery-charge-per-order",
+                    "label": "Delivery charge per order",
+                    "description": "The buyer pays for local delivery"
+                  },
+                  {
+                    "id": "both-sale-fee-and-delivery-charge",
+                    "label": "Both sale fee and delivery charge",
+                    "description": "Orders include a sale fee and a delivery charge"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "About 4% commission paid by the farmer on each sale, plus a delivery fee paid by the buyer",
+                "language": "en"
+              },
+              {
+                "id": "place",
+                "type": "open",
+                "question": "Where will the marketplace start, and what languages do farmers and buyers speak there?",
+                "why": "It sets where you launch, and the languages on every screen.",
+                "options": [],
+                "examples": [
+                  "Farmers in Nashik district (Sinnar, Dindori, Niphad), buyers in Nashik city and Pune. They speak Marathi, Hindi and English, so the app should support all three.",
+                  "Nashik district only, in Marathi",
+                  "All of Maharashtra, in Marathi and Hindi"
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Farmers in Nashik district (Sinnar, Dindori, Niphad), buyers in Nashik city and Pune. They speak Marathi, Hindi and English, so the app should support all three.",
+                "language": "en"
+              }
+            ]
+          },
+          {
+            "id": "b2-g2",
+            "title": "Apps and checks",
+            "cards": [
+              {
+                "id": "apps",
+                "type": "pick_many",
+                "question": "Which apps do farmers or FPOs, buyers, the manager and transport partners need?",
+                "why": "Each group does something else, so their screens may differ.",
+                "options": [
+                  {
+                    "id": "farmer-or-fpo-app",
+                    "label": "Farmer or FPO app",
+                    "description": "List produce and see orders"
+                  },
+                  {
+                    "id": "buyer-app",
+                    "label": "Buyer app",
+                    "description": "Browse produce and place bulk orders"
+                  },
+                  {
+                    "id": "transport-partner-app",
+                    "label": "Transport partner app",
+                    "description": "See assigned deliveries and handle them"
+                  },
+                  {
+                    "id": "manager-side",
+                    "label": "Manager side",
+                    "description": "Look after the orders of the whole market"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Farmer or FPO app, Buyer app, Transport partner app, Manager side",
+                "language": "en"
+              },
+              {
+                "id": "checks",
+                "type": "choose_one",
+                "question": "Before a restaurant or shop orders, who checks the vegetables and grapes listed by an FPO?",
+                "why": "Clear responsibility for quality prevents arguments between farmers and buyers.",
+                "options": [
+                  {
+                    "id": "the-fpo-checks-it",
+                    "label": "The FPO checks it",
+                    "description": "The farmer group looks at its own produce"
+                  },
+                  {
+                    "id": "the-marketplace-manager-checks-it",
+                    "label": "The marketplace manager checks it",
+                    "description": "Someone looks before it is sold"
+                  },
+                  {
+                    "id": "no-check-before-ordering",
+                    "label": "No check before ordering",
+                    "description": "Buyers judge it when it arrives"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Our marketplace manager checks every FPO and farmer before they can list, and spot-checks listings",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "groups": [
+          {
+            "id": "b3-g1",
+            "title": "How the marketplace works",
+            "cards": [
+              {
+                "id": "free",
+                "type": "open",
+                "question": "Besides the farmer's commission and the buyer's delivery fee, what will be free and what will cost money?",
+                "why": "It tells farmers and buyers what they pay for, and what not.",
+                "options": [],
+                "examples": [
+                  "The app is free for farmers and buyers to join and to browse. The only charges are the 4% commission on a sale and the delivery fee on an order. Listing produce is free.",
+                  "Listing is free for farmers; buyers pay a monthly fee",
+                  "A small fee to join, and only the commission after that"
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "The app is free for farmers and buyers to join and to browse. The only charges are the 4% commission on a sale and the delivery fee on an order. Listing produce is free.",
+                "language": "en"
+              },
+              {
+                "id": "kind",
+                "type": "choose_one",
+                "question": "Is this mainly a marketplace where restaurants and shops order available vegetables and grapes in bulk?",
+                "why": "It confirms the kind of marketplace we plan for.",
+                "options": [
+                  {
+                    "id": "yes-bulk-produce-orders",
+                    "label": "Yes, bulk produce orders",
+                    "description": "Buyers order produce from weekly listings"
+                  },
+                  {
+                    "id": "buyers-book-delivery-slots",
+                    "label": "Buyers book delivery slots",
+                    "description": "The main service is reserving a delivery time"
+                  },
+                  {
+                    "id": "a-tool-for-market-operations",
+                    "label": "A tool for market operations",
+                    "description": "The main use is managing marketplace work"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Yes, bulk produce orders",
+                "language": "en"
+              }
+            ]
+          },
+          {
+            "id": "b3-g2",
+            "title": "Accounts for each side",
+            "cards": [
+              {
+                "id": "sign-in",
+                "type": "pick_many",
+                "question": "How should farmers or FPOs, buyers, transport partners and managers sign in, and should they have individual or shared accounts?",
+                "why": "Each group needs to reach its own screens and orders, and no others.",
+                "options": [
+                  {
+                    "id": "phone-and-one-time-code",
+                    "label": "Phone and one-time code",
+                    "description": "Sign in with a phone number and code"
+                  },
+                  {
+                    "id": "email-and-password",
+                    "label": "Email and password",
+                    "description": "Sign in using an email address and password"
+                  },
+                  {
+                    "id": "no-sign-in-at-first",
+                    "label": "No sign-in at first",
+                    "description": "Use the app without signing in"
+                  },
+                  {
+                    "id": "individual-accounts",
+                    "label": "Individual accounts",
+                    "description": "Each person has their own account"
+                  },
+                  {
+                    "id": "shared-business-accounts",
+                    "label": "Shared business accounts",
+                    "description": "People in a business share one account"
+                  },
+                  {
+                    "id": "manager-creates-accounts",
+                    "label": "Manager creates accounts",
+                    "description": "A manager sets up accounts for people"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Phone and one-time code, Email and password, Individual accounts, Shared business accounts, Phone code for farmers and drivers, email and password for the manager; a restaurant or shop can add its own staff under one business account",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b4",
+        "groups": [
+          {
+            "id": "b4-g1",
+            "title": "Every day, and the first version",
+            "cards": [
+              {
+                "id": "orders",
+                "type": "open",
+                "question": "At a restaurant or shop, who will place orders and pay, and who will manage produce listings for farmers or FPOs?",
+                "why": "It shows who uses the marketplace from day to day, and who pays.",
+                "options": [],
+                "examples": [
+                  "At a restaurant or shop the purchase manager or owner places orders and pays; for farmers, either the farmer or the FPO coordinator manages the produce listings and sees the orders.",
+                  "The owner orders and pays; an FPO coordinator lists produce",
+                  "A shop manager orders; each farmer manages their own listings"
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "At a restaurant or shop the purchase manager or owner places orders and pays; for farmers, either the farmer or the FPO coordinator manages the produce listings and sees the orders.",
+                "language": "en"
+              },
+              {
+                "id": "first",
+                "type": "rank",
+                "question": "Which of these jobs must work in the first version for Nashik?",
+                "why": "When two good choices compete, the plan favours what you put first.",
+                "options": [
+                  {
+                    "id": "list-produce-and-set-quantity-and-price",
+                    "label": "List produce and set quantity and price",
+                    "description": "Farmers or FPOs offer available produce"
+                  },
+                  {
+                    "id": "browse-weekly-availability",
+                    "label": "Browse weekly availability",
+                    "description": "Buyers see what is available this week"
+                  },
+                  {
+                    "id": "place-bulk-orders-for-a-delivery-day",
+                    "label": "Place bulk orders for a delivery day",
+                    "description": "Buyers order produce for a delivery day"
+                  },
+                  {
+                    "id": "arrange-local-delivery",
+                    "label": "Arrange local delivery",
+                    "description": "Transport partners handle delivery"
+                  },
+                  {
+                    "id": "pay-for-orders-online",
+                    "label": "Pay for orders online",
+                    "description": "Buyers pay online"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "List produce, browse the week, bulk orders, paying online, then local delivery",
+                "language": "en"
+              }
+            ]
+          }
+        ],
+        "closing": true
+      }
+    ],
+    "answers": {
+      "people": {
+        "kind": "picks",
+        "ids": [
+          "farmers-listing-produce",
+          "restaurants-ordering-produce",
+          "shops-ordering-produce",
+          "transport-partners"
+        ],
+        "text": "Farmer groups (FPOs) who list for many small farmers; farmers are in Nashik district, buyers in Nashik city and Pune"
+      },
+      "screens": {
+        "kind": "picks",
+        "ids": [
+          "farmers-list-produce",
+          "shops-and-restaurants-order",
+          "manager-oversees-orders",
+          "transport-partner-handles-delivery"
+        ],
+        "text": "Farmer groups (FPOs) who list produce on behalf of small farmers"
+      },
+      "earn": {
+        "kind": "picks",
+        "ids": [],
+        "text": "About 4% commission paid by the farmer on each sale, plus a delivery fee paid by the buyer"
+      },
+      "place": {
+        "kind": "text",
+        "text": "Farmers in Nashik district (Sinnar, Dindori, Niphad), buyers in Nashik city and Pune. They speak Marathi, Hindi and English, so the app should support all three."
+      },
+      "apps": {
+        "kind": "picks",
+        "ids": ["farmer-or-fpo-app", "buyer-app", "transport-partner-app", "manager-side"]
+      },
+      "checks": {
+        "kind": "picks",
+        "ids": [],
+        "text": "Our marketplace manager checks every FPO and farmer before they can list, and spot-checks listings"
+      },
+      "free": {
+        "kind": "text",
+        "text": "The app is free for farmers and buyers to join and to browse. The only charges are the 4% commission on a sale and the delivery fee on an order. Listing produce is free."
+      },
+      "kind": {
+        "kind": "picks",
+        "ids": ["yes-bulk-produce-orders"]
+      },
+      "sign-in": {
+        "kind": "picks",
+        "ids": [
+          "phone-and-one-time-code",
+          "email-and-password",
+          "individual-accounts",
+          "shared-business-accounts"
+        ],
+        "text": "Phone code for farmers and drivers, email and password for the manager; a restaurant or shop can add its own staff under one business account"
+      },
+      "orders": {
+        "kind": "text",
+        "text": "At a restaurant or shop the purchase manager or owner places orders and pays; for farmers, either the farmer or the FPO coordinator manages the produce listings and sees the orders."
+      },
+      "first": {
+        "kind": "picks",
+        "ids": [
+          "list-produce-and-set-quantity-and-price",
+          "browse-weekly-availability",
+          "place-bulk-orders-for-a-delivery-day",
+          "pay-for-orders-online",
+          "arrange-local-delivery"
+        ],
+        "text": "Live delivery tracking for buyers can wait for a later version; a simple delivery status is enough on day one"
+      }
+    },
+    "start": {
+      "screenId": "weekly",
+      "reveal": 2
+    },
+    "sketches": {
+      "people": {
+        "screenId": "weekly",
+        "reveal": 6,
+        "touched": 4
+      },
+      "screens": {
+        "screenId": "my-listings",
+        "reveal": 6,
+        "touched": 4
+      },
+      "earn": {
+        "screenId": "review",
+        "reveal": 11,
+        "touched": 9
+      },
+      "place": {
+        "screenId": "marathi",
+        "reveal": 5,
+        "touched": 1
+      },
+      "apps": {
+        "screenId": "deliveries",
+        "reveal": 8,
+        "touched": 1
+      },
+      "checks": {
+        "screenId": "sellers",
+        "reveal": 6,
+        "touched": 3
+      },
+      "free": {
+        "screenId": "listing",
+        "reveal": 5,
+        "touched": 4
+      },
+      "kind": {
+        "screenId": "produce",
+        "reveal": 5,
+        "touched": 4
+      },
+      "sign-in": {
+        "screenId": "business",
+        "reveal": 5,
+        "touched": 4
+      },
+      "orders": {
+        "screenId": "review",
+        "reveal": 13,
+        "touched": 11
+      },
+      "first": {
+        "screenId": "weekly",
+        "reveal": 12,
+        "touched": 7
+      }
+    },
+    "soFar": [
+      {
+        "id": "name",
+        "label": "Working name",
+        "value": "Nashik Produce Market",
+        "source": "suggested",
+        "after": "idea"
+      },
+      {
+        "id": "what",
+        "label": "People can",
+        "value": ["List produce", "Order in bulk", "Pay online"],
+        "source": "you",
+        "after": "idea"
+      },
+      {
+        "id": "for",
+        "label": "Who uses it",
+        "value": ["Farmers and FPOs", "Kitchens", "Shops", "Drivers"],
+        "source": "you",
+        "after": "people"
+      },
+      {
+        "id": "earn",
+        "label": "It earns",
+        "value": "4% from the farmer, a delivery fee from the buyer",
+        "source": "you",
+        "after": "earn"
+      },
+      {
+        "id": "where",
+        "label": "Where",
+        "value": "Nashik district, to Nashik city and Pune",
+        "source": "you",
+        "after": "place"
+      },
+      {
+        "id": "words",
+        "label": "Languages",
+        "value": "Marathi, Hindi and English",
+        "source": "you",
+        "after": "place"
+      },
+      {
+        "id": "checks",
+        "label": "Checked first",
+        "value": "Every seller, by your manager",
+        "source": "you",
+        "after": "checks"
+      },
+      {
+        "id": "sign-in",
+        "label": "Signing in",
+        "value": "Phone code, or email and password",
+        "source": "you",
+        "after": "sign-in"
+      },
+      {
+        "id": "first",
+        "label": "First version",
+        "value": "Listing, ordering, paying, delivery",
+        "source": "you",
+        "after": "first"
+      }
+    ],
+    "open": [
+      {
+        "text": "Who uses it",
+        "until": "people"
+      },
+      {
+        "text": "It earns",
+        "until": "earn"
+      },
+      {
+        "text": "Where",
+        "until": "place"
+      },
+      {
+        "text": "Languages",
+        "until": "place"
+      },
+      {
+        "text": "Checked first",
+        "until": "checks"
+      },
+      {
+        "text": "Signing in",
+        "until": "sign-in"
+      },
+      {
+        "text": "First version",
+        "until": "first"
+      }
+    ]
+  },
+  "brief": {
+    "title": "Nashik Produce Market",
+    "oneLine": "Farmers around Nashik list vegetables and grapes, restaurants and small shops order them in bulk and pay online, and a local partner delivers.",
+    "sections": [
+      {
+        "id": "idea",
+        "title": "The idea",
+        "rows": [
+          {
+            "id": "idea.1",
+            "label": "In one line",
+            "value": "Farmers sell vegetables and grapes in bulk; a local partner delivers",
+            "source": "you",
+            "understoodId": "what",
+            "editable": true
+          },
+          {
+            "id": "idea.2",
+            "label": "Name",
+            "value": "Nashik Produce Market",
+            "note": "You did not mention a name, so this is only a working title.",
+            "source": "suggested",
+            "understoodId": "name",
+            "editable": true
+          },
+          {
+            "id": "idea.3",
+            "label": "Where it starts",
+            "value": "Farmers in Sinnar, Dindori and Niphad; buyers in Nashik city and Pune",
+            "source": "you",
+            "quote": "We start with farmers in Nashik district (Sinnar, Dindori, Niphad)",
+            "cardId": "place",
+            "editable": true
+          },
+          {
+            "id": "idea.4",
+            "label": "How it earns",
+            "value": "About 4% of each sale from the farmer, and a delivery fee from the buyer",
+            "source": "you",
+            "quote": "About 4% commission paid by the farmer on each sale",
+            "cardId": "earn",
+            "editable": true
+          },
+          {
+            "id": "idea.5",
+            "label": "What is free",
+            "value": "Joining, browsing and listing produce",
+            "source": "you",
+            "quote": "Listing produce is free.",
+            "cardId": "free",
+            "editable": true
+          },
+          {
+            "id": "idea.6",
+            "label": "At launch",
+            "value": "A small pilot with a few dozen people",
+            "source": "typical",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "title": "Who uses it",
+        "rows": [
+          {
+            "id": "people.1",
+            "label": "People",
+            "value": [
+              "Farmers",
+              "Farmer groups (FPOs)",
+              "Restaurants",
+              "Grocery shops",
+              "Transport partners"
+            ],
+            "source": "you",
+            "cardId": "people",
+            "editable": true
+          },
+          {
+            "id": "people.2",
+            "label": "Farmers and FPOs",
+            "value": "List produce with quantity and price, and see their orders",
+            "source": "you",
+            "editable": true
+          },
+          {
+            "id": "people.3",
+            "label": "Buyers",
+            "value": "The purchase manager or the owner orders and pays; staff share the account",
+            "source": "you",
+            "quote": "At a restaurant or shop the purchase manager or owner places orders and pays",
+            "cardId": "orders",
+            "editable": true
+          },
+          {
+            "id": "people.4",
+            "label": "Transport partner",
+            "value": "Delivers the orders and keeps their status up to date",
+            "source": "you",
+            "editable": true
+          },
+          {
+            "id": "people.5",
+            "label": "Your manager",
+            "value": "Checks sellers, looks after orders and arranges delivery",
+            "source": "you",
+            "cardId": "screens",
+            "editable": true
+          },
+          {
+            "id": "people.6",
+            "label": "Apps",
+            "value": ["Farmer or FPO app", "Buyer app", "Transport partner app", "Manager side"],
+            "source": "you",
+            "cardId": "apps",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "does",
+        "title": "What it does",
+        "rows": [
+          {
+            "id": "does.1",
+            "label": "Matters most",
+            "value": "Listing produce, then the weekly list, bulk orders, paying online and delivery",
+            "source": "you",
+            "cardId": "first",
+            "editable": true
+          },
+          {
+            "id": "does.2",
+            "label": "Listing produce",
+            "value": "Farmers offer produce with quantity and price",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.3",
+            "label": "Weekly list",
+            "value": "Buyers see what is available this week",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.4",
+            "label": "Bulk orders",
+            "value": "Restaurants and shops order for a delivery day",
+            "source": "you",
+            "cardId": "kind",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.5",
+            "label": "Paying online",
+            "value": "Buyers pay for their orders in the app",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.6",
+            "label": "Local delivery",
+            "value": "A transport partner brings the orders",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.7",
+            "label": "Delivery status",
+            "value": "A simple status everyone can follow",
+            "source": "you",
+            "quote": "a simple delivery status is enough on day one",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.8",
+            "label": "Live tracking",
+            "value": "Buyers follow the driver on a map",
+            "source": "you",
+            "quote": "Live delivery tracking for buyers can wait for a later version",
+            "tag": "Later",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "rules",
+        "title": "Your rules",
+        "rows": [
+          {
+            "id": "rules.1",
+            "label": "New sellers",
+            "value": "Your manager checks every farmer and FPO before they can list",
+            "source": "you",
+            "quote": "Our marketplace manager checks every FPO and farmer before they can list",
+            "cardId": "checks",
+            "editable": true
+          },
+          {
+            "id": "rules.2",
+            "label": "Listings",
+            "value": "Your manager checks some of them by surprise",
+            "source": "you",
+            "quote": "spot-checks listings",
+            "editable": true
+          },
+          {
+            "id": "rules.3",
+            "label": "Commission",
+            "value": "About 4%, paid by the farmer when something sells",
+            "source": "you",
+            "editable": true
+          },
+          {
+            "id": "rules.4",
+            "label": "Delivery fee",
+            "value": "Paid by the buyer on each order",
+            "source": "you",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "look",
+        "title": "Look and language",
+        "rows": [
+          {
+            "id": "look.1",
+            "label": "Languages",
+            "value": "Marathi, Hindi and English",
+            "source": "you",
+            "quote": "Farmers and buyers speak Marathi, Hindi and English",
+            "editable": true
+          },
+          {
+            "id": "look.2",
+            "label": "Tone",
+            "value": "Calm and simple",
+            "source": "typical",
+            "editable": true
+          },
+          {
+            "id": "look.3",
+            "label": "Screens",
+            "value": "Neither empty nor crowded, made for phones",
+            "source": "typical",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "access",
+        "title": "Signing in",
+        "rows": [
+          {
+            "id": "access.1",
+            "label": "How",
+            "value": "Farmers and drivers with a phone code, the manager with email and password",
+            "source": "you",
+            "quote": "Phone code for farmers and drivers, email and password for the manager",
+            "cardId": "sign-in",
+            "editable": true
+          },
+          {
+            "id": "access.2",
+            "label": "Accounts",
+            "value": "Everyone has their own; a restaurant or shop also shares a business account",
+            "source": "you",
+            "quote": "a restaurant or shop can add its own staff under one business account",
+            "editable": true
+          },
+          {
+            "id": "access.3",
+            "label": "Who may sell",
+            "value": "Only people your manager has checked",
+            "source": "you",
+            "editable": true
+          }
+        ]
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "a1",
+        "text": "Farmers and drivers use a phone code; the manager uses email and password",
+        "why": "Two of your answers did not quite fit together, so we followed your own words.",
+        "effect": "One way for everyone would be simpler, but farmers would then need an email address.",
+        "important": true
+      },
+      {
+        "id": "a2",
+        "text": "Buyers pay by UPI or card",
+        "why": "You said online, but not how. These are the usual ways in India.",
+        "effect": "Paying later, by invoice, would need credit limits and reminders.",
+        "important": true
+      },
+      {
+        "id": "a3",
+        "text": "The app keeps a record of every payment, refund and failed payment",
+        "why": "When something goes wrong with an order, you can look it up.",
+        "effect": "Without it, payment problems have to be tracked outside the app.",
+        "important": true
+      },
+      {
+        "id": "a4",
+        "text": "Everyone sees only what their role needs",
+        "why": "It protects prices, bank details and other people's orders.",
+        "effect": "Farmers could otherwise see what others earn.",
+        "important": true
+      },
+      {
+        "id": "a5",
+        "text": "The app feels calm and simple",
+        "why": "You did not mention a tone, and this suits people who are busy in the field or the kitchen.",
+        "effect": "Another tone changes the colours, the words and the spacing.",
+        "important": true
+      },
+      {
+        "id": "a6",
+        "text": "An order is waiting, accepted, being prepared, on its way or delivered",
+        "why": "Clear steps help farmers, buyers and drivers work together.",
+        "important": false
+      },
+      {
+        "id": "a7",
+        "text": "People get a message when an order is accepted, changed, sent or delivered",
+        "why": "Nobody then has to keep checking the app.",
+        "important": false
+      },
+      {
+        "id": "a8",
+        "text": "Unfinished work is kept when the phone loses its connection",
+        "why": "Reception on farms and roads comes and goes.",
+        "important": false
+      },
+      {
+        "id": "a9",
+        "text": "You start with a pilot of a few dozen people",
+        "why": "You did not give a number, and this is a usual start for a new marketplace.",
+        "important": false
+      }
+    ],
+    "open": [],
+    "lookup": [
+      {
+        "id": "l1",
+        "text": "How markets for bulk produce serve Nashik"
+      },
+      {
+        "id": "l2",
+        "text": "What similar markets offer, and what they charge"
+      },
+      {
+        "id": "l3",
+        "text": "Which local services already bring farmers and kitchens together"
+      },
+      {
+        "id": "l4",
+        "text": "How payments, commission and delivery fees are handled"
+      },
+      {
+        "id": "l5",
+        "text": "How farmers, shops and their staff sign in"
+      },
+      {
+        "id": "l6",
+        "text": "How farmers, buyers and drivers keep in touch about an order"
+      },
+      {
+        "id": "l7",
+        "text": "The rules for selling farm produce in Maharashtra"
+      }
+    ],
+    "screens": [
+      {
+        "id": "sign-in",
+        "name": "Sign in",
+        "purpose": "With a phone code, or with email and password",
+        "pattern": "auth",
+        "areaId": "account"
+      },
+      {
+        "id": "profile",
+        "name": "Profile",
+        "purpose": "Your name and number, and the way to your settings",
+        "pattern": "profile",
+        "areaId": "account"
+      },
+      {
+        "id": "language",
+        "name": "Language",
+        "purpose": "Use the app in Marathi, Hindi or English",
+        "pattern": "settings",
+        "areaId": "account",
+        "previewId": "marathi"
+      },
+      {
+        "id": "my-listings",
+        "name": "My listings",
+        "purpose": "Everything you sell, with the price and what is left",
+        "pattern": "list",
+        "areaId": "listings",
+        "previewId": "my-listings"
+      },
+      {
+        "id": "listing",
+        "name": "Add produce",
+        "purpose": "Offer produce with quantity and price",
+        "pattern": "form",
+        "areaId": "listings",
+        "previewId": "listing"
+      },
+      {
+        "id": "edit-listing",
+        "name": "Change a listing",
+        "purpose": "Update the quantity, the price or the delivery days",
+        "pattern": "form",
+        "areaId": "listings"
+      },
+      {
+        "id": "seller-orders",
+        "name": "Seller orders",
+        "purpose": "What buyers ordered from you, by delivery day",
+        "pattern": "list",
+        "areaId": "sold",
+        "previewId": "seller-orders"
+      },
+      {
+        "id": "seller-order",
+        "name": "Order details",
+        "purpose": "One order: produce, delivery day and payment",
+        "pattern": "detail",
+        "areaId": "sold"
+      },
+      {
+        "id": "choose",
+        "name": "Choose account",
+        "purpose": "Order for yourself, or for your restaurant or shop",
+        "pattern": "list",
+        "areaId": "business"
+      },
+      {
+        "id": "business",
+        "name": "Business account",
+        "purpose": "Your business, its address and who may order",
+        "pattern": "detail",
+        "areaId": "business",
+        "previewId": "business"
+      },
+      {
+        "id": "weekly",
+        "name": "Weekly produce",
+        "purpose": "What farmers offer this week, with price and quantity",
+        "pattern": "list",
+        "areaId": "produce",
+        "previewId": "weekly"
+      },
+      {
+        "id": "produce",
+        "name": "Produce details",
+        "purpose": "One listing: price, quantity, seller and delivery days",
+        "pattern": "detail",
+        "areaId": "produce",
+        "previewId": "produce"
+      },
+      {
+        "id": "orders",
+        "name": "My orders",
+        "purpose": "All orders of your business, and how far they are",
+        "pattern": "list",
+        "areaId": "orders"
+      },
+      {
+        "id": "review",
+        "name": "Review order",
+        "purpose": "Check produce, quantities, delivery day and fee",
+        "pattern": "form",
+        "areaId": "orders",
+        "previewId": "review"
+      },
+      {
+        "id": "placed",
+        "name": "Order placed",
+        "purpose": "The order is in: its total, and the way to pay",
+        "pattern": "confirmation",
+        "areaId": "orders"
+      },
+      {
+        "id": "pay",
+        "name": "Pay for order",
+        "purpose": "Pay online for the produce and the delivery",
+        "pattern": "checkout",
+        "areaId": "orders",
+        "previewId": "pay"
+      },
+      {
+        "id": "result",
+        "name": "Payment result",
+        "purpose": "Whether the payment went through, and what comes next",
+        "pattern": "status",
+        "areaId": "orders",
+        "previewId": "placed"
+      },
+      {
+        "id": "deliveries",
+        "name": "Delivery assignments",
+        "purpose": "The orders you bring today, stop by stop",
+        "pattern": "list",
+        "areaId": "driving",
+        "previewId": "deliveries"
+      },
+      {
+        "id": "delivery",
+        "name": "Delivery details",
+        "purpose": "Where to pick up, where to drop off, and how far it is",
+        "pattern": "detail",
+        "areaId": "driving"
+      },
+      {
+        "id": "update",
+        "name": "Update delivery",
+        "purpose": "Say what was picked up, delivered or not possible",
+        "pattern": "form",
+        "areaId": "driving",
+        "previewId": "delivery"
+      },
+      {
+        "id": "overview",
+        "name": "Marketplace overview",
+        "purpose": "This week's sales, and what needs you",
+        "pattern": "dashboard",
+        "areaId": "market",
+        "previewId": "overview"
+      },
+      {
+        "id": "sellers",
+        "name": "Seller reviews",
+        "purpose": "Farmers and groups who wait for your check",
+        "pattern": "list",
+        "areaId": "market",
+        "previewId": "sellers"
+      },
+      {
+        "id": "seller-review",
+        "name": "Review seller",
+        "purpose": "Approve or refuse a seller, with your notes",
+        "pattern": "form",
+        "areaId": "market"
+      },
+      {
+        "id": "spot-check",
+        "name": "Listing spot-check",
+        "purpose": "Look closer at one listing and note what you find",
+        "pattern": "detail",
+        "areaId": "market"
+      },
+      {
+        "id": "all-orders",
+        "name": "Marketplace orders",
+        "purpose": "Every order in the market, and how far it is",
+        "pattern": "list",
+        "areaId": "market"
+      },
+      {
+        "id": "order-watch",
+        "name": "Order oversight",
+        "purpose": "Orders that are late, unpaid or cancelled",
+        "pattern": "list",
+        "areaId": "market"
+      },
+      {
+        "id": "arrange",
+        "name": "Arrange delivery",
+        "purpose": "Give an order to a transport partner and set the fee",
+        "pattern": "form",
+        "areaId": "transport"
+      },
+      {
+        "id": "delivery-watch",
+        "name": "Delivery oversight",
+        "purpose": "All deliveries of a day, and how far they are",
+        "pattern": "list",
+        "areaId": "transport"
+      }
+    ],
+    "counts": {
+      "screens": 28,
+      "areas": 5,
+      "roles": 7,
+      "journeys": 7
+    },
+    "blockers": []
+  },
+  "research": {
+    "topics": [
+      {
+        "id": "t01",
+        "label": "Similar markets and their screens",
+        "helps": "Features",
+        "state": "partly",
+        "filled": 1,
+        "needed": 3
+      },
+      {
+        "id": "t07",
+        "label": "Listing produce and bulk orders",
+        "helps": "Features",
+        "state": "partly",
+        "filled": 1,
+        "needed": 2
+      },
+      {
+        "id": "t06",
+        "label": "Browsing a weekly list",
+        "helps": "Screens",
+        "state": "not_found",
+        "filled": 0,
+        "needed": 1
+      },
+      {
+        "id": "t05",
+        "label": "Arranging local delivery",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t09",
+        "label": "Following a delivery",
+        "helps": "Screens",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t03",
+        "label": "Rules for selling farm produce",
+        "helps": "Rules",
+        "state": "covered",
+        "filled": 3,
+        "needed": 3
+      },
+      {
+        "id": "t04",
+        "label": "Vegetable prices in Nashik",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t11",
+        "label": "Paying online",
+        "helps": "Payments",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t12",
+        "label": "Writing by SMS and WhatsApp",
+        "helps": "Services",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t18",
+        "label": "What a business account needs",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t20",
+        "label": "What farmer groups write down",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t25",
+        "label": "Food rules for small sellers",
+        "helps": "Rules",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t29",
+        "label": "Bills and tax",
+        "helps": "Rules",
+        "state": "covered",
+        "filled": 2,
+        "needed": 2
+      },
+      {
+        "id": "t31",
+        "label": "Marathi and Hindi on a screen",
+        "helps": "Screens",
+        "state": "not_found",
+        "filled": 0,
+        "needed": 2
+      }
+    ],
+    "facts": [
+      {
+        "id": "f003",
+        "topicId": "t01",
+        "label": "Ninjacart already brings farmers and kitchens together",
+        "claim": "This Indian company links farmers with shops and restaurants, and plans its transport from the demand it expects.",
+        "site": "decentro.tech",
+        "url": "https://decentro.tech/blog/agritech-startups",
+        "published": "2026-03-25",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f029",
+        "topicId": "t01",
+        "label": "Someone decides who may sell",
+        "claim": "On online marketplaces, approving a seller is a step of its own: nobody offers anything before the team agrees.",
+        "site": "webkul.com",
+        "url": "https://webkul.com/blog/how-to-create-online-marketplace",
+        "published": "2019-12-18",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f024",
+        "topicId": "t01",
+        "label": "Sellers can look after themselves",
+        "claim": "With an overview of their own, sellers change products, handle orders and see their earnings without asking anyone.",
+        "site": "webkul.com",
+        "url": "https://webkul.com/blog/how-to-create-online-marketplace",
+        "published": "2019-12-18",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f063",
+        "topicId": "t07",
+        "label": "A last order time turns orders into a picking list",
+        "claim": "Farms fix a deadline and delivery days; until then, every new order updates the list of what to pick.",
+        "site": "localline.co",
+        "url": "https://localline.co/blog/how-to-sell-produce-wholesale",
+        "published": "2026-11-03",
+        "evidence": "unchecked",
+        "state": "checked"
+      },
+      {
+        "id": "f061",
+        "topicId": "t07",
+        "label": "The weekly list comes at a fixed time",
+        "claim": "Farmers who supply distributors send what they will have each week, by email, phone or text, at the time both sides agreed.",
+        "site": "ncsu.edu",
+        "url": "https://content.ces.ncsu.edu/how-to-sell-produce-to-distributors",
+        "published": "2023-06-15",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f052",
+        "topicId": "t07",
+        "label": "Farmer and buyer settle the week in advance",
+        "claim": "When the list comes, until when to order, when it is confirmed and when it is delivered: all of it is agreed beforehand.",
+        "site": "ncsu.edu",
+        "url": "https://content.ces.ncsu.edu/how-to-sell-produce-to-distributors",
+        "published": "2023-06-15",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f059",
+        "topicId": "t07",
+        "label": "Not enough harvested: say so at once",
+        "claim": "If a farmer cannot fill an order, the advice is to call the buyer as early as possible and explain why.",
+        "site": "ncsu.edu",
+        "url": "https://content.ces.ncsu.edu/how-to-sell-produce-to-distributors",
+        "published": "2023-06-15",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f047",
+        "topicId": "t05",
+        "label": "Delivery area, fee and days belong together",
+        "claim": "On Locally Grown, a farm draws the area it delivers to, with its own fee and days. Buyers see it when they pay.",
+        "site": "locallygrown.app",
+        "url": "https://locallygrown.app/start-selling",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f049",
+        "topicId": "t05",
+        "label": "A photo shows that the goods arrived",
+        "claim": "With Square, seller and buyer can both follow the courier, and a photo confirms the delivery.",
+        "site": "squareup.com",
+        "url": "https://squareup.com/help/us/en/article/8438-set-up-delivery-options-with-square-online",
+        "published": "2024-09-17",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f036",
+        "topicId": "t09",
+        "label": "Drivers can work without a signal",
+        "claim": "A courier app can keep updates on the phone and send them once the connection is back.",
+        "site": "stfalcon.com",
+        "url": "https://stfalcon.com/en/blog/post/food-delivery-app-development",
+        "published": "2026-05-06",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f037",
+        "topicId": "t09",
+        "label": "Take the job, or pass it on",
+        "claim": "A courier sees the pickup, the distance and the pay, and has a set time to accept before the job goes to someone else.",
+        "site": "stfalcon.com",
+        "url": "https://stfalcon.com/en/blog/post/food-delivery-app-development",
+        "published": "2026-05-06",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f116",
+        "topicId": "t03",
+        "label": "Farmers may not be charged a commission",
+        "claim": "On the state's regulated markets, farmers pay for loading and weighing, but never a commission. The page is from 2018.",
+        "site": "maharashtra.gov.in",
+        "url": "https://mahapanan.maharashtra.gov.in/1106/FAQ",
+        "published": "2018-11-15",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f138",
+        "topicId": "t03",
+        "label": "The buyer pays a small market fee",
+        "claim": "It is usually between 50 paise and 1 rupee per 100 rupees of produce; each market committee sets its own rate.",
+        "site": "maharashtra.gov.in",
+        "url": "https://mahapanan.maharashtra.gov.in/1106/FAQ",
+        "published": "2018-11-15",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f146",
+        "topicId": "t03",
+        "label": "Farmers get their money on the day of weighing",
+        "claim": "The state's market rules ask for payment on the same day, with only lawful charges taken off.",
+        "site": "maharashtra.gov.in",
+        "url": "https://scea.maharashtra.gov.in/Upload/PDF/1%20APMC%20RULE%201967%20ENGs.pdf",
+        "published": "1984-03-08",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f098",
+        "topicId": "t03",
+        "label": "Farmers and their groups need no bank guarantee",
+        "claim": "For a licence to sell directly, single farmers, farmer companies and cooperatives do not have to leave a deposit.",
+        "site": "maharashtra.gov.in",
+        "url": "https://mahapanan.maharashtra.gov.in/1106/FAQ",
+        "published": "2018-11-15",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f143",
+        "topicId": "t04",
+        "label": "Nashik onions start at 45 to 55 mm",
+        "claim": "A wholesaler calls this the standard size, so buyers will expect to see sizes.",
+        "site": "bulkybusiness.com",
+        "url": "https://bulkybusiness.com/vegetable-wholesaler",
+        "published": "2026-11-09",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f168",
+        "topicId": "t04",
+        "label": "Transport is charged on top",
+        "claim": "A vegetable supplier in Nashik leaves transport out of its prices and adds it separately, like your delivery fee.",
+        "site": "greenandgrains.com",
+        "url": "https://greenandgrains.com/organic-vegetable-supplier-in-nashik",
+        "published": "2025-01-22",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f182",
+        "topicId": "t11",
+        "label": "The bank's message names the seller and the amount",
+        "claim": "After an online payment in India, the SMS or email has to show the shop's name, not the payment service's.",
+        "site": "rbi.org.in",
+        "url": "https://rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=13751",
+        "published": "2026-11-05",
+        "evidence": "unchecked",
+        "state": "checked"
+      },
+      {
+        "id": "f187",
+        "topicId": "t12",
+        "label": "WhatsApp is mostly outside the rules for SMS",
+        "claim": "India's telecom regulator says that its rules against unwanted business messages hardly cover apps such as WhatsApp.",
+        "site": "trai.gov.in",
+        "url": "https://trai.gov.in/sites/default/files/2025-12/TTL_16122025.pdf",
+        "published": "2025-12-15",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f081",
+        "topicId": "t18",
+        "label": "A saved address fills in every order",
+        "claim": "At Candid Wholesale, shops store their delivery addresses once and choose the usual one.",
+        "site": "candidwholesale.com",
+        "url": "https://help.candidwholesale.com/article/188-account-creation-access-and-login",
+        "published": "2024-02-13",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f152",
+        "topicId": "t18",
+        "label": "Every extra question costs sign-ups",
+        "claim": "One maker of order software says that each further required field loses 3 to 5 in 100 applicants.",
+        "site": "shop2app.com",
+        "url": "https://shop2app.com/blog/b2b-order-management-workflow",
+        "published": "2025-12-19",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f074",
+        "topicId": "t20",
+        "label": "What a farmer group knows about its members",
+        "claim": "Phone number, language, crops, land, village and bank account: a good member list has them all.",
+        "site": "yuverse.ai",
+        "url": "https://yuverse.ai/blog/ai-farmer-producer-organisations-communication-market-linkage",
+        "published": "2026-06-30",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f069",
+        "topicId": "t20",
+        "label": "Written down when produce comes in",
+        "claim": "Who brought it, which crop, how much, on which day and in what condition.",
+        "site": "farmriseone.com",
+        "url": "https://farmriseone.com/post/how-fpo-aggregation-platforms-reduce-post-harvest-loss",
+        "published": "2026-11-02",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f153",
+        "topicId": "t25",
+        "label": "Small food shops register for ₹100",
+        "claim": "Up to 1.5 crore rupees of sales a year, a shop only has to register with the food authority.",
+        "site": "corpseed.com",
+        "url": "https://corpseed.com/knowledge-centre/selling-food-online-fssai-rules-for-amazon-flipkart-swiggy-zomato-marketplace-sellers",
+        "published": "2026-10-15",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f127",
+        "topicId": "t29",
+        "label": "The bill is due before the goods leave",
+        "claim": "For goods, a tax invoice has to be written before they are sent, or as they are handed over.",
+        "site": "caclubindia.com",
+        "url": "https://caclubindia.com/articles/tax-invoice-checklist-for-small-gst-sellers-rule-46-fields-with-a-worked-example-56643.asp",
+        "published": "2026-11-12",
+        "evidence": "one",
+        "state": "checked"
+      }
+    ],
+    "activities": [
+      {
+        "kind": "search",
+        "text": "Which apps already bring farmers and restaurants together in India?",
+        "topicId": "t01"
+      },
+      {
+        "kind": "read",
+        "text": "An overview of Indian companies that work with farmers",
+        "site": "decentro.tech",
+        "topicId": "t01"
+      },
+      {
+        "kind": "read",
+        "text": "A guide to building an online marketplace",
+        "site": "webkul.com",
+        "topicId": "t01"
+      },
+      {
+        "kind": "search",
+        "text": "How do farms sell by the week, in bulk?",
+        "topicId": "t07"
+      },
+      {
+        "kind": "read",
+        "text": "A university's advice on selling produce to distributors",
+        "site": "ncsu.edu",
+        "topicId": "t07"
+      },
+      {
+        "kind": "read",
+        "text": "Selling produce wholesale, from deadline to picking list",
+        "site": "localline.co",
+        "topicId": "t07"
+      },
+      {
+        "kind": "search",
+        "text": "How do buyers look through what is available this week?",
+        "topicId": "t06"
+      },
+      {
+        "kind": "search",
+        "text": "How is local delivery arranged for bulk orders?",
+        "topicId": "t05"
+      },
+      {
+        "kind": "read",
+        "text": "How a farm sets up its delivery area",
+        "site": "locallygrown.app",
+        "topicId": "t05"
+      },
+      {
+        "kind": "read",
+        "text": "Square's help page about delivery",
+        "site": "squareup.com",
+        "topicId": "t05"
+      },
+      {
+        "kind": "search",
+        "text": "Which rules apply to selling farm produce in Maharashtra?",
+        "topicId": "t03"
+      },
+      {
+        "kind": "read",
+        "text": "Questions and answers from the state's marketing office",
+        "site": "maharashtra.gov.in",
+        "topicId": "t03"
+      },
+      {
+        "kind": "read",
+        "text": "The state's market rules, as a PDF",
+        "site": "maharashtra.gov.in",
+        "topicId": "t03"
+      },
+      {
+        "kind": "search",
+        "text": "What do vegetables cost in Nashik, and who sets the price?",
+        "topicId": "t04"
+      },
+      {
+        "kind": "read",
+        "text": "A vegetable wholesaler's page about onions",
+        "site": "bulkybusiness.com",
+        "topicId": "t04"
+      },
+      {
+        "kind": "search",
+        "text": "How do drivers keep a delivery up to date?",
+        "topicId": "t09"
+      },
+      {
+        "kind": "read",
+        "text": "How apps for couriers are built",
+        "site": "stfalcon.com",
+        "topicId": "t09"
+      },
+      {
+        "kind": "search",
+        "text": "Which rules apply to paying online in India?",
+        "topicId": "t11"
+      },
+      {
+        "kind": "read",
+        "text": "The central bank's rules for online payments",
+        "site": "rbi.org.in",
+        "topicId": "t11"
+      },
+      {
+        "kind": "search",
+        "text": "May the app write to farmers by SMS or WhatsApp?",
+        "topicId": "t12"
+      },
+      {
+        "kind": "read",
+        "text": "A paper by the telecom regulator",
+        "site": "trai.gov.in",
+        "topicId": "t12"
+      },
+      {
+        "kind": "search",
+        "text": "What does a business account for orders need?",
+        "topicId": "t18"
+      },
+      {
+        "kind": "read",
+        "text": "A wholesaler's help page about accounts",
+        "site": "candidwholesale.com",
+        "topicId": "t18"
+      },
+      {
+        "kind": "search",
+        "text": "What does a farmer group write down?",
+        "topicId": "t20"
+      },
+      {
+        "kind": "read",
+        "text": "How farmer groups keep in touch with their members",
+        "site": "yuverse.ai",
+        "topicId": "t20"
+      },
+      {
+        "kind": "search",
+        "text": "Does a small food seller have to register?",
+        "topicId": "t25"
+      },
+      {
+        "kind": "read",
+        "text": "Food rules for people who sell online",
+        "site": "corpseed.com",
+        "topicId": "t25"
+      },
+      {
+        "kind": "search",
+        "text": "When does a bill have to be written?",
+        "topicId": "t29"
+      },
+      {
+        "kind": "read",
+        "text": "A checklist for tax invoices",
+        "site": "caclubindia.com",
+        "topicId": "t29"
+      },
+      {
+        "kind": "search",
+        "text": "How long do Marathi and Hindi words get on a button?",
+        "topicId": "t31"
+      }
+    ],
+    "counts": {
+      "searches": 111,
+      "pages": 163,
+      "facts": 361
+    },
+    "result": {
+      "changes": [
+        {
+          "id": "who-pays",
+          "kind": "rule",
+          "text": "Let your manager choose who pays the commission: farmer or buyer",
+          "why": "State rules may forbid taking it from farmers. A switch keeps both ways open.",
+          "factIds": ["f116", "f138"],
+          "suggested": "add"
+        },
+        {
+          "id": "order-deadline",
+          "kind": "rule",
+          "text": "Give every listing delivery days and a last order time",
+          "why": "Farmers pick exactly what was ordered, and buyers know when it comes.",
+          "factIds": ["f063", "f052", "f061"],
+          "suggested": "add"
+        },
+        {
+          "id": "shortage",
+          "kind": "feature",
+          "text": "Let farmers report a shortage after an order",
+          "why": "When the harvest is smaller, the kitchen should hear it before the driver arrives.",
+          "factIds": ["f059"],
+          "suggested": "add"
+        },
+        {
+          "id": "size",
+          "kind": "field",
+          "text": "Ask for the size on every listing",
+          "why": "Kitchens buy onions by size, and it saves arguments at the door.",
+          "factIds": ["f143", "f069"],
+          "suggested": "add"
+        },
+        {
+          "id": "no-signal",
+          "kind": "state",
+          "text": "Let drivers keep working without a signal",
+          "why": "Reception on farm roads is poor; updates go out when the phone is back online.",
+          "factIds": ["f036"],
+          "suggested": "add"
+        },
+        {
+          "id": "photo",
+          "kind": "feature",
+          "text": "Ask drivers for a photo when they deliver",
+          "why": "Useful in an argument, but you want a simple delivery status on day one.",
+          "factIds": ["f049"],
+          "suggested": "leave"
+        }
+      ],
+      "conflicts": [
+        {
+          "id": "x1",
+          "text": "You plan to take 4% from the farmer. The state's marketing office says farmers may not be charged a commission. Please ask a lawyer whether that covers your app."
+        }
+      ],
+      "gaps": [
+        {
+          "id": "g1",
+          "text": "What similar markets in Nashik charge: nothing we could rely on, so your two fees are not compared."
+        },
+        {
+          "id": "g2",
+          "text": "How buyers look through a weekly list: nothing certain, so the plan follows what you told us."
+        },
+        {
+          "id": "g3",
+          "text": "How long Marathi and Hindi words get: nothing found, so the plan leaves extra room."
+        }
+      ],
+      "seconds": 318
+    }
+  },
+  "plan": {
+    "summary": "Four phone apps with 37 screens: for farmers, for buyers, for transport partners and for your manager. Buyers order from a weekly list and pay online. Live tracking of deliveries comes later.",
+    "apps": [
+      {
+        "id": "farmer",
+        "name": "Farmer or FPO app",
+        "kind": "phone"
+      },
+      {
+        "id": "buyer",
+        "name": "Buyer app",
+        "kind": "phone"
+      },
+      {
+        "id": "driver",
+        "name": "Transport partner app",
+        "kind": "phone"
+      },
+      {
+        "id": "manager",
+        "name": "Manager side",
+        "kind": "phone"
+      }
+    ],
+    "roles": [
+      {
+        "id": "farmers",
+        "name": "Farmers",
+        "goal": "List produce with quantity and price, and see orders"
+      },
+      {
+        "id": "coordinators",
+        "name": "FPO coordinators",
+        "goal": "List produce for the farmers of a group"
+      },
+      {
+        "id": "purchasers",
+        "name": "Purchase managers",
+        "goal": "Order and pay for a restaurant or shop"
+      },
+      {
+        "id": "owners",
+        "name": "Business owners",
+        "goal": "Order, pay and decide who else may order"
+      },
+      {
+        "id": "staff",
+        "name": "Kitchen, shop staff",
+        "goal": "Use the account of their restaurant or shop"
+      },
+      {
+        "id": "drivers",
+        "name": "Transport partners",
+        "goal": "Deliver the orders and keep their status up to date"
+      },
+      {
+        "id": "managers",
+        "name": "Market manager",
+        "goal": "Check sellers, look after orders and arrange delivery"
+      }
+    ],
+    "areas": [
+      {
+        "id": "listings",
+        "appId": "farmer",
+        "name": "Produce listings",
+        "purpose": "What a seller offers, and who the seller is",
+        "roleIds": ["farmers", "coordinators"]
+      },
+      {
+        "id": "sold",
+        "appId": "farmer",
+        "name": "Seller orders",
+        "purpose": "What was ordered, what to pack and what is paid",
+        "roleIds": ["farmers", "coordinators"]
+      },
+      {
+        "id": "account",
+        "appId": "farmer",
+        "name": "Account and sign-in",
+        "purpose": "The same in all four apps: signing in, language, settings and help",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"]
+      },
+      {
+        "id": "produce",
+        "appId": "buyer",
+        "name": "Weekly produce",
+        "purpose": "What farmers offer this week",
+        "roleIds": ["purchasers", "owners", "staff"]
+      },
+      {
+        "id": "orders",
+        "appId": "buyer",
+        "name": "Orders and payments",
+        "purpose": "From the first kilo to the receipt",
+        "roleIds": ["purchasers", "owners", "staff"]
+      },
+      {
+        "id": "business",
+        "appId": "buyer",
+        "name": "Business account",
+        "purpose": "Who orders for which restaurant or shop",
+        "roleIds": ["purchasers", "owners", "staff"]
+      },
+      {
+        "id": "driving",
+        "appId": "driver",
+        "name": "Deliveries",
+        "purpose": "Today's stops, from the farm to the kitchen door",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers"]
+      },
+      {
+        "id": "market",
+        "appId": "manager",
+        "name": "Marketplace oversight",
+        "purpose": "Sellers, listings and orders at a glance",
+        "roleIds": ["managers"]
+      },
+      {
+        "id": "transport",
+        "appId": "manager",
+        "name": "Delivery",
+        "purpose": "Who brings what, and when",
+        "roleIds": ["managers"]
+      }
+    ],
+    "screens": [
+      {
+        "id": "my-listings",
+        "areaId": "listings",
+        "name": "My listings",
+        "purpose": "Everything you sell, with the price and what is left",
+        "pattern": "list",
+        "roleIds": ["farmers", "coordinators"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Listings",
+            "text": "Produce, price, what is left, and whether it is on sale",
+            "importance": "must"
+          },
+          {
+            "name": "This week",
+            "text": "How much was sold",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Not checked yet",
+            "text": "Says that your manager is looking at the account; listing starts after that."
+          },
+          {
+            "name": "Nothing listed",
+            "text": "Offers to add the first produce."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows what was loaded last, and says that it may be out of date."
+          }
+        ],
+        "actions": ["Add produce", "Change a listing", "Take it off sale"],
+        "previewId": "my-listings"
+      },
+      {
+        "id": "listing",
+        "areaId": "listings",
+        "name": "Listing form",
+        "purpose": "Add produce, or change its quantity and price",
+        "pattern": "form",
+        "roleIds": ["farmers", "coordinators"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Produce",
+            "text": "What it is, how many kilos, and the price per kilo",
+            "importance": "must"
+          },
+          {
+            "name": "On sale",
+            "text": "From when until when",
+            "importance": "must"
+          },
+          {
+            "name": "What you get",
+            "text": "The amount that is left after the commission",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Seller not checked yet",
+            "text": "Can be saved, and goes on sale once your manager agrees."
+          },
+          {
+            "name": "Already ordered",
+            "text": "The quantity cannot go below what buyers have ordered."
+          },
+          {
+            "name": "Not saved",
+            "text": "Keeps what was typed and offers to try again."
+          }
+        ],
+        "actions": ["Put on sale", "Save changes", "Take it off sale"],
+        "previewId": "listing"
+      },
+      {
+        "id": "farmer",
+        "areaId": "listings",
+        "name": "Farmer details",
+        "purpose": "Who you are, so that the market can check you",
+        "pattern": "form",
+        "roleIds": ["farmers"],
+        "release": "first"
+      },
+      {
+        "id": "group",
+        "areaId": "listings",
+        "name": "Farmer group details",
+        "purpose": "Who your group is, so that the market can check it",
+        "pattern": "form",
+        "roleIds": ["coordinators"],
+        "release": "first"
+      },
+      {
+        "id": "seller-orders",
+        "areaId": "sold",
+        "name": "Seller orders",
+        "purpose": "What buyers ordered from you, by delivery day",
+        "pattern": "list",
+        "roleIds": ["farmers", "coordinators"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Orders",
+            "text": "Buyer, produce, quantity and amount, by delivery day",
+            "importance": "must"
+          },
+          {
+            "name": "To pack",
+            "text": "How many kilos the day adds up to",
+            "importance": "should"
+          },
+          {
+            "name": "What you get",
+            "text": "Sales, commission and what is left",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "No orders yet",
+            "text": "Says so, and shows what is on sale."
+          },
+          {
+            "name": "Not paid yet",
+            "text": "Marked, so that nobody packs too early."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows what was loaded last, and says that it may be out of date."
+          }
+        ],
+        "actions": ["Accept an order", "Open an order"],
+        "previewId": "seller-orders"
+      },
+      {
+        "id": "seller-order",
+        "areaId": "sold",
+        "name": "Order details",
+        "purpose": "One order: produce, delivery day and payment",
+        "pattern": "detail",
+        "roleIds": ["farmers", "coordinators"],
+        "release": "first"
+      },
+      {
+        "id": "sign-in",
+        "areaId": "account",
+        "name": "Sign in",
+        "purpose": "With a phone code, or with email and password",
+        "pattern": "auth",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Phone number",
+            "text": "For farmers and drivers, who then get a code",
+            "importance": "must"
+          },
+          {
+            "name": "Email and password",
+            "text": "For your manager",
+            "importance": "must"
+          },
+          {
+            "name": "A problem",
+            "text": "What went wrong, in plain words",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Code sent",
+            "text": "Says where it went, and when to ask for another."
+          },
+          {
+            "name": "Too many tries",
+            "text": "Says when to try again."
+          }
+        ],
+        "actions": ["Send me a code", "Sign in"]
+      },
+      {
+        "id": "code",
+        "areaId": "account",
+        "name": "Enter your code",
+        "purpose": "Type the code from the message to get in",
+        "pattern": "auth",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "forgot",
+        "areaId": "account",
+        "name": "Forgot password",
+        "purpose": "Ask for a link to set a new password",
+        "pattern": "auth",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "new-password",
+        "areaId": "account",
+        "name": "New password",
+        "purpose": "Choose a new password and sign in again",
+        "pattern": "auth",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "profile",
+        "areaId": "account",
+        "name": "Profile",
+        "purpose": "Your name and number, and the way to your settings",
+        "pattern": "profile",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "settings",
+        "areaId": "account",
+        "name": "Settings",
+        "purpose": "Language, messages and your account in one place",
+        "pattern": "settings",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "language",
+        "areaId": "account",
+        "name": "Language",
+        "purpose": "Use the app in Marathi, Hindi or English",
+        "pattern": "settings",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first",
+        "previewId": "marathi"
+      },
+      {
+        "id": "permission",
+        "areaId": "account",
+        "name": "Permission explained",
+        "purpose": "Why the app asks for your location or for messages",
+        "pattern": "onboarding",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "help",
+        "areaId": "account",
+        "name": "Help and support",
+        "purpose": "Common questions, and how to reach the market",
+        "pattern": "detail",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "delete",
+        "areaId": "account",
+        "name": "Delete account",
+        "purpose": "See what is removed, then confirm",
+        "pattern": "form",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers", "managers"],
+        "release": "first"
+      },
+      {
+        "id": "weekly",
+        "areaId": "produce",
+        "name": "Weekly produce",
+        "purpose": "What farmers offer this week, with price and quantity",
+        "pattern": "list",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Produce",
+            "text": "Name, village, price per kilo, what is left and the smallest order",
+            "importance": "must"
+          },
+          {
+            "name": "Kinds",
+            "text": "Vegetables, grapes and leafy greens, each in a group",
+            "importance": "must"
+          },
+          {
+            "name": "Next delivery",
+            "text": "The day, and where the market delivers",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nothing yet this week",
+            "text": "Says so, and when to look again."
+          },
+          {
+            "name": "Sold out",
+            "text": "Stays in the list, marked, and cannot be ordered."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows what was loaded last, and says that it may be out of date."
+          }
+        ],
+        "actions": ["Choose a kind", "Open a listing"],
+        "previewId": "weekly"
+      },
+      {
+        "id": "produce",
+        "areaId": "produce",
+        "name": "Produce details",
+        "purpose": "One listing: price, quantity, seller and delivery days",
+        "pattern": "detail",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The listing",
+            "text": "Price per kilo, what is left, and until when it is on sale",
+            "importance": "must"
+          },
+          {
+            "name": "How much",
+            "text": "The quantity in kilos, and what it comes to",
+            "importance": "must"
+          },
+          {
+            "name": "Who sells it",
+            "text": "Farmer or group, village, and that your manager checked them",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Not enough left",
+            "text": "Offers the quantity that is still there."
+          },
+          {
+            "name": "Sold out",
+            "text": "Says so and leads back to the week."
+          },
+          {
+            "name": "No connection",
+            "text": "Can be read, but not ordered."
+          }
+        ],
+        "actions": ["Add to my order", "Back to this week"],
+        "previewId": "produce"
+      },
+      {
+        "id": "orders",
+        "areaId": "orders",
+        "name": "My orders",
+        "purpose": "All orders of your business, and how far they are",
+        "pattern": "list",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first"
+      },
+      {
+        "id": "review",
+        "areaId": "orders",
+        "name": "Review order",
+        "purpose": "Check produce, quantities, delivery day and fee",
+        "pattern": "form",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Produce",
+            "text": "Each kind with quantity, price and seller",
+            "importance": "must"
+          },
+          {
+            "name": "Delivery",
+            "text": "The day, the address and the fee",
+            "importance": "must"
+          },
+          {
+            "name": "Total",
+            "text": "Produce and delivery together, before anyone pays",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Price changed",
+            "text": "Shows the old and the new price; the buyer agrees first."
+          },
+          {
+            "name": "Less is left",
+            "text": "Names the produce and offers what is still there."
+          },
+          {
+            "name": "No connection",
+            "text": "Keeps the order on the phone until it can be sent."
+          }
+        ],
+        "actions": ["Place the order", "Change a quantity", "Choose another day"],
+        "previewId": "review"
+      },
+      {
+        "id": "placed",
+        "areaId": "orders",
+        "name": "Order placed",
+        "purpose": "The order is in: its total, and the way to pay",
+        "pattern": "confirmation",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first"
+      },
+      {
+        "id": "pay",
+        "areaId": "orders",
+        "name": "Pay for order",
+        "purpose": "Pay online for the produce and the delivery",
+        "pattern": "checkout",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The amount",
+            "text": "Produce, delivery fee and total",
+            "importance": "must"
+          },
+          {
+            "name": "Ways to pay",
+            "text": "UPI and card",
+            "importance": "must"
+          },
+          {
+            "name": "Your payment",
+            "text": "Whether it is on its way or did not go through",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Payment declined",
+            "text": "Nothing is charged; the order waits and can be paid another way."
+          },
+          {
+            "name": "Payment on its way",
+            "text": "Nobody can pay a second time while the first is open."
+          },
+          {
+            "name": "No connection",
+            "text": "Paying waits until the phone is online again."
+          }
+        ],
+        "actions": ["Pay now", "Check my payment", "Change the order"],
+        "previewId": "pay"
+      },
+      {
+        "id": "result",
+        "areaId": "orders",
+        "name": "Payment result",
+        "purpose": "Whether the payment went through, and what comes next",
+        "pattern": "status",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The result",
+            "text": "Paid, still on its way or failed, and what happens next",
+            "importance": "must"
+          },
+          {
+            "name": "Sellers",
+            "text": "Which of them have accepted the order",
+            "importance": "should"
+          },
+          {
+            "name": "Receipt",
+            "text": "The amounts, and how it was paid",
+            "importance": "could"
+          }
+        ],
+        "states": [
+          {
+            "name": "Still on its way",
+            "text": "The sellers do not start yet; it can be checked again."
+          },
+          {
+            "name": "Failed",
+            "text": "Offers to try again, or to ask for help."
+          }
+        ],
+        "actions": ["See my orders", "Check again", "Try again"],
+        "previewId": "placed"
+      },
+      {
+        "id": "choose",
+        "areaId": "business",
+        "name": "Choose account",
+        "purpose": "Order for yourself, or for your restaurant or shop",
+        "pattern": "list",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "release": "first"
+      },
+      {
+        "id": "business",
+        "areaId": "business",
+        "name": "Business account",
+        "purpose": "Your business, its address and who may order",
+        "pattern": "detail",
+        "roleIds": ["purchasers", "owners"],
+        "release": "first",
+        "previewId": "business"
+      },
+      {
+        "id": "deliveries",
+        "areaId": "driving",
+        "name": "Delivery assignments",
+        "purpose": "The orders you bring today, stop by stop",
+        "pattern": "list",
+        "roleIds": ["drivers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Stops",
+            "text": "Where, how many kilos, and until when",
+            "importance": "must"
+          },
+          {
+            "name": "Progress",
+            "text": "How many stops are done",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nothing today",
+            "text": "Says so, and shows the next day with deliveries."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows what was loaded last, and says that it may be out of date."
+          }
+        ],
+        "actions": ["Open a stop", "Show the way"],
+        "previewId": "deliveries"
+      },
+      {
+        "id": "delivery",
+        "areaId": "driving",
+        "name": "Delivery details",
+        "purpose": "Where to pick up, where to drop off, and how far it is",
+        "pattern": "detail",
+        "roleIds": ["farmers", "coordinators", "purchasers", "owners", "staff", "drivers"],
+        "release": "first"
+      },
+      {
+        "id": "update",
+        "areaId": "driving",
+        "name": "Update delivery",
+        "purpose": "Say what was picked up, delivered or not possible",
+        "pattern": "form",
+        "roleIds": ["drivers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The stop",
+            "text": "Buyer, address and load",
+            "importance": "must"
+          },
+          {
+            "name": "Status",
+            "text": "Picked up, delivered or not possible",
+            "importance": "must"
+          },
+          {
+            "name": "Not possible",
+            "text": "The reason, so that your manager can help",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Cannot deliver",
+            "text": "Asks for a reason and tells your manager."
+          },
+          {
+            "name": "Someone else changed it",
+            "text": "Shows the newest status before anything is saved."
+          }
+        ],
+        "actions": ["Picked up", "Delivered", "I cannot deliver this"],
+        "previewId": "delivery"
+      },
+      {
+        "id": "overview",
+        "areaId": "market",
+        "name": "Marketplace overview",
+        "purpose": "This week's sales, and what needs you",
+        "pattern": "dashboard",
+        "roleIds": ["managers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Needs you",
+            "text": "Sellers to check, orders without a driver, failed payments",
+            "importance": "must"
+          },
+          {
+            "name": "This week",
+            "text": "Orders, sales and commission",
+            "importance": "must"
+          },
+          {
+            "name": "Day by day",
+            "text": "Sales as a small chart",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nothing to do",
+            "text": "Says that everything is looked after."
+          },
+          {
+            "name": "Old numbers",
+            "text": "Shows when they were last updated."
+          }
+        ],
+        "actions": ["Check a seller", "Arrange a delivery", "Open an order"],
+        "previewId": "overview"
+      },
+      {
+        "id": "sellers",
+        "areaId": "market",
+        "name": "Seller reviews",
+        "purpose": "Farmers and groups who wait for your check",
+        "pattern": "list",
+        "roleIds": ["managers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Waiting",
+            "text": "Who they are, what they grow, and what is missing",
+            "importance": "must"
+          },
+          {
+            "name": "Decided",
+            "text": "Who was approved or refused, and when",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nobody is waiting",
+            "text": "Says so, and shows who was approved last."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows what was loaded last, and says that it may be out of date."
+          }
+        ],
+        "actions": ["Check a seller"],
+        "previewId": "sellers"
+      },
+      {
+        "id": "seller-review",
+        "areaId": "market",
+        "name": "Review seller",
+        "purpose": "Approve or refuse a seller, with your notes",
+        "pattern": "form",
+        "roleIds": ["managers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The seller",
+            "text": "Farmer or group, and what they told you about themselves",
+            "importance": "must"
+          },
+          {
+            "name": "Your decision",
+            "text": "Approve, refuse, or ask for something first",
+            "importance": "must"
+          },
+          {
+            "name": "Notes",
+            "text": "Only your team can read them",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Something is missing",
+            "text": "The seller is asked for it and stays on the list."
+          },
+          {
+            "name": "Refused",
+            "text": "The seller hears why."
+          }
+        ],
+        "actions": ["Approve", "Refuse", "Ask for something"]
+      },
+      {
+        "id": "spot-check",
+        "areaId": "market",
+        "name": "Listing spot-check",
+        "purpose": "Look closer at one listing and note what you find",
+        "pattern": "detail",
+        "roleIds": ["managers"],
+        "release": "first"
+      },
+      {
+        "id": "all-orders",
+        "areaId": "market",
+        "name": "Marketplace orders",
+        "purpose": "Every order in the market, and how far it is",
+        "pattern": "list",
+        "roleIds": ["managers"],
+        "release": "first"
+      },
+      {
+        "id": "order-watch",
+        "areaId": "market",
+        "name": "Order oversight",
+        "purpose": "Orders that are late, unpaid or cancelled",
+        "pattern": "list",
+        "roleIds": ["managers"],
+        "release": "first"
+      },
+      {
+        "id": "arrange",
+        "areaId": "transport",
+        "name": "Arrange delivery",
+        "purpose": "Give an order to a transport partner and set the fee",
+        "pattern": "form",
+        "roleIds": ["managers"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The order",
+            "text": "Buyer, sellers, weight and delivery day",
+            "importance": "must"
+          },
+          {
+            "name": "Transport partner",
+            "text": "Who brings it",
+            "importance": "must"
+          },
+          {
+            "name": "Fee",
+            "text": "What the buyer pays for the delivery",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nobody chosen",
+            "text": "The order stays open and shows up in the overview."
+          },
+          {
+            "name": "Already picked up",
+            "text": "The partner can no longer be changed."
+          }
+        ],
+        "actions": ["Give out the order", "Choose someone else"]
+      },
+      {
+        "id": "delivery-watch",
+        "areaId": "transport",
+        "name": "Delivery oversight",
+        "purpose": "All deliveries of a day, and how far they are",
+        "pattern": "list",
+        "roleIds": ["managers"],
+        "release": "first"
+      },
+      {
+        "id": "partner",
+        "areaId": "transport",
+        "name": "Transport partner details",
+        "purpose": "Name and contact of a transport partner",
+        "pattern": "form",
+        "roleIds": ["managers"],
+        "release": "first"
+      }
+    ],
+    "journeys": [
+      {
+        "id": "browse",
+        "name": "Look through the week",
+        "goal": "Know what is fresh, how much there is and what it costs",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "steps": [
+          {
+            "text": "See what is on sale this week",
+            "screenId": "weekly"
+          },
+          {
+            "text": "Check price, quantity and seller",
+            "screenId": "produce"
+          }
+        ],
+        "exceptions": ["Sold out: it stays in the list, but nobody can order it."]
+      },
+      {
+        "id": "order",
+        "name": "Order and pay",
+        "goal": "Have produce at the kitchen door on the right day",
+        "roleIds": ["purchasers", "owners"],
+        "steps": [
+          {
+            "text": "Pick produce from the week",
+            "screenId": "weekly"
+          },
+          {
+            "text": "Say how many kilos",
+            "screenId": "produce"
+          },
+          {
+            "text": "Check the order and the delivery day",
+            "screenId": "review"
+          },
+          {
+            "text": "Place the order",
+            "screenId": "placed"
+          },
+          {
+            "text": "Pay by UPI or card",
+            "screenId": "pay"
+          },
+          {
+            "text": "See that it is paid",
+            "screenId": "result"
+          }
+        ],
+        "exceptions": [
+          "Less is left than you asked for: the app offers what is still there.",
+          "The payment fails: the order waits, and you can pay another way.",
+          "The payment takes a while: the sellers start once the money has arrived."
+        ]
+      },
+      {
+        "id": "keep-track",
+        "name": "Look after your orders",
+        "goal": "Everyone in the business sees what was ordered and paid",
+        "roleIds": ["purchasers", "owners", "staff"],
+        "steps": [
+          {
+            "text": "Choose the business",
+            "screenId": "choose"
+          },
+          {
+            "text": "Open an order",
+            "screenId": "orders"
+          },
+          {
+            "text": "Pay one that is still open",
+            "screenId": "pay"
+          },
+          {
+            "text": "See that it is paid",
+            "screenId": "result"
+          }
+        ]
+      },
+      {
+        "id": "list",
+        "name": "Sell a harvest",
+        "goal": "Sell straight to kitchens and shops",
+        "roleIds": ["farmers"],
+        "steps": [
+          {
+            "text": "Open your listings",
+            "screenId": "my-listings"
+          },
+          {
+            "text": "Add produce, quantity and price",
+            "screenId": "listing"
+          },
+          {
+            "text": "See who ordered",
+            "screenId": "seller-orders"
+          },
+          {
+            "text": "Pack what is paid",
+            "screenId": "seller-order"
+          }
+        ],
+        "exceptions": [
+          "Your account is not checked yet: the listing waits for the manager.",
+          "The price is wrong: change it any time; orders already placed keep the old one."
+        ]
+      },
+      {
+        "id": "list-group",
+        "name": "Sell for a farmer group",
+        "goal": "Offer the harvest of many small farmers together",
+        "roleIds": ["coordinators"],
+        "steps": [
+          {
+            "text": "Open the group's listings",
+            "screenId": "my-listings"
+          },
+          {
+            "text": "Add what the members bring",
+            "screenId": "listing"
+          },
+          {
+            "text": "See who ordered",
+            "screenId": "seller-orders"
+          }
+        ],
+        "exceptions": ["The group is not checked yet: its listings wait for the manager."]
+      },
+      {
+        "id": "deliver",
+        "name": "Deliver an order",
+        "goal": "Bring every order to the right door",
+        "roleIds": ["drivers"],
+        "steps": [
+          {
+            "text": "See today's stops",
+            "screenId": "deliveries"
+          },
+          {
+            "text": "Check pick-up and drop-off",
+            "screenId": "delivery"
+          },
+          {
+            "text": "Mark it as delivered",
+            "screenId": "update"
+          }
+        ],
+        "exceptions": ["It cannot be delivered: say why, and the manager takes over."]
+      },
+      {
+        "id": "look-after",
+        "name": "Look after the market",
+        "goal": "Good sellers, and orders that arrive",
+        "roleIds": ["managers"],
+        "steps": [
+          {
+            "text": "See what needs you",
+            "screenId": "overview"
+          },
+          {
+            "text": "Open a waiting seller",
+            "screenId": "sellers"
+          },
+          {
+            "text": "Approve or refuse",
+            "screenId": "seller-review"
+          },
+          {
+            "text": "Check a listing by surprise",
+            "screenId": "spot-check"
+          },
+          {
+            "text": "Give an order to a transport partner",
+            "screenId": "arrange"
+          },
+          {
+            "text": "Follow the deliveries",
+            "screenId": "delivery-watch"
+          }
+        ],
+        "exceptions": ["A seller's details are missing: the check stays open, with your notes."]
+      }
+    ],
+    "data": [
+      {
+        "id": "listing",
+        "name": "Produce listing",
+        "plain": "What one seller offers for a time",
+        "fields": ["Produce", "Quantity", "Price per kilo", "On sale from and until", "Seller"],
+        "states": ["Waiting for a check", "On sale", "Not on sale", "Sold out"]
+      },
+      {
+        "id": "order",
+        "name": "Order",
+        "plain": "What a business buys for one delivery day",
+        "fields": ["Business", "Produce and quantities", "Delivery day", "Produce total", "Delivery fee"],
+        "states": ["Placed", "Waiting for payment", "Paid", "Cancelled"]
+      },
+      {
+        "id": "payment",
+        "name": "Payment",
+        "plain": "One try to pay for an order",
+        "fields": ["Order", "Amount", "Paid on"],
+        "states": ["On its way", "Paid", "Failed"]
+      },
+      {
+        "id": "delivery",
+        "name": "Delivery",
+        "plain": "Bringing one order to its buyer",
+        "fields": ["Order", "Transport partner", "Fee", "Pick-up", "Drop-off"],
+        "states": ["Not given out", "Given out", "Picked up", "Delivered", "Not possible"]
+      },
+      {
+        "id": "farmer",
+        "name": "Farmer",
+        "plain": "Someone who sells their own harvest",
+        "fields": ["Name", "May list"],
+        "states": []
+      },
+      {
+        "id": "group",
+        "name": "Farmer group",
+        "plain": "An FPO that sells for its members",
+        "fields": ["Name", "May list"],
+        "states": []
+      },
+      {
+        "id": "business",
+        "name": "Business account",
+        "plain": "A restaurant or shop, and the people who order for it",
+        "fields": ["Name", "Restaurant or shop", "Owner", "Staff"],
+        "states": []
+      },
+      {
+        "id": "review",
+        "name": "Seller check",
+        "plain": "What your manager decided about a seller",
+        "fields": ["Seller", "Notes", "Checked on"],
+        "states": ["Waiting", "Approved", "Refused"]
+      },
+      {
+        "id": "partner",
+        "name": "Transport partner",
+        "plain": "Who brings the orders",
+        "fields": ["Name", "Contact"],
+        "states": []
+      },
+      {
+        "id": "person",
+        "name": "Person",
+        "plain": "Everyone who signs in",
+        "fields": ["Name", "Phone or email", "Role", "Language"],
+        "states": []
+      }
+    ],
+    "access": [
+      {
+        "areaId": "listings",
+        "levels": ["some", "some", "none", "none", "none", "none", "none"]
+      },
+      {
+        "areaId": "sold",
+        "levels": ["full", "full", "none", "none", "none", "none", "none"]
+      },
+      {
+        "areaId": "account",
+        "levels": ["full", "full", "full", "full", "full", "full", "full"]
+      },
+      {
+        "areaId": "produce",
+        "levels": ["none", "none", "full", "full", "full", "none", "none"]
+      },
+      {
+        "areaId": "orders",
+        "levels": ["none", "none", "full", "full", "full", "none", "none"]
+      },
+      {
+        "areaId": "business",
+        "levels": ["none", "none", "full", "full", "some", "none", "none"]
+      },
+      {
+        "areaId": "driving",
+        "levels": ["some", "some", "some", "some", "some", "full", "none"]
+      },
+      {
+        "areaId": "market",
+        "levels": ["none", "none", "none", "none", "none", "none", "full"]
+      },
+      {
+        "areaId": "transport",
+        "levels": ["none", "none", "none", "none", "none", "none", "full"]
+      }
+    ],
+    "differences": [
+      "Live tracking of deliveries waits for a later version, as you said.",
+      "Adding and changing a listing became one screen instead of two.",
+      "Ten screens were added that you did not ask for but every app needs, such as entering the code, help and deleting an account.",
+      "All four apps are phone apps, also the manager's."
+    ],
+    "confirm": [
+      {
+        "id": "c1",
+        "about": "Commission",
+        "text": "State rules may forbid charging farmers a commission. Who checks whether that covers your 4%?"
+      },
+      {
+        "id": "c2",
+        "about": "Payment service",
+        "text": "Which service should take the buyers' payments?"
+      },
+      {
+        "id": "c3",
+        "about": "Paying farmers",
+        "text": "When do farmers get their money: on the delivery day, or once a week?"
+      },
+      {
+        "id": "c4",
+        "about": "Delivery fee",
+        "text": "Who sets it, and does it depend on the weight or on the distance?"
+      },
+      {
+        "id": "c5",
+        "about": "Signing in",
+        "text": "Buyers: a phone code like farmers, or email and password like your manager?"
+      },
+      {
+        "id": "c6",
+        "about": "Staff",
+        "text": "May the staff of a restaurant place and pay orders, or only prepare them?"
+      },
+      {
+        "id": "c7",
+        "about": "Slow payments",
+        "text": "How long should an order wait for its payment before it is cancelled?"
+      },
+      {
+        "id": "c8",
+        "about": "Shortages",
+        "text": "What happens to the money when a farmer brings less than was ordered?"
+      }
+    ],
+    "risks": [
+      {
+        "text": "Taking the 4% from farmers may not be allowed in Maharashtra. Ask a lawyer before you launch.",
+        "level": "warning"
+      },
+      {
+        "text": "Payments are only tested in the first build. Nobody can pay for real until a payment service is connected.",
+        "level": "warning"
+      },
+      {
+        "text": "The Marathi and Hindi words need a check by people who speak them every day.",
+        "level": "warning"
+      },
+      {
+        "text": "Your answers about signing in did not quite fit together; the plan follows your own words.",
+        "level": "note"
+      },
+      {
+        "text": "Research found little about similar markets in Nashik, so fees and prices follow what you said.",
+        "level": "note"
+      }
+    ],
+    "storeRules": [
+      {
+        "store": "Apple",
+        "text": "People can delete their account inside the app.",
+        "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/"
+      },
+      {
+        "store": "Google",
+        "text": "People can also ask on a web page to have their account deleted.",
+        "url": "https://support.google.com/googleplay/android-developer/answer/13327111"
+      },
+      {
+        "store": "Apple",
+        "text": "The store page says which data the app collects.",
+        "url": "https://developer.apple.com/app-store/app-privacy-details/"
+      },
+      {
+        "store": "Google",
+        "text": "The app is built for a recent version of Android.",
+        "url": "https://support.google.com/googleplay/android-developer/answer/11926878"
+      },
+      {
+        "store": "Google",
+        "text": "The app asks before it sends notifications.",
+        "url": "https://developer.android.com/develop/ui/views/notifications/notification-permission"
+      },
+      {
+        "store": "Apple",
+        "text": "The review team gets an account to try each of the four apps.",
+        "url": "https://developer.apple.com/app-store/review/guidelines/"
+      }
+    ],
+    "later": [
+      {
+        "name": "Live delivery tracking",
+        "why": "You said a simple delivery status is enough on day one."
+      }
+    ],
+    "added": [
+      {
+        "id": "who-pays",
+        "text": "A setting on the manager side decides whether the farmer or the buyer pays the commission."
+      },
+      {
+        "id": "order-deadline",
+        "text": "Every listing has its delivery days and a last time to order."
+      },
+      {
+        "id": "shortage",
+        "text": "A seller can report a shortage on an order, and the buyer hears about it at once."
+      },
+      {
+        "id": "size",
+        "text": "Listings carry a size, with the usual ones for each crop ready to pick."
+      },
+      {
+        "id": "no-signal",
+        "text": "Delivery updates are kept on the phone and sent once there is a connection."
+      },
+      {
+        "id": "photo",
+        "text": "The driver takes a photo when handing over an order."
+      }
+    ],
+    "notes": [],
+    "look": {
+      "words": ["Fresh", "Calm", "Simple"],
+      "accent": "#3d7a1f",
+      "note": "Fresh green on white, with large prices and few words, so that a list can be read in a field, in bright sun, or with one hand in a kitchen."
+    },
+    "check": {
+      "state": "not_run",
+      "items": []
+    },
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "size": 453
+      },
+      {
+        "path": "INDEX.md",
+        "size": 623
+      },
+      {
+        "path": "apps/APP-001/app.md",
+        "size": 51
+      },
+      {
+        "path": "apps/APP-002/app.md",
+        "size": 48
+      },
+      {
+        "path": "apps/APP-003/app.md",
+        "size": 52
+      },
+      {
+        "path": "apps/APP-004/app.md",
+        "size": 49
+      },
+      {
+        "path": "contract/auth-matrix.json",
+        "size": 1757
+      },
+      {
+        "path": "contract/components.yaml",
+        "size": 1015
+      },
+      {
+        "path": "contract/events.json",
+        "size": 713
+      },
+      {
+        "path": "contract/openapi.yaml",
+        "size": 1453
+      },
+      {
+        "path": "contract/resources/ent-001-1.yaml",
+        "size": 2289
+      },
+      {
+        "path": "contract/resources/ent-001-2.yaml",
+        "size": 2108
+      },
+      {
+        "path": "contract/resources/ent-002-1.yaml",
+        "size": 1879
+      },
+      {
+        "path": "contract/schemas/ENT-001.json",
+        "size": 737
+      },
+      {
+        "path": "contract/schemas/ENT-001.patch.json",
+        "size": 247
+      },
+      {
+        "path": "contract/schemas/ENT-002.json",
+        "size": 524
+      },
+      {
+        "path": "data-model/MOD-001-1.md",
+        "size": 301
+      },
+      {
+        "path": "data-model/MOD-002-1.md",
+        "size": 415
+      },
+      {
+        "path": "data-model/MOD-003-1.md",
+        "size": 319
+      },
+      {
+        "path": "data-model/MOD-004-1.md",
+        "size": 306
+      },
+      {
+        "path": "data-model/MOD-005-1.md",
+        "size": 121
+      },
+      {
+        "path": "global/assets.json",
+        "size": 4621
+      },
+      {
+        "path": "global/behaviors.md",
+        "size": 908
+      },
+      {
+        "path": "global/blocks.md",
+        "size": 1
+      },
+      {
+        "path": "global/copy/en.json",
+        "size": 2738
+      },
+      {
+        "path": "global/copy/hi.json",
+        "size": 3969
+      },
+      {
+        "path": "global/copy/mr.json",
+        "size": 3969
+      },
+      {
+        "path": "global/design-direction.md",
+        "size": 146
+      },
+      {
+        "path": "global/glossary.md",
+        "size": 589
+      },
+      {
+        "path": "global/integrations.md",
+        "size": 169
+      },
+      {
+        "path": "global/navigation.md",
+        "size": 559
+      },
+      {
+        "path": "global/needs.json",
+        "size": 1844
+      },
+      {
+        "path": "global/roles-and-access.md",
+        "size": 315
+      },
+      {
+        "path": "global/routes.json",
+        "size": 1150
+      },
+      {
+        "path": "global/rules.md",
+        "size": 646
+      },
+      {
+        "path": "global/scope-ledger.json",
+        "size": 272
+      },
+      {
+        "path": "global/tokens.dtcg.json",
+        "size": 53528
+      },
+      {
+        "path": "modules/MOD-001/module.md",
+        "size": 181
+      },
+      {
+        "path": "modules/MOD-002/module.md",
+        "size": 127
+      },
+      {
+        "path": "modules/MOD-003/module.md",
+        "size": 135
+      },
+      {
+        "path": "modules/MOD-004/module.md",
+        "size": 115
+      },
+      {
+        "path": "modules/MOD-005/module.md",
+        "size": 93
+      },
+      {
+        "path": "prefix.bundle.md",
+        "size": 2500
+      },
+      {
+        "path": "screens/SCR-001.md",
+        "size": 1708
+      },
+      {
+        "path": "screens/SCR-002.md",
+        "size": 1370
+      },
+      {
+        "path": "screens/SCR-003.md",
+        "size": 1275
+      },
+      {
+        "path": "screens/SCR-004.md",
+        "size": 1446
+      },
+      {
+        "path": "screens/SCR-005.could.md",
+        "size": 304
+      },
+      {
+        "path": "screens/SCR-005.md",
+        "size": 1559
+      },
+      {
+        "path": "screens/SCR-006.could.md",
+        "size": 243
+      },
+      {
+        "path": "screens/SCR-006.md",
+        "size": 1503
+      },
+      {
+        "path": "screens/SCR-007.could.md",
+        "size": 296
+      },
+      {
+        "path": "screens/SCR-007.md",
+        "size": 1663
+      },
+      {
+        "path": "screens/SCR-008.could.md",
+        "size": 190
+      },
+      {
+        "path": "screens/SCR-008.md",
+        "size": 2615
+      },
+      {
+        "path": "screens/SCR-010.could.md",
+        "size": 104
+      },
+      {
+        "path": "screens/SCR-010.md",
+        "size": 1482
+      },
+      {
+        "path": "screens/SCR-011.could.md",
+        "size": 163
+      },
+      {
+        "path": "screens/SCR-011.md",
+        "size": 1322
+      },
+      {
+        "path": "screens/SCR-012.could.md",
+        "size": 193
+      }
+    ]
+  },
+  "build": null,
+  "took": {
+    "idea": 36,
+    "next": 31,
+    "research": 318
+  },
+  "drawing": {
+    "preview": {
+      "appName": "Nashik Produce Market",
+      "accent": "#3d7a1f",
+      "onAccent": "#ffffff",
+      "look": {
+        "round": 1
+      },
+      "screens": [
+        {
+          "id": "weekly",
+          "name": "Weekly produce",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "This week",
+              "subtitle": "For Kothrud Kitchen, Pune",
+              "trailing": "bag"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Next delivery",
+              "title": "Wednesday, 3 Feb",
+              "body": "To Pune and Nashik city",
+              "art": "parcel"
+            },
+            {
+              "kind": "chips",
+              "items": ["All", "Vegetables", "Grapes", "Leafy greens"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "Grapes"
+            },
+            {
+              "kind": "item",
+              "title": "Thompson seedless",
+              "meta": "Dindori · from 10 kg",
+              "price": "₹72/kg",
+              "badge": "640 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Black seedless",
+              "meta": "Dindori · from 10 kg",
+              "price": "₹95/kg",
+              "badge": "180 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Vegetables"
+            },
+            {
+              "kind": "item",
+              "title": "Red onion",
+              "meta": "Niphad · from 50 kg",
+              "price": "₹22/kg",
+              "badge": "1,800 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato",
+              "meta": "Sinnar · from 20 kg",
+              "price": "₹18/kg",
+              "badge": "900 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Capsicum",
+              "meta": "Dindori · from 10 kg",
+              "price": "₹38/kg",
+              "badge": "60 kg left",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Cabbage",
+              "meta": "Niphad · from 20 kg",
+              "price": "₹12/kg",
+              "badge": "Sold out"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "This week",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Orders",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Business",
+                  "icon": "users"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "listing",
+          "name": "Listing form",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Add produce",
+              "subtitle": "Farmer group, Niphad"
+            },
+            {
+              "kind": "field",
+              "label": "Produce",
+              "value": "Red onion"
+            },
+            {
+              "kind": "field",
+              "label": "This week",
+              "value": "1,800 kg"
+            },
+            {
+              "kind": "field",
+              "label": "Price per kilo",
+              "value": "₹22"
+            },
+            {
+              "kind": "notice",
+              "text": "Listing is free. When 50 kg sell, you get ₹1,056; the market keeps 4%."
+            },
+            {
+              "kind": "field",
+              "label": "Smallest order",
+              "value": "50 kg"
+            },
+            {
+              "kind": "field",
+              "label": "Size",
+              "value": "45 to 55 mm"
+            },
+            {
+              "kind": "section",
+              "title": "Delivery days"
+            },
+            {
+              "kind": "chips",
+              "items": ["Wed 3", "Fri 5", "Sat 6", "Mon 8"],
+              "active": 0
+            },
+            {
+              "kind": "toggle",
+              "label": "Buyers can order now",
+              "on": true
+            },
+            {
+              "kind": "button",
+              "label": "Put on sale"
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "name": "Review order",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Review order",
+              "subtitle": "Kothrud Kitchen, Pune"
+            },
+            {
+              "kind": "item",
+              "title": "Thompson seedless",
+              "meta": "20 kg · ₹72 a kilo",
+              "price": "₹1,440"
+            },
+            {
+              "kind": "item",
+              "title": "Red onion",
+              "meta": "50 kg · ₹22 a kilo",
+              "price": "₹1,100"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato",
+              "meta": "40 kg · ₹18 a kilo",
+              "price": "₹720"
+            },
+            {
+              "kind": "section",
+              "title": "Delivery day"
+            },
+            {
+              "kind": "chips",
+              "items": ["Wed 3", "Fri 5", "Sat 6", "Mon 8"],
+              "active": 0
+            },
+            {
+              "kind": "item",
+              "title": "Kothrud, Pune",
+              "meta": "Back door, before 1 pm",
+              "art": "map"
+            },
+            {
+              "kind": "section",
+              "title": "To pay"
+            },
+            {
+              "kind": "row",
+              "label": "Produce, 110 kg",
+              "value": "₹3,260"
+            },
+            {
+              "kind": "row",
+              "label": "Delivery",
+              "value": "₹350"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "₹3,610",
+              "strong": true
+            },
+            {
+              "kind": "item",
+              "title": "Purchase manager",
+              "meta": "Orders and pays for the kitchen",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Place the order",
+              "trailing": "₹3,610"
+            }
+          ]
+        },
+        {
+          "id": "delivery",
+          "name": "Update delivery",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Stop 5 of 6",
+              "subtitle": "Pune, Wednesday 3 February"
+            },
+            {
+              "kind": "map",
+              "pins": 3,
+              "route": true
+            },
+            {
+              "kind": "item",
+              "title": "Kothrud Kitchen",
+              "meta": "Back door, before 1 pm",
+              "art": "parcel",
+              "badge": "Next",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "row",
+              "label": "Load",
+              "value": "110 kg in 6 crates"
+            },
+            {
+              "kind": "row",
+              "label": "Picked up",
+              "value": "Niphad, Dindori, Sinnar"
+            },
+            {
+              "kind": "item",
+              "title": "Lakeside Hotel",
+              "meta": "220 kg · before 2 pm",
+              "art": "parcel",
+              "badge": "Stop 6"
+            },
+            {
+              "kind": "button",
+              "label": "Delivered"
+            },
+            {
+              "kind": "button",
+              "label": "I cannot deliver this",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "produce",
+          "name": "Produce details",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Thompson seedless",
+              "subtitle": "Grapes from Dindori"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Grapes",
+              "title": "₹72 a kilo",
+              "body": "640 kg on sale this week",
+              "art": "photo"
+            },
+            {
+              "kind": "section",
+              "title": "Your order"
+            },
+            {
+              "kind": "field",
+              "label": "How much",
+              "value": "20 kg"
+            },
+            {
+              "kind": "row",
+              "label": "Smallest order",
+              "value": "10 kg"
+            },
+            {
+              "kind": "row",
+              "label": "Packed in",
+              "value": "Boxes of 5 kg"
+            },
+            {
+              "kind": "row",
+              "label": "On sale until",
+              "value": "Sunday 7 February"
+            },
+            {
+              "kind": "section",
+              "title": "Delivery day"
+            },
+            {
+              "kind": "chips",
+              "items": ["Wed 3", "Fri 5", "Sat 6"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "Who sells it"
+            },
+            {
+              "kind": "item",
+              "title": "Grape farm, Dindori",
+              "meta": "Checked by the market",
+              "art": "person",
+              "badge": "Checked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "notice",
+              "text": "Delivery is charged once per order, not per seller."
+            },
+            {
+              "kind": "button",
+              "label": "Add to my order",
+              "trailing": "₹1,440"
+            }
+          ]
+        },
+        {
+          "id": "my-listings",
+          "name": "My listings",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "My listings",
+              "subtitle": "Farmer group, Niphad",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "On sale",
+                  "value": "3 kinds"
+                },
+                {
+                  "label": "Sold this week",
+                  "value": "1,240 kg"
+                }
+              ]
+            },
+            {
+              "kind": "chips",
+              "items": ["This week", "Next week", "Sold out"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "On sale",
+              "action": "Add produce"
+            },
+            {
+              "kind": "item",
+              "title": "Red onion",
+              "meta": "1,800 kg left",
+              "price": "₹22/kg",
+              "badge": "On sale",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Spinach",
+              "meta": "90 kg left",
+              "price": "₹28/kg",
+              "badge": "On sale",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Carrot",
+              "meta": "310 kg left",
+              "price": "₹24/kg",
+              "badge": "On sale",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Not on sale"
+            },
+            {
+              "kind": "item",
+              "title": "Green peas",
+              "meta": "260 kg",
+              "price": "₹45/kg",
+              "badge": "Being checked",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Cabbage",
+              "meta": "All 400 kg sold",
+              "price": "₹12/kg",
+              "badge": "Sold out"
+            },
+            {
+              "kind": "notice",
+              "text": "Listing is free. The market keeps 4% of what you sell."
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Listings",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Orders",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "seller-orders",
+          "name": "Seller orders",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Orders",
+              "subtitle": "Farmer group, Niphad",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["Wed 3", "Fri 5", "Sat 6"],
+              "active": 0
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "To pack",
+                  "value": "280 kg"
+                },
+                {
+                  "label": "Orders",
+                  "value": "4"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "New"
+            },
+            {
+              "kind": "item",
+              "title": "Lakeside Hotel, Pune",
+              "meta": "Red onion · 120 kg",
+              "price": "₹2,640",
+              "badge": "New",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "section",
+              "title": "Accepted"
+            },
+            {
+              "kind": "item",
+              "title": "Kothrud Kitchen, Pune",
+              "meta": "Red onion · 50 kg",
+              "price": "₹1,100",
+              "badge": "Paid",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Corner Grocery, Nashik",
+              "meta": "Red onion · 80 kg",
+              "price": "₹1,760",
+              "badge": "Paid",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Corner Grocery, Nashik",
+              "meta": "Spinach · 30 kg",
+              "price": "₹840",
+              "badge": "Paid",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "row",
+              "label": "Sold for Wednesday",
+              "value": "₹6,340"
+            },
+            {
+              "kind": "row",
+              "label": "Commission, 4%",
+              "value": "₹254"
+            },
+            {
+              "kind": "row",
+              "label": "You get",
+              "value": "₹6,086",
+              "strong": true
+            },
+            {
+              "kind": "notice",
+              "text": "The driver comes on Wednesday at 5:30 am."
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Listings",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Orders",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "name": "Pay for order",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Pay for order",
+              "subtitle": "Order 1042"
+            },
+            {
+              "kind": "item",
+              "title": "Wednesday 3 February",
+              "meta": "3 kinds of produce, 110 kg",
+              "price": "₹3,610",
+              "art": "parcel"
+            },
+            {
+              "kind": "section",
+              "title": "Pay with"
+            },
+            {
+              "kind": "chips",
+              "items": ["UPI", "Card"],
+              "active": 0
+            },
+            {
+              "kind": "field",
+              "label": "Your UPI ID",
+              "value": "kitchen@bank"
+            },
+            {
+              "kind": "section",
+              "title": "To pay"
+            },
+            {
+              "kind": "row",
+              "label": "Produce",
+              "value": "₹3,260"
+            },
+            {
+              "kind": "row",
+              "label": "Delivery",
+              "value": "₹350"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "₹3,610",
+              "strong": true
+            },
+            {
+              "kind": "notice",
+              "text": "The sellers start packing once the payment has arrived."
+            },
+            {
+              "kind": "button",
+              "label": "Pay now",
+              "trailing": "₹3,610"
+            },
+            {
+              "kind": "button",
+              "label": "Change the order",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "placed",
+          "name": "Payment result",
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Order 1042",
+              "title": "Paid, thank you",
+              "body": "Delivery on Wednesday",
+              "art": "receipt"
+            },
+            {
+              "kind": "progress",
+              "label": "2 of 3 sellers have accepted",
+              "value": 0.66
+            },
+            {
+              "kind": "section",
+              "title": "Your order"
+            },
+            {
+              "kind": "item",
+              "title": "Thompson seedless",
+              "meta": "20 kg · Dindori",
+              "badge": "Accepted",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Red onion",
+              "meta": "50 kg · Niphad",
+              "badge": "Accepted",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato",
+              "meta": "40 kg · Sinnar",
+              "badge": "Waiting",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "section",
+              "title": "Receipt",
+              "action": "Send by email"
+            },
+            {
+              "kind": "row",
+              "label": "Paid with",
+              "value": "UPI"
+            },
+            {
+              "kind": "row",
+              "label": "Delivery",
+              "value": "₹350"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "₹3,610",
+              "strong": true
+            },
+            {
+              "kind": "button",
+              "label": "See my orders"
+            },
+            {
+              "kind": "button",
+              "label": "Order the same next week",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "business",
+          "name": "Business account",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Kothrud Kitchen",
+              "subtitle": "Restaurant in Pune"
+            },
+            {
+              "kind": "section",
+              "title": "Who can order",
+              "action": "Add someone"
+            },
+            {
+              "kind": "item",
+              "title": "Owner",
+              "meta": "Orders, pays and adds people",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Purchase manager",
+              "meta": "Orders and pays",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Kitchen staff",
+              "meta": "Fills the order, does not pay",
+              "art": "person"
+            },
+            {
+              "kind": "section",
+              "title": "Deliver to"
+            },
+            {
+              "kind": "item",
+              "title": "Kothrud, Pune",
+              "meta": "Back door, before 1 pm",
+              "art": "map"
+            },
+            {
+              "kind": "section",
+              "title": "This month"
+            },
+            {
+              "kind": "row",
+              "label": "Next delivery",
+              "value": "Wednesday 3 February"
+            },
+            {
+              "kind": "row",
+              "label": "Orders",
+              "value": "9"
+            },
+            {
+              "kind": "row",
+              "label": "Paid",
+              "value": "₹31,480",
+              "strong": true
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "This week",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Orders",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Business",
+                  "icon": "users"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 2
+            }
+          ]
+        },
+        {
+          "id": "marathi",
+          "name": "My listings in Marathi",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "माझा माल",
+              "subtitle": "शेतकरी गट, निफाड",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["मराठी", "हिन्दी", "English"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "या आठवड्यात विक्रीस"
+            },
+            {
+              "kind": "item",
+              "title": "लाल कांदा",
+              "meta": "1,800 किलो शिल्लक",
+              "price": "₹22/किलो",
+              "badge": "विक्रीस",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "पालक",
+              "meta": "90 किलो शिल्लक",
+              "price": "₹28/किलो",
+              "badge": "विक्रीस",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "गाजर",
+              "meta": "310 किलो शिल्लक",
+              "price": "₹24/किलो",
+              "badge": "विक्रीस",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "मटार",
+              "meta": "260 किलो",
+              "price": "₹45/किलो",
+              "badge": "तपासणी सुरू",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "कोबी",
+              "meta": "0 किलो शिल्लक",
+              "price": "₹12/किलो",
+              "badge": "संपला"
+            },
+            {
+              "kind": "notice",
+              "text": "यादीत माल टाकणे मोफत आहे. विक्री झाल्यावरच 4% कमिशन."
+            },
+            {
+              "kind": "button",
+              "label": "माल जोडा"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "माल",
+                  "icon": "bag"
+                },
+                {
+                  "label": "ऑर्डर",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "प्रोफाइल",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "deliveries",
+          "name": "Delivery assignments",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Deliveries",
+              "subtitle": "Wednesday 3 February",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "progress",
+              "label": "4 of 6 stops done",
+              "value": 0.66
+            },
+            {
+              "kind": "section",
+              "title": "Picked up"
+            },
+            {
+              "kind": "item",
+              "title": "Farmer group, Niphad",
+              "meta": "280 kg onion and spinach",
+              "badge": "5:30 am",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Grape farm, Dindori",
+              "meta": "60 kg grapes",
+              "badge": "6:10 am",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Vegetable farm, Sinnar",
+              "meta": "100 kg tomato",
+              "badge": "6:50 am",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "To deliver"
+            },
+            {
+              "kind": "item",
+              "title": "Corner Grocery, Nashik",
+              "meta": "110 kg",
+              "art": "parcel",
+              "badge": "Delivered",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Kothrud Kitchen, Pune",
+              "meta": "110 kg · by 1 pm",
+              "art": "parcel",
+              "badge": "Next",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "Lakeside Hotel, Pune",
+              "meta": "220 kg · by 2 pm",
+              "art": "parcel",
+              "badge": "On board"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Deliveries",
+                  "icon": "map"
+                },
+                {
+                  "label": "Done",
+                  "icon": "check"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "overview",
+          "name": "Marketplace overview",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Marketplace",
+              "subtitle": "Week of 1 February",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Orders",
+                  "value": "38"
+                },
+                {
+                  "label": "Commission",
+                  "value": "₹6,848"
+                }
+              ]
+            },
+            {
+              "kind": "chart",
+              "label": "Sold this week",
+              "value": "₹1,71,200",
+              "values": [0.3, 0.45, 0.82, 0.38, 0.9, 0.66, 0.54]
+            },
+            {
+              "kind": "row",
+              "label": "Paid to farmers",
+              "value": "₹1,64,352"
+            },
+            {
+              "kind": "row",
+              "label": "Delivery fees",
+              "value": "₹13,300"
+            },
+            {
+              "kind": "section",
+              "title": "Needs you"
+            },
+            {
+              "kind": "item",
+              "title": "3 sellers are waiting",
+              "meta": "Check them before they list",
+              "art": "person",
+              "badge": "New",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "Friday has no driver yet",
+              "meta": "4 orders to Pune",
+              "art": "map",
+              "badge": "Today",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "A payment failed twice",
+              "meta": "Order 1039, Nashik",
+              "art": "receipt"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Overview",
+                  "icon": "chart"
+                },
+                {
+                  "label": "Sellers",
+                  "icon": "users"
+                },
+                {
+                  "label": "Orders",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Delivery",
+                  "icon": "map"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "sellers",
+          "name": "Seller reviews",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Sellers",
+              "subtitle": "Nobody lists before you agree",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["Waiting 3", "Approved 27", "Refused"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "Waiting for you"
+            },
+            {
+              "kind": "item",
+              "title": "Farmer group, Sinnar",
+              "meta": "48 farmers · onion, tomato",
+              "art": "person",
+              "badge": "New",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "Grape farm, Dindori",
+              "meta": "4 acres · address missing",
+              "art": "person",
+              "badge": "Asked",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Vegetable farm, Niphad",
+              "meta": "2 acres · leafy greens",
+              "art": "person",
+              "badge": "New",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "section",
+              "title": "Spot checks today"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato, 900 kg",
+              "meta": "Sinnar · listed this morning",
+              "art": "checklist",
+              "badge": "To check"
+            },
+            {
+              "kind": "item",
+              "title": "Black seedless, 180 kg",
+              "meta": "Dindori",
+              "art": "checklist",
+              "badge": "Fine",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Spinach, 90 kg",
+              "meta": "Niphad",
+              "art": "checklist",
+              "badge": "Fine",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Overview",
+                  "icon": "chart"
+                },
+                {
+                  "label": "Sellers",
+                  "icon": "users"
+                },
+                {
+                  "label": "Orders",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Delivery",
+                  "icon": "map"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "weekly"
+  }
+}

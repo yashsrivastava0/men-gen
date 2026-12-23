@@ -1,18 +1,19 @@
-# apps/web/app: the Mobigen website (version 4)
+# apps/web/app: the Mobigen website (version 5)
 
-The customer website (homepage, sign-in, projects and the workspace) as a static React and TypeScript app (ADR 0019): React 19, React Router 8 in framework mode with `ssr: false` (public pages pre-rendered), Vite 8, Tailwind 4, Base UI, Motion, Zustand, TanStack Query; the living meadow is ChatGPT's V3 ported to TypeScript and Canvas 2D (`app/scene/living/`). It is a **front-end demo with example data** until it is connected to the Python services.
+The customer website (homepage, examples, sign-in, projects and a project's five steps: questions, Brief, research, plan, build) as a static React and TypeScript app (ADR 0019): React 19, React Router 8 in framework mode with `ssr: false` (public pages pre-rendered), Vite 8, Tailwind 4, Base UI, Motion, Zustand, TanStack Query; the living meadow is ChatGPT's V3 ported to TypeScript and Canvas 2D (`app/scene/living/`). Without our agents it plays recorded examples, and says so.
 
-Design and build brief: `docs/frontend/WEBSITE-V4.md`.
+One event log per project draws every screen (`app/session/`), whether it comes from a recording or from an agent. The frame, the phone that never leaves and the conversation are in `app/components/studio/`; each step has its own folder beside it. The homepage's design: `docs/frontend/WEBSITE-V4.md`. The research behind version 5: `docs/frontend/research-2026-12-23/`.
 
 ```bash
 pnpm install
 pnpm dev                      # http://127.0.0.1:5180
 pnpm check                    # lint, typecheck, unit tests, build
 pnpm build && pnpm preview    # serve the static output on http://127.0.0.1:5190
-node scripts/shoot.mjs --paths / --sizes 1440x900,390x844 --tod day,night --out shots/home
+pnpm build && pnpm e2e        # browser tests, in Edge on Windows and Chrome elsewhere
+pnpm shoot --out shots/home --sizes 1440x900,390x844 --light both home=/   # pictures (scripts/look.mjs)
 ```
 
-Address parameters for demos and screenshots: `?tod=day|night`, `?freeze=<seconds>` (hold the meadow's clock), `?still=1` (the still photographs), `?scene-debug=1` (`window.__meadow.stats()`), on a workspace `?stage=interview|brief|research|plan|handoff`, and `/app/p/new?scenario=<id>` to start from one example (`table-ordering`, `yoga-studio`, `site-safety`, `clinic-appointments`).
+Address parameters for demos and screenshots: `?tod=day|night`, `?freeze=<seconds>` (hold the meadow's clock), `?still=1` (the still photographs), `?scene-debug=1` (`window.__meadow.stats()`). With `pnpm dev`, `/dev/states` opens every example at every step and `/dev/drawings` shows their screens; the built site does not have these two pages.
 
 ## ChatGPT's V3 meadow
 

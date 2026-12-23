@@ -1,0 +1,38 @@
+import { zValidator } from "@hono/zod-validator";
+import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
+import { newOrder, nextStep } from "../../lib/contract.ts";
+import type { Env } from "../index.ts";
+
+export const orders = new Hono<Env>()
+  // The staff see the whole day, a table only what it has not paid yet.
+  .get("/", async (c) => {
+    const { db, table } = c.var;
+    const today = await db`
+      select orders.*, jsonb_agg(to_jsonb(dishes) || to_jsonb(lines)) as lines from orders
+        join lines on order_id = orders.id join dishes on dishes.id = dish
+      where sent > current_date and (${table} = 0 or not settled)
+      group by orders.id order by sent`;
+    return c.json(today);
+  })
+  // All dishes or none: one that sold out in the meantime stops the order.
+  .post("/", zValidator("json", newOrder), async (c) => {
+    const { db, table } = c.var;
+    const [{ id }] = await db<[{ id: number }]>`
+      insert into orders (table_number) values (${table}) returning id`;
+    for (const { dish, note } of c.req.valid("json").lines) {
+      const { count } = await db`insert into lines (order_id, dish, note, price)
+        select ${id}, id, ${note}, price from dishes where id = ${dish} and available`;
+      if (!count) throw new HTTPException(409, { message: `The ${dish} is sold out.` });
+    }
+    return c.json({ id });
+  })
+  .post("/step", zValidator("json", nextStep), async (c) => {
+    const { id, state } = c.req.valid("json");
+    await c.var.db`update orders set state = ${state} where id = ${id}`;
+    return c.json({});
+  })
+  .get("/tables", async (c) => {
+    const { db } = c.var;
+    return c.json(await db`select * from tables where number > 0 order by number`);
+  });

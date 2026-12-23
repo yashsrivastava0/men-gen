@@ -42,6 +42,10 @@ The design opportunity is to keep the first action as easy to find as in A while
 
 **Version 4 is being built in `apps/web/app/`** (branch `feat/web-app`, D-235): [frontend/WEBSITE-V4.md](frontend/WEBSITE-V4.md) is the design and build brief (ten screens, layout rules, design system, ownership, how to check).
 
+**Version 5, the rebuilt workspace** (branch `feat/web-studio`): [frontend/WEBSITE-V5.md](frontend/WEBSITE-V5.md) is the design and build brief (the journey, one event log, paper and motion, each step in detail, limits, checklist). Everything looked up and measured before it, in full, is in [frontend/research-2026-12-23/README.md](frontend/research-2026-12-23/README.md): how the four agents really behave, other builders, motion and code-view options, speed on the owner's laptop.
+
+**Going on with version 5 on another computer:** [frontend/handoff-2026-12-23/HANDOFF.md](frontend/handoff-2026-12-23/HANDOFF.md) (state, set-up on a Mac, next steps), with [the prompt to start with](frontend/handoff-2026-12-23/NEXT-SESSION-PROMPT.md), [the approved plan](frontend/handoff-2026-12-23/APPROVED-PLAN.md), [the task sheets of phase 3](frontend/handoff-2026-12-23/TASKS-PHASE-3.md) and [the rules for helpers](frontend/handoff-2026-12-23/HELPER-RULES.md).
+
 ## Front-end engine: the input of agent 5 (2026-12-23)
 
 What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is designed or built here.
@@ -71,6 +75,8 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 - [spec-agent/BUILD-PLAN.md](spec-agent/BUILD-PLAN.md): the Spec agent build plan (prompt 12 v4): phases, exit checks, resume point
 - [spec-agent/improvements-2026-12-23.md](spec-agent/improvements-2026-12-23.md): the Spec agent context repairs of 2026-12-23: baseline, scope, four streams, results
 - [api/research-agent.md](api/research-agent.md): the Research agent HTTP API (`/v1/research`): runs, snapshot, resumable SSE events, skip, per-topic cancel, review, reject, errors
+- [api/website-connection.md](api/website-connection.md): how the website talks to Compass, Spec and Research: every address, the dev server's proxy, the rules, and what a real server has to do in its place
+- [api/build-events.md](api/build-events.md): **proposed** events the coding engines will send to the website (tasks, files as they are written, tests, the look's approval); the site draws them already, no engine exists
 - [specs/question-cards.md](specs/question-cards.md): cards, the `ask_if` language, the slot vocabulary
 - [specs/policy-format.md](specs/policy-format.md): policies (Guided, Enterprise, regulated)
 - [specs/domain-pack-format.md](specs/domain-pack-format.md): Domain Packs, recipes, themes, the Stack Profile
@@ -108,6 +114,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [0017 The Brief carries a user-approved structure (modules, screens, flows, entities); tiers map to size bands](adr/0017-brief-structure-sections-and-size-bands.md)
 - [0018 The Research agent: orchestrator-worker, code-verified quotes, data-defined ceilings](adr/0018-research-agent-architecture.md)
 - [0019 The customer website: a static React and TypeScript app with no JavaScript server](adr/0019-customer-website-frontend-stack.md)
+- [0020 The website draws one event log; streams over SSE; code in CodeMirror; paper for reading](adr/0020-website-event-log-code-view-surfaces.md)
 
 ## Evals
 

@@ -1,6 +1,5 @@
-import { Menu } from "@base-ui/react/menu";
 import { Menu as MenuIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router";
 import { Logo } from "~/components/brand/Logo";
 import { cn } from "~/lib/cn";
@@ -72,32 +71,31 @@ export function TopNav({ className }: { className?: string }) {
   );
 }
 
-/** On phones the section links live in a small menu (they do not fit in the bar). */
+/**
+ * On phones the section links live in a small menu (they do not fit in the bar). It is the browser's own
+ * popover: Escape and a tap outside close it, and the homepage loads no script for it.
+ */
 function SectionMenu() {
+  const menu = useRef<HTMLUListElement>(null);
   return (
-    <Menu.Root>
-      <Menu.Trigger
+    <>
+      <button
+        type="button"
+        popoverTarget="sections"
         aria-label="Sections"
-        className="site-sections grid h-10 w-10 place-items-center rounded-full text-[var(--glass-text)] transition-colors hover:bg-white/20 data-[popup-open]:bg-white/25"
+        className="site-sections grid h-10 w-10 place-items-center rounded-full text-[var(--glass-text)] transition-colors hover:bg-white/20"
       >
         <MenuIcon className="h-[18px] w-[18px]" strokeWidth={1.9} />
-      </Menu.Trigger>
-      <Menu.Portal>
-        <Menu.Positioner sideOffset={10} align="end" className="z-50">
-          <Menu.Popup className="glass glass-strong min-w-52 origin-[var(--transform-origin)] rounded-2xl p-1.5 text-[15px] font-[540] transition-[transform,opacity] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-            {LINKS.map((l) => (
-              <Menu.LinkItem
-                key={l.href}
-                href={l.href}
-                closeOnClick
-                className="flex rounded-xl px-3.5 py-2.5 outline-none select-none data-[highlighted]:bg-white/15"
-              >
-                {l.label}
-              </Menu.LinkItem>
-            ))}
-          </Menu.Popup>
-        </Menu.Positioner>
-      </Menu.Portal>
-    </Menu.Root>
+      </button>
+      <ul ref={menu} id="sections" popover="auto" className="site-sections-menu">
+        {LINKS.map((l) => (
+          <li key={l.href}>
+            <a href={l.href} onClick={() => menu.current?.hidePopover()}>
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </>
   );
 }

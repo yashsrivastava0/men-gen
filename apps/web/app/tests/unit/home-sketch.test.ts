@@ -1,16 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { phoneMask } from "~/components/home/motion";
-import { SHOWCASE } from "~/components/home/showcase";
-import { keywordHits, revealFor, sketchFor } from "~/components/home/sketch";
-import { HOME_SCENARIO } from "~/demo";
-
-describe("keywordHits", () => {
-  it("counts each keyword once, ignoring case", () => {
-    expect(keywordHits("Let members book YOGA classes", ["yoga", "class", "gym"])).toBe(2);
-    expect(keywordHits("", ["yoga"])).toBe(0);
-    expect(keywordHits("yoga", [""])).toBe(0);
-  });
-});
+import { revealFor, sketchFor } from "~/components/home/sketch";
+import { CARDS, HOME_CARD } from "~/demo/recordings";
 
 describe("revealFor", () => {
   it("shows the whole screen when nothing is typed", () => {
@@ -36,42 +27,29 @@ describe("revealFor", () => {
 });
 
 describe("sketchFor", () => {
-  it("picks the demo scenario for an idea it knows", () => {
+  it("picks the example for an idea it knows, on its main screen", () => {
     const s = sketchFor("A menu for my restaurant so guests can order at the table");
-    expect(s.key).toBe(`scenario:${HOME_SCENARIO.id}`);
-    expect(s.screenId).toBe(HOME_SCENARIO.heroScreen);
+    expect(s.key).toBe(`example:${HOME_CARD.slug}`);
+    expect(s.example).toBe(true);
+    expect(s.screenId).toBe(HOME_CARD.drawing.heroScreen);
   });
 
-  it("prefers a full demo scenario when one exists for the idea", () => {
-    const s = sketchFor("Let members book yoga classes");
-    expect(s.key).toBe("scenario:yoga-studio");
-    expect(s.model.appName).toBeTruthy();
+  it("matches every example's own idea to that example", () => {
+    for (const c of CARDS) expect(sketchFor(c.idea).key).toBe(`example:${c.slug}`);
   });
 
-  it("falls back to the homepage examples when no scenario matches", () => {
-    const s = sketchFor("Let customers buy plants and get care tips");
-    expect(s.key).toBe("example:plant-shop");
-    expect(s.model.appName).toBeTruthy();
-  });
-
-  it("uses the homepage example when nothing matches at all", () => {
-    const s = sketchFor("zzz qqq");
-    expect(s.key).toBe(`scenario:${HOME_SCENARIO.id}`);
-  });
-
-  it("matches every example's own idea to that example, or to the demo scenario of the same kind", () => {
-    for (const e of SHOWCASE) {
-      expect([
-        `example:${e.id}`,
-        `scenario:${e.id}`,
-        `scenario:${e.id.replace("-visits", "-appointments")}`,
-      ]).toContain(sketchFor(e.idea).key);
-    }
+  it("draws a neutral sketch with the person's own title when nothing fits", () => {
+    const s = sketchFor("A diary for beekeepers");
+    expect(s.key).toBe("first");
+    expect(s.example).toBe(false);
+    expect(s.model.appName).toBe(s.title);
+    expect(s.title.toLowerCase()).toContain("beekeepers");
+    expect(s.total).toBeGreaterThan(3);
   });
 
   it("reveals more of the sketch as the idea grows", () => {
-    const short = sketchFor("yoga");
-    const long = sketchFor("Let members of our yoga studio book classes and buy class passes online");
+    const short = sketchFor("restaurant");
+    const long = sketchFor("Let guests of our restaurant order from the table and pay on their phone");
     expect(short.key).toBe(long.key);
     expect(short.reveal).toBeLessThan(long.reveal);
     expect(long.reveal).toBeLessThanOrEqual(long.total);

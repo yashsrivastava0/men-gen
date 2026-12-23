@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { SCENARIOS } from "~/demo";
-import { groupQuestions } from "~/demo/workspace";
 
 // The keys PreviewArt and the phone's tab bar can draw (components/phone/types.ts).
 const ART = new Set([
@@ -92,14 +91,10 @@ describe("scenarios", () => {
         }
       });
 
-      it("asks 5 to 7 questions with unique ids, grouped together", () => {
+      it("asks 5 to 7 questions with unique ids", () => {
         expect(s.questions.length).toBeGreaterThanOrEqual(5);
         expect(s.questions.length).toBeLessThanOrEqual(7);
         expect(unique(questionIds)).toBe(true);
-        // a group's questions sit next to each other (one card per group)
-        const titles = groupQuestions(s).map((g) => g.title);
-        expect(unique(titles)).toBe(true);
-        expect(groupQuestions(s).length).toBeGreaterThanOrEqual(3);
       });
 
       it("points every question at a real screen, within its block count", () => {

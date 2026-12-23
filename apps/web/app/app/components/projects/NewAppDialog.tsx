@@ -3,14 +3,10 @@ import { X } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { PromptBox } from "~/components/composer/PromptBox";
-import { HOME_SCENARIO } from "~/demo";
-import { useProjects } from "~/demo/projects";
+import { HOME_CARD } from "~/demo/recordings";
+import { startProject } from "~/session/projects";
 
-/**
- * The compact prompt for a new app, over the projects page. It makes the project and goes
- * straight to its workspace (as the homepage box does), so the page the view transition
- * captures already holds the workspace and its phone.
- */
+/** The compact prompt for a new app, over the projects page. It goes straight to the new project. */
 export function NewAppDialog({
   open,
   onOpenChange,
@@ -22,9 +18,9 @@ export function NewAppDialog({
   const [value, setValue] = useState("");
 
   const submit = (idea: string) => {
-    const id = useProjects.getState().create(idea);
+    const id = startProject(idea);
     onOpenChange(false);
-    navigate(`/app/p/${id}`, { viewTransition: true });
+    navigate(`/app/p/${id}/questions`);
   };
 
   return (
@@ -44,7 +40,7 @@ export function NewAppDialog({
               value={value}
               onChange={setValue}
               onSubmit={submit}
-              placeholder={HOME_SCENARIO.idea}
+              placeholder={HOME_CARD.idea}
               label="Describe your new app"
               autoFocus
               className="mt-5"

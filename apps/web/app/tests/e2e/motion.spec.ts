@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { openAt } from "./help";
 
 // The living meadow (app/scene/living/, app/components/scene/SceneCanvas.tsx): ChatGPT's V3
 // photographs with their moving plants and insects, day and night, the pause button, and the
@@ -6,19 +7,6 @@ import { expect, type Page, test } from "@playwright/test";
 // so a busy test machine does not make them flaky.
 
 type DebugWindow = Window & { __meadow?: { stats(): { draws: number; mix: number } } };
-
-const signedIn = JSON.stringify({
-  state: { signedIn: true, userName: "Asha", light: "day", draftIdea: "" },
-  version: 0,
-});
-
-async function seed(page: Page, ui: string) {
-  await page.addInitScript((value) => {
-    if (sessionStorage.getItem("motion-seeded")) return;
-    sessionStorage.setItem("motion-seeded", "1");
-    localStorage.setItem("mobigen-ui", value);
-  }, ui);
-}
 
 async function openLive(page: Page, path: string, query = "tod=day") {
   const sep = path.includes("?") ? "&" : "?";
@@ -48,19 +36,24 @@ test.describe("reduced motion", () => {
   });
 });
 
-test("the hero draws at the display's rate; the workspace at 30 frames a second or less", async ({
-  page,
-}) => {
+test("the hero draws at the display's rate", async ({ page }) => {
   await openLive(page, "/");
   await page.waitForTimeout(600);
   expect(await drawsOver(page, 2000)).toBeGreaterThan(70);
+});
 
-  await seed(page, signedIn);
-  await openLive(page, "/app");
-  await page.waitForTimeout(1200);
-  const calm = await drawsOver(page, 2000);
-  expect(calm).toBeGreaterThan(20);
-  expect(calm).toBeLessThanOrEqual(68);
+test("behind a project the meadow rests, and an approval sends a gust through it", async ({ page }) => {
+  await openAt(page, "clinic-appointments", "brief", { query: "tod=day&scene-debug=1" });
+  await expect(page.locator('[data-scene-live="true"]')).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.locator('.meadow[data-soft="true"]')).toHaveCount(1);
+  await page.waitForTimeout(1300);
+  expect(await drawsOver(page, 1200)).toBe(0);
+  await page.getByRole("button", { name: "Approve the Brief" }).click();
+  await expect(page.locator('.meadow[data-gust="true"]')).toHaveCount(1);
+  expect(await drawsOver(page, 1200)).toBeGreaterThan(15);
+  // and then it rests again
+  await page.waitForTimeout(2200);
+  expect(await drawsOver(page, 800)).toBe(0);
 });
 
 test("the meadow keeps running through a page change: the same canvas, no restart", async ({ page }) => {
@@ -99,11 +92,22 @@ test("the moon turns the meadow to night through a blend, and the choice is kept
   await page.waitForTimeout(1500);
   await page.getByRole("button", { name: "Night mode" }).first().click();
   await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
-  await page.waitForTimeout(700);
-  const middle = (await stats(page)).mix;
-  expect(middle).toBeGreaterThan(0.05);
-  expect(middle).toBeLessThan(0.98);
-  await expect.poll(async () => (await stats(page)).mix, { timeout: 4000 }).toBe(1);
+  // every value on the way: it must pass through the middle, not jump
+  const values = await page.evaluate(
+    () =>
+      new Promise<number[]>((done) => {
+        const seen: number[] = [];
+        const look = () => {
+          const mix = (window as DebugWindow).__meadow?.stats().mix ?? -1;
+          seen.push(mix);
+          if (mix === 1 || seen.length > 1200) done(seen);
+          else requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  expect(values.at(-1)).toBe(1);
+  expect(values.some((v) => v > 0.05 && v < 0.98)).toBe(true);
   await page.reload();
   await expect(page.locator("html")).toHaveAttribute("data-phase", "night");
   await expect(page.getByRole("button", { name: "Night mode" }).first()).toHaveAttribute(

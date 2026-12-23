@@ -1,0 +1,264 @@
+{
+  "slug": "table-ordering",
+  "title": "Garden Kitchen",
+  "about": "Table ordering for a restaurant",
+  "idea": "Let guests order dinner and pay from their table",
+  "size": "small",
+  "counts": {
+    "screens": 13,
+    "areas": 4,
+    "roles": 3
+  },
+  "keywords": [
+    "restaurant",
+    "dinner",
+    "table",
+    "order",
+    "menu",
+    "food",
+    "cafe",
+    "café",
+    "bar",
+    "waiter",
+    "dish",
+    "pay the bill",
+    "bill"
+  ],
+  "origin": {
+    "by": "hand",
+    "on": "2026-12-23",
+    "note": "Written by us to show the whole journey."
+  },
+  "drawing": {
+    "preview": {
+      "appName": "Garden Kitchen",
+      "accent": "#1f6f5c",
+      "onAccent": "#ffffff",
+      "screens": [
+        {
+          "id": "bill",
+          "name": "Bill",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Table 12",
+              "subtitle": "Garden Kitchen",
+              "trailing": "bag"
+            },
+            {
+              "kind": "notice",
+              "text": "Your order is in the kitchen",
+              "tone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "2 dishes"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato basil pasta",
+              "meta": "No parmesan · Extra basil",
+              "art": "dish-pasta",
+              "price": "$14.00"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Dressing on the side",
+              "art": "dish-salad",
+              "price": "$11.00"
+            },
+            {
+              "kind": "row",
+              "label": "Service, 10%",
+              "value": "$2.50"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "$27.50",
+              "strong": true
+            },
+            {
+              "kind": "button",
+              "label": "Pay bill",
+              "trailing": "$27.50"
+            },
+            {
+              "kind": "button",
+              "label": "Split the bill",
+              "tone": "secondary"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Menu",
+                  "icon": "menu"
+                },
+                {
+                  "label": "Order",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Bill",
+                  "icon": "receipt"
+                }
+              ],
+              "active": 2
+            }
+          ],
+          "finished": "dinner"
+        },
+        {
+          "id": "menu",
+          "name": "Menu",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Tonight's menu",
+              "subtitle": "Table 12",
+              "trailing": "bag"
+            },
+            {
+              "kind": "chips",
+              "items": ["All", "Starters", "Mains", "Desserts", "Drinks"],
+              "active": 0
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Chef's pick",
+              "title": "Tomato basil pasta",
+              "body": "Slow-cooked tomatoes, fresh basil · $14.00",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "item",
+              "title": "Harvest bowl",
+              "meta": "Grains, roast squash",
+              "price": "$13.00",
+              "art": "dish-bowl"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Leaves, peach, feta",
+              "price": "$11.00",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "item",
+              "title": "Lemon tart",
+              "meta": "Made in house",
+              "price": "$7.00",
+              "art": "dish-dessert"
+            },
+            {
+              "kind": "item",
+              "title": "Peach iced tea",
+              "meta": "Brewed cold, no sugar",
+              "price": "$5.00",
+              "art": "drink"
+            },
+            {
+              "kind": "notice",
+              "text": "10% service is added on the bill. No tip expected."
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Menu",
+                  "icon": "menu"
+                },
+                {
+                  "label": "Order",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Bill",
+                  "icon": "receipt"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "queue",
+          "name": "Orders",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Orders",
+              "subtitle": "Kitchen · 7 open",
+              "trailing": "bell"
+            },
+            {
+              "kind": "section",
+              "title": "New"
+            },
+            {
+              "kind": "item",
+              "title": "Table 12",
+              "meta": "Tomato basil pasta, Summer salad",
+              "badge": "3 min",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "Table 18",
+              "meta": "Harvest bowl, Peach iced tea",
+              "badge": "1 min",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "section",
+              "title": "Cooking"
+            },
+            {
+              "kind": "item",
+              "title": "Table 4",
+              "meta": "Harvest bowl, Lemon tart",
+              "badge": "18 min",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Table 9",
+              "meta": "Tomato basil pasta, Lemon tart",
+              "badge": "6 min",
+              "badgeTone": "muted"
+            },
+            {
+              "kind": "item",
+              "title": "Table 15",
+              "meta": "Summer salad, Harvest bowl",
+              "badge": "5 min",
+              "badgeTone": "muted"
+            },
+            {
+              "kind": "section",
+              "title": "Ready"
+            },
+            {
+              "kind": "item",
+              "title": "Table 2",
+              "meta": "Tomato basil pasta",
+              "badge": "12 min",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Table 7",
+              "meta": "Lemon tart, Peach iced tea",
+              "badge": "4 min",
+              "badgeTone": "ok"
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "bill"
+  }
+}

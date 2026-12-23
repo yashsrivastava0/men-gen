@@ -1,0 +1,247 @@
+import { Check, ChevronDown, CloudOff, Lock } from "lucide-react";
+import { useState } from "react";
+import { Link } from "react-router";
+import { LogoMark } from "~/components/brand/Logo";
+import { AccountMenu } from "~/components/nav/AccountMenu";
+import { SceneControls } from "~/components/nav/SceneControls";
+import { buttonClass } from "~/components/ui/Button";
+import { Tag } from "~/components/ui/bits";
+import { Sheet } from "~/components/ui/Modal";
+import { Tip } from "~/components/ui/Tip";
+import { cn } from "~/lib/cn";
+import { stepIndex, turnOf } from "~/session/reducer";
+import { useLink, useMode, useStudio } from "~/session/session";
+import { statusLine } from "~/session/status";
+import type { ProjectState, Step } from "~/session/types";
+import { STEPS } from "~/session/types";
+import { STEP_LABEL } from "~/session/wording";
+import { usePage } from "./desk";
+
+/** Why a step cannot be opened yet. */
+const BEFORE: Record<Step, string> = {
+  questions: "",
+  brief: "After the questions",
+  research: "After you approve the Brief",
+  plan: "After the research",
+  build: "After you approve the plan",
+};
+
+/** "open": reached, but there is nothing in it yet (the plan is approved and no builder is connected). */
+type Mark = "done" | "you" | "working" | "open" | "locked";
+
+function markOf(s: ProjectState, step: Step): Mark {
+  const reached = stepIndex(s.step);
+  const at = stepIndex(step);
+  if (at > reached) return "locked";
+  if (at < reached) return "done";
+  const turn = turnOf(s);
+  if (turn === "done") return step === "build" && !s.build ? "open" : "done";
+  return turn === "you" ? "you" : "working";
+}
+
+/** The page's top bar: where am I, whose app is this, how far is it. */
+export function StudioBar({ step }: { step: Step }) {
+  const { readOnly, narrow } = usePage();
+  const title = useStudio((s) => s.title);
+  const mode = useMode();
+  return (
+    <header className="paper relative z-30 grid h-[52px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line px-3 md:h-14 md:px-4">
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Link
+          to={readOnly ? "/" : "/app"}
+          aria-label={readOnly ? "Mobigen home" : "All projects"}
+          className="shrink-0 rounded-xl"
+        >
+          <LogoMark tile className="h-8 w-8" />
+        </Link>
+        {!narrow && (
+          <>
+            <h1 className="t-label min-w-0 truncate" title={title}>
+              {title || "New app"}
+            </h1>
+            {mode !== "live" && <Tag>Example</Tag>}
+          </>
+        )}
+      </div>
+      {narrow ? <StepButton step={step} /> : <StepRail step={step} />}
+      <div className="flex items-center justify-end gap-1.5">
+        <LinkState />
+        {!narrow && <SceneControls lightOnly />}
+        {readOnly ? (
+          <Link to="/" className={buttonClass("go", "sm")}>
+            Build yours
+          </Link>
+        ) : (
+          <AccountMenu className="ring-line-strong hover:ring-ink-faint data-[popup-open]:ring-ink-faint" />
+        )}
+      </div>
+    </header>
+  );
+}
+
+/** Only when something is wrong: no news is good news. */
+function LinkState() {
+  const link = useLink();
+  if (link === "open" || link === "connecting") return null;
+  return (
+    <Tag tone="warn" icon={CloudOff}>
+      {link === "offline" ? "Offline" : "Connecting again"}
+    </Tag>
+  );
+}
+
+function StepRail({ step }: { step: Step }) {
+  return (
+    <nav aria-label="Steps">
+      <ol className="flex items-center">
+        {STEPS.map((s, i) => (
+          <li key={s} className="flex items-center">
+            {i > 0 && <Joint to={s} />}
+            <RailStep step={s} at={i + 1} here={s === step} />
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
+
+function Joint({ to }: { to: Step }) {
+  const open = useStudio((s) => markOf(s, to) !== "locked");
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "h-[2px] w-2 rounded-full transition-colors duration-700 lg:w-5",
+        open ? "bg-tone" : "bg-line",
+      )}
+    />
+  );
+}
+
+function RailStep({ step, at, here }: { step: Step; at: number; here: boolean }) {
+  const { to } = usePage();
+  const mark = useStudio((s) => markOf(s, step));
+  const label = STEP_LABEL[step];
+  const inner = (
+    <>
+      <StepMark mark={mark} at={at} />
+      <span className={cn("t-mark", !here && "max-[1100px]:sr-only")}>{label}</span>
+      {mark === "you" && !here && <span className="sr-only">, waiting for you</span>}
+    </>
+  );
+  const look = "flex h-9 items-center gap-2 rounded-full px-2.5 transition-colors duration-200";
+  if (mark === "locked")
+    return (
+      <Tip text={BEFORE[step]} side="bottom">
+        {/* reachable by keyboard, so the reason can be read */}
+        <button type="button" aria-disabled="true" className={cn(look, "cursor-default text-ink-faint")}>
+          {inner}
+        </button>
+      </Tip>
+    );
+  return (
+    <Link
+      to={to(step)}
+      aria-current={here ? "step" : undefined}
+      className={cn(
+        look,
+        "focus-visible:rounded-full",
+        here ? "bg-tone-tint text-tone-ink" : "text-ink-soft hover:bg-hover hover:text-ink",
+      )}
+    >
+      {inner}
+    </Link>
+  );
+}
+
+function StepMark({ mark, at }: { mark: Mark; at: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "relative grid h-5 w-5 shrink-0 place-items-center rounded-full text-[11px] leading-none font-[700] transition-colors duration-500",
+        mark === "done" && "bg-tone text-on-tone",
+        (mark === "you" || mark === "working" || mark === "open") &&
+          "text-tone-ink shadow-[inset_0_0_0_2px_var(--tone-fill)]",
+        mark === "locked" && "shadow-[inset_0_0_0_1.5px_var(--paper-line-strong)]",
+      )}
+    >
+      {mark === "done" ? <Check className="h-3 w-3" strokeWidth={3.4} /> : at}
+      {mark === "working" && (
+        <span className="absolute inset-0 animate-ping rounded-full opacity-40 shadow-[inset_0_0_0_2px_var(--tone-fill)]" />
+      )}
+    </span>
+  );
+}
+
+/** On a phone: "Step 2 of 5 · Brief", which opens the list of steps. */
+function StepButton({ step }: { step: Step }) {
+  const [open, setOpen] = useState(false);
+  const title = useStudio((s) => s.title);
+  const mode = useMode();
+  return (
+    <>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        onClick={() => setOpen(true)}
+        className="t-mark flex h-9 items-center gap-1.5 rounded-full bg-sunk px-3.5 text-ink focus-visible:rounded-full"
+      >
+        <span className="text-ink-faint">Step {stepIndex(step) + 1} of 5</span>
+        {STEP_LABEL[step]}
+        <ChevronDown className="h-3.5 w-3.5 text-ink-faint" aria-hidden="true" />
+      </button>
+      <Sheet
+        open={open}
+        onOpenChange={setOpen}
+        title={title || "New app"}
+        description={mode !== "live" ? "Example" : undefined}
+        footer={<SceneControls lightOnly />}
+      >
+        <StepList step={step} onPick={() => setOpen(false)} />
+      </Sheet>
+    </>
+  );
+}
+
+function StepList({ step, onPick }: { step: Step; onPick: () => void }) {
+  const { to } = usePage();
+  const marks = useStudio((s) => STEPS.map((x) => markOf(s, x)));
+  const line = useStudio(statusLine);
+  const reached = useStudio((s) => s.step);
+  return (
+    <ol className="flex flex-col gap-1">
+      {STEPS.map((s, i) => {
+        const mark = marks[i] ?? "locked";
+        const text = mark === "locked" ? BEFORE[s] : s === reached ? line : "Done";
+        const inner = (
+          <>
+            <StepMark mark={mark} at={i + 1} />
+            <span className="min-w-0 flex-1">
+              <span className="t-label block">{STEP_LABEL[s]}</span>
+              <span className="t-small block truncate text-ink-faint">{text}</span>
+            </span>
+            {mark === "locked" && <Lock className="h-4 w-4 text-ink-faint" aria-hidden="true" />}
+          </>
+        );
+        const look = "flex min-h-14 items-center gap-3 rounded-[14px] px-3";
+        return (
+          <li key={s}>
+            {mark === "locked" ? (
+              <div className={cn(look, "opacity-75")}>{inner}</div>
+            ) : (
+              <Link
+                to={to(s)}
+                onClick={onPick}
+                aria-current={s === step ? "step" : undefined}
+                className={cn(look, s === step ? "bg-tone-tint" : "hover:bg-hover")}
+              >
+                {inner}
+              </Link>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}

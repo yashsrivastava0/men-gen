@@ -1,0 +1,180 @@
+import { motion } from "motion/react";
+import { type CSSProperties, useEffect } from "react";
+import { Link } from "react-router";
+import { usePage } from "~/components/studio/desk";
+import { ApprovalBar } from "~/components/studio/parts";
+import { PhoneSlot } from "~/components/studio/phone";
+import { buttonClass } from "~/components/ui/Button";
+import { Segmented } from "~/components/ui/bits";
+import { useTight } from "~/lib/media";
+import { EASE, TIME } from "~/lib/motion";
+import { useStudio } from "~/session/session";
+import { count } from "~/session/wording";
+import { AboutScreen } from "./AboutScreen";
+import { BesideBar, TryBar } from "./Bars";
+import { BuildPhone } from "./BuildPhone";
+import { useBench } from "./bench";
+import { CodePanel } from "./CodePanel";
+import { useBuiltScreens, useScreenNow, useStage } from "./state";
+
+export { Side } from "./Side";
+
+/** Once approved, the stamp stands in the conversation; here it would be there twice. */
+export function Dock() {
+  if (useStage() !== "look") return null;
+  return (
+    <ApprovalBar
+      gate="look"
+      label="Approve how it looks"
+      next="Next: the data behind the screens is built."
+    />
+  );
+}
+
+/**
+ * The phone's size on the stage. The stage is the window without the bar on top (56 px) and its own edge
+ * (16 px above and below); reckoned from the window, so that new lines of code never move it.
+ */
+const STAGE = "(100dvh - 88px)";
+const size = (height: string) =>
+  ({ "--h": height, height: "var(--h)", width: "calc(var(--h) * 0.4639)" }) as CSSProperties;
+const BESIDE = `min(640px, ${STAGE} - 52px)`;
+const CENTRE = `min(720px, ${STAGE} - 56px)`;
+
+/** Step 5 on the stage: the code and the phone side by side, or the app alone to try it. */
+export function Main() {
+  const tight = useTight();
+  const stage = useStage();
+  const clear = useBench((s) => s.clear);
+  // what the person picked belongs to one part of the build
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new part starts fresh
+  useEffect(() => {
+    clear();
+    return clear;
+  }, [stage, clear]);
+  if (!stage) return <NoBuilder />;
+  return tight ? <OneAtATime /> : <Beside />;
+}
+
+function useView(): "app" | "code" {
+  const stage = useStage();
+  const view = useBench((s) => s.view);
+  return view ?? (stage === "look" || stage === "done" ? "app" : "code");
+}
+
+function Beside() {
+  const { readOnly } = usePage();
+  const code = useView() === "code";
+  const now = useScreenNow();
+  const screen = useBuiltScreens().find((s) => s.id === now.id);
+  return (
+    <div className="absolute inset-4">
+      <motion.div
+        className="absolute inset-y-0 left-0"
+        style={{ right: `calc(${BESIDE} * 0.4639 + 22px)` }}
+        inert={!code}
+        initial={false}
+        animate={
+          code
+            ? { opacity: 1, x: 0, visibility: "visible" }
+            : { opacity: 0, x: -36, transitionEnd: { visibility: "hidden" } }
+        }
+        transition={{ duration: code ? TIME.page : TIME.base, ease: code ? EASE.glide : EASE.soft }}
+      >
+        <CodePanel className="h-full" />
+      </motion.div>
+      {code ? (
+        <div className="absolute inset-y-0 right-0 flex flex-col items-center justify-center gap-3">
+          <BuildPhone style={size(BESIDE)} />
+          <BesideBar />
+        </div>
+      ) : (
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4">
+          <div className="flex items-center gap-8">
+            <BuildPhone className="shrink-0" style={size(CENTRE)} />
+            {screen && (
+              <motion.div
+                className="w-[304px]"
+                style={{ height: `calc(${CENTRE} - 28px)` }}
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: TIME.page, ease: EASE.glide, delay: 0.16 }}
+              >
+                <AboutScreen screen={screen} readOnly={readOnly} className="h-full" />
+              </motion.div>
+            )}
+          </div>
+          <TryBar />
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** On a phone and a tablet the app comes first, and the code is one tap away. */
+function OneAtATime() {
+  const stage = useStage();
+  const view = useBench((s) => s.view) ?? "app";
+  const pick = useBench((s) => s.pick);
+  const turned = stage === "server";
+  return (
+    <div className="flex h-full flex-col items-center justify-center gap-2.5 p-3">
+      <div className="paper rounded-full shadow-[var(--paper-lift)]">
+        <Segmented
+          label="What to look at"
+          value={view}
+          onChange={(next) => pick({ view: next })}
+          items={[
+            { id: "app", label: turned ? "App and data" : "App" },
+            { id: "code", label: "Code" },
+          ]}
+        />
+      </div>
+      {view === "app" ? (
+        <>
+          <BuildPhone className="max-h-[760px] min-h-0 flex-1" />
+          {turned ? <BesideBar /> : <TryBar tight />}
+        </>
+      ) : (
+        <CodePanel className="w-full flex-1" />
+      )}
+    </div>
+  );
+}
+
+/** The plan is approved and nobody builds it yet: say so, and show where it would happen. */
+function NoBuilder() {
+  const { to, readOnly, narrow } = usePage();
+  const screens = useStudio((s) => s.plan?.doc?.screens.filter((x) => x.release === "first").length ?? 0);
+  const words = (
+    <section aria-label="What happens now" className="paper sheet w-full max-w-[340px] px-6 py-6">
+      <h2 className="t-head">Your plan is approved and saved</h2>
+      <p className="t-body mt-2 text-ink-soft">
+        {screens > 0 && `${count(screens, "screen")} are ready to be built. `}
+        The builder is not connected yet. When it is, you will see every screen being written here, file by
+        file.
+      </p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <Link to="/examples/table-ordering/build" className={buttonClass("tone", "sm")}>
+          See an example being built
+        </Link>
+        <Link to={to("plan")} className={buttonClass("paper", "sm")}>
+          {readOnly ? "Back to the plan" : "Open your plan"}
+        </Link>
+      </div>
+    </section>
+  );
+  if (narrow)
+    return (
+      <div className="flex h-full flex-col items-center gap-3 p-3">
+        <PhoneSlot className="min-h-0 flex-1" />
+        {words}
+      </div>
+    );
+  return (
+    <div className="absolute inset-4 flex items-center justify-center gap-10">
+      <PhoneSlot className="shrink-0" style={size(`min(620px, ${STAGE} * 0.92)`)} />
+      {words}
+    </div>
+  );
+}

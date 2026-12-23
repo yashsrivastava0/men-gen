@@ -47,6 +47,9 @@ export const PAGE_FPS: Record<SceneMode, number> = { hero: 0, composing: 0, work
 const MIN_FRAME_MS = 12;
 const UNFOCUSED_FPS = 20;
 
+/** A gust: the breeze rises at once to the homepage's full strength and dies down in waves. */
+export const GUST_MS = 2800;
+
 export interface LivingMeadowOptions {
   /** The canvas to draw on; its size is set here (the photographs' size). */
   canvas: HTMLCanvasElement;
@@ -73,6 +76,11 @@ export interface LivingMeadow {
   setHidden(hidden: boolean): void;
   /** Whether the window has focus; without it, the meadow draws less often. */
   setFocused(focused: boolean): void;
+  /** Nobody can see the moving layer (the soft picture covers it): stop drawing, except for a gust
+   * or a change of light. */
+  setResting(resting: boolean): void;
+  /** One gust of wind, for GUST_MS; nothing when paused or still. */
+  gust(): void;
   /** Resolves when the first moving frame of the starting light is on the canvas. */
   readonly ready: Promise<void>;
   /** For tests and diagnostics (?scene-debug=1): frames drawn so far and the day-to-night mix. */
@@ -130,6 +138,8 @@ export function createLivingMeadow(o: LivingMeadowOptions): LivingMeadow {
 
   // The meadow's own clock, in ms: it holds through a pause and a hidden tab.
   let paused = still;
+  let resting = false;
+  let gustFrom: number | null = null;
   let hidden = typeof document !== "undefined" && document.hidden;
   let windowFocused = true;
   let clock = performance.now();
@@ -166,6 +176,17 @@ export function createLivingMeadow(o: LivingMeadowOptions): LivingMeadow {
     return focus;
   }
 
+  /** How strong the gust is now, 0 to 1. */
+  function gustNow(now: number): number {
+    if (gustFrom === null) return 0;
+    const k = (now - gustFrom) / GUST_MS;
+    if (k >= 1) {
+      gustFrom = null;
+      return 0;
+    }
+    return ease(k, 0, 0.15) * (1 - ease(k, 0.38, 1)) * (0.88 + 0.12 * Math.sin(k * 15));
+  }
+
   function renderGrove(
     ctx: CanvasRenderingContext2D,
     view: Grove,
@@ -200,7 +221,7 @@ export function createLivingMeadow(o: LivingMeadowOptions): LivingMeadow {
     if (!canDraw()) return;
     const t = gardenClock(now);
     const f = focusAt(now);
-    const amount = (1 - f * 0.54) * (1 - sceneMix * 0.44);
+    const amount = mix((1 - f * 0.54) * (1 - sceneMix * 0.44), 1, gustNow(now));
     const between = sceneMix > 0 && sceneMix < 1;
     if (between && dayGrove && nightGrove && night && compositing && twilightCut) {
       // The two sets of flowers share a wind phase while the light changes. One warm surface is
@@ -237,15 +258,15 @@ export function createLivingMeadow(o: LivingMeadowOptions): LivingMeadow {
   }
 
   function interval(): number {
-    if (fade || focusGlide) return MIN_FRAME_MS;
+    if (fade || focusGlide || gustFrom !== null) return MIN_FRAME_MS;
     const fps = windowFocused ? PAGE_FPS[mode] : Math.min(UNFOCUSED_FPS, PAGE_FPS[mode] || UNFOCUSED_FPS);
     return fps > 0 ? 1000 / fps - 4 : MIN_FRAME_MS;
   }
 
   function moving(): boolean {
-    return (
-      !disposed && !still && !hidden && (!paused || fade !== null || focusGlide !== null) && frozenMs === null
-    );
+    if (disposed || still || hidden || frozenMs !== null) return false;
+    if (fade !== null || focusGlide !== null || gustFrom !== null) return true;
+    return !paused && !resting;
   }
 
   function tick(now: number) {
@@ -385,6 +406,16 @@ export function createLivingMeadow(o: LivingMeadowOptions): LivingMeadow {
     },
     setFocused(next) {
       windowFocused = next;
+    },
+    setResting(next) {
+      if (next === resting) return;
+      resting = next;
+      if (!next) queue();
+    },
+    gust() {
+      if (still || paused || frozenMs !== null) return;
+      gustFrom = performance.now();
+      queue();
     },
     dispose() {
       disposed = true;

@@ -1,0 +1,46 @@
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { Hono } from "hono";
+import { getCookie, setCookie } from "hono/cookie";
+import { HTTPException } from "hono/http-exception";
+import postgres from "postgres";
+import { bill } from "./routes/bill.ts";
+import { menu } from "./routes/menu.ts";
+import { orders } from "./routes/orders.ts";
+
+export type Env = { Variables: { db: postgres.TransactionSql; table: number } };
+
+const sql = postgres(process.env.DATABASE_URL ?? "");
+const app = new Hono<Env>();
+
+// The code on a table, or the private one for staff, opens the app and stays on the phone.
+app.get("/t/:code/:home{[a-z]+}?", (c) => {
+  setCookie(c, "code", c.req.param("code"), { httpOnly: true, secure: true });
+  return c.redirect(`/${c.req.param("home") ?? ""}`);
+});
+
+// Every call runs in one transaction that knows which table asks, for the row rule.
+app.use("/api/*", (c, next) =>
+  sql.begin(async (db) => {
+    const fromBank = c.req.path === "/api/bill/paid";
+    const [who] = await db<{ number: number }[]>`select number from tables
+      where code = ${getCookie(c, "code") ?? ""} or (number = 0 and ${fromBank})`;
+    const staffOnly = /^\/api\/(menu|orders)\//.test(c.req.path);
+    if (!who || (staffOnly && who.number > 0)) {
+      throw new HTTPException(401, { message: "Please scan your code again." });
+    }
+    await db`select set_config('app.table', ${String(who.number)}, true)`;
+    c.set("db", db);
+    c.set("table", who.number);
+    await next();
+    if (c.error) throw c.error;
+  }),
+);
+app.route("/api/menu", menu);
+app.route("/api/orders", orders);
+app.route("/api/bill", bill);
+
+// Everything else is the app itself, the way `npm run build` left it.
+app.use(serveStatic({ root: "dist" }));
+app.get("*", serveStatic({ path: "dist/index.html" }));
+serve(app);

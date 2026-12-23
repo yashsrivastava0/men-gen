@@ -1,0 +1,32 @@
+import { useState } from "react";
+import { Card, Chips, Notice, Page } from "../../../components/ui";
+import { useRead } from "../../../lib/api";
+
+const courses = ["All", "Starters", "Mains", "Desserts", "Drinks"];
+
+export default function Menu() {
+  const { table } = useRead("/bill");
+  const [course, setCourse] = useState("All");
+  const dishes = useRead("/menu").filter(
+    (dish) => dish.available && (course === "All" || dish.course === course),
+  );
+
+  return (
+    <Page title="Tonight's menu" above={`Table ${table}`}>
+      <Chips label="Courses" options={courses} value={course} onChange={setCourse} />
+      {dishes.length === 0 && <Notice words="Nothing here tonight." />}
+      {dishes.map((dish) => (
+        <Card
+          key={dish.id}
+          dish={dish.id}
+          name={dish.name}
+          note={dish.about}
+          price={dish.price}
+          badge={dish.pick ? "Chef's pick" : undefined}
+          to={`/dish/${dish.id}`}
+        />
+      ))}
+      <Notice words="10% service is added on the bill. No tip expected." />
+    </Page>
+  );
+}

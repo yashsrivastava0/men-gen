@@ -1,0 +1,339 @@
+{
+  "slug": "produce-market",
+  "title": "Nashik Produce Market",
+  "about": "Marketplace for fresh produce in bulk",
+  "idea": "An app for farmers around Nashik to sell vegetables and grapes directly to restaurants and small grocery shops. Buyers browse what is available this week, place bulk orders for a delivery day and pay online. Farmers list their produce with quantity and price and see their orders. A local transport partner delivers the orders.",
+  "size": "medium",
+  "counts": {
+    "screens": 37,
+    "areas": 9,
+    "roles": 7
+  },
+  "keywords": [
+    "farmer",
+    "farm",
+    "farm shop",
+    "farmers market",
+    "agriculture",
+    "crop",
+    "harvest",
+    "vegetable",
+    "fruit",
+    "grape",
+    "produce",
+    "fresh produce",
+    "grocery",
+    "grocery shop",
+    "grocer",
+    "wholesale",
+    "bulk",
+    "bulk order",
+    "marketplace",
+    "seller",
+    "supplier",
+    "cooperative",
+    "fpo"
+  ],
+  "origin": {
+    "by": "agents",
+    "on": "2026-11-10",
+    "note": "A saved run of our agents, shortened and tidied: repeated questions are left out, the ranking moved to the end, and the plan's words are written by hand."
+  },
+  "drawing": {
+    "preview": {
+      "appName": "Nashik Produce Market",
+      "accent": "#3d7a1f",
+      "onAccent": "#ffffff",
+      "look": {
+        "round": 1
+      },
+      "screens": [
+        {
+          "id": "weekly",
+          "name": "Weekly produce",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "This week",
+              "subtitle": "For Kothrud Kitchen, Pune",
+              "trailing": "bag"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Next delivery",
+              "title": "Wednesday, 3 Feb",
+              "body": "To Pune and Nashik city",
+              "art": "parcel"
+            },
+            {
+              "kind": "chips",
+              "items": ["All", "Vegetables", "Grapes", "Leafy greens"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "Grapes"
+            },
+            {
+              "kind": "item",
+              "title": "Thompson seedless",
+              "meta": "Dindori · from 10 kg",
+              "price": "₹72/kg",
+              "badge": "640 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Black seedless",
+              "meta": "Dindori · from 10 kg",
+              "price": "₹95/kg",
+              "badge": "180 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Vegetables"
+            },
+            {
+              "kind": "item",
+              "title": "Red onion",
+              "meta": "Niphad · from 50 kg",
+              "price": "₹22/kg",
+              "badge": "1,800 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato",
+              "meta": "Sinnar · from 20 kg",
+              "price": "₹18/kg",
+              "badge": "900 kg",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Capsicum",
+              "meta": "Dindori · from 10 kg",
+              "price": "₹38/kg",
+              "badge": "60 kg left",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Cabbage",
+              "meta": "Niphad · from 20 kg",
+              "price": "₹12/kg",
+              "badge": "Sold out"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "This week",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Orders",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Business",
+                  "icon": "users"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "listing",
+          "name": "Listing form",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Add produce",
+              "subtitle": "Farmer group, Niphad"
+            },
+            {
+              "kind": "field",
+              "label": "Produce",
+              "value": "Red onion"
+            },
+            {
+              "kind": "field",
+              "label": "This week",
+              "value": "1,800 kg"
+            },
+            {
+              "kind": "field",
+              "label": "Price per kilo",
+              "value": "₹22"
+            },
+            {
+              "kind": "notice",
+              "text": "Listing is free. When 50 kg sell, you get ₹1,056; the market keeps 4%."
+            },
+            {
+              "kind": "field",
+              "label": "Smallest order",
+              "value": "50 kg"
+            },
+            {
+              "kind": "field",
+              "label": "Size",
+              "value": "45 to 55 mm"
+            },
+            {
+              "kind": "section",
+              "title": "Delivery days"
+            },
+            {
+              "kind": "chips",
+              "items": ["Wed 3", "Fri 5", "Sat 6", "Mon 8"],
+              "active": 0
+            },
+            {
+              "kind": "toggle",
+              "label": "Buyers can order now",
+              "on": true
+            },
+            {
+              "kind": "button",
+              "label": "Put on sale"
+            }
+          ]
+        },
+        {
+          "id": "review",
+          "name": "Review order",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Review order",
+              "subtitle": "Kothrud Kitchen, Pune"
+            },
+            {
+              "kind": "item",
+              "title": "Thompson seedless",
+              "meta": "20 kg · ₹72 a kilo",
+              "price": "₹1,440"
+            },
+            {
+              "kind": "item",
+              "title": "Red onion",
+              "meta": "50 kg · ₹22 a kilo",
+              "price": "₹1,100"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato",
+              "meta": "40 kg · ₹18 a kilo",
+              "price": "₹720"
+            },
+            {
+              "kind": "section",
+              "title": "Delivery day"
+            },
+            {
+              "kind": "chips",
+              "items": ["Wed 3", "Fri 5", "Sat 6", "Mon 8"],
+              "active": 0
+            },
+            {
+              "kind": "item",
+              "title": "Kothrud, Pune",
+              "meta": "Back door, before 1 pm",
+              "art": "map"
+            },
+            {
+              "kind": "section",
+              "title": "To pay"
+            },
+            {
+              "kind": "row",
+              "label": "Produce, 110 kg",
+              "value": "₹3,260"
+            },
+            {
+              "kind": "row",
+              "label": "Delivery",
+              "value": "₹350"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "₹3,610",
+              "strong": true
+            },
+            {
+              "kind": "item",
+              "title": "Purchase manager",
+              "meta": "Orders and pays for the kitchen",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Place the order",
+              "trailing": "₹3,610"
+            }
+          ]
+        },
+        {
+          "id": "delivery",
+          "name": "Update delivery",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Stop 5 of 6",
+              "subtitle": "Pune, Wednesday 3 February"
+            },
+            {
+              "kind": "map",
+              "pins": 3,
+              "route": true
+            },
+            {
+              "kind": "item",
+              "title": "Kothrud Kitchen",
+              "meta": "Back door, before 1 pm",
+              "art": "parcel",
+              "badge": "Next",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "row",
+              "label": "Load",
+              "value": "110 kg in 6 crates"
+            },
+            {
+              "kind": "row",
+              "label": "Picked up",
+              "value": "Niphad, Dindori, Sinnar"
+            },
+            {
+              "kind": "item",
+              "title": "Lakeside Hotel",
+              "meta": "220 kg · before 2 pm",
+              "art": "parcel",
+              "badge": "Stop 6"
+            },
+            {
+              "kind": "button",
+              "label": "Delivered"
+            },
+            {
+              "kind": "button",
+              "label": "I cannot deliver this",
+              "tone": "secondary"
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "weekly"
+  }
+}

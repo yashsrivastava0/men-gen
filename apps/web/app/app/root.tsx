@@ -2,12 +2,20 @@
 import "@fontsource-variable/inter/wght.css";
 import "./app.css";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
-import { type ReactNode, useEffect, useState } from "react";
-import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+import { type ReactNode, useEffect, ViewTransition } from "react";
+import {
+  isRouteErrorResponse,
+  Links,
+  Meta,
+  Outlet,
+  Scripts,
+  ScrollRestoration,
+  useLocation,
+} from "react-router";
 import { PhaseSync } from "~/components/scene/PhaseSync";
 import { SceneCanvas } from "~/components/scene/SceneCanvas";
+import { followOtherTabs, projectsLoaded } from "~/session/projects";
 import { useUi } from "~/state/ui";
 import type { Route } from "./+types/root";
 
@@ -36,30 +44,37 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+/** Pages of one kind replace each other in place; another kind comes in with a page move (app.css). */
+function kindOfPage(pathname: string): string {
+  const [first = "home", second] = pathname.split("/").filter(Boolean);
+  if (first !== "app") return first;
+  return second === "p" ? "studio" : (second ?? "projects");
+}
+
 export default function App() {
-  const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { staleTime: 30_000 } } }),
-  );
-  // Load the saved UI state only after hydration (see skipHydration in state/ui.ts).
+  const kind = kindOfPage(useLocation().pathname);
+  // Load what is saved in this browser only after hydration (see skipHydration in state/ui.ts).
   useEffect(() => {
     void useUi.persist.rehydrate();
+    void projectsLoaded();
+    return followOtherTabs();
   }, []);
   return (
-    <QueryClientProvider client={queryClient}>
-      <MotionConfig reducedMotion="user">
-        <PhaseSync />
-        <SceneCanvas />
-        {/* the page layer of the view transitions (app.css, [data-page]) */}
-        <div data-page="">
+    <MotionConfig reducedMotion="user">
+      <PhaseSync />
+      <SceneCanvas />
+      <ViewTransition key={kind} default="none" enter="page" exit="page">
+        <div data-page={kind}>
           <Outlet />
         </div>
-      </MotionConfig>
-    </QueryClientProvider>
+      </ViewTransition>
+    </MotionConfig>
   );
 }
 
+/** While the first page's code loads: the tab has a name already. */
 export function HydrateFallback() {
-  return null;
+  return <title>Mobigen</title>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
