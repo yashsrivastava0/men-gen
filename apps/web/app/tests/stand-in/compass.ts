@@ -130,6 +130,8 @@ export class Compass extends Played {
     if (type === "command") return;
     await pause(this.thinks);
     if (type === "batch_answer") {
+      // "decide the rest": no more questions, the Brief comes
+      if (body.decide_rest === true) this.answered = AFTER_ANSWERS.length - 1;
       for (const item of AFTER_ANSWERS[this.answered++] ?? []) this.write(item, id);
     } else if (
       type === "user_message" &&

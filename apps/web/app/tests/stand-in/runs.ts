@@ -102,7 +102,23 @@ const EVENTS = savedAnswer<Said[]>(`${FOLDER}/events`);
 const VIEWS: Record<string, unknown> = Object.fromEntries(
   ["g15", "g2", "graph", "data"].map((name) => [name, savedAnswer(`${FOLDER}/view-${name}`)]),
 );
-const TREE = savedAnswer(`${FOLDER}/pack-tree`);
+const TREE = savedAnswer<{ files: { path: string }[] }>(`${FOLDER}/pack-tree`);
+/**
+ * Of the files of the plan only the first was saved. An area's own file is written here as Spec writes it, from
+ * the saved list of screens ("detail" and "form" are in the titles, every other screen is a list); of the
+ * others there is only the name.
+ */
+function planFile(path: string): Answer {
+  if (!TREE.files.some((f) => f.path === path)) return NOT_FOUND;
+  if (path === "INDEX.md") return ok(savedAnswer<string>(`${FOLDER}/pack-file`));
+  const area = ["Main", "Account and help"][Number(/^modules\/MOD-S00(\d)/.exec(path)?.[1]) - 1];
+  if (!area) return ok(`# ${path}\n`);
+  const { inventory } = VIEWS.g15 as { inventory: { id: string; title: string; module: string }[] };
+  const screens = inventory
+    .filter((i) => i.module === area)
+    .map((i) => `- ${i.id} ${i.title} (${/: (detail|form)$/.exec(i.title)?.[1] ?? "list"})`);
+  return ok([`# ${area}`, "entities:", "screens:", ...screens, ""].join("\n"));
+}
 /** Where the saved run waited for the person: what can wait, and the approval. */
 const ASKS_WHAT_WAITS = 30;
 const ASKS_FOR_YES = 94;
@@ -124,7 +140,7 @@ export class Spec extends Played {
     this.hash = this.hash.replace(/^.{8}/, "0123abcd");
   }
 
-  answer(method: string, path: string, body: Json): Answer {
+  answer(method: string, path: string, body: Json, query: URLSearchParams): Answer {
     if (path === "/api/health") return ok({ mode: "offline_only" });
     if (path === "/api/inputs/upload") return ok({ id: "upload-1" }, 201);
     if (path === "/api/runs" && method === "POST") return this.begin();
@@ -133,6 +149,7 @@ export class Spec extends Played {
     const at = path.split("/").slice(4).join("/");
     if (at === "") return ok(this.snapshot(run));
     if (at === "pack/tree") return ok(TREE);
+    if (at === "pack/file") return planFile(query.get("path") ?? "");
     if (at === "g15" && method === "POST") {
       this.go(run, ASKS_FOR_YES, "awaiting_g2");
       return ok({ recorded: true });
