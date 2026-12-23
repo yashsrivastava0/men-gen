@@ -618,7 +618,8 @@ export type StudioEventBody =
   | { type: "research.fact"; fact: Fact }
   | { type: "research.topic"; id: string; state: TopicState; filled?: number }
   | { type: "research.counts"; counts: ResearchCounts }
-  | { type: "research.finished"; result: ResearchResult; partial: boolean }
+  /** `facts`: the findings as they were saved, in the place of what was shown while they came in. */
+  | { type: "research.finished"; result: ResearchResult; partial: boolean; facts?: Fact[] }
   | { type: "research.decided"; id: string; decision: "add" | "leave" }
   // the plan
   | { type: "plan.phase"; phase: PlanPhase }

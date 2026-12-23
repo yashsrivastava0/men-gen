@@ -322,8 +322,11 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
             ? { ...t, state: t.filled > 0 ? "partly" : "dropped" }
             : t,
         ),
-        // so is a fact that was still being checked
-        facts: r.facts.map((f) => (f.state === "checking" ? { ...f, state: "set_aside" } : f)),
+        facts: e.facts
+          ? // the saved findings; what did not hold up is not among them, and stays counted
+            [...e.facts, ...r.facts.filter((f) => f.state === "set_aside")]
+          : // a fact that was still being checked is settled too
+            r.facts.map((f) => (f.state === "checking" ? { ...f, state: "set_aside" } : f)),
       }));
     case "research.decided":
       return research((r) =>
