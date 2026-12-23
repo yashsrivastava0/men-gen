@@ -98,7 +98,7 @@ describe("what we would take", () => {
     ];
     const said = (decideAs?: string) => usualText(card("p", "pick_many", { options, decideAs }));
     expect(said("Buy a pack, Join a plan, Also a pass, for regulars")).toBe(
-      "Buy a pack · Join a plan · Also a pass, for regulars",
+      "Buy a pack\u00a0· Join a plan\u00a0· Also a pass, for regulars",
     );
     expect(said("Join a plan")).toBe("Join a plan");
     expect(said()).toBeNull();
@@ -124,7 +124,7 @@ describe("an answer in words", () => {
     const many = card("m", "pick_many");
     expect(answerText(many, { kind: "picks", ids: ["a"] })).toBe("Alpha");
     expect(answerText(many, { kind: "picks", ids: ["a", "c"], text: "In Hindi too" })).toBe(
-      "Alpha · Gamma · In Hindi too",
+      "Alpha\u00a0· Gamma\u00a0· In Hindi too",
     );
   });
 });
@@ -139,7 +139,7 @@ describe("a form", () => {
       ],
     });
     const answer = withField(withField(undefined, "city", "Pune"), "lang", "Marathi");
-    expect(answerText(form, answer)).toBe("City: Pune · Languages: Marathi");
+    expect(answerText(form, answer)).toBe("City: Pune\u00a0· Languages: Marathi");
     expect(answerText(form, withField(answer, "city", " "))).toBe("Languages: Marathi");
   });
 });

@@ -57,7 +57,7 @@ describe("answers", () => {
     a = withOwnWords(c, a, "Delta");
     a = togglePick(c, a, "a");
     expect(a).toEqual({ kind: "picks", ids: ["b", "a"], text: "Delta" });
-    expect(answerText(c, a)).toBe("Beta · Alpha · Delta");
+    expect(answerText(c, a)).toBe("Beta\u00a0· Alpha\u00a0· Delta");
     expect(ownWords(a)).toBe("Delta");
   });
   it("own words replace the pick where only one answer is allowed", () => {

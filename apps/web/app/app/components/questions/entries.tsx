@@ -6,7 +6,7 @@ import { Button, IconButton } from "~/components/ui/Button";
 import { Fold } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
-import { cardsOf, isAnswered } from "~/session/answers";
+import { BETWEEN, cardsOf, isAnswered } from "~/session/answers";
 import { useSend, useStudio } from "~/session/session";
 import type { Answer, AnswerRecord, Card, ProjectState, SizeId, UnderstoodItem } from "~/session/types";
 import { SIZES } from "~/session/wording";
@@ -98,7 +98,7 @@ function AnswerLine({
       title={onChange && record.text}
     >
       {skipped ? "Left to us" : record.text}
-      {record.assumed && <span className="t-small text-ink-faint"> · we chose</span>}
+      {record.assumed && <span className="t-small text-ink-faint">{BETWEEN}we chose</span>}
     </span>
   );
   const body = name ? (
@@ -265,7 +265,7 @@ export function Understood() {
 /** What we understood as one text, until the first answers are sent. */
 export const toldText = (s: ProjectState): string | null =>
   s.understood && !s.batches.some((b) => b.sentAt !== null)
-    ? s.understood.items.map((i) => i.value).join(" · ")
+    ? s.understood.items.map((i) => i.value).join(BETWEEN)
     : null;
 
 /** The same where there is no room for all of it: a few lines that open the conversation. */

@@ -235,7 +235,7 @@ function marked(card: Card): string {
 function usually(card: Card): string {
   if (card.type === "file") return "We go on without one.";
   const text = usualText(card);
-  if (!text) return "We take the usual choice, and you check it in your Brief.";
+  if (!text) return "We take what usually works.";
   const example = card.examples?.indexOf(text) ?? -1;
   if (example === 0) return "We take the first example.";
   if (example > 0) return `We take example ${example + 1}.`;

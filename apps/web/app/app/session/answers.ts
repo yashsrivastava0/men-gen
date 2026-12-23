@@ -154,9 +154,10 @@ export function leftToUs(
 
 /**
  * Stands between the parts of one answer. Each part is a line of its own with a capital, and a name in it
- * ("Hindi", "WhatsApp") may not lose that, so they are set apart instead of being put into a sentence.
+ * ("Hindi", "WhatsApp") may not lose that, so they are set apart instead of being put into a sentence. The
+ * dot stays with the part before it: no line begins with one.
  */
-export const BETWEEN = " · ";
+export const BETWEEN = "\u00a0· ";
 
 /** An answer in plain words, as the conversation and the Brief show it. */
 export function answerText(card: Card, answer: Answer | undefined): string {
