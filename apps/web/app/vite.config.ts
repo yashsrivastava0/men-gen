@@ -1,14 +1,11 @@
 import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
 import { defineConfig } from "vite";
+import { agentsProxy } from "./scripts/agents-proxy";
 
+// ADR 0019 rule 1: the browser talks to one address. agentsProxy answers what it asks our agents.
 export default defineConfig({
-  plugins: [tailwindcss(), reactRouter()],
+  plugins: [agentsProxy(), tailwindcss(), reactRouter()],
   resolve: { tsconfigPaths: true },
-  server: {
-    // ADR 0019 rule 1: the browser talks to one address. When the site is connected to the
-    // Python services, a proxy entry goes here (for example "/v1": "http://127.0.0.1:8100").
-    proxy: {},
-  },
   build: { target: "es2023", assetsInlineLimit: 0 },
 });

@@ -36,6 +36,8 @@ interface Rule {
   largest?: number;
   /** A file is sent as a form; everything else is JSON. */
   form?: boolean;
+  /** What the body has to say, where an agent would also take things the site never sends. */
+  says?: (body: Json) => boolean;
   /** Without a word from the agent for this long, the request is given up. */
   patience?: number;
 }
@@ -43,6 +45,9 @@ interface Rule {
 const S = "(ses_[0-9A-Za-z]{1,40})";
 const R = "(run_[0-9A-Za-z]{1,40})";
 const NUMBER = /^\d{1,9}$/;
+const HASH = /^[0-9a-f]{64}$/;
+const isHash = (x: unknown): x is string => typeof x === "string" && HASH.test(x);
+const isVersion = (x: unknown): x is number => Number.isSafeInteger(x) && (x as number) > 0;
 const at = (path: string) => new RegExp(`^${path}$`);
 
 const compass = (method: Rule["method"], path: string, rest: Partial<Rule> = {}): Rule => ({
@@ -66,6 +71,19 @@ const research = (method: Rule["method"], path: string, rest: Partial<Rule> = {}
   to: ([id]) => `/v1/research/runs/${id}${path}`,
   ...rest,
 });
+/** What a person can do on the site. Compass takes more than this from its own test page. */
+const EVENTS = new Set([
+  "command",
+  "user_message",
+  "batch_answer",
+  "card_answer",
+  "answer_edit",
+  "brief_edit",
+  "assumption_decision",
+  "link_added",
+]);
+const COMMANDS = new Set(["budget_quick", "budget_standard", "budget_thorough", "undo"]);
+
 /** Streams show a sign of life every 15 seconds. */
 const STREAM = { query: { after: NUMBER }, patience: MINUTE };
 
@@ -76,23 +94,38 @@ const RULES: Rule[] = [
     agent: "compass",
     to: () => "/v1/compass/sessions",
     largest: 2 * KB,
+    says: (b) => b.mode === "guided",
   },
   compass("GET", ""),
   // a turn ends when the agent has thought about it, and only then does it answer
-  compass("POST", "/events", { largest: 128 * KB, patience: 15 * MINUTE }),
+  compass("POST", "/events", {
+    largest: 128 * KB,
+    patience: 15 * MINUTE,
+    says: (b) => EVENTS.has(String(b.type)) && (b.type !== "command" || COMMANDS.has(String(b.name))),
+  }),
   compass("GET", "/stream", STREAM),
   compass("GET", "/history", { query: { after: NUMBER, limit: NUMBER } }),
   compass("GET", "/brief", { query: { version: NUMBER } }),
   compass("GET", "/brief/view", { query: { version: NUMBER } }),
   compass("POST", "/uploads", { largest: 15 * MB + 64 * KB, form: true, patience: 5 * MINUTE }),
-  compass("POST", "/gate", { largest: 2 * KB, patience: 5 * MINUTE }),
+  // an approval names what it approves, or it does not leave this computer
+  compass("POST", "/gate", {
+    largest: 2 * KB,
+    patience: 5 * MINUTE,
+    says: (b) => b.type === "approve_all" && isVersion(b.version) && isHash(b.brief_hash),
+  }),
   spec("GET", ""),
   spec("GET", "/events", STREAM),
   spec("GET", "/views/(g15|g2|graph|data)", { patience: 2 * MINUTE }),
   spec("GET", "/views/journey/([A-Za-z0-9_-]{1,40})"),
   spec("GET", "/pack/tree"),
   spec("GET", "/pack/file", { query: { path: /^[A-Za-z0-9_][A-Za-z0-9_./-]{0,199}$/ } }),
-  spec("POST", "/(g15|g2)", { largest: 64 * KB, patience: MINUTE }),
+  spec("POST", "/(g15)", { largest: 64 * KB, patience: MINUTE }),
+  spec("POST", "/(g2)", {
+    largest: 2 * KB,
+    patience: MINUTE,
+    says: (b) => b.decision === "approve" && isHash(b.content_hash),
+  }),
   spec("POST", "/(stop|resume)", { largest: KB, patience: MINUTE }),
   research("GET", ""),
   research("GET", "/events", STREAM),
@@ -112,6 +145,8 @@ class Refusal extends Error {
   }
 }
 const notFound = () => new Refusal(404, "not_found", "There is nothing at this address.");
+const wrongType = () => new Refusal(415, "wrong_type", "This kind of content is not taken here.");
+const badRequest = (what: string) => new Refusal(400, "bad_request", what);
 
 const SAFE = {
   "Cache-Control": "no-store",
@@ -122,7 +157,7 @@ const SAFE = {
 };
 
 function answer(res: ServerResponse, status: number, body: unknown) {
-  if (res.headersSent) return res.destroy();
+  if (res.headersSent || res.destroyed) return res.destroy();
   res.writeHead(status, { ...SAFE, "Content-Type": "application/json; charset=utf-8" });
   res.end(JSON.stringify(body));
 }
@@ -166,6 +201,7 @@ interface Asked {
   type?: string;
   accept?: string;
   body?: Buffer;
+  /** Given up after this long without a byte. */
   patience: number;
 }
 
@@ -178,6 +214,9 @@ function send(ports: AgentPorts, asked: Asked, stop?: AbortSignal): Promise<Inco
       port: ports[agent],
       method,
       path,
+      // a connection of its own: a kept one may be closed by the agent in the moment it is used again,
+      // and then nobody knows whether an approval arrived
+      agent: false,
       headers: {
         ...identity(agent),
         Accept: accept,
@@ -201,50 +240,86 @@ function collect(from: IncomingMessage, largest: number): Promise<Buffer> {
   const tooLarge = () => new Refusal(413, "too_large", "That is too large.");
   return new Promise((resolve, reject) => {
     if (Number(from.headers["content-length"] ?? 0) > largest) return reject(tooLarge());
-    const parts: Buffer[] = [];
+    let parts: Buffer[] = [];
     let size = 0;
     from.on("data", (part: Buffer) => {
       size += part.length;
-      if (size > largest) {
-        from.pause();
-        reject(tooLarge());
-      } else parts.push(part);
+      if (size <= largest) return parts.push(part);
+      parts = [];
+      reject(tooLarge());
     });
     from.on("end", () => resolve(Buffer.concat(parts)));
     from.on("error", reject);
-    from.on("aborted", () => reject(new Refusal(400, "cut_off", "The request was cut off.")));
+    // after the end this says nothing new; before it, somebody hung up
+    from.on("close", () => reject(badRequest("The request was cut off.")));
+  });
+}
+
+/**
+ * Reads the rest of a refused body and forgets it, up to a limit. A browser only looks at the answer when it
+ * could send everything; without this a file that is too large would look like a lost connection.
+ */
+function drained(req: IncomingMessage): Promise<void> {
+  return new Promise((resolve) => {
+    const enough = setTimeout(resolve, 10 * SECOND);
+    const done = () => {
+      clearTimeout(enough);
+      resolve();
+    };
+    let size = 0;
+    req.on("data", (part: Buffer) => {
+      size += part.length;
+      if (size > 64 * MB) done();
+    });
+    for (const over of ["end", "close", "error"]) req.on(over, done);
+    req.resume();
   });
 }
 
 type Json = Record<string, unknown>;
 const isObject = (x: unknown): x is Json => typeof x === "object" && x !== null && !Array.isArray(x);
 
-async function readJson(from: IncomingMessage, largest: number): Promise<Json> {
-  const text = (await collect(from, largest)).toString("utf8");
+function parsed(body: Buffer): Json {
   try {
-    const value: unknown = JSON.parse(text);
+    const value: unknown = JSON.parse(body.toString("utf8"));
     if (isObject(value)) return value;
   } catch {
     // said below
   }
-  throw new Refusal(400, "bad_request", "The body has to be a JSON object.");
+  throw badRequest("The body has to be a JSON object.");
 }
 
-/** Asks an agent for JSON on our own behalf. */
-async function askAgent(ports: AgentPorts, asked: Asked, largest = MB) {
-  const res = await send(ports, asked);
-  const data = await readJson(res, largest).catch(() => null);
-  return { status: res.statusCode ?? 502, data };
+interface AgentSaid {
+  status: number;
+  /** Null when it was not JSON, or did not come to its end. */
+  data: Json | null;
+  /** The same answer, byte for byte. */
+  bytes: Buffer;
+}
+
+/** Asks an agent for JSON on our own behalf. `patience` is for the whole answer here, however slowly it drips. */
+async function askAgent(ports: AgentPorts, asked: Asked, largest = MB): Promise<AgentSaid> {
+  const res = await send(ports, asked, AbortSignal.timeout(asked.patience));
+  const status = res.statusCode ?? 502;
+  try {
+    const bytes = await collect(res, largest);
+    return { status, data: parsed(bytes), bytes };
+  } catch {
+    res.destroy();
+    return { status, data: null, bytes: Buffer.alloc(0) };
+  }
 }
 
 // ---- passing one request on ---------------------------------------------------------------------------
 
-const typeOf = (req: IncomingMessage) => (req.headers["content-type"] ?? "").toLowerCase();
+const isJson = (req: IncomingMessage) =>
+  /^application\/json\s*(;|$)/i.test(req.headers["content-type"] ?? "");
+const isForm = (req: IncomingMessage) => /^multipart\/form-data\s*;/i.test(req.headers["content-type"] ?? "");
 
 function checkedQuery(rule: Rule, query: URLSearchParams): string {
   const passed = new URLSearchParams();
   for (const [name, value] of query) {
-    const allowed = rule.query?.[name];
+    const allowed = rule.query && Object.hasOwn(rule.query, name) ? rule.query[name] : undefined;
     if (!allowed?.test(value) || value.includes("..") || passed.has(name)) throw notFound();
     passed.set(name, value);
   }
@@ -255,17 +330,18 @@ function checkedQuery(rule: Rule, query: URLSearchParams): string {
 async function pass(ports: AgentPorts, rule: Rule, req: IncomingMessage, res: ServerResponse, url: URL) {
   const parts = rule.path.exec(url.pathname)?.slice(1) ?? [];
   const path = rule.to(parts) + checkedQuery(rule, url.searchParams);
-  const type = typeOf(req);
   let body: Buffer | undefined;
   if (rule.method === "POST") {
-    const right = rule.form ? type.startsWith("multipart/form-data;") : type.startsWith("application/json");
+    const right = rule.form ? isForm(req) : isJson(req);
     const empty = Number(req.headers["content-length"] ?? 0) === 0 && !req.headers["transfer-encoding"];
-    if (!right && !empty) throw new Refusal(415, "wrong_type", "This kind of content is not taken here.");
+    if (!right && !empty) throw wrongType();
     body = await collect(req, rule.largest ?? 64 * KB);
+    if (rule.says && !rule.says(parsed(body))) throw badRequest("The site does not ask for this.");
   }
-  // when the person leaves, the agent does not have to go on talking to nobody
+  // When the person leaves, nobody has to go on reading to them. What they asked an agent to do goes on:
+  // the turn ends, and its answer is in the agent's log when they come back.
   const left = new AbortController();
-  res.on("close", () => left.abort());
+  if (rule.method === "GET") res.on("close", () => left.abort());
   const stream = rule.query === STREAM.query;
   const from = await send(
     ports,
@@ -279,15 +355,18 @@ async function pass(ports: AgentPorts, rule: Rule, req: IncomingMessage, res: Se
     },
     left.signal,
   );
-  // only these two things of the agent's own headers are for the browser: no cookies, no names, no addresses
+  if (res.destroyed) return void from.resume();
+  // only the kind of content is for the browser: no cookies, no names, no addresses
   res.writeHead(from.statusCode ?? 502, {
     ...SAFE,
     "Content-Type": from.headers["content-type"] ?? "application/octet-stream",
     ...(stream ? { "X-Accel-Buffering": "no" } : {}),
   });
   res.flushHeaders();
+  // cut off in the middle: the browser has to notice, and not take half an answer for a whole one
   from.on("error", () => res.destroy());
-  from.on("aborted", () => res.destroy());
+  from.on("close", () => from.complete || res.destroy());
+  res.on("close", () => from.resume());
   from.pipe(res);
 }
 
@@ -312,17 +391,18 @@ async function status(ports: AgentPorts) {
 }
 
 const SESSION = at(S);
-const HASH = /^[0-9a-f]{64}$/;
+const RUN = at(R);
 
 /**
  * Starts Spec or Research from an approved Brief. The Brief goes from agent to agent here, so the page
  * that asks for it can neither change it nor hand over one that nobody approved.
  */
 async function startRun(ports: AgentPorts, agent: "spec" | "research", req: IncomingMessage) {
-  const { session, version, hash } = await readJson(req, 2 * KB);
+  if (!isJson(req)) throw wrongType();
+  const { session, version, hash } = parsed(await collect(req, 2 * KB));
   if (typeof session !== "string" || !SESSION.test(session)) throw notFound();
-  if (!Number.isSafeInteger(version) || typeof hash !== "string" || !HASH.test(hash))
-    throw new Refusal(400, "bad_request", "Name the version and the hash that were approved.");
+  if (!isVersion(version) || !isHash(hash))
+    throw badRequest("Name the version and the hash that were approved.");
 
   const found = await askAgent(
     ports,
@@ -333,21 +413,23 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
   if (found.status !== 200 || !found.data) throw new Refusal(502, "agent_down", "The Brief is not there.");
   const head = isObject(found.data.export) ? found.data.export : {};
   const approved = isObject(head.approved_baseline) ? head.approved_baseline : {};
-  if (approved.version !== version || approved.hash !== hash)
+  // the export holds the newest Brief. After an approval somebody may have changed it again: then the
+  // approved version exists, but it is not the one in this document
+  const same = (v: unknown, h: unknown) => v === version && h === hash;
+  if (!same(approved.version, approved.hash) || !same(head.brief_version, head.brief_hash))
     throw new Refusal(409, "not_approved", "This version of the Brief is not the approved one.");
 
-  const post = (path: string, body: unknown, patience: number) =>
-    askAgent(ports, {
-      agent,
-      method: "POST",
-      path,
-      type: "application/json",
-      body: Buffer.from(JSON.stringify(body)),
-      patience,
-    });
+  // The document goes on as Compass wrote it, byte for byte: written again by us, 1.0 would become 1 and
+  // a fingerprint over the content would no longer fit.
+  const post = (path: string, body: Buffer, patience: number) =>
+    askAgent(ports, { agent, method: "POST", path, type: "application/json", body, patience });
   let started: Awaited<ReturnType<typeof post>>;
   if (agent === "research") {
-    started = await post("/v1/research/runs", { brief_export: found.data }, MINUTE);
+    started = await post(
+      "/v1/research/runs",
+      Buffer.concat([Buffer.from('{"brief_export":'), found.bytes, Buffer.from("}")]),
+      MINUTE,
+    );
   } else {
     const health = await askAgent(ports, {
       agent,
@@ -355,14 +437,17 @@ async function startRun(ports: AgentPorts, agent: "spec" | "research", req: Inco
       path: "/api/health",
       patience: 5 * SECOND,
     });
-    const taken = await post("/api/inputs/upload", found.data, 2 * MINUTE);
+    const taken = await post("/api/inputs/upload", found.bytes, 2 * MINUTE);
     if (taken.status >= 300 || !taken.data) return { status: taken.status, body: refusalOf(taken.data) };
     // the agent says which way it can work; the website neither knows nor decides it
     const offline = health.data?.mode !== "live";
-    started = await post("/api/runs", { compass_id: taken.data.id, offline }, 2 * MINUTE);
+    const order = JSON.stringify({ compass_id: taken.data.id, offline });
+    started = await post("/api/runs", Buffer.from(order), 2 * MINUTE);
   }
   if (started.status >= 300) return { status: started.status, body: refusalOf(started.data) };
-  return { status: 200, body: { run_id: started.data?.run_id } };
+  const run = started.data?.run_id;
+  if (typeof run !== "string" || !RUN.test(run)) throw new Refusal(502, "agent_down", "No run was started.");
+  return { status: 200, body: { run_id: run } };
 }
 
 /** An agent's "no", in one shape and without anything it says about its own computer. */
@@ -375,6 +460,8 @@ function refusalOf(data: Json | null) {
 
 /** Answers one request below /agents. The caller has checked that it is one. */
 export async function answerAgents(req: IncomingMessage, res: ServerResponse, ports: AgentPorts = PORTS) {
+  // Vite's dev server lets every page on this computer read its answers; these are only for the site
+  for (const name of res.getHeaderNames()) if (name.startsWith("access-control-")) res.removeHeader(name);
   try {
     fromOurSite(req);
     const raw = (req.url ?? "").slice(PREFIX.length);
@@ -382,11 +469,10 @@ export async function answerAgents(req: IncomingMessage, res: ServerResponse, po
     if (/%|\\|\/\/|\.\./.test(raw.split("?")[0] ?? "")) throw notFound();
     const url = new URL(raw || "/", "http://agents");
     const { method } = req;
-    const own = `${method} ${url.pathname}`;
+    // our own addresses take no query, so one with a query is not ours
+    const own = `${method} ${url.pathname}${url.search}`;
     if (own === "GET /status") return answer(res, 200, await status(ports));
     if (own === "POST /spec/runs" || own === "POST /research/runs") {
-      if (!typeOf(req).startsWith("application/json"))
-        throw new Refusal(415, "wrong_type", "This kind of content is not taken here.");
       const { status, body } = await startRun(ports, own.includes("spec") ? "spec" : "research", req);
       return answer(res, status, body);
     }
@@ -395,23 +481,31 @@ export async function answerAgents(req: IncomingMessage, res: ServerResponse, po
     await pass(ports, rule, req, res, url);
   } catch (error) {
     const known = error instanceof Refusal ? error : new Refusal(500, "failed", "That did not work.");
-    // a body that was not read to its end would be taken for the next request
-    if (!req.complete) res.setHeader?.("Connection", "close");
+    if (!req.complete && !res.headersSent) {
+      // what is left of the body must not be taken for the next request
+      res.setHeader("Connection", "close");
+      if (known.status !== 403) await drained(req);
+    }
     answer(res, known.status, { code: known.code, message: known.message });
   }
 }
 
 export const isForAgents = (url: string | undefined) => url === PREFIX || /^\/agents[/?]/.test(url ?? "");
 
-/** For vite.config.ts. Only the dev server has it; the built site is plain files. */
+/**
+ * For vite.config.ts. Only the dev server has it; the built site is plain files. A page that comes from here
+ * carries the header `Server-Timing: agents`, a header a page can read about itself: so the site knows that
+ * there is somebody to ask, and on a plain file server it never asks (session/live/here.ts).
+ */
 export function agentsProxy(): Plugin {
   return {
     name: "mobigen-agents",
     apply: "serve",
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (isForAgents(req.url)) void answerAgents(req, res);
-        else next();
+        if (isForAgents(req.url)) return void answerAgents(req, res);
+        if (req.headers.accept?.includes("text/html")) res.setHeader("Server-Timing", "agents");
+        next();
       });
     },
   };
