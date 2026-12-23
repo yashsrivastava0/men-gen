@@ -142,6 +142,26 @@ test("the moon turns the meadow to night through a blend, and the choice is kept
   );
 });
 
+test("whoever chose the night never sees the day while a page loads", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("mobigen-ui", JSON.stringify({ state: { light: "night" }, version: 0 }));
+    const seen: (string | null)[] = [];
+    Object.assign(window, { lights: seen });
+    new MutationObserver(() => {
+      const light = document.documentElement?.getAttribute("data-phase") ?? null;
+      if (light && light !== seen.at(-1)) seen.push(light);
+    }).observe(document, { attributes: true, attributeFilter: ["data-phase"], subtree: true });
+  });
+  for (const path of ["/", "/app"]) {
+    await page.goto(`${path}?still=1`);
+    await expect(page.getByRole("button", { name: "Night mode" }).first()).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(await page.evaluate(() => (window as unknown as { lights: string[] }).lights)).toEqual(["night"]);
+  }
+});
+
 test("pause holds the meadow still and play starts it again", async ({ page }) => {
   await openLive(page, "/");
   const pause = page.getByRole("button", { name: "Pause meadow motion" }).first();
