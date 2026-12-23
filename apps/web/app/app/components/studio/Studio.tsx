@@ -103,14 +103,14 @@ function WideFrame({ step }: { step: Step }) {
       >
         <Scroll ref={scroller} label="What was said" className="min-h-0 flex-1">
           <Conversation step={step}>
-            <Part>
+            <Part key={step}>
               <Side />
             </Part>
           </Conversation>
         </Scroll>
         <Strip />
         <NowLine step={step} />
-        <Part>
+        <Part key={step}>
           <Dock />
         </Part>
         {!readOnly && <ChatBox step={step} className="border-t border-line" />}
@@ -120,7 +120,11 @@ function WideFrame({ step }: { step: Step }) {
   );
 }
 
-/** What a step brings to the column: it may still be on its way, or broken, without the rest being so. */
+/**
+ * What a step brings to the column: it may still be on its way, or broken, without the rest being so.
+ * Its key is the step: with one boundary for all, the old step would stay on the page until the new one
+ * has arrived, and offline a click would seem to do nothing.
+ */
 const Part = ({ children }: { children: ReactNode }) => (
   <PartBoundary>
     <Suspense fallback={null}>{children}</Suspense>
@@ -144,7 +148,7 @@ function NarrowFrame({ step }: { step: Step }) {
         <Since line className="rounded-t-[24px]" />
         <Strip />
         <NowLine step={step} />
-        <Part>
+        <Part key={step}>
           <Dock />
         </Part>
         <div className="border-t border-line px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
@@ -174,7 +178,7 @@ function NarrowFrame({ step }: { step: Step }) {
       >
         <div className="-mx-5">
           <Conversation step={step}>
-            <Part>
+            <Part key={step}>
               <Side />
             </Part>
           </Conversation>

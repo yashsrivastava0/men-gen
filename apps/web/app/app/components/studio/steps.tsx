@@ -1,4 +1,4 @@
-import { type ComponentType, type LazyExoticComponent, lazy } from "react";
+import { type ComponentType, lazy, useState } from "react";
 import { warmCode } from "~/components/code/Code";
 import * as Questions from "~/components/questions";
 import { patiently } from "~/lib/online";
@@ -17,14 +17,31 @@ export interface StepParts {
   Main: ComponentType;
 }
 
-type Loaded = Record<keyof StepParts, ComponentType | LazyExoticComponent<ComponentType>>;
+type Loaded = Record<keyof StepParts, ComponentType>;
 
 const Nothing = () => null;
 
-/** The steps after the questions are fetched when the step before them is open. Offline they wait. */
-function later(load: () => Promise<StepParts>): Loaded & { load: () => Promise<StepParts> } {
-  const part = (key: keyof StepParts) =>
-    lazy(async () => ({ default: (await patiently(load))[key] ?? Nothing }));
+/** Picks once: what is shown later in the same place would start anew. */
+function Picked({ pick }: { pick: () => ComponentType }) {
+  const [Part] = useState(pick);
+  return <Part />;
+}
+
+/**
+ * The steps after the questions are fetched when the step before them is open; then they stand there at
+ * once. Otherwise the page shows that they are on their way (StageWait). Offline they wait.
+ */
+function later(fetch: () => Promise<StepParts>): Loaded & { load: () => Promise<StepParts> } {
+  let here: StepParts | null = null;
+  const load = async () => {
+    here = await fetch();
+    return here;
+  };
+  const part = (key: keyof StepParts) => {
+    const coming = lazy(async () => ({ default: (await patiently(load))[key] ?? Nothing }));
+    const pick = () => (here ? (here[key] ?? Nothing) : coming);
+    return () => <Picked pick={pick} />;
+  };
   return { Side: part("Side"), Dock: part("Dock"), Main: part("Main"), load };
 }
 

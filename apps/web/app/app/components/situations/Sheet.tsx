@@ -33,7 +33,9 @@ export function SituationPage({
     <div className="flex min-h-dvh flex-col">
       <title>{`${name} · Mobigen`}</title>
       {site ? <TopNav /> : <AppTopBar title={name} />}
-      <main className={`grid flex-1 place-items-center p-4 sm:p-6 ${site ? "pt-[96px]" : ""}`}>
+      <main
+        className={`grid flex-1 grid-cols-[minmax(0,1fr)] place-items-center p-4 sm:p-6 ${site ? "pt-[96px]" : ""}`}
+      >
         <section className="paper sheet w-full max-w-[520px] px-6 py-7 sm:px-9 sm:py-8">
           <h1 className="t-page text-balance">{title}</h1>
           <div className="t-body mt-2.5 space-y-2 text-pretty text-ink-soft">{children}</div>

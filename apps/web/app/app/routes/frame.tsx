@@ -24,6 +24,8 @@ export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
     if (!waits) return;
     const again = () => void revalidate();
     window.addEventListener("online", again);
+    // the network can be back before this runs, and then nothing would tell; it is also one more try
+    if (navigator.onLine) again();
     return () => window.removeEventListener("online", again);
   }, [waits, revalidate]);
   const plain = <Plain waits={waits} />;

@@ -63,10 +63,12 @@ test("two tabs of one project keep in step", async ({ page, context }) => {
   await other.goto(`/app/p/${id}/questions?${DAY}`);
   await typing(page).fill("We also do takeaway");
   await expect(typing(other)).toHaveValue("We also do takeaway");
-  // what is done in the second tab does not undo what the first one saved
+  // what is done in the second tab goes on in the first; only someone who is writing stays where they are
   await other.getByRole("button", { name: "Decide the rest for me" }).click();
   await other.getByRole("button", { name: "Yes, decide the rest" }).click();
   await expect(other).toHaveURL(/\/brief(\?|$)/);
+  await expect(typing(page)).toHaveValue("We also do takeaway");
+  await page.getByRole("region", { name: "Conversation" }).getByRole("link", { name: /Brief/ }).click();
   await expect(page).toHaveURL(/\/brief(\?|$)/);
 });
 

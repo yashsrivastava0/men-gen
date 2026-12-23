@@ -80,19 +80,23 @@ export function StudioBar({ step }: { step: Step }) {
   );
 }
 
-/** Only when it matters: a connection that is back within a moment is not worth a word. */
+const LINK_NEWS = {
+  offline: "No connection",
+  reconnecting: "Connecting again",
+  back: "Connected again",
+} as const;
+
+/**
+ * Only when it matters: a connection that is back within a moment is not worth a word. On a phone there
+ * is room for the sign alone; what it means for the work stands under the stage (Strip).
+ */
 function LinkState() {
+  const { narrow } = usePage();
   const shown = useLinkNews(useLink());
   if (!shown) return null;
-  if (shown === "back")
-    return (
-      <Tag tone="ok" icon={Check}>
-        Connected again
-      </Tag>
-    );
   return (
-    <Tag tone="warn" icon={CloudOff}>
-      {shown === "offline" ? "No connection" : "Connecting again"}
+    <Tag tone={shown === "back" ? "ok" : "warn"} icon={shown === "back" ? Check : CloudOff}>
+      <span className={cn(narrow && "sr-only")}>{LINK_NEWS[shown]}</span>
     </Tag>
   );
 }
