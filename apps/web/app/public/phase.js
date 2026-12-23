@@ -25,13 +25,13 @@
   if (!phase) phase = "day";
   document.documentElement.setAttribute("data-phase", phase);
   // Fetch this light's photograph first, before the CSS and scripts: it is the first picture of the
-  // page. The meadow (app/scene/living/meadow.ts) uses the same files. A project's pages show the
-  // meadow out of focus, so there it is the small blurred picture.
+  // page. The meadow (app/scene/living/meadow.ts) uses the same files. The pages of a project or an
+  // example show the meadow out of focus, so there it is the small blurred picture.
   try {
     const link = document.createElement("link");
     link.rel = "preload";
     link.as = "image";
-    const soft = /^\/app(\/|$)/.test(location.pathname) ? "-soft" : "";
+    const soft = /^\/(app|examples)(\/|$)/.test(location.pathname) ? "-soft" : "";
     link.href = `/meadow/${phase}${soft}.webp`;
     link.setAttribute("fetchpriority", "high");
     document.head.appendChild(link);

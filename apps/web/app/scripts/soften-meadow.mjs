@@ -3,8 +3,9 @@
  *
  *   node scripts/soften-meadow.mjs
  *
- * Half the photographs' size, blurred by 9 px, 10 to 25 KB each. Blurring them live behind a page cost
- * 5 frames a second and jumped (docs/frontend/research-2026-12-23/README.md). Uses the browser that
+ * Half the photographs' size, blurred by 9 px, 21 to 27 KB each (a lower quality showed blocks in the
+ * sky). Blurring them live behind a page cost 5 frames a second and jumped
+ * (docs/frontend/research-2026-12-23/README.md). Uses the browser that
  * Playwright drives (Edge on Windows), so no image library is needed.
  */
 import { readFile, writeFile } from "node:fs/promises";
@@ -14,7 +15,7 @@ import { chromium } from "@playwright/test";
 const folder = new URL("../public/meadow/", import.meta.url);
 const SIZE = { width: 836, height: 470 };
 const BLUR = 9;
-const QUALITY = 0.72;
+const QUALITY = 0.96;
 
 const browser = await chromium.launch(process.platform === "win32" ? { channel: "msedge" } : {});
 const page = await browser.newPage();

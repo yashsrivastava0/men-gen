@@ -14,6 +14,9 @@ const isSoft = (mode: SceneMode) => mode === "workspace";
 const SOFT_IN_MS = 850;
 /** How long the wind shows through the soft picture. */
 const GUST_SHOWS_MS = 1900;
+/** Pages that open with the soft picture (the same rule as public/phase.js), and how long they go first. */
+const SOFT_PAGES = /^\/(app|examples)(\/|$)/;
+const SOFT_PAGES_FIRST_MS = 2500;
 
 /**
  * The living meadow behind every page, mounted once and kept running across navigations: ChatGPT's
@@ -131,7 +134,20 @@ export function SceneCanvas() {
     const idle =
       window.requestIdleCallback?.bind(window) ??
       ((cb: () => void) => window.setTimeout(cb, 1) as unknown as number);
-    const handle = idle(() => void boot(), { timeout: 700 });
+    let handle = 0;
+    const start = () => {
+      window.clearTimeout(waiting);
+      stopWaiting();
+      handle = idle(() => void boot(), { timeout: 700 });
+    };
+    // A project's pages need the moving layer only for a gust, so their own work goes first.
+    const waiting = window.setTimeout(
+      start,
+      SOFT_PAGES.test(window.location.pathname) ? SOFT_PAGES_FIRST_MS : 0,
+    );
+    const stopWaiting = useUi.subscribe((next, prev) => {
+      if (next.sceneMode !== prev.sceneMode && !isSoft(next.sceneMode)) start();
+    });
     // the visitor turned reduced motion on or off: start again with the new setting
     const onMotionChange = () => {
       teardown();
@@ -141,6 +157,8 @@ export function SceneCanvas() {
 
     return () => {
       cancelled = true;
+      window.clearTimeout(waiting);
+      stopWaiting();
       window.cancelIdleCallback?.(handle);
       motionQuery.removeEventListener("change", onMotionChange);
       teardown();
