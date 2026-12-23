@@ -1,0 +1,174 @@
+/*
+ * The code view (components/code): ink navy by day and at night. CodeMirror draws the lines; its own
+ * styles come first in the page and are not in a layer, so these are not either.
+ */
+.code-view {
+  container-type: size;
+  background: var(--code-bg);
+  color: var(--code-ink);
+  --writing: color-mix(in oklab, var(--tone-fill, var(--color-sky)) 58%, white);
+}
+.code-view .cm-editor {
+  height: 100%;
+  outline: none;
+}
+.code-view .cm-scroller,
+.code-plain {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+  font-variant-ligatures: none;
+  tab-size: 2;
+}
+.code-view .cm-scroller {
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--code-faint) 45%, transparent) transparent;
+}
+.code-plain {
+  margin: 0;
+  padding: 14px 0 0 58px;
+}
+/* the end of the file can stand two thirds down, where the writing is watched */
+.code-view .cm-content {
+  padding: 14px 0 34cqh;
+}
+.code-view .cm-content ::selection {
+  background: rgb(142 203 255 / 0.3);
+}
+.code-view:has(.cm-content:focus-visible)::after {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 2px var(--color-sun);
+  content: "";
+  pointer-events: none;
+}
+.code-view .cm-content:focus-visible {
+  outline: none;
+}
+
+/* a line: fine guides for its depth, and a soft light while it is being written, which fades behind it */
+.code-view .cm-line {
+  padding: 0 32px 0 6px;
+  background-image: repeating-linear-gradient(to right, var(--code-line) 0 1px, transparent 1px 2ch);
+  background-position: 6px 0;
+  background-size: calc(var(--in, 0) * 1ch) 100%;
+  background-repeat: no-repeat;
+  transition: background-color 900ms var(--ease-soft);
+}
+.code-view .cm-line.is-writing {
+  background-color: color-mix(in srgb, var(--writing) 13%, transparent);
+  transition-duration: 0s;
+}
+.code-caret {
+  display: inline-block;
+  width: 7px;
+  height: 15px;
+  margin-left: 1px;
+  border-radius: 2px;
+  background: var(--writing);
+  vertical-align: -3px;
+}
+.code-view .cm-gutters {
+  border: 0;
+  background: var(--code-bg);
+  color: var(--code-faint);
+}
+.code-view .cm-lineNumbers .cm-gutterElement {
+  min-width: 44px;
+  padding: 0 12px 0 8px;
+  font-variant-numeric: tabular-nums;
+}
+.code-view .cm-gutterElement.is-writing {
+  color: var(--code-ink);
+}
+
+.ink-keyword {
+  color: var(--code-keyword);
+}
+.ink-string {
+  color: var(--code-string);
+}
+.ink-number {
+  color: var(--code-number);
+}
+.ink-name {
+  color: var(--code-name);
+}
+.ink-type {
+  color: var(--code-type);
+}
+.ink-tag {
+  color: var(--code-tag);
+}
+.ink-attribute {
+  color: var(--code-attribute);
+}
+.ink-comment {
+  color: var(--code-faint);
+  font-style: italic;
+}
+.ink-quiet {
+  color: var(--code-soft);
+}
+.ink-strong {
+  font-weight: 700;
+}
+.ink-emphasis {
+  font-style: italic;
+}
+
+/* the whole file as a narrow picture, where there is room beside the code */
+.code-overview {
+  position: absolute;
+  inset: 0 0 0 auto;
+  z-index: 1;
+  display: none;
+  width: 98px;
+  overflow: hidden;
+  /* long lines end softly under it */
+  background: linear-gradient(to right, transparent, var(--code-bg) 14px);
+  cursor: pointer;
+  touch-action: none;
+}
+.code-overview canvas {
+  display: block;
+  width: 100%;
+}
+.code-overview-here {
+  position: absolute;
+  inset: 0 8px auto 10px;
+  border-radius: 4px;
+  background: rgb(214 232 250 / 0.07);
+  transition: background-color 200ms;
+}
+.code-overview:hover .code-overview-here {
+  background: rgb(214 232 250 / 0.13);
+}
+@container (min-width: 620px) {
+  .code-overview {
+    display: block;
+  }
+  .code-view .cm-line {
+    padding-right: 124px;
+  }
+  /* the overview is the scroll bar for up and down; long lines keep theirs */
+  @supports selector(::-webkit-scrollbar) {
+    .code-view .cm-scroller {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+    }
+    .code-view .cm-scroller::-webkit-scrollbar {
+      width: 0;
+      height: 12px;
+    }
+    .code-view .cm-scroller::-webkit-scrollbar-thumb {
+      border: 4px solid transparent;
+      border-radius: 99px;
+      background: color-mix(in srgb, var(--code-faint) 55%, transparent) content-box;
+    }
+  }
+}
