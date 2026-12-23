@@ -93,7 +93,10 @@ export function Sheet({
             )}
           >
             {bottom && (
-              <span aria-hidden="true" className="mx-auto mt-2 h-1 w-9 rounded-full bg-line-strong" />
+              <span
+                aria-hidden="true"
+                className="mx-auto mt-2 h-1 w-9 shrink-0 rounded-full bg-line-strong"
+              />
             )}
             <div className="flex items-start gap-3 px-5 pt-3 pb-2">
               <div className="min-w-0 flex-1 pt-1">
