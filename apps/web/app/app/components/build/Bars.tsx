@@ -8,19 +8,22 @@ import { useBench } from "./bench";
 import { SITUATION_LABEL, type Situation, situationsOf } from "./screens";
 import { useBuiltScreens, usePhoneNow, useStage } from "./state";
 
-const Bar = ({ children, className }: { children: ReactNode; className?: string }) => (
+const Bar = ({ children, bare }: { children: ReactNode; bare?: boolean }) => (
   <div
     className={cn(
-      "paper flex h-10 max-w-full items-center gap-1 rounded-full px-1 shadow-[var(--paper-lift)]",
-      className,
+      "flex max-w-full min-w-0 items-center gap-1",
+      !bare && "paper h-10 rounded-full px-1 shadow-[var(--paper-lift)]",
     )}
   >
     {children}
   </div>
 );
 
-/** Under the phone beside the code: what it shows now, and the way to try it. */
-export function BesideBar() {
+/**
+ * Under the phone beside the code: what it shows now, and the way to try it. `alone`: the phone does not
+ * share the stage, so there is nothing to make room for. `bare`: it lies on a bar already.
+ */
+export function BesideBar({ alone, bare }: { alone?: boolean; bare?: boolean }) {
   const stage = useStage();
   const { screen, done } = usePhoneNow();
   const front = useBench((s) => s.front);
@@ -28,21 +31,21 @@ export function BesideBar() {
   const some = useStudio((s) => (s.build?.readyScreens.length ?? 0) > 0);
   if (stage === "server")
     return (
-      <Bar>
+      <Bar bare={bare}>
         <Button look="quiet" size="sm" className="h-8" onClick={() => pick({ front: !front })}>
           {front ? <Database className="h-4 w-4" /> : <Smartphone className="h-4 w-4" />}
           {front ? "See the data" : "Turn to the app"}
         </Button>
-        <Try />
+        {!alone && <Try />}
       </Bar>
     );
   return (
-    <Bar>
+    <Bar bare={bare}>
       <p className="t-mark min-w-0 truncate px-3">
         {screen?.name}
         <span className="font-[480] text-ink-faint">{done ? " is written" : " is a sketch"}</span>
       </p>
-      {some && <Try />}
+      {some && !alone && <Try />}
     </Bar>
   );
 }
@@ -58,13 +61,17 @@ const Try = () => (
   </Button>
 );
 
-/** Under the app: step through the screens, see one in another situation, open the code. */
-export function TryBar({ tight }: { tight?: boolean }) {
+/**
+ * Under the app: step through the screens, see one in another situation, open the code. `tight`: there is
+ * a switch between app and code elsewhere; then it stays under (or over) the code as well.
+ */
+export function TryBar({ tight, bare }: { tight?: boolean; bare?: boolean }) {
   const screens = useBuiltScreens();
   const ready = useStudio((s) => s.build?.readyScreens);
   const { screen, done } = usePhoneNow();
   const situation = useBench((s) => s.situation);
   const pick = useBench((s) => s.pick);
+  const code = useBench((s) => s.view) === "code";
   const mine = screens.filter((s) => ready?.includes(s.id));
   const at = mine.findIndex((s) => s.id === screen?.id);
   const go = (by: number) => {
@@ -73,13 +80,13 @@ export function TryBar({ tight }: { tight?: boolean }) {
   };
   const situations = situationsOf(screen);
   return (
-    <Bar>
+    <Bar bare={bare}>
       <IconButton label="The screen before" size={32} disabled={mine.length < 2} onClick={() => go(-1)}>
         <ChevronLeft className="h-[18px] w-[18px]" />
       </IconButton>
       <p className="t-mark min-w-0 flex-1 truncate px-1 text-center lg:w-[172px] lg:flex-none">
         {screens.find((s) => s.id === screen?.id)?.name ?? screen?.name}
-        <span className="tabular font-[480] text-ink-faint">
+        <span className={cn("tabular font-[480] text-ink-faint", bare && at >= 0 && "max-[999px]:hidden")}>
           {at >= 0 ? ` ${at + 1} of ${mine.length}` : " is a sketch"}
         </span>
       </p>
@@ -87,13 +94,14 @@ export function TryBar({ tight }: { tight?: boolean }) {
         <ChevronRight className="h-[18px] w-[18px]" />
       </IconButton>
       {done &&
+        !(tight && code) &&
         (tight ? (
           <span className="relative shrink-0">
             <select
               aria-label="Show this screen"
               value={situation}
               onChange={(e) => pick({ situation: e.target.value as Situation })}
-              className="t-mark h-8 appearance-none rounded-full bg-sunk pr-8 pl-3.5 text-ink focus-visible:rounded-full"
+              className="t-mark h-8 appearance-none rounded-full bg-sunk pr-8 pl-3.5 text-ink [field-sizing:content] focus-visible:rounded-full"
             >
               {situations.map((s) => (
                 <option key={s} value={s}>

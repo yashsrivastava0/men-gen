@@ -8,6 +8,7 @@ import { count } from "~/session/wording";
 import { useBench } from "./bench";
 import { Files } from "./Files";
 import { linesIn } from "./screens";
+import { useOpenFile } from "./state";
 
 /** From this width the file list stands beside the code; under it, the files open in a sheet. */
 const LISTED = 640;
@@ -31,10 +32,9 @@ function useRoom() {
  * many times a second, so only the parts that show it (`OpenFile`, `Lines`) listen to it.
  */
 export function CodePanel({ className }: { className?: string }) {
-  const active = useStudio((s) => s.build?.activePath ?? null);
+  const path = useOpenFile();
   const picked = useBench((s) => s.file);
   const pick = useBench((s) => s.pick);
-  const path = picked ?? active;
   const part = useStudio((s) => {
     const taskId = s.build?.files.find((f) => f.path === path)?.taskId;
     return s.build?.tasks.find((t) => t.id === taskId)?.title;

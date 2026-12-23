@@ -24,6 +24,21 @@ export function useBuiltScreens(): BuiltScreen[] {
   return useMemo(() => builtScreens(tasks, planned), [tasks, planned]);
 }
 
+/**
+ * The file that is open: the one the person picked, else the one being written. Once the screens are
+ * written it is the code of the screen on the phone, so that both sides show the same thing.
+ */
+export function useOpenFile(): string | null {
+  const stage = useStage();
+  const picked = useBench((s) => s.file);
+  const active = useStudio((s) => s.build?.activePath ?? null);
+  const { id } = useScreenNow();
+  const taskId = useBuiltScreens().find((s) => s.id === id)?.taskId;
+  const own = useStudio((s) => s.build?.files.find((f) => f.taskId === taskId)?.path);
+  const resting = stage === "look" || stage === "done";
+  return picked ?? (resting && own ? own : active);
+}
+
 /** A finished screen stays a moment before the next sketch takes its place. */
 const REST = 1700;
 

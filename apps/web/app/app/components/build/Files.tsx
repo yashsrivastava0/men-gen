@@ -39,17 +39,17 @@ export const Files = memo(function Files({
   const writing = lines.find((l) => l.startsWith("writing "));
   // where the list is going: while it still moves, its place now says nothing about where it will stop
   const going = useRef<number | null>(null);
-  // biome-ignore lint/correctness/useExhaustiveDependencies: follows the file being written
+  // biome-ignore lint/correctness/useExhaustiveDependencies: follows the file being written, else the open one
   useEffect(() => {
     const list = box.current;
-    const row = list?.querySelector<HTMLElement>("[data-writing]");
+    const row = list?.querySelector<HTMLElement>(writing ? "[data-writing]" : "[aria-current]");
     if (!list || !row) return;
     const from = going.current ?? list.scrollTop;
     if (row.offsetTop >= from + 40 && row.offsetTop <= from + list.clientHeight - 70) return;
     const most = list.scrollHeight - list.clientHeight;
     going.current = Math.max(0, Math.min(most, row.offsetTop - list.clientHeight / 2));
     list.scrollTo({ top: going.current, behavior: "smooth" });
-  }, [writing]);
+  }, [writing, writing ? null : open]);
 
   return (
     <nav

@@ -121,7 +121,11 @@ test("a finished example can be looked through without signing in, and has nothi
   await page.goto(`/examples/table-ordering/build?${DAY}`);
   await expect(phone(page)).toHaveAccessibleName("Garden Kitchen: Menu");
   await expect(button(page, /^Approve/)).toHaveCount(0);
+  // the code that opens is the code of the screen on the phone, and follows it
   await openCode(page);
+  await expect(code(page).locator(".cm-content")).toContainText("Tonight's menu");
+  await conversation(page).getByRole("button", { name: "Bill", exact: true }).click();
+  await expect(code(page).locator(".cm-content")).toContainText("TableBill");
   await files(page).getByRole("button", { name: "tables.sql" }).click();
   await expect(code(page).locator(".cm-content")).toContainText("create table");
 });
@@ -159,6 +163,32 @@ test.describe("on a phone", () => {
     await expect(code(page).locator(".cm-content")).toContainText("TableBill");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
     await expect(button(page, /^Approve how it looks/)).toBeInViewport({ ratio: 1 });
+  });
+});
+
+test.describe("on a tablet", () => {
+  test.use({ viewport: { width: 820, height: 1180 } });
+
+  test("one bar on top that stays, and the phone fills the stage", async ({ page }) => {
+    await openAt(page, "table-ordering", "build");
+    const what = page.getByRole("group", { name: "What to look at" });
+    await expect(phone(page)).toHaveAccessibleName("Garden Kitchen: Menu");
+    await expect(page.getByRole("complementary", { name: "The plan for Menu" })).toBeInViewport({ ratio: 1 });
+    expect((await phone(page).boundingBox())?.height).toBeGreaterThan(780);
+    const before = await what.boundingBox();
+    await openCode(page);
+    await expect(code(page).locator(".cm-content")).toContainText("Tonight's menu");
+    expect(await what.boundingBox()).toEqual(before);
+    // the same bar goes through the screens, and the code goes along
+    await button(page, "The next screen").click();
+    await expect(code(page).getByText("Dish", { exact: true })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(820);
+  });
+
+  test("without a builder both the phone and the words are on the stage", async ({ page }) => {
+    await openAt(page, "yoga-studio", "build");
+    await expect(page.getByRole("region", { name: "What happens now" })).toBeInViewport({ ratio: 1 });
+    await expect(phone(page)).toBeInViewport({ ratio: 1 });
   });
 });
 

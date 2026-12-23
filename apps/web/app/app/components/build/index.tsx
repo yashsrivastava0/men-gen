@@ -9,8 +9,7 @@ import { Segmented } from "~/components/ui/bits";
 import { useTight } from "~/lib/media";
 import { EASE, TIME } from "~/lib/motion";
 import { useStudio } from "~/session/session";
-import { count } from "~/session/wording";
-import { AboutScreen } from "./AboutScreen";
+import { AboutScreen, AboutScreenShort } from "./AboutScreen";
 import { BesideBar, TryBar } from "./Bars";
 import { BuildPhone } from "./BuildPhone";
 import { useBench } from "./bench";
@@ -40,6 +39,11 @@ const size = (height: string) =>
   ({ "--h": height, height: "var(--h)", width: "calc(var(--h) * 0.4639)" }) as CSSProperties;
 const BESIDE = `min(640px, ${STAGE} - 52px)`;
 const CENTRE = `min(720px, ${STAGE} - 56px)`;
+/**
+ * On a tablet there is a bar on top (64 px with its gap), under the phone a card with a few words where
+ * there is room for one, and the conversation takes 360 px of the width.
+ */
+const TABLET = `min(852px, ${STAGE} - 64px - var(--under, 0px), (100vw - 400px) * 2.1556)`;
 
 /** Step 5 on the stage: the code and the phone side by side, or the app alone to try it. */
 export function Main() {
@@ -113,30 +117,61 @@ function Beside() {
 
 /** On a phone and a tablet the app comes first, and the code is one tap away. */
 function OneAtATime() {
+  const { narrow, readOnly } = usePage();
   const stage = useStage();
   const view = useBench((s) => s.view) ?? "app";
   const pick = useBench((s) => s.pick);
+  const now = useScreenNow();
+  const screen = useBuiltScreens().find((s) => s.id === now.id);
   const turned = stage === "server";
+  // on its back the phone shows the data, and what a screen is for says nothing about that
+  const front = useBench((s) => s.front) || !turned;
+  const what = (
+    <Segmented
+      label="What to look at"
+      value={view}
+      onChange={(next) => pick({ view: next })}
+      items={[
+        { id: "app", label: turned ? "App and data" : "App" },
+        { id: "code", label: "Code" },
+      ]}
+    />
+  );
+  if (narrow)
+    return (
+      <div className="flex h-full flex-col items-center justify-center gap-2.5 p-3">
+        <div className="paper rounded-full shadow-[var(--paper-lift)]">{what}</div>
+        {view === "app" ? (
+          <BuildPhone className="max-h-[760px] min-h-0 flex-1" />
+        ) : (
+          <CodePanel className="w-full flex-1" />
+        )}
+        {!turned ? <TryBar tight /> : view === "app" && <BesideBar alone />}
+      </div>
+    );
+  // a tablet: one bar on top that never moves, and under it the phone as large as it is in the hand
   return (
-    <div className="flex h-full flex-col items-center justify-center gap-2.5 p-3">
-      <div className="paper rounded-full shadow-[var(--paper-lift)]">
-        <Segmented
-          label="What to look at"
-          value={view}
-          onChange={(next) => pick({ view: next })}
-          items={[
-            { id: "app", label: turned ? "App and data" : "App" },
-            { id: "code", label: "Code" },
-          ]}
-        />
+    <div className="absolute inset-4 flex flex-col gap-4">
+      <div className="paper flex h-12 shrink-0 items-center justify-between gap-2 rounded-full px-1 shadow-[var(--paper-lift)]">
+        {what}
+        {!turned ? <TryBar tight bare /> : view === "app" && <BesideBar alone bare />}
       </div>
       {view === "app" ? (
-        <>
-          <BuildPhone className="max-h-[760px] min-h-0 flex-1" />
-          {turned ? <BesideBar /> : <TryBar tight />}
-        </>
+        <div className="flex min-h-0 flex-1 items-start justify-center gap-8 max-[999px]:flex-col max-[999px]:items-center max-[999px]:justify-start max-[999px]:gap-4 max-[999px]:[@media(min-height:960px)]:[--under:150px]">
+          <BuildPhone className="shrink-0" style={size(TABLET)} />
+          {screen && front && (
+            <>
+              <div className="hidden w-full max-w-[420px] max-[999px]:[@media(min-height:960px)]:block">
+                <AboutScreenShort screen={screen} readOnly={readOnly} />
+              </div>
+              <div className="h-full w-[300px] py-2 max-[999px]:hidden">
+                <AboutScreen screen={screen} readOnly={readOnly} className="h-full" />
+              </div>
+            </>
+          )}
+        </div>
       ) : (
-        <CodePanel className="w-full flex-1" />
+        <CodePanel className="min-h-0 w-full flex-1" />
       )}
     </div>
   );
@@ -148,11 +183,12 @@ function NoBuilder() {
   const screens = useStudio((s) => s.plan?.doc?.screens.filter((x) => x.release === "first").length ?? 0);
   const words = (
     <section aria-label="What happens now" className="paper sheet w-full max-w-[340px] px-6 py-6">
-      <h2 className="t-head">Your plan is approved and saved</h2>
+      <h2 className="t-head">Here your app gets built</h2>
       <p className="t-body mt-2 text-ink-soft">
-        {screens > 0 && `${count(screens, "screen")} are ready to be built. `}
-        The builder is not connected yet. When it is, you will see every screen being written here, file by
-        file.
+        {/* wider windows say this in the conversation, next to it */}
+        {narrow && "Your plan is approved and saved. "}
+        The builder is not connected yet. Once it is, {screens > 1 ? `the ${screens} screens` : "the screens"}{" "}
+        of your plan are written here, file by file, and come to life on the phone.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Link to="/examples/table-ordering/build" className={buttonClass("tone", "sm")}>
@@ -172,8 +208,8 @@ function NoBuilder() {
       </div>
     );
   return (
-    <div className="absolute inset-4 flex items-center justify-center gap-10">
-      <PhoneSlot className="shrink-0" style={size(`min(620px, ${STAGE} * 0.92)`)} />
+    <div className="absolute inset-4 flex items-center justify-center gap-10 max-[999px]:flex-col max-[999px]:gap-6 max-[999px]:[--under:280px]">
+      <PhoneSlot className="shrink-0" style={size(`min(620px, ${STAGE} * 0.92 - var(--under, 0px))`)} />
       {words}
     </div>
   );

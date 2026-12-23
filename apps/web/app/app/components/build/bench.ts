@@ -29,6 +29,7 @@ const NOTHING = {
 
 export const useBench = create<Bench>()((set) => ({
   ...NOTHING,
-  pick: (patch) => set(patch),
+  // another screen comes with its own code
+  pick: (patch) => set("screen" in patch ? { file: null, ...patch } : patch),
   clear: () => set(NOTHING),
 }));

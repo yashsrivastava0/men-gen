@@ -64,3 +64,27 @@ export function AboutScreen({
     </aside>
   );
 }
+
+/** The same in a few words, for a stage that is as wide as the phone. */
+export function AboutScreenShort({ screen, readOnly }: { screen: BuiltScreen; readOnly: boolean }) {
+  const ask = useDesk((s) => s.ask);
+  const { plan } = screen;
+  const parts = plan?.parts?.map((p) => p.name).join(", ");
+  if (!plan?.purpose && !parts) return null;
+  return (
+    <aside aria-label={`The plan for ${screen.name}`} className="paper sheet w-full px-5 pt-4 pb-3">
+      {plan?.purpose && <p className="t-label text-pretty">{plan.purpose}</p>}
+      {parts && <p className="t-small mt-1 text-pretty text-ink-soft">From your plan: {parts}</p>}
+      {!readOnly && (
+        <Button
+          look="quiet"
+          size="sm"
+          className="mt-1 -ml-3"
+          onClick={() => ask(`The screen "${screen.name}"`)}
+        >
+          <MessageCircle className="h-4 w-4" /> Change something here
+        </Button>
+      )}
+    </aside>
+  );
+}
