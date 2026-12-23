@@ -88,7 +88,9 @@ function rowOf(row: Json, raw: Json): BriefRow {
       ...(tag ? { tag } : {}),
     };
   }
-  const value = oneOrMany(id === topicPath("locales") ? lines.map(languages) : lines);
+  // what the person wrote stays as they wrote it; Compass's own lists are in small letters
+  const said = id === topicPath("locales") ? lines.map(languages) : lines;
+  const value = oneOrMany(source === "you" ? said : said.map(capitalized));
   return { ...same, id, label, value, ...(quote ? { quote } : {}) };
 }
 
@@ -171,8 +173,23 @@ const waiting = (topic: string): BriefRow => ({
 /** Sentences Compass writes under every assumption; they say nothing about this one. */
 const FILLER = /^(Changing this updates what|What we build for this part)/;
 
-function assumptionOf(a: Json): Assumption {
+/** "How people sign in: phone otp", and for the features only their names: what each one does is in the Brief. */
+function claimOf(a: Json, raw: Json): string {
   const claim = languages(plain(a.claim));
+  if (a.slot_id === "scope.features") {
+    const names = rows(raw.scope)
+      .map((f) => plain(f.name))
+      .filter((name) => name && claim.includes(name));
+    if (names.length > 0) return `${topicLabel("scope.features")}: ${names.join(", ")}`;
+  }
+  return claim.replace(
+    /^([^:?]+: )(\p{Ll}.*)$/su,
+    (_, label: string, value: string) => label + capitalized(value),
+  );
+}
+
+function assumptionOf(a: Json, raw: Json): Assumption {
+  const claim = claimOf(a, raw);
   // "Decided for you: Who will use it? Members and teachers"
   const [, question, answer] = claim.match(/^Decided for you: (.+?\?)\s+(.+)$/s) ?? [];
   const effect = plain(a.what_changes);
@@ -255,7 +272,7 @@ export function briefDoc(brief: unknown, page: unknown, title: string): BriefDoc
 
   const missing = missingIn(view);
   const fillable = missing.topics.filter((t) => !LISTS.has(topicPath(t)));
-  const assumptions = rows(raw.assumptions).map(assumptionOf);
+  const assumptions = rows(raw.assumptions).map((a) => assumptionOf(a, raw));
   const claims = new Map(rows(raw.assumptions).map((a) => [text(a.id), plain(a.claim).toLowerCase()]));
   const about = (label: string) =>
     [...claims].find(([, claim]) => claim.startsWith(`${label.toLowerCase()}: `))?.[0];

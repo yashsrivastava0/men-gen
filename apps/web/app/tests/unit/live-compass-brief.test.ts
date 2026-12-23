@@ -129,6 +129,20 @@ describe("Compass's Brief as our document", () => {
     expect(approved().assumptions.every((a) => a.decision === "keep")).toBe(true);
   });
 
+  it("says the features by their names, and nothing in small letters", () => {
+    const assumption = (slot_id: string, claim: string) => ({ id: slot_id, slot_id, claim, reason: "x" });
+    const claims = [
+      assumption("scope.features", "Features: Browse, Look at all there is, in one place., Pay online"),
+      assumption("idea.business_model", "How it earns money: per_transaction_fee"),
+    ];
+    const scope = [{ name: "Browse" }, { name: "Pay online" }, { name: "Not in it" }];
+    const raw = { ...saved("small-bakery/06-brief"), scope, assumptions: claims };
+    expect(of(raw, saved("small-bakery/07-view")).assumptions.map((a) => a.text)).toEqual([
+      "Features: Browse, Pay online",
+      "How it earns money: Per transaction fee",
+    ]);
+  });
+
   it("turns a question left to us into our answer to it", () => {
     const raw = saved("small-bakery/06-brief");
     const claim = "Decided for you: Who should use the app? Patients, doctors";

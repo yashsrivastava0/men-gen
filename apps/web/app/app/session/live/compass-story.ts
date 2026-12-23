@@ -22,7 +22,7 @@ import {
   topicPath,
   valueWords,
 } from "./compass-words";
-import { type Json, number, object, rows, text, texts, time } from "./json";
+import { capital, type Json, number, object, rows, text, texts, time } from "./json";
 
 /*
  * What happens in a conversation with Compass, told as the events of the project. Compass keeps a log of both
@@ -723,7 +723,7 @@ export class CompassStory {
   private playback(at: number, payload: Json): LiveEvent[] {
     this.understood = rows(payload.items).flatMap((i): UnderstoodItem[] => {
       const id = text(i.key);
-      const value = id === "locales" ? languages(plain(i.value)) : plain(i.value);
+      const value = capital(id === "locales" ? languages(plain(i.value)) : plain(i.value));
       return id && value ? [{ id, label: topicLabel(id), value, source: sourceFrom(i.basis) }] : [];
     });
     this.unclear = texts(payload.unclear);

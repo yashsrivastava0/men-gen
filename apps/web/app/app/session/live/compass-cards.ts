@@ -85,7 +85,8 @@ export function askedGroups(batch: Json): { groups: CardGroup[]; asked: Asked[] 
     if (asked.length === 0) return [];
     all.push(...asked);
     const title = plain(g.title) || topicLabel(asked[0]?.topic ?? "");
-    return [{ id: text(g.id) || `g${i + 1}`, title, cards: asked.map((a) => a.card) }];
+    // Compass's own numbers come again in every batch, and even inside one
+    return [{ id: `${text(batch.batch_id)}.${i + 1}`, title, cards: asked.map((a) => a.card) }];
   });
   return { groups, asked: all };
 }

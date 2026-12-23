@@ -51,6 +51,15 @@ describe("Compass's questions", () => {
     expect([must.allowDecide, must.allowSkip]).toEqual([false, false]);
   });
 
+  it("have groups with names of their own, though Compass uses its numbers again", () => {
+    const card = (id: string) => ({ id, type: "open_prompt", question: "Q?", slots: ["locales"] });
+    const group = (id: string) => ({ id: "G1", title: id, cards: [card(id)] });
+    const ids = (batch_id: string) =>
+      askedGroups({ batch_id, groups: [group("Q-1"), group("Q-2")] }).groups.map((g) => g.id);
+    expect(new Set([...ids("BAT-001"), ...ids("BAT-002")]).size).toBe(4);
+    expect(ids("BAT-001")).toEqual(ids("BAT-001"));
+  });
+
   it("are asked in the way the page has for them", () => {
     const type = (more: Json) => ask(more).card.type;
     expect(type({ type: "pick_many", options: OPTIONS })).toBe("pick_many");
