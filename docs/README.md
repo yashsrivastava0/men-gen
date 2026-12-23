@@ -42,6 +42,15 @@ The design opportunity is to keep the first action as easy to find as in A while
 
 **Version 4 is being built in `apps/web/app/`** (branch `feat/web-app`, D-235): [frontend/WEBSITE-V4.md](frontend/WEBSITE-V4.md) is the design and build brief (ten screens, layout rules, design system, ownership, how to check).
 
+## Front-end engine: the input of agent 5 (2026-12-23)
+
+What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is designed or built here.
+
+- [frontend-engine/README.md](frontend-engine/README.md): start here: the three examples, how they were made and what is not real about them
+- [frontend-engine/AGENT-HANDOFFS.md](frontend-engine/AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 gets; gaps; open decisions
+- [frontend-engine/PROJECT-STRUCTURE.md](frontend-engine/PROJECT-STRUCTURE.md): the whole project: folders, agents, data, model gateway, web pages, components, rules, known gaps
+- Examples: [small-yoga](frontend-engine/examples/small-yoga.md), [medium-home-services](frontend-engine/examples/medium-home-services.md), [enterprise-freight](frontend-engine/examples/enterprise-freight.md); reading tests by a stand-in developer: [small](frontend-engine/examples/reading-tests/small-yoga.md), [medium](frontend-engine/examples/reading-tests/medium-home-services.md), [enterprise](frontend-engine/examples/reading-tests/enterprise-freight.md)
+
 ## Architecture
 
 - [architecture/overview.md](architecture/overview.md): the one-page picture: six steps, two gates, the engines, the gateway, the data flow
