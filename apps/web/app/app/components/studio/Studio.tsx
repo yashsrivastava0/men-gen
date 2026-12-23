@@ -1,5 +1,5 @@
 import { ArrowRight, MessageCircle } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import {
   type CSSProperties,
   type ReactNode,
@@ -13,6 +13,7 @@ import {
 } from "react";
 import { Link, useNavigate } from "react-router";
 import { Sheet } from "~/components/ui/Modal";
+import { Scroll } from "~/components/ui/Scroll";
 import { TipProvider } from "~/components/ui/Tip";
 import { useNarrow } from "~/lib/media";
 import { EASE, TIME } from "~/lib/motion";
@@ -87,7 +88,7 @@ export function Studio({ step, base }: { step: Step; base: string }) {
 
 function WideFrame({ step }: { step: Step }) {
   const { readOnly } = usePage();
-  const scroller = useRef<HTMLDivElement>(null);
+  const scroller = useRef<HTMLElement>(null);
   useFollowEnd(scroller, step);
   const { Side, Dock } = PARTS[step];
   return (
@@ -96,13 +97,13 @@ function WideFrame({ step }: { step: Step }) {
         aria-label="Conversation"
         className="paper relative z-10 flex min-h-0 flex-col shadow-[1px_0_0_var(--paper-line)]"
       >
-        <div ref={scroller} className="scrollbar-soft min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <Scroll ref={scroller} label="What was said" className="min-h-0 flex-1">
           <Conversation step={step}>
             <Suspense fallback={null}>
               <Side />
             </Suspense>
           </Conversation>
-        </div>
+        </Scroll>
         <WorkLine />
         <Suspense fallback={null}>
           <Dock />
@@ -171,27 +172,36 @@ function NarrowFrame({ step }: { step: Step }) {
 
 /** The right side: the step's own things, and the phone above them. */
 function Stage({ step, className }: { step: Step; className?: string }) {
-  const { Main } = PARTS[step];
   const view = useSketchView(step);
   return (
     <PhoneStage view={view} className={`min-h-0 min-w-0 overflow-clip ${className ?? ""}`}>
       <main id="stage" aria-label={STEP_LABEL[step]} className="absolute inset-0">
         <AnimatePresence initial={false}>
-          <motion.div
-            key={step}
-            className="absolute inset-0"
-            initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0, transition: { duration: TIME.move, ease: EASE.glide, delay: 0.08 } }}
-            exit={{ opacity: 0, scale: 0.985, transition: { duration: TIME.base, ease: EASE.soft } }}
-          >
-            <Suspense fallback={<StageWait />}>
-              <Main />
-            </Suspense>
-          </motion.div>
+          <StepPane key={step} step={step} />
         </AnimatePresence>
         <Ahead step={step} />
       </main>
     </PhoneStage>
+  );
+}
+
+/** One step on the stage. While it leaves it can no longer be used, or read by a screen reader. */
+function StepPane({ step }: { step: Step }) {
+  const { Main } = PARTS[step];
+  const here = useIsPresent();
+  return (
+    <motion.div
+      className="absolute inset-0"
+      inert={!here}
+      aria-hidden={!here || undefined}
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0, transition: { duration: TIME.move, ease: EASE.glide, delay: 0.08 } }}
+      exit={{ opacity: 0, scale: 0.985, transition: { duration: TIME.base, ease: EASE.soft } }}
+    >
+      <Suspense fallback={<StageWait />}>
+        <Main />
+      </Suspense>
+    </motion.div>
   );
 }
 
@@ -332,13 +342,15 @@ function TabTitle({ step }: { step: Step }) {
   return <title>{`${yours ? "● " : ""}${title || "New app"} · ${STEP_LABEL[step]} · Mobigen`}</title>;
 }
 
-/** Says the few big moments aloud for screen readers. Small progress stays quiet. */
+/** Says our words and the few big moments aloud for screen readers. Small progress stays quiet. */
 function Announcer(): ReactNode {
   const [text, setText] = useState("");
   useStudioEvents(
     useCallback((events: StudioEvent[]) => {
       for (const e of events) {
         if (e.type === "handover") setText(`${e.handover.done} ${e.handover.next}`);
+        else if (e.type === "said" && e.from === "mobigen") setText(e.text);
+        else if (e.type === "notice" || e.type === "work.failed") setText(e.text);
         else if (e.type === "questions.asked") setText("New questions are ready.");
         else if (e.type === "brief.ready") setText("Your Brief is ready to read.");
         else if (e.type === "research.finished") setText("Research is finished.");

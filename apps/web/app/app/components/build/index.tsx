@@ -4,6 +4,7 @@ import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { PhoneSlot } from "~/components/studio/phone";
 import { Segmented } from "~/components/ui/bits";
+import { Scroll } from "~/components/ui/Scroll";
 import { cn } from "~/lib/cn";
 import { useStudio } from "~/session/session";
 import { ENGINE_LABEL } from "~/session/wording";
@@ -51,9 +52,9 @@ export function Main() {
       <p className="t-small border-b border-code-line px-5 py-3 text-code-soft">
         {file ? `${file.path} · ${ENGINE_LABEL[file.engine]}` : "The first file opens in a moment"}
       </p>
-      <pre className="scrollbar-soft min-h-0 flex-1 overflow-auto px-5 py-4 text-[13px] leading-[1.55]">
-        {file?.text}
-      </pre>
+      <Scroll label="The file being written" className="min-h-0 flex-1 overflow-x-auto px-5 py-4">
+        <pre className="text-[13px] leading-[1.55]">{file?.text}</pre>
+      </Scroll>
     </section>
   );
   if (!build)

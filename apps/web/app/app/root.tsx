@@ -78,8 +78,9 @@ export default function App() {
   );
 }
 
+/** While the first page's code loads: the tab has a name already. */
 export function HydrateFallback() {
-  return null;
+  return <title>Mobigen</title>;
 }
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {

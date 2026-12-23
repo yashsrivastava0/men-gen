@@ -3,6 +3,7 @@ import { ScreenTile } from "~/components/phone/ScreenTile";
 import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { Button } from "~/components/ui/Button";
+import { Scroll } from "~/components/ui/Scroll";
 import { drawScreen } from "~/session/model";
 import { useSend, useStudio } from "~/session/session";
 import { count } from "~/session/wording";
@@ -80,7 +81,7 @@ export function Main() {
   const written = useStudio((s) => s.plan?.written ?? []);
   return (
     <div className="h-full p-3 md:p-4">
-      <div className="paper sheet scrollbar-soft h-full overflow-y-auto px-6 py-7 md:px-8">
+      <Scroll label="Your plan" className="paper sheet h-full px-6 py-7 md:px-8">
         <h1 className="t-page">Every screen of your app</h1>
         {!outline && <p className="t-lead mt-2 text-ink-soft">The areas appear first, then their screens.</p>}
         {outline?.areas.map((area) => {
@@ -110,7 +111,7 @@ export function Main() {
             </section>
           );
         })}
-      </div>
+      </Scroll>
     </div>
   );
 }

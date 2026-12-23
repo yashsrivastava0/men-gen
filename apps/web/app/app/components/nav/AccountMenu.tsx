@@ -20,13 +20,15 @@ export function AccountMenu({ className }: { className?: string }) {
   return (
     <Menu.Root>
       <Menu.Trigger
-        aria-label="Account"
         className={cn(
           "grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--color-navy)] text-[12px] font-[700] text-white ring-2 ring-white/60 transition-[box-shadow,transform] duration-200 hover:ring-white/90 focus-visible:rounded-full active:scale-95 data-[popup-open]:ring-white/90",
           className,
         )}
       >
-        {initials}
+        <span>
+          {initials}
+          <span className="sr-only">, your account</span>
+        </span>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Positioner sideOffset={10} align="end" className="z-[70]">

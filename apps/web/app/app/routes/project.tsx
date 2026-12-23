@@ -12,7 +12,8 @@ export async function clientLoader({ params, request }: Route.ClientLoaderArgs) 
   if (!session) return { session: null, step: null };
   const url = new URL(request.url);
   const step = stepFor(session.state, params.step ?? url.searchParams.get("stage"));
-  if (step !== params.step) throw replace(`/app/p/${params.projectId}/${step}`);
+  url.searchParams.delete("stage");
+  if (step !== params.step) throw replace(`/app/p/${params.projectId}/${step}${url.search}`);
   return { session, step };
 }
 

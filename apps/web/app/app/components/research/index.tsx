@@ -1,6 +1,7 @@
 import { usePage } from "~/components/studio/desk";
 import { Button } from "~/components/ui/Button";
 import { Tag } from "~/components/ui/bits";
+import { Scroll } from "~/components/ui/Scroll";
 import { useSend, useStudio } from "~/session/session";
 import { count, EVIDENCE_LABEL, TOPIC_LABEL } from "~/session/wording";
 
@@ -76,7 +77,7 @@ export function Main() {
   const { counts } = research;
   return (
     <div className="h-full p-3 md:p-4">
-      <div className="paper sheet scrollbar-soft h-full overflow-y-auto px-6 py-7 md:px-8">
+      <Scroll label="What we found" className="paper sheet h-full px-6 py-7 md:px-8">
         <h1 className="t-page">Research</h1>
         <p className="t-small mt-2 text-ink-faint">
           {count(counts.pages, "page")} read, {count(counts.facts, "fact")} found
@@ -103,7 +104,7 @@ export function Main() {
             </li>
           ))}
         </ul>
-      </div>
+      </Scroll>
     </div>
   );
 }
