@@ -1,0 +1,381 @@
+{
+  "slug": "freight-fleet",
+  "title": "TruckSetu",
+  "about": "Booking, dispatch and delivery for 400 trucks",
+  "idea": "We are TruckSetu, a freight and fleet company in Pune with 400 trucks and 600 drivers and branches in Mumbai, Delhi, Chennai, Kolkata and Ahmedabad. We want one app and portal where customers book loads and track them, dispatchers assign trucks and drivers, drivers update trips and upload delivery proof, and our fleet, finance and compliance teams manage maintenance, fuel, permits, invoices and payments. We handle sensitive customer and driver data and must follow Indian transport and GST rules.",
+  "size": "large",
+  "counts": {
+    "screens": 107,
+    "areas": 14,
+    "roles": 11
+  },
+  "keywords": [
+    "freight",
+    "fleet",
+    "truck",
+    "trucking",
+    "lorry",
+    "vehicle",
+    "load",
+    "cargo",
+    "dispatch",
+    "dispatcher",
+    "driver",
+    "delivery driver",
+    "logistics",
+    "transport",
+    "transporter",
+    "haulage",
+    "shipment",
+    "shipping",
+    "courier",
+    "container",
+    "proof of delivery",
+    "gps"
+  ],
+  "origin": {
+    "by": "agents",
+    "on": "2026-11-10",
+    "note": "A saved run of our agents, shortened and tidied: repeated questions are left out, one question is translated, and the plan is shortened and put in plainer words."
+  },
+  "drawing": {
+    "preview": {
+      "appName": "TruckSetu",
+      "accent": "#1e3a8a",
+      "onAccent": "#ffffff",
+      "look": {
+        "round": 0
+      },
+      "screens": [
+        {
+          "id": "status",
+          "name": "Trip status",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "On the road",
+              "subtitle": "Trip 4127 · to Chennai",
+              "trailing": "bell"
+            },
+            {
+              "kind": "chips",
+              "items": ["Loaded", "On the way", "Delivered"],
+              "active": 1
+            },
+            {
+              "kind": "map",
+              "pins": 3,
+              "route": true
+            },
+            {
+              "kind": "progress",
+              "label": "640 of 1,170 km",
+              "value": 0.55
+            },
+            {
+              "kind": "row",
+              "label": "Now",
+              "value": "Near Chitradurga"
+            },
+            {
+              "kind": "row",
+              "label": "Arrives",
+              "value": "Sat 14 Nov, about 8:00 am",
+              "strong": true
+            },
+            {
+              "kind": "notice",
+              "text": "On time. Deliver by 10:00 am.",
+              "tone": "ok"
+            },
+            {
+              "kind": "button",
+              "label": "Add an update"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Trips",
+                  "icon": "map"
+                },
+                {
+                  "label": "Costs",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Notices",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "trips",
+          "name": "My trips",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "My trips",
+              "subtitle": "Tuesday, 10 Nov",
+              "trailing": "avatar",
+              "initials": "S"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Next trip",
+              "title": "Pune to Chennai",
+              "body": "Loading at Chakan, 2:00 pm",
+              "art": "map"
+            },
+            {
+              "kind": "button",
+              "label": "Accept trip"
+            },
+            {
+              "kind": "section",
+              "title": "Later"
+            },
+            {
+              "kind": "item",
+              "title": "Chennai to Bengaluru",
+              "meta": "Mon 16 Nov · trip 4133",
+              "badge": "Planned"
+            },
+            {
+              "kind": "item",
+              "title": "Bengaluru to Pune",
+              "meta": "Wed 18 Nov · trip 4140",
+              "badge": "Planned"
+            },
+            {
+              "kind": "section",
+              "title": "Done"
+            },
+            {
+              "kind": "item",
+              "title": "Mumbai to Pune",
+              "meta": "Sun 8 Nov · trip 4098",
+              "badge": "POD checked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Ahmedabad to Mumbai",
+              "meta": "Fri 6 Nov · trip 4071",
+              "badge": "POD missing",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "This month",
+                  "value": "5 trips"
+                },
+                {
+                  "label": "On time",
+                  "value": "4 of 5"
+                }
+              ]
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Trips",
+                  "icon": "map"
+                },
+                {
+                  "label": "Costs",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Notices",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "proof",
+          "name": "Proof of delivery",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Proof of delivery",
+              "subtitle": "Trip 4127 · Sriperumbudur"
+            },
+            {
+              "kind": "row",
+              "label": "Arrived",
+              "value": "Sat 14 Nov, 7:50 am"
+            },
+            {
+              "kind": "section",
+              "title": "Photos of the signed POD"
+            },
+            {
+              "kind": "item",
+              "title": "Page 1",
+              "meta": "Stamp and signature",
+              "art": "receipt",
+              "badge": "Clear",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Page 2",
+              "meta": "List of goods",
+              "art": "checklist",
+              "badge": "Clear",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "field",
+              "label": "Received by",
+              "value": "Stores, gate 2"
+            },
+            {
+              "kind": "field",
+              "label": "Pallets delivered",
+              "value": "14 of 14"
+            },
+            {
+              "kind": "toggle",
+              "label": "Something is damaged or missing",
+              "on": false
+            },
+            {
+              "kind": "notice",
+              "text": "The office checks the photos, then the trip is closed."
+            },
+            {
+              "kind": "button",
+              "label": "Send proof"
+            },
+            {
+              "kind": "button",
+              "label": "Add another photo",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "costs",
+          "name": "Trip costs",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Trip costs",
+              "subtitle": "Trip 4127 · to Chennai",
+              "trailing": "avatar",
+              "initials": "S"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Advance",
+                  "value": "₹20,000"
+                },
+                {
+                  "label": "Spent",
+                  "value": "₹18,188"
+                }
+              ]
+            },
+            {
+              "kind": "progress",
+              "label": "₹1,812 left",
+              "value": 0.91
+            },
+            {
+              "kind": "section",
+              "title": "Added by you"
+            },
+            {
+              "kind": "item",
+              "title": "Diesel, Hubballi",
+              "meta": "180 litres · 11 Nov",
+              "price": "₹16,488",
+              "badge": "Checked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Loading help, Chakan",
+              "meta": "10 Nov",
+              "price": "₹800",
+              "badge": "Checked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Tyre repair, Satara",
+              "meta": "10 Nov",
+              "price": "₹650",
+              "badge": "Sent"
+            },
+            {
+              "kind": "item",
+              "title": "Parking, Tumakuru",
+              "meta": "No receipt",
+              "price": "₹250",
+              "badge": "Sent"
+            },
+            {
+              "kind": "row",
+              "label": "Tolls",
+              "value": "Paid by the truck's FASTag"
+            },
+            {
+              "kind": "button",
+              "label": "Add a cost"
+            },
+            {
+              "kind": "button",
+              "label": "Ask for an advance",
+              "tone": "secondary"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Trips",
+                  "icon": "map"
+                },
+                {
+                  "label": "Costs",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Notices",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "status"
+  }
+}

@@ -10,7 +10,8 @@ app/demo/recordings/<slug>/card.json and recording.json. With --show it prints w
 
 What a run measured or decided comes from the run and is never typed by hand: the kind of a question and
 its answer, where a fact was read, how well it is supported, how a topic ended, the numbers and times,
-which screens there are, their pattern, who may open them, and the files of the plan.
+which screens there are, their pattern, who may open them, which features they serve, and the files of the
+plan.
 
 It writes nothing and says why when the two do not fit: an id the run does not have, a question that is
 neither used nor explained, a quote nobody said, a text that is too long for the page, a code or an agent's
@@ -150,12 +151,16 @@ class Run:
         self.asked: dict[str, Data] = {q["card_id"]: q for q in self.interview["interview"]["qa"]}
         self.items: dict[str, Data] = {i["id"]: i for i in self.research["items"]}
         self.screens: dict[str, Data] = self.graph["screens"]
-        self.first_screens: dict[str, Data] = {
-            s["id"]: s for s in self.interview["brief"]["screens"]
-        }
+        self.serves: dict[str, list[str]] = {}  # the features a screen is needed for
+        for story in self.graph["stories"].values():
+            for screen in story["screen_ids"]:
+                self.serves.setdefault(screen, []).extend(story["feature_ids"])
+        # a live interview can leave screens as templates; a copy with all of them written out is then named
+        written = load(root / sources["screens"]) if "screens" in sources else self.interview
+        self.first_screens: dict[str, Data] = {s["id"]: s for s in written["brief"]["screens"]}
 
     def said(self) -> list[str]:
-        """Everything the person typed: the answers, and the parts of the idea the run quoted."""
+        """Everything the person typed: the answers, and the parts of the message the run quoted."""
         texts: list[str] = []
         for q in self.asked.values():
             if isinstance(q["answer"], str):
@@ -163,6 +168,8 @@ class Run:
             if q["custom_text"]:
                 texts.append(q["custom_text"])
         texts += [f["quote"] for f in self.interview["interview"]["facts"] if f.get("quote")]
+        for reference in self.interview["brief"].get("references", []):
+            texts += [p["quote"] for p in reference.get("provenance", []) if p.get("quote")]
         return [plain(t) for t in texts]
 
     def took(self) -> Data:
@@ -545,8 +552,36 @@ def site(page: Data) -> str:
 # ---- the plan -------------------------------------------------------------------------------------
 
 
+def features(c: ModuleType, run: Run, check: Check) -> dict[str, Data]:
+    """What the visitor can put off, by the run's feature numbers."""
+    chosen: dict[str, Data] = {}
+    for feature in getattr(c, "FEATURES", []):
+        check.text(f"feature {feature['id']}", feature["name"], letters=44)
+        for source in feature["sources"]:
+            if source not in run.graph["features"] or source in chosen:
+                check.fail("features", f"{source} is not in the run, or used twice")
+            chosen[source] = feature
+    if chosen:
+        for source in sorted(run.graph["features"].keys() - chosen.keys()):
+            check.fail("features", f"{source} {run.graph['features'][source]['name']} is missing")
+    return chosen
+
+
+def releases(c: ModuleType) -> Data:
+    """The question before the plan: what belongs in the first version, and what can wait."""
+    made: Data = {"first": [], "later": []}
+    for feature in c.FEATURES:
+        named = {"id": feature["id"], "name": feature["name"]}
+        if feature["later"]:
+            made["later"].append({**named, "why": feature["later"]})
+        else:
+            made["first"].append(named)
+    return made
+
+
 def plan(c: ModuleType, run: Run, check: Check) -> Data:
     p = c.PLAN
+    serves = features(c, run, check)
     roles = [{"id": r["id"], "name": r["name"], "goal": r["goal"]} for r in p["roles"]]
     role_of = {source: r["id"] for r in p["roles"] for source in r["sources"]}
     for r in p["roles"]:
@@ -562,7 +597,9 @@ def plan(c: ModuleType, run: Run, check: Check) -> Data:
     for area in p["areas"]:
         if area["source"] not in run.graph["modules"]:
             check.fail(f"area {area['id']}", f"the run has no part {area['source']}")
-        made = [plan_screen(page, area, run, role_of, order, check) for page in area["screens"]]
+        made = [
+            plan_screen(page, area, run, role_of, order, serves, check) for page in area["screens"]
+        ]
         used |= {page["source"] for page in area["screens"]}
         inside = [r for r in order if any(r in s["roleIds"] for s in made)]
         areas.append(
@@ -643,7 +680,13 @@ def plan(c: ModuleType, run: Run, check: Check) -> Data:
 
 
 def plan_screen(
-    page: Data, area: Data, run: Run, role_of: dict[str, str], order: list[str], check: Check
+    page: Data,
+    area: Data,
+    run: Run,
+    role_of: dict[str, str],
+    order: list[str],
+    serves: dict[str, Data],
+    check: Check,
 ) -> Data:
     where = f"screen {page['id']}"
     check.text(where, page["name"], letters=26)
@@ -652,8 +695,17 @@ def plan_screen(
     if source is None:
         check.fail(where, f"the run has no screen {page['source']}")
         source = {"pattern": "detail", "roles": []}
-    if page["later"] == (page["source"] in run.screens):
+    needs = [serves[f] for f in run.serves.get(page["source"], []) if f in serves]
+    if page["features"] is not None:
+        needs = [f for f in serves.values() if f["id"] in page["features"]]
+    ids = list(dict.fromkeys(f["id"] for f in needs))
+    waits = page["later"] or (bool(needs) and all(f["later"] for f in needs))
+    if page["source"] in run.screens and page["later"]:
         check.fail(where, "only screens the run left for later are marked later")
+    if page["source"] not in run.screens and not waits:
+        check.fail(where, "the run left this screen for later")
+    if page["features"] and len(ids) != len(page["features"]):
+        check.fail(where, f"unknown features in {page['features']}")
     pattern = source.get("screen_type") or source["pattern"]
     given = {role_of[r] for r in source.get("role_ids") or source.get("roles") or []}
     if page["roles"] is not None:
@@ -665,7 +717,7 @@ def plan_screen(
         "purpose": page["purpose"],
         "pattern": page["pattern"] or PATTERNS.get(pattern, pattern),
         "roleIds": [r for r in order if r in given],
-        "release": "later" if page["later"] else "first",
+        "release": "later" if waits else "first",
     }
     if page["parts"]:
         made["parts"] = page["parts"]
@@ -675,8 +727,8 @@ def plan_screen(
         made["actions"] = page["actions"]
     if page["research"]:
         made["fromResearch"] = page["research"]
-    if page["features"]:
-        made["featureIds"] = page["features"]
+    if ids:
+        made["featureIds"] = ids
     if page["preview"]:
         made["previewId"] = page["preview"]
     return made
@@ -709,8 +761,8 @@ def build(c: ModuleType, run: Run, check: Check) -> tuple[Data, Data]:
         "research": research(c, run, check),
         "plan": plan(c, run, check),
     }
-    if releases := getattr(c, "RELEASES", None):
-        recording["releases"] = releases
+    if hasattr(c, "FEATURES"):
+        recording["releases"] = releases(c)
     recording["build"] = None
     recording["took"] = run.took()
 
