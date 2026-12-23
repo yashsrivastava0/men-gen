@@ -81,7 +81,7 @@ What live runs will probably reveal (prepared for, but untested): strict-schema 
 - Windows 11, PowerShell is the main shell, Git Bash exists. `uv` and `just` live in `%USERPROFILE%\.local\bin` and `C:\ProgramData\chocolatey\bin`.
 - **Postgres:** Docker Desktop is paused by the owner (never unpause or restart it; other projects live there) and port 5432 belongs to other projects. The project uses a private PostgreSQL 18 cluster from the installed binaries on port 54329 (`scripts/dev_db.py`). Tests create an ephemeral database per session; never touch database `mde`.
 - Async Postgres on Windows needs a selector event loop: always start the API with `uv run python -m mde_context_api --port 8100` (`just dev`), never plain `uvicorn`.
-- `.env` holds `OPENAI_API_KEY` (defined twice, harmless). Never print, log or commit it; the deny rules and the secret scan protect it; the real-key scan only runs where a `.env` exists.
+- `.env` holds `OPENAI_API_KEY` (defined twice, harmless). Never print, log or commit it; hard rule 1 and the secret scan protect it (the deny rules are gone, D-247); the real-key scan only runs where a `.env` exists.
 - The symlink test is skipped on Windows. Multi-process test workers must live in a real package module (`--import-mode=importlib`). Tests must not leave global state changed (D-038) or depend on what another package has merged (D-053).
 - Tooling quirks: recursive deletion of `.venv` paths is blocked by the tooling (use `git worktree remove`); a chained shell command can commit a leftover conflict marker, so check `git grep '^<<<<<<<'` before committing a merge.
 

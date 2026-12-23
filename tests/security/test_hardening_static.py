@@ -230,13 +230,6 @@ SETTINGS = ROOT / ".claude" / "settings.json"
 
 
 def test_the_project_registers_no_claude_code_hooks() -> None:
-    """Owner's decision D-241: Claude Code runs with its default (no) hooks here."""
-    assert "hooks" not in json.loads(SETTINGS.read_text(encoding="utf-8"))
-
-
-def test_secret_reading_deny_rules_cover_powershell_too() -> None:
-    deny = json.loads(SETTINGS.read_text(encoding="utf-8"))["permissions"]["deny"]
-    assert "Read(./.env)" in deny
-    for rule in ("PowerShell(Get-Content .env*)", "PowerShell(Get-ChildItem env:*)"):
-        assert rule in deny
-    assert any(r.startswith("PowerShell(") and "OPENAI_API_KEY" in r for r in deny)
+    """Owner's decisions D-241 and D-247: Claude Code runs with its default settings here."""
+    if SETTINGS.is_file():
+        assert "hooks" not in json.loads(SETTINGS.read_text(encoding="utf-8"))

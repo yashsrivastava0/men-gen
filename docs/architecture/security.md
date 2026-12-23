@@ -61,7 +61,7 @@ Total live spend never exceeds USD 8.00 (ceiling; default cap in force 6.00). De
 
 ### 4. Secrets
 
-* **Never read `.env`.** `.claude/settings.json` denies reading `.env*` and the common shell spellings that print it or the environment, for both the Bash and PowerShell tools. Settings hold the key as `SecretStr`; `repr` and `model_dump` of `Settings` hide `database_url` (it carries a password); `mde doctor` and `scripts/doctor.py` report presence and names only.
+* **Never read `.env`.** For AI agents this is an instruction (hard rule 1 in `CLAUDE.md`), not a technical block: the deny rules were removed on the owner's order (D-247). Settings hold the key as `SecretStr`; `repr` and `model_dump` of `Settings` hide `database_url` (it carries a password); `mde doctor` and `scripts/doctor.py` report presence and names only.
 * **Redaction** (`mde_core.redact`): API-key families, bearer tokens, connection strings, private-key blocks, password-style assignments. Every pattern is linear (100,000 characters in about 10 ms; long input is scanned in overlapping windows; an unterminated PEM header redacts to the end). Text is folded first (NFKC, hidden characters, dashes), so a key split with zero-width characters, a soft hyphen or typed in full-width letters is still found; `redact_text` therefore returns the *normalised* text.
 * **Before storage.** `mde_flow.screening.screen_event` redacts every inbound free-text field (message, "something else" text, an upload's text and file name, a gate comment) before the event is recorded, shown to another approver or given to an engine. Inbound fields also have maximum lengths.
 * **Logs.** `configure_logging` scrubs structlog events and stdlib `logging` records (a filter on the root and existing handlers plus a wrapped `LogRecord` factory for handlers attached later, such as uvicorn's); a record that cannot be scrubbed is withheld. Prompts are not logged unless `LOG_PROMPTS=1`, and then redacted.
@@ -83,7 +83,7 @@ Every unit of work is bound to the caller's tenant by the `Principal` the API bu
 
 ### 7. Permissions (the agent tooling)
 
-* `.claude/settings.json`: an allow list (`uv`, `just`, `git`, `pytest`, `ruff`, `pyright`, `alembic`, `docker compose`, `python scripts/...`) and a deny list for `.env` and environment dumps, mirrored for the `PowerShell` tool.
+* The project ships no `.claude/settings.json`: Claude Code runs with its default permissions (D-247).
 * No Claude Code hooks: the format-on-edit hook was removed (D-241). Formatting is `just format`, checked by `just lint`.
 * CI runs with `permissions: contents: read`.
 
