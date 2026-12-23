@@ -6,7 +6,7 @@ import { Fold } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
 import { nameOf } from "~/session/standing";
 import type { SizeId } from "~/session/types";
-import { sizeText, TurnMark, toneOf } from "./bits";
+import { POINTED, sizeText, TurnMark, toneOf } from "./bits";
 import { Family } from "./Family";
 import type { Entry } from "./list";
 import { COVER } from "./ProjectRow";
@@ -78,6 +78,7 @@ function Example({ entry: { project, summary } }: { entry: Entry }) {
     <article
       aria-label={name}
       {...toneOf(project, summary)}
+      {...POINTED}
       className="row-card group relative flex w-full flex-col overflow-hidden hover:border-tone-rim"
     >
       <div className="bg-tone-wash">

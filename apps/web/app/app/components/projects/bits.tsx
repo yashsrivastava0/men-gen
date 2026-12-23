@@ -1,5 +1,6 @@
 import { Check, CircleAlert } from "lucide-react";
 import { type CSSProperties, type KeyboardEvent, useEffect, useRef } from "react";
+import { warmStudio } from "~/components/studio/load";
 import { cn } from "~/lib/cn";
 import type { SavedProject } from "~/session/projects";
 import { lastMove, nameOf } from "~/session/standing";
@@ -14,6 +15,21 @@ export const toneOf = (p: SavedProject, s: ProjectSummary) => ({
   "data-tone": "",
   style: { "--tone": pictureOf(p, s).model.accent } as CSSProperties,
 });
+
+/** On a project's card: whoever points at it, touches it or reaches it by keyboard finds its page fetched. */
+export const POINTED = { onPointerEnter: warmStudio, onFocus: warmStudio };
+
+/** "Your plan is waiting for you" is too long for a phone's card; it ends at "waiting" there, and is read aloud whole. */
+export function WaitingLine({ line }: { line: string }) {
+  const short = line.replace(/ for you$/, "");
+  if (short === line) return line;
+  return (
+    <>
+      {short}
+      <span className="max-sm:sr-only"> for you</span>
+    </>
+  );
+}
 
 /** Whose turn it is: a full dot (yours), a dot at work (ours), a tick (finished). */
 export function TurnMark({ summary, className }: { summary: ProjectSummary; className?: string }) {

@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { Link } from "react-router";
 import { buttonClass } from "~/components/ui/Button";
 import { nameOf } from "~/session/standing";
-import { Facts, NameField, StepBars, TurnMark, toneOf } from "./bits";
+import { Facts, NameField, POINTED, StepBars, TurnMark, toneOf } from "./bits";
 import { Family } from "./Family";
 import { actionOf, type Entry, meaningOf } from "./list";
 import { ProjectMenu, useProjectActions } from "./ProjectMenu";
@@ -26,6 +26,7 @@ export function NextUp({
     <article
       aria-label={name}
       {...toneOf(project, summary)}
+      {...POINTED}
       className="paper sheet relative mt-10 grid md:mt-[72px] md:grid-cols-[minmax(0,1fr)_minmax(0,0.92fr)]"
     >
       <div className="relative h-[190px] rounded-t-[20px] bg-tone-wash md:order-last md:h-auto md:rounded-l-none md:rounded-r-[20px]">

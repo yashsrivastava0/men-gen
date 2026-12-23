@@ -69,7 +69,7 @@ test("after a yes, the browser says when it is one's turn, and leads there", asy
   // nobody has asked for anything yet
   expect(await fake(page)).toEqual({ asked: 0, shown: [] });
   await telling(page).getByRole("button", { name: "On" }).click();
-  await expect(page.getByText("Keep this tab open.")).toBeVisible();
+  await expect(page.getByText("Your browser tells you while this tab is open.")).toBeVisible();
   expect((await fake(page)).asked).toBe(1);
   await expect
     .poll(async () => (await fake(page)).shown, { timeout: 15_000 })

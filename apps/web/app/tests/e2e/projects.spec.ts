@@ -207,6 +207,32 @@ for (const [light, query] of [
     expect(problems).toEqual([]);
   });
 
+for (const by of ["pointer", "keyboard"] as const)
+  test(`the page of a project is fetched once one is reached by ${by}, not before`, async ({ page }) => {
+    const fetched: string[] = [];
+    page.on("request", (r) => {
+      if (/\/Studio[-.]/.test(r.url())) fetched.push(r.url());
+    });
+    await open(page, four());
+    await page.waitForLoadState("networkidle");
+    expect(fetched).toEqual([]);
+    const last = page.getByRole("article").last();
+    if (by === "pointer") await last.hover();
+    else await last.getByRole("link").focus();
+    await expect.poll(() => fetched.length).toBeGreaterThan(0);
+  });
+
+test("on a phone what waits is said in one line, and read aloud whole", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, four());
+  const said = page.getByRole("article").getByText(/^Your plan is waiting/);
+  await expect(said).toHaveText("Your plan is waiting for you");
+  const lines = await said.evaluate(
+    (el) => el.getBoundingClientRect().height / parseFloat(getComputedStyle(el).lineHeight),
+  );
+  expect(lines).toBeLessThan(1.5);
+});
+
 test("the homepage offers the project that waits, and nothing to anybody else", async ({ page, browser }) => {
   await seed(page, ...four());
   await page.goto(`/?${DAY}`);

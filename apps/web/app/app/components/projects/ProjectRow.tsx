@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 import { cn } from "~/lib/cn";
 import { nameOf } from "~/session/standing";
-import { Facts, NameField, TurnMark, toneOf } from "./bits";
+import { Facts, NameField, POINTED, TurnMark, toneOf, WaitingLine } from "./bits";
 import { Family } from "./Family";
 import type { Entry } from "./list";
 import { ProjectMenu, useProjectActions } from "./ProjectMenu";
@@ -30,6 +30,7 @@ export function ProjectRow({
     <article
       aria-label={name}
       {...toneOf(project, summary)}
+      {...POINTED}
       className="row-card group relative flex w-full items-center gap-3 p-2 pr-2.5 hover:border-tone-rim sm:gap-4"
     >
       <div
@@ -59,7 +60,9 @@ export function ProjectRow({
         )}
         <p className="t-body flex items-start gap-1.5 text-ink-soft">
           <TurnMark summary={summary} className="mt-[3px] -ml-0.5" />
-          <span className={cn("text-pretty", small && "sm:truncate")}>{summary.line}</span>
+          <span className={cn("text-pretty", small && "sm:truncate")}>
+            <WaitingLine line={summary.line} />
+          </span>
         </p>
         <Facts project={project} summary={summary} now={now} brief className="mt-0.5" />
       </div>
