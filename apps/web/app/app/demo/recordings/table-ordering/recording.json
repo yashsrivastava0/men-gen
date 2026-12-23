@@ -1,0 +1,1108 @@
+{
+  "interview": {
+    "about": 6,
+    "understood": {
+      "items": [
+        {
+          "id": "what",
+          "label": "What it does",
+          "value": "Guests order and pay from their table",
+          "source": "you"
+        },
+        {
+          "id": "for",
+          "label": "Who it is for",
+          "value": "Guests of one restaurant",
+          "source": "assumed"
+        },
+        {
+          "id": "name",
+          "label": "Working name",
+          "value": "Garden Kitchen",
+          "source": "suggested"
+        }
+      ],
+      "unclear": ["How guests open it", "Where orders go", "How guests pay"]
+    },
+    "batches": [
+      {
+        "id": "b1",
+        "groups": [
+          {
+            "id": "b1-g1",
+            "title": "Who uses it",
+            "cards": [
+              {
+                "id": "who",
+                "type": "choose_one",
+                "question": "Who will use the app?",
+                "why": "It decides which screens we plan: guests only, or staff screens too.",
+                "options": [
+                  {
+                    "id": "guests",
+                    "label": "Guests at the table",
+                    "suggested": true
+                  },
+                  {
+                    "id": "guests-staff",
+                    "label": "Guests and staff",
+                    "description": "Adds a kitchen screen"
+                  },
+                  {
+                    "id": "staff",
+                    "label": "Staff only"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Guests at the table",
+                "language": "en"
+              },
+              {
+                "id": "entry",
+                "type": "choose_one",
+                "question": "How do guests open it?",
+                "why": "A code on the table needs no download; a store app needs an account.",
+                "options": [
+                  {
+                    "id": "qr",
+                    "label": "Scan a code on the table",
+                    "suggested": true
+                  },
+                  {
+                    "id": "store",
+                    "label": "Download it from the app store"
+                  },
+                  {
+                    "id": "link",
+                    "label": "Open a link we text them"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Scan a code on the table",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "groups": [
+          {
+            "id": "b2-g1",
+            "title": "Ordering",
+            "cards": [
+              {
+                "id": "actions",
+                "type": "pick_many",
+                "question": "What can guests do?",
+                "why": "Each choice becomes one or more screens in the plan.",
+                "options": [
+                  {
+                    "id": "menu",
+                    "label": "See the menu with pictures",
+                    "suggested": true
+                  },
+                  {
+                    "id": "order",
+                    "label": "Order dishes",
+                    "suggested": true
+                  },
+                  {
+                    "id": "waiter",
+                    "label": "Call a waiter"
+                  },
+                  {
+                    "id": "split",
+                    "label": "Split the bill"
+                  },
+                  {
+                    "id": "tip",
+                    "label": "Leave a tip"
+                  },
+                  {
+                    "id": "rate",
+                    "label": "Rate the meal"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "See the menu with pictures, Order dishes",
+                "language": "en"
+              },
+              {
+                "id": "kitchen",
+                "type": "choose_one",
+                "question": "Where should new orders go?",
+                "why": "It tells us whether the kitchen needs its own screen.",
+                "options": [
+                  {
+                    "id": "screen",
+                    "label": "A screen in the kitchen",
+                    "suggested": true
+                  },
+                  {
+                    "id": "phone",
+                    "label": "The waiter's phone"
+                  },
+                  {
+                    "id": "print",
+                    "label": "A printed ticket"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "A screen in the kitchen",
+                "language": "en"
+              }
+            ]
+          },
+          {
+            "id": "b2-g2",
+            "title": "Paying",
+            "cards": [
+              {
+                "id": "pay",
+                "type": "pick_many",
+                "question": "How do guests pay?",
+                "why": "Payment choices decide which payment service the plan names.",
+                "options": [
+                  {
+                    "id": "card",
+                    "label": "Card",
+                    "suggested": true
+                  },
+                  {
+                    "id": "wallet",
+                    "label": "Phone wallet",
+                    "suggested": true
+                  },
+                  {
+                    "id": "upi",
+                    "label": "UPI"
+                  },
+                  {
+                    "id": "cash",
+                    "label": "Cash with the waiter"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Card, Phone wallet",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "groups": [
+          {
+            "id": "b3-g1",
+            "title": "Last question",
+            "cards": [
+              {
+                "id": "priority",
+                "type": "choose_one",
+                "question": "What matters most on a busy night?",
+                "why": "When two good choices compete, the plan favours this one.",
+                "options": [
+                  {
+                    "id": "speed",
+                    "label": "Speed: no waiting for the bill",
+                    "suggested": true
+                  },
+                  {
+                    "id": "accuracy",
+                    "label": "Fewer mistakes in orders"
+                  },
+                  {
+                    "id": "spend",
+                    "label": "Guests adding more to their order"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Speed: no waiting for the bill",
+                "language": "en"
+              }
+            ]
+          }
+        ],
+        "closing": true
+      }
+    ],
+    "answers": {
+      "who": {
+        "kind": "picks",
+        "ids": ["guests"]
+      },
+      "entry": {
+        "kind": "picks",
+        "ids": ["qr"]
+      },
+      "actions": {
+        "kind": "picks",
+        "ids": ["menu", "order"]
+      },
+      "kitchen": {
+        "kind": "picks",
+        "ids": ["screen"]
+      },
+      "pay": {
+        "kind": "picks",
+        "ids": ["card", "wallet"]
+      },
+      "priority": {
+        "kind": "picks",
+        "ids": ["speed"]
+      }
+    },
+    "start": {
+      "screenId": "bill",
+      "reveal": 2
+    },
+    "sketches": {
+      "who": {
+        "screenId": "menu",
+        "reveal": 2,
+        "touched": 1
+      },
+      "entry": {
+        "screenId": "menu",
+        "reveal": 3,
+        "touched": 2
+      },
+      "actions": {
+        "screenId": "menu",
+        "reveal": 5,
+        "touched": 4
+      },
+      "kitchen": {
+        "screenId": "menu",
+        "reveal": 7,
+        "touched": 6
+      },
+      "pay": {
+        "screenId": "bill",
+        "reveal": 7,
+        "touched": 6
+      },
+      "priority": {
+        "screenId": "bill",
+        "reveal": 9,
+        "touched": 8
+      }
+    },
+    "soFar": [
+      {
+        "id": "name",
+        "label": "Working name",
+        "value": "Garden Kitchen",
+        "source": "assumed",
+        "after": "idea"
+      },
+      {
+        "id": "for",
+        "label": "For",
+        "value": "Guests at the table",
+        "source": "you",
+        "after": "who"
+      },
+      {
+        "id": "open",
+        "label": "Opens with",
+        "value": "Scan a code on the table",
+        "source": "you",
+        "after": "entry"
+      },
+      {
+        "id": "does",
+        "label": "Guests can",
+        "value": ["See the menu with pictures", "Order dishes"],
+        "source": "you",
+        "after": "actions"
+      },
+      {
+        "id": "orders",
+        "label": "Orders go to",
+        "value": "A screen in the kitchen",
+        "source": "you",
+        "after": "kitchen"
+      },
+      {
+        "id": "pay",
+        "label": "Paying",
+        "value": ["Card", "Phone wallet"],
+        "source": "you",
+        "after": "pay"
+      },
+      {
+        "id": "first",
+        "label": "Matters most",
+        "value": "Speed: no waiting for the bill",
+        "source": "you",
+        "after": "priority"
+      }
+    ],
+    "open": [
+      {
+        "text": "For",
+        "until": "who"
+      },
+      {
+        "text": "Opens with",
+        "until": "entry"
+      },
+      {
+        "text": "Guests can",
+        "until": "actions"
+      },
+      {
+        "text": "Orders go to",
+        "until": "kitchen"
+      },
+      {
+        "text": "Paying",
+        "until": "pay"
+      },
+      {
+        "text": "Matters most",
+        "until": "priority"
+      }
+    ]
+  },
+  "brief": {
+    "title": "Garden Kitchen",
+    "oneLine": "Guests scan a code on their table, order from the menu and pay without waiting for the bill.",
+    "sections": [
+      {
+        "id": "idea",
+        "title": "The idea",
+        "rows": [
+          {
+            "id": "idea.1",
+            "label": "In one line",
+            "value": "Guests scan a code on their table, order from the menu and pay without waiting for the bill.",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "idea.2",
+            "label": "For",
+            "value": "One restaurant with about 20 tables",
+            "source": "suggested",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "title": "Who uses it",
+        "rows": [
+          {
+            "id": "people.1",
+            "label": "Users",
+            "value": "Guests at the table, with a kitchen screen for staff",
+            "source": "you",
+            "editable": true,
+            "cardId": "who"
+          },
+          {
+            "id": "people.2",
+            "label": "Guests",
+            "value": "Open it from the table code; no account needed",
+            "source": "you",
+            "editable": true,
+            "cardId": "entry"
+          },
+          {
+            "id": "people.3",
+            "label": "Kitchen",
+            "value": "Sees new orders on a screen and marks them ready",
+            "source": "you",
+            "editable": true,
+            "cardId": "kitchen"
+          },
+          {
+            "id": "people.4",
+            "label": "Manager",
+            "value": "Changes the menu, prices and tables",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "does",
+        "title": "What it does",
+        "rows": [
+          {
+            "id": "does.1",
+            "label": "Guests can",
+            "value": "See the menu with pictures and order dishes",
+            "source": "you",
+            "editable": true,
+            "cardId": "actions"
+          },
+          {
+            "id": "does.2",
+            "label": "Menu",
+            "value": "Dishes with pictures, grouped by course",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "does.3",
+            "label": "Ordering",
+            "value": "Add dishes, add a note, send to the kitchen",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "does.4",
+            "label": "Paying",
+            "value": "Card or phone wallet, with an emailed receipt",
+            "source": "you",
+            "editable": true,
+            "cardId": "pay"
+          },
+          {
+            "id": "does.5",
+            "label": "Splitting",
+            "value": "Each guest can pay their part",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "title": "Size and first version",
+        "rows": [
+          {
+            "id": "size.1",
+            "label": "App size",
+            "value": "Small app: about 12 screens",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "size.2",
+            "label": "Matters most",
+            "value": "Speed: nobody waits for the bill",
+            "source": "you",
+            "editable": true,
+            "cardId": "priority"
+          },
+          {
+            "id": "size.3",
+            "label": "Not in the first version",
+            "value": "Loyalty points, table booking, delivery",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "size.4",
+            "label": "Language",
+            "value": "English",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "asm-1",
+        "text": "Manager: Changes the menu, prices and tables",
+        "why": "Nobody said, so we took the usual choice for an app like this.",
+        "important": true
+      },
+      {
+        "id": "asm-2",
+        "text": "Splitting: Each guest can pay their part",
+        "why": "Nobody said, so we took the usual choice for an app like this.",
+        "important": false
+      },
+      {
+        "id": "asm-3",
+        "text": "Language: English",
+        "why": "Nobody said, so we took the usual choice for an app like this.",
+        "important": false
+      }
+    ],
+    "open": [],
+    "lookup": [
+      {
+        "id": "look-1",
+        "text": "Ordering"
+      },
+      {
+        "id": "look-2",
+        "text": "Splitting the bill"
+      },
+      {
+        "id": "look-3",
+        "text": "Tips"
+      },
+      {
+        "id": "look-4",
+        "text": "Kitchen screens"
+      },
+      {
+        "id": "look-5",
+        "text": "Payment rules"
+      }
+    ],
+    "screens": [
+      {
+        "id": "menu",
+        "name": "Menu",
+        "purpose": "Dishes by course, with pictures",
+        "pattern": "list",
+        "areaId": "order"
+      },
+      {
+        "id": "dish",
+        "name": "Dish",
+        "purpose": "Details, options and a note",
+        "pattern": "detail",
+        "areaId": "order"
+      },
+      {
+        "id": "order",
+        "name": "Your order",
+        "purpose": "Check dishes before sending",
+        "pattern": "form",
+        "areaId": "order"
+      },
+      {
+        "id": "sent",
+        "name": "Order sent",
+        "purpose": "What happens next, waiting time",
+        "pattern": "confirmation",
+        "areaId": "order"
+      },
+      {
+        "id": "bill",
+        "name": "Bill",
+        "purpose": "Dishes, service and total",
+        "pattern": "checkout",
+        "areaId": "pay"
+      },
+      {
+        "id": "split",
+        "name": "Split the bill",
+        "purpose": "Pay your dishes or an equal share",
+        "pattern": "form",
+        "areaId": "pay"
+      },
+      {
+        "id": "pay",
+        "name": "Pay",
+        "purpose": "Card or phone wallet",
+        "pattern": "checkout",
+        "areaId": "pay"
+      },
+      {
+        "id": "receipt",
+        "name": "Receipt",
+        "purpose": "Emailed and shown on screen",
+        "pattern": "confirmation",
+        "areaId": "pay"
+      },
+      {
+        "id": "queue",
+        "name": "Orders",
+        "purpose": "New, cooking and ready, by table",
+        "pattern": "status",
+        "areaId": "kitchen"
+      },
+      {
+        "id": "ticket",
+        "name": "Order details",
+        "purpose": "Dishes, notes, waiting time",
+        "pattern": "detail",
+        "areaId": "kitchen"
+      },
+      {
+        "id": "editor",
+        "name": "Menu editor",
+        "purpose": "Dishes, prices, pictures",
+        "pattern": "form",
+        "areaId": "manage"
+      },
+      {
+        "id": "tables",
+        "name": "Tables and codes",
+        "purpose": "Print a code for each table",
+        "pattern": "list",
+        "areaId": "manage"
+      },
+      {
+        "id": "today",
+        "name": "Today",
+        "purpose": "Orders and takings so far",
+        "pattern": "dashboard",
+        "areaId": "manage"
+      }
+    ],
+    "counts": {
+      "screens": 13,
+      "areas": 4,
+      "roles": 3,
+      "journeys": 3
+    },
+    "blockers": []
+  },
+  "research": {
+    "topics": [
+      {
+        "id": "t1",
+        "label": "Ordering",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t2",
+        "label": "Splitting the bill",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t3",
+        "label": "Tips",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t4",
+        "label": "Kitchen screens",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t5",
+        "label": "Payment rules",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      }
+    ],
+    "facts": [
+      {
+        "id": "f1",
+        "topicId": "t1",
+        "label": "Most apps let each guest pay their own dishes or an equal share",
+        "claim": "Most apps let each guest pay their own dishes or an equal share",
+        "site": "4 of 6 sources agree",
+        "evidence": "several",
+        "state": "checked"
+      },
+      {
+        "id": "f2",
+        "topicId": "t2",
+        "label": "A code on the table that opens a web page is the usual way in; no download",
+        "claim": "A code on the table that opens a web page is the usual way in; no download",
+        "site": "5 of 6 sources agree",
+        "evidence": "several",
+        "state": "checked"
+      },
+      {
+        "id": "f3",
+        "topicId": "t3",
+        "label": "Kitchens group orders by table and show how long each has waited",
+        "claim": "Kitchens group orders by table and show how long each has waited",
+        "site": "3 sources agree",
+        "evidence": "several",
+        "state": "checked"
+      }
+    ],
+    "activities": [
+      {
+        "kind": "search",
+        "text": "How do table-ordering apps let a group split one bill?",
+        "topicId": "t1"
+      },
+      {
+        "kind": "read",
+        "text": "a payments provider's guide to paying at the table",
+        "topicId": "t1"
+      },
+      {
+        "kind": "search",
+        "text": "Do guests need to download anything?",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "two restaurant trade articles about kitchen order screens",
+        "topicId": "t3"
+      }
+    ],
+    "counts": {
+      "searches": 2,
+      "pages": 2,
+      "facts": 3
+    },
+    "result": {
+      "changes": [
+        {
+          "id": "c1",
+          "kind": "rule",
+          "text": "Yes, offer a tip",
+          "why": "Tipping customs differ by country: please confirm whether to offer a tip",
+          "factIds": [],
+          "suggested": "add"
+        }
+      ],
+      "conflicts": [],
+      "gaps": [],
+      "seconds": 0
+    }
+  },
+  "plan": {
+    "summary": "A small app in 4 areas and 13 screens. Guests order and pay; the kitchen sees orders; the manager keeps the menu up to date.",
+    "apps": [
+      {
+        "id": "app",
+        "name": "Garden Kitchen",
+        "kind": "phone"
+      }
+    ],
+    "roles": [
+      {
+        "id": "guests",
+        "name": "Guests",
+        "goal": "Order and pay without waiting"
+      },
+      {
+        "id": "kitchen",
+        "name": "Kitchen staff",
+        "goal": "See orders in the right order"
+      },
+      {
+        "id": "manager",
+        "name": "Manager",
+        "goal": "Keep the menu and tables up to date"
+      }
+    ],
+    "areas": [
+      {
+        "id": "order",
+        "appId": "app",
+        "name": "Ordering",
+        "roleIds": ["guests"]
+      },
+      {
+        "id": "pay",
+        "appId": "app",
+        "name": "Paying",
+        "roleIds": ["guests"]
+      },
+      {
+        "id": "kitchen",
+        "appId": "app",
+        "name": "Kitchen",
+        "roleIds": ["kitchen"]
+      },
+      {
+        "id": "manage",
+        "appId": "app",
+        "name": "Managing",
+        "roleIds": ["manager"]
+      }
+    ],
+    "screens": [
+      {
+        "id": "menu",
+        "areaId": "order",
+        "name": "Menu",
+        "purpose": "Dishes by course, with pictures",
+        "pattern": "list",
+        "roleIds": ["guests"],
+        "release": "first",
+        "previewId": "menu"
+      },
+      {
+        "id": "dish",
+        "areaId": "order",
+        "name": "Dish",
+        "purpose": "Details, options and a note",
+        "pattern": "detail",
+        "roleIds": ["guests"],
+        "release": "first"
+      },
+      {
+        "id": "order",
+        "areaId": "order",
+        "name": "Your order",
+        "purpose": "Check dishes before sending",
+        "pattern": "form",
+        "roleIds": ["guests"],
+        "release": "first"
+      },
+      {
+        "id": "sent",
+        "areaId": "order",
+        "name": "Order sent",
+        "purpose": "What happens next, waiting time",
+        "pattern": "confirmation",
+        "roleIds": ["guests"],
+        "release": "first"
+      },
+      {
+        "id": "bill",
+        "areaId": "pay",
+        "name": "Bill",
+        "purpose": "Dishes, service and total",
+        "pattern": "checkout",
+        "roleIds": ["guests"],
+        "release": "first",
+        "previewId": "bill"
+      },
+      {
+        "id": "split",
+        "areaId": "pay",
+        "name": "Split the bill",
+        "purpose": "Pay your dishes or an equal share",
+        "pattern": "form",
+        "roleIds": ["guests"],
+        "release": "first"
+      },
+      {
+        "id": "pay",
+        "areaId": "pay",
+        "name": "Pay",
+        "purpose": "Card or phone wallet",
+        "pattern": "checkout",
+        "roleIds": ["guests"],
+        "release": "first"
+      },
+      {
+        "id": "receipt",
+        "areaId": "pay",
+        "name": "Receipt",
+        "purpose": "Emailed and shown on screen",
+        "pattern": "confirmation",
+        "roleIds": ["guests"],
+        "release": "first"
+      },
+      {
+        "id": "queue",
+        "areaId": "kitchen",
+        "name": "Orders",
+        "purpose": "New, cooking and ready, by table",
+        "pattern": "status",
+        "roleIds": ["kitchen"],
+        "release": "first",
+        "previewId": "kitchen"
+      },
+      {
+        "id": "ticket",
+        "areaId": "kitchen",
+        "name": "Order details",
+        "purpose": "Dishes, notes, waiting time",
+        "pattern": "detail",
+        "roleIds": ["kitchen"],
+        "release": "first"
+      },
+      {
+        "id": "editor",
+        "areaId": "manage",
+        "name": "Menu editor",
+        "purpose": "Dishes, prices, pictures",
+        "pattern": "form",
+        "roleIds": ["manager"],
+        "release": "first"
+      },
+      {
+        "id": "tables",
+        "areaId": "manage",
+        "name": "Tables and codes",
+        "purpose": "Print a code for each table",
+        "pattern": "list",
+        "roleIds": ["manager"],
+        "release": "first"
+      },
+      {
+        "id": "today",
+        "areaId": "manage",
+        "name": "Today",
+        "purpose": "Orders and takings so far",
+        "pattern": "dashboard",
+        "roleIds": ["manager"],
+        "release": "first"
+      }
+    ],
+    "journeys": [
+      {
+        "id": "j1",
+        "name": "Order and pay",
+        "roleIds": ["guests"],
+        "steps": [
+          {
+            "text": "Scan the table code"
+          },
+          {
+            "text": "Menu",
+            "screenId": "menu"
+          },
+          {
+            "text": "Dish",
+            "screenId": "dish"
+          },
+          {
+            "text": "Your order",
+            "screenId": "order"
+          },
+          {
+            "text": "Order sent",
+            "screenId": "sent"
+          },
+          {
+            "text": "Bill",
+            "screenId": "bill"
+          },
+          {
+            "text": "Pay",
+            "screenId": "pay"
+          },
+          {
+            "text": "Receipt",
+            "screenId": "receipt"
+          }
+        ]
+      },
+      {
+        "id": "j2",
+        "name": "Cook an order",
+        "roleIds": ["kitchen"],
+        "steps": [
+          {
+            "text": "New order arrives"
+          },
+          {
+            "text": "Order details",
+            "screenId": "ticket"
+          },
+          {
+            "text": "Mark ready"
+          }
+        ]
+      },
+      {
+        "id": "j3",
+        "name": "Change the menu",
+        "roleIds": ["manager"],
+        "steps": [
+          {
+            "text": "Menu editor",
+            "screenId": "editor"
+          },
+          {
+            "text": "Edit a dish"
+          },
+          {
+            "text": "Publish"
+          }
+        ]
+      }
+    ],
+    "data": [
+      {
+        "id": "table",
+        "name": "Table",
+        "plain": "Table: number, code, seats.",
+        "fields": ["number", "code", "seats"],
+        "states": []
+      },
+      {
+        "id": "dish",
+        "name": "Dish",
+        "plain": "Dish: name, course, price, picture, available.",
+        "fields": ["name", "course", "price", "picture", "available"],
+        "states": []
+      },
+      {
+        "id": "order",
+        "name": "Order",
+        "plain": "Order: table, dishes, notes, status, time.",
+        "fields": ["table", "dishes", "notes", "status", "time"],
+        "states": []
+      },
+      {
+        "id": "payment",
+        "name": "Payment",
+        "plain": "Payment: order, amount, method, receipt email.",
+        "fields": ["order", "amount", "method", "receipt email"],
+        "states": []
+      }
+    ],
+    "access": [
+      {
+        "areaId": "order",
+        "levels": ["full", "none", "none"]
+      },
+      {
+        "areaId": "pay",
+        "levels": ["full", "none", "none"]
+      },
+      {
+        "areaId": "kitchen",
+        "levels": ["none", "full", "none"]
+      },
+      {
+        "areaId": "manage",
+        "levels": ["none", "none", "full"]
+      }
+    ],
+    "differences": [],
+    "confirm": [],
+    "risks": [],
+    "storeRules": [],
+    "later": [
+      {
+        "name": "Loyalty points"
+      },
+      {
+        "name": "Table booking"
+      },
+      {
+        "name": "Delivery"
+      }
+    ],
+    "added": [
+      {
+        "id": "c1",
+        "text": "Yes, offer a tip"
+      }
+    ],
+    "notes": [],
+    "look": {
+      "words": ["Calm", "Clear"],
+      "accent": "#1f6f5c"
+    },
+    "check": {
+      "state": "passed",
+      "items": []
+    },
+    "files": []
+  },
+  "build": null,
+  "took": {}
+}

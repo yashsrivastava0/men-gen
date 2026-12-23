@@ -1,0 +1,334 @@
+{
+  "slug": "site-safety",
+  "title": "SiteCheck",
+  "about": "Safety checks for building sites",
+  "idea": "Let site supervisors do daily safety checks and report hazards",
+  "size": "small",
+  "counts": {
+    "screens": 13,
+    "areas": 4,
+    "roles": 3
+  },
+  "keywords": [
+    "site",
+    "construction",
+    "building site",
+    "safety",
+    "safety check",
+    "health and safety",
+    "hazard",
+    "inspection",
+    "inspect",
+    "supervisor",
+    "scaffold",
+    "crew",
+    "contractor",
+    "toolbox talk",
+    "checklist",
+    "audit"
+  ],
+  "origin": {
+    "by": "hand",
+    "on": "2026-12-23",
+    "note": "Written by us to show the whole journey."
+  },
+  "drawing": {
+    "preview": {
+      "appName": "SiteCheck",
+      "accent": "#b45309",
+      "onAccent": "#ffffff",
+      "screens": [
+        {
+          "id": "today",
+          "name": "Today",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Today's checks",
+              "subtitle": "North Yard · Block C",
+              "trailing": "bell"
+            },
+            {
+              "kind": "progress",
+              "label": "Checks done today",
+              "value": 0.6
+            },
+            {
+              "kind": "section",
+              "title": "Morning walk-round",
+              "action": "See all"
+            },
+            {
+              "kind": "item",
+              "title": "Scaffold tags",
+              "meta": "Level 2 · due 9:00",
+              "badge": "Done",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "Edge protection",
+              "meta": "Roof · due 9:30",
+              "badge": "Open",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "Fire points",
+              "meta": "Ground floor · due 10:00",
+              "badge": "Open",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "Toolbox talk",
+              "meta": "12 of 14 crew signed",
+              "badge": "2 left",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Start the next check"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Today",
+                  "icon": "check"
+                },
+                {
+                  "label": "Report",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Site map",
+                  "icon": "map"
+                },
+                {
+                  "label": "Me",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "check",
+          "name": "Check",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Edge protection",
+              "subtitle": "Roof · check 2 of 5"
+            },
+            {
+              "kind": "notice",
+              "text": "Add a photo for anything that fails",
+              "tone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Guard rails in place",
+              "meta": "Top and middle rail",
+              "badge": "Yes",
+              "art": "checklist"
+            },
+            {
+              "kind": "item",
+              "title": "Toe boards fitted",
+              "meta": "East edge",
+              "badge": "No",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "No gaps at the edge",
+              "meta": "Checked by eye",
+              "badge": "Yes",
+              "art": "checklist"
+            },
+            {
+              "kind": "section",
+              "title": "Photos",
+              "action": "1 added"
+            },
+            {
+              "kind": "button",
+              "label": "Take another photo",
+              "tone": "secondary"
+            },
+            {
+              "kind": "button",
+              "label": "Sign and send"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Today",
+                  "icon": "check"
+                },
+                {
+                  "label": "Report",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Site map",
+                  "icon": "map"
+                },
+                {
+                  "label": "Me",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "report",
+          "name": "Report",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Report a hazard",
+              "subtitle": "Takes under a minute"
+            },
+            {
+              "kind": "chips",
+              "items": ["Fall", "Trip", "Electrical", "Fire"],
+              "active": 0
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Where",
+              "title": "Roof, east edge",
+              "body": "Pinned on the site map",
+              "art": "map"
+            },
+            {
+              "kind": "item",
+              "title": "Missing toe board",
+              "meta": "Photo attached",
+              "badge": "High",
+              "art": "hazard"
+            },
+            {
+              "kind": "row",
+              "label": "Goes to",
+              "value": "Site manager"
+            },
+            {
+              "kind": "button",
+              "label": "Send report"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Today",
+                  "icon": "check"
+                },
+                {
+                  "label": "Report",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Site map",
+                  "icon": "map"
+                },
+                {
+                  "label": "Me",
+                  "icon": "user"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "overview",
+          "name": "Overview",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Site overview",
+              "subtitle": "Manager · this week",
+              "trailing": "avatar",
+              "initials": "RM"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Checks done",
+                  "value": "94%"
+                },
+                {
+                  "label": "Open hazards",
+                  "value": "3"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "Open hazards",
+              "action": "See all"
+            },
+            {
+              "kind": "item",
+              "title": "Missing toe board",
+              "meta": "Roof · 2 h ago",
+              "badge": "High",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "Blocked fire exit",
+              "meta": "Ground floor · 1 day",
+              "badge": "Medium",
+              "art": "hazard"
+            },
+            {
+              "kind": "item",
+              "title": "Loose cable",
+              "meta": "Level 1 · 3 days",
+              "badge": "Low",
+              "art": "hazard"
+            },
+            {
+              "kind": "button",
+              "label": "Export the weekly report",
+              "tone": "secondary"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Overview",
+                  "icon": "chart"
+                },
+                {
+                  "label": "Hazards",
+                  "icon": "bell"
+                },
+                {
+                  "label": "Sites",
+                  "icon": "map"
+                },
+                {
+                  "label": "Me",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "today"
+  }
+}

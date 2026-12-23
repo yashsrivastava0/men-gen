@@ -1,0 +1,242 @@
+{
+  "slug": "table-ordering",
+  "title": "Garden Kitchen",
+  "about": "Table ordering for a restaurant",
+  "idea": "Let guests order dinner and pay from their table",
+  "size": "small",
+  "counts": {
+    "screens": 13,
+    "areas": 4,
+    "roles": 3
+  },
+  "keywords": [
+    "restaurant",
+    "dinner",
+    "table",
+    "order",
+    "menu",
+    "food",
+    "cafe",
+    "café",
+    "bar",
+    "waiter",
+    "dish",
+    "pay the bill",
+    "bill"
+  ],
+  "origin": {
+    "by": "hand",
+    "on": "2026-12-23",
+    "note": "Written by us to show the whole journey."
+  },
+  "drawing": {
+    "preview": {
+      "appName": "Garden Kitchen",
+      "accent": "#1f6f5c",
+      "onAccent": "#ffffff",
+      "screens": [
+        {
+          "id": "bill",
+          "name": "Bill",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Table 12",
+              "subtitle": "Garden Kitchen · Dinner",
+              "trailing": "bag"
+            },
+            {
+              "kind": "notice",
+              "text": "Your order is in the kitchen",
+              "tone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "2 dishes",
+              "action": "Add more"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato basil pasta",
+              "meta": "No parmesan",
+              "price": "$14.00",
+              "art": "dish-pasta",
+              "qty": 1
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Dressing on the side",
+              "price": "$11.00",
+              "art": "dish-salad",
+              "qty": 1
+            },
+            {
+              "kind": "row",
+              "label": "Service",
+              "value": "$2.50"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "$27.50",
+              "strong": true
+            },
+            {
+              "kind": "button",
+              "label": "Pay bill",
+              "trailing": "$27.50"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Menu",
+                  "icon": "menu"
+                },
+                {
+                  "label": "Order",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Bill",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Me",
+                  "icon": "user"
+                }
+              ],
+              "active": 2
+            }
+          ]
+        },
+        {
+          "id": "menu",
+          "name": "Menu",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Tonight's menu",
+              "subtitle": "Table 12",
+              "trailing": "bag"
+            },
+            {
+              "kind": "chips",
+              "items": ["Mains", "Starters", "Drinks", "Desserts"],
+              "active": 0
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Chef's pick",
+              "title": "Tomato basil pasta",
+              "body": "Slow-cooked tomatoes, fresh basil",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "section",
+              "title": "Popular tonight"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Leaves, peach, feta",
+              "price": "$11.00",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "item",
+              "title": "Harvest bowl",
+              "meta": "Grains, roast squash",
+              "price": "$13.00",
+              "art": "dish-bowl"
+            },
+            {
+              "kind": "item",
+              "title": "Lemon tart",
+              "meta": "Made in house",
+              "price": "$7.00",
+              "art": "dish-dessert"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Menu",
+                  "icon": "menu"
+                },
+                {
+                  "label": "Order",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Bill",
+                  "icon": "receipt"
+                },
+                {
+                  "label": "Me",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Orders",
+              "subtitle": "Kitchen · 3 open",
+              "trailing": "bell"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Open",
+                  "value": "3"
+                },
+                {
+                  "label": "Avg. wait",
+                  "value": "11 min"
+                }
+              ]
+            },
+            {
+              "kind": "item",
+              "title": "Table 12",
+              "meta": "Pasta, salad",
+              "badge": "New",
+              "badgeTone": "accent",
+              "art": "receipt"
+            },
+            {
+              "kind": "item",
+              "title": "Table 4",
+              "meta": "2 bowls, 1 tart",
+              "badge": "Cooking",
+              "badgeTone": "warn",
+              "art": "receipt"
+            },
+            {
+              "kind": "item",
+              "title": "Table 7",
+              "meta": "Drinks",
+              "badge": "Ready",
+              "badgeTone": "ok",
+              "art": "drink"
+            },
+            {
+              "kind": "button",
+              "label": "Mark Table 12 ready"
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "bill"
+  }
+}
