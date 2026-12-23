@@ -67,7 +67,7 @@ browser  ->  /agents/... (same address as the site)  ->  scripts/agents-proxy.ts
 | `compass-story.ts`, `research-story.ts`, `spec-story.ts` | pure: the agent's events in, the page's events out |
 | `compass-brief.ts`, `spec-plan.ts`, `spec-words.ts` | pure: the agent's documents in the page's shape and in plain words |
 | `run-feed.ts` | follows a run of Research or Spec |
-| `index.ts` | joins the three into one project: see [Still open](#still-open) |
+| `index.ts` | joins the three into one project: see [From one agent to the next](#from-one-agent-to-the-next) |
 
 ## Every address
 
@@ -182,6 +182,31 @@ for builders". Open checks are gaps in our own work, so the person is told and n
 
 The agents' own messages are for programmers. The page has its own words for a code (`session/trouble.ts`, `http.ts`).
 
+## From one agent to the next
+
+What `session/live/index.ts` decides, and what the person sees of it:
+
+- **Staying live.** A project begins with our agents only when Compass answers at that moment. After that it stays with them: an
+  agent that is away is waited for, and the page says "Mobigen is not answering".
+- **No Research here.** After the approval of the Brief the site asks which agents answer. Without Research the project notes that,
+  the Research step stays closed and says why, and the plan begins at once with a note that nothing was checked on the web.
+- **Research has ended, or was stopped.** The plan begins when the person presses "Write my plan", not by itself.
+- **Research failed.** "Write the plan without it" is always there; "Try again" only where it can help. It starts a new run.
+- **Spec cannot use the research** (it is about another Brief, or gone). The plan is written without it, and the page says so.
+- **After the approval of the Brief** no agent takes a message, so a line says that where the text box was.
+- **What is saved** in the browser are the names at the agents, and answers whose arrival nobody has confirmed. After a refresh the
+  whole story is told again from the agents' own logs.
+- **Two windows** start one run between them: they take turns through a browser lock.
+
+## How it is tested
+
+`tests/stand-in/` plays Compass, Research and Spec from saved practice runs. The real proxy stands in front of it, so only the
+agents are played. No agent, model or key is needed.
+
+- `tests/unit/live-walk.test.ts`: the connection without a browser.
+- `tests/e2e/live.spec.ts`: seven ways through the built site. The whole way to an approved plan, a refused old plan, an agent away
+  and back, no Research, Research stopped, Research failed and started again, and the page opened again in the middle of the work.
+
 ## Rules that must hold
 
 - **A repeat has the same `event_id`.** Compass answers a known id with `duplicate: true` and does nothing. After an unclear
@@ -256,6 +281,8 @@ What a real product needs and our agents do not have yet. Until then the page le
 
 ## Still open
 
-- What `session/live/index.ts` decides: when Research is left out, what a new run after a failure looks like, and what the page
-  answers when somebody writes about a finished plan. It is being written; this page follows it.
-- Which practice Brief leads all the way to an approved plan. The saved small one ends in `missing_need`.
+- **Which practice Brief leads all the way to an approved plan with the real agents.** None was found on 2026-12-23. A small bakery
+  Brief is approved and then ends in `missing_need`, because its first version is empty. A small yoga studio, a school (medium) and
+  a hospital group (large) came as far as the Brief: Compass approves it only once "Country and city" is filled in, and the trial
+  did not do that. What Spec makes of those three is not known.
+- The four commands above have not been run together in one go; Compass, Spec and the website have.
