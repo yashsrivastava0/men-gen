@@ -84,7 +84,7 @@ test("an answer shows on the phone and in the list the moment it is picked", asy
   await openQuestions(page, "yoga-studio");
   const line = soFar(page).getByRole("button", { name: /^Members buy/ });
   await expect(line).toHaveAccessibleName(/Still to decide/);
-  await expect(phone(page).getByText("This week").first()).toBeVisible();
+  await expect(phone(page).getByText("Weekly timetable")).toBeVisible();
   await answer(page, "Join a weekly").click();
   await expect(line).toHaveAccessibleName(/weekly or monthly plan.*not sent yet/i);
   await expect(phone(page).getByText("Your pack")).toBeVisible();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type Asked, draftSketch, soFarLines } from "~/components/questions/so-far";
+import { type Asked, draftSketch, namesOf, soFarLines } from "~/components/questions/so-far";
 import { loadRecording } from "~/demo/recordings";
 import type { Answer, AnswerRecord, Batch, SoFarRow } from "~/session/types";
 
@@ -133,5 +133,18 @@ describe("the phone while answers are picked", () => {
 
   it("knows nothing about a live project", () => {
     expect(draftSketch(first, null, { pay: answer("pay") }, "pay")).toBeNull();
+  });
+});
+
+describe("the short names of questions", () => {
+  it("come from the one line a question fills in; of two lines neither says it all", () => {
+    expect(
+      namesOf([
+        { label: "Working name" },
+        { question: "pay", label: "They pay by" },
+        { question: "place", label: "Where it starts" },
+        { question: "place", label: "Languages" },
+      ]),
+    ).toEqual({ pay: "They pay by" });
   });
 });

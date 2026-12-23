@@ -1,5 +1,5 @@
 import { Check, ChevronDown, Lock, PenLine } from "lucide-react";
-import { type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
+import { type KeyboardEvent, useEffect, useId, useMemo, useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
 import { Chosen } from "~/components/studio/said";
 import { Button, IconButton } from "~/components/ui/Button";
@@ -7,11 +7,12 @@ import { Fold } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
 import { BETWEEN, cardsOf, isAnswered } from "~/session/answers";
-import { useSend, useStudio } from "~/session/session";
+import { useSend, useSession, useStudio } from "~/session/session";
 import type { Answer, AnswerRecord, Card, ProjectState, SizeId, UnderstoodItem } from "~/session/types";
 import { SIZES } from "~/session/wording";
 import { Question } from "./Question";
 import { DENSITY } from "./rows";
+import { namesOf } from "./so-far";
 import { asking, useAsking } from "./store";
 
 /** How the interview looks once it is said: short lines in the conversation. */
@@ -22,9 +23,23 @@ export const SizeLine = ({ size }: { size: SizeId }) => (
   </Chosen>
 );
 
-/** The short name a question has in "Your app so far" ("They pay by"), where it has one. */
-const shortNames = (s: ProjectState): Record<string, string> =>
-  Object.fromEntries(s.soFar.flatMap((r) => (r.cardId ? [[r.cardId, r.label]] : [])));
+/**
+ * The short name a question has in "Your app so far" ("They pay by"), where it has one. A recording knows
+ * all of them, also those of questions that were left to us.
+ */
+function useShortNames(): Record<string, string> {
+  const { recording } = useSession();
+  const told = useStudio((s) => s.soFar);
+  return useMemo(
+    () =>
+      namesOf(
+        recording
+          ? recording.interview.soFar.map((r) => ({ question: r.after, label: r.label }))
+          : told.map((r) => ({ question: r.cardId, label: r.label })),
+      ),
+    [recording, told],
+  );
+}
 
 /** Answers can be changed until the Brief is approved: then they are part of what was agreed. */
 const isFixed = (s: ProjectState) => Boolean(s.approvals.brief);
@@ -37,7 +52,7 @@ export function AnswerLines({ batchId }: { batchId: string }) {
   const batch = useStudio((s) => s.batches.find((b) => b.id === batchId));
   const last = useStudio((s) => s.batches.findLast((b) => b.sentAt !== null)?.id === batchId);
   const answers = useStudio((s) => s.answers);
-  const names = useStudio(shortNames);
+  const names = useShortNames();
   const fixed = useStudio(isFixed);
   const editing = useAsking((s) => s.editing);
   if (!batch) return null;
@@ -191,7 +206,7 @@ function EditAnswer({ card, record }: { card: Card; record: AnswerRecord }) {
 }
 
 export function ChangedAnswer({ cardId, text }: { cardId: string; text: string }) {
-  const name = useStudio((s) => shortNames(s)[cardId]);
+  const name = useShortNames()[cardId];
   return (
     <Chosen>
       <span className="text-ink-soft">Changed{name ? ` ${name.toLowerCase()}` : ""}: </span>

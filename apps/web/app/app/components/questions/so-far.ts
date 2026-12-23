@@ -25,6 +25,19 @@ export interface Asked extends Pick<ProjectState, "soFar" | "stillOpen" | "answe
   batch: Batch | null;
 }
 
+/** The one line a question fills in, by question. Of a question that fills in two, neither says it all. */
+export function namesOf(lines: readonly { question?: string; label: string }[]): Record<string, string> {
+  const names: Record<string, string> = {};
+  const several = new Set<string>();
+  for (const { question, label } of lines) {
+    if (!question) continue;
+    if (question in names) several.add(question);
+    names[question] = label;
+  }
+  for (const question of several) delete names[question];
+  return names;
+}
+
 type Drafts = Readonly<Record<string, Answer>>;
 
 export const soFarLines = (s: Asked, recording: Recording | null, drafts: Drafts): SoFarLine[] =>
