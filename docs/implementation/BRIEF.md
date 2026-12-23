@@ -110,7 +110,7 @@ At the start of every session or after compaction: read this brief, the spec, `P
 ├── .importlinter                 # layering and "only the gateway imports openai"
 ├── .github/workflows/ci.yml
 ├── .claude/
-│   ├── settings.json             # permissions allow/deny, hooks
+│   ├── settings.json             # removed (D-247): Claude Code defaults
 │   ├── rules/                    # path-scoped rules (prompts, migrations, tests, content)
 │   ├── agents/                   # subagent definitions (section 10.3)
 │   └── skills/                   # add-llm-call, add-question-card, add-domain-pack, run-live-eval, write-adr
@@ -183,7 +183,7 @@ Rules: engines never import each other directly (`flow` wires them through proto
 - **`.claude/rules/*.md`** with `paths:` front matter for cross-cutting constraints: prompt/call-spec files (bump `version`, add mock handler and fixtures, never inline prompts in engines), migrations (append-only, never edit an applied migration), tests (offline only unless `live` marker), content files (schema-validated, no code).
 - **`.claude/skills/<name>/SKILL.md`** for procedures: `add-llm-call`, `add-question-card`, `add-domain-pack`, `run-live-eval` (budget checks first), `write-adr`.
 - **`.claude/agents/*.md`** for the subagents in section 10.3.
-- **`.claude/settings.json`:** allow `uv`, `just`, `git`, `pytest`, `ruff`, `pyright`, `docker compose`, `alembic`; **deny** reading `.env*` and shell commands that print it; optional hook: format Python files after edits.
+- **`.claude/settings.json`** (removed on the owner's order, D-241 and D-247; the original text follows)**:** allow `uv`, `just`, `git`, `pytest`, `ruff`, `pyright`, `docker compose`, `alembic`; **deny** reading `.env*` and shell commands that print it; optional hook: format Python files after edits.
 - **Docs hygiene:** every behavior change updates `docs/`. `docs/README.md` indexes everything. ADR template in `docs/adr/TEMPLATE.md`.
 
 ---
