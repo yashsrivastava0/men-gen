@@ -28,7 +28,7 @@
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan",
+              "meta": "No parmesan, extra basil",
               "price": "$14.00",
               "art": "dish-pasta"
             },
@@ -194,7 +194,7 @@
             {
               "kind": "field",
               "label": "Note for the kitchen",
-              "value": "Anything we should know?"
+              "value": "Extra basil, please"
             },
             {
               "kind": "section",
@@ -227,7 +227,7 @@
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan",
+              "meta": "No parmesan, extra basil",
               "price": "$14.00",
               "art": "dish-pasta"
             },
@@ -360,7 +360,7 @@
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan",
+              "meta": "No parmesan, extra basil",
               "price": "$14.00",
               "badge": "Yours",
               "badgeTone": "accent",
@@ -611,7 +611,7 @@
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan",
+              "meta": "No parmesan, extra basil",
               "badge": "Wheat, milk",
               "badgeTone": "warn",
               "art": "dish-pasta"
@@ -667,10 +667,9 @@
             },
             {
               "kind": "item",
-              "title": "Picture",
-              "meta": "Taken 18 December",
-              "badge": "Change",
-              "badgeTone": "accent",
+              "title": "Tomato basil pasta",
+              "meta": "As guests see it",
+              "price": "$14.00",
               "art": "dish-pasta"
             },
             {
@@ -785,8 +784,8 @@
             },
             {
               "kind": "chart",
-              "label": "Orders by hour",
-              "value": "8 pm",
+              "label": "Busiest hour",
+              "value": "7 to 8 pm",
               "values": [0.18, 0.3, 0.52, 0.7, 0.86, 1, 0.78]
             },
             {
@@ -806,6 +805,13 @@
               "meta": "12 tonight",
               "price": "$132.00",
               "art": "dish-salad"
+            },
+            {
+              "kind": "item",
+              "title": "Lemon tart",
+              "meta": "9 tonight",
+              "price": "$63.00",
+              "art": "dish-dessert"
             },
             {
               "kind": "button",
@@ -1472,7 +1478,7 @@
       {
         "id": "editor",
         "name": "Menu editor",
-        "purpose": "Change dishes, prices and pictures",
+        "purpose": "Change dishes, prices and what is on tonight",
         "pattern": "form",
         "areaId": "manage",
         "previewId": "editor"
@@ -1498,7 +1504,7 @@
       "screens": 13,
       "areas": 4,
       "roles": 3,
-      "journeys": 3
+      "journeys": 4
     },
     "blockers": []
   },
@@ -1613,7 +1619,7 @@
     }
   },
   "plan": {
-    "summary": "A small app in 4 areas and 13 screens. Guests order and pay; the kitchen sees orders; the manager keeps the menu up to date.",
+    "summary": "Guests scan the code on their table, order and pay. The kitchen sees each order as it is sent, and the manager keeps the menu and the tables right. 13 screens in 4 areas.",
     "apps": [
       {
         "id": "app",
@@ -1630,12 +1636,12 @@
       {
         "id": "kitchen",
         "name": "Kitchen staff",
-        "goal": "See orders in the right order"
+        "goal": "Cook in the right order, with every note"
       },
       {
         "id": "manager",
         "name": "Manager",
-        "goal": "Keep the menu and tables up to date"
+        "goal": "Keep the menu right and see how the evening goes"
       }
     ],
     "areas": [
@@ -1643,25 +1649,29 @@
         "id": "order",
         "appId": "app",
         "name": "Ordering",
-        "roleIds": ["guests"]
+        "roleIds": ["guests"],
+        "purpose": "From the code on the table to the kitchen"
       },
       {
         "id": "pay",
         "appId": "app",
         "name": "Paying",
-        "roleIds": ["guests"]
+        "roleIds": ["guests"],
+        "purpose": "The bill, for one guest or for a group"
       },
       {
         "id": "kitchen",
         "appId": "app",
         "name": "Kitchen",
-        "roleIds": ["kitchen"]
+        "roleIds": ["kitchen"],
+        "purpose": "Every open order, oldest first"
       },
       {
         "id": "manage",
         "appId": "app",
         "name": "Managing",
-        "roleIds": ["manager"]
+        "roleIds": ["manager"],
+        "purpose": "The menu, the tables and the day so far"
       }
     ],
     "screens": [
@@ -1673,7 +1683,41 @@
         "pattern": "list",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "menu"
+        "previewId": "menu",
+        "parts": [
+          {
+            "name": "Courses",
+            "text": "Starters, mains, desserts and drinks, one tap each",
+            "importance": "must"
+          },
+          {
+            "name": "Dish",
+            "text": "Picture, name, a few words and the price",
+            "importance": "must"
+          },
+          {
+            "name": "Service line",
+            "text": "Says that 10% service is added on the bill",
+            "importance": "must"
+          },
+          {
+            "name": "Chef's pick",
+            "text": "One dish at the top, chosen by the manager",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Loading",
+            "text": "Says that the menu is on its way"
+          },
+          {
+            "name": "Offline",
+            "text": "Keeps the last menu on screen and says the phone is offline"
+          }
+        ],
+        "actions": ["Choose a course", "Open a dish", "Go to your order"],
+        "fromResearch": ["The service charge stands next to the prices, not only on the bill."]
       },
       {
         "id": "dish",
@@ -1683,7 +1727,46 @@
         "pattern": "detail",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "dish"
+        "previewId": "dish",
+        "parts": [
+          {
+            "name": "Picture and description",
+            "text": "What it is, in one or two lines",
+            "importance": "must"
+          },
+          {
+            "name": "Contains",
+            "text": "The allergens in this dish, in words",
+            "importance": "must"
+          },
+          {
+            "name": "Choices",
+            "text": "Switches such as no parmesan or gluten-free pasta",
+            "importance": "must"
+          },
+          {
+            "name": "Note",
+            "text": "One line for the kitchen",
+            "importance": "should"
+          },
+          {
+            "name": "Goes well with",
+            "text": "One drink or side that fits",
+            "importance": "could"
+          }
+        ],
+        "states": [
+          {
+            "name": "Sold out",
+            "text": "The button is off and says so"
+          },
+          {
+            "name": "Loading",
+            "text": "Says that the dish is on its way"
+          }
+        ],
+        "actions": ["Switch a choice", "Write a note", "Add to order"],
+        "fromResearch": ["Allergens are shown before the guest orders, without having to ask."]
       },
       {
         "id": "order",
@@ -1693,7 +1776,39 @@
         "pattern": "form",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "order"
+        "previewId": "order",
+        "parts": [
+          {
+            "name": "Dishes",
+            "text": "Each dish with its choices and its price",
+            "importance": "must"
+          },
+          {
+            "name": "Total",
+            "text": "Dishes only; the service follows on the bill",
+            "importance": "must"
+          },
+          {
+            "name": "Note",
+            "text": "One note for the whole order",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Empty",
+            "text": "Says that nothing is chosen yet and leads to the menu"
+          },
+          {
+            "name": "Sending",
+            "text": "The button waits, so nothing is sent twice"
+          },
+          {
+            "name": "A dish sold out",
+            "text": "Names the dish, so the guest can choose another"
+          }
+        ],
+        "actions": ["Remove a dish", "Add another dish", "Send to the kitchen"]
       },
       {
         "id": "sent",
@@ -1703,7 +1818,39 @@
         "pattern": "confirmation",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "sent"
+        "previewId": "sent",
+        "parts": [
+          {
+            "name": "Progress",
+            "text": "How far the order is, with the minutes left",
+            "importance": "must"
+          },
+          {
+            "name": "What happens next",
+            "text": "Sent, cooking, at your table",
+            "importance": "must"
+          },
+          {
+            "name": "More to order",
+            "text": "Anything added later joins the same bill",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Cooking",
+            "text": "Shows the minutes that are left"
+          },
+          {
+            "name": "Ready",
+            "text": "Says that the food is on its way to the table"
+          },
+          {
+            "name": "Late",
+            "text": "Says that it takes longer than promised"
+          }
+        ],
+        "actions": ["See the bill", "Back to the menu"]
       },
       {
         "id": "bill",
@@ -1713,7 +1860,45 @@
         "pattern": "checkout",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "bill"
+        "previewId": "bill",
+        "parts": [
+          {
+            "name": "Dishes",
+            "text": "Everything this table ordered, with prices",
+            "importance": "must"
+          },
+          {
+            "name": "Service",
+            "text": "10%, on its own line",
+            "importance": "must"
+          },
+          {
+            "name": "Total",
+            "text": "The one number that matters, close to the button",
+            "importance": "must"
+          },
+          {
+            "name": "Still to pay",
+            "text": "What is left when others have paid their part",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nothing ordered",
+            "text": "Says that the bill is empty and leads to the menu"
+          },
+          {
+            "name": "Partly paid",
+            "text": "Shows what is paid and what is still open"
+          },
+          {
+            "name": "Settled",
+            "text": "Says that the table is paid and leads to the receipt"
+          }
+        ],
+        "actions": ["Pay the bill", "Split the bill", "Add more dishes"],
+        "fromResearch": ["Everyone at the table sees what is still to pay."]
       },
       {
         "id": "split",
@@ -1723,7 +1908,41 @@
         "pattern": "form",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "split"
+        "previewId": "split",
+        "parts": [
+          {
+            "name": "By dish",
+            "text": "Tap the dishes you had",
+            "importance": "must"
+          },
+          {
+            "name": "Equal parts",
+            "text": "Choose for how many people, from 2 to 12",
+            "importance": "must"
+          },
+          {
+            "name": "Your part",
+            "text": "Your dishes and your part of the service, to the cent",
+            "importance": "must"
+          },
+          {
+            "name": "What stays open",
+            "text": "The amount that is left for the others",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Already paid",
+            "text": "Dishes that somebody paid cannot be picked again"
+          },
+          {
+            "name": "Last part",
+            "text": "The last person pays exactly what is left"
+          }
+        ],
+        "actions": ["Pick your dishes", "Split in equal parts", "Pay my part"],
+        "fromResearch": ["Both ways are offered: by dish and in equal parts."]
       },
       {
         "id": "pay",
@@ -1733,7 +1952,35 @@
         "pattern": "checkout",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "pay"
+        "previewId": "pay",
+        "parts": [
+          {
+            "name": "Amount",
+            "text": "What you pay now, service included",
+            "importance": "must"
+          },
+          {
+            "name": "Payment page",
+            "text": "Card, Apple Pay or Google Pay, on a secure page",
+            "importance": "must"
+          },
+          {
+            "name": "Email",
+            "text": "Only for the receipt, and only if you want one",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Payment failed",
+            "text": "Says that nothing was charged and offers another try"
+          },
+          {
+            "name": "Tapped twice",
+            "text": "The same payment is never charged twice"
+          }
+        ],
+        "actions": ["Type an email", "Continue to payment"]
       },
       {
         "id": "receipt",
@@ -1743,7 +1990,35 @@
         "pattern": "confirmation",
         "roleIds": ["guests"],
         "release": "first",
-        "previewId": "receipt"
+        "previewId": "receipt",
+        "parts": [
+          {
+            "name": "Paid",
+            "text": "Amount, date and receipt number",
+            "importance": "must"
+          },
+          {
+            "name": "Dishes and service",
+            "text": "The same lines as on the bill",
+            "importance": "must"
+          },
+          {
+            "name": "Share",
+            "text": "Send it to yourself or to your office",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Waiting for the bank",
+            "text": "Looks again every two seconds until the payment is confirmed"
+          },
+          {
+            "name": "Paid",
+            "text": "Says that the table is settled and you can leave"
+          }
+        ],
+        "actions": ["Share the receipt", "Back to the menu"]
       },
       {
         "id": "queue",
@@ -1753,7 +2028,40 @@
         "pattern": "status",
         "roleIds": ["kitchen"],
         "release": "first",
-        "previewId": "kitchen"
+        "previewId": "kitchen",
+        "parts": [
+          {
+            "name": "Orders",
+            "text": "Table, dishes and minutes, oldest first",
+            "importance": "must"
+          },
+          {
+            "name": "Groups",
+            "text": "New, cooking and ready",
+            "importance": "must"
+          },
+          {
+            "name": "Longest wait",
+            "text": "How long the oldest order has been waiting",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "No orders",
+            "text": "Says that the kitchen is up to date"
+          },
+          {
+            "name": "Late",
+            "text": "After 15 minutes an order turns amber"
+          },
+          {
+            "name": "Offline",
+            "text": "Says that the list may be old"
+          }
+        ],
+        "actions": ["Open an order", "Start the next order"],
+        "fromResearch": ["An order that waits too long changes colour."]
       },
       {
         "id": "ticket",
@@ -1763,17 +2071,96 @@
         "pattern": "detail",
         "roleIds": ["kitchen"],
         "release": "first",
-        "previewId": "ticket"
+        "previewId": "ticket",
+        "parts": [
+          {
+            "name": "Dishes",
+            "text": "Each dish with its choices",
+            "importance": "must"
+          },
+          {
+            "name": "Contains",
+            "text": "The allergens, next to the dish",
+            "importance": "must"
+          },
+          {
+            "name": "Note",
+            "text": "What the guests asked for",
+            "importance": "must"
+          },
+          {
+            "name": "Time",
+            "text": "Minutes so far, out of the 15 promised",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "New",
+            "text": "The button starts the order"
+          },
+          {
+            "name": "Cooking",
+            "text": "The button marks it ready"
+          },
+          {
+            "name": "Ready",
+            "text": "Waits until a waiter brings it to the table"
+          }
+        ],
+        "actions": ["Start cooking", "Mark ready", "Mark a dish sold out"]
       },
       {
         "id": "editor",
         "areaId": "manage",
         "name": "Menu editor",
-        "purpose": "Change dishes, prices and pictures",
+        "purpose": "Change dishes, prices and what is on tonight",
         "pattern": "form",
         "roleIds": ["manager"],
         "release": "first",
-        "previewId": "editor"
+        "previewId": "editor",
+        "parts": [
+          {
+            "name": "Dish",
+            "text": "Choose which dish to change",
+            "importance": "must"
+          },
+          {
+            "name": "Name and price",
+            "text": "What guests see on the menu",
+            "importance": "must"
+          },
+          {
+            "name": "Contains",
+            "text": "The allergens; it cannot be left empty",
+            "importance": "must"
+          },
+          {
+            "name": "On the menu tonight",
+            "text": "One switch, for when a dish is sold out",
+            "importance": "must"
+          },
+          {
+            "name": "As guests see it",
+            "text": "The dish as it will look on the menu",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Not published yet",
+            "text": "Changes stay on this phone until you publish"
+          },
+          {
+            "name": "Something is missing",
+            "text": "Says what is missing before you can publish"
+          },
+          {
+            "name": "Published",
+            "text": "Every table sees the change at once"
+          }
+        ],
+        "actions": ["Change a price", "Take a dish off the menu", "Publish changes"]
       },
       {
         "id": "tables",
@@ -1783,7 +2170,35 @@
         "pattern": "list",
         "roleIds": ["manager"],
         "release": "first",
-        "previewId": "tables"
+        "previewId": "tables",
+        "parts": [
+          {
+            "name": "Tables",
+            "text": "Number, seats, and since when it is in use",
+            "importance": "must"
+          },
+          {
+            "name": "Codes",
+            "text": "One code for each table, ready to print",
+            "importance": "must"
+          },
+          {
+            "name": "Find a table",
+            "text": "Type its number",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Free",
+            "text": "Nobody has opened the menu at this table"
+          },
+          {
+            "name": "In use",
+            "text": "Shows since when guests are there"
+          }
+        ],
+        "actions": ["Find a table", "Print all codes"]
       },
       {
         "id": "today",
@@ -1793,111 +2208,201 @@
         "pattern": "dashboard",
         "roleIds": ["manager"],
         "release": "first",
-        "previewId": "today"
+        "previewId": "today",
+        "parts": [
+          {
+            "name": "Orders and takings",
+            "text": "Two numbers, always up to date",
+            "importance": "must"
+          },
+          {
+            "name": "Busiest hour",
+            "text": "Orders by hour, as bars",
+            "importance": "should"
+          },
+          {
+            "name": "Most ordered",
+            "text": "The three dishes that sell best",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Before opening",
+            "text": "Says that there are no orders yet today"
+          },
+          {
+            "name": "Loading",
+            "text": "Says that the numbers are on their way"
+          }
+        ],
+        "actions": ["Edit the menu", "See the tables"]
       }
     ],
     "journeys": [
       {
         "id": "j1",
         "name": "Order and pay",
+        "goal": "Eat, pay and leave without waiting for anyone",
         "roleIds": ["guests"],
         "steps": [
           {
-            "text": "Scan the table code"
+            "text": "Scan the code on the table"
           },
           {
-            "text": "Menu",
+            "text": "Pick a dish from the menu",
             "screenId": "menu"
           },
           {
-            "text": "Dish",
+            "text": "Choose options and add it",
             "screenId": "dish"
           },
           {
-            "text": "Your order",
+            "text": "Check the order and send it",
             "screenId": "order"
           },
           {
-            "text": "Order sent",
+            "text": "See that the kitchen has it",
             "screenId": "sent"
           },
           {
-            "text": "Bill",
+            "text": "Open the bill after the meal",
             "screenId": "bill"
           },
           {
-            "text": "Pay",
+            "text": "Say where the receipt goes",
             "screenId": "pay"
           },
           {
-            "text": "Receipt",
+            "text": "Pay by card or phone wallet"
+          },
+          {
+            "text": "Get the receipt",
             "screenId": "receipt"
           }
+        ],
+        "exceptions": [
+          "A dish sells out before the order is sent: the app names it and nothing is sent yet.",
+          "The payment fails or the phone goes offline: nothing is charged and the bill stays open."
         ]
       },
       {
         "id": "j2",
-        "name": "Cook an order",
-        "roleIds": ["kitchen"],
+        "name": "Split the bill",
+        "goal": "Everyone pays their own part, to the cent",
+        "roleIds": ["guests"],
         "steps": [
           {
-            "text": "New order arrives"
+            "text": "Open the bill",
+            "screenId": "bill"
           },
           {
-            "text": "Order details",
-            "screenId": "ticket"
+            "text": "Tap the dishes you had",
+            "screenId": "split"
           },
           {
-            "text": "Mark ready"
+            "text": "Pay your part",
+            "screenId": "pay"
+          },
+          {
+            "text": "Get your own receipt",
+            "screenId": "receipt"
+          },
+          {
+            "text": "The others see what is left",
+            "screenId": "bill"
           }
+        ],
+        "exceptions": [
+          "Two guests pick the same dish: the first payment counts, the other guest picks again."
         ]
       },
       {
         "id": "j3",
+        "name": "Cook an order",
+        "goal": "Cook in the right order and never miss a note",
+        "roleIds": ["kitchen"],
+        "steps": [
+          {
+            "text": "See the new order",
+            "screenId": "queue"
+          },
+          {
+            "text": "Read the dishes and the note",
+            "screenId": "ticket"
+          },
+          {
+            "text": "Start cooking, then mark it ready",
+            "screenId": "ticket"
+          },
+          {
+            "text": "Go on with the next table",
+            "screenId": "queue"
+          }
+        ],
+        "exceptions": ["A dish is sold out: the kitchen takes it off the menu with one tap."]
+      },
+      {
+        "id": "j4",
         "name": "Change the menu",
+        "goal": "Keep the menu true all evening",
         "roleIds": ["manager"],
         "steps": [
           {
-            "text": "Menu editor",
+            "text": "See how the day goes",
+            "screenId": "today"
+          },
+          {
+            "text": "Open the menu editor",
             "screenId": "editor"
           },
           {
-            "text": "Edit a dish"
+            "text": "Change a price or a switch",
+            "screenId": "editor"
           },
           {
-            "text": "Publish"
+            "text": "Publish it to every table",
+            "screenId": "editor"
           }
-        ]
+        ],
+        "exceptions": ["Dishes that are already ordered keep the price the guest saw."]
       }
     ],
     "data": [
       {
         "id": "table",
         "name": "Table",
-        "plain": "Table: number, code, seats.",
-        "fields": ["number", "code", "seats"],
-        "states": []
+        "plain": "A table in the restaurant, with its own code to scan",
+        "fields": ["number", "seats", "code"],
+        "states": ["free", "in use"]
       },
       {
         "id": "dish",
         "name": "Dish",
-        "plain": "Dish: name, course, price, picture, available.",
-        "fields": ["name", "course", "price", "picture", "available"],
-        "states": []
+        "plain": "Something guests can order",
+        "fields": ["name", "description", "course", "price", "picture", "contains", "choices"],
+        "states": ["on the menu", "sold out"]
+      },
+      {
+        "id": "visit",
+        "name": "Visit",
+        "plain": "One group at one table, from the first scan until the bill is paid",
+        "fields": ["table", "started", "ended"],
+        "states": ["open", "settled"]
       },
       {
         "id": "order",
         "name": "Order",
-        "plain": "Order: table, dishes, notes, status, time.",
-        "fields": ["table", "dishes", "notes", "status", "time"],
-        "states": []
+        "plain": "Dishes sent to the kitchen together",
+        "fields": ["visit", "dishes", "note", "sent at"],
+        "states": ["not sent", "new", "cooking", "ready"]
       },
       {
         "id": "payment",
         "name": "Payment",
-        "plain": "Payment: order, amount, method, receipt email.",
-        "fields": ["order", "amount", "method", "receipt email"],
-        "states": []
+        "plain": "One guest paying the whole bill or a part of it",
+        "fields": ["visit", "part", "amount", "email", "paid at"],
+        "states": ["waiting", "paid"]
       }
     ],
     "access": [
@@ -1907,30 +2412,82 @@
       },
       {
         "areaId": "pay",
-        "levels": ["full", "none", "none"]
+        "levels": ["full", "none", "some"]
       },
       {
         "areaId": "kitchen",
-        "levels": ["none", "full", "none"]
+        "levels": ["none", "full", "some"]
       },
       {
         "areaId": "manage",
-        "levels": ["none", "none", "full"]
+        "levels": ["none", "some", "full"]
       }
     ],
-    "differences": [],
-    "confirm": [],
-    "risks": [],
-    "storeRules": [],
+    "differences": [
+      "Guests open their screens in the browser, straight from the table code. Kitchen and manager install the app.",
+      "Splitting the bill has its own screen, so the bill itself stays short.",
+      "There is no sign-in screen. Staff phones and the kitchen screen open once with a private code."
+    ],
+    "confirm": [
+      {
+        "id": "confirm-1",
+        "about": "Country",
+        "text": "Which country is the restaurant in? Allergen and tip rules depend on it."
+      },
+      {
+        "id": "confirm-2",
+        "about": "Service",
+        "text": "Is 10% right, and is it added to every bill?"
+      },
+      {
+        "id": "confirm-3",
+        "about": "Payments",
+        "text": "Which payment account should the money go to?"
+      },
+      {
+        "id": "confirm-4",
+        "about": "Table codes",
+        "text": "Who prints the codes, and who checks them before opening?"
+      }
+    ],
+    "risks": [
+      {
+        "text": "Weak signal in the dining room would stop orders. Try every table, and offer guest Wi-Fi.",
+        "level": "warning"
+      },
+      {
+        "text": "A false sticker over a code could lead guests to another site. Staff should check the codes daily.",
+        "level": "warning"
+      }
+    ],
+    "storeRules": [
+      {
+        "store": "App Store",
+        "text": "Food eaten at the table is a real-world purchase: guests pay by card or Apple Pay, not through in-app purchase.",
+        "url": "https://developer.apple.com/app-store/review/guidelines/"
+      },
+      {
+        "store": "Google Play",
+        "text": "Google's own billing must not be used for food or other physical goods, so the app uses a payment service.",
+        "url": "https://support.google.com/googleplay/android-developer/answer/9858738?hl=en"
+      }
+    ],
     "later": [
       {
-        "name": "Loyalty points"
+        "name": "Loyalty points",
+        "why": "They need accounts, and guests should not have to sign in yet"
       },
       {
-        "name": "Table booking"
+        "name": "Table booking",
+        "why": "A different job, done before guests arrive"
       },
       {
-        "name": "Delivery"
+        "name": "Delivery",
+        "why": "It needs addresses, drivers and another menu"
+      },
+      {
+        "name": "New pictures from the phone",
+        "why": "The first pictures are put in for you"
       }
     ],
     "added": [
@@ -1941,14 +2498,181 @@
     ],
     "notes": [],
     "look": {
-      "words": ["Calm", "Clear"],
-      "accent": "#1f6f5c"
+      "words": ["Calm", "Warm", "Clear"],
+      "accent": "#1f6f5c",
+      "note": "Large pictures of the food, few words, and green only for the next step."
     },
     "check": {
       "state": "passed",
-      "items": []
+      "items": [
+        {
+          "id": "check-1",
+          "text": "Every journey starts and ends on a screen that exists.",
+          "blocking": false
+        },
+        {
+          "id": "check-2",
+          "text": "Every button on the 13 screens leads somewhere.",
+          "blocking": false
+        },
+        {
+          "id": "check-3",
+          "text": "Dishes, service and total add up the same way on the order, the bill and the receipt.",
+          "blocking": false
+        },
+        {
+          "id": "check-4",
+          "text": "No screen shows something that role may not see.",
+          "blocking": false
+        }
+      ]
     },
-    "files": []
+    "files": [
+      {
+        "path": "README.md",
+        "size": 3180
+      },
+      {
+        "path": "screens/01-menu.md",
+        "size": 2940
+      },
+      {
+        "path": "screens/02-dish.md",
+        "size": 3310
+      },
+      {
+        "path": "screens/03-your-order.md",
+        "size": 2870
+      },
+      {
+        "path": "screens/04-order-sent.md",
+        "size": 2260
+      },
+      {
+        "path": "screens/05-bill.md",
+        "size": 3120
+      },
+      {
+        "path": "screens/06-split-the-bill.md",
+        "size": 3680
+      },
+      {
+        "path": "screens/07-pay.md",
+        "size": 2790
+      },
+      {
+        "path": "screens/08-receipt.md",
+        "size": 2180
+      },
+      {
+        "path": "screens/09-orders.md",
+        "size": 3050
+      },
+      {
+        "path": "screens/10-order-details.md",
+        "size": 2610
+      },
+      {
+        "path": "screens/11-menu-editor.md",
+        "size": 3240
+      },
+      {
+        "path": "screens/12-tables-and-codes.md",
+        "size": 2130
+      },
+      {
+        "path": "screens/13-today.md",
+        "size": 1980
+      },
+      {
+        "path": "journeys/order-and-pay.md",
+        "size": 2460
+      },
+      {
+        "path": "journeys/split-the-bill.md",
+        "size": 1890
+      },
+      {
+        "path": "journeys/cook-an-order.md",
+        "size": 1420
+      },
+      {
+        "path": "journeys/change-the-menu.md",
+        "size": 1360
+      },
+      {
+        "path": "data/table.md",
+        "size": 890
+      },
+      {
+        "path": "data/dish.md",
+        "size": 1340
+      },
+      {
+        "path": "data/visit.md",
+        "size": 980
+      },
+      {
+        "path": "data/order.md",
+        "size": 1570
+      },
+      {
+        "path": "data/payment.md",
+        "size": 1630
+      },
+      {
+        "path": "rules/money.md",
+        "size": 1740
+      },
+      {
+        "path": "rules/allergens.md",
+        "size": 1290
+      },
+      {
+        "path": "rules/who-sees-what.md",
+        "size": 1510
+      },
+      {
+        "path": "rules/app-stores.md",
+        "size": 1080
+      },
+      {
+        "path": "design/tokens.json",
+        "size": 1460
+      },
+      {
+        "path": "design/words.md",
+        "size": 2050
+      },
+      {
+        "path": "api/openapi.yaml",
+        "size": 9820
+      },
+      {
+        "path": "tasks/01-base.md",
+        "size": 1370
+      },
+      {
+        "path": "tasks/02-guest-screens.md",
+        "size": 2240
+      },
+      {
+        "path": "tasks/03-kitchen-screens.md",
+        "size": 1180
+      },
+      {
+        "path": "tasks/04-manager-screens.md",
+        "size": 1320
+      },
+      {
+        "path": "tasks/05-server.md",
+        "size": 2090
+      },
+      {
+        "path": "tasks/06-tests.md",
+        "size": 1150
+      }
+    ]
   },
   "build": null,
   "took": {}
