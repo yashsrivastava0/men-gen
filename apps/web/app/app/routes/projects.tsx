@@ -1,6 +1,5 @@
 import { Plus } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate } from "react-router";
 import { AppTopBar } from "~/components/nav/AppTopBar";
 import { ExampleShelf } from "~/components/projects/ExampleShelf";
 import { Gone } from "~/components/projects/Gone";
@@ -28,26 +27,16 @@ function useNow(everyMs = 5_000): number {
 
 /** /app: what does each project need from me? The next one first, then the others by whose turn it is. */
 export default function Projects() {
-  const navigate = useNavigate();
   const ready = useUiReady();
   const signedIn = useUi((s) => s.signedIn);
   const projects = useProjects((s) => s.projects);
   const now = useNow();
-  const checked = useRef(false);
   const find = useRef<HTMLInputElement>(null);
   // the examples of a first visit are here, or could not be loaded
   const [looked, setLooked] = useState(false);
   const [starting, setStarting] = useState(false);
   const [gone, setGone] = useState<SavedProject[]>([]);
   const [away, setAway] = useState<SavedProject[]>([]);
-
-  // Signed out: to the sign-in page, then back here. Checked once, when the saved state is in
-  // (signing out from the account menu navigates on its own).
-  useEffect(() => {
-    if (!ready || checked.current) return;
-    checked.current = true;
-    if (!useUi.getState().signedIn) navigate("/sign-in?next=/app", { replace: true });
-  }, [ready, navigate]);
 
   useEffect(() => {
     if (ready && signedIn) void addExamples().then(() => setLooked(true));
