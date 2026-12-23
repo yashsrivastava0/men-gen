@@ -6,6 +6,7 @@ import type { Recording } from "~/demo/recordings/types";
 import { useProjects } from "./projects";
 import { emptyState, reduce } from "./reducer";
 import { isNotable } from "./since";
+import { nameOf } from "./standing";
 import type {
   Answer,
   Drawing,
@@ -146,6 +147,14 @@ export function useStudio<T>(select: (s: ProjectState) => T): T {
     store,
     useShallow((d: SessionData) => select(d.state)),
   );
+}
+
+/** What the project is called: the name the person gave it in their list, else its title. */
+export function useProjectName(): string {
+  const { id, mode } = useSession();
+  const given = useProjects((s) => (mode === "look" ? undefined : s.projects[id]?.name));
+  const title = useStudio((s) => s.title);
+  return nameOf({ name: given, title });
 }
 
 /** Our agents answer, a recording plays, or a finished example is only looked at. */

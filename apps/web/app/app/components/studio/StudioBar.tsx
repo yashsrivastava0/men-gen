@@ -11,7 +11,7 @@ import { Sheet } from "~/components/ui/Modal";
 import { Tip } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
 import { stepIndex, turnOf } from "~/session/reducer";
-import { useLink, useMode, useStudio } from "~/session/session";
+import { useLink, useMode, useProjectName, useStudio } from "~/session/session";
 import { statusLine } from "~/session/status";
 import type { ProjectState, Step } from "~/session/types";
 import { STEPS } from "~/session/types";
@@ -43,7 +43,7 @@ function markOf(s: ProjectState, step: Step): Mark {
 /** The page's top bar: where am I, whose app is this, how far is it. */
 export function StudioBar({ step }: { step: Step }) {
   const { readOnly, narrow } = usePage();
-  const title = useStudio((s) => s.title);
+  const title = useProjectName();
   const mode = useMode();
   return (
     <header className="paper relative z-30 grid h-[52px] shrink-0 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 border-b border-line px-3 md:h-14 md:px-4">
@@ -58,7 +58,7 @@ export function StudioBar({ step }: { step: Step }) {
         {!narrow && (
           <>
             <h1 className="t-label min-w-0 truncate" title={title}>
-              {title || "New app"}
+              {title}
             </h1>
             {mode !== "live" && <Tag>Example</Tag>}
           </>
@@ -188,7 +188,7 @@ function StepMark({ mark, at }: { mark: Mark; at: number }) {
 /** On a phone: "Step 2 of 5 · Brief", which opens the list of steps. */
 function StepButton({ step }: { step: Step }) {
   const [open, setOpen] = useState(false);
-  const title = useStudio((s) => s.title);
+  const title = useProjectName();
   const mode = useMode();
   return (
     <>
@@ -205,7 +205,7 @@ function StepButton({ step }: { step: Step }) {
       <Sheet
         open={open}
         onOpenChange={setOpen}
-        title={title || "New app"}
+        title={title}
         description={mode !== "live" ? "Example" : undefined}
         footer={<SceneControls lightOnly />}
       >

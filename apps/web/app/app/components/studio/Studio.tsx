@@ -24,7 +24,14 @@ import { EASE, TIME } from "~/lib/motion";
 import { appModel, pickedLook } from "~/session/model";
 import { useProjects } from "~/session/projects";
 import { stepIndex, turnOf } from "~/session/reducer";
-import { useDrawing, useMode, useSession, useStudio, useStudioEvents } from "~/session/session";
+import {
+  useDrawing,
+  useMode,
+  useProjectName,
+  useSession,
+  useStudio,
+  useStudioEvents,
+} from "~/session/session";
 import { statusLine, waitingOn } from "~/session/status";
 import { type Answer, STEPS, type Step, type StudioEvent } from "~/session/types";
 import { STEP_LABEL } from "~/session/wording";
@@ -344,9 +351,9 @@ function usePreload(step: Step) {
 
 /** The tab says when it is the person's turn. React moves <title> into the head. */
 function TabTitle({ step }: { step: Step }) {
-  const title = useStudio((s) => s.title);
+  const title = useProjectName();
   const yours = useStudio((s) => turnOf(s) === "you");
-  return <title>{`${yours ? "● " : ""}${title || "New app"} · ${STEP_LABEL[step]} · Mobigen`}</title>;
+  return <title>{`${yours ? "● " : ""}${title} · ${STEP_LABEL[step]} · Mobigen`}</title>;
 }
 
 /**
