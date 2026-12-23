@@ -55,7 +55,7 @@ export function SizeCard({ arrives }: { arrives: boolean }) {
         <div className="px-5 pt-5 pb-4">
           <h2 className="t-question">How big is your app?</h2>
           <p className="t-small mt-1 text-ink-soft">
-            It decides how much we ask. You can still add or drop things later.
+            It sets how much we ask. You can add or drop things later.
           </p>
           <div className="mt-3 flex flex-col gap-2">
             {IDS.map((id) => {

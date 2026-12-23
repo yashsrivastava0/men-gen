@@ -22,11 +22,14 @@ export function LinkForm({
     onAdd(url);
   };
   return (
-    <form onSubmit={submit}>
-      <label htmlFor={id} className="t-small text-ink-soft">
+    <form
+      onSubmit={submit}
+      className="group-data-[density=dense]/q:min-w-[190px] group-data-[density=dense]/q:flex-1"
+    >
+      <label htmlFor={id} className="t-small text-ink-soft group-data-[density=dense]/q:sr-only">
         {label}
       </label>
-      <div className="mt-1.5 flex gap-2">
+      <div className="mt-1.5 flex gap-2 group-data-[density=dense]/q:mt-0">
         <input
           id={id}
           value={text}

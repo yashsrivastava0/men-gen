@@ -110,7 +110,7 @@ function Line({
         <span
           key={l.state === "open" ? "open" : value}
           className={cn(
-            "min-w-0 flex-1 text-[14px] leading-[1.35] font-[580] tracking-[-0.008em] transition-[color,opacity,translate] duration-300 ease-glide starting:translate-y-1 starting:opacity-0",
+            "min-w-0 flex-1 text-[14px] leading-[1.35] [overflow-wrap:anywhere] font-[580] tracking-[-0.008em] transition-[color,opacity,translate] duration-300 ease-glide starting:translate-y-1 starting:opacity-0",
             tight ? "truncate" : "line-clamp-3",
             l.state === "picked" ? "text-tone-ink opacity-75" : "text-ink",
           )}
