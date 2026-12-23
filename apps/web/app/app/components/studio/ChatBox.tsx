@@ -48,7 +48,8 @@ export function ChatBox({ step, className }: { step: Step; className?: string })
   }, [added]);
 
   const submit = async () => {
-    const text = say.trim();
+    // what is in the box now: while a page is still opening, the last drawing may be behind the typing
+    const text = (useProjects.getState().projects[session.id]?.say ?? "").trim();
     if (!text) return;
     setProblem(null);
     const result = await send({ type: "say", text, ...(about ? { about } : {}) });

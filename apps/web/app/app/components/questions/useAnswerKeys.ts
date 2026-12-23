@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type RefObject, useLayoutEffect, useRef } from "react";
 import { keyAction } from "./keys";
 
 /**
@@ -13,7 +13,8 @@ export function useAnswerKeys(
 ): void {
   const latest = useRef(now);
   latest.current = now;
-  useEffect(() => {
+  // before the question is seen: a quick hand presses a key at once
+  useLayoutEffect(() => {
     if (!on) return;
     const press = (e: KeyboardEvent) => {
       const root = card.current;

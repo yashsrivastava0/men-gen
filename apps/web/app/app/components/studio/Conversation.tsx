@@ -1,15 +1,6 @@
 import { ChevronDown, CircleAlert, Info, TriangleAlert, X } from "lucide-react";
 import { motion } from "motion/react";
-import {
-  type ReactNode,
-  type RefObject,
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef,
-  useState,
-  ViewTransition,
-} from "react";
+import { Fragment, memo, type ReactNode, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
 import {
   AnswerLines,
   ChangedAnswer,
@@ -19,7 +10,7 @@ import {
   Understood,
 } from "~/components/questions/entries";
 import { asking, lift, useAsking } from "~/components/questions/store";
-import { inWords, useFolded, useSettle } from "~/components/questions/talk";
+import { inWords, sideAfter, useFolded, useSettle } from "~/components/questions/talk";
 import { Button, IconButton } from "~/components/ui/Button";
 import { Fold, Stamp, whenText } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
@@ -36,9 +27,12 @@ import { usePage } from "./desk";
 import { HandoverCard } from "./parts";
 import { Bubble, Written } from "./said";
 
+export { useFollow as useFollowEnd } from "~/components/questions/follow";
+
 /**
  * The left column's running text. Earlier steps are one line each and open where they stand; this step is
- * there in full, with what it needs from the person (`children`) right after its opening words.
+ * there in full. What it needs from the person or shows them (`children`) stands after the last stamp or
+ * hand-over, and what was said since then follows it, next to the text box.
  *
  * While a question is open under it, the conversation shows only what stands there whole: the newest
  * words, and one line for everything older, which gives the conversation the whole column.
@@ -48,8 +42,6 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
   const chat = useStudio((s) => s.chat);
   const mine = useMemo(() => chat.filter((e) => e.step === step), [chat, step]);
   const earlier = STEPS.slice(0, stepIndex(step)).filter((s) => chat.some((e) => e.step === s));
-  // the opening words: the hand-over that began the step
-  const split = mine.findIndex((e) => e.kind === "handover") + 1;
   // what arrives from now on is new: it comes in, and our words are written out
   const [opened] = useState(() => Date.now());
 
@@ -68,7 +60,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
   const item = (e: ChatEntry, i: number) => (
     <motion.div
       key={e.id}
-      data-said=""
+      data-said={e.id}
       initial={e.at >= opened ? RISE.initial : false}
       animate={RISE.animate}
       transition={RISE.transition}
@@ -77,6 +69,9 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
       <Entry entry={e} fresh={e.at >= opened} />
     </motion.div>
   );
+  // one list, so nothing starts again when the step's part moves behind a new stamp
+  const said = mine.map(item);
+  said.splice(sideAfter(mine), 0, <Fragment key="side">{children}</Fragment>);
   return (
     // the outer box stays where it is while the words in it glide, so their end stays the end of the scroll
     <div
@@ -108,9 +103,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
         ) : (
           folded > 0 && <EarlierLine entries={older} />
         )}
-        {mine.slice(0, split).map(item)}
-        {children}
-        {mine.slice(split).map((e, i) => item(e, i + split))}
+        {said}
         {under && <Since />}
         {docked && reading && <BackOnEscape />}
       </motion.div>
@@ -206,8 +199,19 @@ const NOTICE = {
   error: { icon: CircleAlert, look: "bg-bad-tint text-bad-ink" },
 } as const;
 
-/** One thing said. `old`: of a step that is over. `fresh`: it was said while the page was open. */
-function Entry({ entry: e, old, fresh = false }: { entry: ChatEntry; old?: boolean; fresh?: boolean }) {
+/**
+ * One thing said. `old`: of a step that is over. `fresh`: it was said while the page was open. While one of
+ * them is still being written, the others are left alone.
+ */
+const Entry = memo(function Entry({
+  entry: e,
+  old,
+  fresh = false,
+}: {
+  entry: ChatEntry;
+  old?: boolean;
+  fresh?: boolean;
+}) {
   const { readOnly } = usePage();
   const send = useSend();
   switch (e.kind) {
@@ -263,7 +267,7 @@ function Entry({ entry: e, old, fresh = false }: { entry: ChatEntry; old?: boole
       );
     }
   }
-}
+});
 
 /** For someone who comes back: what happened meanwhile, until they close it. */
 function Since() {
@@ -301,55 +305,4 @@ function Since() {
       </ul>
     </section>
   );
-}
-
-/**
- * Keeps the newest words in view while the person is at the end, and leaves them alone when they have
- * scrolled up to read. A new step starts at its top.
- */
-export function useFollowEnd(scroller: RefObject<HTMLElement | null>, step: Step) {
-  const length = useStudio((s) => s.chat.length);
-  const editing = useAsking((s) => s.editing !== null);
-  const atEnd = useRef(step === "questions");
-  const shown = useRef(step);
-  // an answer that is being changed stays in view; after that the newest words are at the end again
-  useLayoutEffect(() => {
-    if (!editing) return;
-    atEnd.current = false;
-    return () => {
-      atEnd.current = true;
-    };
-  }, [editing]);
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    if (shown.current !== step) {
-      shown.current = step;
-      el.scrollTop = 0;
-      atEnd.current = false;
-      return;
-    }
-    if (length > 0 && atEnd.current) el.scrollTop = el.scrollHeight;
-  }, [length, step, scroller]);
-  useLayoutEffect(() => {
-    const el = scroller.current;
-    if (!el) return;
-    let top = el.scrollTop;
-    const read = () => {
-      // only going up is leaving the end: while things grow we may be far from it for a moment
-      if (el.scrollHeight - el.scrollTop - el.clientHeight < 80) atEnd.current = true;
-      else if (el.scrollTop < top) atEnd.current = false;
-      top = el.scrollTop;
-    };
-    // when the question below grows, the end stays in view
-    const watch = new ResizeObserver(() => {
-      if (atEnd.current) el.scrollTop = el.scrollHeight;
-    });
-    el.addEventListener("scroll", read, { passive: true });
-    watch.observe(el);
-    return () => {
-      el.removeEventListener("scroll", read);
-      watch.disconnect();
-    };
-  }, [scroller]);
 }

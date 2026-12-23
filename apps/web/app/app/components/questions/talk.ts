@@ -76,6 +76,22 @@ export function useFolded(
   return { folded: on ? folded : 0, lines };
 }
 
+/**
+ * Where the step's own part stands among the things said: after the last stamp or hand-over, so it is about
+ * what goes on now. What the person and we said since then comes after it.
+ */
+export const sideAfter = (entries: readonly ChatEntry[]): number => entries.findLastIndex(isTurn) + 1;
+
+const isTurn = (e: ChatEntry) => e.kind === "handover" || e.kind === "approved";
+
+/** The newest turn of the project: the stamp and the hand-over right after it are one. Its first entry. */
+export function newestTurn(entries: readonly ChatEntry[]): string | null {
+  let first = sideAfter(entries);
+  for (let e = entries[first - 1]; e && isTurn(e); e = entries[first - 1]) first -= 1;
+  const start = entries[first];
+  return start && isTurn(start) ? start.id : null;
+}
+
 /** Where the newest exchange starts, while the person has not gone on from it; else -1. */
 function replyFrom(entries: readonly ChatEntry[], heard: string | null): number {
   const last = entries.at(-1);

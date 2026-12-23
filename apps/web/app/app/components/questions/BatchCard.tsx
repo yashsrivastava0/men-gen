@@ -44,6 +44,8 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
   useEffect(() => asking.set({ cardId }), [cardId]);
 
   const turn = useAsking((s) => s.turn);
+  // settled when the card comes: a question that takes the focus later takes it from the picked answer
+  const [came] = useState(arrives);
   const goTo = useGoTo(batch);
   const go = (to: number) => cards[to] && goTo(cards[to].id);
 
@@ -152,7 +154,7 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
                   answer={value}
                   onAnswer={(a) => answer(card.id, a)}
                   onEnter={next}
-                  take={arrives || turn.count > 0}
+                  take={came || turn.count > 0}
                 />
               )}
             </Turning>
