@@ -22,7 +22,7 @@ complete handoff. The plan is already approved by me, so do not plan again and d
    results in section 5. Look at the site yourself at every step before you change anything.
 
 4. Then go on in the order of section 6:
-     a. close phase 2 (the lost message, the accessibility finding of the map, a real look at Questions and Plan)
+     a. close phase 2 (the lost message, the finder on a phone, a real look at Questions and Plan)
      b. phase 3 with three Opus helpers in parallel, each in its own folder and branch: the homepage below the first screen,
         projects, settings and every situation, and the connection to our real agents in practice mode
      c. three independent reviews (design; keyboard, screen reader and phone; speed), then the fixes

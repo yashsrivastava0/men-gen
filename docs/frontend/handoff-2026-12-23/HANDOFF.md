@@ -127,23 +127,25 @@ so. Four examples: yoga studio (small), produce market (medium), freight company
 ## 5. Where exactly the work stopped
 
 **Checks on the combined branch** (Windows, Edge): 436 unit tests pass, lint and types are clean, the site builds, the docs check is clean. All 115
-browser tests ran together for the first time: 106 passed. After corrections the five files concerned gave 61 of 66. The last full run is
-being repeated while this is written; its result replaces this sentence.
+browser tests ran after the merge; the failures were followed up one by one and the ones concerned ran again alone (32 of 33). As it
+stands **one browser test fails for a real reason**: `plan.spec.ts`, "a journey is walked, and the finder leads to an area" (below). There is no
+single run yet in which all 115 passed on the last commit. Three more failed only while two test runs shared the busy laptop and passed
+alone: the lost message (below), `brief.spec.ts` "what we assumed is judged one by one", and the contrast check of `research.spec.ts` at night
+(a line caught while it was fading in). Watch them on the Mac.
 
 
 **Questions** (`components/questions`): finished apart from one thing. A message typed while a page is still opening, with Enter in the
 same moment as the last letter, can get lost when the computer is busy. `lib/typed.ts` (new) stops React from putting an older text back
 into the field; with a tiny pause before Enter the message always arrived. The case is held by `tests/e2e/questions.spec.ts`, "a message
-sent while the page is still opening is not lost", which failed once and passed once today. The cause is not found: `submit` in
+sent while the page is still opening is not lost", which failed twice under load and passed twice on a quiet laptop. The cause is not found: `submit` in
 `ChatBox.tsx` already reads the newest text from the store, so look at what happens to the `say` command while the project is still being
 opened (`session/open.ts`, `session/projects.ts`, `session/replay.ts`).
 
 **Plan** (`components/plan`): everything of WEBSITE-V5 8.4 is built, also for phones and tablets. The browser tests were a first draft and ran
 for the first time after the merge. Still to do:
 
-- The accessibility finding: a tile's link is named after the screen, but the drawing in it shows another title for five screens of the
-  freight example (`trip`, `status`, `track`, `assign`, `invoices`). Someone who steers by voice says what they see. Either the drawn title
-  equals the screen's name, or the link's name contains it (`plan/map/Tiles.tsx`, `phone/ScreenTile.tsx`).
+- For some screens the small drawing shows another title than the screen's name (freight: `trip`, `status`, `track`, `assign`, `invoices`;
+  clinic: `times`, `confirm`). The link now carries the name as text, so the accessibility check passes; the two titles should still agree.
 - On a phone the finder brings an area into view when it is opened directly (looked at), but not after a journey was walked in the same
   visit (the test "a journey is walked, and the finder leads to an area"). The scroll is in `plan/narrow/NarrowPlan.tsx`, line 38.
 - A last look at the map with the plan of 120 screens (`/dev/plan/ready`) and with the smallest example, in both lights.
@@ -174,7 +176,7 @@ through everything with the real agents, and its browser tests.
 
 ## 6. What to do next, in this order
 
-1. **Close phase 2.** Fix the lost message and the accessibility finding of the map, look at Questions and Plan in all sizes and both lights
+1. **Close phase 2.** Fix the lost message and the finder on a phone, look at Questions and Plan in all sizes and both lights
    (section 9), all browser tests green, tick `PROGRESS.md`, tag `web-studio/workspace-p2`, push.
 2. **Phase 3**, three helpers side by side, each in its own folder and branch from `feat/web-studio`. The task sheets are ready:
    [TASKS-PHASE-3.md](TASKS-PHASE-3.md), with [HELPER-RULES.md](HELPER-RULES.md) for all of them.
