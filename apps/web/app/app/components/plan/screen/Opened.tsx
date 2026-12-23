@@ -1,0 +1,141 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { motion } from "motion/react";
+import { type ReactNode, useEffect, useRef } from "react";
+import type { PreviewModel } from "~/components/phone/types";
+import type { PhoneView } from "~/components/studio/phone";
+import { IconButton } from "~/components/ui/Button";
+import { cn } from "~/lib/cn";
+import { EASE, SPRING, TIME } from "~/lib/motion";
+import type { ScreenEntry } from "../planIndex";
+import { type Ground, Stand } from "./Stand";
+
+/** Going on from here: to the one before, the one after, or back to where it was opened. */
+export interface Turn {
+  /** What the arrows lead to ("Next: Class details"). */
+  next?: { label: string; go: () => void };
+  previous?: { label: string; go: () => void };
+  close: () => void;
+  /** What closing leads back to ("the map"). */
+  back: string;
+}
+
+/**
+ * A screen over the sheet: the camera is inside the map, the screen stands large on the left, its words
+ * are on the right. The arrow keys turn to the next one, Escape or a tap beside it goes back.
+ */
+export function Opened({
+  entry,
+  model,
+  ground,
+  turn,
+  over,
+  label,
+  children,
+}: {
+  entry: ScreenEntry;
+  model: PreviewModel;
+  ground: Ground;
+  turn: Turn;
+  over?: PhoneView["over"];
+  /** What this is, for a screen reader. */
+  label: string;
+  /** The words beside it. */
+  children: ReactNode;
+}) {
+  useTurnKeys(turn);
+  const words = useRef<HTMLDivElement>(null);
+  const web = entry.app.kind === "web";
+  // the words are what a screen reader and the keyboard go on from
+  useEffect(() => {
+    words.current?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <section aria-label={label} className="absolute inset-0 z-10 @container">
+      <motion.button
+        type="button"
+        tabIndex={-1}
+        aria-label={`Back to ${turn.back}`}
+        onClick={turn.close}
+        className="absolute inset-0 cursor-default bg-paper"
+        initial={ground.there ? false : { opacity: 0 }}
+        animate={{ opacity: 0.86 }}
+        exit={{ opacity: 0, transition: { duration: 0.4, ease: EASE.soft } }}
+        transition={{ duration: 0.5, ease: EASE.soft }}
+      />
+      <div
+        className={cn(
+          "pointer-events-none relative grid h-full grid-rows-[56%_minmax(0,1fr)] @min-[700px]:grid-rows-1",
+          web
+            ? "@min-[700px]:grid-cols-[minmax(0,1fr)_clamp(320px,33%,400px)]"
+            : "@min-[700px]:grid-cols-[minmax(0,1fr)_clamp(330px,38%,430px)]",
+        )}
+      >
+        <div className="relative flex min-h-0 items-center justify-center *:pointer-events-auto">
+          <Stand entry={entry} model={model} ground={ground} over={over} />
+          <Arrow side="left" to={turn.previous} below={web} />
+          <Arrow side="right" to={turn.next} below={web} />
+        </div>
+        <motion.div
+          ref={words}
+          className="paper pointer-events-auto flex min-h-0 flex-col shadow-[0_-1px_0_var(--paper-line)] @min-[700px]:shadow-[-1px_0_0_var(--paper-line)]"
+          initial={ground.there ? false : { opacity: 0, x: 28 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: 16, transition: { duration: TIME.base, ease: EASE.soft } }}
+          transition={{ ...SPRING.settle, delay: 0.1, opacity: { duration: 0.3, delay: 0.1 } }}
+        >
+          {children}
+        </motion.div>
+      </div>
+    </section>
+  );
+}
+
+/** Beside a phone there is room for the arrows; a browser window has them under it. */
+function Arrow({ side, to, below }: { side: "left" | "right"; to: Turn["next"]; below: boolean }) {
+  const Icon = side === "left" ? ChevronLeft : ChevronRight;
+  const place = below
+    ? cn("bottom-5", side === "left" ? "right-1/2 mr-1.5" : "left-1/2 ml-1.5")
+    : cn("top-1/2 -mt-[22px]", side === "left" ? "left-4" : "right-4");
+  return (
+    <motion.div
+      className={cn("absolute z-30", place)}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0, transition: { duration: TIME.quick } }}
+      transition={{ delay: 0.3 }}
+    >
+      <IconButton
+        size={44}
+        label={to?.label ?? (side === "left" ? "This is the first one" : "This is the last one")}
+        keys={side === "left" ? "←" : "→"}
+        disabled={!to}
+        onClick={to?.go}
+        className="paper shadow-[var(--paper-lift)] hover:bg-row"
+      >
+        <Icon className="h-5 w-5" />
+      </IconButton>
+    </motion.div>
+  );
+}
+
+/** The arrow keys and Escape work wherever the focus is, except where they already mean something. */
+function useTurnKeys(turn: Turn) {
+  const latest = useRef(turn);
+  latest.current = turn;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+      const at = e.target instanceof Element ? e.target : null;
+      if (at?.closest("input,textarea,select,[contenteditable],[role=dialog],[role=menu],[role=listbox]"))
+        return;
+      const { next, previous, close } = latest.current;
+      if (e.key === "Escape") close();
+      else if (e.key === "ArrowRight" && next) next.go();
+      else if (e.key === "ArrowLeft" && previous) previous.go();
+      else return;
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+}

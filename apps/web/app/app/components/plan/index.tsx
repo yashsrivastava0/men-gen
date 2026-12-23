@@ -1,12 +1,8 @@
 import { useState } from "react";
-import { ScreenTile } from "~/components/phone/ScreenTile";
 import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { Button } from "~/components/ui/Button";
-import { Scroll } from "~/components/ui/Scroll";
-import { drawScreen } from "~/session/model";
 import { useSend, useStudio } from "~/session/session";
-import { count } from "~/session/wording";
 
 /** Step 4: every screen on the stage; what still needs a decision on the left. */
 export function Side() {
@@ -75,43 +71,4 @@ export const Dock = () => (
   />
 );
 
-export function Main() {
-  const { model } = usePage();
-  const outline = useStudio((s) => s.plan?.outline ?? null);
-  const written = useStudio((s) => s.plan?.written ?? []);
-  return (
-    <div className="h-full p-3 md:p-4">
-      <Scroll label="Your plan" className="paper sheet h-full px-6 py-7 md:px-8">
-        <h1 className="t-page">Every screen of your app</h1>
-        {!outline && <p className="t-lead mt-2 text-ink-soft">The areas appear first, then their screens.</p>}
-        {outline?.areas.map((area) => {
-          const screens = outline.screens.filter((s) => s.areaId === area.id);
-          const web = outline.apps.find((a) => a.id === area.appId)?.kind === "web";
-          return (
-            <section key={area.id} className="mt-7">
-              <h2 className="t-head">{area.name}</h2>
-              <p className="t-small text-ink-faint">{count(screens.length, "screen")}</p>
-              <ul className="mt-3 flex flex-wrap gap-4">
-                {screens.map((s) => (
-                  <li
-                    key={s.id}
-                    className={web ? "w-[180px]" : "w-[108px]"}
-                    style={{ opacity: written.includes(s.id) ? 1 : 0.4 }}
-                  >
-                    <ScreenTile
-                      screen={drawScreen(model, s)}
-                      model={model}
-                      kind={web ? "web" : "phone"}
-                      className="rounded-[10px] shadow-[var(--paper-lift)]"
-                    />
-                    <p className="t-small mt-1.5 text-center">{s.name}</p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          );
-        })}
-      </Scroll>
-    </div>
-  );
-}
+export { Main } from "./Main";
