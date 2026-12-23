@@ -375,7 +375,6 @@
 
 .map-controls {
   position: absolute;
-  bottom: 12px;
   left: 12px;
   z-index: 5;
   display: flex;

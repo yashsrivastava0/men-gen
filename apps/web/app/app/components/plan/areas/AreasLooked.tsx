@@ -32,7 +32,7 @@ export function AreasLooked({
         trigger={
           <button
             type="button"
-            className="t-mark flex h-9 items-center gap-2 rounded-full pr-2.5 pl-3 text-ink hover:bg-hover focus-visible:rounded-full data-[popup-open]:bg-hover"
+            className="t-mark flex h-9 items-center whitespace-nowrap gap-2 rounded-full pr-2.5 pl-3 text-ink hover:bg-hover focus-visible:rounded-full data-[popup-open]:bg-hover"
           >
             <Ring value={done / Math.max(1, areas.length)} size={18} />
             <span className="tabular">

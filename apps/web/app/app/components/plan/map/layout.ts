@@ -78,8 +78,9 @@ export interface PlacedScreen extends Box {
 export interface MapLayout extends Size {
   /** How wide a phone is, in map units. */
   screen: number;
-  /** The water between two lands. */
+  /** The water between two lands, and the room between the edge of a field and its screens. */
   sea: number;
+  pad: number;
   apps: PlacedApp[];
   areas: PlacedArea[];
   screens: PlacedScreen[];
@@ -125,7 +126,9 @@ function field(area: MapArea, kind: TileKind, across: number, screen: number, m:
   const letters = area.name.length + 3; // with the number of its screens
   const longest = Math.max(...area.name.split(/\s+/).map((word) => word.length));
   const least = Math.max(wide(longest + 2.5), wide(letters * 0.62));
-  const w = Math.max(across * tile.w + (across - 1) * m.gap + 2 * m.pad, least);
+  const needed = Math.max(across * tile.w + (across - 1) * m.gap + 2 * m.pad, least);
+  // a little wider is better than a second line, which costs the whole row its height
+  const w = wide(letters) < needed * 1.25 ? Math.max(needed, wide(letters)) : needed;
   const lines = wide(letters) > w ? 2 : 1;
   return {
     w,
@@ -297,7 +300,7 @@ export function place(all: readonly MapApp[], arrangement: Arrangement): MapLayo
   const { screen } = arrangement;
   const apps = filled(all);
   const m = measures(screen, apps.length > 1);
-  const out: MapLayout = { w: 0, h: 0, screen, sea: m.sea, apps: [], areas: [], screens: [] };
+  const out: MapLayout = { w: 0, h: 0, screen, sea: m.sea, pad: m.pad, apps: [], areas: [], screens: [] };
 
   /** Puts one app down with its corner at (x, y), and says how much room it took. */
   const land = (app: MapApp, x: number, y: number): Size => {

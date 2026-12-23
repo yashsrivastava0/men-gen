@@ -60,8 +60,9 @@ export class Painter {
   private areas: Mark<PlacedArea>[] = [];
   private apps: Mark<PlacedApp>[] = [];
   private pointed: Box | null = null;
-  /** A phone's width in map units. */
+  /** A phone's width in map units, and the room beside the screens of a field. */
   private screen = 1;
+  private pad = 0;
   private view: View = { x: 0, y: 0, z: 0 };
   /** The zoom and the text size everything was drawn with last; 0 when it has to be drawn. */
   private drawn = 0;
@@ -77,6 +78,7 @@ export class Painter {
     this.window = window;
     this.top = top;
     this.screen = layout.screen;
+    this.pad = layout.pad;
     this.view = { ...this.view, z: 0 };
     this.drawn = 0;
     const screens = new Map(layout.screens.map((s) => [s.id, s]));
@@ -170,7 +172,7 @@ export class Painter {
   /** The room beside and under the name of an area, on the page. The numbers of a journey need more. */
   private air(): { pad: number; above: number } {
     const above = Math.min(9, 3 + this.phone * 0.05) + (this.numbered ? 14 : 0);
-    return { pad: this.phone * 0.17, above };
+    return { pad: this.pad * this.view.z, above };
   }
 
   private roomIn(box: PlacedArea): number {

@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
 import { IconButton } from "~/components/ui/Button";
 import { Segmented } from "~/components/ui/bits";
@@ -13,6 +13,7 @@ import type { PlanIndex } from "../planIndex";
 import { headline } from "../sheet/headline";
 import { OtherView } from "../sheet/OtherView";
 import { useShown } from "../sheet/useShown";
+import { useViewInSight } from "../sheet/useViewInSight";
 import type { PlanNow } from "../usePlan";
 import { OverPage } from "./OverPage";
 import { ScreenRows } from "./ScreenRows";
@@ -26,11 +27,7 @@ export function NarrowPlan({ plan, index }: { plan: PlanNow; index: PlanIndex })
   const [finding, setFinding] = useState(false);
   const rows = useRef<HTMLElement>(null);
   const head = useRef<HTMLElement>(null);
-  // more views than fit in the line: the one that is open is in sight
-  useEffect(() => {
-    if (view)
-      head.current?.querySelector("[data-pressed]")?.scrollIntoView({ inline: "center", block: "nearest" });
-  }, [view]);
+  useViewInSight(head, view);
 
   const visit = (areaId: string) => {
     if (view !== "map") open({ view: "map" });

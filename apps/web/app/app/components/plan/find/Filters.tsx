@@ -39,7 +39,7 @@ export function Filters({
   return (
     <div className="paper flex items-center rounded-full p-0.5 shadow-[var(--paper-lift)]">
       <Menu.Root>
-        <Menu.Trigger className="t-mark flex h-9 items-center gap-1.5 rounded-full pr-2.5 pl-3.5 text-ink hover:bg-hover focus-visible:rounded-full data-[popup-open]:bg-hover">
+        <Menu.Trigger className="t-mark flex h-9 items-center whitespace-nowrap gap-1.5 rounded-full pr-2.5 pl-3.5 text-ink hover:bg-hover focus-visible:rounded-full data-[popup-open]:bg-hover">
           {lit ? (
             <>
               {what}
@@ -48,7 +48,7 @@ export function Filters({
           ) : (
             "Whose screens"
           )}
-          <ChevronDown className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
         </Menu.Trigger>
         <Menu.Portal>
           <Menu.Positioner side="top" align="start" sideOffset={10} className="z-[70]">

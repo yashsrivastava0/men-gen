@@ -70,6 +70,12 @@ function viewOf(layout: MapLayout, ids: ReadonlySet<string>, room: Box): View | 
 const same = (a: View, b: View) =>
   Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1 && Math.abs(a.z / b.z - 1) < 0.002;
 
+export interface Panel {
+  right: number;
+  bottom: number;
+}
+const NO_PANEL: Panel = { right: 0, bottom: 0 };
+
 export interface PlanMapProps {
   ref?: Ref<MapHandle>;
   /** The window the map is seen through, and how much of its top the head of the sheet covers. */
@@ -85,8 +91,8 @@ export interface PlanMapProps {
   frame?: ReadonlySet<string> | null;
   /** A journey: a line through its screens. */
   trail?: Trail | null;
-  /** How much of the right side a panel covers. */
-  panel?: number;
+  /** How much of the right side, or of the bottom, a panel covers. */
+  panel?: Panel;
   onOpen: (screenId: string) => void;
   /** Another view of the plan is on the sheet. */
   hidden?: boolean;
@@ -111,7 +117,7 @@ export function PlanMap(props: PlanMapProps) {
     lit = null,
     frame = null,
     trail = null,
-    panel = 0,
+    panel = NO_PANEL,
     onOpen,
     hidden,
   } = props;
@@ -131,7 +137,8 @@ export function PlanMap(props: PlanMapProps) {
   /** The free part of the window; the layout does not care whether a panel is open. */
   const { free, room } = useMemo(() => {
     const free = { w: size.w - 2 * AIR.x, h: size.h - top - AIR.top - AIR.bottom };
-    return { free, room: { x: AIR.x, y: top + AIR.top, w: free.w - panel, h: free.h } };
+    const seen = { w: free.w - panel.right, h: free.h - panel.bottom };
+    return { free, room: { x: AIR.x, y: top + AIR.top, ...seen } };
   }, [size, top, panel]);
   const layout = useMapLayout(apps, free);
   const home = useMemo(
@@ -316,7 +323,11 @@ export function PlanMap(props: PlanMapProps) {
           <Pointed entry={index.screen(hint)} written={hint !== null && written.has(hint)} model={model} />
         </>
       )}
-      <div data-map-control="" className="map-controls" style={{ right: 12 + panel }}>
+      <div
+        data-map-control=""
+        className="map-controls"
+        style={{ right: 12 + panel.right, bottom: 12 + panel.bottom }}
+      >
         {props.children}
         <div className="paper ml-auto flex rounded-full p-0.5 shadow-[var(--paper-lift)]">
           <IconButton label="Zoom out" keys="−" onClick={() => camera.zoom(1 / 1.5)}>

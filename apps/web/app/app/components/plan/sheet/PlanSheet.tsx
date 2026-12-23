@@ -16,9 +16,12 @@ import { OtherView } from "./OtherView";
 import { OverSheet, screenOf } from "./OverSheet";
 import { usePhoneOnMap } from "./usePhoneOnMap";
 import { useShown } from "./useShown";
+import { useViewInSight } from "./useViewInSight";
 
-/** The journeys beside the map. */
+/** The journeys lie beside the map, on a narrow sheet under it: how wide, and how much of the height. */
 const PANEL = 340;
+const BESIDE_FROM = 720;
+const UNDER = 0.52;
 /** With more screens than this the search is a field in the head, not only an icon. */
 const LARGE = 20;
 
@@ -40,6 +43,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
   const shown = useShown(plan, index, false);
   const { navigation, view, views, journey, over, filter, setFilter, lit, looked } = shown;
   const { place, open, turn } = navigation;
+  useViewInSight(head, view);
   const onMap = view === "map" || view === "journeys";
   const covered = screenOf(over) !== undefined;
   const trail = useMemo(() => (journey ? trailOf(journey, place.step) : null), [journey, place.step]);
@@ -47,6 +51,13 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
     const ids = new Set(journey?.steps.flatMap((s) => s.screenId ?? []));
     return ids.size > 0 ? ids : null;
   }, [journey]);
+
+  const journeys = useMemo(() => {
+    if (!journey || !size) return undefined;
+    return size.w < BESIDE_FROM
+      ? { right: 0, bottom: Math.round(size.h * UNDER) }
+      : { right: PANEL, bottom: 0 };
+  }, [journey, size]);
 
   // whoever comes in by a link sees what is open at once, without the way into it
   const seen = useRef(false);
@@ -75,7 +86,9 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
   const controls = (
     <>
       {needsFilters(index) && <Filters index={index} filter={filter} onChange={setFilter} />}
-      {looked && <AreasLooked index={index} looked={looked} onVisit={visit} />}
+      {looked && (
+        <AreasLooked index={index} looked={looked} short={(size?.w ?? 0) < BESIDE_FROM} onVisit={visit} />
+      )}
     </>
   );
 
@@ -92,7 +105,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
           lit={journey ? passed : lit}
           frame={passed}
           trail={trail}
-          panel={journey ? PANEL : 0}
+          panel={journeys}
           onOpen={(id) => open({ screen: id })}
           hidden={!onMap}
           covered={covered}
@@ -110,11 +123,11 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
         onFind={() => setFinding(true)}
         away={covered}
       />
-      {journey && top !== undefined && (
+      {journey && journeys && top !== undefined && (
         <div
           inert={covered}
-          className="absolute right-0 bottom-0 z-[7] bg-paper pt-3 shadow-[-1px_0_0_var(--paper-line)]"
-          style={{ width: PANEL, top: top - 12 }}
+          className="absolute right-0 bottom-0 z-[7] bg-paper pt-3 shadow-[0_0_0_1px_var(--paper-line)]"
+          style={journeys.right ? { width: PANEL, top: top - 12 } : { left: 0, height: journeys.bottom }}
         >
           <JourneysPanel
             index={index}

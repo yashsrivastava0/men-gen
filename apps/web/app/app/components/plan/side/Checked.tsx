@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useDesk, usePage } from "~/components/studio/desk";
 import { Fold } from "~/components/ui/bits";
 import { cn } from "~/lib/cn";
+import { useMedia } from "~/lib/media";
 import type { PlanCheck } from "~/session/types";
 import { count } from "~/session/wording";
 
@@ -13,6 +14,8 @@ import { count } from "~/session/wording";
 export function Checked({ check: { state, items } }: { check: PlanCheck }) {
   const [all, setAll] = useState(false);
   const { narrow } = usePage();
+  // where the screens or the summary need the room, the line says how many and a press says which
+  const tight = useMedia("(max-height: 700px)") || narrow;
   if (state === "not_run")
     return (
       <p className="t-small border-t border-line px-5 py-2.5 text-ink-faint">
@@ -22,14 +25,14 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
   const good = state === "passed";
   const open = items.filter((i) => i.blocking);
   const rest = items.filter((i) => !i.blocking);
-  // on a phone the screens need the room: the line says how many, a press says which
-  const folded = narrow && !all;
+  const folded = tight && !all;
+  const more = tight ? items : rest;
   return (
     <section aria-label="What the check of the plan found" className="border-t border-line py-1.5">
       <button
         type="button"
         aria-expanded={all}
-        disabled={(narrow ? items : rest).length === 0}
+        disabled={more.length === 0}
         onClick={() => setAll((a) => !a)}
         className="flex min-h-9 w-full items-center gap-2.5 px-5 text-left enabled:hover:bg-hover focus-visible:-outline-offset-2"
       >
@@ -39,7 +42,7 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
           <CircleAlert className="h-4 w-4 shrink-0 text-warn-ink" aria-hidden="true" />
         )}
         <span className="t-label min-w-0 flex-1">{result(good, open.length)}</span>
-        {(narrow ? items : rest).length > 0 && (
+        {more.length > 0 && (
           <>
             {rest.length > 0 && !folded && (
               <span className="t-small shrink-0 text-ink-faint">
