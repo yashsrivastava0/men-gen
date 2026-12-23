@@ -127,6 +127,26 @@
 }
 
 /* ---- small things -------------------------------------------------------------------------------- */
+/* the light switch, on a paper bar instead of the glass menu */
+.paper .scene-controls {
+  padding-left: 0;
+  border-left: 0;
+}
+.paper .scene-button {
+  width: 36px;
+  height: 36px;
+  color: var(--ink-soft);
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
+    background: var(--paper-hover);
+  }
+}
+.paper .scene-icon {
+  width: 20px;
+  height: 20px;
+}
+
 @utility scrollbar-soft {
   scrollbar-width: thin;
   scrollbar-color: var(--paper-line-strong) transparent;

@@ -6,9 +6,10 @@ import { useUi } from "~/state/ui";
 /**
  * ChatGPT's V3 meadow controls, at the right end of the menu: the crescent switches to night and
  * the sun back to day (the meadow blends through a blue-hour sky); the other button pauses the
- * breeze, the insects and the fireflies. A thin rule separates them from the menu's links.
+ * breeze, the insects and the fireflies. A thin rule separates them from the menu's links. On a project's
+ * page the meadow is at rest, so only the light is left (`lightOnly`).
  */
-export function SceneControls({ className }: { className?: string }) {
+export function SceneControls({ className, lightOnly }: { className?: string; lightOnly?: boolean }) {
   const phase = useUi((s) => s.phase);
   const setLight = useUi((s) => s.setLight);
   const paused = useUi((s) => s.motionPaused);
@@ -37,22 +38,24 @@ export function SceneControls({ className }: { className?: string }) {
           <path d="M12 1.5V4m0 16v2.5M1.5 12H4m16 0h2.5M4.6 4.6l1.8 1.8m11.2 11.2 1.8 1.8m0-14.8-1.8 1.8M6.4 17.6l-1.8 1.8" />
         </svg>
       </button>
-      <button
-        type="button"
-        className="scene-button"
-        aria-pressed={paused}
-        aria-label={paused ? "Play meadow motion" : "Pause meadow motion"}
-        title={paused ? "Play motion" : "Pause motion"}
-        onMouseDown={keepTyping}
-        onClick={() => setPaused(!paused)}
-      >
-        <svg className="scene-icon scene-pause scene-off" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M8 4.5v15m8-15v15" strokeWidth={3.6} />
-        </svg>
-        <svg className="scene-icon scene-pause scene-play scene-on" aria-hidden="true" viewBox="0 0 24 24">
-          <path d="M6 4 20 12 6 20Z" />
-        </svg>
-      </button>
+      {!lightOnly && (
+        <button
+          type="button"
+          className="scene-button"
+          aria-pressed={paused}
+          aria-label={paused ? "Play meadow motion" : "Pause meadow motion"}
+          title={paused ? "Play motion" : "Pause motion"}
+          onMouseDown={keepTyping}
+          onClick={() => setPaused(!paused)}
+        >
+          <svg className="scene-icon scene-pause scene-off" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M8 4.5v15m8-15v15" strokeWidth={3.6} />
+          </svg>
+          <svg className="scene-icon scene-pause scene-play scene-on" aria-hidden="true" viewBox="0 0 24 24">
+            <path d="M6 4 20 12 6 20Z" />
+          </svg>
+        </button>
+      )}
     </fieldset>
   );
 }
