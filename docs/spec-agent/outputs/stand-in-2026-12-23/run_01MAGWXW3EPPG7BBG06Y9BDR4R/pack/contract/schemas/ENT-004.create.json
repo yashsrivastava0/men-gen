@@ -1,0 +1,24 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "class_pack_id": {
+   "type": "string",
+   "x-ref": "ENT-003"
+  },
+  "method": {
+   "enum": [
+    "UPI",
+    "card"
+   ],
+   "type": "string"
+  }
+ },
+ "required": [
+  "class_pack_id",
+  "method"
+ ],
+ "title": "New Payment",
+ "type": "object",
+ "x-entity": "ENT-004"
+}

@@ -1,0 +1,169 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "address": "Rourkela",
+   "branch_name": "Thomas Kant",
+   "city": "Dharmavaram",
+   "location": "Noida",
+   "status": "planned"
+  },
+  {
+   "address": "फतेहपुर",
+   "branch_name": "जयेन्द्र मिस्त्री",
+   "city": "अलीगढ",
+   "location": "अमरावती",
+   "status": "active"
+  },
+  {
+   "address": "Bally",
+   "branch_name": "Pallavi Anand",
+   "city": "Alappuzha",
+   "location": "Khora ",
+   "status": "planned"
+  }
+ ],
+ "properties": {
+  "address": {
+   "type": "string"
+  },
+  "branch_name": {
+   "type": "string"
+  },
+  "city": {
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "location": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  },
+  "manager_id": {
+   "type": "string",
+   "x-ref": "ENT-020"
+  },
+  "status": {
+   "enum": [
+    "planned",
+    "active",
+    "inactive"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "branch_name",
+  "city",
+  "id",
+  "status"
+ ],
+ "title": "Branch",
+ "type": "object",
+ "x-access": {
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-010": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-016": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-017": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-019",
+ "x-lifecycle": {
+  "initial": "planned",
+  "states": [
+   "planned",
+   "active",
+   "inactive"
+  ],
+  "transitions": [
+   {
+    "from": "active",
+    "on": "",
+    "roles": [
+     "ROL-010",
+     "ROL-016",
+     "ROL-017"
+    ],
+    "to": "inactive"
+   },
+   {
+    "from": "planned",
+    "on": "",
+    "roles": [
+     "ROL-010",
+     "ROL-016",
+     "ROL-017"
+    ],
+    "to": "active"
+   }
+  ]
+ }
+}

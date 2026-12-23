@@ -1,0 +1,83 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "cash_confirmed": {
+   "description": "Used only when paid_by is Cash; set by the customer of the booking",
+   "type": "boolean"
+  },
+  "gst_amount": {
+   "additionalProperties": false,
+   "description": "The GST already inside total_amount, never added on top",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "paid_by": {
+   "enum": [
+    "UPI",
+    "Card",
+    "Cash"
+   ],
+   "type": "string"
+  },
+  "payout": {
+   "description": "The weekly payout this payment is counted in",
+   "type": "string",
+   "x-ref": "ENT-015"
+  },
+  "pending_since": {
+   "description": "RFC 3339, UTC Set while the payment is pending",
+   "format": "date-time",
+   "type": "string"
+  },
+  "receipt_number": {
+   "description": "Given once the payment is paid; no two payments share one",
+   "type": "string"
+  },
+  "total_amount": {
+   "additionalProperties": false,
+   "description": "The amount the customer pays for the finished job, GST included",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  }
+ },
+ "required": [
+  "booking",
+  "gst_amount",
+  "paid_by",
+  "total_amount"
+ ],
+ "title": "New Payment",
+ "type": "object",
+ "x-entity": "ENT-012"
+}

@@ -374,6 +374,7 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 ## Frontend assets on GitHub main
 
 - [x] Added the complete V1–V3 references and V4 starting assets under [frontend design assets](../frontend/design-assets/README.md) (afadda1, D-237).
+- [x] ChatGPT's frontend reduced to one version, Living Meadow; V1 and V2 removed, their useful notes merged into its guide (D-240)
 
 ## Combined branch `feat/combined-work` (owner 2026-12-23: all the work in one branch, not `main`; safe point `pre/combine-branches-20261223-1003`; D-239)
 
@@ -383,3 +384,14 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] Offline checks on the combined tree: Compass 3,523 passed after its merge, Research 2,267 passed after its merge; full offline suite on the final merge: 13,093 passed, 1 failed, 8 skipped, 47 xfailed (the one failure was a stale check for `apps/web/app/.gitkeep`, fixed in ad30fae; the web console tests then pass, 199 of 199); ruff, format, import layers (11 kept) and docs check pass
 - [ ] Not run here: integration, end-to-end, pyright, the website's own tests (its files are identical to `feat/web-app`), anything live
 - [ ] Merge `feat/combined-work` into `main`: the owner's yes
+
+## Input of the front-end engine, three example apps (owner request 2026-12-23: only gather what agent 5 receives, do not build or design it; branch `feat/frontend-engine-inputs`; safe-point tag `pre/frontend-inputs-20261223-1244`; decisions D-242 to D-246; start at `docs/frontend-engine/README.md`)
+
+- [x] Stand-in drivers: the real Spec and Research engines with answers from files, export label STAND-IN (4dac6a6, 2f8708f)
+- [x] Small example, yoga: 16 screens, 5 tasks (dd427b9)
+- [x] Compass and Research inputs of the medium and the enterprise example (5247b09)
+- [x] Enterprise example, freight: 134 screens, 86 tasks, reading limit 42,000 (be9d2a4)
+- [x] Medium example, home services: 58 screens, 36 tasks, reading limit 33,000 (9672591)
+- [x] Guides, three reading tests (3 of 19 screens buildable without inventing a fact), `AGENT-HANDOFFS.md`, `PROJECT-STRUCTURE.md` (9c2568d)
+- [x] Checks: `evals/spec`, the exporter tests and `tests/security` pass; docs check 0 problems. Not run: the 5 to 7 security tests that need PostgreSQL (it was not running), the full suite
+- [ ] Not done: anything live; the engine defects of D-246 are open; the design of agent 5 is the owner's; merging into `main` (owner)

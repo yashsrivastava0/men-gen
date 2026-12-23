@@ -1,0 +1,14 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "class_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  }
+ },
+ "title": "Booking changes",
+ "type": "object",
+ "x-entity": "ENT-002"
+}

@@ -1,0 +1,177 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "drop_address": "Mangalore",
+   "material": "Mild steel angles",
+   "pickup_address": "Sambalpur",
+   "quoted_amount": "₹0",
+   "requested_date": "now-30d",
+   "response_note": "Waiting for the branch to review the request.",
+   "status": "submitted",
+   "weight": "9500"
+  },
+  {
+   "drop_address": "देहरा",
+   "material": "Bagged turmeric",
+   "pickup_address": "अकोला",
+   "quoted_amount": "₹0",
+   "requested_date": "now-13d",
+   "response_note": "Checking which truck can take a food-grade load.",
+   "status": "reviewing",
+   "weight": "7200"
+  },
+  {
+   "drop_address": "Mehsana",
+   "material": "Bagged cement",
+   "pickup_address": "Karawal Nagar",
+   "quoted_amount": "₹0",
+   "requested_date": "now-8d",
+   "response_note": "Request received. Rate is not prepared yet.",
+   "status": "submitted",
+   "weight": "16000"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "drop_address": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "material": {
+   "type": "string"
+  },
+  "pickup_address": {
+   "type": "string"
+  },
+  "quoted_amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "requested_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "response_note": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "submitted",
+    "reviewing",
+    "responded",
+    "closed"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  },
+  "weight": {
+   "type": "number"
+  }
+ },
+ "required": [
+  "customer_company_id",
+  "drop_address",
+  "id",
+  "material",
+  "pickup_address",
+  "requested_date",
+  "status",
+  "weight"
+ ],
+ "title": "Quote Request",
+ "type": "object",
+ "x-access": {
+  "ROL-007": [
+   "create",
+   "view"
+  ],
+  "ROL-008": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-003",
+ "x-lifecycle": {
+  "initial": "submitted",
+  "states": [
+   "submitted",
+   "reviewing",
+   "responded",
+   "closed"
+  ],
+  "transitions": [
+   {
+    "from": "responded",
+    "on": "OP-S7113",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "closed"
+   },
+   {
+    "from": "reviewing",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "responded"
+   },
+   {
+    "from": "submitted",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "reviewing"
+   }
+  ]
+ }
+}

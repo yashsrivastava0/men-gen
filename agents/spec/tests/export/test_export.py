@@ -135,7 +135,7 @@ def test_the_readme_says_mock_in_plain_words(
     assert f"`{run_copy.name}`" in readme
     for pointer in ("pack/INDEX.md", "pack/screens/", "pack/contract/", "evidence/self-check.json"):
         assert pointer in readme
-    assert "uv run python -m mde_spec_core check" in readme and "/pack" in readme
+    assert "\n```\nuv run python -m mde_spec_core check" in readme and "/pack\n```\n" in readme
     assert "Not complete" not in readme
 
 
@@ -169,6 +169,22 @@ def test_a_mode_that_disagrees_with_the_run_is_refused(
     with pytest.raises(exporter.ExportError, match="MOCK, not LIVE"):
         exporter.export_run(run_copy, tmp_path / "out", mode="live")
     assert exporter.export_run(run_copy, tmp_path / "out", mode="mock").mode == "mock"
+
+
+def test_the_readme_says_stand_in_only_when_asked_and_only_for_an_offline_run(
+    exporter: ModuleType, run_copy: Path, tmp_path: Path
+) -> None:
+    result = exporter.export_run(run_copy, tmp_path / "out", mode="stand-in")
+    readme = (result.dest / "README.md").read_text(encoding="utf-8")
+    assert "(STAND-IN)" in readme.splitlines()[0] and "**STAND-IN.**" in readme
+    assert "**MOCK.**" not in readme and "**LIVE.**" not in readme
+    assert result.summary["mode"] == "stand-in"
+    rec = json.loads((run_copy / "run.json").read_text(encoding="utf-8"))
+    assert exporter.default_out(rec, "stand-in", tmp_path).name.startswith("stand-in-")
+    rec["offline"] = False
+    (run_copy / "run.json").write_text(json.dumps(rec), encoding="utf-8")
+    with pytest.raises(exporter.ExportError, match="offline run"):
+        exporter.export_run(run_copy, tmp_path / "out2", mode="stand-in")
 
 
 def test_a_run_that_is_still_going_is_refused(

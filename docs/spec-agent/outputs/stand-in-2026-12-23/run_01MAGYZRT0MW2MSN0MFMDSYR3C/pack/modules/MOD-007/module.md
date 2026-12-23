@@ -1,0 +1,28 @@
+# Fleet Maintenance
+Maintain vehicle records, plan service, and track fuel, parts, tyres, and downtime.
+entities: ENT-009, ENT-013, ENT-014, ENT-S12001, ENT-S12002
+screens:
+- SCR-035 Fleet Overview (dashboard)
+- SCR-036 Truck register (list)
+- SCR-037 Truck Details (detail)
+- SCR-038 Edit Truck (form)
+- SCR-039 Vehicle Documents (list)
+- SCR-040 Document Record (form)
+- SCR-041 Maintenance Schedule (calendar)
+- SCR-042 Workshop Job (detail)
+- SCR-043 Plan Maintenance (form)
+- SCR-044 Fleet Usage Report (report)
+- SCR-107 Trucks off road (list)
+- SCR-109 Expiry reminders (notifications)
+- SCR-110 Permit renewals (status)
+- SCR-111 Hired trucks (list)
+- SCR-112 Breakdown job card (form)
+- SCR-113 My job cards (list)
+- SCR-114 Parts used (form)
+- SCR-115 Spare parts history (search)
+- SCR-116 Tyre life (list)
+- SCR-117 Record tyre change (form)
+- SCR-118 Services due (list)
+- SCR-119 Close job card (confirmation)
+- SCR-120 Workshop board (status)
+- SCR-121 Assign mechanic (form)

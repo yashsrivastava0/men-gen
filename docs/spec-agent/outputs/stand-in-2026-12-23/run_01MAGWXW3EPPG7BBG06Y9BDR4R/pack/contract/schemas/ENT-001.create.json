@@ -1,0 +1,36 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "capacity": {
+   "minimum": 0,
+   "type": "number"
+  },
+  "ends_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "instructor_name": {
+   "type": "string"
+  },
+  "starts_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "title": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "capacity",
+  "ends_at",
+  "instructor_name",
+  "starts_at",
+  "title"
+ ],
+ "title": "New Class",
+ "type": "object",
+ "x-entity": "ENT-001"
+}

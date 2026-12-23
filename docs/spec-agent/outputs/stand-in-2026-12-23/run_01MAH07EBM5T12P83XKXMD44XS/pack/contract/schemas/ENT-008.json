@@ -1,0 +1,120 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "caption": "Stains on the tiles near the shower, sent with the booking.",
+   "shows": "Problem",
+   "status": "waiting_to_send",
+   "taken_at": "now-76d"
+  },
+  {
+   "caption": "Under the sink before work: the pipe joint is wet.",
+   "shows": "Before",
+   "status": "waiting_to_send",
+   "taken_at": "now-21d"
+  },
+  {
+   "caption": "Ceiling fan fitted and tested.",
+   "shows": "After",
+   "status": "sent",
+   "taken_at": "now-8d"
+  }
+ ],
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "caption": {
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "picture": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "shows": {
+   "enum": [
+    "Problem",
+    "Before",
+    "After",
+    "Extra work",
+    "Complaint"
+   ],
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "waiting_to_send",
+    "sent"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "taken_at": {
+   "description": "RFC 3339, UTC Time the picture was taken on the phone, not the time it was sent",
+   "format": "date-time",
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "id",
+  "picture",
+  "shows",
+  "status",
+  "taken_at"
+ ],
+ "title": "Job photo",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-008",
+ "x-lifecycle": {
+  "initial": "waiting_to_send",
+  "states": [
+   "waiting_to_send",
+   "sent"
+  ],
+  "transitions": [
+   {
+    "from": "waiting_to_send",
+    "on": "OP-S8065",
+    "roles": [
+     "ROL-001",
+     "ROL-002"
+    ],
+    "to": "sent"
+   }
+  ]
+ }
+}

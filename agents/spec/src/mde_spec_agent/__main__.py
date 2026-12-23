@@ -2,7 +2,7 @@
 
     bench auto [--size compact|standard|deep|program] [--json]   print the proposed Compass + Research pairs
     bench run --input <path|id|synth:name> [--research <path>] [--no-research] [--offline]
-    bench export --run <run_id> [--out <dir>] [--label <text>] [--mode live|mock|auto] [--allow-skip]
+    bench export --run <run_id> [--out <dir>] [--label <text>] [--mode live|mock|stand-in|auto] [--allow-skip]
     serve [--host 127.0.0.1] [--port 8130]                       the Spec Bench app (loopback only)
 
 Exit codes: 0 done, 1 the run itself failed, 2 bad input or arguments, 3 a part that is built later is not there yet.
@@ -346,7 +346,7 @@ def build_parser() -> argparse.ArgumentParser:
         help="default: docs/spec-agent/outputs/<mode>-<date of the run> (the run goes in <out>/<run id>/)",
     )
     export.add_argument("--label", default=None, help="the input's name for the README")
-    export.add_argument("--mode", choices=("auto", "mock", "live"), default="auto")
+    export.add_argument("--mode", choices=("auto", "mock", "live", "stand-in"), default="auto")
     export.add_argument(
         "--allow-skip",
         action="store_true",

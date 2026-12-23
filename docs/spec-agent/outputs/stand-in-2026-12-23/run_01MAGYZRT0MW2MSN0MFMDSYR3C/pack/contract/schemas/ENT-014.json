@@ -1,0 +1,202 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "document_number": "VF-RC-HSR-101",
+   "document_type": "rc",
+   "expiry_date": "now+10d",
+   "reminder_date": "now-77d",
+   "status": "valid",
+   "valid_from": "now-22d"
+  },
+  {
+   "document_number": "VF-INS-HSR-102",
+   "document_type": "insurance",
+   "expiry_date": "now+5d",
+   "reminder_date": "now-65d",
+   "status": "valid",
+   "valid_from": "now-84d"
+  },
+  {
+   "document_number": "VF-FIT-MYS-103",
+   "document_type": "fitness",
+   "expiry_date": "now+27d",
+   "reminder_date": "now-77d",
+   "status": "expiring",
+   "valid_from": "now-33d"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "document_number": {
+   "type": "string"
+  },
+  "document_type": {
+   "enum": [
+    "rc",
+    "insurance",
+    "fitness",
+    "permit",
+    "puc"
+   ],
+   "type": "string"
+  },
+  "expiry_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "file": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "reminder_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "valid",
+    "expiring",
+    "renewal_applied",
+    "expired"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "valid_from": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "document_number",
+  "document_type",
+  "file",
+  "id",
+  "status",
+  "truck_id"
+ ],
+ "title": "Vehicle Document",
+ "type": "object",
+ "x-access": {
+  "ROL-004": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-010": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-012": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-013": [
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ],
+  "ROL-018": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-014",
+ "x-lifecycle": {
+  "initial": "valid",
+  "states": [
+   "valid",
+   "expiring",
+   "renewal_applied",
+   "expired"
+  ],
+  "transitions": [
+   {
+    "from": "expiring",
+    "on": "",
+    "roles": [
+     "ROL-004",
+     "ROL-010",
+     "ROL-012",
+     "ROL-018"
+    ],
+    "to": "expired"
+   },
+   {
+    "from": "expiring",
+    "on": "OP-S12114",
+    "roles": [
+     "ROL-004",
+     "ROL-010",
+     "ROL-012",
+     "ROL-018"
+    ],
+    "to": "renewal_applied"
+   },
+   {
+    "from": "renewal_applied",
+    "on": "",
+    "roles": [
+     "ROL-004",
+     "ROL-010",
+     "ROL-012",
+     "ROL-018"
+    ],
+    "to": "expired"
+   },
+   {
+    "from": "valid",
+    "on": "",
+    "roles": [
+     "ROL-004",
+     "ROL-010",
+     "ROL-012",
+     "ROL-018"
+    ],
+    "to": "expiring"
+   }
+  ]
+ }
+}

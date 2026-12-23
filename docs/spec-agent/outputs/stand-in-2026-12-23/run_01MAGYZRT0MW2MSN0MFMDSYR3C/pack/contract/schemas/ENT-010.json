@@ -1,0 +1,213 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "driver_type": "own",
+   "full_name": "Indira Konda",
+   "language": "hindi",
+   "phone": "+91 98••• ••101",
+   "status": "available"
+  },
+  {
+   "driver_type": "own",
+   "full_name": "शीला अरोरा",
+   "language": "hindi",
+   "phone": "+91 97••• ••234",
+   "status": "available"
+  },
+  {
+   "driver_type": "hired",
+   "full_name": "Quincy Mahajan",
+   "language": "english",
+   "phone": "+91 99••• ••358",
+   "status": "inactive"
+  }
+ ],
+ "properties": {
+  "branch_id": {
+   "type": "string",
+   "x-ref": "ENT-019"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "driver_type": {
+   "enum": [
+    "own",
+    "hired"
+   ],
+   "type": "string"
+  },
+  "full_name": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "language": {
+   "enum": [
+    "english",
+    "hindi",
+    "marathi"
+   ],
+   "type": "string"
+  },
+  "phone": {
+   "description": "E.164",
+   "pattern": "^\\+[1-9][0-9]{6,14}$",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "available",
+    "on_trip",
+    "unavailable",
+    "inactive"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "branch_id",
+  "driver_type",
+  "full_name",
+  "id",
+  "language",
+  "phone",
+  "status"
+ ],
+ "title": "Driver",
+ "type": "object",
+ "x-access": {
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-006": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-010": [
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-015": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-010",
+ "x-lifecycle": {
+  "initial": "available",
+  "states": [
+   "available",
+   "on_trip",
+   "unavailable",
+   "inactive"
+  ],
+  "transitions": [
+   {
+    "from": "available",
+    "on": "",
+    "roles": [
+     "ROL-006",
+     "ROL-015",
+     "ROL-017"
+    ],
+    "to": "on_trip"
+   },
+   {
+    "from": "available",
+    "on": "",
+    "roles": [
+     "ROL-006",
+     "ROL-015",
+     "ROL-017"
+    ],
+    "to": "unavailable"
+   },
+   {
+    "from": "on_trip",
+    "on": "",
+    "roles": [
+     "ROL-006",
+     "ROL-015",
+     "ROL-017"
+    ],
+    "to": "available"
+   },
+   {
+    "from": "on_trip",
+    "on": "",
+    "roles": [
+     "ROL-006",
+     "ROL-015",
+     "ROL-017"
+    ],
+    "to": "unavailable"
+   },
+   {
+    "from": "unavailable",
+    "on": "",
+    "roles": [
+     "ROL-006",
+     "ROL-015",
+     "ROL-017"
+    ],
+    "to": "available"
+   },
+   {
+    "from": "unavailable",
+    "on": "",
+    "roles": [
+     "ROL-006",
+     "ROL-015",
+     "ROL-017"
+    ],
+    "to": "inactive"
+   }
+  ]
+ },
+ "x-volumes": {
+  "max": null,
+  "typical": 600
+ }
+}

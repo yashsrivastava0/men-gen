@@ -1,0 +1,132 @@
+{
+ "banners": [],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "COPY-L": {
+   "calls": 4,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "DSGN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "MOCK-HERO": {
+   "calls": 4,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-JOURNEYS": {
+   "calls": 4,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-MODULE": {
+   "calls": 7,
+   "fallback": 0,
+   "first_try_pass": 0.857,
+   "repair_rate": 0.143,
+   "repaired": 1
+  },
+  "SCRN": {
+   "calls": 12,
+   "fallback": 1,
+   "first_try_pass": 0.917,
+   "repair_rate": 0.083,
+   "repaired": 1
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  }
+ },
+ "calls": 37,
+ "compass_id": "stand-in-medium-home-services-pune",
+ "cost_micros": 0,
+ "cost_usd": "0.0000",
+ "created_at": "2026-12-23T08:28:02.805015+00:00",
+ "input": "Home services, Pune: medium example for the front-end engine",
+ "mode": "stand-in",
+ "not_copied": [],
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check"
+  ],
+  "content_hash": "71ed247e828b98f521cc5f8c733a3864c8fbe7e68b71cc5f9a2a548b4114335b",
+  "critic_vendor": null,
+  "files": 209,
+  "tokens": 319997
+ },
+ "partial_reason": null,
+ "profile": "standard",
+ "program_id": "ses_01MAH1Y9E04FANXNZ10S8RG1EW",
+ "run_id": "run_01MAH07EBM5T12P83XKXMD44XS",
+ "run_spend_micros": 0,
+ "schema": "spec.export.summary.v1",
+ "status": "approved",
+ "synth": null,
+ "tasks": {
+  "budget": 33000,
+  "count": 36,
+  "max_read_tokens": 32727,
+  "over_budget": 0
+ },
+ "updated_at": "2026-12-23T08:28:25.090148+00:00",
+ "validators": {
+  "by_severity": {
+   "blocker": 14,
+   "info": 4,
+   "warning": 41
+  },
+  "by_validator": {
+   "V-04": 13,
+   "V-05": 9,
+   "V-07": 14,
+   "V-19": 1,
+   "V-36": 4,
+   "V-37": 11,
+   "V-45": 7
+  },
+  "ok": false
+ }
+}

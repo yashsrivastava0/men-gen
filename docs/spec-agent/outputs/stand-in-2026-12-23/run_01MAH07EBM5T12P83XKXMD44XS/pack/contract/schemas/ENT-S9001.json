@@ -1,0 +1,94 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "amount": "₹699",
+   "happened_at": "now-45d",
+   "kind": "billed",
+   "note": "Bill raised after the job was finished."
+  },
+  {
+   "amount": "₹1,899",
+   "happened_at": "now-89d",
+   "kind": "pay_started",
+   "note": "The customer started a UPI payment. The result is not confirmed yet."
+  },
+  {
+   "amount": "₹1,150",
+   "happened_at": "now-58d",
+   "kind": "cash_entered",
+   "note": "The professional recorded cash received at the door."
+  }
+ ],
+ "properties": {
+  "amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "happened_at": {
+   "description": "RFC 3339, UTC Never changed after it is written",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "kind": {
+   "enum": [
+    "billed",
+    "pay_started",
+    "cash_entered",
+    "cash_confirmed",
+    "cash_disputed",
+    "paid",
+    "failed",
+    "refunded"
+   ],
+   "type": "string"
+  },
+  "note": {
+   "type": "string"
+  },
+  "payment": {
+   "type": "string",
+   "x-ref": "ENT-012"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "happened_at",
+  "id",
+  "kind",
+  "payment"
+ ],
+ "title": "Payment event",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S9001"
+}

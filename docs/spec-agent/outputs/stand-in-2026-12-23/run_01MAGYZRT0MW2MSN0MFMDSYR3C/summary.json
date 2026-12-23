@@ -1,0 +1,152 @@
+{
+ "banners": [
+  {
+   "code": "research_stale",
+   "message": "The research was made for another version of the Brief, so its findings may not fit what you approved. The spec used it anyway; read every finding that came from research with care."
+  }
+ ],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "COPY-L": {
+   "calls": 4,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "DSGN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "MOCK-HERO": {
+   "calls": 7,
+   "fallback": 0,
+   "first_try_pass": 0.857,
+   "repair_rate": 0.143,
+   "repaired": 1
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-JOURNEYS": {
+   "calls": 5,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-MODULE": {
+   "calls": 11,
+   "fallback": 0,
+   "first_try_pass": 0.545,
+   "repair_rate": 0.455,
+   "repaired": 5
+  },
+  "SCRN": {
+   "calls": 31,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "VERIFY-CANARY": {
+   "calls": 80,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "VERIFY-FINAL": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  }
+ },
+ "calls": 145,
+ "compass_id": "stand-in-enterprise-freight-india",
+ "cost_micros": 0,
+ "cost_usd": "0.0000",
+ "created_at": "2026-12-23T08:06:22.784658+00:00",
+ "input": "Freight fleet, India: enterprise example for the front-end engine",
+ "mode": "stand-in",
+ "not_copied": [],
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check",
+   "verify"
+  ],
+  "content_hash": "111249d875cf8d5b6c0bf845798cd57e05b14d4c338b5365eacdae3500884908",
+  "critic_vendor": "same",
+  "files": 420,
+  "tokens": 650521
+ },
+ "partial_reason": null,
+ "profile": "deep",
+ "program_id": "ses_01M72T5XJ3TAQG997X48V9C95Q",
+ "run_id": "run_01MAGYZRT0MW2MSN0MFMDSYR3C",
+ "run_spend_micros": 0,
+ "schema": "spec.export.summary.v1",
+ "status": "approved",
+ "synth": null,
+ "tasks": {
+  "budget": 42000,
+  "count": 86,
+  "max_read_tokens": 41895,
+  "over_budget": 0
+ },
+ "updated_at": "2026-12-23T08:07:17.894515+00:00",
+ "validators": {
+  "by_severity": {
+   "blocker": 26,
+   "info": 2,
+   "warning": 108
+  },
+  "by_validator": {
+   "V-04": 33,
+   "V-05": 19,
+   "V-07": 39,
+   "V-10": 2,
+   "V-28": 7,
+   "V-37": 33,
+   "V-45": 3
+  },
+  "ok": false
+ }
+}

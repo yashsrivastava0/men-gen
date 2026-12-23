@@ -1,0 +1,34 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "cancellation_reason": {
+   "type": "string"
+  },
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "drop_address": {
+   "type": "string"
+  },
+  "material": {
+   "type": "string"
+  },
+  "pickup_address": {
+   "type": "string"
+  },
+  "requested_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "weight": {
+   "type": "number"
+  }
+ },
+ "title": "Booking changes",
+ "type": "object",
+ "x-entity": "ENT-004"
+}

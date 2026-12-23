@@ -1,0 +1,948 @@
+{
+ "banners": [],
+ "builder_needs": {
+  "needs": [
+   {
+    "expected_files": [
+     "global/roles-and-access.md",
+     "apps/*/app.md"
+    ],
+    "files": [
+     "apps/APP-001/app.md",
+     "global/roles-and-access.md"
+    ],
+    "flagged": 0,
+    "id": "BN-01",
+    "status": "present",
+    "title": "What it is, who uses it, apps, roles",
+    "validators": [
+     "V-08",
+     "V-29"
+    ],
+    "why": "1 app, 4 roles"
+   },
+   {
+    "expected_files": [
+     "global/scope-ledger.json"
+    ],
+    "files": [
+     "global/scope-ledger.json"
+    ],
+    "flagged": 0,
+    "id": "BN-02",
+    "status": "present",
+    "title": "What first: in, later, out",
+    "validators": [
+     "V-16",
+     "V-19",
+     "V-28"
+    ],
+    "why": "6 features in the scope ledger"
+   },
+   {
+    "expected_files": [
+     "global/navigation.md",
+     "global/routes.json",
+     "modules/*/module.md"
+    ],
+    "files": [
+     "global/navigation.md",
+     "global/routes.json",
+     "modules/MOD-001/module.md",
+     "modules/MOD-002/module.md",
+     "modules/MOD-003/module.md",
+     "modules/MOD-004/module.md"
+    ],
+    "flagged": 4,
+    "id": "BN-03",
+    "status": "present",
+    "title": "Screens and movement",
+    "validators": [
+     "V-04",
+     "V-05",
+     "V-07"
+    ],
+    "why": "16 screens, 0 without a route"
+   },
+   {
+    "expected_files": [
+     "data-model/*.md"
+    ],
+    "files": [
+     "data-model/MOD-002-1.md",
+     "data-model/MOD-003-1.md",
+     "data-model/MOD-004-1.md"
+    ],
+    "flagged": 5,
+    "id": "BN-04",
+    "status": "present",
+    "title": "Data: entities, fields, statuses, who sees what",
+    "validators": [
+     "V-06",
+     "V-09",
+     "V-11"
+    ],
+    "why": "6 entities"
+   },
+   {
+    "expected_files": [
+     "global/rules.md",
+     "global/behaviors.md"
+    ],
+    "files": [
+     "global/behaviors.md",
+     "global/rules.md"
+    ],
+    "flagged": 9,
+    "id": "BN-05",
+    "status": "present",
+    "title": "Rules, formulas, validations; unknown numbers flagged",
+    "validators": [
+     "V-08",
+     "V-36",
+     "V-45"
+    ],
+    "why": "23 rules, 5 flagged confirm"
+   },
+   {
+    "expected_files": [
+     "contract/*"
+    ],
+    "files": [
+     "contract/auth-matrix.json",
+     "contract/components.yaml",
+     "contract/events.json",
+     "contract/openapi.yaml",
+     "contract/resources/callbacks.yaml",
+     "contract/resources/ent-001-1.yaml",
+     "contract/resources/ent-001-2.yaml",
+     "contract/resources/ent-002-1.yaml",
+     "contract/resources/ent-002-2.yaml",
+     "contract/resources/ent-003.yaml",
+     "contract/resources/ent-004-1.yaml",
+     "contract/resources/ent-004-2.yaml",
+     "contract/resources/ent-005.yaml",
+     "contract/resources/standard.yaml",
+     "contract/schemas/ENT-001.create.json",
+     "contract/schemas/ENT-001.json",
+     "contract/schemas/ENT-001.patch.json",
+     "contract/schemas/ENT-002.create.json",
+     "contract/schemas/ENT-002.json",
+     "contract/schemas/ENT-002.patch.json",
+     "contract/schemas/ENT-003.json",
+     "contract/schemas/ENT-004.create.json",
+     "contract/schemas/ENT-004.json",
+     "contract/schemas/ENT-005.json",
+     "contract/schemas/ENT-S4001.json"
+    ],
+    "flagged": 10,
+    "id": "BN-06",
+    "status": "present",
+    "title": "Contract: operations, errors, pagination, auth",
+    "validators": [
+     "V-10",
+     "V-15",
+     "V-30"
+    ],
+    "why": "30 operations, 0 without an error model"
+   },
+   {
+    "expected_files": [
+     "contract/fixtures/*"
+    ],
+    "files": [],
+    "flagged": 0,
+    "id": "BN-07",
+    "status": "present",
+    "title": "Realistic data: names, prices, formats, edge cases",
+    "validators": [
+     "V-15",
+     "V-41"
+    ],
+    "why": "38 hero records filled"
+   },
+   {
+    "expected_files": [
+     "global/design-direction.md",
+     "global/tokens.dtcg.json"
+    ],
+    "files": [
+     "global/design-direction.md",
+     "global/tokens.dtcg.json"
+    ],
+    "flagged": 0,
+    "id": "BN-08",
+    "status": "present",
+    "title": "Look: tokens, tone, accessibility, dark mode",
+    "validators": [
+     "V-12",
+     "V-24"
+    ],
+    "why": "1 direction with tokens"
+   },
+   {
+    "expected_files": [
+     "screens/*.md"
+    ],
+    "files": [
+     "screens/SCR-001.md",
+     "screens/SCR-002.md",
+     "screens/SCR-003.could.md",
+     "screens/SCR-003.md",
+     "screens/SCR-004.md",
+     "screens/SCR-005.md",
+     "screens/SCR-007.could.md",
+     "screens/SCR-007.md",
+     "screens/SCR-008.md",
+     "screens/SCR-009.could.md",
+     "screens/SCR-009.md",
+     "screens/SCR-010.could.md",
+     "screens/SCR-010.md",
+     "screens/SCR-011.could.md",
+     "screens/SCR-011.md",
+     "screens/SCR-013.md",
+     "screens/SCR-S001.md",
+     "screens/SCR-S002.md",
+     "screens/SCR-S003.md",
+     "screens/SCR-S004.md",
+     "screens/SCR-S005.md"
+    ],
+    "flagged": 4,
+    "id": "BN-09",
+    "status": "present",
+    "title": "Per screen: regions, bindings, actions, states, copy, acceptance",
+    "validators": [
+     "V-06",
+     "V-07",
+     "V-13",
+     "V-14",
+     "V-22",
+     "V-27"
+    ],
+    "why": "16 screen cards, 0 without regions or states"
+   },
+   {
+    "expected_files": [
+     "global/integrations.md"
+    ],
+    "files": [
+     "global/integrations.md"
+    ],
+    "flagged": 1,
+    "id": "BN-10",
+    "status": "assumed",
+    "title": "The outside world and what is mocked",
+    "validators": [
+     "V-16",
+     "V-36"
+    ],
+    "why": "1 integration with a mock plan"
+   },
+   {
+    "expected_files": [
+     "global/platform.md"
+    ],
+    "files": [
+     "global/platform.md"
+    ],
+    "flagged": 0,
+    "id": "BN-11",
+    "status": "default",
+    "title": "What is allowed: SDK, packages, kit",
+    "validators": [
+     "V-23"
+    ],
+    "why": "the standard stack applies (library): Expo SDK 58.0.0, React Native 0.88, from the platform sheet checked 2026-11-14"
+   },
+   {
+    "expected_files": [
+     "build/build-plan.json"
+    ],
+    "files": [
+     "build/build-plan.json"
+    ],
+    "flagged": 0,
+    "id": "BN-12",
+    "status": "present",
+    "title": "Build order, ownership, interface freeze",
+    "validators": [
+     "V-26",
+     "V-28"
+    ],
+    "why": "5 task cards in the build plan"
+   },
+   {
+    "expected_files": [
+     "screens/*.md"
+    ],
+    "files": [
+     "screens/SCR-001.md",
+     "screens/SCR-002.md",
+     "screens/SCR-003.could.md",
+     "screens/SCR-003.md",
+     "screens/SCR-004.md",
+     "screens/SCR-005.md",
+     "screens/SCR-007.could.md",
+     "screens/SCR-007.md",
+     "screens/SCR-008.md",
+     "screens/SCR-009.could.md",
+     "screens/SCR-009.md",
+     "screens/SCR-010.could.md",
+     "screens/SCR-010.md",
+     "screens/SCR-011.could.md",
+     "screens/SCR-011.md",
+     "screens/SCR-013.md",
+     "screens/SCR-S001.md",
+     "screens/SCR-S002.md",
+     "screens/SCR-S003.md",
+     "screens/SCR-S004.md",
+     "screens/SCR-S005.md"
+    ],
+    "flagged": 0,
+    "id": "BN-13",
+    "status": "present",
+    "title": "What done means; Locked, Default, Open",
+    "validators": [
+     "V-17"
+    ],
+    "why": "every screen has acceptance scenarios and marked tiers"
+   },
+   {
+    "expected_files": [
+     "INDEX.md"
+    ],
+    "files": [
+     "INDEX.md"
+    ],
+    "flagged": 11,
+    "id": "BN-14",
+    "status": "present",
+    "title": "Unknown, assumed, degraded; how to ask",
+    "validators": [
+     "V-17",
+     "V-45"
+    ],
+    "why": "11 assumed or degraded nodes are marked"
+   },
+   {
+    "expected_files": [
+     "global/platform.md"
+    ],
+    "files": [
+     "global/platform.md"
+    ],
+    "flagged": 0,
+    "id": "BN-15",
+    "status": "present",
+    "title": "Platform and store rules",
+    "validators": [
+     "V-33"
+    ],
+    "why": "4 nodes cite a store or policy rule"
+   },
+   {
+    "expected_files": [
+     "global/behaviors.md"
+    ],
+    "files": [
+     "global/behaviors.md"
+    ],
+    "flagged": 6,
+    "id": "BN-16",
+    "status": "present",
+    "title": "Global behaviour",
+    "validators": [
+     "V-35"
+    ],
+    "why": "all 7 required categories are present"
+   },
+   {
+    "expected_files": [
+     "global/scope-ledger.json",
+     "apps/*/app.md"
+    ],
+    "files": [
+     "apps/APP-001/app.md",
+     "global/scope-ledger.json"
+    ],
+    "flagged": 0,
+    "id": "BN-17",
+    "status": "present",
+    "title": "Phases and scope cap",
+    "validators": [
+     "V-28"
+    ],
+    "why": "scope and phases are recorded"
+   }
+  ],
+  "summary": {
+   "assumed": 1,
+   "default": 1,
+   "missing": 0,
+   "present": 15
+  }
+ },
+ "confirm_list": [
+  {
+   "category": "money",
+   "id": "RI-079",
+   "kind": "research",
+   "rank": 1,
+   "source": "research",
+   "text": "Under the revised rule, the minimum cancellation charge per passenger on confirmed tickets 48 hours before departure is Rs. 240 for 1st AC/executive class. (unverified)"
+  },
+  {
+   "category": "money",
+   "id": "RI-139",
+   "kind": "research",
+   "rank": 2,
+   "source": "research",
+   "text": "In the article's example, Instamojo's transfer fee is $30 at a 3% fee. (unverified)"
+  },
+  {
+   "category": "money",
+   "id": "RI-153",
+   "kind": "research",
+   "rank": 3,
+   "source": "research",
+   "text": "In the article's example, Payoneer's exchange rate is the wholesale rate plus 2%. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-156",
+   "kind": "research",
+   "rank": 4,
+   "source": "research",
+   "text": "PayPal charges a 2.5% fee plus a fixed fee on payments received in India. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-157",
+   "kind": "research",
+   "rank": 5,
+   "source": "research",
+   "text": "PayPal's fee for international payments ranges from 3.4% to 4.4% plus a fixed fee. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-159",
+   "kind": "research",
+   "rank": 6,
+   "source": "research",
+   "text": "PayU India lets merchants accept over 150 payment methods. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-162",
+   "kind": "research",
+   "rank": 7,
+   "source": "research",
+   "text": "PhonePe PG supports over 120 payment methods, including UPI, cards and wallets. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-165",
+   "kind": "research",
+   "rank": 8,
+   "source": "research",
+   "text": "In the article's example, Skrill's exchange rate is the wholesale rate plus 3.99%. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-005",
+   "kind": "research",
+   "rank": 9,
+   "source": "research",
+   "text": "Gymatrix is yoga studio management software for India covering class scheduling, member management, fee collection and trainer communication, with a student app and a trainer app. (unverified)"
+  },
+  {
+   "category": "money",
+   "id": "RI-008",
+   "kind": "research",
+   "rank": 10,
+   "source": "research",
+   "text": "Zenamu offers a permanent free plan and publishes every plan price and order limit, with self-serve account creation. (unverified)"
+  },
+  {
+   "category": "money",
+   "id": "RI-033",
+   "kind": "research",
+   "rank": 11,
+   "source": "research",
+   "text": "If checkout fails, the member checks the reservation and payment status before trying again, then contacts the studio through its support channel if the issue remains. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-038",
+   "kind": "research",
+   "rank": 12,
+   "source": "research",
+   "text": "The current customer journey should be mapped end-to-end from discovery through scheduling, payment, attendance and review, noting where users get stuck. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-043",
+   "kind": "research",
+   "rank": 13,
+   "source": "research",
+   "text": "A late cancel does not get its credit back and the late-cancel fee is charged automatically; no-show fees are charged when staff mark the no-show. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-065",
+   "kind": "research",
+   "rank": 14,
+   "source": "research",
+   "text": "Each workshop or retreat gets its own booking page with a place limit and a price, and the booking form can ask about experience level or dietary needs. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-075",
+   "kind": "research",
+   "rank": 15,
+   "source": "research",
+   "text": "The real cost per class is the total membership price divided by the number of classes the buyer realistically expects to use. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-103",
+   "kind": "research",
+   "rank": 16,
+   "source": "research",
+   "text": "Braze's subscription agreement states the customer must pay the fees specified in the Order Forms, with no amounts given on this page. (unverified)"
+  },
+  {
+   "category": "money",
+   "id": "RI-115",
+   "kind": "research",
+   "rank": 17,
+   "source": "research",
+   "text": "CCAvenue supports cards, net banking, wallets, UPI, EMIs and multi-currency options. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-154",
+   "kind": "research",
+   "rank": 18,
+   "source": "research",
+   "text": "Payoneer charges a fee to withdraw money from its account to a local bank account. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-158",
+   "kind": "research",
+   "rank": 19,
+   "source": "research",
+   "text": "Paytm Payment Gateway lets merchants accept payments through cards, UPI, net banking and the Paytm wallet. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-166",
+   "kind": "research",
+   "rank": 20,
+   "source": "research",
+   "text": "Skrill charges a fee for depositing and withdrawing funds from its wallet to a bank account. (single_source)"
+  }
+ ],
+ "counts": {
+  "by_severity": {
+   "blocker": 2,
+   "info": 1,
+   "warning": 12
+  },
+  "by_validator": {
+   "V-04": 3,
+   "V-05": 2,
+   "V-07": 4,
+   "V-37": 5,
+   "V-45": 1
+  }
+ },
+ "coverage": {
+  "entities": {
+   "ENT-001": {
+    "shown_on": [
+     "SCR-003",
+     "SCR-004",
+     "SCR-005",
+     "SCR-010",
+     "SCR-011"
+    ],
+    "via_operations": [
+     "SCR-003",
+     "SCR-010",
+     "SCR-011"
+    ]
+   },
+   "ENT-002": {
+    "shown_on": [
+     "SCR-004",
+     "SCR-005"
+    ],
+    "via_operations": [
+     "SCR-004",
+     "SCR-005"
+    ]
+   },
+   "ENT-003": {
+    "shown_on": [
+     "SCR-007",
+     "SCR-008",
+     "SCR-009"
+    ],
+    "via_operations": [
+     "SCR-007"
+    ]
+   },
+   "ENT-004": {
+    "shown_on": [
+     "SCR-008",
+     "SCR-009"
+    ],
+    "via_operations": [
+     "SCR-008",
+     "SCR-009"
+    ]
+   },
+   "ENT-S4001": {
+    "shown_on": [],
+    "via_operations": []
+   }
+  },
+  "features": {
+   "FTR-001": {
+    "screens": [
+     "SCR-003"
+    ],
+    "stories": [
+     "US-S001"
+    ]
+   },
+   "FTR-002": {
+    "screens": [
+     "SCR-003",
+     "SCR-004",
+     "SCR-005"
+    ],
+    "stories": [
+     "US-S002",
+     "US-S3005",
+     "US-S3006"
+    ]
+   },
+   "FTR-003": {
+    "screens": [
+     "SCR-007",
+     "SCR-008",
+     "SCR-009"
+    ],
+    "stories": [
+     "US-S003",
+     "US-S4005"
+    ]
+   },
+   "FTR-005": {
+    "screens": [
+     "SCR-010",
+     "SCR-011"
+    ],
+    "stories": [
+     "US-S004",
+     "US-S5005",
+     "US-S5006"
+    ]
+   }
+  },
+  "flows": {
+   "FLW-001": [
+    "SCR-003",
+    "SCR-004",
+    "SCR-005"
+   ],
+   "FLW-002": [
+    "SCR-007",
+    "SCR-008",
+    "SCR-009"
+   ],
+   "FLW-003": [
+    "SCR-010",
+    "SCR-011"
+   ],
+   "FLW-004": [
+    "SCR-010"
+   ]
+  },
+  "gaps": [],
+  "roles": {
+   "ROL-002": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003",
+    "SCR-004",
+    "SCR-005",
+    "SCR-007",
+    "SCR-008",
+    "SCR-009",
+    "SCR-013",
+    "SCR-S001",
+    "SCR-S002",
+    "SCR-S003",
+    "SCR-S004",
+    "SCR-S005"
+   ],
+   "ROL-003": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-010",
+    "SCR-011",
+    "SCR-013",
+    "SCR-S001",
+    "SCR-S002",
+    "SCR-S003",
+    "SCR-S004",
+    "SCR-S005"
+   ],
+   "ROL-004": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-010",
+    "SCR-011",
+    "SCR-013",
+    "SCR-S001",
+    "SCR-S002",
+    "SCR-S003",
+    "SCR-S004",
+    "SCR-S005"
+   ],
+   "ROL-005": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-010",
+    "SCR-013",
+    "SCR-S001",
+    "SCR-S002",
+    "SCR-S003",
+    "SCR-S004",
+    "SCR-S005"
+   ]
+  }
+ },
+ "errors": [
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-003",
+   "why": "stage 2 names action cancel that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-003",
+   "why": "stage 2 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-013",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S003",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S004",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-005.cancel_booking",
+   "why": "calls OP-S3026 on /bookings/{id}/cancel, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-011.cancel_class",
+   "why": "calls OP-S5025 on /classes/{id}/cancel, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-011.mark_completed",
+   "why": "calls OP-S5026 on /classes/{id}/complete, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-011.save_changes",
+   "why": "calls OP-S004 on /classes/{id}, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "an approve and reject pair is one decision; otherwise demote one",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-004",
+   "why": "2 primary actions (one per decision)"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-005",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-009",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-010",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "an approve and reject pair is one decision; otherwise demote one",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-011",
+   "why": "2 primary actions (one per decision)"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "listed as unchecked for G2",
+   "repair": "C",
+   "severity": "info",
+   "where": "RUL-S004",
+   "why": "number cannot be grounded: no quote text available"
+  }
+ ],
+ "flags": [
+  {
+   "banner": false,
+   "code": "payment_mismatch",
+   "fix": "Say whether people should really pay in the first release, and which payment service you want.",
+   "kind": "input_note",
+   "risk": true,
+   "severity": "warning",
+   "where": "",
+   "why": "Payments mismatch: the Brief has people paying inside the app, but Compass lists the real payment service for later. The first release gets a stand-in payment step, so nobody can really pay yet."
+  },
+  {
+   "kind": "needs_decision",
+   "node": "SCR-010.view_booked_members",
+   "owner": "product",
+   "step": "screens",
+   "why": "see which members are booked to come to the chosen class: the card needs an operation Product never wrote; the action is kept marked unspecified"
+  }
+ ],
+ "ok": false,
+ "pack_error": null,
+ "partial": false,
+ "rcode": {
+  "changes": 1,
+  "counts": {
+   "downgrade_locked_to_default": 0,
+   "drop_unknown_optional": 0,
+   "exact_synonym": 0,
+   "instantiate_library_default": 1,
+   "mint_missing_id": 0,
+   "sort_bytes": 0
+  },
+  "rows": [
+   {
+    "after": "booked > waitlisted > cancelled > attended > no_show",
+    "before": "booked > waitlisted > cancelled > attended > no_show",
+    "kind": "instantiate_library_default",
+    "node_id": "ENT-002",
+    "what": "the lifecycle had an unreachable status or none with no way out: the draft's lifecycle is used"
+   }
+  ]
+ },
+ "reasks": [],
+ "schema": "spec.self-check.v1"
+}

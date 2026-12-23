@@ -1,0 +1,205 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "document_number": "EWB-HSR-2041",
+   "document_type": "e_way_bill",
+   "retain_until": "now-45d",
+   "reviewed_at": "now-70d",
+   "sent_back_reason": "Not sent back. Waiting for the dispatcher to check it.",
+   "status": "uploaded",
+   "uploaded_at": "now-26d",
+   "valid_until": "now+8d"
+  },
+  {
+   "document_number": "LR-MYS-0386",
+   "document_type": "lr_copy",
+   "retain_until": "now-44d",
+   "reviewed_at": "now-34d",
+   "sent_back_reason": "The consignee name is cut off at the edge. Photograph the whole lorry receipt again.",
+   "status": "sent_back",
+   "uploaded_at": "now-90d",
+   "valid_until": "now+18d"
+  },
+  {
+   "document_number": "POD-MZF-1127",
+   "document_type": "pod_photo",
+   "retain_until": "now",
+   "reviewed_at": "now-9d",
+   "sent_back_reason": "The photo is too dark to see the receiving stamp. Retake it in better light.",
+   "status": "sent_back",
+   "uploaded_at": "now-48d",
+   "valid_until": "now+14d"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "document_number": {
+   "type": "string"
+  },
+  "document_type": {
+   "enum": [
+    "e_way_bill",
+    "lr_copy",
+    "pod_photo"
+   ],
+   "type": "string"
+  },
+  "file": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "retain_until": {
+   "description": "RFC 3339, UTC Documents are kept for 8 years",
+   "format": "date-time",
+   "type": "string"
+  },
+  "reviewed_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "sent_back_reason": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "uploaded",
+    "confirmed",
+    "sent_back"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "uploaded_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "valid_until": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "document_type",
+  "file",
+  "id",
+  "status",
+  "trip_id",
+  "uploaded_at"
+ ],
+ "title": "Trip Document",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-007": [
+   "view"
+  ],
+  "ROL-008": [
+   "view"
+  ],
+  "ROL-010": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-008",
+ "x-lifecycle": {
+  "initial": "uploaded",
+  "states": [
+   "uploaded",
+   "confirmed",
+   "sent_back"
+  ],
+  "transitions": [
+   {
+    "from": "confirmed",
+    "on": "OP-S10113",
+    "roles": [
+     "ROL-002",
+     "ROL-010"
+    ],
+    "to": "sent_back"
+   },
+   {
+    "from": "uploaded",
+    "on": "OP-S10112",
+    "roles": [
+     "ROL-002",
+     "ROL-010"
+    ],
+    "to": "confirmed"
+   },
+   {
+    "from": "uploaded",
+    "on": "OP-S10113",
+    "roles": [
+     "ROL-002",
+     "ROL-010"
+    ],
+    "to": "sent_back"
+   }
+  ]
+ }
+}

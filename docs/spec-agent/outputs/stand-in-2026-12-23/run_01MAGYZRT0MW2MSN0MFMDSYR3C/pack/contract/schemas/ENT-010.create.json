@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "branch_id": {
+   "type": "string",
+   "x-ref": "ENT-019"
+  },
+  "driver_type": {
+   "enum": [
+    "own",
+    "hired"
+   ],
+   "type": "string"
+  },
+  "full_name": {
+   "type": "string"
+  },
+  "language": {
+   "enum": [
+    "english",
+    "hindi",
+    "marathi"
+   ],
+   "type": "string"
+  },
+  "phone": {
+   "description": "E.164",
+   "pattern": "^\\+[1-9][0-9]{6,14}$",
+   "type": "string"
+  }
+ },
+ "required": [
+  "branch_id",
+  "driver_type",
+  "full_name",
+  "language",
+  "phone"
+ ],
+ "title": "New Driver",
+ "type": "object",
+ "x-entity": "ENT-010"
+}

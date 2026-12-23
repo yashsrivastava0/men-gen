@@ -1,0 +1,48 @@
+{
+ "callback_signature": {
+  "header": "the provider's signature header, named in its documentation",
+  "on_failure": "401, nothing applied",
+  "replay": "reject a signed time outside the window or an event id already applied",
+  "replay_window_seconds": 300,
+  "required": true,
+  "scheme": "the provider's documented signature of the raw body, usually HMAC-SHA256 with the signing secret",
+  "secret": "the provider's signing secret, on the server only",
+  "verify": "check before parsing, compare in constant time, reject any mismatch"
+ },
+ "callbacks": [
+  {"dedupe_on":"event id","integration":"INT-S001","interruption":"If the app is closed, killed or loses the connection during the provider's step, the next opening of the invoice or payment asks the server for the status of the last attempt and shows that result. Nothing is charged again automatically, and a new attempt is not offered while the last one is still pending.","method":"POST","mode":"mock","moves":[{"entity":"ENT-016","event":"payments.failed","from":"pending","same_as":"OP-S13116","to":"failed"},{"entity":"ENT-016","event":"payments.succeeded","from":"pending","same_as":"OP-S13116","to":"successful"}],"name":"payments","path":"/callbacks/payments","pending_timeout":"While the result is pending the app says the payment is being confirmed and asks the person not to pay again. The waiting limit is to be confirmed. When it ends, the result is shown as unknown, with a way to check again or contact support, and the invoice stays unpaid until the provider confirms.","signed":true},
+  {"dedupe_on":"event id","integration":"INT-S002","interruption":"Sending is done by the server, so closing the app or losing the connection does not stop a message already requested. If the server cannot reach the provider, the message is kept as not yet sent and tried again without sending a duplicate. The information stays available inside the app.","method":"POST","mode":"mock","name":"messaging","path":"/callbacks/messaging","pending_timeout":"Until a delivery report arrives the message is treated as pending and no action is blocked by it. The waiting limit is to be confirmed. When it ends, the delivery is recorded as unknown and the person can still read the information in the app.","signed":true}
+ ],
+ "envelope": {
+  "id": "unique per event; consumers dedupe on it",
+  "occurred_at": "RFC 3339, UTC",
+  "required": ["id","type","occurred_at","data"]
+ },
+ "events": [
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-012","states":["requested","approved","rejected","settled"],"type":"advance.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-004","states":["submitted","confirmed","in_transit","delivered","cancelled"],"type":"booking.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-019","states":["planned","active","inactive"],"type":"branch.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-005","states":["submitted","reviewing","resolved","rejected"],"type":"claim.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-018","states":["valid","expiring","expired"],"type":"compliance-record.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-002","states":["active","removed"],"type":"customer-user.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-010","states":["available","on_trip","unavailable","inactive"],"type":"driver.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-011","states":["submitted","reviewed","settled"],"type":"expense.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-022","states":["not_configured","connected","error"],"type":"integration.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-015","states":["draft","e_invoice_pending","issued","part_paid","paid","e_invoice_rejected"],"type":"invoice.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-013","states":["planned","in_progress","waiting_for_parts","completed"],"type":"maintenance-job.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-016","states":["pending","successful","failed","reconciled"],"type":"payment.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-003","states":["submitted","reviewing","responded","closed"],"type":"quote-request.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-020","states":["active","deactivated"],"type":"staff-user.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-008","states":["uploaded","confirmed","sent_back"],"type":"trip-document.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-006","states":["awaiting_acceptance","accepted","reached","loaded","in_transit","delivered","closed"],"type":"trip.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-014","states":["valid","expiring","renewal_applied","expired"],"type":"vehicle-document.status_changed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S002","type":"messaging.accepted"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S002","type":"messaging.delivered"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S002","type":"messaging.failed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S002","type":"messaging.pending"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.failed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.pending"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.succeeded"}
+ ],
+ "schema": "spec.events.v1"
+}

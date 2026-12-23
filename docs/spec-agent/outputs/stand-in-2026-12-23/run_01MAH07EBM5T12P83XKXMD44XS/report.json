@@ -1,0 +1,185 @@
+{
+ "banners": [],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 5799,
+   "tokens_out": 1223
+  },
+  "COPY-L": {
+   "calls": 4,
+   "clean": 4,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 55492,
+   "tokens_out": 13704
+  },
+  "DSGN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 2087,
+   "tokens_out": 1260
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 1244,
+   "tokens_out": 151
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 3989,
+   "tokens_out": 4127
+  },
+  "MOCK-HERO": {
+   "calls": 4,
+   "clean": 4,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 19107,
+   "tokens_out": 26950
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 17962,
+   "tokens_out": 1376
+  },
+  "PROD-JOURNEYS": {
+   "calls": 4,
+   "clean": 4,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 36186,
+   "tokens_out": 7133
+  },
+  "PROD-MODULE": {
+   "calls": 7,
+   "clean": 6,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_errors": [
+    "[BLOCKER] V-02 at US-S7018: id used in rules and stories. Fix: a duplicate id is never fixed by code: re-ask the owning call"
+   ],
+   "first_try_pass": 0.857,
+   "repair_rate": 0.143,
+   "repaired": 1,
+   "tokens_in": 144176,
+   "tokens_out": 39092
+  },
+  "SCRN": {
+   "calls": 12,
+   "clean": 11,
+   "cost_micros": 0,
+   "fallback": 1,
+   "first_errors": [
+    "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids",
+    "V-36 SCR-S004: research-derived but claims_used is empty; record the item ids"
+   ],
+   "first_try_pass": 0.917,
+   "reasons": [
+    "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids"
+   ],
+   "repair_rate": 0.083,
+   "repaired": 1,
+   "tokens_in": 152936,
+   "tokens_out": 55547
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 9845,
+   "tokens_out": 3039
+  }
+ },
+ "calls_total": 37,
+ "cost_micros": 0,
+ "cost_usd": 0.0,
+ "events": 122,
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check"
+  ],
+  "content_hash": "71ed247e828b98f521cc5f8c733a3864c8fbe7e68b71cc5f9a2a548b4114335b",
+  "critic_vendor": null,
+  "files": 209,
+  "tokens": 319997
+ },
+ "partial_reason": null,
+ "profile": "standard",
+ "rcode_counts": {
+  "downgrade_locked_to_default": 0,
+  "drop_unknown_optional": 15,
+  "exact_synonym": 1,
+  "instantiate_library_default": 5,
+  "mint_missing_id": 0,
+  "sort_bytes": 0
+ },
+ "run_id": "run_01MAH07EBM5T12P83XKXMD44XS",
+ "status": "approved",
+ "tasks": {
+  "budget": 33000,
+  "count": 36,
+  "max_read_tokens": 32727,
+  "over_budget": 0
+ },
+ "validators": {
+  "by_severity": {
+   "blocker": 14,
+   "info": 4,
+   "warning": 41
+  },
+  "by_validator": {
+   "V-04": 13,
+   "V-05": 9,
+   "V-07": 14,
+   "V-19": 1,
+   "V-36": 4,
+   "V-37": 11,
+   "V-45": 7
+  },
+  "ok": false
+ }
+}

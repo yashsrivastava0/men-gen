@@ -1,0 +1,2309 @@
+{
+ "banners": [],
+ "builder_needs": {
+  "needs": [
+   {
+    "expected_files": [
+     "global/roles-and-access.md",
+     "apps/*/app.md"
+    ],
+    "files": [
+     "apps/APP-001/app.md",
+     "apps/APP-002/app.md",
+     "apps/APP-003/app.md",
+     "global/roles-and-access.md"
+    ],
+    "flagged": 0,
+    "id": "BN-01",
+    "status": "present",
+    "title": "What it is, who uses it, apps, roles",
+    "validators": [
+     "V-08",
+     "V-29"
+    ],
+    "why": "3 apps, 3 roles"
+   },
+   {
+    "expected_files": [
+     "global/scope-ledger.json"
+    ],
+    "files": [
+     "global/scope-ledger.json"
+    ],
+    "flagged": 0,
+    "id": "BN-02",
+    "status": "present",
+    "title": "What first: in, later, out",
+    "validators": [
+     "V-16",
+     "V-19",
+     "V-28"
+    ],
+    "why": "18 features in the scope ledger"
+   },
+   {
+    "expected_files": [
+     "global/navigation.md",
+     "global/routes.json",
+     "modules/*/module.md"
+    ],
+    "files": [
+     "global/navigation.md",
+     "global/routes.json",
+     "modules/MOD-001/module.md",
+     "modules/MOD-002/module.md",
+     "modules/MOD-003/module.md",
+     "modules/MOD-004/module.md",
+     "modules/MOD-005/module.md",
+     "modules/MOD-006/module.md",
+     "modules/MOD-007/module.md"
+    ],
+    "flagged": 11,
+    "id": "BN-03",
+    "status": "present",
+    "title": "Screens and movement",
+    "validators": [
+     "V-04",
+     "V-05",
+     "V-07"
+    ],
+    "why": "58 screens, 0 without a route"
+   },
+   {
+    "expected_files": [
+     "data-model/*.md"
+    ],
+    "files": [
+     "data-model/MOD-001-1.md",
+     "data-model/MOD-002-1.md",
+     "data-model/MOD-003-1.md",
+     "data-model/MOD-004-1.md",
+     "data-model/MOD-005-1.md",
+     "data-model/MOD-006-1.md",
+     "data-model/MOD-007-1.md"
+    ],
+    "flagged": 14,
+    "id": "BN-04",
+    "status": "present",
+    "title": "Data: entities, fields, statuses, who sees what",
+    "validators": [
+     "V-06",
+     "V-09",
+     "V-11"
+    ],
+    "why": "17 entities"
+   },
+   {
+    "expected_files": [
+     "global/rules.md",
+     "global/behaviors.md"
+    ],
+    "files": [
+     "global/behaviors.md",
+     "global/rules.md"
+    ],
+    "flagged": 15,
+    "id": "BN-05",
+    "status": "present",
+    "title": "Rules, formulas, validations; unknown numbers flagged",
+    "validators": [
+     "V-08",
+     "V-36",
+     "V-45"
+    ],
+    "why": "77 rules, 15 flagged confirm"
+   },
+   {
+    "expected_files": [
+     "contract/*"
+    ],
+    "files": [
+     "contract/auth-matrix.json",
+     "contract/components.yaml",
+     "contract/events.json",
+     "contract/openapi.yaml",
+     "contract/resources/callbacks.yaml",
+     "contract/resources/ent-001.yaml",
+     "contract/resources/ent-002.yaml",
+     "contract/resources/ent-003.yaml",
+     "contract/resources/ent-004-1.yaml",
+     "contract/resources/ent-004-2.yaml",
+     "contract/resources/ent-005-1.yaml",
+     "contract/resources/ent-005-2.yaml",
+     "contract/resources/ent-006-1.yaml",
+     "contract/resources/ent-006-2.yaml",
+     "contract/resources/ent-007-1.yaml",
+     "contract/resources/ent-007-2.yaml",
+     "contract/resources/ent-007-3.yaml",
+     "contract/resources/ent-008.yaml",
+     "contract/resources/ent-009.yaml",
+     "contract/resources/ent-010.yaml",
+     "contract/resources/ent-011.yaml",
+     "contract/resources/ent-012-1.yaml",
+     "contract/resources/ent-012-2.yaml",
+     "contract/resources/ent-012-3.yaml",
+     "contract/resources/ent-013.yaml",
+     "contract/resources/ent-014-1.yaml",
+     "contract/resources/ent-014-2.yaml",
+     "contract/resources/ent-015-1.yaml",
+     "contract/resources/ent-015-2.yaml",
+     "contract/resources/ent-s11001.yaml",
+     "contract/resources/standard-1.yaml",
+     "contract/resources/standard-2.yaml",
+     "contract/schemas/ENT-001.create.json",
+     "contract/schemas/ENT-001.json",
+     "contract/schemas/ENT-001.patch.json",
+     "contract/schemas/ENT-002.create.json",
+     "contract/schemas/ENT-002.json",
+     "contract/schemas/ENT-002.patch.json",
+     "contract/schemas/ENT-003.json",
+     "contract/schemas/ENT-004.create.json",
+     "contract/schemas/ENT-004.json",
+     "contract/schemas/ENT-004.patch.json",
+     "contract/schemas/ENT-005.create.json",
+     "contract/schemas/ENT-005.json",
+     "contract/schemas/ENT-005.patch.json",
+     "contract/schemas/ENT-006.create.json",
+     "contract/schemas/ENT-006.json",
+     "contract/schemas/ENT-006.patch.json",
+     "contract/schemas/ENT-007.create.json",
+     "contract/schemas/ENT-007.json",
+     "contract/schemas/ENT-007.patch.json",
+     "contract/schemas/ENT-008.create.json",
+     "contract/schemas/ENT-008.json",
+     "contract/schemas/ENT-009.create.json",
+     "contract/schemas/ENT-009.json",
+     "contract/schemas/ENT-010.create.json",
+     "contract/schemas/ENT-010.json",
+     "contract/schemas/ENT-010.patch.json",
+     "contract/schemas/ENT-011.create.json",
+     "contract/schemas/ENT-011.json",
+     "contract/schemas/ENT-012.create.json",
+     "contract/schemas/ENT-012.json",
+     "contract/schemas/ENT-012.patch.json",
+     "contract/schemas/ENT-013.create.json",
+     "contract/schemas/ENT-013.json",
+     "contract/schemas/ENT-014.create.json",
+     "contract/schemas/ENT-014.json",
+     "contract/schemas/ENT-014.patch.json",
+     "contract/schemas/ENT-015.json",
+     "contract/schemas/ENT-S11001.json",
+     "contract/schemas/ENT-S9001.json"
+    ],
+    "flagged": 15,
+    "id": "BN-06",
+    "status": "present",
+    "title": "Contract: operations, errors, pagination, auth",
+    "validators": [
+     "V-10",
+     "V-15",
+     "V-30"
+    ],
+    "why": "102 operations, 0 without an error model"
+   },
+   {
+    "expected_files": [
+     "contract/fixtures/*"
+    ],
+    "files": [],
+    "flagged": 0,
+    "id": "BN-07",
+    "status": "present",
+    "title": "Realistic data: names, prices, formats, edge cases",
+    "validators": [
+     "V-15",
+     "V-41"
+    ],
+    "why": "202 hero records filled"
+   },
+   {
+    "expected_files": [
+     "global/design-direction.md",
+     "global/tokens.dtcg.json"
+    ],
+    "files": [
+     "global/design-direction.md",
+     "global/tokens.dtcg.json"
+    ],
+    "flagged": 0,
+    "id": "BN-08",
+    "status": "present",
+    "title": "Look: tokens, tone, accessibility, dark mode",
+    "validators": [
+     "V-12",
+     "V-24"
+    ],
+    "why": "3 directions with tokens"
+   },
+   {
+    "expected_files": [
+     "screens/*.md"
+    ],
+    "files": [
+     "screens/SCR-001.md",
+     "screens/SCR-002.md",
+     "screens/SCR-003.md",
+     "screens/SCR-004.could.md",
+     "screens/SCR-004.md",
+     "screens/SCR-005.md",
+     "screens/SCR-006.could.md",
+     "screens/SCR-006.md",
+     "screens/SCR-007.could.md",
+     "screens/SCR-007.md",
+     "screens/SCR-008.could.md",
+     "screens/SCR-008.md",
+     "screens/SCR-009.could.md",
+     "screens/SCR-009.md",
+     "screens/SCR-010.could.md",
+     "screens/SCR-010.md",
+     "screens/SCR-011.could.md",
+     "screens/SCR-011.md",
+     "screens/SCR-012.could.md",
+     "screens/SCR-012.md",
+     "screens/SCR-013.could.md",
+     "screens/SCR-013.md",
+     "screens/SCR-014.could.md",
+     "screens/SCR-014.md",
+     "screens/SCR-015.could.md",
+     "screens/SCR-015.md",
+     "screens/SCR-016.md",
+     "screens/SCR-017.md",
+     "screens/SCR-018.md",
+     "screens/SCR-019.could.md",
+     "screens/SCR-019.md",
+     "screens/SCR-020.could.md",
+     "screens/SCR-020.md",
+     "screens/SCR-021.could.md",
+     "screens/SCR-021.md",
+     "screens/SCR-022.md",
+     "screens/SCR-023.could.md",
+     "screens/SCR-023.md",
+     "screens/SCR-024.could.md",
+     "screens/SCR-024.md",
+     "screens/SCR-025.could.md",
+     "screens/SCR-025.md",
+     "screens/SCR-026.could.md",
+     "screens/SCR-026.md",
+     "screens/SCR-027.md",
+     "screens/SCR-028.md",
+     "screens/SCR-029.md",
+     "screens/SCR-030.md",
+     "screens/SCR-031.md",
+     "screens/SCR-032.md",
+     "screens/SCR-033.could.md",
+     "screens/SCR-033.md",
+     "screens/SCR-034.could.md",
+     "screens/SCR-034.md",
+     "screens/SCR-035.could.md",
+     "screens/SCR-035.md",
+     "screens/SCR-036.could.md",
+     "screens/SCR-036.md",
+     "screens/SCR-037.could.md",
+     "screens/SCR-037.md",
+     "screens/SCR-038.could.md",
+     "screens/SCR-038.md",
+     "screens/SCR-039.md",
+     "screens/SCR-040.md",
+     "screens/SCR-041.could.md",
+     "screens/SCR-041.md",
+     "screens/SCR-042.could.md",
+     "screens/SCR-042.md",
+     "screens/SCR-043.could.md",
+     "screens/SCR-043.md",
+     "screens/SCR-044.could.md",
+     "screens/SCR-044.md",
+     "screens/SCR-045.could.md",
+     "screens/SCR-045.md",
+     "screens/SCR-046.could.md",
+     "screens/SCR-046.md",
+     "screens/SCR-S001.md",
+     "screens/SCR-S002.md",
+     "screens/SCR-S003.md",
+     "screens/SCR-S004.md",
+     "screens/SCR-S005.md",
+     "screens/SCR-S006.md",
+     "screens/SCR-S007.md",
+     "screens/SCR-S008.md",
+     "screens/SCR-S009.md",
+     "screens/SCR-S010.md",
+     "screens/SCR-S011.md",
+     "screens/SCR-S012.md"
+    ],
+    "flagged": 11,
+    "id": "BN-09",
+    "status": "present",
+    "title": "Per screen: regions, bindings, actions, states, copy, acceptance",
+    "validators": [
+     "V-06",
+     "V-07",
+     "V-13",
+     "V-14",
+     "V-22",
+     "V-27"
+    ],
+    "why": "58 screen cards, 0 without regions or states"
+   },
+   {
+    "expected_files": [
+     "global/integrations.md"
+    ],
+    "files": [
+     "global/integrations.md"
+    ],
+    "flagged": 3,
+    "id": "BN-10",
+    "status": "assumed",
+    "title": "The outside world and what is mocked",
+    "validators": [
+     "V-16",
+     "V-36"
+    ],
+    "why": "3 integrations with a mock plan"
+   },
+   {
+    "expected_files": [
+     "global/platform.md"
+    ],
+    "files": [
+     "global/platform.md"
+    ],
+    "flagged": 0,
+    "id": "BN-11",
+    "status": "present",
+    "title": "What is allowed: SDK, packages, kit",
+    "validators": [
+     "V-23"
+    ],
+    "why": "2 features with a capability tier"
+   },
+   {
+    "expected_files": [
+     "build/build-plan.json"
+    ],
+    "files": [
+     "build/build-plan.json"
+    ],
+    "flagged": 0,
+    "id": "BN-12",
+    "status": "present",
+    "title": "Build order, ownership, interface freeze",
+    "validators": [
+     "V-26",
+     "V-28"
+    ],
+    "why": "36 task cards in the build plan"
+   },
+   {
+    "expected_files": [
+     "screens/*.md"
+    ],
+    "files": [
+     "screens/SCR-001.md",
+     "screens/SCR-002.md",
+     "screens/SCR-003.md",
+     "screens/SCR-004.could.md",
+     "screens/SCR-004.md",
+     "screens/SCR-005.md",
+     "screens/SCR-006.could.md",
+     "screens/SCR-006.md",
+     "screens/SCR-007.could.md",
+     "screens/SCR-007.md",
+     "screens/SCR-008.could.md",
+     "screens/SCR-008.md",
+     "screens/SCR-009.could.md",
+     "screens/SCR-009.md",
+     "screens/SCR-010.could.md",
+     "screens/SCR-010.md",
+     "screens/SCR-011.could.md",
+     "screens/SCR-011.md",
+     "screens/SCR-012.could.md",
+     "screens/SCR-012.md",
+     "screens/SCR-013.could.md",
+     "screens/SCR-013.md",
+     "screens/SCR-014.could.md",
+     "screens/SCR-014.md",
+     "screens/SCR-015.could.md",
+     "screens/SCR-015.md",
+     "screens/SCR-016.md",
+     "screens/SCR-017.md",
+     "screens/SCR-018.md",
+     "screens/SCR-019.could.md",
+     "screens/SCR-019.md",
+     "screens/SCR-020.could.md",
+     "screens/SCR-020.md",
+     "screens/SCR-021.could.md",
+     "screens/SCR-021.md",
+     "screens/SCR-022.md",
+     "screens/SCR-023.could.md",
+     "screens/SCR-023.md",
+     "screens/SCR-024.could.md",
+     "screens/SCR-024.md",
+     "screens/SCR-025.could.md",
+     "screens/SCR-025.md",
+     "screens/SCR-026.could.md",
+     "screens/SCR-026.md",
+     "screens/SCR-027.md",
+     "screens/SCR-028.md",
+     "screens/SCR-029.md",
+     "screens/SCR-030.md",
+     "screens/SCR-031.md",
+     "screens/SCR-032.md",
+     "screens/SCR-033.could.md",
+     "screens/SCR-033.md",
+     "screens/SCR-034.could.md",
+     "screens/SCR-034.md",
+     "screens/SCR-035.could.md",
+     "screens/SCR-035.md",
+     "screens/SCR-036.could.md",
+     "screens/SCR-036.md",
+     "screens/SCR-037.could.md",
+     "screens/SCR-037.md",
+     "screens/SCR-038.could.md",
+     "screens/SCR-038.md",
+     "screens/SCR-039.md",
+     "screens/SCR-040.md",
+     "screens/SCR-041.could.md",
+     "screens/SCR-041.md",
+     "screens/SCR-042.could.md",
+     "screens/SCR-042.md",
+     "screens/SCR-043.could.md",
+     "screens/SCR-043.md",
+     "screens/SCR-044.could.md",
+     "screens/SCR-044.md",
+     "screens/SCR-045.could.md",
+     "screens/SCR-045.md",
+     "screens/SCR-046.could.md",
+     "screens/SCR-046.md",
+     "screens/SCR-S001.md",
+     "screens/SCR-S002.md",
+     "screens/SCR-S003.md",
+     "screens/SCR-S004.md",
+     "screens/SCR-S005.md",
+     "screens/SCR-S006.md",
+     "screens/SCR-S007.md",
+     "screens/SCR-S008.md",
+     "screens/SCR-S009.md",
+     "screens/SCR-S010.md",
+     "screens/SCR-S011.md",
+     "screens/SCR-S012.md"
+    ],
+    "flagged": 0,
+    "id": "BN-13",
+    "status": "present",
+    "title": "What done means; Locked, Default, Open",
+    "validators": [
+     "V-17"
+    ],
+    "why": "every screen has acceptance scenarios and marked tiers"
+   },
+   {
+    "expected_files": [
+     "INDEX.md"
+    ],
+    "files": [
+     "INDEX.md"
+    ],
+    "flagged": 31,
+    "id": "BN-14",
+    "status": "present",
+    "title": "Unknown, assumed, degraded; how to ask",
+    "validators": [
+     "V-17",
+     "V-45"
+    ],
+    "why": "31 assumed or degraded nodes are marked"
+   },
+   {
+    "expected_files": [
+     "global/platform.md"
+    ],
+    "files": [
+     "global/platform.md"
+    ],
+    "flagged": 0,
+    "id": "BN-15",
+    "status": "present",
+    "title": "Platform and store rules",
+    "validators": [
+     "V-33"
+    ],
+    "why": "2 nodes cite a store or policy rule"
+   },
+   {
+    "expected_files": [
+     "global/behaviors.md"
+    ],
+    "files": [
+     "global/behaviors.md"
+    ],
+    "flagged": 11,
+    "id": "BN-16",
+    "status": "present",
+    "title": "Global behaviour",
+    "validators": [
+     "V-35"
+    ],
+    "why": "all 13 required categories are present"
+   },
+   {
+    "expected_files": [
+     "global/scope-ledger.json",
+     "apps/*/app.md"
+    ],
+    "files": [
+     "apps/APP-001/app.md",
+     "apps/APP-002/app.md",
+     "apps/APP-003/app.md",
+     "global/scope-ledger.json"
+    ],
+    "flagged": 0,
+    "id": "BN-17",
+    "status": "present",
+    "title": "Phases and scope cap",
+    "validators": [
+     "V-28"
+    ],
+    "why": "scope and phases are recorded"
+   }
+  ],
+  "summary": {
+   "assumed": 1,
+   "default": 0,
+   "missing": 0,
+   "present": 16
+  }
+ },
+ "confirm_list": [
+  {
+   "category": "money",
+   "id": "RI-055",
+   "kind": "research",
+   "rank": 1,
+   "source": "research",
+   "text": "The prior price is the lowest price of the goods or services during the preceding 30 days. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-056",
+   "kind": "research",
+   "rank": 2,
+   "source": "research",
+   "text": "The 2026 amendment requires all e-commerce entities to display the prior price when listing a product at a discount. (unverified)"
+  },
+  {
+   "category": "money",
+   "id": "RI-115",
+   "kind": "research",
+   "rank": 3,
+   "source": "research",
+   "text": "Meta's INR rate card prices for Indian numbers are per delivered message, before 18% GST. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-125",
+   "kind": "research",
+   "rank": 4,
+   "source": "research",
+   "text": "Without a payment method on file, Meta delivers service messages only within the free 1,000. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-002",
+   "kind": "research",
+   "rank": 5,
+   "source": "research",
+   "text": "Urban Company offers many home services in Patna with background-verified professionals, scheduled online booking, secure payment, support, fixed pricing and repair warranty. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-006",
+   "kind": "research",
+   "rank": 6,
+   "source": "research",
+   "text": "Administrators and owners use the feature and set up the business profile, including dispatch fee, arrival windows and photos. (unverified)"
+  },
+  {
+   "category": "money",
+   "id": "RI-019",
+   "kind": "research",
+   "rank": 7,
+   "source": "research",
+   "text": "The provider sends an itemized quote on WhatsApp with a payment link attached to collect an advance. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-022",
+   "kind": "research",
+   "rank": 8,
+   "source": "research",
+   "text": "The provider creates a payment link or QR code for each job and shares it, and the customer pays on their own phone. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-028",
+   "kind": "research",
+   "rank": 9,
+   "source": "research",
+   "text": "The technician generates a payment link, shares it on WhatsApp, and the customer pays in a UPI app with instant notification to the technician. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-043",
+   "kind": "research",
+   "rank": 10,
+   "source": "research",
+   "text": "Marketplace entities must not collect bundled fees for services unrelated to the e-commerce platform, except for loyalty or membership programmes. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-048",
+   "kind": "research",
+   "rank": 11,
+   "source": "research",
+   "text": "The platform must display details including any fees or charges payable by users. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-054",
+   "kind": "research",
+   "rank": 12,
+   "source": "research",
+   "text": "E-commerce entities must not manipulate the price of goods or services on the platform or discriminate between consumers of the same class. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-058",
+   "kind": "research",
+   "rank": 13,
+   "source": "research",
+   "text": "If the customer cancels for a reason attributable to the professional, the cancellation fee is refunded. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-060",
+   "kind": "research",
+   "rank": 14,
+   "source": "research",
+   "text": "Inventory-based e-commerce entities must display the total price with a breakup of compulsory and voluntary charges. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RI-143",
+   "kind": "research",
+   "rank": 15,
+   "source": "research",
+   "text": "Registration starts with mobile number verification, then separate screens for profile, contact details, service preferences and payment method. (single_source)"
+  },
+  {
+   "category": "money",
+   "id": "RUL-S11037",
+   "kind": "rule",
+   "rank": 16,
+   "source": "graph",
+   "text": "Refund not above the bill: A refund on a complaint is not more than the amount the customer paid for that job."
+  },
+  {
+   "category": "money",
+   "id": "RUL-S9037",
+   "kind": "rule",
+   "rank": 17,
+   "source": "graph",
+   "text": "Payout amount: The amount sent to the bank is the bills of the week less the company share and less the cash the professional already collected. How GST is treated in this sum is not stated and must be confirmed."
+  },
+  {
+   "category": "money",
+   "id": "RUL-S9038",
+   "kind": "rule",
+   "rank": 18,
+   "source": "graph",
+   "text": "Cash larger than earnings: When the cash already collected is more than what is due to the professional, nothing is sent to the bank and the difference is carried to the next payout."
+  },
+  {
+   "category": "money",
+   "id": "RUL-S9040",
+   "kind": "rule",
+   "rank": 19,
+   "source": "graph",
+   "text": "Extra check on payments: One official but old source says multi factor authentication and alerts apply to all payment transactions; confirm with a professional before relying on it."
+  },
+  {
+   "category": "money",
+   "id": "RUL-S9041",
+   "kind": "rule",
+   "rank": 20,
+   "source": "graph",
+   "text": "Name on OTPs and alerts: One official but old source says payment OTPs and alerts should name the merchant rather than the payment aggregator, where applicable; confirm before relying on it."
+  }
+ ],
+ "counts": {
+  "by_severity": {
+   "blocker": 14,
+   "info": 4,
+   "warning": 41
+  },
+  "by_validator": {
+   "V-04": 13,
+   "V-05": 9,
+   "V-07": 14,
+   "V-19": 1,
+   "V-36": 4,
+   "V-37": 11,
+   "V-45": 7
+  }
+ },
+ "coverage": {
+  "entities": {
+   "ENT-001": {
+    "shown_on": [
+     "SCR-042",
+     "SCR-S001"
+    ],
+    "via_operations": [
+     "SCR-S001"
+    ]
+   },
+   "ENT-002": {
+    "shown_on": [
+     "SCR-005",
+     "SCR-006",
+     "SCR-021"
+    ],
+    "via_operations": [
+     "SCR-005",
+     "SCR-006"
+    ]
+   },
+   "ENT-003": {
+    "shown_on": [
+     "SCR-003",
+     "SCR-004",
+     "SCR-007",
+     "SCR-009",
+     "SCR-019"
+    ],
+    "via_operations": [
+     "SCR-007"
+    ]
+   },
+   "ENT-004": {
+    "shown_on": [
+     "SCR-011",
+     "SCR-014",
+     "SCR-033",
+     "SCR-035",
+     "SCR-036",
+     "SCR-037",
+     "SCR-041"
+    ],
+    "via_operations": [
+     "SCR-033",
+     "SCR-035",
+     "SCR-036",
+     "SCR-037"
+    ]
+   },
+   "ENT-005": {
+    "shown_on": [
+     "SCR-034",
+     "SCR-035",
+     "SCR-036",
+     "SCR-037",
+     "SCR-038"
+    ],
+    "via_operations": [
+     "SCR-034",
+     "SCR-035",
+     "SCR-036",
+     "SCR-037",
+     "SCR-038"
+    ]
+   },
+   "ENT-006": {
+    "shown_on": [
+     "SCR-007",
+     "SCR-016",
+     "SCR-027",
+     "SCR-043"
+    ],
+    "via_operations": [
+     "SCR-027"
+    ]
+   },
+   "ENT-007": {
+    "shown_on": [
+     "SCR-003",
+     "SCR-009",
+     "SCR-010",
+     "SCR-011",
+     "SCR-016",
+     "SCR-017",
+     "SCR-019",
+     "SCR-020",
+     "SCR-021",
+     "SCR-022",
+     "SCR-029",
+     "SCR-039",
+     "SCR-041",
+     "SCR-042",
+     "SCR-043"
+    ],
+    "via_operations": [
+     "SCR-009",
+     "SCR-010",
+     "SCR-011",
+     "SCR-016",
+     "SCR-017",
+     "SCR-019",
+     "SCR-020",
+     "SCR-021",
+     "SCR-022",
+     "SCR-041",
+     "SCR-042",
+     "SCR-043"
+    ]
+   },
+   "ENT-008": {
+    "shown_on": [
+     "SCR-008",
+     "SCR-023",
+     "SCR-026",
+     "SCR-045"
+    ],
+    "via_operations": [
+     "SCR-008",
+     "SCR-023",
+     "SCR-026",
+     "SCR-045"
+    ]
+   },
+   "ENT-009": {
+    "shown_on": [
+     "SCR-012"
+    ],
+    "via_operations": [
+     "SCR-012"
+    ]
+   },
+   "ENT-010": {
+    "shown_on": [
+     "SCR-015",
+     "SCR-024",
+     "SCR-028",
+     "SCR-030"
+    ],
+    "via_operations": [
+     "SCR-015",
+     "SCR-024",
+     "SCR-028"
+    ]
+   },
+   "ENT-011": {
+    "shown_on": [
+     "SCR-013",
+     "SCR-025",
+     "SCR-026"
+    ],
+    "via_operations": [
+     "SCR-013",
+     "SCR-025",
+     "SCR-026"
+    ]
+   },
+   "ENT-012": {
+    "shown_on": [
+     "SCR-028",
+     "SCR-029",
+     "SCR-030",
+     "SCR-031",
+     "SCR-032",
+     "SCR-046"
+    ],
+    "via_operations": [
+     "SCR-028",
+     "SCR-029",
+     "SCR-030",
+     "SCR-046"
+    ]
+   },
+   "ENT-013": {
+    "shown_on": [
+     "SCR-014",
+     "SCR-018"
+    ],
+    "via_operations": [
+     "SCR-018"
+    ]
+   },
+   "ENT-014": {
+    "shown_on": [
+     "SCR-039",
+     "SCR-040",
+     "SCR-044",
+     "SCR-045",
+     "SCR-046"
+    ],
+    "via_operations": [
+     "SCR-039",
+     "SCR-040",
+     "SCR-044",
+     "SCR-045",
+     "SCR-046"
+    ]
+   },
+   "ENT-015": {
+    "shown_on": [
+     "SCR-031",
+     "SCR-032"
+    ],
+    "via_operations": [
+     "SCR-031",
+     "SCR-032"
+    ]
+   },
+   "ENT-S11001": {
+    "shown_on": [],
+    "via_operations": []
+   },
+   "ENT-S9001": {
+    "shown_on": [],
+    "via_operations": []
+   }
+  },
+  "features": {
+   "FTR-001": {
+    "screens": [
+     "SCR-003",
+     "SCR-004",
+     "SCR-009"
+    ],
+    "stories": [
+     "US-S001",
+     "US-S6018"
+    ]
+   },
+   "FTR-002": {
+    "screens": [
+     "SCR-001",
+     "SCR-002",
+     "SCR-005",
+     "SCR-006",
+     "SCR-009",
+     "SCR-S001",
+     "SCR-S007"
+    ],
+    "stories": [
+     "US-S002",
+     "US-S5017",
+     "US-S5018",
+     "US-S6017"
+    ]
+   },
+   "FTR-003": {
+    "screens": [
+     "SCR-007",
+     "SCR-008",
+     "SCR-009",
+     "SCR-010",
+     "SCR-011"
+    ],
+    "stories": [
+     "US-S003"
+    ]
+   },
+   "FTR-004": {
+    "screens": [
+     "SCR-011",
+     "SCR-012",
+     "SCR-021"
+    ],
+    "stories": [
+     "US-S004",
+     "US-S7018"
+    ]
+   },
+   "FTR-005": {
+    "screens": [
+     "SCR-013",
+     "SCR-025",
+     "SCR-026"
+    ],
+    "stories": [
+     "US-S005"
+    ]
+   },
+   "FTR-006": {
+    "screens": [
+     "SCR-028",
+     "SCR-029",
+     "SCR-030"
+    ],
+    "stories": [
+     "US-S006",
+     "US-S9017",
+     "US-S9018",
+     "US-S9019"
+    ]
+   },
+   "FTR-007": {
+    "screens": [
+     "SCR-011",
+     "SCR-021",
+     "SCR-022",
+     "SCR-023",
+     "SCR-042"
+    ],
+    "stories": [
+     "US-S007",
+     "US-S8017"
+    ]
+   },
+   "FTR-008": {
+    "screens": [
+     "SCR-015",
+     "SCR-024",
+     "SCR-028",
+     "SCR-030"
+    ],
+    "stories": [
+     "US-S008"
+    ]
+   },
+   "FTR-009": {
+    "screens": [
+     "SCR-014",
+     "SCR-018",
+     "SCR-041"
+    ],
+    "stories": [
+     "US-S009"
+    ]
+   },
+   "FTR-010": {
+    "screens": [
+     "SCR-010",
+     "SCR-011",
+     "SCR-016",
+     "SCR-017"
+    ],
+    "stories": [
+     "US-S010",
+     "US-S7017"
+    ]
+   },
+   "FTR-011": {
+    "screens": [
+     "SCR-039",
+     "SCR-040",
+     "SCR-044",
+     "SCR-045",
+     "SCR-046"
+    ],
+    "stories": [
+     "US-S011",
+     "US-S11017",
+     "US-S11018",
+     "US-S11019"
+    ]
+   },
+   "FTR-012": {
+    "screens": [
+     "SCR-001",
+     "SCR-002",
+     "SCR-014",
+     "SCR-033",
+     "SCR-034",
+     "SCR-035",
+     "SCR-036",
+     "SCR-037",
+     "SCR-038",
+     "SCR-S004"
+    ],
+    "stories": [
+     "US-S012",
+     "US-S10017",
+     "US-S10018",
+     "US-S10019",
+     "US-S10020",
+     "US-S10021",
+     "US-S10022",
+     "US-S10023",
+     "US-S10024",
+     "US-S5020"
+    ]
+   },
+   "FTR-013": {
+    "screens": [
+     "SCR-019",
+     "SCR-020",
+     "SCR-027",
+     "SCR-043"
+    ],
+    "stories": [
+     "US-S013"
+    ]
+   },
+   "FTR-014": {
+    "screens": [
+     "SCR-020",
+     "SCR-021",
+     "SCR-022",
+     "SCR-023",
+     "SCR-026"
+    ],
+    "stories": [
+     "US-S014"
+    ]
+   },
+   "FTR-015": {
+    "screens": [
+     "SCR-030",
+     "SCR-031",
+     "SCR-032"
+    ],
+    "stories": [
+     "US-S015",
+     "US-S9017",
+     "US-S9020"
+    ]
+   },
+   "FTR-016": {
+    "screens": [
+     "SCR-041",
+     "SCR-042",
+     "SCR-043"
+    ],
+    "stories": [
+     "US-S016",
+     "US-S11020"
+    ]
+   }
+  },
+  "flows": {
+   "FLW-001": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-005",
+    "SCR-006"
+   ],
+   "FLW-002": [
+    "SCR-003",
+    "SCR-004",
+    "SCR-005",
+    "SCR-007",
+    "SCR-008",
+    "SCR-009",
+    "SCR-011"
+   ],
+   "FLW-003": [
+    "SCR-010",
+    "SCR-011",
+    "SCR-012",
+    "SCR-013",
+    "SCR-014"
+   ],
+   "FLW-004": [
+    "SCR-011",
+    "SCR-015"
+   ],
+   "FLW-005": [
+    "SCR-018",
+    "SCR-028",
+    "SCR-029"
+   ],
+   "FLW-006": [
+    "SCR-010",
+    "SCR-011",
+    "SCR-016",
+    "SCR-017"
+   ],
+   "FLW-007": [
+    "SCR-010",
+    "SCR-011",
+    "SCR-039",
+    "SCR-040"
+   ],
+   "FLW-008": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-033",
+    "SCR-034",
+    "SCR-035"
+   ],
+   "FLW-009": [
+    "SCR-019",
+    "SCR-020",
+    "SCR-027"
+   ],
+   "FLW-010": [
+    "SCR-020",
+    "SCR-021",
+    "SCR-022",
+    "SCR-025"
+   ],
+   "FLW-011": [
+    "SCR-023",
+    "SCR-024",
+    "SCR-030"
+   ],
+   "FLW-012": [
+    "SCR-021",
+    "SCR-022",
+    "SCR-023",
+    "SCR-026"
+   ],
+   "FLW-013": [
+    "SCR-031",
+    "SCR-032"
+   ],
+   "FLW-014": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-036",
+    "SCR-037",
+    "SCR-038"
+   ],
+   "FLW-015": [
+    "SCR-041",
+    "SCR-042",
+    "SCR-043"
+   ],
+   "FLW-016": [
+    "SCR-044",
+    "SCR-045",
+    "SCR-046"
+   ]
+  },
+  "gaps": [],
+  "roles": {
+   "ROL-001": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-003",
+    "SCR-004",
+    "SCR-005",
+    "SCR-006",
+    "SCR-007",
+    "SCR-008",
+    "SCR-009",
+    "SCR-010",
+    "SCR-011",
+    "SCR-012",
+    "SCR-013",
+    "SCR-014",
+    "SCR-015",
+    "SCR-016",
+    "SCR-017",
+    "SCR-018",
+    "SCR-028",
+    "SCR-029",
+    "SCR-039",
+    "SCR-040",
+    "SCR-S001",
+    "SCR-S002",
+    "SCR-S003",
+    "SCR-S004",
+    "SCR-S005",
+    "SCR-S006",
+    "SCR-S007",
+    "SCR-S008",
+    "SCR-S009",
+    "SCR-S010",
+    "SCR-S011",
+    "SCR-S012"
+   ],
+   "ROL-002": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-019",
+    "SCR-020",
+    "SCR-021",
+    "SCR-022",
+    "SCR-023",
+    "SCR-024",
+    "SCR-025",
+    "SCR-026",
+    "SCR-027",
+    "SCR-030",
+    "SCR-031",
+    "SCR-032",
+    "SCR-033",
+    "SCR-034",
+    "SCR-035",
+    "SCR-S002",
+    "SCR-S003",
+    "SCR-S004",
+    "SCR-S005",
+    "SCR-S006",
+    "SCR-S007",
+    "SCR-S008",
+    "SCR-S009",
+    "SCR-S010",
+    "SCR-S011",
+    "SCR-S012"
+   ],
+   "ROL-003": [
+    "SCR-001",
+    "SCR-002",
+    "SCR-036",
+    "SCR-037",
+    "SCR-038",
+    "SCR-041",
+    "SCR-042",
+    "SCR-043",
+    "SCR-044",
+    "SCR-045",
+    "SCR-046",
+    "SCR-S002",
+    "SCR-S003",
+    "SCR-S004",
+    "SCR-S005",
+    "SCR-S006",
+    "SCR-S007",
+    "SCR-S008",
+    "SCR-S009",
+    "SCR-S010",
+    "SCR-S011",
+    "SCR-S012"
+   ]
+  }
+ },
+ "errors": [
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-002",
+   "why": "stage 6 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-005",
+   "why": "stage 3 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-006",
+   "why": "stage 2 names action open_move_the_booking that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-006",
+   "why": "stage 4 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-007",
+   "why": "stage 2 names action open_raise_a_complaint that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-007",
+   "why": "stage 3 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-010",
+   "why": "stage 4 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-012",
+   "why": "stage 2 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "FLOW_STEP_BROKEN"
+   ],
+   "code": "V-05",
+   "fix": "map the step to a real action",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "FLW-015",
+   "why": "stage 3 names action save that its screens do not have"
+  },
+  {
+   "catalogue": [
+    "SCOPE_LEDGER_INCONSISTENT"
+   ],
+   "code": "V-19",
+   "fix": "tie it to a feature or remove it",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S002",
+   "why": "satisfies no in feature and no system-set requirement"
+  },
+  {
+   "catalogue": [
+    "RESEARCH_DRIFT"
+   ],
+   "code": "V-36",
+   "fix": "record the item ids",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S002",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "catalogue": [
+    "RESEARCH_DRIFT"
+   ],
+   "code": "V-36",
+   "fix": "record the item ids",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S003",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "catalogue": [
+    "RESEARCH_DRIFT"
+   ],
+   "code": "V-36",
+   "fix": "record the item ids",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S004",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "catalogue": [
+    "RESEARCH_DRIFT"
+   ],
+   "code": "V-36",
+   "fix": "record the item ids",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S005",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-013",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-015",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-017",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-018",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-030",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-032",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-043",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S002",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S003",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S004",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S007",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S008",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "SCREEN_UNREACHABLE"
+   ],
+   "code": "V-04",
+   "fix": "declare an exit",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-S009",
+   "why": "dead end: no exit and not a terminal screen type"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-005.remove_address",
+   "why": "calls OP-S009 on /addresses/{id}, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-005.rename_address",
+   "why": "calls OP-S008 on /addresses/{id}, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-007.refresh_slots",
+   "why": "calls OP-S6063 on /services/{id}/slots, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-008.send_waiting_photo",
+   "why": "calls OP-S8065 on /job-photos/{id}/send, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-012.refresh_position",
+   "why": "calls OP-S033 on /live_positions/{id}, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-013.mark_messages_read",
+   "why": "calls OP-S7071 on /bookings/{id}/messages/mark-read, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-019.accept_offer",
+   "why": "calls OP-S7063 on /bookings/{id}/accept, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-023.send_waiting_photo",
+   "why": "calls OP-S8065 on /job-photos/{id}/send, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-026.send_photo",
+   "why": "calls OP-S8065 on /job-photos/{id}/send, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-027.change_working_hours",
+   "why": "calls OP-S023 on /working_slots/{id}, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-027.remove_working_hours",
+   "why": "calls OP-S024 on /working_slots/{id}, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-030.check_payment_result",
+   "why": "calls OP-S9065 on /payments/{id}/check, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-030.enter_cash_received",
+   "why": "calls OP-S9066 on /payments/{id}/cash, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "ACTION_TARGET_MISSING"
+   ],
+   "code": "V-07",
+   "fix": "add the record id as a route parameter (SPC-10)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-030.raise_bill",
+   "why": "calls OP-S9063 on /bookings/{booking_id}/bill, but the screen's route carries no record id"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-004",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-012",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-017",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "an approve and reject pair is one decision; otherwise demote one",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-021",
+   "why": "5 primary actions (one per decision)"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-029",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-031",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-035",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "split the screen (Product call) or record a mobile_fit_waiver",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-040",
+   "why": "4 primary regions (limit 3)"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-041",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "a view-only screen has none",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-042",
+   "why": "view-only screen carries a primary action"
+  },
+  {
+   "catalogue": [
+    "MOBILE_INTENT_FORBIDDEN",
+    "SCREEN_TOO_DENSE_FOR_PHONE"
+   ],
+   "code": "V-37",
+   "fix": "split the screen (Product call) or record a mobile_fit_waiver",
+   "repair": "B",
+   "severity": "warning",
+   "where": "SCR-045",
+   "why": "4 primary regions (limit 3)"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "remove the claim or cite the quote that has it (never repaired into a Locked fact)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "RUL-S007",
+   "why": "7 days does not occur in its cited quote"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "remove the claim or cite the quote that has it (never repaired into a Locked fact)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "RUL-S016",
+   "why": "4 hours does not occur in its cited quote"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "remove the claim or cite the quote that has it (never repaired into a Locked fact)",
+   "repair": "B",
+   "severity": "warning",
+   "where": "RUL-S026",
+   "why": "12 months does not occur in its cited quote"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "listed as unchecked for G2",
+   "repair": "C",
+   "severity": "info",
+   "where": "RUL-S005",
+   "why": "number cannot be grounded: no quote text available"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "listed as unchecked for G2",
+   "repair": "C",
+   "severity": "info",
+   "where": "RUL-S009",
+   "why": "number cannot be grounded: no quote text available"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "listed as unchecked for G2",
+   "repair": "C",
+   "severity": "info",
+   "where": "RUL-S018",
+   "why": "number cannot be grounded: no quote text available"
+  },
+  {
+   "catalogue": [
+    "GROUNDING_NAME_UNKNOWN",
+    "GROUNDING_NUMBER_UNSUPPORTED",
+    "RULE_VALUES_CONFLICT"
+   ],
+   "code": "V-45",
+   "fix": "listed as unchecked for G2",
+   "repair": "C",
+   "severity": "info",
+   "where": "RUL-S029",
+   "why": "number cannot be grounded: no quote text available"
+  }
+ ],
+ "flags": [
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S002",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S003",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S004",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S005",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-003",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-S001",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-S002",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-S004",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "needs_decision",
+   "node": "SCR-008.remove_photo",
+   "owner": "product",
+   "step": "screens",
+   "why": "take back a photo that was added by mistake: the card needs an operation Product never wrote; the action is kept marked unspecified"
+  },
+  {
+   "kind": "needs_decision",
+   "node": "SCR-019.decline_offer",
+   "owner": "product",
+   "step": "screens",
+   "why": "say no to the offer: the card needs an operation Product never wrote; the action is kept marked unspecified"
+  }
+ ],
+ "ok": false,
+ "pack_error": null,
+ "partial": false,
+ "rcode": {
+  "changes": 21,
+  "counts": {
+   "downgrade_locked_to_default": 0,
+   "drop_unknown_optional": 15,
+   "exact_synonym": 1,
+   "instantiate_library_default": 5,
+   "mint_missing_id": 0,
+   "sort_bytes": 0
+  },
+  "rows": [
+   {
+    "after": "assumed",
+    "before": "research:RI-005",
+    "kind": "drop_unknown_optional",
+    "node_id": "FLW-002",
+    "what": "research citation RI-005 cannot be recorded on this node (V-36): kept as assumed"
+   },
+   {
+    "after": "assumed",
+    "before": "research:RI-062",
+    "kind": "drop_unknown_optional",
+    "node_id": "FLW-005",
+    "what": "research citation RI-062 cannot be recorded on this node (V-36): kept as assumed"
+   },
+   {
+    "after": "offered > paused",
+    "before": "offered > paused",
+    "kind": "instantiate_library_default",
+    "node_id": "ENT-003",
+    "what": "the lifecycle had an unreachable status or none with no way out: the draft's lifecycle is used"
+   },
+   {
+    "after": "",
+    "before": "research:RI-164",
+    "kind": "drop_unknown_optional",
+    "node_id": "RUL-S6038",
+    "what": "provenance 'research:RI-164' is not a source this call offered: dropped (the node is assumed unless another source remains)"
+   },
+   {
+    "after": "",
+    "before": "research:RI-166",
+    "kind": "drop_unknown_optional",
+    "node_id": "RUL-S6038",
+    "what": "provenance 'research:RI-166' is not a source this call offered: dropped (the node is assumed unless another source remains)"
+   },
+   {
+    "after": "free > offered > booked > off",
+    "before": "free > offered > booked > off",
+    "kind": "instantiate_library_default",
+    "node_id": "ENT-006",
+    "what": "the lifecycle had an unreachable status or none with no way out: the draft's lifecycle is used"
+   },
+   {
+    "after": "ENT-008",
+    "before": "ENT-007",
+    "kind": "exact_synonym",
+    "node_id": "NEW-start_job",
+    "what": "entity ENT-007 is not in this call: relinked to ENT-008 (the one that fits by name)"
+   },
+   {
+    "after": "adding_up > sent > received > bank_refused",
+    "before": "adding_up > sent > received > bank_refused",
+    "kind": "instantiate_library_default",
+    "node_id": "ENT-015",
+    "what": "the lifecycle had an unreachable status or none with no way out: the draft's lifecycle is used"
+   },
+   {
+    "after": "",
+    "before": "Sum of total_amount of the paid payments counted in this payout",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-015.bills_total",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "",
+    "before": "Sum of total_amount of the counted payments paid by Cash and confirmed by the customer",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-015.cash_collected",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "",
+    "before": "Average of the stars customers gave for this professional's jobs; empty until the first rating.",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-004.average_stars",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "",
+    "before": "Count of accepted jobs this professional dropped in the current month.",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-004.dropped_jobs_this_month",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "",
+    "before": "Count of jobs this professional finished.",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-004.finished_jobs",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "",
+    "before": "On only while the status is active.",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-004.verified_mark",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "",
+    "before": "6 months after the professional's left_on; empty while the professional has not left.",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-005.delete_after",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "",
+    "before": "For a police certificate, 12 months after issued_on; empty for the other papers.",
+    "kind": "drop_unknown_optional",
+    "node_id": "ENT-005.valid_until",
+    "what": "derived_rule is not a rule of this module: cleared"
+   },
+   {
+    "after": "assumed",
+    "before": "research:RI-035",
+    "kind": "drop_unknown_optional",
+    "node_id": "RUL-S10040",
+    "what": "research citation RI-035 cannot be recorded on this node (V-36): kept as assumed"
+   },
+   {
+    "after": "",
+    "before": "external_flow map_directions",
+    "kind": "drop_unknown_optional",
+    "node_id": "SCR-021.get_directions",
+    "what": "external flow map_directions has no integration record; the step is dropped"
+   },
+   {
+    "after": "stay",
+    "before": "",
+    "kind": "instantiate_library_default",
+    "node_id": "SCR-021.get_directions",
+    "what": "the action had no valid step; it stays on the screen"
+   },
+   {
+    "after": "",
+    "before": "external_flow phone_call",
+    "kind": "drop_unknown_optional",
+    "node_id": "SCR-037.call_professional",
+    "what": "external flow phone_call has no integration record; the step is dropped"
+   },
+   {
+    "after": "stay",
+    "before": "",
+    "kind": "instantiate_library_default",
+    "node_id": "SCR-037.call_professional",
+    "what": "the action had no valid step; it stays on the screen"
+   }
+  ]
+ },
+ "reasks": [
+  "ENT-007",
+  "ENT-011",
+  "ENT-013",
+  "RUL-S012",
+  "RUL-S015",
+  "RUL-S016",
+  "RUL-S017",
+  "RUL-S018",
+  "RUL-S022",
+  "RUL-S033",
+  "SCR-003",
+  "SCR-S001",
+  "SCR-S002",
+  "SCR-S004",
+  "US-S004",
+  "US-S005",
+  "US-S007",
+  "US-S008",
+  "US-S009",
+  "US-S010",
+  "US-S012"
+ ],
+ "schema": "spec.self-check.v1"
+}

@@ -13,7 +13,7 @@ A uv workspace monorepo. Each package and app is a workspace member with its own
 ├── conftest.py                       root pytest guard: mock mode, MDE_FORBID_LIVE=1, live tests skip
 ├── docker-compose.yml  .env.example  .pre-commit-config.yaml  .editorconfig  .gitattributes
 ├── .github/workflows/ci.yml          `just ci` on Linux with a Postgres service
-├── .claude/                          settings.json, rules/, agents/, skills/, hooks/
+├── .claude/                          rules/, agents/, skills/ (no settings.json, no hooks: D-247)
 ├── apps/
 │   ├── context-api/                  FastAPI service: sessions, events, gates, SSE      (mde_context_api)
 │   ├── llm-gateway-api/              the gateway over HTTP                              (mde_llm_gateway_api)

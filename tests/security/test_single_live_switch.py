@@ -63,7 +63,8 @@ def test_no_second_live_switch_anywhere() -> None:
 
 
 def test_no_hook_gates_shell_commands_on_live_mode() -> None:
-    settings = json.loads((ROOT / ".claude" / "settings.json").read_text(encoding="utf-8"))
+    path = ROOT / ".claude" / "settings.json"  # absent by default (D-247)
+    settings = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
     for entry in settings.get("hooks", {}).get("PreToolUse", []):
         for hook in entry.get("hooks", []):
             assert "live" not in hook.get("command", "").lower(), hook

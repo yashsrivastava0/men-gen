@@ -1,0 +1,55 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "document": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "record_type": {
+   "enum": [
+    "driver_id",
+    "driving_licence",
+    "medical_check",
+    "permit",
+    "insurance",
+    "e_way_bill"
+   ],
+   "type": "string"
+  },
+  "reference_number": {
+   "type": "string"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "valid_from": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "valid_until": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "record_type",
+  "reference_number",
+  "valid_until"
+ ],
+ "title": "New Compliance Record",
+ "type": "object",
+ "x-entity": "ENT-018"
+}

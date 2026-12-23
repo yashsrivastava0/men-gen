@@ -1,0 +1,33 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "details": {
+   "type": "string"
+  },
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "expected_arrival": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  }
+ },
+ "required": [
+  "driver_id",
+  "name",
+  "truck_id"
+ ],
+ "title": "New Trip",
+ "type": "object",
+ "x-entity": "ENT-006"
+}

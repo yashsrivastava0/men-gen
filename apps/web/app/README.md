@@ -16,5 +16,4 @@ Address parameters for demos and screenshots: `?tod=day|night`, `?freeze=<second
 
 ## ChatGPT's V3 meadow
 
-The background, the look and the first screen follow ChatGPT's V3 "Living Meadow" exactly (D-238). Its files are in `docs/frontend/design-assets/frontend-gpt-generated/03 Living Meadow/`; `public/meadow/` holds byte-identical copies of its pictures, and `app/scene/living/` is its motion ported line by line (wind springs, the cut-out flowers, grass and cloud, the bee, petals, ladybird, moth and fireflies, the day and night blend). Keep the numbers in step with V3 when changing either side; `docs/frontend/WEBSITE-V4.md` sections 9 and 10 say how it was checked.
-
+The background, the look and the first screen follow ChatGPT's V3 "Living Meadow" exactly (D-238). Its files are in `docs/frontend/design-assets/frontend-gpt-generated/`; `public/meadow/` holds byte-identical copies of its pictures, and `app/scene/living/` is its motion ported line by line (wind springs, the cut-out flowers, grass and cloud, the bee, petals, ladybird, moth and fireflies, the day and night blend). Keep the numbers in step with V3 when changing either side; `docs/frontend/WEBSITE-V4.md` sections 9 and 10 say how it was checked.

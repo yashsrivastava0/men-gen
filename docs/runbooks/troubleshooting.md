@@ -36,7 +36,7 @@ git status --short                               # what is changed here
 | `ModuleNotFoundError: No module named 'test_...'` inside a spawned worker | pytest runs with `--import-mode=importlib`, so test modules cannot be imported by child processes (D-017) | put the worker function in a real package module, as `mde_core.testing` does |
 | warnings or log assertions vanish only in a full run | an earlier test changed global state (log level, environment, working directory) and did not restore it (D-038) | restore it in a fixture (module scope plus `structlog.reset_defaults()`); tests must leave nothing behind |
 | the secret scan fails (`key-like text found`, names only, never values) | a key-like string in a tracked or unignored file, `docs/` and cassettes included | replace it with a placeholder. A deliberate fixture carries `secret-scan: allow` on the **same line**; if the formatter moves the trailing comment, assign the fixture to a variable first |
-| an Edit fails with "string not found" after you did not change the file | the formatter hook rewrote the `.py` file | Read the file again, then edit |
+| an Edit fails with "string not found" after you did not change the file | `ruff format` or another session rewrote the file | Read the file again, then edit |
 | a live test is skipped with `LLM_MODE=live must be set in the outer environment` | **expected**: live tests run only in live mode and are not for subagents | nothing to fix |
 | `docs-check: git was not found on PATH` | the scripts resolve `git` from `PATH` only and ignore empty or relative entries (a planted `git.exe` must never run) | put an absolute Git folder on `PATH` |
 

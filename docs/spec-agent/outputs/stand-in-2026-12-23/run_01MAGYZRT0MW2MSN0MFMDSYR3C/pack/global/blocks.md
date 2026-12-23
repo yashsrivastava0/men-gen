@@ -1,0 +1,7 @@
+BLK-S001: shape key_values; bind ENT-004.customer_company_id, ENT-004.drop_address, ENT-004.material, ENT-004.pickup_address, ENT-004.requested_date, ENT-004.weight; visible to ROL-002, ROL-010; depth brief = [ENT-004.customer_company_id, ENT-004.drop_address], full = all
+BLK-S002: shape collection; bind ENT-006.driver_id, ENT-006.expected_arrival, ENT-006.name, ENT-006.status, ENT-006.truck_id; visible to ROL-002, ROL-010; depth brief = [ENT-006.driver_id, ENT-006.expected_arrival], full = all
+BLK-S003: shape key_values; bind ENT-006.driver_id, ENT-006.expected_arrival, ENT-006.name, ENT-006.status, ENT-006.truck_id; visible to ROL-002, ROL-010; depth brief = [ENT-006.driver_id, ENT-006.expected_arrival], full = all
+BLK-S004: shape media single; bind ENT-008.file; visible to ROL-003; depth brief = [ENT-008.file], full = all
+BLK-S005: shape text; bind ENT-008.sent_back_reason; visible to ROL-003; depth brief = [ENT-008.sent_back_reason], full = all
+BLK-S006: shape collection; bind ENT-009.name, ENT-009.off_road, ENT-009.ownership, ENT-009.registration_number; visible to ROL-004, ROL-010, ROL-012, ROL-013, ROL-018; depth brief = [ENT-009.name, ENT-009.off_road], full = all
+BLK-S007: shape collection; bind ENT-018.driver_id, ENT-018.record_type, ENT-018.reference_number, ENT-018.status, ENT-018.trip_id, ENT-018.truck_id, ENT-018.valid_until; visible to ROL-004, ROL-006, ROL-012, ROL-015; depth brief = [ENT-018.driver_id, ENT-018.record_type], full = all

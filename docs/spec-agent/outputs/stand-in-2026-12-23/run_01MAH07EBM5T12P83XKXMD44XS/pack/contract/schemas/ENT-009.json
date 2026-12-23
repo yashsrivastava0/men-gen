@@ -1,0 +1,148 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "minutes_left": "12",
+   "position": "Raurkela Industrial Township",
+   "seen_at": "now-86d",
+   "status": "live"
+  },
+  {
+   "minutes_left": "7",
+   "position": "अलांग",
+   "seen_at": "now-23d",
+   "status": "live"
+  },
+  {
+   "minutes_left": "18",
+   "position": "कोल्हापूर",
+   "seen_at": "now-52d",
+   "status": "live"
+  }
+ ],
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "minutes_left": {
+   "type": "number"
+  },
+  "position": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  },
+  "seen_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "live",
+    "last_known",
+    "stopped"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "id",
+  "position",
+  "seen_at",
+  "status"
+ ],
+ "title": "Live position",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-009",
+ "x-lifecycle": {
+  "initial": "live",
+  "states": [
+   "live",
+   "last_known",
+   "stopped"
+  ],
+  "transitions": [
+   {
+    "from": "last_known",
+    "on": "OP-S8067",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "live"
+   },
+   {
+    "from": "last_known",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "stopped"
+   },
+   {
+    "from": "live",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "last_known"
+   },
+   {
+    "from": "live",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "stopped"
+   }
+  ]
+ }
+}

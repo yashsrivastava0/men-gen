@@ -1,0 +1,45 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "connection_status": {
+   "enum": [
+    "not_configured",
+    "connected",
+    "error"
+   ],
+   "type": "string"
+  },
+  "display_name": {
+   "type": "string"
+  },
+  "enabled": {
+   "type": "boolean"
+  },
+  "last_error": {
+   "type": "string"
+  },
+  "last_sync_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "service_type": {
+   "enum": [
+    "gps_telematics",
+    "fastag",
+    "e_way_bill_portal",
+    "gst_e_invoice_portal",
+    "payment_gateway",
+    "sms",
+    "whatsapp",
+    "tally"
+   ],
+   "type": "string"
+  }
+ },
+ "title": "Integration changes",
+ "type": "object",
+ "x-entity": "ENT-022"
+}

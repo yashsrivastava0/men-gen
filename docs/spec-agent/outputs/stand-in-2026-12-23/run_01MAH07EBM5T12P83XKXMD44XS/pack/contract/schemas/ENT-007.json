@@ -1,0 +1,369 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "agreed_price": "₹449",
+   "booking_number": "GS-BK-2041",
+   "cancel_reason": "The customer had to travel out of Pune and cancelled.",
+   "cancellation_fee": "₹100",
+   "cancelled_at": "now-34d",
+   "late_discount": "₹0",
+   "problem_note": "Kitchen tap drips all night.",
+   "professional_earning": "₹0",
+   "slot_end": "now-51d",
+   "slot_start": "now-50d",
+   "start_code": "KT4M",
+   "started_at": "now-10d",
+   "status": "cancelled"
+  },
+  {
+   "agreed_price": "₹699",
+   "booking_number": "GS-BK-2058",
+   "cancel_reason": "Not cancelled",
+   "cancellation_fee": "₹0",
+   "cancelled_at": "now-37d",
+   "late_discount": "₹0",
+   "problem_note": "Bathroom tiles have hard water stains, mainly near the shower.",
+   "professional_earning": "₹559",
+   "slot_end": "now-13d",
+   "slot_start": "now-20d",
+   "start_code": "BR7Q",
+   "started_at": "now-55d",
+   "status": "arrived"
+  },
+  {
+   "agreed_price": "₹1,150",
+   "booking_number": "GS-BK-2063",
+   "cancel_reason": "Not cancelled",
+   "cancellation_fee": "₹0",
+   "cancelled_at": "now-1d",
+   "late_discount": "₹100",
+   "problem_note": "Washing machine does not spin.",
+   "professional_earning": "₹920",
+   "slot_end": "now-7d",
+   "slot_start": "now-68d",
+   "start_code": "WM2D",
+   "started_at": "now-38d",
+   "status": "finished"
+  }
+ ],
+ "properties": {
+  "after_photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Photos taken after the work",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "agreed_price": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "before_photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Photos taken before the work",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "booking_number": {
+   "type": "string"
+  },
+  "cancel_reason": {
+   "type": "string"
+  },
+  "cancellation_fee": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-derived": "RUL-S017"
+  },
+  "cancelled_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "customer": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "home": {
+   "type": "string",
+   "x-ref": "ENT-002"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "late_discount": {
+   "additionalProperties": false,
+   "description": "Taken off the customer's next booking",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-derived": "RUL-S7036"
+  },
+  "problem_note": {
+   "description": "A short note about the problem",
+   "type": "string"
+  },
+  "problem_photos": {
+   "description": "id of a file sent first with the upload operation (POST /uploads) Up to 5 photos of the problem",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "professional_earning": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "service": {
+   "type": "string",
+   "x-ref": "ENT-003"
+  },
+  "slot_end": {
+   "description": "RFC 3339, UTC Two hours after slot_start, no later than 8 pm",
+   "format": "date-time",
+   "type": "string"
+  },
+  "slot_start": {
+   "description": "RFC 3339, UTC A day in the next 7 days; a two hour slot between 8 am and 8 pm",
+   "format": "date-time",
+   "type": "string"
+  },
+  "start_code": {
+   "description": "4 digits, given by the customer to start the job",
+   "type": "string"
+  },
+  "started_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "status": {
+   "enum": [
+    "looking_for_professional",
+    "accepted",
+    "travelling",
+    "arrived",
+    "started",
+    "finished",
+    "paid",
+    "cancelled"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "booking_number",
+  "customer",
+  "home",
+  "id",
+  "service",
+  "slot_end",
+  "slot_start",
+  "start_code",
+  "status"
+ ],
+ "title": "Booking",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-007",
+ "x-lifecycle": {
+  "initial": "looking_for_professional",
+  "states": [
+   "looking_for_professional",
+   "accepted",
+   "travelling",
+   "arrived",
+   "started",
+   "finished",
+   "paid",
+   "cancelled"
+  ],
+  "transitions": [
+   {
+    "from": "accepted",
+    "on": "OP-S7069",
+    "roles": [
+     "ROL-001",
+     "ROL-003"
+    ],
+    "to": "cancelled"
+   },
+   {
+    "from": "accepted",
+    "on": "OP-S7064",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "travelling"
+   },
+   {
+    "from": "arrived",
+    "on": "OP-S7069",
+    "roles": [
+     "ROL-001",
+     "ROL-003"
+    ],
+    "to": "cancelled"
+   },
+   {
+    "from": "arrived",
+    "on": "OP-S7066",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "started"
+   },
+   {
+    "from": "finished",
+    "on": "",
+    "roles": [
+     "ROL-001",
+     "ROL-002",
+     "ROL-003"
+    ],
+    "to": "paid"
+   },
+   {
+    "from": "looking_for_professional",
+    "on": "OP-S7063",
+    "roles": [
+     "ROL-002",
+     "ROL-003"
+    ],
+    "to": "accepted"
+   },
+   {
+    "from": "looking_for_professional",
+    "on": "OP-S7069",
+    "roles": [
+     "ROL-001",
+     "ROL-003"
+    ],
+    "to": "cancelled"
+   },
+   {
+    "from": "started",
+    "on": "OP-S7067",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "finished"
+   },
+   {
+    "from": "travelling",
+    "on": "OP-S7065",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "arrived"
+   },
+   {
+    "from": "travelling",
+    "on": "OP-S7069",
+    "roles": [
+     "ROL-001",
+     "ROL-003"
+    ],
+    "to": "cancelled"
+   }
+  ]
+ }
+}

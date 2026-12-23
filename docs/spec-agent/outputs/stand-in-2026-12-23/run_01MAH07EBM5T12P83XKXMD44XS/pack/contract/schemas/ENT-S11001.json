@@ -1,0 +1,73 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "moved_at": "now-73d",
+   "reason": "not_accepted"
+  },
+  {
+   "moved_at": "now-42d",
+   "reason": "late"
+  },
+  {
+   "moved_at": "now-20d",
+   "reason": "not_started"
+  }
+ ],
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "from_professional": {
+   "description": "Empty when nobody had accepted the job",
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "moved_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "reason": {
+   "enum": [
+    "not_accepted",
+    "not_started",
+    "late",
+    "other"
+   ],
+   "type": "string"
+  },
+  "to_professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "id",
+  "moved_at",
+  "reason",
+  "to_professional"
+ ],
+ "title": "Job handover",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S11001"
+}

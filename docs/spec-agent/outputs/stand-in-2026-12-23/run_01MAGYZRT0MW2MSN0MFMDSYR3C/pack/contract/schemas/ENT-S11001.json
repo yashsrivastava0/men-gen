@@ -1,0 +1,72 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "kind": "breakdown",
+   "note": "Coolant leak on the climb before Mysore. Truck is parked on the shoulder and the load is safe.",
+   "occurred_at": "now-17d"
+  },
+  {
+   "kind": "accident",
+   "note": "A car brushed the left mirror at a Hosur junction. No one was hurt.",
+   "occurred_at": "now-49d"
+  },
+  {
+   "kind": "breakdown",
+   "note": "Rear tyre burst near Muzaffarpur. Mechanic requested.",
+   "occurred_at": "now-16d"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "kind": {
+   "enum": [
+    "breakdown",
+    "accident"
+   ],
+   "type": "string"
+  },
+  "note": {
+   "type": "string"
+  },
+  "occurred_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "photo": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "id",
+  "kind",
+  "occurred_at",
+  "trip_id"
+ ],
+ "title": "Incident Report",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S11001"
+}

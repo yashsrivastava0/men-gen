@@ -1,0 +1,46 @@
+{
+ "callback_signature": {
+  "header": "the provider's signature header, named in its documentation",
+  "on_failure": "401, nothing applied",
+  "replay": "reject a signed time outside the window or an event id already applied",
+  "replay_window_seconds": 300,
+  "required": true,
+  "scheme": "the provider's documented signature of the raw body, usually HMAC-SHA256 with the signing secret",
+  "secret": "the provider's signing secret, on the server only",
+  "verify": "check before parsing, compare in constant time, reject any mismatch"
+ },
+ "callbacks": [
+  {"dedupe_on":"event id","integration":"INT-S001","interruption":"If the app is closed, killed or loses the connection during the provider's step, the next open asks for the status of the last attempt on that bill and shows the result. A second payment is not started while the first is still pending, and repeating a request never charges, refunds or transfers twice.","method":"POST","mode":"adapter","moves":[{"entity":"ENT-012","event":"payments.failed","from":"paid","to":"failed"},{"entity":"ENT-012","event":"payments.failed","from":"pending","same_as":"OP-S9065","to":"failed"},{"entity":"ENT-012","event":"payments.pending","from":"due","same_as":"OP-S9064","to":"pending"},{"entity":"ENT-012","event":"payments.pending","from":"failed","same_as":"OP-S9064","to":"pending"},{"entity":"ENT-012","event":"payments.refunded","from":"paid","same_as":"OP-S9069","to":"refunded"},{"entity":"ENT-012","event":"payments.refunded","from":"part_refunded","same_as":"OP-S9069","to":"refunded"},{"entity":"ENT-012","event":"payments.succeeded","from":"due","same_as":"OP-S9067","to":"paid"},{"entity":"ENT-012","event":"payments.succeeded","from":"failed","same_as":"OP-S9067","to":"paid"},{"entity":"ENT-012","event":"payments.succeeded","from":"pending","same_as":"OP-S9065","to":"paid"}],"name":"payments","path":"/callbacks/payments","pending_timeout":"While a payment or refund is pending the app says the result is not confirmed yet and offers a way to check again. When waiting ends the status is shown as unknown, and the person can check again or contact support; the bill is not marked paid. A weekly transfer without a result stays shown as pending, not paid. The waiting limit is to be confirmed.","signed":true},
+  {"dedupe_on":"event id","integration":"INT-S003","interruption":"If the app is closed or killed while the person goes to read the sign-in code, reopening returns to the code entry step for the same number, and a new code can be asked for. An update already handed to the provider is not sent a second time because the app was closed; updates remain visible in the app even when a message does not arrive.","method":"POST","mode":"adapter","name":"messaging","path":"/callbacks/messaging","pending_timeout":"While the sign-in code is awaited the app shows that it was sent and to which number. When waiting ends the person can ask for a new code, correct the number or contact support. A message with no delivery report is shown as sent, not delivered. The waiting limit is to be confirmed.","signed":true}
+ ],
+ "envelope": {
+  "id": "unique per event; consumers dedupe on it",
+  "occurred_at": "RFC 3339, UTC",
+  "required": ["id","type","occurred_at","data"]
+ },
+ "events": [
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-007","states":["looking_for_professional","accepted","travelling","arrived","started","finished","paid","cancelled"],"type":"booking.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-011","states":["waiting_to_send","sent","read"],"type":"chat-message.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-014","states":["open","answered","with_head_office","closed"],"type":"complaint.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-010","states":["waiting","approved","refused"],"type":"extra-work.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-005","states":["waiting","accepted","refused","expired","deleted"],"type":"id-paper.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-008","states":["waiting_to_send","sent"],"type":"job-photo.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-009","states":["live","last_known","stopped"],"type":"live-position.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-012","states":["due","pending","paid","failed","part_refunded","refunded"],"type":"payment.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-004","states":["applied","papers_accepted","active","paused","refused","left"],"type":"professional.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-003","states":["offered","paused"],"type":"service.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-015","states":["adding_up","sent","received","bank_refused"],"type":"weekly-payout.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-006","states":["free","offered","booked","off"],"type":"working-slot.status_changed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S003","type":"messaging.delivered"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S003","type":"messaging.failed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S003","type":"messaging.pending"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.failed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.payout-failed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.payout-succeeded"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.pending"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.refund-failed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.refunded"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.succeeded"}
+ ],
+ "schema": "spec.events.v1"
+}

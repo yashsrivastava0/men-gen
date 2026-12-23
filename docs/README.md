@@ -11,7 +11,7 @@ Start with [../CLAUDE.md](../CLAUDE.md) (commands, hard rules) and [../README.md
 
 ### Mobigen website design references (2026-12-22)
 
-The owner shared two sets of references for future website work. **Set A shows how people start building an app. Set B shows the visual styles the owner likes.** No layout, artwork, palette, typeface or feature set has been chosen. The [tracked frontend design assets](frontend/design-assets/README.md) include the original PNGs under the IDs below, in upload order, and complete copies of the three meadow demos.
+The owner shared two sets of references for future website work. **Set A shows how people start building an app. Set B shows the visual styles the owner likes.** No layout, artwork, palette, typeface or feature set has been chosen. The [tracked frontend design assets](frontend/design-assets/README.md) include the original PNGs under the IDs below, in upload order, and ChatGPT's meadow demo, kept as one version (Living Meadow, D-240).
 
 **A · Five screenshots of four AI app builders.** The shared idea is that visitors can describe an app right on the landing page. A short headline and supporting line lead to a large multiline prompt box. Secondary controls sit around its edges. Examples help people who arrive without a fully formed idea.
 
@@ -41,6 +41,15 @@ The design opportunity is to keep the first action as easy to find as in A while
 **Since then (2026-12-23)** the owner chose the summer meadow homepage as the direction. Start with [frontend/CLAUDE-FRONTEND-HANDOFF.md](frontend/CLAUDE-FRONTEND-HANDOFF.md): the task (version 4), the folders, the owner's taste, what to fix and what is undecided. The stack is in ADR 0019.
 
 **Version 4 is being built in `apps/web/app/`** (branch `feat/web-app`, D-235): [frontend/WEBSITE-V4.md](frontend/WEBSITE-V4.md) is the design and build brief (ten screens, layout rules, design system, ownership, how to check).
+
+## Front-end engine: the input of agent 5 (2026-12-23)
+
+What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is designed or built here.
+
+- [frontend-engine/README.md](frontend-engine/README.md): start here: the three examples, how they were made and what is not real about them
+- [frontend-engine/AGENT-HANDOFFS.md](frontend-engine/AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 gets; gaps; open decisions
+- [frontend-engine/PROJECT-STRUCTURE.md](frontend-engine/PROJECT-STRUCTURE.md): the whole project: folders, agents, data, model gateway, web pages, components, rules, known gaps
+- Examples: [small-yoga](frontend-engine/examples/small-yoga.md), [medium-home-services](frontend-engine/examples/medium-home-services.md), [enterprise-freight](frontend-engine/examples/enterprise-freight.md); reading tests by a stand-in developer: [small](frontend-engine/examples/reading-tests/small-yoga.md), [medium](frontend-engine/examples/reading-tests/medium-home-services.md), [enterprise](frontend-engine/examples/reading-tests/enterprise-freight.md)
 
 ## Architecture
 
@@ -153,4 +162,4 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 
 ## Where the agent tooling lives
 
-- `.claude/agents/` (roster), `.claude/skills/` (procedures), `.claude/rules/` (path rules), `.claude/hooks/` (format on edit).
+- `.claude/agents/` (roster), `.claude/skills/` (procedures), `.claude/rules/` (path rules). No Claude Code hooks (D-241).

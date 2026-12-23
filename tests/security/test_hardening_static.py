@@ -13,8 +13,6 @@ import ast
 import importlib.util
 import json
 import os
-import subprocess
-import sys
 from pathlib import Path
 from types import ModuleType
 
@@ -231,29 +229,7 @@ def test_dev_db_resolves_git_to_an_absolute_path_found_on_path_only(
 SETTINGS = ROOT / ".claude" / "settings.json"
 
 
-def test_format_hook_is_registered_after_edits() -> None:
-    settings = json.loads(SETTINGS.read_text(encoding="utf-8"))
-    assert "Edit" in settings["hooks"]["PostToolUse"][0]["matcher"]
-
-
-def test_secret_reading_deny_rules_cover_powershell_too() -> None:
-    deny = json.loads(SETTINGS.read_text(encoding="utf-8"))["permissions"]["deny"]
-    assert "Read(./.env)" in deny
-    for rule in ("PowerShell(Get-Content .env*)", "PowerShell(Get-ChildItem env:*)"):
-        assert rule in deny
-    assert any(r.startswith("PowerShell(") and "OPENAI_API_KEY" in r for r in deny)
-
-
-def test_format_hook_ignores_non_python_files_and_garbage(tmp_path: Path) -> None:
-    fmt = ROOT / ".claude" / "hooks" / "format_py.py"
-    note = tmp_path / "note.txt"
-    note.write_text("a   b", encoding="utf-8")
-    payload = json.dumps({"tool_input": {"file_path": str(note)}})
-    result = subprocess.run(
-        [sys.executable, str(fmt)], input=payload, capture_output=True, text=True, check=False
-    )
-    assert result.returncode == 0 and note.read_text(encoding="utf-8") == "a   b"
-    garbage = subprocess.run(
-        [sys.executable, str(fmt)], input="not json", capture_output=True, text=True, check=False
-    )
-    assert garbage.returncode == 0
+def test_the_project_registers_no_claude_code_hooks() -> None:
+    """Owner's decisions D-241 and D-247: Claude Code runs with its default settings here."""
+    if SETTINGS.is_file():
+        assert "hooks" not in json.loads(SETTINGS.read_text(encoding="utf-8"))

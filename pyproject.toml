@@ -95,7 +95,6 @@ ignore = [
 "tests/**" = ["S105", "S106", "S108", "S311", "S603", "S607", "T20", "PT011", "PT018", "C408"]
 "scripts/**" = ["T20", "S603", "S607", "S404"]
 "apps/cli/**" = ["T20"]
-".claude/hooks/**" = ["T20", "S603", "S607"]
 "packages/llm-gateway/**" = ["TID251"]   # the only package allowed to import a model vendor SDK
 "packages/persistence/**/migrations/**" = ["E402"]
 "agents/compass/**/migrations/**" = ["E402"]

@@ -6,7 +6,7 @@
  * Mobigen website design tokens (version 4, in the look of ChatGPT's V3 "Living Meadow").
  * One source of truth for colour, type, radius, glass and motion. Components use these through
  * Tailwind utilities (bg-coral, text-ink, ...) or var(--name); they define no colours. The values
- * are V3's own (docs/frontend/design-assets/frontend-gpt-generated/03 Living Meadow/Source/work,
+ * are V3's own (docs/frontend/design-assets/frontend-gpt-generated/Source/work,
  * style.css and themes.css): white type on the photograph, blue-tinted glass by day, navy at night.
  * The light: <html data-phase="day|night">. The phone's screens keep their own light palette
  * ("the restaurant stays light"), in components/phone.

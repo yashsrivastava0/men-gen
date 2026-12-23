@@ -1,0 +1,173 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "record_type": "driver_id",
+   "reference_number": "CR-DID-201",
+   "status": "valid",
+   "valid_from": "now-89d",
+   "valid_until": "now+20d"
+  },
+  {
+   "record_type": "driving_licence",
+   "reference_number": "CR-DL-202",
+   "status": "expired",
+   "valid_from": "now-52d",
+   "valid_until": "now+24d"
+  },
+  {
+   "record_type": "medical_check",
+   "reference_number": "CR-MED-203",
+   "status": "valid",
+   "valid_from": "now-2d",
+   "valid_until": "now+14d"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "document": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "record_type": {
+   "enum": [
+    "driver_id",
+    "driving_licence",
+    "medical_check",
+    "permit",
+    "insurance",
+    "e_way_bill"
+   ],
+   "type": "string"
+  },
+  "reference_number": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "valid",
+    "expiring",
+    "expired"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-derived": "RUL-S14053"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "valid_from": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "valid_until": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "id",
+  "record_type",
+  "reference_number",
+  "status",
+  "valid_until"
+ ],
+ "title": "Compliance Record",
+ "type": "object",
+ "x-access": {
+  "ROL-004": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-006": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-012": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-015": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-018",
+ "x-lifecycle": {
+  "initial": "valid",
+  "states": [
+   "valid",
+   "expiring",
+   "expired"
+  ],
+  "transitions": [
+   {
+    "from": "expiring",
+    "on": "",
+    "roles": [
+     "ROL-004",
+     "ROL-006",
+     "ROL-012",
+     "ROL-015"
+    ],
+    "to": "expired"
+   },
+   {
+    "from": "valid",
+    "on": "",
+    "roles": [
+     "ROL-004",
+     "ROL-006",
+     "ROL-012",
+     "ROL-015"
+    ],
+    "to": "expiring"
+   }
+  ]
+ }
+}

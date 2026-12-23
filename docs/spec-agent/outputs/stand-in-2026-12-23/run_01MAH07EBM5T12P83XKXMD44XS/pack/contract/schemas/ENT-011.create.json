@@ -1,0 +1,39 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "message": {
+   "type": "string"
+  },
+  "picture": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "written_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "written_by": {
+   "enum": [
+    "Customer",
+    "Professional"
+   ],
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "message",
+  "written_at",
+  "written_by"
+ ],
+ "title": "New Chat message",
+ "type": "object",
+ "x-entity": "ENT-011"
+}

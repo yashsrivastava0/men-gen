@@ -1,0 +1,92 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "given_at": "now-4d",
+   "stars": "3",
+   "supervisor_alerted_at": "now-32d",
+   "words": "The tap was fixed, but he reached 40 minutes after the slot and did not inform me."
+  },
+  {
+   "given_at": "now-65d",
+   "stars": "1",
+   "supervisor_alerted_at": "now-69d",
+   "words": "Nobody cleaned the corners and the floor was left wet. I had to clean it again."
+  },
+  {
+   "given_at": "now-1d",
+   "stars": "2",
+   "supervisor_alerted_at": "now-65d",
+   "words": "Fan still makes a ticking sound."
+  }
+ ],
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "given_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "stars": {
+   "description": "Whole number from 1 to 5",
+   "type": "number"
+  },
+  "supervisor_alerted_at": {
+   "description": "RFC 3339, UTC Set only for a rating below 3 stars",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-derived": "RUL-S015"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "words": {
+   "description": "A few words",
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "given_at",
+  "id",
+  "professional",
+  "stars"
+ ],
+ "title": "Rating",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "view"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-013"
+}

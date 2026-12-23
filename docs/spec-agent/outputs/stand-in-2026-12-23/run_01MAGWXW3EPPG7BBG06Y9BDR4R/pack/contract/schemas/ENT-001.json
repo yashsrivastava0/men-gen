@@ -1,0 +1,144 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "capacity": "14",
+   "ends_at": "now+5d",
+   "instructor_name": "Quincy Mahajan",
+   "starts_at": "now-16d",
+   "status": "scheduled",
+   "title": "Sunrise Flow"
+  },
+  {
+   "capacity": "12",
+   "ends_at": "now+7d",
+   "instructor_name": "ದೀಪಾ ನಾಯಕ್",
+   "starts_at": "now-28d",
+   "status": "scheduled",
+   "title": "Gentle Hatha for Beginners"
+  },
+  {
+   "capacity": "16",
+   "ends_at": "now+29d",
+   "instructor_name": "Garima Sheth",
+   "starts_at": "now-43d",
+   "status": "completed",
+   "title": "Power Vinyasa"
+  }
+ ],
+ "properties": {
+  "capacity": {
+   "minimum": 0,
+   "type": "number"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "ends_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "instructor_name": {
+   "type": "string"
+  },
+  "starts_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "scheduled",
+    "cancelled",
+    "completed"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "title": {
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "capacity",
+  "ends_at",
+  "id",
+  "instructor_name",
+  "starts_at",
+  "status",
+  "title"
+ ],
+ "title": "Class",
+ "type": "object",
+ "x-access": {
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-004": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-001",
+ "x-lifecycle": {
+  "initial": "scheduled",
+  "states": [
+   "scheduled",
+   "cancelled",
+   "completed"
+  ],
+  "transitions": [
+   {
+    "from": "scheduled",
+    "on": "OP-S5025",
+    "roles": [
+     "ROL-003",
+     "ROL-004"
+    ],
+    "to": "cancelled"
+   },
+   {
+    "from": "scheduled",
+    "on": "OP-S5026",
+    "roles": [
+     "ROL-003",
+     "ROL-004"
+    ],
+    "to": "completed"
+   }
+  ]
+ }
+}

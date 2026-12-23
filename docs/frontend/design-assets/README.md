@@ -1,15 +1,13 @@
 # Mobigen frontend design assets
 
-Pull GitHub main to get these files on any computer. The examples are standalone desktop demos. Open the HTML in a browser from your checkout.
+Pull the branch to get these files on any computer.
 
-| Version | Demo |
-| --- | --- |
-| V1 Summer Meadow | [Mobigen-Meadow.html](frontend-gpt-generated/01%20Original/Mobigen-Meadow.html) |
-| V2 Meadow Breeze | [Mobigen-Breeze.html](frontend-gpt-generated/02%20Meadow%20Breeze/Mobigen-Breeze.html) |
-| V3 Living Meadow | [Mobigen-Living-Meadow.html](frontend-gpt-generated/03%20Living%20Meadow/Mobigen-Living-Meadow.html) |
+**ChatGPT's frontend is one version: Living Meadow.** Open [Mobigen-Living-Meadow.html](frontend-gpt-generated/Mobigen-Living-Meadow.html) in Chrome or Edge from your checkout. It is a standalone desktop demo and works without a build or a server.
 
-The [original handoff](frontend-gpt-generated/README.md) describes V1 and V2. The [V3 handoff](frontend-gpt-generated/03%20Living%20Meadow/README.md) describes the day and night modes, editing and rebuild commands. V3 background masters are under the version's `Source/masters/` directory. Its compressed web assets include the day, twilight and night backgrounds.
+Its [guide](frontend-gpt-generated/README.md) covers the design decisions, sizes, wording, the day and night scenes, editing and rebuilding. The background masters are in `frontend-gpt-generated/Source/masters/`, the compressed web images in `frontend-gpt-generated/Source/images/`, and the earlier image studies and motion notes in `frontend-gpt-generated/Design history/`.
 
-The [design references](2026-12-22/) include the five app-builder screenshots and six visual references. The [V4 starting assets](v4-starting-assets/) contain the meadow, dinner image, font and license. To use those exact files with the local Claude Frontend layout, copy that directory's contents to `data/design-references/Claude Frontend/04 Claude/starting-assets/`.
+The two older versions (V1 Summer Meadow and V2 Meadow Breeze) were removed on 2026-12-23 at the owner's request (D-240). Git still has them; the guide's last section says how to get them back.
 
-The supplied snapshots retain their original bytes, prompts and checksums, including historical Windows paths in their notes. Run the V2 or V3 Node build from a working copy of the corresponding `Source` directory. The V1 handoff includes the portable rebuild steps. The HTML demos work without a build.
+The [design references](2026-12-22/) include the five app-builder screenshots and six visual references. The [V4 starting assets](v4-starting-assets/) contain the first meadow picture, dinner image, font and license.
+
+The files keep their original bytes. `frontend-gpt-generated/Checksums.txt` lists their SHA-256 values. Run the Node build from a working copy of `Source`.

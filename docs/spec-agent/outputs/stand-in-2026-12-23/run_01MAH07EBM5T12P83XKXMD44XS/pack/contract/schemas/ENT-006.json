@@ -1,0 +1,152 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "area": "Secunderabad",
+   "ends_at": "now+17d",
+   "offered_at": "now-53d",
+   "starts_at": "now-43d",
+   "status": "offered"
+  },
+  {
+   "area": "खडगपुर",
+   "ends_at": "now+30d",
+   "offered_at": "now-79d",
+   "starts_at": "now-12d",
+   "status": "off"
+  },
+  {
+   "area": "धुळे",
+   "ends_at": "now+30d",
+   "offered_at": "now",
+   "starts_at": "now-45d",
+   "status": "offered"
+  }
+ ],
+ "properties": {
+  "area": {
+   "type": "string"
+  },
+  "booking": {
+   "description": "Set while a job is offered or booked in this slot",
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "ends_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "offered_at": {
+   "description": "RFC 3339, UTC Time the current job offer reached the professional",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "professional": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "starts_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "free",
+    "offered",
+    "booked",
+    "off"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "area",
+  "ends_at",
+  "id",
+  "professional",
+  "starts_at",
+  "status"
+ ],
+ "title": "Working slot",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-006",
+ "x-lifecycle": {
+  "initial": "free",
+  "states": [
+   "free",
+   "offered",
+   "booked",
+   "off"
+  ],
+  "transitions": [
+   {
+    "from": "booked",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "off"
+   },
+   {
+    "from": "free",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "offered"
+   },
+   {
+    "from": "offered",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "booked"
+   }
+  ]
+ }
+}
