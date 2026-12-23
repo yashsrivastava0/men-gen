@@ -3,7 +3,7 @@ no model, no key). The same shape as Compass and Research keep: the deliverable,
 an index of every saved folder.
 
     uv run python scripts/spec_export_outputs.py <run-dir> --out docs/spec-agent/outputs/<dated-folder>
-        [--label "<input id>"] [--mode live|mock|auto] [--allow-skip] [--no-index]
+        [--label "<input id>"] [--mode live|mock|stand-in|auto] [--allow-skip] [--no-index]
 
 It copies a run into ``<out>/<run_id>/``:
 
@@ -52,7 +52,8 @@ STILL_GOING = {
     "running",
     "paused_g15",
 }  # a run in one of these has nothing final to save yet
-MODES = ("auto", "mock", "live")
+STAND_IN = "stand-in"
+MODES = ("auto", "mock", "live", STAND_IN)
 
 STATUS_WORDS = {
     "approved": "approved at Gate 2: this is the pack that would be handed to the front-end engine",
@@ -220,7 +221,8 @@ def _read_inside(base: Path, rel: str) -> bytes:
 
 
 def resolve_mode(rec: dict[str, Any], requested: str = "auto") -> str:
-    """``mock`` or ``live`` from run.json's ``offline``; an explicit request must agree with it."""
+    """``mock`` or ``live`` from run.json's ``offline``; an explicit request must agree with it. ``stand-in`` (an offline run
+    whose answers came from files, ``evals/spec/stand_in.py``) must be asked for: run.json cannot tell it from a mock run."""
     if requested not in MODES:
         raise ExportError(f"mode must be one of {', '.join(MODES)}")
     offline = rec.get("offline")
@@ -231,7 +233,11 @@ def resolve_mode(rec: dict[str, Any], requested: str = "auto") -> str:
                 "run.json does not say whether the run was offline: pass --mode mock|live"
             )
         return detected
-    if detected is not None and detected != requested:
+    if requested == STAND_IN and offline is not True:
+        raise ExportError(
+            "a stand-in run is an offline run; run.json does not say this one was offline"
+        )
+    if requested != STAND_IN and detected is not None and detected != requested:
         raise ExportError(f"run.json says this run was {detected.upper()}, not {requested.upper()}")
     return requested
 
@@ -329,7 +335,6 @@ def _display(path: Path, root: Path) -> str:
 
 def build_readme(summary: dict[str, Any], *, dest: Path, root: Path, parts: set[str]) -> str:
     mode = str(summary["mode"])
-    live = mode == "live"
     pack = summary["pack"]
     tasks = summary["tasks"]
     val = summary["validators"]
@@ -352,10 +357,18 @@ def build_readme(summary: dict[str, Any], *, dest: Path, root: Path, parts: set[
         "how the app should look in code.",
         "",
     ]
-    if live:
+    if mode == "live":
         lines += [
             f"**LIVE.** A real model wrote the text in this pack. The run made {calls} model calls and cost "
             f"USD {summary['cost_usd']}.",
+            "",
+        ]
+    elif mode == STAND_IN:
+        lines += [
+            "**STAND-IN.** The engine, its prompts, its checks and its packing are the real ones, but the answers were "
+            "written by a coding assistant instead of the product's own models (`evals/spec/stand_in.py`). No model "
+            "API was called and nothing was spent. Read it for what the pack really holds and how big it is; do not "
+            "read it as proof of how well the product's models write.",
             "",
         ]
     else:
@@ -437,9 +450,9 @@ def build_readme(summary: dict[str, Any], *, dest: Path, root: Path, parts: set[
     lines += [
         "## Check it yourself",
         "",
-        "```",
+        "``",
         f"uv run python -m mde_spec_core check {check_path}",
-        "```",
+        "``",
         "",
         "That runs the pack linter and the spec check (it finds `graph.json` beside the pack). It costs nothing and "
         "calls no model. It prints `RESULT: OK` when nothing blocks.",
@@ -610,7 +623,8 @@ def refresh_index(outputs_dir: Path) -> Path:
         "# Spec outputs",
         "",
         "What the Spec engine generated, saved here so it can be read without the app. Each row is one run, newest "
-        "first. MOCK means placeholder text written by code (no model, no cost); LIVE means a real model wrote it. "
+        "first. MOCK means placeholder text written by code (no model, no cost); LIVE means a real model wrote it; "
+        "STAND-IN means the real engine ran offline with answers written by a coding assistant. "
         "Open the run's README first; its pack opens at `pack/INDEX.md`.",
         "",
         "This page is written by `scripts/spec_export_outputs.py` (also `python -m mde_spec_agent bench export`). "
