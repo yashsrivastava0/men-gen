@@ -12,8 +12,10 @@ export interface ProjectSummary {
   /** One line: what waits for the person, or what is happening ("Your Brief is waiting for you"). */
   line: string;
   size: SizeId | null;
-  /** Screens in the first version, once they are known. */
+  /** Its screens, once they are known: all of them in the Brief, those of the first version once there is a plan. */
   screens: number | null;
+  /** The plan leaves this many screens for a later version. */
+  later?: number;
   /** Our side could not finish something; the project says what to do. */
   failed?: true;
   /** How its app is drawn: the look the person picked, and while the questions run, the part that is decided. */
@@ -82,15 +84,16 @@ export function waitingOn(s: ProjectState, step: Step): number {
 export function summarize(s: ProjectState): ProjectSummary {
   const plan = s.plan?.doc ?? s.plan?.outline;
   const webs = plan?.apps.filter((a) => a.kind === "web").length ?? 0;
+  const first = plan?.screens.filter((x) => x.release === "first").length;
+  const later = plan && first !== undefined ? plan.screens.length - first : 0;
   const look = pickedLook(s);
   return {
     step: s.step,
     turn: turnOf(s),
     line: statusLine(s),
     size: s.size,
-    screens: plan
-      ? plan.screens.filter((x) => x.release === "first").length
-      : (s.brief?.counts.screens ?? null),
+    screens: first ?? s.brief?.counts.screens ?? null,
+    ...(later > 0 ? { later } : {}),
     ...(s.failure ? { failed: true } : {}),
     ...(look ? { look } : {}),
     ...(s.step === "questions" && s.sketch ? { screen: s.sketch.screenId, reveal: s.sketch.reveal } : {}),
