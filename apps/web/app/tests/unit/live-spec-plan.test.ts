@@ -30,7 +30,7 @@ describe("a small app Spec could not finish", () => {
     expect(later).toEqual(["SCR-004", "SCR-005", "SCR-S001"]);
     expect(planOf(small, 1).later).toContainEqual({
       name: "Sign-up and a profile page",
-      why: "The Brief did not put it in the first release and no first-release journey needs it",
+      why: "The Brief keeps it for later, and nothing in the first version needs it.",
     });
   });
 
@@ -50,9 +50,9 @@ describe("a small app Spec could not finish", () => {
     const { check } = planOf(small, 1);
     expect(check.state).toBe("needs_you");
     expect(check.items[0]).toMatchObject({
-      text: "Sign in: screen has no role rule (default deny)",
-      where: "Sign in",
+      text: expect.stringMatching(/^It is not settled yet who may see or do this: Sign in\b/),
       blocking: true,
+      ours: true,
     });
     expect(new Set(check.items.map((i) => i.text)).size).toBe(check.items.length);
   });
@@ -90,7 +90,7 @@ describe("a large app", () => {
       items: [
         {
           id: "check-read",
-          text: "The second reading found 29 things and put all of them right.",
+          text: expect.stringMatching(/^The second reading found 29 things.*\. 29 corrections were made\.$/),
           blocking: false,
         },
       ],

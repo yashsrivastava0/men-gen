@@ -12,7 +12,16 @@ import type {
   ScreenPattern,
 } from "../types";
 import { SCREEN_PATTERNS } from "../types";
+import { count } from "../wording";
 import { capital, type Json, number, object, rows, text, texts } from "./json";
+import {
+  checksInWords,
+  differencesInWords,
+  plainly,
+  risksInWords,
+  summaryOf,
+  whyItWaits,
+} from "./spec-words";
 
 /*
  * What Spec says about its plan (views/g15, g2, graph, data, the journeys and a few files of the pack),
@@ -42,9 +51,6 @@ export const NO_VIEWS: SpecViews = {
   tree: null,
   files: {},
 };
-
-/** Spec writes for people who know our agents by name; the pages speak of the Brief. */
-const plainly = (line: string): string => capital(line.replace(/\bCompass\b/g, "the Brief"));
 
 const unique = <T>(list: readonly T[], key: (item: T) => string): T[] => [
   ...new Map(list.map((item) => [key(item), item])).values(),
@@ -107,7 +113,7 @@ export function partsOf(g15: unknown): Part[] {
     const part = parts.get(key);
     if (part) part.screens.push(i.id);
     else {
-      const why = plainly(text(waiting?.why));
+      const why = whyItWaits(text(waiting?.why));
       parts.set(key, { name, later: i.later, screens: [i.id], ...(why ? { why } : {}) });
     }
   }
@@ -336,13 +342,13 @@ export function planOf(views: SpecViews, version: number): PlanDoc {
   const g15 = object(views.g15);
   const g2 = object(views.g2);
   const outline = outlineOf(views);
-  const told = rows(g2.risks).map((r) => ({ text: plainly(text(r.text)), level: levelOf(r.severity) }));
-  const notes = rows(g2.banners).map((b) => ({ text: plainly(text(b.message)), level: "warning" as const }));
+  const differences = differencesInWords(g2.differences_from_brief);
+  const notes = rows(g2.banners).map((b): Json => ({ text: text(b.message), severity: "warning" }));
   return {
     ...outline,
     version,
     hash: text(g2.content_hash),
-    summary: plainly(text(object(g2.summary).text)),
+    summary: summaryOf(text(object(g2.summary).text)),
     data: rows(object(views.data).entities)
       .filter((e) => e.later !== true && text(e.name))
       .map((e, i) => ({
@@ -354,7 +360,8 @@ export function planOf(views: SpecViews, version: number): PlanDoc {
         states: texts(e.lifecycle),
       })),
     access: accessOf(outline),
-    differences: unique(texts(g2.differences_from_brief).map(plainly), (d) => d),
+    differences: differences.lines,
+    ...(differences.details.length > 0 ? { differenceDetails: differences.details } : {}),
     confirm: unique(rows(g2.confirm_list), (c) => text(c.text)).map((c, i) => {
       const [, said = "", doubt = ""] =
         /^(.*?)(?:\s*\((unverified|single_source)\))?$/s.exec(text(c.text)) ?? [];
@@ -364,7 +371,7 @@ export function planOf(views: SpecViews, version: number): PlanDoc {
         text: [plainly(said), DOUBT[doubt]].filter(Boolean).join(" "),
       };
     }),
-    risks: unique([...told, ...notes], (r) => r.text).filter((r) => r.text),
+    risks: risksInWords([...rows(g2.risks), ...notes]),
     storeRules: rows(g2.store_rules).map((r) => {
       const url = text(r.source);
       return {
@@ -383,9 +390,6 @@ export function planOf(views: SpecViews, version: number): PlanDoc {
       .map((f) => ({ path: text(f.path), size: number(f.tokens) ?? 0 })),
   };
 }
-
-const levelOf = (severity: unknown): PlanDoc["risks"][number]["level"] =>
-  severity === "blocker" || severity === "warning" ? severity : "note";
 
 /** Which kind of user gets into which area: worked out from the screens Spec lets them see. */
 function accessOf({ areas, roles, screens }: PlanOutline): PlanDoc["access"] {
@@ -410,7 +414,7 @@ function laterOf(g15: Json): PlanDoc["later"] {
       .filter((i) => i.later)
       .map((i) => {
         const w = why.get(i.title);
-        const reason = plainly(text(w?.why));
+        const reason = whyItWaits(text(w?.why));
         return {
           name: texts(w?.features).map(capital).join(", ") || i.title,
           ...(reason ? { why: reason } : {}),
@@ -420,33 +424,33 @@ function laterOf(g15: Json): PlanDoc["later"] {
   );
 }
 
-/** What stands in the way, and what the second reading did if there was one. */
+/** What our own checks left open, and what the second reading did if there was one. */
 function checkOf(g2: Json): PlanCheck {
-  const blocking = unique(
-    rows(g2.blocking_checks).map((b) => ({
-      where: capital(text(b.where)),
-      text: plainly(text(b.why)),
-    })),
-    (b) => `${b.where}: ${b.text}`,
-  ).filter((b) => b.text);
-  const items: PlanCheck["items"] = blocking.map((b, i) => ({
+  const open = checksInWords(g2.blocking_checks, g2.blocking_checks_total);
+  const items: PlanCheck["items"] = open.texts.map((words, i) => ({
     id: `check-${i + 1}`,
-    text: b.where ? `${b.where}: ${b.text.charAt(0).toLowerCase()}${b.text.slice(1)}` : b.text,
-    ...(b.where ? { where: b.where } : {}),
+    text: words,
     blocking: true,
+    ours: true,
   }));
   const verify = object(g2.verify);
   const read = verify.enabled === true;
   const found = number(verify.findings) ?? 0;
-  const mended = number(verify.patches) ?? 0;
   if (read && found > 0) {
-    const things = found === 1 ? "1 thing" : `${found} things`;
+    const serious = number(verify.open_blockers) ?? 0;
+    const mended = number(verify.patches) ?? 0;
     items.push({
       id: "check-read",
-      text: `The second reading found ${things}${mended > 0 ? ` and put ${mended === found ? "all" : mended} of them right` : ""}.`,
+      text: [
+        `The second reading found ${count(found, "thing")}${serious > 0 ? `, ${serious} of them serious` : ""}.`,
+        mended > 0 ? `${count(mended, "correction")} ${mended === 1 ? "was" : "were"} made.` : "",
+      ]
+        .filter(Boolean)
+        .join(" "),
       blocking: false,
     });
   }
-  if (items.length > 0) return { state: "needs_you", items };
+  const details = open.details.length > 0 ? { details: open.details } : {};
+  if (items.length > 0) return { state: "needs_you", items, ...details };
   return { state: read ? "passed" : "not_run", items };
 }

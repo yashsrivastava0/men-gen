@@ -3,6 +3,7 @@ import { spanText, USUAL } from "../wording";
 import type { LiveEvent } from "./agent";
 import { type Json, number, object, rows, text, time } from "./json";
 import { movesFor, outlineOf, type Part, partsOf, planOf, type SpecViews } from "./spec-plan";
+import { lacks } from "./spec-words";
 
 /*
  * What happens while Spec works (GET /spec/runs/{run}/events), told as the events of the project. Pure: it
@@ -306,8 +307,7 @@ export class SpecStory {
       const missing = rows(object(views.g2).risks)
         .map((r) => /something it needs: (.+?)\.?$/.exec(text(r.text))?.[1])
         .find(Boolean);
-      if (missing)
-        why = `The plan lacks something the build cannot do without: ${missing.charAt(0).toLowerCase()}${missing.slice(1)}.`;
+      if (missing) why = lacks(missing);
     }
     told.push({
       at,
