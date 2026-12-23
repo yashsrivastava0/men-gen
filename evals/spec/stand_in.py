@@ -19,8 +19,8 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import hashlib
 import json
-import os
 import sys
 from collections.abc import Collection, Sequence
 from pathlib import Path
@@ -31,21 +31,27 @@ from pydantic import ValidationError
 from evals.spec.packs import card_reads, count, from_dir
 from mde_core.errors import CassetteMissing
 from mde_core.logging import configure_logging
-from mde_core.settings import load_settings
+from mde_core.settings import Settings
 from mde_llm_gateway import InProcessGatewayClient, StaticRegistry, create_gateway
 from mde_llm_gateway.providers.base import ProviderRequest, ProviderResponse, synthetic_usage
-from mde_llm_gateway.providers.cassette import cassette_key
 from mde_llm_gateway.providers.mock import MockProvider
 from mde_spec_agent.calls.registry import all_calls
 from mde_spec_agent.compose import gateway_config
-from mde_spec_agent.config import guard_cap_usd, load_spec_settings, spec_budget_config
+from mde_spec_agent.config import SpecSettings, guard_cap_usd, spec_budget_config
 from mde_spec_agent.run.orchestrator import Orchestrator
 from mde_spec_agent.service import SpecService, _run_to_end
 from mde_spec_core.callkit import json_candidates
+from mde_spec_core.config import SpecConfig, default_config
 from mde_verify_agent.calls.canary.spec import SPEC as CANARY
 from mde_verify_agent.calls.final_critic.spec import SPEC as CRITIC
 
 DRAIN_S = 180.0
+
+
+def request_text(r: ProviderRequest) -> str:
+    """Everything the model would be given."""
+    schema = json.dumps(r.schema, ensure_ascii=False, separators=(",", ":"))
+    return f"# SYSTEM\n\n{r.system}\n\n# USER\n\n{r.user}\n\n# OUTPUT JSON SCHEMA\n\n{schema}\n"
 
 
 class FileProvider:
@@ -76,7 +82,7 @@ class FileProvider:
         if request.spec.id in self.mock_calls and task not in self.answer_tasks:
             self.mocked += 1
             return await self._mock.complete(request)
-        stem = f"{request.spec.id}-{request.kind}-{cassette_key(request)[:16]}"
+        stem = self.stem(request)
         answer = self.answers / f"{stem}.json"
         if answer.is_file():
             self.answered += 1
@@ -85,11 +91,15 @@ class FileProvider:
         self._write_request(stem, request)
         raise CassetteMissing(stem)
 
+    def stem(self, r: ProviderRequest) -> str:
+        """The name of a request's two files: a changed request gets a new name, so an old answer never fits it."""
+        digest = hashlib.sha256(request_text(r).encode()).hexdigest()[:16]
+        return f"{r.spec.id}-{r.kind}-{digest}"
+
     def _write_request(self, stem: str, r: ProviderRequest) -> None:
-        schema = json.dumps(r.schema, ensure_ascii=False, separators=(",", ":"))
         body = (
             f"<!-- {r.spec.id} ({r.kind}); write the JSON answer to answers/{stem}.json -->\n\n"
-            f"# SYSTEM\n\n{r.system}\n\n# USER\n\n{r.user}\n\n# OUTPUT JSON SCHEMA\n\n{schema}\n"
+            f"{request_text(r)}"
         )
         (self.requests / f"{stem}.md").write_text(body, encoding="utf-8")
         self.pending.append(
@@ -139,6 +149,18 @@ class StandInService(SpecService):
             )
 
 
+def config_for(task_budget: int | None) -> SpecConfig:
+    """The engine's own configuration, with a larger reading limit per task when asked. The whole difference goes to the
+    files a task reads from the data model, the API and the journeys: that is what grows with the app."""
+    cfg = default_config()
+    if task_budget is None:
+        return cfg
+    raw = cfg.model_dump()
+    raw["budgets"]["task_shards_cap"] += task_budget - raw["budgets"]["task_read_budget"]
+    raw["budgets"]["task_read_budget"] = task_budget
+    return SpecConfig.model_validate(raw)
+
+
 async def run_round(
     work: Path,
     compass: Path | None,
@@ -148,12 +170,14 @@ async def run_round(
     everything: bool = False,
     mock_calls: Collection[str] = (),
     answer_tasks: Collection[str] = (),
+    task_budget: int | None = None,
 ) -> dict[str, Any]:
     """One fresh run as far as the answers go. ``pending`` lists the requests that need an answer."""
     service = StandInService(
-        load_spec_settings(spec_data_dir=work / "data"),
-        load_settings(llm_mode="mock", openai_api_key=None, anthropic_api_key=None),
+        SpecSettings(spec_data_dir=work / "data"),
+        Settings(llm_mode="mock"),
         research_runs_dir=work / "no-research",
+        config=config_for(task_budget),
     )
     service.provider = FileProvider(work, mock_calls=mock_calls, answer_tasks=answer_tasks)
     service.everything = everything
@@ -232,6 +256,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         "--mock-calls", type=_csv, default=[], help="call ids answered by their mock handler"
     )
     r.add_argument("--answer-tasks", type=_csv, default=[], help="task ids that are never mocked")
+    r.add_argument(
+        "--task-budget",
+        type=int,
+        help="reading limit of one build task in tokens (default: the engine's own, 28,000)",
+    )
     c = sub.add_parser("check", help="check the answer files against their schemas")
     c.add_argument("--work", type=Path, required=True)
     t = sub.add_parser("reads", help="the exact text a build task reads")
@@ -251,7 +280,6 @@ def main(argv: Sequence[str] | None = None) -> int:
         else:
             sys.stdout.write(text)
         return 0
-    os.environ.setdefault("MDE_ENV_FILE", "")  # no dotenv file is read
     configure_logging(
         "ERROR"
     )  # a missing answer is a warning per call: the result already lists them
@@ -264,6 +292,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             everything=args.everything,
             mock_calls=args.mock_calls,
             answer_tasks=args.answer_tasks,
+            task_budget=args.task_budget,
         )
     )
     sys.stdout.write(json.dumps(out, indent=1) + "\n")

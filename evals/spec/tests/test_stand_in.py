@@ -73,3 +73,10 @@ def test_a_wrong_answer_file_is_named_before_a_round_is_spent_on_it(tmp_path: Pa
     problems = stand_in.check_answers(tmp_path)
     assert any("not a JSON object" in p for p in problems)
     assert any("no call is named no.such_call" in p for p in problems)
+
+
+def test_a_larger_reading_limit_keeps_the_budgets_consistent() -> None:
+    own, larger = stand_in.config_for(None).budgets, stand_in.config_for(42_000).budgets
+    assert (own.task_read_budget, larger.task_read_budget) == (28_000, 42_000)
+    assert larger.task_shards_cap - own.task_shards_cap == 14_000
+    assert larger.slice_cap == own.slice_cap  # only the shared files get the room
