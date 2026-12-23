@@ -23,7 +23,7 @@ apps/web/
       research_view.js         window.researchView: the pure, DOM-free helpers (SSE parser, event and snapshot folding, plain-words labels, URL safety)
       research.js              window.MobigenResearch: the Research screens (progress, findings, saved-export picker) and their network code
       research.css             the Research styles (tokens only)
-  app/                          reserved for the later React app (.gitkeep)
+  app/                          the React website, version 4 (ADR 0019; docs/frontend/WEBSITE-V4.md, D-235)
   tests/                        UI smoke tests (pytest, offline)
 ```
 

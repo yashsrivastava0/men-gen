@@ -336,7 +336,7 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] `not_measured` lane score (6b27fb0) and `evidence_basis` on every item (35e0c12, D-210)
 - [x] The second extraction try receives its retry keys; re-extraction sends the app line (424c04c, D-211)
 - [ ] A live run to measure D-208 and D-209 (Small yoga Brief: the cancellation topic should hold class-cancellation facts); re-record extraction cassettes. Owner or lead, `LLM_MODE=live`
-- [ ] RES-01 to RES-04 in Spec's reader (outside this branch's scope; the largest gain)
+- [x] RES-01 to RES-04 in Spec's reader: done on `feat/spec-improve` (195d71a), outside this branch's scope
 - [ ] Merge `feat/research-improve` into `main` (with the owner's yes)
 
 ## Spec agent context repairs (owner request 2026-12-23, overnight; branch `feat/spec-improve`; safe-point tag `pre/spec-improve-20261223-0220`; decisions D-225 to D-230; page `docs/spec-agent/improvements-2026-12-23.md`)
@@ -370,3 +370,12 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 ## Frontend assets on GitHub main
 
 - [x] Added the complete V1–V3 references and V4 starting assets under [frontend design assets](../frontend/design-assets/README.md) (afadda1, D-237).
+
+## Combined branch `feat/combined-work` (owner 2026-12-23: all the work in one branch, not `main`; safe point `pre/combine-branches-20261223-1003`; D-239)
+
+- [x] Merged with `--no-ff`: `feat/compass-context` (2a56d29), `feat/compass-context-fixes` (6885cfc), `feat/research-improve` (1af274b), `feat/spec-improve` (da93d86), `feat/web-app` (ca5413e, and again 6f37055 by the website session), and `main` at `afadda1` (bbb2a76); conflicts only in the shared pages, both sides kept
+- [x] Decision numbers made unique: the website's D-207 and D-208 are D-235 and D-236, `main`'s D-206 is D-237 (the website session's later D-209 became its D-238 the same way)
+- [x] The console layout test still expected `apps/web/app/.gitkeep`, which `feat/web-app` replaced with the website (e52191f); it now checks for the website (ad30fae)
+- [x] Offline checks on the combined tree: Compass 3,523 passed after its merge, Research 2,267 passed after its merge; full offline suite on the final merge: 13,093 passed, 1 failed, 8 skipped, 47 xfailed (the one failure was a stale check for `apps/web/app/.gitkeep`, fixed in ad30fae; the web console tests then pass, 199 of 199); ruff, format, import layers (11 kept) and docs check pass
+- [ ] Not run here: integration, end-to-end, pyright, the website's own tests (its files are identical to `feat/web-app`), anything live
+- [ ] Merge `feat/combined-work` into `main`: the owner's yes
