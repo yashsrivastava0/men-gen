@@ -1,4 +1,828 @@
 {
+  "drawing": {
+    "preview": {
+      "appName": "Garden Kitchen",
+      "accent": "#1f6f5c",
+      "onAccent": "#ffffff",
+      "screens": [
+        {
+          "id": "bill",
+          "name": "Bill",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Table 12",
+              "subtitle": "Garden Kitchen · Dinner",
+              "trailing": "bag"
+            },
+            {
+              "kind": "notice",
+              "text": "Your order is in the kitchen",
+              "tone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "2 dishes",
+              "action": "Add more"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato basil pasta",
+              "meta": "No parmesan",
+              "price": "$14.00",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Dressing on the side",
+              "price": "$11.00",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "row",
+              "label": "Service, 10%",
+              "value": "$2.50"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "$27.50",
+              "strong": true
+            },
+            {
+              "kind": "button",
+              "label": "Pay bill",
+              "trailing": "$27.50"
+            },
+            {
+              "kind": "button",
+              "label": "Split the bill",
+              "tone": "secondary"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Menu",
+                  "icon": "menu"
+                },
+                {
+                  "label": "Order",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Bill",
+                  "icon": "receipt"
+                }
+              ],
+              "active": 2
+            }
+          ],
+          "finished": "dinner"
+        },
+        {
+          "id": "menu",
+          "name": "Menu",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Tonight's menu",
+              "subtitle": "Table 12",
+              "trailing": "bag"
+            },
+            {
+              "kind": "chips",
+              "items": ["All", "Starters", "Mains", "Desserts", "Drinks"],
+              "active": 0
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Chef's pick",
+              "title": "Tomato basil pasta",
+              "body": "Slow-cooked tomatoes, fresh basil",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "section",
+              "title": "On tonight"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Leaves, peach, feta",
+              "price": "$11.00",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "item",
+              "title": "Harvest bowl",
+              "meta": "Grains, roast squash",
+              "price": "$13.00",
+              "art": "dish-bowl"
+            },
+            {
+              "kind": "item",
+              "title": "Lemon tart",
+              "meta": "Made in house",
+              "price": "$7.00",
+              "art": "dish-dessert"
+            },
+            {
+              "kind": "item",
+              "title": "Peach iced tea",
+              "meta": "Brewed cold, no sugar",
+              "price": "$5.00",
+              "art": "drink"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Menu",
+                  "icon": "menu"
+                },
+                {
+                  "label": "Order",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Bill",
+                  "icon": "receipt"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "dish",
+          "name": "Dish",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Tomato basil pasta",
+              "subtitle": "Mains",
+              "trailing": "bag"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Chef's pick",
+              "title": "Slow-cooked tomatoes",
+              "body": "Fresh pasta, basil and a little parmesan",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "notice",
+              "text": "Contains wheat and milk. Any other allergy? Please tell our staff.",
+              "tone": "warn"
+            },
+            {
+              "kind": "section",
+              "title": "Make it yours"
+            },
+            {
+              "kind": "toggle",
+              "label": "No parmesan",
+              "on": true
+            },
+            {
+              "kind": "toggle",
+              "label": "Gluten-free pasta",
+              "on": false
+            },
+            {
+              "kind": "field",
+              "label": "Note for the kitchen",
+              "value": "Anything we should know?"
+            },
+            {
+              "kind": "section",
+              "title": "Goes well with"
+            },
+            {
+              "kind": "item",
+              "title": "Peach iced tea",
+              "meta": "Brewed cold, no sugar",
+              "price": "$5.00",
+              "art": "drink"
+            },
+            {
+              "kind": "button",
+              "label": "Add to order",
+              "trailing": "$14.00"
+            }
+          ]
+        },
+        {
+          "id": "order",
+          "name": "Your order",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Your order",
+              "subtitle": "Table 12",
+              "trailing": "none"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato basil pasta",
+              "meta": "No parmesan",
+              "price": "$14.00",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Dressing on the side",
+              "price": "$11.00",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "button",
+              "label": "Add another dish",
+              "tone": "secondary"
+            },
+            {
+              "kind": "field",
+              "label": "Note for the kitchen",
+              "value": "Everything together, please"
+            },
+            {
+              "kind": "row",
+              "label": "2 dishes",
+              "value": "$25.00",
+              "strong": true
+            },
+            {
+              "kind": "notice",
+              "text": "10% service is added on the bill. No tip expected."
+            },
+            {
+              "kind": "button",
+              "label": "Send to the kitchen"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Menu",
+                  "icon": "menu"
+                },
+                {
+                  "label": "Order",
+                  "icon": "bag"
+                },
+                {
+                  "label": "Bill",
+                  "icon": "receipt"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "sent",
+          "name": "Order sent",
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Table 12",
+              "title": "Your order is in the kitchen",
+              "body": "Ready in about 15 minutes",
+              "art": "receipt"
+            },
+            {
+              "kind": "progress",
+              "label": "Order 2041",
+              "value": 0.33
+            },
+            {
+              "kind": "section",
+              "title": "What happens next"
+            },
+            {
+              "kind": "item",
+              "title": "Sent",
+              "meta": "7:42 pm",
+              "badge": "Done",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Cooking",
+              "meta": "The kitchen starts it in a moment",
+              "badge": "Next",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "At your table",
+              "meta": "We bring everything together",
+              "badge": "Then",
+              "badgeTone": "muted"
+            },
+            {
+              "kind": "notice",
+              "text": "Still hungry? Anything you add joins the same bill."
+            },
+            {
+              "kind": "button",
+              "label": "See the bill",
+              "trailing": "$27.50"
+            },
+            {
+              "kind": "button",
+              "label": "Back to the menu",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "split",
+          "name": "Split the bill",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Split the bill",
+              "subtitle": "Table 12 · $27.50 to pay"
+            },
+            {
+              "kind": "chips",
+              "items": ["By dish", "Equal parts"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "Tap what you had"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato basil pasta",
+              "meta": "No parmesan",
+              "price": "$14.00",
+              "badge": "Yours",
+              "badgeTone": "accent",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Dressing on the side",
+              "price": "$11.00",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "row",
+              "label": "Your dishes",
+              "value": "$14.00"
+            },
+            {
+              "kind": "row",
+              "label": "Your part of the service",
+              "value": "$1.40"
+            },
+            {
+              "kind": "row",
+              "label": "You pay",
+              "value": "$15.40",
+              "strong": true
+            },
+            {
+              "kind": "progress",
+              "label": "Paid once you have paid",
+              "value": 0.56
+            },
+            {
+              "kind": "notice",
+              "text": "$12.10 stays open for the others at your table."
+            },
+            {
+              "kind": "button",
+              "label": "Pay my part",
+              "trailing": "$15.40"
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "name": "Pay",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Pay",
+              "subtitle": "Table 12"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "You pay",
+              "title": "$27.50",
+              "body": "2 dishes, service included",
+              "art": "receipt"
+            },
+            {
+              "kind": "section",
+              "title": "On the next page"
+            },
+            {
+              "kind": "item",
+              "title": "Phone wallet",
+              "meta": "Apple Pay or Google Pay",
+              "badge": "Fastest",
+              "badgeTone": "ok",
+              "art": "pass"
+            },
+            {
+              "kind": "item",
+              "title": "Card",
+              "meta": "Visa, Mastercard and others",
+              "art": "pass"
+            },
+            {
+              "kind": "field",
+              "label": "Email for the receipt",
+              "value": "mia@example.com"
+            },
+            {
+              "kind": "notice",
+              "text": "Card details go straight to the payment service. We never see them."
+            },
+            {
+              "kind": "button",
+              "label": "Continue to payment",
+              "trailing": "$27.50"
+            }
+          ]
+        },
+        {
+          "id": "receipt",
+          "name": "Receipt",
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Paid",
+              "title": "Thank you for coming",
+              "body": "The receipt is on its way to mia@example.com",
+              "art": "receipt"
+            },
+            {
+              "kind": "section",
+              "title": "Table 12"
+            },
+            {
+              "kind": "row",
+              "label": "Tomato basil pasta",
+              "value": "$14.00"
+            },
+            {
+              "kind": "row",
+              "label": "Summer salad",
+              "value": "$11.00"
+            },
+            {
+              "kind": "row",
+              "label": "Service, 10%",
+              "value": "$2.50"
+            },
+            {
+              "kind": "row",
+              "label": "Paid",
+              "value": "$27.50",
+              "strong": true
+            },
+            {
+              "kind": "row",
+              "label": "When",
+              "value": "23 December, 8:56 pm"
+            },
+            {
+              "kind": "row",
+              "label": "Receipt number",
+              "value": "2041"
+            },
+            {
+              "kind": "notice",
+              "text": "Everything is paid. Leave whenever you like.",
+              "tone": "ok"
+            },
+            {
+              "kind": "button",
+              "label": "Share the receipt"
+            },
+            {
+              "kind": "button",
+              "label": "Back to the menu",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "kitchen",
+          "name": "Kitchen",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Orders",
+              "subtitle": "Kitchen · 4 open",
+              "trailing": "bell"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Open",
+                  "value": "4"
+                },
+                {
+                  "label": "Longest wait",
+                  "value": "18 min"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "New"
+            },
+            {
+              "kind": "item",
+              "title": "Table 12",
+              "meta": "1 pasta, 1 salad · 1 min",
+              "badge": "New",
+              "badgeTone": "accent",
+              "art": "receipt"
+            },
+            {
+              "kind": "section",
+              "title": "Cooking"
+            },
+            {
+              "kind": "item",
+              "title": "Table 4",
+              "meta": "2 bowls, 1 tart · 18 min",
+              "badge": "Late",
+              "badgeTone": "warn",
+              "art": "receipt"
+            },
+            {
+              "kind": "item",
+              "title": "Table 9",
+              "meta": "3 pastas · 6 min",
+              "badge": "Cooking",
+              "badgeTone": "muted",
+              "art": "receipt"
+            },
+            {
+              "kind": "section",
+              "title": "Ready"
+            },
+            {
+              "kind": "item",
+              "title": "Table 7",
+              "meta": "2 iced teas · 3 min",
+              "badge": "Ready",
+              "badgeTone": "ok",
+              "art": "drink"
+            },
+            {
+              "kind": "button",
+              "label": "Start Table 12"
+            }
+          ]
+        },
+        {
+          "id": "ticket",
+          "name": "Order details",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Table 12",
+              "subtitle": "Order 2041 · sent 7:42 pm"
+            },
+            {
+              "kind": "progress",
+              "label": "Cooking, 4 of 15 minutes",
+              "value": 0.27
+            },
+            {
+              "kind": "section",
+              "title": "2 dishes"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato basil pasta",
+              "meta": "No parmesan",
+              "badge": "Wheat, milk",
+              "badgeTone": "warn",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Dressing on the side",
+              "badge": "Milk",
+              "badgeTone": "warn",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "notice",
+              "text": "Everything together, please"
+            },
+            {
+              "kind": "section",
+              "title": "After this one"
+            },
+            {
+              "kind": "item",
+              "title": "Table 9",
+              "meta": "3 pastas · 6 min",
+              "badge": "Cooking",
+              "badgeTone": "muted",
+              "art": "receipt"
+            },
+            {
+              "kind": "button",
+              "label": "Mark ready"
+            },
+            {
+              "kind": "button",
+              "label": "A dish is sold out",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "editor",
+          "name": "Menu editor",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Menu editor",
+              "subtitle": "Changes show at every table at once"
+            },
+            {
+              "kind": "chips",
+              "items": ["Pasta", "Salad", "Bowl", "Tart", "Iced tea"],
+              "active": 0
+            },
+            {
+              "kind": "item",
+              "title": "Picture",
+              "meta": "Taken 18 December",
+              "badge": "Change",
+              "badgeTone": "accent",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "field",
+              "label": "Name",
+              "value": "Tomato basil pasta"
+            },
+            {
+              "kind": "field",
+              "label": "Price",
+              "value": "$14.00"
+            },
+            {
+              "kind": "field",
+              "label": "Contains",
+              "value": "Wheat, milk"
+            },
+            {
+              "kind": "toggle",
+              "label": "On the menu tonight",
+              "on": true
+            },
+            {
+              "kind": "toggle",
+              "label": "Chef's pick",
+              "on": true
+            },
+            {
+              "kind": "button",
+              "label": "Publish changes"
+            }
+          ]
+        },
+        {
+          "id": "tables",
+          "name": "Tables and codes",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Tables and codes",
+              "subtitle": "20 tables, 3 in use"
+            },
+            {
+              "kind": "field",
+              "label": "Find a table",
+              "icon": "search"
+            },
+            {
+              "kind": "item",
+              "title": "Table 4",
+              "meta": "2 seats · since 7:05 pm",
+              "badge": "In use",
+              "badgeTone": "accent",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 7",
+              "meta": "4 seats · since 7:31 pm",
+              "badge": "In use",
+              "badgeTone": "accent",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 12",
+              "meta": "4 seats · since 7:38 pm",
+              "badge": "In use",
+              "badgeTone": "accent",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 13",
+              "meta": "6 seats · code checked today",
+              "badge": "Free",
+              "badgeTone": "muted",
+              "art": "ticket"
+            },
+            {
+              "kind": "notice",
+              "text": "Check each code when you set the table: a sticker on top is a warning sign.",
+              "tone": "warn"
+            },
+            {
+              "kind": "button",
+              "label": "Print all codes"
+            }
+          ]
+        },
+        {
+          "id": "today",
+          "name": "Today",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Today",
+              "subtitle": "Wednesday, 23 December"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Orders",
+                  "value": "46"
+                },
+                {
+                  "label": "Taken",
+                  "value": "$1,284"
+                }
+              ]
+            },
+            {
+              "kind": "chart",
+              "label": "Orders by hour",
+              "value": "8 pm",
+              "values": [0.18, 0.3, 0.52, 0.7, 0.86, 1, 0.78]
+            },
+            {
+              "kind": "section",
+              "title": "Most ordered"
+            },
+            {
+              "kind": "item",
+              "title": "Tomato basil pasta",
+              "meta": "18 tonight",
+              "price": "$252.00",
+              "art": "dish-pasta"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "12 tonight",
+              "price": "$132.00",
+              "art": "dish-salad"
+            },
+            {
+              "kind": "button",
+              "label": "Edit the menu",
+              "tone": "secondary"
+            },
+            {
+              "kind": "button",
+              "label": "Tables and codes",
+              "tone": "secondary"
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "bill"
+  },
   "interview": {
     "about": 6,
     "understood": {
@@ -288,19 +1112,19 @@
         "touched": 4
       },
       "kitchen": {
-        "screenId": "menu",
-        "reveal": 7,
-        "touched": 6
+        "screenId": "kitchen",
+        "reveal": 4,
+        "touched": 3
       },
       "pay": {
         "screenId": "bill",
-        "reveal": 7,
-        "touched": 6
+        "reveal": 8,
+        "touched": 7
       },
       "priority": {
         "screenId": "bill",
-        "reveal": 9,
-        "touched": 8
+        "reveal": 10,
+        "touched": 7
       }
     },
     "soFar": [
@@ -356,27 +1180,27 @@
     ],
     "open": [
       {
-        "text": "For",
+        "text": "Who it is for",
         "until": "who"
       },
       {
-        "text": "Opens with",
+        "text": "How guests open it",
         "until": "entry"
       },
       {
-        "text": "Guests can",
+        "text": "What guests can do",
         "until": "actions"
       },
       {
-        "text": "Orders go to",
+        "text": "Where orders go",
         "until": "kitchen"
       },
       {
-        "text": "Paying",
+        "text": "How guests pay",
         "until": "pay"
       },
       {
-        "text": "Matters most",
+        "text": "What matters most",
         "until": "priority"
       }
     ]
@@ -568,93 +1392,106 @@
       {
         "id": "menu",
         "name": "Menu",
-        "purpose": "Dishes by course, with pictures",
+        "purpose": "Browse dishes by course, with pictures",
         "pattern": "list",
-        "areaId": "order"
+        "areaId": "order",
+        "previewId": "menu"
       },
       {
         "id": "dish",
         "name": "Dish",
-        "purpose": "Details, options and a note",
+        "purpose": "See what is in it, choose options, add a note",
         "pattern": "detail",
-        "areaId": "order"
+        "areaId": "order",
+        "previewId": "dish"
       },
       {
         "id": "order",
         "name": "Your order",
-        "purpose": "Check dishes before sending",
+        "purpose": "Check the dishes, then send them to the kitchen",
         "pattern": "form",
-        "areaId": "order"
+        "areaId": "order",
+        "previewId": "order"
       },
       {
         "id": "sent",
         "name": "Order sent",
-        "purpose": "What happens next, waiting time",
+        "purpose": "Where the order is and how long it takes",
         "pattern": "confirmation",
-        "areaId": "order"
+        "areaId": "order",
+        "previewId": "sent"
       },
       {
         "id": "bill",
         "name": "Bill",
-        "purpose": "Dishes, service and total",
+        "purpose": "Every dish, the service and the total",
         "pattern": "checkout",
-        "areaId": "pay"
+        "areaId": "pay",
+        "previewId": "bill"
       },
       {
         "id": "split",
         "name": "Split the bill",
-        "purpose": "Pay your dishes or an equal share",
+        "purpose": "Pay for your own dishes or an equal part",
         "pattern": "form",
-        "areaId": "pay"
+        "areaId": "pay",
+        "previewId": "split"
       },
       {
         "id": "pay",
         "name": "Pay",
-        "purpose": "Card or phone wallet",
+        "purpose": "Choose where the receipt goes, then pay",
         "pattern": "checkout",
-        "areaId": "pay"
+        "areaId": "pay",
+        "previewId": "pay"
       },
       {
         "id": "receipt",
         "name": "Receipt",
-        "purpose": "Emailed and shown on screen",
+        "purpose": "Proof of payment, also sent by email",
         "pattern": "confirmation",
-        "areaId": "pay"
+        "areaId": "pay",
+        "previewId": "receipt"
       },
       {
         "id": "queue",
         "name": "Orders",
-        "purpose": "New, cooking and ready, by table",
+        "purpose": "New, cooking and ready orders, by table",
         "pattern": "status",
-        "areaId": "kitchen"
+        "areaId": "kitchen",
+        "previewId": "kitchen"
       },
       {
         "id": "ticket",
         "name": "Order details",
-        "purpose": "Dishes, notes, waiting time",
+        "purpose": "Dishes, notes and waiting time for one table",
         "pattern": "detail",
-        "areaId": "kitchen"
+        "areaId": "kitchen",
+        "previewId": "ticket"
       },
       {
         "id": "editor",
         "name": "Menu editor",
-        "purpose": "Dishes, prices, pictures",
+        "purpose": "Change dishes, prices and pictures",
         "pattern": "form",
-        "areaId": "manage"
+        "areaId": "manage",
+        "previewId": "editor"
       },
       {
         "id": "tables",
         "name": "Tables and codes",
-        "purpose": "Print a code for each table",
+        "purpose": "See which tables are in use, print their codes",
         "pattern": "list",
-        "areaId": "manage"
+        "areaId": "manage",
+        "previewId": "tables"
       },
       {
         "id": "today",
         "name": "Today",
-        "purpose": "Orders and takings so far",
+        "purpose": "Orders and takings so far today",
         "pattern": "dashboard",
-        "areaId": "manage"
+        "areaId": "manage",
+        "previewId": "today"
       }
     ],
     "counts": {
@@ -832,7 +1669,7 @@
         "id": "menu",
         "areaId": "order",
         "name": "Menu",
-        "purpose": "Dishes by course, with pictures",
+        "purpose": "Browse dishes by course, with pictures",
         "pattern": "list",
         "roleIds": ["guests"],
         "release": "first",
@@ -842,34 +1679,37 @@
         "id": "dish",
         "areaId": "order",
         "name": "Dish",
-        "purpose": "Details, options and a note",
+        "purpose": "See what is in it, choose options, add a note",
         "pattern": "detail",
         "roleIds": ["guests"],
-        "release": "first"
+        "release": "first",
+        "previewId": "dish"
       },
       {
         "id": "order",
         "areaId": "order",
         "name": "Your order",
-        "purpose": "Check dishes before sending",
+        "purpose": "Check the dishes, then send them to the kitchen",
         "pattern": "form",
         "roleIds": ["guests"],
-        "release": "first"
+        "release": "first",
+        "previewId": "order"
       },
       {
         "id": "sent",
         "areaId": "order",
         "name": "Order sent",
-        "purpose": "What happens next, waiting time",
+        "purpose": "Where the order is and how long it takes",
         "pattern": "confirmation",
         "roleIds": ["guests"],
-        "release": "first"
+        "release": "first",
+        "previewId": "sent"
       },
       {
         "id": "bill",
         "areaId": "pay",
         "name": "Bill",
-        "purpose": "Dishes, service and total",
+        "purpose": "Every dish, the service and the total",
         "pattern": "checkout",
         "roleIds": ["guests"],
         "release": "first",
@@ -879,34 +1719,37 @@
         "id": "split",
         "areaId": "pay",
         "name": "Split the bill",
-        "purpose": "Pay your dishes or an equal share",
+        "purpose": "Pay for your own dishes or an equal part",
         "pattern": "form",
         "roleIds": ["guests"],
-        "release": "first"
+        "release": "first",
+        "previewId": "split"
       },
       {
         "id": "pay",
         "areaId": "pay",
         "name": "Pay",
-        "purpose": "Card or phone wallet",
+        "purpose": "Choose where the receipt goes, then pay",
         "pattern": "checkout",
         "roleIds": ["guests"],
-        "release": "first"
+        "release": "first",
+        "previewId": "pay"
       },
       {
         "id": "receipt",
         "areaId": "pay",
         "name": "Receipt",
-        "purpose": "Emailed and shown on screen",
+        "purpose": "Proof of payment, also sent by email",
         "pattern": "confirmation",
         "roleIds": ["guests"],
-        "release": "first"
+        "release": "first",
+        "previewId": "receipt"
       },
       {
         "id": "queue",
         "areaId": "kitchen",
         "name": "Orders",
-        "purpose": "New, cooking and ready, by table",
+        "purpose": "New, cooking and ready orders, by table",
         "pattern": "status",
         "roleIds": ["kitchen"],
         "release": "first",
@@ -916,37 +1759,41 @@
         "id": "ticket",
         "areaId": "kitchen",
         "name": "Order details",
-        "purpose": "Dishes, notes, waiting time",
+        "purpose": "Dishes, notes and waiting time for one table",
         "pattern": "detail",
         "roleIds": ["kitchen"],
-        "release": "first"
+        "release": "first",
+        "previewId": "ticket"
       },
       {
         "id": "editor",
         "areaId": "manage",
         "name": "Menu editor",
-        "purpose": "Dishes, prices, pictures",
+        "purpose": "Change dishes, prices and pictures",
         "pattern": "form",
         "roleIds": ["manager"],
-        "release": "first"
+        "release": "first",
+        "previewId": "editor"
       },
       {
         "id": "tables",
         "areaId": "manage",
         "name": "Tables and codes",
-        "purpose": "Print a code for each table",
+        "purpose": "See which tables are in use, print their codes",
         "pattern": "list",
         "roleIds": ["manager"],
-        "release": "first"
+        "release": "first",
+        "previewId": "tables"
       },
       {
         "id": "today",
         "areaId": "manage",
         "name": "Today",
-        "purpose": "Orders and takings so far",
+        "purpose": "Orders and takings so far today",
         "pattern": "dashboard",
         "roleIds": ["manager"],
-        "release": "first"
+        "release": "first",
+        "previewId": "today"
       }
     ],
     "journeys": [

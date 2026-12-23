@@ -60,20 +60,18 @@
               "title": "Tomato basil pasta",
               "meta": "No parmesan",
               "price": "$14.00",
-              "art": "dish-pasta",
-              "qty": 1
+              "art": "dish-pasta"
             },
             {
               "kind": "item",
               "title": "Summer salad",
               "meta": "Dressing on the side",
               "price": "$11.00",
-              "art": "dish-salad",
-              "qty": 1
+              "art": "dish-salad"
             },
             {
               "kind": "row",
-              "label": "Service",
+              "label": "Service, 10%",
               "value": "$2.50"
             },
             {
@@ -86,6 +84,11 @@
               "kind": "button",
               "label": "Pay bill",
               "trailing": "$27.50"
+            },
+            {
+              "kind": "button",
+              "label": "Split the bill",
+              "tone": "secondary"
             },
             {
               "kind": "tabs",
@@ -101,15 +104,12 @@
                 {
                   "label": "Bill",
                   "icon": "receipt"
-                },
-                {
-                  "label": "Me",
-                  "icon": "user"
                 }
               ],
               "active": 2
             }
-          ]
+          ],
+          "finished": "dinner"
         },
         {
           "id": "menu",
@@ -123,7 +123,7 @@
             },
             {
               "kind": "chips",
-              "items": ["Mains", "Starters", "Drinks", "Desserts"],
+              "items": ["All", "Starters", "Mains", "Desserts", "Drinks"],
               "active": 0
             },
             {
@@ -135,7 +135,7 @@
             },
             {
               "kind": "section",
-              "title": "Popular tonight"
+              "title": "On tonight"
             },
             {
               "kind": "item",
@@ -159,6 +159,13 @@
               "art": "dish-dessert"
             },
             {
+              "kind": "item",
+              "title": "Peach iced tea",
+              "meta": "Brewed cold, no sugar",
+              "price": "$5.00",
+              "art": "drink"
+            },
+            {
               "kind": "tabs",
               "items": [
                 {
@@ -172,10 +179,6 @@
                 {
                   "label": "Bill",
                   "icon": "receipt"
-                },
-                {
-                  "label": "Me",
-                  "icon": "user"
                 }
               ],
               "active": 0
@@ -189,7 +192,7 @@
             {
               "kind": "appbar",
               "title": "Orders",
-              "subtitle": "Kitchen · 3 open",
+              "subtitle": "Kitchen · 4 open",
               "trailing": "bell"
             },
             {
@@ -197,41 +200,61 @@
               "items": [
                 {
                   "label": "Open",
-                  "value": "3"
+                  "value": "4"
                 },
                 {
-                  "label": "Avg. wait",
-                  "value": "11 min"
+                  "label": "Longest wait",
+                  "value": "18 min"
                 }
               ]
             },
             {
+              "kind": "section",
+              "title": "New"
+            },
+            {
               "kind": "item",
               "title": "Table 12",
-              "meta": "Pasta, salad",
+              "meta": "1 pasta, 1 salad · 1 min",
               "badge": "New",
               "badgeTone": "accent",
               "art": "receipt"
             },
             {
+              "kind": "section",
+              "title": "Cooking"
+            },
+            {
               "kind": "item",
               "title": "Table 4",
-              "meta": "2 bowls, 1 tart",
-              "badge": "Cooking",
+              "meta": "2 bowls, 1 tart · 18 min",
+              "badge": "Late",
               "badgeTone": "warn",
               "art": "receipt"
             },
             {
               "kind": "item",
+              "title": "Table 9",
+              "meta": "3 pastas · 6 min",
+              "badge": "Cooking",
+              "badgeTone": "muted",
+              "art": "receipt"
+            },
+            {
+              "kind": "section",
+              "title": "Ready"
+            },
+            {
+              "kind": "item",
               "title": "Table 7",
-              "meta": "Drinks",
+              "meta": "2 iced teas · 3 min",
               "badge": "Ready",
               "badgeTone": "ok",
               "art": "drink"
             },
             {
               "kind": "button",
-              "label": "Mark Table 12 ready"
+              "label": "Start Table 12"
             }
           ]
         }
