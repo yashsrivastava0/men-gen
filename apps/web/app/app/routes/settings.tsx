@@ -55,7 +55,7 @@ export default function Settings() {
 function Row({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 py-5">
-      <div className="min-w-0 flex-1 basis-64">
+      <div className="min-w-0 flex-1 basis-44">
         <h2 className="t-label">{title}</h2>
         <p role="status" className="t-small mt-0.5 max-w-[52ch] text-pretty text-ink-soft">
           {text}
@@ -126,7 +126,7 @@ function Examples() {
   return (
     <Row
       title="Example projects"
-      text={back && here ? "They are on your projects page again." : "You put them away."}
+      text={back && here ? "They are on your projects page again." : "They are hidden on your projects page."}
     >
       {!here && (
         <Button

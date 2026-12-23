@@ -50,7 +50,7 @@ export function Kept() {
           >
             <Download className="h-[18px] w-[18px]" aria-hidden="true" /> Save as a file
           </Button>
-          <Button look="quiet" onClick={() => setSure(true)}>
+          <Button look="danger" onClick={() => setSure(true)}>
             <Trash2 className="h-[18px] w-[18px]" aria-hidden="true" /> Delete everything
           </Button>
         </div>

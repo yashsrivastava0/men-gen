@@ -39,7 +39,7 @@ export function StartSheet({ onClose, className }: { onClose?: () => void; class
     } else if (e.key === "Escape") onClose?.();
   };
   return (
-    <section aria-labelledby={id} className={cn("paper sheet px-5 py-6 sm:px-10 sm:py-9", className)}>
+    <section aria-labelledby={id} className={cn("paper sheet px-4 py-6 sm:px-8 sm:py-8", className)}>
       <div className="flex items-start gap-3">
         <Title id={id} className="t-page flex-1">
           What should your app do?

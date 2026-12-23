@@ -6,6 +6,9 @@ import { cn } from "~/lib/cn";
 import { type SavedProject, useProjects } from "~/session/projects";
 import type { ProjectSummary } from "~/session/status";
 
+/** The link that opens a project; the focus returns to it when a deleted project comes back. */
+export const linkId = (id: string) => `open-${id}`;
+
 /** What can be done with a project in the list, the same by menu and by key. */
 export function useProjectActions(
   project: SavedProject,
@@ -30,6 +33,7 @@ export function useProjectActions(
     /** For the project's link: F2 renames, Delete deletes (it can be brought back). */
     keys: {
       ref: link,
+      id: linkId(project.id),
       "aria-keyshortcuts": "F2 Delete",
       onKeyDown: (e: KeyboardEvent) => {
         if (e.metaKey || e.ctrlKey || e.altKey) return;

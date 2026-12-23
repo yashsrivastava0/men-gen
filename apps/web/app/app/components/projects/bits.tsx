@@ -59,9 +59,13 @@ export function StepBars({ summary, className }: { summary: ProjectSummary; clas
   );
 }
 
-/** "Small, 13 screens", as far as it is known. */
+/** "Small, 13 screens" or "Large, 107 screens first, 25 later", as far as it is known. */
 export function sizeText(s: ProjectSummary): string {
-  const parts = [s.size && SIZES[s.size].label, s.screens && count(s.screens, "screen")];
+  const parts = [
+    s.size && SIZES[s.size].label,
+    s.screens && `${count(s.screens, "screen")}${s.later ? " first" : ""}`,
+    s.later && `${s.later} later`,
+  ];
   return parts.filter(Boolean).join(", ");
 }
 

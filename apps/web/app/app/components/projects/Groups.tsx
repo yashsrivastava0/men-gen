@@ -51,7 +51,7 @@ export function Groups({
   const total = shown.reduce((n, g) => n + g.entries.filter((e) => !e.gone).length, 0);
   if (shown.length === 0 && !searching) return null;
   return (
-    <section aria-label="All projects" className="paper sheet px-4 py-5 sm:px-6 sm:py-6 relative">
+    <section aria-label="All projects" className="paper sheet px-4 py-5 sm:px-8 sm:py-7 relative">
       {children}
       {shared.many && (
         <div className="mb-5 flex flex-wrap items-center gap-3">
@@ -75,7 +75,7 @@ export function Groups({
         </div>
       )}
       {searching && total === 0 && (
-        <div className="px-1 py-6">
+        <div className="py-6">
           <p className="t-lead">No project has “{query.trim()}” in it</p>
           <p className="t-body mt-1 text-ink-soft">
             Search looks at names, ideas and what a project is waiting for.
@@ -120,7 +120,7 @@ function Group({
   return (
     // two short groups share a line
     <section aria-labelledby={`group-${id}`} className={cn("min-w-0", alone || "lg:col-span-2")}>
-      <h2 id={`group-${id}`} className="t-lead px-1">
+      <h2 id={`group-${id}`} className="t-lead">
         {also ? "Also waiting for you" : HEAD[id]}
         {here > 3 && <span className="tabular ml-2 font-[480] text-ink-faint">{here}</span>}
       </h2>

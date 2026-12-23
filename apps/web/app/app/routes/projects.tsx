@@ -6,6 +6,7 @@ import { Gone } from "~/components/projects/Gone";
 import { Groups } from "~/components/projects/Groups";
 import { listing, MANY, waitingText } from "~/components/projects/list";
 import { NextUp } from "~/components/projects/NextUp";
+import { linkId } from "~/components/projects/ProjectMenu";
 import { StartSheet } from "~/components/projects/StartSheet";
 import { Button } from "~/components/ui/Button";
 import { type SavedProject, useProjects } from "~/session/projects";
@@ -59,6 +60,7 @@ export default function Projects() {
   const undo = useCallback((project: SavedProject) => {
     useProjects.getState().add(project);
     setGone((list) => list.filter((p) => p.id !== project.id));
+    requestAnimationFrame(() => document.getElementById(linkId(project.id))?.focus());
   }, []);
   const undoAway = () => {
     for (const p of away) useProjects.getState().add(p);
@@ -90,7 +92,7 @@ export default function Projects() {
             onUndo={undo}
           >
             {!next && !empty && (
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-4 px-1 pt-1 pb-7 sm:px-2">
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-4 pt-1 pb-7">
                 <div className="min-w-0 flex-1 basis-72">
                   <h1 className="t-page">{waitingText(0)}</h1>
                   <p className="t-body mt-1.5 text-ink-soft">
@@ -114,8 +116,8 @@ export default function Projects() {
             />
           )}
           {away.length > 0 && (
-            <div className="paper sheet p-3">
-              <Gone text="The examples are put away." undo="Bring them back" onUndo={undoAway} />
+            <div className="paper sheet px-4 py-3 sm:px-8 sm:py-4">
+              <Gone text="The examples are hidden." undo="Show them again" onUndo={undoAway} />
             </div>
           )}
         </main>

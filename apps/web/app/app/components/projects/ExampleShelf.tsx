@@ -20,7 +20,7 @@ const ROOM: Record<SizeId, string> = {
 
 /**
  * The examples of a first visit: one app of each size, side by side, each at another step. They say that they are
- * examples, and one press puts them away. Once there are projects of the person's own, the shelf is folded.
+ * examples, and one press hides them. Once there are projects of the person's own, the shelf is folded.
  */
 export function ExampleShelf({
   entries,
@@ -33,8 +33,8 @@ export function ExampleShelf({
 }) {
   const [open, setOpen] = useState(!folded);
   return (
-    <section aria-labelledby="examples" className="paper sheet px-4 py-5 sm:px-6 sm:py-6">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-1">
+    <section aria-labelledby="examples" className="paper sheet px-4 py-5 sm:px-8 sm:py-7">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <div className="min-w-0 flex-1 basis-72">
           <h2 id="examples" className="t-lead">
             {entries.length === 1 ? "An example" : "Examples"} to look through
@@ -43,7 +43,8 @@ export function ExampleShelf({
             Recorded projects, each at another step. Try anything in them; nothing here is yours yet.
           </p>
         </div>
-        <div className="flex gap-1">
+        {/* the words of the quiet buttons stand on the sheet's edge, not their padding */}
+        <div className="-mx-3.5 flex gap-1">
           {folded && (
             <Button size="sm" look="quiet" aria-expanded={open} onClick={() => setOpen(!open)}>
               {open ? "Fold" : "Show"}
@@ -54,7 +55,7 @@ export function ExampleShelf({
             </Button>
           )}
           <Button size="sm" look="quiet" onClick={onPutAway}>
-            Put them away
+            Hide examples
           </Button>
         </div>
       </div>

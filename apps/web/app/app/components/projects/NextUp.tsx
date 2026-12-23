@@ -38,7 +38,7 @@ export function NextUp({
           />
         </div>
       </div>
-      <div className="flex min-w-0 flex-col px-5 pt-4 pb-6 sm:px-8 md:py-8 lg:px-10">
+      <div className="flex min-w-0 flex-col px-4 pt-4 pb-6 sm:px-8 md:py-8">
         <div className="flex min-h-9 items-center gap-2">
           <TurnMark summary={summary} />
           {naming ? (

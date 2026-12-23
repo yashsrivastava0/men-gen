@@ -8,7 +8,7 @@ import { Button } from "~/components/ui/Button";
  */
 export function Gone({ text, undo, onUndo }: { text: string; undo: string; onUndo: () => void }) {
   const button = useRef<HTMLButtonElement>(null);
-  useEffect(() => button.current?.focus({ preventScroll: true }), []);
+  useEffect(() => button.current?.focus(), []);
   return (
     <div className="flex min-h-14 w-full items-center gap-3 rounded-[14px] border border-dashed border-line-strong py-1.5 pr-2 pl-4">
       <p role="status" className="t-body min-w-0 flex-1 text-ink-soft">

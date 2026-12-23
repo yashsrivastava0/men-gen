@@ -10,10 +10,10 @@ import { newsOf, nextNews } from "./turns";
 
 /** What the person reads about it, in every state. Said the same way here and in the settings. */
 export const TELL_TEXT: Record<TellState, string> = {
-  off: "A message from your browser when it is your turn. No sound.",
+  off: "Your browser shows a short message, without a sound.",
   asking: "Your browser is asking you now, near the address.",
   left: "The browser got no answer, so nothing is switched on. You can ask again.",
-  on: "Your browser tells you when it is your turn. Keep this tab open.",
+  on: "Your browser shows a short message, without a sound. Keep this tab open.",
   blocked:
     "Your browser blocks messages from Mobigen. You can allow them in its settings for this site. Until then a dot in the tab's title says that it is your turn.",
   unsupported:
