@@ -98,7 +98,8 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
           interview && (under ? "min-h-0 pt-2 pb-3" : "pt-5 pb-4"),
         )}
       >
-        {!under && !narrow && <Since />}
+        {/* in a low window the page opens further down: it stays in view until it is closed */}
+        {!under && !narrow && <Since className="sticky top-3 z-10 shadow-[0_0_0_8px_var(--paper)]" />}
         {earlier.length > 0 && (
           <div className="-mx-2 border-b border-line pb-2">
             {earlier.map((s) => (

@@ -251,6 +251,14 @@ test.describe("addresses that lead nowhere", () => {
   });
 });
 
+test("someone who comes back sees it in a low window too", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 650 });
+  await openAt(page, "table-ordering", "research", { minutesAgo: 12, lastSeen: "brief" });
+  const since = page.getByRole("region", { name: "Since you left" });
+  await expect(since.getByRole("listitem").last()).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Write my plan" })).toBeInViewport({ ratio: 1 });
+});
+
 test.describe("on a phone", () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
 
