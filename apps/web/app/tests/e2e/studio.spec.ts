@@ -126,15 +126,18 @@ test("a small phone is not a low window: the page itself does not scroll", async
 });
 
 test("the button that led to a step is gone, so the step's heading has the focus", async ({ page }) => {
+  test.setTimeout(90_000);
   await openAt(page, "clinic-appointments", "brief");
   await page.getByRole("button", { name: /^Approve the Brief/ }).click();
   await expect(page).toHaveURL(/\/research(\?|$)/);
   await expect(page.getByRole("heading", { level: 1, name: "Research" })).toBeFocused();
-  // the heading of the wait gives way to the plan's own
-  await page.getByRole("button", { name: "Write my plan" }).click();
+  await button(page, "Skip").click();
+  await button(page, "Write my plan").click();
   await expect(page).toHaveURL(/\/plan(\?|$)/);
-  await expect(page.getByRole("button", { name: /^Approve the plan/ })).toBeVisible({ timeout: 20_000 });
-  await expect(page.locator("main#stage").getByRole("heading").first()).toBeFocused();
+  // the heading of the wait gives way to the plan's own, long before the last screen is written
+  await expect(page.getByRole("heading", { level: 1, name: /^\d+ screens$/ })).toBeFocused({
+    timeout: 45_000,
+  });
   // someone who came by a link keeps the focus where it is
   const back = page.getByRole("navigation", { name: "Steps" }).getByRole("link", { name: "Questions" });
   await back.click();
