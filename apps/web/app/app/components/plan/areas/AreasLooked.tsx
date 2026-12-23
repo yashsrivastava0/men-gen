@@ -12,10 +12,13 @@ import type { Looked } from "./useLooked";
 export function AreasLooked({
   index,
   looked,
+  short,
   onVisit,
 }: {
   index: PlanIndex;
   looked: Looked;
+  /** There is only room for the numbers. */
+  short?: boolean;
   onVisit: (areaId: string) => void;
 }) {
   const areas = index.areas.filter((a) => a.screens.length > 0);
@@ -33,7 +36,8 @@ export function AreasLooked({
           >
             <Ring value={done / Math.max(1, areas.length)} size={18} />
             <span className="tabular">
-              {done} of {areas.length} areas looked at
+              {done} of {areas.length}
+              <span className={short ? "sr-only" : undefined}> areas looked at</span>
             </span>
             <ChevronDown className="h-4 w-4 text-ink-faint" aria-hidden="true" />
           </button>

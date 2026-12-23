@@ -12,6 +12,7 @@ import { count } from "~/session/wording";
  */
 export function Checked({ check: { state, items } }: { check: PlanCheck }) {
   const [all, setAll] = useState(false);
+  const { narrow } = usePage();
   if (state === "not_run")
     return (
       <p className="t-small border-t border-line px-5 py-2.5 text-ink-faint">
@@ -21,12 +22,14 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
   const good = state === "passed";
   const open = items.filter((i) => i.blocking);
   const rest = items.filter((i) => !i.blocking);
+  // on a phone the screens need the room: the line says how many, a press says which
+  const folded = narrow && !all;
   return (
     <section aria-label="What the check of the plan found" className="border-t border-line py-1.5">
       <button
         type="button"
         aria-expanded={all}
-        disabled={rest.length === 0}
+        disabled={(narrow ? items : rest).length === 0}
         onClick={() => setAll((a) => !a)}
         className="flex min-h-9 w-full items-center gap-2.5 px-5 text-left enabled:hover:bg-hover focus-visible:-outline-offset-2"
       >
@@ -36,11 +39,13 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
           <CircleAlert className="h-4 w-4 shrink-0 text-warn-ink" aria-hidden="true" />
         )}
         <span className="t-label min-w-0 flex-1">{result(good, open.length)}</span>
-        {rest.length > 0 && (
+        {(narrow ? items : rest).length > 0 && (
           <>
-            <span className="t-small shrink-0 text-ink-faint">
-              {good ? count(rest.length, "check") : count(rest.length, "note")}
-            </span>
+            {rest.length > 0 && !folded && (
+              <span className="t-small shrink-0 text-ink-faint">
+                {good ? count(rest.length, "check") : count(rest.length, "note")}
+              </span>
+            )}
             <ChevronDown
               aria-hidden="true"
               className={cn(
@@ -52,7 +57,7 @@ export function Checked({ check: { state, items } }: { check: PlanCheck }) {
         )}
       </button>
       <div className="scrollbar-soft max-h-[32dvh] overflow-y-auto px-5">
-        {open.length > 0 && (
+        {open.length > 0 && !folded && (
           <ul className="space-y-2 pt-0.5 pb-1.5 pl-[26px]">
             {open.map((item) => (
               <Decision key={item.id} text={item.text} where={item.where} />

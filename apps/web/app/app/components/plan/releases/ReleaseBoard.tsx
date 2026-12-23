@@ -75,7 +75,7 @@ export function ReleaseBoard({ releases, index }: { releases: Releases; index: P
         <h1 className="t-page">First version, or later?</h1>
         <p className="t-body mt-1 max-w-[74ch] text-ink-soft">
           A smaller first version is planned and built sooner. What waits is kept in the plan and can come
-          next. This is how we would split it; drag a feature to the other side to change it.
+          next. This is how we would split it; move what you see differently.
         </p>
       </header>
       <LayoutGroup>
@@ -116,7 +116,7 @@ export function ReleaseBoard({ releases, index }: { releases: Releases; index: P
             `Planning usually takes ${spanText(USUAL.planning)}. To move a feature after that, the plan starts again and costs again.`
           )}
         </p>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 @max-[560px]/sheet:w-full">
           {changed && (
             <Button look="quiet" onClick={() => setLater(suggested)}>
               <RotateCcw className="h-4 w-4" aria-hidden="true" /> As suggested

@@ -19,7 +19,7 @@ export function useLooked(index: PlanIndex): Looked | null {
   const { readOnly } = usePage();
   const { id } = useSession();
   const saved = useProjects((s) => s.projects[id]?.looked) ?? NONE;
-  const needed = !readOnly && index.areas.length > MANY;
+  const needed = !readOnly && index.areas.filter((a) => a.screens.length > 0).length >= MANY;
   return useMemo(() => {
     if (!needed) return null;
     const areas = new Set(saved);

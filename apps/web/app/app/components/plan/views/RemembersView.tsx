@@ -2,7 +2,7 @@ import type { PlanData } from "~/session/types";
 
 /** What the app remembers, in plain words: one card for each thing, with the states it goes through. */
 export const RemembersView = ({ data }: { data: readonly PlanData[] }) => (
-  <ul className="grid gap-3 px-6 pt-2 pb-8 @min-[760px]/sheet:grid-cols-2">
+  <ul className="grid gap-3 px-3 pt-2 pb-8 @min-[560px]/sheet:px-6 @min-[760px]/sheet:grid-cols-2">
     {data.map((d) => (
       <li key={d.id} className="row-card flex flex-col px-5 pt-4 pb-5">
         <h2 className="t-lead">{d.name}</h2>

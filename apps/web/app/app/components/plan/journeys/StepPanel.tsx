@@ -2,10 +2,9 @@ import { ArrowLeft, ArrowRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { Button, IconButton } from "~/components/ui/Button";
 import { Scroll } from "~/components/ui/Scroll";
-import { cn } from "~/lib/cn";
 import type { PlanJourney } from "~/session/types";
 import type { PlanIndex } from "../planIndex";
-import { StepNumber } from "./StepNumber";
+import { StepWords } from "./StepWords";
 import type { Step } from "./steps";
 
 /** The words beside the phone while a journey is walked: this step, large, and where it leads. */
@@ -53,53 +52,7 @@ export function StepPanel({
           </span>
           <span className="t-head mt-1 block text-balance">{step.text}</span>
         </h2>
-        {step.outside ? (
-          <p className="t-body mt-3 text-ink-soft">
-            This happens outside the app, so there is no screen for it.
-          </p>
-        ) : (
-          step.entry && (
-            <p className="t-body mt-3 text-ink-soft">
-              On the screen{" "}
-              <button
-                type="button"
-                onClick={() => step.entry && onScreen(step.entry.screen.id)}
-                className="font-[620] text-tone-ink underline decoration-1 underline-offset-3 hover:decoration-2"
-              >
-                {step.entry.screen.name}
-              </button>
-            </p>
-          )
-        )}
-        <h3 className="t-small mt-7 text-ink-faint">The whole way</h3>
-        <ol className="-mx-2 mt-1.5">
-          {steps.map((s) => (
-            <li key={s.number}>
-              <button
-                type="button"
-                aria-current={s.number === at ? "step" : undefined}
-                onClick={() => onStep(s.number)}
-                className={cn(
-                  "flex w-full items-start gap-2.5 rounded-[10px] px-2 py-1.5 text-left hover:bg-hover",
-                  s.number === at ? "bg-sunk text-ink" : "text-ink-soft",
-                )}
-              >
-                <StepNumber number={s.number} outside={s.outside} />
-                <span className="t-body min-w-0 flex-1 pt-px">{s.text}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        {!next && journey.exceptions && journey.exceptions.length > 0 && (
-          <>
-            <h3 className="t-small mt-6 text-ink-faint">When it goes wrong</h3>
-            <ul className="t-body mt-1.5 space-y-1.5 text-ink-soft">
-              {journey.exceptions.map((e) => (
-                <li key={e}>{e}</li>
-              ))}
-            </ul>
-          </>
-        )}
+        <StepWords journey={journey} steps={steps} at={at} onStep={onStep} onScreen={onScreen} />
       </Scroll>
       <div className="flex gap-2 border-t border-line px-6 py-3">
         <Button disabled={at === 1} onClick={() => onStep(at - 1)}>

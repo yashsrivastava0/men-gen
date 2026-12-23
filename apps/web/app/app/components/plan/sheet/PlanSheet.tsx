@@ -1,23 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
-import { usePlanPlace } from "../address";
 import { AreasLooked } from "../areas/AreasLooked";
-import { useLooked } from "../areas/useLooked";
 import { Filters, needsFilters } from "../find/Filters";
 import { Finder, useFindKeys } from "../find/Finder";
-import { ALL, litBy, type Place } from "../find/find";
+import type { Place } from "../find/find";
 import { JourneysPanel } from "../journeys/JourneysPanel";
-import { stepsOf } from "../journeys/steps";
 import { type MapHandle, PlanMap } from "../map/PlanMap";
 import { trailOf } from "../map/Trail";
 import { useSize } from "../map/useMapLayout";
 import type { PlanIndex } from "../planIndex";
 import type { PlanNow } from "../usePlan";
 import { Head } from "./Head";
-import { headline, viewsOf } from "./headline";
+import { headline } from "./headline";
 import { OtherView } from "./OtherView";
-import { type Over, OverSheet, screenOf } from "./OverSheet";
+import { OverSheet, screenOf } from "./OverSheet";
 import { usePhoneOnMap } from "./usePhoneOnMap";
+import { useShown } from "./useShown";
 
 /** The journeys beside the map. */
 const PANEL = 340;
@@ -29,51 +27,34 @@ const LARGE = 20;
  * screen or a step of a journey opens over it. What is open is in the address (address.ts).
  */
 export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) {
-  const { doc, written } = plan;
-  const { model, narrow } = usePage();
+  const { written } = plan;
+  const { model } = usePage();
   const sheet = useRef<HTMLDivElement>(null);
   const head = useRef<HTMLElement>(null);
   const map = useRef<MapHandle>(null);
   const size = useSize(sheet);
   const top = useSize(head)?.h;
-  const navigation = usePlanPlace();
-  const { place, open, turn } = navigation;
   const [finding, setFinding] = useState(false);
-  const [filter, setFilter] = useState(ALL);
   useFindKeys(() => setFinding(true));
 
-  const views = useMemo(() => viewsOf(index, doc), [index, doc]);
-  const view = views.some((v) => v.id === place.view) ? place.view : "map";
+  const shown = useShown(plan, index, false);
+  const { navigation, view, views, journey, over, filter, setFilter, lit, looked } = shown;
+  const { place, open, turn } = navigation;
   const onMap = view === "map" || view === "journeys";
-
-  const journey =
-    view === "journeys"
-      ? (index.journeys.find((j) => j.id === place.journey) ?? index.journeys[0])
-      : undefined;
-  const steps = useMemo(() => (journey ? stepsOf(journey, index) : []), [journey, index]);
+  const covered = screenOf(over) !== undefined;
   const trail = useMemo(() => (journey ? trailOf(journey, place.step) : null), [journey, place.step]);
   const passed = useMemo(() => {
     const ids = new Set(journey?.steps.flatMap((s) => s.screenId ?? []));
     return ids.size > 0 ? ids : null;
   }, [journey]);
-  const filtered = useMemo(() => litBy(index, filter), [index, filter]);
-  const looked = useLooked(index);
 
-  const screen = index.screen(place.screen);
-  const over: Over | null = screen
-    ? { screen }
-    : journey && place.step && steps[place.step - 1]
-      ? { journey, steps, at: place.step }
-      : null;
-  const covered = screenOf(over) !== undefined;
   // whoever comes in by a link sees what is open at once, without the way into it
-  const shown = useRef(false);
+  const seen = useRef(false);
   useEffect(() => {
-    if (size) shown.current = true;
+    if (size) seen.current = true;
   }, [size]);
 
-  usePhoneOnMap({ ready: onMap && !covered && !narrow, sheet, map, index, mapped: Boolean(size && top) });
-
+  usePhoneOnMap({ ready: onMap && !covered, sheet, map, index, mapped: Boolean(size && top) });
   /** An area is visited once the map can be seen again. */
   const [visiting, setVisiting] = useState<string | null>(null);
   useEffect(() => {
@@ -108,7 +89,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
           index={index}
           model={model}
           written={written}
-          lit={journey ? passed : filtered}
+          lit={journey ? passed : lit}
           frame={passed}
           trail={trail}
           panel={journey ? PANEL : 0}
@@ -146,15 +127,12 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
       {!onMap && top !== undefined && (
         <OtherView
           key={view}
-          view={view}
           top={top}
           covered={covered}
           controls={controls}
           plan={plan}
           index={index}
-          lit={filtered}
-          looked={looked}
-          navigation={navigation}
+          {...shown}
         />
       )}
       <OverSheet
@@ -162,7 +140,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
         index={index}
         model={model}
         written={written}
-        ground={{ sheet, map: onMap ? map : null, there: !shown.current, width: size?.w ?? 0 }}
+        ground={{ sheet, map: onMap ? map : null, there: !seen.current, width: size?.w ?? 0 }}
         navigation={navigation}
       />
       <Finder open={finding} onOpenChange={setFinding} index={index} model={model} onGo={go} />

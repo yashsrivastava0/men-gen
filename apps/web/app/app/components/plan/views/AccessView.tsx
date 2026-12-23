@@ -22,7 +22,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
           <tr>
             <th
               scope="col"
-              className="sticky top-0 left-0 z-20 min-w-44 border-b border-line bg-paper py-3 pr-4 pl-6"
+              className="sticky top-0 left-0 z-20 min-w-34 border-b border-line bg-paper py-3 pr-3 pl-4 @min-[560px]/sheet:min-w-44 @min-[560px]/sheet:pl-6"
             >
               <span className="sr-only">Area</span>
             </th>
@@ -46,7 +46,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
                 {index.apps.length > 1 && (
                   <tr>
                     <th scope="rowgroup" colSpan={index.roles.length + 1} className="pt-6 pb-1">
-                      <span className="t-lead sticky left-0 pl-6">{app.name}</span>
+                      <span className="t-lead sticky left-0 pl-4 @min-[560px]/sheet:pl-6">{app.name}</span>
                     </th>
                   </tr>
                 )}
@@ -54,7 +54,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
                   <tr key={area.id} className="group">
                     <th
                       scope="row"
-                      className="t-label sticky left-0 z-10 border-b border-line bg-paper py-2.5 pr-4 pl-6 group-hover:bg-[color-mix(in_oklab,var(--paper-ink)_4%,var(--paper))]"
+                      className="t-label sticky left-0 z-10 border-b border-line bg-paper py-2.5 pr-3 pl-4 @min-[560px]/sheet:pl-6 group-hover:bg-[color-mix(in_oklab,var(--paper-ink)_4%,var(--paper))]"
                     >
                       {area.name}
                     </th>
@@ -73,7 +73,7 @@ export function AccessView({ index, access }: { index: PlanIndex; access: PlanDo
           })}
         </tbody>
       </table>
-      <dl className="t-small sticky left-0 flex flex-wrap gap-x-6 gap-y-1.5 px-6 pt-4 pb-7 text-ink-soft">
+      <dl className="t-small sticky left-0 flex flex-wrap gap-x-6 gap-y-1.5 px-4 pt-4 @min-[560px]/sheet:px-6 pb-7 text-ink-soft">
         {(Object.keys(LEVEL) as Access[]).map((level) => (
           <div key={level} className="flex items-center gap-1.5">
             <dt>

@@ -13,17 +13,26 @@ const LABEL: Record<PlanView, string> = {
   files: "Files",
 };
 
-/** The views that have something to show: a plan that names no files has no list of files. */
-export function viewsOf(index: PlanIndex, doc: PlanDoc | null): { id: PlanView; label: string }[] {
+/**
+ * The views that have something to show: a plan that names no files has no list of files. On a phone the
+ * map is a list already.
+ */
+export function viewsOf(
+  index: PlanIndex,
+  doc: PlanDoc | null,
+  narrow = false,
+): { id: PlanView; label: string }[] {
   const has: Record<PlanView, boolean> = {
     map: true,
-    list: true,
+    list: !narrow,
     journeys: index.journeys.length > 0,
     data: Boolean(doc?.data.length),
     access: Boolean(doc?.access.length) && index.roles.length > 1,
     files: Boolean(doc?.files.length),
   };
-  return (Object.keys(LABEL) as PlanView[]).filter((id) => has[id]).map((id) => ({ id, label: LABEL[id] }));
+  return (Object.keys(LABEL) as PlanView[])
+    .filter((id) => has[id])
+    .map((id) => ({ id, label: narrow && id === "map" ? "Screens" : LABEL[id] }));
 }
 
 /** The head of the sheet: one fact about what is on it, and one line more. */
