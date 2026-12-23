@@ -1,91 +1,125 @@
+import { Check, ChevronUp } from "lucide-react";
+import { useRef, useState } from "react";
 import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { PhoneSlot } from "~/components/studio/phone";
-import { Button } from "~/components/ui/Button";
-import { SourceMark, Tag } from "~/components/ui/bits";
+import { Fold } from "~/components/ui/bits";
 import { Scroll } from "~/components/ui/Scroll";
+import { cn } from "~/lib/cn";
 import { useWide } from "~/lib/media";
-import { useSend, useStudio } from "~/session/session";
+import { useStudio } from "~/session/session";
+import type { BriefScreen } from "~/session/types";
 import { count } from "~/session/wording";
+import "./brief.css";
+import { checksOf } from "./brief";
+import { Checks } from "./Checks";
+import { BriefDocument } from "./Document";
+import { Draft } from "./Draft";
+import { useScreenOnPhone } from "./Screens";
+import type { Places } from "./travel";
 
 /** Step 2: the Brief is the document on the stage; what we assumed is on the left, to say yes or no to. */
-export function Side() {
-  const { readOnly } = usePage();
-  const brief = useStudio((s) => s.brief);
-  const approved = useStudio((s) => Boolean(s.approvals.brief));
-  const send = useSend();
-  if (!brief || brief.assumptions.length === 0) return null;
+export const Side = () => <Checks />;
+
+export function Dock() {
+  const { narrow } = usePage();
+  const approved = useStudio((s) => s.approvals.brief?.version);
+  const left = useStudio((s) => (s.brief ? checksOf(s.brief).left : 0));
+  // the stamp itself is on the paper
+  if (approved !== undefined)
+    return (
+      <p className="t-small flex items-start justify-center gap-2 border-t border-line px-5 py-4 text-ink-soft">
+        <Check className="h-[18px] w-[18px] shrink-0 text-ok-ink" strokeWidth={2.4} aria-hidden="true" />
+        Version {approved} is approved and saved. It does not change any more.
+      </p>
+    );
+  const next = "Next: we check on the web how apps like yours work.";
+  const unchecked = `${count(left, "thing")} not checked yet; ${left === 1 ? "it stays as it is" : "they stay as they are"}.`;
   return (
-    <section aria-labelledby="please-check">
-      <h2 id="please-check" className="t-lead">
-        Please check
-      </h2>
-      <p className="t-small text-ink-soft">We decided these for you. The most important ones come first.</p>
-      <ul className="mt-3 flex flex-col gap-2">
-        {brief.assumptions.map((a) => (
-          <li key={a.id} className="row-card px-4 py-3">
-            <p className="t-label">{a.value ?? a.text}</p>
-            <p className="t-small text-ink-soft">{a.why}</p>
-            {!readOnly && !approved && !a.decision && (
-              <Button
-                size="sm"
-                className="mt-2"
-                onClick={() => void send({ type: "decide_assumption", id: a.id, decision: "keep" })}
-              >
-                Keep
-              </Button>
-            )}
-            {a.decision === "keep" && <Tag tone="ok">Kept</Tag>}
-          </li>
-        ))}
-      </ul>
-    </section>
+    <>
+      {narrow && <ChecksInDock />}
+      <ApprovalBar gate="brief" next={left > 0 && !narrow ? `${unchecked} ${next}` : next} />
+    </>
   );
 }
 
-export const Dock = () => (
-  <ApprovalBar gate="brief" next="Next: we check on the web how apps like yours work." />
-);
+/** On a phone what there is to check opens right above the approval, over the document it is about. */
+function ChecksInDock() {
+  const { readOnly } = usePage();
+  const [open, setOpen] = useState(false);
+  const left = useStudio((s) => {
+    if (!s.brief || s.brief.assumptions.length === 0) return null;
+    const { important, done } = checksOf(s.brief);
+    return important.length - done;
+  });
+  if (left === null || readOnly) return null;
+  return (
+    <div className="flex min-h-0 flex-col">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="t-label flex min-h-12 items-center gap-2 rounded-t-[24px] px-5 text-left"
+      >
+        <span className="flex-1">
+          {left > 0 ? `Please check ${count(left, "thing")}` : "Everything important is checked"}
+        </span>
+        <ChevronUp
+          aria-hidden="true"
+          className={cn("h-5 w-5 text-ink-faint transition-transform duration-200", open && "rotate-180")}
+        />
+      </button>
+      <Fold open={open}>
+        <div className="scrollbar-soft max-h-[46dvh] overflow-y-auto overscroll-contain px-5 pb-3">
+          <Checks bare />
+        </div>
+      </Fold>
+    </div>
+  );
+}
 
 export function Main() {
   const { narrow } = usePage();
   const wide = useWide();
   const brief = useStudio((s) => s.brief);
+  const scroller = useRef<HTMLElement>(null);
+  const places = useRef<Places>(new Map());
+  const [screen, setScreen] = useState<BriefScreen | null>(null);
+  const phone = wide && !narrow;
   return (
     <div className="flex h-full justify-center gap-8 p-3 md:p-4">
-      <Scroll label="Your Brief" className="paper sheet h-full min-w-0 max-w-[780px] flex-1">
-        <article className="px-6 py-7 md:px-10 md:py-9">
-          {brief ? (
-            <>
-              <h1 className="t-page">{brief.title}</h1>
-              <p className="t-lead mt-2 text-ink-soft">{brief.oneLine}</p>
-              <p className="t-small mt-3 text-ink-faint">
-                Version {brief.version} · {count(brief.counts.screens, "screen")} ·{" "}
-                {count(brief.counts.roles, "kind of user", "kinds of users")}
-              </p>
-              {brief.sections.map((s) => (
-                <section key={s.id} className="mt-8">
-                  <h2 className="t-head">{s.title}</h2>
-                  <dl className="mt-3 divide-y divide-line">
-                    {s.rows.map((r) => (
-                      <div key={r.id} className="grid gap-x-6 gap-y-1 py-3 md:grid-cols-[180px_1fr]">
-                        <dt className="t-label">{r.label}</dt>
-                        <dd>
-                          <p className="t-body">{Array.isArray(r.value) ? r.value.join(", ") : r.value}</p>
-                          <SourceMark source={r.source} />
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-                </section>
-              ))}
-            </>
-          ) : (
-            <p className="t-lead text-ink-soft">Your Brief appears here when it is written.</p>
-          )}
-        </article>
+      <Scroll ref={scroller} label="Your Brief" className="paper sheet h-full min-w-0 max-w-[984px] flex-1">
+        {brief ? (
+          <BriefDocument
+            brief={brief}
+            scroller={scroller}
+            places={places}
+            screen={screen}
+            onScreen={setScreen}
+            onPhone={phone}
+          />
+        ) : (
+          <Draft places={places} />
+        )}
       </Scroll>
-      {wide && !narrow && <PhoneSlot className="my-auto h-[min(560px,88%)] shrink-0" />}
+      {phone && <PhoneBeside screen={screen} />}
+    </div>
+  );
+}
+
+/** The phone next to the document: the person's app, or the screen they point at. */
+function PhoneBeside({ screen }: { screen: BriefScreen | null }) {
+  const view = useScreenOnPhone(screen);
+  return (
+    <div className="flex h-full shrink-0 flex-col items-center justify-center">
+      <PhoneSlot className="h-[min(560px,86%)] shrink-0" {...view} />
+      <div className="mt-4 h-10 w-[250px] text-center">
+        {screen && (
+          <p className="on-sky-small t-small line-clamp-2">
+            <span className="font-[640]">{screen.name}.</span> {screen.purpose}
+          </p>
+        )}
+      </div>
     </div>
   );
 }
