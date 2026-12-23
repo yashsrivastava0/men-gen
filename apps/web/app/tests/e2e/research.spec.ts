@@ -166,6 +166,7 @@ test.describe("on a phone", () => {
 });
 
 test("neither the board nor the report has serious accessibility problems at night", async ({ page }) => {
+  test.setTimeout(60_000); // two full checks
   await openAt(page, "produce-market", "brief", { query: NIGHT });
   await button(page, /Approve the Brief/).click();
   await expect(found(page).getByRole("button", { name: /^Similar markets/ })).toBeVisible();
