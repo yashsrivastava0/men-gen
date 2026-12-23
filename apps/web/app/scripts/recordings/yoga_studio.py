@@ -2,7 +2,8 @@
 
 Interview of 2026-11-10 (nine questions, seven shown), research of 2026-11-13, plan of 2026-12-23. The words
 of the plan are good here, so every screen has its parts, states and actions; we only made them plainer.
-Class names, teachers, times and prices in the drawings are invented.
+Class names, teachers, times and prices in the drawings are invented. The plan run is our real planning engine,
+but its answers were written by a coding assistant and not by the models of the product.
 """
 
 from shapes import (
@@ -1466,3 +1467,6 @@ PLAN = {
     # the check of a finished plan by a second agent does not run for an app of this size
     "check": {"state": "not_run", "items": []},
 }
+
+# The plan is small enough to show the text of every file. The people in its sample data are made up.
+TEXTS = ["*"]

@@ -6605,10 +6605,6 @@
         "size": 900
       },
       {
-        "path": "global/platform.md",
-        "size": 571
-      },
-      {
         "path": "global/roles-and-access.md",
         "size": 777
       },
@@ -6731,6 +6727,10 @@
       {
         "path": "screens/SCR-065.md",
         "size": 2430
+      },
+      {
+        "path": "screens/SCR-078.md",
+        "size": 1311
       },
       {
         "path": "screens/SCR-098.md",

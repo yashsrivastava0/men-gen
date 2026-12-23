@@ -7,6 +7,8 @@ Every example has one readable file next to this one: yoga_studio.py, produce_ma
 freight_fleet.py. It names the saved runs (interview, research, plan) and says what we left out, merged,
 reworded or drew by hand. This script reads the runs, applies that file and writes
 app/demo/recordings/<slug>/card.json and recording.json. With --show it prints what a visitor will read.
+Where the words of a plan are good enough to be read (TEXTS in the example's file), files.json holds the texts
+of the plan's files as the run wrote them. Only the id of our interview is replaced, by the name of the app.
 
 What a run measured or decided comes from the run and is never typed by hand: the kind of a question and
 its answer, where a fact was read, how well it is supported, how a topic ended, the numbers and times,
@@ -15,8 +17,8 @@ plan.
 
 It writes nothing and says why when the two do not fit: an id the run does not have, a question that is
 neither used nor explained, a quote nobody said, a text that is too long for the page, a code or an agent's
-name where a visitor would read it. Running it twice writes the same files. It needs Python 3.12 and no
-packages.
+name where a visitor would read it, a plan file that changed since the run or holds something private.
+Running it twice writes the same files. It needs Python 3.12 and no packages.
 
 --sources is the repository that holds the runs; without it, the main working copy (this branch may not
 have the newest runs yet).
@@ -26,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import importlib
 import itertools
 import json
@@ -74,6 +77,19 @@ FORBIDDEN = [
     ),
     (re.compile("\ufffd|\u00e2\u20ac|\u00c3."), "broken characters"),
 ]
+# What the texts of the plan files must not hold.
+SESSION = re.compile(r"\bses_[0-9A-HJKMNP-TV-Z]{26}\b")
+PRIVATE = [
+    (re.compile(r"\b[A-Za-z]:\\|/(?:Users|home)/|file://"), "a path on somebody's computer"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.\w+"), "an email address"),
+    (re.compile(r"(?<![\d.])(?:\+91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?![\d.])"), "a phone number"),
+    (
+        re.compile(r"\b(?:sk-|ghp_|github_pat_|AKIA|xox[bp]-|eyJ)[\w-]{8,}|BEGIN [A-Z ]*KEY"),
+        "a key",
+    ),
+    (re.compile(r"\b(?:ses|run|usr|evt|call)_[0-9A-HJKMNP-TV-Z]{26}\b"), "one of our internal ids"),
+]
+MOST_TEXT = 350 * 1024  # bytes in one files.json, because a visitor loads it whole
 NOT_READ = frozenset(
     [
         "id",
@@ -147,7 +163,8 @@ class Run:
         self.research = load(research / "research.json")
         self.summary = load(research / "summary.json")
         self.graph = load(spec / "graph.json")
-        self.files: dict[str, Data] = load(spec / "pack" / "MANIFEST.json")["files"]
+        self.pack = spec / "pack"
+        self.files: dict[str, Data] = load(self.pack / "MANIFEST.json")["files"]
         self.asked: dict[str, Data] = {q["card_id"]: q for q in self.interview["interview"]["qa"]}
         self.items: dict[str, Data] = {i["id"]: i for i in self.research["items"]}
         self.screens: dict[str, Data] = self.graph["screens"]
@@ -750,6 +767,31 @@ def files(run: Run, choice: list[tuple[str, int]] | None, check: Check) -> list[
     return [{"path": path, "size": sizes[path]} for path in sizes if path in chosen]
 
 
+def texts(c: ModuleType, run: Run, listed: list[Data], check: Check) -> dict[str, str]:
+    """The texts of the listed files that TEXTS names, word for word except for the interview's id."""
+    chosen: dict[str, str] = {}
+    paths = [entry["path"] for entry in listed]
+    for pattern in c.TEXTS:
+        if not any(fnmatch.fnmatchcase(path, pattern) for path in paths):
+            check.fail("texts", f"no listed file matches {pattern}")
+    for path in paths:
+        if not any(fnmatch.fnmatchcase(path, pattern) for pattern in c.TEXTS):
+            continue
+        saved = (run.pack / path).read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(saved).hexdigest() != run.files[path]["sha256"]:
+            check.fail(path, "it is not the file the run wrote")
+        text = SESSION.sub(c.CARD["title"], saved.decode("utf-8"))
+        for pattern, what in PRIVATE:
+            if found := pattern.search(text):
+                check.fail(path, f"{what}: {found.group()!r}")
+        if text.strip():  # an empty file would open as a blank page
+            chosen[path] = text
+    size = sum(len(text.encode()) for text in chosen.values())
+    if size > MOST_TEXT:
+        check.fail("texts", f"{size // 1024} KB, at most {MOST_TEXT // 1024}")
+    return chosen
+
+
 # ---- the two files --------------------------------------------------------------------------------
 
 
@@ -962,7 +1004,11 @@ def main() -> int:
     for name in given.slugs or EXAMPLES:
         curation = importlib.import_module(EXAMPLES[name])
         check = Check()
-        card, recording = build(curation, Run(given.sources, curation.SOURCES), check)
+        run = Run(given.sources, curation.SOURCES)
+        card, recording = build(curation, run, check)
+        made = [("card.json", card), ("recording.json", recording)]
+        if hasattr(curation, "TEXTS"):
+            made.append(("files.json", texts(curation, run, recording["plan"]["files"], check)))
         if given.show:
             say(show(card, recording) + "\n")
         if check.problems:
@@ -972,7 +1018,7 @@ def main() -> int:
             continue
         folder = OUT / name
         folder.mkdir(parents=True, exist_ok=True)
-        for file, value in (("card.json", card), ("recording.json", recording)):
+        for file, value in made:
             text = as_json(value) + "\n"
             (folder / file).write_text(text, encoding="utf-8", newline="\n")
             say(f"{name}/{file}: {len(text.encode()) // 1024} KB\n")

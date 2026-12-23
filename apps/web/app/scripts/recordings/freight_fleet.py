@@ -3115,6 +3115,7 @@ PLAN = {
         ],
     },
     # 60 of the 420 files, every folder kept: what a person would open, and the screens that are drawn here
+    # (not the branch figures: the run left them for later, so they have no file)
     "files": [
         ("AGENTS.md", 1),
         ("INDEX.md", 1),
@@ -3133,12 +3134,28 @@ PLAN = {
         ("global/integrations.md", 1),
         ("global/personas.md", 1),
         ("global/behaviors.md", 1),
-        ("global/platform.md", 1),
         ("global/tokens.dtcg.json", 1),
         ("contract/auth-matrix.json", 1),
         ("contract/openapi.yaml", 1),
         ("contract/resources/ent-004-1.yaml", 1),
         ("contract/schemas/ENT-004.json", 1),
-        *[(f"screens/SCR-{n:03}.md", 1) for n in (6, 15, 19, 21, 26, 27, 28, 31, 46, 65, 98, 102)],
+        *[
+            (f"screens/SCR-{n:03}.md", 1)
+            for n in (6, 15, 19, 21, 26, 27, 28, 31, 46, 65, 78, 98, 102)
+        ],
     ],
 }
+
+# The files whose text a visitor can open: the documents a person would read. Left out are the ones made for a
+# program: the bundle that repeats other files, the app's words, the colour values and the interface description.
+TEXTS = [
+    "AGENTS.md",
+    "INDEX.md",
+    "apps/*.md",
+    "modules/*.md",
+    "journeys/*.md",
+    "data-model/*.md",
+    "global/*.md",
+    "contract/auth-matrix.json",
+    "screens/*.md",
+]
