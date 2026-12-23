@@ -5,7 +5,10 @@ import { cn } from "~/lib/cn";
 import { AccountMenu } from "./AccountMenu";
 import { SceneControls } from "./SceneControls";
 
-/** The top bar of the projects list and the settings; a project's page has its own (StudioBar). */
+/**
+ * The top bar of the projects list and the settings: the same paper bar as on a project's page (StudioBar), so
+ * it stays where it is when a project opens.
+ */
 export function AppTopBar({
   title,
   children,
@@ -16,18 +19,19 @@ export function AppTopBar({
   className?: string;
 }) {
   return (
-    <header className={cn("relative z-30 px-3 pt-3", className)}>
-      <div className="glass flex h-14 items-center gap-3 rounded-[20px] pr-2.5 pl-3">
-        <Link to="/" aria-label="Mobigen home" className="rounded-xl">
-          <LogoMark className="h-8 w-8" />
-        </Link>
-        <div className="flex min-w-0 flex-1 items-center gap-3">
-          <span className="truncate text-[15px] font-[650] tracking-[-0.01em]">{title}</span>
-          {children}
-        </div>
-        <SceneControls />
-        <AccountMenu />
-      </div>
+    <header
+      className={cn(
+        "paper relative z-30 flex h-[52px] shrink-0 items-center gap-2.5 border-b border-line px-3 md:h-14 md:px-4",
+        className,
+      )}
+    >
+      <Link to="/" aria-label="Mobigen home" className="shrink-0 rounded-xl">
+        <LogoMark tile className="h-8 w-8" />
+      </Link>
+      <span className="t-label min-w-0 flex-1 truncate">{title}</span>
+      {children}
+      <SceneControls lightOnly />
+      <AccountMenu className="ring-line-strong hover:ring-ink-faint data-[popup-open]:ring-ink-faint" />
     </header>
   );
 }

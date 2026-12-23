@@ -1,20 +1,23 @@
-import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Plus } from "lucide-react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { AppTopBar } from "~/components/nav/AppTopBar";
-import { sortByUpdated } from "~/components/projects/format";
-import { EmptyProjects, NewAppCard } from "~/components/projects/NewAppCard";
-import { NewAppDialog } from "~/components/projects/NewAppDialog";
-import { ProjectCard } from "~/components/projects/ProjectCard";
-import { useProjects } from "~/session/projects";
-import { addExamples } from "~/session/seeds";
+import { ExampleShelf } from "~/components/projects/ExampleShelf";
+import { Gone } from "~/components/projects/Gone";
+import { Groups } from "~/components/projects/Groups";
+import { listing, MANY, waitingText } from "~/components/projects/list";
+import { NextUp } from "~/components/projects/NextUp";
+import { StartSheet } from "~/components/projects/StartSheet";
+import { Button } from "~/components/ui/Button";
+import { type SavedProject, useProjects } from "~/session/projects";
+import { addExamples, putExamplesAway } from "~/session/seeds";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/projects";
 
 export const meta: Route.MetaFunction = () => [{ title: "Your projects · Mobigen" }];
 
-/** The clock for "2 minutes ago", refreshed every half minute. */
-function useNow(everyMs = 30_000): number {
+/** The clock for "2 minutes ago" and for what has gone on by itself. */
+function useNow(everyMs = 5_000): number {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), everyMs);
@@ -23,19 +26,20 @@ function useNow(everyMs = 30_000): number {
   return now;
 }
 
-/** /app: every project of this browser, newest first, and a way to start a new one. */
+/** /app: what does each project need from me? The next one first, then the others by whose turn it is. */
 export default function Projects() {
   const navigate = useNavigate();
   const ready = useUiReady();
   const signedIn = useUi((s) => s.signedIn);
-  const userName = useUi((s) => s.userName);
-  const projectsById = useProjects((s) => s.projects);
-  const remove = useProjects((s) => s.remove);
-  const [newOpen, setNewOpen] = useState(false);
+  const projects = useProjects((s) => s.projects);
+  const now = useNow();
+  const checked = useRef(false);
+  const find = useRef<HTMLInputElement>(null);
   // the examples of a first visit are here, or could not be loaded
   const [looked, setLooked] = useState(false);
-  const checked = useRef(false);
-  const now = useNow();
+  const [starting, setStarting] = useState(false);
+  const [gone, setGone] = useState<SavedProject[]>([]);
+  const [away, setAway] = useState<SavedProject[]>([]);
 
   // Signed out: to the sign-in page, then back here. Checked once, when the saved state is in
   // (signing out from the account menu navigates on its own).
@@ -45,67 +49,106 @@ export default function Projects() {
     if (!useUi.getState().signedIn) navigate("/sign-in?next=/app", { replace: true });
   }, [ready, navigate]);
 
-  // the examples of a new list, and where projects that went on by themselves stand now
   useEffect(() => {
-    if (!ready || !signedIn) return;
-    const stops: (() => void)[] = [];
-    void addExamples().then(async () => {
-      setLooked(true);
-      const { projects, update } = useProjects.getState();
-      const working = Object.values(projects).filter((p) => p.summary.turn === "mobigen");
-      if (working.length === 0) return;
-      const { follow } = await import("~/session/examples");
-      stops.push(...working.map((p) => follow(p, (summary) => update(p.id, { summary }))));
-    });
-    return () => {
-      for (const stop of stops) stop();
-    };
+    if (ready && signedIn) void addExamples().then(() => setLooked(true));
   }, [ready, signedIn]);
+  useFollowWork(looked);
 
-  const projects = useMemo(() => sortByUpdated(Object.values(projectsById)), [projectsById]);
-  const firstName = userName && userName !== "You" ? userName.split(/\s+/)[0] : "";
+  const { next, groups, examples, count } = useMemo(
+    () => listing(projects, gone, now),
+    [projects, gone, now],
+  );
+  const waiting = groups.you.filter((e) => !e.gone).length + (next?.summary.turn === "you" ? 1 : 0);
 
+  const remove = useCallback((id: string) => {
+    const { projects, remove } = useProjects.getState();
+    const project = projects[id];
+    if (!project) return;
+    setGone((list) => [...list.filter((p) => p.id !== id), project]);
+    remove(id);
+  }, []);
+  const undo = useCallback((project: SavedProject) => {
+    useProjects.getState().add(project);
+    setGone((list) => list.filter((p) => p.id !== project.id));
+  }, []);
+  const undoAway = () => {
+    for (const p of away) useProjects.getState().add(p);
+    setAway([]);
+  };
+
+  const empty = looked && count === 0;
   return (
     <>
-      <AppTopBar title="Projects" />
-      {ready && signedIn && (
-        <main className="mx-auto w-full max-w-[1280px] px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
-          <header>
-            <h1 className="on-sky text-[28px] sm:text-[40px] leading-[1.08] font-[700] tracking-[-0.038em] text-balance">
-              {firstName ? `Good to see you, ${firstName}` : "Good to see you"}
-            </h1>
-            <p className="on-sky mt-2 text-[17px] font-[520] text-pretty">
-              Pick up where you left off, or describe a new app.
-            </p>
-          </header>
-
-          {projects.length === 0 && looked ? (
-            <EmptyProjects onNew={() => setNewOpen(true)} />
-          ) : (
-            <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
-              <li className="flex">
-                <NewAppCard onOpen={() => setNewOpen(true)} />
-              </li>
-              <AnimatePresence initial={false}>
-                {projects.map((p) => (
-                  <motion.li
-                    key={p.id}
-                    layout
-                    className="flex"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.25 } }}
-                    transition={{ type: "spring", stiffness: 260, damping: 30 }}
-                  >
-                    <ProjectCard project={p} now={now} onDelete={remove} />
-                  </motion.li>
-                ))}
-              </AnimatePresence>
-            </ul>
+      {looked && waiting > 0 && <title>{`● ${waitingText(waiting)} · Mobigen`}</title>}
+      <AppTopBar title="Projects">
+        {!empty && looked && (
+          <Button size="sm" onClick={() => setStarting(true)} aria-expanded={starting}>
+            <Plus className="h-4 w-4" aria-hidden="true" /> New app
+          </Button>
+        )}
+      </AppTopBar>
+      {looked && signedIn && (
+        <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-3 pt-4 pb-14 sm:px-6 md:pt-6">
+          {(empty || starting) && <StartSheet onClose={empty ? undefined : () => setStarting(false)} />}
+          {next && <NextUp entry={next} now={now} onDelete={remove} key={next.project.id} />}
+          {!next && !empty && <h1 className="sr-only">{waitingText(0)}</h1>}
+          <Groups
+            groups={groups}
+            after={next?.summary.turn === "you"}
+            many={count >= MANY}
+            now={now}
+            find={find}
+            onDelete={remove}
+            onUndo={undo}
+          />
+          {examples.length > 0 && (
+            <ExampleShelf
+              key={count > 0 ? "folded" : "open"}
+              entries={examples}
+              folded={count > 0}
+              onPutAway={() => setAway(putExamplesAway())}
+            />
+          )}
+          {away.length > 0 && (
+            <div className="paper sheet p-3">
+              <Gone text="The examples are put away." undo="Bring them back" onUndo={undoAway} />
+            </div>
           )}
         </main>
       )}
-      <NewAppDialog open={newOpen} onOpenChange={setNewOpen} />
     </>
   );
+}
+
+/**
+ * A recording that is being worked on goes on while its page is closed; the list shows it live. Only then the
+ * director and that recording are fetched.
+ */
+function useFollowWork(ready: boolean) {
+  const working = useProjects((s) =>
+    Object.values(s.projects)
+      .filter((p) => p.source === "example" && p.summary.turn === "mobigen")
+      .map((p) => p.id)
+      .sort()
+      .join(" "),
+  );
+  useEffect(() => {
+    if (!ready || !working) return;
+    const stops: (() => void)[] = [];
+    let over = false;
+    void import("~/session/examples")
+      .then(({ follow }) => {
+        if (over) return;
+        const { projects, update } = useProjects.getState();
+        for (const id of working.split(" ")) {
+          const project = projects[id];
+          if (project) stops.push(follow(project, (summary) => update(id, { summary })));
+        }
+      })
+      .catch(() => {});
+    return () => {
+      over = true;
+      for (const stop of stops) stop();
+    };
+  }, [ready, working]);
 }

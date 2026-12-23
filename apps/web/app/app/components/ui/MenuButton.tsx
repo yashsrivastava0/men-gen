@@ -4,6 +4,8 @@ import { type ComponentProps, type KeyboardEvent, type ReactNode, useId, useRef,
 export interface MenuEntry {
   label: string;
   icon: LucideIcon;
+  /** The key that does the same without the menu. */
+  keys?: string;
   onPick: () => void;
   /** A line above it: it is of another kind than the ones before. */
   apart?: boolean;

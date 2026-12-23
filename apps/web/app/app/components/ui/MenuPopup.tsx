@@ -2,7 +2,7 @@ import { Menu } from "@base-ui/react/menu";
 import { Fragment, type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { cn } from "~/lib/cn";
 import type { MenuEntry } from "./MenuButton";
-import { MENU_ITEM, POPUP } from "./Tip";
+import { Kbd, MENU_ITEM, POPUP } from "./Tip";
 
 /** The menu of a MenuButton, hung on that button. Only MenuButton uses it, and fetches it when needed. */
 export function MenuPopup({
@@ -47,7 +47,7 @@ export function MenuPopup({
         <Menu.Positioner anchor={button} sideOffset={10} align="end" className="z-[70]">
           <Menu.Popup id={id} finalFocus={button} className={cn(POPUP, "min-w-52 p-1.5")}>
             {head}
-            {entries.map(({ label, icon: Icon, onPick, apart }, i) => (
+            {entries.map(({ label, icon: Icon, keys, onPick, apart }, i) => (
               <Fragment key={label}>
                 {apart && <Menu.Separator className="mx-3 my-1 h-px bg-line" />}
                 <Menu.Item
@@ -57,6 +57,7 @@ export function MenuPopup({
                   className={MENU_ITEM}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" /> {label}
+                  {keys && <Kbd className="ml-auto">{keys}</Kbd>}
                 </Menu.Item>
               </Fragment>
             ))}
