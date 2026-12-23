@@ -163,6 +163,8 @@ test.describe("finding something in a large plan", () => {
     await page.keyboard.press("Enter");
     await expect(finder).toBeHidden();
     await expect(opened(page, "Accept a trip")).toBeVisible();
+    await page.waitForTimeout(400); // the finder is gone, and has not taken the focus with it
+    await expect(opened(page, "Accept a trip").getByRole("heading", { level: 2 })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(tile(page, "Accept a trip")).toBeFocused();
   });
@@ -247,6 +249,7 @@ test("the other views: a list, the data, who can do what, and the files", async 
   await expect(rows).toHaveCount(141);
   // a row opens its screen; ten screens on, the list has kept up and the focus is in that row
   await rows.first().click();
+  await expect(page.getByText("1 of 141", { exact: true })).toBeVisible();
   for (let at = 2; at <= 11; at++) {
     await page.keyboard.press("ArrowRight");
     await expect(page.getByText(`${at} of 141`, { exact: true })).toBeVisible();
@@ -392,6 +395,7 @@ test.describe("on a phone", () => {
     await page.keyboard.type("accept a tr");
     await page.getByRole("option").first().tap();
     await expect(page.getByRole("dialog", { name: "Accept a trip" })).toBeVisible();
+    await page.waitForTimeout(400); // the finder is gone
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Accept a trip" })).toBeFocused();

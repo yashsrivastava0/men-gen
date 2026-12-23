@@ -82,6 +82,8 @@ export function Finder({
   const was = useRef(false);
   if (was.current !== open) {
     was.current = open;
+    // not when it has closed: the dialog asks where to go only after that
+    if (open) went.current = false;
     if (open) from.current = document.activeElement;
   }
   const go = (place: Place) => {
@@ -94,14 +96,17 @@ export function Finder({
       open={open}
       onOpenChange={onOpenChange}
       onOpenChangeComplete={(now) => {
-        went.current = false;
         if (!now) setQuestion("");
       }}
     >
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-[var(--dialog-scrim)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup
-          finalFocus={() => (went.current || !(from.current instanceof HTMLElement) ? false : from.current)}
+          finalFocus={() =>
+            went.current || !(from.current instanceof HTMLElement) || from.current === document.body
+              ? false
+              : from.current
+          }
           className="paper sheet fixed top-[min(14dvh,120px)] left-1/2 z-50 flex max-h-[min(72dvh,600px)] w-[min(620px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden outline-none transition-[transform,opacity] duration-200 ease-glide data-[ending-style]:-translate-y-1.5 data-[ending-style]:opacity-0 data-[starting-style]:-translate-y-1.5 data-[starting-style]:opacity-0"
         >
           <Dialog.Title className="sr-only">Find something in the plan</Dialog.Title>
