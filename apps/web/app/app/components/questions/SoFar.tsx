@@ -45,19 +45,15 @@ export function SoFar({ className }: { className?: string }) {
   }, [now, still]);
 
   if (asked.soFar.length === 0) return null;
-  const open = lines.filter((l) => l.state === "open").length;
   const inBatch = (id: string) => asked.batch?.groups.some((g) => g.cards.some((c) => c.id === id)) ?? false;
   return (
     <section
       aria-labelledby="so-far"
       className={cn("paper sheet flex max-h-full min-h-0 flex-col pt-4 pb-2", className)}
     >
-      <div className="flex items-baseline gap-3 px-5 pb-2">
-        <h2 id="so-far" className="t-lead flex-1">
-          Your app so far
-        </h2>
-        {open > 0 && <p className="t-small tabular text-ink-faint">{open} to decide</p>}
-      </div>
+      <h2 id="so-far" className="t-lead px-5 pb-2">
+        Your app so far
+      </h2>
       <ul ref={list} className="scrollbar-soft min-h-0 overflow-y-auto px-2.5 pb-2">
         {lines.map((l, i) => {
           const id = l.cardId;
