@@ -23,7 +23,10 @@ const WORK: Record<WorkKind, { title: string; safe: string }> = {
   planning_questions: { title: "The next questions did not come", safe: "Your answers are saved." },
   writing_brief: { title: "Your Brief is not finished", safe: "Your answers are saved." },
   updating_brief: { title: "Your Brief did not change", safe: "It is as it was before." },
-  researching: { title: "The research stopped", safe: "Your Brief is saved, and so is anything found so far." },
+  researching: {
+    title: "The research stopped",
+    safe: "Your Brief is saved, and so is anything found so far.",
+  },
   planning: { title: "Your plan is not finished", safe: "Your approved Brief is saved." },
   updating_plan: { title: "Your plan did not change", safe: "It is as it was before." },
   building: { title: "The build stopped", safe: "Your approved plan is saved." },
