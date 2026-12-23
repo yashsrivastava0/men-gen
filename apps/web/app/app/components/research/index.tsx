@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { NarrowDock } from "~/components/brief/NarrowDock";
 import { goTo } from "~/components/brief/Sections";
 import type { Places } from "~/components/brief/travel";
@@ -7,9 +7,8 @@ import { Button } from "~/components/ui/Button";
 import { Scroll } from "~/components/ui/Scroll";
 import { useStill } from "~/lib/media";
 import { useSend, useStudio } from "~/session/session";
-import type { ResearchState } from "~/session/types";
 import { count } from "~/session/wording";
-import { reportOf } from "./board";
+import { leadOf } from "./board";
 import { Cells } from "./Cells";
 import { Changes } from "./Changes";
 import { useEvidence } from "./evidence";
@@ -74,21 +73,24 @@ function ChangesAbove({ children }: { children: ReactNode }) {
 }
 
 export function Main() {
-  const research = useStudio((s) => s.research);
-  const working = useStudio((s) => s.work?.kind === "researching" && !s.work.stopped);
+  const planned = useStudio((s) => s.research !== null);
+  // empty until it is finished: while it runs each part listens for itself, not the whole page
+  const report = useStudio((s) => (s.research?.result ? s.research : null));
   const scroller = useRef<HTMLElement>(null);
   const places = useRef<Places>(new Map());
   const still = useStill();
   // someone reading a topic when the research ends keeps it until they close it
   const [reading, setReading] = useState<string | null>(null);
-  useEvidenceInView(scroller, research?.result?.changes);
-  if (!research) return <div className="paper sheet absolute inset-3 md:inset-4" />;
-  const { result, topics } = research;
-  const go = (topicId: string) => {
-    // a topic without findings has no part of its own: what we did not find is told at the end
-    const own = `topic-${topicId}`;
-    goTo(scroller.current, document.getElementById(own) ? own : "research-gaps", { still, gap: 104 });
-  };
+  useEvidenceInView(scroller, report?.result?.changes);
+  const go = useCallback(
+    (topicId: string) => {
+      // a topic without findings has no part of its own: what we did not find is told at the end
+      const own = `topic-${topicId}`;
+      goTo(scroller.current, document.getElementById(own) ? own : "research-gaps", { still, gap: 104 });
+    },
+    [still],
+  );
+  if (!planned) return <div className="paper sheet absolute inset-3 md:inset-4" />;
   return (
     <div className="flex h-full justify-center p-3 md:p-4">
       <Scroll
@@ -98,14 +100,18 @@ export function Main() {
       >
         <div className="research-doc">
           <div className="research-page">
-            <Head research={research} />
-            <Strip topics={topics} onGo={go} />
-            {result && reading === null ? (
-              <ReportPage research={research} result={result} places={places} scroller={scroller} />
+            <header>
+              <h1 className="t-page">Research</h1>
+              <Lead />
+              <Counts />
+            </header>
+            <Strip onGo={go} />
+            {report?.result && reading === null ? (
+              <ReportPage research={report} result={report.result} places={places} scroller={scroller} />
             ) : (
               <>
-                <Now now={research.now} topics={topics} working={working} />
-                <Cells research={research} places={places} open={reading} onOpen={setReading} />
+                <Now />
+                <Cells places={places} open={reading} onOpen={setReading} />
               </>
             )}
           </div>
@@ -115,40 +121,29 @@ export function Main() {
   );
 }
 
-function Head({ research }: { research: ResearchState }) {
-  const { counts, topics, status } = research;
-  const { shown } = reportOf(research);
+function Lead() {
+  const text = useStudio((s) => s.research && leadOf(s.research));
+  return <p className="t-lead mt-2 max-w-[780px] font-[500] text-pretty text-ink-soft">{text}</p>;
+}
+
+function Counts() {
+  const counts = useStudio((s) => s.research?.counts);
+  if (!counts) return null;
   const numbers = [
     count(counts.searches, "search", "searches"),
     `${count(counts.pages, "page")} read`,
     `${count(counts.facts, "fact")} found`,
   ];
   return (
-    <header>
-      <h1 className="t-page">Research</h1>
-      <p className="t-lead mt-2 max-w-[780px] font-[500] text-pretty text-ink-soft">{leadOf()}</p>
-      <ul className="t-small mt-3 flex flex-wrap gap-x-4 gap-y-0.5 text-ink-soft">
-        {numbers.map((text) => {
-          const [n, ...words] = text.split(" ");
-          return (
-            <li key={words.join(" ")}>
-              <span className="tabular font-[640] text-ink">{n}</span> {words.join(" ")}
-            </li>
-          );
-        })}
-      </ul>
-    </header>
+    <ul className="t-small mt-3 flex flex-wrap gap-x-4 gap-y-0.5 text-ink-soft">
+      {numbers.map((text) => {
+        const [n, ...words] = text.split(" ");
+        return (
+          <li key={words.join(" ")}>
+            <span className="tabular font-[640] text-ink">{n}</span> {words.join(" ")}
+          </li>
+        );
+      })}
+    </ul>
   );
-
-  function leadOf(): string {
-    if (status === "running")
-      return `We are checking ${count(topics.length, "topic")} on the web, so your plan rests on what really works.`;
-    const start =
-      status === "partial"
-        ? "You stopped early. What we had found by then is kept."
-        : "What the web says about apps like yours.";
-    if (shown === 0) return start;
-    if (shown >= counts.facts) return `${start} Everything we found is below.`;
-    return `${start} The ${shown === 1 ? "one that matters" : `${shown} that matter`} most for your app ${shown === 1 ? "is" : "are"} below.`;
-  }
 }

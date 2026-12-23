@@ -26,6 +26,16 @@ export const briefNumbers = ({ counts }: BriefDoc): string[] => [
 export const linesOf = (value: string | readonly string[]): string[] =>
   (typeof value === "string" ? value.split("\n") : value).map((v) => v.trim()).filter(Boolean);
 
+/** Whether a line of the Brief says the sentence about the app already, so the head does not repeat it. */
+export function saysOneLine({ oneLine, sections }: BriefDoc): boolean {
+  const same = (text: string) =>
+    text
+      .trim()
+      .replace(/[.!]+$/, "")
+      .toLowerCase();
+  return sections.some((s) => s.rows.some((r) => same(linesOf(r.value).join(" ")) === same(oneLine)));
+}
+
 /** The questions left to us come back as assumptions ("answer-pay"), next to the line they fill in. */
 const answerId = (cardId: string) => `answer-${cardId}`;
 
@@ -120,17 +130,11 @@ export const lineKey = (row: BriefRow): string =>
 export function draftLines(
   s: Pick<ProjectState, "understood" | "answers" | "batches" | "soFar">,
 ): DraftLine[] {
-  const said: DraftLine[] = s.soFar
-    .filter((r) => !r.cardId)
-    .map((r) => ({ key: `idea:${r.id}`, label: r.label, lines: linesOf(r.value), source: r.source }));
-  const idea = said.length
-    ? said
-    : (s.understood?.items ?? []).map((i) => ({
-        key: `idea:${i.id}`,
-        label: i.label,
-        lines: linesOf(i.value),
-        source: i.source,
-      }));
+  const understood = s.understood?.items ?? [];
+  const more = s.soFar.filter((r) => !r.cardId && !understood.some((i) => i.id === r.id));
+  const idea = [...understood, ...more].map(
+    (i): DraftLine => ({ key: `idea:${i.id}`, label: i.label, lines: linesOf(i.value), source: i.source }),
+  );
   const answers = s.batches.flatMap((batch) =>
     batch.groups.flatMap((group) =>
       cardsOf({ ...batch, groups: [group] }).flatMap((card): DraftLine[] => {

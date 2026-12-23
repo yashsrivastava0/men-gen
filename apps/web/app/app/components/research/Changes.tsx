@@ -151,9 +151,9 @@ function Change({
           onClick={() => showFacts(c.id)}
           className="t-small -ml-1.5 mt-2 flex min-h-8 items-center gap-2 rounded-full px-1.5 pr-3 font-[600] text-tone-ink hover:bg-tone-tint max-md:min-h-11"
         >
-          <span className="flex -space-x-1.5">
+          <span className="flex gap-1">
             {sitesOf(facts).map((site) => (
-              <SiteMark key={site} site={site} className="ring-2 ring-row" />
+              <SiteMark key={site} site={site} />
             ))}
           </span>
           {count(facts.length, "finding")} behind this

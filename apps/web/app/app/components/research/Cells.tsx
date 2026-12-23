@@ -1,11 +1,12 @@
-import { type ReactNode, type RefObject, useLayoutEffect, useMemo, useRef } from "react";
+import { memo, type ReactNode, type RefObject, useLayoutEffect, useMemo, useRef } from "react";
 import { type Places, rememberPlaces, travel } from "~/components/brief/travel";
 import { Pop } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
 import { useStill } from "~/lib/media";
-import type { ResearchState } from "~/session/types";
+import { useStudio } from "~/session/session";
+import type { Fact } from "~/session/types";
 import { count, TOPIC_LABEL } from "~/session/wording";
-import { byTopic, type TopicFindings } from "./board";
+import { byTopic, sameFindings, type TopicFindings } from "./board";
 import { Finding } from "./Finding";
 import { TopicMark } from "./TopicMark";
 
@@ -17,18 +18,20 @@ const MANY = 24;
  * nothing moves under the reader's eyes. A finding drops from the page being read into its topic.
  */
 export function Cells({
-  research,
   places,
   open,
   onOpen,
 }: {
-  research: ResearchState;
   /** Where the findings lay when the research ended; they travel into the report from there. */
   places: RefObject<Places>;
   open: string | null;
   onOpen: (topicId: string | null) => void;
 }) {
-  const cells = useMemo(() => byTopic(research), [research]);
+  const topics = useStudio((s) => s.research?.topics ?? []);
+  const facts = useStudio((s) => s.research?.facts ?? []);
+  const readAt = useStudio((s) => s.research?.startedAt ?? 0);
+  const now = useStudio((s) => s.research?.now?.topicId);
+  const cells = useMemo(() => byTopic({ topics, facts }), [topics, facts]);
   const board = useRef<HTMLUListElement>(null);
   useLayoutEffect(() => {
     const root = board.current;
@@ -40,29 +43,31 @@ export function Cells({
         <Cell
           key={c.topic.id}
           cell={c}
-          readAt={research.startedAt}
-          now={research.now?.topicId === c.topic.id}
+          readAt={readAt}
+          now={now === c.topic.id}
           open={open === c.topic.id}
-          onOpen={(on) => onOpen(on ? c.topic.id : null)}
+          onOpen={onOpen}
         />
       ))}
     </ul>
   );
 }
 
-function Cell({
-  cell: { topic, facts },
-  readAt,
-  now,
-  open,
-  onOpen,
-}: {
+interface CellProps {
   cell: TopicFindings;
   readAt: number;
   now: boolean;
   open: boolean;
-  onOpen: (open: boolean) => void;
-}) {
+  onOpen: (topicId: string | null) => void;
+}
+
+/** One topic. Only the cells something happened in are drawn again. */
+const Cell = memo(PlainCell, ({ cell, ...rest }, next) => {
+  const same = rest.now === next.now && rest.open === next.open && rest.readAt === next.readAt;
+  return same && rest.onOpen === next.onOpen && sameFindings(cell, next.cell);
+});
+
+function PlainCell({ cell: { topic, facts }, readAt, now, open, onOpen }: CellProps) {
   const last = facts.at(-1);
   // what was here already when the page opened does not drop in again
   const atFirst = useRef(last?.id);
@@ -97,16 +102,12 @@ function Cell({
       {facts.length > 0 ? (
         <Pop
           open={open}
-          onOpenChange={onOpen}
+          onOpenChange={(on) => onOpen(on ? topic.id : null)}
           title={topic.label}
           className="scrollbar-soft max-h-[min(420px,56dvh)] w-[min(400px,calc(100vw-24px))] overflow-y-auto"
           trigger={<button type="button">{inside}</button>}
         >
-          <ul className="-my-1">
-            {facts.map((f) => (
-              <Finding key={f.id} fact={f} readAt={readAt} />
-            ))}
-          </ul>
+          <Findings facts={facts} readAt={readAt} />
         </Pop>
       ) : (
         <div>{inside}</div>
@@ -114,6 +115,14 @@ function Cell({
     </li>
   );
 }
+
+const Findings = ({ facts, readAt }: { facts: readonly Fact[]; readAt: number }) => (
+  <ul className="-my-1">
+    {facts.map((f) => (
+      <Finding key={f.id} fact={f} readAt={readAt} />
+    ))}
+  </ul>
+);
 
 /** A finding on its way from the page being read into its topic. */
 function Dropped({ id, drops, children }: { id: string; drops: boolean; children: ReactNode }) {

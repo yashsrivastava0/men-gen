@@ -9,6 +9,7 @@ import {
   lineKey,
   linesOf,
   onlyFrom,
+  saysOneLine,
   screensByArea,
   shownBrief,
   wasUndone,
@@ -105,6 +106,23 @@ describe("the document", () => {
     expect(linesOf("One line")).toEqual(["One line"]);
   });
 
+  it("knows when a line repeats the sentence about the app", () => {
+    const row = (value: string | string[]): BriefDoc => ({
+      ...briefOf(atBrief()),
+      oneLine: "Members book classes.",
+      sections: [
+        {
+          id: "idea",
+          title: "The idea",
+          rows: [{ id: "1", label: "What", value, source: "you", editable: true }],
+        },
+      ],
+    });
+    expect(saysOneLine(row("members book classes"))).toBe(true);
+    expect(saysOneLine(row("Members book classes and pay"))).toBe(false);
+    expect(saysOneLine(row(["Members", "book"]))).toBe(false);
+  });
+
   it("says who, in the person's own words", () => {
     const s = atBrief();
     const originOf = originsOf(s);
@@ -146,6 +164,8 @@ describe("while the Brief is written", () => {
     const writing = { ...atBrief(), brief: null };
     const lines = draftLines(writing);
     expect(lines.length).toBeGreaterThan(5);
+    // it begins with their idea, as we understood it
+    expect(lines.map((l) => l.key).indexOf("idea:what")).toBe(0);
     expect(new Set(lines.map((l) => l.key)).size).toBe(lines.length);
     expect(lines.every((l) => l.lines.length > 0 && l.label !== "")).toBe(true);
     const keys = new Set(briefOf(atBrief()).sections.flatMap((s) => s.rows.map(lineKey)));

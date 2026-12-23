@@ -1,4 +1,11 @@
-import { briefNumbers, linesOf, screensByArea, shownBrief, sourceOf } from "~/components/brief/brief";
+import {
+  briefNumbers,
+  linesOf,
+  saysOneLine,
+  screensByArea,
+  shownBrief,
+  sourceOf,
+} from "~/components/brief/brief";
 import type { Approval, Assumption, BriefDoc, BriefRow, PlanArea } from "./types";
 import { SOURCE_LABEL } from "./wording";
 
@@ -13,7 +20,7 @@ export function briefText(
   const { sections, assumed } = shownBrief(brief);
   const parts = [
     `# ${plain(brief.title)}`,
-    plain(brief.oneLine),
+    saysOneLine(brief) ? "" : plain(brief.oneLine),
     approval
       ? `Version ${brief.version}, approved by ${plain(approval.by)} on ${dateText(approval.at)}.`
       : `Version ${brief.version}, not approved yet.`,

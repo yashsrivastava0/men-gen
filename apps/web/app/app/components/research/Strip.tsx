@@ -1,7 +1,8 @@
 import { ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { memo, useState } from "react";
 import { Pop, Tip } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
+import { useStudio } from "~/session/session";
 import type { Topic, TopicState } from "~/session/types";
 import { count, TOPIC_LABEL } from "~/session/wording";
 import { answered, tally } from "./board";
@@ -20,36 +21,15 @@ const LEGEND: Record<TopicState, string> = {
  * The state of everything in one line: a piece for each topic, as full as the topic is answered. It stays
  * on top while the page scrolls and is the way to a topic: a piece with the mouse, the list for everyone.
  */
-export function Strip({ topics, onGo }: { topics: readonly Topic[]; onGo: (topicId: string) => void }) {
+export function Strip({ onGo }: { onGo: (topicId: string) => void }) {
+  const topics = useStudio((s) => s.research?.topics ?? []);
   const [open, setOpen] = useState(false);
   const left = topics.filter((t) => t.state === "waiting" || t.state === "checking").length;
   return (
     <div className="research-strip">
       <div aria-hidden="true" className="flex h-6 items-center gap-[3px] max-md:pointer-events-none">
         {topics.map((t) => (
-          <Tip key={t.id} text={`${t.label}: ${TOPIC_LABEL[t.state].toLowerCase()}`}>
-            <button
-              type="button"
-              tabIndex={-1}
-              className="group/bit h-full min-w-0 flex-1"
-              onClick={() => onGo(t.id)}
-            >
-              <span
-                className={cn(
-                  "relative block h-2 overflow-hidden rounded-[3px] transition-[transform,background-color] duration-200 group-hover/bit:scale-y-150",
-                  t.state === "not_found" || t.state === "dropped"
-                    ? "shadow-[inset_0_0_0_1px_var(--paper-line-strong)]"
-                    : "bg-line-strong",
-                  t.state === "checking" && "bg-tone-rim",
-                )}
-              >
-                <span
-                  className="absolute inset-0 origin-left bg-tone transition-transform duration-500 ease-glide"
-                  style={{ transform: `scaleX(${answered(t)})` }}
-                />
-              </span>
-            </button>
-          </Tip>
+          <Bit key={t.id} topic={t} onGo={onGo} />
         ))}
       </div>
       <div className="flex items-center justify-between gap-3">
@@ -90,26 +70,64 @@ export function Strip({ topics, onGo }: { topics: readonly Topic[]; onGo: (topic
             </button>
           }
         >
-          <ul>
-            {topics.map((t) => (
-              <li key={t.id}>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setOpen(false);
-                    onGo(t.id);
-                  }}
-                  className="t-small flex min-h-9 w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1 text-left hover:bg-hover max-md:min-h-11"
-                >
-                  <TopicMark state={t.state} />
-                  <span className="min-w-0 flex-1 font-[540] text-ink">{t.label}</span>
-                  <span className="shrink-0 text-ink-faint">{TOPIC_LABEL[t.state]}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
+          <TopicList
+            topics={topics}
+            onGo={(id) => {
+              setOpen(false);
+              onGo(id);
+            }}
+          />
         </Pop>
       </div>
     </div>
+  );
+}
+
+/** The piece of one topic; drawn again only when that topic changes. */
+const Bit = memo(function Bit({ topic: t, onGo }: { topic: Topic; onGo: (topicId: string) => void }) {
+  return (
+    <Tip text={`${t.label}: ${TOPIC_LABEL[t.state].toLowerCase()}`}>
+      <button
+        type="button"
+        tabIndex={-1}
+        className="group/bit h-full min-w-0 flex-1"
+        onClick={() => onGo(t.id)}
+      >
+        <span
+          className={cn(
+            "relative block h-2 overflow-hidden rounded-[3px] transition-[transform,background-color] duration-200 group-hover/bit:scale-y-150",
+            t.state === "not_found" || t.state === "dropped"
+              ? "shadow-[inset_0_0_0_1px_var(--paper-line-strong)]"
+              : "bg-line-strong",
+            t.state === "checking" && "bg-tone-rim",
+          )}
+        >
+          <span
+            className="absolute inset-0 origin-left bg-tone transition-transform duration-500 ease-glide"
+            style={{ transform: `scaleX(${answered(t)})` }}
+          />
+        </span>
+      </button>
+    </Tip>
+  );
+});
+
+function TopicList({ topics, onGo }: { topics: readonly Topic[]; onGo: (topicId: string) => void }) {
+  return (
+    <ul>
+      {topics.map((t) => (
+        <li key={t.id}>
+          <button
+            type="button"
+            onClick={() => onGo(t.id)}
+            className="t-small flex min-h-9 w-full items-center gap-2.5 rounded-[10px] px-2.5 py-1 text-left hover:bg-hover max-md:min-h-11"
+          >
+            <TopicMark state={t.state} />
+            <span className="min-w-0 flex-1 font-[540] text-ink">{t.label}</span>
+            <span className="shrink-0 text-ink-faint">{TOPIC_LABEL[t.state]}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

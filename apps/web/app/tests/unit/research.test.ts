@@ -3,10 +3,12 @@ import {
   answered,
   byTopic,
   changesBehind,
+  leadOf,
   lookOf,
   oldYear,
   outcomeOf,
   reportOf,
+  sameFindings,
   siteName,
   tally,
 } from "~/components/research/board";
@@ -68,6 +70,17 @@ describe("the board while it runs", () => {
       { state: "waiting", topics: 2 },
     ]);
   });
+
+  it("draws a topic again only when something happened in it", () => {
+    const [a, b] = [topic("a", "checking"), topic("b", "waiting")];
+    const facts = [fact("1", "a")];
+    const [oldA, oldB] = byTopic({ topics: [a, b], facts });
+    const [newA, newB] = byTopic({ topics: [a, b], facts: [...facts, fact("2", "a")] });
+    if (!oldA || !oldB || !newA || !newB) throw new Error("a topic is missing");
+    expect(sameFindings(oldA, newA)).toBe(false);
+    expect(sameFindings(oldB, newB)).toBe(true);
+    expect(sameFindings(oldB, { ...newB, topic: { ...b, state: "checking" } })).toBe(false);
+  });
 });
 
 describe("the report", () => {
@@ -100,6 +113,18 @@ describe("the report", () => {
     const result = resultOf(change("x", ["3"]));
     const [part] = reportOf({ topics: [topic("a", "covered")], facts, result, status: "finished" }).read;
     expect(part?.facts.map((f) => f.id)).toEqual(["3", "1", "2"]);
+  });
+
+  it("says how much of what we found is on the page", () => {
+    const counts = { searches: 1, pages: 2, facts: 2, topicsDone: 1, topicsTotal: 1 };
+    const all = { topics: [topic("a", "covered")], startedAt: 0, now: null, counts, result: resultOf() };
+    const of = (facts: Fact[], status: "running" | "finished" | "partial" = "finished") =>
+      leadOf({ ...all, facts, status });
+    expect(of([], "running")).toContain("We are checking 1 topic on the web");
+    expect(of([fact("1", "a"), fact("2", "a")])).toMatch(/Everything we found is below\.$/);
+    expect(of([fact("1", "a")])).toMatch(/The one that matters most for your app is below\.$/);
+    expect(of([])).toBe("What the web says about apps like yours.");
+    expect(of([], "partial")).toMatch(/^You stopped early\./);
   });
 
   it("numbers the suggestions the way the list does", () => {

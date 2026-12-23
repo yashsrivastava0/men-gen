@@ -1,4 +1,5 @@
 import type { Evidence, Fact, ResearchChange, ResearchState, Topic, TopicState } from "~/session/types";
+import { count } from "~/session/wording";
 
 /**
  * What the research page shows, worked out from the project's state. Pure, so it is easy to test
@@ -20,6 +21,10 @@ export function byTopic({ topics, facts }: Pick<ResearchState, "topics" | "facts
   }
   return topics.map((topic) => ({ topic, facts: of.get(topic.id) ?? [] }));
 }
+
+/** Nothing about this topic changed, so its cell stays as it is while the others move. */
+export const sameFindings = (a: TopicFindings, b: TopicFindings): boolean =>
+  a.topic === b.topic && a.facts.length === b.facts.length && a.facts.every((f, i) => f === b.facts[i]);
 
 export interface Report {
   /** Topics with something to read, in the order they were checked. */
@@ -57,6 +62,20 @@ export function reportOf(r: Pick<ResearchState, "topics" | "facts" | "result" | 
     setAside: r.facts.filter((f) => f.state === "set_aside").length,
     shown: read.reduce((n, t) => n + t.facts.length, 0),
   };
+}
+
+/** The sentence under the heading: what is going on, or how much of what we found is on the page. */
+export function leadOf(r: ResearchState): string {
+  if (r.status === "running")
+    return `We are checking ${count(r.topics.length, "topic")} on the web, so your plan rests on what really works.`;
+  const start =
+    r.status === "partial"
+      ? "You stopped early. What we had found by then is kept."
+      : "What the web says about apps like yours.";
+  const { shown } = reportOf(r);
+  if (shown === 0) return start;
+  if (shown >= r.counts.facts) return `${start} Everything we found is below.`;
+  return `${start} The ${shown === 1 ? "one that matters" : `${shown} that matter`} most for your app ${shown === 1 ? "is" : "are"} below.`;
 }
 
 /** A suggestion as a finding refers to it: by its number in the list. */

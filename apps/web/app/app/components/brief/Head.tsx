@@ -8,7 +8,7 @@ import { useStill } from "~/lib/media";
 import { briefText } from "~/session/briefText";
 import { useStudio } from "~/session/session";
 import type { Approval, BriefDoc, PlanArea, Source } from "~/session/types";
-import { briefNumbers } from "./brief";
+import { briefNumbers, saysOneLine } from "./brief";
 import { Sources } from "./Sources";
 import type { Changes } from "./useChanges";
 import { Versions } from "./Versions";
@@ -37,6 +37,8 @@ export function Head({
 }) {
   const approval = useStudio((s) => s.approvals.brief);
   const stamp = useStampNow(approval, scroller);
+  // a sentence that was only a repeat does not come back when its line is corrected
+  const [repeated] = useState(() => saysOneLine(brief));
   const save = () =>
     saveText(
       `${fileName(brief.title)}-brief-v${brief.version}.md`,
@@ -48,7 +50,9 @@ export function Head({
       {/* the stamp lies in the free corner of the paper, so only a long title has to make room */}
       <h1 className={cn("t-page text-pretty", approval && "@min-[560px]/doc:pr-52")}>{brief.title}</h1>
       <div data-arrive="">
-        <p className="t-lead mt-2.5 max-w-[60ch] font-[500] text-pretty text-ink-soft">{brief.oneLine}</p>
+        {!repeated && !saysOneLine(brief) && (
+          <p className="t-lead mt-2.5 max-w-[60ch] font-[500] text-pretty text-ink-soft">{brief.oneLine}</p>
+        )}
         {approval && stamp && (
           <Stamp
             approval={approval}
