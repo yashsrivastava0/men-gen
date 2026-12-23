@@ -116,6 +116,12 @@ const failed = (work: "researching" | "planning", code: string, retry: boolean):
   text: "It stopped.",
   retry,
 });
+/** How Spec's own story begins. */
+const begins: LiveEvent = {
+  at: T + 2000,
+  type: "handover",
+  handover: { to: "plan", done: "Your Brief is approved.", next: "Now I'm planning every screen." },
+};
 const notices = () => state.chat.flatMap((c) => (c.kind === "notice" ? [c.text] : []));
 const BRIEF = { session: "ses_1", version: 4, hash: "h4" };
 
@@ -211,7 +217,12 @@ describe("from the Brief to the plan", () => {
     open();
     compass.tell(approved);
     await soon();
+    // it stands beside the plan, not folded away with the Brief
+    expect(notices()).toEqual([]);
+    spec.tell(begins, { at: T + 2000, type: "work.started", work: "planning", usual: [1, 2] });
+    spec.tell({ ...begins, handover: { to: "build", done: "Approved.", next: "" } });
     expect(notices()).toEqual([expect.stringContaining("Research is not connected on this computer")]);
+    expect(state.chat.find((c) => c.kind === "notice")?.step).toBe("plan");
     expect(spec.started).toEqual([BRIEF]);
     expect(spec.following).toBe("spec-1");
     expect(saved).toMatchObject({ research: "skipped", spec: "spec-1" });
@@ -226,6 +237,7 @@ describe("from the Brief to the plan", () => {
     open();
     compass.tell(approved);
     await soon();
+    spec.tell(begins);
     expect(notices()).toHaveLength(1);
     expect(spec.following).toBe("run_7");
     expect([...spec.started, ...research.started]).toEqual([]);
@@ -260,10 +272,12 @@ describe("from the Brief to the plan", () => {
     research.tell(finished);
     await transport.send({ type: "write_plan" });
     await soon();
+    spec.tell(begins);
     expect(notices()).toEqual([expect.stringContaining("could not use what the research found")]);
     open();
     compass.tell(approved);
     research.tell(finished);
+    spec.tell(begins);
     expect(notices()).toHaveLength(1);
     expect(spec.started).toHaveLength(1);
   });
@@ -288,6 +302,7 @@ describe("from the Brief to the plan", () => {
     await soon();
     expect(spec.started).toEqual([BRIEF]);
     expect(saved.research).toBe("skipped");
+    spec.tell(begins);
     expect(notices()).toHaveLength(1);
   });
 });
@@ -315,6 +330,7 @@ describe("when something fails", () => {
     await soon();
     expect(spec.started).toEqual([BRIEF]);
     expect(saved.research).toBe("failed");
+    spec.tell(begins);
     expect(notices().at(-1)).toContain("without research");
   });
 

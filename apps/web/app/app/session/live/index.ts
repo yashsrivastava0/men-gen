@@ -127,6 +127,8 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
   /** What "Try again" does, when it is for us to do and not for an agent. */
   let again: (() => void) | null = null;
   let mayPlan = false;
+  /** Why there is no research in the plan. It is said where the plan begins, so it stands beside the plan. */
+  let note: string | null = null;
 
   let settled = () => {};
   const ready = new Promise<void>((resolve) => {
@@ -160,7 +162,7 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
     part = open({
       events: (events) => {
         if (!now()) return;
-        tell(events);
+        tell(name === "spec" ? withNote(events) : events);
         listen[name](events);
       },
       link: (link) => {
@@ -201,7 +203,7 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
     const { research: run, spec: plan } = live();
     if (run && !(run in WITHOUT)) next("research", (sink) => agents.research.follow(run, sink));
     else if (run) {
-      without(run, approval.at);
+      note = run;
       if (plan) followSpec();
       else void start("spec");
     } else {
@@ -214,8 +216,19 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
     }
   }
 
-  const without = (why: string, at: number) =>
-    say(at, { type: "notice", tone: "info", text: WITHOUT[why] ?? "" });
+  /** The page files what is said under the step it is on, so the note waits until the plan has begun. */
+  function withNote(events: readonly LiveEvent[]): readonly LiveEvent[] {
+    const at = note === null ? -1 : events.findIndex((e) => e.type === "handover");
+    const begins = events[at];
+    if (!note || !begins) return events;
+    const text = WITHOUT[note] ?? "";
+    note = null;
+    return [
+      ...events.slice(0, at + 1),
+      { at: begins.at, type: "notice", tone: "info", text },
+      ...events.slice(at + 1),
+    ];
+  }
 
   function researchFailed(retry: boolean) {
     mayPlan = true;
@@ -232,7 +245,7 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
   function followSpec() {
     const { spec: run, plan } = live();
     if (!run) return;
-    if (plan === "unused") without(plan, log.at(-1)?.at ?? Date.now());
+    if (plan === "unused") note = plan;
     next("spec", (sink) => agents.spec.follow(run, sink));
   }
 
@@ -279,7 +292,7 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
   function toPlan(): SendResult {
     if (!found) {
       keep({ research: "failed" });
-      without("failed", Date.now());
+      note = "failed";
     }
     void start("spec");
     return OK;
