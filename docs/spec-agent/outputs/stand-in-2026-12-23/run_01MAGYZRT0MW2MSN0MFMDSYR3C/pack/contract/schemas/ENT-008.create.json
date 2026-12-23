@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "document_number": {
+   "type": "string"
+  },
+  "document_type": {
+   "enum": [
+    "e_way_bill",
+    "lr_copy",
+    "pod_photo"
+   ],
+   "type": "string"
+  },
+  "file": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "retain_until": {
+   "description": "RFC 3339, UTC Documents are kept for 8 years",
+   "format": "date-time",
+   "type": "string"
+  },
+  "sent_back_reason": {
+   "type": "string"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "valid_until": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "document_type",
+  "file",
+  "trip_id"
+ ],
+ "title": "New Trip Document",
+ "type": "object",
+ "x-entity": "ENT-008"
+}

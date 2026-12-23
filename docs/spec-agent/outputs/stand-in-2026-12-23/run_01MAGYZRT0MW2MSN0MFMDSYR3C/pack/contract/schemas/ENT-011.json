@@ -1,0 +1,141 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "amount": "₹8,450",
+   "category": "fuel",
+   "note": "Diesel filled at Hosur before the night run.",
+   "occurred_at": "now-48d",
+   "status": "reviewed"
+  },
+  {
+   "amount": "₹1,285",
+   "category": "toll",
+   "note": "Toll paid in cash at two plazas on the Mysore route.",
+   "occurred_at": "now-34d",
+   "status": "reviewed"
+  },
+  {
+   "amount": "₹600",
+   "category": "other",
+   "note": "Loading help hired at the Hospet yard.",
+   "occurred_at": "now-61d",
+   "status": "reviewed"
+  }
+ ],
+ "properties": {
+  "amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "category": {
+   "enum": [
+    "fuel",
+    "toll",
+    "other"
+   ],
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "note": {
+   "type": "string"
+  },
+  "occurred_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "receipt": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "status": {
+   "enum": [
+    "submitted",
+    "reviewed",
+    "settled"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "amount",
+  "category",
+  "id",
+  "occurred_at",
+  "status",
+  "trip_id"
+ ],
+ "title": "Expense",
+ "type": "object",
+ "x-access": {
+  "ROL-003": [
+   "create",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-011",
+ "x-lifecycle": {
+  "initial": "submitted",
+  "states": [
+   "submitted",
+   "reviewed",
+   "settled"
+  ],
+  "transitions": [
+   {
+    "from": "reviewed",
+    "on": "OP-S11111",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "settled"
+   },
+   {
+    "from": "submitted",
+    "on": "OP-S11110",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "reviewed"
+   }
+  ]
+ }
+}

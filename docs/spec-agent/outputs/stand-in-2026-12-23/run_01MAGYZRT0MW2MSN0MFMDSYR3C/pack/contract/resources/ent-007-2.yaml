@@ -1,0 +1,116 @@
+/trips/{trip_id}/status:
+  post:
+    operationId: OP-S10111
+    parameters:
+    - in: path
+      name: trip_id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              location:
+                additionalProperties: false
+                properties:
+                  lat:
+                    maximum: 90
+                    minimum: -90
+                    type: number
+                  lng:
+                    maximum: 180
+                    minimum: -180
+                    type: number
+                required:
+                - lat
+                - lng
+                type: object
+              note:
+                type: string
+              recorded_at:
+                description: RFC 3339, UTC
+                format: date-time
+                type: string
+              update_type:
+                type: string
+            required:
+            - recorded_at
+            - update_type
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                received_at:
+                  description: RFC 3339, UTC
+                  format: date-time
+                  type: string
+                update_id:
+                  type: string
+              required:
+              - received_at
+              - update_id
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: reload
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      '504':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Timed out: timeout'
+        x-error-codes:
+        - timeout
+        x-recovery:
+          timeout: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Record trip status
+    tags:
+    - APP-001
+    - APP-003
+    x-client-errors:
+    - unavailable
+    x-derived: false
+    x-entity: ENT-007
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-003

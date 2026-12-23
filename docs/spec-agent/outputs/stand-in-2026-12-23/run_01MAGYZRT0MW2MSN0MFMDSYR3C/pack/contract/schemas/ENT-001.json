@@ -1,0 +1,76 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "business_address": "Hajipur",
+   "company_name": "Atharv Sarma",
+   "gst_number": "29•••••••••1Z•"
+  },
+  {
+   "business_address": "अहमदाबाद",
+   "company_name": "अनिरुद्ध ताम्बे",
+   "gst_number": "29•••••••••2Z•"
+  },
+  {
+   "business_address": "Jamalpur",
+   "company_name": "Adya Wadhwa",
+   "gst_number": "21•••••••••1Z•"
+  }
+ ],
+ "properties": {
+  "business_address": {
+   "type": "string"
+  },
+  "company_name": {
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "gst_number": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "business_address",
+  "company_name",
+  "gst_number",
+  "id"
+ ],
+ "title": "Customer Company",
+ "type": "object",
+ "x-access": {
+  "ROL-007": [
+   "create",
+   "view"
+  ],
+  "ROL-008": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-001"
+}

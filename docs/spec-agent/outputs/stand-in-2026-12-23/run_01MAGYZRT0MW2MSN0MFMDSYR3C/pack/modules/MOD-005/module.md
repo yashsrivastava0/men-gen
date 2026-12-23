@@ -1,0 +1,25 @@
+# Driver Trips
+Let drivers accept and navigate trips, update status, and submit delivery documents.
+entities: ENT-007, ENT-008, ENT-010
+screens:
+- SCR-026 My Trips (list)
+- SCR-027 Trip Details (detail)
+- SCR-028 Trip Status (form)
+- SCR-029 Trip documents (list)
+- SCR-030 Upload Document (form)
+- SCR-092 Current trip (dashboard)
+- SCR-093 Accept trip (detail)
+- SCR-094 Trip accepted (confirmation)
+- SCR-095 Navigate to pickup (map)
+- SCR-096 Navigate to drop (map)
+- SCR-097 Trip alerts (notifications)
+- SCR-098 Delivery proof photo (form)
+- SCR-099 Proof confirmation (status)
+- SCR-100 E-way bill (detail)
+- SCR-101 Document preview (detail)
+- SCR-102 Waiting to send (status)
+- SCR-103 Trip timeline (status)
+- SCR-104 Trip history (list)
+- SCR-105 Completed trip (detail)
+- SCR-106 Dispatcher chat (chat)
+- SCR-S001 Driver form (form)

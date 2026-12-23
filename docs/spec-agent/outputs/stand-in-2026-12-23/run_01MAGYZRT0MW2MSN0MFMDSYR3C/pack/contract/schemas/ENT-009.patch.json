@@ -1,0 +1,29 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "details": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "off_road": {
+   "type": "boolean"
+  },
+  "ownership": {
+   "enum": [
+    "own",
+    "hired"
+   ],
+   "type": "string"
+  },
+  "registration_number": {
+   "type": "string"
+  }
+ },
+ "title": "Truck changes",
+ "type": "object",
+ "x-entity": "ENT-009"
+}

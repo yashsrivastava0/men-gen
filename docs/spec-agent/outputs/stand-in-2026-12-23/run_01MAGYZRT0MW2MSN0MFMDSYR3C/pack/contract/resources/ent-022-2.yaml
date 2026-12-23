@@ -1,0 +1,79 @@
+/integrations/{id}/check:
+  post:
+    operationId: OP-S16113
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                connection_status:
+                  type: string
+                last_error:
+                  type: string
+              required:
+              - connection_status
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: go_back
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      '503':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Service unavailable: unavailable'
+        x-error-codes:
+        - unavailable
+        x-recovery:
+          unavailable: contact_support
+      '504':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Timed out: timeout'
+        x-error-codes:
+        - timeout
+        x-recovery:
+          timeout: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Check integration connection
+    tags:
+    - APP-002
+    - APP-003
+    - APP-004
+    x-derived: false
+    x-entity: ENT-022
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-016
+    - ROL-017

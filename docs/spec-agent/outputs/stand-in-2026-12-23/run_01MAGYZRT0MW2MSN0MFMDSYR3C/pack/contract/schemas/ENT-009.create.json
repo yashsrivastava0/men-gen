@@ -1,0 +1,33 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "details": {
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "off_road": {
+   "type": "boolean"
+  },
+  "ownership": {
+   "enum": [
+    "own",
+    "hired"
+   ],
+   "type": "string"
+  },
+  "registration_number": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "name",
+  "ownership",
+  "registration_number"
+ ],
+ "title": "New Truck",
+ "type": "object",
+ "x-entity": "ENT-009"
+}

@@ -1,0 +1,87 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "amount": "₹5,000",
+   "kind": "earning",
+   "recorded_at": "now-39d"
+  },
+  {
+   "amount": "₹2,000",
+   "kind": "settlement",
+   "recorded_at": "now-78d"
+  },
+  {
+   "amount": "₹3,000",
+   "kind": "earning",
+   "recorded_at": "now-75d"
+  }
+ ],
+ "properties": {
+  "advance_id": {
+   "type": "string",
+   "x-ref": "ENT-012"
+  },
+  "amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "kind": {
+   "enum": [
+    "earning",
+    "settlement"
+   ],
+   "type": "string"
+  },
+  "recorded_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "amount",
+  "id",
+  "kind",
+  "recorded_at",
+  "trip_id"
+ ],
+ "title": "Settlement Entry",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S11002"
+}

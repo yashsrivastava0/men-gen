@@ -1,0 +1,266 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "cost": "₹9,800",
+   "downtime_end": "now-8d",
+   "downtime_start": "now-59d",
+   "expected_return": "now-32d",
+   "job_type": "scheduled_service",
+   "odometer": "84210",
+   "planned_date": "now-73d",
+   "progress_note": "Planned. Truck to be brought in to the Hosur workshop.",
+   "status": "planned",
+   "work_description": "Engine oil, filters and brake check at the regular service interval."
+  },
+  {
+   "cost": "₹14,600",
+   "downtime_end": "now-17d",
+   "downtime_start": "now-43d",
+   "expected_return": "now-8d",
+   "job_type": "breakdown",
+   "odometer": "132540",
+   "planned_date": "now-82d",
+   "progress_note": "Old radiator removed. New one is being fitted.",
+   "status": "in_progress",
+   "work_description": "Replace a leaking radiator and refill coolant."
+  },
+  {
+   "cost": "₹3,200",
+   "downtime_end": "now-34d",
+   "downtime_start": "now-54d",
+   "expected_return": "now-1d",
+   "job_type": "tyre",
+   "odometer": "67890",
+   "planned_date": "now-58d",
+   "progress_note": "Planned. Bay is to be booked.",
+   "status": "planned",
+   "work_description": "Rotate all tyres and check wheel alignment."
+  }
+ ],
+ "properties": {
+  "cost": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "downtime_end": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "downtime_start": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "expected_return": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "job_type": {
+   "enum": [
+    "scheduled_service",
+    "breakdown",
+    "accident",
+    "tyre"
+   ],
+   "type": "string"
+  },
+  "mechanic_id": {
+   "type": "string",
+   "x-ref": "ENT-020"
+  },
+  "odometer": {
+   "type": "number"
+  },
+  "parts_used": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "planned_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "progress_note": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "planned",
+    "in_progress",
+    "waiting_for_parts",
+    "completed"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "tyre_changes": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  },
+  "work_description": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "id",
+  "job_type",
+  "planned_date",
+  "status",
+  "truck_id",
+  "work_description"
+ ],
+ "title": "Maintenance Job",
+ "type": "object",
+ "x-access": {
+  "ROL-004": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-010": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-012": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-013": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ],
+  "ROL-018": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-013",
+ "x-lifecycle": {
+  "initial": "planned",
+  "states": [
+   "planned",
+   "in_progress",
+   "waiting_for_parts",
+   "completed"
+  ],
+  "transitions": [
+   {
+    "from": "in_progress",
+    "on": "OP-S12113",
+    "roles": [
+     "ROL-012",
+     "ROL-013",
+     "ROL-018"
+    ],
+    "to": "completed"
+   },
+   {
+    "from": "in_progress",
+    "on": "OP-S12112",
+    "roles": [
+     "ROL-004",
+     "ROL-010",
+     "ROL-012",
+     "ROL-013",
+     "ROL-018"
+    ],
+    "to": "waiting_for_parts"
+   },
+   {
+    "from": "planned",
+    "on": "OP-S12111",
+    "roles": [
+     "ROL-004",
+     "ROL-010",
+     "ROL-012",
+     "ROL-013",
+     "ROL-018"
+    ],
+    "to": "in_progress"
+   },
+   {
+    "from": "waiting_for_parts",
+    "on": "OP-S12113",
+    "roles": [
+     "ROL-004",
+     "ROL-010",
+     "ROL-012",
+     "ROL-013",
+     "ROL-018"
+    ],
+    "to": "completed"
+   },
+   {
+    "from": "waiting_for_parts",
+    "on": "OP-S12111",
+    "roles": [
+     "ROL-012",
+     "ROL-013",
+     "ROL-018"
+    ],
+    "to": "in_progress"
+   }
+  ]
+ }
+}

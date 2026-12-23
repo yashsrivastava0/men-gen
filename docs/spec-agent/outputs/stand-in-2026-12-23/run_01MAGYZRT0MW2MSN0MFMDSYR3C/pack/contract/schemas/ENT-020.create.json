@@ -1,0 +1,68 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "branch_id": {
+   "type": "string",
+   "x-ref": "ENT-019"
+  },
+  "discount_approval_limit": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "email": {
+   "type": "string"
+  },
+  "full_name": {
+   "type": "string"
+  },
+  "language": {
+   "enum": [
+    "english",
+    "hindi",
+    "marathi"
+   ],
+   "type": "string"
+  },
+  "refund_approval_limit": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  }
+ },
+ "required": [
+  "email",
+  "full_name",
+  "language"
+ ],
+ "title": "New Staff User",
+ "type": "object",
+ "x-entity": "ENT-020"
+}

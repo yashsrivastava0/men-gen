@@ -1,0 +1,19 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "business_address": {
+   "type": "string"
+  },
+  "company_name": {
+   "type": "string"
+  },
+  "gst_number": {
+   "type": "string"
+  }
+ },
+ "title": "Customer Company changes",
+ "type": "object",
+ "x-entity": "ENT-001"
+}

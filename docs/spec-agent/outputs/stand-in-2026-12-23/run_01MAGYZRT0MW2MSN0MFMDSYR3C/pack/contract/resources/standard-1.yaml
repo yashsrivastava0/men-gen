@@ -1,0 +1,421 @@
+/auth/code:
+  post:
+    operationId: OP-S098
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              phone:
+                description: E.164
+                pattern: ^\+[1-9][0-9]{6,14}$
+                type: string
+            required:
+            - phone
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                resend_after_seconds:
+                  description: seconds before another code may be asked for
+                  type: number
+              required:
+              - resend_after_seconds
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Too many requests: rate_limited'
+        x-error-codes:
+        - rate_limited
+        x-recovery:
+          rate_limited: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Send a sign-in code
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    - ROL-006
+    - ROL-007
+    - ROL-008
+    - ROL-010
+    - ROL-012
+    - ROL-013
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+    - ROL-018
+    x-standard: request_code
+/auth/code/verify:
+  post:
+    operationId: OP-S099
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              code:
+                type: string
+              phone:
+                description: E.164
+                pattern: ^\+[1-9][0-9]{6,14}$
+                type: string
+            required:
+            - code
+            - phone
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                access_token:
+                  description: opaque; sent as the bearer token; kept in the device's secure storage
+                  type: string
+                expires_in_seconds:
+                  type: number
+                refresh_token:
+                  description: opaque; only for the refresh operation; kept in the device's secure storage
+                  type: string
+                user_id:
+                  type: string
+              required:
+              - access_token
+              - expires_in_seconds
+              - refresh_token
+              - user_id
+              type: object
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: stay
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Too many requests: rate_limited'
+        x-error-codes:
+        - rate_limited
+        x-recovery:
+          rate_limited: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Check a sign-in code and start a session
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    - ROL-006
+    - ROL-007
+    - ROL-008
+    - ROL-010
+    - ROL-012
+    - ROL-013
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+    - ROL-018
+    x-standard: verify_code
+/auth/password/reset:
+  post:
+    operationId: OP-S103
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              new_password:
+                type: string
+                writeOnly: true
+              reset_token:
+                type: string
+                writeOnly: true
+            required:
+            - new_password
+            - reset_token
+            type: object
+      required: true
+    responses:
+      '204':
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: stay
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Set a new password from a recovery message
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    - ROL-006
+    - ROL-007
+    - ROL-008
+    - ROL-010
+    - ROL-012
+    - ROL-013
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+    - ROL-018
+    x-standard: reset_password
+/auth/password/reset-request:
+  post:
+    operationId: OP-S102
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              email:
+                format: email
+                type: string
+            required:
+            - email
+            type: object
+      required: true
+    responses:
+      '204':
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Too many requests: rate_limited'
+        x-error-codes:
+        - rate_limited
+        x-recovery:
+          rate_limited: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Send a password recovery message
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    - ROL-006
+    - ROL-007
+    - ROL-008
+    - ROL-010
+    - ROL-012
+    - ROL-013
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+    - ROL-018
+    x-standard: request_password_reset
+/auth/refresh:
+  post:
+    operationId: OP-S104
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              refresh_token:
+                type: string
+                writeOnly: true
+            required:
+            - refresh_token
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                access_token:
+                  description: opaque; sent as the bearer token; kept in the device's secure storage
+                  type: string
+                expires_in_seconds:
+                  type: number
+                refresh_token:
+                  description: opaque; only for the refresh operation; kept in the device's secure storage
+                  type: string
+                user_id:
+                  type: string
+              required:
+              - access_token
+              - expires_in_seconds
+              - refresh_token
+              - user_id
+              type: object
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: go_back
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Renew a session
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    - ROL-006
+    - ROL-007
+    - ROL-008
+    - ROL-010
+    - ROL-012
+    - ROL-013
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+    - ROL-018
+    x-standard: refresh_session

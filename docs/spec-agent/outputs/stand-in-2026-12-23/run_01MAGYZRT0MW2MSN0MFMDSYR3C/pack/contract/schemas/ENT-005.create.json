@@ -1,0 +1,41 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "booking_id": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "claim_type": {
+   "enum": [
+    "damage",
+    "delay"
+   ],
+   "type": "string"
+  },
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "description": {
+   "type": "string"
+  },
+  "evidence": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "resolution_note": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking_id",
+  "claim_type",
+  "customer_company_id",
+  "description"
+ ],
+ "title": "New Claim",
+ "type": "object",
+ "x-entity": "ENT-005"
+}

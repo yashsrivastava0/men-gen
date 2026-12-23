@@ -1,0 +1,226 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "details": "Reached the Hosur loading point for steel pipes; waiting for a bay.",
+   "expected_arrival": "now-87d",
+   "name": "Atharv Sarma",
+   "status": "reached"
+  },
+  {
+   "details": "Cement run to Muzaffarpur finished and closed after delivery proof was checked.",
+   "expected_arrival": "now-13d",
+   "name": "िनशा सरीन",
+   "status": "closed"
+  },
+  {
+   "details": "Carrying bagged turmeric from Mysore to Karawal Nagar; on the highway.",
+   "expected_arrival": "now-38d",
+   "name": "Warda Kapur",
+   "status": "in_transit"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "details": {
+   "type": "string"
+  },
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "expected_arrival": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "awaiting_acceptance",
+    "accepted",
+    "reached",
+    "loaded",
+    "in_transit",
+    "delivered",
+    "closed"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "driver_id",
+  "id",
+  "name",
+  "status",
+  "truck_id"
+ ],
+ "title": "Trip",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ],
+  "ROL-004": [
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-007": [
+   "view"
+  ],
+  "ROL-008": [
+   "view"
+  ],
+  "ROL-010": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-012": [
+   "view"
+  ],
+  "ROL-013": [
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ],
+  "ROL-018": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-006",
+ "x-lifecycle": {
+  "initial": "awaiting_acceptance",
+  "states": [
+   "awaiting_acceptance",
+   "accepted",
+   "reached",
+   "loaded",
+   "in_transit",
+   "delivered",
+   "closed"
+  ],
+  "transitions": [
+   {
+    "from": "accepted",
+    "on": "OP-S9111",
+    "roles": [
+     "ROL-002",
+     "ROL-010"
+    ],
+    "to": "awaiting_acceptance"
+   },
+   {
+    "from": "accepted",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "reached"
+   },
+   {
+    "from": "awaiting_acceptance",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "accepted"
+   },
+   {
+    "from": "delivered",
+    "on": "OP-S9115",
+    "roles": [
+     "ROL-002",
+     "ROL-010"
+    ],
+    "to": "closed"
+   },
+   {
+    "from": "in_transit",
+    "on": "OP-S9111",
+    "roles": [
+     "ROL-002",
+     "ROL-010"
+    ],
+    "to": "awaiting_acceptance"
+   },
+   {
+    "from": "in_transit",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "delivered"
+   },
+   {
+    "from": "loaded",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "in_transit"
+   },
+   {
+    "from": "reached",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "loaded"
+   }
+  ]
+ }
+}

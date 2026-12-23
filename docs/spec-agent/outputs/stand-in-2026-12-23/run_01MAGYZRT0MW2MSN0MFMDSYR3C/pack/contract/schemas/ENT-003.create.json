@@ -1,0 +1,59 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "drop_address": {
+   "type": "string"
+  },
+  "material": {
+   "type": "string"
+  },
+  "pickup_address": {
+   "type": "string"
+  },
+  "quoted_amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "requested_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "response_note": {
+   "type": "string"
+  },
+  "weight": {
+   "type": "number"
+  }
+ },
+ "required": [
+  "customer_company_id",
+  "drop_address",
+  "material",
+  "pickup_address",
+  "requested_date",
+  "weight"
+ ],
+ "title": "New Quote Request",
+ "type": "object",
+ "x-entity": "ENT-003"
+}

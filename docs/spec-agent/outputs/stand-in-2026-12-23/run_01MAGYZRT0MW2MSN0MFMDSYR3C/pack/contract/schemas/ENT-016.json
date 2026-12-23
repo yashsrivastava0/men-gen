@@ -1,0 +1,239 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "amount": "₹50,715",
+   "failure_reason": "The bank declined the request because the daily limit was crossed.",
+   "method": "upi",
+   "paid_at": "now-7d",
+   "payment_type": "customer_receipt",
+   "reconciled_at": "now-64d",
+   "reference": "PAY-AX001",
+   "status": "failed",
+   "tally_exported_at": "now-39d"
+  },
+  {
+   "amount": "₹47,355",
+   "failure_reason": "No failure; awaiting the gateway reply.",
+   "method": "card",
+   "paid_at": "now-84d",
+   "payment_type": "customer_receipt",
+   "reconciled_at": "now-75d",
+   "reference": "PAY-BX002",
+   "status": "pending",
+   "tally_exported_at": "now-54d"
+  },
+  {
+   "amount": "₹69,352",
+   "failure_reason": "No failure; transfer to the truck owner is queued.",
+   "method": "other",
+   "paid_at": "now-49d",
+   "payment_type": "hired_truck",
+   "reconciled_at": "now-10d",
+   "reference": "PAY-CX003",
+   "status": "pending",
+   "tally_exported_at": "now-43d"
+  }
+ ],
+ "properties": {
+  "advance_id": {
+   "type": "string",
+   "x-ref": "ENT-012"
+  },
+  "amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "failure_reason": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "invoice_id": {
+   "type": "string",
+   "x-ref": "ENT-015"
+  },
+  "method": {
+   "enum": [
+    "upi",
+    "card",
+    "other"
+   ],
+   "type": "string"
+  },
+  "paid_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "payment_type": {
+   "enum": [
+    "customer_receipt",
+    "hired_truck",
+    "driver_advance",
+    "driver_settlement"
+   ],
+   "type": "string"
+  },
+  "reconciled_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "reference": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "pending",
+    "successful",
+    "failed",
+    "reconciled"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "tally_exported_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "amount",
+  "id",
+  "method",
+  "paid_at",
+  "payment_type",
+  "status"
+ ],
+ "title": "Payment",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "view"
+  ],
+  "ROL-005": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-007": [
+   "create",
+   "view"
+  ],
+  "ROL-008": [
+   "create",
+   "view"
+  ],
+  "ROL-014": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-016",
+ "x-lifecycle": {
+  "initial": "pending",
+  "states": [
+   "pending",
+   "successful",
+   "failed",
+   "reconciled"
+  ],
+  "transitions": [
+   {
+    "from": "pending",
+    "on": "OP-S13116",
+    "roles": [
+     "ROL-001",
+     "ROL-005",
+     "ROL-007",
+     "ROL-008",
+     "ROL-014"
+    ],
+    "to": "failed"
+   },
+   {
+    "from": "pending",
+    "on": "OP-S13116",
+    "roles": [
+     "ROL-001",
+     "ROL-005",
+     "ROL-007",
+     "ROL-008",
+     "ROL-014"
+    ],
+    "to": "successful"
+   },
+   {
+    "from": "successful",
+    "on": "OP-S13117",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "reconciled"
+   }
+  ]
+ }
+}

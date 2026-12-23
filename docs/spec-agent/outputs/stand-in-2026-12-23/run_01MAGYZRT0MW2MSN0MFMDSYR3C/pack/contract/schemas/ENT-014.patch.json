@@ -1,0 +1,47 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "document_number": {
+   "type": "string"
+  },
+  "document_type": {
+   "enum": [
+    "rc",
+    "insurance",
+    "fitness",
+    "permit",
+    "puc"
+   ],
+   "type": "string"
+  },
+  "expiry_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "file": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "reminder_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "valid_from": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "title": "Vehicle Document changes",
+ "type": "object",
+ "x-entity": "ENT-014"
+}

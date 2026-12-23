@@ -1,0 +1,30 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "email": {
+   "format": "email",
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "phone": {
+   "description": "E.164",
+   "pattern": "^\\+[1-9][0-9]{6,14}$",
+   "type": "string"
+  }
+ },
+ "required": [
+  "customer_company_id",
+  "name",
+  "phone"
+ ],
+ "title": "New Customer User",
+ "type": "object",
+ "x-entity": "ENT-002"
+}

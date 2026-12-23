@@ -1,0 +1,102 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "action": "updated",
+   "changed_at": "now-71d",
+   "new_value": "Waiting surcharge ₹900",
+   "old_value": "Waiting surcharge ₹800",
+   "record_reference": "Ten-wheel open body truck",
+   "record_type": "Rate Card"
+  },
+  {
+   "action": "updated",
+   "changed_at": "now-65d",
+   "new_value": "Account deactivated",
+   "old_value": "Account active",
+   "record_reference": "Harrison Purohit",
+   "record_type": "Staff User"
+  },
+  {
+   "action": "created",
+   "changed_at": "now-82d",
+   "new_value": "Branch added as planned",
+   "old_value": "No record",
+   "record_reference": "Hubli Branch",
+   "record_type": "Branch"
+  }
+ ],
+ "properties": {
+  "action": {
+   "enum": [
+    "created",
+    "updated",
+    "removed"
+   ],
+   "type": "string"
+  },
+  "changed_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "changed_by": {
+   "type": "string",
+   "x-ref": "ENT-020"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "new_value": {
+   "type": "string"
+  },
+  "old_value": {
+   "type": "string"
+  },
+  "record_reference": {
+   "type": "string"
+  },
+  "record_type": {
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "action",
+  "changed_at",
+  "changed_by",
+  "id",
+  "record_reference",
+  "record_type"
+ ],
+ "title": "Audit Entry",
+ "type": "object",
+ "x-access": {
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ]
+ },
+ "x-class": "log",
+ "x-entity": "ENT-021"
+}

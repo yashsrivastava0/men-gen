@@ -1,0 +1,168 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "connection_status": "not_configured",
+   "display_name": "Sara Bera",
+   "enabled": "false",
+   "last_error": "Not set up yet: device serial list from the Hosur yard is still to be added.",
+   "last_sync_at": "now-6d",
+   "service_type": "gps_telematics",
+   "status": "not_configured"
+  },
+  {
+   "connection_status": "not_configured",
+   "display_name": "इन्द्रजित कुमार",
+   "enabled": "false",
+   "last_error": "Not set up yet: link the toll account before charges can be matched to trips.",
+   "last_sync_at": "now-53d",
+   "service_type": "fastag",
+   "status": "not_configured"
+  },
+  {
+   "connection_status": "connected",
+   "display_name": "Anamika Khanna",
+   "enabled": "true",
+   "last_error": "No error on the last check; bill validity is being read for open trips.",
+   "last_sync_at": "now-29d",
+   "service_type": "e_way_bill_portal",
+   "status": "connected"
+  }
+ ],
+ "properties": {
+  "connection_status": {
+   "enum": [
+    "not_configured",
+    "connected",
+    "error"
+   ],
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "display_name": {
+   "type": "string"
+  },
+  "enabled": {
+   "type": "boolean"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "last_error": {
+   "type": "string"
+  },
+  "last_sync_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "service_type": {
+   "enum": [
+    "gps_telematics",
+    "fastag",
+    "e_way_bill_portal",
+    "gst_e_invoice_portal",
+    "payment_gateway",
+    "sms",
+    "whatsapp",
+    "tally"
+   ],
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "not_configured",
+    "connected",
+    "error"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "connection_status",
+  "display_name",
+  "enabled",
+  "id",
+  "service_type"
+ ],
+ "title": "Integration",
+ "type": "object",
+ "x-access": {
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-016": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-017": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-022",
+ "x-lifecycle": {
+  "initial": "not_configured",
+  "states": [
+   "not_configured",
+   "connected",
+   "error"
+  ],
+  "transitions": [
+   {
+    "from": "connected",
+    "on": "",
+    "roles": [
+     "ROL-016",
+     "ROL-017"
+    ],
+    "to": "error"
+   },
+   {
+    "from": "not_configured",
+    "on": "",
+    "roles": [
+     "ROL-016",
+     "ROL-017"
+    ],
+    "to": "connected"
+   }
+  ]
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "address": {
+   "type": "string"
+  },
+  "branch_name": {
+   "type": "string"
+  },
+  "city": {
+   "type": "string"
+  },
+  "location": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  },
+  "manager_id": {
+   "type": "string",
+   "x-ref": "ENT-020"
+  }
+ },
+ "title": "Branch changes",
+ "type": "object",
+ "x-entity": "ENT-019"
+}

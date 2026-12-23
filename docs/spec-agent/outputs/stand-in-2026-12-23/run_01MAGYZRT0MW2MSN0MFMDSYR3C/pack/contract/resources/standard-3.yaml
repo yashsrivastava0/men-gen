@@ -1,0 +1,89 @@
+/uploads:
+  post:
+    operationId: OP-S109
+    parameters:
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        multipart/form-data:
+          schema:
+            properties:
+              file:
+                contentMediaType: application/octet-stream
+                description: the file's bytes
+                type: string
+            required:
+            - file
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                content_type:
+                  type: string
+                file_id:
+                  description: put this id in the file field of the record
+                  type: string
+                size_bytes:
+                  type: number
+              required:
+              - content_type
+              - file_id
+              - size_bytes
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Upload a file and get its id
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-001
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    - ROL-006
+    - ROL-007
+    - ROL-008
+    - ROL-010
+    - ROL-012
+    - ROL-013
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+    - ROL-018
+    x-standard: upload_file

@@ -1,0 +1,86 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "minProperties": 1,
+ "properties": {
+  "cost": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "downtime_end": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "downtime_start": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "expected_return": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "job_type": {
+   "enum": [
+    "scheduled_service",
+    "breakdown",
+    "accident",
+    "tyre"
+   ],
+   "type": "string"
+  },
+  "mechanic_id": {
+   "type": "string",
+   "x-ref": "ENT-020"
+  },
+  "odometer": {
+   "type": "number"
+  },
+  "parts_used": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "planned_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "progress_note": {
+   "type": "string"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "tyre_changes": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "work_description": {
+   "type": "string"
+  }
+ },
+ "title": "Maintenance Job changes",
+ "type": "object",
+ "x-entity": "ENT-013"
+}

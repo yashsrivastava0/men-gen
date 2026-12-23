@@ -1,0 +1,66 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "changed_at": "now-25d"
+  },
+  {
+   "changed_at": "now-79d"
+  },
+  {
+   "changed_at": "now-37d"
+  }
+ ],
+ "properties": {
+  "changed_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "changed_by": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "truck_id": {
+   "type": "string",
+   "x-ref": "ENT-009"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "changed_at",
+  "changed_by",
+  "driver_id",
+  "id",
+  "trip_id",
+  "truck_id"
+ ],
+ "title": "Trip Assignment Log",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S9002"
+}

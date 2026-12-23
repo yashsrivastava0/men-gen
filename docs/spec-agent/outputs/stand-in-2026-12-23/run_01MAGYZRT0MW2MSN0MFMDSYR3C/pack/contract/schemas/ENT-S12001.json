@@ -1,0 +1,65 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "part_name": "Anamika Khanna",
+   "quantity": "1",
+   "used_on": "now-69d"
+  },
+  {
+   "part_name": "जया कुमार",
+   "quantity": "4",
+   "used_on": "now-84d"
+  },
+  {
+   "part_name": "Saanvi Rau",
+   "quantity": "2",
+   "used_on": "now-3d"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "job_id": {
+   "type": "string",
+   "x-ref": "ENT-013"
+  },
+  "part_name": {
+   "type": "string"
+  },
+  "quantity": {
+   "minimum": 0,
+   "type": "number"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "used_on": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "id",
+  "job_id",
+  "part_name",
+  "quantity",
+  "used_on"
+ ],
+ "title": "Part Use",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S12001"
+}
