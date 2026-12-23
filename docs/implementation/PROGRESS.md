@@ -391,6 +391,7 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] Small example, yoga: 16 screens, 5 tasks (dd427b9)
 - [x] Compass and Research inputs of the medium and the enterprise example (5247b09)
 - [x] Enterprise example, freight: 134 screens, 86 tasks, reading limit 42,000 (be9d2a4)
-- [x] Medium example, home services: 58 screens, 36 tasks, reading limit 33,000
-- [x] Guides, three reading tests (3 of 19 screens buildable without inventing a fact), `AGENT-HANDOFFS.md`, `PROJECT-STRUCTURE.md`
+- [x] Medium example, home services: 58 screens, 36 tasks, reading limit 33,000 (9672591)
+- [x] Guides, three reading tests (3 of 19 screens buildable without inventing a fact), `AGENT-HANDOFFS.md`, `PROJECT-STRUCTURE.md` (9c2568d)
+- [x] Checks: `evals/spec`, the exporter tests and `tests/security` pass; docs check 0 problems. Not run: the 5 to 7 security tests that need PostgreSQL (it was not running), the full suite
 - [ ] Not done: anything live; the engine defects of D-246 are open; the design of agent 5 is the owner's; merging into `main` (owner)
