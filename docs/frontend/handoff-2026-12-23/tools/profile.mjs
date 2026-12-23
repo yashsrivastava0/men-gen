@@ -4,7 +4,7 @@ const app = process.env.APP ?? fileURLToPath(new URL("../../../../apps/web/app",
 const { chromium } = await import(pathToFileURL(`${app}/node_modules/@playwright/test/index.mjs`).href);
 const [path, button, wait = "8000", ms = "4000", size = "1200x720"] = process.argv.slice(2);
 const [width, height] = size.split("x").map(Number);
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome") });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium") });
 const page = await browser.newPage({ viewport: { width, height } });
 page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 500)));
 await page.addInitScript(() => localStorage.setItem("mobigen-ui", JSON.stringify({ state: { light: "day", platform: "ios", draftIdea: "", signedIn: true, userName: "Asha Rao" }, version: 0 })));

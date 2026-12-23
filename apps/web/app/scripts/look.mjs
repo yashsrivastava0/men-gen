@@ -56,7 +56,7 @@ async function act(page, script) {
 }
 
 const browser = await chromium.launch({
-  channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome"),
+  channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium"),
 });
 let problems = 0;
 for (const size of sizes) {

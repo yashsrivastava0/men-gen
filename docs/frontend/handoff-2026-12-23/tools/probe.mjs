@@ -3,7 +3,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const app = process.env.APP ?? fileURLToPath(new URL("../../../../apps/web/app", import.meta.url));
 const { chromium } = await import(pathToFileURL(`${app}/node_modules/@playwright/test/index.mjs`).href);
 const [path, js, w = "1528", h = "732"] = process.argv.slice(2);
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome") });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium") });
 const page = await browser.newPage({ viewport: { width: Number(w), height: Number(h) } });
 page.on("console", (m) => ["error", "warning"].includes(m.type()) && console.log("console:", m.text().slice(0, 400)));
 page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 600)));

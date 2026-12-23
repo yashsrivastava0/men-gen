@@ -1,10 +1,12 @@
 import { defineConfig } from "@playwright/test";
 
-// End-to-end checks run against the built static site (scripts/serve-build.mjs), in a browser that
-// is already installed: Edge on Windows, Google Chrome elsewhere (E2E_CHANNEL picks another one).
+// End-to-end checks run against the built static site (scripts/serve-build.mjs): on Windows in the
+// installed Edge, elsewhere in Playwright's own Chromium (pnpm exec playwright install chromium).
+// Not the installed Google Chrome: on a Mac a person's own Chrome may not open while tests use it.
+// E2E_CHANNEL picks another one.
 // Build first: pnpm build && pnpm e2e
 const PORT = Number(process.env.E2E_PORT ?? 5199);
-const CHANNEL = process.env.E2E_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome");
+const CHANNEL = process.env.E2E_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium");
 // The meadow is drawn on the graphics card; each system has its own way to it.
 const ANGLE = process.platform === "darwin" ? "metal" : process.platform === "win32" ? "d3d11" : "gl";
 

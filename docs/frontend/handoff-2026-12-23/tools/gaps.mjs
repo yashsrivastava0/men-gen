@@ -4,8 +4,8 @@ const app = process.env.APP ?? fileURLToPath(new URL("../../../../apps/web/app",
 const { chromium } = await import(pathToFileURL(`${app}/node_modules/@playwright/test/index.mjs`).href);
 const [path, button, secs = "5", size = "1528x732"] = process.argv.slice(2);
 const [width, height] = size.split("x").map(Number);
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome") });
-const kept = process.env.PROFILE ? await chromium.launchPersistentContext(process.env.PROFILE, { channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome"), viewport: { width, height } }) : null; const page = kept ? await kept.newPage() : await browser.newPage({ viewport: { width, height } });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium") });
+const kept = process.env.PROFILE ? await chromium.launchPersistentContext(process.env.PROFILE, { channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium"), viewport: { width, height } }) : null; const page = kept ? await kept.newPage() : await browser.newPage({ viewport: { width, height } });
 await page.addInitScript(() => {
   localStorage.setItem("mobigen-ui", JSON.stringify({ state: { light: "day", platform: "ios", draftIdea: "", signedIn: true, userName: "Asha Rao" }, version: 0 }));
   const log = (window.__log = []); const say = (what) => log.push([Math.round(performance.now()), what]);

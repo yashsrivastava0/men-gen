@@ -85,7 +85,7 @@ pnpm dev                       # http://127.0.0.1:5180
 - Use `127.0.0.1`, not `localhost`.
 - Open `/dev/states` first: it lists every example at every step, and `/dev/plan/ready`, `/dev/questions`, `/dev/code`,
   `/dev/drawings` show the rest. They exist only in `pnpm dev`.
-- Browser tests use the installed Google Chrome on a Mac and need a finished build: `pnpm build && pnpm e2e`. One file:
+- Browser tests use Playwright's own Chromium on a Mac (`pnpm exec playwright install chromium` once; never the installed Google Chrome, which the owner uses) and need a finished build: `pnpm build && pnpm e2e`. One file:
   `pnpm exec playwright test tests/e2e/plan.spec.ts`. `E2E_WORKERS=4` makes them faster, `E2E_PORT` moves them.
 - Pictures: `pnpm shoot --out <folder outside the repository> --signed-in --light both --sizes 1528x732,390x844 "plan=/dev/states?example=freight-fleet&at=plan"`.
   The top of `scripts/look.mjs` explains every option.

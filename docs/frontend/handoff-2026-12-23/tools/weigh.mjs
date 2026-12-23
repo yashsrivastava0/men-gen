@@ -26,7 +26,7 @@ const server = createServer((req, res) => {
 });
 await new Promise((ok) => server.listen(5198, "127.0.0.1", ok));
 const { chromium } = await import(pathToFileURL(`${app}/node_modules/@playwright/test/index.mjs`).href);
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome") });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium") });
 
 async function weigh(name, path, signedIn, act) {
   const ctx = await browser.newContext({ viewport: { width: 1528, height: 732 } });

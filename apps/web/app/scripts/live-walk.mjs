@@ -217,7 +217,7 @@ async function walk(browser, size) {
 }
 
 const browser = await chromium.launch({
-  channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome"),
+  channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium"),
 });
 for (const size of sizes) {
   try {

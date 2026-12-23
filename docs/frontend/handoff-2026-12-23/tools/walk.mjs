@@ -6,7 +6,7 @@ const { chromium } = await import(pathToFileURL(`${app}/node_modules/@playwright
 const [out, size = "1528x732", light = "day"] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
 const [w, h] = size.split("x").map(Number);
-const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chrome") });
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium") });
 const page = await browser.newPage({ viewport: { width: w, height: h } });
 page.setDefaultTimeout(9000);
 page.on("console", (m) => ["error"].includes(m.type()) && console.log("console:", m.text().slice(0, 500)));
