@@ -191,6 +191,15 @@ export class SpecStory {
     return this.offer(at, views);
   }
 
+  get running(): boolean {
+    return this.work === "running";
+  }
+
+  /** The page goes on after a failure of its own; Spec itself never stopped. */
+  again(at: number): LiveEvent {
+    return { at, type: "work.started", work: "planning", usual: this.usual, stoppable: true };
+  }
+
   private begin(at: number): LiveEvent[] {
     if (this.begun) return [];
     this.begun = true;
@@ -215,7 +224,7 @@ export class SpecStory {
     this.work = "running";
     if (was === "running") return [];
     if (was === "stopped") return [{ at, type: "work.resumed", work: "planning" }];
-    return [{ at, type: "work.started", work: "planning", usual: this.usual, stoppable: true }];
+    return [this.again(at)];
   }
 
   /** It is the person's turn. */
@@ -286,9 +295,7 @@ export class SpecStory {
       const was = this.work;
       this.work = "stopped";
       const stopped: LiveEvent = { at, type: "work.stopped", work: "planning" };
-      return was === "running"
-        ? [stopped]
-        : [{ at, type: "work.started", work: "planning", usual: this.usual, stoppable: true }, stopped];
+      return was === "running" ? [stopped] : [this.again(at), stopped];
     }
     this.work = "none";
     const told: LiveEvent[] = [];

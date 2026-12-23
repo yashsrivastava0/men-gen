@@ -17,3 +17,7 @@ export function time(x: unknown): number {
   const at = Date.parse(text(x));
   return Number.isNaN(at) ? Date.now() : at;
 }
+
+/** The agent's own name for what went wrong, in whichever of the two shapes it comes. */
+export const codeIn = (answer: unknown): string =>
+  text(object(object(answer).error).code) || text(object(answer).code);
