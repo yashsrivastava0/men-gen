@@ -3,11 +3,10 @@
 // be the dev server, which passes requests on to them (scripts/agents-proxy.ts).
 //
 //   node scripts/live-walk.mjs --out <folder> [--base http://127.0.0.1:5180] [--sizes 1528x732,390x844]
-//        [--light day|night] [--app small|medium|large] [--idea "..."] [--pace 700] [--away]
+//        [--light day|night] [--app small|medium|large] [--idea "..."] [--pace 700]
 //
-// With --away it asks for Spec to be stopped while it plans, and to be started again, and waits for both.
-// On the way it opens the page again, sends a file, changes an answer, and approves an old version of the
-// Brief, which has to be refused. Ends with 1 when a step does not come or the page complains.
+// On the way it opens the page again, and approves an old version of the Brief, which has to be refused.
+// Ends with 1 when a step does not come, the plan cannot be finished, or the page complains.
 
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
@@ -29,7 +28,6 @@ const idea = option(
   "An app for my yoga studio in Bengaluru, India: members book classes, pay for a monthly pass and get reminders",
 );
 const pace = Number(option("pace", "700"));
-const away = args.includes("--away");
 mkdirSync(out, { recursive: true });
 
 const status = await fetch(`${base}/agents/status`)
@@ -200,21 +198,15 @@ async function walk(browser, size) {
   }
   await page.waitForURL(/\/plan/);
   await shot("plan-begins");
-  if (away) {
-    const lost = page.getByText("Mobigen is not answering");
-    console.log("STOP SPEC NOW");
-    await lost.waitFor({ timeout: 5 * 60_000 });
-    await shot("spec-is-gone");
-    console.log("START SPEC AGAIN");
-    await lost.waitFor({ state: "hidden", timeout: 5 * 60_000 });
-    await shot("spec-is-back");
-  }
   const ready = button("Approve the plan");
   const choice = button(/first version|Keep|Continue|Go on/i);
+  const failed = page.getByText(/^The plan lacks something/);
   await ready
     .or(choice)
+    .or(failed)
     .first()
     .waitFor({ timeout: 10 * 60_000 });
+  if (await failed.isVisible()) throw new Error("Spec could not finish the plan.");
   if (!(await ready.isVisible())) {
     await shot("plan-choice");
     await choice.first().click();
