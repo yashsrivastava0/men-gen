@@ -104,12 +104,12 @@ test("the answers are on the page while the Brief is written, and in the documen
   const question = page.getByRole("region", { name: "Question", exact: true });
   await question.getByRole("button", { name: "Decide the rest for me" }).click();
   await expect(page).toHaveURL(/\/brief/);
-  await expect(paper(page).getByText("This is what you told us.")).toBeVisible();
+  await expect(paper(page).getByText("and what we chose where you left it to us")).toBeVisible();
   await expect(paper(page).getByRole("definition").first()).toBeVisible();
   await expect(paper(page).getByRole("heading", { level: 2 })).toHaveCount(0);
   await page.getByRole("button", { name: "Skip" }).click();
   await expect(paper(page).getByRole("heading", { level: 2, name: "The idea" })).toBeVisible();
-  await expect(paper(page).getByText("This is what you told us.")).toHaveCount(0);
+  await expect(paper(page).getByText(/^This is what you told us/)).toHaveCount(0);
 });
 
 test("the Brief can be saved as a file at any time", async ({ page }) => {

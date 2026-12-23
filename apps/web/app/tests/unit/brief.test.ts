@@ -166,6 +166,8 @@ describe("while the Brief is written", () => {
     expect(lines.length).toBeGreaterThan(5);
     // it begins with their idea, as we understood it
     expect(lines.map((l) => l.key).indexOf("idea:what")).toBe(0);
+    // and says nothing twice: the answer about the place replaces the place of the idea
+    expect(lines.filter((l) => l.label === "Where")).toHaveLength(1);
     expect(new Set(lines.map((l) => l.key)).size).toBe(lines.length);
     expect(lines.every((l) => l.lines.length > 0 && l.label !== "")).toBe(true);
     const keys = new Set(briefOf(atBrief()).sections.flatMap((s) => s.rows.map(lineKey)));

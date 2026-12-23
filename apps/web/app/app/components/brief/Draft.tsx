@@ -40,7 +40,10 @@ export function Draft({ places }: { places: RefObject<Places> }) {
         <article ref={page} className="brief-page">
           <h1 className="t-page text-pretty">{title}</h1>
           <p className="t-lead mt-2.5 max-w-[60ch] font-[500] text-pretty text-ink-soft">
-            This is what you told us. Your Brief is being written from it.
+            {lines.some((l) => l.source === "assumed")
+              ? "This is what you told us, and what we chose where you left it to us."
+              : "This is what you told us."}{" "}
+            Your Brief is being written from it.
           </p>
           <dl className="mt-5 border-t border-line pt-4">
             {lines.map((l) => (

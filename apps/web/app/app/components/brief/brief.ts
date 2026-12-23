@@ -150,7 +150,8 @@ export function draftLines(
       }),
     ),
   );
-  return [...idea, ...answers];
+  // an answer to the same thing ("Where") takes the place of what the idea said about it
+  return [...idea.filter((i) => !answers.some((a) => a.label === i.label)), ...answers];
 }
 
 // ---- versions ------------------------------------------------------------------------------------------
