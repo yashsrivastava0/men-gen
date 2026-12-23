@@ -199,7 +199,10 @@
 .hero-phone {
   position: relative;
   z-index: 1;
-  height: min(46svh, 560px);
+  /* on short phone screens (an iPhone in Safari is 393 × 659) the phone gives way, so the whole
+     first screen, approval line included, fits without scrolling */
+  height: min(46svh, calc(100svh - 430px), 560px);
+  min-height: 200px;
   aspect-ratio: 9 / 19.4;
   margin-top: 14px;
   transition: height 0.55s var(--ease-glide);
