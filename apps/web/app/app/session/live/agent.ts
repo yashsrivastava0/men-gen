@@ -29,12 +29,19 @@ export interface ApprovedBrief {
   session: string;
   version: number;
   hash: string;
+  /** For Spec: the finished Research run about this very Brief. Left out when there is none. */
+  research?: string;
 }
+
+/**
+ * A run that has begun. `research` is false when Spec was given a Research run and cannot see it: the plan is
+ * then written from the Brief alone, and the page has to say so.
+ */
+export type RunStarted =
+  { ok: true; run: string; research?: boolean } | { ok: false; code: string; text: string };
 
 /** Research and Spec work in runs: one is started from the approved Brief, then followed by its id. */
 export interface RunAgent {
-  start: (
-    brief: ApprovedBrief,
-  ) => Promise<{ ok: true; run: string } | { ok: false; code: string; text: string }>;
+  start: (brief: ApprovedBrief) => Promise<RunStarted>;
   follow: (run: string, sink: AgentSink) => AgentPart;
 }
