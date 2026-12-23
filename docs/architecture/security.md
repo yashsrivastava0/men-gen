@@ -81,10 +81,10 @@ Every unit of work is bound to the caller's tenant by the `Principal` the API bu
 * `/readyz` is unauthenticated and says `ok` or one word per check (`database`, `ledger`): never a reason, a path, a number or the budget's state. `/docs`, `/redoc` and `/openapi.json` are served only with `API_DOCS=1`. The numbers are `GET /v1/budget`, behind the token.
 * No connection is held across an SSE stream or a sleep, so idle streams cannot exhaust the pool.
 
-### 7. Hooks and permissions (the agent tooling)
+### 7. Permissions (the agent tooling)
 
 * `.claude/settings.json`: an allow list (`uv`, `just`, `git`, `pytest`, `ruff`, `pyright`, `alembic`, `docker compose`, `python scripts/...`) and a deny list for `.env` and environment dumps, mirrored for the `PowerShell` tool.
-* `format_py.py` (PostToolUse) formats `.py` files after edits and ignores everything else.
+* No Claude Code hooks: the format-on-edit hook was removed (D-241). Formatting is `just format`, checked by `just lint`.
 * CI runs with `permissions: contents: read`.
 
 ## The first independent security review (D-055 to D-058)

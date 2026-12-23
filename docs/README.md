@@ -153,4 +153,4 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 
 ## Where the agent tooling lives
 
-- `.claude/agents/` (roster), `.claude/skills/` (procedures), `.claude/rules/` (path rules), `.claude/hooks/` (format on edit).
+- `.claude/agents/` (roster), `.claude/skills/` (procedures), `.claude/rules/` (path rules). No Claude Code hooks (D-241).
