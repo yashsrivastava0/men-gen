@@ -63,8 +63,8 @@ export const ProjectMenu = ({
     aria-label={`More for ${name}`}
     entries={[
       { label: "Open", icon: ArrowUpRight, onPick: onOpen },
-      { label: "Rename", icon: PencilLine, keys: "F2", onPick: onRename },
-      { label: "Delete", icon: Trash2, keys: "Del", onPick: onDelete },
+      { label: "Rename", icon: PencilLine, keys: "F2", onPick: onRename, focuses: true },
+      { label: "Delete", icon: Trash2, keys: "Del", onPick: onDelete, focuses: true },
     ]}
     className={cn(
       "relative grid h-9 w-9 shrink-0 place-items-center rounded-full text-ink-faint transition-colors duration-200 after:absolute after:inset-[-4px] after:content-[''] hover:bg-hover hover:text-ink focus-visible:rounded-full data-[popup-open]:bg-hover data-[popup-open]:text-ink",

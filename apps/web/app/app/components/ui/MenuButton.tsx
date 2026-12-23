@@ -7,6 +7,8 @@ export interface MenuEntry {
   /** The key that does the same without the menu. */
   keys?: string;
   onPick: () => void;
+  /** What it does puts the focus somewhere itself; the menu does not give it back to its button. */
+  focuses?: boolean;
   /** A line above it: it is of another kind than the ones before. */
   apart?: boolean;
 }

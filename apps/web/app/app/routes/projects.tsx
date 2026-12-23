@@ -33,6 +33,7 @@ export default function Projects() {
   const projects = useProjects((s) => s.projects);
   const now = useNow();
   const find = useRef<HTMLInputElement>(null);
+  const newApp = useRef<HTMLButtonElement>(null);
   // the examples of a first visit are here, or could not be loaded
   const [looked, setLooked] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -67,13 +68,18 @@ export default function Projects() {
     setAway([]);
   };
 
+  const closeStart = () => {
+    setStarting(false);
+    requestAnimationFrame(() => newApp.current?.focus());
+  };
+
   const empty = looked && count === 0;
   return (
     <>
       {looked && waiting > 0 && <title>{`● ${waitingText(waiting)} · Mobigen`}</title>}
       <AppTopBar title="Projects">
         {looked && !empty && next && (
-          <Button size="sm" onClick={() => setStarting(true)} aria-expanded={starting}>
+          <Button ref={newApp} size="sm" onClick={() => setStarting(true)} aria-expanded={starting}>
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span className="max-[359px]:sr-only">New app</span>
           </Button>
@@ -81,7 +87,7 @@ export default function Projects() {
       </AppTopBar>
       {looked && signedIn && (
         <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-4 px-3 pt-4 pb-14 sm:px-6 md:pt-6">
-          {(empty || starting) && <StartSheet onClose={empty ? undefined : () => setStarting(false)} />}
+          {(empty || starting) && <StartSheet onClose={empty ? undefined : closeStart} />}
           {next && <NextUp entry={next} now={now} onDelete={remove} key={next.project.id} />}
           <Groups
             groups={groups}
@@ -101,7 +107,7 @@ export default function Projects() {
                   </p>
                 </div>
                 {!starting && (
-                  <Button look="go" onClick={() => setStarting(true)}>
+                  <Button ref={newApp} look="go" onClick={() => setStarting(true)}>
                     <Plus className="h-[18px] w-[18px]" aria-hidden="true" /> New app
                   </Button>
                 )}

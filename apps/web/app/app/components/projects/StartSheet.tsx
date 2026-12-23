@@ -16,9 +16,10 @@ export function StartSheet({ onClose, className }: { onClose?: () => void; class
   const id = useId();
   const Title = onClose ? "h2" : "h1";
 
+  const opened = Boolean(onClose);
   useEffect(() => {
-    if (onClose) field.current?.focus();
-  }, [onClose]);
+    if (opened) field.current?.focus();
+  }, [opened]);
   // what the project needs is fetched while the idea is typed
   useEffect(() => {
     if (!idea.trim()) return;

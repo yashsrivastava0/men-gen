@@ -123,14 +123,32 @@ test("with only finished projects the page says that nothing waits", async ({ pa
   await expect(page.getByLabel("Describe your new app")).toHaveCount(0);
 });
 
+test("New app opens on the page, keeps the focus where one puts it, and gives it back", async ({ page }) => {
+  await open(page, four());
+  const button = page.getByRole("button", { name: "New app" });
+  await button.click();
+  const field = page.getByLabel("Describe your new app");
+  await expect(field).toBeFocused();
+  // the list draws itself anew every five seconds; that is no reason to move the focus
+  await page.getByRole("button", { name: "Close" }).focus();
+  await page.waitForTimeout(5500);
+  await expect(page.getByRole("button", { name: "Close" })).toBeFocused();
+  await field.press("Escape");
+  await expect(field).toHaveCount(0);
+  await expect(button).toBeFocused();
+});
+
 test("a project is renamed in its place, by menu and by F2", async ({ page }) => {
   await open(page, four());
   await page.getByRole("button", { name: "More for Truck routes" }).click();
   await page.getByRole("menuitem", { name: /^Rename/ }).click();
   const field = page.getByLabel("New name for Truck routes");
   await expect(field).toBeFocused();
-  await field.fill("Harbour deliveries");
-  await field.press("Enter");
+  // the menu has closed by now, and must not have taken the focus with it
+  await page.waitForTimeout(500);
+  await expect(field).toBeFocused();
+  await page.keyboard.type("Harbour deliveries");
+  await page.keyboard.press("Enter");
   const link = page.getByRole("link", { name: "Harbour deliveries" });
   await expect(link).toBeFocused();
   await page.keyboard.press("F2");
@@ -173,6 +191,7 @@ test("with many projects there is a search and a filter", async ({ page }) => {
     mine(`Shop ${i + 1}`, "table-ordering", places[i % 4] as Place, i * 60 + 5),
   );
   await open(page, [...list, mine("São Tomé ferry", "clinic-appointments", "end", 99_999)]);
+  expect(await seriousA11y(page)).toEqual([]);
   await page.keyboard.press("/");
   const find = page.getByLabel("Find a project");
   await expect(find).toBeFocused();

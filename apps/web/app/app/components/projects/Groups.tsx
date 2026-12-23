@@ -65,7 +65,7 @@ export function Groups({
                 onClick={() => setOnly(only === id ? null : id)}
                 className="t-mark flex h-9 items-center gap-1.5 rounded-full border border-line-strong px-3.5 text-ink-soft transition-colors duration-200 hover:bg-hover hover:text-ink focus-visible:rounded-full aria-pressed:border-transparent aria-pressed:bg-ink aria-pressed:text-paper"
               >
-                {HEAD[id]} <span className="tabular font-[500] opacity-80">{groups[id].length}</span>
+                {HEAD[id]} <span className="tabular font-[500]">{groups[id].length}</span>
               </button>
             ))}
           </fieldset>

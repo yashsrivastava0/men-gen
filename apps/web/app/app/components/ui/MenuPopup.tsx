@@ -24,6 +24,11 @@ export function MenuPopup({
   head?: ReactNode;
 }) {
   const first = useRef<HTMLDivElement>(null);
+  // the entry just picked puts the focus somewhere itself
+  const focusGoes = useRef(false);
+  useEffect(() => {
+    if (open) focusGoes.current = false;
+  }, [open]);
   useEffect(() => {
     if (!open || !byKey) return;
     // Base UI gives the focus to the menu first
@@ -45,15 +50,22 @@ export function MenuPopup({
     >
       <Menu.Portal>
         <Menu.Positioner anchor={button} sideOffset={10} align="end" className="z-[70]">
-          <Menu.Popup id={id} finalFocus={button} className={cn(POPUP, "min-w-52 p-1.5")}>
+          <Menu.Popup
+            id={id}
+            finalFocus={() => (focusGoes.current ? false : button.current)}
+            className={cn(POPUP, "min-w-52 p-1.5")}
+          >
             {head}
-            {entries.map(({ label, icon: Icon, keys, onPick, apart }, i) => (
+            {entries.map(({ label, icon: Icon, keys, onPick, focuses, apart }, i) => (
               <Fragment key={label}>
                 {apart && <Menu.Separator className="mx-3 my-1 h-px bg-line" />}
                 <Menu.Item
                   ref={i === 0 ? first : undefined}
                   label={label}
-                  onClick={onPick}
+                  onClick={() => {
+                    focusGoes.current = focuses === true;
+                    onPick();
+                  }}
                   className={MENU_ITEM}
                 >
                   <Icon className="h-4 w-4" aria-hidden="true" /> {label}
