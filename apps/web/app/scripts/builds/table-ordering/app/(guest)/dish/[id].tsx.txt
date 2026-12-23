@@ -22,7 +22,7 @@ export default function DishDetails() {
   };
 
   return (
-    <Page title={name} above={course}>
+    <Page title={name} above={`Dish · ${course}`}>
       <Image source={{ uri: `/pictures/${id}.webp` }} alt={name} style={{ height: 220 }} />
       <Heading words={about} />
       <Notice

@@ -54,7 +54,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "This week",
+              "title": "Weekly produce",
               "subtitle": "For Kothrud Kitchen, Pune",
               "trailing": "bag"
             },
@@ -156,7 +156,7 @@
             {
               "kind": "appbar",
               "title": "Add produce",
-              "subtitle": "Farmer group, Niphad"
+              "subtitle": "Listing form · Niphad"
             },
             {
               "kind": "field",
@@ -288,8 +288,8 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Stop 5 of 6",
-              "subtitle": "Pune, Wednesday 3 February"
+              "title": "Update delivery",
+              "subtitle": "Stop 5 of 6 · Wednesday 3 Feb"
             },
             {
               "kind": "map",

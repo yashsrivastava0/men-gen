@@ -40,7 +40,7 @@
       "screens": [
         {
           "id": "book",
-          "name": "Book",
+          "name": "Book a visit",
           "blocks": [
             {
               "kind": "appbar",
@@ -109,12 +109,12 @@
         },
         {
           "id": "times",
-          "name": "Times",
+          "name": "Choose a time",
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Dr. Amara Okafor",
-              "subtitle": "Choose a time"
+              "title": "Choose a time",
+              "subtitle": "Dr. Amara Okafor"
             },
             {
               "kind": "chips",
@@ -175,7 +175,7 @@
         },
         {
           "id": "visit",
-          "name": "Visit",
+          "name": "Your visit",
           "blocks": [
             {
               "kind": "appbar",
@@ -237,7 +237,7 @@
         },
         {
           "id": "desk",
-          "name": "Front desk",
+          "name": "Today",
           "blocks": [
             {
               "kind": "appbar",

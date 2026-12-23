@@ -51,7 +51,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "This week",
+              "title": "Weekly timetable",
               "subtitle": "Sunrise Yoga · Indiranagar",
               "trailing": "avatar"
             },
@@ -146,7 +146,7 @@
             {
               "kind": "appbar",
               "title": "Slow Vinyasa",
-              "subtitle": "Tuesday 17 November"
+              "subtitle": "Class details · Tue 17 Nov"
             },
             {
               "kind": "hero",

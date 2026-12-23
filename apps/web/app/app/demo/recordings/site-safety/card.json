@@ -40,7 +40,7 @@
       "screens": [
         {
           "id": "today",
-          "name": "Today",
+          "name": "Today's checks",
           "blocks": [
             {
               "kind": "appbar",
@@ -120,12 +120,12 @@
         },
         {
           "id": "check",
-          "name": "Check",
+          "name": "Do a check",
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Edge protection",
-              "subtitle": "Roof · check 3 of 5"
+              "title": "Do a check",
+              "subtitle": "Edge protection, roof · 3 of 5"
             },
             {
               "kind": "notice",
@@ -196,7 +196,7 @@
         },
         {
           "id": "report",
-          "name": "Report",
+          "name": "Report a hazard",
           "blocks": [
             {
               "kind": "appbar",
@@ -258,7 +258,7 @@
         },
         {
           "id": "overview",
-          "name": "Overview",
+          "name": "Site overview",
           "blocks": [
             {
               "kind": "appbar",

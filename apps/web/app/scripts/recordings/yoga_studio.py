@@ -116,7 +116,7 @@ SCREENS = [
     screen(
         "timetable",
         "Weekly timetable",
-        appbar("This week", "Sunrise Yoga · Indiranagar", "avatar"),
+        appbar("Weekly timetable", "Sunrise Yoga · Indiranagar", "avatar"),
         chips("Mon 16", "Tue 17", "Wed 18", "Thu 19", "Fri 20", active=1),
         section("Morning"),
         item("Sunrise Flow", "6:30 am · 60 min · Kavya", art="yoga", badge="Booked", tone="accent"),
@@ -135,7 +135,7 @@ SCREENS = [
     screen(
         "class",
         "Class details",
-        appbar("Slow Vinyasa", "Tuesday 17 November"),
+        appbar("Slow Vinyasa", "Class details · Tue 17 Nov"),
         hero("6:30 to 7:30 pm", "Indiranagar, for every level", "This evening", "yoga"),
         progress("13 of 16 places taken", 0.81),
         item("Kavya", "Also teaches Sunrise Flow", art="person"),
@@ -218,7 +218,7 @@ SCREENS = [
     screen(
         "purchase",
         "Your purchase",
-        hero("Your pack is ready", "8 classes, until 17 January", "Paid", "ticket"),
+        hero("Your pack is ready", "8 classes, until 17 January", "Your purchase", "ticket"),
         notice("Sunrise Yoga has received your payment.", "ok"),
         section("Receipt", "Send by email"),
         row("Pack", "8 classes"),
@@ -234,7 +234,7 @@ SCREENS = [
     screen(
         "sign-in",
         "Sign in",
-        hero("Good morning", "Book classes and packs at your studio", "Sunrise Yoga", "yoga"),
+        hero("Good morning", "Classes and packs at Sunrise Yoga", "Sign in", "yoga"),
         chips("English", "ಕನ್ನಡ"),
         section("Sign in with your mobile"),
         field("Mobile number", "+91 98••• •••45"),
@@ -248,7 +248,7 @@ SCREENS = [
     screen(
         "editor",
         "Class editor",
-        appbar("Edit class", "Tuesday 17 November"),
+        appbar("Class editor", "Tuesday 17 November"),
         field("Class", "Slow Vinyasa"),
         field("Starts", "6:30 pm"),
         field("Ends", "7:30 pm"),
@@ -277,7 +277,7 @@ SCREENS = [
         # as a member sees it after choosing Kannada; the class names stay as the studio writes them
         "language",
         "Language",
-        appbar("ಭಾಷೆ"),
+        appbar("ಭಾಷೆ", "Language"),
         item("English", "This week, bookings, packs", art="chat"),
         item("ಕನ್ನಡ", "ಈ ವಾರ, ಬುಕಿಂಗ್, ಪ್ಯಾಕ್", art="chat", badge="ಆಯ್ಕೆಯಾಗಿದೆ", tone="accent"),
         notice("ನೀವು ಇದನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಾಯಿಸಬಹುದು."),
@@ -297,7 +297,7 @@ SCREENS = [
     screen(
         "notifications",
         "Notification settings",
-        appbar("Notifications", "What we may send you"),
+        appbar("Notification settings", "What we may send you"),
         notice("This phone allows messages from Sunrise Yoga.", "ok"),
         section("Your classes"),
         toggle("A spot on the waiting list is yours", True),

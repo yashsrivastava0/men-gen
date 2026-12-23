@@ -138,7 +138,7 @@ SCREENS = [
     screen(
         "weekly",
         "Weekly produce",
-        appbar("This week", "For Kothrud Kitchen, Pune", "bag"),
+        appbar("Weekly produce", "For Kothrud Kitchen, Pune", "bag"),
         hero("Wednesday, 3 Feb", "To Pune and Nashik city", "Next delivery", "parcel"),
         chips("All", "Vegetables", "Grapes", "Leafy greens"),
         section("Grapes"),
@@ -154,7 +154,7 @@ SCREENS = [
     screen(
         "listing",
         "Listing form",
-        appbar("Add produce", "Farmer group, Niphad"),
+        appbar("Add produce", "Listing form · Niphad"),
         field("Produce", "Red onion"),
         field("This week", "1,800 kg"),
         field("Price per kilo", "₹22"),
@@ -186,7 +186,7 @@ SCREENS = [
     screen(
         "delivery",
         "Update delivery",
-        appbar("Stop 5 of 6", "Pune, Wednesday 3 February"),
+        appbar("Update delivery", "Stop 5 of 6 · Wednesday 3 Feb"),
         map_view(3, True),
         item(
             "Kothrud Kitchen", "Back door, before 1 pm", art="parcel", badge="Next", tone="accent"
@@ -200,7 +200,7 @@ SCREENS = [
     screen(
         "produce",
         "Produce details",
-        appbar("Thompson seedless", "Grapes from Dindori"),
+        appbar("Thompson seedless", "Produce details · Dindori"),
         hero("₹72 a kilo", "640 kg on sale this week", "Grapes", "photo"),
         section("Your order"),
         field("How much", "20 kg"),
@@ -235,7 +235,7 @@ SCREENS = [
     screen(
         "seller-orders",
         "Seller orders",
-        appbar("Orders", "Farmer group, Niphad", "avatar"),
+        appbar("Seller orders", "Farmer group, Niphad", "avatar"),
         chips("Wed 3", "Fri 5", "Sat 6"),
         stat(("To pack", "280 kg"), ("Orders", "4")),
         section("New"),
@@ -269,7 +269,7 @@ SCREENS = [
     screen(
         "placed",
         "Payment result",
-        hero("Paid, thank you", "Delivery on Wednesday", "Order 1042", "receipt"),
+        hero("Paid, thank you", "Order 1042 comes on Wednesday", "Payment result", "receipt"),
         progress("2 of 3 sellers have accepted", 0.66),
         section("Your order"),
         item("Thompson seedless", "20 kg · Dindori", badge="Accepted", tone="ok"),
@@ -285,7 +285,7 @@ SCREENS = [
     screen(
         "business",
         "Business account",
-        appbar("Kothrud Kitchen", "Restaurant in Pune"),
+        appbar("Kothrud Kitchen", "Business account · Pune"),
         section("Who can order", "Add someone"),
         item("Owner", "Orders, pays and adds people", art="person"),
         item("Purchase manager", "Orders and pays", art="person"),
@@ -301,8 +301,8 @@ SCREENS = [
     screen(
         # the farmer's list as it looks in Marathi
         "marathi",
-        "My listings in Marathi",
-        appbar("माझा माल", "शेतकरी गट, निफाड", "avatar"),
+        "Language",
+        appbar("माझा माल", "Language · मराठी", "avatar"),
         chips("मराठी", "हिन्दी", "English"),
         section("या आठवड्यात विक्रीस"),
         item("लाल कांदा", "1,800 किलो शिल्लक", "₹22/किलो", badge="विक्रीस", tone="ok"),
@@ -317,7 +317,7 @@ SCREENS = [
     screen(
         "deliveries",
         "Delivery assignments",
-        appbar("Deliveries", "Wednesday 3 February", "avatar"),
+        appbar("Delivery assignments", "Wednesday 3 February", "avatar"),
         progress("4 of 6 stops done", 0.66),
         section("Picked up"),
         item("Farmer group, Niphad", "280 kg onion and spinach", badge="5:30 am", tone="ok"),
@@ -334,7 +334,7 @@ SCREENS = [
     screen(
         "overview",
         "Marketplace overview",
-        appbar("Marketplace", "Week of 1 February", "avatar"),
+        appbar("Marketplace overview", "Week of 1 February", "avatar"),
         stat(("Orders", "38"), ("Commission", "₹6,848")),
         chart("Sold this week", "₹1,71,200", 0.3, 0.45, 0.82, 0.38, 0.9, 0.66, 0.54),
         row("Paid to farmers", "₹1,64,352"),
@@ -354,7 +354,7 @@ SCREENS = [
     screen(
         "sellers",
         "Seller reviews",
-        appbar("Sellers", "Nobody lists before you agree", "avatar"),
+        appbar("Seller reviews", "Nobody lists before you agree", "avatar"),
         chips("Waiting 3", "Approved 27", "Refused"),
         section("Waiting for you"),
         item(

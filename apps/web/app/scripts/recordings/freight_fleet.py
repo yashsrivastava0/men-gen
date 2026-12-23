@@ -182,7 +182,7 @@ SCREENS = [
     screen(
         "trip",
         "Trip details",
-        appbar("Trip 4127", "Pune to Chennai", "bell"),
+        appbar("Trip details", "Trip 4127 · Pune to Chennai", "bell"),
         row("Pick-up", "Chakan, gate 4"),
         row("Loading", "Today, 2:00 pm"),
         row("Load", "14 tonnes, auto parts"),
@@ -202,7 +202,7 @@ SCREENS = [
     screen(
         "status",
         "Trip status",
-        appbar("On the road", "Trip 4127 · to Chennai", "bell"),
+        appbar("Trip status", "Trip 4127 · on the way to Chennai", "bell"),
         chips("Loaded", "On the way", "Delivered", active=1),
         map_view(3, route=True),
         progress("640 of 1,170 km", 0.55),
@@ -265,8 +265,8 @@ SCREENS = [
     ),
     screen(
         "hindi",
-        "Trip details in Hindi",
-        appbar("ट्रिप 4127", trailing="bell"),
+        "Language settings",
+        appbar("ट्रिप 4127", "Language settings · हिन्दी", "bell"),
         chips("पहुँच गए", "लोड हुआ", "रास्ते में", "डिलीवर", active=0),
         row("रूट", "पुणे से चेन्नई"),
         section("अगला काम"),
@@ -348,7 +348,7 @@ SCREENS = [
     screen(
         "assign",
         "Assign truck and driver",
-        appbar("Assign a truck", "Booking 2291 · Chakan to Chennai", "avatar", "PN"),
+        appbar("Assign truck and driver", "Booking 2291 · Chakan to Chennai", "avatar", "PN"),
         map_view(3),
         section("Trucks free near Chakan"),
         item("Truck 3206", "32 ft container · 6 km away", badge="Papers valid", tone="ok"),
@@ -403,7 +403,7 @@ SCREENS = [
     screen(
         "track",
         "Trip map",
-        appbar("Booking 2291", "Chakan to Sriperumbudur", "avatar", "TC"),
+        appbar("Trip map", "Booking 2291 · to Sriperumbudur", "avatar", "TC"),
         map_view(3, route=True),
         progress("640 of 1,170 km", 0.55),
         row("Now", "Near Chitradurga"),
@@ -426,7 +426,7 @@ SCREENS = [
     screen(
         "invoices",
         "Invoice register",
-        appbar("Invoices", "November · all branches", "avatar", "FN"),
+        appbar("Invoice register", "November · all branches", "avatar", "FN"),
         stat(
             ("Ready to send", "3"),
             ("Not paid yet", "₹38.4 lakh"),

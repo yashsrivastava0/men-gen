@@ -3492,7 +3492,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "This week",
+              "title": "Weekly produce",
               "subtitle": "For Kothrud Kitchen, Pune",
               "trailing": "bag"
             },
@@ -3594,7 +3594,7 @@
             {
               "kind": "appbar",
               "title": "Add produce",
-              "subtitle": "Farmer group, Niphad"
+              "subtitle": "Listing form · Niphad"
             },
             {
               "kind": "field",
@@ -3726,8 +3726,8 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Stop 5 of 6",
-              "subtitle": "Pune, Wednesday 3 February"
+              "title": "Update delivery",
+              "subtitle": "Stop 5 of 6 · Wednesday 3 Feb"
             },
             {
               "kind": "map",
@@ -3777,7 +3777,7 @@
             {
               "kind": "appbar",
               "title": "Thompson seedless",
-              "subtitle": "Grapes from Dindori"
+              "subtitle": "Produce details · Dindori"
             },
             {
               "kind": "hero",
@@ -3948,7 +3948,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Orders",
+              "title": "Seller orders",
               "subtitle": "Farmer group, Niphad",
               "trailing": "avatar"
             },
@@ -4122,9 +4122,9 @@
           "blocks": [
             {
               "kind": "hero",
-              "eyebrow": "Order 1042",
+              "eyebrow": "Payment result",
               "title": "Paid, thank you",
-              "body": "Delivery on Wednesday",
+              "body": "Order 1042 comes on Wednesday",
               "art": "receipt"
             },
             {
@@ -4196,7 +4196,7 @@
             {
               "kind": "appbar",
               "title": "Kothrud Kitchen",
-              "subtitle": "Restaurant in Pune"
+              "subtitle": "Business account · Pune"
             },
             {
               "kind": "section",
@@ -4277,12 +4277,12 @@
         },
         {
           "id": "marathi",
-          "name": "My listings in Marathi",
+          "name": "Language",
           "blocks": [
             {
               "kind": "appbar",
               "title": "माझा माल",
-              "subtitle": "शेतकरी गट, निफाड",
+              "subtitle": "Language · मराठी",
               "trailing": "avatar"
             },
             {
@@ -4367,7 +4367,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Deliveries",
+              "title": "Delivery assignments",
               "subtitle": "Wednesday 3 February",
               "trailing": "avatar"
             },
@@ -4454,7 +4454,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Marketplace",
+              "title": "Marketplace overview",
               "subtitle": "Week of 1 February",
               "trailing": "avatar"
             },
@@ -4543,7 +4543,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Sellers",
+              "title": "Seller reviews",
               "subtitle": "Nobody lists before you agree",
               "trailing": "avatar"
             },

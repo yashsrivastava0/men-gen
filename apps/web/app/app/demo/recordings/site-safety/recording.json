@@ -7,7 +7,7 @@
       "screens": [
         {
           "id": "today",
-          "name": "Today",
+          "name": "Today's checks",
           "blocks": [
             {
               "kind": "appbar",
@@ -87,12 +87,12 @@
         },
         {
           "id": "check",
-          "name": "Check",
+          "name": "Do a check",
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Edge protection",
-              "subtitle": "Roof · check 3 of 5"
+              "title": "Do a check",
+              "subtitle": "Edge protection, roof · 3 of 5"
             },
             {
               "kind": "notice",
@@ -163,7 +163,7 @@
         },
         {
           "id": "report",
-          "name": "Report",
+          "name": "Report a hazard",
           "blocks": [
             {
               "kind": "appbar",
@@ -225,7 +225,7 @@
         },
         {
           "id": "overview",
-          "name": "Overview",
+          "name": "Site overview",
           "blocks": [
             {
               "kind": "appbar",
@@ -302,7 +302,7 @@
           "blocks": [
             {
               "kind": "hero",
-              "eyebrow": "Edge protection · 9:34 am",
+              "eyebrow": "Check sent · 9:34 am",
               "title": "Saved on this phone",
               "art": "checklist"
             },
@@ -455,7 +455,7 @@
             {
               "kind": "appbar",
               "title": "Missing toe board",
-              "subtitle": "Roof, east edge · North Yard"
+              "subtitle": "Hazard details · Roof, east edge"
             },
             {
               "kind": "item",

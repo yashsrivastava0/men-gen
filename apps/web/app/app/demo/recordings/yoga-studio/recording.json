@@ -2652,7 +2652,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "This week",
+              "title": "Weekly timetable",
               "subtitle": "Sunrise Yoga · Indiranagar",
               "trailing": "avatar"
             },
@@ -2747,7 +2747,7 @@
             {
               "kind": "appbar",
               "title": "Slow Vinyasa",
-              "subtitle": "Tuesday 17 November"
+              "subtitle": "Class details · Tue 17 Nov"
             },
             {
               "kind": "hero",
@@ -3148,7 +3148,7 @@
           "blocks": [
             {
               "kind": "hero",
-              "eyebrow": "Paid",
+              "eyebrow": "Your purchase",
               "title": "Your pack is ready",
               "body": "8 classes, until 17 January",
               "art": "ticket"
@@ -3225,9 +3225,9 @@
           "blocks": [
             {
               "kind": "hero",
-              "eyebrow": "Sunrise Yoga",
+              "eyebrow": "Sign in",
               "title": "Good morning",
-              "body": "Book classes and packs at your studio",
+              "body": "Classes and packs at Sunrise Yoga",
               "art": "yoga"
             },
             {
@@ -3281,7 +3281,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Edit class",
+              "title": "Class editor",
               "subtitle": "Tuesday 17 November"
             },
             {
@@ -3415,7 +3415,8 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "ಭಾಷೆ"
+              "title": "ಭಾಷೆ",
+              "subtitle": "Language"
             },
             {
               "kind": "item",
@@ -3498,7 +3499,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Notifications",
+              "title": "Notification settings",
               "subtitle": "What we may send you"
             },
             {

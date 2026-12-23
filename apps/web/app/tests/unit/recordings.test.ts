@@ -1,9 +1,19 @@
 import { describe, expect, it } from "vitest";
 import { ART_KEYS } from "~/components/phone/PreviewArt";
+import type { PreviewScreen } from "~/components/phone/types";
 import { CARDS, closest, fitScore, HOME_CARD, loadRecording } from "~/demo/recordings";
 import { cardsOf, isAnswered } from "~/session/answers";
+import { drawScreen } from "~/session/model";
 import { SCREEN_PATTERNS } from "~/session/types";
 import { SIZES } from "~/session/wording";
+
+/** What stands at the top of a drawn screen: the title, and the small line over it. */
+function headOf({ blocks }: PreviewScreen): [title: string, over: string] {
+  const bar = blocks.find((b) => b.kind === "appbar");
+  const hero = blocks.find((b) => b.kind === "hero");
+  const [title, over] = bar ? [bar.title, bar.subtitle] : [hero?.title, hero?.eyebrow];
+  return [(title ?? "").toLowerCase(), (over ?? "").toLowerCase()];
+}
 
 /** Every id a recording points to must exist, so no screen ever shows a hole. */
 describe.each(CARDS.map((c) => c.slug))("the recorded example %s", (slug) => {
@@ -29,6 +39,22 @@ describe.each(CARDS.map((c) => c.slug))("the recorded example %s", (slug) => {
       if ("art" in b && b.art) expect(art).toContain(b.art);
       if (b.kind === "tabs") expect(b.items.length).toBeLessThanOrEqual(5);
     }
+  });
+
+  it("says on every drawing which screen it is, in the words of the plan", async () => {
+    const { plan, brief, drawing } = await load();
+    for (const screen of [...plan.screens, ...brief.screens]) {
+      const drawn = drawScreen(drawing.preview, screen);
+      const [title, over] = headOf(drawn);
+      const name = screen.name.toLowerCase();
+      const said = screen.previewId
+        ? title.includes(name) || over.startsWith(name)
+        : name.startsWith(title.replace(/…$/, "")); // a sketch cuts a long name off
+      expect(said, `"${screen.name}" is drawn as "${over}" / "${title}"`).toBe(true);
+    }
+    const names = plan.screens.map((s) => s.name);
+    const shown = new Set(plan.screens.map((s) => s.previewId));
+    for (const d of drawing.preview.screens) if (shown.has(d.id)) expect(names).toContain(d.name);
   });
 
   it("asks short, answerable questions and knows the example's answers", async () => {

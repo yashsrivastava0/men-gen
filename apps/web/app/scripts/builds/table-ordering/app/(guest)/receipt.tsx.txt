@@ -19,7 +19,7 @@ export default function Receipt() {
   const message = `Garden Kitchen, ${when}: ${money(amount)}`;
 
   return (
-    <Page title="Thank you for coming" above={`Paid · ${when}`}>
+    <Page title="Thank you for coming" above={`Receipt · ${when}`}>
       <Heading words={`Table ${table}`} />
       <Row label="Dishes" value={money(amount - service)} />
       <Row label="Service, 10%" value={money(service)} />

@@ -6946,8 +6946,8 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Trip 4127",
-              "subtitle": "Pune to Chennai",
+              "title": "Trip details",
+              "subtitle": "Trip 4127 · Pune to Chennai",
               "trailing": "bell"
             },
             {
@@ -7053,8 +7053,8 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "On the road",
-              "subtitle": "Trip 4127 · to Chennai",
+              "title": "Trip status",
+              "subtitle": "Trip 4127 · on the way to Chennai",
               "trailing": "bell"
             },
             {
@@ -7370,11 +7370,12 @@
         },
         {
           "id": "hindi",
-          "name": "Trip details in Hindi",
+          "name": "Language settings",
           "blocks": [
             {
               "kind": "appbar",
               "title": "ट्रिप 4127",
+              "subtitle": "Language settings · हिन्दी",
               "trailing": "bell"
             },
             {
@@ -7652,7 +7653,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Assign a truck",
+              "title": "Assign truck and driver",
               "subtitle": "Booking 2291 · Chakan to Chennai",
               "trailing": "avatar",
               "initials": "PN"
@@ -7941,8 +7942,8 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Booking 2291",
-              "subtitle": "Chakan to Sriperumbudur",
+              "title": "Trip map",
+              "subtitle": "Booking 2291 · to Sriperumbudur",
               "trailing": "avatar",
               "initials": "TC"
             },
@@ -8061,7 +8062,7 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "Invoices",
+              "title": "Invoice register",
               "subtitle": "November · all branches",
               "trailing": "avatar",
               "initials": "FN"

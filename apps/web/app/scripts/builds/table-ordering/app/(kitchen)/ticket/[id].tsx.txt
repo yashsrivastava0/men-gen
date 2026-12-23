@@ -16,7 +16,7 @@ export default function OrderDetails() {
   };
 
   return (
-    <Page title={`Table ${order.table_number}`} above={`Kitchen · Order ${id}`}>
+    <Page title={`Table ${order.table_number}`} above={`Order details · ${id}`}>
       <Progress label={`${waited} of 15 minutes`} done={waited / 15} />
       {order.lines.map((line) => (
         <Fragment key={line.id}>

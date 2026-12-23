@@ -53,8 +53,8 @@
           "blocks": [
             {
               "kind": "appbar",
-              "title": "On the road",
-              "subtitle": "Trip 4127 · to Chennai",
+              "title": "Trip status",
+              "subtitle": "Trip 4127 · on the way to Chennai",
               "trailing": "bell"
             },
             {

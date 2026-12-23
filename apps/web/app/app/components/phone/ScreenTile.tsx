@@ -116,9 +116,12 @@ class Pen {
     this.d[colour] = (this.d[colour] ?? "") + path;
   }
 
-  /** The name at the top. */
-  write(text: string, x: number, y: number, size: number) {
-    this.title ??= { text, x: this.at(x), y: this.at(y), size: r1(size * this.scale) };
+  /** The name at the top, `room` wide: a long one is written a little smaller before it is cut off. */
+  write(text: string, x: number, y: number, size: number, room: number) {
+    const fits = room / (text.length * LETTER);
+    const own = Math.min(size, Math.max(size * 0.78, fits));
+    const words = shorten(text, Math.floor(room / (own * LETTER)));
+    this.title ??= { text: words, x: this.at(x), y: this.at(y), size: r1(own * this.scale) };
   }
 
   dot(colour: Colour, x: number, y: number, r: number) {
@@ -135,6 +138,9 @@ class Pen {
     this.line(colour, x, y, Math.min(most, 6 + length * 1.7), h);
   }
 }
+
+/** How wide a letter of the title is on average, as a share of its size. */
+const LETTER = 0.52;
 
 const shorten = (text: string, most: number) =>
   text.length <= most ? text : `${text.slice(0, most - 1).trimEnd()}…`;
@@ -170,10 +176,7 @@ function drawBlock(pen: Pen, block: PreviewBlock, x: number, y: number, w: numbe
   const gap = 3.6;
   switch (block.kind) {
     case "appbar":
-      if (pen.title === null) {
-        const most = Math.round((w - (block.trailing ? 14 : 2)) / 4.3);
-        pen.write(shorten(block.title, most), x + 0.5, y + 9, 8.2);
-      }
+      pen.write(block.title, x + 0.5, y + 9, 8.2, w - (block.trailing ? 12 : 2));
       if (block.trailing && block.trailing !== "none")
         pen.dot(block.trailing === "avatar" ? "accent" : "card", x + w - 5, y + 6, 4.6);
       return y + 14 + gap;
@@ -334,7 +337,7 @@ function drawPage(screen: PreviewScreen): Ink {
   }
   const bar = screen.blocks.find((b) => b.kind === "appbar");
   const name = bar?.kind === "appbar" ? bar.title : screen.name;
-  pen.write(shorten(name, 26), 36, 20, 7);
+  pen.write(name, 36, 20, 7, 95);
   pen.box("accent", 134, 13.4, 20, 7.6, 2.4);
   let y = 27;
   const stats = screen.blocks.find((b) => b.kind === "stat" || b.kind === "progress");
