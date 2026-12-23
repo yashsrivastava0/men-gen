@@ -1,0 +1,128 @@
+{
+ "approved_hash": "1f647ad8c3ec6b957f6c2fd88749f3acb798a4f5b316b3fd08a84daa5a8e5b3a",
+ "banners": [],
+ "checked_by": [
+  "self_check"
+ ],
+ "compass_id": "quick-yoga-studio-bengaluru",
+ "compass_path": "docs\\compass\\research-inputs\\quick-yoga-studio-bengaluru.json",
+ "consumer_profile": "weak-default",
+ "content_hash": "1f647ad8c3ec6b957f6c2fd88749f3acb798a4f5b316b3fd08a84daa5a8e5b3a",
+ "created_at": "2026-12-23T07:30:23.470947+00:00",
+ "critic_vendor": null,
+ "done_steps": [
+  "intake",
+  "plan",
+  "product+design",
+  "join",
+  "freeze",
+  "g15",
+  "gloss",
+  "screens+hero+behav",
+  "copyl",
+  "assemble",
+  "g2summary"
+ ],
+ "estimate": {
+  "high_micros": 84780,
+  "low_micros": 48550,
+  "minutes_high": 11,
+  "minutes_low": 7,
+  "priced": true
+ },
+ "flags": [
+  {
+   "banner": false,
+   "code": "payment_mismatch",
+   "fix": "Say whether people should really pay in the first release, and which payment service you want.",
+   "kind": "input_note",
+   "risk": true,
+   "severity": "warning",
+   "where": "",
+   "why": "Payments mismatch: the Brief has people paying inside the app, but Compass lists the real payment service for later. The first release gets a stand-in payment step, so nobody can really pay yet."
+  },
+  {
+   "kind": "needs_decision",
+   "node": "SCR-010.view_booked_members",
+   "owner": "product",
+   "step": "screens",
+   "why": "see which members are booked to come to the chosen class: the card needs an operation Product never wrote; the action is kept marked unspecified"
+  }
+ ],
+ "gates": {
+  "g15": null,
+  "g2": {
+   "acknowledged_blockers": [
+    {
+     "code": "V-05",
+     "where": "FLW-003"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-003"
+    }
+   ],
+   "acknowledged_by": "headless helper",
+   "at": "2026-12-23T07:30:32.680461+00:00",
+   "content_hash": "1f647ad8c3ec6b957f6c2fd88749f3acb798a4f5b316b3fd08a84daa5a8e5b3a",
+   "decision": "approved"
+  }
+ },
+ "id": "run_01MAGWXW3EPPG7BBG06Y9BDR4R",
+ "input_hash": "7627edb930dd0680a92b546ddd89b97a5ad23873d042d41c4425bddb17dbb403",
+ "offline": true,
+ "package_hash": "d60648b6a472d875baef6f9f82096157e199a2d31c15956ba67929f654925eef",
+ "partial_reason": null,
+ "preview": {
+  "calls_by_step": {
+   "behav": 1,
+   "design": 1,
+   "g2_summary": 1,
+   "gloss": 1,
+   "hero": 1,
+   "locales": 1,
+   "plan": 1,
+   "reasks": 1,
+   "screens": 4
+  },
+  "consent_required": false,
+  "consents": [],
+  "estimate": {
+   "high_micros": 84780,
+   "low_micros": 48550,
+   "minutes_high": 11,
+   "minutes_low": 7,
+   "priced": true
+  },
+  "inventory_count": 18,
+  "phases": [
+   {
+    "name": "Phase 1 (first release)",
+    "note": "What the first release needs: the screens Compass marked core, the parts the first release cannot work without, and the sign-in and settings screens the app stores require.",
+    "screens": 16
+   },
+   {
+    "name": "Phase 2 (later)",
+    "note": "These wait for a later release: 2 because you chose to leave them for later.",
+    "screens": 2
+   }
+  ],
+  "profile": {
+   "id": "compact",
+   "label": "Compact: a small app",
+   "why": "The tier you chose sets the floor at compact. Nothing in the app raised it above that. One short run, one design direction, the essentials only."
+  },
+  "refused": false,
+  "release_screens": 16,
+  "research": true,
+  "thin_input": false
+ },
+ "profile": "compact",
+ "program_id": "ses_01M72PT1S3G61C9WFTXJPWKC3N",
+ "research_id": null,
+ "research_path": "docs\\research-agent\\outputs\\claude-2026-11-13\\small-yoga-bengaluru-2-with-effort-floor\\research.json",
+ "spend_micros": 0,
+ "status": "approved",
+ "step": "done",
+ "updated_at": "2026-12-23T07:30:32.716844+00:00"
+}

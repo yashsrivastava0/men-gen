@@ -1,0 +1,28 @@
+{
+ "callback_signature": {
+  "header": "the provider's signature header, named in its documentation",
+  "on_failure": "401, nothing applied",
+  "replay": "reject a signed time outside the window or an event id already applied",
+  "replay_window_seconds": 300,
+  "required": true,
+  "scheme": "the provider's documented signature of the raw body, usually HMAC-SHA256 with the signing secret",
+  "secret": "the provider's signing secret, on the server only",
+  "verify": "check before parsing, compare in constant time, reject any mismatch"
+ },
+ "callbacks": [{"dedupe_on":"event id","integration":"INT-S001","interruption":"If the app is closed or killed, or loses the connection during the provider's step, the next open asks the provider for the status of the last attempt and shows that result. Nothing is charged a second time by the app, and no class pack is added until the status is succeeded. If the status cannot be fetched, the attempt stays marked as unconfirmed with a way to check again.","method":"POST","mode":"mock","moves":[{"entity":"ENT-004","event":"payments.failed","from":"pending","same_as":"OP-S4026","to":"failed"},{"entity":"ENT-004","event":"payments.succeeded","from":"pending","same_as":"OP-S4026","to":"paid"}],"name":"payments","path":"/callbacks/payments","pending_timeout":"While the result is pending, the app shows that the payment is awaiting confirmation and that the class pack is not yet usable. It waits for a limited time that is still to be confirmed, then shows the result as unknown, with a way to check again or contact the studio for support. The member is warned to check the status before paying again.","signed":true}],
+ "envelope": {
+  "id": "unique per event; consumers dedupe on it",
+  "occurred_at": "RFC 3339, UTC",
+  "required": ["id","type","occurred_at","data"]
+ },
+ "events": [
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-002","states":["booked","waitlisted","cancelled","attended","no_show"],"type":"booking.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-001","states":["scheduled","cancelled","completed"],"type":"class.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"now","source":"ENT-004","states":["pending","paid","failed"],"type":"payment.status_changed"},
+  {"delivery":"internal","kind":"domain","payload":["id","from","to","version"],"phase":"later","source":"ENT-005","states":["scheduled","sent"],"type":"reminder.status_changed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.failed"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.pending"},
+  {"at_least_once":true,"delivery":"webhook","kind":"integration","phase":"now","source":"INT-S001","type":"payments.succeeded"}
+ ],
+ "schema": "spec.events.v1"
+}

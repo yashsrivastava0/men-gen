@@ -1,0 +1,173 @@
+{
+ "banners": [],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 3824,
+   "tokens_out": 684
+  },
+  "COPY-L": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 6115,
+   "tokens_out": 1467
+  },
+  "DSGN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 1902,
+   "tokens_out": 701
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 946,
+   "tokens_out": 146
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 2120,
+   "tokens_out": 978
+  },
+  "MOCK-HERO": {
+   "calls": 2,
+   "clean": 2,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 5208,
+   "tokens_out": 1625
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 17760,
+   "tokens_out": 510
+  },
+  "PROD-JOURNEYS": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 17924,
+   "tokens_out": 1671
+  },
+  "PROD-MODULE": {
+   "calls": 4,
+   "clean": 4,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 59847,
+   "tokens_out": 8411
+  },
+  "SCRN": {
+   "calls": 2,
+   "clean": 2,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 20304,
+   "tokens_out": 7488
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 7529,
+   "tokens_out": 1199
+  }
+ },
+ "calls_total": 16,
+ "cost_micros": 0,
+ "cost_usd": 0.0,
+ "events": 77,
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check"
+  ],
+  "content_hash": "1f647ad8c3ec6b957f6c2fd88749f3acb798a4f5b316b3fd08a84daa5a8e5b3a",
+  "critic_vendor": null,
+  "files": 78,
+  "tokens": 78457
+ },
+ "partial_reason": null,
+ "profile": "compact",
+ "rcode_counts": {
+  "downgrade_locked_to_default": 0,
+  "drop_unknown_optional": 0,
+  "exact_synonym": 0,
+  "instantiate_library_default": 1,
+  "mint_missing_id": 0,
+  "sort_bytes": 0
+ },
+ "run_id": "run_01MAGWXW3EPPG7BBG06Y9BDR4R",
+ "status": "approved",
+ "tasks": {
+  "budget": 28000,
+  "count": 5,
+  "max_read_tokens": 24856,
+  "over_budget": 0
+ },
+ "validators": {
+  "by_severity": {
+   "blocker": 2,
+   "info": 1,
+   "warning": 12
+  },
+  "by_validator": {
+   "V-04": 3,
+   "V-05": 2,
+   "V-07": 4,
+   "V-37": 5,
+   "V-45": 1
+  },
+  "ok": false
+ }
+}

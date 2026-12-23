@@ -1,11 +1,12 @@
 # Spec outputs
 
-What the Spec engine generated, saved here so it can be read without the app. Each row is one run, newest first. MOCK means placeholder text written by code (no model, no cost); LIVE means a real model wrote it. Open the run's README first; its pack opens at `pack/INDEX.md`.
+What the Spec engine generated, saved here so it can be read without the app. Each row is one run, newest first. MOCK means placeholder text written by code (no model, no cost); LIVE means a real model wrote it; STAND-IN means the real engine ran offline with answers written by a coding assistant. Open the run's README first; its pack opens at `pack/INDEX.md`.
 
 This page is written by `scripts/spec_export_outputs.py` (also `python -m mde_spec_agent bench export`). Do not edit it by hand: the next export rewrites it.
 
 | Run | Mode | Input | Profile | Status | Calls | USD |
 | --- | --- | --- | --- | --- | --- | --- |
+| [`stand-in-2026-12-23/run_01MAGWXW3EPPG7BBG06Y9BDR4R`](stand-in-2026-12-23/run_01MAGWXW3EPPG7BBG06Y9BDR4R/README.md) | STAND-IN | Small app: yoga studio, Bengaluru | compact | approved | 16 | 0.0000 |
 | [`mock-2026-11-14/run_01M7E28TP85YAYZ9DDZDSM2MCQ`](mock-2026-11-14/run_01M7E28TP85YAYZ9DDZDSM2MCQ/README.md) | MOCK | synth-big | deep | approved | 75 | 0.0000 |
 | [`mock-2026-11-14/run_01M7E28H15VZPHZKPQBFNDDS9Y`](mock-2026-11-14/run_01M7E28H15VZPHZKPQBFNDDS9Y/README.md) | MOCK | thorough-freight-fleet-india | deep | approved | 84 | 0.0000 |
 | [`mock-2026-11-14/run_01M7E28A6JCX8XWHJHTXSY9NNX`](mock-2026-11-14/run_01M7E28A6JCX8XWHJHTXSY9NNX/README.md) | MOCK | standard-produce-marketplace-nashik | standard | approved | 25 | 0.0000 |

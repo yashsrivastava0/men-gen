@@ -1,0 +1,130 @@
+{
+ "banners": [],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "COPY-L": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "DSGN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "MOCK-HERO": {
+   "calls": 2,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-JOURNEYS": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "PROD-MODULE": {
+   "calls": 4,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "SCRN": {
+   "calls": 2,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0
+  }
+ },
+ "calls": 16,
+ "compass_id": "quick-yoga-studio-bengaluru",
+ "cost_micros": 0,
+ "cost_usd": "0.0000",
+ "created_at": "2026-12-23T07:30:23.470947+00:00",
+ "input": "Small app: yoga studio, Bengaluru",
+ "mode": "stand-in",
+ "not_copied": [],
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check"
+  ],
+  "content_hash": "1f647ad8c3ec6b957f6c2fd88749f3acb798a4f5b316b3fd08a84daa5a8e5b3a",
+  "critic_vendor": null,
+  "files": 78,
+  "tokens": 78457
+ },
+ "partial_reason": null,
+ "profile": "compact",
+ "program_id": "ses_01M72PT1S3G61C9WFTXJPWKC3N",
+ "run_id": "run_01MAGWXW3EPPG7BBG06Y9BDR4R",
+ "run_spend_micros": 0,
+ "schema": "spec.export.summary.v1",
+ "status": "approved",
+ "synth": null,
+ "tasks": {
+  "budget": 28000,
+  "count": 5,
+  "max_read_tokens": 24856,
+  "over_budget": 0
+ },
+ "updated_at": "2026-12-23T07:30:32.716844+00:00",
+ "validators": {
+  "by_severity": {
+   "blocker": 2,
+   "info": 1,
+   "warning": 12
+  },
+  "by_validator": {
+   "V-04": 3,
+   "V-05": 2,
+   "V-07": 4,
+   "V-37": 5,
+   "V-45": 1
+  },
+  "ok": false
+ }
+}

@@ -1,0 +1,73 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "booking_id": {
+   "type": "string",
+   "x-ref": "ENT-002"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "scheduled_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "status": {
+   "enum": [
+    "scheduled",
+    "sent"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking_id",
+  "id",
+  "scheduled_at",
+  "status"
+ ],
+ "title": "Reminder",
+ "type": "object",
+ "x-access": {
+  "ROL-002": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-005",
+ "x-lifecycle": {
+  "initial": "scheduled",
+  "states": [
+   "scheduled",
+   "sent"
+  ],
+  "transitions": [
+   {
+    "from": "scheduled",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "sent"
+   }
+  ]
+ }
+}

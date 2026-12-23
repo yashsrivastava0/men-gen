@@ -1,0 +1,100 @@
+/payments/{id}/check:
+  post:
+    operationId: OP-S4026
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              id:
+                type: string
+            required:
+            - id
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                member_pack_id:
+                  type: string
+                status:
+                  enum:
+                  - pending
+                  - paid
+                  - failed
+                  type: string
+              required:
+              - status
+              type: object
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: sign_in_again
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: contact_support
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      '503':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Service unavailable: unavailable'
+        x-error-codes:
+        - unavailable
+        x-recovery:
+          unavailable: retry
+      '504':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Timed out: timeout'
+        x-error-codes:
+        - timeout
+        x-recovery:
+          timeout: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Check purchase result
+    tags:
+    - APP-001
+    x-derived: false
+    x-entity: ENT-004
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-002

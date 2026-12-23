@@ -1,0 +1,52 @@
+/callbacks/payments:
+  post:
+    description: Called by the provider, never by a signed-in user, so no user login applies. Check the
+      signature first (x-signature) and apply nothing when it fails; dedupe on the event id; then make
+      the status moves in x-transitions.
+    operationId: callback_INT-S001
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components.yaml#/schemas/Event
+      required: true
+    responses:
+      '200':
+        description: Accepted, also when the event id was already applied
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Signature missing, wrong or outside the replay window: nothing is applied'
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: 'payments: provider callback'
+    tags:
+    - APP-001
+    x-callback: true
+    x-events:
+    - payments.failed
+    - payments.pending
+    - payments.succeeded
+    x-integration: INT-S001
+    x-phase: now
+    x-public: true
+    x-roles: []
+    x-signature:
+      on_failure: 401, nothing applied
+      replay_window_seconds: 300
+      required: true
+      rule: info x-conventions callback_signature
+    x-transitions:
+    - entity: ENT-004
+      event: payments.failed
+      from: pending
+      same_as: OP-S4026
+      to: failed
+    - entity: ENT-004
+      event: payments.succeeded
+      from: pending
+      same_as: OP-S4026
+      to: paid
