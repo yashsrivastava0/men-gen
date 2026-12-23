@@ -135,7 +135,7 @@ def test_the_readme_says_mock_in_plain_words(
     assert f"`{run_copy.name}`" in readme
     for pointer in ("pack/INDEX.md", "pack/screens/", "pack/contract/", "evidence/self-check.json"):
         assert pointer in readme
-    assert "uv run python -m mde_spec_core check" in readme and "/pack" in readme
+    assert "\n```\nuv run python -m mde_spec_core check" in readme and "/pack\n```\n" in readme
     assert "Not complete" not in readme
 
 

@@ -450,9 +450,9 @@ def build_readme(summary: dict[str, Any], *, dest: Path, root: Path, parts: set[
     lines += [
         "## Check it yourself",
         "",
-        "``",
+        "```",
         f"uv run python -m mde_spec_core check {check_path}",
-        "``",
+        "```",
         "",
         "That runs the pack linter and the spec check (it finds `graph.json` beside the pack). It costs nothing and "
         "calls no model. It prints `RESULT: OK` when nothing blocks.",
