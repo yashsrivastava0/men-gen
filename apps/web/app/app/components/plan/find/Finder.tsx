@@ -77,6 +77,12 @@ export function Finder({
   const groups = useMemo(() => findPlaces(places, question), [places, question]);
   // whoever went somewhere goes on from there; whoever only closed it is back at the button
   const went = useRef(false);
+  const from = useRef<Element | null>(null);
+  const was = useRef(false);
+  if (was.current !== open) {
+    was.current = open;
+    if (open) from.current = document.activeElement;
+  }
   const go = (place: Place) => {
     went.current = true;
     onOpenChange(false);
@@ -94,7 +100,7 @@ export function Finder({
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-50 bg-[var(--dialog-scrim)] transition-opacity duration-200 data-[ending-style]:opacity-0 data-[starting-style]:opacity-0" />
         <Dialog.Popup
-          finalFocus={() => !went.current}
+          finalFocus={() => (went.current || !(from.current instanceof HTMLElement) ? false : from.current)}
           className="paper sheet fixed top-[min(14dvh,120px)] left-1/2 z-50 flex max-h-[min(72dvh,600px)] w-[min(620px,calc(100vw-24px))] -translate-x-1/2 flex-col overflow-hidden outline-none transition-[transform,opacity] duration-200 ease-glide data-[ending-style]:-translate-y-1.5 data-[ending-style]:opacity-0 data-[starting-style]:-translate-y-1.5 data-[starting-style]:opacity-0"
         >
           <Dialog.Title className="sr-only">Find something in the plan</Dialog.Title>
@@ -112,6 +118,8 @@ export function Finder({
             <div className="flex items-center gap-3 border-b border-line py-1 pr-4 pl-5">
               <Search className="h-5 w-5 shrink-0 text-ink-faint" aria-hidden="true" />
               <Autocomplete.Input
+                // the dialog would move the focus a moment later, and by then a fast person has typed
+                autoFocus
                 aria-label="Find a screen, an area or a journey"
                 placeholder="A screen, an area or a journey"
                 className="h-13 min-w-0 flex-1 bg-transparent text-[17px] outline-none placeholder:text-ink-faint"

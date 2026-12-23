@@ -151,6 +151,22 @@ test.describe("finding something in a large plan", () => {
     await expect(opened(page, "Accept a trip")).toBeVisible();
   });
 
+  test("the field is ready with the click, before the first letter can come", async ({ page }) => {
+    await openAt(page, "yoga-studio", "plan");
+    const button = page.getByRole("button", { name: "Find a screen, an area or a journey" });
+    const ready = await button.evaluate(async (el: HTMLElement) => {
+      el.focus();
+      el.click();
+      // no frame and no other event has passed yet
+      for (let i = 0; i < 6; i++) await Promise.resolve();
+      return document.activeElement?.getAttribute("role");
+    });
+    expect(ready).toBe("combobox");
+    // and whoever only looked is back at the button
+    await page.keyboard.press("Escape");
+    await expect(button).toBeFocused();
+  });
+
   test("says so when there is nothing with that name", async ({ page }) => {
     await openAt(page, "yoga-studio", "plan");
     await page.getByRole("button", { name: "Find a screen, an area or a journey" }).click();

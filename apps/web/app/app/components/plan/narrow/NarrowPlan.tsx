@@ -7,13 +7,14 @@ import { Scroll } from "~/components/ui/Scroll";
 import { AreasLooked } from "../areas/AreasLooked";
 import { Filters, needsFilters } from "../find/Filters";
 import { Finder } from "../find/Finder";
-import type { Place } from "../find/find";
+import { ALL, type Place } from "../find/find";
 import { JourneysPanel } from "../journeys/JourneysPanel";
 import type { PlanIndex } from "../planIndex";
 import { headline } from "../sheet/headline";
 import { OtherView } from "../sheet/OtherView";
 import { useShown } from "../sheet/useShown";
 import { useViewInSight } from "../sheet/useViewInSight";
+import { useVisiting } from "../sheet/useVisiting";
 import type { PlanNow } from "../usePlan";
 import { OverPage } from "./OverPage";
 import { ScreenRows } from "./ScreenRows";
@@ -29,18 +30,18 @@ export function NarrowPlan({ plan, index }: { plan: PlanNow; index: PlanIndex })
   const head = useRef<HTMLElement>(null);
   useViewInSight(head, view);
 
-  const visit = (areaId: string) => {
-    if (view !== "map") open({ view: "map" });
-    // the rows may only come with the next frame
-    requestAnimationFrame(() =>
-      rows.current
-        ?.querySelector(`[data-row="${CSS.escape(areaId)}"]`)
-        ?.scrollIntoView({ block: "start", behavior: "smooth" }),
-    );
-  };
+  const visit = useVisiting(view === "map" && !over, open, (areaId) =>
+    rows.current
+      ?.querySelector(`[data-row="${CSS.escape(areaId)}"]`)
+      ?.scrollIntoView({ block: "start", behavior: "smooth" }),
+  );
   const go = ({ kind, id }: Place) => {
-    if (kind === "area") visit(id);
-    else if (kind === "journey") open({ view: "journeys", journey: id, screen: null, step: null });
+    if (kind === "area") {
+      // the rows show only what the filter leaves; an area that was looked for is there
+      const area = index.areas.find((a) => a.area.id === id);
+      if (lit && !area?.screens.some((s) => lit.has(s.screen.id))) setFilter(ALL);
+      visit(id);
+    } else if (kind === "journey") open({ view: "journeys", journey: id, screen: null, step: null });
     else open({ screen: id, step: null });
   };
   const { title, line } = headline(view, index, plan);

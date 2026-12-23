@@ -17,6 +17,7 @@ import { OverSheet, screenOf } from "./OverSheet";
 import { usePhoneOnMap } from "./usePhoneOnMap";
 import { useShown } from "./useShown";
 import { useViewInSight } from "./useViewInSight";
+import { useVisiting } from "./useVisiting";
 
 /** The journeys lie beside the map, on a narrow sheet under it: how wide, and how much of the height. */
 const PANEL = 340;
@@ -66,17 +67,7 @@ export function PlanSheet({ plan, index }: { plan: PlanNow; index: PlanIndex }) 
   }, [size]);
 
   usePhoneOnMap({ ready: onMap && !covered, sheet, map, index, mapped: Boolean(size && top) });
-  /** An area is visited once the map can be seen again. */
-  const [visiting, setVisiting] = useState<string | null>(null);
-  useEffect(() => {
-    if (visiting === null || view !== "map" || covered) return;
-    map.current?.visit(visiting);
-    setVisiting(null);
-  }, [visiting, view, covered]);
-  const visit = (areaId: string) => {
-    setVisiting(areaId);
-    if (view !== "map" || covered) open({ view: "map", screen: null, step: null });
-  };
+  const visit = useVisiting(view === "map" && !covered, open, (areaId) => map.current?.visit(areaId));
   const go = ({ kind, id }: Place) => {
     if (kind === "area") visit(id);
     else if (kind === "journey") open({ view: "journeys", journey: id, screen: null, step: null });
