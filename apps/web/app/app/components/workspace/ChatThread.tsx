@@ -81,8 +81,9 @@ export function ChatThread(props: ThreadProps) {
   );
 }
 
+/** The person's words: V3's `.said` bubble (white edge, faint sky fill, the corner at the speaker). */
 const bubble =
-  "max-w-[88%] rounded-[20px] rounded-br-md bg-[var(--color-navy)] px-4 py-2.5 text-[15px] leading-snug text-white shadow-sm [html[data-phase=night]_&]:bg-white/14 [html[data-phase=night]_&]:text-[var(--ink)] [html[data-phase=night]_&]:ring-1 [html[data-phase=night]_&]:ring-white/15";
+  "max-w-[88%] rounded-[23px] rounded-br-[6px] border border-white/30 bg-[#dff4ff28] px-[18px] py-3 text-[15px] leading-[1.44] tracking-[-0.01em] text-white";
 
 function YourMessage({ entry, groups, project }: { entry: ThreadEntry } & ThreadProps) {
   switch (entry.kind) {

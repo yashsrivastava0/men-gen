@@ -385,7 +385,7 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
         aria-label="Show"
         className="flex justify-center px-3 pb-[max(10px,env(safe-area-inset-bottom))] md:hidden"
       >
-        <div className={cn(ui.sheet, "flex gap-1 rounded-full p-1")}>
+        <div className="switch-track gap-1">
           {(
             [
               ["chat", "Chat", MessageSquare],
@@ -399,9 +399,7 @@ export function Workspace({ project, scenario }: { project: DemoProject; scenari
               onClick={() => showPane(p)}
               className={cn(
                 "relative inline-flex h-10 items-center gap-2 rounded-full px-5 text-[15px] font-[620] transition-colors",
-                pane === p
-                  ? "bg-white text-[var(--color-navy)] shadow-[0_1px_2px_rgb(10_25_50/0.12),0_4px_12px_-6px_var(--glass-shade)] [html[data-phase=night]_&]:bg-white/16 [html[data-phase=night]_&]:text-[var(--ink)]"
-                  : "text-[var(--glass-text)]/80 hover:text-[var(--glass-text)]",
+                pane === p ? "switch-on" : "text-white hover:bg-white/15",
               )}
             >
               <Icon className="h-4 w-4" strokeWidth={2} />

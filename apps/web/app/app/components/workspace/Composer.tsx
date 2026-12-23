@@ -46,7 +46,8 @@ export function Composer({
     <form
       onSubmit={submit}
       className={cn(
-        "flex items-end gap-2 rounded-[22px] border border-[var(--hairline)] bg-[var(--field)] p-1.5 pl-4 transition-[border-color,box-shadow] focus-within:border-[var(--ink-faint)] focus-within:shadow-[0_0_0_3px_var(--hairline)]",
+        // V3's "Ask for a change…" box: a white edge, a white outline while typing
+        "field-box flex items-end gap-2 rounded-[29px] p-1.5 pl-5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-white",
         className,
       )}
     >
@@ -63,13 +64,13 @@ export function Composer({
         onChange={(e) => setValue(e.target.value)}
         onKeyDown={onKeyDown}
         placeholder={placeholder}
-        className="block max-h-[120px] min-h-[24px] flex-1 resize-none self-center bg-transparent py-2 text-[15px] leading-[1.45] text-[var(--ink)] outline-none placeholder:text-[var(--ink-faint)] disabled:cursor-not-allowed"
+        className="block max-h-[120px] min-h-[24px] flex-1 resize-none self-center bg-transparent py-2 text-[16px] leading-[1.45] tracking-[-0.02em] text-white outline-none placeholder:text-[#f4f8ff]/80 disabled:cursor-not-allowed"
       />
       <button
         type="submit"
         disabled={empty || disabled}
         aria-label="Send message"
-        className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[var(--ink)] text-[var(--glass-strong)] transition-[opacity,transform] hover:scale-105 disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:scale-100"
+        className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[#12364d] transition-[opacity,transform] hover:scale-105 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100"
       >
         <ArrowUp className="h-[18px] w-[18px]" strokeWidth={2.4} />
       </button>

@@ -68,8 +68,8 @@
   --glass-tint-2: rgb(146 185 202 / 0.15);
   /* the prompt box at rest */
   --glass-strong: rgb(7 37 55 / 0.52);
-  /* tall panels of text (the plan, the conversation, sign-in) */
-  --glass-sheet: rgb(7 37 55 / 0.7);
+  /* tall panels of text (the plan, the conversation, sign-in): V3's planner, tint .49 + .10 + .21 */
+  --glass-sheet: rgb(7 37 55 / 0.8);
   --glass-rim: rgb(252 254 255 / 0.67);
   --glass-rim-low: rgb(255 255 255 / 0.27);
   --glass-shade: rgb(8 44 73 / 0.15);
@@ -106,7 +106,7 @@
   --glass-tint: rgb(3 20 42 / 0.67);
   --glass-tint-2: rgb(21 41 64 / 0.59);
   --glass-strong: rgb(4 15 33 / 0.63);
-  --glass-sheet: rgb(4 15 33 / 0.81);
+  --glass-sheet: rgb(4 15 33 / 0.91);
   --glass-rim: rgb(203 222 245 / 0.47);
   --glass-rim-low: rgb(175 201 240 / 0.2);
   --glass-shade: rgb(1 8 24 / 0.31);

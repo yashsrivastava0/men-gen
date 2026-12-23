@@ -5,6 +5,7 @@ import { Phone } from "~/components/phone/Phone";
 import type { Scenario } from "~/demo/types";
 import type { PreviewState } from "~/demo/workspace";
 import { cn } from "~/lib/cn";
+import { useUi } from "~/state/ui";
 
 /**
  * Counts up to `target` one part at a time, so a group of answers makes the app grow piece by
@@ -45,6 +46,7 @@ export function PhoneStage({
   fresh?: boolean;
 }) {
   const [picked, setPicked] = useState<string | null>(null);
+  const platform = useUi((s) => s.platform);
   // a new answer moves the preview to the screen it changed
   // biome-ignore lint/correctness/useExhaustiveDependencies: reset the manual pick when the preview moves on
   useEffect(() => {
@@ -68,7 +70,7 @@ export function PhoneStage({
         <div
           role="tablist"
           aria-label="Screens of the example app"
-          className="glass glass-thin flex max-w-full gap-1 overflow-x-auto rounded-full p-1 scrollbar-none"
+          className="switch-track max-w-full gap-1 overflow-x-auto scrollbar-none"
         >
           {preview.screens.map((s) => {
             const name = scenario.preview.screens.find((x) => x.id === s.id)?.name ?? s.id;
@@ -82,13 +84,13 @@ export function PhoneStage({
                 onClick={() => setPicked(s.id)}
                 className={cn(
                   "relative h-8 shrink-0 rounded-full px-3.5 text-[13px] font-[600] transition-colors",
-                  on ? "text-[var(--ink)]" : "text-[var(--glass-text)]/75 hover:bg-white/25",
+                  on ? "text-[var(--switch-on-ink)]" : "text-white hover:bg-white/15",
                 )}
               >
                 {on && (
                   <motion.span
                     layoutId="phone-screen-tab"
-                    className="absolute inset-0 rounded-full bg-[var(--glass-strong)] shadow-sm"
+                    className="switch-on absolute inset-0 rounded-full"
                     transition={{ type: "spring", stiffness: 280, damping: 30 }}
                   />
                 )}
@@ -106,6 +108,7 @@ export function PhoneStage({
               screenId={screenId}
               reveal={reveal}
               placeholders
+              platform={platform}
               className="h-full"
               style={{ viewTransitionName: "app-phone" }}
               label={`Example app preview: ${scenario.preview.appName}, ${screen?.name ?? ""} screen`}

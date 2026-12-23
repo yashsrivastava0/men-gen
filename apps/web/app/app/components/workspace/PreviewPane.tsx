@@ -1,6 +1,7 @@
 import { FileText, LayoutList, Search, Smartphone } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ReactNode } from "react";
+import { PlatformSwitch } from "~/components/composer/PlatformSwitch";
 import { cn } from "~/lib/cn";
 import { ui } from "./bits";
 import type { View } from "./ChatThread";
@@ -37,8 +38,8 @@ export function PreviewPane({
   const doc = view !== "preview";
   return (
     <section aria-label="Preview and documents" className={cn("flex min-h-0 flex-col gap-3", className)}>
-      <div className="flex justify-center">
-        <div role="tablist" aria-label="What to show" className="glass flex gap-1 rounded-full p-1">
+      <div className="flex flex-wrap items-center justify-center gap-3">
+        <div role="tablist" aria-label="What to show" className="switch-track gap-1">
           {TABS.map((t) => {
             const on = t.view === view;
             const ok = available[t.view];
@@ -56,14 +57,14 @@ export function PreviewPane({
                 className={cn(
                   "relative inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-[13px] font-[620] transition-colors sm:px-4",
                   on
-                    ? "text-[var(--ink)]"
-                    : "text-[var(--glass-text)]/80 hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-transparent",
+                    ? "text-[var(--switch-on-ink)]"
+                    : "text-white hover:bg-white/15 disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:bg-transparent",
                 )}
               >
                 {on && (
                   <motion.span
                     layoutId="workspace-view-tab"
-                    className="absolute inset-0 rounded-full bg-[var(--glass-strong)] shadow-sm"
+                    className="switch-on absolute inset-0 rounded-full"
                     transition={{ type: "spring", stiffness: 280, damping: 30 }}
                   />
                 )}
@@ -73,6 +74,8 @@ export function PreviewPane({
             );
           })}
         </div>
+        {/* V3's iPhone / Android switch, while the phone shows */}
+        {!doc && <PlatformSwitch className="h-11 text-[13px] font-[620] tracking-[-0.01em]" />}
       </div>
       <div
         id="workspace-view"
