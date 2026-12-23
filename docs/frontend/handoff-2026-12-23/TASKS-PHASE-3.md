@@ -1,14 +1,15 @@
 # Task sheets of phase 3
 
 Written by the lead on 2026-12-23 for one helper each. They say what the part has to do, its limits and which files it owns; the
-form is the helper's. State at the pause: **E not started, F not started, G begun** (what exists of G: [HANDOFF.md](HANDOFF.md),
-section 5). Ports are for work side by side; alone, use the defaults. `tools/` is the folder beside this file.
+form is the helper's. On the Mac part F is done by two helpers (projects; situations) and part G by two (Compass and the proxy;
+Spec and Research). State at the pause: **E not started, F not started, G begun** (what exists of G: [HANDOFF.md](HANDOFF.md),
+section 5). `tools/` is the folder beside this file.
 
 ## E. The homepage below its first screen, and the example pages
 
 ```text
 TASK E: the homepage below its first screen, and the example pages
-Folder ../wt-ws-home, branch feat/web-studio-home, dev port 5184, browser test port 5204, phase 3.
+Phase 3. Where you work: HELPER-RULES.md.
 
 GOAL. Someone who scrolls understands in one minute what happens after "Build my app", trusts it, and starts. The first screen (Hero, meadow,
 phone, prompt box, sign-in) is approved by the owner and does not change. Everything under it today is the generic part of the site (an empty
@@ -44,7 +45,7 @@ Another agent builds components/home/Continue.tsx ("Continue: ...") and places i
 
 ```text
 TASK F: arriving, leaving, coming back; projects, settings and every situation
-Folder ../wt-ws-journeys, branch feat/web-studio-journeys, dev port 5185, browser test port 5205, phase 3.
+Phase 3. Where you work: HELPER-RULES.md.
 
 GOAL. Whatever happens, the person knows where they are, what waits for them, that nothing is lost, and what to do next. Read WEBSITE-V5.md, all of
 it, above all 7, 10 and 13, and docs/architecture-v3/06-preview-and-gate-experience.md.
@@ -76,7 +77,7 @@ root.tsx, tests/e2e/screens.spec.ts and new files for your part. session/project
 
 ```text
 TASK G: the connection to our real agents (Compass, Spec, Research)
-Folder ../wt-ws-live, branch feat/web-studio-live, dev port 5186, browser test port 5206, phase 3.
+Phase 3. Where you work: HELPER-RULES.md.
 
 GOAL. On this computer someone types their own idea and is interviewed by the real Compass, approves its Brief, and goes on to the real Spec's plan and
 its approval, on the same screens as the examples. Read first: WEBSITE-V5.md 3 and 7; docs/adr/0019 and 0020; docs/frontend/research-2026-12-23/
@@ -102,8 +103,8 @@ WHAT TO BUILD
 7. A run through everything with the real agents in mock mode in a headless browser: scripts/live-walk.mjs, pictures of every step, and what the mock's
    placeholder words look like on our screens.
 
-YOU MAY start Compass (port 8110) and Spec (port 8130) yourself, always with LLM_MODE='mock' set in the command, from your own folder. For Python use
-your own folder's environment: uv sync --all-packages --offline; if that lacks something, stop and report it, do not download. scripts/dev_db.py can touch
+YOU MAY start Compass (port 8110) and Spec (port 8130) yourself, always with LLM_MODE='mock' set in the command, from the repository's root with its
+own environment (uv run --no-sync python -m ...). scripts/dev_db.py can touch
 Docker: do not run it. Never port 5432. Never read or print .env. Stop what you started. Never change anything in agents/, packages/ or apps/ outside
 apps/web/app: write it under Requests.
 

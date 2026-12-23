@@ -1,5 +1,7 @@
 # Prompt for the next session (MacBook)
 
+> Used on 2026-12-23 (evening). The branch `feat/web-studio` it names is now part of `feat/combined-work` (D-256); do not paste it again as it is.
+
 Paste the block into a new Claude Code session that is open in the repository's folder.
 
 ```text

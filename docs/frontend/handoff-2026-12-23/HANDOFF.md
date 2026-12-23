@@ -4,6 +4,9 @@ Written 2026-12-23, evening, on the Windows laptop, for the Claude session that 
 The owner asked for a pause here and a move to the other computer. Nothing is running any more, all code is on one branch, and
 this folder holds everything that existed only on the laptop.
 
+> **Later the same evening:** `feat/web-studio` was merged into `feat/combined-work` and deleted (D-256). Work goes on there, in the main folder, without
+> another branch (D-257). Where this page says `feat/web-studio` or asks for a `git worktree`, read `feat/combined-work` and use the folder as it is.
+
 **In one minute**
 
 - Task: make the Mobigen website (`apps/web/app`) premium and complete, from the typed idea through the four agents to the code
