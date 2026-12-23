@@ -54,6 +54,13 @@ export function Hero({
   textareaRef,
 }: HeroProps) {
   const [first] = useState(() => !entered);
+  // V3's notice, under the page for three seconds (the microphone)
+  const [notice, setNotice] = useState<string | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const id = window.setTimeout(() => setNotice(null), 3000);
+    return () => window.clearTimeout(id);
+  }, [notice]);
   useEffect(() => {
     entered = true;
   }, []);
@@ -163,6 +170,9 @@ export function Hero({
           onBlur={() => !trimmed && onComposingChange(false)}
           onEscape={() => onComposingChange(false)}
           onEmptySubmit={() => pickIdea(HOME_SCENARIO.idea)}
+          onVoice={() =>
+            setNotice("This demo takes typed ideas. You can also use your keyboard's dictation.")
+          }
         >
           <AnimatePresence initial={false}>
             {composing && <ExampleChips key="chips" current={trimmed} onPick={pickIdea} />}
@@ -174,6 +184,10 @@ export function Hero({
             : "You approve the plan before anything is built."}
         </p>
       </div>
+
+      <p role="status" className="hero-toast" hidden={!notice}>
+        {notice}
+      </p>
     </motion.section>
   );
 }

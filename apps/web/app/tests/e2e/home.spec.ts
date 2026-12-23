@@ -180,3 +180,10 @@ test("with reduced motion the composer still opens", async ({ page }) => {
   await field(page).pressSequentially("Plan delivery routes for drivers", { delay: 5 });
   await expect(page.getByText(/Example preview · Delivery routes/)).toBeVisible();
 });
+
+test("the microphone says the demo takes typed ideas, as V3 does", async ({ page }) => {
+  await page.goto(HOME);
+  await page.getByRole("button", { name: "Voice input" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "typed ideas" })).toBeVisible();
+  await expect(page.getByRole("status").filter({ hasText: "typed ideas" })).toBeHidden({ timeout: 5000 });
+});

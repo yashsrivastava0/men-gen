@@ -50,6 +50,8 @@ export interface PromptBoxProps {
    * Android switch and "Build my app"); sized by the homepage CSS (app/styles/public.css).
    */
   variant?: "default" | "hero";
+  /** The hero's microphone (V3): what happens when it is pressed. Without it, no microphone. */
+  onVoice?: () => void;
 }
 
 /**
@@ -76,6 +78,7 @@ export function PromptBox({
   children,
   animateLayout = false,
   variant = "default",
+  onVoice,
 }: PromptBoxProps) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useImperativeHandle(textareaRef, () => ref.current as HTMLTextAreaElement, []);
@@ -145,6 +148,15 @@ export function PromptBox({
             </svg>
             <span className="sr-only">Attach a document (coming soon)</span>
           </button>
+          {onVoice && (
+            <button type="button" title="Voice input" onClick={onVoice} className="prompt-hero-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <rect x="9" y="2" width="6" height="12" rx="3" />
+                <path d="M5 10v1a7 7 0 0 0 14 0v-1m-7 8v4m-3 0h6" />
+              </svg>
+              <span className="sr-only">Voice input</span>
+            </button>
+          )}
           <PlatformSwitch className="prompt-hero-switch" />
           <button type="submit" disabled={actionDisabled} className="btn-coral prompt-hero-build">
             {action}

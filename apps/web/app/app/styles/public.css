@@ -503,3 +503,30 @@
     letter-spacing: calc(-0.7 * var(--u));
   }
 }
+
+/* V3's notice (#toast): a short message at the bottom of the page, then gone. */
+.hero-toast {
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  z-index: 60;
+  max-width: calc(100vw - 32px);
+  translate: -50% 0;
+  padding: 13px 20px;
+  border-radius: 24px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 16px;
+  font-weight: 540;
+  letter-spacing: -0.02em;
+  text-align: center;
+  &[hidden] {
+    display: none;
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 8 / 7) {
+  .hero-toast {
+    padding: calc(15 * var(--u)) calc(23 * var(--u));
+    font-size: calc(18 * var(--u));
+  }
+}

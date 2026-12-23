@@ -366,7 +366,8 @@ Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); f
 - [x] ChatGPT's pictures came on `main` (afadda1); the background is V3's own photographs and motion, ported exactly, with day/night, pause and V3's tokens; the importer is removed (5ff3f12, ba56de6, D-238). Checked against V3's page: night pixel-identical, day 0.3/255 mean difference
 - [x] The pages in V3's look: the first screen on V3's own geometry (its 1600 x 900 layout scaled by one CSS unit), V3's logo, font file (byte-identical), restaurant phone, composer with the iPhone/Android switch, the typing glide mirrored to ours (1980de1); the workspace at V3's real panel tint (.80 day, .91 night), V3's bubbles, reply box and switches (cc2b4ab); sign-in as V3's light-paper dialog by day, plain section labels, opaque words in the entrance (this commit). 47/47 e2e, 111 unit, axe clean by day and at night
 - [x] Checked at 390 x 844, 820 x 1180, 1366 x 650, 1440 x 900, 1600 x 900 and 2560 x 1440 (V3's masters are 1672 px wide, so the photograph is soft on very large screens)
-- [ ] Not done: V3's microphone (left out until it works); a check on a real phone and in Safari
+- [x] V3's microphone, as V3 has it: a notice that the demo takes typed ideas and that keyboard dictation works. Safari's engine (WebKit 27.2): the meadow draws at the display rate with the shadow-blur feather (no canvas `filter` there), the night blend, the typing glide and the workspace render, no page errors
+- [ ] Not done: a check on a real phone
 - [ ] Owner looks at it and decides on merging `feat/web-app` into `main`
 
 ## Frontend assets on GitHub main
