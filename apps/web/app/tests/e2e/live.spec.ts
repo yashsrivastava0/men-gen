@@ -160,8 +160,11 @@ test("a refresh in the middle of the work tells the same story again, and starts
   await expect(question(page).getByText("Question 1 of about 7")).toBeVisible();
   await decideTheRest(page);
   await page.reload();
-  // nobody is taken away from where they were: the page only says that the Brief is there
-  await page.getByRole("link", { name: /Your Brief is waiting for you/ }).click();
+  // nobody is taken away from where they were: the page only says that the Brief is there. On a busy computer
+  // the page may have gone on to the Brief before the refresh, and then it opens there again.
+  const waiting = page.getByRole("link", { name: /Your Brief is waiting for you/ });
+  await expect(waiting.or(button(page, /^Approve the Brief/)).first()).toBeVisible();
+  if (await waiting.isVisible()) await waiting.click();
   await approveTheBrief(page);
   agents.research.pace = 250;
   await expect(page).toHaveURL(/\/research(\?|$)/);

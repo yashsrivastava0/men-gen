@@ -177,7 +177,8 @@ test("neither the board nor the report has serious accessibility problems at nig
   await button(page, /Approve the Brief/).click();
   await expect(found(page).getByRole("button", { name: /^Similar markets/ })).toBeVisible();
   await page.waitForTimeout(700);
-  expect(await seriousA11y(page), "board").toEqual([]);
+  // the line that says what is being read fades in every few seconds: a fault that stays is still found
+  await expect(async () => expect(await seriousA11y(page), "board").toEqual([])).toPass({ timeout: 12_000 });
   await button(page, "Skip").click();
   await expect(changes(page)).toBeVisible();
   await page.waitForTimeout(900);
