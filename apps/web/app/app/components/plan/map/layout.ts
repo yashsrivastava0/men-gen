@@ -399,7 +399,7 @@ export function place(all: readonly MapApp[], arrangement: Arrangement): MapLayo
     size.w = Math.max(size.w, more.w);
     size.h += m.sea + more.h;
   }
-  return Object.assign(out, size);
+  return Object.assign(out, { w: Math.max(0, size.w), h: Math.max(0, size.h) });
 }
 
 /** Both parts at once, for a plan seen for the first time. */
