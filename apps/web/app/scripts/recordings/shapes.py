@@ -425,6 +425,11 @@ def page(
     }
 
 
+def feature(id: str, name: str, *sources: str, later: str | None = None) -> Data:
+    """What a visitor can put off. `sources`: the run's features it stands for; `later`: why it can wait."""
+    return {"id": id, "name": name, "sources": list(sources), "later": later}
+
+
 def journey(
     id: str,
     name: str,

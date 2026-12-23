@@ -12,7 +12,7 @@
             {
               "kind": "appbar",
               "title": "Table 12",
-              "subtitle": "Garden Kitchen · Dinner",
+              "subtitle": "Garden Kitchen",
               "trailing": "bag"
             },
             {
@@ -22,22 +22,21 @@
             },
             {
               "kind": "section",
-              "title": "2 dishes",
-              "action": "Add more"
+              "title": "2 dishes"
             },
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan, extra basil",
-              "price": "$14.00",
-              "art": "dish-pasta"
+              "meta": "No parmesan · Extra basil",
+              "art": "dish-pasta",
+              "price": "$14.00"
             },
             {
               "kind": "item",
               "title": "Summer salad",
               "meta": "Dressing on the side",
-              "price": "$11.00",
-              "art": "dish-salad"
+              "art": "dish-salad",
+              "price": "$11.00"
             },
             {
               "kind": "row",
@@ -100,19 +99,8 @@
               "kind": "hero",
               "eyebrow": "Chef's pick",
               "title": "Tomato basil pasta",
-              "body": "Slow-cooked tomatoes, fresh basil",
+              "body": "Slow-cooked tomatoes, fresh basil · $14.00",
               "art": "dish-pasta"
-            },
-            {
-              "kind": "section",
-              "title": "On tonight"
-            },
-            {
-              "kind": "item",
-              "title": "Summer salad",
-              "meta": "Leaves, peach, feta",
-              "price": "$11.00",
-              "art": "dish-salad"
             },
             {
               "kind": "item",
@@ -120,6 +108,13 @@
               "meta": "Grains, roast squash",
               "price": "$13.00",
               "art": "dish-bowl"
+            },
+            {
+              "kind": "item",
+              "title": "Summer salad",
+              "meta": "Leaves, peach, feta",
+              "price": "$11.00",
+              "art": "dish-salad"
             },
             {
               "kind": "item",
@@ -134,6 +129,10 @@
               "meta": "Brewed cold, no sugar",
               "price": "$5.00",
               "art": "drink"
+            },
+            {
+              "kind": "notice",
+              "text": "10% service is added on the bill. No tip expected."
             },
             {
               "kind": "tabs",
@@ -167,14 +166,12 @@
             },
             {
               "kind": "hero",
-              "eyebrow": "Chef's pick",
-              "title": "Slow-cooked tomatoes",
-              "body": "Fresh pasta, basil and a little parmesan",
+              "title": "Slow-cooked tomatoes, fresh basil",
               "art": "dish-pasta"
             },
             {
               "kind": "notice",
-              "text": "Contains wheat and milk. Any other allergy? Please tell our staff.",
+              "text": "Contains: wheat, milk. Any other allergy? Please ask our staff.",
               "tone": "warn"
             },
             {
@@ -188,13 +185,13 @@
             },
             {
               "kind": "toggle",
-              "label": "Gluten-free pasta",
-              "on": false
+              "label": "Extra basil",
+              "on": true
             },
             {
-              "kind": "field",
-              "label": "Note for the kitchen",
-              "value": "Extra basil, please"
+              "kind": "toggle",
+              "label": "Gluten-free pasta",
+              "on": false
             },
             {
               "kind": "section",
@@ -203,7 +200,6 @@
             {
               "kind": "item",
               "title": "Peach iced tea",
-              "meta": "Brewed cold, no sugar",
               "price": "$5.00",
               "art": "drink"
             },
@@ -227,26 +223,25 @@
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan, extra basil",
-              "price": "$14.00",
-              "art": "dish-pasta"
+              "meta": "No parmesan · Extra basil",
+              "art": "dish-pasta",
+              "price": "$14.00"
             },
             {
               "kind": "item",
               "title": "Summer salad",
               "meta": "Dressing on the side",
-              "price": "$11.00",
-              "art": "dish-salad"
+              "art": "dish-salad",
+              "price": "$11.00"
+            },
+            {
+              "kind": "notice",
+              "text": "Tap a dish to take it off."
             },
             {
               "kind": "button",
               "label": "Add another dish",
               "tone": "secondary"
-            },
-            {
-              "kind": "field",
-              "label": "Note for the kitchen",
-              "value": "Everything together, please"
             },
             {
               "kind": "row",
@@ -288,15 +283,14 @@
           "blocks": [
             {
               "kind": "hero",
-              "eyebrow": "Table 12",
+              "eyebrow": "Table 12 · Order 2041",
               "title": "Your order is in the kitchen",
-              "body": "Ready in about 15 minutes",
               "art": "receipt"
             },
             {
               "kind": "progress",
-              "label": "Order 2041",
-              "value": 0.33
+              "label": "Ready in about 12 minutes",
+              "value": 0.2
             },
             {
               "kind": "section",
@@ -305,14 +299,14 @@
             {
               "kind": "item",
               "title": "Sent",
-              "meta": "7:42 pm",
+              "meta": "The kitchen has your order",
               "badge": "Done",
               "badgeTone": "ok"
             },
             {
               "kind": "item",
               "title": "Cooking",
-              "meta": "The kitchen starts it in a moment",
+              "meta": "Every dish at the same time",
               "badge": "Next",
               "badgeTone": "accent"
             },
@@ -329,8 +323,7 @@
             },
             {
               "kind": "button",
-              "label": "See the bill",
-              "trailing": "$27.50"
+              "label": "See the bill"
             },
             {
               "kind": "button",
@@ -350,7 +343,7 @@
             },
             {
               "kind": "chips",
-              "items": ["By dish", "Equal parts"],
+              "items": ["By dish", "2 people", "3 people", "4 people"],
               "active": 0
             },
             {
@@ -360,23 +353,18 @@
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan, extra basil",
+              "meta": "No parmesan · Extra basil",
+              "art": "dish-pasta",
               "price": "$14.00",
               "badge": "Yours",
-              "badgeTone": "accent",
-              "art": "dish-pasta"
+              "badgeTone": "accent"
             },
             {
               "kind": "item",
               "title": "Summer salad",
               "meta": "Dressing on the side",
-              "price": "$11.00",
-              "art": "dish-salad"
-            },
-            {
-              "kind": "row",
-              "label": "Your dishes",
-              "value": "$14.00"
+              "art": "dish-salad",
+              "price": "$11.00"
             },
             {
               "kind": "row",
@@ -391,7 +379,7 @@
             },
             {
               "kind": "progress",
-              "label": "Paid once you have paid",
+              "label": "The bill after your part",
               "value": 0.56
             },
             {
@@ -416,10 +404,19 @@
             },
             {
               "kind": "hero",
-              "eyebrow": "You pay",
+              "eyebrow": "You pay, service included",
               "title": "$27.50",
-              "body": "2 dishes, service included",
               "art": "receipt"
+            },
+            {
+              "kind": "row",
+              "label": "Dishes",
+              "value": "$25.00"
+            },
+            {
+              "kind": "row",
+              "label": "Service, 10%",
+              "value": "$2.50"
             },
             {
               "kind": "section",
@@ -440,13 +437,8 @@
               "art": "pass"
             },
             {
-              "kind": "field",
-              "label": "Email for the receipt",
-              "value": "mia@example.com"
-            },
-            {
               "kind": "notice",
-              "text": "Card details go straight to the payment service. We never see them."
+              "text": "Your card goes straight to the payment page. We never see it."
             },
             {
               "kind": "button",
@@ -461,9 +453,8 @@
           "blocks": [
             {
               "kind": "hero",
-              "eyebrow": "Paid",
+              "eyebrow": "Paid · Dec 23, 2026, 8:56 PM",
               "title": "Thank you for coming",
-              "body": "The receipt is on its way to mia@example.com",
               "art": "receipt"
             },
             {
@@ -472,13 +463,8 @@
             },
             {
               "kind": "row",
-              "label": "Tomato basil pasta",
-              "value": "$14.00"
-            },
-            {
-              "kind": "row",
-              "label": "Summer salad",
-              "value": "$11.00"
+              "label": "Dishes",
+              "value": "$25.00"
             },
             {
               "kind": "row",
@@ -493,17 +479,12 @@
             },
             {
               "kind": "row",
-              "label": "When",
-              "value": "23 December, 8:56 pm"
-            },
-            {
-              "kind": "row",
-              "label": "Receipt number",
-              "value": "2041"
+              "label": "Still to pay at your table",
+              "value": "$0.00"
             },
             {
               "kind": "notice",
-              "text": "Everything is paid. Leave whenever you like.",
+              "text": "Your receipt also comes by email. Leave whenever you like.",
               "tone": "ok"
             },
             {
@@ -518,27 +499,14 @@
           ]
         },
         {
-          "id": "kitchen",
-          "name": "Kitchen",
+          "id": "queue",
+          "name": "Orders",
           "blocks": [
             {
               "kind": "appbar",
               "title": "Orders",
-              "subtitle": "Kitchen · 4 open",
+              "subtitle": "Kitchen · 7 open",
               "trailing": "bell"
-            },
-            {
-              "kind": "stat",
-              "items": [
-                {
-                  "label": "Open",
-                  "value": "4"
-                },
-                {
-                  "label": "Longest wait",
-                  "value": "18 min"
-                }
-              ]
             },
             {
               "kind": "section",
@@ -547,10 +515,16 @@
             {
               "kind": "item",
               "title": "Table 12",
-              "meta": "1 pasta, 1 salad · 1 min",
-              "badge": "New",
-              "badgeTone": "accent",
-              "art": "receipt"
+              "meta": "Tomato basil pasta, Summer salad",
+              "badge": "3 min",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "Table 18",
+              "meta": "Harvest bowl, Peach iced tea",
+              "badge": "1 min",
+              "badgeTone": "accent"
             },
             {
               "kind": "section",
@@ -559,18 +533,23 @@
             {
               "kind": "item",
               "title": "Table 4",
-              "meta": "2 bowls, 1 tart · 18 min",
-              "badge": "Late",
-              "badgeTone": "warn",
-              "art": "receipt"
+              "meta": "Harvest bowl, Lemon tart",
+              "badge": "18 min",
+              "badgeTone": "warn"
             },
             {
               "kind": "item",
               "title": "Table 9",
-              "meta": "3 pastas · 6 min",
-              "badge": "Cooking",
-              "badgeTone": "muted",
-              "art": "receipt"
+              "meta": "Tomato basil pasta, Lemon tart",
+              "badge": "6 min",
+              "badgeTone": "muted"
+            },
+            {
+              "kind": "item",
+              "title": "Table 15",
+              "meta": "Summer salad, Harvest bowl",
+              "badge": "5 min",
+              "badgeTone": "muted"
             },
             {
               "kind": "section",
@@ -578,15 +557,17 @@
             },
             {
               "kind": "item",
-              "title": "Table 7",
-              "meta": "2 iced teas · 3 min",
-              "badge": "Ready",
-              "badgeTone": "ok",
-              "art": "drink"
+              "title": "Table 2",
+              "meta": "Tomato basil pasta",
+              "badge": "12 min",
+              "badgeTone": "ok"
             },
             {
-              "kind": "button",
-              "label": "Start Table 12"
+              "kind": "item",
+              "title": "Table 7",
+              "meta": "Lemon tart, Peach iced tea",
+              "badge": "4 min",
+              "badgeTone": "ok"
             }
           ]
         },
@@ -597,56 +578,50 @@
             {
               "kind": "appbar",
               "title": "Table 12",
-              "subtitle": "Order 2041 · sent 7:42 pm"
+              "subtitle": "Kitchen · Order 2041"
             },
             {
               "kind": "progress",
-              "label": "Cooking, 4 of 15 minutes",
-              "value": 0.27
-            },
-            {
-              "kind": "section",
-              "title": "2 dishes"
+              "label": "3 of 15 minutes",
+              "value": 0.2
             },
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "No parmesan, extra basil",
-              "badge": "Wheat, milk",
-              "badgeTone": "warn",
-              "art": "dish-pasta"
+              "meta": "No parmesan · Extra basil",
+              "art": "dish-pasta",
+              "badge": "Sold out?",
+              "badgeTone": "muted"
+            },
+            {
+              "kind": "row",
+              "label": "Contains",
+              "value": "wheat, milk"
             },
             {
               "kind": "item",
               "title": "Summer salad",
               "meta": "Dressing on the side",
-              "badge": "Milk",
-              "badgeTone": "warn",
-              "art": "dish-salad"
+              "art": "dish-salad",
+              "badge": "Sold out?",
+              "badgeTone": "muted"
+            },
+            {
+              "kind": "row",
+              "label": "Contains",
+              "value": "milk"
             },
             {
               "kind": "notice",
-              "text": "Everything together, please"
-            },
-            {
-              "kind": "section",
-              "title": "After this one"
-            },
-            {
-              "kind": "item",
-              "title": "Table 9",
-              "meta": "3 pastas · 6 min",
-              "badge": "Cooking",
-              "badgeTone": "muted",
-              "art": "receipt"
+              "text": "Tap a dish when it is sold out. It leaves the menu at every table."
             },
             {
               "kind": "button",
-              "label": "Mark ready"
+              "label": "Start cooking"
             },
             {
               "kind": "button",
-              "label": "A dish is sold out",
+              "label": "All orders",
               "tone": "secondary"
             }
           ]
@@ -662,7 +637,7 @@
             },
             {
               "kind": "chips",
-              "items": ["Pasta", "Salad", "Bowl", "Tart", "Iced tea"],
+              "items": ["Tomato basil pasta", "Harvest bowl", "Summer salad"],
               "active": 0
             },
             {
@@ -674,18 +649,13 @@
             },
             {
               "kind": "field",
-              "label": "Name",
-              "value": "Tomato basil pasta"
-            },
-            {
-              "kind": "field",
               "label": "Price",
-              "value": "$14.00"
+              "value": "14.00"
             },
             {
               "kind": "field",
               "label": "Contains",
-              "value": "Wheat, milk"
+              "value": "wheat, milk"
             },
             {
               "kind": "toggle",
@@ -700,6 +670,11 @@
             {
               "kind": "button",
               "label": "Publish changes"
+            },
+            {
+              "kind": "notice",
+              "text": "Tomato basil pasta is up to date at every table.",
+              "tone": "ok"
             }
           ]
         },
@@ -710,44 +685,7 @@
             {
               "kind": "appbar",
               "title": "Tables and codes",
-              "subtitle": "20 tables, 3 in use"
-            },
-            {
-              "kind": "field",
-              "label": "Find a table",
-              "icon": "search"
-            },
-            {
-              "kind": "item",
-              "title": "Table 4",
-              "meta": "2 seats · since 7:05 pm",
-              "badge": "In use",
-              "badgeTone": "accent",
-              "art": "ticket"
-            },
-            {
-              "kind": "item",
-              "title": "Table 7",
-              "meta": "4 seats · since 7:31 pm",
-              "badge": "In use",
-              "badgeTone": "accent",
-              "art": "ticket"
-            },
-            {
-              "kind": "item",
-              "title": "Table 12",
-              "meta": "4 seats · since 7:38 pm",
-              "badge": "In use",
-              "badgeTone": "accent",
-              "art": "ticket"
-            },
-            {
-              "kind": "item",
-              "title": "Table 13",
-              "meta": "6 seats · code checked today",
-              "badge": "Free",
-              "badgeTone": "muted",
-              "art": "ticket"
+              "subtitle": "20 tables, 7 in use"
             },
             {
               "kind": "notice",
@@ -757,6 +695,62 @@
             {
               "kind": "button",
               "label": "Print all codes"
+            },
+            {
+              "kind": "item",
+              "title": "Table 1",
+              "meta": "4 seats",
+              "badge": "Free",
+              "badgeTone": "muted",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 2",
+              "meta": "4 seats",
+              "badge": "In use",
+              "badgeTone": "accent",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 3",
+              "meta": "4 seats",
+              "badge": "Free",
+              "badgeTone": "muted",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 4",
+              "meta": "4 seats",
+              "badge": "In use",
+              "badgeTone": "accent",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 5",
+              "meta": "4 seats",
+              "badge": "Free",
+              "badgeTone": "muted",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 6",
+              "meta": "4 seats",
+              "badge": "Free",
+              "badgeTone": "muted",
+              "art": "ticket"
+            },
+            {
+              "kind": "item",
+              "title": "Table 7",
+              "meta": "4 seats",
+              "badge": "In use",
+              "badgeTone": "accent",
+              "art": "ticket"
             }
           ]
         },
@@ -767,26 +761,19 @@
             {
               "kind": "appbar",
               "title": "Today",
-              "subtitle": "Wednesday, 23 December"
+              "subtitle": "Wed Dec 23 2026"
             },
             {
-              "kind": "stat",
-              "items": [
-                {
-                  "label": "Orders",
-                  "value": "46"
-                },
-                {
-                  "label": "Taken",
-                  "value": "$1,284"
-                }
-              ]
+              "kind": "row",
+              "label": "46 orders",
+              "value": "$1,284.00",
+              "strong": true
             },
             {
               "kind": "chart",
-              "label": "Busiest hour",
-              "value": "7 to 8 pm",
-              "values": [0.18, 0.3, 0.52, 0.7, 0.86, 1, 0.78]
+              "label": "Orders by hour",
+              "value": "5 to 10 pm",
+              "values": [0.46, 0.69, 1, 0.77, 0.46, 0.15]
             },
             {
               "kind": "section",
@@ -795,28 +782,27 @@
             {
               "kind": "item",
               "title": "Tomato basil pasta",
-              "meta": "18 tonight",
+              "meta": "18 today",
               "price": "$252.00",
               "art": "dish-pasta"
             },
             {
               "kind": "item",
               "title": "Summer salad",
-              "meta": "12 tonight",
+              "meta": "12 today",
               "price": "$132.00",
               "art": "dish-salad"
             },
             {
               "kind": "item",
               "title": "Lemon tart",
-              "meta": "9 tonight",
+              "meta": "9 today",
               "price": "$63.00",
               "art": "dish-dessert"
             },
             {
               "kind": "button",
-              "label": "Edit the menu",
-              "tone": "secondary"
+              "label": "Edit the menu"
             },
             {
               "kind": "button",
@@ -871,16 +857,18 @@
                   {
                     "id": "guests",
                     "label": "Guests at the table",
+                    "description": "They order and pay themselves",
                     "suggested": true
                   },
                   {
                     "id": "guests-staff",
-                    "label": "Guests and staff",
-                    "description": "Adds a kitchen screen"
+                    "label": "Guests and waiters",
+                    "description": "Waiters can order for a table too"
                   },
                   {
                     "id": "staff",
-                    "label": "Staff only"
+                    "label": "Staff only",
+                    "description": "Waiters take orders on their own phones"
                   }
                 ],
                 "allowOther": true,
@@ -893,20 +881,24 @@
                 "id": "entry",
                 "type": "choose_one",
                 "question": "How do guests open it?",
-                "why": "A code on the table needs no download; a store app needs an account.",
+                "why": "A code on the table needs no download. A store app has to be found and installed first.",
                 "options": [
                   {
                     "id": "qr",
                     "label": "Scan a code on the table",
-                    "suggested": true
+                    "description": "Opens at once in the phone's browser",
+                    "suggested": true,
+                    "reason": "Nobody wants to install an app for one dinner"
                   },
                   {
                     "id": "store",
-                    "label": "Download it from the app store"
+                    "label": "Download it from the app store",
+                    "description": "Guests install it before their first order"
                   },
                   {
                     "id": "link",
-                    "label": "Open a link we text them"
+                    "label": "Open a link we text them",
+                    "description": "We need each guest's phone number"
                   }
                 ],
                 "allowOther": true,
@@ -935,34 +927,41 @@
                   {
                     "id": "menu",
                     "label": "See the menu with pictures",
+                    "description": "Dishes by course, with prices",
                     "suggested": true
                   },
                   {
                     "id": "order",
                     "label": "Order dishes",
+                    "description": "Straight from the phone to the kitchen",
                     "suggested": true
                   },
                   {
                     "id": "waiter",
-                    "label": "Call a waiter"
+                    "label": "Call a waiter",
+                    "description": "One tap, and someone comes over"
                   },
                   {
                     "id": "split",
-                    "label": "Split the bill"
+                    "label": "Split the bill",
+                    "description": "Everyone pays their own part",
+                    "suggested": true
                   },
                   {
                     "id": "tip",
-                    "label": "Leave a tip"
+                    "label": "Leave a tip",
+                    "description": "Guests choose an amount when they pay"
                   },
                   {
                     "id": "rate",
-                    "label": "Rate the meal"
+                    "label": "Rate the meal",
+                    "description": "One question after paying"
                   }
                 ],
                 "allowOther": true,
                 "allowDecide": true,
                 "allowSkip": true,
-                "decideAs": "See the menu with pictures, Order dishes",
+                "decideAs": "See the menu, order dishes and split the bill",
                 "language": "en"
               },
               {
@@ -974,15 +973,19 @@
                   {
                     "id": "screen",
                     "label": "A screen in the kitchen",
-                    "suggested": true
+                    "description": "Every order in one list, oldest first",
+                    "suggested": true,
+                    "reason": "Nothing gets lost between the table and the stove"
                   },
                   {
                     "id": "phone",
-                    "label": "The waiter's phone"
+                    "label": "The waiter's phone",
+                    "description": "A waiter passes each order on"
                   },
                   {
                     "id": "print",
-                    "label": "A printed ticket"
+                    "label": "A printed ticket",
+                    "description": "Needs a printer next to the stove"
                   }
                 ],
                 "allowOther": true,
@@ -1001,31 +1004,35 @@
                 "id": "pay",
                 "type": "pick_many",
                 "question": "How do guests pay?",
-                "why": "Payment choices decide which payment service the plan names.",
+                "why": "It decides which payment service the plan names.",
                 "options": [
                   {
                     "id": "card",
                     "label": "Card",
+                    "description": "Typed in once, on a secure page",
                     "suggested": true
                   },
                   {
                     "id": "wallet",
                     "label": "Phone wallet",
+                    "description": "Apple Pay or Google Pay, one tap",
                     "suggested": true
                   },
                   {
                     "id": "upi",
-                    "label": "UPI"
+                    "label": "UPI",
+                    "description": "Paying from a bank app, common in India"
                   },
                   {
                     "id": "cash",
-                    "label": "Cash with the waiter"
+                    "label": "Cash with the waiter",
+                    "description": "The app shows the bill, a waiter collects"
                   }
                 ],
                 "allowOther": true,
                 "allowDecide": true,
                 "allowSkip": true,
-                "decideAs": "Card, Phone wallet",
+                "decideAs": "Card and phone wallet",
                 "language": "en"
               }
             ]
@@ -1048,21 +1055,24 @@
                   {
                     "id": "speed",
                     "label": "Speed: no waiting for the bill",
+                    "description": "Fewest taps from hungry to paid",
                     "suggested": true
                   },
                   {
                     "id": "accuracy",
-                    "label": "Fewer mistakes in orders"
+                    "label": "Fewer mistakes in orders",
+                    "description": "Guests check everything twice before sending"
                   },
                   {
                     "id": "spend",
-                    "label": "Guests adding more to their order"
+                    "label": "Guests adding more to their order",
+                    "description": "The app suggests drinks and desserts"
                   }
                 ],
                 "allowOther": true,
                 "allowDecide": true,
                 "allowSkip": true,
-                "decideAs": "Speed: no waiting for the bill",
+                "decideAs": "Speed, so nobody waits for the bill",
                 "language": "en"
               }
             ]
@@ -1082,7 +1092,7 @@
       },
       "actions": {
         "kind": "picks",
-        "ids": ["menu", "order"]
+        "ids": ["menu", "order", "split"]
       },
       "kitchen": {
         "kind": "picks",
@@ -1118,9 +1128,9 @@
         "touched": 4
       },
       "kitchen": {
-        "screenId": "kitchen",
+        "screenId": "queue",
         "reveal": 4,
-        "touched": 3
+        "touched": 2
       },
       "pay": {
         "screenId": "bill",
@@ -1158,7 +1168,7 @@
       {
         "id": "does",
         "label": "Guests can",
-        "value": ["See the menu with pictures", "Order dishes"],
+        "value": ["See the menu with pictures", "Order dishes", "Split the bill"],
         "source": "you",
         "after": "actions"
       },
@@ -1224,6 +1234,7 @@
             "label": "In one line",
             "value": "Guests scan a code on their table, order from the menu and pay without waiting for the bill.",
             "source": "suggested",
+            "quote": "Let guests order dinner and pay from their table",
             "editable": true
           },
           {
@@ -1231,6 +1242,7 @@
             "label": "For",
             "value": "One restaurant with about 20 tables",
             "source": "suggested",
+            "note": "Change this if there is more than one place",
             "editable": true
           }
         ]
@@ -1244,24 +1256,25 @@
             "label": "Users",
             "value": "Guests at the table, with a kitchen screen for staff",
             "source": "you",
-            "editable": true,
-            "cardId": "who"
+            "note": "You chose guests. The kitchen screen comes from your answer about orders.",
+            "cardId": "who",
+            "editable": true
           },
           {
             "id": "people.2",
             "label": "Guests",
             "value": "Open it from the table code; no account needed",
             "source": "you",
-            "editable": true,
-            "cardId": "entry"
+            "cardId": "entry",
+            "editable": true
           },
           {
             "id": "people.3",
             "label": "Kitchen",
             "value": "Sees new orders on a screen and marks them ready",
             "source": "you",
-            "editable": true,
-            "cardId": "kitchen"
+            "cardId": "kitchen",
+            "editable": true
           },
           {
             "id": "people.4",
@@ -1279,10 +1292,10 @@
           {
             "id": "does.1",
             "label": "Guests can",
-            "value": "See the menu with pictures and order dishes",
+            "value": ["See the menu with pictures", "Order dishes", "Split the bill"],
             "source": "you",
-            "editable": true,
-            "cardId": "actions"
+            "cardId": "actions",
+            "editable": true
           },
           {
             "id": "does.2",
@@ -1294,7 +1307,7 @@
           {
             "id": "does.3",
             "label": "Ordering",
-            "value": "Add dishes, add a note, send to the kitchen",
+            "value": "Add dishes, choose options, send to the kitchen",
             "source": "suggested",
             "editable": true
           },
@@ -1303,14 +1316,55 @@
             "label": "Paying",
             "value": "Card or phone wallet, with an emailed receipt",
             "source": "you",
-            "editable": true,
-            "cardId": "pay"
+            "cardId": "pay",
+            "editable": true
           },
           {
             "id": "does.5",
             "label": "Splitting",
-            "value": "Each guest can pay their part",
+            "value": "By dish, or in equal parts for 2, 3 or 4 people",
             "source": "assumed",
+            "editable": true
+          },
+          {
+            "id": "does.6",
+            "label": "Service",
+            "value": "10% is added to the dishes, on its own line",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "Limits",
+        "rows": [
+          {
+            "id": "limits.1",
+            "label": "No sign-in",
+            "value": "Guests never make an account; staff use a private code",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "limits.2",
+            "label": "Time",
+            "value": "Food in about 15 minutes; after that the order stands out in the kitchen",
+            "source": "assumed",
+            "editable": true
+          },
+          {
+            "id": "limits.3",
+            "label": "Works on",
+            "value": "Any phone with a browser; a tablet or screen in the kitchen",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "limits.4",
+            "label": "Card details",
+            "value": "Stay with the payment service, never with the restaurant",
+            "source": "suggested",
             "editable": true
           }
         ]
@@ -1322,7 +1376,7 @@
           {
             "id": "size.1",
             "label": "App size",
-            "value": "Small app: about 12 screens",
+            "value": "Small app: 13 screens",
             "source": "suggested",
             "editable": true
           },
@@ -1331,14 +1385,15 @@
             "label": "Matters most",
             "value": "Speed: nobody waits for the bill",
             "source": "you",
-            "editable": true,
-            "cardId": "priority"
+            "cardId": "priority",
+            "editable": true
           },
           {
             "id": "size.3",
             "label": "Not in the first version",
-            "value": "Loyalty points, table booking, delivery",
+            "value": ["Loyalty points", "Table booking", "Delivery", "An app in the stores"],
             "source": "suggested",
+            "tag": "Later",
             "editable": true
           },
           {
@@ -1349,49 +1404,117 @@
             "editable": true
           }
         ]
+      },
+      {
+        "id": "words",
+        "title": "Words the app uses",
+        "folded": true,
+        "rows": [
+          {
+            "id": "words.1",
+            "label": "Order",
+            "value": "Dishes that go to the kitchen together",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.2",
+            "label": "Bill",
+            "value": "Everything a table has ordered, until it is paid",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.3",
+            "label": "Service",
+            "value": "The 10% that is added to the dishes",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.4",
+            "label": "Table code",
+            "value": "The square code on a table that opens its menu",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "words.5",
+            "label": "Sold out",
+            "value": "Off the menu at every table until the manager puts it back",
+            "source": "suggested",
+            "editable": true
+          }
+        ]
       }
     ],
     "assumptions": [
       {
         "id": "asm-1",
-        "text": "Manager: Changes the menu, prices and tables",
-        "why": "Nobody said, so we took the usual choice for an app like this.",
+        "text": "10% service is added to every bill, and no tip is asked",
+        "why": "One clear line is quicker than a question about tips, and speed matters most to you.",
+        "effect": "Without it, the total is only the dishes, and we would ask about a tip.",
         "important": true
       },
       {
         "id": "asm-2",
-        "text": "Splitting: Each guest can pay their part",
-        "why": "Nobody said, so we took the usual choice for an app like this.",
-        "important": false
+        "text": "Prices are in US dollars",
+        "why": "You did not name a country, and the payment service needs one currency.",
+        "effect": "Another currency changes every price, and which rules apply.",
+        "important": true
       },
       {
         "id": "asm-3",
-        "text": "Language: English",
-        "why": "Nobody said, so we took the usual choice for an app like this.",
+        "text": "One manager changes the menu, prices and tables",
+        "why": "Somebody has to, and you did not say who.",
+        "effect": "Without a manager, three of the 13 screens go away.",
+        "important": false
+      },
+      {
+        "id": "asm-4",
+        "text": "A bill is split by dish or in equal parts",
+        "why": "You asked for splitting, but did not say how.",
+        "effect": "With one way only, the screen gets shorter.",
+        "important": false
+      },
+      {
+        "id": "asm-5",
+        "text": "The app is in English only",
+        "why": "You wrote to us in English.",
+        "effect": "A second language means translating every dish as well.",
         "important": false
       }
     ],
-    "open": [],
+    "open": [
+      {
+        "id": "open-1",
+        "text": "Which country the restaurant is in"
+      }
+    ],
     "lookup": [
       {
         "id": "look-1",
-        "text": "Ordering"
+        "text": "How guests pay from a code on the table"
       },
       {
         "id": "look-2",
-        "text": "Splitting the bill"
+        "text": "What a menu must say about allergens"
       },
       {
         "id": "look-3",
-        "text": "Tips"
+        "text": "Rules for tips and service charges"
       },
       {
         "id": "look-4",
-        "text": "Kitchen screens"
+        "text": "How groups split one bill"
       },
       {
         "id": "look-5",
-        "text": "Payment rules"
+        "text": "How kitchen screens show late orders"
+      },
+      {
+        "id": "look-6",
+        "text": "What the app stores say about paying for food"
       }
     ],
     "screens": [
@@ -1406,7 +1529,7 @@
       {
         "id": "dish",
         "name": "Dish",
-        "purpose": "See what is in it, choose options, add a note",
+        "purpose": "See what is in it and choose how you want it",
         "pattern": "detail",
         "areaId": "order",
         "previewId": "dish"
@@ -1446,7 +1569,7 @@
       {
         "id": "pay",
         "name": "Pay",
-        "purpose": "Choose where the receipt goes, then pay",
+        "purpose": "See what you pay, then go to the payment page",
         "pattern": "checkout",
         "areaId": "pay",
         "previewId": "pay"
@@ -1465,12 +1588,12 @@
         "purpose": "New, cooking and ready orders, by table",
         "pattern": "status",
         "areaId": "kitchen",
-        "previewId": "kitchen"
+        "previewId": "queue"
       },
       {
         "id": "ticket",
         "name": "Order details",
-        "purpose": "Dishes, notes and waiting time for one table",
+        "purpose": "Dishes, choices and waiting time for one table",
         "pattern": "detail",
         "areaId": "kitchen",
         "previewId": "ticket"
@@ -1511,37 +1634,50 @@
   "research": {
     "topics": [
       {
+        "state": "covered",
         "id": "t1",
-        "label": "Ordering",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Paying at the table",
+        "helps": "How guests open it",
+        "filled": 2,
+        "needed": 2
       },
       {
+        "state": "covered",
         "id": "t2",
-        "label": "Splitting the bill",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Allergens",
+        "helps": "What a dish must show",
+        "filled": 3,
+        "needed": 3
       },
       {
+        "state": "partly",
         "id": "t3",
-        "label": "Tips",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Tips and service",
+        "helps": "The bill",
+        "filled": 2,
+        "needed": 3
       },
       {
+        "state": "covered",
         "id": "t4",
-        "label": "Kitchen screens",
-        "state": "covered",
-        "filled": 1,
-        "needed": 1
+        "label": "Splitting a bill",
+        "helps": "How groups pay",
+        "filled": 3,
+        "needed": 3
       },
       {
-        "id": "t5",
-        "label": "Payment rules",
         "state": "covered",
+        "id": "t5",
+        "label": "Kitchen screens",
+        "helps": "The kitchen's order list",
+        "filled": 2,
+        "needed": 2
+      },
+      {
+        "state": "covered",
+        "id": "t6",
+        "label": "App store rules",
+        "helps": "How payment works",
         "filled": 1,
         "needed": 1
       }
@@ -1550,71 +1686,323 @@
       {
         "id": "f1",
         "topicId": "t1",
-        "label": "Most apps let each guest pay their own dishes or an equal share",
-        "claim": "Most apps let each guest pay their own dishes or an equal share",
-        "site": "4 of 6 sources agree",
+        "label": "A code per table opens the menu, with no download",
+        "claim": "Each code belongs to one table. Guests scan it, order and pay in the browser of their own phone. Several providers work this way.",
+        "site": "squareup.com",
+        "url": "https://squareup.com/gb/en/online-ordering/self-serve-ordering",
         "evidence": "several",
         "state": "checked"
       },
       {
         "id": "f2",
-        "topicId": "t2",
-        "label": "A code on the table that opens a web page is the usual way in; no download",
-        "claim": "A code on the table that opens a web page is the usual way in; no download",
-        "site": "5 of 6 sources agree",
-        "evidence": "several",
+        "topicId": "t1",
+        "label": "False codes get stuck over real ones",
+        "claim": "The US consumer agency warns of false codes placed over real ones on parking meters, and advises people to check the web address first.",
+        "site": "consumer.ftc.gov",
+        "url": "https://www.consumer.ftc.gov/consumer-alerts/2026/09/see-qr-code-parked-somewhere-dont-scan-ityet",
+        "published": "2026-09-03",
+        "evidence": "official",
         "state": "checked"
       },
       {
         "id": "f3",
+        "topicId": "t1",
+        "label": "Guests who order by phone spend 9 to 42 percent more",
+        "claim": "Set aside: companies that sell such systems name very different numbers, and none of them shows how they were measured.",
+        "site": "get.chownow.com",
+        "url": "https://get.chownow.com/blog/qr-code-ordering-restaurants/",
+        "evidence": "unchecked",
+        "state": "set_aside"
+      },
+      {
+        "id": "f4",
+        "topicId": "t2",
+        "label": "In the EU, restaurants must tell guests about allergens",
+        "claim": "Allergen information is required for food that is not packed, and that includes meals in restaurants and cafes.",
+        "site": "food.ec.europa.eu",
+        "url": "https://food.ec.europa.eu/food-safety/labelling-and-nutrition/food-information-consumers-legislation_en",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f5",
+        "topicId": "t2",
+        "label": "In the UK, 14 allergens count, best in writing",
+        "claim": "The guidance asks for correct details on 14 allergens, in writing and with a talk. In an app, guests should see them before they order.",
+        "site": "gov.uk",
+        "url": "https://www.gov.uk/government/publications/allergen-information-for-non-prepacked-foods-best-practice/allergen-information-for-non-prepacked-foods-best-practice",
+        "published": "2025-02-24",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f6",
+        "topicId": "t2",
+        "label": "In Ireland, guests must not have to ask",
+        "claim": "Allergens must be written down, belong to the exact dish, and be easy to see before someone buys.",
+        "site": "fsai.ie",
+        "url": "https://www.fsai.ie/Business-Advice/Running-a-Food-Business/Allergens/Allergen-Information-for-Non-prepacked-Food",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f7",
         "topicId": "t3",
-        "label": "Kitchens group orders by table and show how long each has waited",
-        "claim": "Kitchens group orders by table and show how long each has waited",
-        "site": "3 sources agree",
+        "label": "An automatic percentage is a service charge, not a tip",
+        "claim": "For the US tax office it is only a tip when the guest is free to decide whether to give it and how much.",
+        "site": "irs.gov",
+        "url": "https://www.irs.gov/businesses/small-businesses-self-employed/tip-recordkeeping-and-reporting",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f8",
+        "topicId": "t3",
+        "label": "California wants a service charge shown next to prices",
+        "claim": "A restaurant may add a charge there, but it has to say so clearly, and what it is for, wherever prices are shown.",
+        "site": "gtlaw.com",
+        "url": "https://www.gtlaw.com/en/insights/2024/7/california-junk-fee-bill-sb-1524-becomes-law-what-it-means-for-restaurants",
+        "published": "2024-07-02",
         "evidence": "several",
+        "state": "checked"
+      },
+      {
+        "id": "f9",
+        "topicId": "t4",
+        "label": "Groups split by dish or in equal parts",
+        "claim": "A large payment provider lets restaurants divide a check by item, by seat or evenly. One item can also be shared.",
+        "site": "squareup.com",
+        "url": "https://squareup.com/help/gb/en/article/8165",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f10",
+        "topicId": "t4",
+        "label": "Guests can split evenly on their own phones",
+        "claim": "Another provider for restaurants offers an even split right on the guest's phone, without a waiter.",
+        "site": "support.toasttab.com",
+        "url": "https://support.toasttab.com/en/article/Toast-Mobile-Payments-Digital-Menus-FAQ",
+        "published": "2026-12-18",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f11",
+        "topicId": "t4",
+        "label": "A card payment can be sent twice and still charge once",
+        "claim": "When the same payment is asked for again with the same key, the payment service answers with the first result.",
+        "site": "docs.stripe.com",
+        "url": "https://docs.stripe.com/api/idempotent_requests",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f12",
+        "topicId": "t5",
+        "label": "Late orders change colour on kitchen screens",
+        "claim": "The header of an order changes colour the longer it waits. The restaurant sets the minutes, and can use several levels.",
+        "site": "doc.toasttab.com",
+        "url": "https://doc.toasttab.com/doc/platformguide/adminKitchenDiningRoomReference.html",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f13",
+        "topicId": "t5",
+        "label": "The restaurant chooses when an order counts as late",
+        "claim": "A second provider shows yellow and red timers after a number of minutes that the restaurant sets, with a sound for new orders.",
+        "site": "squareup.com",
+        "url": "https://squareup.com/help/us/en/article/7944",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f14",
+        "topicId": "t6",
+        "label": "Food at the table is paid by card, not through the app store",
+        "claim": "Apple asks apps to use other ways to pay, such as Apple Pay or a card, for goods and services people use outside the app.",
+        "site": "developer.apple.com",
+        "url": "https://developer.apple.com/app-store/review/guidelines/",
+        "evidence": "official",
         "state": "checked"
       }
     ],
     "activities": [
       {
         "kind": "search",
-        "text": "How do table-ordering apps let a group split one bill?",
+        "text": "How do guests order and pay from a code on the table?",
         "topicId": "t1"
       },
       {
         "kind": "read",
-        "text": "a payments provider's guide to paying at the table",
+        "text": "How one provider sets up a code for each table",
+        "site": "squareup.com",
+        "topicId": "t1"
+      },
+      {
+        "kind": "read",
+        "text": "A warning about false codes in public places",
+        "site": "consumer.ftc.gov",
+        "topicId": "t1"
+      },
+      {
+        "kind": "check",
+        "text": "Do guests really spend more? The numbers do not agree",
         "topicId": "t1"
       },
       {
         "kind": "search",
-        "text": "Do guests need to download anything?",
+        "text": "Which allergens must a restaurant show, and when?",
         "topicId": "t2"
       },
       {
         "kind": "read",
-        "text": "two restaurant trade articles about kitchen order screens",
+        "text": "Food information rules in the European Union",
+        "site": "food.ec.europa.eu",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "Guidance for food that is not packed, United Kingdom",
+        "site": "gov.uk",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "The rules for food businesses in Ireland",
+        "site": "fsai.ie",
+        "topicId": "t2"
+      },
+      {
+        "kind": "search",
+        "text": "Is an added 10 percent a tip or a service charge?",
         "topicId": "t3"
+      },
+      {
+        "kind": "read",
+        "text": "What counts as a tip in the United States",
+        "site": "irs.gov",
+        "topicId": "t3"
+      },
+      {
+        "kind": "read",
+        "text": "California's rule for restaurant charges",
+        "site": "gtlaw.com",
+        "topicId": "t3"
+      },
+      {
+        "kind": "search",
+        "text": "How do groups split one bill on their phones?",
+        "topicId": "t4"
+      },
+      {
+        "kind": "read",
+        "text": "Splitting by item, by seat or evenly",
+        "site": "squareup.com",
+        "topicId": "t4"
+      },
+      {
+        "kind": "read",
+        "text": "Questions and answers about paying by phone",
+        "site": "support.toasttab.com",
+        "topicId": "t4"
+      },
+      {
+        "kind": "check",
+        "text": "What happens when someone taps Pay twice",
+        "topicId": "t4"
+      },
+      {
+        "kind": "search",
+        "text": "How do kitchen screens show that an order is late?",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "Settings for order colours and minutes",
+        "site": "doc.toasttab.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "Timers and sounds for new orders",
+        "site": "squareup.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "search",
+        "text": "May an app take card payments for a meal?",
+        "topicId": "t6"
+      },
+      {
+        "kind": "read",
+        "text": "Apple's rules for paying inside apps",
+        "site": "developer.apple.com",
+        "topicId": "t6"
       }
     ],
     "counts": {
-      "searches": 2,
-      "pages": 2,
-      "facts": 3
+      "searches": 6,
+      "pages": 12,
+      "facts": 13
     },
     "result": {
       "changes": [
         {
           "id": "c1",
-          "kind": "rule",
-          "text": "Yes, offer a tip",
-          "why": "Tipping customs differ by country: please confirm whether to offer a tip",
-          "factIds": [],
+          "kind": "field",
+          "text": "Show the allergens on every dish, before ordering",
+          "why": "The EU requires this information. The UK and Ireland also want guests to see it before they order.",
+          "factIds": ["f4", "f5", "f6"],
           "suggested": "add"
+        },
+        {
+          "id": "c2",
+          "kind": "rule",
+          "text": "Say on the menu that 10% service is added",
+          "why": "Some places want the charge next to the prices. It also saves a surprise on the bill.",
+          "factIds": ["f7", "f8"],
+          "suggested": "add"
+        },
+        {
+          "id": "c3",
+          "kind": "state",
+          "text": "Show what is still to pay when a group splits the bill",
+          "why": "With several people paying, nobody else at the table knows what is left.",
+          "factIds": ["f9", "f10"],
+          "seen": "2 of 2 providers we read about offer splitting",
+          "suggested": "add"
+        },
+        {
+          "id": "c4",
+          "kind": "state",
+          "text": "Turn an order amber when it waits too long",
+          "why": "Two kitchen systems do this, and speed is what matters most to you.",
+          "factIds": ["f12", "f13"],
+          "suggested": "add"
+        },
+        {
+          "id": "c5",
+          "kind": "feature",
+          "text": "Ask for a tip on top of the service charge",
+          "why": "10% is already added. A second request slows guests down, and tip rules differ by country.",
+          "factIds": ["f7"],
+          "suggested": "leave"
         }
       ],
-      "conflicts": [],
-      "gaps": [],
+      "conflicts": [
+        {
+          "id": "x1",
+          "text": "One provider also lets guests share a single dish. Your Brief says by dish or in equal parts, so we keep it that simple."
+        }
+      ],
+      "gaps": [
+        {
+          "id": "g1",
+          "text": "We do not know the country, so we could not settle the exact rules for tips and allergens. The plan asks you about it."
+        }
+      ],
       "seconds": 0
     }
   },
@@ -1636,7 +2024,7 @@
       {
         "id": "kitchen",
         "name": "Kitchen staff",
-        "goal": "Cook in the right order, with every note"
+        "goal": "Cook in the right order, with every choice right"
       },
       {
         "id": "manager",
@@ -1709,11 +2097,15 @@
         "states": [
           {
             "name": "Loading",
-            "text": "Says that the menu is on its way"
+            "text": "Says \"One moment\" until the menu is there"
+          },
+          {
+            "name": "Nothing in a course",
+            "text": "Says that there is nothing here tonight"
           },
           {
             "name": "Offline",
-            "text": "Keeps the last menu on screen and says the phone is offline"
+            "text": "Keeps the last menu on screen and says that the connection is gone"
           }
         ],
         "actions": ["Choose a course", "Open a dish", "Go to your order"],
@@ -1723,7 +2115,7 @@
         "id": "dish",
         "areaId": "order",
         "name": "Dish",
-        "purpose": "See what is in it, choose options, add a note",
+        "purpose": "See what is in it and choose how you want it",
         "pattern": "detail",
         "roleIds": ["guests"],
         "release": "first",
@@ -1731,7 +2123,7 @@
         "parts": [
           {
             "name": "Picture and description",
-            "text": "What it is, in one or two lines",
+            "text": "What it is, in one line",
             "importance": "must"
           },
           {
@@ -1745,13 +2137,8 @@
             "importance": "must"
           },
           {
-            "name": "Note",
-            "text": "One line for the kitchen",
-            "importance": "should"
-          },
-          {
             "name": "Goes well with",
-            "text": "One drink or side that fits",
+            "text": "One drink that fits",
             "importance": "could"
           }
         ],
@@ -1762,10 +2149,10 @@
           },
           {
             "name": "Loading",
-            "text": "Says that the dish is on its way"
+            "text": "Says \"One moment\" until the dish is there"
           }
         ],
-        "actions": ["Switch a choice", "Write a note", "Add to order"],
+        "actions": ["Switch a choice", "Add to order", "Open the drink"],
         "fromResearch": ["Allergens are shown before the guest orders, without having to ask."]
       },
       {
@@ -1789,15 +2176,15 @@
             "importance": "must"
           },
           {
-            "name": "Note",
-            "text": "One note for the whole order",
+            "name": "Service line",
+            "text": "Says once more that 10% is added",
             "importance": "should"
           }
         ],
         "states": [
           {
             "name": "Empty",
-            "text": "Says that nothing is chosen yet and leads to the menu"
+            "text": "Says that nothing is here yet, and the button is off"
           },
           {
             "name": "Sending",
@@ -1805,10 +2192,10 @@
           },
           {
             "name": "A dish sold out",
-            "text": "Names the dish, so the guest can choose another"
+            "text": "Names the dish; nothing is sent until it is taken off"
           }
         ],
-        "actions": ["Remove a dish", "Add another dish", "Send to the kitchen"]
+        "actions": ["Take a dish off", "Add another dish", "Send to the kitchen"]
       },
       {
         "id": "sent",
@@ -1822,7 +2209,7 @@
         "parts": [
           {
             "name": "Progress",
-            "text": "How far the order is, with the minutes left",
+            "text": "About how many minutes are left",
             "importance": "must"
           },
           {
@@ -1839,15 +2226,15 @@
         "states": [
           {
             "name": "Cooking",
-            "text": "Shows the minutes that are left"
+            "text": "Shows about how many minutes are left"
           },
           {
             "name": "Ready",
-            "text": "Says that the food is on its way to the table"
+            "text": "Says that the food is ready"
           },
           {
             "name": "Late",
-            "text": "Says that it takes longer than promised"
+            "text": "Says sorry when it takes longer than 15 minutes"
           }
         ],
         "actions": ["See the bill", "Back to the menu"]
@@ -1886,18 +2273,18 @@
         "states": [
           {
             "name": "Nothing ordered",
-            "text": "Says that the bill is empty and leads to the menu"
+            "text": "Says that there is nothing to pay yet and opens the menu"
           },
           {
             "name": "Partly paid",
-            "text": "Shows what is paid and what is still open"
+            "text": "Marks what is paid and shows what is still to pay"
           },
           {
             "name": "Settled",
-            "text": "Says that the table is paid and leads to the receipt"
+            "text": "The bill is empty again, ready for the next guests"
           }
         ],
-        "actions": ["Pay the bill", "Split the bill", "Add more dishes"],
+        "actions": ["Pay the bill", "Split the bill", "Go back to the menu"],
         "fromResearch": ["Everyone at the table sees what is still to pay."]
       },
       {
@@ -1917,7 +2304,7 @@
           },
           {
             "name": "Equal parts",
-            "text": "Choose for how many people, from 2 to 12",
+            "text": "For 2, 3 or 4 people",
             "importance": "must"
           },
           {
@@ -1948,7 +2335,7 @@
         "id": "pay",
         "areaId": "pay",
         "name": "Pay",
-        "purpose": "Choose where the receipt goes, then pay",
+        "purpose": "See what you pay, then go to the payment page",
         "pattern": "checkout",
         "roleIds": ["guests"],
         "release": "first",
@@ -1956,31 +2343,31 @@
         "parts": [
           {
             "name": "Amount",
-            "text": "What you pay now, service included",
+            "text": "What you pay now, dishes and service",
             "importance": "must"
           },
           {
-            "name": "Payment page",
-            "text": "Card, Apple Pay or Google Pay, on a secure page",
+            "name": "Ways to pay",
+            "text": "Phone wallet or card, on the next page",
             "importance": "must"
           },
           {
-            "name": "Email",
-            "text": "Only for the receipt, and only if you want one",
+            "name": "Your card is safe",
+            "text": "Says that the restaurant never sees the card",
             "importance": "should"
           }
         ],
         "states": [
           {
-            "name": "Payment failed",
-            "text": "Says that nothing was charged and offers another try"
+            "name": "Payment stopped",
+            "text": "Nothing is charged and the bill stays open"
           },
           {
             "name": "Tapped twice",
             "text": "The same payment is never charged twice"
           }
         ],
-        "actions": ["Type an email", "Continue to payment"]
+        "actions": ["Continue to payment", "Go back to the bill"]
       },
       {
         "id": "receipt",
@@ -1994,13 +2381,18 @@
         "parts": [
           {
             "name": "Paid",
-            "text": "Amount, date and receipt number",
+            "text": "The amount, with date and time",
             "importance": "must"
           },
           {
             "name": "Dishes and service",
-            "text": "The same lines as on the bill",
+            "text": "How the amount is made up",
             "importance": "must"
+          },
+          {
+            "name": "Still to pay",
+            "text": "What is left for the others at your table",
+            "importance": "should"
           },
           {
             "name": "Share",
@@ -2010,12 +2402,12 @@
         ],
         "states": [
           {
-            "name": "Waiting for the bank",
-            "text": "Looks again every two seconds until the payment is confirmed"
+            "name": "Waiting",
+            "text": "Looks again every few seconds until the payment is confirmed"
           },
           {
             "name": "Paid",
-            "text": "Says that the table is settled and you can leave"
+            "text": "Says thank you, and that you can leave"
           }
         ],
         "actions": ["Share the receipt", "Back to the menu"]
@@ -2028,7 +2420,7 @@
         "pattern": "status",
         "roleIds": ["kitchen"],
         "release": "first",
-        "previewId": "kitchen",
+        "previewId": "queue",
         "parts": [
           {
             "name": "Orders",
@@ -2041,33 +2433,33 @@
             "importance": "must"
           },
           {
-            "name": "Longest wait",
-            "text": "How long the oldest order has been waiting",
+            "name": "Late orders",
+            "text": "After 15 minutes the time turns amber",
             "importance": "should"
           }
         ],
         "states": [
           {
             "name": "No orders",
-            "text": "Says that the kitchen is up to date"
+            "text": "Says that every table has its food"
           },
           {
             "name": "Late",
-            "text": "After 15 minutes an order turns amber"
+            "text": "The minutes stand out in amber"
           },
           {
             "name": "Offline",
-            "text": "Says that the list may be old"
+            "text": "Keeps the last list and says that the connection is gone"
           }
         ],
-        "actions": ["Open an order", "Start the next order"],
+        "actions": ["Open an order", "See who waits longest"],
         "fromResearch": ["An order that waits too long changes colour."]
       },
       {
         "id": "ticket",
         "areaId": "kitchen",
         "name": "Order details",
-        "purpose": "Dishes, notes and waiting time for one table",
+        "purpose": "Dishes, choices and waiting time for one table",
         "pattern": "detail",
         "roleIds": ["kitchen"],
         "release": "first",
@@ -2080,17 +2472,17 @@
           },
           {
             "name": "Contains",
-            "text": "The allergens, next to the dish",
-            "importance": "must"
-          },
-          {
-            "name": "Note",
-            "text": "What the guests asked for",
+            "text": "The allergens, right under the dish",
             "importance": "must"
           },
           {
             "name": "Time",
             "text": "Minutes so far, out of the 15 promised",
+            "importance": "should"
+          },
+          {
+            "name": "Sold out",
+            "text": "One tap takes a dish off every menu",
             "importance": "should"
           }
         ],
@@ -2105,7 +2497,7 @@
           },
           {
             "name": "Ready",
-            "text": "Waits until a waiter brings it to the table"
+            "text": "Nothing left to do; a waiter brings it to the table"
           }
         ],
         "actions": ["Start cooking", "Mark ready", "Mark a dish sold out"]
@@ -2126,7 +2518,7 @@
             "importance": "must"
           },
           {
-            "name": "Name and price",
+            "name": "Price",
             "text": "What guests see on the menu",
             "importance": "must"
           },
@@ -2142,14 +2534,14 @@
           },
           {
             "name": "As guests see it",
-            "text": "The dish as it will look on the menu",
+            "text": "The dish with its new price",
             "importance": "should"
           }
         ],
         "states": [
           {
             "name": "Not published yet",
-            "text": "Changes stay on this phone until you publish"
+            "text": "Changes stay on this screen until you publish"
           },
           {
             "name": "Something is missing",
@@ -2157,7 +2549,7 @@
           },
           {
             "name": "Published",
-            "text": "Every table sees the change at once"
+            "text": "Says that every table has the change"
           }
         ],
         "actions": ["Change a price", "Take a dish off the menu", "Publish changes"]
@@ -2174,7 +2566,7 @@
         "parts": [
           {
             "name": "Tables",
-            "text": "Number, seats, and since when it is in use",
+            "text": "Number, seats, and whether it is in use",
             "importance": "must"
           },
           {
@@ -2183,22 +2575,23 @@
             "importance": "must"
           },
           {
-            "name": "Find a table",
-            "text": "Type its number",
+            "name": "Warning",
+            "text": "Look for a sticker on top of a code",
             "importance": "should"
           }
         ],
         "states": [
           {
             "name": "Free",
-            "text": "Nobody has opened the menu at this table"
+            "text": "Nobody has an open bill at this table"
           },
           {
             "name": "In use",
-            "text": "Shows since when guests are there"
+            "text": "This table has an open bill"
           }
         ],
-        "actions": ["Find a table", "Print all codes"]
+        "actions": ["See which tables are free", "Print all codes"],
+        "fromResearch": ["A reminder to check the codes for stickers."]
       },
       {
         "id": "today",
@@ -2229,11 +2622,11 @@
         "states": [
           {
             "name": "Before opening",
-            "text": "Says that there are no orders yet today"
+            "text": "Shows no orders and no takings yet"
           },
           {
             "name": "Loading",
-            "text": "Says that the numbers are on their way"
+            "text": "Says \"One moment\" until the numbers are there"
           }
         ],
         "actions": ["Edit the menu", "See the tables"]
@@ -2270,7 +2663,7 @@
             "screenId": "bill"
           },
           {
-            "text": "Say where the receipt goes",
+            "text": "Check what you pay",
             "screenId": "pay"
           },
           {
@@ -2282,8 +2675,8 @@
           }
         ],
         "exceptions": [
-          "A dish sells out before the order is sent: the app names it and nothing is sent yet.",
-          "The payment fails or the phone goes offline: nothing is charged and the bill stays open."
+          "A dish sells out before the order is sent: the app names it, and nothing is sent yet.",
+          "The payment fails or the guest turns back: nothing is charged and the bill stays open."
         ]
       },
       {
@@ -2314,13 +2707,13 @@
           }
         ],
         "exceptions": [
-          "Two guests pick the same dish: the first payment counts, the other guest picks again."
+          "Two guests want the same dish: once one has paid, it says Paid and the other picks again."
         ]
       },
       {
         "id": "j3",
         "name": "Cook an order",
-        "goal": "Cook in the right order and never miss a note",
+        "goal": "Cook in the right order and get every choice right",
         "roleIds": ["kitchen"],
         "steps": [
           {
@@ -2328,7 +2721,7 @@
             "screenId": "queue"
           },
           {
-            "text": "Read the dishes and the note",
+            "text": "Read the dishes and choices",
             "screenId": "ticket"
           },
           {
@@ -2340,7 +2733,7 @@
             "screenId": "queue"
           }
         ],
-        "exceptions": ["A dish is sold out: the kitchen takes it off the menu with one tap."]
+        "exceptions": ["A dish is sold out: one tap takes it off the menu at every table."]
       },
       {
         "id": "j4",
@@ -2380,53 +2773,46 @@
         "id": "dish",
         "name": "Dish",
         "plain": "Something guests can order",
-        "fields": ["name", "description", "course", "price", "picture", "contains", "choices"],
+        "fields": ["name", "description", "course", "price", "picture", "contains", "choices", "chef's pick"],
         "states": ["on the menu", "sold out"]
-      },
-      {
-        "id": "visit",
-        "name": "Visit",
-        "plain": "One group at one table, from the first scan until the bill is paid",
-        "fields": ["table", "started", "ended"],
-        "states": ["open", "settled"]
       },
       {
         "id": "order",
         "name": "Order",
         "plain": "Dishes sent to the kitchen together",
-        "fields": ["visit", "dishes", "note", "sent at"],
-        "states": ["not sent", "new", "cooking", "ready"]
+        "fields": ["table", "dishes", "choices", "prices", "sent at"],
+        "states": ["new", "cooking", "ready", "paid"]
       },
       {
         "id": "payment",
         "name": "Payment",
         "plain": "One guest paying the whole bill or a part of it",
-        "fields": ["visit", "part", "amount", "email", "paid at"],
-        "states": ["waiting", "paid"]
+        "fields": ["table", "dishes", "amount", "paid at"],
+        "states": ["on the payment page", "paid"]
       }
     ],
     "access": [
       {
         "areaId": "order",
-        "levels": ["full", "none", "none"]
+        "levels": ["full", "some", "some"]
       },
       {
         "areaId": "pay",
-        "levels": ["full", "none", "some"]
+        "levels": ["full", "none", "none"]
       },
       {
         "areaId": "kitchen",
-        "levels": ["none", "full", "some"]
+        "levels": ["none", "full", "full"]
       },
       {
         "areaId": "manage",
-        "levels": ["none", "some", "full"]
+        "levels": ["none", "full", "full"]
       }
     ],
     "differences": [
-      "Guests open their screens in the browser, straight from the table code. Kitchen and manager install the app.",
+      "Nobody installs anything. Guests, kitchen and manager open their screens in the browser, from a code or a private link.",
       "Splitting the bill has its own screen, so the bill itself stays short.",
-      "There is no sign-in screen. Staff phones and the kitchen screen open once with a private code."
+      "There is no sign-in screen. Kitchen and manager share one private staff code."
     ],
     "confirm": [
       {
@@ -2442,10 +2828,15 @@
       {
         "id": "confirm-3",
         "about": "Payments",
-        "text": "Which payment account should the money go to?"
+        "text": "Which payment account should the money go to? It also emails the receipts."
       },
       {
         "id": "confirm-4",
+        "about": "Staff code",
+        "text": "Kitchen and manager share one code. Should prices have a code of their own?"
+      },
+      {
+        "id": "confirm-5",
         "about": "Table codes",
         "text": "Who prints the codes, and who checks them before opening?"
       }
@@ -2463,16 +2854,20 @@
     "storeRules": [
       {
         "store": "App Store",
-        "text": "Food eaten at the table is a real-world purchase: guests pay by card or Apple Pay, not through in-app purchase.",
+        "text": "If it becomes a store app later: food at the table is a real-world purchase, so guests still pay by card or Apple Pay.",
         "url": "https://developer.apple.com/app-store/review/guidelines/"
       },
       {
         "store": "Google Play",
-        "text": "Google's own billing must not be used for food or other physical goods, so the app uses a payment service.",
+        "text": "Google's own billing must not be used for food or other physical goods. The payment service we chose is allowed.",
         "url": "https://support.google.com/googleplay/android-developer/answer/9858738?hl=en"
       }
     ],
     "later": [
+      {
+        "name": "An app in the stores",
+        "why": "Guests should not have to install anything to eat"
+      },
       {
         "name": "Loyalty points",
         "why": "They need accounts, and guests should not have to sign in yet"
@@ -2493,7 +2888,23 @@
     "added": [
       {
         "id": "c1",
-        "text": "Yes, offer a tip"
+        "text": "Every dish shows its allergens before ordering"
+      },
+      {
+        "id": "c2",
+        "text": "The menu says that 10% service is added"
+      },
+      {
+        "id": "c3",
+        "text": "The bill shows what is still to pay when a group splits it"
+      },
+      {
+        "id": "c4",
+        "text": "An order that waits too long turns amber in the kitchen"
+      },
+      {
+        "id": "c5",
+        "text": "Guests can add a tip on the bill"
       }
     ],
     "notes": [],
@@ -2517,12 +2928,12 @@
         },
         {
           "id": "check-3",
-          "text": "Dishes, service and total add up the same way on the order, the bill and the receipt.",
+          "text": "Dishes, service and total add up the same way on the bill, the split and the receipt.",
           "blocking": false
         },
         {
           "id": "check-4",
-          "text": "No screen shows something that role may not see.",
+          "text": "Guests see their own table and never another one.",
           "blocking": false
         }
       ]
@@ -2609,10 +3020,6 @@
         "size": 1340
       },
       {
-        "path": "data/visit.md",
-        "size": 980
-      },
-      {
         "path": "data/order.md",
         "size": 1570
       },
@@ -2674,6 +3081,575 @@
       }
     ]
   },
-  "build": null,
+  "build": {
+    "engines": ["app", "server", "tests"],
+    "tasks": [
+      {
+        "id": "base",
+        "engine": "app",
+        "title": "The base of the app"
+      },
+      {
+        "id": "parts",
+        "engine": "app",
+        "title": "Buttons, lists and prices"
+      },
+      {
+        "id": "talk",
+        "engine": "app",
+        "title": "Reading and sending"
+      },
+      {
+        "id": "menu",
+        "engine": "app",
+        "title": "Menu",
+        "screenId": "menu"
+      },
+      {
+        "id": "frame",
+        "engine": "app",
+        "title": "Getting around"
+      },
+      {
+        "id": "dish",
+        "engine": "app",
+        "title": "Dish details",
+        "screenId": "dish"
+      },
+      {
+        "id": "order",
+        "engine": "app",
+        "title": "Your order",
+        "screenId": "order"
+      },
+      {
+        "id": "sent",
+        "engine": "app",
+        "title": "Order sent",
+        "screenId": "sent"
+      },
+      {
+        "id": "sums",
+        "engine": "app",
+        "title": "How a bill adds up"
+      },
+      {
+        "id": "bill",
+        "engine": "app",
+        "title": "Bill",
+        "screenId": "bill"
+      },
+      {
+        "id": "split",
+        "engine": "app",
+        "title": "Split the bill",
+        "screenId": "split"
+      },
+      {
+        "id": "pay",
+        "engine": "app",
+        "title": "Pay",
+        "screenId": "pay"
+      },
+      {
+        "id": "receipt",
+        "engine": "app",
+        "title": "Receipt",
+        "screenId": "receipt"
+      },
+      {
+        "id": "queue",
+        "engine": "app",
+        "title": "Orders in the kitchen",
+        "screenId": "queue"
+      },
+      {
+        "id": "ticket",
+        "engine": "app",
+        "title": "Order details",
+        "screenId": "ticket"
+      },
+      {
+        "id": "today",
+        "engine": "app",
+        "title": "Today",
+        "screenId": "today"
+      },
+      {
+        "id": "editor",
+        "engine": "app",
+        "title": "Menu editor",
+        "screenId": "editor"
+      },
+      {
+        "id": "tables",
+        "engine": "app",
+        "title": "Tables and codes",
+        "screenId": "tables"
+      },
+      {
+        "id": "store",
+        "engine": "server",
+        "title": "Where orders are kept"
+      },
+      {
+        "id": "door",
+        "engine": "server",
+        "title": "Who may come in"
+      },
+      {
+        "id": "dishes",
+        "engine": "server",
+        "title": "The menu and its changes"
+      },
+      {
+        "id": "orders",
+        "engine": "server",
+        "title": "Orders for the kitchen"
+      },
+      {
+        "id": "money",
+        "engine": "server",
+        "title": "Bills and payments"
+      },
+      {
+        "id": "test-split",
+        "engine": "tests",
+        "title": "Splitting a bill"
+      },
+      {
+        "id": "test-journey",
+        "engine": "tests",
+        "title": "Order and pay"
+      }
+    ],
+    "files": [
+      {
+        "path": "package.json",
+        "engine": "app",
+        "taskId": "base",
+        "language": "json",
+        "text": "{\n  \"name\": \"garden-kitchen\",\n  \"version\": \"1.0.0\",\n  \"private\": true,\n  \"main\": \"expo-router/entry\",\n  \"scripts\": {\n    \"build\": \"expo export --platform web\",\n    \"start\": \"node server/index.ts\",\n    \"test\": \"node --test tests/split.test.ts && playwright test order-and-pay\"\n  },\n  \"dependencies\": {\n    \"@expo/vector-icons\": \"15.1.1\",\n    \"@hono/node-server\": \"2.1.13\",\n    \"@hono/zod-validator\": \"0.9.2\",\n    \"@tanstack/react-query\": \"5.108.9\",\n    \"expo\": \"58.1.5\",\n    \"expo-constants\": \"58.0.16\",\n    \"expo-crypto\": \"58.0.9\",\n    \"expo-image\": \"58.0.19\",\n    \"expo-linking\": \"58.0.18\",\n    \"expo-network\": \"58.0.6\",\n    \"expo-router\": \"58.1.2\",\n    \"hono\": \"5.0.5\",\n    \"postgres\": \"4.3.0\",\n    \"react\": \"19.3.0\",\n    \"react-dom\": \"19.3.0\",\n    \"react-native\": \"0.88.2\",\n    \"react-native-qrcode-svg\": \"6.3.59\",\n    \"react-native-safe-area-context\": \"5.11.1\",\n    \"react-native-screens\": \"4.31.0\",\n    \"react-native-svg\": \"15.16.0\",\n    \"react-native-web\": \"0.21.4\",\n    \"stripe\": \"23.4.0\",\n    \"zod\": \"4.6.7\",\n    \"zustand\": \"5.1.1\"\n  },\n  \"devDependencies\": {\n    \"@playwright/test\": \"1.66.1\",\n    \"@types/react\": \"19.3.0\",\n    \"typescript\": \"6.0.3\"\n  }\n}\n"
+      },
+      {
+        "path": "app.json",
+        "engine": "app",
+        "taskId": "base",
+        "language": "json",
+        "text": "{\n  \"expo\": {\n    \"name\": \"Garden Kitchen\",\n    \"slug\": \"garden-kitchen\",\n    \"scheme\": \"gardenkitchen\",\n    \"userInterfaceStyle\": \"light\",\n    \"plugins\": [\"expo-router\"],\n    \"web\": { \"bundler\": \"metro\", \"output\": \"single\" },\n    \"experiments\": { \"typedRoutes\": true }\n  }\n}\n"
+      },
+      {
+        "path": "theme.ts",
+        "engine": "app",
+        "taskId": "base",
+        "language": "ts",
+        "text": "import { StyleSheet } from \"react-native\";\n\nexport const colour = {\n  green: \"#1f6f5c\",\n  tint: \"#e3f0ec\",\n  ink: \"#17261f\",\n  quiet: \"#5d6b64\",\n  paper: \"#f7f6f1\",\n  card: \"#ffffff\",\n  amber: \"#8a4b00\",\n  sand: \"#fdf0dc\",\n};\n\nexport const text = StyleSheet.create({\n  title: { fontSize: 30, fontWeight: \"700\", color: colour.ink },\n  heading: { fontSize: 18, fontWeight: \"600\", color: colour.ink, marginTop: 8 },\n  strong: { fontSize: 17, fontWeight: \"600\", color: colour.ink },\n  quiet: { fontSize: 15, color: colour.quiet },\n});\n\nconst dollars = new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"USD\" });\n\n/** Cents the way people read them: 2750 is $27.50. */\nexport const money = (cents: number) => dollars.format(cents / 100);\nexport const dishes = (count: number) => (count === 1 ? \"1 dish\" : `${count} dishes`);\n"
+      },
+      {
+        "path": "components/ui.tsx",
+        "engine": "app",
+        "taskId": "parts",
+        "language": "tsx",
+        "text": "import { Image } from \"expo-image\";\nimport { useNetworkState } from \"expo-network\";\nimport { type Href, router } from \"expo-router\";\nimport { type ReactNode, useState, useTransition } from \"react\";\nimport {\n  Pressable,\n  ScrollView,\n  StyleSheet,\n  Switch,\n  Text,\n  TextInput,\n  View,\n} from \"react-native\";\nimport type { ViewProps } from \"react-native\";\nimport { colour, money, text } from \"../theme\";\n\ntype PageProps = { title: string; above?: string; children?: ReactNode };\nexport function Page({ title, above, children }: PageProps) {\n  const offline = useNetworkState().isConnected === false;\n  return (\n    <ScrollView style={styles.page} contentContainerStyle={styles.content}>\n      <Text style={text.quiet}>{above}</Text>\n      <Text role=\"heading\" style={text.title}>\n        {title}\n      </Text>\n      {offline && <Notice late words=\"No connection. We go on when it is back.\" />}\n      {children}\n    </ScrollView>\n  );\n}\n\nexport function Notice({ words, late }: { words: string; late?: boolean }) {\n  return (\n    <Text aria-live=\"polite\" style={[styles.notice, late && styles.late]}>\n      {words}\n    </Text>\n  );\n}\n\nexport function Heading({ words }: { words: string }) {\n  return (\n    <Text role=\"heading\" style={text.heading}>\n      {words}\n    </Text>\n  );\n}\n\ntype RowProps = { label: string; value: string; strong?: boolean };\nexport function Row({ label, value, strong }: RowProps) {\n  const style = strong ? text.strong : text.quiet;\n  return (\n    <View style={styles.row}>\n      <Text style={style}>{label}</Text>\n      <Text style={style}>{value}</Text>\n    </View>\n  );\n}\n\n/** A line that fills up, from 0 to 1. */\nexport function Progress({ label, done }: { label: string; done: number }) {\n  const percent = Math.round(Math.min(1, done) * 100);\n  return (\n    <View role=\"progressbar\" aria-valuenow={percent} style={styles.stack}>\n      <Text style={text.quiet}>{label}</Text>\n      <View style={styles.track}>\n        <View style={[styles.bar, { width: `${percent}%` }]} />\n      </View>\n    </View>\n  );\n}\n\ntype PressProps = { to?: Href; onPress?: () => unknown; off?: boolean };\n/** Opens a screen or does something. Waits until that is done, and says when it failed. */\nfunction Press({ to, onPress, off, style, children }: PressProps & ViewProps) {\n  const [busy, start] = useTransition();\n  const [problem, setProblem] = useState(\"\");\n  const work = async () => {\n    setProblem(\"\");\n    await Promise.resolve(onPress?.()).catch(({ message }: Error) => setProblem(message));\n  };\n  const role = to || onPress ? \"button\" : undefined;\n  return (\n    <>\n      <Pressable\n        role={role}\n        disabled={off || busy || !role}\n        onPress={() => (to ? router.push(to) : start(work))}\n        style={[style, (off || busy) && styles.off]}\n      >\n        {children}\n      </Pressable>\n      {!!problem && <Notice late words={problem} />}\n    </>\n  );\n}\n\ntype CardProps = PressProps & {\n  name: string;\n  note?: string;\n  price?: number;\n  badge?: string;\n  late?: boolean;\n  dish?: string;\n  start?: ReactNode;\n};\n/** One line of a list: a dish with its picture, an order or a table. */\nexport function Card({ name, note, price, badge, late, dish, start, ...press }: CardProps) {\n  const picture = dish && { uri: `/pictures/${dish}.webp` };\n  return (\n    <Press {...press} style={styles.card}>\n      {picture ? <Image source={picture} alt=\"\" style={styles.picture} /> : start}\n      <View style={styles.words}>\n        <Text style={text.strong}>{name}</Text>\n        {!!note && <Text style={text.quiet}>{note}</Text>}\n      </View>\n      {!!badge && <Text style={[styles.badge, late && styles.late]}>{badge}</Text>}\n      {price !== undefined && <Text style={text.strong}>{money(price)}</Text>}\n    </Press>\n  );\n}\n\ntype ButtonProps = PressProps & { label: string; price?: number; quiet?: boolean };\nexport function Button({ label, price, quiet, ...press }: ButtonProps) {\n  const words = [text.strong, { color: quiet ? colour.green : colour.card }];\n  return (\n    <Press {...press} style={[styles.button, quiet && styles.quiet]}>\n      <Text style={words}>{label}</Text>\n      {price !== undefined && <Text style={words}>{money(price)}</Text>}\n    </Press>\n  );\n}\n\ntype Input<T> = { label: string; value: T; onChange: (value: T) => void };\nexport function Chips({\n  label,\n  value,\n  onChange,\n  options,\n}: Input<string> & { options: string[] }) {\n  return (\n    <View role=\"radiogroup\" aria-label={label} style={styles.chips}>\n      {options.map((option) => (\n        <Pressable\n          key={option}\n          role=\"radio\"\n          aria-checked={option === value}\n          onPress={() => onChange(option)}\n          style={[styles.chip, option === value && styles.chosen]}\n        >\n          <Text style={option === value && { color: colour.card }}>{option}</Text>\n        </Pressable>\n      ))}\n    </View>\n  );\n}\n\nexport function Toggle({ label, value, onChange }: Input<boolean>) {\n  return (\n    <View style={[styles.card, styles.row]}>\n      <Text style={text.strong}>{label}</Text>\n      <Switch aria-label={label} value={value} onValueChange={onChange} />\n    </View>\n  );\n}\n\nexport function Field({ label, value, onChange }: Input<string>) {\n  const look = [styles.card, text.strong];\n  return (\n    <View style={styles.stack}>\n      <Text style={text.quiet}>{label}</Text>\n      <TextInput aria-label={label} value={value} onChangeText={onChange} style={look} />\n    </View>\n  );\n}\n\nconst box = { backgroundColor: colour.card, borderRadius: 14, padding: 14 };\nconst line = { flexDirection: \"row\", alignItems: \"center\", gap: 12 } as const;\nconst styles = StyleSheet.create({\n  page: { backgroundColor: colour.paper },\n  content: { width: \"100%\", maxWidth: 600, alignSelf: \"center\", padding: 20, gap: 12 },\n  notice: { ...box, color: colour.green, backgroundColor: colour.tint },\n  badge: { ...box, padding: 6, color: colour.green, backgroundColor: colour.tint },\n  late: { color: colour.amber, backgroundColor: colour.sand },\n  row: { ...line, justifyContent: \"space-between\" },\n  card: { ...box, ...line },\n  words: { flex: 1, gap: 4 },\n  stack: { gap: 4 },\n  track: { borderRadius: 4, backgroundColor: colour.tint },\n  bar: { height: 8, borderRadius: 4, backgroundColor: colour.green },\n  picture: { width: 56, height: 56, borderRadius: 12 },\n  button: {\n    ...box,\n    ...line,\n    justifyContent: \"space-between\",\n    backgroundColor: colour.green,\n  },\n  quiet: { backgroundColor: colour.card },\n  off: { opacity: 0.5 },\n  chips: { ...line, flexWrap: \"wrap\", gap: 8 },\n  chip: { ...box, borderRadius: 99, paddingVertical: 8 },\n  chosen: { backgroundColor: colour.ink },\n});\n"
+      },
+      {
+        "path": "lib/api.ts",
+        "engine": "app",
+        "taskId": "talk",
+        "language": "ts",
+        "text": "import { QueryClient, useSuspenseQuery } from \"@tanstack/react-query\";\nimport type { z } from \"zod\";\nimport { create } from \"zustand\";\nimport type { Bill, dishChange, Line, newOrder, nextStep, part } from \"./contract\";\n\ntype Dish = {\n  id: string;\n  course: string;\n  name: string;\n  about: string;\n  contains: string;\n  price: number;\n  choices: string[];\n  pick: boolean;\n  available: boolean;\n};\ntype Order = {\n  id: number;\n  table_number: number;\n  state: \"new\" | \"cooking\" | \"ready\";\n  sent: string;\n  settled: boolean;\n  lines: Line[];\n};\n\n/** What every address answers. */\ntype Answers = {\n  \"/menu\": Dish[];\n  \"/orders\": Order[];\n  \"/orders/tables\": { number: number; seats: number; code: string }[];\n  \"/bill\": Bill & { table: number };\n  [payment: `/bill/${string}`]: { amount: number; paid: string } | null;\n};\n\n/** What every address takes. */\ntype Bodies = {\n  \"/orders\": z.infer<typeof newOrder>;\n  \"/orders/step\": z.infer<typeof nextStep>;\n  \"/menu/dish\": z.infer<typeof dishChange>;\n  \"/bill\": z.infer<typeof part>;\n};\n\nasync function call(path: string, body?: object) {\n  const answer = await fetch(`/api${path}`, {\n    method: body ? \"POST\" : \"GET\",\n    headers: { \"content-type\": \"application/json\" },\n    body: JSON.stringify(body),\n  }).catch(() => null);\n  if (answer?.ok) return answer.json();\n  const known = answer && answer.status < 500;\n  throw new Error(known ? await answer.text() : \"Please try again in a moment.\");\n}\n\nexport const queries = new QueryClient();\n\n/** Reads something and keeps it fresh. app/_layout.tsx shows waiting and errors. */\nexport function useRead<P extends keyof Answers>(path: P) {\n  return useSuspenseQuery<Answers[P]>({\n    queryKey: [path],\n    queryFn: () => call(path),\n    refetchInterval: 5000,\n    notifyOnChangeProps: \"all\", // draws again every time, so waiting minutes go on\n    retry: 1,\n  }).data;\n}\n\n/** Sends something. After that, every screen reads fresh data. */\nexport async function send<P extends keyof Bodies>(path: P, body: Bodies[P]) {\n  const answer = await call(path, body);\n  await queries.invalidateQueries();\n  return answer;\n}\n\n/** Minutes since an order was sent. We promise 15. */\nexport const minutes = ({ sent }: Order) =>\n  Math.floor((Date.now() - Date.parse(sent)) / 60_000);\n\n/** What this phone has chosen and not sent yet. */\ntype Choice = Pick<Line, \"id\" | \"dish\" | \"name\" | \"note\" | \"price\">;\nexport const useBasket = create<{ choices: Choice[] }>(() => ({ choices: [] }));\n"
+      },
+      {
+        "path": "app/(guest)/(tabs)/index.tsx",
+        "engine": "app",
+        "taskId": "menu",
+        "language": "tsx",
+        "text": "import { useState } from \"react\";\nimport { Card, Chips, Notice, Page } from \"../../../components/ui\";\nimport { useRead } from \"../../../lib/api\";\n\nconst courses = [\"All\", \"Starters\", \"Mains\", \"Desserts\", \"Drinks\"];\n\nexport default function Menu() {\n  const { table } = useRead(\"/bill\");\n  const [course, setCourse] = useState(\"All\");\n  const dishes = useRead(\"/menu\").filter(\n    (dish) => dish.available && (course === \"All\" || dish.course === course),\n  );\n\n  return (\n    <Page title=\"Tonight's menu\" above={`Table ${table}`}>\n      <Chips label=\"Courses\" options={courses} value={course} onChange={setCourse} />\n      {dishes.length === 0 && <Notice words=\"Nothing here tonight.\" />}\n      {dishes.map((dish) => (\n        <Card\n          key={dish.id}\n          dish={dish.id}\n          name={dish.name}\n          note={dish.about}\n          price={dish.price}\n          badge={dish.pick ? \"Chef's pick\" : undefined}\n          to={`/dish/${dish.id}`}\n        />\n      ))}\n      <Notice words=\"10% service is added on the bill. No tip expected.\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/_layout.tsx",
+        "engine": "app",
+        "taskId": "frame",
+        "language": "tsx",
+        "text": "import { QueryClientProvider, useQueryErrorResetBoundary } from \"@tanstack/react-query\";\nimport { type ErrorBoundaryProps, Stack } from \"expo-router\";\nimport { Button, Notice, Page } from \"../components/ui\";\nimport { queries } from \"../lib/api\";\nimport { colour } from \"../theme\";\n\n/** What every screen shows until its data is there. */\nexport function SuspenseFallback() {\n  return <Page title=\"One moment\" />;\n}\n\n/** What a screen shows when its data does not come. */\nfunction Problem({ error, retry }: ErrorBoundaryProps) {\n  const { reset } = useQueryErrorResetBoundary();\n  const again = () => {\n    reset();\n    return retry();\n  };\n  return (\n    <Page title=\"That did not work\">\n      <Notice late words={error.message} />\n      <Button label=\"Try again\" onPress={again} />\n    </Page>\n  );\n}\nexport const unstable_settings = { screenErrorBoundary: Problem };\n\nexport default function Layout() {\n  const header = { title: \"\", headerShadowVisible: false, headerTintColor: colour.green };\n  return (\n    <QueryClientProvider client={queries}>\n      <Stack screenOptions={{ ...header, headerStyle: { backgroundColor: colour.paper } }}>\n        <Stack.Screen name=\"(guest)/(tabs)\" options={{ headerShown: false }} />\n      </Stack>\n    </QueryClientProvider>\n  );\n}\n"
+      },
+      {
+        "path": "app/(guest)/(tabs)/_layout.tsx",
+        "engine": "app",
+        "taskId": "frame",
+        "language": "tsx",
+        "text": "import Ionicons from \"@expo/vector-icons/Ionicons\";\nimport { Tabs } from \"expo-router/js-tabs\";\nimport type { ColorValue } from \"react-native\";\nimport { useBasket } from \"../../../lib/api\";\nimport { colour } from \"../../../theme\";\n\nconst tab = (title: string, name: \"restaurant\" | \"bag\" | \"receipt\") => ({\n  title,\n  tabBarIcon: ({ color }: { color: ColorValue }) => (\n    <Ionicons name={name} size={22} style={{ color }} />\n  ),\n});\n\nexport default function GuestTabs() {\n  const chosen = useBasket(({ choices }) => choices.length) || undefined;\n  const look = { tabBarActiveTintColor: colour.green, tabBarStyle: { height: 64 } };\n  return (\n    <Tabs screenOptions={{ ...look, headerShown: false }}>\n      <Tabs.Screen name=\"index\" options={tab(\"Menu\", \"restaurant\")} />\n      <Tabs.Screen name=\"order\" options={{ ...tab(\"Order\", \"bag\"), tabBarBadge: chosen }} />\n      <Tabs.Screen name=\"bill\" options={tab(\"Bill\", \"receipt\")} />\n    </Tabs>\n  );\n}\n"
+      },
+      {
+        "path": "app/(guest)/dish/[id].tsx",
+        "engine": "app",
+        "taskId": "dish",
+        "language": "tsx",
+        "text": "import { Image } from \"expo-image\";\nimport { router, useLocalSearchParams } from \"expo-router\";\nimport { useState } from \"react\";\nimport { Button, Card, Heading, Notice, Page, Toggle } from \"../../../components/ui\";\nimport { useBasket, useRead } from \"../../../lib/api\";\n\nexport default function DishDetails() {\n  const { id } = useLocalSearchParams<{ id: string }>();\n  const menu = useRead(\"/menu\");\n  const dish = menu.find((one) => one.id === id);\n  const drink = menu.find((one) => one.course === \"Drinks\" && one.id !== id);\n  const [chosen, setChosen] = useState<string[]>([]);\n  if (!dish) return <Page title=\"This dish is gone\" />;\n\n  const { course, name, about, contains, price, choices, available } = dish;\n  const choose = (choice: string, on: boolean) =>\n    setChosen(on ? [...chosen, choice] : chosen.filter((one) => one !== choice));\n  const add = () => {\n    const mine = { id: Date.now(), dish: id, name, price, note: chosen.join(\" · \") };\n    useBasket.setState((basket) => ({ choices: [...basket.choices, mine] }));\n    router.back();\n  };\n\n  return (\n    <Page title={name} above={course}>\n      <Image source={{ uri: `/pictures/${id}.webp` }} alt={name} style={{ height: 220 }} />\n      <Heading words={about} />\n      <Notice\n        late\n        words={`Contains: ${contains}. Any other allergy? Please ask our staff.`}\n      />\n      {choices.length > 0 && <Heading words=\"Make it yours\" />}\n      {choices.map((choice) => (\n        <Toggle\n          key={choice}\n          label={choice}\n          value={chosen.includes(choice)}\n          onChange={(on) => choose(choice, on)}\n        />\n      ))}\n      {drink && <Heading words=\"Goes well with\" />}\n      {drink && (\n        <Card\n          dish={drink.id}\n          name={drink.name}\n          price={drink.price}\n          to={`/dish/${drink.id}`}\n        />\n      )}\n      <Button\n        label={available ? \"Add to order\" : \"Sold out tonight\"}\n        price={price}\n        off={!available}\n        onPress={add}\n      />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(guest)/(tabs)/order.tsx",
+        "engine": "app",
+        "taskId": "order",
+        "language": "tsx",
+        "text": "import { router } from \"expo-router\";\nimport { Button, Card, Notice, Page, Row } from \"../../../components/ui\";\nimport { send, useBasket, useRead } from \"../../../lib/api\";\nimport { dishes, money } from \"../../../theme\";\n\nexport default function YourOrder() {\n  const { table } = useRead(\"/bill\");\n  const { choices } = useBasket();\n  const total = choices.reduce((sum, choice) => sum + choice.price, 0);\n  const remove = (id: number) =>\n    useBasket.setState({ choices: choices.filter((choice) => choice.id !== id) });\n  const order = async () => {\n    await send(\"/orders\", { lines: choices });\n    useBasket.setState({ choices: [] });\n    router.push(\"/sent\");\n  };\n\n  return (\n    <Page title=\"Your order\" above={`Table ${table}`}>\n      {choices.map((choice) => (\n        <Card key={choice.id} {...choice} onPress={() => remove(choice.id)} />\n      ))}\n      <Notice words={total ? \"Tap a dish to take it off.\" : \"Nothing here yet.\"} />\n      <Button quiet label=\"Add another dish\" to=\"/\" />\n      <Row strong label={dishes(choices.length)} value={money(total)} />\n      <Notice words=\"10% service is added on the bill. No tip expected.\" />\n      <Button label=\"Send to the kitchen\" off={total === 0} onPress={order} />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(guest)/sent.tsx",
+        "engine": "app",
+        "taskId": "sent",
+        "language": "tsx",
+        "text": "import { Button, Card, Heading, Notice, Page, Progress } from \"../../components/ui\";\nimport { minutes, useRead } from \"../../lib/api\";\n\nexport default function OrderSent() {\n  const order = useRead(\"/orders\").at(-1);\n  if (!order) return <Page title=\"Nothing sent yet\" />;\n\n  const { id, state, table_number } = order;\n  const waited = minutes(order);\n  const time =\n    waited < 15 ? `Ready in about ${15 - waited} minutes` : \"Sorry, a little longer\";\n  const cooking = { new: \"Next\", cooking: \"Now\", ready: \"Done\" }[state];\n  const serving = state === \"ready\" ? \"Now\" : \"Then\";\n\n  return (\n    <Page\n      title=\"Your order is in the kitchen\"\n      above={`Table ${table_number} · Order ${id}`}\n    >\n      <Progress label={state === \"ready\" ? \"It is ready\" : time} done={waited / 15} />\n      <Heading words=\"What happens next\" />\n      <Card name=\"Sent\" note=\"The kitchen has your order\" badge=\"Done\" />\n      <Card name=\"Cooking\" note=\"Every dish at the same time\" badge={cooking} />\n      <Card name=\"At your table\" note=\"We bring everything together\" badge={serving} />\n      <Notice words=\"Still hungry? Anything you add joins the same bill.\" />\n      <Button label=\"See the bill\" to=\"/bill\" />\n      <Button quiet label=\"Back to the menu\" to=\"/\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "lib/contract.ts",
+        "engine": "app",
+        "taskId": "sums",
+        "language": "ts",
+        "text": "import { z } from \"zod\";\n\n// What the phones and the server agree on: what they send, and how a bill adds up.\nexport const newOrder = z.object({\n  lines: z.array(z.object({ dish: z.string(), note: z.string() })).min(1),\n});\nexport const nextStep = z.object({ id: z.int(), state: z.enum([\"cooking\", \"ready\"]) });\nexport const dishChange = z.object({\n  id: z.string(),\n  price: z.int().positive().optional(),\n  contains: z.string().min(1).optional(),\n  pick: z.boolean().optional(),\n  available: z.boolean().optional(),\n});\nexport const part = z.object({\n  id: z.uuid(),\n  people: z.int().min(1).max(12),\n  lines: z.array(z.int()),\n});\n\nexport type Line = {\n  id: number;\n  dish: string;\n  name: string;\n  note: string;\n  contains: string;\n  price: number;\n  payment: string | null;\n};\n\n/** The bill of a table in whole cents: dishes, 10% service, what is still to pay. */\nexport function addUp(lines: Line[], paid: number) {\n  const dishes = lines.reduce((sum, line) => sum + line.price, 0);\n  const service = Math.round(dishes / 10);\n  return { lines, service, total: dishes + service, left: dishes + service - paid };\n}\nexport type Bill = ReturnType<typeof addUp>;\n/** The service inside an amount: 1540 holds 140. */\nexport const serviceIn = (amount: number) => Math.round(amount / 11);\n\n/** What one guest pays. Never more than what is left, so the parts fit to the cent. */\nexport function share({ lines, total, left }: Bill, people: number, picked: number[]) {\n  if (picked.length === 0) return Math.min(left, Math.ceil(total / people));\n  const open = lines.filter((line) => !line.payment);\n  const mine = open.filter((line) => picked.includes(line.id));\n  return mine.length === open.length ? left : Math.min(left, addUp(mine, 0).total);\n}\n"
+      },
+      {
+        "path": "app/(guest)/(tabs)/bill.tsx",
+        "engine": "app",
+        "taskId": "bill",
+        "language": "tsx",
+        "text": "import { Button, Card, Heading, Notice, Page, Row } from \"../../../components/ui\";\nimport { useRead } from \"../../../lib/api\";\nimport { dishes, money } from \"../../../theme\";\n\nexport default function TableBill() {\n  const { table, lines, service, total, left } = useRead(\"/bill\");\n  const cooking = useRead(\"/orders\").some((order) => order.state !== \"ready\");\n  if (lines.length === 0) {\n    return (\n      <Page title={`Table ${table}`} above=\"Garden Kitchen\">\n        <Notice words=\"Nothing to pay yet.\" />\n        <Button label=\"Open the menu\" to=\"/\" />\n      </Page>\n    );\n  }\n\n  return (\n    <Page title={`Table ${table}`} above=\"Garden Kitchen\">\n      {cooking && <Notice words=\"Your order is in the kitchen\" />}\n      <Heading words={dishes(lines.length)} />\n      {lines.map((line) => (\n        <Card key={line.id} {...line} badge={line.payment ? \"Paid\" : undefined} />\n      ))}\n      <Row label=\"Service, 10%\" value={money(service)} />\n      <Row strong label=\"Total\" value={money(total)} />\n      {left < total && <Row label=\"Still to pay\" value={money(left)} />}\n      <Button label=\"Pay bill\" price={left} to=\"/pay\" />\n      <Button quiet label=\"Split the bill\" to=\"/split\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(guest)/split.tsx",
+        "engine": "app",
+        "taskId": "split",
+        "language": "tsx",
+        "text": "import { useState } from \"react\";\nimport {\n  Button,\n  Card,\n  Chips,\n  Heading,\n  Notice,\n  Page,\n  Progress,\n  Row,\n} from \"../../components/ui\";\nimport { useRead } from \"../../lib/api\";\nimport { serviceIn, share } from \"../../lib/contract\";\nimport { money } from \"../../theme\";\n\nconst ways = [\"By dish\", \"2 people\", \"3 people\", \"4 people\"];\n\nexport default function SplitBill() {\n  const bill = useRead(\"/bill\");\n  const [way, setWay] = useState(\"By dish\");\n  const [picked, setPicked] = useState<number[]>([]);\n  const people = Number.parseInt(way, 10) || 1;\n  const lines = people > 1 ? [] : picked;\n  const yours = people > 1 || lines.length > 0 ? share(bill, people, lines) : 0;\n  const rest = bill.left - yours;\n  const flip = (id: number) =>\n    setPicked(picked.includes(id) ? picked.filter((one) => one !== id) : [...picked, id]);\n  const mark = (id: number) => (lines.includes(id) ? \"Yours\" : undefined);\n\n  return (\n    <Page title=\"Split the bill\" above={`Table ${bill.table} · ${money(bill.left)} to pay`}>\n      <Chips label=\"How to split\" options={ways} value={way} onChange={setWay} />\n      <Heading words={people > 1 ? \"Everything on the table\" : \"Tap what you had\"} />\n      {bill.lines.map((line) => (\n        <Card\n          key={line.id}\n          {...line}\n          badge={line.payment ? \"Paid\" : mark(line.id)}\n          off={people > 1 || line.payment !== null}\n          onPress={() => flip(line.id)}\n        />\n      ))}\n      <Row label=\"Your part of the service\" value={money(serviceIn(yours))} />\n      <Row strong label=\"You pay\" value={money(yours)} />\n      <Progress label=\"The bill after your part\" done={1 - rest / bill.total} />\n      <Notice words={`${money(rest)} stays open for the others at your table.`} />\n      <Button\n        label=\"Pay my part\"\n        price={yours}\n        off={yours === 0}\n        to={`/pay?people=${people}&lines=${lines}`}\n      />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(guest)/pay.tsx",
+        "engine": "app",
+        "taskId": "pay",
+        "language": "tsx",
+        "text": "import { randomUUID } from \"expo-crypto\";\nimport { openURL } from \"expo-linking\";\nimport { useLocalSearchParams } from \"expo-router\";\nimport { useState } from \"react\";\nimport { Button, Card, Heading, Notice, Page, Row } from \"../../components/ui\";\nimport { send, useRead } from \"../../lib/api\";\nimport { serviceIn, share } from \"../../lib/contract\";\nimport { money } from \"../../theme\";\n\nexport default function Pay() {\n  const { people = \"1\", lines = \"\" } = useLocalSearchParams<Record<string, string>>();\n  const bill = useRead(\"/bill\");\n  // One id for this payment, so a second tap does not pay again.\n  const [id] = useState(randomUUID);\n  const picked = lines ? lines.split(\",\").map(Number) : [];\n  const part = { id, people: Number(people), lines: picked };\n  const amount = share(bill, part.people, part.lines);\n  const pay = async () => openURL((await send(\"/bill\", part)).url);\n\n  return (\n    <Page title={money(amount)} above={`Table ${bill.table} · You pay, service included`}>\n      <Row label=\"Dishes\" value={money(amount - serviceIn(amount))} />\n      <Row label=\"Service, 10%\" value={money(serviceIn(amount))} />\n      <Heading words=\"On the next page\" />\n      <Card name=\"Phone wallet\" note=\"Apple Pay or Google Pay\" badge=\"Fastest\" />\n      <Card name=\"Card\" note=\"Visa, Mastercard and others\" />\n      <Notice words=\"Your card goes straight to the payment page. We never see it.\" />\n      <Button label=\"Continue to payment\" price={amount} off={amount <= 0} onPress={pay} />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(guest)/receipt.tsx",
+        "engine": "app",
+        "taskId": "receipt",
+        "language": "tsx",
+        "text": "import { useLocalSearchParams } from \"expo-router\";\nimport { Share } from \"react-native\";\nimport { Button, Heading, Notice, Page, Row } from \"../../components/ui\";\nimport { useRead } from \"../../lib/api\";\nimport { serviceIn } from \"../../lib/contract\";\nimport { money } from \"../../theme\";\n\nconst clock = new Intl.DateTimeFormat(\"en-US\", { dateStyle: \"medium\", timeStyle: \"short\" });\n\nexport default function Receipt() {\n  const { payment } = useLocalSearchParams<{ payment: string }>();\n  const receipt = useRead(`/bill/${payment}`);\n  const { table, left } = useRead(\"/bill\");\n  if (!receipt) return <Page title=\"Waiting for the payment\" />;\n\n  const { amount, paid } = receipt;\n  const service = serviceIn(amount);\n  const when = clock.format(new Date(paid));\n  const message = `Garden Kitchen, ${when}: ${money(amount)}`;\n\n  return (\n    <Page title=\"Thank you for coming\" above={`Paid · ${when}`}>\n      <Heading words={`Table ${table}`} />\n      <Row label=\"Dishes\" value={money(amount - service)} />\n      <Row label=\"Service, 10%\" value={money(service)} />\n      <Row strong label=\"Paid\" value={money(amount)} />\n      <Row label=\"Still to pay at your table\" value={money(left)} />\n      <Notice words=\"Your receipt also comes by email. Leave whenever you like.\" />\n      <Button label=\"Share the receipt\" onPress={() => Share.share({ message })} />\n      <Button quiet label=\"Back to the menu\" to=\"/\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(kitchen)/queue.tsx",
+        "engine": "app",
+        "taskId": "queue",
+        "language": "tsx",
+        "text": "import { Fragment } from \"react\";\nimport { Card, Heading, Notice, Page } from \"../../components/ui\";\nimport { minutes, useRead } from \"../../lib/api\";\n\nconst groups = { new: \"New\", cooking: \"Cooking\", ready: \"Ready\" };\n\nexport default function KitchenOrders() {\n  const open = useRead(\"/orders\").filter((order) => !order.settled);\n\n  return (\n    <Page title=\"Orders\" above={`Kitchen · ${open.length} open`}>\n      {open.length === 0 && <Notice words=\"Every table has its food.\" />}\n      {Object.entries(groups).map(([state, title]) => (\n        <Fragment key={state}>\n          <Heading words={title} />\n          {open\n            .filter((order) => order.state === state)\n            .map((order) => (\n              <Card\n                key={order.id}\n                name={`Table ${order.table_number}`}\n                note={order.lines.map((line) => line.name).join(\", \")}\n                badge={`${minutes(order)} min`}\n                late={state !== \"ready\" && minutes(order) > 15}\n                to={`/ticket/${order.id}`}\n              />\n            ))}\n        </Fragment>\n      ))}\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(kitchen)/ticket/[id].tsx",
+        "engine": "app",
+        "taskId": "ticket",
+        "language": "tsx",
+        "text": "import { router, useLocalSearchParams } from \"expo-router\";\nimport { Fragment } from \"react\";\nimport { Button, Card, Notice, Page, Progress, Row } from \"../../../components/ui\";\nimport { minutes, send, useRead } from \"../../../lib/api\";\n\nexport default function OrderDetails() {\n  const { id } = useLocalSearchParams<{ id: string }>();\n  const order = useRead(\"/orders\").find((one) => one.id === Number(id));\n  if (!order) return <Page title=\"This order is gone\" />;\n\n  const waited = minutes(order);\n  const state = order.state === \"new\" ? \"cooking\" : \"ready\";\n  const move = async () => {\n    await send(\"/orders/step\", { id: order.id, state });\n    router.back();\n  };\n\n  return (\n    <Page title={`Table ${order.table_number}`} above={`Kitchen · Order ${id}`}>\n      <Progress label={`${waited} of 15 minutes`} done={waited / 15} />\n      {order.lines.map((line) => (\n        <Fragment key={line.id}>\n          <Card\n            dish={line.dish}\n            name={line.name}\n            note={line.note}\n            badge=\"Sold out?\"\n            onPress={() => send(\"/menu/dish\", { id: line.dish, available: false })}\n          />\n          <Row label=\"Contains\" value={line.contains} />\n        </Fragment>\n      ))}\n      <Notice words=\"Tap a dish when it is sold out. It leaves the menu at every table.\" />\n      <Button\n        label={state === \"cooking\" ? \"Start cooking\" : \"Mark ready\"}\n        off={order.state === \"ready\"}\n        onPress={move}\n      />\n      <Button quiet label=\"All orders\" to=\"/queue\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(manager)/today.tsx",
+        "engine": "app",
+        "taskId": "today",
+        "language": "tsx",
+        "text": "import { View } from \"react-native\";\nimport { Button, Card, Heading, Page, Row } from \"../../components/ui\";\nimport { useRead } from \"../../lib/api\";\nimport { colour, money } from \"../../theme\";\n\nconst evening = [17, 18, 19, 20, 21, 22];\nconst bar = { flex: 1, borderRadius: 4, backgroundColor: colour.green };\n\nexport default function Today() {\n  const orders = useRead(\"/orders\");\n  const lines = orders.flatMap((order) => order.lines);\n  const taken = lines.reduce((sum, line) => sum + line.price, 0);\n  const at = (hour: number) =>\n    orders.filter((order) => new Date(order.sent).getHours() === hour).length;\n  const best = useRead(\"/menu\")\n    .map((dish) => ({\n      ...dish,\n      sold: lines.filter((line) => line.dish === dish.id).length,\n    }))\n    .sort((a, b) => b.sold - a.sold)\n    .slice(0, 3);\n\n  return (\n    <Page title=\"Today\" above={new Date().toDateString()}>\n      <Row\n        strong\n        label={orders.length === 1 ? \"1 order\" : `${orders.length} orders`}\n        value={money(taken)}\n      />\n      <Heading words=\"Orders by hour, 5 to 10 pm\" />\n      <View style={{ flexDirection: \"row\", alignItems: \"flex-end\", gap: 8 }}>\n        {evening.map((hour) => (\n          <View key={hour} style={{ ...bar, height: 4 + at(hour) * 8 }} />\n        ))}\n      </View>\n      <Heading words=\"Most ordered\" />\n      {best.map(({ id, name, sold, price }) => (\n        <Card key={id} dish={id} name={name} note={`${sold} today`} price={sold * price} />\n      ))}\n      <Button label=\"Edit the menu\" to=\"/editor\" />\n      <Button quiet label=\"Tables and codes\" to=\"/tables\" />\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(manager)/editor.tsx",
+        "engine": "app",
+        "taskId": "editor",
+        "language": "tsx",
+        "text": "import { useState } from \"react\";\nimport { Button, Card, Chips, Field, Notice, Page, Toggle } from \"../../components/ui\";\nimport { send, useRead } from \"../../lib/api\";\n\nexport default function MenuEditor() {\n  const menu = useRead(\"/menu\");\n  const names = menu.map((one) => one.name);\n  const [dish, setDish] = useState(menu[0]);\n  const [price, setPrice] = useState((dish.price / 100).toFixed(2));\n  const [published, setPublished] = useState(\"\");\n  const change = (values: Partial<typeof dish>) => setDish({ ...dish, ...values });\n  const open = (name: string) => {\n    const next = menu.find((one) => one.name === name) ?? dish;\n    setDish(next);\n    setPrice((next.price / 100).toFixed(2));\n  };\n  const cents = Math.round(Number(price) * 100) || 0;\n  const complete = cents > 0 && dish.contains.trim() !== \"\";\n  const publish = async () => {\n    await send(\"/menu/dish\", { ...dish, price: cents });\n    setPublished(`${dish.name} is up to date at every table.`);\n  };\n\n  return (\n    <Page title=\"Menu editor\" above=\"Changes show at every table at once\">\n      <Chips label=\"Dish\" options={names} value={dish.name} onChange={open} />\n      <Card dish={dish.id} name={dish.name} note=\"As guests see it\" price={cents} />\n      <Field label=\"Price\" value={price} onChange={setPrice} />\n      <Field\n        label=\"Contains\"\n        value={dish.contains}\n        onChange={(contains) => change({ contains })}\n      />\n      <Toggle\n        label=\"On the menu tonight\"\n        value={dish.available}\n        onChange={(available) => change({ available })}\n      />\n      <Toggle label=\"Chef's pick\" value={dish.pick} onChange={(pick) => change({ pick })} />\n      {!complete && <Notice late words=\"A dish needs a price and what it contains.\" />}\n      <Button label=\"Publish changes\" off={!complete} onPress={publish} />\n      {!!published && <Notice words={published} />}\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "app/(manager)/tables.tsx",
+        "engine": "app",
+        "taskId": "tables",
+        "language": "tsx",
+        "text": "import QRCode from \"react-native-qrcode-svg\";\nimport { Button, Card, Notice, Page } from \"../../components/ui\";\nimport { useRead } from \"../../lib/api\";\n\nexport default function TablesAndCodes() {\n  const tables = useRead(\"/orders/tables\");\n  const open = useRead(\"/orders\").filter((order) => !order.settled);\n  const busy = new Set(open.map((order) => order.table_number));\n\n  return (\n    <Page title=\"Tables and codes\" above={`${tables.length} tables, ${busy.size} in use`}>\n      <Notice\n        late\n        words=\"Check each code when you set the table: a sticker on top is a warning sign.\"\n      />\n      <Button label=\"Print all codes\" onPress={() => window.print()} />\n      {tables.map(({ number, seats, code }) => (\n        <Card\n          key={number}\n          start={<QRCode value={`${window.location.origin}/t/${code}`} size={88} />}\n          name={`Table ${number}`}\n          note={`${seats} seats`}\n          badge={busy.has(number) ? \"In use\" : \"Free\"}\n        />\n      ))}\n    </Page>\n  );\n}\n"
+      },
+      {
+        "path": "server/db/tables.sql",
+        "engine": "server",
+        "taskId": "store",
+        "language": "sql",
+        "text": "-- Money is kept in whole cents. Table 0 is the staff.\ncreate table tables (\n  number int primary key,\n  seats int not null,\n  code text not null unique default gen_random_uuid()\n);\ncreate table dishes (\n  id text primary key,\n  course text not null,\n  name text not null,\n  about text not null,\n  contains text not null,\n  price int not null check (price > 0),\n  choices text[] not null,\n  pick boolean not null,\n  available boolean not null default true\n);\ncreate table orders (\n  id int generated always as identity (start 2041) primary key,\n  table_number int not null references tables,\n  state text not null default 'new',\n  sent timestamptz not null default now(),\n  settled boolean not null default false\n);\ncreate table payments (\n  id uuid primary key,\n  table_number int not null references tables,\n  amount int not null check (amount > 0),\n  paid timestamptz not null default now()\n);\ncreate table lines (\n  id int generated always as identity primary key,\n  order_id int not null references orders,\n  dish text not null references dishes,\n  note text not null,\n  price int not null,\n  payment uuid references payments\n);\n\n-- Row rule: a table reaches only its own orders. The staff reach them all.\nalter table orders enable row level security, force row level security;\ncreate policy own_table on orders\n  using (current_setting('app.table')::int in (0, table_number));\n"
+      },
+      {
+        "path": "server/db/seed.sql",
+        "engine": "server",
+        "taskId": "store",
+        "language": "sql",
+        "text": "-- The staff, 20 tables and the first menu. The manager changes the rest in the app.\ninsert into tables (number, seats) select n, 4 from generate_series(0, 20) n;\ninsert into dishes (id, course, name, about, contains, price, choices, pick) values\n  ('pasta', 'Mains', 'Tomato basil pasta', 'Slow-cooked tomatoes, fresh basil',\n    'wheat, milk', 1400, '{No parmesan,Extra basil,Gluten-free pasta}', true),\n  ('salad', 'Starters', 'Summer salad', 'Leaves, peach, feta',\n    'milk', 1100, '{Dressing on the side}', false),\n  ('bowl', 'Mains', 'Harvest bowl', 'Grains, roast squash',\n    'sesame', 1300, '{No seeds}', false),\n  ('tart', 'Desserts', 'Lemon tart', 'Made in house',\n    'wheat, egg, milk', 700, '{}', false),\n  ('tea', 'Drinks', 'Peach iced tea', 'Brewed cold, no sugar',\n    'none of the 14 allergens', 500, '{}', false);\n"
+      },
+      {
+        "path": "tsconfig.json",
+        "engine": "server",
+        "taskId": "door",
+        "language": "json",
+        "text": "{\n  \"extends\": \"expo/tsconfig.base\",\n  \"compilerOptions\": { \"strict\": true, \"noEmit\": true, \"allowImportingTsExtensions\": true }\n}\n"
+      },
+      {
+        "path": "server/index.ts",
+        "engine": "server",
+        "taskId": "door",
+        "language": "ts",
+        "text": "import { serve } from \"@hono/node-server\";\nimport { serveStatic } from \"@hono/node-server/serve-static\";\nimport { Hono } from \"hono\";\nimport { getCookie, setCookie } from \"hono/cookie\";\nimport { HTTPException } from \"hono/http-exception\";\nimport postgres from \"postgres\";\nimport { bill } from \"./routes/bill.ts\";\nimport { menu } from \"./routes/menu.ts\";\nimport { orders } from \"./routes/orders.ts\";\n\nexport type Env = { Variables: { db: postgres.TransactionSql; table: number } };\n\nconst sql = postgres(process.env.DATABASE_URL ?? \"\");\nconst app = new Hono<Env>();\n\n// The code on a table, or the private one for staff, opens the app and stays on the phone.\napp.get(\"/t/:code/:home{[a-z]+}?\", (c) => {\n  setCookie(c, \"code\", c.req.param(\"code\"), { httpOnly: true, secure: true });\n  return c.redirect(`/${c.req.param(\"home\") ?? \"\"}`);\n});\n\n// Every call runs in one transaction that knows which table asks, for the row rule.\napp.use(\"/api/*\", (c, next) =>\n  sql.begin(async (db) => {\n    const fromBank = c.req.path === \"/api/bill/paid\";\n    const [who] = await db<{ number: number }[]>`select number from tables\n      where code = ${getCookie(c, \"code\") ?? \"\"} or (number = 0 and ${fromBank})`;\n    const staffOnly = /^\\/api\\/(menu|orders)\\//.test(c.req.path);\n    if (!who || (staffOnly && who.number > 0)) {\n      throw new HTTPException(401, { message: \"Please scan your code again.\" });\n    }\n    await db`select set_config('app.table', ${String(who.number)}, true)`;\n    c.set(\"db\", db);\n    c.set(\"table\", who.number);\n    await next();\n    if (c.error) throw c.error;\n  }),\n);\napp.route(\"/api/menu\", menu);\napp.route(\"/api/orders\", orders);\napp.route(\"/api/bill\", bill);\n\n// Everything else is the app itself, the way `npm run build` left it.\napp.use(serveStatic({ root: \"dist\" }));\napp.get(\"*\", serveStatic({ path: \"dist/index.html\" }));\nserve(app);\n"
+      },
+      {
+        "path": "server/routes/menu.ts",
+        "engine": "server",
+        "taskId": "dishes",
+        "language": "ts",
+        "text": "import { zValidator } from \"@hono/zod-validator\";\nimport { Hono } from \"hono\";\nimport { dishChange } from \"../../lib/contract.ts\";\nimport type { Env } from \"../index.ts\";\n\nexport const menu = new Hono<Env>()\n  .get(\"/\", async (c) => {\n    const dishes = await c.var.db`select * from dishes order by pick desc, price desc`;\n    return c.json(dishes);\n  })\n  // Every table sees the change the next time it looks.\n  .post(\"/dish\", zValidator(\"json\", dishChange), async (c) => {\n    const { db } = c.var;\n    const { id, ...change } = c.req.valid(\"json\");\n    await db`update dishes set ${db(change)} where id = ${id}`;\n    return c.json({});\n  });\n"
+      },
+      {
+        "path": "server/routes/orders.ts",
+        "engine": "server",
+        "taskId": "orders",
+        "language": "ts",
+        "text": "import { zValidator } from \"@hono/zod-validator\";\nimport { Hono } from \"hono\";\nimport { HTTPException } from \"hono/http-exception\";\nimport { newOrder, nextStep } from \"../../lib/contract.ts\";\nimport type { Env } from \"../index.ts\";\n\nexport const orders = new Hono<Env>()\n  // The staff see the whole day, a table only what it has not paid yet.\n  .get(\"/\", async (c) => {\n    const { db, table } = c.var;\n    const today = await db`\n      select orders.*, jsonb_agg(to_jsonb(dishes) || to_jsonb(lines)) as lines from orders\n        join lines on order_id = orders.id join dishes on dishes.id = dish\n      where sent > current_date and (${table} = 0 or not settled)\n      group by orders.id order by sent`;\n    return c.json(today);\n  })\n  // All dishes or none: one that sold out in the meantime stops the order.\n  .post(\"/\", zValidator(\"json\", newOrder), async (c) => {\n    const { db, table } = c.var;\n    const [{ id }] = await db<[{ id: number }]>`\n      insert into orders (table_number) values (${table}) returning id`;\n    for (const { dish, note } of c.req.valid(\"json\").lines) {\n      const { count } = await db`insert into lines (order_id, dish, note, price)\n        select ${id}, id, ${note}, price from dishes where id = ${dish} and available`;\n      if (!count) throw new HTTPException(409, { message: `The ${dish} is sold out.` });\n    }\n    return c.json({ id });\n  })\n  .post(\"/step\", zValidator(\"json\", nextStep), async (c) => {\n    const { id, state } = c.req.valid(\"json\");\n    await c.var.db`update orders set state = ${state} where id = ${id}`;\n    return c.json({});\n  })\n  .get(\"/tables\", async (c) => {\n    const { db } = c.var;\n    return c.json(await db`select * from tables where number > 0 order by number`);\n  });\n"
+      },
+      {
+        "path": "server/routes/bill.ts",
+        "engine": "server",
+        "taskId": "money",
+        "language": "ts",
+        "text": "import { zValidator } from \"@hono/zod-validator\";\nimport { Hono } from \"hono\";\nimport Stripe from \"stripe\";\nimport { addUp, type Line, part, share } from \"../../lib/contract.ts\";\nimport type { Env } from \"../index.ts\";\n\nconst { SITE = \"\", STRIPE_KEY = \"\", STRIPE_SIGNING_SECRET = \"\" } = process.env;\nconst stripe = new Stripe(STRIPE_KEY);\n\nasync function readBill({ db, table }: Env[\"Variables\"]) {\n  const lines = await db<(Line & { sent: Date })[]>`\n    select lines.*, name, contains, sent from lines\n      join dishes on dishes.id = dish join orders on orders.id = order_id\n    where table_number = ${table} and not settled order by lines.id`;\n  const [{ paid }] = await db<[{ paid: number }]>`\n    select coalesce(sum(amount), 0)::int as paid from payments\n    where table_number = ${table} and paid > ${lines[0]?.sent ?? null}`;\n  return { table, ...addUp(lines, paid) };\n}\n\nexport const bill = new Hono<Env>()\n  .get(\"/\", async (c) => c.json(await readBill(c.var)))\n  .get(\"/:id\", async (c) => {\n    const [payment] = await c.var.db`\n      select amount, paid from payments where id = ${c.req.param(\"id\")}`;\n    return c.json(payment ?? null);\n  })\n  // The phone makes up the id. A second tap finds the same payment, not a new one.\n  .post(\"/\", zValidator(\"json\", part), async (c) => {\n    const { id, people, lines } = c.req.valid(\"json\");\n    const open = await readBill(c.var);\n    const price_data = {\n      currency: \"usd\",\n      unit_amount: share(open, people, lines),\n      product_data: { name: \"Dinner at Garden Kitchen\" },\n    };\n    const { url } = await stripe.checkout.sessions.create(\n      {\n        mode: \"payment\",\n        client_reference_id: id,\n        line_items: [{ quantity: 1, price_data }],\n        metadata: { table: open.table, lines: lines.join() },\n        success_url: `${SITE}/receipt?payment=${id}`,\n      },\n      { idempotencyKey: id },\n    );\n    return c.json({ url });\n  })\n  // Stripe signs this call when the money is there. The same one may come twice.\n  .post(\"/paid\", async (c) => {\n    const { db } = c.var;\n    const signature = c.req.header(\"stripe-signature\") ?? \"\";\n    const text = await c.req.text();\n    const event = await stripe.webhooks.constructEventAsync(\n      text,\n      signature,\n      STRIPE_SIGNING_SECRET,\n    );\n    if (event.type !== \"checkout.session.completed\") return c.json({});\n    const { client_reference_id: id, amount_total, metadata } = event.data.object;\n    const table = Number(metadata?.table);\n    await db`insert into payments (id, table_number, amount)\n      values (${id}, ${table}, ${amount_total}) on conflict do nothing`;\n    await db`update lines set payment = ${id} from orders\n      where orders.id = order_id and table_number = ${table}\n        and lines.id = any(string_to_array(${metadata?.lines ?? \"\"}, ',')::int[])`;\n    const { left } = await readBill({ db, table });\n    if (left <= 0) await db`update orders set settled = true where table_number = ${table}`;\n    return c.json({});\n  });\n"
+      },
+      {
+        "path": "tests/split.test.ts",
+        "engine": "tests",
+        "taskId": "test-split",
+        "language": "ts",
+        "text": "import assert from \"node:assert/strict\";\nimport { test } from \"node:test\";\nimport { addUp, type Line, share } from \"../lib/contract.ts\";\n\nconst line = (id: number, price: number, payment: string | null = null): Line => ({\n  id,\n  price,\n  payment,\n  dish: \"pasta\",\n  name: \"Tomato basil pasta\",\n  note: \"\",\n  contains: \"wheat, milk\",\n});\nconst dinner = [line(1, 1400), line(2, 1100)];\n\ntest(\"a bill is the dishes and 10% service\", () => {\n  const { service, total } = addUp(dinner, 0);\n  assert.deepEqual([service, total], [250, 2750]);\n});\n\ntest(\"by dish, two guests pay the whole bill\", () => {\n  const first = share(addUp(dinner, 0), 1, [1]);\n  const rest = [line(1, 1400, \"paid\"), line(2, 1100)];\n  const second = share(addUp(rest, first), 1, [2]);\n  assert.deepEqual([first, second], [1540, 1210]);\n});\n\ntest(\"three equal parts leave no cent over\", () => {\n  let paid = 0;\n  const parts = [1, 2, 3].map(() => {\n    const part = share(addUp(dinner, paid), 3, []);\n    paid += part;\n    return part;\n  });\n  assert.deepEqual(parts, [917, 917, 916]);\n});\n"
+      },
+      {
+        "path": "tests/order-and-pay.spec.ts",
+        "engine": "tests",
+        "taskId": "test-journey",
+        "language": "ts",
+        "text": "import { expect, test } from \"@playwright/test\";\n\nconst { SITE, TABLE_CODE } = process.env;\n\ntest(\"a guest orders a dish and gets to the payment page\", async ({ page }) => {\n  const tap = (name: RegExp) => page.getByRole(\"button\", { name }).click();\n\n  await page.goto(`${SITE}/t/${TABLE_CODE}`);\n  await tap(/Tomato basil pasta/);\n  await expect(page.getByText(\"Contains: wheat, milk\")).toBeVisible();\n  await page.getByRole(\"switch\", { name: \"No parmesan\" }).click();\n  await tap(/Add to order/);\n\n  await page.getByRole(\"tab\", { name: /Order/ }).click();\n  await tap(/Send to the kitchen/);\n  await expect(page.getByText(\"Ready in about 15 minutes\")).toBeVisible();\n\n  await tap(/See the bill/);\n  await expect(page.getByText(\"No parmesan\").last()).toBeVisible();\n  await tap(/Pay bill \\$15.40/);\n  await tap(/Continue to payment/);\n  await expect(page).toHaveURL(/checkout\\.stripe\\.com/);\n  await expect(page.getByText(\"$15.40\").first()).toBeVisible();\n});\n\ntest(\"a code that does not exist opens no menu\", async ({ page }) => {\n  await page.goto(`${SITE}/t/made-up`);\n  await expect(page.getByText(\"Please scan your code again.\")).toBeVisible();\n});\n"
+      }
+    ],
+    "checks": [
+      {
+        "afterTask": "parts",
+        "name": "Easy to read",
+        "text": "Every text stands out clearly from its background."
+      },
+      {
+        "afterTask": "sent",
+        "name": "Without a connection",
+        "text": "The app says so and keeps what the guest has chosen."
+      },
+      {
+        "afterTask": "receipt",
+        "name": "Guest screens",
+        "text": "8 screens done. Every button on them leads somewhere."
+      },
+      {
+        "afterTask": "tables",
+        "name": "Names for screen readers",
+        "text": "Every button, switch and field says what it does."
+      },
+      {
+        "afterTask": "tables",
+        "name": "Types",
+        "text": "All 21 files fit together, no mistakes."
+      },
+      {
+        "afterTask": "store",
+        "name": "Database files",
+        "text": "Both files read without a mistake."
+      },
+      {
+        "afterTask": "orders",
+        "name": "Staff only",
+        "text": "A guest cannot change an order, a price or the menu."
+      },
+      {
+        "afterTask": "money",
+        "name": "Types",
+        "text": "App and server use the same shapes and sums."
+      },
+      {
+        "afterTask": "test-split",
+        "name": "To the cent",
+        "text": "3 of 3 passed. The parts always make the whole bill."
+      },
+      {
+        "afterTask": "test-journey",
+        "name": "Order and pay",
+        "text": "2 of 2 passed in a browser, with stand-ins for the database and the payment."
+      }
+    ],
+    "ready": {
+      "menu": "menu",
+      "dish": "dish",
+      "order": "order",
+      "sent": "sent",
+      "bill": "bill",
+      "split": "split",
+      "pay": "pay",
+      "receipt": "receipt",
+      "queue": "queue",
+      "ticket": "ticket",
+      "today": "today",
+      "editor": "editor",
+      "tables": "tables"
+    },
+    "links": [
+      {
+        "from": "menu",
+        "block": 2,
+        "to": "dish"
+      },
+      {
+        "from": "menu",
+        "block": 8,
+        "item": 1,
+        "to": "order"
+      },
+      {
+        "from": "menu",
+        "block": 8,
+        "item": 2,
+        "to": "bill"
+      },
+      {
+        "from": "dish",
+        "block": 0,
+        "to": "menu"
+      },
+      {
+        "from": "dish",
+        "block": 9,
+        "to": "menu"
+      },
+      {
+        "from": "order",
+        "block": 4,
+        "to": "menu"
+      },
+      {
+        "from": "order",
+        "block": 7,
+        "to": "sent"
+      },
+      {
+        "from": "order",
+        "block": 8,
+        "item": 0,
+        "to": "menu"
+      },
+      {
+        "from": "order",
+        "block": 8,
+        "item": 2,
+        "to": "bill"
+      },
+      {
+        "from": "sent",
+        "block": 7,
+        "to": "bill"
+      },
+      {
+        "from": "sent",
+        "block": 8,
+        "to": "menu"
+      },
+      {
+        "from": "bill",
+        "block": 7,
+        "to": "pay"
+      },
+      {
+        "from": "bill",
+        "block": 8,
+        "to": "split"
+      },
+      {
+        "from": "bill",
+        "block": 9,
+        "item": 0,
+        "to": "menu"
+      },
+      {
+        "from": "bill",
+        "block": 9,
+        "item": 1,
+        "to": "order"
+      },
+      {
+        "from": "split",
+        "block": 0,
+        "to": "bill"
+      },
+      {
+        "from": "split",
+        "block": 9,
+        "to": "pay"
+      },
+      {
+        "from": "pay",
+        "block": 0,
+        "to": "bill"
+      },
+      {
+        "from": "pay",
+        "block": 8,
+        "to": "receipt"
+      },
+      {
+        "from": "receipt",
+        "block": 8,
+        "to": "menu"
+      },
+      {
+        "from": "queue",
+        "block": 2,
+        "to": "ticket"
+      },
+      {
+        "from": "ticket",
+        "block": 0,
+        "to": "queue"
+      },
+      {
+        "from": "ticket",
+        "block": 7,
+        "to": "queue"
+      },
+      {
+        "from": "ticket",
+        "block": 8,
+        "to": "queue"
+      },
+      {
+        "from": "today",
+        "block": 7,
+        "to": "editor"
+      },
+      {
+        "from": "today",
+        "block": 8,
+        "to": "tables"
+      },
+      {
+        "from": "editor",
+        "block": 0,
+        "to": "today"
+      },
+      {
+        "from": "tables",
+        "block": 0,
+        "to": "today"
+      }
+    ]
+  },
   "took": {}
 }

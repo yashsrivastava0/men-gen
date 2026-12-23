@@ -149,6 +149,12 @@ const blank = (patch: Pick<SavedProject, "idea" | "title" | "recording" | "own">
   };
 };
 
+/** The example that plays for an idea: the closest one, or the homepage's own when none fits. */
+const cardFor = (idea: string) => closest(idea) ?? HOME_CARD;
+
+/** Fetches what a project from this idea needs, while it is still being typed. */
+export const warmProject = (idea: string) => void loadRecording(cardFor(idea.trim()).slug).catch(() => {});
+
 /**
  * Starts a project from an idea and returns its id. Without our agents the closest recorded example
  * plays (the homepage's own when none fits), and the page says so. An idea that is word for word an
@@ -156,7 +162,7 @@ const blank = (patch: Pick<SavedProject, "idea" | "title" | "recording" | "own">
  */
 export function startProject(idea: string, slug?: string): string {
   const text = idea.trim();
-  const card = cardOf(slug) ?? closest(text) ?? HOME_CARD;
+  const card = cardOf(slug) ?? cardFor(text);
   const own = card.idea.trim().toLowerCase() !== text.toLowerCase();
   const title = own ? titleFromIdea(text) : card.title;
   const project = blank({ idea: text, title, recording: card.slug, own });

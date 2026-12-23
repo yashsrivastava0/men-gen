@@ -1,0 +1,44 @@
+import { View } from "react-native";
+import { Button, Card, Heading, Page, Row } from "../../components/ui";
+import { useRead } from "../../lib/api";
+import { colour, money } from "../../theme";
+
+const evening = [17, 18, 19, 20, 21, 22];
+const bar = { flex: 1, borderRadius: 4, backgroundColor: colour.green };
+
+export default function Today() {
+  const orders = useRead("/orders");
+  const lines = orders.flatMap((order) => order.lines);
+  const taken = lines.reduce((sum, line) => sum + line.price, 0);
+  const at = (hour: number) =>
+    orders.filter((order) => new Date(order.sent).getHours() === hour).length;
+  const best = useRead("/menu")
+    .map((dish) => ({
+      ...dish,
+      sold: lines.filter((line) => line.dish === dish.id).length,
+    }))
+    .sort((a, b) => b.sold - a.sold)
+    .slice(0, 3);
+
+  return (
+    <Page title="Today" above={new Date().toDateString()}>
+      <Row
+        strong
+        label={orders.length === 1 ? "1 order" : `${orders.length} orders`}
+        value={money(taken)}
+      />
+      <Heading words="Orders by hour, 5 to 10 pm" />
+      <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
+        {evening.map((hour) => (
+          <View key={hour} style={{ ...bar, height: 4 + at(hour) * 8 }} />
+        ))}
+      </View>
+      <Heading words="Most ordered" />
+      {best.map(({ id, name, sold, price }) => (
+        <Card key={id} dish={id} name={name} note={`${sold} today`} price={sold * price} />
+      ))}
+      <Button label="Edit the menu" to="/editor" />
+      <Button quiet label="Tables and codes" to="/tables" />
+    </Page>
+  );
+}

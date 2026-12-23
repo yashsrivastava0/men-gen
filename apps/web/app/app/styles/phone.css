@@ -99,3 +99,167 @@
     opacity: 0;
   }
 }
+
+/* A part of the app that can be tapped: a button laid over the drawing. */
+.phone-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: calc(4.8cqw * var(--round));
+  cursor: pointer;
+  transition: background-color 120ms var(--ease-soft);
+}
+.phone-tap:hover {
+  background-color: color-mix(in oklab, var(--app-ink) 4%, transparent);
+}
+.phone-tap:active {
+  background-color: color-mix(in oklab, var(--app-ink) 13%, transparent);
+}
+.phone-tap:focus-visible {
+  outline: 0.8cqw solid var(--accent);
+  outline-offset: 0.6cqw;
+}
+/* a tap beside them shows where they are */
+.phone-tap-here {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--accent) 24%, transparent);
+  box-shadow: 0 0 0 0.6cqw color-mix(in oklab, var(--accent) 60%, transparent);
+  opacity: 0;
+  animation: tap-here 760ms var(--ease-soft);
+}
+@keyframes tap-here {
+  18% {
+    opacity: 1;
+  }
+}
+
+/* A soft light over a sketch while its screen is being written or is loading. */
+.sketch-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.sketch-light.is-on::after {
+  position: absolute;
+  inset: 0 -60%;
+  background: linear-gradient(
+    102deg,
+    transparent 38%,
+    color-mix(in oklab, var(--app-card) 72%, transparent) 50%,
+    transparent 62%
+  );
+  transform: translateX(-60%);
+  animation: sketch-light 2.1s var(--ease-soft) infinite;
+  content: "";
+}
+@keyframes sketch-light {
+  to {
+    transform: translateX(60%);
+  }
+}
+
+/*
+ * The back of the phone (components/build/Back.tsx): satin glass in the app's colour, dark enough for
+ * white words whatever that colour is.
+ */
+.phone-back {
+  position: absolute;
+  inset: 0;
+  padding: 1.3cqw;
+  border-radius: 16cqw;
+  background: linear-gradient(
+    220deg,
+    #f7f8fa 0%,
+    #c4c9d0 16%,
+    #eceef1 34%,
+    #a9afb8 58%,
+    #e2e5e9 80%,
+    #b3b9c2 100%
+  );
+  box-shadow:
+    0 0 0 0.14cqw rgb(62 66 74 / 0.55),
+    0 6cqw 14cqw -4cqw rgb(8 22 48 / 0.5);
+}
+.phone-back-glass {
+  --glass-back: color-mix(in oklab, var(--accent) 58%, #071824);
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+  padding: 7cqw 7cqw 8cqw;
+  overflow: hidden;
+  border-radius: 14.8cqw;
+  background:
+    radial-gradient(120% 60% at 100% 0%, rgb(255 255 255 / 0.2), transparent 60%),
+    linear-gradient(
+      155deg,
+      color-mix(in oklab, var(--glass-back) 88%, white),
+      var(--glass-back) 46%,
+      color-mix(in oklab, var(--glass-back) 76%, black)
+    );
+  box-shadow: inset 0 0 0 0.4cqw rgb(255 255 255 / 0.14);
+  color: #fff;
+}
+.phone-back-cameras {
+  display: flex;
+  width: 41cqw;
+  height: 20cqw;
+  flex: none;
+  align-items: center;
+  gap: 2.6cqw;
+  padding: 0 2.6cqw;
+  border-radius: 10cqw;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow:
+    inset 0 0 0 0.35cqw rgb(255 255 255 / 0.2),
+    0 1.4cqw 3cqw -1cqw rgb(0 0 0 / 0.5);
+}
+.phone-back-cameras i {
+  width: 14.4cqw;
+  height: 14.4cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 34%, #6d86b8 0%, #1b2740 26%, #070b14 58%, #000 100%);
+  box-shadow:
+    0 0 0 0.7cqw #171d28,
+    0 0 0 1.15cqw rgb(255 255 255 / 0.34);
+}
+.phone-back-cameras b {
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 20%, #d9cfa6 100%);
+}
+.phone-back-table {
+  break-inside: avoid;
+  margin-bottom: 2.4cqw;
+  padding: 2.6cqw 3cqw 2.9cqw;
+  border-radius: 3.4cqw;
+  background: rgb(255 255 255 / 0.1);
+  box-shadow: inset 0 0 0 0.35cqw rgb(255 255 255 / 0.18);
+  transition:
+    background-color 500ms var(--ease-soft),
+    box-shadow 500ms var(--ease-soft);
+}
+.phone-back-table.is-open {
+  background: rgb(255 255 255 / 0.2);
+  box-shadow: inset 0 0 0 0.45cqw rgb(255 255 255 / 0.75);
+}
+.phone-back-mark {
+  display: grid;
+  width: 5.2cqw;
+  height: 5.2cqw;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.4cqw rgb(255 255 255 / 0.5);
+}
+.phone-back-mark.is-done {
+  background: #fff;
+  box-shadow: none;
+  color: #0b2432;
+}
+.phone-back-mark.is-doing {
+  background: radial-gradient(circle, #fff 0 34%, transparent 38%);
+  box-shadow: inset 0 0 0 0.5cqw #fff;
+}

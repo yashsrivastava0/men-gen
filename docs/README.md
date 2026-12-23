@@ -64,6 +64,7 @@ The design opportunity is to keep the first action as easy to find as in A while
 - [spec-agent/BUILD-PLAN.md](spec-agent/BUILD-PLAN.md): the Spec agent build plan (prompt 12 v4): phases, exit checks, resume point
 - [spec-agent/improvements-2026-12-23.md](spec-agent/improvements-2026-12-23.md): the Spec agent context repairs of 2026-12-23: baseline, scope, four streams, results
 - [api/research-agent.md](api/research-agent.md): the Research agent HTTP API (`/v1/research`): runs, snapshot, resumable SSE events, skip, per-topic cancel, review, reject, errors
+- [api/build-events.md](api/build-events.md): **proposed** events the coding engines will send to the website (tasks, files as they are written, tests, the look's approval); the site draws them already, no engine exists
 - [specs/question-cards.md](specs/question-cards.md): cards, the `ask_if` language, the slot vocabulary
 - [specs/policy-format.md](specs/policy-format.md): policies (Guided, Enterprise, regulated)
 - [specs/domain-pack-format.md](specs/domain-pack-format.md): Domain Packs, recipes, themes, the Stack Profile
@@ -101,6 +102,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [0017 The Brief carries a user-approved structure (modules, screens, flows, entities); tiers map to size bands](adr/0017-brief-structure-sections-and-size-bands.md)
 - [0018 The Research agent: orchestrator-worker, code-verified quotes, data-defined ceilings](adr/0018-research-agent-architecture.md)
 - [0019 The customer website: a static React and TypeScript app with no JavaScript server](adr/0019-customer-website-frontend-stack.md)
+- [0020 The website draws one event log; streams over SSE; code in CodeMirror; paper for reading](adr/0020-website-event-log-code-view-surfaces.md)
 
 ## Evals
 

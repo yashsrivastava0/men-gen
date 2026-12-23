@@ -1,0 +1,31 @@
+import { randomUUID } from "expo-crypto";
+import { openURL } from "expo-linking";
+import { useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { Button, Card, Heading, Notice, Page, Row } from "../../components/ui";
+import { send, useRead } from "../../lib/api";
+import { serviceIn, share } from "../../lib/contract";
+import { money } from "../../theme";
+
+export default function Pay() {
+  const { people = "1", lines = "" } = useLocalSearchParams<Record<string, string>>();
+  const bill = useRead("/bill");
+  // One id for this payment, so a second tap does not pay again.
+  const [id] = useState(randomUUID);
+  const picked = lines ? lines.split(",").map(Number) : [];
+  const part = { id, people: Number(people), lines: picked };
+  const amount = share(bill, part.people, part.lines);
+  const pay = async () => openURL((await send("/bill", part)).url);
+
+  return (
+    <Page title={money(amount)} above={`Table ${bill.table} · You pay, service included`}>
+      <Row label="Dishes" value={money(amount - serviceIn(amount))} />
+      <Row label="Service, 10%" value={money(serviceIn(amount))} />
+      <Heading words="On the next page" />
+      <Card name="Phone wallet" note="Apple Pay or Google Pay" badge="Fastest" />
+      <Card name="Card" note="Visa, Mastercard and others" />
+      <Notice words="Your card goes straight to the payment page. We never see it." />
+      <Button label="Continue to payment" price={amount} off={amount <= 0} onPress={pay} />
+    </Page>
+  );
+}

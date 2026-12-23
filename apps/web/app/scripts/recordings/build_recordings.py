@@ -7,15 +7,18 @@ Every example has one readable file next to this one: yoga_studio.py, produce_ma
 freight_fleet.py. It names the saved runs (interview, research, plan) and says what we left out, merged,
 reworded or drew by hand. This script reads the runs, applies that file and writes
 app/demo/recordings/<slug>/card.json and recording.json. With --show it prints what a visitor will read.
+Where the words of a plan are good enough to be read (TEXTS in the example's file), files.json holds the texts
+of the plan's files as the run wrote them. Only the id of our interview is replaced, by the name of the app.
 
 What a run measured or decided comes from the run and is never typed by hand: the kind of a question and
 its answer, where a fact was read, how well it is supported, how a topic ended, the numbers and times,
-which screens there are, their pattern, who may open them, and the files of the plan.
+which screens there are, their pattern, who may open them, which features they serve, and the files of the
+plan.
 
 It writes nothing and says why when the two do not fit: an id the run does not have, a question that is
 neither used nor explained, a quote nobody said, a text that is too long for the page, a code or an agent's
-name where a visitor would read it. Running it twice writes the same files. It needs Python 3.12 and no
-packages.
+name where a visitor would read it, a plan file that changed since the run or holds something private.
+Running it twice writes the same files. It needs Python 3.12 and no packages.
 
 --sources is the repository that holds the runs; without it, the main working copy (this branch may not
 have the newest runs yet).
@@ -25,6 +28,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import hashlib
 import importlib
 import itertools
 import json
@@ -73,6 +77,19 @@ FORBIDDEN = [
     ),
     (re.compile("\ufffd|\u00e2\u20ac|\u00c3."), "broken characters"),
 ]
+# What the texts of the plan files must not hold.
+SESSION = re.compile(r"\bses_[0-9A-HJKMNP-TV-Z]{26}\b")
+PRIVATE = [
+    (re.compile(r"\b[A-Za-z]:\\|/(?:Users|home)/|file://"), "a path on somebody's computer"),
+    (re.compile(r"[\w.+-]+@[\w-]+\.\w+"), "an email address"),
+    (re.compile(r"(?<![\d.])(?:\+91[ -]?)?[6-9]\d{4}[ -]?\d{5}(?![\d.])"), "a phone number"),
+    (
+        re.compile(r"\b(?:sk-|ghp_|github_pat_|AKIA|xox[bp]-|eyJ)[\w-]{8,}|BEGIN [A-Z ]*KEY"),
+        "a key",
+    ),
+    (re.compile(r"\b(?:ses|run|usr|evt|call)_[0-9A-HJKMNP-TV-Z]{26}\b"), "one of our internal ids"),
+]
+MOST_TEXT = 350 * 1024  # bytes in one files.json, because a visitor loads it whole
 NOT_READ = frozenset(
     [
         "id",
@@ -146,16 +163,21 @@ class Run:
         self.research = load(research / "research.json")
         self.summary = load(research / "summary.json")
         self.graph = load(spec / "graph.json")
-        self.files: dict[str, Data] = load(spec / "pack" / "MANIFEST.json")["files"]
+        self.pack = spec / "pack"
+        self.files: dict[str, Data] = load(self.pack / "MANIFEST.json")["files"]
         self.asked: dict[str, Data] = {q["card_id"]: q for q in self.interview["interview"]["qa"]}
         self.items: dict[str, Data] = {i["id"]: i for i in self.research["items"]}
         self.screens: dict[str, Data] = self.graph["screens"]
-        self.first_screens: dict[str, Data] = {
-            s["id"]: s for s in self.interview["brief"]["screens"]
-        }
+        self.serves: dict[str, list[str]] = {}  # the features a screen is needed for
+        for story in self.graph["stories"].values():
+            for screen in story["screen_ids"]:
+                self.serves.setdefault(screen, []).extend(story["feature_ids"])
+        # a live interview can leave screens as templates; a copy with all of them written out is then named
+        written = load(root / sources["screens"]) if "screens" in sources else self.interview
+        self.first_screens: dict[str, Data] = {s["id"]: s for s in written["brief"]["screens"]}
 
     def said(self) -> list[str]:
-        """Everything the person typed: the answers, and the parts of the idea the run quoted."""
+        """Everything the person typed: the answers, and the parts of the message the run quoted."""
         texts: list[str] = []
         for q in self.asked.values():
             if isinstance(q["answer"], str):
@@ -163,6 +185,8 @@ class Run:
             if q["custom_text"]:
                 texts.append(q["custom_text"])
         texts += [f["quote"] for f in self.interview["interview"]["facts"] if f.get("quote")]
+        for reference in self.interview["brief"].get("references", []):
+            texts += [p["quote"] for p in reference.get("provenance", []) if p.get("quote")]
         return [plain(t) for t in texts]
 
     def took(self) -> Data:
@@ -545,8 +569,36 @@ def site(page: Data) -> str:
 # ---- the plan -------------------------------------------------------------------------------------
 
 
+def features(c: ModuleType, run: Run, check: Check) -> dict[str, Data]:
+    """What the visitor can put off, by the run's feature numbers."""
+    chosen: dict[str, Data] = {}
+    for feature in getattr(c, "FEATURES", []):
+        check.text(f"feature {feature['id']}", feature["name"], letters=44)
+        for source in feature["sources"]:
+            if source not in run.graph["features"] or source in chosen:
+                check.fail("features", f"{source} is not in the run, or used twice")
+            chosen[source] = feature
+    if chosen:
+        for source in sorted(run.graph["features"].keys() - chosen.keys()):
+            check.fail("features", f"{source} {run.graph['features'][source]['name']} is missing")
+    return chosen
+
+
+def releases(c: ModuleType) -> Data:
+    """The question before the plan: what belongs in the first version, and what can wait."""
+    made: Data = {"first": [], "later": []}
+    for feature in c.FEATURES:
+        named = {"id": feature["id"], "name": feature["name"]}
+        if feature["later"]:
+            made["later"].append({**named, "why": feature["later"]})
+        else:
+            made["first"].append(named)
+    return made
+
+
 def plan(c: ModuleType, run: Run, check: Check) -> Data:
     p = c.PLAN
+    serves = features(c, run, check)
     roles = [{"id": r["id"], "name": r["name"], "goal": r["goal"]} for r in p["roles"]]
     role_of = {source: r["id"] for r in p["roles"] for source in r["sources"]}
     for r in p["roles"]:
@@ -562,7 +614,9 @@ def plan(c: ModuleType, run: Run, check: Check) -> Data:
     for area in p["areas"]:
         if area["source"] not in run.graph["modules"]:
             check.fail(f"area {area['id']}", f"the run has no part {area['source']}")
-        made = [plan_screen(page, area, run, role_of, order, check) for page in area["screens"]]
+        made = [
+            plan_screen(page, area, run, role_of, order, serves, check) for page in area["screens"]
+        ]
         used |= {page["source"] for page in area["screens"]}
         inside = [r for r in order if any(r in s["roleIds"] for s in made)]
         areas.append(
@@ -643,7 +697,13 @@ def plan(c: ModuleType, run: Run, check: Check) -> Data:
 
 
 def plan_screen(
-    page: Data, area: Data, run: Run, role_of: dict[str, str], order: list[str], check: Check
+    page: Data,
+    area: Data,
+    run: Run,
+    role_of: dict[str, str],
+    order: list[str],
+    serves: dict[str, Data],
+    check: Check,
 ) -> Data:
     where = f"screen {page['id']}"
     check.text(where, page["name"], letters=26)
@@ -652,8 +712,17 @@ def plan_screen(
     if source is None:
         check.fail(where, f"the run has no screen {page['source']}")
         source = {"pattern": "detail", "roles": []}
-    if page["later"] == (page["source"] in run.screens):
+    needs = [serves[f] for f in run.serves.get(page["source"], []) if f in serves]
+    if page["features"] is not None:
+        needs = [f for f in serves.values() if f["id"] in page["features"]]
+    ids = list(dict.fromkeys(f["id"] for f in needs))
+    waits = page["later"] or (bool(needs) and all(f["later"] for f in needs))
+    if page["source"] in run.screens and page["later"]:
         check.fail(where, "only screens the run left for later are marked later")
+    if page["source"] not in run.screens and not waits:
+        check.fail(where, "the run left this screen for later")
+    if page["features"] and len(ids) != len(page["features"]):
+        check.fail(where, f"unknown features in {page['features']}")
     pattern = source.get("screen_type") or source["pattern"]
     given = {role_of[r] for r in source.get("role_ids") or source.get("roles") or []}
     if page["roles"] is not None:
@@ -665,7 +734,7 @@ def plan_screen(
         "purpose": page["purpose"],
         "pattern": page["pattern"] or PATTERNS.get(pattern, pattern),
         "roleIds": [r for r in order if r in given],
-        "release": "later" if page["later"] else "first",
+        "release": "later" if waits else "first",
     }
     if page["parts"]:
         made["parts"] = page["parts"]
@@ -675,8 +744,8 @@ def plan_screen(
         made["actions"] = page["actions"]
     if page["research"]:
         made["fromResearch"] = page["research"]
-    if page["features"]:
-        made["featureIds"] = page["features"]
+    if ids:
+        made["featureIds"] = ids
     if page["preview"]:
         made["previewId"] = page["preview"]
     return made
@@ -698,6 +767,31 @@ def files(run: Run, choice: list[tuple[str, int]] | None, check: Check) -> list[
     return [{"path": path, "size": sizes[path]} for path in sizes if path in chosen]
 
 
+def texts(c: ModuleType, run: Run, listed: list[Data], check: Check) -> dict[str, str]:
+    """The texts of the listed files that TEXTS names, word for word except for the interview's id."""
+    chosen: dict[str, str] = {}
+    paths = [entry["path"] for entry in listed]
+    for pattern in c.TEXTS:
+        if not any(fnmatch.fnmatchcase(path, pattern) for path in paths):
+            check.fail("texts", f"no listed file matches {pattern}")
+    for path in paths:
+        if not any(fnmatch.fnmatchcase(path, pattern) for pattern in c.TEXTS):
+            continue
+        saved = (run.pack / path).read_bytes().replace(b"\r\n", b"\n")
+        if hashlib.sha256(saved).hexdigest() != run.files[path]["sha256"]:
+            check.fail(path, "it is not the file the run wrote")
+        text = SESSION.sub(c.CARD["title"], saved.decode("utf-8"))
+        for pattern, what in PRIVATE:
+            if found := pattern.search(text):
+                check.fail(path, f"{what}: {found.group()!r}")
+        if text.strip():  # an empty file would open as a blank page
+            chosen[path] = text
+    size = sum(len(text.encode()) for text in chosen.values())
+    if size > MOST_TEXT:
+        check.fail("texts", f"{size // 1024} KB, at most {MOST_TEXT // 1024}")
+    return chosen
+
+
 # ---- the two files --------------------------------------------------------------------------------
 
 
@@ -709,8 +803,8 @@ def build(c: ModuleType, run: Run, check: Check) -> tuple[Data, Data]:
         "research": research(c, run, check),
         "plan": plan(c, run, check),
     }
-    if releases := getattr(c, "RELEASES", None):
-        recording["releases"] = releases
+    if hasattr(c, "FEATURES"):
+        recording["releases"] = releases(c)
     recording["build"] = None
     recording["took"] = run.took()
 
@@ -910,7 +1004,11 @@ def main() -> int:
     for name in given.slugs or EXAMPLES:
         curation = importlib.import_module(EXAMPLES[name])
         check = Check()
-        card, recording = build(curation, Run(given.sources, curation.SOURCES), check)
+        run = Run(given.sources, curation.SOURCES)
+        card, recording = build(curation, run, check)
+        made = [("card.json", card), ("recording.json", recording)]
+        if hasattr(curation, "TEXTS"):
+            made.append(("files.json", texts(curation, run, recording["plan"]["files"], check)))
         if given.show:
             say(show(card, recording) + "\n")
         if check.problems:
@@ -920,7 +1018,7 @@ def main() -> int:
             continue
         folder = OUT / name
         folder.mkdir(parents=True, exist_ok=True)
-        for file, value in (("card.json", card), ("recording.json", recording)):
+        for file, value in made:
             text = as_json(value) + "\n"
             (folder / file).write_text(text, encoding="utf-8", newline="\n")
             say(f"{name}/{file}: {len(text.encode()) // 1024} KB\n")
