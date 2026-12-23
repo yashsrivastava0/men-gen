@@ -51,7 +51,7 @@ export function ProjectRow({
         {naming ? (
           <NameField project={project} onDone={onNamed} className="t-label -ml-2 h-8" />
         ) : (
-          <h3 className={cn("t-label", small ? "truncate" : "line-clamp-2")}>
+          <h3 className={cn("t-label pr-9", small ? "truncate" : "line-clamp-2")}>
             <Link to={href} {...keys} className={COVER}>
               {name}
             </Link>
@@ -59,11 +59,12 @@ export function ProjectRow({
         )}
         <p className="t-body flex items-start gap-1.5 text-ink-soft">
           <TurnMark summary={summary} className="mt-[3px] -ml-0.5" />
-          <span className={cn(small && "sm:truncate")}>{summary.line}</span>
+          <span className={cn("text-pretty", small && "sm:truncate")}>{summary.line}</span>
         </p>
         <Facts project={project} summary={summary} now={now} brief className="mt-0.5" />
       </div>
-      <ProjectMenu name={name} {...menu} className="z-10 self-start" />
+      {/* beside the name only: the lines below it have the whole width */}
+      <ProjectMenu name={name} {...menu} className="absolute top-2 right-2 z-10" />
     </article>
   );
 }

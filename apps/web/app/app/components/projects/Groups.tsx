@@ -126,7 +126,7 @@ function Group({
       </h2>
       <ul className={cn("mt-3 grid", alone || "lg:grid-cols-2", many ? "gap-2" : "gap-3")}>
         {shown.map((e) => (
-          <li key={e.project.id} className="flex min-w-0 items-center">
+          <li key={e.project.id} className={cn("flex min-w-0", e.gone && "items-center")}>
             {e.gone ? (
               <Gone
                 text={`${nameOf(e.project)} is deleted.`}
