@@ -24,7 +24,7 @@ export function briefText(
     approval
       ? `Version ${brief.version}, approved by ${plain(approval.by)} on ${dateText(approval.at)}.`
       : `Version ${brief.version}, not approved yet.`,
-    `${briefNumbers(brief).join(", ")}.`,
+    briefNumbers(brief).length > 0 ? `${briefNumbers(brief).join(", ")}.` : "",
     ...sections.map((s) => part(s.title, s.rows.map(rowText))),
     part("What we assumed", assumed.map(assumptionText)),
     part(

@@ -242,14 +242,14 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
         ...s,
         brief: e.brief,
         step: further(s.step, "brief"),
-        versions: [...s.versions, versionOf("brief", e.brief, e.at, "First version")],
+        versions: [...s.versions, { ...versionOf("brief", e.brief, e.at, "First version"), brief: e.brief }],
       };
     case "brief.changed":
       return {
         ...s,
         brief: e.brief,
         refused: null,
-        versions: [...s.versions, versionOf("brief", e.brief, e.at, e.summary)],
+        versions: [...s.versions, { ...versionOf("brief", e.brief, e.at, e.summary), brief: e.brief }],
         chat: e.summary ? say({ kind: "text", from: "mobigen", text: e.summary }) : s.chat,
       };
     case "brief.version":
