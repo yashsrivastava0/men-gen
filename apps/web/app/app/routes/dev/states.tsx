@@ -1,7 +1,8 @@
 import { Link, replace } from "react-router";
 import { CARDS, cardOf } from "~/demo/recordings";
 import type { Until } from "~/session/director";
-import { projectAt, projectsLoaded, startProject, useProjects } from "~/session/projects";
+import { projectAt } from "~/session/examples";
+import { projectsLoaded, startProject, useProjects } from "~/session/projects";
 
 const PLACES: readonly Until[] = ["questions", "brief", "research", "plan", "build", "end"];
 

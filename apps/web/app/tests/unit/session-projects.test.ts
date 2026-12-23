@@ -19,9 +19,10 @@ beforeEach(() => {
 
 const load = async () => {
   const projects = await import("~/session/projects");
+  const examples = await import("~/session/examples");
   const { openProject, openExample } = await import("~/session/open");
   const { CARDS, HOME_CARD } = await import("~/demo/recordings");
-  return { ...projects, openProject, openExample, CARDS, HOME_CARD };
+  return { ...projects, ...examples, openProject, openExample, CARDS, HOME_CARD };
 };
 
 describe("starting a project", () => {

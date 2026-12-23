@@ -1,5 +1,6 @@
 import { CARDS } from "~/demo/recordings";
-import { projectAt, type SavedProject } from "~/session/projects";
+import { projectAt } from "~/session/examples";
+import type { SavedProject } from "~/session/projects";
 
 /** Every example project at every step, worked out while this file loads (setup.ts loads it once). */
 export const PLACES = ["questions", "brief", "research", "plan", "build", "end"] as const;

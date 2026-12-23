@@ -6,7 +6,8 @@ import { sortByUpdated } from "~/components/projects/format";
 import { EmptyProjects, NewAppCard } from "~/components/projects/NewAppCard";
 import { NewAppDialog } from "~/components/projects/NewAppDialog";
 import { ProjectCard } from "~/components/projects/ProjectCard";
-import { addExamples, summaryNow, useProjects } from "~/session/projects";
+import { addExamples, summaryNow } from "~/session/examples";
+import { useProjects } from "~/session/projects";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/projects";
 
