@@ -9,6 +9,9 @@ interface Desk {
   about: string | null;
   /** On a narrow window: the conversation is open over the page. */
   talking: boolean;
+  /** The stage cannot be shown: nobody can say yes to what they cannot see. */
+  unseen: boolean;
+  setUnseen: (unseen: boolean) => void;
   setAbout: (about: string | null) => void;
   setTalking: (talking: boolean) => void;
   /** Ask about something: opens the conversation and puts the cursor in the text box. */
@@ -21,7 +24,9 @@ interface Desk {
 export const useDesk = create<Desk>()((set) => ({
   about: null,
   talking: false,
+  unseen: false,
   asked: 0,
+  setUnseen: (unseen) => set({ unseen }),
   setAbout: (about) => set({ about }),
   setTalking: (talking) => set({ talking }),
   ask: (about) => set((s) => ({ about, talking: true, asked: s.asked + 1 })),

@@ -28,7 +28,10 @@ export function Side() {
 
 export function Dock() {
   const { readOnly, narrow } = usePage();
-  const ready = useStudio((s) => Boolean(s.research?.result) && !s.plan && !s.work);
+  // a plan that failed says itself whether it can be tried again
+  const ready = useStudio(
+    (s) => Boolean(s.research?.result) && !s.plan && !s.work && s.failure?.work !== "planning",
+  );
   const left = useStudio((s) => s.research?.result?.changes.filter((c) => !c.decision).length ?? 0);
   const send = useSend();
   const next = "Next: every screen of your app, for you to approve.";

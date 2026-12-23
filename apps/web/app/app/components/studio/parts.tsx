@@ -10,7 +10,7 @@ import { gateTarget } from "~/session/reducer";
 import { useMode, useSeconds, useSend, useStudio } from "~/session/session";
 import type { Gate, Handover, ProjectState, Work } from "~/session/types";
 import { clock, GATE_NAME, PLAN_PHASE_TEXT, spanText, WORK_TEXT } from "~/session/wording";
-import { usePage } from "./desk";
+import { useDesk, usePage } from "./desk";
 
 // ---- what is happening now ---------------------------------------------------------------------------
 
@@ -205,6 +205,7 @@ export function ApprovalBar({
   const [problem, setProblem] = useState<string | null>(null);
   const [accept, setAccept] = useState(false);
   const old = useOldVersion(gate, target?.version ?? null);
+  const unseen = useDesk((s) => s.unseen);
   // set down with a thud only when it happens while the person is looking
   const wasApproved = useRef(Boolean(approval));
   useEffect(() => {
@@ -256,7 +257,7 @@ export function ApprovalBar({
           look="approve"
           size="lg"
           busy={busy}
-          disabled={working || (blockers.length > 0 && !accept)}
+          disabled={working || unseen || (blockers.length > 0 && !accept)}
           onClick={() => void approve()}
           className="flex-1"
         >
@@ -265,7 +266,9 @@ export function ApprovalBar({
         </Button>
         {children}
       </div>
-      <p className="t-small mt-2 text-center text-ink-faint">{next}</p>
+      <p className="t-small mt-2 text-center text-ink-faint">
+        {unseen ? "You can approve it when it can be shown again." : next}
+      </p>
     </div>
   );
 }

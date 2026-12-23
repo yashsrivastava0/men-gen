@@ -10,7 +10,7 @@ import { blankProject, projectsLoaded, type SavedProject, useProjects } from "~/
 import { Session, SessionProvider } from "~/session/session";
 import type { BriefDoc, Step, StudioEventBody, WorkKind } from "~/session/types";
 import { USUAL } from "~/session/wording";
-import { type Staged, stagedTransport } from "./trouble";
+import { breakStorage, type Staged, stagedTransport } from "./trouble";
 
 /**
  * /dev/situations: everything that can go wrong, or just happen, each at its own address. Development
@@ -49,12 +49,6 @@ const STAGES: Record<string, Stage> = {
   "cannot-go-on": planFails("run_failed", false),
   "spending-limit": planFails("budget_exceeded", false),
   "unknown-code": planFails("something_new", true),
-  "brief-failed": {
-    step: "questions",
-    at: "questions",
-    told: [started("writing_brief"), failed("writing_brief", "too_slow", true)],
-    retry: [started("writing_brief")],
-  },
   offline: { step: "questions", at: "questions", link: "offline" },
   reconnecting: { step: "brief", at: "brief", link: "reconnecting" },
   "not-taken": {
@@ -77,9 +71,23 @@ const STAGES: Record<string, Stage> = {
   },
 };
 
-/** Stages that need the example's own Brief to be told. */
-const WITH_BRIEF: Record<string, (brief: BriefDoc) => Stage> = {
-  "old-version": (brief) => ({
+const briefOf = (recording: Recording): BriefDoc => ({ ...recording.brief, version: 1, hash: "dev" });
+
+/** Stages that need something of the example to be told. */
+const FROM_EXAMPLE: Record<string, (recording: Recording) => Stage> = {
+  "brief-failed": ({ interview }) => ({
+    step: "questions",
+    at: "questions",
+    told: [
+      ...interview.batches.map(
+        ({ id }): StudioEventBody => ({ type: "answers.sent", batchId: id, answers: [], decidedRest: true }),
+      ),
+      started("writing_brief"),
+      failed("writing_brief", "too_slow", true),
+    ],
+    retry: [started("writing_brief")],
+  }),
+  "old-version": (recording) => ({
     step: "brief",
     at: "brief",
     approve: [
@@ -87,17 +95,23 @@ const WITH_BRIEF: Record<string, (brief: BriefDoc) => Stage> = {
       [
         {
           type: "brief.changed",
-          brief: { ...brief, version: 2, hash: "dev-2" },
+          brief: { ...briefOf(recording), version: 2, hash: "dev-2" },
           summary: "Changed elsewhere",
         },
       ],
     ],
   }),
   // data no page can draw: what a mistake of ours looks like
-  "broken-step": (brief) => ({
+  "broken-step": (recording) => ({
     step: "brief",
     at: "brief",
-    told: [{ type: "brief.changed", brief: { ...brief, version: 2, screens: null } as never, summary: "" }],
+    told: [
+      {
+        type: "brief.changed",
+        brief: { ...briefOf(recording), version: 2, screens: null } as never,
+        summary: "",
+      },
+    ],
   }),
 };
 
@@ -125,20 +139,21 @@ interface Loaded {
 }
 
 const open = new Map<string, Session>();
+/** Puts the browser's storage right again. */
+let mend: (() => void) | null = null;
 
 export async function clientLoader({ params }: { params: { name?: string; step?: string } }) {
   const { name = "", step } = params;
   await projectsLoaded();
-  useKeeping.setState({
-    state: name.startsWith("storage-full") ? "full" : name === "storage-blocked" ? "blocked" : "ok",
-    aside: name === "damaged-list" ? "mobigen-studio-aside" : null,
-  });
+  mend?.();
+  mend = null;
+  useKeeping.setState({ state: "ok", aside: name === "damaged-list" ? "mobigen-studio-aside" : null });
   const other = (OTHERS as readonly string[]).includes(name);
-  if (!other && !STAGES[name] && !WITH_BRIEF[name]) return { session: null, project: null };
+  if (!other && !STAGES[name] && !FROM_EXAMPLE[name]) return { session: null, project: null };
   const recording = await loadRecording("yoga-studio");
   const plain: Stage =
     name === "since-you-left" ? { step: "research", at: "research" } : { step: "questions", at: "questions" };
-  const stage = WITH_BRIEF[name]?.(briefOf(recording)) ?? STAGES[name] ?? plain;
+  const stage = FROM_EXAMPLE[name]?.(recording) ?? STAGES[name] ?? plain;
   if (!step) throw replace(`/dev/situations/${name}/${stage.step}`);
   const id = `dev-situation-${name}`;
   const project: SavedProject = {
@@ -154,10 +169,13 @@ export async function clientLoader({ params }: { params: { name?: string; step?:
     session.open();
     open.set(name, session);
   }
+  if (name.startsWith("storage-")) {
+    mend = breakStorage(name === "storage-blocked" ? "blocked" : "full");
+    // the next change is the one that cannot be saved
+    useProjects.getState().update(id, { updatedAt: Date.now() });
+  }
   return { session, project };
 }
-
-const briefOf = (recording: Recording): BriefDoc => ({ ...recording.brief, version: 1, hash: "dev" });
 
 export default function Situations() {
   const { session, project } = useLoaderData() as Loaded;
@@ -182,7 +200,7 @@ export default function Situations() {
 }
 
 function Index() {
-  const own = [...Object.keys(STAGES), ...Object.keys(WITH_BRIEF), ...OTHERS];
+  const own = [...Object.keys(STAGES), ...Object.keys(FROM_EXAMPLE), ...OTHERS];
   return (
     <main className="paper min-h-dvh p-8">
       <h1 className="t-page">Every situation</h1>

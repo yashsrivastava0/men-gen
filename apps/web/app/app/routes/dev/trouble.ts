@@ -64,3 +64,23 @@ export function stagedTransport(s: Staged): Transport {
     },
   };
 }
+
+/** The browser's storage, full or blocked, as long as the returned function is not called. */
+export function breakStorage(how: "full" | "blocked"): () => void {
+  const real = window.localStorage;
+  const no = (name: string) => {
+    throw new DOMException("On purpose, for /dev/situations", name);
+  };
+  const full = new Proxy(real, {
+    get: (_, key) => {
+      if (key === "setItem") return () => no("QuotaExceededError");
+      const value = Reflect.get(real, key) as unknown;
+      return typeof value === "function" ? value.bind(real) : value;
+    },
+  });
+  Object.defineProperty(window, "localStorage", {
+    configurable: true,
+    get: () => (how === "full" ? full : no("SecurityError")),
+  });
+  return () => Reflect.deleteProperty(window, "localStorage");
+}
