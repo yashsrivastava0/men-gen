@@ -59,6 +59,7 @@ export type IconKey =
   | "clock"
   | "plus";
 
+/** Text left empty ("") is drawn as a soft bar: a sketch never invents words. */
 export type PreviewBlock =
   | {
       kind: "appbar";
@@ -87,6 +88,14 @@ export type PreviewBlock =
   | { kind: "progress"; label: string; value: number }
   | { kind: "notice"; text: string; tone?: "info" | "ok" | "warn" }
   | { kind: "button"; label: string; tone?: "primary" | "secondary"; trailing?: string }
+  | { kind: "field"; label: string; value?: string; icon?: "search" | "lock" }
+  | { kind: "toggle"; label: string; on: boolean }
+  /** A month; `marked` are the days with something on them. */
+  | { kind: "calendar"; title?: string; active?: number; marked?: number[] }
+  | { kind: "map"; pins?: number; route?: boolean }
+  | { kind: "chat"; lines: { from: "me" | "them"; text: string }[] }
+  /** Values from 0 to 1; the last one is now. */
+  | { kind: "chart"; label?: string; value?: string; values: number[] }
   | { kind: "tabs"; items: { label: string; icon: IconKey }[]; active: number };
 
 export interface PreviewScreen {
@@ -104,6 +113,8 @@ export interface PreviewModel {
   accent: string;
   /** Text colour on the accent. */
   onAccent?: string;
+  /** Corners, spacing, light or dark, when the person picked a look. */
+  look?: { round?: 0 | 1 | 2; density?: "calm" | "balanced" | "full"; dark?: boolean };
   screens: PreviewScreen[];
 }
 

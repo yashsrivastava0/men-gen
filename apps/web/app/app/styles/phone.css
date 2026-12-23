@@ -1,0 +1,101 @@
+/*
+ * The app pictured in the phone, the browser window and the small tiles (components/phone). Its colours
+ * belong to the person's app, not to the site: one accent, one set of papers, light or dark. They are
+ * registered as properties, so picking another look glides from one to the other.
+ */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #2f6fd6;
+}
+@property --on-accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffffff;
+}
+@property --round {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+@property --loose {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+.app-screen {
+  --app-ink: #10151f;
+  --app-card: #ffffff;
+  --app-paper: #f8f7f4;
+  --app-paper-low: #f4f3ef;
+  --app-tint: color-mix(in oklab, var(--accent) 13%, white);
+  --app-accent-ink: color-mix(in oklab, var(--accent) 92%, black);
+  --app-well: color-mix(in oklab, var(--accent) 7%, #f4f1eb);
+  --app-ok: #e3f5ea;
+  --app-ok-ink: #137544;
+  --app-warn: #fff1d6;
+  --app-warn-ink: #8a5a00;
+  color: var(--app-ink);
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--accent) 9%, var(--app-paper)) 0%,
+    var(--app-paper) 32%,
+    var(--app-paper-low) 100%
+  );
+  transition:
+    --accent 0.5s var(--ease-soft),
+    --on-accent 0.5s var(--ease-soft),
+    --round 0.5s var(--ease-glide),
+    --loose 0.5s var(--ease-glide);
+}
+.app-screen[data-dark] {
+  --app-ink: #f3f6fb;
+  --app-card: #1c222d;
+  --app-paper: #11151c;
+  --app-paper-low: #0d1016;
+  --app-tint: color-mix(in oklab, var(--accent) 34%, #161b24);
+  --app-accent-ink: color-mix(in oklab, var(--accent) 45%, white);
+  --app-well: color-mix(in oklab, var(--accent) 20%, #232a36);
+  --app-ok: #173527;
+  --app-ok-ink: #8fe0b4;
+  --app-warn: #3a2d12;
+  --app-warn-ink: #f7cf7c;
+}
+
+/* A word we do not know yet, in a sketch: a soft bar in the app's ink. */
+.app-bar {
+  display: inline-block;
+  height: 0.62em;
+  border-radius: 1em;
+  background: color-mix(in oklab, currentColor 17%, transparent);
+  vertical-align: 0.02em;
+}
+
+/* The part an answer just changed lights up, once. */
+.app-touched {
+  position: absolute;
+  inset: -0.9cqw;
+  border-radius: calc(5.4cqw * var(--round));
+  pointer-events: none;
+  box-shadow:
+    0 0 0 0.55cqw var(--accent),
+    0 0 7cqw color-mix(in oklab, var(--accent) 45%, transparent);
+  animation: app-touched 1.5s var(--ease-glide) both;
+}
+@keyframes app-touched {
+  0% {
+    opacity: 0;
+    transform: scale(1.035);
+  }
+  16% {
+    opacity: 1;
+    transform: none;
+  }
+  45% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

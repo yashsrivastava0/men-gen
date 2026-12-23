@@ -9,6 +9,7 @@ import {
   Heart,
   Home,
   Info,
+  Lock,
   Map as MapIcon,
   MessageCircle,
   Plus,
@@ -72,16 +73,30 @@ export interface PhoneProps {
   /** Draws without animation (thumbnails and long lists): nothing is measured or animated. */
   still?: boolean;
   /**
-   * With `reveal`: the parts not shown yet are drawn as faint outlines of their final shape, and
-   * each one turns into the real part in place, so the screen never jumps as it fills in.
+   * With `reveal`: the parts not decided yet are drawn too, only lighter, in the app's own colours, and
+   * each one comes forward in place, so the screen never jumps as it fills in.
    * Without it, hidden parts take no room (the homepage sketch grows from the top).
    */
   placeholders?: boolean;
+  /** The part an answer just changed (its place among the blocks): it lights up once per `touchKey`. */
+  touched?: number;
+  touchKey?: string | number;
   /**
    * The phone to picture (V3's iPhone / Android switch): an iPhone has the camera island, an
    * Android phone a single punch-hole camera. The app inside is the same.
    */
   platform?: Platform;
+}
+
+/** The app's own look as variables of its screen (app.css, .app-screen); `ownStyle` adds the colours. */
+export function appStyle(model: PreviewModel | null | undefined): CSSProperties {
+  const look = model?.look;
+  return {
+    "--accent": model?.accent ?? "#2f6fd6",
+    "--on-accent": model?.onAccent ?? "#ffffff",
+    "--round": look?.round === 0 ? 0.36 : look?.round === 2 ? 1.5 : 1,
+    "--loose": look?.density === "calm" ? 1.3 : look?.density === "full" ? 0.78 : 1,
+  } as CSSProperties;
 }
 
 /*
@@ -116,13 +131,13 @@ export function Phone({
   label,
   still,
   placeholders,
+  touched,
+  touchKey,
   platform = "ios",
 }: PhoneProps) {
   const screen: PreviewScreen | undefined = model
     ? (model.screens.find((s) => s.id === screenId) ?? model.screens[0])
     : undefined;
-  const accent = model?.accent ?? "#2f6fd6";
-  const onAccent = model?.onAccent ?? "#ffffff";
 
   return (
     <figure
@@ -146,20 +161,21 @@ export function Phone({
         <div className="relative h-full w-full rounded-[14.7cqw] bg-[#040507] p-[1.75cqw] shadow-[inset_0_0_0_0.35cqw_#171a20]">
           {/* screen */}
           <div
-            className="relative h-full w-full overflow-hidden rounded-[13cqw] text-[#10151f]"
-            style={
-              {
-                "--accent": accent,
-                "--on-accent": onAccent,
-                background:
-                  "linear-gradient(180deg, color-mix(in oklab, var(--accent) 9%, #f8f7f4) 0%, #f8f7f4 32%, #f4f3ef 100%)",
-              } as CSSProperties
-            }
+            className="app-screen relative h-full w-full overflow-hidden rounded-[13cqw]"
+            data-dark={model?.look?.dark || undefined}
+            style={appStyle(model)}
           >
             <div className="absolute inset-x-0 top-[12.6cqw] bottom-0 flex flex-col">
               {children ??
                 (screen ? (
-                  <ScreenBlocks screen={screen} reveal={reveal} still={still} placeholders={placeholders} />
+                  <ScreenBlocks
+                    screen={screen}
+                    reveal={reveal}
+                    still={still}
+                    placeholders={placeholders}
+                    touched={touched}
+                    touchKey={touchKey}
+                  />
                 ) : (
                   <EmptyScreen />
                 ))}
@@ -167,13 +183,14 @@ export function Phone({
             <StatusBar />
             {platform === "android" ? <PunchHole /> : <Island />}
             {/* home indicator */}
-            <div className="absolute bottom-[1.9cqw] left-1/2 z-20 h-[1.3cqw] w-[34cqw] -translate-x-1/2 rounded-full bg-[#10151f]/85" />
+            <div className="absolute bottom-[1.9cqw] left-1/2 z-20 h-[1.3cqw] w-[34cqw] -translate-x-1/2 rounded-full bg-(--app-ink) opacity-85" />
             {/* the glass: a faint reflection and an inner edge */}
             <div
               className="pointer-events-none absolute inset-0 z-30 rounded-[inherit]"
               style={{
+                // the reflection slides a little when the phone is tilted (--glint, studio/phone)
                 background:
-                  "linear-gradient(117deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.06) 24%, rgb(255 255 255 / 0) 24.2%, rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.05) 100%)",
+                  "linear-gradient(117deg, rgb(255 255 255 / 0.2) calc(var(--glint, 0) * 1%), rgb(255 255 255 / 0.06) calc(24% + var(--glint, 0) * 1%), rgb(255 255 255 / 0) calc(24.2% + var(--glint, 0) * 1%), rgb(255 255 255 / 0) 72%, rgb(255 255 255 / 0.05) 100%)",
                 boxShadow: "inset 0 0 0 0.2cqw rgb(0 0 0 / 0.05), inset 0 0 3cqw rgb(0 0 0 / 0.04)",
               }}
             />
@@ -235,7 +252,7 @@ function PunchHole() {
 function StatusBar() {
   return (
     <div
-      className="absolute inset-x-0 top-0 z-10 flex h-[12.6cqw] items-center pt-[0.8cqw] text-[#10151f]"
+      className="absolute inset-x-0 top-0 z-10 flex h-[12.6cqw] items-center pt-[0.8cqw] text-(--app-ink)"
       aria-hidden="true"
     >
       <span className="tabular flex-1 pl-[3cqw] text-center text-[4.15cqw] font-[640] tracking-[-0.02em]">
@@ -284,10 +301,13 @@ function EmptyScreen() {
         </div>
         <div className="h-[9cqw] w-[9cqw] rounded-full bg-black/[0.06]" />
       </div>
-      <div className="h-[30cqw] rounded-[5cqw] bg-[linear-gradient(135deg,color-mix(in_oklab,var(--accent)_16%,white),color-mix(in_oklab,var(--accent)_7%,white))]" />
+      <div className="h-[30cqw] rounded-[calc(5cqw*var(--round))] bg-[linear-gradient(135deg,color-mix(in_oklab,var(--accent)_16%,white),color-mix(in_oklab,var(--accent)_7%,white))]" />
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex items-center gap-[3cqw] rounded-[4.6cqw] bg-white/80 p-[2.6cqw]">
-          <div className="h-[11cqw] w-[11cqw] rounded-[3.2cqw] bg-black/[0.05]" />
+        <div
+          key={i}
+          className="flex items-center gap-[3cqw] rounded-[calc(4.6cqw*var(--round))] bg-white/80 p-[2.6cqw]"
+        >
+          <div className="h-[11cqw] w-[11cqw] rounded-[calc(3.2cqw*var(--round))] bg-black/[0.05]" />
           <div className="flex flex-1 flex-col gap-[1.6cqw]">
             <div className="h-[2.8cqw] w-[60%] rounded-full bg-black/[0.08]" />
             <div className="h-[2.2cqw] w-[38%] rounded-full bg-black/[0.05]" />
@@ -298,37 +318,54 @@ function EmptyScreen() {
   );
 }
 
-const LIST = "flex flex-1 flex-col gap-[2.7cqw] overflow-hidden px-[5cqw] pt-[2.2cqw] pb-[4cqw]";
+const LIST =
+  "flex flex-1 flex-col gap-[calc(2.7cqw*var(--loose))] overflow-hidden px-[5cqw] pt-[2.2cqw] pb-[4cqw]";
+/** A part that is not decided yet: the real one, far back, in the app's own colours. */
+const UNDECIDED = { opacity: 0.34, scale: 0.985 };
+const DECIDED = { opacity: 1, scale: 1 };
 
 function ScreenBlocks({
   screen,
   reveal,
   still,
   placeholders,
+  touched,
+  touchKey,
 }: {
   screen: PreviewScreen;
   reveal?: number;
   still?: boolean;
   placeholders?: boolean;
+  touched?: number;
+  touchKey?: string | number;
 }) {
   const limit = reveal ?? screen.blocks.length;
   const tabs = screen.blocks.find((b) => b.kind === "tabs");
   const body = screen.blocks.filter((b) => b.kind !== "tabs");
   const visible = body.slice(0, limit);
   const showTabs = tabs?.kind === "tabs" && limit >= screen.blocks.length ? tabs : null;
-  const ghostTabs = placeholders && tabs?.kind === "tabs" && !showTabs ? tabs : null;
 
   if (placeholders) {
-    // Every part is laid out from the start, so the screen keeps its final shape: a part not
-    // drawn yet is a faint outline of itself, and turns into the real part in place.
+    // Every part is laid out from the start, so the screen keeps its final shape: a part that is not
+    // decided yet lies further back, and comes forward in place.
     const slots = body.map((block, i) => (
-      <Slot key={`${screen.id}-${i}-${block.kind}`} block={block} shown={i < limit} still={still} />
+      <Slot
+        key={`${screen.id}-${i}-${block.kind}`}
+        block={block}
+        shown={i < limit}
+        still={still}
+        touchKey={touched === i ? (touchKey ?? i) : undefined}
+      />
     ));
-    const bar = (
-      <>
-        {showTabs && <TabBar tabs={showTabs} />}
-        {ghostTabs && <TabBar tabs={ghostTabs} ghost />}
-      </>
+    const bar = tabs?.kind === "tabs" && (
+      <motion.div
+        className="absolute inset-x-0 bottom-0 z-10"
+        initial={false}
+        animate={showTabs ? DECIDED : UNDECIDED}
+        transition={SLOT_MOVE}
+      >
+        <TabBar tabs={tabs} />
+      </motion.div>
     );
     if (still) {
       return (
@@ -352,18 +389,7 @@ function ScreenBlocks({
             {slots}
           </motion.div>
         </AnimatePresence>
-        <AnimatePresence initial={false} mode="popLayout">
-          <motion.div
-            key={showTabs ? "tabs" : ghostTabs ? "ghost-tabs" : "none"}
-            className="absolute inset-x-0 bottom-0 z-10"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-          >
-            {bar}
-          </motion.div>
-        </AnimatePresence>
+        {bar}
       </>
     );
   }
@@ -427,215 +453,48 @@ function ScreenBlocks({
   );
 }
 
-/**
- * One part of a screen that fills in: the real part, invisible until it is shown, with its
- * outline drawn over the same box. The two cross-fade, so nothing around it moves.
- */
-function Slot({ block, shown, still }: { block: PreviewBlock; shown: boolean; still?: boolean }) {
+const SLOT_MOVE = { type: "spring", visualDuration: 0.42, bounce: 0.16 } as const;
+
+/** One part of a screen that fills in. The part an answer changed gets a ring of light, once. */
+function Slot({
+  block,
+  shown,
+  still,
+  touchKey,
+}: {
+  block: PreviewBlock;
+  shown: boolean;
+  still?: boolean;
+  touchKey?: string | number;
+}) {
   if (still) {
     return (
-      <div className="relative">
-        <div className={cn(!shown && "invisible")}>
-          <Block block={block} />
-        </div>
-        {!shown && <Ghost block={block} />}
+      <div style={shown ? undefined : { opacity: UNDECIDED.opacity }}>
+        <Block block={block} />
       </div>
     );
   }
   return (
     <div className="relative">
-      <motion.div
-        aria-hidden={shown ? undefined : true}
-        initial={false}
-        animate={
-          shown
-            ? { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
-            : { opacity: 0, y: 6, scale: 0.98, filter: "blur(3px)" }
-        }
-        transition={{ type: "spring", stiffness: 240, damping: 28, mass: 0.9 }}
-      >
+      <motion.div initial={false} animate={shown ? DECIDED : UNDECIDED} transition={SLOT_MOVE}>
         <Block block={block} />
       </motion.div>
-      <AnimatePresence initial={false}>
-        {!shown && (
-          <motion.div
-            className="absolute inset-0"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.3, ease: [0.4, 0, 0.2, 1] } }}
-          >
-            <Ghost block={block} />
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {touchKey !== undefined && <span key={touchKey} className="app-touched" aria-hidden="true" />}
     </div>
   );
 }
 
-/* The outline of a part not drawn yet: the same shape, in two faint greys of the app's paper. */
-const GHOST_FILL = "bg-[#10151f]/[0.045]";
-const GHOST_BAR = "rounded-full bg-[#10151f]/[0.08]";
-const GHOST_TINT = "bg-[color-mix(in_oklab,var(--accent)_10%,transparent)]";
-
-function Ghost({ block }: { block: PreviewBlock }) {
-  const box = "absolute inset-0";
-  switch (block.kind) {
-    case "appbar":
-      return (
-        <div className={cn(box, "flex items-center justify-between gap-[2cqw] pt-[1.2cqw] pb-[0.6cqw]")}>
-          <div className="flex flex-col gap-[1.4cqw]">
-            {block.subtitle && <span className={cn(GHOST_BAR, "h-[2.4cqw] w-[24cqw] opacity-70")} />}
-            <span className={cn(GHOST_BAR, "h-[5.2cqw] w-[42cqw]")} />
-          </div>
-          {block.trailing && block.trailing !== "none" && (
-            <span className={cn(GHOST_FILL, "h-[9.4cqw] w-[9.4cqw] shrink-0 rounded-full")} />
-          )}
-        </div>
-      );
-    case "hero":
-      return (
-        <div
-          className={cn(
-            box,
-            GHOST_TINT,
-            "flex flex-col justify-center gap-[1.8cqw] rounded-[5.4cqw] p-[4.6cqw]",
-          )}
-        >
-          <span className="h-[2.2cqw] w-[18cqw] rounded-full bg-white/70" />
-          <span className="h-[4cqw] w-[46%] rounded-full bg-white/80" />
-          <span className="h-[2.4cqw] w-[38%] rounded-full bg-white/60" />
-        </div>
-      );
-    case "chips":
-      return (
-        <div className={cn(box, "flex gap-[1.8cqw] overflow-hidden")}>
-          {block.items.map((c, i) => (
-            <span
-              key={`${c}-${i}`}
-              className={cn(
-                "h-full shrink-0 rounded-full",
-                i === (block.active ?? 0) ? GHOST_BAR : GHOST_FILL,
-              )}
-              style={{ width: `${Math.min(26, 8 + c.length * 1.7)}cqw` }}
-            />
-          ))}
-        </div>
-      );
-    case "section":
-      return (
-        <div className={cn(box, "flex items-center justify-between pt-[1.4cqw]")}>
-          <span className={cn(GHOST_BAR, "h-[3.4cqw] w-[30cqw]")} />
-          {block.action && <span className={cn(GHOST_BAR, "h-[2.4cqw] w-[14cqw] opacity-70")} />}
-        </div>
-      );
-    case "item":
-      return (
-        <div
-          className={cn(
-            box,
-            GHOST_FILL,
-            "flex items-center gap-[3cqw] rounded-[4.8cqw] p-[2.3cqw] pr-[3.2cqw]",
-          )}
-        >
-          {block.art && (
-            <span className={cn(GHOST_FILL, "h-[13.4cqw] w-[13.4cqw] shrink-0 rounded-[3.6cqw]")} />
-          )}
-          <span className="flex min-w-0 flex-1 flex-col gap-[1.4cqw]">
-            <span className={cn(GHOST_BAR, "h-[3cqw] w-[62%]")} />
-            {block.meta && <span className={cn(GHOST_BAR, "h-[2.3cqw] w-[40%] opacity-70")} />}
-          </span>
-          {(block.price || block.badge || block.qty !== undefined) && (
-            <span className={cn(GHOST_BAR, "h-[3cqw] w-[10cqw] shrink-0")} />
-          )}
-        </div>
-      );
-    case "stat":
-      return (
-        <div className={cn(box, "grid grid-cols-2 gap-[2.2cqw]")}>
-          {block.items.map((s, i) => (
-            <span
-              key={`${s.label}-${i}`}
-              className={cn(
-                GHOST_FILL,
-                "flex flex-col justify-center gap-[1.6cqw] rounded-[4.4cqw] p-[3.2cqw]",
-              )}
-            >
-              <span className={cn(GHOST_BAR, "h-[2.3cqw] w-[60%] opacity-70")} />
-              <span className={cn(GHOST_BAR, "h-[4.4cqw] w-[40%]")} />
-            </span>
-          ))}
-        </div>
-      );
-    case "row":
-      return (
-        <div
-          className={cn(box, "flex items-center justify-between px-[1.2cqw]", block.strong && "pt-[2.4cqw]")}
-        >
-          <span className={cn(GHOST_BAR, block.strong ? "h-[3.2cqw] w-[18cqw]" : "h-[2.6cqw] w-[22cqw]")} />
-          <span className={cn(GHOST_BAR, block.strong ? "h-[3.2cqw] w-[14cqw]" : "h-[2.6cqw] w-[11cqw]")} />
-        </div>
-      );
-    case "progress":
-      return (
-        <div
-          className={cn(
-            box,
-            GHOST_FILL,
-            "flex flex-col justify-center gap-[2.4cqw] rounded-[4.4cqw] p-[3.2cqw]",
-          )}
-        >
-          <span className={cn(GHOST_BAR, "h-[2.6cqw] w-[44%]")} />
-          <span className={cn(GHOST_BAR, "h-[2cqw] w-full opacity-70")} />
-        </div>
-      );
-    case "notice":
-      return <div className={cn(box, GHOST_FILL, "rounded-[3.8cqw]")} />;
-    case "button":
-      return (
-        <div
-          className={cn(
-            "absolute inset-x-0 top-[1.2cqw] bottom-0 rounded-[4.8cqw]",
-            block.tone === "secondary" ? GHOST_FILL : GHOST_TINT,
-          )}
-        />
-      );
-    case "tabs":
-      return null;
-  }
-}
-
-/** The floating glass tab bar of a 2026 app (or its outline, before it is drawn). */
-function TabBar({ tabs, ghost }: { tabs: Extract<PreviewBlock, { kind: "tabs" }>; ghost?: boolean }) {
-  if (ghost) {
-    return (
-      <nav
-        aria-hidden="true"
-        className={cn(
-          GHOST_FILL,
-          "absolute inset-x-[4.4cqw] bottom-[5.6cqw] z-10 flex items-stretch rounded-full p-[1.1cqw]",
-        )}
-      >
-        {tabs.items.map((t, i) => (
-          <span
-            key={`${t.label}-${i}`}
-            className="flex flex-1 flex-col items-center justify-center gap-[0.5cqw] py-[1.5cqw] text-[2.5cqw] leading-none"
-          >
-            <span className={cn(GHOST_BAR, "h-[5cqw] w-[5cqw]")} />
-            <span className={cn(GHOST_BAR, "h-[1.6cqw] w-[8cqw] opacity-70")} />
-          </span>
-        ))}
-      </nav>
-    );
-  }
+/** The floating glass tab bar of a 2026 app. */
+function TabBar({ tabs }: { tabs: Extract<PreviewBlock, { kind: "tabs" }> }) {
   return (
     <nav
       aria-hidden="true"
-      className="absolute inset-x-[4.4cqw] bottom-[5.6cqw] z-10 flex items-stretch rounded-full bg-white/80 p-[1.1cqw]"
+      className="absolute inset-x-[4.4cqw] bottom-[5.6cqw] z-10 flex items-stretch rounded-full bg-[color-mix(in_oklab,var(--app-card)_82%,transparent)] p-[1.1cqw]"
       style={{
         backdropFilter: "blur(3cqw) saturate(1.6)",
         WebkitBackdropFilter: "blur(3cqw) saturate(1.6)",
         boxShadow:
-          "0 0 0 0.25cqw rgb(255 255 255 / 0.9), 0 0 0 0.45cqw rgb(16 24 40 / 0.05), 0 2.6cqw 6cqw -2cqw rgb(16 24 40 / 0.26)",
+          "0 0 0 0.25cqw var(--app-card), 0 0 0 0.45cqw rgb(16 24 40 / 0.05), 0 2.6cqw 6cqw -2cqw rgb(16 24 40 / 0.26)",
       }}
     >
       {tabs.items.map((t, i) => {
@@ -647,8 +506,8 @@ function TabBar({ tabs, ghost }: { tabs: Extract<PreviewBlock, { kind: "tabs" }>
             className={cn(
               "flex flex-1 flex-col items-center justify-center gap-[0.5cqw] rounded-full py-[1.5cqw] text-[2.5cqw] leading-none font-[620] tracking-[-0.005em]",
               active
-                ? "bg-[color-mix(in_oklab,var(--accent)_13%,white)] text-[var(--accent)]"
-                : "text-[#10151f]/55",
+                ? "bg-(--app-tint) text-(--app-accent-ink)"
+                : "text-[color-mix(in_oklab,var(--app-ink)_55%,transparent)]",
             )}
           >
             <Icon className="h-[5cqw] w-[5cqw]" strokeWidth={active ? 2.3 : 2} />
@@ -661,30 +520,42 @@ function TabBar({ tabs, ghost }: { tabs: Extract<PreviewBlock, { kind: "tabs" }>
 }
 
 /** A white card on the app's paper background. */
-const CARD = "bg-white shadow-[0_0_0_0.22cqw_rgb(16_24_40/0.045),0_0.5cqw_1.8cqw_-0.6cqw_rgb(16_24_40/0.12)]";
+const CARD =
+  "bg-(--app-card) shadow-[0_0_0_0.22cqw_rgb(16_24_40/0.045),0_0.5cqw_1.8cqw_-0.6cqw_rgb(16_24_40/0.12)]";
 const ROUND_BUTTON =
-  "grid h-[9.4cqw] w-[9.4cqw] shrink-0 place-items-center rounded-full bg-white text-[#10151f] shadow-[0_0_0_0.22cqw_rgb(16_24_40/0.06),0_0.6cqw_1.6cqw_-0.4cqw_rgb(16_24_40/0.16)]";
+  "grid h-[9.4cqw] w-[9.4cqw] shrink-0 place-items-center rounded-full bg-(--app-card) text-(--app-ink) shadow-[0_0_0_0.22cqw_rgb(16_24_40/0.06),0_0.6cqw_1.6cqw_-0.4cqw_rgb(16_24_40/0.16)]";
+
+/** Something to fill in: sunk into the app's paper. */
+const WELL =
+  "rounded-[calc(4cqw*var(--round))] bg-(--app-card) shadow-[inset_0_0_0_0.3cqw_color-mix(in_oklab,var(--app-ink)_14%,transparent)]";
 
 const BADGE_TONE = {
-  accent: "bg-[color-mix(in_oklab,var(--accent)_13%,white)] text-[var(--accent)]",
-  ok: "bg-[#e3f5ea] text-[#137544]",
-  warn: "bg-[#fff1d6] text-[#8a5a00]",
-  muted: "bg-[#10151f]/[0.06] text-[#10151f]/60",
+  accent: "bg-(--app-tint) text-(--app-accent-ink)",
+  ok: "bg-(--app-ok) text-(--app-ok-ink)",
+  warn: "bg-(--app-warn) text-(--app-warn-ink)",
+  muted:
+    "bg-[color-mix(in_oklab,var(--app-ink)_6%,transparent)] text-[color-mix(in_oklab,var(--app-ink)_60%,transparent)]",
 } as const;
 
-function Block({ block }: { block: PreviewBlock }) {
+/** The words, or a soft bar where a sketch has none. `w` is the bar's width in the text's own size. */
+function Words({ text, w = 7 }: { text: string | undefined; w?: number }) {
+  return text ? text : <span className="app-bar" style={{ width: `${w}em` }} />;
+}
+
+/** One part of an app's screen. Sizes are in cqw: the nearest container's width decides the scale. */
+export function Block({ block }: { block: PreviewBlock }) {
   switch (block.kind) {
     case "appbar":
       return (
         <div className="flex items-center justify-between gap-[2cqw] pt-[1.2cqw] pb-[0.6cqw]">
           <div className="min-w-0">
             {block.subtitle && (
-              <p className="truncate text-[3.1cqw] leading-[1.3] font-[560] text-[#10151f]/50">
+              <p className="truncate text-[3.1cqw] leading-[1.3] font-[560] text-[color-mix(in_oklab,var(--app-ink)_50%,transparent)]">
                 {block.subtitle}
               </p>
             )}
             <p className="truncate text-[7cqw] leading-[1.08] font-[730] tracking-[-0.035em]">
-              {block.title}
+              <Words text={block.title} w={4.6} />
             </p>
           </div>
           {block.trailing === "avatar" && (
@@ -718,7 +589,7 @@ function Block({ block }: { block: PreviewBlock }) {
     case "hero":
       return (
         <div
-          className="relative overflow-hidden rounded-[5.4cqw] p-[4.6cqw] pr-[3cqw] text-[var(--on-accent)]"
+          className="relative overflow-hidden rounded-[calc(5.4cqw*var(--round))] p-[4.6cqw] pr-[3cqw] text-[var(--on-accent)]"
           style={{
             background: [
               "radial-gradient(90% 120% at 0% 0%, rgb(255 255 255 / 0.22), transparent 55%)",
@@ -733,7 +604,7 @@ function Block({ block }: { block: PreviewBlock }) {
             <p className="text-[2.8cqw] font-[640] tracking-[0.02em] uppercase opacity-80">{block.eyebrow}</p>
           )}
           <p className="mt-[0.8cqw] max-w-[64%] text-[5.2cqw] leading-[1.12] font-[720] tracking-[-0.025em]">
-            {block.title}
+            <Words text={block.title} w={7} />
           </p>
           {block.body && (
             <p className="mt-[1.4cqw] max-w-[62%] text-[2.95cqw] leading-[1.35] opacity-85">{block.body}</p>
@@ -755,8 +626,8 @@ function Block({ block }: { block: PreviewBlock }) {
               className={cn(
                 "shrink-0 rounded-full px-[3.6cqw] py-[1.7cqw] text-[3.05cqw] leading-none font-[620] tracking-[-0.005em]",
                 i === (block.active ?? 0)
-                  ? "bg-[#10151f] text-white shadow-[0_0.6cqw_1.6cqw_-0.4cqw_rgb(16_24_40/0.35)]"
-                  : cn(CARD, "text-[#10151f]/65"),
+                  ? "bg-(--app-ink) text-(--app-card) shadow-[0_0.6cqw_1.6cqw_-0.4cqw_rgb(16_24_40/0.35)]"
+                  : cn(CARD, "text-[color-mix(in_oklab,var(--app-ink)_65%,transparent)]"),
               )}
             >
               {c}
@@ -767,9 +638,11 @@ function Block({ block }: { block: PreviewBlock }) {
     case "section":
       return (
         <div className="flex items-baseline justify-between pt-[1.4cqw]">
-          <p className="text-[4.3cqw] font-[710] tracking-[-0.02em]">{block.title}</p>
+          <p className="text-[4.3cqw] font-[710] tracking-[-0.02em]">
+            <Words text={block.title} w={6} />
+          </p>
           {block.action && (
-            <p className="text-[3.1cqw] font-[640] text-[var(--accent)]">
+            <p className="text-[3.1cqw] font-[640] text-(--app-accent-ink)">
               {block.action}
               <span aria-hidden="true"> ›</span>
             </p>
@@ -778,18 +651,28 @@ function Block({ block }: { block: PreviewBlock }) {
       );
     case "item":
       return (
-        <div className={cn("flex items-center gap-[3cqw] rounded-[4.8cqw] p-[2.3cqw] pr-[3.2cqw]", CARD)}>
+        <div
+          className={cn(
+            "flex items-center gap-[3cqw] rounded-[calc(4.8cqw*var(--round))] p-[2.3cqw] pr-[3.2cqw]",
+            CARD,
+          )}
+        >
           {block.art && (
-            <span className="grid h-[13.4cqw] w-[13.4cqw] shrink-0 place-items-center rounded-[3.6cqw] bg-[color-mix(in_oklab,var(--accent)_7%,#f4f1eb)]">
+            <span className="grid h-[13.4cqw] w-[13.4cqw] shrink-0 place-items-center rounded-[calc(3.6cqw*var(--round))] bg-(--app-well)">
               <PreviewArt art={block.art} className="h-[11.6cqw] w-[11.6cqw]" />
             </span>
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-[3.8cqw] leading-[1.25] font-[650] tracking-[-0.015em]">
-              {block.title}
+              <Words text={block.title} w={8} />
             </p>
+            {block.meta === "" && (
+              <p className="text-[2.95cqw] leading-[1.3] opacity-60">
+                <Words text="" w={5.5} />
+              </p>
+            )}
             {block.meta && (
-              <p className="mt-[0.4cqw] truncate text-[2.95cqw] leading-[1.3] text-[#10151f]/50">
+              <p className="mt-[0.4cqw] truncate text-[2.95cqw] leading-[1.3] text-[color-mix(in_oklab,var(--app-ink)_50%,transparent)]">
                 {block.meta}
               </p>
             )}
@@ -801,7 +684,7 @@ function Block({ block }: { block: PreviewBlock }) {
               </p>
             )}
             {block.qty !== undefined && (
-              <span className="tabular rounded-full bg-[color-mix(in_oklab,var(--accent)_12%,white)] px-[2cqw] py-[0.6cqw] text-[2.6cqw] leading-none font-[700] text-[var(--accent)]">
+              <span className="tabular rounded-full bg-(--app-tint) px-[2cqw] py-[0.6cqw] text-[2.6cqw] leading-none font-[700] text-(--app-accent-ink)">
                 ×{block.qty}
               </span>
             )}
@@ -822,13 +705,16 @@ function Block({ block }: { block: PreviewBlock }) {
       return (
         <div className="grid grid-cols-2 gap-[2.2cqw]">
           {block.items.map((s, i) => (
-            <div key={`${s.label}-${i}`} className={cn("rounded-[4.4cqw] p-[3.2cqw]", CARD)}>
-              <p className="flex items-center gap-[1.2cqw] text-[2.8cqw] font-[560] text-[#10151f]/50">
+            <div
+              key={`${s.label}-${i}`}
+              className={cn("rounded-[calc(4.4cqw*var(--round))] p-[3.2cqw]", CARD)}
+            >
+              <p className="flex items-center gap-[1.2cqw] text-[2.8cqw] font-[560] text-[color-mix(in_oklab,var(--app-ink)_50%,transparent)]">
                 <span className="h-[1.6cqw] w-[1.6cqw] rounded-full bg-[var(--accent)]" />
                 {s.label}
               </p>
               <p className="tabular mt-[1cqw] text-[5.8cqw] leading-none font-[730] tracking-[-0.03em]">
-                {s.value}
+                <Words text={s.value} w={2} />
               </p>
             </div>
           ))}
@@ -840,23 +726,27 @@ function Block({ block }: { block: PreviewBlock }) {
           className={cn(
             "flex items-center justify-between px-[1.2cqw]",
             block.strong
-              ? "mt-[0.4cqw] border-t border-[#10151f]/10 pt-[2.4cqw] text-[3.9cqw] font-[730] tracking-[-0.015em]"
-              : "text-[3.3cqw] font-[500] text-[#10151f]/58",
+              ? "mt-[0.4cqw] border-t border-[color-mix(in_oklab,var(--app-ink)_10%,transparent)] pt-[2.4cqw] text-[3.9cqw] font-[730] tracking-[-0.015em]"
+              : "text-[3.3cqw] font-[500] text-[color-mix(in_oklab,var(--app-ink)_58%,transparent)]",
           )}
         >
-          <span>{block.label}</span>
-          <span className="tabular">{block.value}</span>
+          <span>
+            <Words text={block.label} w={6} />
+          </span>
+          <span className="tabular">
+            <Words text={block.value} w={3.4} />
+          </span>
         </div>
       );
     case "progress": {
       const pct = Math.round(Math.min(1, Math.max(0, block.value)) * 100);
       return (
-        <div className={cn("rounded-[4.4cqw] p-[3.2cqw]", CARD)}>
+        <div className={cn("rounded-[calc(4.4cqw*var(--round))] p-[3.2cqw]", CARD)}>
           <div className="flex items-baseline justify-between text-[3.1cqw] font-[630]">
             <span>{block.label}</span>
-            <span className="tabular text-[#10151f]/50">{pct}%</span>
+            <span className="tabular text-[color-mix(in_oklab,var(--app-ink)_50%,transparent)]">{pct}%</span>
           </div>
-          <div className="mt-[2cqw] h-[2cqw] overflow-hidden rounded-full bg-[#10151f]/[0.07]">
+          <div className="mt-[2cqw] h-[2cqw] overflow-hidden rounded-full bg-[color-mix(in_oklab,var(--app-ink)_7%,transparent)]">
             <div
               className="h-full rounded-full"
               style={{
@@ -875,11 +765,10 @@ function Block({ block }: { block: PreviewBlock }) {
       return (
         <div
           className={cn(
-            "flex items-center gap-[2.2cqw] rounded-[3.8cqw] px-[3.2cqw] py-[2.5cqw] text-[3cqw] leading-[1.3] font-[580]",
-            tone === "ok" && "bg-[#e3f5ea] text-[#137544]",
-            tone === "warn" && "bg-[#fff1d6] text-[#8a5a00]",
-            tone === "info" &&
-              "bg-[color-mix(in_oklab,var(--accent)_10%,white)] text-[color-mix(in_oklab,var(--accent)_88%,black)]",
+            "flex items-center gap-[2.2cqw] rounded-[calc(3.8cqw*var(--round))] px-[3.2cqw] py-[2.5cqw] text-[3cqw] leading-[1.3] font-[580]",
+            tone === "ok" && "bg-(--app-ok) text-(--app-ok-ink)",
+            tone === "warn" && "bg-(--app-warn) text-(--app-warn-ink)",
+            tone === "info" && "bg-(--app-tint) text-(--app-accent-ink)",
           )}
         >
           <Icon className="h-[4cqw] w-[4cqw] shrink-0" strokeWidth={2.2} />
@@ -892,8 +781,8 @@ function Block({ block }: { block: PreviewBlock }) {
       return (
         <div
           className={cn(
-            "mt-[1.2cqw] flex items-center justify-between rounded-[4.8cqw] py-[3.5cqw] pr-[2.6cqw] pl-[4.8cqw] text-[3.9cqw] leading-none font-[700] tracking-[-0.01em]",
-            secondary ? cn(CARD, "text-[#10151f]") : "text-[var(--on-accent)]",
+            "mt-[1.2cqw] flex items-center justify-between rounded-[calc(4.8cqw*var(--round))] py-[3.5cqw] pr-[2.6cqw] pl-[4.8cqw] text-[3.9cqw] leading-none font-[700] tracking-[-0.01em]",
+            secondary ? cn(CARD, "text-(--app-ink)") : "text-[var(--on-accent)]",
           )}
           style={
             secondary
@@ -911,7 +800,7 @@ function Block({ block }: { block: PreviewBlock }) {
             <span
               className={cn(
                 "tabular rounded-full px-[2.6cqw] py-[1.3cqw] text-[3.3cqw]",
-                secondary ? "bg-[#10151f]/[0.06]" : "bg-white/20",
+                secondary ? "bg-[color-mix(in_oklab,var(--app-ink)_6%,transparent)]" : "bg-white/20",
               )}
             >
               {block.trailing}
@@ -924,7 +813,185 @@ function Block({ block }: { block: PreviewBlock }) {
         </div>
       );
     }
+    case "field":
+      return (
+        <div>
+          {!block.icon && (
+            <p className="mb-[1.2cqw] text-[2.95cqw] font-[600] opacity-60">
+              <Words text={block.label} w={5} />
+            </p>
+          )}
+          <div className={cn("flex items-center gap-[2.2cqw] px-[3.4cqw] py-[3.1cqw]", WELL)}>
+            {block.icon === "search" && (
+              <Search className="h-[4.2cqw] w-[4.2cqw] shrink-0 opacity-50" strokeWidth={2.2} />
+            )}
+            {block.icon === "lock" && (
+              <Lock className="h-[4cqw] w-[4cqw] shrink-0 opacity-50" strokeWidth={2.2} />
+            )}
+            <span
+              className={cn(
+                "min-w-0 truncate text-[3.5cqw] leading-[1.2]",
+                block.value ? "font-[560]" : "opacity-55",
+              )}
+            >
+              {block.value || (block.icon && block.label) || <Words text="" w={8} />}
+            </span>
+          </div>
+        </div>
+      );
+    case "toggle":
+      return (
+        <div
+          className={cn(
+            "flex items-center justify-between rounded-[calc(4.4cqw*var(--round))] px-[3.2cqw] py-[3cqw]",
+            CARD,
+          )}
+        >
+          <span className="text-[3.5cqw] font-[600]">
+            <Words text={block.label} w={8} />
+          </span>
+          <span
+            className="relative h-[5.4cqw] w-[9.4cqw] shrink-0 rounded-full"
+            style={{
+              background: block.on ? "var(--accent)" : "color-mix(in oklab, var(--app-ink) 16%, transparent)",
+            }}
+          >
+            <span
+              className="absolute top-[0.6cqw] h-[4.2cqw] w-[4.2cqw] rounded-full bg-white shadow-[0_0.4cqw_1cqw_rgb(0_0_0/0.22)]"
+              style={{ left: block.on ? "4.6cqw" : "0.6cqw" }}
+            />
+          </span>
+        </div>
+      );
+    case "calendar":
+      return (
+        <div className={cn("rounded-[calc(4.8cqw*var(--round))] p-[3.2cqw]", CARD)}>
+          {block.title && (
+            <p className="mb-[1.8cqw] text-[3.6cqw] font-[680] tracking-[-0.015em]">{block.title}</p>
+          )}
+          <div className="grid grid-cols-7 gap-y-[0.9cqw] text-center text-[2.9cqw] leading-none font-[580]">
+            {Array.from({ length: 35 }, (_, i) => {
+              const day = i - 1;
+              const on = day === block.active;
+              const marked = block.marked?.includes(day);
+              return (
+                <span key={i} className="grid place-items-center">
+                  <span
+                    className="relative grid h-[7.4cqw] w-[7.4cqw] place-items-center rounded-full"
+                    style={
+                      on
+                        ? { background: "var(--accent)", color: "var(--on-accent)" }
+                        : { opacity: marked ? 1 : 0.55 }
+                    }
+                  >
+                    {day >= 1 && day <= 31 ? day : ""}
+                    {marked && !on && (
+                      <span className="absolute bottom-[0.7cqw] h-[1.1cqw] w-[1.1cqw] rounded-full bg-(--accent)" />
+                    )}
+                  </span>
+                </span>
+              );
+            })}
+          </div>
+        </div>
+      );
+    case "map":
+      return <MapBlock pins={block.pins ?? 3} route={block.route} />;
+    case "chat":
+      return (
+        <div className="flex flex-col gap-[1.8cqw]">
+          {block.lines.map((line, i) => (
+            <p
+              key={`${i}-${line.from}`}
+              className={cn(
+                "max-w-[78%] rounded-[calc(4.6cqw*var(--round))] px-[3.4cqw] py-[2.4cqw] text-[3.3cqw] leading-[1.35]",
+                line.from === "me" ? "self-end" : cn("self-start", CARD),
+              )}
+              style={
+                line.from === "me" ? { background: "var(--accent)", color: "var(--on-accent)" } : undefined
+              }
+            >
+              <Words text={line.text} w={line.from === "me" ? 9 : 12} />
+            </p>
+          ))}
+        </div>
+      );
+    case "chart":
+      return (
+        <div className={cn("rounded-[calc(4.4cqw*var(--round))] p-[3.2cqw]", CARD)}>
+          <div className="flex items-baseline justify-between text-[3cqw] font-[600]">
+            <span className="opacity-60">
+              <Words text={block.label} w={6} />
+            </span>
+            {block.value && <span className="tabular text-[4.6cqw] font-[720]">{block.value}</span>}
+          </div>
+          <div className="mt-[2.4cqw] flex h-[20cqw] items-end gap-[1.6cqw]">
+            {block.values.map((v, i) => (
+              <span
+                key={i}
+                className="flex-1 rounded-[1.2cqw]"
+                style={{
+                  height: `${Math.max(6, Math.min(1, v) * 100)}%`,
+                  background:
+                    i === block.values.length - 1
+                      ? "var(--accent)"
+                      : "color-mix(in oklab, var(--accent) 24%, var(--app-card))",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+      );
     case "tabs":
       return null;
   }
+}
+
+/** A few streets, some water, and where things are. */
+function MapBlock({ pins, route }: { pins: number; route?: boolean }) {
+  const at = [
+    [58, 42],
+    [26, 26],
+    [78, 70],
+    [38, 72],
+    [84, 22],
+    [14, 58],
+  ].slice(0, Math.max(1, Math.min(6, pins)));
+  return (
+    <svg
+      viewBox="0 0 100 92"
+      aria-hidden="true"
+      className="w-full rounded-[calc(4.8cqw*var(--round))]"
+      style={{ background: "color-mix(in oklab, var(--accent) 9%, var(--app-well))" }}
+    >
+      <path
+        d="M-4 74C18 66 26 84 48 80S84 62 104 70V96H-4Z"
+        fill="color-mix(in oklab, var(--accent) 20%, var(--app-card))"
+      />
+      <g stroke="var(--app-card)" strokeWidth="4.4" fill="none" strokeLinecap="round">
+        <path d="M-4 34 104 20M20-4 34 96M66-4 58 96M-4 58 104 48" />
+        <path d="M84-4 90 60" strokeWidth="2.6" />
+      </g>
+      {route && (
+        <path
+          d="M26 26 24 32 60 28 58 42 57 50 78 49 78 70"
+          stroke="var(--accent)"
+          strokeWidth="2.6"
+          fill="none"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+      {at.map(([x, y], i) => (
+        <g key={`${x}-${y}`} transform={`translate(${x} ${y})`}>
+          <path
+            d="M0 0C-4.4-5.4-5.6-7.6-5.6-10a5.6 5.6 0 0 1 11.2 0C5.6-7.6 4.4-5.4 0 0Z"
+            fill={i === 0 ? "var(--accent)" : "var(--app-ink)"}
+            opacity={i === 0 ? 1 : 0.72}
+          />
+          <circle cy="-10" r="2.1" fill="var(--app-card)" />
+        </g>
+      ))}
+    </svg>
+  );
 }
