@@ -8,9 +8,11 @@ export function stageOf(s: Pick<ProjectState, "build" | "approvals">): Stage | n
   const { build } = s;
   if (!build) return null;
   if (build.finished) return "done";
-  if (!build.look) return build.engine;
-  if (!s.approvals.look) return "look";
-  return build.engine === "app" ? "server" : build.engine;
+  if (build.look) return "look";
+  // the yes has been given and the next engine has not reported yet
+  const written = build.tasks.every((t) => t.engine !== "app" || t.state === "done");
+  if (build.engine === "app" && s.approvals.look && written) return "server";
+  return build.engine;
 }
 
 /** A screen the build writes, with what the plan says about it. */

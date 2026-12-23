@@ -84,7 +84,7 @@ test("every step has an address; Back works; a step not reached yet opens where 
 test("a refresh keeps the place, the picked answers and the text not sent yet", async ({ page }) => {
   await openAt(page, "table-ordering", "questions");
   await question(page)
-    .getByRole("button", { name: /Guests and staff/ })
+    .getByRole("button", { name: /Guests and waiters/ })
     .click();
   await question(page).getByRole("button", { name: "Next" }).click();
   await expect(question(page).getByText("Question 2 of about 6")).toBeVisible();
@@ -95,7 +95,7 @@ test("a refresh keeps the place, the picked answers and the text not sent yet", 
     "We also do takeaway",
   );
   await question(page).getByRole("button", { name: "The question before" }).click();
-  await expect(question(page).getByRole("button", { name: /Guests and staff/ })).toHaveAttribute(
+  await expect(question(page).getByRole("button", { name: /Guests and waiters/ })).toHaveAttribute(
     "aria-pressed",
     "true",
   );

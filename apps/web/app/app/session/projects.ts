@@ -195,15 +195,26 @@ const SEEDS: readonly { slug: string; until: Until; minutesAgo: number }[] = [
   { slug: "freight-fleet", until: "plan", minutesAgo: 60 * 26 },
 ];
 
-/** Puts the examples in the list, once. Deleting them does not bring them back. */
+let adding: Promise<void> | null = null;
+
+/**
+ * Puts the examples in the list, once and all together. Deleting them does not bring them back. A visit
+ * that ends before they are here, or has no connection, leaves them for the next one.
+ */
 export async function addExamples(): Promise<void> {
   await projectsLoaded();
   if (useProjects.getState().seeded) return;
-  useProjects.setState({ seeded: true });
-  for (const { slug, until, minutesAgo } of SEEDS) {
-    if (!cardOf(slug)) continue;
-    useProjects.getState().add({ ...(await projectAt(slug, until, minutesAgo)), seeded: true });
-  }
+  const seeds = SEEDS.filter(({ slug }) => cardOf(slug));
+  adding ??= Promise.all(seeds.map((x) => projectAt(x.slug, x.until, x.minutesAgo)))
+    .then((list) => {
+      const examples = Object.fromEntries(list.map((p) => [p.id, { ...p, seeded: true }]));
+      useProjects.setState((s) => ({ seeded: true, projects: { ...s.projects, ...examples } }));
+    })
+    .catch(() => {})
+    .finally(() => {
+      adding = null;
+    });
+  await adding;
 }
 
 /** Where a project stands now, also when it went on by itself since it was last open. */

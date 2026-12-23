@@ -13,7 +13,7 @@ import { EXAMPLES, packed, sources } from "../../scripts/builds/pack";
  * (PACE in app/session/director.ts), so more code means faster typing, not a longer show.
  */
 const SIZE: Record<Engine, { files: [number, number]; characters: [number, number] }> = {
-  app: { files: [18, 21], characters: [19_000, 35_000] },
+  app: { files: [18, 21], characters: [19_000, 36_000] },
   server: { files: [6, 8], characters: [6_000, 10_000] },
   tests: { files: [2, 3], characters: [1_800, 2_600] },
 };

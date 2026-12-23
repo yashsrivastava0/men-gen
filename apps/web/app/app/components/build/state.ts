@@ -103,3 +103,29 @@ export function usePhoneNow(): PhoneNow {
     tapAt: done && situation !== "loading" ? tapAt : undefined,
   };
 }
+
+/** What the person opened on a screen that starts as one picture. */
+const opened = (id: string) => `${id}:opened`;
+
+/**
+ * The finished bill opens as the picture from the homepage; its lines are one tap away. `id` is the screen
+ * that is on the phone, which can still be the one before while a sketch covers it.
+ */
+export function useDinner(id: string | undefined): { onDishes: () => void; onPay: () => void } | null {
+  const { model } = usePage();
+  const links = useSession().recording?.build?.links ?? NO_LINKS;
+  const screen = model.screens.find((s) => s.id === id);
+  const closed = useBench(
+    (s) => screen?.finished === "dinner" && s.situation === "usual" && !s.touched[opened(screen.id)],
+  );
+  const pay = screen?.blocks.findIndex((b) => b.kind === "button");
+  const payId = links.find((l) => l.from === id && l.block === pay)?.to;
+  return useMemo(() => {
+    if (!closed || !id) return null;
+    const { pick } = useBench.getState();
+    return {
+      onDishes: () => pick({ touched: { ...useBench.getState().touched, [opened(id)]: true } }),
+      onPay: () => payId && pick({ screen: payId, situation: "usual" }),
+    };
+  }, [closed, id, payId]);
+}

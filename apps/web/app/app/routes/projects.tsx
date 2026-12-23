@@ -31,6 +31,8 @@ export default function Projects() {
   const projectsById = useProjects((s) => s.projects);
   const remove = useProjects((s) => s.remove);
   const [newOpen, setNewOpen] = useState(false);
+  // the examples of a first visit are here, or could not be loaded
+  const [looked, setLooked] = useState(false);
   const checked = useRef(false);
   const now = useNow();
 
@@ -46,6 +48,7 @@ export default function Projects() {
   useEffect(() => {
     if (!ready || !signedIn) return;
     void addExamples().then(async () => {
+      setLooked(true);
       for (const p of Object.values(useProjects.getState().projects)) {
         if (p.summary.turn !== "mobigen") continue;
         useProjects.getState().update(p.id, { summary: await summaryNow(p) });
@@ -70,7 +73,7 @@ export default function Projects() {
             </p>
           </header>
 
-          {projects.length === 0 ? (
+          {projects.length === 0 && looked ? (
             <EmptyProjects onNew={() => setNewOpen(true)} />
           ) : (
             <ul className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
@@ -83,6 +86,8 @@ export default function Projects() {
                     key={p.id}
                     layout
                     className="flex"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
                     exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.25 } }}
                     transition={{ type: "spring", stiffness: 260, damping: 30 }}
                   >

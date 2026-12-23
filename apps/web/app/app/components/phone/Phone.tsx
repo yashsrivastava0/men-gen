@@ -92,6 +92,8 @@ export interface PhoneProps {
   touchKey?: string | number;
   /** The app can be used: parts that lead somewhere are buttons, long screens scroll. */
   tapAt?: TapAt;
+  /** Real content in place of the screen's parts; its tabs stay. */
+  instead?: ReactNode;
   /**
    * The phone to picture (V3's iPhone / Android switch): an iPhone has the camera island, an
    * Android phone a single punch-hole camera. The app inside is the same.
@@ -145,6 +147,7 @@ export function Phone({
   touched,
   touchKey,
   tapAt,
+  instead,
   platform = "ios",
 }: PhoneProps) {
   const screen: PreviewScreen | undefined = model
@@ -188,6 +191,7 @@ export function Phone({
                     touched={touched}
                     touchKey={touchKey}
                     tapAt={tapAt}
+                    instead={instead}
                   />
                 ) : (
                   <EmptyScreen />
@@ -345,6 +349,7 @@ function ScreenBlocks({
   touched,
   touchKey,
   tapAt,
+  instead,
 }: {
   screen: PreviewScreen;
   reveal?: number;
@@ -353,6 +358,7 @@ function ScreenBlocks({
   touched?: number;
   touchKey?: string | number;
   tapAt?: TapAt;
+  instead?: ReactNode;
 }) {
   // a tap beside the buttons shows for a moment where they are
   const [missed, setMissed] = useState(0);
@@ -402,11 +408,11 @@ function ScreenBlocks({
       <>
         <AnimatePresence initial={false} mode="popLayout">
           <motion.div
-            key={screen.id}
+            key={instead ? `${screen.id}-instead` : screen.id}
             className={cn(
-              LIST,
-              tapAt && "scrollbar-none overflow-y-auto overscroll-contain",
-              tapAt && tabs && "pb-[24cqw]",
+              instead ? "relative flex-1" : LIST,
+              !instead && tapAt && "scrollbar-none overflow-y-auto overscroll-contain",
+              !instead && tapAt && tabs && "pb-[24cqw]",
             )}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -414,7 +420,7 @@ function ScreenBlocks({
             transition={{ duration: tapAt ? 0.22 : 0.35, ease: [0.22, 1, 0.36, 1] }}
             onClick={tapAt && ((e) => !(e.target as Element).closest("button") && setMissed((n) => n + 1))}
           >
-            {slots}
+            {instead ?? slots}
           </motion.div>
         </AnimatePresence>
         {bar}
