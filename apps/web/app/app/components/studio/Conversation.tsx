@@ -9,6 +9,7 @@ import {
   toldText,
   Understood,
 } from "~/components/questions/entries";
+import { useFollowInSheet } from "~/components/questions/follow";
 import { asking, lift, useAsking } from "~/components/questions/store";
 import { inWords, sideAfter, useFolded, useSettle } from "~/components/questions/talk";
 import { Button, IconButton } from "~/components/ui/Button";
@@ -56,6 +57,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
   const { folded, lines } = useFolded(box, under, mine, told !== null);
   const older = mine.slice(0, folded);
   useSettle(box, interview, docked);
+  useFollowInSheet(box, narrow, step);
 
   const item = (e: ChatEntry, i: number) => (
     <motion.div

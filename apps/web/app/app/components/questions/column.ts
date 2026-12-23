@@ -7,6 +7,9 @@ import { lift, useAsking } from "./store";
 /** A question finding its place: quick, and over before the eye gets there. */
 const GLIDE = { type: "spring", visualDuration: 0.26, bounce: 0.05 } as const;
 
+/** How much of the end of a list fades out (`fade-bottom` in app.css), and a little air. */
+const FADE = 36;
+
 const NO_NEEDS = { least: 0, nice: 0, must: 0 };
 
 /** Everything above the buttons starts `from` pixels away and glides to its place. */
@@ -57,6 +60,7 @@ export function useColumn(card: RefObject<HTMLElement | null>, turn: string, arr
       el.dataset.density = density;
       el.style.maxHeight = `${Math.floor(most)}px`;
 
+      keepWriting(list);
       hintAtMore(list);
       const top = el.getBoundingClientRect().top;
       last.current = { turn, room, top };
@@ -106,6 +110,15 @@ export function useColumn(card: RefObject<HTMLElement | null>, turn: string, arr
       unsubscribe();
     };
   }, [card, place]);
+}
+
+/** What someone writes stays clear of the fade at the bottom, also when it grows. */
+function keepWriting(list: HTMLElement) {
+  const field = document.activeElement;
+  if (!isWriting() || !field || !list.contains(field)) return;
+  const [own, seen] = [field.getBoundingClientRect(), list.getBoundingClientRect()];
+  const under = own.bottom - seen.bottom + FADE;
+  if (under > 0) list.scrollTop += Math.min(under, own.top - seen.top);
 }
 
 /** While there is more below, the last answer in sight fades out instead of being cut. */

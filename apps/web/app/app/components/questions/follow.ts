@@ -16,6 +16,28 @@ const OVER = 20;
  */
 type Holds = "end" | "turn" | null;
 
+/** Where something lies in what scrolls, also while it is still moving in. */
+function topIn(scroller: HTMLElement, el: HTMLElement): number {
+  let top = 0;
+  let node: HTMLElement | null = el;
+  while (node && node !== scroller && scroller.contains(node)) {
+    top += node.offsetTop;
+    node = node.offsetParent as HTMLElement | null;
+  }
+  return node === scroller ? top : top - scroller.offsetTop;
+}
+
+/** On a phone the conversation is in a sheet, which scrolls by itself. */
+export function useFollowInSheet(box: RefObject<HTMLElement | null>, on: boolean, step: Step): void {
+  const sheet = useRef<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    let el = on ? (box.current?.parentElement ?? null) : null;
+    while (el && !/auto|scroll/.test(getComputedStyle(el).overflowY)) el = el.parentElement;
+    sheet.current = el;
+  }, [box, on]);
+  useFollow(sheet, step);
+}
+
 /**
  * A new step starts at its top. A new stamp or hand-over goes to the top. Someone who writes to us goes to
  * the end: that is where the reply comes. Scrolling up lets go of all of it.
@@ -37,7 +59,7 @@ export function useFollow(scroller: RefObject<HTMLElement | null>, step: Step): 
     short.current = false;
     if (!el || !holds.current) return;
     const start = el.querySelector<HTMLElement>(`[data-said="${was.current.turn}"]`);
-    const to = holds.current === "turn" && start ? start.offsetTop - OVER : el.scrollHeight;
+    const to = holds.current === "turn" && start ? topIn(el, start) - OVER : el.scrollHeight;
     el.scrollTop = to;
     placed.current = el.scrollTop;
     short.current = holds.current === "turn" && to - el.scrollTop > 1;
