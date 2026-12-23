@@ -201,6 +201,8 @@ export function ApprovalBar({
   const refused = useStudio((s) => (s.refused?.gate === gate ? s.refused : null));
   const working = useStudio((s) => s.work !== null && !s.work.stopped);
   const blockers = useStudio((s) => blockersOf(s, gate));
+  // Compass takes no Brief with an answer missing, so there it is said and not offered
+  const firm = useMode() === "live" && gate === "brief";
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [accept, setAccept] = useState(false);
@@ -239,7 +241,10 @@ export function ApprovalBar({
           {say}
         </p>
       )}
-      {blockers.length > 0 && (
+      {blockers.length > 0 && firm && (
+        <p className="t-small mb-3 text-ink-soft">{known ?? blockers.join(" ")}</p>
+      )}
+      {blockers.length > 0 && !firm && (
         <label className="t-small mb-3 flex items-start gap-2.5 text-ink-soft">
           <input
             type="checkbox"
@@ -257,7 +262,7 @@ export function ApprovalBar({
           look="approve"
           size="lg"
           busy={busy}
-          disabled={working || unseen || (blockers.length > 0 && !accept)}
+          disabled={working || unseen || (blockers.length > 0 && (firm || !accept))}
           onClick={() => void approve()}
           className="flex-1"
         >
