@@ -43,7 +43,7 @@ export function AreasLooked({
           </button>
         }
       >
-        <div className="scrollbar-soft max-h-[min(56dvh,420px)] overflow-y-auto px-2.5">
+        <div className="scrollbar-soft max-h-[min(calc(var(--available-height)-60px),420px)] overflow-y-auto px-2.5">
           {index.apps.map(({ app }) => (
             <section key={app.id} aria-label={app.name || "Areas"}>
               {index.apps.length > 1 && (

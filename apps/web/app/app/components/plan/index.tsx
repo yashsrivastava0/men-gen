@@ -21,10 +21,12 @@ export function Side() {
 
 export function Dock() {
   const check = useStudio((s) => s.plan?.doc?.check);
+  const approved = useStudio((s) => Boolean(s.approvals.plan));
   const open = check?.items.filter((i) => i.blocking) ?? [];
   return (
     <>
-      {check && <Checked check={check} />}
+      {/* that nobody read it twice only matters until the person has said yes */}
+      {check && !(approved && check.state === "not_run") && <Checked check={check} />}
       <ApprovalBar
         gate="plan"
         known={`${openPoints(open)}.`}

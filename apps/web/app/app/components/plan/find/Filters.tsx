@@ -51,13 +51,29 @@ export function Filters({
           <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
         </Menu.Trigger>
         <Menu.Portal>
-          <Menu.Positioner side="top" align="start" sideOffset={10} className="z-[70]">
+          <Menu.Positioner side="top" align="start" sideOffset={10} collisionPadding={12} className="z-[70]">
             <Menu.Popup
               className={cn(
                 POPUP,
-                "scrollbar-soft max-h-[min(70dvh,520px)] w-72 max-w-[calc(100vw-24px)] overflow-y-auto p-1.5",
+                "scrollbar-soft max-h-[min(var(--available-height),520px)] w-72 max-w-[calc(100vw-24px)] overflow-y-auto p-1.5",
               )}
             >
+              {/* first, because a long list of roles goes on below the edge */}
+              {many.research > 0 && (
+                <>
+                  <Menu.CheckboxItem
+                    checked={filter.research}
+                    onCheckedChange={(research) => onChange({ ...filter, research })}
+                    closeOnClick
+                    className={cn(MENU_ITEM, "group")}
+                  >
+                    <Mark />
+                    <span className="min-w-0 flex-1">Added after the research</span>
+                    <span className="t-small tabular text-ink-faint">{many.research}</span>
+                  </Menu.CheckboxItem>
+                  <Menu.Separator className="mx-3 my-1.5 h-px bg-line" />
+                </>
+              )}
               <Menu.RadioGroup
                 value={filter.roleId}
                 onValueChange={(roleId: string | null) => onChange({ ...filter, roleId })}
@@ -71,21 +87,6 @@ export function Filters({
                   </Choice>
                 ))}
               </Menu.RadioGroup>
-              {many.research > 0 && (
-                <>
-                  <Menu.Separator className="mx-3 my-1.5 h-px bg-line" />
-                  <Menu.CheckboxItem
-                    checked={filter.research}
-                    onCheckedChange={(research) => onChange({ ...filter, research })}
-                    closeOnClick
-                    className={cn(MENU_ITEM, "group")}
-                  >
-                    <Mark />
-                    <span className="min-w-0 flex-1">Added after the research</span>
-                    <span className="t-small tabular text-ink-faint">{many.research}</span>
-                  </Menu.CheckboxItem>
-                </>
-              )}
             </Menu.Popup>
           </Menu.Positioner>
         </Menu.Portal>
