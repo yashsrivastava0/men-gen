@@ -16,7 +16,8 @@ export const CARDS: readonly RecordingCard[] = [
   siteSafety as RecordingCard,
 ];
 
-type Body = Omit<Recording, keyof RecordingCard>;
+/** The recording's own file: everything the card does not say, and the fuller drawing if there is one. */
+type Body = Omit<Recording, keyof RecordingCard> & Partial<Pick<Recording, "drawing">>;
 
 const BODIES: Record<string, () => Promise<{ default: unknown }>> = {
   "table-ordering": () => import("./table-ordering/recording.json"),

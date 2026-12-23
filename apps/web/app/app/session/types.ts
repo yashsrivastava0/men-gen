@@ -221,6 +221,8 @@ export interface BriefScreen {
   purpose: string;
   pattern: ScreenPattern;
   areaId: string;
+  /** A drawn screen of the preview model, when one exists. */
+  previewId?: string;
 }
 
 export interface BriefDoc {

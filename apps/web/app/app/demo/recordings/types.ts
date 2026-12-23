@@ -56,6 +56,10 @@ export interface RecordingCard {
     /** One plain sentence for the "Example" note. */
     note: string;
   };
+  /**
+   * The drawn screens. The card carries the three or four the homepage and the interview show; the
+   * recording may carry its own `drawing` with those and all the others, and then that one counts.
+   */
   drawing: Drawing;
 }
 

@@ -92,7 +92,7 @@ describe.each(CARDS.map((c) => c.slug))("the recorded example %s", (slug) => {
   });
 
   it("has a plan whose screens, areas, roles and journeys fit together", async () => {
-    const { plan } = await load();
+    const { plan, brief, drawing } = await load();
     const apps = new Set(plan.apps.map((a) => a.id));
     const roles = new Set(plan.roles.map((x) => x.id));
     const areas = new Set(plan.areas.map((a) => a.id));
@@ -110,6 +110,10 @@ describe.each(CARDS.map((c) => c.slug))("the recorded example %s", (slug) => {
       expect(areas).toContain(s.areaId);
       expect(SCREEN_PATTERNS).toContain(s.pattern);
       for (const id of s.roleIds) expect(roles).toContain(id);
+    }
+    const drawn = new Set(drawing.preview.screens.map((s) => s.id));
+    for (const s of [...plan.screens, ...brief.screens]) {
+      if (s.previewId) expect(drawn, s.name).toContain(s.previewId);
     }
     expect(plan.journeys.length).toBeGreaterThan(0);
     for (const j of plan.journeys) {
