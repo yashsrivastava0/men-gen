@@ -15,6 +15,8 @@ export const STEP_LABEL: Record<Step, string> = {
 };
 
 export const GATE_LABEL: Record<Gate, string> = { brief: "Brief", plan: "Plan", look: "Look" };
+/** In a sentence: "Approve the Brief", "You approved the plan". */
+export const GATE_NAME: Record<Gate, string> = { brief: "the Brief", plan: "the plan", look: "the look" };
 
 export const SIZES: Record<
   SizeId,

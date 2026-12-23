@@ -56,6 +56,20 @@ export function statusLine(s: ProjectState): string {
   return "Getting ready";
 }
 
+/** Things on a step that wait for the person's yes or no; the narrow layout shows the number. */
+export function waitingOn(s: ProjectState, step: Step): number {
+  if (step === "brief")
+    return s.approvals.brief
+      ? 0
+      : (s.brief?.assumptions.filter((a) => !a.decision && a.important).length ?? 0);
+  if (step === "research") return s.research?.result?.changes.filter((c) => !c.decision).length ?? 0;
+  if (step === "plan") {
+    if (s.plan?.releases && !s.plan.releases.chosen) return 1;
+    return s.approvals.plan ? 0 : (s.plan?.doc?.confirm.length ?? 0);
+  }
+  return 0;
+}
+
 export function summarize(s: ProjectState): ProjectSummary {
   const screens = s.plan?.doc ?? s.plan?.outline;
   return {

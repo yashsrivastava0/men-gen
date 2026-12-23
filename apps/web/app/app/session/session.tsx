@@ -5,6 +5,7 @@ import { createStore } from "zustand/vanilla";
 import type { Recording } from "~/demo/recordings/types";
 import { useProjects } from "./projects";
 import { emptyState, reduce } from "./reducer";
+import { isNotable } from "./since";
 import type {
   Answer,
   Drawing,
@@ -33,6 +34,8 @@ export interface SessionData {
 export class Session {
   readonly store: StoreApi<SessionData>;
   private listeners = new Set<(events: StudioEvent[]) => void>();
+  /** The few events worth telling someone who was away (since.ts). */
+  readonly notable: StudioEvent[] = [];
   private close: (() => void) | null = null;
 
   constructor(
@@ -66,6 +69,7 @@ export class Session {
       event: (events) => {
         const before = this.state.seq;
         this.store.setState((d) => ({ state: reduce(d.state, events) }));
+        this.notable.push(...events.filter((e) => e.seq > before && isNotable(e)));
         const fresh = events.filter((e) => e.seq > before && e.at >= opened);
         if (fresh.length > 0) for (const tell of this.listeners) tell(fresh);
       },

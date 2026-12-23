@@ -181,6 +181,25 @@ export async function projectAt(slug: string, until: Until, minutesAgo = 0): Pro
   };
 }
 
+/** What a new list starts with: one example at every kind of moment. */
+const SEEDS: readonly { slug: string; until: Until; minutesAgo: number }[] = [
+  { slug: "yoga-studio", until: "brief", minutesAgo: 24 },
+  { slug: "table-ordering", until: "build", minutesAgo: 95 },
+  { slug: "produce-market", until: "research", minutesAgo: 60 * 5 },
+  { slug: "freight-fleet", until: "plan", minutesAgo: 60 * 26 },
+];
+
+/** Puts the examples in the list, once. Deleting them does not bring them back. */
+export async function addExamples(): Promise<void> {
+  await projectsLoaded();
+  if (useProjects.getState().seeded) return;
+  useProjects.setState({ seeded: true });
+  for (const { slug, until, minutesAgo } of SEEDS) {
+    if (!cardOf(slug)) continue;
+    useProjects.getState().add({ ...(await projectAt(slug, until, minutesAgo)), seeded: true });
+  }
+}
+
 /** Where a project stands now, also when it went on by itself since it was last open. */
 export async function summaryNow(project: SavedProject): Promise<ProjectSummary> {
   if (project.source !== "example" || project.summary.turn !== "mobigen") return project.summary;
