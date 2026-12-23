@@ -1,4 +1,4 @@
-import { isRouteErrorResponse, Link, useLocation, useRevalidator } from "react-router";
+import { isRouteErrorResponse, Link, useLocation, useNavigation } from "react-router";
 import { Button, buttonClass } from "~/components/ui/Button";
 import { CARDS } from "~/demo/recordings";
 import { notFetched, useOnline } from "~/lib/online";
@@ -12,7 +12,7 @@ import { SituationPage, Ways, YourProjects } from "./Sheet";
 export function PageTrouble({ error }: { error: unknown }) {
   const { pathname } = useLocation();
   const online = useOnline();
-  const { state } = useRevalidator();
+  const { state } = useNavigation();
   const inApp = pathname.startsWith("/app");
   const fetching = notFetched(error);
 

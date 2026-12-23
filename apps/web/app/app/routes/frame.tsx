@@ -1,5 +1,5 @@
 import { Component, lazy, type ReactNode, Suspense, useEffect } from "react";
-import { Link, Outlet, useLocation, useRevalidator } from "react-router";
+import { Link, Outlet, useLocation, useNavigate } from "react-router";
 import { buttonClass } from "~/components/ui/buttonClass";
 import { notFetched, useOnline } from "~/lib/online";
 import type { Route } from "./+types/frame";
@@ -17,17 +17,21 @@ const PageTrouble = lazy(async () => ({
 }));
 
 export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
-  const { revalidate } = useRevalidator();
+  const navigate = useNavigate();
   // what only waited for the connection opens by itself
   const waits = notFetched(error);
   useEffect(() => {
     if (!waits) return;
-    const again = () => void revalidate();
+    // not useRevalidator: a reload so quick that no "loading" is drawn leaves the error on the page
+    const again = () => {
+      const { pathname, search, hash } = window.location;
+      void navigate(pathname + search + hash, { replace: true });
+    };
     window.addEventListener("online", again);
     // the network can be back before this runs, and then nothing would tell; it is also one more try
     if (navigator.onLine) again();
     return () => window.removeEventListener("online", again);
-  }, [waits, revalidate]);
+  }, [waits, navigate]);
   const plain = <Plain waits={waits} />;
   return (
     <Otherwise plain={plain}>
