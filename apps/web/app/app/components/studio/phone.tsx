@@ -267,10 +267,11 @@ function PhoneLayer({ view: base }: { view: PhoneView }) {
     there.current = true;
     const { from } = store.getState();
     store.setState({ from: null, into: null });
-    if (!opened.current) {
+    const first = !opened.current;
+    opened.current = true;
+    if (first && !from) {
       // The page has just opened. React takes its picture for the move from the homepage right after
       // this, before Motion's next frame: the place is written by hand once.
-      opened.current = true;
       moves.set(to);
       o.jump(1);
       node.style.transform = `translateX(${to.x}px) translateY(${to.y}px) scale(${to.s})`;
