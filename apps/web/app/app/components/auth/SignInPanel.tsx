@@ -63,7 +63,7 @@ export function SignInPanel({
     signIn(name);
     const to = resolveNext ? safeNext(resolveNext(), next) : next;
     onSignedIn?.();
-    navigate(to, { replace: variant === "page", viewTransition: true });
+    navigate(to, { replace: variant === "page" });
   };
 
   const withProvider = () => finish(isEmail(email) ? nameFromEmail(email) : "You");

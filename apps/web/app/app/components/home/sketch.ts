@@ -1,28 +1,26 @@
 import type { PreviewModel } from "~/components/phone/types";
-import { HOME_SCENARIO, pickScenario } from "~/demo";
-import { SHOWCASE, type ShowcaseEntry } from "./showcase";
+import { closest } from "~/demo/recordings";
+import { firstModel } from "~/lib/screenSketch";
+import { titleFromIdea } from "~/session/title";
 
 /**
- * The live sketch on the homepage: while someone types, the phone shows the closest example app
- * and reveals more of it as the description grows. Demo only: the real product asks Compass.
+ * The live sketch on the homepage: while someone types, the phone shows the closest example app and
+ * draws more of it as the description grows. When no example fits, it shows a neutral first sketch with
+ * their own title. The project's page starts from the same drawing, so the phone never becomes another
+ * app on the way there (session/model.ts).
  */
 export interface Sketch {
-  /** Stable key of the example shown (changes when a different example wins). */
+  /** Changes when another example wins (the phone fades over). */
   key: string;
-  /** Short name for the "Example preview" label. */
   title: string;
+  /** One of our examples; otherwise a neutral sketch. */
+  example: boolean;
   model: PreviewModel;
   screenId: string;
   /** Blocks visible, counted from the top (Phone `reveal`). */
   reveal: number;
   /** Blocks on the screen, the tab bar included. */
   total: number;
-}
-
-/** Same matching rule as demo/pickScenario: lower-case substring hits, one point per keyword. */
-export function keywordHits(idea: string, keywords: readonly string[]): number {
-  const text = ` ${idea.toLowerCase()} `;
-  return keywords.reduce((n, k) => (k && text.includes(k.toLowerCase()) ? n + 1 : n), 0);
 }
 
 /** First characters show the top of the app; it fills in as the description grows. Never 0. */
@@ -32,52 +30,18 @@ export function revealFor(length: number, total: number): number {
   return Math.min(total, 2 + Math.floor(length / 6));
 }
 
-function blockCount(model: PreviewModel, screenId: string): number {
-  const screen = model.screens.find((s) => s.id === screenId) ?? model.screens[0];
-  return screen?.blocks.length ?? 0;
-}
-
-/**
- * The example closest to the idea. A demo scenario (pickScenario) wins ties, so the workspace
- * demo and the homepage agree; the homepage examples fill the gaps; with no hits at all the
- * homepage example is the sketch.
- */
-export function sketchFor(idea: string, examples: readonly ShowcaseEntry[] = SHOWCASE): Sketch {
-  const scenario = pickScenario(idea);
-  let best: { key: string; title: string; model: PreviewModel; screenId: string; hits: number } = {
-    key: `scenario:${scenario.id}`,
-    title: scenario.title,
-    model: scenario.preview,
-    screenId: scenario.heroScreen,
-    hits: keywordHits(idea, scenario.keywords),
-  };
-  for (const e of examples) {
-    const hits = keywordHits(idea, e.keywords);
-    if (hits > best.hits) {
-      best = {
-        key: `example:${e.id}`,
-        title: e.title,
-        model: e.preview,
-        screenId: e.preview.screens[0]?.id ?? "",
-        hits,
-      };
-    }
-  }
-  if (best.hits === 0) {
-    best = {
-      key: `scenario:${HOME_SCENARIO.id}`,
-      title: HOME_SCENARIO.title,
-      model: HOME_SCENARIO.preview,
-      screenId: HOME_SCENARIO.heroScreen,
-      hits: 0,
-    };
-  }
-  const total = blockCount(best.model, best.screenId);
+export function sketchFor(idea: string): Sketch {
+  const card = closest(idea);
+  const title = card?.title ?? titleFromIdea(idea);
+  const model = card?.drawing.preview ?? firstModel(title);
+  const screen = model.screens.find((s) => s.id === card?.drawing.heroScreen) ?? model.screens[0];
+  const total = screen?.blocks.length ?? 0;
   return {
-    key: best.key,
-    title: best.title,
-    model: best.model,
-    screenId: best.screenId,
+    key: card ? `example:${card.slug}` : "first",
+    title,
+    example: card !== undefined,
+    model,
+    screenId: screen?.id ?? "",
     reveal: revealFor(idea.trim().length, total),
     total,
   };

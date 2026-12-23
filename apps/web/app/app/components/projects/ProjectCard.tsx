@@ -4,35 +4,33 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { Phone } from "~/components/phone/Phone";
-import { ui } from "~/components/workspace/bits";
-import { HOME_SCENARIO, scenarioById } from "~/demo";
-import type { DemoProject } from "~/demo/projects";
-import { cn } from "~/lib/cn";
-import { cardPreview, timeAgo, waitsForApproval } from "./format";
-import { StageChip } from "./StageChip";
+import { Tag } from "~/components/ui/bits";
+import { cardOf, HOME_CARD } from "~/demo/recordings";
+import type { SavedProject } from "~/session/projects";
+import { STEP_LABEL } from "~/session/wording";
+import { timeAgo } from "./format";
 
 const MENU_ITEM =
   "flex items-center gap-3 rounded-xl px-3 py-2 outline-none data-[highlighted]:bg-[var(--field)] cursor-pointer";
 
 /**
- * One project on the projects page: a small phone with the app as far as it is drawn, the title,
- * the idea, the stage and the last change. The whole card opens the workspace; the menu deletes
- * (after an inline confirmation, never a browser dialog).
+ * One project on the projects page: a small phone with its app, the title, what waits for whom and the
+ * last change. The whole card opens the project; the menu deletes it (after an inline confirmation, never
+ * a browser dialog).
  */
 export function ProjectCard({
   project,
   now,
   onDelete,
 }: {
-  project: DemoProject;
-  now: Date;
+  project: SavedProject;
+  now: number;
   onDelete: (id: string) => void;
 }) {
   const navigate = useNavigate();
-  const scenario = scenarioById(project.scenarioId) ?? HOME_SCENARIO;
-  const { screenId, reveal } = cardPreview(project, scenario);
-  const accent = scenario.preview.accent;
-  const href = `/app/p/${project.id}`;
+  const { preview, heroScreen } = (cardOf(project.recording) ?? HOME_CARD).drawing;
+  const { step, line, turn } = project.summary;
+  const href = `/app/p/${project.id}/${step}`;
   const [confirming, setConfirming] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLButtonElement>(null);
@@ -52,58 +50,34 @@ export function ProjectCard({
   return (
     <article
       aria-labelledby={titleId}
-      className={cn(
-        ui.sheet,
-        "group relative flex h-full w-full flex-col overflow-hidden rounded-[var(--radius-glass)] transition-[transform,box-shadow] duration-300 ease-[var(--ease-glide)] hover:-translate-y-1 has-[a:focus-visible]:-translate-y-1",
-      )}
+      className="paper sheet group relative flex h-full w-full flex-col overflow-hidden transition-[transform,box-shadow] duration-300 ease-glide hover:-translate-y-1 has-[a:focus-visible]:-translate-y-1"
     >
       {/* the app, as far as it is drawn */}
       <div
         className="relative h-[200px] shrink-0 overflow-hidden border-b border-[var(--hairline)]"
         style={{
-          background: `radial-gradient(110% 95% at 50% 0%, color-mix(in oklab, ${accent} 34%, transparent), transparent 72%)`,
+          background: `radial-gradient(110% 95% at 50% 0%, color-mix(in oklab, ${preview.accent} 34%, transparent), transparent 72%)`,
         }}
       >
         <div className="absolute top-6 left-1/2 w-[128px] -translate-x-1/2 transition-transform duration-500 ease-[var(--ease-glide)] group-hover:-translate-y-1.5">
-          <Phone
-            model={scenario.preview}
-            screenId={screenId}
-            reveal={reveal}
-            still
-            placeholders
-            label={`Example preview of ${project.title}`}
-          />
+          <Phone model={preview} screenId={heroScreen} still label={`Example preview of ${project.title}`} />
         </div>
-        {project.example && (
-          <span className="glass glass-thin absolute top-3 left-3 rounded-full px-2.5 py-1 text-[12px] leading-none font-[650]">
-            Example
-          </span>
-        )}
+        {project.seeded && <Tag className="absolute top-3 left-3">Example</Tag>}
       </div>
 
       <div className="flex flex-1 flex-col px-4 pt-3.5 pb-4">
         <h2 id={titleId} className="truncate text-[17px] leading-snug font-[650] tracking-[-0.02em]">
           <Link
             to={href}
-            viewTransition
             className="outline-none after:absolute after:inset-0 after:z-10 after:rounded-[var(--radius-glass)] after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-[var(--color-coral)] focus-visible:after:outline-solid"
           >
             {project.title}
           </Link>
         </h2>
-        {updated && (
-          <p className="mt-0.5 text-[13px] text-[var(--ink-faint)] text-pretty">
-            Updated <time dateTime={project.updatedAt}>{updated}</time>
-          </p>
-        )}
-        <p className="mt-2 line-clamp-2 min-h-[2.9em] text-[15px] leading-[1.45] break-words text-[var(--ink-soft)]">
-          {project.idea}
-        </p>
+        <p className="t-small mt-0.5 text-ink-faint">Updated {updated}</p>
+        <p className="t-body mt-2 line-clamp-2 min-h-[2.9em] text-ink-soft">{line}</p>
         <div className="mt-auto flex items-center gap-2 pt-3.5">
-          <StageChip stage={project.stage} />
-          {waitsForApproval(project) && (
-            <span className="min-w-0 truncate text-[13px] font-[620] text-[var(--ink)]">Needs approval</span>
-          )}
+          <Tag tone={turn === "done" ? "ok" : "plain"}>{STEP_LABEL[step]}</Tag>
         </div>
       </div>
 
@@ -118,7 +92,7 @@ export function ProjectCard({
         <Menu.Portal>
           <Menu.Positioner sideOffset={8} align="end" className="z-50">
             <Menu.Popup className="glass glass-strong min-w-44 origin-[var(--transform-origin)] rounded-2xl p-1.5 text-[15px] font-[540] transition-[transform,opacity] duration-200 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 data-[starting-style]:scale-95 data-[starting-style]:opacity-0">
-              <Menu.Item className={MENU_ITEM} onClick={() => navigate(href, { viewTransition: true })}>
+              <Menu.Item className={MENU_ITEM} onClick={() => navigate(href)}>
                 <ArrowUpRight className="h-4 w-4" strokeWidth={2} /> Open
               </Menu.Item>
               <Menu.Item className={MENU_ITEM} onClick={() => setConfirming(true)}>

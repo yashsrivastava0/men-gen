@@ -1,0 +1,356 @@
+import { ArrowRight, MessageCircle } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
+import {
+  type CSSProperties,
+  type ReactNode,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import { Link, useNavigate } from "react-router";
+import { Sheet } from "~/components/ui/Modal";
+import { TipProvider } from "~/components/ui/Tip";
+import { useNarrow } from "~/lib/media";
+import { EASE, TIME } from "~/lib/motion";
+import { appModel, pickedLook } from "~/session/model";
+import { useProjects } from "~/session/projects";
+import { stepIndex, turnOf } from "~/session/reducer";
+import { useDrawing, useMode, useSession, useStudio, useStudioEvents } from "~/session/session";
+import { statusLine, waitingOn } from "~/session/status";
+import { type Answer, STEPS, type Step, type StudioEvent } from "~/session/types";
+import { STEP_LABEL } from "~/session/wording";
+import { useUi } from "~/state/ui";
+import { ChatBox } from "./ChatBox";
+import { Conversation, useFollowEnd } from "./Conversation";
+import { type Page, PageContext, useDesk, usePage } from "./desk";
+import { WorkLine } from "./parts";
+import { PhoneStage, type PhoneView } from "./phone";
+import { StudioBar } from "./StudioBar";
+import { PARTS } from "./steps";
+
+const NO_DRAFTS: Record<string, Answer> = {};
+
+/**
+ * The page of one project, at one step. The frame stays while steps change: the bar, the conversation on
+ * the left, the stage on the right, and the one phone that moves between them. `base` is the address
+ * without the step.
+ */
+export function Studio({ step, base }: { step: Step; base: string }) {
+  const session = useSession();
+  const mode = useMode();
+  const narrow = useNarrow();
+  // a live project's plan brings its own accent; a recording never needs the plan
+  const told = useStudio((s) => ({
+    idea: s.idea,
+    title: s.title,
+    sketch: s.sketch,
+    plan: session.recording ? null : s.plan,
+  }));
+  const drafts = useProjects((s) => s.projects[session.id]?.drafts) ?? NO_DRAFTS;
+  const look = useStudio((s) => pickedLook(s, drafts));
+  const model = useMemo(() => appModel(told, session.recording, look), [told, session.recording, look]);
+  const to = useCallback((s: Step) => `${base}/${s}`, [base]);
+  const page = useMemo<Page>(
+    () => ({ model, step, to, narrow, readOnly: mode === "look" }),
+    [model, step, to, narrow, mode],
+  );
+
+  useTone(model.accent);
+  useFollowProject(step, to);
+  useSaveSeen();
+  useWind();
+  usePreload(step);
+  useEffect(() => () => useDesk.getState().clear(), []);
+
+  return (
+    <PageContext value={page}>
+      <TipProvider>
+        <TabTitle step={step} />
+        <div
+          data-tone=""
+          data-studio={step}
+          className="flex h-dvh flex-col overflow-clip"
+          style={{ "--tone": model.accent } as CSSProperties}
+        >
+          <StudioBar step={step} />
+          {narrow ? <NarrowFrame step={step} /> : <WideFrame step={step} />}
+          <Announcer />
+        </div>
+      </TipProvider>
+    </PageContext>
+  );
+}
+
+function WideFrame({ step }: { step: Step }) {
+  const { readOnly } = usePage();
+  const scroller = useRef<HTMLDivElement>(null);
+  useFollowEnd(scroller, step);
+  const { Side, Dock } = PARTS[step];
+  return (
+    <div className="grid min-h-0 flex-1 grid-cols-[clamp(360px,30.6vw,468px)_minmax(0,1fr)]">
+      <section
+        aria-label="Conversation"
+        className="paper relative z-10 flex min-h-0 flex-col shadow-[1px_0_0_var(--paper-line)]"
+      >
+        <div ref={scroller} className="scrollbar-soft min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <Conversation step={step}>
+            <Suspense fallback={null}>
+              <Side />
+            </Suspense>
+          </Conversation>
+        </div>
+        <WorkLine />
+        <Suspense fallback={null}>
+          <Dock />
+        </Suspense>
+        {!readOnly && <ChatBox step={step} className="border-t border-line" />}
+      </section>
+      <Stage step={step} />
+    </div>
+  );
+}
+
+/** On a phone the thing itself fills the page, what we need is under it, the conversation is one tap away. */
+function NarrowFrame({ step }: { step: Step }) {
+  const { readOnly } = usePage();
+  const talking = useDesk((s) => s.talking);
+  const setTalking = useDesk((s) => s.setTalking);
+  const waiting = useStudio((s) => waitingOn(s, step));
+  const { Side, Dock } = PARTS[step];
+  return (
+    <>
+      <Stage step={step} className="flex-1" />
+      <section
+        aria-label={STEP_LABEL[step]}
+        className="paper relative z-20 flex max-h-[76dvh] shrink-0 flex-col rounded-t-[24px] shadow-[0_-18px_50px_-24px_rgb(4_36_62/0.5)]"
+      >
+        <WorkLine className="border-t-0" />
+        <Suspense fallback={null}>
+          <Dock />
+        </Suspense>
+        <div className="border-t border-line px-4 pt-2 pb-[max(10px,env(safe-area-inset-bottom))]">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => setTalking(true)}
+            className="t-label flex h-11 w-full items-center gap-2.5 rounded-full bg-sunk px-4 text-ink-soft focus-visible:rounded-full"
+          >
+            <MessageCircle className="h-[18px] w-[18px]" aria-hidden="true" />
+            <span className="flex-1 text-left">
+              {readOnly ? "The conversation" : "Ask or change anything"}
+            </span>
+            {waiting > 0 && (
+              <span className="t-mark tabular rounded-full bg-tone px-2 py-0.5 text-on-tone">
+                {waiting} to check
+              </span>
+            )}
+          </button>
+        </div>
+      </section>
+      <Sheet
+        open={talking}
+        onOpenChange={setTalking}
+        title={STEP_LABEL[step]}
+        footer={readOnly ? undefined : <ChatBox step={step} className="-mx-5 -mt-3 -mb-3" />}
+      >
+        <div className="-mx-5">
+          <Conversation step={step}>
+            <Suspense fallback={null}>
+              <Side />
+            </Suspense>
+          </Conversation>
+        </div>
+      </Sheet>
+    </>
+  );
+}
+
+/** The right side: the step's own things, and the phone above them. */
+function Stage({ step, className }: { step: Step; className?: string }) {
+  const { Main } = PARTS[step];
+  const view = useSketchView(step);
+  return (
+    <PhoneStage view={view} className={`min-h-0 min-w-0 overflow-clip ${className ?? ""}`}>
+      <main id="stage" aria-label={STEP_LABEL[step]} className="absolute inset-0">
+        <AnimatePresence initial={false}>
+          <motion.div
+            key={step}
+            className="absolute inset-0"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0, transition: { duration: TIME.move, ease: EASE.glide, delay: 0.08 } }}
+            exit={{ opacity: 0, scale: 0.985, transition: { duration: TIME.base, ease: EASE.soft } }}
+          >
+            <Suspense fallback={<StageWait />}>
+              <Main />
+            </Suspense>
+          </motion.div>
+        </AnimatePresence>
+        <Ahead step={step} />
+      </main>
+    </PhoneStage>
+  );
+}
+
+/** While a step's code is on its way (a moment, once): an empty sheet, not a spinner. */
+const StageWait = () => <div className="paper sheet absolute inset-3 opacity-70 md:inset-4" />;
+
+/** What the phone shows by itself: the person's app, as far as it is decided. */
+function useSketchView(step: Step): PhoneView {
+  const { model } = usePage();
+  const hero = useDrawing()?.heroScreen;
+  const sketch = useStudio((s) => s.sketch);
+  const answered = useStudio((s) => Object.keys(s.answers).length);
+  return useMemo(() => {
+    const screenId = sketch?.screenId ?? hero;
+    const open = step === "questions" && sketch;
+    return {
+      model,
+      ...(screenId ? { screenId } : {}),
+      ...(open ? { reveal: sketch.reveal } : {}),
+      ...(open && sketch.touched !== undefined ? { touched: sketch.touched, touchKey: answered } : {}),
+      label: `${step === "build" ? "Preview" : "Sketch"} of ${model.appName}`,
+      tilt: step === "questions" || step === "build",
+    };
+  }, [model, hero, sketch, answered, step]);
+}
+
+/** The project is further than the page: say so, and offer the way. */
+function Ahead({ step }: { step: Step }) {
+  const { to } = usePage();
+  const reached = useStudio((s) => s.step);
+  const line = useStudio(statusLine);
+  const ahead = stepIndex(reached) > stepIndex(step);
+  return (
+    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-30 flex justify-center px-4">
+      <AnimatePresence>
+        {ahead && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0, transition: { delay: 0.5, duration: 0.3, ease: EASE.glide } }}
+            exit={{ opacity: 0, transition: { duration: 0.12 } }}
+          >
+            <Link
+              to={to(reached)}
+              className="paper t-mark pointer-events-auto flex h-10 max-w-[92vw] items-center gap-2 rounded-full px-4 shadow-[var(--paper-lift)] focus-visible:rounded-full"
+            >
+              <span className="h-2 w-2 shrink-0 rounded-full bg-tone" aria-hidden="true" />
+              <span className="truncate">{line}</span>
+              <span className="flex items-center gap-1 text-tone-ink">
+                {STEP_LABEL[reached]} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </span>
+            </Link>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+// ---- what the page does by itself ------------------------------------------------------------------------
+
+/** The app's colour also reaches menus, sheets and dialogs, which hang on the body. */
+function useTone(accent: string) {
+  useLayoutEffect(() => {
+    const { body } = document;
+    body.dataset.tone = "";
+    body.style.setProperty("--tone", accent);
+    return () => {
+      delete body.dataset.tone;
+      body.style.removeProperty("--tone");
+    };
+  }, [accent]);
+}
+
+/**
+ * When the step on the page hands over to the next one, the page goes along: the person has just
+ * finished it. Someone reading an older step, or writing, is left where they are (see <Ahead>).
+ */
+function useFollowProject(step: Step, to: (step: Step) => string) {
+  const navigate = useNavigate();
+  useStudioEvents(
+    useCallback(
+      (events: StudioEvent[]) => {
+        for (const e of events) {
+          if (e.type !== "handover" || e.handover.to === "server") continue;
+          if (stepIndex(e.handover.to) !== stepIndex(step) + 1) continue;
+          const el = document.activeElement;
+          const writing = el instanceof HTMLTextAreaElement && el.value.trim().length > 0;
+          if (!writing) void navigate(to(e.handover.to));
+        }
+      },
+      [step, to, navigate],
+    ),
+  );
+}
+
+/** Remembers the last thing seen, for "Since you left". */
+function useSaveSeen() {
+  const session = useSession();
+  useEffect(() => {
+    if (session.mode === "look") return;
+    const save = () =>
+      useProjects.getState().update(session.id, { seen: { seq: session.state.seq, at: Date.now() } });
+    const onHide = () => document.hidden && save();
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", save);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", save);
+      save();
+    };
+  }, [session]);
+}
+
+/** An approval sends a gust across the meadow. */
+function useWind() {
+  const setSceneMode = useUi((s) => s.setSceneMode);
+  useEffect(() => setSceneMode("workspace"), [setSceneMode]);
+  useStudioEvents(
+    useCallback((events: StudioEvent[]) => {
+      if (events.some((e) => e.type === "approved")) useUi.getState().gust();
+    }, []),
+  );
+}
+
+/** Fetches the code of the next step while this one is open. */
+function usePreload(step: Step) {
+  useEffect(() => {
+    const next = STEPS[stepIndex(step) + 1];
+    const id = window.setTimeout(() => next && void PARTS[next].load?.().catch(() => {}), 1500);
+    return () => window.clearTimeout(id);
+  }, [step]);
+}
+
+/** The tab says when it is the person's turn. React moves <title> into the head. */
+function TabTitle({ step }: { step: Step }) {
+  const title = useStudio((s) => s.title);
+  const yours = useStudio((s) => turnOf(s) === "you");
+  return <title>{`${yours ? "● " : ""}${title || "New app"} · ${STEP_LABEL[step]} · Mobigen`}</title>;
+}
+
+/** Says the few big moments aloud for screen readers. Small progress stays quiet. */
+function Announcer(): ReactNode {
+  const [text, setText] = useState("");
+  useStudioEvents(
+    useCallback((events: StudioEvent[]) => {
+      for (const e of events) {
+        if (e.type === "handover") setText(`${e.handover.done} ${e.handover.next}`);
+        else if (e.type === "questions.asked") setText("New questions are ready.");
+        else if (e.type === "brief.ready") setText("Your Brief is ready to read.");
+        else if (e.type === "research.finished") setText("Research is finished.");
+        else if (e.type === "plan.ready") setText("Your plan is ready to read.");
+        else if (e.type === "gate.opened") setText("The screens are built. Please look at them.");
+        else if (e.type === "build.finished") setText(e.text);
+      }
+    }, []),
+  );
+  return (
+    <p role="status" className="sr-only">
+      {text}
+    </p>
+  );
+}

@@ -7,9 +7,9 @@ import {
   useReducedMotion,
   useTransform,
 } from "motion/react";
-import { type RefObject, useEffect, useMemo, useState } from "react";
+import { type RefObject, useEffect, useMemo, useState, ViewTransition } from "react";
 import { PromptBox } from "~/components/composer/PromptBox";
-import { HOME_SCENARIO } from "~/demo";
+import { HOME_CARD } from "~/demo/recordings";
 import { PREVIEW_SIDE } from "~/lib/layout";
 import { useUi } from "~/state/ui";
 import { CrossfadePhone } from "./CrossfadePhone";
@@ -126,20 +126,22 @@ export function Hero({
         </h1>
       </div>
 
-      {/* the same phone glides into the workspace when the idea is sent (app.css, app-phone) */}
-      <div className="hero-phone" style={{ viewTransitionName: "app-phone" }}>
-        <div className="hero-float">
-          <CrossfadePhone
-            contentKey={phoneKey}
-            model={composing ? (sketch?.model ?? null) : HOME_SCENARIO.preview}
-            screenId={composing ? sketch?.screenId : HOME_SCENARIO.heroScreen}
-            reveal={composing ? sketch?.reveal : undefined}
-            platform={platform}
-            className="h-full w-full"
-          >
-            {composing ? undefined : <DinnerScreen />}
-          </CrossfadePhone>
-        </div>
+      <div className="hero-phone">
+        {/* the same phone glides into the project when the idea is sent (app.css, phone-glide) */}
+        <ViewTransition name="app-phone" share="phone-glide" default="none">
+          <div className="hero-float">
+            <CrossfadePhone
+              contentKey={phoneKey}
+              model={composing ? (sketch?.model ?? null) : HOME_CARD.drawing.preview}
+              screenId={composing ? sketch?.screenId : HOME_CARD.drawing.heroScreen}
+              reveal={composing ? sketch?.reveal : undefined}
+              platform={platform}
+              className="h-full w-full"
+            >
+              {composing ? undefined : <DinnerScreen />}
+            </CrossfadePhone>
+          </div>
+        </ViewTransition>
         <AnimatePresence>
           {composing && (
             <motion.p
@@ -150,34 +152,41 @@ export function Hero({
               aria-live="polite"
               className="hero-phone-label"
             >
-              Example preview{sketch ? ` · ${sketch.title}` : ""}
+              {sketch
+                ? sketch.example
+                  ? `Example preview · ${sketch.title}`
+                  : "A first sketch"
+                : "Your app"}
             </motion.p>
           )}
         </AnimatePresence>
       </div>
 
       <div className="hero-box">
-        <PromptBox
-          variant="hero"
-          value={value}
-          onChange={setValue}
-          onSubmit={onSubmit}
-          placeholder={HOME_SCENARIO.idea}
-          tall={composing}
-          describedBy="hero-note"
-          textareaRef={textareaRef}
-          onFocus={() => trimmed && onComposingChange(true)}
-          onBlur={() => !trimmed && onComposingChange(false)}
-          onEscape={() => onComposingChange(false)}
-          onEmptySubmit={() => pickIdea(HOME_SCENARIO.idea)}
-          onVoice={() =>
-            setNotice("This demo takes typed ideas. You can also use your keyboard's dictation.")
-          }
-        >
-          <AnimatePresence initial={false}>
-            {composing && <ExampleChips key="chips" current={trimmed} onPick={pickIdea} />}
-          </AnimatePresence>
-        </PromptBox>
+        {/* and the words rise into the conversation (idea-rise) */}
+        <ViewTransition name="idea" share="idea-rise" default="none">
+          <PromptBox
+            variant="hero"
+            value={value}
+            onChange={setValue}
+            onSubmit={onSubmit}
+            placeholder={HOME_CARD.idea}
+            tall={composing}
+            describedBy="hero-note"
+            textareaRef={textareaRef}
+            onFocus={() => trimmed && onComposingChange(true)}
+            onBlur={() => !trimmed && onComposingChange(false)}
+            onEscape={() => onComposingChange(false)}
+            onEmptySubmit={() => pickIdea(HOME_CARD.idea)}
+            onVoice={() =>
+              setNotice("This demo takes typed ideas. You can also use your keyboard's dictation.")
+            }
+          >
+            <AnimatePresence initial={false}>
+              {composing && <ExampleChips key="chips" current={trimmed} onPick={pickIdea} />}
+            </AnimatePresence>
+          </PromptBox>
+        </ViewTransition>
         <p id="hero-note" className="hero-note">
           {composing
             ? "A few questions next, then a plan you approve."

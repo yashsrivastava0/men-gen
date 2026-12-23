@@ -6,17 +6,17 @@ import { sortByUpdated } from "~/components/projects/format";
 import { EmptyProjects, NewAppCard } from "~/components/projects/NewAppCard";
 import { NewAppDialog } from "~/components/projects/NewAppDialog";
 import { ProjectCard } from "~/components/projects/ProjectCard";
-import { useProjects } from "~/demo/projects";
+import { addExamples, summaryNow, useProjects } from "~/session/projects";
 import { useUi, useUiReady } from "~/state/ui";
 import type { Route } from "./+types/projects";
 
 export const meta: Route.MetaFunction = () => [{ title: "Your projects · Mobigen" }];
 
 /** The clock for "2 minutes ago", refreshed every half minute. */
-function useNow(everyMs = 30_000): Date {
-  const [now, setNow] = useState(() => new Date());
+function useNow(everyMs = 30_000): number {
+  const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), everyMs);
+    const id = window.setInterval(() => setNow(Date.now()), everyMs);
     return () => window.clearInterval(id);
   }, [everyMs]);
   return now;
@@ -30,7 +30,6 @@ export default function Projects() {
   const userName = useUi((s) => s.userName);
   const projectsById = useProjects((s) => s.projects);
   const remove = useProjects((s) => s.remove);
-  const seedExamples = useProjects((s) => s.seedExamples);
   const [newOpen, setNewOpen] = useState(false);
   const checked = useRef(false);
   const now = useNow();
@@ -43,18 +42,23 @@ export default function Projects() {
     if (!useUi.getState().signedIn) navigate("/sign-in?next=/app", { replace: true });
   }, [ready, navigate]);
 
+  // the examples of a new list, and where projects that went on by themselves stand now
   useEffect(() => {
-    if (ready && signedIn) seedExamples();
-  }, [ready, signedIn, seedExamples]);
+    if (!ready || !signedIn) return;
+    void addExamples().then(async () => {
+      for (const p of Object.values(useProjects.getState().projects)) {
+        if (p.summary.turn !== "mobigen") continue;
+        useProjects.getState().update(p.id, { summary: await summaryNow(p) });
+      }
+    });
+  }, [ready, signedIn]);
 
   const projects = useMemo(() => sortByUpdated(Object.values(projectsById)), [projectsById]);
   const firstName = userName && userName !== "You" ? userName.split(/\s+/)[0] : "";
 
   return (
     <>
-      <AppTopBar>
-        <span className="truncate text-[15px] font-[650] tracking-[-0.01em]">Projects</span>
-      </AppTopBar>
+      <AppTopBar title="Projects" />
       {ready && signedIn && (
         <main className="mx-auto w-full max-w-[1280px] px-4 pt-8 pb-16 sm:px-6 sm:pt-12 lg:px-8">
           <header>
