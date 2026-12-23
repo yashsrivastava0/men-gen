@@ -43,8 +43,8 @@ const WHY: Record<string, string> = {
   broken: "Something went wrong on our side.",
   plan_invalid: "Our own check found mistakes in the plan, so you do not get to see it like this.",
   run_failed: "This plan cannot be finished any more.",
-  missing_need:
-    "Everything in your Brief waits for a later version, so there is nothing to plan for the first one.",
+  missing_need: "Something your app cannot do without is not decided yet.",
+  research_mismatch: "The research belongs to another version of your Brief.",
   not_approved: "It needs an approved Brief, and the approval did not arrive.",
   changed: "This project was changed somewhere else in the meantime.",
   no_search: "Mobigen cannot search the web on this computer.",
@@ -77,13 +77,22 @@ const own = (table: Record<string, string>, key: string): string | undefined =>
 
 const kindOf = (code: string): string => own(SAME, code) ?? code;
 
+/** Here the agent's own text says more than ours: it names what is missing. */
+const SAYS_MORE = ["missing_need"];
+
+/** What the person can do about it, when it is more than the button says. */
+const NEXT: Record<string, string> = {
+  research_mismatch: "You can have the research done again, or have the plan written from the Brief alone.",
+};
+
 /** Trying again would end the same way in the same project, but not in a new one. */
 const DEAD = ["run_failed", "plan_invalid", "interrupted", "stalled", "broken", "cancelled"];
 
 export function troubleOf(failure: Failure): Trouble {
   const { title, safe } = WORK[failure.work];
   const kind = kindOf(failure.code);
-  const why = own(WHY, kind) ?? failure.text.trim();
+  const told = failure.text.trim();
+  const why = (SAYS_MORE.includes(kind) && told) || (own(WHY, kind) ?? told);
   const say = (...parts: string[]) => parts.filter(Boolean).join(" ");
   if (kind === "not_found")
     return {
@@ -91,10 +100,21 @@ export function troubleOf(failure: Failure): Trouble {
       text: say(why, "You can start again with the same idea."),
       way: "restart",
     };
+  if (kind === "missing_need")
+    return {
+      title,
+      text: say(
+        why,
+        "The screens written so far are shown. Trying again would stop at the same place.",
+        "You can start again with the same idea and decide it there; this project stays as it is.",
+      ),
+      way: "restart",
+    };
+  const next = own(NEXT, kind) ?? "";
   if (failure.retry)
     return {
       title,
-      text: say(why, safe, kind === "budget" ? "It can go on when the limit is raised." : ""),
+      text: say(why, safe, next, kind === "budget" ? "It can go on when the limit is raised." : ""),
       way: "retry",
     };
   if (DEAD.includes(kind))
@@ -103,7 +123,24 @@ export function troubleOf(failure: Failure): Trouble {
       text: say(why, "You can start again with the same idea; this project stays as it is."),
       way: "restart",
     };
-  return { title, text: say(why, safe), way: null };
+  // no button: a new project would stop at the same limit today
+  const later = kind === "budget" ? "Once the limit is raised, start again with the same idea." : "";
+  return { title, text: say(why, safe, next, later), way: null };
+}
+
+/** Codes that say our side was not reached at all. */
+const NOT_REACHED = ["offline", "agent_down", "too_slow"];
+
+/**
+ * A command that was not taken: nothing was started, and nothing changed. `again`: sending the same once
+ * more can work.
+ */
+export function refusalOf(code: string, text: string): { title: string; text: string; again: boolean } {
+  const kind = kindOf(code);
+  if (own(NEXT, kind))
+    return { title: "That did not start", text: `${WHY[kind]} Nothing is lost. ${NEXT[kind]}`, again: false };
+  const title = NOT_REACHED.includes(kind) ? "That did not reach us" : "That did not work";
+  return { title, text, again: true };
 }
 
 /** The same in one line, for a list. */

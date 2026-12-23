@@ -25,7 +25,7 @@ export interface SessionData {
   link: Link;
   state: ProjectState;
   /** The last command that was not taken and has no place of its own to say so. Another one replaces it. */
-  unsent: { command: StudioCommand; text: string; at: number } | null;
+  unsent: { command: StudioCommand; code: string; text: string; at: number } | null;
 }
 
 /** Where these are given there is no room to say what went wrong; the page says it in one place (Strip). */
@@ -103,7 +103,7 @@ export class Session {
       };
     }
     if (!result.ok && saysNothing(command))
-      this.store.setState({ unsent: { command, text: result.text, at: Date.now() } });
+      this.store.setState({ unsent: { command, code: result.code, text: result.text, at: Date.now() } });
     else if (result.ok && this.store.getState().unsent) this.store.setState({ unsent: null });
     return result;
   };

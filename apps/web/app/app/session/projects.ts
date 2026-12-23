@@ -69,7 +69,7 @@ export const PROJECTS_KEY = "mobigen-studio";
 const storage = keptStorage<Saved>((): boolean => useProjects.persist.hasHydrated());
 
 /** Another tab may have saved something this one has not heard of yet: take it in before changing anything. */
-const upToDate = () => {
+export const upToDate = () => {
   if (storage.behind(PROJECTS_KEY)) void useProjects.persist.rehydrate();
 };
 

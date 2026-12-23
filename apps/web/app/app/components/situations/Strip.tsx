@@ -5,6 +5,7 @@ import { Button, buttonClass } from "~/components/ui/Button";
 import { tryKeeping, useKeeping } from "~/lib/keep";
 import { useOnline } from "~/lib/online";
 import { useLink, useSession, useUnsent } from "~/session/session";
+import { refusalOf } from "~/session/trouble";
 import { Line } from "./Line";
 
 /**
@@ -17,7 +18,7 @@ export function Strip() {
   const unsent = useUnsent();
   if (keeping !== "ok") return <NotSaved state={keeping} />;
   if (link === "offline") return <NoConnection />;
-  if (unsent) return <NotTaken key={unsent.at} text={unsent.text} />;
+  if (unsent) return <NotTaken key={unsent.at} {...refusalOf(unsent.code, unsent.text)} />;
   return null;
 }
 
@@ -82,7 +83,7 @@ function NoConnection() {
   );
 }
 
-function NotTaken({ text }: { text: string }) {
+function NotTaken({ title, text, again: sendable }: ReturnType<typeof refusalOf>) {
   const session = useSession();
   const [busy, setBusy] = useState(false);
   const again = async () => {
@@ -94,12 +95,14 @@ function NotTaken({ text }: { text: string }) {
     <Line
       loud
       icon={SendHorizontal}
-      title="That did not reach us"
+      title={title}
       text={text}
       action={
-        <Button size="sm" busy={busy} onClick={() => void again()}>
-          Send it again
-        </Button>
+        sendable && (
+          <Button size="sm" busy={busy} onClick={() => void again()}>
+            Send it again
+          </Button>
+        )
       }
     />
   );

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { troubleLine, troubleOf } from "~/session/trouble";
+import { refusalOf, troubleLine, troubleOf } from "~/session/trouble";
 import type { WorkKind } from "~/session/types";
 import { USUAL } from "~/session/wording";
 
@@ -15,7 +15,7 @@ const CODES = [
   "offline agent_down too_slow too_many not_found not_approved conflict",
   "budget budget_exceeded budget_blocked budget_cap budget_tripwire budget_stop no_credit refused_estimate",
   "rate_limit rate_limited too_many_streams turn_failed internal_error crash",
-  "plan_invalid run_failed missing_need interrupted stalled cancelled not_ready run_active",
+  "plan_invalid run_failed research_mismatch interrupted stalled cancelled not_ready run_active",
 ].flatMap((line) => line.split(" "));
 
 describe("the words for a failure", () => {
@@ -46,9 +46,35 @@ describe("the words for a failure", () => {
     expect(troubleOf(fail("not_found", false)).way).toBe("restart");
   });
 
-  it("the spending limit: no promise when it cannot go on", () => {
-    expect(troubleOf(fail("budget_cap", true)).text).toContain("when the limit is raised");
-    expect(troubleOf(fail("budget_cap", false)).text).not.toContain("when the limit is raised");
+  it("the spending limit: says whether this project can go on afterwards, or a new one is needed", () => {
+    expect(troubleOf(fail("budget_cap", true)).text).toContain("It can go on when the limit is raised.");
+    const over = troubleOf(fail("budget_cap", false)).text;
+    expect(over).not.toContain("It can go on");
+    expect(over).toContain("start again with the same idea");
+  });
+
+  it("something is not decided: names it, keeps what is written, and offers no second try", () => {
+    const lacks = "The plan lacks something the build cannot do without: roles.";
+    const { text, way } = troubleOf(fail("missing_need", false, "planning", lacks));
+    expect(text).toMatch(/^The plan lacks something the build cannot do without: roles\. The screens/);
+    expect(way).toBe("restart");
+    expect(troubleOf(fail("missing_need", false, "planning", "")).text).toMatch(/^Something your app/);
+  });
+
+  it("research about another Brief: says both ways on, also when it was refused at the start", () => {
+    const { text } = troubleOf(fail("research_mismatch", false));
+    expect(text).toContain("Your approved Brief is saved. You can have the research done again, or");
+    expect(refusalOf("research_mismatch", "conflict")).toMatchObject({ again: false });
+    expect(refusalOf("research_mismatch", "conflict").text).toContain("from the Brief alone");
+  });
+
+  it("a command that was not taken: only a lost connection means it did not reach us", () => {
+    expect(refusalOf("offline", "Lost.")).toEqual({
+      title: "That did not reach us",
+      text: "Lost.",
+      again: true,
+    });
+    expect(refusalOf("conflict", "No.")).toEqual({ title: "That did not work", text: "No.", again: true });
   });
 
   it("the line of a list does not promise a second try that is not there", () => {

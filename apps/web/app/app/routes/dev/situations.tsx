@@ -29,18 +29,19 @@ const started = (work: WorkKind): StudioEventBody => ({
   usual: USUAL[work],
   stoppable: true,
 });
-const failed = (work: WorkKind, code: string, retry: boolean): StudioEventBody => ({
+const OWN_WORDS = "The agent's own words, for a code this site does not know.";
+const failed = (work: WorkKind, code: string, retry: boolean, text = OWN_WORDS): StudioEventBody => ({
   type: "work.failed",
   work,
   code,
   retry,
-  text: "The agent's own words, for a code this site does not know.",
+  text,
 });
 
-const planFails = (code: string, retry: boolean): Stage => ({
+const planFails = (code: string, retry: boolean, text?: string): Stage => ({
   step: "research",
   at: "research",
-  told: [started("planning"), failed("planning", code, retry)],
+  told: [started("planning"), failed("planning", code, retry, text)],
   retry: [started("planning")],
 });
 
@@ -49,6 +50,12 @@ const STAGES: Record<string, Stage> = {
   "cannot-go-on": planFails("run_failed", false),
   "spending-limit": planFails("budget_exceeded", false),
   "unknown-code": planFails("something_new", true),
+  "not-decided": planFails(
+    "missing_need",
+    false,
+    "The plan lacks something the build cannot do without: what it is, who uses it, apps, roles.",
+  ),
+  "other-research": planFails("research_mismatch", false),
   offline: { step: "questions", at: "questions", link: "offline" },
   reconnecting: { step: "brief", at: "brief", link: "reconnecting" },
   "not-taken": {

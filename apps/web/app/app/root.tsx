@@ -9,7 +9,7 @@ import { PhaseSync } from "~/components/scene/PhaseSync";
 import { SceneCanvas } from "~/components/scene/SceneCanvas";
 import { buttonClass } from "~/components/ui/buttonClass";
 import { followTabs } from "~/lib/keep";
-import { PROJECTS_KEY, projectsLoaded, useProjects } from "~/session/projects";
+import { PROJECTS_KEY, projectsLoaded, upToDate, useProjects } from "~/session/projects";
 import { useUi } from "~/state/ui";
 import type { Route } from "./+types/root";
 
@@ -51,10 +51,13 @@ export default function App() {
   useEffect(() => {
     void useUi.persist.rehydrate();
     void projectsLoaded();
-    return followTabs({
+    const stop = followTabs({
       "mobigen-ui": () => useUi.persist.rehydrate(),
       [PROJECTS_KEY]: () => useProjects.persist.rehydrate(),
     });
+    // a project's page reads the projects before this runs; another tab may have saved in between
+    upToDate();
+    return stop;
   }, []);
   return (
     <MotionConfig reducedMotion="user">
