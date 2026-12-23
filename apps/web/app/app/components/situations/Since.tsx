@@ -87,7 +87,7 @@ export function Since({ line, className }: { line?: boolean; className?: string 
       <ul className="t-body mt-1 space-y-1">
         {lines.map((l) => (
           <li key={l.seq} className="flex gap-3">
-            <span className="tabular shrink-0 text-ink-faint">{whenText(l.at, visit.now)}</span>
+            <span className="tabular shrink-0 text-ink-soft">{whenText(l.at, visit.now)}</span>
             {l.text}
           </li>
         ))}
