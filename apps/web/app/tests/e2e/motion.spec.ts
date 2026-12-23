@@ -142,6 +142,24 @@ test("the moon turns the meadow to night through a blend, and the choice is kept
   );
 });
 
+test("without a network the photograph stays, and it moves when the network is back", async ({
+  page,
+  context,
+}) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.route(/meadow[^/]*\.js/, (route) => route.abort("internetdisconnected"));
+  await page.goto("/?tod=day");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.waitForTimeout(1500);
+  await expect(page.locator('[data-scene-live="true"]')).toHaveCount(0);
+  expect(errors).toEqual([]);
+  await page.unroute(/meadow[^/]*\.js/);
+  await context.setOffline(true);
+  await context.setOffline(false);
+  await expect(page.locator('[data-scene-live="true"]')).toHaveCount(1, { timeout: 15_000 });
+});
+
 test("whoever chose the night never sees the day while a page loads", async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem("mobigen-ui", JSON.stringify({ state: { light: "night" }, version: 0 }));

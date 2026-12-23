@@ -56,8 +56,16 @@ export function SceneCanvas() {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
     const boot = async () => {
-      const { createLivingMeadow } = await import("~/scene/living/meadow");
+      const code = await import("~/scene/living/meadow").catch(() => null);
       if (cancelled) return;
+      if (!code) {
+        // no network: the photograph stays, and it begins to move when the network is back
+        const again = () => void boot();
+        window.addEventListener("online", again, { once: true });
+        cleanups.push(() => window.removeEventListener("online", again));
+        return;
+      }
+      const { createLivingMeadow } = code;
       const state = useUi.getState();
       const s = createLivingMeadow({
         canvas,
