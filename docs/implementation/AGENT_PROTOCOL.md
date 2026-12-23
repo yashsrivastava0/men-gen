@@ -44,7 +44,7 @@ Root `pyproject.toml`, `justfile`, `.importlinter`, `conftest.py`, `CLAUDE.md`, 
 - No background processes, no dev servers left running, no `just ci` or whole-repo pyright. Scope everything to your paths:
   `uv run pytest packages/<x> -q`, `uv run ruff check packages/<x>`, `uv run ruff format packages/<x>`, `uv run pyright packages/<x>`, `uv run lint-imports`.
 - PowerShell is the primary shell; Git Bash exists. Use the Write/Edit tools for files with Windows paths (heredocs eat backslashes).
-- A formatter hook (ruff format) rewrites `.py` files after you edit them. If an Edit fails with "string not found", Read the file again first.
+- Nothing formats `.py` files for you after an edit (the hook was removed, D-241): run `uv run ruff format <your paths>` before you commit, or `just lint` fails.
 - PostgreSQL (only persistence/integration work): `uv run python scripts/dev_db.py up` gives a private server at `127.0.0.1:54329` (trust auth). Never use port 5432 (other projects), never touch Docker. Tests create an ephemeral database per session; never write to database `mde` from tests.
 - Multi-process tests: put the worker function in a real package module (see `mde_core.testing`), because `--import-mode=importlib` test modules cannot be imported by spawned children (D-017).
 

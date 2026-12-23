@@ -12,7 +12,6 @@
       "Bash(python scripts/:*)",
       "Bash(python -m pytest:*)",
       "Bash(py -3.13 scripts/:*)",
-      "Bash(python .claude/hooks/:*)",
       "Read(./.env.example)"
     ],
     "deny": [
@@ -70,19 +69,6 @@
       "PowerShell(Write-Output *OPENAI_API_KEY*)",
       "PowerShell(Write-Host *OPENAI_API_KEY*)",
       "PowerShell($env:OPENAI_API_KEY*)"
-    ]
-  },
-  "hooks": {
-    "PostToolUse": [
-      {
-        "matcher": "Edit|Write|MultiEdit",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_py.py\""
-          }
-        ]
-      }
     ]
   }
 }

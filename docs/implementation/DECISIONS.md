@@ -69,7 +69,7 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - **Alternatives:** rely only on `LLM_MODE`.
 - **Reason:** a test-only key makes "fail any live attempt outside `live` tests" provable.
 
-### D-014: Hook commands anchored to `$CLAUDE_PROJECT_DIR` (2026-11-08)
+### D-014: Hook commands anchored to `$CLAUDE_PROJECT_DIR` (2026-11-08; superseded by D-241, no hooks any more)
 - **Decision:** `.claude/settings.json` hooks run `python "$CLAUDE_PROJECT_DIR/.claude/hooks/<script>.py"`.
 - **Alternatives:** relative `python .claude/hooks/...`.
 - **Reason:** a relative path broke as soon as the session working directory was a subfolder (seen in testing).
@@ -290,3 +290,4 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - D-205 Claude's website version is built in its own folder first (2026-12-23, owner's instruction). ChatGPT keeps working in `data/design-references/frontend-gpt-generated/`, which stays untouched. `data/design-references/Claude Frontend/` holds exact copies of versions 01 and 02 and a new `04 Claude/` for our version (03 is left for ChatGPT). This comes before the move to `apps/web/app/` named in ADR 0019, which needs the owner's yes. `data/` is not in git, so version 4 needs its own safety net. Handoff: [CLAUDE-FRONTEND-HANDOFF](../frontend/CLAUDE-FRONTEND-HANDOFF.md).
 
 - D-206 Share the approved frontend reference files through GitHub main. Store exact snapshots, design references and the V4 starting assets in [the tracked design assets folder](../frontend/design-assets/README.md) so they are available on other computers. Keep the runtime data directory ignored.
+- D-241 The project has no Claude Code hooks (2026-12-23, owner: "remove this hook completely", "I want to use Claude at default setting"). Removed: the format-on-edit hook (`.claude/hooks/format_py.py` and its `hooks` block in `.claude/settings.json`), the last hook left after D-140. It started with `python3`, which on Windows is the Microsoft Store alias, so every edit there reported a hook error and formatted nothing. Supersedes D-014. Formatting is now a manual step: `just format`, or `uv run ruff format <paths>`, before a commit; `just lint` still checks it, and `just hooks` still installs the optional pre-commit hooks (D-018). The permission lists in `.claude/settings.json` stay, because they keep `.env` unreadable (hard rule 1). Do not add a hook back without the owner's yes; `test_the_project_registers_no_claude_code_hooks` fails if one appears.
