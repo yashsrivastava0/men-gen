@@ -28,20 +28,22 @@ function useScrolled(threshold = 8): boolean {
  * The menu of the public pages, as in ChatGPT's V3 (#menu): a wide glass pill with the folded-M
  * brand, the section links spread across the middle (Sign in last), then a thin rule and the
  * sun, moon and pause buttons. Sized on V3's 1600 × 900 design on wide windows
- * (app/styles/public.css); on phones the links fold into a small menu. Once the page scrolls a
+ * (app/styles/public.css); on phones the links fold into a small menu, and where the way to their
+ * projects (or in) has no room beside the buttons, it goes there too. Once the page scrolls a
  * denser tint fades in under it, so the sections passing beneath never show through its words.
  */
 export function TopNav({ className }: { className?: string }) {
   const signedIn = useUi((s) => s.signedIn);
   const onSignIn = useLocation().pathname.startsWith("/sign-in");
   const scrolled = useScrolled();
-  const account = signedIn ? (
-    <NavLink to="/app" className="site-link">
-      My projects
-    </NavLink>
-  ) : onSignIn ? null : (
-    <NavLink to="/sign-in" className="site-link">
-      Sign in
+  const way = signedIn
+    ? { to: "/app", label: "My projects" }
+    : onSignIn
+      ? null
+      : { to: "/sign-in", label: "Sign in" };
+  const account = way && (
+    <NavLink to={way.to} className="site-link">
+      {way.label}
     </NavLink>
   );
   return (
@@ -61,8 +63,8 @@ export function TopNav({ className }: { className?: string }) {
           ))}
           {account && <li>{account}</li>}
         </ul>
-        <div className="site-menu-end">
-          <SectionMenu />
+        <div className="site-menu-end" data-account={signedIn ? "in" : "out"}>
+          <SectionMenu way={way} />
           <span className="site-account-compact">{account}</span>
           <SceneControls />
         </div>
@@ -75,7 +77,7 @@ export function TopNav({ className }: { className?: string }) {
  * On phones the section links live in a small menu (they do not fit in the bar). It is the browser's own
  * popover: Escape and a tap outside close it, and the homepage loads no script for it.
  */
-function SectionMenu() {
+function SectionMenu({ way }: { way: { to: string; label: string } | null }) {
   const menu = useRef<HTMLUListElement>(null);
   return (
     <>
@@ -95,6 +97,13 @@ function SectionMenu() {
             </a>
           </li>
         ))}
+        {way && (
+          <li className="site-account-folded">
+            <NavLink to={way.to} onClick={() => menu.current?.hidePopover()}>
+              {way.label}
+            </NavLink>
+          </li>
+        )}
       </ul>
     </>
   );

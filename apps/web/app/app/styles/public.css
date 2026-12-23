@@ -135,6 +135,41 @@
   margin-left: 4px;
   padding-left: 10px;
 }
+/* The way to their projects (or in) stands in the bar while there is room for it beside the buttons, and
+   under the sections where there is none. "My projects" is longer than "Sign in", so it folds sooner. */
+.site-account-folded {
+  display: none;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--glass-rim-low);
+}
+@media (max-width: 389.98px) {
+  .site-account-compact {
+    display: none;
+  }
+  .site-account-folded {
+    display: block;
+  }
+}
+@media (max-width: 447.98px) {
+  .site-menu-end[data-account="in"] {
+    & .site-account-compact {
+      display: none;
+    }
+    & .site-account-folded {
+      display: block;
+    }
+  }
+}
+@media (max-width: 339.98px) {
+  .site-menu {
+    padding-left: 12px;
+  }
+  .site-menu .scene-controls {
+    margin-left: 0;
+    padding-left: 6px;
+  }
+}
 @media (min-width: 768px) {
   .site-links {
     display: flex;

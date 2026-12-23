@@ -173,3 +173,34 @@ test("the microphone says the demo takes typed ideas, as V3 does", async ({ page
   await expect(page.getByRole("status").filter({ hasText: "typed ideas" })).toBeVisible();
   await expect(page.getByRole("status").filter({ hasText: "typed ideas" })).toBeHidden({ timeout: 5000 });
 });
+
+// The bar of the public pages on a phone: the brand, the sections, the way in or to their projects, the
+// light and the meadow. What has no room beside the buttons is in the menu of the sections.
+for (const who of ["signed in", "signed out"] as const)
+  for (const width of [320, 360, 390, 430])
+    test(`every button of the menu is on the page at ${width} px, ${who}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await page.addInitScript(
+        (ui) => localStorage.setItem("mobigen-ui", ui),
+        JSON.stringify({ state: { signedIn: who === "signed in", userName: "Asha Rao" }, version: 0 }),
+      );
+      const way = who === "signed in" ? "My projects" : "Sign in";
+      const menu = page.getByRole("navigation", { name: "Main" });
+      for (const path of ["/", "/no-such-page"]) {
+        await page.goto(`${path}?tod=day&still=1`);
+        await expect(menu.getByRole("button", { name: "Pause meadow motion" })).toBeVisible();
+        // the saved sign-in is read once the page runs
+        const link = menu.getByRole("link", { name: way });
+        const sections = menu.getByRole("button", { name: "Sections" });
+        await expect(menu.getByRole("link", { name: way, includeHidden: true }).first()).toBeAttached();
+        for (const part of await menu.locator("a:visible, button:visible").all()) {
+          const box = await rect(part);
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+        }
+        // the way to their projects (or in) is always there: in the bar, or one tap away
+        if (!(await link.isVisible())) await sections.click();
+        await expect(link).toHaveCount(1);
+        await expect(link).toBeInViewport({ ratio: 1 });
+      }
+    });
