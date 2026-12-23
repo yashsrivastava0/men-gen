@@ -4,6 +4,7 @@ import type { Places } from "~/components/brief/travel";
 import { useArrivals } from "~/components/brief/useArrivals";
 import { useDesk, usePage } from "~/components/studio/desk";
 import { Button } from "~/components/ui/Button";
+import { useCanSay } from "~/session/session";
 import type { ResearchResult, ResearchState, Topic } from "~/session/types";
 import { count, lengthText } from "~/session/wording";
 import { behindSome, changesBehind, type NumberedChange, reportOf, type TopicFindings } from "./board";
@@ -164,10 +165,11 @@ const End = ({ id, title, children }: { id: string; title: string; children: Rea
 
 function Conflict({ text }: { text: string }) {
   const { readOnly } = usePage();
+  const canSay = useCanSay();
   return (
     <li className="rounded-[14px] bg-warn-tint px-4 py-3">
       <p className="t-body text-pretty break-words">{text}</p>
-      {!readOnly && (
+      {!readOnly && canSay && (
         <Button
           size="sm"
           look="quiet"
@@ -182,7 +184,9 @@ function Conflict({ text }: { text: string }) {
 }
 
 const Topics = ({ topics, className = "" }: { topics: readonly Topic[]; className?: string }) => (
-  <ul className={`flex flex-wrap gap-x-5 gap-y-1.5 ${className}`}>
+  <ul
+    className={`flex flex-col gap-x-5 gap-y-1.5 @min-[560px]/board:flex-row @min-[560px]/board:flex-wrap ${className}`}
+  >
     {topics.map((t) => (
       <li
         key={t.id}

@@ -6,7 +6,7 @@ import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
 import { useTyped } from "~/lib/typed";
 import { useProjects } from "~/session/projects";
-import { useSend, useSession, useStudio } from "~/session/session";
+import { useCanSay, useSend, useSession, useStudio } from "~/session/session";
 import type { ProjectSource, Step } from "~/session/types";
 import { useDesk } from "./desk";
 import { LinkForm, linkName } from "./LinkForm";
@@ -21,6 +21,17 @@ const HINT: Record<Step, string> = {
 
 /** The text box under the conversation: always there, always the same place, on every step. */
 export function ChatBox({ step, className }: { step: Step; className?: string }) {
+  if (useCanSay()) return <Box step={step} className={className} />;
+  return (
+    <p
+      className={cn("t-small px-5 pt-3 pb-[max(14px,env(safe-area-inset-bottom))] text-ink-faint", className)}
+    >
+      Your Brief is approved. The steps after it take no messages yet.
+    </p>
+  );
+}
+
+function Box({ step, className }: { step: Step; className?: string }) {
   const session = useSession();
   const send = useSend();
   const say = useProjects((s) => s.projects[session.id]?.say ?? "");

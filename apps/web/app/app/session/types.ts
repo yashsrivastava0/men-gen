@@ -622,6 +622,8 @@ export type StudioEventBody =
       text: string;
     }
   // research
+  /** There will be none: it is not connected here, or the person went on without it. */
+  | { type: "research.skipped" }
   | { type: "research.planned"; topics: Topic[] }
   | { type: "research.now"; activity: Activity }
   | { type: "research.fact"; fact: Fact }
@@ -785,6 +787,8 @@ export interface ProjectState {
   sketch: Sketch | null;
   brief: BriefDoc | null;
   research: ResearchState | null;
+  /** This project has no research: the plan follows the Brief. */
+  skipsResearch: boolean;
   plan: PlanState | null;
   build: BuildState | null;
   approvals: Partial<Record<Gate, Approval>>;

@@ -38,6 +38,7 @@ export function emptyState(): ProjectState {
     sketch: null,
     brief: null,
     research: null,
+    skipsResearch: false,
     plan: null,
     build: null,
     approvals: {},
@@ -173,7 +174,13 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
     case "handover": {
       const to: Step = e.handover.to === "server" ? "build" : e.handover.to;
       const step = further(s.step, to);
-      return { ...s, step, chat: say({ kind: "handover", from: "mobigen", handover: e.handover }, step) };
+      const skipsResearch = s.skipsResearch && to !== "research";
+      return {
+        ...s,
+        step,
+        skipsResearch,
+        chat: say({ kind: "handover", from: "mobigen", handover: e.handover }, step),
+      };
     }
 
     case "source.added":
@@ -283,6 +290,8 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
       return { ...s, refused: { gate: e.gate, reason: e.reason, text: e.text } };
 
     // ---- research ----------------------------------------------------------------------------
+    case "research.skipped":
+      return { ...s, skipsResearch: true };
     case "research.planned":
       return {
         ...s,
@@ -470,4 +479,5 @@ export function gateTarget(s: ProjectState, gate: Gate): { version: number; hash
 }
 
 /** A step can be opened once the project has reached it. */
-export const canOpen = (s: ProjectState, step: Step): boolean => stepIndex(step) <= stepIndex(s.step);
+export const canOpen = (s: ProjectState, step: Step): boolean =>
+  stepIndex(step) <= stepIndex(s.step) && !(step === "research" && s.skipsResearch && !s.research);

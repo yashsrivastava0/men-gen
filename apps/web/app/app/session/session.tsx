@@ -160,6 +160,12 @@ export function useProjectName(): string {
 /** Our agents answer, a recording plays, or a finished example is only looked at. */
 export const useMode = (): Mode => useSession().mode;
 
+/** Our agents take no message once the Brief is approved; an example has an answer to everything. */
+export function useCanSay(): boolean {
+  const approved = useStudio((s) => s.approvals.brief !== undefined);
+  return useMode() !== "live" || !approved;
+}
+
 export function useLink(): Link {
   return useStore(useSession().store, (d) => d.link);
 }

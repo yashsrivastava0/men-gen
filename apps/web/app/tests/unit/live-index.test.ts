@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { type LiveSource, type LiveTransport, liveTransport } from "~/session/live";
 import type { AgentSink, ApprovedBrief, LiveEvent, RunStarted } from "~/session/live/agent";
 import type { Conversation } from "~/session/live/compass";
-import { emptyState, reduce } from "~/session/reducer";
+import { canOpen, emptyState, reduce } from "~/session/reducer";
 import type { Link, ProjectState, StudioCommand, StudioEvent } from "~/session/types";
 
 /*
@@ -215,6 +215,9 @@ describe("one project", () => {
 describe("from the Brief to the plan", () => {
   it("without Research: says so, and starts the plan from the Brief", async () => {
     open();
+    await soon();
+    // before the approval already: the page does not promise what will not come
+    expect(state.skipsResearch).toBe(true);
     compass.tell(approved);
     await soon();
     // it stands beside the plan, not folded away with the Brief
@@ -223,6 +226,7 @@ describe("from the Brief to the plan", () => {
     spec.tell({ ...begins, handover: { to: "build", done: "Approved.", next: "" } });
     expect(notices()).toEqual([expect.stringContaining("Research is not connected on this computer")]);
     expect(state.chat.find((c) => c.kind === "notice")?.step).toBe("plan");
+    expect([canOpen(state, "research"), canOpen(state, "plan")]).toEqual([false, true]);
     expect(spec.started).toEqual([BRIEF]);
     expect(spec.following).toBe("spec-1");
     expect(saved).toMatchObject({ research: "skipped", spec: "spec-1" });
@@ -250,6 +254,7 @@ describe("from the Brief to the plan", () => {
     await soon();
     expect(research.started).toEqual([BRIEF]);
     expect(research.following).toBe("research-1");
+    expect(state.skipsResearch).toBe(false);
     expect(await transport.send({ type: "write_plan" })).toMatchObject({ ok: false });
     research.tell(finished);
     await soon();

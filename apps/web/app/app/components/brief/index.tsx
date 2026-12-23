@@ -27,6 +27,7 @@ export function Dock() {
   const { narrow } = usePage();
   const approved = useStudio((s) => s.approvals.brief?.version);
   const left = useStudio((s) => (s.brief ? checksOf(s.brief).left : 0));
+  const skips = useStudio((s) => s.skipsResearch);
   // the stamp is on the paper and in the conversation, which a phone does not show
   if (approved !== undefined)
     return narrow ? (
@@ -35,7 +36,7 @@ export function Dock() {
         Version {approved} is approved and saved. It does not change any more.
       </p>
     ) : null;
-  const next = "Next: we check on the web how apps like yours work.";
+  const next = skips ? "Next: we plan every screen." : "Next: we check on the web how apps like yours work.";
   if (narrow)
     return (
       <ChecksAbove>

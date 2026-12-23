@@ -10,7 +10,7 @@ import { Tag } from "~/components/ui/bits";
 import { Sheet } from "~/components/ui/Modal";
 import { Tip } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
-import { stepIndex, turnOf } from "~/session/reducer";
+import { canOpen, stepIndex, turnOf } from "~/session/reducer";
 import { useLink, useMode, useProjectName, useStudio } from "~/session/session";
 import { statusLine } from "~/session/status";
 import type { ProjectState, Step } from "~/session/types";
@@ -18,7 +18,7 @@ import { STEPS } from "~/session/types";
 import { STEP_LABEL } from "~/session/wording";
 import { usePage } from "./desk";
 
-/** Why a step cannot be opened yet. */
+/** What comes before a step. */
 const BEFORE: Record<Step, string> = {
   questions: "",
   brief: "After the questions",
@@ -26,6 +26,11 @@ const BEFORE: Record<Step, string> = {
   plan: "After the research",
   build: "After you approve the plan",
 };
+/** Why a step cannot be opened (yet). */
+function before(s: ProjectState, step: Step): string {
+  if (!s.skipsResearch || (step !== "research" && step !== "plan")) return BEFORE[step];
+  return step === "plan" ? BEFORE.research : "This project goes on without research";
+}
 
 /** "open": reached, but there is nothing in it yet (the plan is approved and no builder is connected). */
 type Mark = "done" | "you" | "working" | "open" | "locked";
@@ -33,7 +38,7 @@ type Mark = "done" | "you" | "working" | "open" | "locked";
 function markOf(s: ProjectState, step: Step): Mark {
   const reached = stepIndex(s.step);
   const at = stepIndex(step);
-  if (at > reached) return "locked";
+  if (!canOpen(s, step)) return "locked";
   if (at < reached) return "done";
   const turn = turnOf(s);
   if (turn === "done") return step === "build" && !s.build ? "open" : "done";
@@ -132,6 +137,7 @@ function Joint({ to }: { to: Step }) {
 function RailStep({ step, at, here }: { step: Step; at: number; here: boolean }) {
   const { to } = usePage();
   const mark = useStudio((s) => markOf(s, step));
+  const why = useStudio((s) => before(s, step));
   const label = STEP_LABEL[step];
   const inner = (
     <>
@@ -143,7 +149,7 @@ function RailStep({ step, at, here }: { step: Step; at: number; here: boolean })
   const look = "flex h-9 items-center gap-2 rounded-full px-2.5 transition-colors duration-200";
   if (mark === "locked")
     return (
-      <Tip text={BEFORE[step]} side="bottom">
+      <Tip text={why} side="bottom">
         {/* reachable by keyboard, so the reason can be read */}
         <button type="button" aria-disabled="true" className={cn(look, "cursor-default text-ink-faint")}>
           {inner}
@@ -218,13 +224,14 @@ function StepButton({ step }: { step: Step }) {
 function StepList({ step, onPick }: { step: Step; onPick: () => void }) {
   const { to } = usePage();
   const marks = useStudio((s) => STEPS.map((x) => markOf(s, x)));
+  const why = useStudio((s) => STEPS.map((x) => before(s, x)));
   const line = useStudio(statusLine);
   const reached = useStudio((s) => s.step);
   return (
     <ol className="flex flex-col gap-1">
       {STEPS.map((s, i) => {
         const mark = marks[i] ?? "locked";
-        const text = mark === "locked" ? BEFORE[s] : s === reached ? line : "Done";
+        const text = mark === "locked" ? why[i] : s === reached ? line : "Done";
         const inner = (
           <>
             <StepMark mark={mark} at={i + 1} />

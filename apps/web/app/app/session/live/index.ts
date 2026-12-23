@@ -203,6 +203,7 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
     const { research: run, spec: plan } = live();
     if (run && !(run in WITHOUT)) next("research", (sink) => agents.research.follow(run, sink));
     else if (run) {
+      say(approval.at, { type: "research.skipped" });
       note = run;
       if (plan) followSpec();
       else void start("spec");
@@ -320,6 +321,11 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
         sink,
       );
       return compass;
+    });
+    // known before the Brief is approved: the page does not promise what will not come
+    void agents.researchHere().then((here) => {
+      if (!here && stage === "brief" && !live().research)
+        say(project.startedAt, { type: "research.skipped" });
     });
     // another window went on to the plan, or started the research again
     return source.onChange(() => {
