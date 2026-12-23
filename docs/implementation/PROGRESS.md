@@ -308,3 +308,19 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [x] Integration and end-to-end on the private Postgres: 763 of 763 passed. Lint, format, layers (11 kept) and docs check pass
 - [ ] Type check: only the 11 changed files were checked; the 5 errors there are on older lines. The whole-repo state (486 errors on 2026-11-11) was not measured again
 - [ ] `credits.py` has no cross-process lock on Windows (D-203)
+
+## Compass context fixes (build prompt 13, then a second wave; owner 2026-12-23: no credits, no drastic changes, "test it, make it work without the API and when it is recharged"; branch `feat/compass-context-fixes`, safe point `pre/compass-context-fixes-20261223-0212`; decisions D-215 to D-224; not merged into `main`)
+
+- [x] Fix 1, CMP-01: records a failed structure call left are marked `structure:floor`, drafted again, and skipped by "Approve all" (5018ca8)
+- [x] Fix 2, CMP-02: parts of one answer join; language names become codes; a refused stated value becomes an open question (1b2198f)
+- [x] Fix 3, CMP-04: "day one" and "later" set feature priority; freight 34/98/0 -> 52/70/10 core/extended/later screens (307360a, 1c4b057)
+- [x] Fix 4, CMP-14: a document makes no twin roles or features (2e3f6b4)
+- [x] Fix 5, CMP-08 and CMP-09: the outline call gets every fact (freight 72 -> 152), every module call the cross-cutting ones (3e14e9c, ee5d0d1)
+- [x] Fix 6, CMP-05: "Approve all" leaves contradictions to the person (d24b662)
+- [x] Live entry points follow `MODEL_ROUTES` for any vendor; every output schema checked against Claude's limits; the first live checks written in the runbook (8eb92d3, 7ffa300, 7cdd431)
+- [x] BUG-21 and BUG-23, the repairable halves; both scenarios stay strict xfails for the rest (fb442bc, 936dddd)
+- [x] Structure problems in plain words, CMP-13 in part (00b9309)
+- [x] Compass type check green: tests 473 -> 0 errors; src, evals and `scripts/compass_latency_report.py` 0 (0c294de to 551100b, f5675da)
+- [x] Verified offline on the final head: Compass 3,523 passed, 3 skipped, 8 xfailed (3,277 at 8fc4e6e; 246 new tests; existing tests changed only at type level, plus two batch-plan tests that now take their price from the routes and one emptiness check written as a list instead of a set); `compass-intake`, web console, security, contract and Research intake tests 695 passed; ruff, pyright, layers (11 kept) and docs check clean. Batch H in mock mode on yoga, marketplace, freight and hospital and the ten-persona eval give the same numbers as 8fc4e6e. Compass's Postgres integration tests passed (77) on the wave 1 code; wave 2 does not touch the store
+- [ ] When credits return: the three live checks in `docs/runbooks/compass.md`, "First live checks after prompt 13" (owner or lead)
+- [ ] Merge into `main`: the owner's yes. Research and Spec work on their own branches at the same time; decision numbers were split between the sessions (Research D-206 to D-214, Compass D-215 to D-224, Spec D-225 to D-234)

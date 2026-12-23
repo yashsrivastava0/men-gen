@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import logging
 from datetime import UTC, datetime
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -29,6 +29,7 @@ from mde_compass.engine.structure_wire import (
     OutlineOutput,
     ReviewOutput,
 )
+from mde_contracts.gateway import GatewayClient
 from mde_core.errors import ProviderError
 
 NOW = datetime(2026, 11, 10, 12, 0, tzinfo=UTC)
@@ -303,19 +304,19 @@ def test_a_wave_is_grouped_by_the_bands_group_size_and_by_the_screens_a_call_can
     from types import SimpleNamespace
 
     mods = [SimpleNamespace(id=f"MOD-{i:03d}") for i in range(1, 8)]
-    big = SimpleNamespace(targets={m.id: 6 for m in mods})
+    big: Any = SimpleNamespace(targets={m.id: 6 for m in mods})  # a stand-in for merge.Plan
     inp = make_input(bare(5), "medium")  # group_size 3
     groups = sd.module_groups(
         inp, big, mods
     )  # 6 + 6 = 12: two modules fit one call, a third does not
     assert [len(g) for g in groups] == [2, 2, 2, 1]
-    small = SimpleNamespace(targets={m.id: 3 for m in mods})
+    small: Any = SimpleNamespace(targets={m.id: 3 for m in mods})
     assert [len(g) for g in sd.module_groups(inp, small, mods)] == [3, 3, 1]  # the band's own limit
     assert [len(g) for g in sd.module_groups(make_input(bare(5), "small"), small, mods)] == [
         4,
         3,
     ]  # 12 screens
-    alone = SimpleNamespace(targets={mods[0].id: 40})
+    alone: Any = SimpleNamespace(targets={mods[0].id: 40})
     assert [len(g) for g in sd.module_groups(inp, alone, mods[:1])] == [1]
     assert sd.module_groups(inp, small, []) == []
 
@@ -356,7 +357,7 @@ async def test_the_repair_pass_continues_the_flows_it_found_and_never_makes_a_se
             )
         ]
     )
-    ports = build_ports(CallRunner(_MockWithCritic(finding)), load_catalog())
+    ports = build_ports(CallRunner(cast("GatewayClient", _MockWithCritic(finding))), load_catalog())
     repairing = _RepairWritesJourneys(ports.structure_drafter)
     res = await draft(
         bare(8), "medium", ports=dataclasses.replace(ports, structure_drafter=repairing)
@@ -494,7 +495,7 @@ async def test_a_valid_finding_makes_the_repair_pass_run_for_its_module_and_a_cl
     res = await draft(
         brief.model_copy(deep=True),
         "medium",
-        ports=build_ports(CallRunner(gateway), load_catalog()),
+        ports=build_ports(CallRunner(cast("GatewayClient", gateway)), load_catalog()),
     )
     assert (
         res.calls == base_calls + 1

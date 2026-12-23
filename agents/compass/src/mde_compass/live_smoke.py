@@ -13,10 +13,11 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from mde_compass.config import DEFAULT_CONFIG, MODEL_ID, CompassConfig
+from mde_compass.config import DEFAULT_CONFIG, CompassConfig
 from mde_compass.engine.ports import TurnContext
 from mde_compass.engine.service import Service, tenant_scope
 from mde_compass.testing import Conversation
+from mde_core.settings import ROUTES, Settings, load_settings
 
 IDEA = "I want an app for my restaurant in Pune where customers can order food and track delivery"
 CHUNK = (
@@ -34,8 +35,15 @@ class CallReport(BaseModel):
     latency_ms: int = 0
 
 
+def routes_label(settings: Settings) -> str:
+    """``fast=<model>, standard=<model>, deep=<model>``: what each route resolves to (``MODEL_ROUTES``), for the report
+    only. Compass names routes, never a model (rule 14); the gateway's settings hold the mapping."""
+    return ", ".join(f"{route}={settings.model_for_route(route)}" for route in ROUTES)
+
+
 class SmokeReport(BaseModel):
-    model: str = MODEL_ID
+    # what the routes resolve to (``routes_label``), from the gateway's settings
+    model: str = ""
     mode: str
     final_state: str
     calls: list[CallReport] = Field(default_factory=list)
@@ -95,6 +103,7 @@ async def run_smoke(service: Service) -> SmokeReport:
     seen = sorted({c.spec_id for c in calls})
     snap = service.budget_snapshot()
     return SmokeReport(
+        model=routes_label(load_settings()),
         mode=str(snap["mode"]),
         final_state=await conv.state(),
         calls=calls,

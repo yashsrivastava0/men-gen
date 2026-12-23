@@ -14,11 +14,13 @@ A session that was ever approved never gets a first draft: its Brief changes thr
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
 from mde_compass.catalog.size_bands import BandId, band_for_tier, get_band
 from mde_compass.domain.brief import AssumptionRecord, Brief
 from mde_compass.domain.common import Provenance
+from mde_compass.domain.interview import Fact
 from mde_compass.engine import assumptions as assumptions_mod
 from mde_compass.engine import structure_actions as actions
 from mde_compass.engine import structure_checks as checks
@@ -26,7 +28,8 @@ from mde_compass.engine import structure_derive as derive
 from mde_compass.engine import structure_draft as draft
 from mde_compass.engine.brief_builder import target_of
 from mde_compass.engine.compile_plan import project_card
-from mde_compass.engine.context_pack import full_ledger
+from mde_compass.engine.context_pack import UNTRUSTED_FIELD_CHARS, compact_ledger
+from mde_compass.engine.structure_words import plain_claim
 from mde_core.errors import NotFound
 from mde_core.logging import get_logger
 
@@ -171,11 +174,8 @@ class StructureController:
         instruction: str = "",
         force: bool = False,
     ) -> draft.StructureInput:
-        cfg = self.svc.config
         facts = list(turn.memory.active_facts())
         band, _ = self.band(turn)
-        budget_chars = cfg.context.fact_digest * cfg.context.chars_per_token
-        digest = full_ledger(facts)
         return draft.StructureInput(
             brief=turn.brief.model_copy(deep=True),
             facts=facts,
@@ -183,12 +183,30 @@ class StructureController:
             band=get_band(band),
             project_card=project_card(turn.slots, self.svc.catalog),
             org=self._org(turn.brief),
-            fact_digest=digest[:budget_chars],
+            fact_digest=self.fact_digest(facts, turn.brief),
             now=self.svc.clock.now(),
             instruction=instruction,
             only_modules=only,
             force=force,
         )
+
+    def fact_digest(self, facts: Sequence[Fact], brief: Brief) -> str:
+        """The facts the outline call reads: every active fact once as id, kind (the Brief's own, when it has the
+        detail) and statement, without the quote (``compact_ledger``). Held to the digest budget and to the gateway's
+        cap on one field; when a ledger is still too long, whole lines leave, least important kinds first, and the
+        count is logged."""
+        cfg = self.svc.config.context
+        budget_chars = min(cfg.fact_digest * cfg.chars_per_token, UNTRUSTED_FIELD_CHARS)
+        kinds = {f.id: f.kind for f in brief.domain_facts if f.kind}
+        digest = compact_ledger(facts, budget_chars=budget_chars, kinds=kinds)
+        if digest.dropped:
+            log.warning(
+                "structure_fact_digest_cut",
+                kept=len(digest.kept),
+                dropped=len(digest.dropped),
+                budget_chars=budget_chars,
+            )
+        return digest.text
 
     def _org(self, brief: Brief) -> str:
         """The company's own answers (``org.*`` slots: identity, approvers, regions, ...) as lines of text."""
@@ -266,9 +284,14 @@ class StructureController:
 
     def _assumptions(self, turn: _Turn, result: draft.StructureResult) -> list[AssumptionRecord]:
         """What is still wrong after the repair pass, listed for the person (never blocking, never an invented fact):
-        errors first, then the realism findings the model could not fix. Matched by claim text, so a re-run that finds
-        the same problem keeps the person's decision."""
+        errors first, then the realism findings the model could not fix. The claim names the records by their names
+        from the Brief in the person's language (``structure_words``; the issue's machine ``detail`` is what the repair
+        call read). Matched by claim text, so a re-run that finds the same problem keeps the person's decision."""
         rows: list[AssumptionRecord] = []
+
+        def t(key: str, **values: str) -> str:
+            return self.svc._t(turn, key, **values)
+
         order = sorted(
             result.issues, key=lambda i: (i.severity != "error", i.code != "rule_unmet", i.code)
         )
@@ -280,14 +303,16 @@ class StructureController:
             rows.append(
                 AssumptionRecord(
                     id="ASM-000",
-                    claim=issue.detail or issue.code,
-                    reason=self.svc._t(turn, "brief.structure.issue_reason"),
+                    claim=plain_claim(issue, turn.brief, t),
+                    reason=t("brief.structure.issue_reason"),
                     basis=BASIS,
                     impact="low",  # shown for the person to look at; it never blocks approval
                     theme="Features",
                     slot_id=None,
                     decision="proposed",
-                    what_changes=issue.code,
+                    what_changes=t(
+                        "brief.structure.issue_what_changes"
+                    ),  # the code stays in provenance
                     tier="Default",
                     provenance=[Provenance(type="model_knowledge", ref=f"structure:{issue.code}")],
                     confidence=0.5,

@@ -12,9 +12,8 @@ from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Literal
 
-MODEL_ID = "gpt-6-luna"
-"""The one model Compass uses (through the gateway). Every call spec carries a ``lane`` so a second
-vendor can be added later without redesign."""
+# Compass names no model and no vendor (rule 14): every call profile below names a route (fast, standard, deep), and
+# the gateway's settings (``MODEL_ROUTES``) say which model serves each route.
 
 MICROS_PER_USD = 1_000_000
 

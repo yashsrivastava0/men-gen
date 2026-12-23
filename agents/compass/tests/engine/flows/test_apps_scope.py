@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import time
+from typing import Any, cast
+
+from pydantic import JsonValue
 
 from mde_compass.engine.flows import apps_scope as aps
 
@@ -38,19 +41,24 @@ def test_determiners_and_generic_words_are_not_apps() -> None:
 
 
 def test_six_apps_split_into_the_main_two_and_four_later() -> None:
-    plan = aps.phase_plan(aps.named_apps(SIX))
+    plan = aps.phase_plan(cast("JsonValue", aps.named_apps(SIX)))
     assert plan is not None
     assert [a["name"] for a in plan.now] == ["customer app", "driver app"]
     assert len(plan.later) == 4
 
 
 def test_fewer_than_five_apps_are_left_alone() -> None:
-    assert aps.phase_plan(aps.named_apps("a customer app, a driver app and an admin panel")) is None
+    assert (
+        aps.phase_plan(
+            cast("JsonValue", aps.named_apps("a customer app, a driver app and an admin panel"))
+        )
+        is None
+    )
     assert aps.phase_plan(None) is None
 
 
 def test_later_apps_become_later_scope_records() -> None:
-    plan = aps.phase_plan(aps.named_apps(SIX))
+    plan = aps.phase_plan(cast("JsonValue", aps.named_apps(SIX)))
     assert plan is not None
     records = aps.later_records(plan.later, "A later phase")
     assert all(
@@ -60,7 +68,7 @@ def test_later_apps_become_later_scope_records() -> None:
         for r in records
     )
     assert records[0]["name"] == "restaurant app"
-    merged = aps.merge_features([{"name": "Order"}, {"name": "Restaurant App"}], records)
+    merged: list[Any] = aps.merge_features([{"name": "Order"}, {"name": "Restaurant App"}], records)
     assert [m["name"] for m in merged] == [
         "Order",
         "Restaurant App",

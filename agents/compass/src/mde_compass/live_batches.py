@@ -52,7 +52,6 @@ from mde_compass.compose import build_service
 from mde_compass.config import (
     CALL_PROFILES,
     DEFAULT_CONFIG,
-    MODEL_ID,
     BudgetPolicy,
     CompassConfig,
     load_budget_policy,
@@ -78,7 +77,8 @@ from mde_compass.store.ports import CallLogEntry
 from mde_compass.testing import Conversation
 from mde_core.clock import Clock
 from mde_core.money import micros_to_usd, token_cost_micros, usd_to_micros
-from mde_core.settings import load_settings
+from mde_core.settings import ROUTES, Settings, load_settings
+from mde_llm_gateway.factory import route_problems
 from mde_llm_gateway.pricing import ModelPrice, Pricing
 
 PKG_DIR = Path(__file__).resolve().parent
@@ -281,11 +281,14 @@ def preflight(
     reserve_micros: int | None = None,
     stop_fraction: Decimal | None = None,
     api_key_present: bool | None = None,
+    missing_for_routes: Sequence[str] | None = None,
 ) -> list[str]:
     """Why this batch must NOT run now, in plain words (an empty list means it may).
 
     * Not for ``dry_run``: the live mode (mode live, the forbid flag unset), the engine
-      override, the key's presence (``api_key_present``; ``None`` means unknown) and the existence of the gateway
+      override, what the configured routes still need (``missing_for_routes``: the gateway's ``route_problems``,
+      the key of every vendor the routes use, by name only; ``api_key_present`` is the older OpenAI-only form,
+      ``None`` means unknown) and the existence of the gateway
       ledger (an absent ledger blocks live calls on purpose; create it with ``budget_cli init``).
     * Always: the allowance must be positive and fit. Compass's spend so far (from the ledger, ``cmp.*`` calls)
       plus the allowance must stay under ``min(stop line, cap - reserve)``: the stop line is ``stop_fraction``
@@ -315,6 +318,8 @@ def preflight(
             reasons.append(
                 "OPENAI_API_KEY is not set (only its presence is checked, never its value)"
             )
+        for item in missing_for_routes or ():
+            reasons.append(f"set {item} (only its presence is checked, never its value)")
         if not ledger.is_file():
             reasons.append(
                 f"the gateway ledger {ledger} does not exist, and an absent ledger blocks live calls on "
@@ -381,6 +386,16 @@ class Plan:
 
 def _ceil_micros(value: Decimal) -> int:
     return int(value.to_integral_value(rounding=ROUND_CEILING))
+
+
+def estimate_price(settings: Settings | None = None, pricing: Pricing | None = None) -> ModelPrice:
+    """The price a batch plan estimates with: the dearest model the three routes resolve to (``MODEL_ROUTES`` in the
+    gateway's settings), so the estimate follows whichever vendor serves Compass and is never below the real cost.
+    Rule 14: no model is named here. A route model without a price row raises ``UnknownModelPrice``."""
+    the_settings = settings or load_settings()
+    the_pricing = pricing or Pricing.load()
+    prices = [the_pricing.price_for(the_settings.model_for_route(route)) for route in ROUTES]
+    return max(prices, key=lambda p: (p.output_per_m, p.input_per_m))
 
 
 def estimate_session(
@@ -2337,7 +2352,7 @@ def main(
     spent = compass_spent_micros(ledger)
     mode = "mock" if args.mock else "replay" if args.replay else "live"
     offline_run = mode != "live"
-    price = Pricing.load().price_for(MODEL_ID)
+    price = estimate_price(settings)
     plan = build_plan(
         data,
         load_costs(),
@@ -2355,9 +2370,7 @@ def main(
         dry_run=args.dry_run or offline_run,
         reserve_micros=plan.reserve_micros,
         stop_fraction=policy.stop_fraction,
-        api_key_present=None
-        if (args.dry_run or offline_run)
-        else settings.openai_api_key is not None,
+        missing_for_routes=None if (args.dry_run or offline_run) else route_problems(settings),
     )
     if args.dry_run:
         for reason in reasons:

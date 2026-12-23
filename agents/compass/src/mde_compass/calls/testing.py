@@ -69,7 +69,9 @@ class ScriptedGateway:
         if left:
             raise ScriptExhausted(f"scripted answers never used: {left}")
 
-    async def run(self, spec: Any, inp: BaseModel, ctx: CallContext) -> CallResult[Any]:
+    async def run(self, spec: Any, input: BaseModel, ctx: CallContext) -> CallResult[Any]:
+        # ``input`` (not ``inp``) so the signature matches the ``GatewayClient`` protocol by name.
+        inp = input
         self.calls.append((spec.id, inp))
         queue = self.by_spec.get(spec.id) if spec.id in self.by_spec else self.script
         if not queue:

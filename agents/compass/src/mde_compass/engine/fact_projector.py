@@ -20,6 +20,13 @@ SlotStore rules keep applying: an assumption never replaces a user value, a corr
   fact that is no longer active is cleared through the normal removal path (history kept) and the remaining
   ACTIVE facts are replayed in creation order, so a Locked slot is never supported only by a superseded or
   unverified fact.
+* Parts of ONE answer never overwrite each other (prompt 13 fix 2): one answer often becomes several facts ("farmers
+  use a phone code", "the manager uses email and password"). A ``set`` of a list slot joins the value already there
+  when the fact behind that value answered the same question in the same message (``same_answer``); a later answer
+  still replaces it. A "nothing" option (``no_sign_in``, ``none``) is never joined with another option. The caller
+  passes ``fact_of`` (a lookup of the ledger) to allow this; ``reproject`` passes its own, so a rebuild gives the same
+  value as the answer did.
+* Language names become locale codes before the slot check ("Marathi" is ``mr``; ``catalog/language_names.yaml``).
 
 Pure with respect to I/O and clocks: ``now`` is a parameter.
 """
@@ -27,13 +34,14 @@ Pure with respect to I/O and clocks: ``now`` is a parameter.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from datetime import datetime
 from typing import cast
 
 from pydantic import JsonValue
 
+from mde_compass.catalog.language_names import locale_code
 from mde_compass.catalog.loader import Catalog, SlotDef
 from mde_compass.domain.common import Provenance, ProvenanceType, Status
 from mde_compass.domain.interview import DOCUMENT_LOCK_CONFIDENCE, Fact, FactEffect
@@ -47,6 +55,7 @@ QUOTE_MAX_CHARS = 300
 VALUE_JSON_MAX_CHARS = 20_000
 LIST_KINDS: frozenset[str] = frozenset({"enum_list", "text_list", "object_list", "locales"})
 FACT_REF_PREFIX = "FCT-"
+FactLookup = Callable[[str], Fact | None]  # a fact of the ledger by id (``None`` when unknown)
 
 
 @dataclass(frozen=True)
@@ -166,6 +175,75 @@ def _merge(existing: JsonValue, new: JsonValue) -> JsonValue:
             seen.add(key)
             out.append(item)
     return out
+
+
+def locale_codes(value: JsonValue) -> JsonValue:
+    """Language names the person wrote ("Marathi", "मराठी", "Español") as the locale codes the slot holds. Codes and
+    anything that is not a known language name stay as written, so the slot check still refuses what is not a
+    language. A value with no name in it comes back unchanged (the same object)."""
+    if isinstance(value, str):
+        return locale_code(value) or value
+    if not isinstance(value, list):
+        return value
+    mapped = [(locale_code(v) or v) if isinstance(v, str) else v for v in value]
+    if mapped == value:
+        return value
+    out: list[JsonValue] = []
+    for item in mapped:  # "en" and "English" in one answer are one language
+        if item not in out:
+            out.append(item)
+    return out
+
+
+# ------------------------------------------------------------------------------- parts of one answer
+def same_answer(a: Fact, b: Fact) -> bool:
+    """Two facts are parts of ONE answer: the same question (``qa_card_id``) answered in the same message (the same
+    non-empty ``source_ref``). A free message (no question) or a later edit of the answer is never the same answer."""
+    return (
+        bool(a.qa_card_id)
+        and a.qa_card_id == b.qa_card_id
+        and bool(a.source_ref.strip())
+        and a.source_ref == b.source_ref
+    )
+
+
+def _fact_behind(record: SlotRecord, fact_of: FactLookup) -> Fact | None:
+    """The ACTIVE fact behind a slot's current value: the newest fact its provenance cites."""
+    for prov in reversed(record.provenance):
+        if prov.ref.startswith(FACT_REF_PREFIX):
+            fact = fact_of(prov.ref)
+            return fact if fact is not None and fact.status == "active" else None
+    return None
+
+
+def _nothing_options(slot: SlotDef) -> frozenset[str]:
+    """Options of a slot that mean "nothing of this kind" (``no_sign_in``, ``none``): never joined with another one."""
+    return frozenset(o for o in slot.value_schema.options if o == "none" or o.startswith("no_"))
+
+
+def _join_parts(
+    fact: Fact, slot: SlotDef, slots: SlotStore, value: JsonValue, fact_of: FactLookup
+) -> JsonValue:
+    """The value a ``set`` of a plain list slot (``enum_list``, ``text_list``, ``locales``) writes: joined with the
+    value already there when both are parts of one answer, else ``value`` as it is (a later answer replaces)."""
+    record = slots.get(slot.id)
+    if record is None or not slots.filled(slot.id) or record.status not in USER_GIVEN:
+        return value
+    old = record.value
+    if not (isinstance(old, list) and isinstance(value, list)):
+        return value
+    if not all(isinstance(v, str) for v in [*old, *value]):
+        return value  # only plain items join (a structured locales value is replaced, as before)
+    behind = _fact_behind(record, fact_of)
+    if behind is None or behind.id == fact.id or not same_answer(behind, fact):
+        return value
+    joined = _merge(old, value)
+    nothing = _nothing_options(slot)
+    if isinstance(joined, list) and len(joined) > 1 and any(v in nothing for v in joined):
+        return (
+            value  # "no sign-in" never joins a sign-in method: the later part replaces, as before
+        )
+    return joined
 
 
 def _stems(text: str) -> frozenset[str]:
@@ -390,6 +468,7 @@ def _apply_effect(
     input_mode: str,
     result: ProjectionResult,
     contributor_id: str | None = None,
+    fact_of: FactLookup | None = None,
 ) -> None:
     slot = catalog.slots.get(effect.slot_id)
     if slot is None:
@@ -400,6 +479,9 @@ def _apply_effect(
         _reject(result, fact, effect, error)
         return
     value = clean_list(slot, value)
+    if slot.value_schema.kind == "locales":
+        # "Marathi" is the code ``mr``: before the slot check, and before a removal compares items
+        value = locale_codes(value)
     who = effect.contributor_id or contributor_id
     provenance = provenance_for(fact, now=now, input_mode=input_mode, contributor_id=who)
     kind = slot.value_schema.kind
@@ -472,6 +554,9 @@ def _apply_effect(
             and isinstance(record.value, dict)
         ):
             value = {**record.value, **{k: v for k, v in value.items() if not is_blank(v)}}
+    elif kind in LIST_KINDS and fact_of is not None:
+        # a plain list: the parts of one answer join, a later answer replaces (prompt 13 fix 2)
+        value = _join_parts(fact, slot, slots, value, fact_of)
     res = _store_write(slots, effect.slot_id, value, fact, provenance, turn_id, contributor_id=who)
     _outcome(result, effect, fact.id, res)
     if effect.slot_id == "apps.list" and res.applied and "roles.list" in catalog.slots:
@@ -502,9 +587,11 @@ def project(
     now: datetime,
     input_mode: str = "text",
     contributor_id: str | None = None,
+    fact_of: FactLookup | None = None,
 ) -> ProjectionResult:
     """Apply each effect of ``fact`` through the slot store. Only an ACTIVE fact projects. ``contributor_id``
-    is the speaker when the effects are not stamped already (enterprise)."""
+    is the speaker when the effects are not stamped already (enterprise). ``fact_of`` looks up the ledger, so the
+    parts of one answer join instead of overwriting each other; without it every ``set`` replaces, as before."""
     result = ProjectionResult()
     if fact.status != "active":
         for effect in fact.effects:
@@ -521,6 +608,7 @@ def project(
             input_mode=input_mode,
             result=result,
             contributor_id=contributor_id,
+            fact_of=fact_of,
         )
     return result
 
@@ -566,6 +654,8 @@ def _replay(
     now: datetime,
     result: ProjectionResult,
 ) -> None:
+    # the parts of one answer join on a replay exactly as they did when the answer came in
+    by_id = {f.id: f for f in supporting}
     for fact in supporting:
         for effect in fact.effects:
             if effect.slot_id == slot_id:
@@ -578,6 +668,7 @@ def _replay(
                     now=now,
                     input_mode="text",
                     result=result,
+                    fact_of=by_id.get,
                 )
 
 

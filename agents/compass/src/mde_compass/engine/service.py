@@ -91,6 +91,7 @@ from mde_compass.engine import assumptions as assumptions_mod
 from mde_compass.engine import cards as cards_mod
 from mde_compass.engine import document_flow as docflow
 from mde_compass.engine import facts as facts_mod
+from mde_compass.engine import feature_priority as priority_mod
 from mde_compass.engine import gate as gate_mod
 from mde_compass.engine import patch as patch_mod
 from mde_compass.engine import probe_gaps as probe_gaps_mod
@@ -125,6 +126,7 @@ from mde_compass.engine.ports import (
     TurnContext,
     TurnLine,
     TurnResult,
+    TurnUnderstanding,
 )
 from mde_compass.engine.router import route as route_text
 from mde_compass.engine.router import route_help
@@ -259,6 +261,21 @@ def _is_chat_language_switch(text: str) -> bool:
     low = text.lower()
     chat, app = _chat_language_cues()
     return any(c in low for c in chat) and not any(a in low for a in app)
+
+
+def _without_effects_on(understood: TurnUnderstanding, slot_id: str) -> TurnUnderstanding:
+    """The understanding with no update and no fact effect on ``slot_id``; the facts themselves stay (BUG-23: on the
+    planner path a chat-language switch is a fact about the conversation, never a change of the app's languages)."""
+    if not any(u.slot_id == slot_id for u in understood.slot_updates) and not any(
+        e.slot_id == slot_id for f in understood.facts for e in f.effects
+    ):
+        return understood
+    facts = [
+        f.model_copy(update={"effects": [e for e in f.effects if e.slot_id != slot_id]})
+        for f in understood.facts
+    ]
+    updates = [u for u in understood.slot_updates if u.slot_id != slot_id]
+    return understood.model_copy(update={"slot_updates": updates, "facts": facts})
 
 
 def _chat_language_target(text: str) -> str | None:
@@ -930,7 +947,12 @@ class Service(FlowHooks):
             turn.say(self._t(turn, "fallback.unsafe_decline"))
             return
         first = not has_draft
+        named_references = list(understood.references)
         if self.interview.active:
+            understood, named_references = self._flow_hold_references(understood)
+            if _is_chat_language_switch(text):
+                # about the chat language, never the app's languages (as ``_write_updates`` does, BUG-23)
+                understood = _without_effects_on(understood, "locales")
             applied = await self.interview.on_text(turn, understood, text, ev.input_mode)
         else:
             applied = self._write_updates(
@@ -942,7 +964,7 @@ class Service(FlowHooks):
                 provenance=self._prov(turn, "user_text", text), confidence=0.6, turn_id=turn.turn_id,
                 contributor_id=getattr(ev, "contributor_id", None),
             )  # fmt: skip
-        self._flow_references(turn, understood.references, text)
+        self._flow_references(turn, named_references, text)
         if applied:
             turn.out.append(
                 Notice(
@@ -1589,6 +1611,9 @@ class Service(FlowHooks):
             self._assume_defaults(
                 turn
             )  # compile fills slots from the facts: a need that now applies gets its default
+        # "must be ready on day one" / "can follow later" set the features' priority (prompt 13 fix 3); written into the
+        # features slot too, so ``_seed`` (it rebuilds the Brief from the slots) and the structure draft keep them
+        priority_mod.apply(turn.brief, turn.slots, turn.memory.active_facts())
         compiled = await self.ports.compiler.compile(self._ctx(turn), turn.brief)
         turn.brief.summary = compiled.summary
         turn.brief.pitch = compiled.pitch
@@ -2708,18 +2733,20 @@ class Service(FlowHooks):
         turn.say(self._t(turn, "notice.approved", version=version))
 
     async def _on_approve_all(self, turn: _Turn, ev: ApproveAll) -> None:
-        """Approve all on the final Brief (Feature C / Section 10): bulk-accepts all proposed
-        assumptions in one change set and approves Gate 1 if no blockers remain."""
+        """Approve all on the final Brief (Feature C / Section 10): bulk-accepts the proposed
+        assumptions in one change set and approves Gate 1 if no blockers remain. A review finding
+        that two things do not fit together stays proposed: the person decides it (CMP-05), and a
+        high-impact one keeps the gate closed until they do."""
         current_hash = brief_hash(turn.brief)
         if (ev.version and ev.version != turn.rec.version) or (
             ev.brief_hash and ev.brief_hash != current_hash
         ):
             raise Conflict(f"Brief changed (version {turn.rec.version}, hash {current_hash[:8]})")
 
-        pending_asms = [
-            a for a in turn.brief.assumptions if a.decision not in ("accepted", "rejected")
-        ]
-        # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked
+        pending_asms = assumptions_mod.approve_all_assumptions(turn.brief)
+        # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked.
+        # What a failed draft left (CMP-01) is not accepted: the person checks it, accepts it by hand or redrafts it.
+        undrafted = actions_mod.undrafted_modules(turn.brief)
         structure_ops = actions_mod.accept_all_ops(
             turn.brief, actions_mod.not_evidence(turn.turn_id)
         )
@@ -2745,6 +2772,12 @@ class Service(FlowHooks):
                     "assumptions_all_accepted",
                     self._t(turn, "notice.assumptions_all_accepted", count=len(pending_asms)),
                 )
+        if undrafted:
+            turn.notice(
+                "structure_not_drafted",
+                self._t(turn, "notice.structure_not_drafted", count=len(undrafted)),
+                warn=True,
+            )
 
         cur_hash = brief_hash(turn.brief)
         cur_version = turn.rec.version + (1 if cur_hash != turn.rec.hash else 0)

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -29,6 +30,7 @@ from mde_compass.engine.ports import TurnContext
 from mde_contracts.gateway import CallSpec
 from mde_core.errors import ProviderError
 from mde_llm_gateway import to_strict_schema
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES = sorted((Path(fb.__file__).parent / "examples").glob("*.json"))
 CTX = TurnContext(session_id="ses_1", tenant_id="t1", language="en")
@@ -251,7 +253,7 @@ def test_injected_instruction_in_a_statement_is_just_data() -> None:
     assert [d.status for d in out.decisions] == ["used"]
     from mde_llm_gateway.render import PromptRenderer
 
-    assert "<untrusted_content" in PromptRenderer().render(SPEC.spec, inp).user
+    assert "<untrusted_content" in PromptRenderer().render(cast("AnySpec", SPEC.spec), inp).user
 
 
 # --- hostile input, linear time -----------------------------------------------------------------------

@@ -13,17 +13,21 @@ characters / ``chars_per_token``, no tokenizer dependency):
 The output is deterministic (no clock, no randomness, no dict-order dependence): cassette keys are hashes of the
 rendered prompt, so identical inputs must give identical text. A section never exceeds its budget and says whether it
 was cut. ``full_ledger`` is the opposite: the entire active ledger with quotes, never truncated, for ``compile_brief``.
+``compact_ledger`` is the planning view (``cmp.draft_outline``): every active fact once as id, kind and statement, no
+quote, held to a budget by dropping whole lines (least important kinds first), never cut in the middle of a line.
 """
 
 from __future__ import annotations
 
 import json
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from math import ceil
 
 from pydantic import JsonValue
 
+from mde_compass.catalog.fact_kinds import kind_for
 from mde_compass.config import ContextBudgets
 from mde_compass.domain.interview import Fact, InterviewSummary, QaRecord
 from mde_compass.engine.facts import (
@@ -31,7 +35,9 @@ from mde_compass.engine.facts import (
     DigestResult,
     digest_line,
     digest_report,
+    fact_number,
     group_by_topic,
+    topic_of,
 )
 from mde_compass.engine.quotes import option_label_sources
 
@@ -384,3 +390,110 @@ def full_ledger(facts: Iterable[Fact]) -> str:
         parts.append(f"# {topic}")
         parts.extend(ledger_line(f) for f in members)
     return "\n".join(parts)
+
+
+# ---------------------------------------------------------------------------------------- compact ledger
+UNTRUSTED_FIELD_CHARS = 20_000
+"""The gateway's cap on ONE untrusted input field (``mde_llm_gateway.untrusted.DEFAULT_MAX_UNTRUSTED_CHARS``, the
+default of ``GatewayConfig.max_untrusted_chars``): past it the gateway cuts the text and appends ``[truncated]``. A
+compact ledger is never longer, whatever budget it is given."""
+
+DROP_ORDER: tuple[str, ...] = (
+    "other",
+    "example",
+    "preference",
+    "acceptance",
+    "number",
+    "context",
+    "rule",
+    "integration_detail",
+    "entity",
+    "flow",
+    "screen",
+    "nfr",
+    "compliance",
+    "constraint",
+)
+"""The fact kinds (``catalog/fact_kinds.yaml``) in the order their lines leave a compact ledger that is over budget,
+least important for planning the app first. The cross-cutting kinds leave last: no single module receives them, so the
+outline is where they are planned. Screens, flows and entities also reach the outline as seeds. An unknown kind leaves
+first."""
+
+
+@dataclass(frozen=True)
+class CompactLedger:
+    text: str
+    kept: tuple[str, ...]  # fact ids listed, in the order of the text
+    dropped: tuple[str, ...]  # fact ids left out to fit the budget, by id
+
+
+def compact_line(fact: Fact, kind: str) -> str:
+    """``FCT-055 [constraint] Data stays in India.``: id, kind and statement, without the quote."""
+    return f"{fact.id} [{kind}] {_one_line(fact.statement)}"
+
+
+def _left_out_note(count: int) -> str:
+    return f"(+{count} more facts left out to fit, the least important kinds first)"
+
+
+def _render_compact(
+    facts: Iterable[Fact], kind_of: Mapping[str, str]
+) -> tuple[str, tuple[str, ...]]:
+    parts: list[str] = []
+    order: list[str] = []
+    for topic, members in group_by_topic(facts):
+        parts.append(f"# {topic}")
+        for f in members:
+            parts.append(compact_line(f, kind_of[f.id]))
+            order.append(f.id)
+    return "\n".join(parts), tuple(order)
+
+
+def compact_ledger(
+    facts: Iterable[Fact], *, budget_chars: int, kinds: Mapping[str, str] | None = None
+) -> CompactLedger:
+    """Every ACTIVE fact once as id, kind and statement, grouped by topic like ``full_ledger`` (for the planning calls).
+
+    The kind is ``kinds[fact.id]`` when given (the Brief's own kind of that detail), else ``kind_for(type, topics)``.
+    The text is at most ``budget_chars`` and never more than ``UNTRUSTED_FIELD_CHARS``. Over that, whole lines leave,
+    never part of one: the least important kind first (``DROP_ORDER``), within a kind the lowest confidence, then the
+    oldest; a last line says how many left (when it fits). Deterministic: the order of ``facts`` does not matter.
+    """
+    limit = max(0, min(budget_chars, UNTRUSTED_FIELD_CHARS))
+    active = list({f.id: f for f in facts if f.status == "active"}.values())  # each fact once
+    given = kinds or {}
+    kind_of = {f.id: given.get(f.id) or kind_for(f.type, f.topics) for f in active}
+    text, kept = _render_compact(active, kind_of)
+    if len(text) <= limit:
+        return CompactLedger(text, kept, ())
+
+    note_room = len(_left_out_note(len(active))) + 1
+    room = limit - note_room if limit > note_room else limit
+    rank = {kind: i for i, kind in enumerate(DROP_ORDER)}
+    leave_order = sorted(
+        active, key=lambda f: (rank.get(kind_of[f.id], -1), f.confidence, fact_number(f.id), f.id)
+    )
+    # the text is its parts joined by newlines: its length is the parts' lengths plus one less newline than parts
+    members = Counter(topic_of(f) for f in active)
+    chars = sum(len(compact_line(f, kind_of[f.id])) for f in active) + sum(
+        len(f"# {t}") for t in members
+    )
+    parts = len(active) + len(members)
+    left: set[str] = set()
+    for f in leave_order:
+        if chars + max(0, parts - 1) <= room:
+            break
+        left.add(f.id)
+        chars -= len(compact_line(f, kind_of[f.id]))
+        parts -= 1
+        topic = topic_of(f)
+        members[topic] -= 1
+        if members[topic] == 0:  # its header goes with the last line of the group
+            chars -= len(f"# {topic}")
+            parts -= 1
+    text, kept = _render_compact([f for f in active if f.id not in left], kind_of)
+    dropped = tuple(sorted(left, key=lambda i: (fact_number(i), i)))
+    note = _left_out_note(len(dropped))
+    if dropped and len(text) + (1 if text else 0) + len(note) <= limit:
+        text = f"{text}\n{note}" if text else note
+    return CompactLedger(text, kept, dropped)

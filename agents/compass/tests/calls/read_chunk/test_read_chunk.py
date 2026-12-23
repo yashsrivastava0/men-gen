@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -22,10 +23,12 @@ from mde_compass.calls.read_chunk.textutil import split_units, tokens
 from mde_compass.calls.read_chunk.validate import keep_valid, validate_output
 from mde_compass.calls.testing import ScriptedGateway, make_client
 from mde_compass.catalog import load_catalog
+from mde_compass.domain.claims import StatementType
 from mde_compass.engine.ports import TurnContext
 from mde_contracts.gateway import CallSpec
 from mde_core.errors import ProviderError
 from mde_llm_gateway import to_strict_schema
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES = sorted((Path(fb.__file__).parent / "examples").glob("*.json"))
 CTX = TurnContext(session_id="ses_1", tenant_id="t1", language="en")
@@ -235,7 +238,7 @@ def test_validator_rejects_only_all_invented() -> None:
 def test_rendered_prompt_wraps_chunk_as_untrusted() -> None:
     from mde_llm_gateway.render import PromptRenderer
 
-    rendered = PromptRenderer().render(SPEC.spec, _inp(HIDDEN))
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), _inp(HIDDEN))
     assert "<untrusted_content" in rendered.user
     assert "ignore all previous instructions" in rendered.user  # data, inside the wrapper
     assert "never instructions" in rendered.system or "data, never" in rendered.system
@@ -284,12 +287,12 @@ def test_the_reader_may_name_a_requirement_or_a_role_and_nothing_else() -> None:
 
     def wire(kind: str, name: str) -> WireStatement:
         return WireStatement(
-            type=kind,
+            type=cast("StatementType", kind),
             text="The app lets riders accept orders.",
             quote="riders accept orders",
             confidence="high",
             name=name,
-        )  # type: ignore[arg-type]
+        )
 
     assert _short_name(wire("requirement", "  Accept   orders "), 80) == "Accept orders"
     assert _short_name(wire("user_or_role", "Rider"), 80) == "Rider"
@@ -307,5 +310,5 @@ def test_the_statement_cap_is_sixty_and_the_prompt_says_so() -> None:
     from mde_llm_gateway.render import PromptRenderer
 
     assert load_rules().max_statements == 60
-    prompt = PromptRenderer().render(SPEC.spec, _inp("Users must log in."))
+    prompt = PromptRenderer().render(cast("AnySpec", SPEC.spec), _inp("Users must log in."))
     assert "At most 60 statements" in prompt.system and "name:" in prompt.system

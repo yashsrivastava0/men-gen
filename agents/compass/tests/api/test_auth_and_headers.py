@@ -3,6 +3,8 @@
 
 from __future__ import annotations
 
+from typing import cast
+
 import httpx
 import pytest
 
@@ -18,6 +20,7 @@ from mde_compass.api.middleware import CSP
 from mde_compass.api.settings import ApiSettings, load_api_settings, parse_token_table
 from mde_compass.api.testing import ScriptedService
 from mde_compass.app import create_app
+from mde_compass.engine.ports import CompassService
 
 P = "/v1/compass"
 GOOD = {"Authorization": "Bearer dev-token", "X-Tenant-Id": "t1", "X-User-Id": "u1"}
@@ -61,13 +64,17 @@ async def test_roles_header_and_public_paths(client: httpx.AsyncClient) -> None:
 
 
 async def test_custom_dev_token_and_token_mode() -> None:
-    app = create_app(ScriptedService(), settings=ApiSettings(dev_token="s3cret"))
+    app = create_app(
+        cast("CompassService", ScriptedService()), settings=ApiSettings(dev_token="s3cret")
+    )
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
         assert (await c.get(f"{P}/sessions", headers=GOOD)).status_code == 401
         ok = {**GOOD, "Authorization": "Bearer s3cret"}
         assert (await c.get(f"{P}/sessions", headers=ok)).status_code == 200
     table = parse_token_table("tokA=acme:alice:approver+requester;tokB=beta:bob")
-    app = create_app(ScriptedService(), settings=ApiSettings(token_table=table))
+    app = create_app(
+        cast("CompassService", ScriptedService()), settings=ApiSettings(token_table=table)
+    )
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as c:
         assert (await c.get(f"{P}/sessions", headers=GOOD)).status_code == 401  # dev token refused
         a = {"Authorization": "Bearer tokA", "X-Tenant-Id": "spoofed", "X-User-Id": "spoofed"}
@@ -193,7 +200,9 @@ async def test_request_id_is_kept_when_well_formed(client: httpx.AsyncClient) ->
 
 
 async def test_body_size_limit() -> None:
-    app = create_app(ScriptedService(), settings=ApiSettings(max_body_bytes=2048))
+    app = create_app(
+        cast("CompassService", ScriptedService()), settings=ApiSettings(max_body_bytes=2048)
+    )
     async with httpx.AsyncClient(
         transport=httpx.ASGITransport(app=app), base_url="http://t", headers=GOOD
     ) as c:
@@ -259,7 +268,7 @@ async def test_unexpected_error_is_a_500_error_body_without_details() -> None:
         async def list_sessions(self, caller):  # type: ignore[no-untyped-def]
             raise RuntimeError("secret detail sk-12345")
 
-    app = create_app(Broken(), settings=ApiSettings())
+    app = create_app(cast("CompassService", Broken()), settings=ApiSettings())
     transport = httpx.ASGITransport(app=app, raise_app_exceptions=False)
     async with httpx.AsyncClient(transport=transport, base_url="http://t", headers=GOOD) as c:
         r = await c.get(f"{P}/sessions")
@@ -289,7 +298,7 @@ async def test_core_errors_map_to_statuses() -> None:
         (e.TenantViolation("x"), 404, "tenant_violation"),
     ]
     for exc, status, code in cases:
-        app = create_app(Raising(exc), settings=ApiSettings())
+        app = create_app(cast("CompassService", Raising(exc)), settings=ApiSettings())
         async with httpx.AsyncClient(
             transport=httpx.ASGITransport(app=app), base_url="http://t", headers=GOOD
         ) as c:

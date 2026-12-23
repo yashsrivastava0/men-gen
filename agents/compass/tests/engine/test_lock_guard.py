@@ -128,9 +128,10 @@ def test_a_list_slot_downgrades_only_the_records_that_lost_their_evidence() -> N
     value = slots.get("scope.features").value  # type: ignore[union-attr]
     assert value[0]["_meta"]["tier"] == "Locked" and value[1]["_meta"]["tier"] == "Default"  # type: ignore[index]
     assert value[1]["_meta"]["status"] == "assumed"  # type: ignore[index]
+    held = slots.get("scope.features")
     assert (
-        slots.get("scope.features").tier == "Locked"
-    )  # the slot's own evidence (FCT-001) still holds  # type: ignore[union-attr]
+        held is not None and held.tier == "Locked"
+    )  # the slot's own evidence (FCT-001) still holds
 
 
 def test_slots_citing_finds_the_slots_reproject_never_sees() -> None:

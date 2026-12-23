@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import replace
+from typing import Any
 
 import pytest
 from hypothesis import given, settings
@@ -1119,15 +1120,15 @@ def test_the_share_comes_from_the_build_argument_then_the_policy_then_off() -> N
 
     from types import SimpleNamespace
 
-    cfg = SimpleNamespace(
+    cfg: Any = SimpleNamespace(  # a stand-in for CompassConfig
         interview=SimpleNamespace(open_prompt_share=0.5), questions=QuestionPolicy()
     )
-    built = ValidationContext.build(CAT, TERMS, config=cfg)  # type: ignore[arg-type]
+    built = ValidationContext.build(CAT, TERMS, config=cfg)
     assert built.open_prompt_share == 0.5
     assert (
         ValidationContext.build(CAT, TERMS, config=cfg, open_prompt_share=1.0).open_prompt_share
         == 1.0
-    )  # type: ignore[arg-type]
+    )
 
 
 # ------------------------------------------------------------------------- necessity (v2, ADR 0016)

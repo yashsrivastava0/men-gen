@@ -2,7 +2,9 @@
 built ONLY from the Brief's own features, roles and apps and the templates in ``catalog/structure_patterns.yaml``.
 
 A floor is what the engine falls back to when a model call fails: it is a failure to be fixed, counted and flagged, never
-a feature. It is valid by construction (every pointer resolves, every role that opens a screen may do what the screen does
+a feature. What it writes then carries the provenance ref ``structure:floor`` (``engine/structure_merge.FLOOR_REF``),
+is drafted again by the next run, and is left out of "Approve all" (CMP-01). As the mock handler it is a normal answer
+and carries no mark. It is valid by construction (every pointer resolves, every role that opens a screen may do what the screen does
 with its entities, every module has screens) but it knows nothing the person did not say, so it is thinner than a model's
 draft. Nothing here names a company or an app type; names come from the person's own words and the data file.
 """

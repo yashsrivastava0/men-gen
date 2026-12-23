@@ -4,7 +4,7 @@ fake and on PostgreSQL (return values, raised errors, and the final state of eve
 from __future__ import annotations
 
 import random
-from typing import Any
+from typing import Any, cast
 
 import pytest
 
@@ -109,7 +109,9 @@ def _dump(value: Any) -> Any:
 
 
 async def _run(uow: UnitOfWork, store: Store, op: tuple[Any, ...]) -> Any:
-    kind, s, n, outcome, word, state, label, number, limit = (*op, *([None] * 9))[:9]
+    # Padding with None widens every name to ``Any | None``; the ops built above fill each slot a kind reads.
+    padded = cast("tuple[Any, ...]", (*op, *([None] * 9))[:9])
+    kind, s, n, outcome, word, state, label, number, limit = padded
     if kind == "create":
         return _dump(await uow.sessions.create(f.make_session(session_id=SESSIONS[s])))
     sid = _sid(s)

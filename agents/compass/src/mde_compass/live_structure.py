@@ -40,7 +40,6 @@ from mde_compass.engine import structure_derive as derive
 from mde_compass.engine import structure_draft as draft
 from mde_compass.engine.brief_builder import slots_from_brief
 from mde_compass.engine.compile_plan import project_card
-from mde_compass.engine.context_pack import full_ledger
 from mde_compass.engine.ports import Ports, TurnContext
 from mde_compass.engine.service import Service
 from mde_compass.engine.slots import SlotStore
@@ -49,6 +48,7 @@ from mde_compass.live_batches import PKG_DIR, REPORT_DIR, preflight
 from mde_core.clock import FakeClock, SystemClock
 from mde_core.money import usd_to_micros
 from mde_core.settings import load_settings
+from mde_llm_gateway.factory import route_problems
 
 REPO_ROOT = PKG_DIR.parents[3]
 REPLAYS: dict[str, Path] = {
@@ -159,11 +159,9 @@ async def run_replay(
 ) -> dict[str, Any]:
     """One structure draft over the recorded Brief and facts; the report as plain data."""
     assert svc.ports is not None
-    cfg = svc.config
     brief = replay.brief.model_copy(deep=True)
     slots = SlotStore(svc.catalog, clock=svc.clock)
     slots.load(slots_from_brief(brief, svc.catalog, svc.clock))
-    digest = full_ledger(replay.facts)
     inp = draft.StructureInput(
         brief=brief,
         facts=replay.facts,
@@ -171,7 +169,7 @@ async def run_replay(
         band=get_band(band_id),
         project_card=project_card(slots, svc.catalog),
         org=svc.structure._org(brief),
-        fact_digest=digest[: cfg.context.fact_digest * cfg.context.chars_per_token],
+        fact_digest=svc.structure.fact_digest(replay.facts, brief),  # what the product sends
         now=svc.clock.now(),
         instruction=instruction,
         force=True,
@@ -334,9 +332,7 @@ def main(
         dry_run=args.dry_run or mode == "mock",
         reserve_micros=int(BudgetPolicy().reserve_usd * 1_000_000),
         stop_fraction=policy.stop_fraction,
-        api_key_present=None
-        if (args.dry_run or mode == "mock")
-        else settings.openai_api_key is not None,
+        missing_for_routes=None if (args.dry_run or mode == "mock") else route_problems(settings),
     )
     if args.dry_run:
         for reason in reasons:

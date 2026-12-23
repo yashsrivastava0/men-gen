@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import dataclasses
+from typing import Any, cast
 
 import pytest
+from pydantic import JsonValue
 
 from mde_compass.compose import build_service
 from mde_compass.config import DEFAULT_CONFIG
@@ -46,7 +48,7 @@ def test_the_context_keeps_stated_features_first_and_never_repeats_them_as_sugge
 
 def test_the_context_is_short_statements_never_the_whole_ledger() -> None:
     many = [f"Feature {i}" for i in range(40)]
-    ctx = closing.build_context(features=many, suggested_features=many)
+    ctx = closing.build_context(features=cast("JsonValue", many), suggested_features=many)
     assert len(ctx.features) == closing.MAX_PER_LIST and ctx.suggested_features == []
 
 
@@ -81,7 +83,8 @@ def test_the_picks_become_must_in_order_and_the_other_options_nice_never_later()
 
 def test_an_empty_or_junk_answer_never_reprioritises() -> None:
     card = _card()
-    for junk in (None, [], "", "Z", ["Z", "Q"], {"nice": ["A"]}):
+    junk_answers: tuple[JsonValue, ...] = (None, [], "", "Z", ["Z", "Q"], {"nice": ["A"]})
+    for junk in junk_answers:
         assert closing.placement(card, junk) is None
     assert (
         closing.placement(card, {"must": ["C"]}) is not None
@@ -91,7 +94,7 @@ def test_an_empty_or_junk_answer_never_reprioritises() -> None:
 def test_priority_is_set_on_the_persons_own_features_by_name_and_nothing_else_changes() -> None:
     placed = closing.placement(_card(), ["A"])
     assert placed is not None
-    features = [
+    features: list[JsonValue] = [
         {"name": "order a lunch", "intent": "x", "status": "assumed"},
         {"name": "Pay online", "intent": "y"},
         {"name": "Something else", "intent": "z"},
@@ -158,7 +161,7 @@ async def test_every_interview_ends_with_exactly_one_closing_question_and_it_is_
     block = await block_of(svc, conv)
     assert block is not None and block.closing == "answered"
     flagged = [
-        e.payload["progress"]["closing"]
+        cast("dict[str, Any]", e.payload["progress"])["closing"]
         for e in conv.events
         if e.type == "question_batch" and e.payload.get("progress")
     ]
