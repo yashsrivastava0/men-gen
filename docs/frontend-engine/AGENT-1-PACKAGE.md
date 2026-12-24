@@ -2,7 +2,7 @@
 
 **The owner (2026-12-24):** "Put everything, even basic things like a list of all the features the user has added and the user wants. If the user said that he dismissed some features ... it will be a complete package, for whatever is required to build an application. Only two features: that product cannot be built on that. There is a lot of depth inside of it. The niche it will be going for, that is the thing."
 
-**Status:** a proposal, not final (D-278, D-280), nothing built. How agent 1 gets there, and how it asks: [AGENT-1-ROLE.md](AGENT-1-ROLE.md). It replaces the words "short PRD" of the talk before: the user *reads* a short view, the package itself is complete.
+**Status:** a proposal, not final (D-278, D-280), nothing built. How agent 1 gets there: [AGENT-1-DESIGN.md](AGENT-1-DESIGN.md). A complete package, written out: [the trekking example](examples/agent-1/PACKAGE-trekking-dating.md). It replaces the words "short PRD" of the talk before: the user *reads* a short view, the package itself is complete.
 
 ## 1. In short
 

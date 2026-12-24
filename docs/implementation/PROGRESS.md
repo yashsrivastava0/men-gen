@@ -449,5 +449,7 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] The agents seen as a product team, with a test of the market search: `docs/frontend-engine/PRODUCT-TEAM-VIEW.md` (D-279), `docs/status/context-audit-2026-12-22/market-look-test/`
 - [x] Everything agent 1 hands over: `docs/frontend-engine/AGENT-1-PACKAGE.md` (D-280), findings CMP-18, SPC-32, VER-06; the whole discussion retold in `DISCUSSION-SUMMARY.md`
 - [x] The whole role of agent 1 and how it asks: `docs/frontend-engine/AGENT-1-ROLE.md` (D-281), findings CMP-19 and CMP-20
-- [ ] The owner settles the 18 points of its section 8
+- [x] Agent 1 for the owner's approval, with the new limits (at most 8 questions, the look apart), a complete package written out and a test with five readers: `docs/frontend-engine/AGENT-1-DESIGN.md` (D-282), `docs/frontend-engine/examples/agent-1/`, `docs/status/context-audit-2026-12-22/agent-1-package-test/`
+- [ ] The owner approves `AGENT-1-DESIGN.md`; then its section 11 is the order of work
+- [ ] The owner settles the open points of section 8 of the summary
 - [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go

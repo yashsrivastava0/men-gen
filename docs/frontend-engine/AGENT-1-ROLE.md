@@ -2,6 +2,8 @@
 
 **The owner (2026-12-24):** "It should ask a question in the most beautiful manner. The question should not be generic. It should be based on what the user has provided, what the user has not provided." "It can also assume the stuff. It should be enhancing it, retaining it, and making it correct." "4 batches, I think it will be okay"; one question in a batch about the design, with a custom box. "The user will not be providing the photo; it will be happening in the future." "The last output will be detailed and it will be consumed by the next agent directly. Only the necessary thing in a beautiful manner ... will be shown in the frontend." "Do not worry about the cost part."
 
+**Replaced in part, later on 2026-12-24:** the owner set new limits: at most 8 questions, normally 6 or 7, in batches of 3 or 4, and the look in a batch of its own with 3 or 4 questions. Where the numbers here differ (sections 1, 3, 5, 6, 11), [AGENT-1-DESIGN.md](AGENT-1-DESIGN.md) counts (D-282).
+
 **Status:** a proposal, not final (D-278, D-281), nothing built. This page says what agent 1 *does*. What it *hands over* is in [AGENT-1-PACKAGE.md](AGENT-1-PACKAGE.md).
 
 ## 1. In short

@@ -145,6 +145,8 @@ Every finding says which line of the list it fills, where it was read, on which 
 
 ## 7. Questions
 
+> **New limit from the owner, 2026-12-24 evening (D-282):** at most 8 questions, normally 6 or 7, plus 3 or 4 about the look. It replaces the maximums in this section; the test results below stay valid. See [AGENT-1-DESIGN.md](AGENT-1-DESIGN.md).
+
 **The number is a result, not a setting.** Six ideas with one message each, two readers per idea who did not know the owner's limits:
 
 | Of the 47 lines | Small | Medium |

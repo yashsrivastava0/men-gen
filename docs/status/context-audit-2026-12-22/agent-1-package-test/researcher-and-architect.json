@@ -1,0 +1,112 @@
+{
+  "researcher": {
+    "a": [
+      {"where": "L1", "clear": "partly", "what": "'Similar' is not defined: dating apps for outdoor people (very few), the big dating apps in India, or apps for finding a trek partner. Can be started by covering all three; how many extra features to offer the user is not said."},
+      {"where": "L2", "clear": "no", "what": "R06 does not say whether hours are one way or up and down, with or without breaks, and whether climb is total ascent. Without that 'do our hours and metres fit?' cannot be answered."},
+      {"where": "L3", "clear": "partly", "what": "Missing: how far from the two cities, only one-day treks (R16) or also with a night (R06), same open point on hours as L2, whether season, closures, start village and Hindi name are wanted (T4 has none of them)."},
+      {"where": "L4", "clear": "partly", "what": "Two unrelated questions in one row (one person at a time; height lines). 'Good apps' has no measure. Can be started, but the wanted result (words, pictures, sizes) is not said."},
+      {"where": "L5", "clear": "yes", "what": "Clear. Only open: most known examples share a live position, which F19 rules out; say whether they still count."},
+      {"where": "L6", "clear": "no", "what": "No number, format or use. 40 pretend members with 2 to 6 photos means 80 to 240 pictures, several of the same person, looking like people from Pune and Mumbai, plus about 60 treks. Unclear if preview only or also for the live app."},
+      {"where": "L7", "clear": "yes", "what": "Clear enough. Missing for the cost: codes per month, and whether the owner is a registered company, since the sender usually has to be registered."},
+      {"where": "L8", "clear": "yes", "what": "Clear. The column 'where it helps' is too short: rules for content made by users also touch F05, F14, F24, F25, and deletion may need a web page."},
+      {"where": "L9", "clear": "yes", "what": "Clear. Not said: one family or a pair for titles and text, and how many weights."}
+    ],
+    "b": [
+      {"where": "F15, S15, S16", "what": "Planning a trek is the core of the app and has no look-up: what trek groups agree on before a trek (transport, start village, what to bring, who comes from where) and how invitation cards in chats work."},
+      {"where": "F03, S04 to S08", "what": "Order, length and drop-out of first-profile steps in dating apps; what makes people finish."},
+      {"where": "F08, S07, S10", "what": "Which facts a full profile shows in dating apps in India, and in which order."},
+      {"where": "F14, F12", "what": "Conversation openings: what kinds work, how other apps offer them, how many."},
+      {"where": "F25, S27, S28, R19, R24", "what": "How small teams check reports: reasons, order, actions, answer times, appeal."},
+      {"where": "S12, S13", "what": "Layouts for the match moment and for the list of matches and chats; L4 covers only S09, S10, S16."},
+      {"where": "F20, part 8", "what": "When to ask for permission and how many notices people accept."},
+      {"where": "S26, F19, part 2", "what": "Safety advice for a first meeting outdoors with a stranger, and local emergency and rescue contacts."}
+    ],
+    "c": [
+      {"where": "S15 'expected back (filled from the hours of the trek)'", "what": "Walking hours leave out the way from the meeting point in the city to the start and back, often several hours. The friend with the link gets a time that is much too early and worries for nothing."},
+      {"where": "R06", "what": "Level only by hours and climb. In the Sahyadri rock patches, ladders, exposure and monsoon decide as much. A short fort with a rock patch would be 'Easy'."},
+      {"where": "R16, S15 (6:00, one day)", "what": "Many weekend treks there start late on the evening before, are night treks, or include a night outside. None of them can be planned."},
+      {"where": "T4, R16", "what": "No season, no closures, no entry permission. Many treks are done only in the rains, others are closed then; a plan up to 90 days ahead can fall into a closed time."},
+      {"where": "T1 (500 members), R07, R08, R10", "what": "500 people divided by two cities, gender, age, level and distance leaves a handful for each. S09 is empty after a few days; 30 days until somebody comes back is long. 'Nobody left' will be the usual state, not a special case."},
+      {"where": "F11, R09, P1", "what": "Pune and Mumbai lie more than 100 km apart, so with a largest distance of 100 km the two start cities never see each other, although the treks lie between them. Distance to the trek may count more than distance between homes."},
+      {"where": "R11, F10, F20", "what": "50 likes a day with no protection for women. Dating apps usually have far more men; the document has no rule for the imbalance."},
+      {"where": "Part 11 'Until members add their own, free pictures', T2, L6", "what": "Every visible member has at least two own photos (R04), so stock photos can only be for the preview. Free licences often forbid showing a recognisable person as if they were a dating profile."}
+    ],
+    "d": [
+      {"where": "L1 to L9", "what": "All nine can be searched in general words. No name and no quote of the user is needed."},
+      {"where": "Part 1, name 'Ridgeline'", "what": "Checking whether the name is free in the stores would send the name of the product out. It is not asked for in L1 to L9 and should be left to the user's yes."},
+      {"where": "U02, U04", "what": "Do not paste the sentences 'people get nasty' or 'gave up after one hour' into a search; 'complaints about hiking partners' does the same job."}
+    ]
+  },
+  "architect": {
+    "a": [
+      {"where": "R19, F22, F25, R21, T1 'hidden'", "what": "Hidden by the team or by three reports: is it the same state as hiding oneself? Can the person switch it off with 'Show me again' (S20), and may they still like, write and keep plans?", "bad": 3},
+      {"where": "F07, S19, S15, T3, T8, T12", "what": "Can a trek typed by name be used in a plan and count as done? It has no level, hours or climb, so hint, height line and expected back have no source.", "bad": 3},
+      {"where": "F15, P3, R17, T8", "what": "What do 'Other day' and 'Not this time' do to the plan? There is no state 'declined'; who is the one who suggests after 'Other day', and may one suggest again after a no?", "bad": 3},
+      {"where": "P3 step 7, F07, S16, S18, T12", "what": "'Did you go?': where is each person's answer kept, what if one says yes and the other no, and is a trek counted twice when it is both a planned trek (T3) and an agreed plan (T8)?", "bad": 3},
+      {"where": "F08, R08, S07", "what": "Whom does somebody who chose 'other' get, and who gets them? 'Women, men, everybody' lets them appear only to 'everybody'; is that meant?", "bad": 3},
+      {"where": "S08, S21, T1 'rough place'", "what": "Is the place taken once at sign-up or renewed when the app is opened? How rough is it stored?", "bad": 3},
+      {"where": "Part 3, S03, S27, part 13", "what": "Can a team number also be a normal member? The owner is the team with the own number and always lands on S27, so could never date or test the member side.", "bad": 3},
+      {"where": "F16, F17, F23, T6, T7, T11", "what": "Are messages and plans kept after unmatch, block or delete, and how long? Needed for reports and for the 30 days of R22.", "bad": 3},
+      {"where": "R16 'one open plan per chat', T8", "what": "Does an agreed plan count as open? If yes, two people cannot suggest the next trek until the first is over.", "bad": 2},
+      {"where": "F08, R07, R08", "what": "Does 'relationship / something easy / trekking partner' change who is suggested, or is it only shown?", "bad": 2},
+      {"where": "F14, S12, part 10", "what": "Who writes the openings and the 'thing in common': fixed sentences or a model? In which language when the two use different ones? No service is listed.", "bad": 2},
+      {"where": "R22, S03", "what": "Signing in again within 30 days after deleting: does it restore at once or ask first? Do blocks, passes and likes come back? S03 has no such case.", "bad": 2},
+      {"where": "R07, R10", "what": "Are people who have not opened the app for weeks still suggested? No rule and no 'last opened' in T1.", "bad": 2},
+      {"where": "U03, F21, T4", "what": "Are names of treks and regions also kept in Hindi? T4 has one name.", "bad": 2}
+    ],
+    "b": [
+      {"where": "R06, T4", "against": "R16, S15", "what": "'Very hard' includes a night outside; a plan allows only treks of one day. Part of the trek list can never be planned.", "bad": 3},
+      {"where": "Part 3 'may never see', F16, F17, R18", "against": "F15, M3, F14", "what": "Nobody is told about unmatch or block, and the two never see each other again; but the open plan is cancelled with a notice that cannot be switched off, names the person and opens S16, and the chat says 'This chat is closed'.", "bad": 3},
+      {"where": "F02, F04, S21, S26", "against": "Part 3 'May change', S27, S28", "what": "The team shall correct a birth date and move an account to a new number, but may only hide, warn or remove and has no screen for it.", "bad": 3},
+      {"where": "M6 'Why, and what you can do'", "against": "S26", "what": "M6 opens the general help page, which shows neither the decision nor the reason nor a way to object. A removed person has no way in at all except S02.", "bad": 2},
+      {"where": "F20 (permission after the first match)", "against": "P1, M7", "what": "The reminder for an unfinished profile goes to somebody who was never asked for permission, so it cannot arrive.", "bad": 2},
+      {"where": "F20 'five kinds'", "against": "Part 8 (M1 to M7), F21, S22", "what": "Seven messages, three switches; M7 can be switched off but has no switch, M5 and M6 cannot be although M5 belongs to 'treks'.", "bad": 2},
+      {"where": "R23 (exception only for a trek on the next day)", "against": "M3 (cancelled always arrives), S15 (6:00)", "what": "Cancelled at 0:30 for 6:00 the same day: the trek is today, not the next day, so the notice waits until 7:00.", "bad": 2},
+      {"where": "P1 'S09 widens to 100 km'", "against": "F09, F11, R08", "what": "Once the app widens by itself, once it only offers wider filters and shows only people who fit both ways.", "bad": 2},
+      {"where": "F09, S09, S13", "against": "Part 10", "what": "Last loaded people and last known list stay visible offline; part 10 says everything except S16, S26 and loaded chats shows 'You are offline'.", "bad": 2},
+      {"where": "F08", "against": "S10", "what": "'Something easy' is not shown on the profile; S10 always shows what they look for. For 'relationship' nothing is said.", "bad": 2},
+      {"where": "F19 'the time I expect to be back'", "against": "S15, T8", "what": "Own time per person against one time per plan, set by the one who suggests.", "bad": 2},
+      {"where": "Part 3 'the reported chat'", "against": "F18, T11, S28", "what": "Whole chat against the last 50 messages.", "bad": 2},
+      {"where": "F03 'only about me can be skipped'", "against": "F06, S06", "what": "Treks done can be left out as well.", "bad": 1},
+      {"where": "F12, S12 'seen exactly once'", "against": "M1", "what": "Whoever opens the app first and then touches M1 sees S12 a second time. T6 has no 'seen by'.", "bad": 1},
+      {"where": "S10 'from S13', S19 'from S21'", "against": "S13, S21", "what": "S13 leads only to S14; S21 does not show planned treks.", "bad": 1}
+    ],
+    "c": [
+      {"where": "R08, S11", "what": "Filters must fit in both directions, but no thing in part 9 keeps a member's age, distance and level filter."},
+      {"where": "F19, R20, P3", "what": "The page the friend sees in the browser has no screen number, no states (ended, cancelled, sharing stopped) and no language; it is a second front end that part 1 does not count."},
+      {"where": "F09 'tell me when somebody new is here'", "what": "No message in part 8, no switch in S22, nothing in part 9."},
+      {"where": "P3 step 7 'Did you go?'", "what": "No message in part 8 brings the person there; appears only if S16 or S18 is opened by chance."},
+      {"where": "F15 'Other day'", "what": "No screen where the other one picks the day; S15 is reached only from S14 and by 'Change'."},
+      {"where": "F15 'Not this time'", "what": "The one who suggested gets no message about a no."},
+      {"where": "R19", "what": "Hidden by three reports: the person gets no message, and S09, S20 show the text for hiding oneself."},
+      {"where": "F02 'cannot try again until the birthday'", "what": "Nothing in part 9 keeps the blocked number and the date."},
+      {"where": "Part 3 'marked as team beforehand'", "what": "T1 has no field for it and no screen or person does it."},
+      {"where": "T4", "what": "Nobody can add or correct treks; typed names never reach the list."},
+      {"where": "P4, F17, part 10", "what": "Report with block on a trek without network: messages, likes and reports wait, the block is not named. It has to work on the own phone at once."},
+      {"where": "F24, S26 'Write to us'", "what": "No form, no thing in part 9, no place where the team reads it, and no e-mail address of the member to answer to."},
+      {"where": "S10 from S28", "what": "The team would see Like, Report and Block of the member view; no team version described."},
+      {"where": "M7, second case", "what": "Only the text for the unfinished profile exists; the one for a match without a word is missing."}
+    ],
+    "d": [
+      {"where": "Part 13 'We assumed this'", "what": "Items 1 to 10 repeat R04 to R06, R10, R11, R16, R19, R22 to R24 and F11. The mark 'guess' there is enough; the list is for the user, not for the builder."},
+      {"where": "Part 2, points 1 to 5", "what": "Repeat F06, R07, F07, F15, F19 with the same content."},
+      {"where": "Part 4 'Not part of it' and part 5", "what": "Video, voice, seeing who liked me, taking back, groups and proof stand in both. Keep one."},
+      {"where": "P5, P6, P7", "what": "Say nothing new against F11, F05, F07, F22, F23, F25 except single cases that could move there."},
+      {"where": "Part 4 and part 12 for F02, F05, F11, F18, F23, F25", "what": "Fields and special cases are told twice, with small differences that become contradictions."},
+      {"where": "F20, F21, S22, part 8", "what": "Notices are described in four places, which is where the wrong count comes from. Keep part 8."},
+      {"where": "Part 14 and 'offered, not picked; confirmed at the end' in part 5", "what": "The history of the questions is not needed for building; the results are already in the rules."},
+      {"where": "Part 1 'Size', the line under the title about the design file", "what": "Not needed for building."}
+    ],
+    "e": [
+      {"where": "after F15, P3 step 7", "what": "Short private feedback after a trek: did the person come, did the level fit? The level is only self-declared, so the problem of U04 stays unsolved without it."},
+      {"where": "F18, S24, after F16", "what": "Reporting somebody after the chat is gone, above all when the other one unmatched first. Today the only ways are S10 and S14, which are both gone."},
+      {"where": "F05, F25", "what": "A check of new photos (naked, no person, somebody else's) and removing a single photo; today only whole people after a report."},
+      {"where": "T4, S15, S16, S10", "what": "A page for one trek with picture, start village, hours, climb, season. The data exists, nobody can look at it before saying yes."},
+      {"where": "S01 to S04, S26", "what": "Terms of use and privacy page, and agreeing to them at sign-up."},
+      {"where": "F15", "what": "A first meeting that is not a trek (tea, short walk in the city). The app only knows a remote place with a stranger as first date."},
+      {"where": "F17, S23", "what": "Not being seen by people I know: keep out phone contacts or a number before they find me."},
+      {"where": "S16, F19", "what": "Help on the day: emergency number, local rescue contact, and 'I am back' to the friend."},
+      {"where": "S05, S07, S10", "what": "Usual profile facts: languages spoken, work, height, smoking and drinking. Not in and not named as left out."}
+    ]
+  }
+}

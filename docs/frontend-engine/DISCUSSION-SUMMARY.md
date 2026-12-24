@@ -1,12 +1,14 @@
 # What we have discussed so far: the agents before the front-end engine
 
-**Status, 2026-12-24: a discussion. Nothing is final and nothing of it is built.** The owner said so: "We haven't finalized anything". Everything under "Proposed" waits for the owner's word, also where another page or DECISIONS.md says "decided" (D-269 to D-277, D-279, D-280 and D-281 are proposals, D-278).
+**Status, 2026-12-24: a discussion. Nothing is final and nothing of it is built.** The owner said so: "We haven't finalized anything". Everything under "Proposed" waits for the owner's word, also where another page or DECISIONS.md says "decided" (D-269 to D-277, D-279 to D-282 are proposals, D-278).
 
 Read this page first; it tells the whole discussion. The details:
 
 | Page | What it holds |
 | --- | --- |
-| [AGENT-1-ROLE.md](AGENT-1-ROLE.md) | the whole role of agent 1: 14 duties, how it asks, a complete example interview, how research enriches its result (the newest) |
+| [AGENT-1-DESIGN.md](AGENT-1-DESIGN.md) | **the newest, waits for the owner's yes:** agent 1 from the first message to the hand-over, at most 8 questions, the look apart, what each following agent does with the result, order of work |
+| [The trekking example](examples/agent-1/PACKAGE-trekking-dating.md) | a complete package written out, as agent 1 should hand it over: 25 features, 29 screens, 19 pages |
+| [AGENT-1-ROLE.md](AGENT-1-ROLE.md) | 14 duties of agent 1 and what a beautiful question is; its numbers of questions are replaced |
 | [AGENT-1-PACKAGE.md](AGENT-1-PACKAGE.md) | everything agent 1 hands over: 14 parts, the full card of a feature, what is left out, the niche |
 | [PRODUCT-TEAM-VIEW.md](PRODUCT-TEAM-VIEW.md) | the agents seen as a product team, how to use other apps without mixing them, a test of the market search |
 | [AGENT-DUTIES.md](AGENT-DUTIES.md) | who does what, the shared list of 48 things, questions, pictures, later changes, features and size |
@@ -18,7 +20,7 @@ Read this page first; it tells the whole discussion. The details:
 1. The four agents before the front end stay four, in today's order. Each gets a clear duty. No rebuild.
 2. The user says yes three times: to the package of agent 1, to the full plan with the look, and to the preview of the app.
 3. The first repair is needed whatever else is decided: the step of agent 3 that writes the screens must see the rules the user decided (SPC-30). It was offered on 2026-12-24 and is **not ordered yet**.
-4. 18 points wait for the owner (section 8).
+4. The design of agent 1 waits for the owner's yes ([AGENT-1-DESIGN.md](AGENT-1-DESIGN.md)); 19 points in section 8, two of them now answered (4 and 18).
 
 ## 2. What the owner said
 
@@ -32,9 +34,9 @@ Read this page first; it tells the whole discussion. The details:
 | Division | Divide the responsibility between the four agents. They depend on each other. Their positions may change |
 | Agent 1 | Talks to the user, asks or takes what is given, answers questions, assumes the best option, helps a confused user, decides how big the app has to be |
 | Agent 1's result | A complete package with everything needed to build, even basic things: all features the user wants, the ones they dismissed, depth in every feature, the niche. "Only two features: that product cannot be built on that" |
-| Questions | Small: a few. Medium: 10 to 13 at most. Big, later: 30 to 40. Not hard-coded, not repeated, based on what is missing |
-| How it asks | "In the most beautiful manner", never generic, based on what the user has and has not said. In batches, about four; one question of each batch about the design (colours, modern or not), with a box for own words. It may assume, and it enriches, keeps and corrects |
-| Its output | Detailed, used by the next agent directly; the frontend shows only what is necessary, beautifully. Cost does not matter |
+| Questions (the newest word, 2026-12-24 evening) | "Max of 8, max to max", normally 6 or 7, one of them optional at the end if something is unclear; batches of 3 or 4; the look separate, 3 or 4 questions. Not hard-coded, not repeated, based on what is missing. Earlier that day: medium 10 to 13, big 30 to 40 |
+| How it asks | "In the most beautiful manner", never generic, based on what the user has and has not said. The look as choices: colour sets, modern or minimalist, with a box for own words. It may assume and add, "but it should be correct and logical" |
+| Its output | Detailed, about 20 pages, only the necessary things, used by the next agents directly; the frontend shows only what is necessary, beautifully. No chapters about privacy and security. Cost does not matter |
 | Features | A dating app needs likes, dislikes, location, comments, double tap, without the user naming everything |
 | Agent 2 | Searches on its own for what is missing from outside: competitors, their features, layout, colours, fonts. "We can take it as a reference, not as the exact copy" |
 | No mixing | "Suppose we copy one other and we create something like a khichdi. That is bad" |
@@ -73,7 +75,7 @@ Limits: the owners in the interviews were played, coding assistants wrote the te
 ### Agent 1, Compass: the analyst who talks to the user
 
 - **Gets:** the idea, answers, files, links, pictures; later every wish for a change.
-- **Does:** says back what it understood. Offers the usual features at once on one card (first version, later, no). Finds what else each feature needs (before, after, the other side, who looks after it). Asks only what the user alone knows and what is expensive to guess wrong. Asks about the niche. Asks in at most four batches, each with one question about the look, drawn on the user's own screen. Enriches every answer, keeps every sentence, settles contradictions. Decides the size. Shows its guesses.
+- **Does:** says back what it understood. Offers the usual features at once on one card (first version, later, no). Finds what else each feature needs (before, after, the other side, who looks after it). Asks only what the user alone knows and what is expensive to guess wrong. Asks about the niche. Asks at most 8 questions in batches of 3 or 4, then 3 or 4 about the look, drawn on the user's own screen. Enriches every answer, keeps every sentence, settles contradictions. Decides the size. Shows its guesses.
 - **Hands over:** the complete package: 14 parts, a card of 16 lines for every feature of the first version, everything that is left out with the reason. The user reads one page of it and says the **first yes**.
 - **Does not:** search the web, talk about technology, ask twice.
 
@@ -142,7 +144,7 @@ Habits are followed (what most apps do). Features are chosen (only what serves t
 | 1 | Order of the agents | 1, 2, 3, 4, as today |
 | 2 | What agent 4 does | checks, sends back, divides, writes the test list; writes no content |
 | 3 | Who makes the design options | agent 3 makes three, the user picks one |
-| 4 | Most questions | at most 4 batches; small 7, medium 13, big 40 later |
+| 4 | Most questions | said by the owner on 2026-12-24: at most 8, normally 6 or 7, and 3 or 4 about the look; big apps later |
 | 5 | Who decides the size | agent 1 from the finished feature list; the user can change it |
 | 6 | Sizes, as guides | small up to about 20 screens, medium 20 to 40, full medium 40 to 60 |
 | 7 | Usual features | agent 1 proposes them on one card, agent 2 only offers more; no fixed list per kind of app |
@@ -156,7 +158,8 @@ Habits are followed (what most apps do). Features are chosen (only what serves t
 | 15 | How deep agent 1 describes a feature | a card of 16 lines for every feature of the first version, in plain words |
 | 16 | What happens to a "no" | four kinds (refused, later, not picked, not possible), each written down and respected by agents 2, 3 and 4 |
 | 17 | The niche | a part of its own, with at least three consequences in the feature list |
-| 18 | The look during the interview | one question per batch: feeling, colours, an app they love, what catches the eye first; agent 3 makes the three looks from the answers |
+| 18 | The look during the interview | said by the owner on 2026-12-24: a batch of its own. Proposed: style, colours, main screen, an app they like; four sets of colours made for this app instead of random ones; agent 3's three looks stay inside the choice |
+| 19 | A second reading before the first yes | a separate call reads the package like a builder and lists contradictions; one repair |
 
 When a point is settled, write it here with the date and into DECISIONS.md.
 
@@ -174,5 +177,6 @@ When a point is settled, write it here with the date and into DECISIONS.md.
 | 8 | What does the first agent do? | Eight steps from one line to the first yes |
 | 9 | It must be a complete package, with refused features and depth | 14 parts, 16 lines per feature, four kinds of "no", the niche ([AGENT-1-PACKAGE.md](AGENT-1-PACKAGE.md)) |
 | 10 | The whole role of the first agent, and beautiful questions | 14 duties, 4 batches with one look question each, situations instead of topics, one file with two faces ([AGENT-1-ROLE.md](AGENT-1-ROLE.md)) |
+| 11 | The first agent for approval: at most 8 questions, the look apart, a detailed result of about 20 pages for the agents after it | The design with an order of work, and a complete package written out and tested with readers ([AGENT-1-DESIGN.md](AGENT-1-DESIGN.md)) |
 
 **Where the advisor changed its mind:** research "after the first yes only" became two visits; "a short PRD" became a complete package with a short view for the user; "agent 4 checks and divides" got the test list and the check for refused things.
