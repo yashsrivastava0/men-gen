@@ -153,6 +153,19 @@ def test_check_9_finds_form_in_the_fixed_half_and_leaves_the_users_words(book: B
     assert holes(book, 9) == []
 
 
+def test_check_9_reads_the_rules_and_the_behaviour_everywhere(book: Book):
+    rule = book.rules[1]
+    assert rule.origin == "approved"
+    rule.text += " It is shown in a red banner."
+    book.everywhere.append(Line(id="EVW.failed", text="A failure stands in a toast at the bottom.", origin="usual"))  # fmt: skip
+    found = holes(book, 9)
+    assert [f.where for f in found] == [rule.id, "EVW.failed"]
+    assert [f.order for f in found] == [f"settle:{rule.id}", "ways:EVW.failed"]
+    book.line(rule.id).text += " In a red banner."  # the package says it itself
+    book.everywhere[-1].origin = "said"
+    assert holes(book, 9) == []
+
+
 def test_check_9_finds_a_new_fact_in_a_layout(book: Book):
     zones = book.looks_of(S).layouts[0].zones
     zones[-1].parts[0].content = "Send order and save 15%"

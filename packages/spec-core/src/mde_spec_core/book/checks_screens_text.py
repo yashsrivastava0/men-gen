@@ -1,4 +1,4 @@
-"""Check 9: the fixed half holds no form, the free half brings no new fact."""
+"""Check 9: the fixed half, the rules and the behaviour everywhere hold no form, the free half brings no new fact."""
 
 from __future__ import annotations
 
@@ -44,23 +44,44 @@ def _typed(book: Book, screen: str) -> str:
     return " ".join([*said, *named]).casefold()
 
 
+def _form_words(text: str, typed: str, kind: str = "") -> list[str]:
+    words = dict.fromkeys(f.word for f in form_word_findings(_QUOTED.sub(" ", text), kind))
+    return [w for w in words if w.lower() not in PLAIN and w.casefold() not in typed]
+
+
+def _form(where: str, start: str, words: list[str], text: str, order: str) -> Finding:
+    return Finding(
+        check=9,
+        where=where,
+        what=f"{start} how it looks or where it stands ({', '.join(words)}): “{text[:160]}”",
+        fix="Say what must be there or possible. The layouts say how.",
+        order=order,
+    )
+
+
 def form_in_works(book: Book, works: ScreenWorks) -> list[Finding]:
-    typed = _typed(book, works.id)
+    typed, order = _typed(book, works.id), f"screen_works:{works.id}"
+    return [
+        _form(number, "The fixed half says", words, text, order)
+        for number, text, said in _described(works, works.id)
+        if not said and (words := _form_words(text, typed, works.kind))
+    ]
+
+
+def form_in_rules(book: Book) -> list[Finding]:
+    """The same for the rules and for the behaviour everywhere: they bind every screen, so a form in them binds all. What
+    the user said, and what the package itself says in the lines behind it, is no fault."""
     out: list[Finding] = []
-    for number, text, said in _described(works, works.id):
-        plain = _QUOTED.sub(" ", text)
-        words = [f.word for f in form_word_findings(plain, works.kind)]
-        words = [w for w in dict.fromkeys(words) if w.lower() not in PLAIN and w.casefold() not in typed]  # fmt: skip
-        if words and not said:
-            out.append(
-                Finding(
-                    check=9,
-                    where=number,
-                    what=f"The fixed half says how it looks or where it stands ({', '.join(words)}): “{text[:160]}”",
-                    fix="Say what must be there or possible. The layouts say how.",
-                    order=f"screen_works:{works.id}",
-                )
-            )
+    named = " ".join(f"{t.name} {t.label}" for t in book.things)
+    rows = [(r, f"{r.text} {r.exceptions}".strip(), "A rule says", "settle") for r in book.rules]
+    rows += [(x, x.text, "The behaviour everywhere says", "ways") for x in book.everywhere]
+    for rec, text, start, call in rows:
+        if rec.origin == "said":
+            continue
+        behind = {rec.id, *rec.from_lines}
+        own = " ".join(f"{x.case} {x.text}" for x in book.lines if x.id in behind)
+        if words := _form_words(text, f"{own} {named}".casefold()):
+            out.append(_form(rec.id, start, words, text, f"{call}:{rec.id}"))
     return out
 
 

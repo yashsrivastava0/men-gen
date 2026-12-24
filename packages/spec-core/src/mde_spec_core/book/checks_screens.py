@@ -8,7 +8,7 @@ from collections.abc import Callable, Iterable
 
 from .book import Book
 from .checking import Check, CheckInput, Finding
-from .checks_screens_text import form_in_works, new_facts
+from .checks_screens_text import form_in_rules, form_in_works, new_facts
 from .depth import Depth, anchors, button_open, depth_of, first_and_last, written_order
 from .limits import BookLimits
 from .questions import button_questions, screen_questions
@@ -315,7 +315,11 @@ def _looks(book: Book, screen: str) -> ScreenLooks:
 
 
 def _form(ci: CheckInput) -> list[Finding]:
-    return [f for w in ci.book.works for f in form_in_works(ci.book, w)] + new_facts(ci.book)
+    return (
+        [f for w in ci.book.works for f in form_in_works(ci.book, w)]
+        + form_in_rules(ci.book)
+        + new_facts(ci.book)
+    )
 
 
 def _depth(ci: CheckInput) -> list[Finding]:
