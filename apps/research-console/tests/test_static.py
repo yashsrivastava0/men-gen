@@ -52,6 +52,8 @@ REQUIRED = [
     "views/results_sources.js",
     "views/spotcheck.js",
     "views/tools.js",
+    "views/books.js",
+    "views/book_lines.js",
 ]
 
 

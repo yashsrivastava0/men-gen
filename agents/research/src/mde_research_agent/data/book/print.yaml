@@ -1,0 +1,14 @@
+# Words of the printed book (research_book.md). A person may change them; the code holds only the layout.
+banners:
+  stand-in: "STAND-IN: the answers of the model were written by stand-ins, not by the product's own models. It shows what the agent does and what it asks for, not how well the live models write."
+  mock: "MOCK: no model was asked. The text comes from offline placeholder handlers. Do not build anything from it."
+  search-only: "SEARCH-ONLY: the agent searched and read for real, but asked no model. There are no sheets, only finds and sources."
+  live: ""
+partial: "PARTIAL: the run did not finish everything. The notes below say what is missing."
+what_it_is: "This is a research book: how the best existing apps solve the features, paths and screens of one app. It is written for whoever specifies, checks and builds that app. What it says about other apps is material to improve on, never an order."
+marks:
+  - "[Found K001]: read on a page; the numbers are the finds in the last part."
+  - "[Usual]: well known for this kind of app; no page was found."
+  - "[Our advice, rests on K001, F02]: our own conclusion, and what it rests on."
+  - "Layouts are Seen (read from a picture), Described (from text) or Basic structure (our own thinking, not a picture of any app)."
+address_rule: "Every line has an address: the number of the sheet, the word in `code` above its list, and its place in that list, for example `S03.states.2`. `why <run folder> <address>` shows the pages and searches behind it. Numbers: F, P, S, L, R are the app's own; X app, K find, Y layout, D look direction, J content, H build hint, E offer, Z not found, Q page."

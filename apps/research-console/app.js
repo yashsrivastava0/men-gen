@@ -181,6 +181,7 @@ const VIEWS = {
   inputs: { title: "Inputs", nav: "inputs", load: () => import("./views/inputs.js") },
   runs: { title: "Runs", nav: "runs", load: () => import("./views/runs.js") },
   run: { title: "Run", nav: "runs", load: () => import("./views/run.js") },
+  books: { title: "Books", nav: "books", load: () => import("./views/books.js") },
   results: { title: "Results", nav: "runs", load: () => import("./views/results.js") },
   budget: { title: "Budget", nav: "budget", load: () => import("./views/budget.js") },
   guide: { title: "Guide", nav: "guide", load: () => import("./views/guide.js") },

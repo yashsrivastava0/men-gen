@@ -378,3 +378,20 @@ kbd { font: 700 0.85rem ui-monospace, Menlo, Consolas, monospace; border: 1px so
 
 .verdict-bar { position: sticky; bottom: 0; z-index: 5; background: var(--bg); border-top: 1px solid var(--border); padding: 4px 0 8px; margin-top: 8px; }
 .verdict-bar .verdicts { margin: 8px 0; }
+
+/* ---- research books ---- */
+.book-grid { display: grid; grid-template-columns: 1fr; gap: var(--gap); }
+@media (min-width: 900px) {
+  .book-grid { grid-template-columns: minmax(14rem, 20rem) 1fr; align-items: start; }
+  .book-side { position: sticky; top: 8px; max-height: 92vh; overflow: auto; }
+}
+.side-item { display: block; width: 100%; text-align: left; font: inherit; font-size: 0.9rem; color: var(--text); background: none; border: 0; padding: 4px 6px; border-radius: 6px; cursor: pointer; }
+.side-item:hover { background: var(--surface-2); }
+.book-main { min-width: 0; overflow-wrap: anywhere; }
+.book-field h4 { margin: 12px 0 4px; }
+.book-line p { margin: 2px 0; }
+.num-link { font: inherit; font-size: 0.85rem; color: var(--primary); background: none; border: 0; padding: 0 2px; cursor: pointer; text-decoration: underline; }
+.why { font-size: 0.75rem; }
+.mark-found { border-color: var(--ok); color: var(--ok); }
+.mark-advice { border-color: var(--primary); color: var(--primary); }
+.trail { border-color: var(--primary); max-height: 50vh; overflow: auto; }
