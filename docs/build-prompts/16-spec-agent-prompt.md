@@ -2,7 +2,7 @@
 
 You are the lead engineer of this session in the `men-gen` repo (Mobigen, an AI mobile-app builder). Build agent 3, **Spec**, completely: working, traced, measured and tested. I am the owner. **By sending this prompt I approve the design below (D-320 to D-322) and this overhaul of `agents/spec`.** Work on your own, do not stop to ask me questions, and finish with tested code that is pushed to your branch.
 
-You run in a cloud session. There is **no key for any AI model**. Real model calls come later, by me. Section 11 says how you still prove the whole agent. Agents 1 and 2 are being built by other sessions; section 2 says how you stay out of their way.
+You run in a cloud session. There is **no key for any AI model**. Real model calls come later, by me. Section 11 says how you still prove the whole agent. Agent 1 is nearly finished, agent 2 is being built right now, both in other sessions; section 2 says how you stay out of their way.
 
 This file is complete on its own. Appendix A shows one real screen written out in full: **that is the depth I expect from every main screen.** Read it before you design anything.
 
@@ -29,10 +29,10 @@ What I want, in my words: the last touch before the code, complete knowledge fro
 
 ## 2. Start
 
-1. `git fetch origin --tags`. **The Compass that counts is `origin/claude/pensive-davinci-ux3tv0`** (68 commits ahead of `main`, not merged). Base your branch on it. If your environment gives you a branch of its own, move that branch onto it and tell me its name at the end. Create no other branch. Never touch `main`, `feat/combined-work` or the branches of other sessions, never merge them, never force-push.
+1. `git fetch origin --tags`. **The Compass that counts is `origin/claude/pensive-davinci-ux3tv0`** (not merged into `main`). Base your branch on its newest commit. It is nearly finished: if it has moved, merge **this one branch** into yours before wave 2 and once more before you finish. If your environment gives you a branch of its own, move that branch onto it and tell me its name at the end. Create no other branch. Never touch `main`, `feat/combined-work` or the branches of other sessions, never merge the others, never force-push.
 2. `uv sync --all-packages`.
 3. Two files stand only on `origin/main`; read them with `git show`, do not merge: `docs/build-prompts/15-market-research-agent-prompt.md` (what agent 2 hands you, sections 5 and 7) and, if it exists by now on `origin/feat/combined-work`, `docs/frontend-engine/AGENT-3-DESIGN.md` (the long form of this design). Where they differ from this file, this file wins.
-4. **Has agent 2 pushed something?** Look for a branch that holds `agents/research/src/mde_research_agent/book/`. If there is one, read the shape of its book and of its reader (`sheet_for`, `ideas_for` in `packages/compass-intake`) with `git show` and fit section 5.2 to it. Look again before you finish.
+4. **Agent 2 works on `origin/claude/festive-dijkstra-88xua2`.** The shape of its book, its reader, an example book, a trace and picture input for the gateway are already there (seen on 2026-12-25). Read them with `git show`, do not merge that branch. Its base is the other Compass, so expect collisions later and write down which. Section 5.2 says what you take. Look at the branch again before you finish.
 5. Read in this order: `CLAUDE.md`; the first banner of `docs/implementation/CURRENT_STATE.md`; `docs/implementation/AGENT_PROTOCOL.md`; `docs/packages/compass.md`, "The package talk"; `docs/compass/outputs/stand-in-package-medium-bakery.md` (a real input) and its `.json`; `docs/frontend-engine/CONTEXT-MAP.md` sections 2 to 5 (what agent 5 needs); `docs/frontend-engine/examples/target-format/` (a hand-made sheet that builders liked); `docs/status/context-audit-2026-12-22/external.md` sections 4 and 6; `docs/packages/spec-agent.md`; `docs/adr/0014-call-spec-registration-from-agent-packages.md`; then the code: `agents/spec/src/mde_spec_agent/run/`, `calls/`, one call folder in `lanes/screens/`, `packages/spec-core/src/mde_spec_core/data/`.
 6. Baseline, numbers written down: `uv run pytest agents/spec packages/spec-core packages/compass-intake agents/verify evals/spec apps/spec-bench -m "not integration and not live" -q`, `uv run pytest tests/edge -q`, `uv run ruff check .`, `uv run pyright agents/spec packages/spec-core`, `uv run lint-imports --cache-dir .cache/import-linter`. In `apps/web/app`: `pnpm install` and `pnpm check` (Node 24). If Node is missing and cannot be installed, say so at the end.
 7. Tag `pre/spec-book-<yyyymmdd-hhmm>`. If the tag cannot be pushed from the cloud, write its commit into `PROGRESS.md`.
@@ -96,7 +96,9 @@ Plain code steers. Every model call is **one structured call with a schema**. No
 
 `research_book.json`, schema `research.book.v1`: sheets carry package numbers; own records are X app, K find, Y layout reference, D look direction, J content, H build hint, E offer, Z not found, Q source. Lines are marked Found, Usual or Our advice; layouts are Seen, Described or Basic structure.
 
-Put **one small file** between that book and your code (`research_in.py`): "sheet of this number", "layout references for this screen", "look directions", "content for this thing", "build hints", "offers", "contradictions". If agent 2 has pushed its reader, use that behind this file. If not, read the JSON tolerantly after prompt 15 and test with a small book you write by hand. **Never read `research_book.json` anywhere else**, so that a change costs one file.
+The exact shape is `agents/research/src/mde_research_agent/domain/book.py` on agent 2's branch. **Copy two files from there, unchanged and to the same path,** so that a later merge does not collide: the reader `packages/compass-intake/src/mde_compass_intake/research_book.py` (`is_book`, `sheet_for`, `ideas_for`) and its test. Use `agents/research/tests/fixtures/book/example-book.json` as a pattern for your own small test book.
+
+Put **one small file** between that reader and your code (`research_in.py`): "sheet of this number", "layout references for this screen", "look directions", "content for this thing", "build hints", "offers", "contradictions". **Never read the research book anywhere else**, so that a change of agent 2 costs one file.
 
 **A run without a research book must work fully.** Then the options come from Spec's own knowledge and are marked `decided`, never `found`, and the page for the user says it in one line. The old `research.json` (facts about markets and rules) is not a research book: take its look-ups if they answer an open point, nothing else.
 
@@ -137,7 +139,7 @@ At every level the engine may make its own, as long as the fixed half holds; `ST
 
 Relation to what the person chose with agent 1: one look stays exactly inside the chosen style and colours; one reads the same wish differently; one may be **bolder**, if the pick was only a `wish`. If it was a `rule`, all three stay inside it.
 
-**Typefaces are data.** Today there is one Latin family in the repo. Build `typefaces.yaml` in `packages/spec-core/src/mde_spec_core/data/fonts/` with a script that reads the licence, scripts and weights from the Google Fonts repository (`https://raw.githubusercontent.com/google/fonts/main/ofl/<name>/METADATA.pb`) and checks that `@expo-google-fonts/<name>` exists on the npm registry. 100 to 150 families of very different character, also for the scripts in `script_fallbacks.yaml`; each with a few plain words about its character and "used very often: yes / no". No column that says for which kind of app it is good. The model chooses, code checks against the list.
+**Typefaces are data.** Today there is one Latin family in the repo. Build `typefaces.yaml` in `packages/spec-core/src/mde_spec_core/data/fonts/` with a script that reads the licence, scripts and weights from the Google Fonts repository (`https://raw.githubusercontent.com/google/fonts/main/ofl/<name>/METADATA.pb`) and checks that `@expo-google-fonts/<name>` exists on the npm registry. 100 to 150 families of very different character, also for the scripts in `script_fallbacks.yaml`; each with a few plain words about its character and "used very often: yes / no". No column that says for which kind of app it is good. The model chooses, code checks against the list. Agent 2 has started a list too (`agents/research/src/mde_research_agent/data/book/typefaces.yaml` on its branch): look at it first, use the same names and fields where they fit, and note in your report that the two lists should become one.
 
 ### 6.3 A layout
 
@@ -309,6 +311,23 @@ After each step for what is new, at the end for everything. First repair by code
 | 19 | Each portion within 28,000 tokens; every file is read by somebody or marked as background |
 | 20 | Same records, same bytes |
 
+### 10.1 Trace
+
+Every run writes `trace.jsonl` in its folder: one line per step, model call, check, name request, repair and decision. Each line has id, parent, order, the package and research numbers it is about, what went in and came out in short, version of prompt and schema, route, tokens, time, cost, saved or new, re-ask, error. No outside service. No key and no sentence of the user in a line: it names the number, `why` looks the words up. Same style as agent 2's `book/trace.py` and `book/why.py`, so that the trail does not break between the agents. Two commands:
+
+- `book trace <run>`: the run as a tree with times, tokens and cost, and where calls were repeated, cut off or flagged.
+- `book why <number>`: from any line of the build book back to its origin: the user's words, the package line, the research find with its page, or Spec's decision with the reason and the call that made it.
+
+spec-bench shows both in one simple view: sheets on the left, the trail on the right.
+
+### 10.2 Measuring (evals)
+
+In `evals/spec_book/`, first by code, for every run: all checks of section 10 as numbers; share of each origin; decisions and open points per screen; answered questions per screen; critic questions before and after the deepening; flagged holes; pages, calls, tokens and cost per screen; distance between the looks.
+
+Then **one judge call** per book with a score from 0 to 1 and pass or fail for each of these: complete, true to the package, deep, leaves freedom, not ordinary, useful to the developer. The judge never wrote a part of that book.
+
+**About 20 small cases** as data: one screen, thing or path each, from different kinds of apps, with what a good answer must hold and what it must not hold; Appendix A is the first one, the planted faults of section 12 belong to them. One command runs them all and **compares two runs**, so that every change of a prompt shows at once whether it became better or worse. It works with answers from files now and with a real model later, without a change.
+
 ## 11. Proving it without a model key
 
 1. **Offline tests with made-up input.** Write a small mock package (6 screens, 2 kinds of people), a small mock research book and one of 60 screens made by code for the numbers. Fast, no network, all situations of section 13.
@@ -332,7 +351,7 @@ Up to 5 at once, all in the same checkout and on the same branch. You are the le
 
 **Rules for all:** no branch or worktree of their own; each commits only its own files (`git add <paths>`, then `git commit -m "..." -- <paths>`); only you push. The machine is small: nobody but you runs the whole test suite. Wait for all of a wave. Read each diff and run its tests yourself before you believe a report. If a subagent fails, look at what it left and give the rest to a new one as a smaller task.
 
-**Wave 0, you alone:** first save this file as `docs/build-prompts/16-spec-agent-prompt.md` if it is not there, so that subagents can read it. Then the shapes of all records; Appendix A as records and as printed text, as the example and first test; the store, resume and `--from-run`; the empty lane with every call registered (mock answer, estimate, pipeline); the additions in `compass-intake`; `research_in.py`; the mock inputs; the command `book` with `show <number>` and `why <number>`. You keep the registry, pipeline and commands. Commit.
+**Wave 0, you alone:** first save this file as `docs/build-prompts/16-spec-agent-prompt.md` if it is not there, so that subagents can read it. Then the shapes of all records; Appendix A as records and as printed text, as the example and first test; the store, resume and `--from-run`; the empty lane with every call registered (mock answer, estimate, pipeline); the additions in `compass-intake`; `research_in.py`; the mock inputs; the command `book` with `show`, `why` and `trace`, and the trace itself (section 10.1). You keep the registry, pipeline and commands. Commit.
 
 **Wave 1, side by side**
 
@@ -341,7 +360,7 @@ Up to 5 at once, all in the same checkout and on the same branch. You are the le
 | A | Opus | loosen, settle, things, ways, operations; name book, name requests; `routes.json`, `contract.yaml` | these calls; in `mde_spec_core/book/`: names, contract |
 | B | Opus | character, look_ideas, look, patterns, judge; typefaces, memory, distance, colours, drawing | these calls; `data/fonts/`; in `book/`: looks, drawing |
 | C | Opus | screen_works, screen_layouts, builder_check, family_check; questions, anchors, waves, depth | these calls; `data/book-questions.yaml`; in `book/`: screens, depth |
-| D | Sonnet | paths, messages, words, pretend_data, user_page; list of tests | these calls; in `book/`: words, data, tests |
+| D | Sonnet | paths, messages, words, pretend_data, user_page; list of tests; the evals of section 10.2 | these calls; in `book/`: words, data, tests; `evals/spec_book/` |
 | E | Sonnet | printer, cutting, exporter; addresses for book and second yes; website and spec-bench | in `book/`: printer, plan; `api/`, `views/`, `scripts/spec_export_outputs.py`, `apps/web/app`, `apps/spec-bench` |
 
 The checks of section 10 belong to whoever owns the records; you write 1, 8 and 20 and run them all together.
@@ -433,6 +452,7 @@ book/
 | 15 | Runs with and without a research book; with agent 2's real book if it is there |
 | 16 | Old exports without a package: same output and same hashes as in the baseline |
 | 17 | Offline tests, ruff, pyright on changed paths, import layers, `tests/edge`, `tests/security`, `pnpm check` and `uv run python scripts/docs_check.py` pass. No old test is deleted or weakened; where the design changes something, change the test and say so |
+| 18 | `book why` leads from ten random lines back to their origin, two of them to a research page; the 20 cases run with one command and compare two runs; the judge's scores for A and B |
 
 If a number is not reached, say it and say why. Do not bend the measure.
 
