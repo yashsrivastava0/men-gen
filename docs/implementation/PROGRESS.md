@@ -451,7 +451,7 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] The whole role of agent 1 and how it asks: `docs/frontend-engine/AGENT-1-ROLE.md` (D-281), findings CMP-19 and CMP-20
 - [x] Agent 1 for the owner's approval, with the new limits (at most 8 questions, the look apart), a complete package written out and a test with five readers: `docs/frontend-engine/AGENT-1-DESIGN.md` (D-282), `docs/frontend-engine/examples/agent-1/`, `docs/status/context-audit-2026-12-22/agent-1-package-test/`
 - [x] The build prompt for agent 1, to be run in another session: `docs/build-prompts/14-compass-complete-package-prompt.md` (D-283)
-- [ ] Agent 1 is built with prompt 14 (the session that runs it ticks this and adds its own section)
+- [x] Agent 1 is built with prompt 14: see "Compass complete package" at the end of this page (offline and STAND-IN only, not run live)
 - [ ] The owner settles the open points of section 8 of the summary
 - [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go
 
@@ -459,3 +459,19 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 
 - [x] `feat/combined-work` merged into `main` on the owner's order, with the knowledge of the session (`docs/frontend-engine/HANDOFF-2026-12-24.md`, chat log `634bc798`); safe point `pre/main-sync-20261224-2135`
 - [ ] The offline suite had not finished when the owner asked to push: more than 10,000 of 13,153 tests had run with no failure; the rest, integration, end-to-end and pyright were not checked
+
+## Compass complete package (prompt 14, 2026-12-24, D-285)
+
+Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN** = an assistant played the model from files. No real model was called: there was no key.
+
+- [x] Records, look cards and the switch `COMPASS_PACKAGE`; the talk (feature card, two batches, look batch, ceiling 8), the writer, the second reading, the repair, the approval page, the document
+- [x] Hand-over: Spec strips refused things and puts every rule on its screens, Verify searches for refused things; findings CMP-15 to 20, SPC-30, SPC-32, VER-06 closed (what was not measured live says so in `findings.md`)
+- [x] Proof 1, questions (STAND-IN): one line 5 to 7, half a page 5, full documents 3, "you decide everything" 1; look 4, 4, 1 to 2, 0
+- [x] Proof 4, checks: small app 12 screens, 0 findings left; medium app 26 screens, 2 left, none serious. Planted contradictions found by a second reader who knew nothing: 4 of 5 and 5 of 5
+- [x] Proof 5, through Spec offline: 76 of 76 and 79 of 79 rules on their screens; planted refused features nowhere as something to build
+- [x] Proof 7, a builder who sees only the package (STAND-IN), serious product points on four screens: 2 (small), 1 (small, from a document), 1 (medium); limit 3
+- [x] Proof 9, the whole talk in the browser from the first line to the yes (MOCK)
+- [x] Saved: `docs/compass/outputs/stand-in-package-small-laundry-room.*` and `stand-in-package-medium-trek-partners.*`
+- [ ] **Three live talks** (needs a key, under USD 1.00): `LLM_MODE=live uv run python -m evals.compass.live_talk`; then read the three packages by eye
+- [ ] The package is long (small app about 16,000 words, medium about 19,700; the hand-written example 9,249): shorten it once a real model has written one
+- [ ] Known limits: `docs/packages/compass.md`, section "The complete package"

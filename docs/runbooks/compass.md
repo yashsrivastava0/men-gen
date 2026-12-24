@@ -54,6 +54,12 @@ uv run python -m evals.compass.stand_in write --work data/stand-in/a1 --brief <b
 
 When it is done, `<work>/out` holds `package.md`, `package.json`, `brief.json`, `view.json` and `result.json`. Label such output **STAND-IN**: it is neither a mock run nor a live run.
 
+Two finished ones are saved, as a document to read and as the full approved export the later agents take: a small app ([laundry room, 12 screens](../compass/outputs/stand-in-package-small-laundry-room.md)) and a medium one ([trek partners, 26 screens](../compass/outputs/stand-in-package-medium-trek-partners.md)). To take one through Spec offline:
+
+```bash
+uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
+```
+
 ## 1. Start the private PostgreSQL
 
 Compass shares the repo's private cluster on **port 54329** (data in `data/pg` of the main checkout, trust auth, 127.0.0.1 only; ADR 0008). Never use port 5432 and never touch Docker Desktop state.
