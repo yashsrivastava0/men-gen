@@ -1,0 +1,171 @@
+"""Path sheets: who walks, every step, every branch. The package gives the steps; the call completes them."""
+
+from __future__ import annotations
+
+from collections.abc import Collection, Mapping
+
+from mde_spec_agent.lanes.book.blocks import (
+    line_text,
+    names_text,
+    points_text,
+    refused_text,
+    rules_text,
+    words_text,
+)
+from mde_spec_agent.lanes.book.engine import Answer, BookRun
+from mde_spec_agent.lanes.book.origins import sourced
+from mde_spec_agent.lanes.book.paths.schema import PathsIn, PathsOut
+from mde_spec_agent.lanes.book.paths.spec import CALL as PATHS
+from mde_spec_agent.lanes.book.side_common import add_decision, add_not_needed
+from mde_spec_core.book.base import Line
+from mde_spec_core.book.book import put
+from mde_spec_core.book.works import Branch, PathSheet, PathStep
+
+
+def in_scope(run: BookRun) -> list[PathSheet]:
+    return [p for p in run.book.paths if all(run.book.in_scope(s.screen) for s in p.steps)]
+
+
+def _path_block(run: BookRun, p: PathSheet) -> str:
+    out = [f"== {p.id} {p.name} ({', '.join(p.who)})"]
+    screen_of = {x.id: (x.about or [""])[0] for x in run.book.lines if x.record == p.id}
+    for x in run.book.lines:
+        if x.record != p.id or x.kind not in ("step", "what_if", "done_when"):
+            continue
+        out.append(
+            f"{x.id} [{x.mark}] {screen_of[x.id]}: {x.text}" if x.kind == "step" else line_text(x)
+        )
+    return "\n".join(out)
+
+
+def _screen_block(run: BookRun, screen: str) -> str:
+    book = run.book
+    brief = next((b for b in book.briefs if b.id == screen), None)
+    if brief is None:
+        return f"{screen}: no screen of the app"
+    route = next((r for r in book.routes if r.id == screen), None)
+    out = [f"{screen} {route.name if route else ''} “{brief.name}”"]
+    sheet = next((w for w in book.works if w.id == screen), None)
+    if sheet:
+        out.append(f"  job: {sheet.job}")
+        out.append("  buttons: " + "; ".join(f"“{a.label}”" for a in sheet.actions))
+        out += [f"  moment: {m.moment}: {m.happens}" for m in sheet.moments]
+    else:
+        mine = [x for x in book.lines if x.record == screen]
+        out += [f"  {x.kind} {x.case}: {x.text}" for x in mine if x.kind in ("purpose", "action", "special")]  # fmt: skip
+    return "\n".join(out)
+
+
+def _given(run: BookRun, paths: list[PathSheet], questions: str = "") -> PathsIn:
+    book = run.book
+    screens = list(dict.fromkeys(s.screen for p in paths for s in p.steps))
+    briefs = [b for b in book.briefs if b.id in screens]
+    ids = [p.id for p in paths]
+    words = list(dict.fromkeys([w for b in briefs for w in b.words] + [w for x in book.lines if x.record in ids for w in x.words]))  # fmt: skip
+    around = [
+        points_text(book, [*screens, *ids, *[f for b in briefs for f in b.features]]),
+        "\n".join(
+            f"{m.id} when {m.when}, opens {m.opens or 'nothing'}"
+            for m in book.messages
+            if m.opens in screens
+        ),  # fmt: skip
+        words_text(book, words),
+    ]
+    return PathsIn(
+        paths="\n\n".join(_path_block(run, p) for p in paths),
+        screens="\n".join(_screen_block(run, s) for s in screens),
+        rules=rules_text(book, {r for b in briefs for r in b.rules}),
+        names=names_text(book, screens),
+        around="\n".join(x for x in around if x),
+        refused=refused_text(book),
+        questions=questions,
+        known_screens=[b.id for b in book.briefs],
+    )
+
+
+async def write(run: BookRun, ids: Collection[str] = (), questions: Mapping[str, list[str]] | None = None, round: int = 1) -> None:  # fmt: skip
+    paths = [p for p in in_scope(run) if not ids or p.id in ids]
+    asked = questions or {}
+
+    def given(batch: list[PathSheet]) -> PathsIn:
+        return _given(run, batch, "\n".join(f"{p.id}: {q}" for p in batch for q in asked.get(p.id, [])))  # fmt: skip
+
+    for batch, got in await run.ask_all(
+        PATHS, paths, given, size=run.limits.portions.paths, name=lambda p: p.id, round=round
+    ):
+        _apply(run, batch, got, keep=not ids)
+
+
+def _apply(run: BookRun, batch: list[PathSheet], got: Answer[PathsOut], *, keep: bool) -> None:
+    out = got.output
+    made: list[str] = []
+    for p in batch:
+        old = next((x for x in run.previous.paths if x.id == p.id), None) if run.previous else None
+        if keep and old and old.done_when + old.branches and run.same_lines([p.id]):
+            put(run.book.paths, old)
+            continue
+        row = next((x for x in out.paths if x.path == p.id), None)
+        steps = [x for x in out.steps if x.path == p.id]
+        branches = [x for x in out.branches if x.path == p.id]
+        done = [x for x in out.done_when if x.path == p.id]
+        new = p.model_copy(
+            update={
+                "starts": row.starts if row else "",
+                "left_half_way": row.left_half_way if row else "",
+                "others_see": row.others_see if row else "",
+                "steps": [
+                    PathStep(
+                        screen=s.screen,
+                        action=s.action,
+                        does=s.does,
+                        hands_over=s.hands_over,
+                        worries=s.worries,
+                    )  # fmt: skip
+                    for s in steps
+                ]
+                or p.steps,
+                "branches": [
+                    Branch(
+                        id=f"{p.id}.b{n}",
+                        at=b.at,
+                        case=b.case,
+                        way_out=b.way_out,
+                        leads_to=b.leads_to,
+                        **sourced(run, b.from_lines, origin=b.origin, reason=b.reason),
+                    )
+                    for n, b in enumerate(branches, 1)
+                ],
+                "done_when": [
+                    Line(
+                        id=f"{p.id}.d{n}",
+                        text=d.text,
+                        topic="done_when",
+                        **sourced(run, d.from_lines, origin=d.origin, reason=d.reason),
+                    )  # fmt: skip
+                    for n, d in enumerate(done, 1)
+                ],
+            }
+        )
+        put(run.book.paths, new)
+        made += [p.id, *[b.id for b in new.branches], *[d.id for d in new.done_when]]
+        for s in (s for s in steps if not s.package_step):
+            made.append(add_decision(run, f"Does {p.id} need a step on {s.screen}: {s.does}?", "The step is added.", s.reason, about=[p.id, s.screen]))  # fmt: skip
+    for d in out.decisions:
+        made.append(add_decision(run, d.question, d.decision, d.reason or "the path needs it", about=d.about, kind="cannot_work" if d.show else "gap", show=d.show))  # fmt: skip
+    add_not_needed(run, [(x.line, x.because) for x in out.not_needed])
+    run.made(got, made)
+
+
+def gaps(run: BookRun) -> None:
+    """A screen no path walks, and a step on a screen the app does not have, are said and settled."""
+    if not run.book.paths:
+        return
+    walked = {s.screen for p in run.book.paths for s in p.steps}
+    known = {b.id for b in run.book.briefs}
+    for b in run.screens():
+        if b.id not in walked:
+            add_decision(run, f"No path walks {b.id} ({b.name}). Is it needed?", "It stays; it is reached by the buttons and links that open it.", "the package has it as a screen of the app", about=[b.id])  # fmt: skip
+    for p in run.book.paths:
+        for s in p.steps:
+            if s.screen not in known:
+                add_decision(run, f"{p.id} walks over {s.screen}, which is no screen of the app.", "The step is left to the screen before it.", "there is nothing to build for it", about=[p.id, s.screen])  # fmt: skip

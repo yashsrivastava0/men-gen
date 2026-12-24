@@ -28,12 +28,17 @@ def _yaml(name: str) -> dict[str, Any]:
     return yaml.safe_load((DATA / name).read_text(encoding="utf-8"))
 
 
+# where a record says where it comes from, not what it says
+_SOURCE_FIELDS = ("from_lines", "mark", "origin", "reason", "stand_in")
+
+
 def _strings(value: Any) -> Iterator[str]:
     if isinstance(value, str):
         yield value
     elif isinstance(value, BaseModel):
         for name in type(value).model_fields:
-            yield from _strings(getattr(value, name))
+            if name not in _SOURCE_FIELDS:
+                yield from _strings(getattr(value, name))
     elif isinstance(value, dict):
         for x in value.values():
             yield from _strings(x)
@@ -230,6 +235,10 @@ def _written(book: Book) -> Iterator[tuple[str, str, str]]:
                     yield part, top, text
 
 
+def _norm(text: str) -> str:
+    return " ".join(re.findall(r"\w+", text.casefold()))
+
+
 @cache
 def _empty_words() -> re.Pattern[str]:
     words = sorted({w for rows in _yaml("book-empty-words.yaml")["phrases"].values() for w in rows})
@@ -242,6 +251,7 @@ def no_empty_text(ci: CheckInput) -> list[Finding]:
     out: dict[tuple[str, str], Finding] = {}
     sentences: list[str] = []
     said = " ".join(x.text for x in book.lines).casefold()
+    copied = " ".join(_norm(x.text) for x in book.lines)
     for part, where, text in _written(book):
         for m in _empty_words().finditer(text):
             if m[0].casefold() in said:
@@ -257,8 +267,8 @@ def no_empty_text(ci: CheckInput) -> list[Finding]:
                 ),
             )
         for piece in re.split(r"(?<=[.!?])\s+|\n", text):
-            norm = " ".join(re.findall(r"\w+", piece.casefold()))
-            if len(norm.split()) >= 7:
+            norm = _norm(piece)
+            if len(norm.split()) >= 7 and norm not in copied:  # the package's own words
                 sentences.append(norm)
     found = [out[k] for k in sorted(out)]
     if len(sentences) >= 40:

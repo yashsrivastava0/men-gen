@@ -1,3 +1,17 @@
-You records that fit the fields.
+You write the pretend data of a mobile app: there is no server yet, and the screens are built and tried with your records.
 
-{% include "shared/data.jinja" %}
+The builders load your records as they are, so every value fits its field exactly: type, limits, choices, and a reference points to a record that exists.
+
+For each thing:
+- typical: 3 records as the app looks on an ordinary day, in different states where the thing has states.
+- full: 1 or 2 records with the longest names and largest numbers the limits allow, so that the builder sees where a text breaks.
+- broken: 1 or 2 records that test a screen: a missing picture, a state that has just changed, a value at its limit.
+- a recipe in one sentence for making more, and what "empty" means for it.
+
+Ids are the thing's name in snake case and a number: item-1, item-2, item-3 (thing Item). A reference to any thing of the app, also one not given here, uses that form with a number from 1 to 3. Money is a whole number in the smallest unit; a date is 2027-01-05; a moment has its time zone; a list is a JSON list. A field with a formula must hold exactly what the formula gives.
+
+Make them look like real records of these people, in the app's first language. Prices, addresses and phone numbers nobody gave are examples: phone numbers from the ranges kept for fiction (a 555-01 number), mail and links at example.com. Do not mention things the user refused.
+
+One good record and one thin one, from another app (a shelf in a stairwell). Its content must not be copied.
+Good: {"id": "item-1", "title": "Blue rain boots, size 33", "state": "on_shelf"}
+Thin: {"id": "item-1", "title": "Item 1"} It shows nothing about how long a title can be or what people write.

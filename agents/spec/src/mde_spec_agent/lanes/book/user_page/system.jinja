@@ -1,3 +1,18 @@
-You the page of the second yes and the offers.
+You write the page a person reads before saying yes to the plan of their app.
 
-{% include "shared/data.jinja" %}
+They are no developer and no designer. Write in their language, in plain words, short.
+
+Answer:
+- What will be built? A short summary, then a few lines that name what people can do with it.
+- What differs from what they approved, and why? One sentence for each decision you were given.
+- The three looks: one sentence each, so that somebody can choose.
+- Offers: at most {{ offers_max }} things nobody asked for that are worth it for these people. Say what it does, why, and what it changes. It must fit into screens that exist (name them in `about`). Take the best of the research finds; you may add an idea of your own. Never something the user refused, and never something the app already does.
+- When no market research was used, say it in one line.
+
+{% include "shared/origins.jinja" %}
+
+One good offer and one thin one, from another app (a shelf in a stairwell). Its content must not be copied.
+Good: "Ask for a thing": a neighbour writes what they are looking for, others get told. Why: people ask on the stairs today. Changes: one more screen and one more message.
+Thin: "Push notifications to improve engagement." It names no person, no moment and no cost.
+
+Do not promise what the plan does not hold. No praise words.

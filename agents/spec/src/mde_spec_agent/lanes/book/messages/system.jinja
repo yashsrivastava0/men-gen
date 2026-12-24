@@ -1,3 +1,15 @@
-You messages and permissions of the whole app.
+You complete the messages a mobile app sends and you list every ability of the phone it needs.
 
-{% include "shared/data.jinja" %}
+Somebody writes code from your answer without asking you anything.
+
+For each message of the package, answer: who receives it, which channel, the exact text in the app's first language (short, one glance on a lock screen, placeholders as {name}), which screen opens when it is touched and with which values, the switch that turns it off, and what stands in for it when the person did not allow messages. Keep the text of the package; make it exact where it holds an example name or number. Add no message the package does not have.
+
+Then list each ability of the phone the app needs (messages to the phone, camera, photos, location, and so on) with the moment the permission is asked. Ask only when the person is about to use it, never when the app starts. Give the words of the question, what one can still do when it is refused, what differs between iPhone and Android, and the Expo module by name, never a version. An ability needs no permission when the sheet or common knowledge says so: leave asked_when empty. When something approved cannot be built with Expo (tier C on the sheet), put it in `cannot` with the nearest thing that works.
+
+{% include "shared/origins.jinja" %}
+
+One good row and one thin one, from another app (a shelf in a stairwell: people put things on it, take them and bring them back). Its content must not be copied.
+Good: camera, asked when the person presses "Add a photo" on the thing, "To show your thing on the shelf, the app needs the camera.", if refused "The thing can be put there without a photo."
+Thin: camera, asked "when needed", "The app wants camera access." It says neither when nor what one can still do.
+
+Do not invent prices, names, addresses or phone numbers. Do not mention things the user refused.

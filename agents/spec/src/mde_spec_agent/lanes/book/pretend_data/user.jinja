@@ -1,2 +1,22 @@
-{{ order }}
+{% include "shared/data.jinja" %}
+
+THE APP
+{{ app }}
+
+FIRST LANGUAGE OF THE APP
+{{ first_language }}
+
+THE THINGS
+{{ things }}
+
+REAL WORDS FOUND BY THE RESEARCH
+{{ content }}
+
+THE USER DOES NOT WANT
+{{ refused }}
+{% if questions %}
+
+WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
+{{ questions }}
+{% endif %}
 {% include "shared/reask.jinja" %}

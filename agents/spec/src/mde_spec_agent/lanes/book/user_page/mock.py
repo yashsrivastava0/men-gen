@@ -1,9 +1,47 @@
-"""The answer without a model: from the lines that were given, nothing invented."""
+"""The answer without a model: the package's own sentences, the decisions as written, offers only from research."""
 
 from __future__ import annotations
 
-from mde_spec_agent.lanes.book.user_page.schema import UserPageIn, UserPageOut
+import json
+from typing import Any
+
+from mde_spec_agent.lanes.book.user_page.schema import (
+    DiffRow,
+    LookRow,
+    OfferRow,
+    UserPageIn,
+    UserPageOut,
+)
+
+NO_RESEARCH = "No market research was used for this plan."
+
+
+def _rows(text: str) -> list[dict[str, Any]]:
+    return [json.loads(x) for x in text.splitlines() if x.startswith("{")]
 
 
 def handle(given: UserPageIn) -> UserPageOut:
-    return UserPageOut()
+    sentences = [x for x in given.features.splitlines() if x]
+    return UserPageOut(
+        in_short=next((x for x in given.app.splitlines() if x), ""),
+        will_be_built=sentences,
+        differs=[DiffRow(decision=d["id"], text=d["decision"]) for d in _rows(given.decisions)],
+        looks=[
+            LookRow(look=x["number"], sentence=f"{x['name']}: {x['idea']}")
+            for x in _rows(given.looks)
+        ],  # fmt: skip
+        offers=[
+            OfferRow(
+                title=o["title"],
+                what=o["title"],
+                why=o["why"],
+                changes="",
+                about=o["about"],
+                from_lines=[o["id"]],
+                origin="found",
+            )  # fmt: skip
+            for o in _rows(given.offers)
+            if o["about"]
+        ][: given.offers_max],
+        research_note=NO_RESEARCH if given.research == "none" else "",
+    )

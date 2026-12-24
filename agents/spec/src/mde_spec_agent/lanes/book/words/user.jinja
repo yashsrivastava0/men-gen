@@ -1,2 +1,25 @@
-{{ order }}
+{% include "shared/data.jinja" %}
+
+THE APP
+{{ about }}
+
+PEOPLE
+{{ people }}
+
+FIRST LANGUAGE
+{{ first_language }}
+
+OTHER LANGUAGES
+{{ other_languages }}
+
+THE TEXTS (one per line: key, kind, record, draft)
+{{ texts }}
+
+THE USER DOES NOT WANT
+{{ refused }}
+{% if questions %}
+
+WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
+{{ questions }}
+{% endif %}
 {% include "shared/reask.jinja" %}
