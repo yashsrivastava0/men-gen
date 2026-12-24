@@ -1,0 +1,24 @@
+Our app: {{ app }}
+
+Our features:
+{% for f in ours %}
+{{ f.id }} {{ f.name }}{% if f.says %}: {{ f.says }}{% endif %}
+
+{% endfor %}
+{% if later %}
+Ours, but only later: {{ later | join("; ") }}
+{% endif %}
+{% if refused %}
+Refused by the person: {{ refused | join("; ") }}
+{% endif %}
+Topics left out: {{ left_out | join("; ") }}
+
+The apps:
+{% for a in apps %}
+{{ a }}
+{% endfor %}
+
+What they have:
+{{ text }}
+
+Group the features.

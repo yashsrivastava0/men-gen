@@ -1,0 +1,8 @@
+{{ text }}
+
+Place: {{ place or "not named; search worldwide" }}
+{% if refused %}
+Refused: {{ refused | join("; ") }}
+{% endif %}
+
+Write the searches.

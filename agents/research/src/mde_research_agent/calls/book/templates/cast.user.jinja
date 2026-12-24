@@ -1,0 +1,19 @@
+Our app: {{ app }}
+{% if problem %}
+The problem: {{ problem }}
+{% endif %}
+{% if niche %}
+For whom, and what is special: {{ niche }}
+{% endif %}
+Our moments:
+{% for m in moments %}
+- {{ m }}
+{% endfor %}
+{% if refused %}
+Refused by the person: {{ refused | join("; ") }}
+{% endif %}
+
+The candidates:
+{{ text }}
+
+Choose at most {{ most }}.

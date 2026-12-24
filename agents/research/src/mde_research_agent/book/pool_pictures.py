@@ -1,0 +1,164 @@
+"""Pictures of screens: chosen by plain code, fetched and saved at once (their addresses expire), looked at later.
+
+Help pages come first: they show real screens and the steps between them. Then design stories, then store pictures. The
+limit is shared between the apps, so that one app with fifty pictures does not take the place of the others.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections import defaultdict
+from collections.abc import Iterable, Sequence
+from typing import Literal
+
+from mde_research_agent.book.context import BookContext, Evidence
+from mde_research_agent.book.data_files import book_data, meaning, patterns, shared, step_number
+from mde_research_agent.book.pages import picture_bytes, save_picture
+from mde_research_agent.book.pool import Pool, Shot, saved_ids
+from mde_research_agent.book.run_folder import key_of
+from mde_research_agent.core.markdown import plain
+from mde_research_agent.domain.book_work import CastApp, Order, PageNote, PictureNote
+
+FOLDER = "pictures"
+MOST_HELPS = 4
+PictureKind = Literal["help", "store", "story", "other"]
+_KINDS: dict[str, PictureKind] = {
+    "help": "help",
+    "store": "store",
+    "story": "story",
+    "maker": "story",
+}
+
+
+def near(text: str, shot: Shot, chars: int) -> str:
+    """The words of the page around a picture: they say what it shows."""
+    at = text.find(shot.url)
+    if at < 0 and shot.alt:
+        at = text.find(shot.alt)
+    if at < 0:
+        return plain(text[:chars])
+    return plain(text[max(0, at - chars // 2) : at + len(shot.url) + chars // 2])
+
+
+def helps(words: Iterable[str], orders: Sequence[Order]) -> list[str]:
+    """The screens and features a picture may show something for; without a sign all main screens."""
+    words = set(words)
+    scored = [
+        (shared(words, meaning(f"{o.name} {' '.join(o.search_words)}")), -o.rank, o.id)
+        for o in orders
+        if o.kind in ("screen", "feature")
+    ]
+    best = sorted((s for s in scored if s[0] > 0), reverse=True)[:MOST_HELPS]
+    return [x[2] for x in best] or [o.id for o in orders if o.kind == "screen" and o.main]
+
+
+def _candidates(ctx: BookContext, pool: Pool, pages: Sequence[PageNote]) -> list[PictureNote]:
+    skip, adverts = patterns("pictures", "skip"), patterns("pictures", "advert")
+    chars = int(step_number("apps", "near_chars"))
+    out = []
+    for page in pages:
+        text = pool.text(page) if pool.shots.get(page.id) else ""
+        for shot in pool.shots.get(page.id, []):
+            if any(p.search(shot.url) or p.search(shot.alt) for p in skip):
+                continue
+            around = near(text, shot, chars)
+            note = PictureNote(
+                id="",
+                url=shot.url,
+                alt=shot.alt,
+                page=page.id,
+                app=page.app,
+                kind=_KINDS.get(page.kind, "other"),
+                near=around,
+                helps=helps(meaning(f"{shot.alt} {around} {page.title}"), ctx.work.orders),
+            )
+            if any(p.search(shot.url) for p in adverts):
+                note.state, note.reason = "advert", "the address of an advert server"
+            out.append(note)
+    return out
+
+
+def _from_store(ctx: BookContext, app: CastApp, page: PageNote | None) -> list[PictureNote]:
+    shots = app.store.screenshots if app.store else []
+    return [
+        PictureNote(
+            id="",
+            url=url,
+            page=page.id if page else "",
+            app=app.id,
+            kind="store",
+            helps=helps((), ctx.work.orders),
+        )
+        for url in dict.fromkeys(shots)
+    ]
+
+
+def _in_turn(notes: Sequence[PictureNote], per_app: int) -> list[PictureNote]:
+    """The best picture of every app, then the second best of every app, and so on."""
+    order = list(book_data("pictures")["order"])
+    by_app: dict[str, list[PictureNote]] = defaultdict(list)
+    for note in sorted(notes, key=lambda n: order.index(n.kind)):
+        by_app[note.app].append(note)
+    rows = [group[:per_app] for group in by_app.values()]
+    longest = max(map(len, rows), default=0)
+    return [row[i] for i in range(longest) for row in rows if i < len(row)]
+
+
+async def keep_pictures(
+    ctx: BookContext,
+    ev: Evidence,
+    pool: Pool,
+    pages: Sequence[PageNote],
+    *,
+    stores: Sequence[tuple[CastApp, PageNote | None]] = (),
+) -> list[PictureNote]:
+    """Choose, fetch and save new pictures of these pages (and stores); adds them to ``ev.pictures``."""
+    known = {p.url for p in ev.pictures}
+    found = _candidates(ctx, pool, pages)
+    for app, page in stores:
+        found += _from_store(ctx, app, page)
+    fresh: dict[str, PictureNote] = {}
+    for note in found:
+        if note.url not in known:
+            fresh.setdefault(note.url, note)
+    adverts = [n for n in fresh.values() if n.state == "advert"]
+    room = ctx.limits.pictures - sum(p.state != "advert" for p in ev.pictures)
+    wanted = _in_turn(
+        [n for n in fresh.values() if n.state == "new"],
+        int(step_number("apps", "pictures_per_app")),
+    )[: max(0, room)]
+    gate = asyncio.Semaphore(max(1, ctx.limits.side_by_side))
+    ctx.numbers.seen(saved_ids(ctx.folder, FOLDER))
+    out = [_known(ctx, note) for note in [*wanted, *adverts]]
+    await asyncio.gather(*(_open(ctx, note, gate) for note in out if note.state == "new"))
+    ev.pictures.extend(out)
+    return out
+
+
+def _file(note: PictureNote) -> str:
+    return f"{key_of('picture', note.url)}.json"
+
+
+def _known(ctx: BookContext, note: PictureNote) -> PictureNote:
+    """The picture as an earlier start of this run saved it, else a new number."""
+    raw = ctx.folder.read_json(FOLDER, _file(note))
+    try:
+        old = PictureNote.model_validate(raw) if raw else None
+    except ValueError:
+        old = None
+    if old is not None and picture_bytes(ctx.folder, old) is not None:
+        return old
+    note.id = ctx.numbers.new("I")
+    return note
+
+
+async def _open(ctx: BookContext, note: PictureNote, gate: asyncio.Semaphore) -> None:
+    async with gate:
+        with ctx.trace.span("picture", note.kind, orders=note.helps, takes=note.url) as line:
+            page = await ctx.ports.fetch.fetch(note.url)
+            if page.picture:
+                save_picture(ctx.folder, note, page.picture, page.content_type.split(";")[0])
+                ctx.folder.write_json(note, FOLDER, _file(note))
+            else:
+                note.state, note.reason = "not_opened", page.reason or "no picture at this address"
+            line.note(refs=[note.id, note.page], gives=note.state, error=note.reason)

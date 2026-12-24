@@ -1,0 +1,21 @@
+The app we build: {{ app }}
+{% if apps %}
+Apps we look at:
+{% for a in apps %}
+- {{ a }}
+{% endfor %}
+{% endif %}
+{% if refused %}
+Refused by the person: {{ refused | join("; ") }}
+{% endif %}
+Topics left out: {{ left_out | join("; ") }}
+
+Our numbers:
+{% for n in numbers %}
+{{ n }}
+{% endfor %}
+
+The notes:
+{{ text }}
+
+Give each of the {{ finds | length }} notes its verdict.

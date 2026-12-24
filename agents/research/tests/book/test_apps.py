@@ -1,0 +1,106 @@
+"""Step 3: each app is taken apart once: help centre, store, reviews, story, pictures; then one reading for all orders."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from support.book_run import open_world, titles, with_cast
+from support.book_world import BookWorld
+
+from mde_research_agent.book.apps import gather_apps
+from mde_research_agent.book.pages import picture_bytes
+from mde_research_agent.book.question_store import known_questions
+from mde_research_agent.book.tracing import read_trace
+
+
+async def test_an_app_is_collected_from_all_its_places(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Toolnest")
+    await gather_apps(world.ctx, ev)
+    m = ev.material[0]
+    pages = [p for p in ev.pages if p.id in m.pages]
+    assert {p.kind for p in pages} == {"store", "help", "story"}
+    assert {"How do I borrow a tool?", "Giving a tool back and reporting damage"} <= set(
+        titles(pages)
+    )
+    reviews = ev.page(m.review_pages[0])
+    assert reviews is not None and reviews.kind == "review" and reviews.app == "X01"
+    assert ev.cast[0].help_url == "https://help.toolnest.example/"
+    assert all(p.app == "X01" for p in pages)
+
+
+async def test_links_are_followed_one_level_and_only_inside_the_help_centre(tmp_path: Path) -> None:
+    web = BookWorld()
+    index = web.pages["https://help.toolnest.example/"]
+    index["links"] += [
+        {"url": "https://www.elsewhere.example/borrow-tools", "text": "Borrow tools elsewhere"},
+        {"url": "https://help.toolnest.example/messenger", "text": "The messenger"},
+    ]
+    web.pages["https://help.toolnest.example/borrow"]["links"] = [
+        {"url": "https://help.toolnest.example/deep", "text": "Borrow a tool, more"}
+    ]
+    world = open_world(tmp_path, web=web)
+    await gather_apps(world.ctx, with_cast(world, "Toolnest"))
+    fetched = " ".join(web.fetcher.fetched)
+    assert "elsewhere.example" not in fetched, "another site"
+    assert "/deep" not in fetched, "a second level"
+    assert "/messenger" not in fetched, "a refused thing is not even opened"
+
+
+async def test_pictures_are_saved_at_once_help_first_and_adverts_stay_closed(
+    tmp_path: Path,
+) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Toolnest", "Borrowbarn")
+    await gather_apps(world.ctx, ev)
+    saved = [p for p in ev.pictures if p.state == "saved"]
+    assert saved[0].kind == "help" and all(picture_bytes(world.ctx.folder, p) for p in saved)
+    assert all(p.helps for p in saved) and "label" in saved[0].near
+    advert = next(p for p in ev.pictures if "adnet" in p.url)
+    assert advert.state == "advert" and advert.url not in world.web.fetcher.fetched
+    assert ev.material[0].pictures == [p.id for p in saved if p.app == "X01"]
+
+
+async def test_the_limit_of_pictures_is_shared_by_the_apps(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    world.ctx.limits.pictures = 2
+    ev = with_cast(world, "Toolnest", "Borrowbarn")
+    await gather_apps(world.ctx, ev)
+    assert {p.app for p in ev.pictures if p.state == "saved"} == {"X01", "X02"}
+
+
+async def test_one_reading_of_each_page_for_all_orders(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Toolnest")
+    await gather_apps(world.ctx, ev)
+    read = [i.text.split("\n")[0] for s, i in world.gateway.calls if s == "rsch.book.read_page"]  # type: ignore[attr-defined]
+    assert len(read) == len(set(read)), "no page is paid twice"
+    assert ev.finds and all(n.find.round == 0 for n in ev.finds)
+    asked = known_questions(world.ctx)
+    for n in ev.finds:
+        assert n.question in asked and ev.page(n.page), "the trail is whole"
+    helped = {i for n in ev.finds for i in n.find.about}
+    assert {"F01", "F02", "S01"} <= helped
+    assert not any("speech bubble" in n.find.fact for n in ev.finds), "the refused chat"
+
+
+async def test_every_page_is_read_from_the_web_once(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    await gather_apps(world.ctx, with_cast(world, "Toolnest", "Borrowbarn", "Shelfwise"))
+    fetched = world.web.fetcher.fetched
+    assert len(fetched) == len(set(fetched))
+
+
+async def test_without_a_model_pages_are_kept_and_nothing_is_claimed(tmp_path: Path) -> None:
+    world = open_world(tmp_path, model=False)
+    ev = with_cast(world, "Toolnest")
+    await gather_apps(world.ctx, ev)
+    assert ev.material[0].pages and ev.finds == []
+    assert not [x for x in read_trace(world.ctx.folder) if x.kind == "call"]
+
+
+async def test_no_cast_no_work(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world)
+    await gather_apps(world.ctx, ev)
+    assert world.searches == [] and ev.pages == []
