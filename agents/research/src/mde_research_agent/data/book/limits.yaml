@@ -21,7 +21,8 @@ medium:
 common:
   chars_per_book_page: 3000
   page_chars: 50000         # how much of one page is kept
-  read_chars: 24000         # how much of one page one reading call gets
+  read_chars: 24000         # how much text one reading call gets, all its pages together; one page at most what
+                            # one block of a prompt holds (steering.yaml, reading.block_chars)
   side_by_side: 12          # searches, pages and model calls at the same time
   hits_per_search: 10
   pages_per_search: 3       # how many hits of one search are opened

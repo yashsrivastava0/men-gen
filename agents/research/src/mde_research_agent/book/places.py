@@ -4,6 +4,7 @@ that leaves the country open gets none, and then every search is worldwide."""
 from __future__ import annotations
 
 from functools import lru_cache
+from typing import Any
 
 from mde_research_agent.core.countries import countries
 from mde_research_agent.core.text import tokens
@@ -38,10 +39,16 @@ def country_in(text: str) -> str:
 
 
 @lru_cache(maxsize=1)
-def _language_names() -> dict[str, str]:
+def known_languages() -> dict[str, Any]:
+    """The languages of the catalog by their code. Read once: the catalog is a constant of the package."""
     from mde_research_agent.catalog import load_catalog
 
-    return {info.name.casefold(): code for code, info in load_catalog().languages.items()}
+    return dict(load_catalog().languages)
+
+
+@lru_cache(maxsize=1)
+def _language_names() -> dict[str, str]:
+    return {info.name.casefold(): code for code, info in known_languages().items()}
 
 
 def language_codes(text: str) -> tuple[str, ...]:
@@ -53,7 +60,5 @@ def language_codes(text: str) -> tuple[str, ...]:
 @lru_cache(maxsize=64)
 def scripts_for(codes: tuple[str, ...]) -> tuple[str, ...]:
     """The scripts these languages are written in ("Latin", "Greek"), each once."""
-    from mde_research_agent.catalog import load_catalog
-
-    known = load_catalog().languages
+    known = known_languages()
     return tuple(dict.fromkeys(known[c].script for c in codes if c in known))

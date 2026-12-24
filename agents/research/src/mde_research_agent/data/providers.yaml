@@ -39,6 +39,8 @@ store_search:
   snippet_chars: 4000
 # What the keyless address of a service is told about the caller: a neutral name.
 keyless_title: page-reader
+# How a book run introduces itself to the sites it reads: neutral too. RESEARCH_USER_AGENT replaces it.
+book_user_agent: page-reader/1.0 (reads public help pages)
 # Query parameters that only track a reader; they are cut from links.
 tracking_params: [fbclid, gclid, msclkid, dclid, yclid, igshid, mc_cid, mc_eid, _ga, _gl, ref_src, ref_url]
 tracking_prefixes: [utm_, hsa_, _hs, pk_, mtm_]

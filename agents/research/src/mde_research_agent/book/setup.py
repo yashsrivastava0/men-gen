@@ -56,9 +56,14 @@ def read_book_input(
     return BookInput(
         pack=pack,
         program_id=s(brief.get("program_id"))
+        or s(m(brief.get("meta")).get("program_id"))
         or s(session.get("program_id"))
         or s(session.get("id")),
-        brief_hash=s(brief.get("content_hash")) or s(brief.get("brief_hash")),
+        brief_hash=s(brief.get("content_hash"))
+        or s(brief.get("brief_hash"))
+        or s(brief.get("_hash"))
+        or s(export.get("brief_hash"))
+        or s(m(export.get("approved_baseline")).get("hash")),
         private=private,
     )
 
@@ -131,6 +136,7 @@ def open_book_run(
         languages=language_codes(pack.app.languages.text),
         only=frozenset(only),
         earlier=earlier,
+        cancel=cancel,
     )
     if gateway is not None:
         ctx.runner = CallRunner(

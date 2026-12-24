@@ -4,8 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from collections.abc import Callable, Iterator
-from functools import lru_cache
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -13,8 +12,8 @@ import pytest
 from support.book_run import open_run
 from support.book_world import BookWorld, tool_shelf_export
 
+from mde_core.cancel import CancellationToken
 from mde_core.errors import BudgetExceeded, CallCancelled, CassetteMissing, LiveCallForbidden
-from mde_research_agent import catalog
 from mde_research_agent.book import director, sheets
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.director import BookOutcome, run_book
@@ -28,14 +27,6 @@ from mde_research_agent.domain.events import DETAIL_ALLOWLIST, TERMINAL_EVENTS
 from mde_research_agent.ports.search import SearchError, SearchRequest
 
 CALLING = ("cast", "apps", "must_haves", "questions", "finds", "drafts", "builder", "gaps", "enhance", "look", "summary")  # fmt: skip
-
-
-@pytest.fixture(autouse=True, scope="module")
-def _one_catalog() -> Iterator[None]:
-    """The catalog is a constant of the package; reading it once keeps three dozen whole runs fast."""
-    with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(catalog, "load_catalog", lru_cache(maxsize=1)(catalog.load_catalog))
-        yield
 
 
 async def whole(folder: Path, world: BookWorld | None = None, **more: Any) -> tuple[BookContext, BookOutcome]:  # fmt: skip
@@ -267,6 +258,39 @@ async def test_a_stop_while_sheets_are_written_keeps_those_that_are_finished(
         assert [g for g in out.book.gaps if "gave no answer" in g]
         _, later = await whole(tmp_path / step)
         assert tidy(later.state) == straight["state"]
+
+
+async def test_the_stop_button_works_between_searches_too(tmp_path: Path) -> None:
+    """Nobody waits for the next model call: what has not begun yet does not begin."""
+    world, button = BookWorld.made_up(), CancellationToken()
+    ctx = open_run(tmp_path, world=world, cancel=button, limits={"side_by_side": 1})
+    real = ctx.pool.search
+
+    async def search(*args: Any, **more: Any) -> Any:
+        if len(world.searches) == 6:
+            button.cancel("stopped")
+        return await real(*args, **more)
+
+    ctx.pool.search = search  # type: ignore[method-assign]
+    out = await run_book(ctx)
+    assert button.cancelled and out.book is None and "stopped" in out.reason
+    assert len(world.searches) <= 7
+
+
+async def test_what_a_service_says_during_the_run_stands_in_the_trace(tmp_path: Path) -> None:
+    ctx = open_run(tmp_path)
+    real = ctx.pool.search
+
+    async def search(*args: Any, **more: Any) -> Any:
+        if not ctx.pool.ports.notes:
+            ctx.pool.ports.notes.append("the key was refused")
+        return await real(*args, **more)
+
+    ctx.pool.search = search  # type: ignore[method-assign]
+    await run_book(ctx, until="cast")
+    assert [x.came_out for x in read_trace(tmp_path) if x.name == "services"] == [
+        "the key was refused"
+    ]
 
 
 async def test_a_call_that_may_not_be_made_is_an_error_of_the_run(tmp_path: Path) -> None:

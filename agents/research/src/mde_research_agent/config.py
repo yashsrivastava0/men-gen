@@ -19,7 +19,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from mde_core.money import usd_to_micros
 from mde_llm_gateway import BudgetConfig, GatewayConfig
-from mde_research_agent.adapters.services import engine_services, services
+from mde_research_agent.adapters.services import book_user_agent, engine_services, services
 
 SearchProviderName = Literal["auto", "tavily", "serper"]
 StoreName = Literal["file", "postgres"]
@@ -70,6 +70,12 @@ class ResearchSettings(BaseSettings):
     @property
     def book_enabled(self) -> bool:
         return self.research_book.strip().lower() != "off"
+
+    @property
+    def book_agent(self) -> str:
+        """The name a book run gives to the sites it reads: the one that was set, else a neutral one."""
+        chosen = self.research_user_agent
+        return chosen if chosen != USER_AGENT else book_user_agent()
 
     def key_of(self, field: str) -> str:
         """The key in a settings field as text, "" when there is none. Never log it."""

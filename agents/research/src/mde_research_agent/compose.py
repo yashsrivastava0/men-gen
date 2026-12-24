@@ -164,9 +164,7 @@ def build_book_ports(
     else:
         fixed = free = client
     ledger = credits if credits is not None else credit_ledger(settings, clock=clock)
-    fetch_own = HttpFetcher(
-        client=free, user_agent=settings.research_user_agent, resolve_names=not proxy
-    )
+    fetch_own = HttpFetcher(client=free, user_agent=settings.book_agent, resolve_names=not proxy)
     chain: list[SearchPort] = []
     reader: KeenableReader | None = None
     for service in book_services():
@@ -202,7 +200,7 @@ def build_book_ports(
             free,
             resolve_names=not proxy,
             max_bytes=limits_for("small").picture_bytes,
-            user_agent=settings.research_user_agent,
+            user_agent=settings.book_agent,
         ),
         notes=notes,
         closers=closers,

@@ -92,6 +92,10 @@ def keyless_title() -> str:
     return str(raw_services()["keyless_title"])
 
 
+def book_user_agent() -> str:
+    return str(raw_services()["book_user_agent"])
+
+
 def tracking() -> tuple[frozenset[str], tuple[str, ...]]:
     raw = raw_services()
     return frozenset(raw["tracking_params"]), tuple(raw["tracking_prefixes"])

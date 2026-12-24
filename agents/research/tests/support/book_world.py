@@ -214,6 +214,9 @@ class WorldStore:
                             "country": request.country or "us",
                             "platforms": s["platforms"],
                             "site": s["site"],
+                            "reviews": REVIEWS_URL.format(
+                                country=request.country or "us", app_id=s["app_id"]
+                            ),
                         },
                     )
                 )

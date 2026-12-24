@@ -13,6 +13,7 @@ import yaml
 
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.limits import DATA
+from mde_research_agent.book.places import known_languages
 from mde_research_agent.book.sheet_text import cut, in_short, layout_text, sheet_text
 from mde_research_agent.calls.book.writing import (
     ActIn,
@@ -187,9 +188,7 @@ def cast_line(a: CastApp) -> str:
 
 
 def language_names(codes: Iterable[str]) -> list[str]:
-    from mde_research_agent.catalog import load_catalog
-
-    known = load_catalog().languages
+    known = known_languages()
     return [f"{known[c].name} ({c})" for c in codes if c in known]
 
 

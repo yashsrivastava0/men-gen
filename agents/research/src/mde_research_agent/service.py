@@ -667,12 +667,9 @@ class ResearchService:
                 params={"depth_word": writer.labels.depth_word("standard")},
                 detail={"load_class": size, "depth_word": writer.labels.depth_word("standard")},
             )
-            told = len(ports.notes)
             try:
                 outcome = await run_book(ctx)
             finally:
-                for note in ports.notes[told:]:  # said during the run: a refused key
-                    ctx.trace.note("services", note)
                 self.service_notes = list(ports.notes)
                 self._book_costs(rid, entry_id, ctx, ports, run_gateway)
             status = await asyncio.shield(self._commit_book(live, ctx, outcome, folder))

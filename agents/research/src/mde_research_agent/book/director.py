@@ -252,7 +252,7 @@ def _why(exc: BaseException) -> str:
 
 def _quiet(ctx: BookContext) -> BookContext:
     """The same run without new calls: finished ones are still read back."""
-    return replace(ctx, runner=cast(CallRunner, _Silent()))
+    return replace(ctx, runner=cast(CallRunner, _Silent()), cancel=None)
 
 
 async def _what_was_written(
@@ -341,7 +341,12 @@ async def run_book(ctx: BookContext, *, until: str = "") -> BookOutcome:
     later = None if ctx.search_only else take_over(ctx, store)
     state = starting_state(ctx.folder) if later else BookState()
     await _announce(ctx, names)
+    told = len(ctx.pool.ports.notes)
     outcome = await _steps(ctx, store, state, names, later, until)
+    for note in ctx.pool.ports.notes[
+        told:
+    ]:  # said by a service while the run went on: a refused key
+        ctx.trace.note("services", note)
     came = outcome.reason or (f"{outcome.waiting} calls wait" if outcome.waiting else "done")
     if outcome.book is not None:
         came = f"{came}; book {outcome.book.status}"

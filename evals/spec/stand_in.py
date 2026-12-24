@@ -31,6 +31,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from evals.spec.packs import card_reads, count, from_dir
+from mde_contracts.gateway import CallMode
 from mde_core.errors import CassetteMissing
 from mde_core.logging import configure_logging
 from mde_core.settings import Settings
@@ -78,7 +79,7 @@ class FileProvider:
         mock_calls: Collection[str] = (),
         answer_tasks: Collection[str] = (),
     ) -> None:
-        self.mode = "replay"
+        self.mode: CallMode = "replay"
         self.requests, self.answers = work / "requests", work / "answers"
         self.mock_calls, self.answer_tasks = set(mock_calls), set(answer_tasks)
         self.pending: list[dict[str, Any]] = []

@@ -4,6 +4,7 @@ service. The director is replaced by a small double: it is another part."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
 import json
 from pathlib import Path
 
@@ -28,7 +29,7 @@ from mde_research_agent.compose import build_book_ports
 from mde_research_agent.config import ResearchSettings, choose_provider, keys_present
 from mde_research_agent.domain.book import BOOK_FILE, BOOK_PRINT, Book
 from mde_research_agent.domain.book_run import BookState
-from mde_research_agent.ports.search import SearchRequest
+from mde_research_agent.ports.search import SearchError, SearchRequest
 from mde_research_agent.preflight import run_preflight
 from mde_research_agent.spend.credits import PROVIDERS, CreditLedger
 from mde_research_agent.store.files import FileStore
@@ -84,6 +85,32 @@ async def test_book_ports_are_keenable_first_with_the_keyed_services_as_reserve(
     await ports.aclose()
 
 
+async def test_nothing_a_book_run_sends_names_us() -> None:
+    """The prompt of the owner: a neutral name, not ours. Every request of every door is looked at."""
+    sent: list[httpx.Request] = []
+
+    def answer(request: httpx.Request) -> httpx.Response:
+        sent.append(request)
+        return httpx.Response(404, json={})
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(answer)) as client:
+        ports = build_book_ports(settings(), client=client, credits=None)
+        assert ports.pictures is not None and ports.store is not None
+        for port in (ports.search, ports.store):
+            with contextlib.suppress(SearchError):
+                await port.search(SearchRequest(query="help page of a shelf"))
+        await ports.pictures.fetch_picture("https://93.184.216.34/a.png")
+        assert isinstance(ports.fetch, ChainFetch) and ports.fetch.fallback is not None
+        await ports.fetch.fallback.fetch("https://93.184.216.34/page")
+        await ports.fetch.fetch("https://93.184.216.34/page")
+    assert len({r.url.host for r in sent}) == 3  # the search service, the store, the site itself
+    for r in sent:
+        said = f"{r.url} {dict(r.headers)} {r.content.decode()}".casefold()
+        assert "mobigen" not in said and "men-gen" not in said
+    chosen = settings(research_user_agent="mine/2.0")
+    assert (settings().book_agent.split("/")[0], chosen.book_agent) == ("page-reader", "mine/2.0")
+
+
 async def test_without_any_key_the_book_still_searches_and_closes_its_clients() -> None:
     ports = build_book_ports(settings())
     assert isinstance(ports.search, MeteredSearch) and len(ports.closers) == 2
@@ -136,7 +163,7 @@ async def test_the_stop_button_stops_a_book_run(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def director(ctx, **_: object) -> BookOutcome:
-        for _ in range(500):
+        for _turn in range(500):
             ctx.runner._cancel.check()
             await asyncio.sleep(0.01)
         raise AssertionError("never stopped")

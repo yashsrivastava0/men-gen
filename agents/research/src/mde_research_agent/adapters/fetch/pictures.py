@@ -14,6 +14,7 @@ from urllib.parse import urljoin, urlsplit
 import httpx
 
 from mde_research_agent.adapters.fetch.http import Resolver, address_is_public, system_resolver
+from mde_research_agent.adapters.services import book_user_agent
 from mde_research_agent.core.urls import public_url_problem
 from mde_research_agent.ports.fetch import FetchedPicture, SkipReason
 
@@ -132,14 +133,14 @@ class PictureFetcher:
         resolver: Resolver | None = None,
         max_bytes: int = MAX_BYTES,
         timeout_s: float = 20.0,
-        user_agent: str = "MobigenResearchBot/1.0 (product research)",
+        user_agent: str = "",  # "" is the neutral name of data/providers.yaml
     ) -> None:
         self._client = client
         self._resolve_names = resolve_names
         self._resolver = resolver or system_resolver
         self._max = max_bytes
         self._timeout = timeout_s
-        self._headers = {"Accept": _ACCEPT, "User-Agent": user_agent}
+        self._headers = {"Accept": _ACCEPT, "User-Agent": user_agent or book_user_agent()}
 
     async def fetch_picture(self, url: str) -> FetchedPicture:
         try:

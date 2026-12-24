@@ -20,6 +20,7 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel
 
+from mde_core.cancel import CancellationToken
 from mde_core.errors import CassetteMissing
 from mde_research_agent.book.limits import Limits
 from mde_research_agent.book.pool import Pool
@@ -95,6 +96,9 @@ class BookContext:
     languages: tuple[str, ...] = ()  # ISO codes of the languages of the app, the first one leads
     only: frozenset[str] = frozenset()  # write only these orders (a pilot slice); empty = all
     earlier: Path | None = None  # the folder of an earlier run: unchanged orders keep their sheets
+    cancel: CancellationToken | None = (
+        None  # the stop button: looked at before every single piece of work
+    )
 
     @property
     def search_only(self) -> bool:
@@ -175,6 +179,10 @@ class BookContext:
 
         async def one(w: Awaitable[T]) -> T:
             async with gate:
+                if self.cancel is not None and self.cancel.cancelled:
+                    if asyncio.iscoroutine(w):
+                        w.close()
+                    self.cancel.check()
                 return await w
 
         done = await asyncio.gather(*(one(w) for w in work), return_exceptions=True)

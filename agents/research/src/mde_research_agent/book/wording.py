@@ -13,8 +13,8 @@ from dataclasses import dataclass, field
 from functools import lru_cache
 
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.places import known_languages
 from mde_research_agent.book.steering import knob, load
-from mde_research_agent.catalog import load_catalog
 from mde_research_agent.core.language import dominant_script
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import jaccard, stem, stem_set, tokens
@@ -88,7 +88,7 @@ def language_of(text: str) -> str:
 def _scripts() -> dict[str, str]:
     """The first language of the catalog for each script."""
     out: dict[str, str] = {}
-    for code, info in load_catalog().languages.items():
+    for code, info in known_languages().items():
         out.setdefault(info.script.casefold(), code)
     return out
 
