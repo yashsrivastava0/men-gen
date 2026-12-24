@@ -29,6 +29,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from evals.spec.packs import card_reads, count, from_dir
+from mde_contracts.gateway import CallMode
 from mde_core.errors import CassetteMissing
 from mde_core.logging import configure_logging
 from mde_core.settings import Settings
@@ -67,7 +68,7 @@ class FileProvider:
         mock_calls: Collection[str] = (),
         answer_tasks: Collection[str] = (),
     ) -> None:
-        self.mode = "replay"
+        self.mode: CallMode = "replay"
         self.requests, self.answers = work / "requests", work / "answers"
         self.mock_calls, self.answer_tasks = set(mock_calls), set(answer_tasks)
         self.pending: list[dict[str, Any]] = []
@@ -93,13 +94,28 @@ class FileProvider:
 
     def stem(self, r: ProviderRequest) -> str:
         """The name of a request's two files: a changed request gets a new name, so an old answer never fits it."""
-        digest = hashlib.sha256(request_text(r).encode()).hexdigest()[:16]
+        seen = "".join(
+            f"\n{p.sha256}" for p in r.pictures
+        )  # "" keeps the old name without pictures
+        digest = hashlib.sha256(f"{request_text(r)}{seen}".encode()).hexdigest()[:16]
         return f"{r.spec.id}-{r.kind}-{digest}"
+
+    def _save_pictures(self, stem: str, r: ProviderRequest) -> str:
+        """Put each picture of the request beside it and say where it is; "" when there is none."""
+        if not r.pictures:
+            return ""
+        lines = ["# PICTURES", "", "Open every file below and look at it before you answer.", ""]
+        for number, picture in enumerate(r.pictures, 1):
+            ending = picture.mime_type.split("/")[1].replace("jpeg", "jpg")
+            path = self.requests / f"{stem}-{number}.{ending}"
+            path.write_bytes(picture.raw)
+            lines.append(f"[picture {number}]: {path.resolve()}")
+        return "\n".join(lines) + "\n\n"
 
     def _write_request(self, stem: str, r: ProviderRequest) -> None:
         body = (
             f"<!-- {r.spec.id} ({r.kind}); write the JSON answer to answers/{stem}.json -->\n\n"
-            f"{request_text(r)}"
+            f"{self._save_pictures(stem, r)}{request_text(r)}"
         )
         (self.requests / f"{stem}.md").write_text(body, encoding="utf-8")
         self.pending.append(

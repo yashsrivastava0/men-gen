@@ -13,6 +13,12 @@ can confirm is listed in ``docs/architecture/llm-gateway.md``)::
     tools=[{"type": "web_search", "search_context_size": ..., "filters": {"allowed_domains": [...]}}],
     max_tool_calls=N, include=["web_search_call.action.sources"], tool_choice="required"       # S1
 
+Pictures (guide https://developers.openai.com/api/docs/guides/images-vision, read 2026-12-24): a call that looks at
+pictures sends ``input`` as one user message instead of a string: for each picture a text part with its stand-in and then
+``{"type": "input_image", "image_url": "data:<mime>;base64,<data>", "detail": "high"}``, then the user text. ``high`` is
+asked for on purpose: it has a fixed patch budget (2,500 patches, 2,048 pixels), while ``auto`` means ``original`` on some
+models and may bill several times that, above what the budget guard reserves.
+
 Parsing:
 * ``usage.input_tokens`` INCLUDES cached tokens (``input_tokens_details.cached_tokens``);
   ``usage.output_tokens`` INCLUDES reasoning tokens (``output_tokens_details.reasoning_tokens``);
@@ -37,6 +43,7 @@ from mde_core.logging import register_secrets
 from mde_core.redact import redact_text
 from mde_core.settings import Settings
 from mde_llm_gateway.gating import require_live
+from mde_llm_gateway.picture_input import stand_in
 from mde_llm_gateway.providers.base import ProviderCallError, ProviderRequest, ProviderResponse
 
 MAX_ALLOWED_DOMAINS = 100  # documented limit per list
@@ -72,7 +79,7 @@ def build_create_kwargs(
     kwargs: dict[str, object] = {
         "model": req.model,
         "instructions": req.system,
-        "input": req.user,
+        "input": _input_with_pictures(req) if req.pictures else req.user,
         "max_output_tokens": req.max_output_tokens,
         "reasoning": {"effort": req.effort},
         "store": store,
@@ -95,6 +102,21 @@ def build_create_kwargs(
         if include_sources:
             kwargs["include"] = ["web_search_call.action.sources"]
     return kwargs
+
+
+def _input_with_pictures(req: ProviderRequest) -> list[dict[str, object]]:
+    parts: list[dict[str, object]] = []
+    for number, picture in enumerate(req.pictures, 1):
+        parts.append({"type": "input_text", "text": stand_in(number)})
+        parts.append(
+            {
+                "type": "input_image",
+                "image_url": f"data:{picture.mime_type};base64,{picture.data}",
+                "detail": "high",
+            }
+        )
+    parts.append({"type": "input_text", "text": req.user})
+    return [{"role": "user", "content": parts}]
 
 
 def _tool_param(tool: ToolSpec) -> dict[str, object]:

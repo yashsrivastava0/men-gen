@@ -13,6 +13,7 @@ from pydantic import BaseModel
 
 from mde_contracts.gateway import CallMode, Citation, Effort, ToolSpec, Usage
 from mde_core.errors import ProviderError
+from mde_llm_gateway.pictures import Picture
 from mde_llm_gateway.registry import AnySpec
 
 CallKind = Literal["main", "escalate", "repair"]
@@ -37,6 +38,7 @@ class ProviderRequest:
     timeout_s: float
     attempt: int = 1
     kind: CallKind = "main"
+    pictures: tuple[Picture, ...] = ()  # what the call looks at, in the order of the stand-ins
 
     @property
     def spec_id(self) -> str:

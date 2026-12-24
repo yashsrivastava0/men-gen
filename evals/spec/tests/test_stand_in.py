@@ -3,13 +3,17 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
 from evals.spec import stand_in
 from evals.spec.packs import from_dir
 from mde_core.errors import CassetteMissing
+from mde_llm_gateway.pictures import Picture
+from mde_llm_gateway.providers.base import ProviderRequest
 
 MAX_ROUNDS = 12
 
@@ -80,3 +84,43 @@ def test_a_larger_reading_limit_keeps_the_budgets_consistent() -> None:
     assert (own.task_read_budget, larger.task_read_budget) == (28_000, 42_000)
     assert larger.task_shards_cap - own.task_shards_cap == 14_000
     assert larger.slice_cap == own.slice_cap  # only the shared files get the room
+
+
+def _request(pictures: tuple[Picture, ...] = ()) -> ProviderRequest:
+    return ProviderRequest(
+        spec=SimpleNamespace(id="x.look", version=1),  # type: ignore[arg-type]
+        input=SimpleNamespace(),  # type: ignore[arg-type]
+        model="m",
+        system="s",
+        user="u",
+        effort="low",
+        max_output_tokens=1,
+        tools=(),
+        schema=None,
+        schema_name="",
+        schema_hash="h",
+        timeout_s=1,
+        pictures=pictures,
+    )
+
+
+def test_a_picture_is_saved_beside_the_request_and_the_request_says_to_open_it(
+    tmp_path: Path,
+) -> None:
+    provider = stand_in.FileProvider(tmp_path)
+    raw = b"not really a picture"
+    with pytest.raises(CassetteMissing) as missing:
+        asyncio.run(provider.complete(_request((Picture.of(raw, "image/png"),))))
+    stem = str(missing.value.args[0])
+    saved = tmp_path / "requests" / f"{stem}-1.png"
+    assert saved.read_bytes() == raw
+    text = (tmp_path / "requests" / f"{stem}.md").read_text(encoding="utf-8")
+    assert str(saved.resolve()) in text and "Open every file" in text
+    other = Picture.of(raw + b"!", "image/png")
+    assert provider.stem(_request((other,))) != stem
+
+
+def test_a_request_without_pictures_keeps_its_old_name(tmp_path: Path) -> None:
+    body = "# SYSTEM\n\ns\n\n# USER\n\nu\n\n# OUTPUT JSON SCHEMA\n\nnull\n"
+    old = f"x.look-main-{hashlib.sha256(body.encode()).hexdigest()[:16]}"
+    assert stand_in.FileProvider(tmp_path).stem(_request()) == old

@@ -5,6 +5,7 @@ with ``StrictUndefined`` (a variable the input does not provide is a spec bug, n
 The template context is the input model dumped to plain JSON types:
 
 * every input field is a top-level variable (``{{ question }}``);
+* a picture field (``pictures.Picture``) holds only its stand-in, ``[picture 1]``;
 * ``input`` is the same data as one mapping (``{{ input.question }}``);
 * ``input_json`` is its canonical JSON text; ``untrusted_notice`` is the fixed security paragraph;
 * fields named in ``spec.untrusted_inputs`` arrive already wrapped by ``wrap_untrusted``
@@ -29,6 +30,8 @@ from pydantic import BaseModel, ValidationError
 
 from mde_core.errors import ConfigError, UntrustedWithTools, ValidationFailed
 from mde_core.hashing import canonical_json, sha256_hex
+from mde_llm_gateway.picture_input import check_pictures, take_pictures
+from mde_llm_gateway.pictures import Picture
 from mde_llm_gateway.registry import AnySpec
 from mde_llm_gateway.untrusted import (
     DEFAULT_MAX_UNTRUSTED_CHARS,
@@ -42,6 +45,7 @@ class RenderedPrompt:
     system: str
     user: str
     untrusted_fields: tuple[str, ...] = ()
+    pictures: tuple[Picture, ...] = ()  # taken out of the input; the text holds only stand-ins
 
     @property
     def chars(self) -> int:
@@ -112,11 +116,12 @@ class PromptRenderer:
             raise ValidationFailed(
                 f"{spec.id}: invalid input: {exc.error_count()} error(s)",
                 details={"errors": _error_lines(exc)},
-            ) from exc
+            ) from None  # the cause would quote input values, which may be a picture's bytes
 
     def render(self, spec: AnySpec, input: BaseModel) -> RenderedPrompt:
         check_spec(spec)
-        data = cast("dict[str, object]", input.model_dump(mode="json"))
+        data, pictures = take_pictures(input)
+        check_pictures(spec.id, pictures)
         for name in spec.untrusted_inputs:
             data[name] = self._wrap_field(f"{spec.id}.{name}", data.get(name))
         context: dict[str, object] = {
@@ -129,7 +134,12 @@ class PromptRenderer:
         user = self._render_one(spec, spec.user_template, context)
         if spec.untrusted_inputs:
             system = f"{system.rstrip()}\n\n{UNTRUSTED_NOTICE}"
-        return RenderedPrompt(system=system, user=user, untrusted_fields=spec.untrusted_inputs)
+        return RenderedPrompt(
+            system=system,
+            user=user,
+            untrusted_fields=spec.untrusted_inputs,
+            pictures=pictures,
+        )
 
     # ------------------------------------------------------------------ internals
     def _render_one(self, spec: AnySpec, template: str, context: dict[str, object]) -> str:

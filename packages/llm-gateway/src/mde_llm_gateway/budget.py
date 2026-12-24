@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import math
 from collections import deque
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import ROUND_FLOOR, Decimal
@@ -54,6 +54,23 @@ _DEFAULT_SCOPE_CAPS_USD = {"session": "1.00", "research": "0.30", "eval": "1.50"
 DEFAULT_SCOPE_KINDS: frozenset[str] = frozenset(_DEFAULT_SCOPE_CAPS_USD)
 
 log = get_logger("mde.llm_gateway.budget")
+
+# The most input tokens one picture can cost. Services cut a picture into square patches, today of 28 pixels or more, and
+# bill about one token a patch, some with a factor of 1.2; all of them scale a large picture down or refuse it. 28-pixel
+# patches, a factor of 1.25 and a ceiling above every known per-picture maximum (4,784) is therefore an upper bound.
+PICTURE_PATCH_PIXELS = 28
+PICTURE_TOKEN_FACTOR = Decimal("1.25")
+PICTURE_OVERHEAD_TOKENS = 100
+PICTURE_MAX_TOKENS = 6_000
+
+
+def picture_tokens(width: int, height: int) -> int:
+    """A safe upper bound of the tokens of one picture; the ceiling when its size is not known."""
+    if width <= 0 or height <= 0:
+        return PICTURE_MAX_TOKENS
+    patches = math.ceil(width / PICTURE_PATCH_PIXELS) * math.ceil(height / PICTURE_PATCH_PIXELS)
+    bound = math.ceil(patches * PICTURE_TOKEN_FACTOR) + PICTURE_OVERHEAD_TOKENS
+    return min(bound, PICTURE_MAX_TOKENS)
 
 
 @dataclass(frozen=True)
@@ -257,12 +274,19 @@ class BudgetGuard:
 
     # ------------------------------------------------------------------ estimation
     def estimate_worst_case(
-        self, model: str, *, prompt_chars: int, max_output_tokens: int, max_tool_calls: int = 0
+        self,
+        model: str,
+        *,
+        prompt_chars: int,
+        max_output_tokens: int,
+        max_tool_calls: int = 0,
+        pictures: Sequence[tuple[int, int]] = (),  # (width, height) of each picture sent
     ) -> int:
         """Worst-case micros for one provider call. Raises ``UnknownModelPrice`` for unknown models."""
         return self.pricing.worst_case_micros(
             model,
-            input_tokens=self.estimator.estimate(prompt_chars),
+            input_tokens=self.estimator.estimate(prompt_chars)
+            + sum(picture_tokens(w, h) for w, h in pictures),
             max_output_tokens=max_output_tokens,
             max_tool_calls=max_tool_calls,
         )

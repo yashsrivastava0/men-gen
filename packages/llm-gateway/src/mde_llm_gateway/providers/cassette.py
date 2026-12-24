@@ -5,6 +5,8 @@ overridable by ``CASSETTE_DIR``). The key is the sha256 of the canonical JSON of
 
     {spec_id, spec_version, model, system, user, tools, effort, schema_hash}
 
+and, only for a call that looks at pictures, the sha256 of each (the bytes are never written into a cassette).
+
 (the rendered messages, not the input object), so editing a prompt, a schema, the model or the tool
 settings invalidates exactly the cassettes it affects. Retries do not change the key; the repair and
 escalated calls have different user text / are distinct requests and get their own cassettes.
@@ -163,6 +165,7 @@ class CassetteRequest(Frozen):
     kind: str
     system: str
     user: str
+    pictures: list[str] = []  # sha256 of each; left out of the file when there is none
 
 
 class CassetteResponse(Frozen):
@@ -185,18 +188,19 @@ class Cassette(Frozen):
 
 def cassette_key(request: ProviderRequest) -> str:
     """The lookup key for ``request`` (see the module docstring for what goes in)."""
-    return hash_json(
-        {
-            "spec_id": request.spec.id,
-            "spec_version": request.spec.version,
-            "model": request.model,
-            "system": request.system,
-            "user": request.user,
-            "tools": [t.model_dump(mode="json") for t in request.tools],
-            "effort": request.effort,
-            "schema_hash": request.schema_hash,
-        }
-    )
+    parts: dict[str, object] = {
+        "spec_id": request.spec.id,
+        "spec_version": request.spec.version,
+        "model": request.model,
+        "system": request.system,
+        "user": request.user,
+        "tools": [t.model_dump(mode="json") for t in request.tools],
+        "effort": request.effort,
+        "schema_hash": request.schema_hash,
+    }
+    if request.pictures:  # only then: the key of a call without pictures stays as it was
+        parts["pictures"] = [p.sha256 for p in request.pictures]
+    return hash_json(parts)
 
 
 def cassette_path(root: Path, spec_id: str, spec_version: int, key: str) -> Path:
@@ -218,6 +222,7 @@ def build_cassette(request: ProviderRequest, response: ProviderResponse, key: st
             kind=request.kind,
             system=_clean(request.system),
             user=_clean(request.user),
+            pictures=[p.sha256 for p in request.pictures],
         ),
         response=CassetteResponse(
             text=_clean(response.text),
@@ -240,7 +245,10 @@ def write_cassette(root: Path, cassette: Cassette) -> Path:
         root, cassette.request.spec_id, cassette.request.spec_version, cassette.key
     )
     path.parent.mkdir(parents=True, exist_ok=True)
-    payload = json.dumps(cassette.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n"
+    data = cassette.model_dump(mode="json")
+    if not data["request"]["pictures"]:
+        del data["request"]["pictures"]
+    payload = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     tmp = path.with_suffix(".json.tmp")
     tmp.write_text(payload, encoding="utf-8")
     os.replace(tmp, path)

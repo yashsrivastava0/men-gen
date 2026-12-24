@@ -32,6 +32,7 @@ from __future__ import annotations
 import asyncio
 import json
 import random
+import re
 from collections import OrderedDict
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
@@ -64,6 +65,8 @@ from mde_llm_gateway.budget import BudgetGuard, Reservation, usage_is_invalid
 from mde_llm_gateway.circuit import CircuitBreaker, breaker_key
 from mde_llm_gateway.errors import DeadlineExceeded
 from mde_llm_gateway.limits import RouteLimits
+from mde_llm_gateway.picture_input import facts as picture_facts
+from mde_llm_gateway.pictures import Picture
 from mde_llm_gateway.providers.base import (
     CallKind,
     Provider,
@@ -85,6 +88,7 @@ TOOL_CALL_RESERVE_FACTOR = 2
 MAX_LOGGED_PROMPT_CHARS = 4_000
 MAX_JSON_CANDIDATES = 8  # how many texts one answer may offer through ``json_candidates``
 _PREVIOUS_OUTPUT_CHARS = 8_000
+_LONG_BASE64 = re.compile(r"[A-Za-z0-9+/]{200,}={0,2}")
 # 402 is a spent balance: every following call would fail the same way, so it opens the breaker.
 _STATUS_COUNTS_FOR_BREAKER = frozenset({401, 402, 403})
 
@@ -154,6 +158,7 @@ class _CallState:
     cassette_key: str | None = None
     repaired: bool = False
     attempts: int = 0
+    pictures: tuple[Picture, ...] = ()
 
 
 def _failure_text(exc: BaseException) -> str:
@@ -240,6 +245,7 @@ class Gateway:
         self._price_check(spec, state.model)
         rendered = self._renderer.render(spec, validated)
         state.prompt_hash = rendered.prompt_hash
+        state.pictures = rendered.pictures
         if self.settings.log_prompts:  # opt-in, dev only, always redacted
             state.prompt_text = self._safe(f"[system]\n{rendered.system}\n[user]\n{rendered.user}")[
                 :MAX_LOGGED_PROMPT_CHARS
@@ -250,10 +256,13 @@ class Gateway:
         if spec.cacheable:
             # The tenant is part of the key: one tenant must never get a cache hit (a signal, and a
             # shared result) from another tenant's identical input (security review 2, D-071).
-            cache_key = hash_json(
-                [ctx.tenant_id or "", spec.id, spec.version, state.model, rendered.system,
-                 rendered.user, s_hash, spec.reasoning_effort]
-            )  # fmt: skip
+            parts: list[object] = [
+                ctx.tenant_id or "", spec.id, spec.version, state.model, rendered.system,
+                rendered.user, s_hash, spec.reasoning_effort,
+            ]  # fmt: skip
+            if rendered.pictures:  # only then: the key of a call without pictures stays as it was
+                parts.append([p.sha256 for p in rendered.pictures])
+            cache_key = hash_json(parts)
             hit = self._cache.get(cache_key)
             if hit is not None:
                 self._cache.move_to_end(cache_key)
@@ -287,6 +296,7 @@ class Gateway:
                 schema_hash=s_hash,
                 timeout_s=self._timeout_for(spec, ctx),
                 kind=kind,
+                pictures=rendered.pictures,
             )
 
         response = await self._call(
@@ -456,6 +466,7 @@ class Gateway:
         worst = self.guard.estimate_worst_case(
             req.model, prompt_chars=chars, max_output_tokens=req.max_output_tokens,
             max_tool_calls=tool_calls,
+            pictures=[(p.width, p.height) for p in req.pictures],
         )  # fmt: skip
         reservation = self.guard.reserve(
             ctx.scopes,
@@ -509,7 +520,9 @@ class Gateway:
                 error_type=type(exc).__name__,
             )
             return self._book_worst_case(held, reason="commit_failed")
-        if self.guard.bills and usage.tool_calls == 0 and not usage_is_invalid(usage):
+        # A picture's tokens are not in the characters: learning from such a call would spoil the text estimate.
+        plain = usage.tool_calls == 0 and not req.pictures
+        if self.guard.bills and plain and not usage_is_invalid(usage):
             self.guard.estimator.observe(len(req.system) + len(req.user), usage.input_tokens)
         return recorded
 
@@ -656,7 +669,8 @@ class Gateway:
         out = text
         for secret in self._secrets:
             out = redact_value(out, secret)
-        return redact_text(out)[0]
+        # A service may quote the request in its refusal: a picture's bytes never go into a log or an error.
+        return redact_text(_LONG_BASE64.sub("[base64 removed]", out))[0]
 
     def _scrub_error(self, exc: ProviderError) -> ProviderError:
         """The same error with its message scrubbed of any key-like text."""
@@ -745,6 +759,8 @@ class Gateway:
             "prompt_hash": state.prompt_hash,
             "attempts": state.attempts,
         }
+        if state.pictures:
+            fields["pictures"] = picture_facts(state.pictures)
         if state.prompt_text is not None:
             fields["prompt"] = state.prompt_text
         if error is not None:

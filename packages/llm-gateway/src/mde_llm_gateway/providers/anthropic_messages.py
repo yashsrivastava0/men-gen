@@ -13,6 +13,12 @@ Request shape (checked against the installed SDK's ``AsyncMessages.create`` sign
     output_config={"effort": "low"|"medium"|"high",
                    "format": {"type": "json_schema", "schema": <sanitised schema>}}   # structured
 
+Pictures (guide https://platform.claude.com/docs/en/build-with-claude/vision, read 2026-12-24): a call that looks at
+pictures sends the user ``content`` as blocks instead of a string: for each picture a text block with its stand-in and then
+``{"type": "image", "source": {"type": "base64", "media_type": ..., "data": ...}}``, then the user text (the guide says
+images before text work best). The guide's limits (10 MB base64 and 8,000 pixels a side per picture, 4,784 visual tokens
+at most) are inside the gateway's own.
+
 What is deliberately NOT sent: ``temperature`` / ``top_p`` / ``top_k`` (a non-default value is a 400 on
 the current models), an assistant prefill (a 400), ``thinking: disabled`` or a forced ``tool_choice``
 (a 400 on the larger models), cache markers (no cache writes, so the price list needs no write rate),
@@ -57,6 +63,7 @@ from mde_core.logging import register_secrets
 from mde_core.redact import redact_text
 from mde_core.settings import Settings
 from mde_llm_gateway.gating import require_live
+from mde_llm_gateway.picture_input import stand_in
 from mde_llm_gateway.providers.base import ProviderCallError, ProviderRequest, ProviderResponse
 
 _MAX_RETRY_AFTER = 300.0
@@ -308,7 +315,7 @@ def build_create_kwargs(
             )
     kwargs: dict[str, object] = {
         "model": req.model,
-        "messages": [{"role": "user", "content": req.user}],
+        "messages": [{"role": "user", "content": _content(req)}],
         "max_tokens": req.max_output_tokens,
         "output_config": output_config,
         "timeout": req.timeout_s,
@@ -316,6 +323,19 @@ def build_create_kwargs(
     if system:
         kwargs["system"] = system
     return kwargs
+
+
+def _content(req: ProviderRequest) -> str | list[dict[str, object]]:
+    """The user text alone, or the pictures (each after its stand-in) and then the text."""
+    if not req.pictures:
+        return req.user
+    blocks: list[dict[str, object]] = []
+    for number, picture in enumerate(req.pictures, 1):
+        blocks.append({"type": "text", "text": stand_in(number)})
+        source = {"type": "base64", "media_type": picture.mime_type, "data": picture.data}
+        blocks.append({"type": "image", "source": source})
+    blocks.append({"type": "text", "text": req.user})
+    return blocks
 
 
 _PROMPTED_JSON = (
