@@ -1,0 +1,66 @@
+# What the checks of the complete package need to know about words (prompt 14, 3.6). Data only; read by
+# catalog/package_words.py. Nothing here names a kind of app: only money, numbers, "no" and the like.
+
+# How bad each finding is. ``error`` goes to the one repair and, if it stays, into the findings of the package;
+# ``warning`` is told to the repair but never counts as a hole.
+severity:
+  feature_line_missing: error
+  feature_without_screen: error
+  feature_without_path: error
+  group_unanswered: error
+  group_without_feature: warning
+  refused_in_package: error
+  left_out_in_package: warning
+  needs_left_out: error
+  option_without_end: error
+  words_without_place: error
+  figure_without_unit: error
+  figure_not_said: error
+  person_incomplete: error
+  niche_thin: error
+  dangling_id: error
+  rule_without_screen: error
+  rule_without_feature: warning
+  screen_without_feature: error
+  screen_unreachable: error
+  screen_line_missing: error
+  path_incomplete: error
+  path_step_without_way: error
+  path_person_cannot_open: error
+  said_without_words: error
+  guess_without_reason: error
+  invented_fact: error
+  thing_without_life: error
+  state_incomplete: error
+  same_name: error
+  message_incomplete: error
+  app_line_missing: error
+  main_places: warning
+  reading_missing: warning
+  not_all_was_read: warning
+
+# A part of a sentence with one of these words says that something is NOT there, so a refused thing may be named in it.
+negations:
+  en: ["no", not, never, without, nobody, none, nothing, neither, nor, cannot, "can't", "don't", "doesn't", "isn't", instead, outside]
+  hi: [नहीं, ना, मत, बिना, कोई नहीं, कभी नहीं, के बजाय]
+  hinglish: [nahi, nahin, mat, bina, kabhi nahi]
+
+# A cited sentence with one of these holds a number although it has no digit.
+number_words:
+  en: [one, two, three, four, five, six, seven, eight, nine, ten, eleven, twelve, twenty, thirty, forty, fifty, sixty,
+       hundred, thousand, once, twice, half, couple, dozen, first, second, third, day, daily, week, weekly, month, monthly, hour, hourly, year, yearly, noon, midnight, adult, adults]
+  hi: [एक, दो, तीन, चार, पाँच, पांच, छह, सात, आठ, नौ, दस, बीस, पचास, सौ, हज़ार, आधा, रोज़, दिन, हफ़्ता, हफ्ता, महीना, घंटा, साल, पहला, दूसरा]
+  hinglish: [ek, do, teen, char, paanch, panch, chhe, saat, aath, nau, das, bees, pachas, sau, hazaar, aadha, roz, din, hafta, mahina, ghanta, saal]
+
+# Facts about the person's business that nobody may make up: an amount of money, opening hours, an address. Mail
+# addresses, phone numbers and web addresses are found by their form.
+money:
+  symbols: ["₹", "$", "€", "£", "¥"]
+  words: [rs, inr, usd, eur, gbp, rupee, rupees, dollar, dollars, euro, euros, cent, cents, paise, रुपये, रुपए, रुपया, पैसे]
+opening_hours: [opening hours, open from, open until, open till, opens at, closes at, closed on, खुलने का समय, बंद होने का समय]
+address: [Street, Road, Avenue, Lane, Boulevard, Marg, Nagar, Square]
+
+# A thing that remembers one of these has a life: its states must be written.
+state_words:
+  en: [state, status, stage]
+  hi: [स्थिति, दशा, हालत]

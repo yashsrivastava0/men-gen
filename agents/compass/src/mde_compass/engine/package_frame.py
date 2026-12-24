@@ -1,0 +1,755 @@
+"""From the talk to the frame of the package (prompt 14, 3.5): what goes into the plan call, and how its answer becomes
+records with ids. After this step every name stands: features, screens, people, paths, things, what is left out. What
+the plan forgot, code completes from the person's decisions and from the plan code would have made (``floor``), with
+honest marks. The slices then only write inside this frame."""
+
+from __future__ import annotations
+
+from collections.abc import Iterable
+from dataclasses import dataclass, field, replace
+from itertools import pairwise
+from typing import Any
+
+from mde_compass.calls.plan_package.fallback import templates
+from mde_compass.catalog.package_groups import package_groups
+from mde_compass.domain.ids import IdLedger
+from mde_compass.domain.package import (
+    AppPackage,
+    AppPart,
+    CheckOption,
+    FeatureCard,
+    GroupAnswer,
+    Line,
+    LookPart,
+    LookUp,
+    NicheConsequence,
+    NichePart,
+    NotIncluded,
+    OpenPoint,
+    PackageSize,
+    PathRecord,
+    PathStep,
+    PersonCard,
+    Rule,
+    ScreenSheet,
+    Service,
+    SizeBand,
+    Thing,
+    UserWords,
+)
+from mde_compass.engine.package_checks import (
+    MAX_MAIN_PLACES,
+    MIN_CONSEQUENCES,
+    FeatureDecision,
+)
+from mde_compass.engine.package_links import (
+    APP,
+    NICHE,
+    home_screen,
+    links_of,
+    main_screens,
+    records,
+)
+from mde_compass.engine.package_merge import Refs, figures_of, line_of, marked
+from mde_compass.engine.package_wire import (
+    LineRow,
+    PackagePlanInput,
+    PackagePlanOutput,
+    cells,
+    row,
+    table,
+)
+from mde_compass.engine.package_words import fold, shared
+
+MAX_EXPENSIVE = 5
+_NO_KIND = {"later": "later", "no": "refused"}
+
+
+@dataclass(frozen=True)
+class KnownPerson:
+    """A kind of person the talk already named. ``id`` is the ROL-### of the Brief, "" for a new one."""
+
+    name: str
+    goal: str = ""
+    id: str = ""
+    words: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class ChecklistMark:
+    """One line of the checklist as the talk left it: ``state`` is a word like said, follows, usual, only_you."""
+
+    line: str
+    state: str
+    text: str = ""
+
+
+@dataclass(frozen=True)
+class PackageInputs:
+    """Everything the package is built from. The engine fills it from the talk; nothing is read from the session here.
+
+    ``user_words`` are verbatim and carry their WRD ids. ``features`` holds every option of the feature card with its
+    decision, the person's own features included. ``refused`` is what the person refused in their own words and what
+    was said to be impossible (id "" = new)."""
+
+    project_card: str
+    language: str = "en"
+    app_name: str = ""
+    app_name_words: tuple[str, ...] = ()
+    user_words: tuple[UserWords, ...] = ()
+    look_words: frozenset[str] = frozenset()  # the WRD ids that are about the look only
+    facts: str = ""
+    checklist: tuple[ChecklistMark, ...] = ()
+    people: tuple[KnownPerson, ...] = ()
+    features: tuple[FeatureDecision, ...] = ()
+    refused: tuple[NotIncluded, ...] = ()
+    open_points: tuple[OpenPoint, ...] = ()
+    look: LookPart = field(default_factory=LookPart)
+    size_by_user: SizeBand | None = None
+
+
+def words_table(words: Iterable[UserWords], look_words: Iterable[str] = ()) -> str:
+    look = set(look_words)
+    return table(row(w.id, w.asked, w.answer, "look" if w.id in look else "") for w in words)
+
+
+def look_text(look: LookPart) -> str:
+    """The chosen look in a few lines, for a writer who has to fit words and pictures to it."""
+    picks = (("style", look.style), ("colours", look.colours), ("main screen", look.main_screen))
+    out = [
+        row(label, p.name, p.description, "must be so" if p.strength == "rule" else "a wish")
+        for label, p in (*picks, ("an app they like", look.liked_app))
+        if p.name or p.description
+    ]
+    return table(out)
+
+
+def prepare(inputs: PackageInputs, ids: IdLedger) -> PackageInputs:
+    """Every feature and person gets its number before the plan is asked for, so the plan can name it. The same feature
+    under the same name is one feature; the person's own decision wins over a pre-set one."""
+    features: dict[str, FeatureDecision] = {}
+    for f in inputs.features:
+        if not f.name.strip():
+            continue
+        key = fold(f.name) or f.name
+        old = features.get(key)
+        if old is None or (f.from_user and not old.from_user):
+            features[key] = replace(f, id=f.id or (old.id if old else ""))
+    people: dict[str, KnownPerson] = {}
+    for p in inputs.people:
+        if p.name.strip():
+            people.setdefault(fold(p.name) or p.name, p)
+    for item in (*features.values(), *people.values(), *inputs.user_words):
+        ids.note_existing(item.id)
+    return replace(
+        inputs,
+        features=tuple(replace(f, id=f.id or ids.allocate("FTR")) for f in features.values()),
+        people=tuple(replace(p, id=p.id or ids.allocate("ROL")) for p in people.values()),
+    )
+
+
+def plan_input(inputs: PackageInputs) -> PackagePlanInput:
+    groups = package_groups()
+    left_out = [n for n in inputs.refused if n.what]
+    return PackagePlanInput(
+        language=inputs.language,
+        app_name=inputs.app_name,
+        project_card=inputs.project_card,
+        user_words=words_table(inputs.user_words, inputs.look_words),
+        facts=inputs.facts,
+        checklist=table(row(c.line, c.state, c.text) for c in inputs.checklist),
+        people=table(row(p.id, p.name, p.goal) for p in inputs.people),
+        features=table(
+            row(
+                f.id,
+                f.group,
+                f.name,
+                f.decision,
+                "user" if f.from_user else "usual",
+                " ".join(f.words),
+                f.sentence,
+            )
+            for f in inputs.features
+        ),
+        not_included=table(
+            row(n.what, n.kind, " ".join(n.words), n.quote, n.reason, n.instead, n.group)
+            for n in left_out
+        ),
+        open_points=table(
+            row(o.question, o.safe, "yes" if o.expensive else "no") for o in inputs.open_points
+        ),
+        look=look_text(inputs.look),
+        groups=table(row(g.id, g.asks) for g in groups.groups),
+        feature_questions=table(groups.feature_questions),
+    )
+
+
+# ----------------------------------------------------------------------------------------------- the frame
+
+
+class _Frame:
+    def __init__(
+        self,
+        inputs: PackageInputs,
+        plan: PackagePlanOutput,
+        floor: PackagePlanOutput,
+        ids: IdLedger,
+    ) -> None:
+        self.inputs, self.plan, self.floor, self.ids = inputs, plan, floor, ids
+        self.t = templates(inputs.language)
+        self.why = str(self.t["reason"])
+        self.p = AppPackage(
+            language=inputs.language,
+            user_words=[w.model_copy() for w in inputs.user_words],
+            look=inputs.look.model_copy(deep=True),
+        )
+        if inputs.size_by_user is not None:
+            self.p.size = PackageSize(band=inputs.size_by_user, set_by="user")
+        self.refs = Refs(self.p)
+
+    def build(self) -> AppPackage:
+        self._left_out()
+        self.refs.refresh(self.p)
+        self._people()
+        self._features()
+        self._screens()
+        self._things()
+        self._paths()
+        self._cover_features()
+        self._places()
+        self._cover_paths()
+        self._parts()
+        self._rules()
+        self._rest()
+        return self.p
+
+    # ---------------------------------------------------------------------------------- what is left out
+    def _left_out(self) -> None:
+        """Every option that was not taken and everything refused, whatever the plan says."""
+        entries = [n.model_copy(deep=True) for n in self.inputs.refused if n.what.strip()]
+        quotes = {w.id: w.answer for w in self.inputs.user_words}
+        for f in self.inputs.features:
+            if f.decision == "first":
+                continue
+            kind = _NO_KIND[f.decision]
+            if f.decision == "later" and not f.words and not f.from_user:
+                kind = "offered"
+            entries.append(
+                NotIncluded(
+                    id="",
+                    what=f.name,
+                    kind=kind,  # pyright: ignore[reportArgumentType]
+                    quote=" ".join(quotes[w] for w in f.words[:1] if w in quotes),
+                    mark="said" if f.words else "usual",
+                    words=list(f.words),
+                    feature=f.id,
+                    group=f.group,
+                )
+            )
+        by_name: dict[str, NotIncluded] = {}
+        for n in entries:
+            by_name.setdefault(fold(n.what) or n.what, n)
+        first = {fold(f.name) for f in self.inputs.features if f.decision == "first"}
+        for r in self.plan.not_included:
+            key = fold(r.what)
+            if not key or key in first:
+                continue
+            known = by_name.get(key)
+            if known is None:
+                by_name[key] = NotIncluded(
+                    id="",
+                    what=r.what.strip(),
+                    kind=r.kind,
+                    instead=r.instead.strip(),
+                    falls_away=r.falls_away,
+                    also_called=r.also_called,
+                    quote=" ".join(
+                        quotes[w] for w in self.refs.many(r.words, "WRD")[:1] if w in quotes
+                    ),
+                    **marked(r, self.refs),
+                )
+            else:
+                known.instead = known.instead or r.instead.strip()
+                known.falls_away = known.falls_away or r.falls_away
+                known.also_called = known.also_called or r.also_called
+        for n in by_name.values():
+            if n.id:
+                self.ids.note_existing(n.id)
+            n.id = n.id or self.ids.allocate("NIN")
+            # another name that is the name of something in the first version would forbid the thing itself
+            n.also_called = [x for x in n.also_called if fold(x) and fold(x) not in first]
+        self.p.not_included = list(by_name.values())
+
+    # ------------------------------------------------------------------------------------ the names
+    def _people(self) -> None:
+        given = {p.id: p for p in self.inputs.people}
+        for r in self.plan.people or self.floor.people:
+            known = next(
+                (p for p in given.values() if r.ref == p.id or fold(r.name) == fold(p.name)), None
+            )
+            pid = known.id if known else self.ids.allocate("ROL")
+            self.refs.alias(r.ref, pid)
+            if pid in {p.id for p in self.p.people} or not r.name.strip():
+                continue
+            fields = marked(r, self.refs)
+            if known and known.words:
+                fields = {"mark": "said", "words": list(known.words), "reason": ""}
+            name = known.name if known else r.name.strip()
+            self.p.people.append(PersonCard(id=pid, name=name, **fields))
+        for p in self.inputs.people:
+            if p.id not in {x.id for x in self.p.people}:
+                self.p.people.append(
+                    PersonCard(
+                        id=p.id,
+                        name=p.name,
+                        mark="said" if p.words else "guess",
+                        words=list(p.words),
+                        reason="" if p.words else self.why,
+                    )
+                )
+        self.refs.refresh(self.p)
+
+    def _features(self) -> None:
+        groups = package_groups().ids
+        given = {f.id: f for f in self.inputs.features}
+        out = {fold(n.what) for n in self.p.not_included}
+        planned = {self._given(r.ref, r.name): r for r in self.plan.features if r.name.strip()}
+        cards: list[FeatureCard] = []
+        rows = [(fid, r) for fid, r in planned.items() if fid] + [
+            ("", r) for r in self.plan.features if not self._given(r.ref, r.name)
+        ]
+        done: set[str] = set()
+        for fid, r in rows:
+            f = given.get(fid)
+            name = f.name if f else r.name.strip()
+            if (f and f.decision != "first") or not fold(name) or fold(name) in done | out:
+                continue
+            done.add(fold(name))
+            new = fid or self.ids.allocate("FTR")
+            self.refs.alias(r.ref, new)
+            group = r.group if r.group in groups else (f.group if f else "")
+            fields = marked(r, self.refs)
+            if f:
+                fields = self._decided(f, fields["words"])
+            sentence = r.sentence.strip() or (f.sentence if f else "") or name
+            card = FeatureCard(
+                id=new,
+                name=name,
+                group=group if group in groups else "main_thing",
+                people=self.refs.many(r.people, "ROL"),
+                **fields,
+            )
+            card.lines = [Line(kind="sentence", text=sentence, **fields)]
+            cards.append(card)
+        for f in self.inputs.features:
+            if f.decision == "first" and fold(f.name) not in done:
+                done.add(fold(f.name))
+                fields = self._decided(f, [])
+                card = FeatureCard(
+                    id=f.id,
+                    name=f.name,
+                    group=f.group if f.group in groups else "main_thing",
+                    **fields,
+                )
+                card.lines = [Line(kind="sentence", text=f.sentence or f.name, **fields)]
+                cards.append(card)
+        cards.sort(key=lambda c: groups.index(c.group))
+        self.p.features = cards
+        self.refs.refresh(self.p)
+
+    def _given(self, ref: str, name: str) -> str:
+        """The FTR id of a decided feature that a row of the plan means, by its id or its name."""
+        for f in self.inputs.features:
+            if ref.strip() == f.id or fold(name) == fold(f.name):
+                return f.id
+        return ""
+
+    def _decided(self, f: FeatureDecision, more: list[str]) -> dict[str, Any]:
+        words = list(dict.fromkeys([*f.words, *more]))
+        if words and (f.from_user or f.words):
+            return {"mark": "said", "words": words, "reason": ""}
+        return {"mark": "usual", "words": [], "reason": ""}
+
+    def _screens(self) -> None:
+        groups = package_groups().ids
+        features = {f.id: f for f in self.p.features}
+        names: set[str] = set()
+        for r in self.plan.screens:
+            serves = self.refs.many(r.features, "FTR")
+            serves = [f for f in serves if f in features]
+            if not r.name.strip():
+                continue
+            if not serves:  # it may serve something left out: then it goes with it
+                same = [f.id for f in self.p.features if f.group == r.group]
+                if r.features or not same:
+                    continue
+                serves = same[:1]
+            name = self._free(r.name.strip(), features[serves[0]].name, names)
+            sid = self.ids.allocate("SCR")
+            self.refs.alias(r.ref, sid)
+            group = r.group if r.group in groups else features[serves[0]].group
+            self.p.screens.append(
+                ScreenSheet(
+                    id=sid,
+                    name=name,
+                    group=group,
+                    features=serves,
+                    people=self.refs.many(r.people, "ROL"),
+                    main_place=min(max(r.main_place, 0), MAX_MAIN_PLACES),
+                    start=r.start.strip(),
+                    mark="usual",
+                )
+            )
+        served = {f for s in self.p.screens for f in s.features}
+        for f in self.p.features:
+            if f.id not in served:
+                self.p.screens.append(
+                    ScreenSheet(
+                        id=self.ids.allocate("SCR"),
+                        name=self._free(f.name, "", names),
+                        group=f.group,
+                        features=[f.id],
+                        people=list(f.people),
+                        mark="guess",
+                        reason=self.why,
+                    )
+                )
+        everybody = [p.id for p in self.p.people]
+        for s in self.p.screens:
+            if not s.people:
+                own = [p for f in s.features for p in features[f].people]
+                s.people = list(dict.fromkeys(own)) or everybody
+        for f in self.p.features:
+            if not f.people:
+                own = [p for s in self.p.screens if f.id in s.features for p in s.people]
+                f.people = list(dict.fromkeys(own)) or everybody
+        self.refs.refresh(self.p)
+
+    @staticmethod
+    def _free(name: str, more: str, names: set[str]) -> str:
+        """Two screens never have the same name: the second one says to what it belongs."""
+        tries = [name, *([f"{name}: {more}"] if more else [])]
+        tries += [f"{name} {n}" for n in range(2, 50)]
+        found = next(x for x in tries if fold(x) not in names)
+        names.add(fold(found))
+        return found
+
+    def _things(self) -> None:
+        names: set[str] = set()
+        for r in self.plan.things:
+            if not r.name.strip() or fold(r.name) in names:
+                continue
+            names.add(fold(r.name))
+            tid = self.ids.allocate("ENT")
+            self.refs.alias(r.ref, tid)
+            inside = [f.id for f in self.p.features if f.group == r.group][:1]
+            self.p.things.append(
+                Thing(id=tid, name=r.name.strip(), features=inside, **marked(r, self.refs))
+            )
+        self.refs.refresh(self.p)
+        self.groups_of_things = {
+            self.refs.one(r.ref, "ENT"): (r.group, r.changes) for r in self.plan.things
+        }
+
+    # ------------------------------------------------------------------------------------- the ways
+    def _paths(self) -> None:
+        steps: dict[str, list[PathStep]] = {}
+        for s in self.plan.steps:
+            screen = self.refs.one(s.screen, "SCR")
+            if screen:
+                step = PathStep(screen=screen, action=s.action.strip())
+                steps.setdefault(s.path.strip().casefold(), []).append(step)
+        have = {f.id for f in self.p.features}
+        for r in self.plan.paths:
+            walk = steps.get(r.ref.strip().casefold(), [])
+            if len(walk) < 2 or not r.name.strip():
+                continue
+            features = [f for f in self.refs.many(r.features, "FTR") if f in have]
+            if not features:
+                on = {step.screen for step in walk}
+                features = [f for s in self.p.screens if s.id in on for f in s.features[:1]]
+            pid = self.ids.allocate("FLW")
+            self.refs.alias(r.ref, pid)
+            people = self.refs.many(r.people, "ROL") or [self.p.people[0].id]
+            self.p.paths.append(
+                PathRecord(
+                    id=pid,
+                    name=r.name.strip(),
+                    people=people,
+                    features=list(dict.fromkeys(features)),
+                    steps=walk,
+                    **marked(r, self.refs),
+                )
+            )
+
+    def _cover_features(self) -> None:
+        """A feature whose screen is walked over belongs to that path. The rest gets a path of its own per group."""
+        for path in self.p.paths:
+            on = {step.screen for step in path.steps}
+            crossed = [f for s in self.p.screens if s.id in on for f in s.features]
+            at = links_of(self.p).paths_of_feature
+            path.features += [f for f in dict.fromkeys(crossed) if f not in at]
+        self._places()
+        home = home_screen(self.p)
+        if home is None:
+            return
+        for group in package_groups().ids:
+            at = links_of(self.p)
+            left = [
+                f for f in self.p.features if f.group == group and not at.paths_of_feature.get(f.id)
+            ]
+            screens = [
+                s
+                for s in self.p.screens
+                if any(f.id in s.features for f in left) and s.id != home.id
+            ]
+            if not left:
+                continue
+            walk = [home, *screens] if screens else [home, home]
+            t = self.t
+            steps = [
+                PathStep(screen=a.id, action=t["step_open"].format(name=b.name))
+                for a, b in pairwise(walk)
+            ]
+            steps.append(PathStep(screen=walk[-1].id, action=t["step_done"]))
+            who = next(iter(left[0].people), self.p.people[0].id)
+            self.p.paths.append(
+                PathRecord(
+                    id=self.ids.allocate("FLW"),
+                    name=t["path"].format(name=left[0].name),
+                    people=[who],
+                    features=[f.id for f in left],
+                    steps=steps,
+                    mark="guess",
+                    reason=self.why,
+                )
+            )
+
+    def _places(self) -> None:
+        """The bottom row: at most five, numbered without holes, and the app always has somewhere to stand."""
+        main = main_screens(self.p)
+        if not main and self.p.screens:
+            first = [self.refs.one(r.first_screen, "SCR") for r in self.plan.people]
+            wanted = next((s for s in self.p.screens if s.id in first), None)
+            groups = ("main_thing", "between_people", "niche")
+            own = [s for g in groups for s in self.p.screens if s.group == g]
+            main = [wanted or next(iter(own), self.p.screens[0])]
+            main[0].main_place = 1
+        row_of: dict[str, set[int]] = {}
+        for s in main:
+            place = next(
+                (
+                    n
+                    for n in range(1, MAX_MAIN_PLACES + 1)
+                    if not any(n in row_of.get(p, set()) for p in s.people)
+                ),
+                0,
+            )
+            s.main_place = place
+            for p in s.people:
+                row_of.setdefault(p, set()).add(place)
+        if (
+            len(main) > MAX_MAIN_PLACES
+        ):  # one row per kind of person is fine, more than five screens is not
+            for s in main[MAX_MAIN_PLACES:]:
+                s.main_place = 0
+        if not any(s.start for s in self.p.screens) and self.p.screens:
+            entry = next((s for s in self.p.screens if s.group == "getting_in"), None)
+            (entry or home_screen(self.p) or self.p.screens[0]).start = self.t["first_opening"]
+
+    def _cover_paths(self) -> None:
+        """Who walks a path may open its screens, and everybody has a first screen they may open."""
+        screens = {s.id: s for s in self.p.screens}
+        for path in self.p.paths:
+            who = path.people[0]
+            for step in path.steps:
+                if who not in screens[step.screen].people:
+                    screens[step.screen].people.append(who)
+        wanted = {
+            self.refs.one(r.ref, "ROL"): self.refs.one(r.first_screen, "SCR")
+            for r in [*self.floor.people, *self.plan.people]
+        }
+        home = home_screen(self.p)
+        for person in self.p.people:
+            first = wanted.get(person.id, "")
+            mine = [s.id for s in main_screens(self.p) if person.id in s.people]
+            person.first_screen = first or next(iter(mine), home.id if home else "")
+            if person.first_screen and person.id not in screens[person.first_screen].people:
+                screens[person.first_screen].people.append(person.id)
+
+    # ------------------------------------------------------------------------- the first two parts, the rest
+    def _lines(self, of: str) -> list[Line]:
+        def rows(plan: PackagePlanOutput) -> dict[str, LineRow]:
+            found: dict[str, LineRow] = {}
+            for r in plan.lines:
+                if r.of.strip().casefold() == of and r.text.strip():
+                    found.setdefault(r.kind.strip().casefold(), r)
+            return found
+
+        own, floor = rows(self.plan), rows(self.floor)
+        return [
+            line_of((own.get(k) or r).model_copy(update={"kind": k}), self.refs)
+            for k, r in floor.items()
+        ]
+
+    def _parts(self) -> None:
+        named = self.inputs.app_name.strip()
+        words = list(self.inputs.app_name_words)
+        self.p.app = AppPart(
+            name=named or self.plan.app_name.strip(),
+            name_mark="said" if named and words else "guess",
+            name_words=words if named else [],
+            lines=self._lines(APP),
+        )
+        have = {f.id for f in self.p.features}
+        follows = [
+            NicheConsequence(
+                text=c.text.strip(),
+                features=[f for f in self.refs.many(c.features, "FTR") if f in have],
+                **marked(c, self.refs),
+            )
+            for c in self.plan.consequences
+            if c.text.strip()
+        ]
+        shown = {f for c in follows for f in c.features}
+        rest = sorted(
+            (f for f in self.p.features if f.id not in shown),
+            key=lambda f: (f.group != "niche", f.mark != "said"),
+        )
+        while len([c for c in follows if c.features]) < MIN_CONSEQUENCES and rest:
+            f = rest.pop(0)
+            follows.append(
+                NicheConsequence(
+                    text=self.t["consequence"].format(feature=f.name),
+                    features=[f.id],
+                    mark=f.mark if f.mark == "said" else "guess",
+                    words=f.words,
+                    reason="" if f.mark == "said" else self.why,
+                )
+            )
+        self.p.niche = NichePart(lines=self._lines(NICHE), follows=follows)
+        self._groups()
+
+    def _groups(self) -> None:
+        filled = {f.group for f in self.p.features}
+        rows = {r.group: r for r in [*self.floor.groups, *self.plan.groups]}
+        for group in package_groups().ids:
+            r = rows.get(group)
+            if r is None:
+                continue
+            fields = marked(r, self.refs)
+            answer = r.answer
+            if group in filled:
+                answer = "in"
+            if group in filled and r.answer != "in":
+                fields = {"mark": "usual", "words": [], "reason": ""}
+            self.p.groups.append(GroupAnswer(group=group, answer=answer, **fields))
+
+    def _rules(self) -> None:
+        for r in self.plan.rules:
+            if r.text.strip():
+                features = self.refs.many(r.features, "FTR")
+                self.p.rules.append(
+                    Rule(
+                        id=self.ids.allocate("RUL"),
+                        text=r.text.strip(),
+                        exceptions=r.exceptions.strip(),
+                        figures=figures_of(r.text, r.figures),
+                        people=self.refs.many(r.people, "ROL"),
+                        features=features,
+                        screens=self.refs.many(r.screens, "SCR"),
+                        **marked(r, self.refs),
+                    )
+                )
+                self.refs.alias(r.ref, self.p.rules[-1].id)
+
+    def _rest(self) -> None:
+        have = {f.id for f in self.p.features}
+        for s in self.plan.services:
+            if s.name.strip():
+                self.p.services.append(
+                    Service(
+                        name=s.name.strip(),
+                        used_for=s.used_for.strip(),
+                        preview=s.preview.strip(),
+                        features=[f for f in self.refs.many(s.features, "FTR") if f in have],
+                        **marked(s, self.refs),
+                    )
+                )
+        self._open_points()
+        for q in self.plan.look_ups:
+            if q.question.strip():
+                helps = [*self.refs.many(q.helps, "FTR"), *self.refs.many(q.helps, "SCR")]
+                self.p.look_ups.append(
+                    LookUp(id=self.ids.allocate("RR"), question=q.question.strip(), helps=helps)
+                )
+
+    def _open_points(self) -> None:
+        points = [o.model_copy(deep=True) for o in self.inputs.open_points if o.question.strip()]
+        for r in self.plan.open_points:
+            same = next((o for o in points if _same_question(o.question, r.question)), None)
+            options = [
+                CheckOption(text=text, changes=changes)
+                for text, changes in (cells(x, 2)[:2] for x in r.options)
+                if text
+            ]
+            targets = [x for k in ("FTR", "SCR", "ROL") for x in self.refs.many(r.targets, k)]
+            targets = [x for x in targets if x in records(self.p)]
+            if same is not None:
+                same.options = same.options or options
+                same.targets = same.targets or targets
+                same.safe = same.safe or r.safe.strip()
+            elif r.question.strip():
+                points.append(
+                    OpenPoint(
+                        id="",
+                        question=r.question.strip(),
+                        options=options,
+                        safe=r.safe.strip(),
+                        expensive=r.expensive,
+                        targets=targets,
+                        **{**marked(r, self.refs), "mark": "open"},
+                    )
+                )
+        expensive = 0
+        for o in points:
+            if o.id:
+                self.ids.note_existing(o.id)
+            o.id = o.id or self.ids.allocate("CHK")
+            o.mark = "open"
+            expensive += o.expensive
+            o.expensive = o.expensive and expensive <= MAX_EXPENSIVE
+        self.p.open_points = points
+
+
+def _same_question(a: str, b: str) -> bool:
+    return fold(a) == fold(b) or shared(a, b) >= 4
+
+
+@dataclass
+class Frame:
+    package: AppPackage
+    things: dict[str, tuple[str, bool]]  # ENT id -> (group whose writer describes it, has a life)
+
+
+def frame(
+    inputs: PackageInputs, plan: PackagePlanOutput, floor: PackagePlanOutput, ids: IdLedger
+) -> Frame:
+    """The package with every name in place and nothing written out yet. ``inputs`` come from ``prepare``."""
+    f = _Frame(inputs, plan, floor, ids)
+    package = f.build()
+    return Frame(package=package, things=f.groups_of_things)
+
+
+__all__ = [
+    "MAX_EXPENSIVE",
+    "ChecklistMark",
+    "Frame",
+    "KnownPerson",
+    "PackageInputs",
+    "frame",
+    "look_text",
+    "plan_input",
+    "prepare",
+    "words_table",
+]

@@ -1,0 +1,270 @@
+"""Cutting the package into pieces that one writer can finish (prompt 14, 3.5), and what each writer gets to read.
+
+A slice is a few features of neighbouring groups with their screens and the things they own; one more slice is the
+frame: the people, the main paths, the look and what works without internet. Every record is written by exactly one
+slice. The same slices are used again for the one repair and for edits: then the writer also sees the lines as they
+stand and what is wrong with them."""
+
+from __future__ import annotations
+
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Any
+
+from mde_compass.domain.package import AppPackage, Line, Marked, Thing
+from mde_compass.engine.package_links import (
+    APP,
+    LOOK,
+    NICHE,
+    OFFLINE,
+    lines_of,
+    links_of,
+    records,
+)
+from mde_compass.engine.package_wire import PackageSliceInput, row, table
+
+# How many rows a record costs its writer, roughly. A slice of 70 rows stays under the output cap of the call.
+MAX_ROWS = 70
+_FEATURE, _SCREEN, _THING, _LIFE, _PERSON, _PATH = 14, 8, 2, 5, 6, 3
+FRAME_PARTS = (APP, NICHE, LOOK, OFFLINE)
+
+
+@dataclass
+class Slice:
+    features: list[str] = field(default_factory=list)
+    screens: list[str] = field(default_factory=list)
+    things: list[str] = field(default_factory=list)
+    people: list[str] = field(default_factory=list)
+    paths: list[str] = field(default_factory=list)
+    frame: bool = False  # it also writes the look and what works without internet
+
+    @property
+    def ids(self) -> list[str]:
+        return [*self.features, *self.screens, *self.things, *self.people, *self.paths]
+
+    @property
+    def allowed(self) -> list[str]:
+        return [*self.ids, *(FRAME_PARTS if self.frame else ())]
+
+
+def cut(
+    package: AppPackage, things: Mapping[str, tuple[str, bool]], max_rows: int = MAX_ROWS
+) -> list[Slice]:
+    """The slices of a whole package. ``things`` says which group's writer describes a thing and whether it has a life."""
+    home: dict[str, str] = {}  # screen or thing -> the feature whose writer writes it
+    features = {f.id: f for f in package.features}
+    for s in package.screens:
+        own = [f for f in s.features if f in features and features[f].group == s.group]
+        home[s.id] = next(iter(own or s.features), next(iter(features), ""))
+    for t in package.things:
+        group = things.get(t.id, ("", False))[0]
+        inside = [f.id for f in package.features if f.group == group]
+        home[t.id] = next(iter(inside), next(iter(features), ""))
+    slices: list[Slice] = []
+    used = max_rows + 1
+    for f in package.features:
+        screens = [s.id for s in package.screens if home[s.id] == f.id]
+        mine = [t for t in package.things if home[t.id] == f.id]
+        cost = _FEATURE + _SCREEN * len(screens)
+        cost += sum(_THING + _LIFE * things.get(t.id, ("", False))[1] for t in mine)
+        if used + cost > max_rows:
+            slices.append(Slice())
+            used = 0
+        slices[-1].features.append(f.id)
+        slices[-1].screens += screens
+        slices[-1].things += [t.id for t in mine]
+        used += cost
+    frame = Slice(people=[p.id for p in package.people], frame=True)
+    used = _PERSON * len(frame.people) + _PERSON
+    slices.append(frame)
+    for path in package.paths:
+        if used + _PATH > max_rows:
+            slices.append(Slice())
+            used = 0
+        slices[-1].paths.append(path.id)
+        used += _PATH
+    return slices
+
+
+def slices_of(slices: Sequence[Slice], package: AppPackage, targets: Iterable[str]) -> list[int]:
+    """The slices a finding concerns. A rule or a message belongs to the writer of its first feature; a finding that
+    names nothing belongs to the frame."""
+    at = records(package)
+    owner = {i: n for n, s in enumerate(slices) for i in s.ids}
+    frame = next((n for n, s in enumerate(slices) if s.frame), 0)
+    found: list[int] = []
+    for target in targets:
+        record = at.get(target)
+        ids = [target]
+        if target not in owner and record is not None:
+            ids = [*getattr(record, "features", []), *getattr(record, "targets", [])][:1]
+        found += [owner[i] for i in ids if i in owner]
+    return list(dict.fromkeys(found)) or [frame]
+
+
+# ---------------------------------------------------------------------------------------- what a writer reads
+
+
+@dataclass(frozen=True)
+class Background:
+    """What stays the same for every writer."""
+
+    project_card: str = ""
+    user_words: str = ""
+    facts: str = ""
+    look: str = ""
+    switches: str = ""
+    things: Mapping[str, tuple[str, bool]] = field(default_factory=dict)
+
+
+def _ids(ids: Iterable[str]) -> str:
+    return " ".join(ids)
+
+
+def plan_text(package: AppPackage) -> str:
+    """The names of everything with their ids: ``id | name | group | place``."""
+    lines = [row(p.id, p.name, "", "") for p in package.people]
+    lines += [row(f.id, f.name, f.group, "") for f in package.features]
+    lines += [row(s.id, s.name, s.group, s.main_place or "") for s in package.screens]
+    lines += [row(t.id, t.name, "", "") for t in package.things]
+    for path in package.paths:
+        lines.append(row(path.id, path.name, _ids(step.screen for step in path.steps), ""))
+    return table(lines)
+
+
+def ways(package: AppPackage, screens: Collection[str]) -> list[tuple[str, str, str]]:
+    """The steps of the main paths that start on one of these screens and lead to another one, and one way to every
+    screen that nothing else leads to."""
+    out: dict[tuple[str, str], str] = {}
+    for path in package.paths:
+        for a, b in zip(path.steps, path.steps[1:], strict=False):
+            if a.screen in screens and a.screen != b.screen:
+                out.setdefault((a.screen, b.screen), a.action)
+    return [(a, b, action) for (a, b), action in out.items()]
+
+
+def _line_rows(target: str, lines: Iterable[Line]) -> list[str]:
+    return [row(target, x.kind, x.case, x.text, _mark(x), x.to) for x in lines if x.applies]
+
+
+def _mark(item: Marked) -> str:
+    return " ".join([item.mark, *item.words])
+
+
+def _life(thing: Thing) -> list[str]:
+    out = [row(thing.id, "details", "", ", ".join(thing.details), _mark(thing), "")]
+    out = out if thing.details else []
+    for s in thing.states:
+        text = f"{s.name}: {s.how}. {s.others}"
+        out.append(row(thing.id, "state", s.name, text, _mark(s), s.message))
+    return out
+
+
+def current_lines(package: AppPackage, piece: Slice) -> str:
+    """The lines of a slice as they stand, with the rules and messages of its features and screens."""
+    at = records(package)
+    out: list[str] = []
+    if piece.frame:
+        out += _line_rows(APP, package.app.lines) + _line_rows(NICHE, package.niche.lines)
+        out += _line_rows(LOOK, package.look.lines) + _line_rows(OFFLINE, package.offline)
+    for i in piece.ids:
+        record: Any = at.get(i)
+        if record is None:
+            continue
+        out += _life(record) if isinstance(record, Thing) else _line_rows(i, record.lines)
+    mine = {*piece.features, *piece.screens}
+    for r in package.rules:
+        if mine & {*r.features, *r.screens}:
+            places = f"{_ids(r.features)} {_ids(r.screens)}"
+            text = f"{r.text} ({r.exceptions})" if r.exceptions else r.text
+            out.append(row(r.id, "rule", places, text, _mark(r), ""))
+    for m in package.messages:
+        if mine & {*m.features, m.opens}:
+            out.append(row(m.id, "message", m.when, m.text, _mark(m), m.opens))
+    return table(out)
+
+
+def slice_input(
+    package: AppPackage,
+    piece: Slice,
+    background: Background,
+    *,
+    issues: Sequence[str] = (),
+    request: str = "",
+    current: bool = False,
+) -> PackageSliceInput:
+    at = records(package)
+    links = links_of(package)
+    features = [at[i] for i in piece.features if i in at]
+    screens = [at[i] for i in piece.screens if i in at]
+    paths = [at[i] for i in piece.paths if i in at]
+    return PackageSliceInput(
+        language=package.language,
+        project_card=background.project_card,
+        user_words=background.user_words,
+        facts=background.facts,
+        plan=plan_text(package),
+        not_included=table(
+            row(n.what, n.kind, ", ".join(n.also_called)) for n in package.not_included
+        ),
+        rules=table(row(r.id, r.text, _ids(r.features), _ids(r.screens)) for r in package.rules),
+        switches=background.switches,
+        features=table(
+            row(
+                f.id,
+                f.group,
+                f.name,
+                f.mark,
+                _ids(f.words),
+                _ids(f.people),
+                _ids(links.screens_of_feature.get(f.id, [])),
+                next((x.text for x in lines_of(f, "sentence")), ""),
+            )
+            for f in features
+        ),
+        screens=table(
+            row(
+                s.id,
+                s.group,
+                s.name,
+                _ids(s.people),
+                _ids(s.features),
+                s.main_place or "",
+                s.start,
+            )
+            for s in screens
+        ),
+        things=table(
+            row(i, at[i].name, "yes" if background.things.get(i, ("", False))[1] else "no")
+            for i in piece.things
+            if i in at
+        ),
+        people=table(row(i, at[i].name, at[i].first_screen) for i in piece.people if i in at),
+        paths=table(
+            row(
+                p.id,
+                p.name,
+                _ids(p.people),
+                "; ".join(f"{step.screen} {step.action}" for step in p.steps),
+            )
+            for p in paths
+        ),
+        ways=table(row(*way) for way in ways(package, piece.screens)),
+        look=(background.look or "-") if piece.frame else "",
+        current=current_lines(package, piece) if current else "",
+        request=request,
+        issues=table(issues),
+    )
+
+
+__all__ = [
+    "MAX_ROWS",
+    "Background",
+    "Slice",
+    "current_lines",
+    "cut",
+    "plan_text",
+    "slice_input",
+    "slices_of",
+    "ways",
+]

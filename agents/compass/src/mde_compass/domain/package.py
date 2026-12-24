@@ -184,6 +184,8 @@ class NotIncluded(Marked):
     instead: str = ""
     falls_away: list[str] = Field(default_factory=list)
     also_called: list[str] = Field(default_factory=list)
+    feature: str = ""  # the FTR-### it had or would have, so bringing it in keeps the number
+    group: str = ""  # the group it would stand in
 
 
 class PathStep(Strict):

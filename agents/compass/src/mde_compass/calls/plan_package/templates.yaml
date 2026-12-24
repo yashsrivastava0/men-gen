@@ -1,0 +1,85 @@
+# Wording of the plan that code makes when no model answers (cmp.plan_package), per language. Data, not logic. It knows
+# no kind of app and invents nothing about a business: what nobody said is marked open or guess and says so.
+# Placeholders: {feature} {name}.
+en:
+  reason: nobody has said more about it yet
+  person: Person who uses the app
+  open_line: "Not told yet"
+  app:
+    goal: What people open the app for works from beginning to end
+    measure: How many people come back in the second week
+    languages: The language of the talk
+    devices: Phones, iPhone and Android, held upright
+    how_many: One app for everybody
+  niche:
+    situation: They have the phone in one hand and little time
+  consequence: "“{feature}” is in the app for exactly these people"
+  features:
+    getting_in: { name: Getting in, sentence: Somebody opens the app for the first time and gets in }
+    main_thing: { name: The main thing, sentence: What the app is opened for }
+    settings_account: { name: My settings, sentence: "Somebody changes their own details, finds help and can leave" }
+  detail: "{feature}: one entry"
+  first_opening: first opening
+  groups:
+    own_profile: { answer: in, reason: the own details stand in the settings }
+    between_people: { answer: not_needed, reason: nobody has named anything that happens between two people }
+    niche: { answer: open, reason: nobody has told us yet what these people need that others do not }
+    safety: { answer: open, reason: nobody has told us yet what may go wrong between people }
+    messages: { answer: not_needed, reason: nothing has been named that cannot wait until the app is opened }
+    money: { answer: open, reason: nobody has said whether somebody pays }
+    behind_the_scenes: { answer: not_needed, reason: nobody who looks after the app has been named }
+  left_out: "“{feature}” is left out"
+  account: My details
+  thing: "{feature}: entries"
+  path: "From the start to “{name}”"
+  step_open: "opens “{name}”"
+  step_done: gets it done and sees it
+  service: Messages to the phone
+  service_for: what a person must know while the app is closed
+  service_preview: the message is shown inside the app
+  switch: Messages
+  money_question: Does somebody pay in the app?
+  money_options: ["Nobody pays in the app | nothing is built for it", "People pay in the app | screens and rules for paying are added"]
+  money_safe: Nobody pays in the app
+  look_up: "How do other apps let people do “{feature}”, and what annoys people there?"
+hi:
+  reason: इस पर अभी किसी ने और कुछ नहीं कहा
+  person: ऐप इस्तेमाल करने वाला व्यक्ति
+  open_line: "अभी नहीं बताया गया"
+  app:
+    goal: लोग जिस काम के लिए ऐप खोलते हैं, वह शुरू से अंत तक हो जाए
+    measure: कितने लोग दूसरे हफ़्ते में लौटते हैं
+    languages: बातचीत की भाषा
+    devices: फ़ोन, iPhone और Android, सीधा पकड़कर
+    how_many: सबके लिए एक ऐप
+  niche:
+    situation: फ़ोन एक हाथ में है और समय कम है
+  consequence: "“{feature}” ख़ास इन्हीं लोगों के लिए ऐप में है"
+  features:
+    getting_in: { name: अंदर आना, sentence: कोई पहली बार ऐप खोलता है और अंदर आता है }
+    main_thing: { name: मुख्य काम, sentence: जिसके लिए ऐप खोला जाता है }
+    settings_account: { name: मेरी सेटिंग, sentence: "व्यक्ति अपनी जानकारी बदलता है, मदद पाता है और ऐप छोड़ सकता है" }
+  detail: "{feature}: एक प्रविष्टि"
+  first_opening: पहली बार खोलना
+  groups:
+    own_profile: { answer: in, reason: अपनी जानकारी सेटिंग में है }
+    between_people: { answer: not_needed, reason: दो लोगों के बीच होने वाली कोई बात नहीं बताई गई }
+    niche: { answer: open, reason: अभी नहीं बताया गया कि इन लोगों को क्या अलग चाहिए }
+    safety: { answer: open, reason: अभी नहीं बताया गया कि लोगों के बीच क्या ग़लत हो सकता है }
+    messages: { answer: not_needed, reason: ऐसा कुछ नहीं बताया गया जो ऐप खुलने तक रुक न सके }
+    money: { answer: open, reason: किसी ने नहीं कहा कि कोई भुगतान करता है या नहीं }
+    behind_the_scenes: { answer: not_needed, reason: ऐप की देखभाल करने वाला कोई नहीं बताया गया }
+  left_out: "“{feature}” को छोड़ा गया है"
+  account: मेरी जानकारी
+  thing: "{feature}: प्रविष्टियाँ"
+  path: "शुरू से “{name}” तक"
+  step_open: "“{name}” खोलता है"
+  step_done: काम पूरा करता है और उसे देखता है
+  service: फ़ोन पर संदेश
+  service_for: वह बात जो ऐप बंद होने पर भी पता चलनी चाहिए
+  service_preview: संदेश ऐप के अंदर दिखता है
+  switch: संदेश
+  money_question: क्या ऐप में कोई भुगतान करता है?
+  money_options: ["ऐप में कोई भुगतान नहीं | इसके लिए कुछ नहीं बनता", "लोग ऐप में भुगतान करते हैं | भुगतान की स्क्रीनें और नियम जुड़ते हैं"]
+  money_safe: ऐप में कोई भुगतान नहीं
+  look_up: "दूसरे ऐप लोगों को “{feature}” कैसे करने देते हैं, और वहाँ लोगों को क्या खटकता है?"

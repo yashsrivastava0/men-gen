@@ -1,0 +1,162 @@
+# Wording of the cards and sheets that code writes when no model answers (cmp.write_package), per language. Data, not
+# logic. It knows no kind of app and invents nothing about a business.
+# feature.<group> is laid over feature.default. A row is [text] or [text, case]. Marks: `usual` rows are true for every
+# good app, the kinds under `guess` are ours and say so. Placeholders: {name} {screen} {person} {sentence}.
+en:
+  reason: a general sentence, nobody has said more about it
+  back: goes back
+  feature:
+    default:
+      why: "without it “{name}” could not be done in the app"
+      starts: "the screen “{screen}”"
+      sees: "what is there already, the newest first"
+      does: opens one entry or begins a new one
+      steps: "opens “{screen}”, does it, sees that it is done"
+      follows: the change is on the screen at once
+      other_side: whoever it concerns sees it the next time they look
+      what_if:
+        - [one sentence says how to begin and the button for it stands below, nothing is there yet]
+        - [what was typed is kept and sent as soon as there is internet again, there is no internet]
+      done_when: "somebody does it on “{screen}”, closes the app, opens it again and still finds it"
+    getting_in:
+      why: without it nobody would find their own things again
+      starts: the first screen after opening the app
+      sees: what the app is for in one sentence and one way to go on
+      does: gives what is asked and goes on
+      steps: "opens the app, gives the details, stands on the first screen"
+      follows: the person stands on the first screen and is not asked again on this phone
+      other_side: nobody notices anything
+      what_if:
+        - [says what does not fit and keeps the rest that was typed, a detail is wrong]
+        - [the same details bring everything back, somebody has a new phone]
+      done_when: "somebody who has never seen the app stands on the first screen, and after closing and opening it is not asked again"
+    settings_account:
+      why: details change and some people want to leave again
+      starts: the last place in the bottom row
+      sees: the own details, help, leaving
+      does: "changes a detail, asks for help or leaves"
+      steps: "opens “{screen}”, changes one thing, sees that it is saved"
+      what_if:
+        - [asks once more and says what will be gone, somebody wants to leave for good]
+        - [the old detail stays until there is internet again, there is no internet]
+      done_when: "a changed detail is still there after closing and opening the app, and after leaving nothing of the person is shown any more"
+    messages:
+      why: some things cannot wait until somebody opens the app
+      starts: by itself, when something happens that concerns the person
+      sees: one short sentence that says what has happened
+      does: touches it and stands where it matters
+      steps: "gets the message, touches it, stands on “{screen}”"
+      other_side: nobody sees whether it was read
+      what_if:
+        - [the same stands inside the app the next time it is opened, messages are switched off]
+        - [it arrives as soon as there is internet again, there is no internet]
+      done_when: the message arrives while the app is closed and opens the right screen
+  screen:
+    purpose: "{name}"
+    shows: ["“{name}”: what matters most stands on top", a line that says what one can do here]
+    special:
+      - [one sentence says how to begin, nothing is there yet]
+      - [what was loaded before stays readable with a small line that says so, there is no internet]
+  person:
+    who: "{name}"
+    wants: get done what the app is for
+    signs_in: "gives the details once, on a new phone the same way"
+    may_see: the own things and what others show to everybody
+    may_change: the own things
+    never_sees: what others keep for themselves
+  path:
+    what_if: [the app opens where the person was, somebody stops halfway]
+    done_when: the person sees that it is done
+  offline: What was loaded before stays readable. What is typed is kept and sent later.
+  look:
+    must_work_for: "one hand, bright light and large text switched on"
+  message:
+    when: something happens that concerns the person
+    to_whom: whoever it concerns
+    text: There is something new for you
+  thing:
+    details: [who added it, when, what it is about]
+    how_many: a few for each person
+    states:
+      - [new, somebody has added it, whoever it concerns sees it]
+      - [changed, somebody has changed it, whoever it concerns sees the new version]
+      - [over, it is done or was taken away, it no longer stands on top]
+hi:
+  reason: सामान्य वाक्य, इस पर किसी ने और कुछ नहीं कहा
+  back: वापस जाता है
+  feature:
+    default:
+      why: "इसके बिना ऐप में “{name}” नहीं हो पाता"
+      starts: "स्क्रीन “{screen}”"
+      sees: "जो पहले से है, सबसे नया ऊपर"
+      does: एक प्रविष्टि खोलता है या नई शुरू करता है
+      steps: "“{screen}” खोलता है, काम करता है, देखता है कि हो गया"
+      follows: बदलाव तुरंत स्क्रीन पर दिखता है
+      other_side: जिससे इसका संबंध है वह अगली बार देखने पर इसे देखता है
+      what_if:
+        - [एक वाक्य बताता है कि कैसे शुरू करें और नीचे उसका बटन है, अभी कुछ नहीं है]
+        - [जो लिखा गया वह रखा जाता है और इंटरनेट आते ही भेजा जाता है, इंटरनेट नहीं है]
+      done_when: "कोई “{screen}” पर यह करता है, ऐप बंद करके फिर खोलता है और उसे वहीं पाता है"
+    getting_in:
+      why: इसके बिना कोई अपनी चीज़ें दोबारा नहीं पाएगा
+      starts: ऐप खोलने के बाद पहली स्क्रीन
+      sees: एक वाक्य में ऐप किस लिए है और आगे बढ़ने का रास्ता
+      does: जो पूछा गया वह देता है और आगे बढ़ता है
+      steps: "ऐप खोलता है, जानकारी देता है, पहली स्क्रीन पर पहुँचता है"
+      follows: व्यक्ति पहली स्क्रीन पर है और इस फ़ोन पर दोबारा नहीं पूछा जाता
+      other_side: किसी को कुछ पता नहीं चलता
+      what_if:
+        - [बताता है कि क्या मेल नहीं खाता और बाकी लिखा हुआ रखता है, कोई जानकारी ग़लत है]
+        - [वही जानकारी सब कुछ वापस ले आती है, नया फ़ोन है]
+      done_when: "जिसने ऐप कभी नहीं देखा वह पहली स्क्रीन पर पहुँचता है, और बंद करके खोलने पर दोबारा नहीं पूछा जाता"
+    settings_account:
+      why: जानकारी बदलती है और कुछ लोग ऐप छोड़ना चाहते हैं
+      starts: नीचे की पंक्ति की आख़िरी जगह
+      sees: अपनी जानकारी, मदद, ऐप छोड़ना
+      does: "जानकारी बदलता है, मदद माँगता है या ऐप छोड़ता है"
+      steps: "“{screen}” खोलता है, एक चीज़ बदलता है, देखता है कि वह रखी गई"
+      what_if:
+        - [एक बार और पूछता है और बताता है कि क्या हट जाएगा, कोई हमेशा के लिए छोड़ना चाहता है]
+        - [इंटरनेट आने तक पुरानी जानकारी रहती है, इंटरनेट नहीं है]
+      done_when: "बदली हुई जानकारी ऐप बंद करके खोलने पर भी वहीं है, और छोड़ने के बाद उस व्यक्ति का कुछ नहीं दिखता"
+    messages:
+      why: कुछ बातें ऐप खुलने तक रुक नहीं सकतीं
+      starts: अपने आप, जब व्यक्ति से जुड़ी कोई बात होती है
+      sees: एक छोटा वाक्य जो बताता है कि क्या हुआ
+      does: उसे छूता है और सही जगह पहुँचता है
+      steps: "संदेश पाता है, छूता है, “{screen}” पर पहुँचता है"
+      other_side: किसी को नहीं दिखता कि वह पढ़ा गया या नहीं
+      what_if:
+        - [अगली बार ऐप खोलने पर वही बात अंदर दिखती है, संदेश बंद हैं]
+        - [इंटरनेट आते ही पहुँच जाता है, इंटरनेट नहीं है]
+      done_when: ऐप बंद होने पर संदेश पहुँचता है और सही स्क्रीन खोलता है
+  screen:
+    purpose: "{name}"
+    shows: ["“{name}”: सबसे ज़रूरी बात सबसे ऊपर", एक पंक्ति जो बताती है कि यहाँ क्या कर सकते हैं]
+    special:
+      - [एक वाक्य बताता है कि कैसे शुरू करें, अभी कुछ नहीं है]
+      - [जो पहले खुला था वह पढ़ा जा सकता है और एक छोटी पंक्ति यह बताती है, इंटरनेट नहीं है]
+  person:
+    who: "{name}"
+    wants: ऐप जिस काम के लिए है वह पूरा करना
+    signs_in: "एक बार जानकारी देता है, नए फ़ोन पर भी वैसे ही"
+    may_see: अपनी चीज़ें और जो दूसरे सबको दिखाते हैं
+    may_change: अपनी चीज़ें
+    never_sees: जो दूसरे अपने पास रखते हैं
+  path:
+    what_if: [ऐप वहीं खुलता है जहाँ व्यक्ति था, कोई बीच में रुक जाता है]
+    done_when: व्यक्ति देखता है कि काम हो गया
+  offline: जो पहले खुला था वह पढ़ा जा सकता है। जो लिखा जाता है वह रखा जाता है और बाद में भेजा जाता है।
+  look:
+    must_work_for: "एक हाथ, तेज़ रोशनी और बड़े अक्षर"
+  message:
+    when: व्यक्ति से जुड़ी कोई बात होती है
+    to_whom: जिससे इसका संबंध है
+    text: आपके लिए कुछ नया है
+  thing:
+    details: [किसने जोड़ा, कब, किस बारे में है]
+    how_many: हर व्यक्ति के कुछ
+    states:
+      - [नया, किसी ने जोड़ा है, जिससे इसका संबंध है वह इसे देखता है]
+      - [बदला हुआ, किसी ने बदला है, जिससे इसका संबंध है वह नया रूप देखता है]
+      - [पूरा, काम हो गया या हटाया गया, अब सबसे ऊपर नहीं दिखता]

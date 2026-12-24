@@ -424,7 +424,7 @@
    "words": [
     "WRD-003"
    ],
-   "reason": "",
+   "reason": "the keeper looks after people and code, inside F08",
    "group": "behind_the_scenes",
    "answer": "in"
   }
@@ -1566,7 +1566,9 @@
     "fee",
     "deposit",
     "price"
-   ]
+   ],
+   "feature": "",
+   "group": ""
   },
   {
    "mark": "said",
@@ -1587,7 +1589,9 @@
     "stars",
     "reviews",
     "score"
-   ]
+   ],
+   "feature": "",
+   "group": ""
   },
   {
    "mark": "guess",
@@ -1599,7 +1603,9 @@
    "quote": "",
    "instead": "one street",
    "falls_away": [],
-   "also_called": []
+   "also_called": [],
+   "feature": "",
+   "group": ""
   }
  ],
  "paths": [
@@ -1760,7 +1766,7 @@
   {
    "mark": "guess",
    "words": [],
-   "reason": "",
+   "reason": "somebody has to keep the list of people right",
    "id": "FLW-004",
    "name": "Look after the street",
    "people": [
