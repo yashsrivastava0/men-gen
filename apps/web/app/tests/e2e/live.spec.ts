@@ -25,9 +25,9 @@ const question = (page: Page) => page.getByRole("region", { name: "Question", ex
 const conversation = (page: Page) => page.getByRole("region", { name: "Conversation" });
 const button = (page: Page, name: string | RegExp) => page.getByRole("button", { name });
 
+/** No size is asked: the idea is read at once and the first questions come. */
 async function start(page: Page) {
   await startWith(page, IDEA);
-  await button(page, /^Small/).click();
 }
 
 /** Compass keeps what it assumed in a new version, and wants that one approved. */

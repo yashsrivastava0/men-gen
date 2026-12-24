@@ -74,7 +74,9 @@ class Compass {
         return this.package
           ? json({ ...this.package, version: Number(search.get("version")) })
           : json({ code: "not_found" }, 404);
-      return json(path.endsWith("/view") ? view : brief);
+      // a Brief names its package when it has one
+      const whole = this.package ? { ...brief, package: {} } : brief;
+      return json(path.endsWith("/view") ? view : whole);
     }
     const fault = this.faults.shift();
     if (fault === "lost before") throw new TypeError("no network");

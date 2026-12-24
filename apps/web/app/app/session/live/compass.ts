@@ -108,16 +108,17 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
 
   /** One version of the Brief, as data and as a page; both have to be the same one. */
   async function load(version: number) {
-    const [data, page, whole] = await Promise.all([
+    const [data, page] = await Promise.all([
       read(`${path}/brief?version=${version}`),
       read(`${path}/brief/view?version=${version}`),
-      read(`${path}/package?version=${version}`),
     ]);
     if (!data.ok || !page.ok) return null;
-    // an older conversation has no package: the Brief page stays as it is
-    if (!whole.ok && whole.code !== "not_found") return null;
     const doc = briefDoc(data.data, page.data, about.title);
     if (doc?.version !== version) return null;
+    // a Brief names its package only when it has one; an older conversation keeps its Brief page
+    if (!object(data.data).package) return { doc, raw: data.data };
+    const whole = await read(`${path}/package?version=${version}`);
+    if (!whole.ok && whole.code !== "not_found") return null;
     const pack = whole.ok ? packagePage(whole.data) : null;
     if (!pack) return { doc, raw: data.data };
     const blockers = pack.approvable ? doc.blockers : [...new Set([...doc.blockers, ...pack.blockers])];

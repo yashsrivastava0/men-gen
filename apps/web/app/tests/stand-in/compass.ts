@@ -90,7 +90,7 @@ export class Compass extends Played {
     if (at === "/package" && this.package)
       return ok({ ...this.package, version: Number(query.get("version")) });
     if (at === "/package/document") return ok({ markdown: "# Bakery" });
-    if (at === "/brief" && wanted) return ok(wanted.data);
+    if (at === "/brief" && wanted) return ok(this.package ? { ...wanted.data, package: {} } : wanted.data);
     if (at === "/brief/view" && wanted) return ok(wanted.page);
     if (at === "/export") return ok(savedAnswer(`${FOLDER}/${this.approved ? "export" : "14-export"}`));
     return NOT_FOUND;
