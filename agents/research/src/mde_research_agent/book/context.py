@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import re
 from collections.abc import Awaitable, Iterable, Sequence
 from dataclasses import dataclass, field
 from datetime import date
@@ -49,12 +50,26 @@ class NoEvents:
         return None
 
 
+_INCLUDE = re.compile(r"""\{%-?\s*include\s+["']([\w.]+)["']\s*-?%\}""")
+
+
+def _template_bytes(root: Path, name: str, seen: set[str]) -> bytes:
+    """A template and everything it includes by name, so that a changed part asks the call again. A name put together in
+    the template cannot be followed: such a call carries a stamp of its rules in its input."""
+    path = root / name
+    if name in seen or not path.is_file():
+        return name.encode()
+    seen.add(name)
+    text = path.read_text(encoding="utf-8")
+    parts = [_template_bytes(root, m, seen) for m in _INCLUDE.findall(text)]
+    return b"|".join([text.encode(), *parts])
+
+
 def call_key(cs: ResearchCallSpec[Any, Any], inp: BaseModel) -> str:
     spec = cs.spec
     h = hashlib.sha256(f"{spec.id}|{spec.version}".encode())
     for name in (spec.system_template, spec.user_template):
-        path = Path(spec.template_root or ".") / str(name)
-        h.update(path.read_bytes() if path.is_file() else str(name).encode())
+        h.update(_template_bytes(Path(spec.template_root or "."), str(name), set()))
     if spec.output_model is not None:
         h.update(json.dumps(spec.output_model.model_json_schema(), sort_keys=True).encode())
     h.update(inp.model_dump_json().encode())

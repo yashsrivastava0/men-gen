@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import socket
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from support.book_world import BookWorld, tool_shelf_export
 
 from mde_contracts.gateway import CallSpec
 from mde_core.errors import CassetteMissing
-from mde_research_agent.book.context import BookContext, Waiting
+from mde_research_agent.book.context import BookContext, Waiting, call_key
 from mde_research_agent.book.limits import limits_for
 from mde_research_agent.book.places import country_in, language_codes, scripts_for
 from mde_research_agent.book.setup import read_book_input
@@ -293,6 +294,20 @@ async def test_a_finished_call_is_not_asked_again_and_a_fallback_is(tmp_path: Pa
     await ctx.call(cs, _In(text="b"))
     await ctx.call(cs, _In(text="b"))
     assert runner.asked == 2
+
+
+def test_a_changed_part_of_a_template_asks_the_call_again(tmp_path: Path) -> None:
+    (tmp_path / "s.jinja").write_text('{% include "part.jinja" %} Say one word.', encoding="utf-8")
+    (tmp_path / "u.jinja").write_text("{{ text }}", encoding="utf-8")
+    part = tmp_path / "part.jinja"
+    part.write_text("Be exact.", encoding="utf-8")
+    cs = _call()
+    files = {"system_template": "s.jinja", "user_template": "u.jinja", "template_root": tmp_path}
+    cs = replace(cs, spec=replace(cs.spec, **files))
+    first = call_key(cs, _In(text="a"))
+    assert call_key(cs, _In(text="a")) == first != call_key(cs, _In(text="b"))
+    part.write_text("Be exact and short.", encoding="utf-8")
+    assert call_key(cs, _In(text="a")) != first
 
 
 async def test_all_open_calls_are_written_down_before_the_run_stops(tmp_path: Path) -> None:

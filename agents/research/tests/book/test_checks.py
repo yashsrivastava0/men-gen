@@ -26,14 +26,6 @@ from mde_research_agent.domain import book as b
 from mde_research_agent.domain.book import Book
 from mde_research_agent.domain.book_run import BookState
 
-# What the hand-made example book of the wave 0 tests holds itself: it was written before these checks.
-KNOWN = {
-    ("thin_layout", "Y04"),
-    ("same_layout", "S02 layouts[1]"),
-    ("same_layout", "S03 layouts[1]"),
-    ("typeface", "D01 typefaces[0]"),
-}
-
 
 def _keys(problems: list[Problem]) -> set[tuple[str, str]]:
     return {(p.code, p.where) for p in problems}
@@ -61,9 +53,9 @@ def advice(text: str, *finds: str) -> b.Line:
 
 
 # ------------------------------------------------------------------------------------------------- the example book
-async def test_the_example_book_has_no_other_problem_than_the_known_ones(tmp_path: Path) -> None:
+async def test_the_example_book_has_no_problem(tmp_path: Path) -> None:
     ctx, _, book = await _book(tmp_path)
-    assert _keys(check_book(ctx, book)) == KNOWN
+    assert _keys(check_book(ctx, book)) == set()
 
 
 async def test_assembling_takes_counts_and_sources_from_the_run(tmp_path: Path) -> None:
@@ -77,6 +69,8 @@ async def test_assembling_takes_counts_and_sources_from_the_run(tmp_path: Path) 
     assert book.counts.pages == len(ctx.pool.pages())
     assert [o.id for o in book.orders] == [o.id for o in state.orders]
     assert all(o.stamp for o in book.orders)
+    refs = {rec.ref: n for n, rec in ctx.pack.index().items() if getattr(rec, "ref", "")}
+    assert refs and book.refs == refs  # Spec asks by the older ids
     assert (book.package_hash, book.size, book.languages) == (ctx.pack.digest, "small", ["en"])
     assert (book.status, book.gaps, book.country) == ("complete", [], "")
 
@@ -202,7 +196,7 @@ async def test_one_planted_mistake_is_one_problem(
 ) -> None:
     ctx, _, book = await _book(tmp_path)
     plant(book)
-    new = [p for p in check_book(ctx, book) if (p.code, p.where) not in KNOWN]
+    new = check_book(ctx, book)
     hits = [p for p in new if p.code == code]
     assert hits and hits[0].where.startswith(where), new
     # a mistake is named once and nothing else is blamed for it (two layouts that share a zone are two places)
@@ -230,7 +224,7 @@ async def test_a_dark_look_against_the_user_and_a_seen_layout_without_a_picture(
     book.look.directions[0].dark = book.look.directions[0].light
     y = book.layouts[0]
     y.mark, y.page, y.app = "seen", "", ""
-    codes = _keys(check_book(ctx, book)) - KNOWN
+    codes = _keys(check_book(ctx, book))
     assert ("dark", "D01 dark") in codes
     assert ("seen_without_picture", y.id) in codes
 
@@ -349,9 +343,6 @@ async def test_a_line_code_can_simply_take_out_costs_no_call(tmp_path: Path) -> 
     runner = Scripted()
     ctx, state = await run_with(tmp_path, runner)
     _sheet(state, "F01").advice = [usual("The list stays where it is. Make it clean and modern.")]
-    for s in state.sheets.screens:  # the known ones of the example would ask for a repair
-        s.layouts = []
-        s.main = False
     book = await finish(ctx, state)
     assert runner.asked == []
     assert [x.text for x in _sheet(book, "F01").advice] == ["The list stays where it is."]
@@ -385,6 +376,7 @@ async def test_a_broken_quote_takes_its_lines_along(tmp_path: Path) -> None:
 async def test_the_look_is_mended_by_code_and_said_so(tmp_path: Path) -> None:
     ctx, state = await run_with(tmp_path, Scripted())
     one, two, three = state.look.directions
+    one.typefaces[0].family = "Saira Stencil One"
     two.light.quiet_text = "#C9C2B0"
     three.typefaces = [b.Typeface(family="Nowhere Sans", use="text")]
     book = await finish(ctx, state)
@@ -403,6 +395,8 @@ async def test_the_look_is_mended_by_code_and_said_so(tmp_path: Path) -> None:
 
 async def test_a_thin_reference_goes_from_every_screen(tmp_path: Path) -> None:
     ctx, state = await run_with(tmp_path, Scripted())
+    thin = next(y for y in state.layouts if y.id == "Y04")
+    thin.zones[0].parts = thin.zones[0].parts[:1]
     book = await finish(ctx, state)
     assert "Y04" not in {y.id for y in book.layouts}
     assert not any("Y04" in s.references for s in book.screens)

@@ -50,6 +50,7 @@ def language_codes(text: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(names[run] for _, run in _runs(text, 2) if run in names))
 
 
+@lru_cache(maxsize=64)
 def scripts_for(codes: tuple[str, ...]) -> tuple[str, ...]:
     """The scripts these languages are written in ("Latin", "Greek"), each once."""
     from mde_research_agent.catalog import load_catalog

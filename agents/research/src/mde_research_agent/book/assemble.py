@@ -94,6 +94,7 @@ def assemble(ctx: BookContext, state: BookState) -> Book:
         finds=state.finds,
         sources=sources(ctx, state),
         orders=[OrderStamp(id=o.id, stamp=o.stamp) for o in state.orders],
+        refs={rec.ref: n for n, rec in pack.index().items() if getattr(rec, "ref", "")},
         counts=counts(ctx, state),
     )
     # a deep copy: what the final checks take out of the book stays in the saved state

@@ -122,7 +122,7 @@ pages:
     text: |
       # Why we moved the shelf to the first screen
 
-      People opened Borrowbee to look, not to manage. We moved the shelf to the first screen and made the photo twice as large. Dark green #1F6F4A on a cream ground tested better than white, because photos of metal tools looked warmer.
+      People opened Borrowbee to look, not to manage. We moved the shelf to the first screen and made the photo twice as large. Under the photo stands the name, and under the name a small label with the day it comes back. Dark green #1F6F4A on a cream ground tested better than white, because photos of metal tools looked warmer.
   - url: https://www.appfactory.example/build-an-app-like-shedshare
     title: "How to build an app like Shedshare: cost and features"
     why: an agency advert that must rank last
