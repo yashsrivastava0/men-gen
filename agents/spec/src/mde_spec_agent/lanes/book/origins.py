@@ -73,10 +73,18 @@ def _rows(value: Any) -> Iterator[BaseModel]:
             yield from _rows(x)
 
 
+def _texts(value: Any) -> Iterator[str]:
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict | list):
+        for x in value.values() if isinstance(value, dict) else value:
+            yield from _texts(x)
+
+
 def sources_hold(given: Any, out: Any) -> list[str]:
     """A validator for every call whose rows carry ``from_lines`` and ``origin``: only numbers that stand in the input;
     ``decided`` with a reason, ``open`` with a stand-in, ``found`` with a research number."""
-    seen = given.model_dump_json()
+    seen = "\n".join(_texts(given.model_dump(mode="json")))
     out_of: dict[str, list[str]] = {}
     errors: list[str] = []
     for row in _rows(out):
