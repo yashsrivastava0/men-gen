@@ -14,7 +14,7 @@ from mde_compass_intake import read_export
 from mde_spec_agent.compose import build_context
 from mde_spec_agent.config import SpecSettings
 from mde_spec_agent.derive import derive_graph
-from mde_spec_agent.derive.refusals import scrub_graph
+from mde_spec_agent.derive.refusals import scrub_graph, searched
 from mde_spec_agent.lanes.screens.common import facts_text, lane_rules
 from mde_spec_agent.lanes.screens.scrn.decided import answered
 from mde_spec_agent.lanes.screens.scrn.slots import build_slot, incoming_edges
@@ -144,6 +144,116 @@ def test_matching_leaves_ordinary_words_and_absences_alone() -> None:
     assert m.hits("Take a payment now") == ["Payments"]
     assert m.hits("pay a late fee") == ["Payments"]
     assert m.hits("Members rate people after class") == ["Rating people"]
+
+
+def whole_package() -> dict[str, object]:
+    """The real export as a package that holds all its screens and features, the way Compass writes it: grouped, most of
+    it not a "must", and with refusals whose other names are ordinary words of this very app."""
+    export = json.loads(YOGA.read_text(encoding="utf-8"))
+    brief = export["brief"]
+    groups = [
+        "getting_in",
+        "own_profile",
+        "settings_account",
+        "messages",
+        "main_thing",
+        "main_thing",
+    ]
+    features = [f for f in brief["scope"] if f["scope_status"] == "in"]
+    for f in features[1:]:
+        f["priority"] = "nice"
+    screens = brief["screens"]
+    screens[0]["name"] = "Looking after the studio"
+    brief["package"] = {
+        "size": {"band": "small"},
+        "features": [
+            {
+                "id": f["id"],
+                "name": f["name"],
+                "group": groups[i % len(groups)],
+                "lines": [line("sentence", f["intent"]), line("can", "delete my account for good")],
+            }
+            for i, f in enumerate(features)
+        ],
+        "screens": [
+            {
+                "id": s["id"],
+                "name": s["name"],
+                "features": [f["id"] for f in features],
+                "lines": [line("shows", "days the teacher has a block on")],
+            }
+            for s in screens
+        ],
+        "people": [
+            {
+                "id": r["id"],
+                "name": r["name_in_user_words"],
+                "lines": [line("does", "looks after the group")],
+            }
+            for r in brief["roles"]
+        ],
+        "not_included": [
+            {"id": "NIN-001", "what": "Asking around", "also_called": ["looking for", "block"]},
+            {"id": "NIN-002", "what": "Badges", "kind": "offered", "also_called": ["class"]},
+            {"id": "NIN-003", "what": "Gift cards", "kind": "later", "also_called": ["studio"]},
+        ],
+    }
+    for n in brief["package"]["not_included"]:
+        n.setdefault("kind", "refused")
+    return export
+
+
+def test_an_approved_package_arrives_whole() -> None:
+    """Every approved screen is in the first version, and no library screen is added for a job one of them does."""
+    export = whole_package()
+    si = read_export(export)
+    derived = derive_graph(si)
+    graph, found = scrub_graph(derived.graph, si)
+    approved = {s["id"] for s in export["brief"]["package"]["screens"]}
+    assert approved <= set(graph.screens)
+    assert derived.plan.deferred_screens == {}
+    assert {r["id"] for r in export["brief"]["roles"]} <= set(graph.roles)
+    assert {f["id"] for f in export["brief"]["package"]["features"]} <= {
+        f.id for f in graph.features.values() if f.status == "in"
+    }
+    assert found == []
+    added = {p.system_id for p in derived.inventory.screens if p.system}
+    covered = {"sign_in", "profile", "settings", "account_deletion", "notification_settings"}
+    assert not added & covered, added
+    assert derived.decision.raised_by == () or "deep:modules" not in derived.decision.raised_by
+
+
+def test_a_missing_store_duty_is_still_added() -> None:
+    """The settings screens of the package say nothing about deleting the account: the stores want it, so it is added."""
+    export = whole_package()
+    for f in export["brief"]["package"]["features"]:
+        f["lines"] = f["lines"][:1]
+    derived = derive_graph(read_export(export))
+    added = {p.system_id for p in derived.inventory.screens if p.system}
+    assert "account_deletion" in added and "sign_in" not in added
+
+
+def test_a_name_the_approved_package_uses_is_not_searched_for() -> None:
+    rows = {r.label: r for _, r in searched(read_export(whole_package()))}
+    assert rows["Asking around"].what == "Asking around"
+    assert rows["Asking around"].also_called == ("looking for",)  # "block" is a day in this app
+    assert rows["Badges"].also_called == () and rows["Gift cards"].also_called == ()
+    assert Matcher(rows.values()).hits("Looking after the studio, block a day, open a class") == []
+    assert Matcher(rows.values()).hits("Send gift cards") == ["Gift cards"]
+
+
+def test_a_refused_node_goes_and_nothing_points_at_it_anymore() -> None:
+    si = read_export(whole_package())
+    graph = derive_graph(si).graph
+    sid = sorted(graph.screens)[0]
+    planted_screen = graph.screens[sid].model_copy(deep=True, update={"id": "SCR-098"})
+    planted_screen.name = "Buy gift cards"
+    graph.screens["SCR-098"] = planted_screen
+    graph.screens[sid].leads_to.append("SCR-098")
+    clean, found = scrub_graph(graph, si)
+    assert found == ["Gift cards"]
+    assert "SCR-098" not in clean.screens and "SCR-098" not in clean.screens[sid].leads_to
+    assert clean.screens[sid].name == graph.screens[sid].name
 
 
 @pytest.fixture(scope="module")

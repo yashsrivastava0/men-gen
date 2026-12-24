@@ -1,0 +1,50 @@
+"""The search for what the person does not want built (refused.py): no false alarm on the app's own words."""
+
+from __future__ import annotations
+
+import pytest
+
+from mde_spec_core.refused import Matcher, Refusal, unambiguous
+
+
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        (
+            "looking for",
+            "Looking after the group",
+        ),  # one word left of a name of two is not the name
+        ("open question", "leads_to: [SCR-1.open_questions_waiting]"),  # the way to a screen
+        ("message before", "fields: code, message, before"),  # two fields, not one name
+        ("payments", "There are no payments, ever"),
+    ],
+)
+def test_ordinary_text_is_no_finding(name: str, text: str) -> None:
+    assert Matcher([Refusal(name)]).hits(text) == []
+
+
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("open question", "Send an open question to a member"),
+        ("rating people", "Members rate the people they met"),
+        ("live video", "scr_004.watch_live_video"),
+        ("ratings", "Show the rating"),
+    ],
+)
+def test_the_thing_itself_is_found(name: str, text: str) -> None:
+    assert Matcher([Refusal(name)]).hits(text.replace("_", " ")) == [name]
+
+
+def test_a_name_the_approved_app_uses_is_left_out_and_the_refusal_stays() -> None:
+    rows = unambiguous(
+        [Refusal("Blocking", ("ban a member",)), Refusal("Chat", ("group talk",))],
+        ["The owner blocks days in the calendar"],
+    )
+    assert [(r.what, r.also_called, r.label) for r in rows] == [
+        ("", ("ban a member",), "Blocking"),
+        ("Chat", ("group talk",), "Chat"),
+    ]
+    m = Matcher(rows)
+    assert m.hits("Block a day") == []
+    assert m.hits("Ban a member") == ["Blocking"]  # named by its own name, found by the other

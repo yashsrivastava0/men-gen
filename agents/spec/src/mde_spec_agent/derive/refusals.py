@@ -4,6 +4,9 @@ Two places, both pure code. ``clean_input`` takes it out of the input before any
 takes it out of the graph before the pack is assembled, so a model that brings it back (a feature, a story, an action on
 a card, a label) changes nothing. Refused, offered-but-not-picked and impossible things disappear everywhere; "later"
 things keep their line in the feature ledger and lose everything that would build them.
+
+What the person approved always wins: a feature, screen, thing or path that stands in the complete package is never taken
+out, and a name that the approved package itself uses for something else is not searched for.
 """
 
 from __future__ import annotations
@@ -13,7 +16,7 @@ from typing import Any
 
 from mde_compass_intake import SpecInput
 from mde_spec_core.graph import SpecGraph
-from mde_spec_core.refused import Matcher, Refusal
+from mde_spec_core.refused import Matcher, Refusal, unambiguous
 
 _ID = re.compile(r"^[A-Z]{2,4}-[A-Z0-9]+")
 # fields that name or cite, never say what the app does
@@ -23,36 +26,94 @@ _NAMING = ("name", "subject", "title", "want", "statement", "what")
 _DROP = object()
 
 
-def matchers(spec_input: SpecInput | None) -> tuple[Matcher, Matcher]:
-    """(never in the app, not now)."""
+# nodes that may go whole; a role, an app or a module holds others together and only loses the sentences
+_GOES_WHOLE = frozenset(
+    [
+        "features",
+        "screens",
+        "entities",
+        "operations",
+        "rules",
+        "integrations",
+        "stories",
+        "flows",
+        "behaviors",
+        "assets",
+        "hero",
+    ]
+)
+
+
+def approved_texts(spec_input: SpecInput | None) -> list[str]:
+    """Everything the approved package says about the first version, except the lines that say what is not part of it."""
+    p = getattr(spec_input, "package", None)
+    if p is None:
+        return []
+    out = [x.text for x in (*p.app_lines, *p.niche, *p.offline)]
+    for card in (*p.people, *p.features, *p.screens, *p.paths):
+        out.append(card.name)
+        out += [y for x in card.lines if x.kind != "not_part" for y in (x.text, x.case)]
+    # how the pack itself speaks of the way to a screen
+    out += [f"{way} {s.name}" for s in p.screens for way in ("open", "go to", "reach")]
+    out += [action for path in p.paths for _, action in path.steps]
+    out += [r.text for r in p.rules]
+    out += [y for x in p.messages for y in (x.text, x.when, x.switch)]
+    for thing in p.things:
+        out += [thing.name, *thing.details]
+        out += [y for x in thing.states for y in (x.name, x.how, x.others)]
+    return out
+
+
+def approved_ids(spec_input: SpecInput | None) -> frozenset[str]:
+    p = getattr(spec_input, "package", None)
+    if p is None:
+        return frozenset()
+    return frozenset(x.id for x in (*p.features, *p.screens, *p.things, *p.paths))
+
+
+def searched(spec_input: SpecInput | None) -> list[tuple[str, Refusal]]:
+    """``(kind, refusal)`` of everything not built, with the names that are safe to search for in this app. Of what was
+    only put off or not picked, a single word as another name is too little: nobody refused it."""
     refused = getattr(spec_input, "refused", ()) or ()
-
-    def build(later: bool) -> Matcher:
-        return Matcher(
-            Refusal(x.what, x.also_called) for x in refused if (x.kind == "later") is later
+    named = [
+        Refusal(
+            x.what,
+            tuple(n for n in x.also_called if x.kind == "refused" or len(n.split()) > 1),
         )
+        for x in refused
+    ]
+    kinds = [x.kind for x in refused]
+    return list(zip(kinds, unambiguous(named, approved_texts(spec_input)), strict=True))
 
-    return build(False), build(True)
+
+def matchers(spec_input: SpecInput | None) -> tuple[Matcher, Matcher, Matcher]:
+    """(never in the app, not now, both)."""
+    rows = searched(spec_input)
+    return (
+        Matcher(r for kind, r in rows if kind != "later"),
+        Matcher(r for kind, r in rows if kind == "later"),
+        Matcher(r for _, r in rows),
+    )
 
 
 def clean_input(spec_input: SpecInput) -> SpecInput:
     """The input without the refused things; a feature put off to later gets the scope status ``later``."""
-    never, later = matchers(spec_input)
-    if not (never or later):
+    never, later, both = matchers(spec_input)
+    if not both:
         return spec_input
-    both = Matcher(Refusal(x.what, x.also_called) for x in spec_input.refused)
+    yes = approved_ids(spec_input)
 
-    def says(m: Matcher, *texts: str) -> bool:
-        return any(m.hits(t) for t in texts)
+    def says(m: Matcher, nid: str, *texts: str) -> bool:
+        return nid not in yes and any(m.hits(t) for t in texts)
 
     features = tuple(
-        f.model_copy(update={"scope_status": "later"}) if says(later, f.name) else f
+        f.model_copy(update={"scope_status": "later"}) if says(later, f.id, f.name) else f
         for f in spec_input.features
-        if not says(never, f.name, f.intent)
+        if not says(never, f.id, f.name, f.intent)
     )
     gone = {f.id for f in spec_input.features} - {f.id for f in features}
     st = spec_input.structure
-    screens = tuple(s for s in st.screens if not says(both, s.name, s.purpose))
+    screens = tuple(s for s in st.screens if not says(both, s.id, s.name, s.purpose))
     lost = {s.id for s in st.screens} - {s.id for s in screens}
     screens = tuple(
         s.model_copy(update={"serves": tuple(x for x in s.serves if x not in gone)})
@@ -62,24 +123,24 @@ def clean_input(spec_input: SpecInput) -> SpecInput:
         fl.model_copy(
             update={
                 "steps": tuple(
-                    x for x in fl.steps if x.screen not in lost and not says(both, x.action)
+                    x for x in fl.steps if x.screen not in lost and not says(both, fl.id, x.action)
                 ),
                 "features": tuple(x for x in fl.features if x not in gone),
             }
         )
         for fl in st.flows
-        if not says(both, fl.name, fl.goal)
+        if not says(both, fl.id, fl.name, fl.goal)
     )
     structure = st.model_copy(
         update={
             "screens": screens,
             "flows": flows,
-            "entities": tuple(e for e in st.entities if not says(both, e.name)),
+            "entities": tuple(e for e in st.entities if not says(both, e.id, e.name)),
         }
     )
 
     def facts(rows):
-        return tuple(f for f in rows if not says(never, f.statement))
+        return tuple(f for f in rows if not says(never, "", f.statement))
 
     return spec_input.model_copy(
         update={
@@ -90,7 +151,7 @@ def clean_input(spec_input: SpecInput) -> SpecInput:
                 for m in spec_input.modules
             ),
             "integrations": tuple(
-                i for i in spec_input.integrations if not says(both, i.name, i.notes)
+                i for i in spec_input.integrations if not says(both, "", i.name, i.notes)
             ),
             "domain_facts": facts(spec_input.domain_facts),
             "rules_and_numbers": facts(spec_input.rules_and_numbers),
@@ -141,7 +202,7 @@ def _without_refs(value: Any, gone: set[str]) -> Any:
                 continue
             if isinstance(item, dict) and any(
                 isinstance(item.get(k), str) and item[k].split(".")[0] in gone
-                for k in ("target", "screen", "screen_id", "to")
+                for k in ("target", "screen", "screen_id", "to", "role_id")
             ):
                 continue
             out.append(_without_refs(item, gone))
@@ -157,10 +218,10 @@ def _without_refs(value: Any, gone: set[str]) -> Any:
 
 def scrub_graph(graph: SpecGraph, spec_input: SpecInput | None) -> tuple[SpecGraph, list[str]]:
     """The graph without what is not built, and the names of the refused things that had come back."""
-    never, later = matchers(spec_input)
-    if not (never or later):
+    never, _, both = matchers(spec_input)
+    if not both:
         return graph, []
-    both = Matcher(Refusal(x.what, x.also_called) for x in getattr(spec_input, "refused", ()))
+    yes = approved_ids(spec_input)
     before = graph.model_dump(mode="json")
     data: dict[str, Any] = {}
     gone: set[str] = set()
@@ -176,11 +237,13 @@ def scrub_graph(graph: SpecGraph, spec_input: SpecInput | None) -> tuple[SpecGra
             kept = {}
             for nid, node in value.items():
                 names = [str(node.get(k, "")) for k in _NAMING]
-                if any(m.hits(n) for n in names):
+                if table in _GOES_WHOLE and nid not in yes and any(m.hits(n) for n in names):
                     gone.add(nid)
                     found += [h for n in names for h in m.hits(n)]
-                else:
-                    kept[nid] = _clean(node, m)
+                    continue
+                kept[nid] = _clean(node, m)
+                if "name" in node:  # what stays keeps its name
+                    kept[nid]["name"] = node["name"]
             data[table] = kept
         else:
             data[table] = _clean(value, m)
@@ -188,5 +251,10 @@ def scrub_graph(graph: SpecGraph, spec_input: SpecInput | None) -> tuple[SpecGra
         return graph, []
     data = _without_refs(data, gone)
     if not found:
-        found = sorted({h for s in _strings(before) for h in both.hits(s)})
+        found = [
+            h
+            for table, value in before.items()
+            for s in _strings(value)
+            for h in (never if table == "features" else both).hits(s)
+        ]
     return SpecGraph.model_validate(data), sorted(set(found))

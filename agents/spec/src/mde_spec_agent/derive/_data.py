@@ -77,9 +77,15 @@ class PeerData(_M):
     peer_screen_type: str
 
 
+class PackageCover(_M):
+    group: str
+    needs: list[str] = []
+
+
 class InventoryData(_M):
     version: int
     system_match: dict[str, SystemMatch]
+    package_covers: dict[str, PackageCover] = {}
     system_policy: dict[str, str]
     entity_classes: EntityClasses
     negative_states: list[str]

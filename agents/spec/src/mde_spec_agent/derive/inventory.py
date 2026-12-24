@@ -370,6 +370,7 @@ def build_inventory(
     role_apps: dict[str, set[str]] = defaultdict(set)
     for rid, r in roles.items():
         role_apps[rid] |= {a for a in (_resolve(amap, x) for x in r.app_ids) if a in app_set}
+    approved = {s.id for s in si.package.screens} if si.package is not None else set[str]()
     for s in si.structure.screens:
         sapps = [a for a in (_resolve(amap, x) for x in s.apps) if a in app_set]
         if len(set(sapps)) == 1:
@@ -459,7 +460,8 @@ def build_inventory(
                 shared_apps=tuple(sapps),
                 compass_id=s.id,
                 purpose=first_sentences(s.purpose, 2),
-                phase=s.phase,
+                # everything in an approved package is its first version: nothing of it waits
+                phase="core" if s.id in approved else s.phase,
                 entity_uses=entity_uses,
                 provenance=(("compass", s.id),),
                 origin=s.origin,
@@ -488,7 +490,10 @@ def build_inventory(
     merges: list[MergeNote] = []
 
     # --- 2. merge hints: create + edit of one entity in one module and app -> one form with a mode -----------------
-    _merge_forms(screens, entities, reg, screen_alias, merges, instances)
+    if (
+        si.package is None
+    ):  # the screens of a complete package were approved one by one: none is merged away
+        _merge_forms(screens, entities, reg, screen_alias, merges, instances)
 
     # --- 3. entity coverage ---------------------------------------------------------------------------------------
     _cover_entities(
@@ -956,6 +961,26 @@ def _peer_check(
     return out
 
 
+def _covered_by_package(si: SpecInput) -> set[str]:
+    """The system screens the approved package already has a screen of its own for, by feature group."""
+    if si.package is None:
+        return set()
+    group = {f.id: f.group for f in si.package.features}
+    words: dict[str, list[str]] = defaultdict(list)
+    for f in si.package.features:
+        words[f.group] += [f.name, *(line.text for line in f.lines)]
+    has_screen: set[str] = set()
+    for s in si.package.screens:
+        for g in {group[f] for f in s.features if f in group}:
+            has_screen.add(g)
+            words[g] += [s.name, *(line.text for line in s.lines)]
+    return {
+        sid
+        for sid, c in inventory_data().package_covers.items()
+        if c.group in has_screen and (not c.needs or has_word(" ".join(words[c.group]), c.needs))
+    }
+
+
 def _system_set(
     si: SpecInput,
     screens: list[ScreenProposal],
@@ -984,7 +1009,9 @@ def _system_set(
     mine = [p for p in screens if not p.system]
     claimed: dict[str, ScreenProposal] = {}
     taken: set[str] = set()
-    for sid in order:
+    covered = _covered_by_package(si)
+    # an approved screen of a package is written from its own sheet, never taken over by the library's
+    for sid in order if si.package is None else ():
         m = data.system_match[sid]
         for p in mine:
             if p.id in taken:
@@ -1001,6 +1028,8 @@ def _system_set(
             hit.system_id = sc.id
             hit.variants = variants
             hit.reasons.append(f"is the system screen {sc.id!r}")
+            continue
+        if sc.id in covered:
             continue
         if sc.link_out_allowed:
             links_out.append(sc.id)

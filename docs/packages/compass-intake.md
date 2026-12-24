@@ -14,4 +14,9 @@ Package `mde_compass_intake` (`packages/compass-intake/`). One tolerant reader f
 - **Template origin** (`marks.py`, `data/structure_marks.yaml`): screens, entities and flows carry `origin` (`user`, `model`, `template`). Template means Compass's provenance ref `structure:floor` (prompt 13 fix 1), or, in an older export whose structure source is `mixed` or `fallback`, the floor's own purpose or acceptance words for that record's own feature, or an entity with only `name` and `details`.
 - **The person's priorities**: `scope.priority:must_have` and `can_wait` facts (aspects on the interview facts, feature ids in `refs`) set `must` and `later` with scope kept `in`; the later statement wins and a hand edit wins over both; screen phases touched by a change are recomputed with Compass's `phase_of` rule. An export where Compass already applied them reads the same. This is a deliberate difference from Research's copy of the reader, which the parity test allows.
 
+## Changes of 2026-12-24 (the complete package of Compass, D-282, D-291)
+
+- **Package** (`package.py`, `SpecInput.package`): read tolerantly, None for older Briefs. Its rules become facts linked to their screens, its size wins over the interview budget, its "not included" lines are `SpecInput.refused` with their kind (`refused`, `later`, `offered`, `not_possible`) and other names.
+- **Approved means first version** (`marks.py`): a feature that stands in the package is not put off by an older "that can come later".
+
 Test: `uv run pytest packages/compass-intake tests/contract`.

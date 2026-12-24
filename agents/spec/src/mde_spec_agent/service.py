@@ -64,6 +64,7 @@ from mde_spec_agent.derive.choices import (
     moves_in_force,
 )
 from mde_spec_agent.derive.pipeline import derive_graph
+from mde_spec_agent.derive.refusals import searched
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.orchestrator import Orchestrator, Outcome, Stage, StepDef
 from mde_spec_agent.run.pipeline import build_pipeline
@@ -113,8 +114,13 @@ def brief_view(spec_input: Any) -> BriefView:
         summary=str(getattr(getattr(spec_input, "idea", None), "summary", "")),
         quotes=[w.answer for w in package.user_words] if package else [],
         refused=[
-            RefusedRef(what=x.what, also_called=list(x.also_called), kind=x.kind)
-            for x in getattr(spec_input, "refused", ())
+            RefusedRef(
+                what=r.label or r.what,
+                also_called=list(r.also_called),
+                kind=kind,
+                searchable=bool(r.what),
+            )
+            for kind, r in searched(spec_input)
         ],
         rules=[f"{f.id} {f.statement}" for f in getattr(spec_input, "rules_and_numbers", ())]
         if package

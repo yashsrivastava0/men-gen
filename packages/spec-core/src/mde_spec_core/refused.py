@@ -16,6 +16,9 @@ from itertools import pairwise
 NEGATIONS = frozenset({"no", "not", "never", "without", "nor", "neither", "nobody", "none", "nahi"})
 ABSENT_HEADS = ("not included", "left out", "refused", "excluded", "out of scope", "never include")
 FILLERS = frozenset({"a", "an", "the", "to", "of", "in", "on", "for", "with", "their", "your"})
+_JOINING = frozenset(
+    {"to", "of", "in", "on", "for", "with"}
+)  # "looking for" is more than "looking"
 # words too common to stand for a refused thing on their own
 ORDINARY = frozenset(
     [
@@ -53,6 +56,7 @@ ORDINARY = frozenset(
 )
 # pack files that hold general platform and library text, not what this app does
 PACK_GENERAL_FILES = (
+    "AGENTS.md",
     "MANIFEST.json",
     "index.json",
     "prefix.bundle.md",
@@ -66,6 +70,12 @@ PACK_GENERAL_FILES = (
 )
 
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
+_TOKEN = re.compile(
+    r"[^\W_]+|[,:()\[\]{}|/\"]", re.UNICODE
+)  # a name never runs across one of these marks
+_OPENS = re.compile(
+    r"\bopen_(?=[^\W_])"
+)  # the key of a way to a screen: "open_" and the screen's name
 _CLAUSE = re.compile(r"(?<=[.!?;])\s+|\n+")
 
 
@@ -92,12 +102,21 @@ _ORDINARY_STEMS = frozenset(stem(w) for w in ORDINARY)
 class Refusal:
     what: str
     also_called: tuple[str, ...] = ()
+    label: str = ""  # how a finding names it, when ``what`` itself is not searched for
 
     def terms(self) -> list[tuple[str, ...]]:
         out: list[tuple[str, ...]] = []
         for name in (self.what, *self.also_called):
-            words = [w for w in _WORD.findall(name.casefold()) if w not in FILLERS]
-            if not words or (len(words) == 1 and (stem(words[0]) in _ORDINARY_STEMS or len(words[0]) < 3)):
+            every = _WORD.findall(name.casefold())
+            words = [w for w in every if w not in FILLERS]
+            if not words or (
+                len(words) == 1
+                and (
+                    stem(words[0]) in _ORDINARY_STEMS
+                    or len(words[0]) < 3
+                    or not _JOINING.isdisjoint(every)
+                )
+            ):
                 continue
             out.append(tuple(stem(w) for w in words))
         return out
@@ -106,9 +125,9 @@ class Refusal:
 def _absent(words: Sequence[str], start: int, end: int, clause: str) -> bool:
     if any(head in clause for head in ABSENT_HEADS):
         return True
-    if NEGATIONS & set(words[max(0, start - 4) : start]):
+    if NEGATIONS & set([w for w in words[:start] if _WORD.fullmatch(w)][-4:]):
         return True
-    after = words[end : end + 4]
+    after = [w for w in words[end:] if _WORD.fullmatch(w)][:4]
     return any(a in ("is", "are", "was") and b in ("not", "never") for a, b in pairwise(after))
 
 
@@ -128,11 +147,31 @@ def _find(term: Sequence[str], stems: Sequence[str]) -> Iterable[tuple[int, int]
             yield i, j
 
 
+def unambiguous(refusals: Iterable[Refusal], approved: Iterable[str]) -> list[Refusal]:
+    """The refusals with only the names that can be searched for in this app. ``approved`` are the texts of the first
+    version the person said yes to: a name that stands there means something else here ("block" days in a calendar), and
+    searching for it would take out what was approved. A refusal without a name left stays, with an empty name."""
+    texts = [x for x in approved if x]
+    out: list[Refusal] = []
+    for r in refusals:
+
+        def clear(name: str) -> bool:
+            m = Matcher([Refusal(name)])
+            return not any(m.hits(x) for x in texts)
+
+        out.append(
+            Refusal(
+                r.what if clear(r.what) else "", tuple(n for n in r.also_called if clear(n)), r.what
+            )
+        )
+    return out
+
+
 class Matcher:
     """The refusals of one run, ready to search texts."""
 
     def __init__(self, refusals: Iterable[Refusal]) -> None:
-        self._terms = [(r.what, t) for r in refusals for t in r.terms()]
+        self._terms = [(r.label or r.what, t) for r in refusals for t in r.terms()]
 
     def __bool__(self) -> bool:
         return bool(self._terms)
@@ -143,7 +182,7 @@ class Matcher:
             return []
         found: list[str] = []
         for clause in _CLAUSE.split(text.casefold()):
-            words = _WORD.findall(clause)
+            words = _TOKEN.findall(_OPENS.sub(", ", clause))
             stems = [stem(w) for w in words]
             for what, term in self._terms:
                 if what in found:
@@ -167,4 +206,5 @@ __all__ = [
     "Matcher",
     "Refusal",
     "stem",
+    "unambiguous",
 ]

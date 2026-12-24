@@ -175,6 +175,16 @@ def test_a_priority_set_by_hand_wins() -> None:
     assert f["FTR-006"].priority == "later"
 
 
+def test_a_feature_of_the_approved_package_is_not_put_off_by_older_words() -> None:
+    """The person said "later" first and ticked it on the feature card afterwards: the approved list is the newer word."""
+    data = export(YOGA)
+    assert _features(data)["FTR-004"].deferred_by_user
+    data["brief"]["package"] = {"features": [{"id": "FTR-004", "name": "Reminders"}]}
+    f = _features(data)
+    assert f["FTR-004"].priority != "later" and not f["FTR-004"].deferred_by_user
+    assert f["FTR-006"].priority == "later"  # not in the package: the older words still count
+
+
 def test_an_export_where_compass_already_applied_them_reads_the_same() -> None:
     """Compass's prompt 13 fix 3 writes the same priorities and phases itself: the reader then changes nothing."""
     plain = read_export(export(FREIGHT))

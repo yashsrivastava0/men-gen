@@ -18,6 +18,23 @@ system_match:
   terms: {types: [legal, detail], words: [terms]}
   privacy: {types: [legal, detail], words: [privacy]}
   onboarding: {types: [onboarding], words: [welcome, onboarding, intro]}
+# With the complete package of Compass (D-282) the person has approved every screen. A system screen is then added only
+# when no approved screen serves its feature group; ``needs`` names words one of the group's lines must hold as well.
+package_covers:
+  sign_in: {group: getting_in}
+  verify_code: {group: getting_in}
+  forgot_password: {group: getting_in}
+  reset_password: {group: getting_in}
+  role_chooser: {group: getting_in}
+  onboarding: {group: getting_in}
+  profile: {group: own_profile}
+  settings: {group: settings_account}
+  language: {group: settings_account}
+  help_support: {group: settings_account}
+  account_deletion: {group: settings_account, needs: [delete, deletion, erase, close account, close my account]}
+  notification_settings: {group: messages}
+  notifications_inbox: {group: messages}
+  permission_rationale: {group: messages}
 # The store-policy sheet rule that backs a system screen whose library provenance names no sheet id.
 # A system screen with no entry here keeps `library` provenance (the sheet has no rule for it).
 system_policy:

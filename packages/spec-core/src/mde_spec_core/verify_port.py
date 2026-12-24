@@ -195,6 +195,8 @@ class RefusedRef(_M):
     what: str
     also_called: list[str] = Field(default_factory=list)
     kind: str = "refused"
+    # False when the approved package uses the same words for something else: then only ``also_called`` is searched for
+    searchable: bool = True
 
 
 class BriefView(_M):

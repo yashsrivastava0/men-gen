@@ -291,7 +291,9 @@ def locked_fact_defects(graph: SpecGraph, locked: Iterable[LockedFact]) -> list[
 def refused_defects(files: Mapping[str, str], refused: Iterable[RefusedRef]) -> list[Defect]:
     """VER-06: the files about this app are searched for what the person refused or put off; one finding per file and
     thing. A line saying the thing is absent is not a finding, and general platform text is not searched."""
-    matcher = Matcher(Refusal(r.what, tuple(r.also_called)) for r in refused)
+    matcher = Matcher(
+        Refusal(r.what if r.searchable else "", tuple(r.also_called), r.what) for r in refused
+    )
     if not matcher:
         return []
     kinds = {r.what: r.kind for r in refused}

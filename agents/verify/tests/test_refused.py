@@ -39,6 +39,23 @@ def test_ordinary_words_absences_and_platform_text_raise_nothing() -> None:
     assert checks.refused_defects({"screens/a.md": "deposit"}, []) == []
 
 
+def test_a_name_the_app_needs_itself_is_not_searched_for_but_the_other_names_are() -> None:
+    refused = [RefusedRef(what="Blocking", also_called=["ban a member"], searchable=False)]
+    files = {"screens/a.md": "The owner can block days.", "screens/b.md": "Ban a member."}
+    found = checks.refused_defects(files, refused)
+    assert [d.node for d in found] == ["screens/b.md"] and "'Blocking'" in found[0].reason
+
+
+def test_a_name_never_runs_from_one_field_into_the_next() -> None:
+    refused = [RefusedRef(what="Open question", also_called=["message before"])]
+    files = {
+        "screens/a.md": "leads_to: [SCR-1.open_questions_waiting]",
+        "contract/a.yaml": "{code, message, before: x}",
+    }
+    assert checks.refused_defects(files, refused) == []
+    assert checks.refused_defects({"screens/a.md": "Send a message before that"}, refused)
+
+
 async def test_the_final_critic_reports_it_and_reads_the_list(cfg, big_graph) -> None:
     brief = BriefView(
         summary="A tool library",

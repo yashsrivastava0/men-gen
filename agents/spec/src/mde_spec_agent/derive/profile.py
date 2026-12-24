@@ -65,7 +65,12 @@ def decide_profile(
     deep = cfg.raise_to_deep_if
     checks_deep = (
         ("apps", apps >= deep.get("apps_at_least", 10**9)),
-        ("modules", len(spec_input.modules) >= deep.get("modules_at_least", 10**9)),
+        # the modules of a complete package are its up to ten feature groups; they say nothing about the size
+        (
+            "modules",
+            spec_input.package is None
+            and len(spec_input.modules) >= deep.get("modules_at_least", 10**9),
+        ),
     )
     for name, hit in checks_deep:
         if hit:

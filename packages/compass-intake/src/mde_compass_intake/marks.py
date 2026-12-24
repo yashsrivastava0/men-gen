@@ -151,7 +151,8 @@ def apply_priorities(
     """Features with the priority the person's own words give them, and the ids whose priority changed.
 
     ``fact_trust`` is the reader's grade of each fact (a verified quote makes the priority the person's own: ``must`` then
-    counts as user-evidenced, ``later`` as their own deferral)."""
+    counts as user-evidenced, ``later`` as their own deferral). A feature that stands in the approved complete package is
+    in the first version: an older "that can come later" no longer moves it out."""
     marks = load_marks()
     by_id = {f.id: f for f in features}
     stated: list[tuple[str, int, str, str]] = []  # (when, position, feature id, priority)
@@ -174,10 +175,17 @@ def apply_priorities(
     for _, _, target, value in sorted(stated):
         priority, fid = value.split("\t")
         last[target] = (priority, fid)
+    package = brief.get("package")
+    approved = {
+        str(x["id"])
+        for x in (rows(package.get("features"), "id") if isinstance(package, Mapping) else [])
+    }
     out: list[Feature] = []
     changed: set[str] = set()
     for f in features:
         hit = last.get(f.id)
+        if hit is not None and f.id in approved and hit[0].startswith("later"):
+            hit = None
         if hit is None or f"scope.{f.id}.{marks.priority_field}" in norm.hand_edits:
             out.append(f)
             continue
