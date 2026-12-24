@@ -764,3 +764,71 @@ describe("in the dev server", () => {
     expect(passed).toBe(2);
   });
 });
+
+describe("the second yes of a build book", () => {
+  const RUN = "/agents/spec/runs/run_1";
+  const change = {
+    content_hash: HASH,
+    offers: { "OFF-01": true },
+    answers: { "CHK-001": "Friday" },
+    look: 2,
+  };
+
+  it("passes the page of the looks and a drawing, and nothing else of the query", async () => {
+    expect((await ask(`${RUN}/views/looks`)).status).toBe(200);
+    expect((await ask(`${RUN}/drawings/SCR-001.A.svg?look=2&dark=true`)).status).toBe(200);
+    expect(seen.map((s) => s.url)).toEqual([
+      "/api/runs/run_1/views/looks",
+      "/api/runs/run_1/drawings/SCR-001.A.svg?look=2&dark=true",
+    ]);
+  });
+
+  it("keeps the kind of a drawing and lets it run nothing", async () => {
+    agent = (_, res) => {
+      res.writeHead(200, { "content-type": "image/svg+xml" });
+      res.end("<svg/>");
+    };
+    const got = await ask(`${RUN}/drawings/SCR-001.A.svg?look=1`);
+    expect(got.headers["content-type"]).toBe("image/svg+xml");
+    expect(got.headers["content-security-policy"]).toBe("default-src 'none'; sandbox");
+  });
+
+  it.each([
+    "/drawings/records.json",
+    "/drawings/SCR-001.a.svg",
+    "/drawings/SCR-001.A.svg?look=4",
+    "/drawings/SCR-001.A.svg?look=1&dark=1",
+    "/drawings/SCR-001.A.svg?path=x",
+    "/views/progress",
+  ])("has no %s", async (path) => {
+    expect((await ask(RUN + path)).status).toBe(404);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("passes a change and a yes with a look", async () => {
+    expect((await post(`${RUN}/changes`, change)).status).toBe(200);
+    expect((await post(`${RUN}/changes`, { content_hash: HASH, look: 1 })).status).toBe(200);
+    expect((await post(`${RUN}/g2`, { decision: "approve", content_hash: HASH, look: 3 })).status).toBe(200);
+    expect(JSON.parse(seen[0]?.body.toString() ?? "")).toEqual(change);
+  });
+
+  it.each([
+    ["no fingerprint", { ...change, content_hash: undefined }],
+    ["a fourth look", { ...change, look: 4 }],
+    ["something more", { ...change, rerun: true }],
+    ["another number", { ...change, offers: { SCR: true } }],
+    ["an offer that is neither", { ...change, offers: { "OFF-01": "yes" } }],
+    ["an answer that is too long", { ...change, answers: { "CHK-001": "x".repeat(2001) } }],
+    ["answers as a list", { ...change, answers: ["Friday"] }],
+  ])("refuses a change with %s", async (_, body) => {
+    expect((await post(`${RUN}/changes`, body)).status).toBe(400);
+    expect(seen).toHaveLength(0);
+  });
+
+  it("refuses a yes with a look there is not, and a change from another site", async () => {
+    const yes = { decision: "approve", content_hash: HASH };
+    expect((await post(`${RUN}/g2`, { ...yes, look: "1" })).status).toBe(400);
+    expect((await post(`${RUN}/changes`, change, { origin: "http://evil.example" })).status).toBe(403);
+    expect(seen).toHaveLength(0);
+  });
+});

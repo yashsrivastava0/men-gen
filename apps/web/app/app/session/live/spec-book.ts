@@ -26,11 +26,14 @@ const colourOf = (c: Json): LookColour[] => {
 const lookOf = (l: Json): LookChoice[] => {
   const n = number(l.number);
   if (n === null || n < 1) return [];
+  const name = text(l.name) || `Look ${n}`;
+  const sentence = text(l.sentence) || text(l.idea);
   return [
     {
       number: n,
-      name: text(l.name) || `Look ${n}`,
-      sentence: text(l.sentence) || text(l.idea),
+      name,
+      // the name stands above the sentence already
+      sentence: sentence.startsWith(`${name}: `) ? capital(sentence.slice(name.length + 2)) : sentence,
       colours: rows(l.colours).flatMap(colourOf),
       letters: [...new Set(rows(l.typefaces).flatMap((t) => texts(t.families)))].map((f) =>
         f === "system" ? "The phone's own letters" : f,
@@ -60,8 +63,9 @@ const pointOf = (p: Json): OpenPoint[] =>
         {
           id: text(p.id),
           question: text(p.question),
+          // the ready answer is offered once
           options: rows(p.options)
-            .filter((o) => text(o.text))
+            .filter((o) => text(o.text) && text(o.text).toLowerCase() !== text(p.stand_in).toLowerCase())
             .map((o) => ({ text: text(o.text), changes: text(o.changes) })),
           standIn: text(p.stand_in),
         },
@@ -75,7 +79,7 @@ export function secondYesOf(view: unknown): SecondYes | null {
   return {
     looks: rows(v.looks).flatMap(lookOf),
     suggested: number(v.recommended_look) ?? 0,
-    picked: number(v.picked_look) || (number(v.chosen_look) ?? 0),
+    picked: number(v.chosen_look) || (number(v.picked_look) ?? 0),
     mainScreen: text(object(v.main_screen).name),
     inShort: text(v.in_short),
     willBeBuilt: texts(v.will_be_built),
