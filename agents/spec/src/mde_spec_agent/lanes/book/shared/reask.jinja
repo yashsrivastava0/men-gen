@@ -1,4 +1,4 @@
-{% if already %}
+{% if already|striptags|trim %}
 
 NAMES AND TEXTS THAT EXIST ALREADY AND MUST STAY AS THEY ARE. Use them for the same thing; only add new ones.
 {{ already }}

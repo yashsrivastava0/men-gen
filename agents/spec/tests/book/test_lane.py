@@ -11,6 +11,7 @@ import pytest
 
 from evals.spec_book import mock_inputs
 from mde_compass_intake.package import read_package
+from mde_llm_gateway.render import PromptRenderer
 from mde_spec_agent.calls.registry import all_calls, all_steps
 from mde_spec_agent.lanes import book as lane
 from mde_spec_agent.lanes.book.step_connect import repairs
@@ -111,3 +112,15 @@ def test_the_switch_brings_the_old_way_back(small, whole_run, monkeypatch: pytes
     monkeypatch.setenv("SPEC_BOOK", "off")
     folder = whole_run(small)
     assert (folder / "pack").is_dir() and not (folder / "book").exists()
+
+
+@pytest.mark.parametrize("call", lane.CALLS, ids=lambda c: c.id)
+def test_an_empty_input_shows_no_block_about_earlier_names(call):
+    """The renderer wraps an empty untrusted text too, so ``{% if text %}`` is always true: templates ask for
+    ``text|striptags|trim``."""
+    render = PromptRenderer(max_untrusted_chars=120_000).render
+    given = call.spec.input_model()
+    assert "EXIST ALREADY" not in render(call.spec, given).user
+    kept = given.model_copy(update={"already": "Item.taken_at"})
+    prompt = render(call.spec, kept).user
+    assert "EXIST ALREADY" in prompt and "Item.taken_at" in prompt
