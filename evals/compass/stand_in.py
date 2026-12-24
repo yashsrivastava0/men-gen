@@ -166,23 +166,37 @@ def check_answers(work: Path) -> list[str]:
     return problems
 
 
+def call_names(text: str) -> tuple[list[str], list[str]]:
+    """``(call ids, unknown names)`` of a list with commas; "plan_package" is as good as "cmp.plan_package"."""
+    known = {c.spec.id for c in all_specs()}
+    names = [n.strip() for n in text.split(",") if n.strip()]
+    full = [n if n in known else f"cmp.{n}" for n in names]
+    unknown = [n for n, f in zip(names, full, strict=True) if f not in known]
+    return [f for f in full if f in known], unknown
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Compass with answers from files (no model, no cost)")
     ap.add_argument("--work", type=Path, required=True)
     ap.add_argument("--idea", choices=[i.id for i in IDEAS])
     ap.add_argument("--text", type=Path, help="a file with the person's first message")
-    ap.add_argument("--mock-calls", default="", help="call ids answered by their mock, with commas")
+    ap.add_argument(
+        "--mock-calls",
+        default="",
+        help="calls answered by their mock, with commas (plan_package or cmp.plan_package)",
+    )
     args = ap.parse_args(argv)
     if args.text:
         idea = Idea(args.work.name, "line", args.text.read_text(encoding="utf-8").strip())
     else:
         idea = next((i for i in IDEAS if i.id == args.idea), IDEAS[0])
     configure_logging("ERROR")
-    problems = check_answers(args.work)
+    mocks, unknown = call_names(args.mock_calls)
+    problems = [f"--mock-calls: there is no call named {n!r}" for n in unknown]
+    problems += check_answers(args.work)
     if problems:
         sys.stdout.write("\n".join(problems) + "\n")
         return 1
-    mocks = [c.strip() for c in args.mock_calls.split(",") if c.strip()]
     _, out = asyncio.run(round_of(args.work, idea, mock_calls=mocks))
     sys.stdout.write(json.dumps(out, indent=1) + "\n")
     return 0

@@ -40,6 +40,7 @@ _GLUED = re.compile(
     re.IGNORECASE,
 )
 USUAL = "usual: "  # a row the feature card will show, handed to the planner while the card is being made
+READS_BADLY = "it reads badly"  # the auditor's mark for a question whose words are the trouble
 _MOCK = "[mock]"
 _NEGATIVE = frozenset({"no", "never", "nobody", "none", "nothing", "without", "not", "नहीं", "बिना"})
 # words of an answer that say nothing by themselves when it is compared with a row of the feature card

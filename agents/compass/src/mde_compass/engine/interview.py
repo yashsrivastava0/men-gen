@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any, Literal, cast
 
 from pydantic import JsonValue
 
+from mde_compass.catalog.checklist import checklist
 from mde_compass.domain.brief import AssumptionRecord, OpenQuestion
 from mde_compass.domain.cards import Card, CardProgress
 from mde_compass.domain.common import Provenance
@@ -83,9 +84,10 @@ from mde_compass.engine.ports import (
     RephraseRequest,
     SlotUpdate,
     SummaryRequest,
+    TurnContext,
     TurnUnderstanding,
 )
-from mde_compass.engine.question_lines import LineMark
+from mde_compass.engine.question_lines import LineMark, own_needs
 from mde_compass.engine.question_pipeline import PipelineResult, plan_validated
 from mde_compass.engine.question_validators import ValidationContext
 
@@ -1080,13 +1082,15 @@ class InterviewController:
             card_id=card.id,
             question=card.question,
             intent=card.intent,
-            need_ids=list(card.need_ids),
+            need_ids=self.needs_of(turn, card),
             selected_labels=labels,
             answer_text=item.custom_text or (text if not labels else ""),
             input_mode=item.input_mode,
         )
         every = need_briefs(statuses, self.catalog, turn.lang)
-        briefs = [b for b in every if b.need_id in card.need_ids]
+        own = focus.need_ids
+        briefs = [b for b in every if b.need_id in own]
+        briefs += [b for b in every if b.need_id in card.need_ids and b.need_id not in own]
         # the card's own needs first, then a few other open ones, so what the person also said is credited
         # (a detailed answer often covers more than the one need that was asked)
         others = [
@@ -1098,13 +1102,28 @@ class InterviewController:
         )
         mode: Literal["text", "voice"] = "voice" if item.input_mode == "voice" else "text"
         return await self.svc.ports.understander.understand(
-            self.svc._ctx(turn),
+            self.about_card(turn, card),
             text,
             input_mode=mode,
             focus=focus,
             needs=briefs,
             fact_digest=digest,
         )
+
+    def needs_of(self, turn: _Turn, card: Card) -> list[str]:
+        """The needs an answer to this card may settle. In the package talk that is the line the question is about."""
+        return own_needs(card.need_ids) if self.packaged(turn) else list(card.need_ids)
+
+    def about_card(self, turn: _Turn, card: Card | None) -> TurnContext:
+        """What a call about ONE question sees. In a batch several questions are open at once and the turn's own pending
+        card is only the last of them, with options that belong to another answer."""
+        return self.svc._ctx(turn).model_copy(update={"pending_card": card})
+
+    def message_context(self, turn: _Turn) -> TurnContext:
+        """A typed message while a whole form is on screen answers no question in particular."""
+        if self.packaged(turn) and len(self.pending(turn)) > 1:
+            return self.about_card(turn, None)
+        return self.svc._ctx(turn)
 
     async def understand_text(self, turn: _Turn, text: str, input_mode: str) -> TurnUnderstanding:
         """Read a free message with the open needs and the fact digest, so what it says becomes facts."""
@@ -1120,7 +1139,7 @@ class InterviewController:
         )
         mode: Literal["text", "voice"] = "voice" if input_mode == "voice" else "text"
         return await self.svc.ports.understander.understand(
-            self.svc._ctx(turn), text, input_mode=mode, needs=briefs, fact_digest=digest
+            self.message_context(turn), text, input_mode=mode, needs=briefs, fact_digest=digest
         )
 
     def ingest(
@@ -1146,7 +1165,7 @@ class InterviewController:
             turn.lang,
             complete=tap,
             close_others_at=self.policy.high_confidence_closes_need,
-            own_needs=frozenset(card.need_ids) if card is not None else frozenset(),
+            own_needs=frozenset(self.needs_of(turn, card) if card is not None else ()),
         )
         origin = "tap" if tap else "stated"
         speaker = getattr(turn.event, "contributor_id", None)  # enterprise: who said it (BUG-22)
@@ -1238,9 +1257,10 @@ class InterviewController:
         flags = await self.take_answers(turn, items)
         await self._after_answers(turn, items, flags)
 
-    async def take_answers(self, turn: _Turn, items: list[AnswerItem]) -> dict[str, list[str]]:
-        """Record the answers, read them and store what they say. Returns what the readings flagged, per card."""
-        mem = turn.memory
+    async def read_answers(
+        self, turn: _Turn, items: list[AnswerItem]
+    ) -> list[TurnUnderstanding | None]:
+        """What each answer says (None for a question that was skipped or left to us), all read side by side."""
         statuses = self.statuses(turn)
         sem = asyncio.Semaphore(self.policy.understand_concurrency)
 
@@ -1250,7 +1270,19 @@ class InterviewController:
             async with sem:
                 return await self._interpret(turn, item, statuses)
 
-        readings = await asyncio.gather(*(read(i) for i in items))
+        return list(await asyncio.gather(*(read(i) for i in items)))
+
+    async def take_answers(
+        self,
+        turn: _Turn,
+        items: list[AnswerItem],
+        readings: Sequence[TurnUnderstanding | None] | None = None,
+    ) -> dict[str, list[str]]:
+        """Record the answers, read them (unless ``readings`` brings that) and store what they say. Returns what the
+        readings flagged, per card."""
+        mem = turn.memory
+        if readings is None:
+            readings = await self.read_answers(turn, items)
         flags: dict[str, list[str]] = {}
         chips: list[str] = []
         now = self._now()
@@ -1303,7 +1335,7 @@ class InterviewController:
                     answer_text=item.custom_text
                     or (str(item.value) if not chosen and item.value else ""),
                 )
-                for need in card.need_ids:
+                for need in self.needs_of(turn, card):
                     self.svc._assume_need(turn, need)
                 continue
             if card.origin == "closing":
@@ -1475,7 +1507,7 @@ class InterviewController:
                 answer_text=decision.answer_text if not chosen else "",
                 rationale=decision.rationale,
             )
-            for need in card.need_ids:
+            for need in self.needs_of(turn, card):
                 self.svc._assume_need(turn, need)
             return
 
@@ -1485,14 +1517,14 @@ class InterviewController:
             if decs:
                 d = decs[0]
                 self._record_decision(turn, card, answer_text=d.answer_text, rationale=d.rationale)
-                for need in card.need_ids:
+                for need in self.needs_of(turn, card):
                     self.svc._assume_need(turn, need)
                 return
 
         chosen = self._decided_options(card)
         if chosen:
             self._record_decision(turn, card, chosen)
-        for need in card.need_ids:
+        for need in self.needs_of(turn, card):
             self.svc._assume_need(turn, need)
 
     @staticmethod
@@ -1545,7 +1577,7 @@ class InterviewController:
                         turn_id=turn.turn_id,
                     )
         elif answer_text.strip():
-            for slot_id in card.slots:
+            for slot_id in self.needs_of(turn, card):
                 slot = self.catalog.slots.get(slot_id)
                 if slot and not turn.slots.filled(slot_id):
                     turn.slots.write(
@@ -1568,7 +1600,7 @@ class InterviewController:
                 id=turn.memory.next_fact_id(),
                 type="preference",
                 statement=statement[:1000],
-                topics=[n for n in card.need_ids if n.startswith("domain:")],
+                topics=[n for n in self.needs_of(turn, card) if n.startswith("domain:")],
                 consumers=["all"],
                 confidence=0.4,
                 status="active",
@@ -1752,6 +1784,12 @@ class InterviewController:
         qa = mem.qa_for(card.id)
         if qa is not None:
             card = qa.card  # the latest wording and rewrite count, not the card as first stored
+        if self.packaged(turn) and len(self.pending(turn)) > 1:
+            which = (
+                checklist().asks_us.which
+            )  # a form is on screen: which of its questions, only they know
+            turn.say(which.get(turn.lang, which["en"]))
+            return False
         limit = 2 if kind == "explain" else 1
         if card.origin in OWN_CARDS:
             limit = (
@@ -1761,11 +1799,19 @@ class InterviewController:
             await self.on_answers(turn, [AnswerItem(card, "you_decide")])
             turn.notice("simplified_decided", self.svc._t(turn, "notice.simplified_decided"))
             return True
+        new, _ = await self.reword(turn, card, simpler=kind == "dont_know")
+        mem.put_qa(qa.model_copy(update={"card": new}))
+        turn.out.append(CardEvent(card=new))
+        return False
+
+    async def reword(self, turn: _Turn, card: Card, *, simpler: bool) -> tuple[Card, bool]:
+        """The same question in other words (``simpler``: easier, with an example), and whether the model gave them."""
+        assert self.svc.ports is not None
         result = await self.svc.ports.question_rephraser.rephrase(
-            self.svc._ctx(turn),
+            self.about_card(turn, card),
             RephraseRequest(
                 card=card,
-                mode="simplify" if kind == "dont_know" else "rephrase",
+                mode="simplify" if simpler else "rephrase",
                 language=turn.lang,
                 project_terms=sorted(self._terms(turn)),
             ),
@@ -1781,9 +1827,7 @@ class InterviewController:
                 "rephrased": card.rephrased + 1,
             }
         )
-        mem.put_qa(qa.model_copy(update={"card": new}))
-        turn.out.append(CardEvent(card=new))
-        return False
+        return new, not result.used_fallback
 
     # ------------------------------------------------------------------- editing, pivots, documents
     async def on_answer_edit(
@@ -1802,8 +1846,28 @@ class InterviewController:
         if qa is None or qa.status not in ("answered", "skipped", "you_decide"):
             turn.notice("edit_unavailable", self.svc._t(turn, "notice.edit_unavailable"), warn=True)
             return
+        understood: TurnUnderstanding | None = None
+        kept_words = qa.card.origin == "features" and custom in (None, qa.custom_text)
+        if (
+            kept_words
+        ):  # only rows were changed: what they wrote under the card stays, and what was read in it
+            custom = qa.custom_text
+        elif self.packaged(turn):
+            edited, understood = await self.package.read_edit(
+                turn, AnswerItem(qa.card, "answer", value, custom, strength=strength)
+            )
+            if edited is None:  # they asked us something: the answer they gave before stands
+                self.touch(turn)
+                return
+            value, custom = edited.value, edited.custom_text
         now = self._now()
-        old_facts = [f for f in mem.facts if f.qa_card_id == card_id and f.status == "active"]
+        old_facts = [
+            f
+            for f in mem.facts
+            if f.qa_card_id == card_id
+            and f.status == "active"
+            and not (kept_words and f.origin == "stated")
+        ]
         for fact in old_facts:
             mem.update_fact(fact.model_copy(update={"status": "superseded", "updated_at": now}))
         self._reproject(turn, old_facts)
@@ -1823,11 +1887,11 @@ class InterviewController:
         )
         mem.supersede_qa(qa, new)
         if qa.card.origin in OWN_CARDS:
-            await self.package.on_edit(turn, new, item)
+            await self.package.on_edit(turn, new, item, understood)
             self.touch(turn)
             return
-        statuses = self.statuses(turn)
-        understood = await self._interpret(turn, item, statuses)
+        if understood is None:
+            understood = await self._interpret(turn, item, self.statuses(turn))
         labels, text = self._labels_and_text(item)
         self.ingest(
             turn,

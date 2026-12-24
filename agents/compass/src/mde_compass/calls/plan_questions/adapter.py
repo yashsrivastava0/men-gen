@@ -34,7 +34,7 @@ from mde_compass.engine.ports import (
     PlanResult,
     TurnContext,
 )
-from mde_compass.engine.question_lines import need_of
+from mde_compass.engine.question_lines import OTHER_CASE, need_of
 from mde_compass.engine.question_package import USUAL
 from mde_compass.engine.question_validators import (
     CLOSING_MAX_OPTIONS,
@@ -181,8 +181,14 @@ _USER_WORDS = 18_000  # one untrusted field holds 20,000 characters
 _LIST_TEXT = 6_000
 
 
+_KNOWN = {
+    "only_user": "only the person knows",
+    OTHER_CASE: "one case of it is answered, others are open",
+}
+
+
 def _line_text(line: LineBrief) -> str:
-    known = "only the person knows" if line.mark == "only_user" else "they touched it, not clear"
+    known = _KNOWN.get(line.mark, "they touched it, not clear")
     look = f" Look for: {line.look_for}." if line.look_for else ""
     return f"{line.id} [cost {line.cost} of 5; {known}] {line.what}.{look}"
 

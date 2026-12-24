@@ -26,6 +26,8 @@ LEFT = ("skipped", "you_decide")
 _LINE_ID = re.compile(r"^N\d{2}$")
 _CLAUSE = re.compile(r"[.;:,!?\n()।]+|\s[-–—]\s")
 _JOINED = re.compile(r"\s+(?:or|nor|या|ya|and(?=\s+(?:no|never|not|without)\s))\s+")
+OTHER_CASE = "another_case"  # how such a line is marked for the planner (``LineBrief.mark``)
+DEAR = 4  # from this cost on a wrong guess is worth a question before anything cheaper
 REFUSED_WORDS = 4  # "no <up to four words>"
 
 
@@ -54,6 +56,16 @@ def lines_of(need_ids: Iterable[str]) -> list[str]:
     """The checklist lines a card serves."""
     found = (n.removeprefix(LINE_PREFIX) for n in need_ids if n.startswith(LINE_PREFIX))
     return [x for x in dict.fromkeys(found) if _LINE_ID.match(x)]
+
+
+def own_needs(need_ids: Sequence[str], data: Checklist | None = None) -> list[str]:
+    """The needs a question is really about: its first line with that line's slots. An answer about a broken thing
+    touches the money, but it is not the answer to "how does money move"."""
+    lines = [x for x in map((data or checklist()).line, lines_of(need_ids)) if x is not None]
+    if len(lines) < 2:
+        return list(need_ids)
+    beside = {n for x in lines[1:] for n in (need_of(x.id), *x.slots)} - set(lines[0].slots)
+    return [n for n in need_ids if n not in beside]
 
 
 # -------------------------------------------------------------------------------------------- the person's words
@@ -253,7 +265,13 @@ def refused_things(
             found += here
             if here and n + 2 <= len(clauses):
                 found += _and_the_rest(clauses[n + 1 :], rules)
-    return list(dict.fromkeys(found))
+    out: dict[frozenset[str] | str, str] = {}
+    for (
+        thing
+    ) in found:  # "Fees in the app" and "fees" are one thing, in the words it was said first
+        words = _content(thing)
+        out.setdefault(frozenset(words - _APP_ITSELF or words) or thing, thing)
+    return list(out.values())
 
 
 def _content(text: str) -> set[str]:
@@ -339,6 +357,33 @@ def _of_part(part: str, qa: Sequence[QaRecord]) -> list[QaRecord]:
     return [q for q in qa if q.card.origin == part and q.status not in ("dropped", "superseded")]
 
 
+def _spoken(q: QaRecord) -> str:
+    """The answer itself: the labels they chose and their own words."""
+    ids = [str(i) for i in (q.answer if isinstance(q.answer, list) else [q.answer])]
+    labels = [o.label for o in q.card.options if o.id in ids]
+    typed = [] if labels or not isinstance(q.answer, str) else [q.answer]
+    return " ".join([*labels, *typed, q.custom_text or ""]).strip()
+
+
+def _settling(line: Line, live: Sequence[QaRecord]) -> tuple[list[QaRecord], str]:
+    """The questions that are about this line, and the id of an answered one that only touches it. A question may serve
+    two lines: it is about the first one; the second is settled by it only when the answer itself speaks of it."""
+    mine: list[QaRecord] = []
+    beside = ""
+    for q in live:
+        served = lines_of(q.card.need_ids)
+        if line.id not in served:
+            continue
+        if served[0] == line.id or q.status == "open":
+            mine.append(q)
+        elif q.status in ANSWERED:
+            if _hits([_spoken(q)], [*line.settles, *line.cues]):
+                mine.append(q)
+            else:
+                beside = q.card_id
+    return mine, beside
+
+
 def mark_lines(
     *,
     texts: Sequence[str],
@@ -356,11 +401,7 @@ def mark_lines(
     out: list[LineMark] = []
     for line in rules.lines:
         part = {"features": "features", "look": "look"}.get(line.asked_in)
-        mine = (
-            _of_part(part, live)
-            if part
-            else [q for q in live if line.id in lines_of(q.card.need_ids)]
-        )
+        mine, beside = (_of_part(part, live), "") if part else _settling(line, live)
         cards = [q.card_id for q in mine]
         answered = [q for q in mine if q.status in ANSWERED]
         mark: Mark = line.unsaid
@@ -392,6 +433,8 @@ def mark_lines(
             mark, why, closed = "said", f"the person does not want {thing}", True
         elif cue and mark == "only_user":
             mark, why = "half_sure", f"they mentioned “{cue}”"
+        elif beside and mark == "only_user":
+            mark, why = "half_sure", f"their answer in {beside} touches it"
         if line.id in reopened and answered:
             mark, why, closed = "half_sure", "their answer left something open", False
         out.append(
@@ -401,12 +444,30 @@ def mark_lines(
 
 
 def open_lines(marks: Sequence[LineMark]) -> list[LineMark]:
-    """What a counted question may still be about, the most expensive wrong guess first."""
+    """What a counted question may still be about, the most expensive wrong guess first. A line that costs little when
+    we guess wrong stands behind every other one, also when nothing at all was said about it."""
     pool = [m for m in marks if m.asked_in == "questions" and not m.closed]
-    return sorted(pool, key=lambda m: (m.mark != "only_user", -m.cost, m.id))
+    return sorted(pool, key=lambda m: (m.cost < DEAR, m.mark != "only_user", -m.cost, m.id))
+
+
+def other_cases(marks: Sequence[LineMark], qa: Sequence[QaRecord]) -> list[tuple[LineMark, str]]:
+    """Dear lines that hold many cases, of which ONE is answered: a thing that came back broken says nothing about a thing
+    that comes back late. Each with the question that settled its case."""
+    asked = {q.card_id: q.card.question for q in qa if q.status in ANSWERED}
+    out: list[tuple[LineMark, str]] = []
+    for m in marks:
+        line = checklist().line(m.id)
+        if line is None or not line.many_cases or not m.closed:
+            continue
+        settled = [asked[c] for c in m.cards if c in asked]
+        if settled:
+            out.append((m, " / ".join(settled)))
+    return out
 
 
 __all__ = [
+    "DEAR",
+    "OTHER_CASE",
     "LineMark",
     "Mark",
     "is_refused",
@@ -415,6 +476,8 @@ __all__ = [
     "mark_lines",
     "need_of",
     "open_lines",
+    "other_cases",
+    "own_needs",
     "refused_things",
     "same_matter",
     "same_word",

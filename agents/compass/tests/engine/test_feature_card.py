@@ -11,7 +11,8 @@ from mde_compass.engine.feature_card import (
     build_feature_card,
     read_feature_card,
     same_or_part,
-    usual_rows,
+    says_something,
+    sure_rows,
 )
 from mde_compass.engine.feature_wire import FeatureRow, FeaturesInput, FeaturesOutput
 from mde_compass.engine.ports import CallResult, TurnContext
@@ -111,10 +112,28 @@ async def test_two_things_with_a_word_of_their_own_are_two_rows() -> None:
     assert not same_or_part("See all loans", "See earlier loans")
 
 
-def test_the_usual_rows_are_told_to_the_planner_without_what_was_refused() -> None:
-    rows = usual_rows(_request())
-    assert rows and all(": " in r for r in rows)
-    assert not any("write to each other" in r.casefold() for r in rows)
+def test_the_planner_is_told_only_what_stands_on_the_card_for_sure() -> None:
+    """It used to be told rows of the floor ("Block a person") that the card then did not show."""
+    *named, groups = sure_rows([Named("Item custody overview", "who has the ladder"), "Lend"], "en")
+    assert named == ["Item custody overview", "Lend"]
+    assert groups.count(";") == 9 and "Between people" in groups and "Money" in groups
+    assert "लोगों" in sure_rows([], "hi")[-1]
+
+
+def test_the_request_holds_no_list_of_a_kind_of_app() -> None:
+    assert "hints" not in FeaturesInput.model_fields
+
+
+async def test_a_row_that_says_nothing_and_a_double_never_reach_the_card() -> None:
+    odd = [_row("-"), _row("|"), _row("no"), _row(" ... "), _row("Ok")]
+    doubles = [_row(GOOD[0].name.upper()), _row(f"{GOOD[1].name}  ")]
+    built = await build_feature_card(
+        _Proposer(_out([*odd, *GOOD, *doubles])), CTX, _request(), card_id="Q-002", named=["|", "-"]
+    )
+    labels = [o.label for o in built.card.options]
+    assert len(labels) == len(GOOD) == len({x.casefold() for x in labels})
+    assert all(sum(c.isalnum() for c in x) >= 3 for x in labels)
+    assert not says_something("no") and says_something("SOS") and says_something("चैट")
 
 
 async def test_an_invented_quote_is_not_the_persons_feature() -> None:

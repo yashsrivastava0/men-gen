@@ -17,7 +17,7 @@ _P = CALL_PROFILES[CALL_ID]
 SPEC: CompassCallSpec[FeaturesInput, FeaturesOutput] = CompassCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=1,
+        version=2,
         input_model=FeaturesInput,
         output_model=FeaturesOutput,
         system_template="system.jinja",
@@ -28,7 +28,7 @@ SPEC: CompassCallSpec[FeaturesInput, FeaturesOutput] = CompassCallSpec(
         max_output_tokens=_P.max_output_tokens,
         mock_handler="mde_compass.calls.propose_features.mock:handle",
         # everything that carries the person's or a document's words is data, never instructions
-        untrusted_inputs=("idea", "project_card", "documents", "refused", "hints", "issues"),
+        untrusted_inputs=("idea", "project_card", "documents", "refused", "issues"),
         cacheable=False,
         repair=True,
         fallback="compass.propose_features",

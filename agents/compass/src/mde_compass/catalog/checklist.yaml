@@ -11,6 +11,7 @@
 # slots     Brief slots that hold the answer: filled by the person means the line is said
 # cues      words that mean the person already touched it: the line is then half sure, never "nothing said"
 # look_for  for the model: which situation to look for in the person's own words
+# many_cases  the line is a family of cases (late, broken, nobody came): one answered case leaves the others open
 # alone     the plain question used when no model is available; it speaks of nobody's app in particular and quotes nothing
 lines:
   - id: N01
@@ -129,6 +130,7 @@ lines:
     asked_in: questions
     cost: 5
     only_with_others: true
+    many_cases: true
     slots: []
     look_for: "a limit nobody named yet: how late, how long, how many at once, what happens at the limit; ask it as a case that happens to a person"
     changes: { en: the rules and what is shown when they apply, hi: नियम और उनके लागू होने पर क्या दिखता है }
@@ -147,6 +149,7 @@ lines:
     unsaid: only_user
     asked_in: questions
     only_with_others: true
+    many_cases: true
     cost: 5
     slots: []
     look_for: somebody does not turn up, does not answer, is late, breaks something, behaves badly; what does the OTHER person see and what can they do
@@ -181,6 +184,7 @@ lines:
     asked_in: questions
     cost: 4
     only_with_others: true
+    many_cases: true
     slots: []
     look_for: one person looks at something of another person (a name, a place, a price, a past); what do they see, and from when on
     changes: { en: what others can see, hi: दूसरे क्या देख सकते हैं }
@@ -297,6 +301,36 @@ unclear:
 decide_all:
   en: [you decide everything, decide everything for me, you decide it all, you decide all of it, you decide the rest, decide everything yourself, you choose everything, just build it, just make it, surprise me with everything, no questions please, do not ask me anything, dont ask me anything]
   hi: [सब कुछ आप तय करें, सब आप तय करें, सब आप तय कर लो, सब कुछ आप ही तय कर लो, बस बना दो, कोई सवाल मत पूछो, sab aap decide karo, sab kuch aap decide karo, bas bana do]
+
+# What somebody writes into an answer box when they ask US something instead of answering. A sentence counts when it is
+# one of these or begins with one and adds a few words ("why do you ask me that?"); a phrase that ends with "?" counts only
+# when it is the whole sentence. engine/question_back.py reads it.
+asks_us:
+  # about the question itself: it is said again in plain words. The phrases of "I do not understand" are in phrases.yaml.
+  explain:
+    en: [what do you mean, what did you mean, what does that mean, what does this mean, what does it mean, what is meant, what is this, what is that, can you explain, could you explain, please explain, explain this, explain that, explain it, what exactly do you mean, how do you mean, can you give me an example, could you give me an example, give me an example, "for example what?", "like what?", i dont understand, i do not understand, dont understand, i dont get it, i dont follow, not clear to me, this is not clear, "not clear?", "unclear?", "huh?", "what?", "sorry what?", "example?", "an example?", "meaning?", "come again?", say that again, can you say that again, can you say it differently, which one do you mean, do you mean]
+    hi: [क्या मतलब, इसका क्या मतलब, इसका मतलब, मतलब क्या, "मतलब?", समझ नहीं आया, समझ में नहीं आया, मुझे समझ नहीं आया, मैं समझा नहीं, मैं समझी नहीं, "समझाइए?", "समझाओ?", ज़रा समझाइए, उदाहरण दीजिए, कोई उदाहरण, यह क्या है, ये क्या है, आप क्या पूछ रहे हैं, "matlab?", matlab kya, kya matlab, iska matlab, iska kya matlab, samajh nahi aaya, samajh nahi aya, samajh nahin aaya, mujhe samajh nahi aaya, samajh me nahi aaya, samajh mein nahi aaya, samjha nahi, samjhi nahi, "samjhao?", "samjhaiye?", zara samjhao, koi example, example do, yeh kya hai, ye kya hai, aap kya puch rahe ho, aap kya pooch rahe hain]
+  # why we want to know it: that is answered with the reason that stands on the card
+  why:
+    en: ["why?", "but why?", why do you ask, why are you asking, why do you want to know, why do you need, why does that matter, why does this matter, why is that important, why is this important]
+    hi: ["क्यों?", क्यों पूछ रहे, आप क्यों पूछ रहे, यह क्यों पूछ रहे, "kyun?", kyun puch rahe, kyu puch rahe, kyon puch rahe, kyun pooch rahe, yeh kyun puch rahe, aap kyun puch rahe]
+  # anything else they want to know from us: it is answered, and the question stays
+  answer:
+    en: [what does that cost, what does this cost, what does it cost, what would that cost, what would it cost, what will it cost, what will that cost, how much does, how much is, how much would, how much will, "how much?", is that expensive, is this expensive, is it expensive, is that more expensive, how long will, how long does it take, how long would, when will it be, when is it ready, what would you do, what would you choose, what would you pick, what would you take, what would you recommend, what would you suggest, what do you recommend, what do you suggest, what do you think, what is your advice, what is better, what is best, which is better, which one is better, which is best, which one is best, which would you, which one would you, whats the difference, what is the difference, do i have to decide, do i need to decide, do i have to answer, do i have to choose, must i decide, can i change it later, can i change this later, can i change that later, can i decide later, can you decide that, are you a person, are you a robot, who are you, can you help me, can you tell me]
+    hi: [इसकी कीमत क्या, कितना खर्च, कितना खर्चा, इसमें कितना खर्च, कितने पैसे लगेंगे, कितना पैसा लगेगा, कितना समय लगेगा, कितना टाइम लगेगा, कितने दिन लगेंगे, कब तक बनेगा, कब तैयार होगा, आप क्या करते, आप क्या करेंगे, आप क्या सुझाएँगे, आप क्या सुझाव, आपकी क्या राय, क्या बेहतर है, कौन सा बेहतर, कौन सा अच्छा, क्या फ़र्क है, क्या फर्क है, क्या मुझे अभी तय करना, बाद में बदल सकते, बाद में बदल सकता, बाद में बदल सकती, kitna kharcha, kitna kharch, isme kitna kharcha, kitne paise lagenge, kitna paisa lagega, kitna time lagega, kitna samay lagega, kitne din lagenge, kab tak banega, kab ready hoga, aap kya karte, aap kya karoge, aap kya karenge, aap kya suggest, aap kya recommend, aapki kya rai, kya better hai, kaunsa better, kaun sa better, kya fark hai, kya farak hai, baad me badal sakte, baad mein badal sakte]
+  # asked, but it is a proposal: this is an answer
+  proposes:
+    en: [what about, how about, what if, why not, how would it be]
+    hi: [क्यों न, क्यों नहीं, अगर, kyun na, kyu na, kyun nahi, agar]
+  # the words a question to somebody begins with in Hindi (in English the order of the words shows it)
+  asks_with:
+    hi: [क्यों, कैसे, कितना, कितने, कितनी, कब, कहाँ, कहां, कौन, kyun, kyu, kyon, kaise, kitna, kitne, kitni, kab, kahan, kahaan, kaun, kaunsa]
+  # a question of ours that wants a question or a wording as its answer: then only the phrases above count
+  wants_words: [ask, asks, asked, question, questions, say, says, write, writes, text, message, पूछ, पूछे, पूछता, सवाल, लिखे, लिखा, संदेश]
+  # "I do not understand" in the chat while several questions are on screen
+  which:
+    en: "Which question do you mean? Write that into its box and I explain it. What you cannot answer you can leave to us."
+    hi: "आप किस सवाल की बात कर रहे हैं? यह उसी के बॉक्स में लिखिए, मैं समझाता हूँ। जिसका जवाब न दे सकें, उसे हम पर छोड़ सकते हैं।"
 
 # Words that say more than one person is involved.
 others:

@@ -29,8 +29,8 @@ IDEAS = [
 
 def test_spec() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.propose_features" and s.version == 1 and not s.tools
-    assert {"idea", "documents", "hints", "refused"} <= set(s.untrusted_inputs)
+    assert s.id == "cmp.propose_features" and s.version == 2 and not s.tools
+    assert {"idea", "documents", "refused"} <= set(s.untrusted_inputs)
     assert s.route in ("fast", "standard", "deep")
 
 

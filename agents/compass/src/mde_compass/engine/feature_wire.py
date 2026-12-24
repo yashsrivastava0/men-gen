@@ -16,9 +16,6 @@ class FeaturesInput(Strict):
     refused: list[str] = Field(default_factory=list)  # never offered again, under no other name
     groups: list[str] = Field(default_factory=list)  # "id: what to ask yourself", the ten groups
     feature_questions: list[str] = Field(default_factory=list)
-    hints: list[str] = Field(
-        default_factory=list
-    )  # families the catalog knows; help, never a limit
     issues: list[str] = Field(default_factory=list)  # what was wrong with the first answer (repair)
 
 

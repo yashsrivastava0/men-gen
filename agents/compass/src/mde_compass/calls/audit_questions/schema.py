@@ -69,6 +69,11 @@ class VerdictWire(Wire):
     fix: str  # a SHORT hint on how to repair it, never a rewritten question; "" when nothing to fix
     # v5, the package talk: the swap test, the one judgement of how special a question is ("specific" is not used there)
     fits_any_app: bool = False
+    # v6, the package talk: the question is fine and its words are not (garbled, a sentence that does not hold together)
+    reads_badly: bool = False
+    better: str = (
+        ""  # the same question in words one can read; only when nothing but the wording is wrong
+    )
 
 
 class AuditOutput(Wire):

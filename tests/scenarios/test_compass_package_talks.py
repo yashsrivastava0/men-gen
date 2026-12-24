@@ -10,6 +10,7 @@ import pytest
 
 from evals.compass.ideas import IDEAS, LIMITS, Idea
 from evals.compass.play import Talk, play
+from evals.compass.stand_in import call_names
 from mde_compass.engine.look_cards import parts_needed, under_a_look_heading
 from mde_compass.engine.look_colours import problems
 from mde_compass.engine.question_lines import is_refused
@@ -98,3 +99,8 @@ def test_no_kind_of_app_is_known_to_the_new_talk() -> None:
     assert [
         f"{p.name}: {m.group(0)}" for p in new if (m := word.search(p.read_text("utf-8")))
     ] == []
+
+
+def test_the_stand_in_knows_a_call_by_its_short_name_and_says_when_it_knows_none() -> None:
+    assert call_names("plan_package, cmp.situate") == (["cmp.plan_package", "cmp.situate"], [])
+    assert call_names("plan_packge,") == ([], ["plan_packge"])

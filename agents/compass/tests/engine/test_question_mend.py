@@ -24,6 +24,7 @@ from mde_compass.catalog.checklist import checklist
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.config import DEFAULT_CONFIG
 from mde_compass.domain.cards import Card, CardOption, CustomInput, YouDecide
+from mde_compass.engine.feature_card import sure_rows
 from mde_compass.engine.ports import (
     AuditRequest,
     LineBrief,
@@ -364,6 +365,54 @@ async def test_the_swap_test_is_the_auditors_and_the_repair_knows_what_was_kept(
     assert SAW in str(repair.style_notes)
 
 
+GARBLED = "You paid-for the ladder include Saturday from your street. How do they get it?"
+
+
+async def test_a_badly_written_question_is_put_into_the_auditors_words_once() -> None:
+    """A garbled question reached the person unchanged: the auditor had only remarked on it."""
+    plan = _plan(_question(3, GARBLED), _question(4, SAW))
+    better = _verdict(
+        "Q-003", reads_badly=True, better=LADDER, issues=["The first words are garbled."]
+    )
+    result, gateway = await _step([plan], [AuditOutput(verdicts=[better, _verdict("Q-004")])])
+    assert [c.question for c in result.batch.cards()] == [LADDER, SAW]
+    assert result.wording["Q-003"] == LADDER and not result.rejected
+    assert len(gateway.calls) == 2, "neither planned nor judged a second time"
+    kept = result.verdicts[0]
+    assert kept.issues == ["it reads badly", "The first words are garbled."], "it stays in the log"
+
+
+@pytest.mark.parametrize(
+    "words",
+    [
+        {"reads_badly": True},  # the mark alone
+        {"fix": "Mend the first sentence."},  # no mark, and still a fault and a hint
+        {"reads_badly": True, "better": "Which colour do you like best?"},  # another question
+        {"reads_badly": True, "better": "The best way is a map, isn't it?"},  # with a new fault
+    ],
+)
+async def test_a_badly_written_question_without_a_good_wording_falls(words: dict[str, Any]) -> None:
+    plan = _plan(_question(3, GARBLED), _question(4, SAW))
+    verdict = _verdict("Q-003", issues=["The first words are garbled."], **words)
+    result, _ = await _step(
+        [plan], [AuditOutput(verdicts=[verdict, _verdict("Q-004")])], want=(1, 3)
+    )
+    assert [c.question for c in result.batch.cards()] == [SAW]
+    (lost,) = result.rejected
+    assert lost.reasons == ["it reads badly", "The first words are garbled."]
+
+
+async def test_other_words_do_not_save_a_question_that_is_wrong_itself() -> None:
+    plan = _plan(_question(3, LADDER), _question(4, SAW))
+    verdict = _verdict(
+        "Q-003", reads_badly=True, better=KEYS, duplicate_of="said", issues=["They said it."]
+    )
+    result, _ = await _step(
+        [plan], [AuditOutput(verdicts=[verdict, _verdict("Q-004")])], want=(1, 3)
+    )
+    assert [c.question for c in result.batch.cards()] == [SAW]
+
+
 async def test_what_is_cut_to_the_size_of_the_step_is_logged() -> None:
     plan = _plan(
         _question(3, LADDER), _question(4, SAW, priority=2), _question(5, KEYS, priority=3)
@@ -389,7 +438,7 @@ async def test_without_the_auditors_model_only_the_surely_general_question_falls
 
 
 def test_the_planner_is_told_of_the_card_only_when_there_is_one() -> None:
-    def prompt(features: list[str]) -> str:
+    def prompt(features: list[str]) -> tuple[str, str]:
         request = PlanRequest(
             mode="initial",
             language="en",
@@ -398,10 +447,14 @@ def test_the_planner_is_told_of_the_card_only_when_there_is_one() -> None:
             want_max=3,
             package=PackageAsk(part="first", user_words=[IDEA], features=features),
         )
-        return PromptRenderer().render(cast("Any", PLAN.spec), build_input(CATALOG, request)).system
+        done = PromptRenderer().render(cast("Any", PLAN.spec), build_input(CATALOG, request))
+        return done.system, done.user
 
-    assert "stands before them on the same page" in prompt([f"{USUAL}Search: Find a tool"])
-    assert "stands before them on the same page" not in prompt(["first: Lend a tool"])
+    system, user = prompt([f"{USUAL}{x}" for x in sure_rows(["Lend a tool"], "en")])
+    assert "stands before them on the same page" in system
+    assert "Lend a tool" in user and "Between people" in user, "what they named, and the ten groups"
+    assert "Block a person" not in user, "no row that nobody has decided yet"
+    assert "stands before them on the same page" not in prompt(["first: Lend a tool"])[0]
 
 
 @pytest.mark.parametrize("features", [[f"{USUAL}Search: Find a tool"], ["first: Lend a tool"]])

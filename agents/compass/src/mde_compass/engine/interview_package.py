@@ -30,7 +30,7 @@ from mde_compass.catalog.look import PARTS
 from mde_compass.domain.brief import AssumptionRecord
 from mde_compass.domain.cards import Card, CardOption
 from mde_compass.domain.common import Provenance
-from mde_compass.domain.events import CardEvent, Command, Notice, QuestionBatch
+from mde_compass.domain.events import BatchAnswer, CardEvent, Command, Notice, QuestionBatch
 from mde_compass.domain.interview import (
     BatchGroup,
     BatchRecord,
@@ -43,7 +43,6 @@ from mde_compass.domain.interview import (
     QaRecord,
     RejectedQuestion,
 )
-from mde_compass.engine import cards as cards_mod
 from mde_compass.engine import facts as facts_mod
 from mde_compass.engine import interview_policy
 from mde_compass.engine.feature_card import (
@@ -52,7 +51,7 @@ from mde_compass.engine.feature_card import (
     build_feature_card,
     read_feature_card,
     same_or_part,
-    usual_rows,
+    sure_rows,
 )
 from mde_compass.engine.feature_wire import FeaturesInput
 from mde_compass.engine.interview_support import (
@@ -78,13 +77,18 @@ from mde_compass.engine.ports import (
     PlanContext,
     PlanRequest,
 )
+from mde_compass.engine.question_back import Box, asks_only, read_box
 from mde_compass.engine.question_lines import (
+    DEAR,
+    OTHER_CASE,
     LineMark,
     is_refused,
     is_vague,
     lines_of,
     mark_lines,
     open_lines,
+    other_cases,
+    own_needs,
     refused_things,
     wants_us_to_decide,
 )
@@ -104,6 +108,7 @@ from mde_compass.engine.terms import extract_terms
 
 if TYPE_CHECKING:  # pragma: no cover
     from mde_compass.engine.interview import AnswerItem, InterviewController
+    from mde_compass.engine.ports import TurnUnderstanding
     from mde_compass.engine.service import _Turn
 
 Part = Literal["idea", "first", "second", "last", "more"]
@@ -156,6 +161,15 @@ class _Planned:
     cards: list[Card] = field(default_factory=list)
 
 
+@dataclass
+class _Back:
+    """Something they asked us in the box of a card."""
+
+    item: AnswerItem
+    box: Box
+    stays_open: bool
+
+
 class PackageTalk:
     def __init__(self, controller: InterviewController) -> None:
         self.iv = controller
@@ -184,12 +198,12 @@ class PackageTalk:
         )  # every message, when the service has them
         lines += [line.text for line in turn.transcript if line.role == "user"]
         lines.append(turn.original_text)
-        return [x for x in lines if x.strip()]
+        return [x for x in lines if x.strip() and not read_box(x).only_asks]
 
     def texts(self, turn: _Turn, *, look: bool = False) -> list[str]:
         """Everything the person wrote, verbatim, oldest first: their messages and the words under a card. Never a
-        sentence of ours. What they said about the look (an app they like) says nothing about how THIS app works, so it
-        comes only with ``look``."""
+        sentence of ours, nor a message that only asks us something. What they said about the look (an app they like)
+        says nothing about how THIS app works, so it comes only with ``look``."""
         out = self._user_lines(turn)
         for qa in turn.memory.qa:
             if qa.status != "answered" or (qa.card.origin == "look" and not look):
@@ -222,7 +236,7 @@ class PackageTalk:
         by_id = {o.id: o.label.replace("[mock]", "").strip() for o in qa.card.options}
         return " / ".join(by_id[str(i)] for i in ids if str(i) in by_id)
 
-    def _taken(self, turn: _Turn, qa: QaRecord) -> str:
+    def taken(self, turn: _Turn, qa: QaRecord) -> str:
         """What we took ourselves where they left the answer to us."""
         for fact in reversed(turn.memory.active_facts()):
             if fact.qa_card_id == qa.card_id and fact.origin == "assumption":
@@ -231,7 +245,7 @@ class PackageTalk:
 
     def _answer(self, turn: _Turn, qa: QaRecord) -> str:
         """``_said`` for the planner: a question left to us names what we took."""
-        if qa.status == "you_decide" and (taken := self._taken(turn, qa)):
+        if qa.status == "you_decide" and (taken := self.taken(turn, qa)):
             return f"(they left it to us, we took: {taken})"
         return self._said(qa)
 
@@ -280,11 +294,15 @@ class PackageTalk:
         return self._measure(turn)
 
     def committed(self, turn: _Turn) -> int:
-        """Counted questions so far, shown or waiting."""
-        return sum(
-            1
-            for q in turn.memory.qa
-            if q.status not in ("dropped", "superseded") and q.card.origin not in UNCOUNTED
+        """Counted questions so far: every one that was ever on screen, also when a message answered it or another idea
+        took its place, and those that wait. An edited answer is still the same question."""
+        return len(
+            {
+                q.card_id
+                for q in turn.memory.qa
+                if q.card.origin not in UNCOUNTED
+                and (q.asked_at is not None or q.status not in ("dropped", "superseded"))
+            }
         )
 
     # --------------------------------------------------------------------------------------- reading
@@ -325,7 +343,7 @@ class PackageTalk:
     def marks(self, turn: _Turn) -> list[LineMark]:
         """The 48 lines of the checklist as they stand now: for the planner, for the guesses, open points and look-ups
         of the package."""
-        reopened = {x for q in self._unclear(turn) for x in lines_of(q.card.need_ids)}
+        reopened = {x for q in self._unclear(turn) for x in lines_of(q.card.need_ids)[:1]}
         return mark_lines(
             texts=self._known(turn),
             slots=turn.slots.all(),
@@ -379,21 +397,45 @@ class PackageTalk:
         return out
 
     # -------------------------------------------------------------------------------------- planning
+    def _line_briefs(self, turn: _Turn, marks: Sequence[LineMark], part: Part) -> list[LineBrief]:
+        """The open lines for the planner: the dear ones, then the dear lines of which only one case was answered, and
+        the cheap ones last."""
+
+        def brief(m: LineMark, what: str = "", mark: str = "") -> LineBrief:
+            line = checklist().line(m.id)
+            look_for = line.look_for if line is not None else ""
+            return LineBrief(
+                id=m.id, what=what or m.what, mark=mark or m.mark, cost=m.cost, look_for=look_for
+            )
+
+        lines = [m for m in open_lines(marks) if (m.id == "N01") == (part == "idea")]
+        cases = other_cases(marks, turn.memory.qa) if part in ("second", "more") else []
+        return [
+            *(brief(m) for m in lines if m.cost >= DEAR),
+            *(
+                brief(m, f"{m.what}, in another case than “{asked}”", OTHER_CASE)
+                for m, asked in cases
+            ),
+            *(brief(m) for m in lines if m.cost < DEAR),
+        ]
+
+    def _hard_parts(self, turn: _Turn) -> str:
+        """What the planner itself found hard about this app when it read the idea; nothing in the first step."""
+        hyp = turn.brief.meta.hypothesis
+        if hyp is None or not hyp.hard_parts or not self._parts(turn):
+            return ""
+        hard = "; ".join(hyp.hard_parts)
+        return f"\nhard about this app (your own guess, before their answers): {hard}"
+
     def _request(
         self, turn: _Turn, part: Part, want: tuple[int, int], *, card_first: bool
     ) -> PlanRequest:
-        """``card_first``: the feature card is being made for the same page. It takes a number, and the rows it will
-        most likely show are told to the planner."""
+        """``card_first``: the feature card is being made for the same page. It takes a number, and the planner is told
+        what stands on it for sure."""
         iv = self.iv
         texts, marks = self.texts(turn), self.marks(turn)
         unclear = self._unclear(turn) if part in ("second", "last", "more") else []
-        lines = [m for m in open_lines(marks) if (m.id == "N01") == (part == "idea")]
-        data = checklist()
-        briefs = [
-            LineBrief(id=m.id, what=m.what, mark=m.mark, cost=m.cost, look_for=line.look_for)
-            for m in lines
-            if (line := data.line(m.id)) is not None
-        ]
+        briefs = self._line_briefs(turn, marks, part)
         shown = [
             q
             for q in turn.memory.qa
@@ -402,9 +444,9 @@ class PackageTalk:
         document = facts_mod.digest(
             self._document_facts(turn), budget_tokens=iv.svc.config.context.fact_digest
         )
-        usual = usual_rows(self._features_input(turn)) if card_first else []
+        sure = sure_rows(self._named(turn), turn.lang) if card_first else []
         context = PlanContext(
-            project_card=self._card_text(turn),
+            project_card=self._card_text(turn) + self._hard_parts(turn),
             fact_digest=document,
             needs_table="",
             asked_list="\n".join(f"{q.card_id} | {q.status} | {q.card.intent}" for q in shown),
@@ -432,7 +474,7 @@ class PackageTalk:
                 lines=briefs,
                 closed=sorted(self._outright(turn, marks)),
                 settled=self._settled(turn, marks),
-                features=[*self._chosen_features(turn), *(f"{USUAL}{r}" for r in usual)],
+                features=[*self._chosen_features(turn), *(f"{USUAL}{r}" for r in sure)],
                 refused=self.refused(turn),
                 unclear=[
                     unclear_text(q.card_id, q.card.question, q.custom_text or self._answer(turn, q))
@@ -572,15 +614,8 @@ class PackageTalk:
             planned.result.reason = planned.result.reason or spare.reason
 
     def _features_input(self, turn: _Turn) -> FeaturesInput:
-        hyp = turn.brief.meta.hypothesis
-        families = list(hyp.likely_families) if hyp is not None else []
-        category = turn.slots.get("idea.category")
-        if category is not None and category.value in self.iv.catalog.families:
-            families.insert(0, str(category.value))
-        hints = cards_mod.family_hints(
-            self.iv.catalog, ["scope.features"], families[:2], language=turn.lang
-        )
-        hints += [f.name for f in hyp.likely_features] if hyp is not None else []
+        """The person's words and the ten general groups. No kind of app and no list that belongs to one: the features
+        come from what these people do."""
         return FeaturesInput(
             language=turn.lang,
             idea="\n\n".join(self._known(turn)),
@@ -589,7 +624,6 @@ class PackageTalk:
             refused=self.refused(turn),
             groups=[],
             feature_questions=[],
-            hints=list(dict.fromkeys(hints)),
             issues=[],
         )
 
@@ -632,8 +666,8 @@ class PackageTalk:
         return [Named(n, quotes.get(n.casefold(), "")) for n in names]
 
     def _keep_every_feature(self, turn: _Turn) -> None:
-        """The Brief joins features whose names are alike ("See all repairs" went into "See earlier repairs"). What the
-        person named as two things stays two things: one whose words are not all in another name comes back."""
+        """The Brief joins features whose names begin alike ("Save contacts" went into "Save contracts"). What the person
+        named as two things stays two things: one whose words are not all in another name comes back."""
         rec = turn.slots.get("scope.features")
         if rec is None or rec.status not in USER_GIVEN or not isinstance(rec.value, list):
             return
@@ -941,11 +975,17 @@ class PackageTalk:
     async def on_answers(self, turn: _Turn, items: list[AnswerItem]) -> None:
         """Counted questions are read like any answer; the feature card and the look are read here."""
         block = self.iv.block(turn)
-        questions = [i for i in items if i.card.origin not in OWN_CARDS]
-        flags = await self.iv.take_answers(turn, questions) if questions else {}
+        items, backs = self._part_boxes(turn, items)
+        read = await self._read_questions(
+            turn, [i for i in items if i.card.origin not in OWN_CARDS], backs
+        )
+        questions = [q for q, _ in read]
+        flags = (
+            await self.iv.take_answers(turn, questions, [r for _, r in read]) if questions else {}
+        )
         for item in items:
             if item.card.origin == "features":
-                await self._take_features(turn, item)
+                await self._take_features(turn, item, backs)
             elif item.card.origin == "look":
                 self._take_look(turn, item)
         open_ids = list(block.followup_candidates)
@@ -961,11 +1001,142 @@ class PackageTalk:
         waiting = any(q.status == "open" and q.card.origin == "look" for q in turn.memory.qa)
         if self.iv.block(turn).look == "asked" and not waiting:
             self._set(turn, look="answered")
+        await self._answer_back(turn, backs)
         self.iv.touch(turn)
+
+    # ----------------------------------------------------------------------------- they ask us something
+    @staticmethod
+    def _chosen(item: AnswerItem) -> bool:
+        """They chose an option, or changed a row of the feature card (a page sends our own marks along)."""
+        if isinstance(item.value, dict):
+            ours = {o.id: o.decision for o in item.card.options}
+            return any(k in ours and v != ours[k] for k, v in item.value.items())
+        ids = item.value if isinstance(item.value, list) else [item.value]
+        return any(o.id in [str(i) for i in ids] for o in item.card.options)
+
+    def _typed(self, item: AnswerItem) -> str:
+        """What they wrote themselves; a page without a box sends it as the value."""
+        own = (item.custom_text or "").strip()
+        if own or not isinstance(item.value, str) or self._chosen(item):
+            return own
+        return item.value.strip()
+
+    def _part_boxes(
+        self, turn: _Turn, items: Sequence[AnswerItem]
+    ) -> tuple[list[AnswerItem], list[_Back]]:
+        """The answers without what they ask us in the boxes, and what they ask."""
+        out: list[AnswerItem] = []
+        backs: list[_Back] = []
+        for sent in items:
+            qa = turn.memory.qa_for(sent.card.id)
+            item = dataclasses.replace(sent, card=qa.card) if qa is not None else sent
+            if item.action == "skip" and item.card.rephrased:
+                item = dataclasses.replace(item, action="you_decide")  # they asked, then went on
+            box = read_box(self._typed(item), item.card.question)
+            if item.action in ("answer", "none") and box.asked:
+                kept = self._asked_us(turn, item, box, backs)
+                if kept is None:
+                    continue
+                item = kept
+            out.append(item)
+        return out, backs
+
+    def _asked_us(
+        self, turn: _Turn, item: AnswerItem, box: Box, backs: list[_Back]
+    ) -> AnswerItem | None:
+        """What is left of an answer when the question to us is taken out. None: nothing is, and the card stays open,
+        explained once; it is the same question and counts once. Asked again, or sent with "decide the rest", it is
+        left to us and stands as our guess."""
+        if box.answer or self._chosen(item):
+            own = item.value if self._chosen(item) or (item.custom_text or "").strip() else None
+            if box.kind != "dont_know":
+                backs.append(_Back(item, box, stays_open=False))
+            return dataclasses.replace(item, value=own, custom_text=box.answer or None)
+        ends = isinstance(turn.event, BatchAnswer) and turn.event.decide_rest
+        if box.kind != "dont_know" and not item.card.rephrased and not ends:
+            backs.append(_Back(item, box, stays_open=True))
+            return None
+        told = any(isinstance(e, Notice) and e.code == "simplified_decided" for e in turn.out)
+        if box.kind != "dont_know" and not ends and not told:
+            turn.notice("simplified_decided", self.iv.svc._t(turn, "notice.simplified_decided"))
+        return dataclasses.replace(item, action="you_decide", value=None, custom_text=None)
+
+    async def _read_questions(
+        self, turn: _Turn, items: list[AnswerItem], backs: list[_Back]
+    ) -> list[tuple[AnswerItem, TurnUnderstanding | None]]:
+        """Counted answers with what the model reads in them. Where it reads nothing but a question to us, which no
+        phrase of ours showed, that counts the same."""
+        out: list[tuple[AnswerItem, TurnUnderstanding | None]] = []
+        for item, reading in zip(items, await self.iv.read_answers(turn, items), strict=True):
+            typed = self._typed(item)
+            if reading is None or not typed or not asks_only(reading):
+                out.append((item, reading))
+                continue
+            kept = self._asked_us(turn, item, Box("", typed), backs)
+            if kept is not None:
+                out.append((kept, (await self.iv.read_answers(turn, [kept]))[0]))
+        return out
+
+    async def _answer_back(self, turn: _Turn, backs: Sequence[_Back]) -> None:
+        """Every question to us gets its answer: a question they did not understand is said again in plain words, the
+        rest is answered from the card and from what the app is so far. Open cards come back with the form."""
+        ports = self.iv.svc.ports
+        if not backs or ports is None:
+            return
+
+        async def one(back: _Back) -> tuple[Card, str]:
+            card, reworded = back.item.card, False
+            if back.stays_open and back.box.kind == "explain" and card.origin not in OWN_CARDS:
+                card, reworded = await self.iv.reword(turn, card, simpler=False)
+            elif back.stays_open:
+                card = card.model_copy(update={"rephrased": card.rephrased + 1})
+            if reworded:
+                return card, ""
+            about = card if back.stays_open or back.box.kind != "answer" else None
+            reply = await ports.answerer.answer(self.iv.about_card(turn, about), back.box.asked)
+            return card, reply.text
+
+        replies = await asyncio.gather(*(one(b) for b in backs))
+        for back, (card, _) in zip(backs, replies, strict=True):
+            qa = turn.memory.qa_for(card.id)
+            if back.stays_open and qa is not None:
+                turn.memory.put_qa(qa.model_copy(update={"card": card}))
+                turn.reshow_pending = True
+        for text in dict.fromkeys(text for _, text in replies if text):
+            turn.say(text)
+
+    async def read_edit(
+        self, turn: _Turn, item: AnswerItem
+    ) -> tuple[AnswerItem | None, TurnUnderstanding | None]:
+        """An earlier answer sent again with other words. None when these words only ask us something: they get their
+        answer and nothing else changes. The second value is the reading, when a model had to look."""
+        box = read_box(self._typed(item), item.card.question)
+        reading = None
+        if not box.asked:
+            if item.card.origin == "look" or not self._typed(item):
+                return item, None
+            words = item
+            if (
+                item.card.origin == "features"
+            ):  # the rows are read by code, the words like a message
+                words = dataclasses.replace(item, value=None)
+            reading = (await self.iv.read_answers(turn, [words]))[0]
+            if reading is None or not asks_only(reading):
+                return item, reading
+            box = Box("", self._typed(item))
+        await self._answer_back(turn, [_Back(item, box, stays_open=False)])
+        if not box.answer and not self._chosen(item):
+            return None, None
+        own = item.value if self._chosen(item) or (item.custom_text or "").strip() else None
+        left = dataclasses.replace(item, value=own, custom_text=box.answer or None)
+        if left.card.origin != "features" or not left.custom_text:
+            return left, None
+        words = dataclasses.replace(left, value=None)
+        return left, (await self.iv.read_answers(turn, [words]))[0]
 
     def tap_understanding(self, item: AnswerItem) -> Any:
         """A chosen answer without words of their own needs no model: it is a statement about the app, and the text
-        slot of its line (who pays) when the line has one."""
+        slot of its line (who pays) when the line has one. A second line the question touches is not settled by it."""
         from mde_compass.engine.ports import ExtractedFact, SlotUpdate, TurnUnderstanding
 
         card = item.card
@@ -977,9 +1148,10 @@ class PackageTalk:
         meaning = "; ".join(o.description for o in chosen if o.description)
         quote = " / ".join(o.label for o in chosen)
         question = card.question.replace("[mock]", "").strip()
+        needs = own_needs(card.need_ids)
         updates = [
             SlotUpdate(slot_id=n, value=" / ".join(labels), quote=quote, confidence=0.9)
-            for n in card.need_ids
+            for n in needs
             if (slot := self.iv.catalog.slots.get(n)) is not None
             and slot.value_schema.kind == "text"
         ]
@@ -989,7 +1161,7 @@ class PackageTalk:
             type="rule",
             statement=statement[:1000],
             quote=quote,
-            topics=[n for n in card.need_ids if n.startswith("domain:")] or ["domain"],
+            topics=[n for n in needs if n.startswith("domain:")] or ["domain"],
             consumers=["all"],
             confidence=0.95,
             aspects=[f"{u.slot_id}:*" for u in updates],
@@ -1030,14 +1202,18 @@ class PackageTalk:
         )
         return out
 
-    async def _take_features(self, turn: _Turn, item: AnswerItem) -> None:
-        record = self._record(turn, item)
+    async def _take_features(self, turn: _Turn, item: AnswerItem, backs: list[_Back]) -> None:
         words = (item.custom_text or "").strip()
+        understood = None
         if words:  # what they wrote under the card is read like a message, before the decisions are written
-            statuses = self.iv.statuses(turn)
             understood = await self.iv._interpret(
-                turn, dataclasses.replace(item, value=None, action="answer"), statuses
+                turn, dataclasses.replace(item, value=None, action="answer"), self.iv.statuses(turn)
             )
+            if asks_only(understood):
+                backs.append(_Back(item, Box("", words), stays_open=False))
+                item, understood = dataclasses.replace(item, custom_text=None), None
+        record = self._record(turn, item)
+        if understood is not None:
             self.iv.ingest(
                 turn, understood, sources=[words], source_ref=turn.turn_id, card=record.card
             )
@@ -1402,11 +1578,22 @@ class PackageTalk:
             if qa.asked_at is not None:
                 turn.answered.append((qa.card_id, "answered", {"dropped": True}))  # type: ignore[arg-type]
         self._set(turn, features="none", look="none", closing="none", followup_candidates=[])
+        block = self.iv.block(turn)
+        if block.target < block.hard_cap:  # the new idea may use the place we keep back, never more
+            self._set(turn, target=block.hard_cap)
         turn.reshow_pending = False
 
-    async def on_edit(self, turn: _Turn, new: QaRecord, item: AnswerItem) -> None:
-        """An earlier feature or look answer was changed: the decisions are read again."""
+    async def on_edit(
+        self, turn: _Turn, new: QaRecord, item: AnswerItem, understood: TurnUnderstanding | None
+    ) -> None:
+        """An earlier feature or look answer was changed: the decisions are read again, and so is what they now wrote
+        under the card (``understood``; None when these words did not change)."""
         if new.card.origin == "features":
+            words = (new.custom_text or "").strip()
+            if understood is not None and words:
+                self.iv.ingest(
+                    turn, understood, sources=[words], source_ref=turn.turn_id, card=new.card
+                )
             if isinstance(item.value, dict):  # only what was changed may be sent
                 before = {f.id: f.decision for f in read_feature_card(new).features}
                 turn.memory.put_qa(new.model_copy(update={"answer": {**before, **item.value}}))

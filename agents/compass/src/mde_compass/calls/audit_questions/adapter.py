@@ -12,11 +12,13 @@ from mde_compass.calls.audit_questions.schema import (
     QuestionWire,
 )
 from mde_compass.calls.audit_questions.spec import SPEC
+from mde_compass.calls.audit_questions.validate import is_flagged
 from mde_compass.calls.base import CallRunner
 from mde_compass.catalog.loader import Catalog
 from mde_compass.domain.cards import Card
 from mde_compass.domain.interview import AuditVerdict
 from mde_compass.engine.ports import AuditRequest, AuditResult, TurnContext
+from mde_compass.engine.question_package import READS_BADLY
 from mde_core.redact import REDACTED, redact_text
 
 NO_VERDICT = "no verdict"
@@ -163,20 +165,32 @@ GENERIC, PASSES = (
 
 def package_verdicts(cards: list[Card], wire: AuditInput, out: AuditOutput) -> list[AuditVerdict]:
     """The verdicts of the package talk: the auditor's swap test decides alone how special a question is, so its mark is
-    written from that flag. A question the model skipped is judged by code instead of being lost."""
+    written from that flag. A question the model skipped is judged by code instead of being lost. One whose words are
+    the trouble is marked with ``READS_BADLY``, and ``fix`` holds the auditor's own wording when it gave one."""
     given = {v.card_id for v in out.verdicts}
     spare = [v for v in heuristic(wire).verdicts if v.card_id not in given]
     judged = AuditOutput(verdicts=[*out.verdicts, *spare])
-    generic = {v.card_id for v in judged.verdicts if v.fits_any_app}
-    return [
-        v.model_copy(
-            update={
-                "specific": GENERIC if v.card_id in generic else max(v.specific, PASSES),
-                "issues": v.issues or ([v.fix] if v.fix else []),
-            }
+    wires = {v.card_id: v for v in reversed(judged.verdicts)}
+    found: list[AuditVerdict] = []
+    for v in to_verdicts(cards, judged):
+        w = wires.get(v.card_id)
+        if w is None:
+            found.append(v)
+            continue
+        fine = not w.fits_any_app and not is_flagged(w)
+        # a fault, a hint and every flag fine: then it is the words that are wrong
+        badly = w.reads_badly or bool(fine and v.issues and v.fix)
+        issues = v.issues or ([v.fix] if v.fix else [])
+        found.append(
+            v.model_copy(
+                update={
+                    "specific": GENERIC if w.fits_any_app else max(v.specific, PASSES),
+                    "issues": [READS_BADLY, *issues] if badly else issues,
+                    "fix": " ".join(w.better.split()) or v.fix,
+                }
+            )
         )
-        for v in to_verdicts(cards, judged)
-    ]
+    return found
 
 
 class AuditAdapter:

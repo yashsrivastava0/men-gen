@@ -109,7 +109,13 @@ def _key(name: str) -> frozenset[str]:
 
 def same_feature(a: str, b: str) -> bool:
     ka, kb = _key(a), _key(b)
-    return bool(ka) and ka == kb
+    return (bool(ka) and ka == kb) or normalize(a) == normalize(b)
+
+
+def says_something(name: str) -> bool:
+    """ "-", "|", "no" or "..." is no feature: a name has at least three signs, two of them letters or digits."""
+    signs = [c for c in name if not c.isspace()]
+    return len(signs) >= 3 and sum(c.isalnum() for c in signs) >= 2
 
 
 def same_or_part(a: str, b: str) -> bool:
@@ -164,6 +170,9 @@ def check_rows(
         name = " ".join(row.name.split())
         if not name:
             continue
+        if not says_something(name):
+            issues.append(f"“{name}” is not the name of a feature")
+            continue
         if row.group not in groups:
             issues.append(f"“{name}”: “{row.group}” is not one of the groups")
             continue
@@ -171,13 +180,13 @@ def check_rows(
         if thing:
             issues.append(f"“{name}” brings back “{thing}”, which the person does not want")
             continue
-        if any(same_feature(name, k.name) for k in kept):
-            issues.append(f"“{name}” stands there twice")
-            continue
         most = MAX_OWN_WORDS if row.from_user else MAX_NAME_WORDS
         if len(name.split()) > most:
             issues.append(f"“{name}”: a name has at most six words")
             name = " ".join(name.split()[:most])
+        if any(same_feature(name, k.name) for k in kept):
+            issues.append(f"“{name}” stands there twice")
+            continue
         own = row.from_user
         if own and not verify_quote(row.quote, said, min_chars=3):
             issues.append(f"“{name}”: the quote does not stand in the person's text")
@@ -199,14 +208,13 @@ def check_rows(
     return kept, issues
 
 
-def usual_rows(request: FeaturesInput) -> list[str]:
-    """The rows most feature cards end up with, made without a model: what the planner is told while the card itself is
-    still being written, so that no question asks what a row will say."""
-    return [
-        f"{r.name}: {r.sentence}".rstrip(": ")
-        for r in floor(request).features
-        if not r.from_user and r.decision != "no"
-    ]
+def sure_rows(named: Sequence[Named | str], language: str) -> list[str]:
+    """What stands on the card for sure while it is still being written: what the person named, and the names of the
+    ten groups. Which other rows it gets nobody knows yet, so the planner is not told any."""
+    t = load_catalog().t
+    lang = "hi" if language == "hi" else "en"
+    groups = [t(f"package.group.{g}", lang) for g in package_groups().ids]
+    return [*(x.name for x in _named(named)), f"(the groups of the card) {'; '.join(groups)}"]
 
 
 def _finish(
@@ -218,6 +226,8 @@ def _finish(
         if is_refused(thing.name, request.refused) or any(_names(r, thing) for r in rows):
             continue
         name = " ".join(thing.name.split()[:MAX_OWN_WORDS])
+        if not says_something(name) or any(same_feature(name, r.name) for r in rows):
+            continue
         rows.append(
             FeatureRow(
                 group="main_thing",
@@ -361,5 +371,5 @@ __all__ = [
     "read_feature_card",
     "same_feature",
     "same_or_part",
-    "usual_rows",
+    "sure_rows",
 ]

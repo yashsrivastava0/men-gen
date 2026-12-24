@@ -37,7 +37,6 @@ class FeatureAdapter:
                 "project_card": _text(request.project_card),
                 "documents": _text(request.documents),
                 "refused": _cut(request.refused),
-                "hints": _cut(request.hints),
                 "issues": _cut(request.issues),
             }
         )

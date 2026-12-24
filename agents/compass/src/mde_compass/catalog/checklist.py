@@ -49,6 +49,7 @@ class Line:
     look_for: str
     changes: Text
     only_with_others: bool
+    many_cases: bool  # one answered case leaves the others open
     alone: PlainQuestion | None
 
 
@@ -62,11 +63,25 @@ class Refusals:
 
 
 @dataclass(frozen=True)
+class AsksUs:
+    """How a person asks us something in an answer box (``engine/question_back.py``)."""
+
+    explain: tuple[str, ...]
+    why: tuple[str, ...]
+    answer: tuple[str, ...]
+    proposes: tuple[str, ...]
+    asks_with: tuple[str, ...]
+    wants_words: tuple[str, ...]
+    which: Text
+
+
+@dataclass(frozen=True)
 class Checklist:
     lines: tuple[Line, ...]
     unclear: PlainQuestion  # "{answer}" is what the person wrote
     decide_all: tuple[str, ...]
     others: tuple[str, ...]
+    asks_us: AsksUs
     refusals: Refusals
     also_called: tuple[tuple[str, ...], ...]
     never_ask: dict[str, tuple[str, ...]]
@@ -140,6 +155,7 @@ def _line(raw: dict[str, Any]) -> Line:
         look_for=str(raw.get("look_for") or "").strip(),
         changes=_text(raw.get("changes"), f"{where}.changes"),
         only_with_others=bool(raw.get("only_with_others")),
+        many_cases=bool(raw.get("many_cases")),
         alone=_plain(raw.get("alone"), f"{where}.alone"),
     )
     if line.asked_in == "questions" and (line.alone is None or not line.look_for):
@@ -160,6 +176,10 @@ def parse(raw: Any) -> Checklist:
     general = _words(raw.get("general_words"), "general_words")
     if not general:
         raise _fail("general_words", "is missing")
+    asks = raw.get("asks_us") or {}
+    lists = ("explain", "why", "answer", "proposes", "asks_with", "wants_words")
+    if set(asks) != {*lists, "which"}:
+        raise _fail("asks_us", f"must be {', '.join(lists)} and which")
     unclear = _plain(raw.get("unclear"), "unclear")
     if unclear is None:
         raise _fail("unclear", "is missing")
@@ -168,6 +188,10 @@ def parse(raw: Any) -> Checklist:
         unclear=unclear,
         decide_all=_words(raw.get("decide_all"), "decide_all"),
         others=_words(raw.get("others"), "others"),
+        asks_us=AsksUs(
+            **{k: _words(asks[k], f"asks_us.{k}") for k in lists},
+            which=_text(asks["which"], "asks_us.which"),
+        ),
         refusals=Refusals(
             start=_words(refusals.get("start"), "refusals.start"),
             after=_words(refusals.get("after"), "refusals.after"),

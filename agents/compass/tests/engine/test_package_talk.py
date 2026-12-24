@@ -665,3 +665,230 @@ async def test_the_plain_questions_stay_out_when_the_model_is_not_there_later() 
         assert not later.cards
     finally:
         planner.plan = original
+
+
+# ------------------------------------------------------------------------------------ they ask us something back
+class _Spy:
+    """The real understander, with a note of the card each text was read beside."""
+
+    def __init__(self, inner: Any, intent: str = "", for_text: str = "") -> None:
+        self.inner, self.intent, self.for_text = inner, intent, for_text
+        self.beside: list[tuple[str, str]] = []
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self.inner, name)
+
+    async def understand(self, ctx: Any, text: str, *args: Any, **kwargs: Any) -> Any:
+        self.beside.append((text, ctx.pending_card.id if ctx.pending_card else ""))
+        read = await self.inner.understand(ctx, text, *args, **kwargs)
+        if self.intent and self.for_text in text:
+            blank = {"intent": self.intent, "facts": [], "slot_updates": [], "references": []}
+            return read.model_copy(update=blank)
+        return read
+
+
+def _spy(conv: Conversation, **kw: str) -> _Spy:
+    ports = conv.service.ports
+    assert ports is not None
+    spy = _Spy(ports.understander, **kw)
+    conv.service.bind_ports(dataclasses.replace(ports, understander=spy))
+    return spy
+
+
+def _box(card: Card, text: str) -> BatchAnswerItem:
+    return BatchAnswerItem(card_id=card.id, custom_text=text)
+
+
+async def test_every_typed_answer_is_read_beside_its_own_card() -> None:
+    """The last card of the form went along with every answer, so a model matched them with the wrong options."""
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    spy = _spy(conv)
+    words = {c.id: f"Our own rule number {n}, two days" for n, c in enumerate(cards[1:], 1)}
+    await _submit(conv, [_first_answer(cards[0]), *(_box(c, words[c.id]) for c in cards[1:])])
+    for card_id, text in words.items():
+        assert {c for t, c in spy.beside if text in t} == {card_id}
+
+
+async def test_a_message_beside_a_whole_form_belongs_to_no_card() -> None:
+    conv = await _start(ONE_LINE)
+    spy = _spy(conv)
+    await conv.say("The owner of a tool can be anybody in the street")
+    assert spy.beside and {card for _, card in spy.beside} == {""}
+
+
+async def test_a_question_back_keeps_the_card_open_once_and_then_counts_as_you_decide() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    asked, before = cards[1], len(await _counted(conv))
+    others = [_first_answer(c) for c in cards if c.id != asked.id]
+    await _submit(conv, [*others, _box(asked, "what do you mean?")])
+    (again,) = _cards(_batches(conv)[-1])
+    assert again.id == asked.id and again.rephrased == 1, "the form comes back with this card alone"
+    assert len(await _counted(conv)) == before, "it does not count again"
+    assert await conv.state() == "INTERVIEWING"
+    await _submit(conv, [_box(again, "what do you mean?")])
+    row = next(q for q in await _qa(conv) if q.card_id == asked.id)
+    assert row.status == "you_decide" and not row.custom_text
+    await _play(conv)
+    assert len(await _counted(conv)) <= 8
+    package = (await conv.brief())["package"]
+    assert "what do you mean" not in json.dumps(package).casefold()
+
+
+@pytest.mark.parametrize(
+    "question", ["what does that cost?", "kitna kharcha hoga?", "why do you ask that?"]
+)
+async def test_what_they_ask_us_in_any_box_never_reaches_the_package(question: str) -> None:
+    """Counted questions, the feature card, the look: the app's money line once read "what do you mean?"."""
+    conv = await _start(ONE_LINE)
+    asked: set[str] = set()
+    for _ in range(12):
+        if await conv.state() != "INTERVIEWING":
+            break
+        items = []
+        for card in _cards(_batches(conv)[-1]):
+            item = _first_answer(card)
+            if card.origin == "features":
+                item = item.model_copy(update={"custom_text": question})
+            elif card.id not in asked:
+                item = _box(card, question)
+            asked.add(card.id)
+            items.append(item)
+        await _submit(conv, items)
+    assert await conv.state() == "BRIEF_REVIEW"
+    assert len(await _counted(conv)) <= 8
+    brief = await conv.brief()
+    assert question.rstrip("?").casefold() not in json.dumps(brief, ensure_ascii=False).casefold()
+    assert not [q for q in await _qa(conv) if question in (q.custom_text or "")]
+
+
+async def test_the_model_sees_a_question_back_that_no_phrase_shows() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    text = "Hmm, tell me first how others go about it"
+    _spy(conv, intent="question", for_text=text)
+    await _submit(conv, [*(_first_answer(c) for c in cards[:-1]), _box(cards[-1], text)])
+    (again,) = _cards(_batches(conv)[-1])
+    assert again.id == cards[-1].id and again.rephrased == 1
+
+
+async def test_an_answer_with_a_question_keeps_the_answer() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    both = _box(cards[1], "The owner decides that. What does that cost?")
+    await _submit(conv, [_first_answer(cards[0]), both, *(_first_answer(c) for c in cards[2:])])
+    row = next(q for q in await _qa(conv) if q.card_id == cards[1].id)
+    assert (row.status, row.custom_text) == ("answered", "The owner decides that.")
+
+
+async def test_going_on_without_an_answer_after_a_question_back_is_you_decide() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    await _submit(conv, [*(_first_answer(c) for c in cards[:-1]), _box(cards[-1], "why?")])
+    (again,) = _cards(_batches(conv)[-1])
+    await _submit(conv, [BatchAnswerItem(card_id=again.id, action="skip")])
+    row = next(q for q in await _qa(conv) if q.card_id == again.id)
+    assert row.status == "you_decide"
+
+
+async def test_an_edit_that_only_asks_changes_nothing() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    await _submit(conv, [_first_answer(c) for c in cards])
+    edit = AnswerEdit(event_id=conv._id(), card_id=cards[1].id, custom_text="what do you mean?")
+    await conv.send(edit)
+    rows = [q for q in await _qa(conv) if q.card_id == cards[1].id]
+    assert [(q.status, q.answer) for q in rows] == [("answered", cards[1].options[0].id)]
+
+
+# ------------------------------------------------------------------------- one answer settles one line
+def _with_needs(turn: Any, card_id: str, *lines: str) -> None:
+    qa = turn.memory.qa_for(card_id)
+    card = qa.card.model_copy(update={"need_ids": [f"domain:{x}" for x in lines]})
+    turn.memory.put_qa(qa.model_copy(update={"card": card}))
+
+
+async def test_what_we_took_is_told_without_the_question_again() -> None:
+    """A line left to us read "We took: <the question again>)", without the answer that was taken."""
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    left = cards[1]
+    items = [_first_answer(c) for c in cards if c.id != left.id]
+    await _submit(conv, [*items, BatchAnswerItem(card_id=left.id, action="you_decide")])
+    turn = await _turn(conv)
+    taken = conv.service.interview.package.taken(turn, turn.memory.qa_for(left.id))
+    assert taken in {o.label for o in left.options}
+    assert left.question not in taken and not taken.endswith(")")
+    await _play(conv)
+    turn = await _turn(conv)
+    checklist = (await conv.service.package.inputs(turn)).checklist
+    decided = [d for m in checklist for d in m.decided]
+    assert (left.question, taken) in decided
+
+
+async def test_the_next_step_hears_of_other_cases_before_the_cheap_lines() -> None:
+    """What happens when it comes back broken was answered, so "comes back late" stood under "Settled" and the
+    planner was left with the number of people and the country."""
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    await _submit(conv, [_first_answer(c) for c in cards])
+    turn = await _turn(conv)
+    _with_needs(turn, cards[1].id, "N14")
+    hyp = turn.brief.meta.hypothesis
+    assert hyp is not None
+    turn.brief.meta.hypothesis = hyp.model_copy(update={"hard_parts": ["a drill that comes late"]})
+    package = conv.service.interview.package
+    request = package._request(turn, "second", (1, 3), card_first=False)
+    assert request.package is not None
+    lines = request.package.lines
+    costs = [x.cost >= 4 for x in lines]
+    assert costs == sorted(costs, reverse=True), "no cheap line before a dear one"
+    (other,) = [x for x in lines if x.id == "N14"]
+    assert other.mark == "another_case" and cards[1].question in other.what
+    assert "a drill that comes late" in request.context.project_card
+    first = package._request(turn, "first", (1, 3), card_first=False)
+    assert first.package is not None and "N14" not in {x.id for x in first.package.lines}
+
+
+# ------------------------------------------------------------------------ never more than eight, own words
+@pytest.mark.parametrize(("answered", "changes"), [(0, 1), (1, 1), (0, 2), (1, 2), (2, 2)])
+async def test_never_more_than_eight_are_shown_however_often_the_idea_changes(
+    answered: int, changes: int
+) -> None:
+    conv = await _start(ONE_LINE)
+    for _ in range(answered):
+        await _submit(conv, [_first_answer(c) for c in _cards(_batches(conv)[-1])])
+    ideas = ["No, an app for a choir to learn its songs", "Wait, one for people who swim in winter"]
+    turn = await _turn(conv)
+    talk = conv.service.interview
+    for idea in ideas[:changes]:
+        await talk.on_pivot(turn, idea, [])
+        await talk.next_question(turn)
+    shown = {
+        q.card_id for q in turn.memory.qa if q.card.origin != "look" and q.asked_at is not None
+    }
+    assert len(shown) <= 8
+    assert talk.package.committed(turn) == len(shown), "a question that was seen has been asked"
+
+
+async def test_own_words_under_the_feature_card_survive_a_change_of_the_card() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    await _submit(conv, [_first_answer(c) for c in cards])
+    features, words = cards[0], "Also a waiting list with the zebra lamp for popular tools"
+
+    async def change(**kw: Any) -> Any:
+        await conv.send(AnswerEdit(event_id=conv._id(), card_id=features.id, **kw))
+        rows = [q for q in await _qa(conv) if q.card_id == features.id]
+        return next(q for q in rows if q.status != "superseded")
+
+    assert (await change(value={}, custom_text=words)).custom_text == words
+    turn = await _turn(conv)
+    package = conv.service.interview.package
+    assert words in package.texts(turn), "a sentence of its own for the planner"
+    row = next(o for o in features.options if o.decision == "first" and not o.from_user)
+    later = await change(value={row.id: "later"})
+    assert later.custom_text == words, "a change of a row does not take the words away"
+    assert later.answer[row.id] == "later"
+    assert (await change(value={}, custom_text="what does that cost?")).custom_text == words

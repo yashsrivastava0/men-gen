@@ -7,11 +7,18 @@ import re
 import pytest
 
 from mde_compass.catalog.checklist import CatalogError, checklist, parse  # type: ignore[attr-defined]
+from mde_compass.domain.cards import Card, CardOption, CustomInput, YouDecide
+from mde_compass.domain.interview import QaRecord
 from mde_compass.engine.question_lines import (
+    DEAR,
+    LineMark,
     is_refused,
     is_vague,
     mark_lines,
+    need_of,
     open_lines,
+    other_cases,
+    own_needs,
     refused_things,
     short_idea,
     wants_us_to_decide,
@@ -58,14 +65,19 @@ def test_what_was_said_outright_is_never_asked(text: str) -> None:
     assert _marks(IDEA, text)["N08"] == ("said", True)
 
 
-def test_a_line_that_was_only_touched_stays_open_and_comes_after_the_unknown_ones() -> None:
+def test_a_dear_line_comes_before_a_cheap_one_and_unknown_before_touched() -> None:
+    """A dear line that was only touched (what happens when it goes wrong) comes before a cheap one nobody spoke of
+    (how many, which country)."""
     marks = mark_lines(texts=[IDEA, "Some will pay a deposit"], slots={}, qa=[])
     assert next(m for m in marks if m.id == "N08").mark == "half_sure"
     order = open_lines(marks)
-    kinds = [m.mark for m in order]
-    assert kinds == sorted(kinds, key=lambda k: k != "only_user")
-    unknown = [m.cost for m in order if m.mark == "only_user"]
-    assert unknown == sorted(unknown, reverse=True), "the most expensive wrong guess first"
+    for some in ([m for m in order if m.cost >= DEAR], [m for m in order if m.cost < DEAR]):
+        kinds = [m.mark for m in some]
+        assert kinds == sorted(kinds, key=lambda k: k != "only_user")
+        unknown = [m.cost for m in some if m.mark == "only_user"]
+        assert unknown == sorted(unknown, reverse=True), "the most expensive wrong guess first"
+    dear = [m.cost >= DEAR for m in order]
+    assert dear == sorted(dear, reverse=True) and True in dear and False in dear
 
 
 @pytest.mark.parametrize(
@@ -99,6 +111,10 @@ def test_refused_things_in_the_persons_own_words(text: str, want: list[str] | No
         ("Success: no lost slip, and people stop phoning.", []),
         ("It has to work with no connection", []),
         ("Wanted: a list, a map", []),
+        (
+            "Not wanted: fees in the app, a public page. No fees!",
+            ["fees in the app", "public page"],
+        ),
     ],
 )
 def test_lists_of_refusals_and_things_that_only_sound_like_one(text: str, want: list[str]) -> None:
@@ -143,3 +159,44 @@ def test_the_checklist_names_no_kind_of_app() -> None:
         + [x.alone.question["en"] for x in checklist().lines if x.alone]
     ).casefold()
     assert not re.search(r"\b(dating|trek\w*|restaurant|taxi|clinic|gym|hotel|yoga)\b", raw)
+
+
+def _answered(*lines: str, label: str = "A map", custom: str = "") -> QaRecord:
+    card = Card(
+        id="Q-004",
+        frame="planned",
+        slots=[],
+        type="choose_one",
+        question="Somebody needs a drill tonight. How do they find one?",
+        options=[CardOption(id="A", label=label), CardOption(id="B", label="A list")],
+        custom_input=CustomInput(enabled=True),
+        you_decide=YouDecide(enabled=True),
+        need_ids=[need_of(x) for x in lines],
+        origin="planner",
+    )
+    return QaRecord(
+        card_id="Q-004", card=card, status="answered", answer="A", custom_text=custom or None
+    )
+
+
+def test_an_answer_settles_the_line_the_question_is_about_and_only_touches_the_other() -> None:
+    """An answer about how one finds a thing closed "who may see and change what", which it had listed second."""
+
+    def marks(qa: QaRecord) -> dict[str, LineMark]:
+        return {m.id: m for m in mark_lines(texts=[IDEA], slots={}, qa=[qa])}
+
+    found = marks(_answered("N14", "N08"))
+    assert found["N14"].closed and found["N14"].cards == ["Q-004"]
+    assert not found["N08"].closed and found["N08"].mark == "half_sure"
+    assert not found["N08"].cards, "the answer is not shown as the answer to the other line"
+    spoken = marks(_answered("N14", "N08", custom="A map, and nobody pays for it"))
+    assert spoken["N08"].closed, "unless the answer itself speaks of it"
+    assert own_needs(["domain:N14", "idea.business_model", "domain:N08"]) == ["domain:N14"]
+    assert own_needs(["domain:N08", "idea.business_model"]) == ["domain:N08", "idea.business_model"]
+
+
+def test_a_dear_line_with_one_answered_case_is_told_with_that_case() -> None:
+    qa = [_answered("N14")]
+    marks = mark_lines(texts=[IDEA], slots={}, qa=qa)
+    assert [(m.id, q) for m, q in other_cases(marks, qa)] == [("N14", qa[0].card.question)]
+    assert not other_cases(mark_lines(texts=[IDEA], slots={}, qa=[]), [])

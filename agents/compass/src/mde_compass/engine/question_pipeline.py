@@ -48,7 +48,7 @@ from mde_compass.engine.ports import (
     TurnContext,
 )
 from mde_compass.engine.question_mend import mend
-from mde_compass.engine.question_package import hypothesis_words
+from mde_compass.engine.question_package import READS_BADLY, hypothesis_words
 from mde_compass.engine.question_validators import (
     LedgerEntry,
     ValidationContext,
@@ -56,6 +56,7 @@ from mde_compass.engine.question_validators import (
     rank_by_priority,
     validate_batch,
 )
+from mde_compass.engine.terms import stem, tokenize
 
 ASKING_MODES = ("initial", "replan", "deepen")
 """Modes that must put something to the person when needs are open (follow-up and simplify may ask nothing:
@@ -108,7 +109,28 @@ def package_reasons(verdict: AuditVerdict, policy: InterviewPolicy) -> list[str]
     reasons = audit_reasons(marks, policy)
     if verdict.specific < policy.audit_min_specificity:
         reasons.insert(0, "it would fit any other app unchanged")
-    return [*reasons, *(i for i in verdict.issues if i.strip())] if reasons else []
+    if not reasons and READS_BADLY not in verdict.issues:
+        return []
+    return [*reasons, *(i for i in verdict.issues if i.strip())]
+
+
+def _words(text: str) -> set[str]:
+    return {stem(w) for w in tokenize(text) if len(w) > 3 or not w.isascii()}
+
+
+def reworded(card: Card, verdict: AuditVerdict, vctx: ValidationContext) -> Card | None:
+    """The question in the auditor's own words, when nothing but its words is wrong and code finds no fault in the new
+    ones. Once: what comes out of here is not judged again. None: there is no such wording."""
+    words = verdict.fix.strip()
+    of_words = verdict.leading or verdict.jargon or READS_BADLY in verdict.issues
+    all_else = verdict.model_copy(update={"leading": False, "jargon": False})
+    if not words.endswith(("?", "？")) or not of_words or audit_reasons(all_else, vctx.policy):
+        return None
+    before = _words(" ".join([card.question, *(o.label for o in card.options)]))
+    if not _words(words) & before:
+        return None  # another question, not other words for this one
+    new = mend(card.model_copy(update={"question": words}), vctx)
+    return new if validate_batch([new], vctx).accepted else None
 
 
 def _numbers(cards: list[Card]) -> int:
@@ -183,7 +205,13 @@ async def _screen(
             verdict = verdict.model_copy(update={"duplicate_of": None})
         judge = package_reasons if request.package is not None else audit_reasons
         reasons = judge(verdict, policy) if verdict else ["the auditor gave no verdict"]
-        if reasons:
+        better = None
+        if reasons and verdict is not None and request.package is not None:
+            better = reworded(card, verdict, vctx)
+        if better is not None:
+            result.wording[card.id] = better.question
+            kept.append(better)
+        elif reasons:
             rejected.append(RejectedQuestion(card_id=card.id, source="auditor", reasons=reasons))
         else:
             kept.append(card)
