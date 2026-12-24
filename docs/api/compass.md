@@ -141,7 +141,7 @@ The look cards have `origin: "look"` and `look_question` (`style`, `colours`, `m
 
 ### The approval page: `GET /sessions/{id}/package`
 
-`PackageView` (`views/package_models.py`), in the order of the page: `ready`, `version`, `brief_hash`, `language`, `title`, `summary[]` (lines), `please_check[]`, `groups[]` of `features[]`, `left_out[]`, `assumed[]` (figures first), `you_tell_us[]` (open points), `look` (`choices[]`, `style`, `palette`, `layout`, `sketch`), `screens`, `features`, `size`, `size_from`. A line that can be changed has `target` and `action`, which go back in a `package_action`.
+`PackageView` (`views/package_models.py`), in the order of the page: `ready`, `version`, `brief_hash`, `language`, `title`, `summary[]` (lines), `please_check[]`, `groups[]` of `features[]`, `left_out[]`, `assumed[]` (figures first), `you_tell_us[]` (open points), `unsettled[]` (plain sentences: what the repair could not solve), `look` (`choices[]`, `style`, `palette`, `layout`, `sketch`), `screens`, `features`, `size`, `size_from`. A line that can be changed has `target` and `action`, which go back in a `package_action`.
 
 ```json
 {"ready": true, "version": 8, "brief_hash": "da685961...", "language": "en", "title": "Working name",
