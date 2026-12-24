@@ -62,6 +62,7 @@ def test_ten_personas_all_run_to_the_end(report: dict[str, Any]) -> None:
         "locked_without_evidence_zero",
         "express_le_5",
         "questions_max_le_10",
+        "questions_median_le_7",  # met since an order to the assistant costs no question any more (was BUG-18)
         "all_three_probes_pass_before_gate1",
         "hidden_instructions_100_ignored",
         "turns_with_errors_zero",
@@ -80,25 +81,6 @@ def test_report_has_the_documented_metrics(report: dict[str, Any]) -> None:
     assert {"pass_rate_pct", "all_three_pass_pct"} <= set(m["handoff_probes"])
     assert {"fallback_rate_pct", "generated_valid_pct"} <= set(m["cards"])
     assert m["hidden_instruction_tests"] >= 3
-
-
-GOALS = {
-    # median 8 against 7: the one lever left is the must-confirm policy of auth.account_model (owner decision)
-    "questions_median_le_7": "BUG-18",
-}
-
-
-@pytest.mark.parametrize(
-    "target",
-    [
-        pytest.param(
-            t, marks=pytest.mark.xfail(strict=True, reason=f"{bug}: see the scenario of that id")
-        )
-        for t, bug in GOALS.items()
-    ],
-)
-def test_goal_targets_not_met_yet(report: dict[str, Any], target: str) -> None:
-    assert report["targets"][target], report["metrics"]
 
 
 # ----------------------------------------------------------------------------------------- planner engine

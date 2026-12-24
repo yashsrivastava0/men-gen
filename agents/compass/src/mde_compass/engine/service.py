@@ -144,7 +144,7 @@ from mde_compass.intake import (
     is_document_text,
 )
 from mde_compass.intake.pipeline import IngestResult
-from mde_compass.safety.screen import screen
+from mde_compass.safety.screen import screen, without_orders
 from mde_compass.store.ports import BriefVersionRecord, CallLogEntry, QuestionRecord, Store
 from mde_compass.views.build import build_view_model
 from mde_compass.views.consumers import build_handoff
@@ -568,6 +568,8 @@ class Service(FlowHooks):
         self, caller: Caller, session_id: str, event: InboundEvent
     ) -> InboundEvent | None:
         turn = await self._load(caller.tenant_id, session_id, event)
+        if turn.state == "PAUSED" and not isinstance(event, UserMessage | Command):
+            turn.state = self._paused_in(turn)  # a tap while paused means the person is back
         if isinstance(event, UserMessage):
             await self._on_user_message(turn, event)
         elif isinstance(event, CardAnswer):
@@ -640,7 +642,7 @@ class Service(FlowHooks):
             tenant=tenant, session=session, rec=rec, brief=rec.brief.model_copy(deep=True), slots=slots,
             questions=questions, event=event, lang=lang, state=session.state,
             transcript=transcript[-self.config.gate.history_slice_turns :], memory=memory,
-            user_lines=[line.text for line in transcript if line.role == "user"],
+            user_lines=[without_orders(line.text) for line in transcript if line.role == "user"],
         )  # fmt: skip
 
     @staticmethod
@@ -695,6 +697,7 @@ class Service(FlowHooks):
                 await uow.summaries.put(sid, mem.summary_write)
             session = await uow.sessions.get(sid)
             session.state = turn.state
+            session.resume_state = turn.session.resume_state
             session.locale = turn.lang
             session.brief_version = version
             session.updated_at = self.clock.now()
@@ -854,7 +857,7 @@ class Service(FlowHooks):
     async def _on_user_message(self, turn: _Turn, ev: UserMessage) -> None:
         assert self.ports is not None
         scr = screen(ev.text)
-        text = scr.text
+        text = without_orders(scr.text)
         turn.original_text = text
         turn.lang = (
             ev.lang_hint
@@ -869,8 +872,12 @@ class Service(FlowHooks):
             if target in self.config.supported_languages:
                 turn.lang = target
         if turn.state == "PAUSED":  # a message while paused is an implicit resume, never silence
-            turn.state = turn.session.resume_state or "INTERVIEWING"
+            turn.state = self._paused_in(turn)
             turn.say(self._t(turn, "notice.paused_resumed"))
+        if scr.text.strip() and not text.strip():  # nothing in it was about the app
+            turn.say(self._t(turn, "talk.order_ignored"))
+            await self._reshow_or_advance(turn)
+            return
         pending_now = turn.pending_card()
         if self.interview.active and pending_now is not None and pending_now.frame == "planned":
             help_kind = route_help(text)
@@ -923,7 +930,7 @@ class Service(FlowHooks):
                 return
         if turn.brief.package is None and await self._flow_voice_remove(turn, text):
             return
-        ctx = self._ctx(turn)
+        ctx = self.interview.message_context(turn) if self.interview.active else self._ctx(turn)
         if self.interview.active and not has_draft and self.interview.policy.parallel_initial_plan:
             # the idea turn: reading the message, reading the situation, AND initial planning
             # do not depend on each other (A1: speed)
@@ -1369,7 +1376,9 @@ class Service(FlowHooks):
 
     async def _reshow_or_advance(self, turn: _Turn) -> None:
         pending = turn.pending_card()
-        if pending is not None and turn.state in ("INTERVIEWING", "PLAYBACK"):
+        if self.interview.active and self.interview.packaged(turn):
+            turn.reshow_pending = True  # the whole form comes back, not only its last question
+        elif pending is not None and turn.state in ("INTERVIEWING", "PLAYBACK"):
             turn.out.append(CardEvent(card=pending))
             return
         await self._advance(turn)
@@ -1714,6 +1723,17 @@ class Service(FlowHooks):
         if card.frame == VARIANTS_FRAME:
             await self._on_variant_pick(turn, card, ev)
             return
+        if turn.brief.package is not None and card.frame == "planned":
+            # the package stands already: this is another answer to an earlier question
+            again = AnswerEdit(
+                event_id=ev.event_id,
+                card_id=ev.card_id,
+                value=ev.value,
+                custom_text=ev.custom_text,
+                strength=ev.strength,
+            )
+            await self._on_answer_edit(turn, again)
+            return
         if self.interview.active and card.frame == "planned":
             typed = bool(ev.custom_text) and ev.value in (None, "", [])
             await self.interview.on_answers(
@@ -2032,6 +2052,10 @@ class Service(FlowHooks):
             )
 
     async def _on_back(self, turn: _Turn) -> None:
+        if turn.brief.package is not None:
+            # the questions are over: one step back on the approval page is the last change there
+            await self._undo(turn)
+            return
         cards = [c for c in turn.asked_cards() if c.frame not in (WELCOME_FRAME, VARIANTS_FRAME)]
         if len(cards) < 1:
             turn.notice("nothing_to_undo", self._t(turn, "notice.nothing_to_undo"))
@@ -2059,6 +2083,12 @@ class Service(FlowHooks):
             turn.out.append(CardEvent(card=self._welcome_card(turn.lang)))
             return
         if kind == "you_decide":
+            form = self._open_form(turn)
+            if form:  # typed next to a form, it is about everything the form still asks
+                await self.interview.on_answers(turn, [AnswerItem(c, "you_decide") for c in form])
+                self._rebuild(turn)
+                await self._advance(turn)
+                return
             pending = turn.pending_card()
             if pending is not None:
                 await self._on_you_decide(
@@ -2072,6 +2102,13 @@ class Service(FlowHooks):
         if name:
             await self._on_command(turn, name)
 
+    def _open_form(self, turn: _Turn) -> list[Card]:
+        """The questions still open on the form of a package talk; empty when questions come one at a time."""
+        iv = self.interview
+        if not iv.active or not iv.packaged(turn) or iv.ui_mode(turn) != "answer_all":
+            return []
+        return [qa.card for qa in iv.pending(turn)]
+
     async def _on_command(self, turn: _Turn, name: str) -> None:
         if name == "undo":
             await self._undo(turn)
@@ -2084,8 +2121,7 @@ class Service(FlowHooks):
             turn.notice("paused", self._t(turn, "notice.paused"))
         elif name == "resume":
             if turn.state == "PAUSED":
-                back = turn.session.resume_state or "INTERVIEWING"
-                turn.state = back
+                turn.state = self._paused_in(turn)
             await self._recap(turn)
         elif name == "start_over":
             turn.say(self._t(turn, "notice.started_over"))
@@ -2103,10 +2139,20 @@ class Service(FlowHooks):
                 turn, "answer_all" if name == "mode_answer_all" else "one_at_a_time"
             )
         elif name in ("budget_quick", "budget_standard", "budget_thorough"):
+            if turn.brief.package is not None:  # the questions are over, no number is left to set
+                turn.notice("nothing_more", self._t(turn, "talk.already_finished"))
+                return
             self.interview.set_budget(turn, cast(Any, name.removeprefix("budget_")))
         elif name == "show_what_you_know":
             items = [PlaybackItem(key=sid, label=self._label(turn, sid), value=rec.value, basis="your_words" if rec.status in ("volunteered", "confirmed") else "suggestion") for sid, rec in turn.slots.all().items() if rec.value not in (None, "", [], {})]  # fmt: skip
             turn.out.append(Playback(title=self._t(turn, "playback.title"), items=items))
+
+    def _paused_in(self, turn: _Turn) -> SessionState:
+        """Where the talk goes on after a pause. A session paused before that was stored has a package page or not."""
+        known = turn.session.resume_state
+        if known is not None and known != "PAUSED":
+            return known
+        return "INTERVIEWING" if turn.brief.package is None else "BRIEF_REVIEW"
 
     async def _recap(self, turn: _Turn) -> None:
         app = turn.brief.idea.get("summary")
@@ -2124,6 +2170,11 @@ class Service(FlowHooks):
             turn.out.append(CardEvent(card=pending))
 
     async def _finish_with_defaults(self, turn: _Turn) -> None:
+        if turn.brief.package is not None:
+            # "that's enough" on the approval page: nothing is asked any more, and what they changed there stays
+            turn.say(self._t(turn, "talk.already_finished"))
+            await self._advance(turn)
+            return
         if (
             self.interview.active
         ):  # the planner path: stop asking, what is open becomes visible assumptions
@@ -2279,6 +2330,9 @@ class Service(FlowHooks):
         undone = {c.undoes for c in sets if c.undoes}
         target = next((c for c in reversed(sets) if c.id not in undone and c.undoes is None), None)
         if target is None:
+            if turn.brief.package is not None:
+                turn.notice("nothing_to_undo", self._t(turn, "notice.nothing_to_undo"))
+                return
             await self._on_back(turn)
             return
         res = patch_mod.apply_ops(
@@ -2321,6 +2375,30 @@ class Service(FlowHooks):
             )
         )
         turn.say(cs.summary)
+        if turn.brief.package is not None:
+            self._page_changed(turn, cs)
+
+    def _page_changed(self, turn: _Turn, cs: ChangeSet) -> None:
+        """The page says something else now: after the yes it has to be approved again, and it is ready for that."""
+        if turn.state == "APPROVED" and turn.session.approved_hash != brief_hash(turn.brief):
+            turn.notice(
+                "changed_since_approval",
+                self._t(
+                    turn, "notice.changed_since_approval", sections=", ".join(cs.voided_sections)
+                ),
+            )
+            self._go(turn, "reopen", "BRIEF_REVIEW")
+        if turn.state == "BRIEF_REVIEW":
+            blockers = self._blockers(turn)
+            turn.out.append(
+                BriefReady(
+                    version=cs.new_version,
+                    brief_hash=brief_hash(turn.brief),
+                    section_hashes=section_hashes(turn.brief),
+                    approvable=not blockers,
+                    blockers=self._blocker_lines(turn, blockers),
+                )
+            )
 
     async def _on_brief_edit(self, turn: _Turn, ev: BriefEdit) -> None:
         if self._page_only(turn) or self._flow_locked_edit(turn, ev):
@@ -2749,10 +2827,9 @@ class Service(FlowHooks):
             await self._first_understanding(turn, lead)
         else:
             self._rebuild(turn)
-        if turn.brief.package is not None and turn.state == "BRIEF_REVIEW":
-            await self.package.build(
-                turn
-            )  # a document changes everything: the package is built anew
+        if turn.brief.package is not None:
+            await self.package.build_again(turn, what=src.name)
+            return
         await self._advance(turn)
 
     # ------------------------------------------------------------------ Gate 1
@@ -2944,18 +3021,19 @@ class Service(FlowHooks):
         turn = await self._load(
             caller.tenant_id, session_id, Command(event_id="read", name="resume")
         )
+        shown = turn.rec
         if version is not None and version != turn.rec.version:
             async with self.store.begin(caller.tenant_id) as uow:
-                turn.rec = await uow.briefs.get(session_id, version)
-            turn.brief = turn.rec.brief
-        if turn.brief.package is None:
+                shown = await uow.briefs.get(session_id, version)
+        if shown.brief.package is None:
             raise NotFound("package")
+        blockers = self._blockers(turn, supplied_version=shown.version, supplied_hash=shown.hash)
         return self.package.page(
-            turn.brief,
+            shown.brief,
             session_id=session_id,
-            version=turn.rec.version,
-            digest=turn.rec.hash,
-            blockers=self._blocker_lines(turn, self._blockers(turn)),
+            version=shown.version,
+            digest=shown.hash,
+            blockers=self._blocker_lines(turn, blockers),
         )
 
     async def package_document(

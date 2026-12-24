@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 import pytest
 
 from mde_compass.engine import look_cards as lc
@@ -79,3 +81,17 @@ def test_a_readable_writing_colour_is_used_as_asked() -> None:
     built = words_over_palette(said, tapped)
     assert built is not None and built.text == "#111111" and built.main == "#FFD21F"
     assert built.second == tapped.second
+
+
+@pytest.mark.parametrize("status", ["answered", "you_decide"])
+async def test_our_own_words_for_a_palette_are_no_colour_wish(
+    status: Literal["answered", "you_decide"],
+) -> None:
+    """ "Fresh white with a sea green" is our description: nobody "also named green"."""
+    batch = await _build(_mock(), _request(IDEAS[0]))
+    card = _card(batch, "colours")
+    for option in card.options:
+        option.description = "Fresh white with a sea green, warm red and violet"
+        look = lc.read_look([lc.LookAnswer(card=card, value=option.id, status=status)])
+        assert look.palette is not None
+        assert lc.look_conflicts(look, []) == []

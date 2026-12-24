@@ -99,7 +99,8 @@ class PackageAction(_InboundBase):
     """One touch on the approval page (D-283): the package changes, and what depends on the line follows.
 
     ``change`` puts the person's own text in the place of a line (``target`` = a record id, ``line`` = the address the
-    page got with the line). ``answer`` decides a "please check this" (``option`` = the ready answer, or ``text``).
+    page got with the line, ``was`` = the text it showed there: a line that says something else by now is not written
+    over). ``answer`` decides a "please check this" (``option`` = the ready answer, or ``text``).
     ``leave_out`` takes a feature out of the first version (``decision`` later or no), ``bring_in`` puts one back.
     ``set_size`` is the person's own size."""
 
@@ -107,6 +108,7 @@ class PackageAction(_InboundBase):
     action: Literal["change", "answer", "leave_out", "bring_in", "set_size"]
     target: str = ""
     line: str = ""
+    was: str = Field(default="", max_length=4000)
     text: str = Field(default="", max_length=2000)
     option: int | None = Field(default=None, ge=0, le=9)
     decision: Literal["later", "no"] | None = None

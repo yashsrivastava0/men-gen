@@ -74,6 +74,14 @@ def _settled(conflict: LookConflict, words: Sequence[str], language: str) -> boo
     return conflict.kind == "room" and _matches("room_in", words, language, other=label)
 
 
+def _wishes(look: LookPart) -> list[str]:
+    """The words kept with the colours that are theirs: a palette they tapped, or left to us, is named and described
+    in our words ("fresh white with a sea green"), and names no colour they asked for."""
+    ours = look.palette is not None and look.colours.name == look.palette.name
+    parts = _parts(look)
+    return parts if look.colours.mark == "said" and not ours else []
+
+
 def _parts(look: LookPart) -> list[str]:
     return [
         p for text in (look.colours.name, look.colours.description) for p in text.split("; ") if p
@@ -87,8 +95,9 @@ def look_conflicts(look: LookPart, said: list[str], *, language: str = "en") -> 
     if palette is None:
         return []
     kept = list(dict.fromkeys(w for w in (*said, *_parts(look)) if w))
+    wishes = list(dict.fromkeys(w for w in (*said, *_wishes(look)) if w))
     # their answers to an earlier question are decisions, not new colour wishes
-    asked = find_colours([w for w in kept if not _is_answer(w, language)])
+    asked = find_colours([w for w in wishes if not _is_answer(w, language)])
     t = load_catalog().t
 
     def say(key: str, **values: object) -> str:
