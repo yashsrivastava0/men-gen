@@ -1,0 +1,19 @@
+# Check 15: what counts as an invented business fact, and what is marked as an example by its own form.
+version: 1
+# Signs and codes of money. A number next to one of them is an amount.
+money: ["€", "$", "£", "₹", "¥", "₩", "₺", "₦", "₱", "₾", "EUR", "USD", "GBP", "INR", "CHF", "AED", "BRL", "JPY", "CNY", "MXN", "ZAR", "XOF", "KES", "NGN", "GEL"]
+# A number in a street address, in several languages.
+address_patterns:
+  - '\b\d{1,5}[a-z]?\s+(?:[\w.''-]+\s+){0,3}(?:street|road|avenue|lane|boulevard|drive|square)(?!\w)'
+  - '\b(?:[\w''-]+\s+){1,3}(?:street|road|avenue|lane|boulevard)\s+\d{1,5}[a-z]?\b'
+  - '\b(?:[\w.''-]+(?:straße|strasse|gasse|platz))\s+\d{1,5}[a-z]?\b'
+  - '\b(?:rue|avenue|calle|rua)\s+(?:[\w.''-]+\s+){0,3}\d{1,5}\b'
+# Domains that are reserved for examples.
+reserved_domains: ["example.com", "example.org", "example.net", ".example", ".test", ".invalid", "localhost"]
+# Phone numbers reserved for fiction, as patterns over the digits only.
+reserved_phones:
+  - '55501\d{2}$'
+  - '(?:44|0)7700900\d{3}$'
+  - '(?:44|0)20794609\d{2}$'
+  - '(?:61|0)49157\d{4}$'
+  - '(?:33|0)19900\d{4}$'
