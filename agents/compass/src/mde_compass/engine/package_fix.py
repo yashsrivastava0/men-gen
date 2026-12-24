@@ -297,6 +297,9 @@ def placed_words(package: AppPackage) -> set[str]:
     out = {w for x in (*package.not_included, *picks, *package.people) for w in x.words}
     out |= {w for g in package.groups if g.answer != "in" for w in g.words}
     out |= {w.id for w in package.user_words if _on_the_card(package, w)}
+    for path in package.paths:  # a path tells its sentence in its name and its steps
+        told = " ".join([path.name, *(s.action for s in path.steps)])
+        out |= {w for w in path.words if shared(told, said.get(w, ""))}
     for place in places(package):
         if place.kind == "name":
             continue

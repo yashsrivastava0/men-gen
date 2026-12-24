@@ -7,13 +7,13 @@ from __future__ import annotations
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.package import AppPackage, Line, PathRecord, PathStep, UserWords
-from mde_compass.engine.package_fix import keep_decided, take_back
+from mde_compass.engine.package_fix import keep_decided, place_words, take_back
 from mde_compass.engine.package_links import links_of
 from mde_compass.engine.package_merge import Merger, drop_lost_ids
 from mde_compass.engine.package_slices import Background, cut, slice_input, ways
 from mde_compass.engine.package_testing import example
 from mde_compass.engine.package_wire import LineRow, MessageRow, PackageSliceOutput, RuleRow
-from mde_compass.engine.package_words import business_facts
+from mde_compass.engine.package_words import business_facts, names_it
 from mde_compass.engine.structure_derive import nav_edges
 from mde_compass.views.package_document import render_package
 
@@ -199,3 +199,30 @@ def test_a_no_the_reader_finds_in_their_words_becomes_theirs() -> None:
         _merge(package, PackageSliceOutput(lines=[said]), "app")
         assert (left_out.mark == "said") is (words == [word])
     assert (left_out.words, left_out.reason) == ([word], "")
+
+
+def test_a_sentence_a_path_tells_is_no_rule_of_its_own() -> None:
+    """The question and its answer stood pasted together as rule 75 (stand-in talk "bakery")."""
+    package = example()
+    package.user_words.append(
+        UserWords(id="WRD-090", asked="How does the bread get to them?", answer="They collect it")
+    )
+    before = len(package.rules)
+    told = package.model_copy(deep=True)
+    told.paths.append(
+        PathRecord(
+            id="FLW-090",
+            name="Collect the bread",
+            words=["WRD-090"],
+            steps=[PathStep(screen=package.screens[0].id, action="Collected")],
+        )
+    )
+    place_words(told, frozenset(), _ledger(told))
+    assert len(told.rules) == before
+    place_words(package, frozenset(), _ledger(package))
+    assert [r.words for r in package.rules[before:]] == [["WRD-090"]]
+
+
+def test_two_touches_in_a_row_are_no_name() -> None:
+    assert names_it("Messages to my phone → Order confirmed", ["Phone order"]) == ""
+    assert names_it("Take a phone order", ["Phone order"]) == "Phone order"

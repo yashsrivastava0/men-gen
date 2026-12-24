@@ -11,7 +11,7 @@ from functools import lru_cache
 from mde_compass.catalog.package_words import package_words
 from mde_compass.catalog.structure_patterns import words_of
 
-_CLAUSE = re.compile(r"[.;:!?,।()\n]+")
+_CLAUSE = re.compile(r"[.;:!?,।()\n→]+")  # an arrow stands between two touches
 _NUMBER = re.compile(r"\d+(?:[.,:]\d+)*")
 _MAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+")
 _WEB = re.compile(r"(?:https?://|www\.)\S+", re.IGNORECASE)
