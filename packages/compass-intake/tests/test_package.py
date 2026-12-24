@@ -87,3 +87,54 @@ def test_the_size_of_the_package_beats_the_interview_budget() -> None:
     without = copy.deepcopy(data)
     del without["brief"]["package"]
     assert read_export(without).tier == "thorough"
+
+
+def placed(text: str, mark: str = "guess", *said: str, geo: dict[str, Any] | None = None) -> Any:
+    """The geography Spec gets when the package says this about the place; ``said`` are the sentences it rests on."""
+    data = export()
+    package = data["brief"]["package"]
+    rows = [{"id": f"U9{i}", "asked": "", "text": x} for i, x in enumerate(said)]
+    package["words"] = [*package.get("words", []), *rows]
+    package["app"]["place"] = {"text": text, "mark": mark, "words": [r["id"] for r in rows]}
+    data["brief"]["context"] = {} if geo is None else {"geo": geo}
+    return read_export(data).geography
+
+
+def test_the_country_is_read_out_of_the_sentence_about_the_place() -> None:
+    """Compass copies the whole sentence into the older section; it is not the name of a city (D-310)."""
+    text = "Pune and Mumbai in India. Indian time, kilometres and metres, dates as day and month."
+    copy_of_it = {
+        "value": text,
+        "tier": "Default",
+        "confidence": 0.4,
+        "status": "assumed",
+        "provenance": [{"type": "model_knowledge", "ref": "package", "quote": ""}],
+    }
+    place = placed(text, "said", geo=copy_of_it)
+    assert (place.city, place.region, place.country) == ("", "", "India")
+    assert place.country_code == "in" and place.uncertain  # no sentence of the person names it
+
+
+def test_a_country_the_person_named_is_certain() -> None:
+    place = placed("One house in Porto, Portugal. Local time.", "guess", "Porto, Portugal")
+    assert (place.country, place.country_code, place.uncertain) == ("Portugal", "pt", False)
+    two = placed("Spain and Portugal", "said", "In Spain and Portugal")
+    assert [c.code for c in two.countries] == ["es", "pt"]
+
+
+def test_an_open_place_and_plain_words_name_no_country() -> None:
+    assert placed("One house in [country]. Maybe Portugal", "open").country == ""
+    # "in", "it" and "no" are country codes, and words of every sentence
+    assert placed("No city yet, it is in one country", "said", "it is in one country").country == ""
+
+
+def test_a_place_told_in_the_talk_stays_as_it_is() -> None:
+    told = {
+        "value": {"city": "Porto", "country": "Portugal"},
+        "tier": "Locked",
+        "confidence": 0.99,
+        "status": "volunteered",
+        "provenance": [{"type": "user_text", "ref": "FCT-001", "quote": "in Porto"}],
+    }
+    place = placed("The whole of Spain", "guess", geo=told)
+    assert (place.city, place.country) == ("Porto", "Portugal")
