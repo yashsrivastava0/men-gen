@@ -55,7 +55,7 @@ from mde_compass.engine import needs as needs_mod
 from mde_compass.engine import terms as terms_mod
 from mde_compass.engine.context_pack import build_context, estimate_tokens, full_ledger, ledger_line
 from mde_compass.engine.feature_card import FeatureDecisions
-from mde_compass.engine.interview_package import OWN_CARDS, PackageTalk
+from mde_compass.engine.interview_package import OWN_CARDS, PackageTalk, answer_statement
 from mde_compass.engine.interview_support import (
     build_fact,
     counts_by_need,
@@ -1561,6 +1561,8 @@ class InterviewController:
 
         ans_str = ", ".join(labels) if labels else "(assumed)"
         statement = f"{(card.intent or card.question).strip().rstrip('?')}: {ans_str}"
+        if self.packaged(turn):  # the intent is a note of ours, not a sentence about the app
+            statement = answer_statement(ans_str, card.question)
         turn.memory.add_fact(
             Fact(
                 id=turn.memory.next_fact_id(),

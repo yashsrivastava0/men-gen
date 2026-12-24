@@ -28,7 +28,7 @@ from pydantic import JsonValue
 from mde_compass.catalog.checklist import checklist
 from mde_compass.catalog.look import PARTS
 from mde_compass.domain.brief import AssumptionRecord
-from mde_compass.domain.cards import Card
+from mde_compass.domain.cards import Card, CardOption
 from mde_compass.domain.common import Provenance
 from mde_compass.domain.events import CardEvent, Command, Notice, QuestionBatch
 from mde_compass.domain.interview import (
@@ -41,11 +41,19 @@ from mde_compass.domain.interview import (
     PlannedBatch,
     PlannerMode,
     QaRecord,
+    RejectedQuestion,
 )
 from mde_compass.engine import cards as cards_mod
 from mde_compass.engine import facts as facts_mod
 from mde_compass.engine import interview_policy
-from mde_compass.engine.feature_card import FeatureDecisions, build_feature_card, read_feature_card
+from mde_compass.engine.feature_card import (
+    FeatureDecisions,
+    Named,
+    build_feature_card,
+    read_feature_card,
+    same_or_part,
+    usual_rows,
+)
 from mde_compass.engine.feature_wire import FeaturesInput
 from mde_compass.engine.interview_support import (
     inputs_hash,
@@ -80,10 +88,19 @@ from mde_compass.engine.question_lines import (
     refused_things,
     wants_us_to_decide,
 )
-from mde_compass.engine.question_package import PackageRules, unclear_text
+from mde_compass.engine.question_package import (
+    USUAL,
+    Asked,
+    PackageRules,
+    card_covers,
+    decided_by_card,
+    hypothesis_words,
+    unclear_text,
+)
 from mde_compass.engine.question_pipeline import PipelineResult, plan_validated
-from mde_compass.engine.question_validators import ValidationContext
+from mde_compass.engine.question_validators import ValidationContext, is_multi
 from mde_compass.engine.slots import USER_GIVEN, is_blank
+from mde_compass.engine.terms import extract_terms
 
 if TYPE_CHECKING:  # pragma: no cover
     from mde_compass.engine.interview import AnswerItem, InterviewController
@@ -100,7 +117,7 @@ _MODE: dict[str, PlanMode] = {
 }
 UNCOUNTED = frozenset({"look"})
 OWN_CARDS = frozenset({"features", "look"})  # cards this module reads itself
-HALF_PAGE_WORDS = 90
+HALF_PAGE_WORDS = 75
 DOCUMENT_WORDS = (
     230  # a page of text explains the app as a file does, also when it was typed or pasted
 )
@@ -108,7 +125,26 @@ DOCUMENT_FACTS = 8  # that many statements from a document: the document explain
 SOME_DOCUMENT_FACTS = 3
 FULL_LIST = 5  # a document that names that many features gives the list
 MAX_TEXTS = 60
+MIN_GOOD = 2  # the first step is not left with fewer questions than this
+MAX_VALUE = 300  # characters of one settled answer in the planner's list
 _SENTENCES = re.compile(r"(?<=[.!?।\n])\s+")
+_NAME_KEYS = ("name", "name_in_user_words", "label", "text", "city", "term", "country", "value")
+
+
+def answer_statement(answer: str, question: str) -> str:
+    """A chosen answer as a sentence of the Brief when no model wrote one: the answer first, then what was asked."""
+    asked = " ".join(question.replace("[mock]", "").split())
+    return f"{answer.strip()} (question: {asked})" if asked else answer.strip()
+
+
+def plain_value(value: JsonValue) -> str:
+    """A stored value as a person would write it: names and texts, never an id, a tier, a source or a date."""
+    if isinstance(value, dict):
+        named = next((value[k] for k in _NAME_KEYS if isinstance(value.get(k), str)), "")
+        return str(named).strip()
+    if isinstance(value, list):
+        return ", ".join(dict.fromkeys(t for t in (plain_value(v) for v in value) if t))
+    return "" if value is None else str(value).strip()
 
 
 @dataclass
@@ -150,15 +186,13 @@ class PackageTalk:
         lines.append(turn.original_text)
         return [x for x in lines if x.strip()]
 
-    def texts(self, turn: _Turn) -> list[str]:
-        """Everything the person wrote, verbatim, oldest first: their messages and the words under a card."""
-        summary = turn.slots.get("idea.summary")
-        out: list[str] = []
-        if summary is not None and summary.status in USER_GIVEN:
-            out.append(text_of(summary.value))
-        out += self._user_lines(turn)
+    def texts(self, turn: _Turn, *, look: bool = False) -> list[str]:
+        """Everything the person wrote, verbatim, oldest first: their messages and the words under a card. Never a
+        sentence of ours. What they said about the look (an app they like) says nothing about how THIS app works, so it
+        comes only with ``look``."""
+        out = self._user_lines(turn)
         for qa in turn.memory.qa:
-            if qa.status != "answered":
+            if qa.status != "answered" or (qa.card.origin == "look" and not look):
                 continue
             if "N01" in lines_of(
                 qa.card.need_ids
@@ -174,11 +208,32 @@ class PackageTalk:
             kept = [k for k in kept if k not in text] + [text]
         return kept[-MAX_TEXTS:]
 
+    def _known(self, turn: _Turn) -> list[str]:
+        """``texts``, and the idea as we understood it when their own words do not name it (a file says it)."""
+        texts = self.texts(turn)
+        summary = turn.slots.get("idea.summary")
+        if is_vague(texts) and summary is not None and summary.status in USER_GIVEN:
+            return [text_of(summary.value), *texts]
+        return texts
+
     @staticmethod
     def _labels(qa: QaRecord) -> str:
         ids = qa.answer if isinstance(qa.answer, list) else [qa.answer]
         by_id = {o.id: o.label.replace("[mock]", "").strip() for o in qa.card.options}
         return " / ".join(by_id[str(i)] for i in ids if str(i) in by_id)
+
+    def _taken(self, turn: _Turn, qa: QaRecord) -> str:
+        """What we took ourselves where they left the answer to us."""
+        for fact in reversed(turn.memory.active_facts()):
+            if fact.qa_card_id == qa.card_id and fact.origin == "assumption":
+                return fact.statement.removesuffix(answer_statement("", qa.card.question)).strip()
+        return ""
+
+    def _answer(self, turn: _Turn, qa: QaRecord) -> str:
+        """``_said`` for the planner: a question left to us names what we took."""
+        if qa.status == "you_decide" and (taken := self._taken(turn, qa)):
+            return f"(they left it to us, we took: {taken})"
+        return self._said(qa)
 
     def _said(self, qa: QaRecord) -> str:
         parts = [self._labels(qa), (qa.custom_text or "").strip()]
@@ -257,7 +312,7 @@ class PackageTalk:
         ]
         decided = self.features(turn)
         known += [f.name for f in decided.refused] if decided else []
-        return refused_things(self.texts(turn), known)
+        return refused_things(self.texts(turn, look=True), known)
 
     def _unclear(self, turn: _Turn) -> list[QaRecord]:
         ids = self.iv.block(turn).followup_candidates
@@ -272,7 +327,7 @@ class PackageTalk:
         of the package."""
         reopened = {x for q in self._unclear(turn) for x in lines_of(q.card.need_ids)}
         return mark_lines(
-            texts=self.texts(turn),
+            texts=self._known(turn),
             slots=turn.slots.all(),
             qa=turn.memory.qa,
             reopened=reopened,
@@ -285,28 +340,50 @@ class PackageTalk:
         out = [f"{f.decision}: {f.name}" for f in [*decided.first, *decided.later]]
         return [*out, *([f"in their words: {decided.own_words}"] if decided.own_words else [])]
 
+    def _outright(self, turn: _Turn, marks: Sequence[LineMark]) -> set[str]:
+        """The lines the person settled without being asked: they wrote it. A list of names (the kinds of people) settles
+        who there is, not what each may do, and an answer to a question settles only what was asked
+        (``question_package.Asked``)."""
+        out: set[str] = set()
+        for mark in marks:
+            line = checklist().line(mark.id)
+            if line is None or mark.asked_in != "questions" or not mark.closed or mark.cards:
+                continue
+            names = [
+                s for s in line.slots if is_multi(s, self.iv.catalog) and self._slot_list(turn, s)
+            ]
+            if not names:
+                out.add(mark.id)
+        return out
+
     def _settled(self, turn: _Turn, marks: Sequence[LineMark]) -> list[str]:
         out: list[str] = []
         for mark in marks:
             if mark.asked_in != "questions" or not mark.closed:
                 continue
             line = checklist().line(mark.id)
-            values = [
-                text_of(rec.value)
-                for s in (line.slots if line else ())
-                if (rec := turn.slots.get(s)) is not None and rec.status in USER_GIVEN
-            ]
-            values += [
-                self._said(q)
+            asked = [
+                self._answer(turn, q)
                 for c in mark.cards
                 if (q := turn.memory.qa_for(c)) is not None and q.status != "open"
             ]
-            out.append(f"{mark.id} {mark.what}: {'; '.join(v for v in values if v) or mark.why}")
+            values = [
+                plain_value(rec.value)
+                for s in (line.slots if line else ())
+                if (rec := turn.slots.get(s)) is not None and rec.status in USER_GIVEN
+            ]
+            # a tapped answer stands in the slot of its line as well: say it once
+            said = [v for v in values if v and not any(v in a for a in asked)] + asked
+            text = "; ".join(dict.fromkeys(v[:MAX_VALUE] for v in said if v))
+            out.append(f"{mark.id} {mark.what}: {text or mark.why}")
         return out
 
     # -------------------------------------------------------------------------------------- planning
-    def _request(self, turn: _Turn, part: Part, want: tuple[int, int], *, skip: int) -> PlanRequest:
-        """``skip``: card numbers taken by the feature card of the same batch."""
+    def _request(
+        self, turn: _Turn, part: Part, want: tuple[int, int], *, card_first: bool
+    ) -> PlanRequest:
+        """``card_first``: the feature card is being made for the same page. It takes a number, and the rows it will
+        most likely show are told to the planner."""
         iv = self.iv
         texts, marks = self.texts(turn), self.marks(turn)
         unclear = self._unclear(turn) if part in ("second", "last", "more") else []
@@ -325,16 +402,14 @@ class PackageTalk:
         document = facts_mod.digest(
             self._document_facts(turn), budget_tokens=iv.svc.config.context.fact_digest
         )
-        card = project_card(turn.brief, turn.lang, turn.session.mode)
+        usual = usual_rows(self._features_input(turn)) if card_first else []
         context = PlanContext(
-            project_card="\n".join(
-                f"{k}: {text_of(v)}" for k, v in card.items() if k != "situation" and text_of(v)
-            ),
+            project_card=self._card_text(turn),
             fact_digest=document,
             needs_table="",
             asked_list="\n".join(f"{q.card_id} | {q.status} | {q.card.intent}" for q in shown),
             last_qa="\n".join(
-                f"{q.card_id} {q.card.question}\n  -> {self._said(q)}"
+                f"{q.card_id} {q.card.question}\n  -> {self._answer(turn, q)}"
                 for q in shown
                 if q.status != "open"
             ),
@@ -350,17 +425,17 @@ class PackageTalk:
             group_min=1,
             group_max=1,
             remaining_budget=want[1],
-            next_card_n=next_card_number(turn.asked_cards(), turn.memory.qa) + skip,
+            next_card_n=next_card_number(turn.asked_cards(), turn.memory.qa) + int(card_first),
             package=PackageAsk(
                 part=part,
                 user_words=texts,
                 lines=briefs,
-                closed=[m.id for m in marks if m.closed],
+                closed=sorted(self._outright(turn, marks)),
                 settled=self._settled(turn, marks),
-                features=self._chosen_features(turn),
+                features=[*self._chosen_features(turn), *(f"{USUAL}{r}" for r in usual)],
                 refused=self.refused(turn),
                 unclear=[
-                    unclear_text(q.card_id, q.card.question, q.custom_text or self._said(q))
+                    unclear_text(q.card_id, q.card.question, q.custom_text or self._answer(turn, q))
                     for q in unclear
                 ],
                 unclear_needs={q.card_id: list(q.card.need_ids) for q in unclear},
@@ -370,35 +445,55 @@ class PackageTalk:
     def _vctx(self, turn: _Turn, request: PlanRequest) -> ValidationContext:
         ask = request.package
         assert ask is not None
-        evidence, hints = self.iv._grounding(turn)
+        evidence, _ = self.iv._grounding(turn)
         said = "\n".join(ask.user_words)
-        return ValidationContext.build(
+        most = max(request.want_max, 1) * 2  # a batch that is too big is cut after it was judged
+        shown = [
+            q
+            for q in turn.memory.qa
+            if q.card.origin not in OWN_CARDS and q.status not in ("dropped", "superseded")
+        ]
+        ctx = ValidationContext.build(
             self.iv.catalog,
             request.project_terms,
             language=turn.lang,
-            ledger_cards=[
-                q.card
-                for q in turn.memory.qa
-                if q.card.origin not in OWN_CARDS and q.status not in ("dropped", "superseded")
-            ],
+            ledger_cards=[q.card for q in shown],
             config=self.iv.svc.config,
             user_text=said,
             evidence=[said, *evidence],
-            hints=hints,
-            batch_limit=max(request.want_max, 1),
+            batch_limit=most,
             package=PackageRules(
-                closed=frozenset(ask.closed), refused=tuple(ask.refused), vague=ask.part == "idea"
+                closed=frozenset(ask.closed),
+                asked=tuple(
+                    Asked(
+                        q.card_id,
+                        tuple(lines_of(q.card.need_ids)),
+                        q.card.question,
+                        q.card.intent,
+                    )
+                    for q in shown
+                ),
+                refused=tuple(ask.refused),
+                vague=ask.part == "idea",
+                own_words=self._own_words(turn),
             ),
         )
+        return dataclasses.replace(ctx, max_per_group=most)
+
+    def _own_words(self, turn: _Turn) -> frozenset[str]:
+        """The words of this app that the person did not write: the rows of their feature card and our picture of it."""
+        decided = self.features(turn)
+        rows = [f"{f.name} {f.sentence}" for f in decided.features] if decided else []
+        words = frozenset(w for row in rows for w in extract_terms(row))
+        return words | hypothesis_words(turn.brief.meta.hypothesis)
 
     async def _plan(
-        self, turn: _Turn, part: Part, want: tuple[int, int], *, skip: int = 0
+        self, turn: _Turn, part: Part, want: tuple[int, int], *, card_first: bool = False
     ) -> _Planned:
-        """The questions of one step, checked by code and by the auditor. The plain questions stand in only when the
-        talk could not begin otherwise; later a step that finds nothing good asks nothing."""
+        """The questions of one step, checked by code and by the auditor."""
         ports = self.iv.svc.ports
         assert ports is not None
-        request = self._request(turn, part, want, skip=skip)
+        request = self._request(turn, part, want, card_first=card_first)
         ctx = self.iv.svc._ctx(turn)
         result = await plan_validated(
             planner=ports.question_planner,
@@ -413,15 +508,70 @@ class PackageTalk:
             needs_table="",
             asked_list=request.context.asked_list,
         )
-        if not result.batch.cards() and want[0] > 0 and part in ("idea", "first"):
-            spare = await ports.question_planner.fallback(ctx, request)
-            result.batch, result.used_fallback = spare.batch, True
-            result.reason = result.reason or spare.reason
-        return _Planned(result, request, result.batch.cards()[: want[1]])
+        cards = result.batch.cards()[: want[1]]
+        if result.used_fallback and part != "last":
+            cards = []  # no model: ``_fill_up`` decides whether a plain question is worth a place
+        return _Planned(result, request, cards)
 
-    async def _feature_card(self, turn: _Turn, *, card_id: str) -> tuple[Card, bool]:
-        ports = self.iv.svc.ports
-        assert ports is not None
+    @staticmethod
+    def _beside_the_card(planned: _Planned, rows: Sequence[CardOption]) -> None:
+        """The card and the questions were made at the same time: a question that a row of the finished card decides
+        already goes away."""
+        for card in list(planned.cards):
+            row = decided_by_card(card, rows)
+            if row:
+                planned.cards.remove(card)
+                planned.result.rejected.append(
+                    RejectedQuestion(
+                        card_id=card.id,
+                        source="code",
+                        reasons=[f"on_feature_card: the row “{row}” decides this already"],
+                    )
+                )
+
+    async def _fill_up(
+        self, turn: _Turn, part: Part, planned: _Planned, rows: Sequence[CardOption]
+    ) -> None:
+        """Plain questions, only when the talk could not begin otherwise: the first step is left with fewer than two
+        good ones after the model was asked twice. Never one that their words, a row of the card or another question
+        speaks about; fewer questions are better than empty ones. Later a step that finds nothing good asks nothing."""
+        low, high = planned.request.want_min, planned.request.want_max
+        want = {"idea": 1, "first": min(MIN_GOOD, high)}.get(part, 0) if low > 0 else 0
+        missing = want - len(planned.cards)
+        ports, ask = self.iv.svc.ports, planned.request.package
+        if missing <= 0 or ports is None or ask is None:
+            return
+        served = {x for c in planned.cards for x in lines_of(c.need_ids)}
+        free = [
+            x
+            for x in ask.lines
+            if part == "idea"
+            or (
+                x.mark == "only_user"
+                and x.id not in served
+                and (line := checklist().line(x.id)) is not None
+                and not card_covers(line, rows)
+            )
+        ]
+        used = [c.id for c in planned.cards] + [r.card_id for r in planned.result.rejected]
+        number = max([planned.request.next_card_n, *(int(i.rsplit("-", 1)[-1]) + 1 for i in used)])
+        spare = await ports.question_planner.fallback(
+            self.iv.svc._ctx(turn),
+            planned.request.model_copy(
+                update={
+                    "want_max": missing,
+                    "next_card_n": number,
+                    "package": ask.model_copy(update={"lines": free}),
+                }
+            ),
+        )
+        cards = spare.batch.cards()[:missing]
+        if cards:
+            planned.cards.extend(cards)
+            planned.result.used_fallback = True
+            planned.result.reason = planned.result.reason or spare.reason
+
+    def _features_input(self, turn: _Turn) -> FeaturesInput:
         hyp = turn.brief.meta.hypothesis
         families = list(hyp.likely_families) if hyp is not None else []
         category = turn.slots.get("idea.category")
@@ -431,24 +581,80 @@ class PackageTalk:
             self.iv.catalog, ["scope.features"], families[:2], language=turn.lang
         )
         hints += [f.name for f in hyp.likely_features] if hyp is not None else []
+        return FeaturesInput(
+            language=turn.lang,
+            idea="\n\n".join(self._known(turn)),
+            project_card=self._card_text(turn),
+            documents="\n".join(f.quote or f.statement for f in self._document_facts(turn)),
+            refused=self.refused(turn),
+            groups=[],
+            feature_questions=[],
+            hints=list(dict.fromkeys(hints)),
+            issues=[],
+        )
+
+    async def _feature_card(self, turn: _Turn, *, card_id: str) -> tuple[Card, bool]:
+        ports = self.iv.svc.ports
+        assert ports is not None
         built = await build_feature_card(
             ports.feature_proposer,
             self.iv.svc._ctx(turn),
-            FeaturesInput(
-                language=turn.lang,
-                idea="\n\n".join(self.texts(turn)),
-                project_card=self._card_text(turn),
-                documents="\n".join(f.quote or f.statement for f in self._document_facts(turn)),
-                refused=self.refused(turn),
-                groups=[],
-                feature_questions=[],
-                hints=list(dict.fromkeys(hints)),
-                issues=[],
-            ),
+            self._features_input(turn),
             card_id=card_id,
-            named=self._slot_list(turn, "scope.features"),
+            named=self._named(turn),
         )
         return built.card, built.used_fallback
+
+    @staticmethod
+    def _given_features(turn: _Turn) -> list[tuple[Fact, list[JsonValue]]]:
+        """Each statement of the person that names features, with the features it names."""
+        out: list[tuple[Fact, list[JsonValue]]] = []
+        for fact in turn.memory.active_facts():
+            for effect in fact.effects:
+                if effect.slot_id != "scope.features" or fact.origin == "assumption":
+                    continue
+                try:
+                    value: JsonValue = json.loads(effect.value_json)
+                except ValueError:
+                    continue
+                items = value if isinstance(value, list) else [value]
+                out.append((fact, [i for i in items if plain_value(i)]))
+        return out
+
+    def _named(self, turn: _Turn) -> list[Named]:
+        """The features the person named, each with their own words when these name nothing else."""
+        quotes = {
+            plain_value(items[0]).casefold(): fact.quote
+            for fact, items in self._given_features(turn)
+            if len(items) == 1
+        }
+        names = self._slot_list(turn, "scope.features")
+        return [Named(n, quotes.get(n.casefold(), "")) for n in names]
+
+    def _keep_every_feature(self, turn: _Turn) -> None:
+        """The Brief joins features whose names are alike ("See all repairs" went into "See earlier repairs"). What the
+        person named as two things stays two things: one whose words are not all in another name comes back."""
+        rec = turn.slots.get("scope.features")
+        if rec is None or rec.status not in USER_GIVEN or not isinstance(rec.value, list):
+            return
+        values: list[JsonValue] = list(rec.value)
+        for _, items in self._given_features(turn):
+            for item in items:
+                name = plain_value(item)
+                if is_refused(name, self.refused(turn)):
+                    continue
+                if not any(same_or_part(name, plain_value(v)) for v in values):
+                    values.append(item if isinstance(item, dict) else {"name": name})
+        if len(values) > len(rec.value):
+            turn.slots.write(
+                "scope.features",
+                values,
+                state=rec.status,
+                provenance=rec.provenance[-1],
+                confidence=rec.confidence,
+                turn_id=turn.turn_id,
+            )
+            self.iv.svc._rebuild(turn)
 
     def _card_text(self, turn: _Turn) -> str:
         card = project_card(turn.brief, turn.lang, turn.session.mode)
@@ -570,12 +776,23 @@ class PackageTalk:
         if card_first and high > 0:
             feature, planned = await asyncio.gather(
                 self._feature_card(turn, card_id=f"Q-{number:03d}"),
-                self._plan(turn, part, (low, high), skip=1),
+                self._plan(turn, part, (low, high), card_first=True),
             )
         elif card_first:
             feature = await self._feature_card(turn, card_id=f"Q-{number:03d}")
         elif high > 0:
             planned = await self._plan(turn, part, (low, high))
+        rows = feature[0].options if feature is not None else []
+        if planned is not None:
+            self._beside_the_card(planned, rows)
+            await self._fill_up(turn, part, planned, rows)
+            wording = planned.result.wording
+            planned.result.rejected = [
+                r.model_copy(update={"reasons": [*r.reasons, f"asked: “{wording[r.card_id]}”"]})
+                if r.card_id in wording
+                else r
+                for r in planned.result.rejected
+            ]
         t = self.iv.svc._t
         groups: list[BatchGroup] = []
         if feature is not None:
@@ -641,13 +858,10 @@ class PackageTalk:
 
     def _drop_answered(self, turn: _Turn) -> None:
         """A question on screen that a message has answered in the meantime goes away."""
-        texts = self.texts(turn)
         rest = [q for q in turn.memory.qa if q.status != "open"]
-        said = {
-            m.id
-            for m in mark_lines(texts=texts, slots=turn.slots.all(), qa=rest)
-            if m.asked_in == "questions" and m.closed and m.mark == "said"
-        }
+        said = self._outright(
+            turn, mark_lines(texts=self._known(turn), slots=turn.slots.all(), qa=rest)
+        )
         for qa in turn.memory.open_qa():
             lines = lines_of(qa.card.need_ids)
             if (
@@ -676,7 +890,8 @@ class PackageTalk:
         )
         target, hard = self._measure(turn)
         self._set(turn, talk="package", target=target, hard_cap=hard)
-        part: Part = "idea" if is_vague(self.texts(turn)) else "first"
+        self._keep_every_feature(turn)
+        part: Part = "idea" if is_vague(self._known(turn)) else "first"
         if not await self._ask_part(turn, part) and not await self._continue(turn):
             iv.svc._derive_subcategory(turn)
             iv.svc._assume_defaults(turn)
@@ -768,7 +983,8 @@ class PackageTalk:
             if (slot := self.iv.catalog.slots.get(n)) is not None
             and slot.value_schema.kind == "text"
         ]
-        statement = f"{question} {' / '.join(labels)}" + (f" ({meaning})" if meaning else "")
+        answer = " / ".join(labels) + (f": {meaning}" if meaning else "")
+        statement = answer_statement(answer, question)
         fact = ExtractedFact(
             type="rule",
             statement=statement[:1000],
@@ -940,7 +1156,7 @@ class PackageTalk:
         """The person's sentences that speak about how it shall look, verbatim."""
         cues = [normalize(w) for w in checklist().never_ask["look"]]
         out: list[str] = []
-        for text in self.texts(turn):
+        for text in self.texts(turn, look=True):
             section = under_a_look_heading(text)
             for sentence in (s.strip() for s in _SENTENCES.split(text)):
                 if not sentence:
@@ -1202,4 +1418,4 @@ class PackageTalk:
             turn.memory.put_qa(new.model_copy(update={"card": card}))
 
 
-__all__ = ["PackageTalk"]
+__all__ = ["PackageTalk", "answer_statement", "plain_value"]

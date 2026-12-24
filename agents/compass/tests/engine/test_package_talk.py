@@ -4,6 +4,7 @@ many questions, in which steps, what is never asked, and what "you decide", edit
 from __future__ import annotations
 
 import dataclasses
+import json
 from typing import Any
 
 import pytest
@@ -19,6 +20,7 @@ from mde_compass.domain.events import (
     QuestionBatch,
 )
 from mde_compass.engine.interview import AnswerItem
+from mde_compass.engine.interview_package import answer_statement, plain_value
 from mde_compass.engine.look_cards import shown_keys
 from mde_compass.testing import Conversation
 from mde_core.clock import FakeClock
@@ -548,3 +550,118 @@ async def test_what_the_page_reads_from_the_batches() -> None:
     assert _batches(conv)[-1]["progress"]["target"] == 7
     assert all(c.origin == "look" and c.look_part for c in cards)
     assert any(c.sketch for c in cards)
+
+
+# ------------------------------------------------------------------------- what the planner is told, the facts
+def test_a_stored_value_is_told_in_plain_words() -> None:
+    record = {"id": "ROL-001", "name": "Owner", "_meta": {"tier": "T1"}, "provenance": ["evt_1"]}
+    assert plain_value([record, {"name": "Borrower"}, {"id": "ROL-002"}, "Owner"]) == (
+        "Owner, Borrower"
+    )
+    assert plain_value(None) == "" and plain_value({"id": "x", "tier": "T1"}) == ""
+
+
+async def test_the_planner_reads_plain_text_and_only_their_words() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    ours = cards[1]
+    items = [_first_answer(c) for c in cards if c.id != ours.id]
+    await _submit(conv, [*items, BatchAnswerItem(card_id=ours.id, action="you_decide")])
+    turn = await _turn(conv)
+    package = conv.service.interview.package
+    assert package.texts(turn) == [ONE_LINE], "no sentence of ours"
+    settled = package._settled(turn, conv.service.interview.line_marks(turn))
+    text = "\n".join(settled)
+    assert not [w for w in ("_meta", "provenance", "tier", "{", "ROL-") if w in text]
+    best = ours.recommended_option()
+    assert best is not None and f"we took: {best.label.replace('[mock] ', '')}" in text
+    for line in settled:
+        parts = line.split(": ", 1)[1].split("; ")
+        assert len(parts) == len(set(parts)), "nothing is said twice"
+
+
+async def test_a_statement_of_an_answer_reads_by_itself() -> None:
+    conv = await _start(ONE_LINE)
+    cards = _cards(_batches(conv)[-1])
+    ours, theirs = cards[1], cards[2]
+    await _submit(
+        conv,
+        [
+            _first_answer(cards[0]),
+            BatchAnswerItem(card_id=ours.id, action="you_decide"),
+            _first_answer(theirs),
+        ],
+    )
+    turn = await _turn(conv)
+    said = {f.qa_card_id: f.statement for f in turn.memory.active_facts() if f.qa_card_id}
+    for card in (ours, theirs):
+        assert said[card.id].endswith(answer_statement("", card.question).strip())
+        assert not said[card.id].startswith(("(", "learn"))
+    assert not [t for t in said.values() if "learn:" in t or "[mock]" in t]
+
+
+async def test_what_they_say_about_an_app_they_like_is_no_word_about_this_one() -> None:
+    conv = await _start(ONE_LINE)
+    look = await _to_the_look(conv)
+    liked = next(c for c in look if not c.options)
+    own = BatchAnswerItem(card_id=liked.id, custom_text="WhatsApp, I use it every day")
+    await _submit(conv, [own if c.id == liked.id else _first_answer(c) for c in look])
+    turn = await _turn(conv)
+    package = conv.service.interview.package
+    assert not [t for t in package.texts(turn) if "WhatsApp" in t]
+    assert [t for t in package.texts(turn, look=True) if "WhatsApp" in t]
+    marks = {m.id: m for m in conv.service.interview.line_marks(turn)}
+    assert "whatsapp" not in marks["N30"].why.casefold()
+
+
+async def test_two_features_they_named_are_not_joined() -> None:
+    from mde_compass.domain.interview import FactEffect
+
+    conv = await _start(ONE_LINE)
+    turn = await _turn(conv)
+    fact = _document_facts()[0]
+    names = ["See earlier loans", "See all loans"]
+    for i, name in enumerate(names):
+        effect = FactEffect(slot_id="scope.features", value_json=json.dumps([{"name": name}]))
+        turn.memory.add_fact(
+            fact.model_copy(update={"id": f"FCT-9{i}0", "quote": name, "effects": [effect]})
+        )
+    rec = turn.slots.get("scope.features")
+    turn.slots.write(
+        "scope.features",
+        [{"name": names[0]}],
+        state="volunteered",
+        provenance=(rec.provenance if rec else turn.slots.get("idea.summary").provenance)[-1],
+        confidence=0.9,
+        turn_id=turn.turn_id,
+        remove=False,
+    )
+    package = conv.service.interview.package
+    package._keep_every_feature(turn)
+    listed = package._slot_list(turn, "scope.features")
+    assert set(names) <= set(listed)
+    assert {n.quote for n in package._named(turn) if n.name in names} == set(names)
+
+
+async def test_the_plain_questions_stay_out_when_the_model_is_not_there_later() -> None:
+    """They open a talk that could not begin otherwise, at most two of them; they never fill a later step."""
+    conv = await _start(ONE_LINE)
+    planner = conv.service.ports.question_planner
+
+    async def down(ctx: Any, request: Any) -> Any:
+        return await planner.fallback(ctx, request)
+
+    package = conv.service.interview.package
+    turn = await _turn(conv)
+    original = planner.plan
+    planner.plan = down
+    try:
+        first = await package._plan(turn, "first", (2, 3), card_first=False)
+        assert not first.cards
+        await package._fill_up(turn, "first", first, [])
+        assert len(first.cards) == 2 and first.result.used_fallback
+        later = await package._plan(turn, "second", (0, 4))
+        await package._fill_up(turn, "second", later, [])
+        assert not later.cards
+    finally:
+        planner.plan = original

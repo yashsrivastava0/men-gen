@@ -25,6 +25,7 @@ from typing import Any, Protocol
 from evals.compass.ideas import IDEAS, Idea
 from mde_compass.domain.cards import Card
 from mde_compass.domain.events import BatchAnswer, BatchAnswerItem
+from mde_compass.engine.question_package import is_plain
 from mde_compass.testing import Conversation
 
 MAX_BATCHES = 12
@@ -135,6 +136,11 @@ async def play(
     return talk
 
 
+def is_stock(card: Card) -> bool:
+    """A plain question of the checklist, shown because the model had none that was good enough."""
+    return card.fallback or is_plain(card.question)
+
+
 def row(talk: Talk) -> dict[str, Any]:
     package = talk.package or {}
     size = package.get("size") or {}
@@ -144,6 +150,7 @@ def row(talk: Talk) -> dict[str, Any]:
         "batches": [len(b) for b in talk.batches],
         "questions": len(talk.counted),
         "allowed": talk.idea.most,
+        "stock": sum(is_stock(c) for c in talk.counted),
         "look": len(talk.look),
         "state": talk.state,
         "features": len(package.get("features") or []),
