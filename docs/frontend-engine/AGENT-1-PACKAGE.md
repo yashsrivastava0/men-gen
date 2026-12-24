@@ -2,7 +2,7 @@
 
 **The owner (2026-12-24):** "Put everything, even basic things like a list of all the features the user has added and the user wants. If the user said that he dismissed some features ... it will be a complete package, for whatever is required to build an application. Only two features: that product cannot be built on that. There is a lot of depth inside of it. The niche it will be going for, that is the thing."
 
-**Status:** a proposal, not final (D-278, D-280), nothing built. It replaces the words "short PRD" of the talk before: the user *reads* a short view, the package itself is complete.
+**Status:** a proposal, not final (D-278, D-280), nothing built. How agent 1 gets there, and how it asks: [AGENT-1-ROLE.md](AGENT-1-ROLE.md). It replaces the words "short PRD" of the talk before: the user *reads* a short view, the package itself is complete.
 
 ## 1. In short
 
@@ -29,7 +29,7 @@
 | 8 | **Messages** | which, to whom, when, can it be switched off | missing |
 | 9 | **What the app must remember** | things and their details in plain words, how many there are usually and at most, data the user already has | partly; "how many" is missing |
 | 10 | **Outside and offline** | outside services and what each is for; what must work without internet | good |
-| 11 | **The look** | the feeling, logo, colours, typeface, the user's own pictures and where each belongs, apps they like **and what about them**, words and tone | feeling assumed in silence, pictures not read |
+| 11 | **The look** | the feeling, colours, typeface, apps they like **and what about them**, what catches the eye first, words and tone; where pictures are needed. The user's own photos and logo files come later (the owner, 2026-12-24) | feeling assumed in silence, pictures not read |
 | 12 | **First list of screens** | each with one sentence, who sees it, which feature it serves | good |
 | 13 | **Guesses, open points, "please look this up"** | what agent 1 assumed, what nobody decided (with a safe answer), what agent 2 should find | good, but guesses look like facts in some views |
 | 14 | **The user's own words** | every sentence with a number; every line above points to it, or says "usual" or "guess" | good |

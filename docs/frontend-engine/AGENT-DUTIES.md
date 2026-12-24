@@ -232,6 +232,8 @@ So two repairs, one on each side: Compass writes into each screen of its outline
 
 ## 9. The user's own pictures
 
+**Later, not now** (the owner, 2026-12-24). Until then stand-in pictures are used, and agent 1 notes where pictures are needed.
+
 Example: a shop for candles, 24 photos.
 
 | Agent | Duty |

@@ -448,5 +448,6 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] The whole discussion on one page, marked as not final: `docs/frontend-engine/DISCUSSION-SUMMARY.md` (D-278)
 - [x] The agents seen as a product team, with a test of the market search: `docs/frontend-engine/PRODUCT-TEAM-VIEW.md` (D-279), `docs/status/context-audit-2026-12-22/market-look-test/`
 - [x] Everything agent 1 hands over: `docs/frontend-engine/AGENT-1-PACKAGE.md` (D-280), findings CMP-18, SPC-32, VER-06; the whole discussion retold in `DISCUSSION-SUMMARY.md`
-- [ ] The owner settles the 17 points of its section 8
+- [x] The whole role of agent 1 and how it asks: `docs/frontend-engine/AGENT-1-ROLE.md` (D-281), findings CMP-19 and CMP-20
+- [ ] The owner settles the 18 points of its section 8
 - [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go
