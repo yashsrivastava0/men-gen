@@ -14,6 +14,9 @@ It copies a run into ``<out>/<run_id>/``:
   ``summary.json`` (a small numbers file) and a plain-words ``README.md``.
 * NOT ``checkpoints/``, ``events.jsonl`` or ``input.json.gz``.
 
+A run that wrote a build book is saved with its whole ``book/`` folder, ``book-checks.json``, the evidence, ``run.json``,
+a summary with the numbers of its trail, and its own README (``spec_export_book.py``).
+
 Safety check, before anything is written to the destination: every file is scanned with the patterns the repo's own
 guards use (``tests/security/test_single_live_switch.py`` forbidden phrases and ``tests/security/test_repo_hygiene.py``
 key-like patterns through ``mde_core.redact``), imported, never copied. A file that hits is not copied (its bytes are
@@ -353,8 +356,9 @@ def build_readme(summary: dict[str, Any], *, dest: Path, root: Path, parts: set[
         "",
         "This folder is one saved Spec run, copied here so you can read what the engine generates without starting "
         "the app. Spec turns an approved Compass Brief (and a Research note, when there is one) into a folder of "
-        "plain files, the Spec Pack. The pack tells the front-end engine what the app is and does. It never says "
-        "how the app should look in code.",
+        "plain files, the Spec Pack. The pack tells the front-end engine what the app is and does. This is the way "
+        "for an export without a package: its pack never says how the app should look. (An export with a package "
+        "gets a build book instead, which also offers looks and layouts.)",
         "",
     ]
     if mode == "live":
@@ -536,7 +540,15 @@ def export_run(
     out = Path(out) if out is not None else default_out(rec, resolved_mode, root)
     dest = out / run_id
 
-    files = gather_files(run_dir, rec)
+    as_book = bool(rec.get("book"))
+    book = _load_script("spec_export_book") if as_book else None
+    if book is not None:
+        listed = book.files_of(run_dir)
+        if "book/records.json" not in listed:
+            raise ExportError(f"there is no book to save (status: {rec.get('status')})")
+        files = {rel: _read_inside(run_dir, _safe_rel(rel)) for rel in listed}
+    else:
+        files = gather_files(run_dir, rec)
     skipped = [
         Skip(rel, why)
         for rel in sorted(files)
@@ -552,20 +564,21 @@ def export_run(
     for skip in skipped:
         del files[skip.path]
 
-    rep = _load_script("spec_run_report").report(run_dir)
-    summary = build_summary(
-        rec,
-        rep,
-        mode=resolved_mode,
-        label=label or str(rec.get("compass_id") or rec.get("program_id")),
-        skipped=skipped,
-    )
-    generated = {"report.json": _json_text(rep), "summary.json": _json_text(summary)}
-    parts = {
-        rel.split("/")[1] for rel in files if rel.startswith("pack/")
-    }  # top-level names in pack/
-    readme = build_readme(summary, dest=dest, root=root, parts=parts)
-    generated["README.md"] = readme
+    said = label or str(rec.get("compass_id") or rec.get("program_id"))
+    if book is not None:
+        summary = book.summary_of(
+            run_dir, rec, schema=SUMMARY_SCHEMA, mode=resolved_mode, label=said
+        )
+        summary["not_copied"] = [{"path": s.path, "reason": s.reason} for s in skipped]
+        generated = {"summary.json": _json_text(summary), "README.md": book.readme_of(summary)}
+    else:
+        rep = _load_script("spec_run_report").report(run_dir)
+        summary = build_summary(rec, rep, mode=resolved_mode, label=said, skipped=skipped)
+        generated = {"report.json": _json_text(rep), "summary.json": _json_text(summary)}
+        parts = {
+            rel.split("/")[1] for rel in files if rel.startswith("pack/")
+        }  # top-level names in pack/
+        generated["README.md"] = build_readme(summary, dest=dest, root=root, parts=parts)
     if skipped:
         generated[NOTES_FILE] = build_notes(skipped, refused=False)
     for rel, text in generated.items():  # what this script writes is held to the same rules
@@ -625,7 +638,7 @@ def refresh_index(outputs_dir: Path) -> Path:
         "What the Spec engine generated, saved here so it can be read without the app. Each row is one run, newest "
         "first. MOCK means placeholder text written by code (no model, no cost); LIVE means a real model wrote it; "
         "STAND-IN means the real engine ran offline with answers written by a coding assistant. "
-        "Open the run's README first; its pack opens at `pack/INDEX.md`.",
+        "Open the run's README first; a pack opens at `pack/INDEX.md`, a build book at `book/START.md`.",
         "",
         "This page is written by `scripts/spec_export_outputs.py` (also `python -m mde_spec_agent bench export`). "
         "Do not edit it by hand: the next export rewrites it.",
