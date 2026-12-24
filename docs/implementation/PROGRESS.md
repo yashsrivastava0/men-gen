@@ -469,6 +469,7 @@ Decisions D-285 to D-303. How it works: `docs/packages/compass.md`, "The package
 - [x] Wave 3: a code reader, ten users who tried to break it, stand-in talks from the real prompts, blind second readers, blind builders; what they found is repaired (c1322558 to the last commit)
 - [x] Saved examples, labelled STAND-IN: `docs/compass/outputs/stand-in-package-small-moving.*` (26 features, 20 screens) and `stand-in-package-medium-bakery.*` (33 features, 30 screens)
 - [x] Old exports load, old hashes unchanged; the ten mock talks are a test (`tests/scenarios/test_compass_package_talks.py`)
+- [x] Last full offline run, on `78a48572`: Compass 4,534 passed, Research 2,267, Spec and Verify and their two shared packages 1,851, all packages 4,998, the apps 946, cross-package and evals 523, integration and end-to-end on a private Postgres 764; no failure. Website: 803 of 805 unit tests (the two others need Node 24)
 - [ ] **Live proof, not run:** the cloud session has no key. Commands: `docs/runbooks/compass.md`, "Play whole talks from the command line". Under USD 1.00 for three talks, one after another
 - [ ] The document is about twice as long as the design asks (117,000 characters for 20 screens). Every row is short; there are many rows. Shorter means fewer kinds of lines: the owner's choice (D-299)
 - [ ] There is no second reading after the repair: a contradiction the repair makes, or does not close, stays and is listed in `package.findings`
