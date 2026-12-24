@@ -14,13 +14,16 @@ import { Checks } from "./Checks";
 import { BriefDocument } from "./Document";
 import { Draft } from "./Draft";
 import { NarrowDock } from "./NarrowDock";
+import { PackageView } from "./package/PackageView";
 import { useScreenOnPhone } from "./Screens";
 import type { Places } from "./travel";
 
 /** Step 2: the Brief is the document on the stage; what we assumed is on the left, to say yes or no to. */
 export function Side() {
-  // on a phone they have their place in the dock
-  return usePage().narrow ? null : <Checks />;
+  // on a phone they have their place in the dock; the package has what to check on its own page
+  const narrow = usePage().narrow;
+  const whole = useStudio((s) => s.brief?.package !== undefined);
+  return narrow || whole ? null : <Checks />;
 }
 
 export function Dock() {
@@ -28,6 +31,10 @@ export function Dock() {
   const approved = useStudio((s) => s.approvals.brief?.version);
   const unchecked = useStudio((s) => (s.brief ? uncheckedText(checksOf(s.brief)) : null));
   const skips = useStudio((s) => s.skipsResearch);
+  // the package: what is still open stands on top of its page
+  const toCheck = useStudio((s) =>
+    s.brief?.package ? s.brief.package.pleaseCheck.filter((c) => !c.answer).length : null,
+  );
   // the stamp is on the paper and in the conversation, which a phone does not show
   if (approved !== undefined)
     return narrow ? (
@@ -39,6 +46,13 @@ export function Dock() {
   const after = skips ? "Next: we plan every screen." : "Next: we check on the web how apps like yours work.";
   // on every window: what nobody checked goes into the approved version as it is
   const next = unchecked ? `${unchecked} ${after}` : after;
+  if (toCheck !== null)
+    return (
+      <ApprovalBar
+        gate="brief"
+        next={toCheck > 0 ? `${count(toCheck, "point")} left as proposed. ${after}` : after}
+      />
+    );
   if (narrow)
     return (
       <ChecksAbove>
@@ -85,11 +99,13 @@ export function Main() {
   const scroller = useRef<HTMLElement>(null);
   const places = useRef<Places>(new Map());
   const [screen, setScreen] = useState<BriefScreen | null>(null);
-  const phone = wide && !narrow;
+  const phone = wide && !narrow && !brief?.package;
   return (
     <div className="flex h-full justify-center gap-8 p-3 md:p-4">
       <Scroll ref={scroller} label="Your Brief" className="paper sheet h-full min-w-0 max-w-[984px] flex-1">
-        {brief ? (
+        {brief?.package ? (
+          <PackageView page={brief.package} />
+        ) : brief ? (
           <BriefDocument
             brief={brief}
             scroller={scroller}

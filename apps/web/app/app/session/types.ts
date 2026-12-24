@@ -1,4 +1,5 @@
 import type { PreviewModel } from "~/components/phone/types";
+import type { PackageAction, PackagePage } from "./package";
 
 /**
  * The shared language of a project's page (docs/frontend/WEBSITE-V5.md, "One event log").
@@ -52,7 +53,48 @@ export type CardType =
   /** A few short fields at once. */
   | "form"
   /** Add a file or a link. */
-  | "file";
+  | "file"
+  /** The feature card: each feature is first version, later or no. */
+  | "features";
+
+/** Where a feature of the card stands. */
+export type Decision = "first" | "later" | "no";
+
+/** The eight colour roles of a palette Compass made for this app. */
+export interface Palette {
+  name: string;
+  ground: string;
+  card: string;
+  text: string;
+  quietText: string;
+  main: string;
+  textOnMain: string;
+  second: string;
+  textOnSecond: string;
+}
+
+/** How one option of a look question is drawn: always on the person's own main screen. */
+export interface Drawn {
+  colours?: Palette;
+  /** 0 square, 2 very round. */
+  round?: 0 | 1 | 2;
+  density?: "calm" | "balanced" | "full";
+  dark?: boolean;
+  /** A layout of Compass's catalog; one we do not know is drawn as a list. */
+  layout?: string;
+}
+
+/** The person's own main screen in a few words, so it can be drawn in any style. */
+export interface ScreenSketch {
+  title: string;
+  items: string[];
+  details: string[];
+  action: string;
+  places: string[];
+  layout: string;
+}
+
+export type LookPartName = "style" | "colours" | "main_screen" | "liked_app";
 
 export interface CardOption {
   id: string;
@@ -64,6 +106,12 @@ export interface CardOption {
   reason?: string;
   /** For `look` cards: how the person's own app is drawn in this style. */
   look?: Look;
+  /** Compass's look cards: how this option is drawn on the person's own main screen (`Card.sketch`). */
+  drawing?: Drawn;
+  /** The feature card: the group it stands in, what it is set to, and whether the person named it. */
+  group?: string;
+  decision?: Decision;
+  fromUser?: boolean;
 }
 
 /** A visual direction, enough to draw the person's own app in it. */
@@ -102,6 +150,11 @@ export interface Card {
   decideAs?: string;
   /** Language of the question ("en", "hi"), for the page's `lang` attribute. */
   language?: string;
+  /** Compass's look cards: the screen every option is drawn on, and which part of the look it asks about. */
+  sketch?: ScreenSketch;
+  lookPart?: LookPartName;
+  /** "Show me others" gives new options. */
+  more?: boolean;
 }
 
 export interface CardGroup {
@@ -116,6 +169,8 @@ export interface Batch {
   groups: CardGroup[];
   /** The last batch: what matters most. */
   closing?: boolean;
+  /** The questions about the look: extra and quick, they do not count. */
+  look?: boolean;
 }
 
 export interface Progress {
@@ -126,8 +181,11 @@ export interface Progress {
 }
 
 export type Answer =
-  /** Option ids (in order for `rank`), with the person's own words next to them. */
-  | { kind: "picks"; ids: string[]; text?: string }
+  /** Option ids (in order for `rank`), with the person's own words next to them. `strength` is for the look:
+   * a tap is a wish, "it must be so" is a rule. */
+  | { kind: "picks"; ids: string[]; text?: string; strength?: "wish" | "rule" }
+  /** The feature card: every feature with where it goes. */
+  | { kind: "features"; choices: Record<string, Decision>; text?: string }
   | { kind: "text"; text: string }
   | { kind: "fields"; values: Record<string, string> }
   /** "You decide". */
@@ -246,6 +304,8 @@ export interface BriefDoc {
   counts: { screens: number; areas: number; roles: number; journeys: number };
   /** Reasons it cannot be approved yet; empty when it can. */
   blockers: string[];
+  /** Compass's complete package: when it is there, this is the page a person approves. */
+  package?: PackagePage;
 }
 
 // ---- research -------------------------------------------------------------------------------------
@@ -580,7 +640,8 @@ export type ChatEntry = {
 // ---- events ---------------------------------------------------------------------------------------
 
 export type StudioEventBody =
-  | { type: "project.started"; idea: string; title: string }
+  /** `noSize`: our agents count the size themselves, so the person is never asked for it. */
+  | { type: "project.started"; idea: string; title: string; noSize?: boolean }
   | { type: "project.named"; title: string }
   | { type: "size.chosen"; size: SizeId; about: number }
   | {
@@ -671,6 +732,10 @@ export type StudioCommand =
   | { type: "change_answer"; cardId: string; answer: Answer }
   | { type: "say"; text: string; about?: string }
   | { type: "add_link"; url: string }
+  /** "Show me others" on a look question. */
+  | { type: "look_more"; cardId: string }
+  /** One touch on the approval page: the package changes and what depends on the line follows. */
+  | { type: "package_action"; action: PackageAction }
   | { type: "edit_row"; rowId: string; value: string }
   | { type: "decide_assumption"; id: string; decision: "keep" | "change"; value?: string }
   | { type: "decide_change"; id: string; decision: "add" | "leave" }
@@ -772,6 +837,8 @@ export interface ProjectState {
   idea: string;
   title: string;
   size: SizeId | null;
+  /** The size is never asked for (live projects). */
+  noSize: boolean;
   /** Target number of questions for the size. */
   about: number | null;
   work: Work | null;
@@ -821,6 +888,8 @@ export interface Transport {
   attach?(file: File): Promise<SendResult>;
   /** The text of one file of the plan, asked for when someone opens it. */
   file?(path: string): Promise<string | null>;
+  /** The whole document of a version of the package, as markdown. */
+  document?(version: number): Promise<string | null>;
 }
 
 /** What the phone and the map need to draw this project, whatever step it is in. */

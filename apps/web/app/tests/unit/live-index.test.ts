@@ -37,6 +37,7 @@ class Agent {
       },
       attach: async () => ({ ok: true }) as const,
       file: async (path: string) => `${run}/${path}`,
+      document: async () => null,
       close: () => {
         this.closed += 1;
       },

@@ -1,3 +1,4 @@
+import { featureAnswer, tally } from "./features";
 import type { Answer, Batch, Card, Progress } from "./types";
 
 /** The plain rules of answering a question. No React here; tests/unit/session-answers.test.ts. */
@@ -16,6 +17,8 @@ export function isAnswered(answer: Answer | undefined): boolean {
       return Object.values(answer.values).some((v) => v.trim().length > 0);
     case "decide":
       return true;
+    case "features":
+      return true;
     case "skip":
       return false;
   }
@@ -29,9 +32,19 @@ export function pickedIds(card: Card, answer: Answer | undefined): string[] {
 
 /** The person's own words next to their picks. */
 export const ownWords = (answer: Answer | undefined): string =>
-  answer?.kind === "picks" ? (answer.text ?? "") : answer?.kind === "text" ? answer.text : "";
+  answer?.kind === "picks" || answer?.kind === "features"
+    ? (answer.text ?? "")
+    : answer?.kind === "text"
+      ? answer.text
+      : "";
 
 const allowsMany = (card: Card) => card.type === "pick_many" || card.type === "rank";
+
+/** A drawn look card takes one option and words of one's own side by side ("our green is #1F6F43"). */
+export const drawnLook = (card: Card) => card.type === "look" && card.sketch !== undefined;
+
+const strengthOf = (answer: Answer | undefined) =>
+  answer?.kind === "picks" && answer.strength ? { strength: answer.strength } : {};
 
 /**
  * Picks or unpicks an option. Where only one is allowed, the new pick replaces the old one (and any
@@ -44,7 +57,8 @@ export function togglePick(card: Card, answer: Answer | undefined, id: string): 
     const next = ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id];
     return { kind: "picks", ids: next, ...(text ? { text } : {}) };
   }
-  return { kind: "picks", ids: ids.includes(id) ? [] : [id] };
+  const one = { kind: "picks" as const, ids: ids.includes(id) ? [] : [id] };
+  return drawnLook(card) ? { ...one, ...(text ? { text } : {}), ...strengthOf(answer) } : one;
 }
 
 /**
@@ -53,8 +67,9 @@ export function togglePick(card: Card, answer: Answer | undefined, id: string): 
  */
 export function withOwnWords(card: Card, answer: Answer | undefined, text: string): Answer {
   if (card.options.length === 0) return { kind: "text", text };
-  const ids = allowsMany(card) || card.type === "form" ? pickedIds(card, answer) : [];
-  return text ? { kind: "picks", ids, text } : { kind: "picks", ids };
+  const ids = allowsMany(card) || card.type === "form" || drawnLook(card) ? pickedIds(card, answer) : [];
+  const more = drawnLook(card) ? strengthOf(answer) : {};
+  return { kind: "picks", ids, ...(text ? { text } : {}), ...more };
 }
 
 /** Moves an option of a ranking to a place given by its index. */
@@ -122,7 +137,14 @@ export function withField(answer: Answer | undefined, id: string, value: string)
   return { kind: "fields", values: { ...(answer?.kind === "fields" ? answer.values : {}), [id]: value } };
 }
 
-/** The answers of a group as they are sent: a blank one is a skip, or ours to decide. */
+/** "A wish" or "it must be so", on a look card. */
+export function withStrength(card: Card, answer: Answer | undefined, strength: "wish" | "rule"): Answer {
+  const text = ownWords(answer);
+  return { kind: "picks", ids: pickedIds(card, answer), ...(text ? { text } : {}), strength };
+}
+
+/** The answers of a group as they are sent: a blank one is a skip, or ours to decide. A feature card nobody
+ * touched is taken as it stands, unless the person leaves it to us. */
 export function answersToSend(
   batch: Batch,
   drafts: Readonly<Record<string, Answer>>,
@@ -131,6 +153,8 @@ export function answersToSend(
   return Object.fromEntries(
     cardsOf(batch).map((card) => {
       const answer = drafts[card.id];
+      if (card.type === "features" && !decideRest && answer?.kind !== "decide")
+        return [card.id, featureAnswer(card, answer)];
       return [card.id, answer && isAnswered(answer) ? answer : { kind: decideRest ? "decide" : "skip" }];
     }),
   );
@@ -147,7 +171,7 @@ export function leftToUs(
 ): { here: number; later: number | null } {
   const cards = cardsOf(batch);
   const here = cards.filter((c) => !isAnswered(drafts[c.id])).length;
-  if (batch.closing) return { here, later: 0 };
+  if (batch.closing || batch.look) return { here, later: 0 };
   if (progress.about === null) return { here, later: null };
   return { here, later: Math.max(0, progress.about - progress.answered - cards.length) };
 }
@@ -172,6 +196,10 @@ export function answerText(card: Card, answer: Answer | undefined): string {
       return "Skipped";
     case "text":
       return answer.text.trim();
+    case "features": {
+      const words = answer.text?.trim();
+      return [tally(featureAnswer(card, answer).choices), words].filter(Boolean).join(BETWEEN);
+    }
     case "fields":
       return (card.fields ?? [])
         .map((f) => ({ label: f.label, value: answer.values[f.id]?.trim() }))
@@ -182,6 +210,7 @@ export function answerText(card: Card, answer: Answer | undefined): string {
       const labels = pickedIds(card, answer).map((id) => card.options.find((o) => o.id === id)?.label ?? id);
       const text = answer.text?.trim();
       if (text) labels.push(text);
+      if (answer.strength === "rule" && labels.length > 0) labels.push("it must be so");
       return labels.length > 0 ? labels.join(BETWEEN) : "Skipped";
     }
   }
@@ -191,8 +220,17 @@ export function answerText(card: Card, answer: Answer | undefined): string {
 export function sameAnswer(a: Answer | undefined, b: Answer | undefined): boolean {
   if (!a || !b || a.kind !== b.kind) return a === b;
   if (a.kind === "picks" && b.kind === "picks") {
-    return a.ids.join("|") === b.ids.join("|") && (a.text ?? "").trim() === (b.text ?? "").trim();
+    return (
+      a.ids.join("|") === b.ids.join("|") &&
+      (a.text ?? "").trim() === (b.text ?? "").trim() &&
+      (a.strength ?? "wish") === (b.strength ?? "wish")
+    );
   }
+  if (a.kind === "features" && b.kind === "features")
+    return (
+      JSON.stringify(Object.entries(a.choices).sort()) === JSON.stringify(Object.entries(b.choices).sort()) &&
+      (a.text ?? "").trim() === (b.text ?? "").trim()
+    );
   if (a.kind === "text" && b.kind === "text") return a.text.trim() === b.text.trim();
   if (a.kind === "fields" && b.kind === "fields")
     return JSON.stringify(a.values) === JSON.stringify(b.values);

@@ -74,6 +74,8 @@ type Kind =
   | "keep"
   | "change"
   | "undo"
+  | "look_more"
+  | "package"
   | "source"
   | "approval"
   | "other";
@@ -99,6 +101,8 @@ interface Shown {
   groups: CardGroup[];
   asked: Asked[];
   closing: boolean;
+  /** The questions about the look: extra, they do not count. */
+  look: boolean;
   sent: boolean;
 }
 
@@ -222,11 +226,6 @@ export class CompassStory {
   eventOf(command: StudioCommand, raw: unknown): { id?: string; event: Json } | string | null {
     if (this.approved) return null;
     switch (command.type) {
-      case "choose_size":
-        return {
-          ...(this.size ? {} : { id: "size" }),
-          event: { type: "command", name: COMMANDS[command.size] },
-        };
       case "correct": {
         const value = command.value.trim();
         // a list of kinds of users or features is not replaced by a few words; Compass reads them as a remark
@@ -277,6 +276,10 @@ export class CompassStory {
       }
       case "add_link":
         return { event: { type: "link_added", url: command.url } };
+      case "look_more":
+        return { event: { type: "look_more", card_id: command.cardId } };
+      case "package_action":
+        return { event: { type: "package_action", ...command.action } };
       case "edit_row":
         return {
           event: {
@@ -386,6 +389,10 @@ export class CompassStory {
       }
       case "approve_all":
         return know("approval", null);
+      case "look_more":
+        return know("look_more", null);
+      case "package_action":
+        return know("package", change);
       default:
         return know("other", null);
     }
@@ -631,6 +638,12 @@ export class CompassStory {
     const wrong = outs.find((o) => o.type === "error");
     if (wrong) {
       const { code, message } = wrong.payload;
+      // said where it was asked: the rest of the project goes on
+      if (turn && (kind === "look_more" || kind === "package")) {
+        turn.over = true;
+        this.problems.set(id, plain(message) || "That did not work. Please try again.");
+        return this.finish(id, at);
+      }
       return this.fail(id, at, {
         code: text(code) || "turn_failed",
         text: plain(message) || "Something went wrong on our side.",
@@ -657,7 +670,7 @@ export class CompassStory {
           const asked =
             type === "card"
               ? this.card(at, object(payload.card), progress)
-              : this.questions(at, payload, progress);
+              : this.questions(at, payload, progress, kind === "look_more");
           replies += asked.length;
           told.push(...asked);
           break;
@@ -730,13 +743,28 @@ export class CompassStory {
     return [{ at, type: "understood", items: this.understood, unclear: this.unclear }, this.soFar(at)];
   }
 
-  private questions(at: number, payload: Json, progress: Json): LiveEvent[] {
+  private questions(at: number, payload: Json, progress: Json, others = false): LiveEvent[] {
     const batch = text(payload.batch_id);
-    const { groups, asked } = askedGroups(payload);
+    let { groups, asked } = askedGroups(payload);
     if (!batch || asked.length === 0) return [];
     const open = [...this.shown.values()].find((s) => !s.sent && s.batch !== null);
     // answered in the meantime: Compass repeats the batch it still had open
     if ([...this.shown.values()].some((s) => s.batch === batch && s.sent)) return [];
+    // "Show me others" may send only the card that changed: the others stay where they are
+    if (others && open?.batch === batch) {
+      const fresh = new Map(asked.map((a) => [a.card.id, a]));
+      asked = [...open.asked.map((a) => fresh.get(a.card.id) ?? a)];
+      asked.push(...[...fresh.values()].filter((a) => !open.asked.some((o) => o.card.id === a.card.id)));
+      const known = new Map(asked.map((a) => [a.card.id, a.card]));
+      const inOpen = new Set(open.asked.map((a) => a.card.id));
+      groups = open.groups.map((g, i) => ({
+        ...g,
+        cards: [
+          ...g.cards.map((c) => known.get(c.id) ?? c),
+          ...(i === 0 ? asked.filter((a) => !inOpen.has(a.card.id)).map((a) => a.card) : []),
+        ],
+      }));
+    }
     const same = open && JSON.stringify(open.groups) === JSON.stringify(groups);
     const shown: Shown = {
       // other questions for the ones that were still open: they take their place on the page
@@ -745,9 +773,11 @@ export class CompassStory {
       groups,
       asked,
       closing: object(payload.progress).closing === true || (same ? open.closing : false),
+      look: asked.every((a) => a.origin === "look"),
       sent: false,
     };
-    return this.ask(at, shown, progress, same === true);
+    const target = number(object(payload.progress).target);
+    return this.ask(at, shown, progress, same === true, target);
   }
 
   /** One question by itself: a new one, or one we know in other words. */
@@ -763,23 +793,38 @@ export class CompassStory {
       return [{ at, type: "question.reworded", card }];
     }
     const groups = [{ id: "one", title: topicLabel(asked.topic), cards: [card] }];
-    const shown = { id: `card.${card.id}`, batch: null, groups, asked: [asked], closing: false, sent: false };
-    return this.ask(at, shown, progress, false);
+    const shown = {
+      id: `card.${card.id}`,
+      batch: null,
+      groups,
+      asked: [asked],
+      closing: x.origin === "closing",
+      look: asked.origin === "look",
+      sent: false,
+    };
+    return this.ask(at, shown, progress, false, null);
   }
 
-  private ask(at: number, shown: Shown, progress: Json, same: boolean): LiveEvent[] {
+  private ask(at: number, shown: Shown, progress: Json, same: boolean, planned: number | null): LiveEvent[] {
     this.shown.set(shown.id, shown);
     for (const a of shown.asked) this.asked.set(a.card.id, a);
     if (same) return [];
-    const target = this.size ? SIZES[this.size].about : 0;
-    const answered = Math.max(0, (number(progress.n) ?? this.answers.size + 1) - 1);
+    // Compass's own number; an older conversation has only the size it was asked for
+    const target = planned || (this.size ? SIZES[this.size].about : 0);
+    const counted = [...this.answers.keys()].filter((id) => this.asked.get(id)?.origin !== "look").length;
+    const answered = Math.max(0, (number(progress.n) ?? counted + 1) - 1);
     return [
       {
         at,
         type: "questions.asked",
-        batch: { id: shown.id, groups: shown.groups, ...(shown.closing ? { closing: true } : {}) },
+        batch: {
+          id: shown.id,
+          groups: shown.groups,
+          ...(shown.closing ? { closing: true } : {}),
+          ...(shown.look ? { look: true } : {}),
+        },
         // past the usual number nobody can say how many are left
-        progress: { answered, about: answered < target ? target : null },
+        progress: { answered, about: !shown.look && answered < target ? target : null },
       },
     ];
   }
@@ -795,21 +840,8 @@ export class CompassStory {
     }
     const words = plain(payload.text);
     if (!words || QUIET.has(code)) return [];
-    const size = sizeOf(payload.command);
-    return [
-      {
-        at,
-        type: "notice",
-        tone: TONE[text(payload.severity)] ?? "info",
-        text: words,
-        ...(size
-          ? {
-              command: { type: "choose_size", size },
-              label: plain(payload.command_label) || `Switch to ${SIZES[size].label}`,
-            }
-          : {}),
-      },
-    ];
+    // a button to change the size is not offered: the size is counted, and changed on the approval page
+    return [{ at, type: "notice", tone: TONE[text(payload.severity)] ?? "info", text: words }];
   }
 
   private source(at: number, id: string, sent: Json, state: "read" | "failed"): LiveEvent {
@@ -833,6 +865,8 @@ export class CompassStory {
     switch (kind) {
       case "undo":
         return "Undone.";
+      case "package":
+        return "Changed. Everything that depends on it follows.";
       case "message":
         return "Updated. Your Brief follows your message.";
       case "edit_answer":

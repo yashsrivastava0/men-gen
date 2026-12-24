@@ -5,6 +5,7 @@ import { useDesk, usePage } from "~/components/studio/desk";
 import { Button, IconButton } from "~/components/ui/Button";
 import { cn } from "~/lib/cn";
 import { cardsOf, isAnswered, leftToUs } from "~/session/answers";
+import { featureAnswer } from "~/session/features";
 import { useStudio } from "~/session/session";
 import type { Answer, Batch, Card } from "~/session/types";
 import { questionCount } from "~/session/wording";
@@ -49,7 +50,12 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
   const goTo = useGoTo(batch);
   const go = (to: number) => cards[to] && goTo(cards[to].id);
 
-  const value = card ? drafts[card.id] : undefined;
+  // the feature card stands as we would build it: going on without a touch takes it that way
+  const value = card
+    ? card.type === "features"
+      ? (drafts[card.id] ?? featureAnswer(card, undefined))
+      : drafts[card.id]
+    : undefined;
   const answered = isAnswered(value);
   const last = at === cards.length - 1;
   const next = () => (last ? void submit(false) : go(at + 1));
@@ -62,8 +68,13 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
   if (!card) return null;
 
   const left = leftToUs(batch, drafts, progress);
-  const count = questionCount(progress.answered + at + 1, progress.about);
-  const group = batch.groups.find((g) => g.cards.includes(card))?.title;
+  // the look is extra and quick, and the last question stands alone: neither is counted
+  const count = batch.look
+    ? `${at + 1} of ${cards.length}, extra`
+    : batch.closing && cards.length === 1
+      ? "Last question"
+      : questionCount(progress.answered + at + 1, progress.about);
+  const group = batch.look ? "How should it look?" : batch.groups.find((g) => g.cards.includes(card))?.title;
   // in a small column a long name needs the room of the word "Question"
   const longName = (group?.length ?? 0) > 20;
   if (aside)
@@ -80,7 +91,7 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
   const main = resting
     ? { label: "Yes, decide the rest", go: true, run: () => void submit(true) }
     : last
-      ? { label: answered ? "Send answers" : "Skip and send", go: some, run: next }
+      ? { label: answered ? "Send answers" : "Skip and send", go: some || answered, run: next }
       : { label: answered ? "Next" : "Skip", go: answered, run: next };
   const restLeft = left.here > 0 || left.later !== 0;
 
@@ -122,6 +133,11 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
           onOpen={() => useDesk.getState().setTalking(true)}
           className="mx-3 mt-1.5 -mb-0.5 group-data-[low]/q:hidden"
         />
+      )}
+      {batch.look && at === 0 && !resting && (
+        <p className="t-small px-5 pt-2 text-ink-faint">
+          A few quick extras. They do not count as questions.
+        </p>
       )}
       {cards.length > 1 && <Segments cards={cards} at={at} drafts={drafts} />}
       <div className={cn("flex h-9 items-center gap-1 px-5 pt-1", resting && "hidden")}>

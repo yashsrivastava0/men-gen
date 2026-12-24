@@ -140,10 +140,9 @@ const open = () => {
 const send = (command: StudioCommand) => part?.send(command) ?? null;
 const sees = (what: () => unknown) => vi.waitFor(() => expect(what()).toBeTruthy(), 30_000);
 const answer = (batchId: string): StudioCommand => ({ type: "send_answers", batchId, answers: {} });
-/** The page after the size and the first questions. */
+/** The page after the idea was sent and the first questions came. */
 const interview = async () => {
   open();
-  await send({ type: "choose_size", size: "small" });
   await sees(() => openBatch(state));
 };
 const written = async () => {
@@ -182,11 +181,11 @@ describe("a conversation", () => {
     expect(await newConversation()).toMatchObject({ ok: false, code: "agent_down" });
   });
 
-  it("sends the size first, then the idea, each under its own name", async () => {
+  it("sends the idea at once, without asking how big the app is", async () => {
     await interview();
-    expect(compass.events).toEqual(["size", "idea"]);
+    expect(compass.events).toEqual(["idea"]);
     expect(compass.asked.find((a) => a.body.event_id === "idea")?.body.text).toBe("An app for my bakery");
-    expect(state).toMatchObject({ size: "small", work: null });
+    expect(state).toMatchObject({ size: null, work: null });
     expect(links.at(-1)).toBe("open");
     expect(kept.unsent).toEqual([]);
   });
@@ -211,11 +210,12 @@ describe("a conversation", () => {
     await sees(() => openBatch(state)?.id === "BAT-002");
   });
 
-  it("sends the idea when the page was closed right after the size", async () => {
+  it("still opens a conversation that was started with a size", async () => {
     compass.put({ type: "command", name: "budget_quick", event_id: "size" }, []);
     open();
     await sees(() => openBatch(state));
     expect(compass.events).toEqual(["idea"]);
+    expect(state.size).toBe("small");
   });
 
   it("names a file as the person did, and says in its place when it could not be read", async () => {
@@ -268,7 +268,7 @@ describe("a connection that fails", () => {
     expect(await send({ type: "retry" })).toEqual({ ok: true });
     expect(state).toMatchObject({ failure: null, work: { kind: "planning_questions" } });
     await sees(() => state.brief);
-    expect(new Set(compass.events).size).toBe(4);
+    expect(new Set(compass.events).size).toBe(3);
   });
 
   it("keeps what was not sent, and sends it when the project is opened again", async () => {

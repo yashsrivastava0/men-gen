@@ -121,6 +121,10 @@ export class Session {
   /** The text of a file of the plan. Null when there is none to be had. */
   readonly file = async (path: string): Promise<string | null> => (await this.transport.file?.(path)) ?? null;
 
+  /** The whole document of a package version. Null when there is none to be had. */
+  readonly document = async (version: number): Promise<string | null> =>
+    (await this.transport.document?.(version)) ?? null;
+
   /** Events as they happen while the page is open; not the ones from before. */
   onEvents(listener: (events: StudioEvent[]) => void): () => void {
     this.listeners.add(listener);

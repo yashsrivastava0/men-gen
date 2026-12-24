@@ -1,6 +1,6 @@
 import { motionValue } from "motion/react";
 import { create } from "zustand";
-import type { Look, SizeId } from "~/session/types";
+import type { Drawn, Look, SizeId } from "~/session/types";
 import type { TalkNeeds } from "./fit";
 
 /**
@@ -12,6 +12,8 @@ interface Asking {
   size: SizeId | null;
   /** A look the person points at; the big phone wears it meanwhile. */
   look: Look | null;
+  /** A look option of Compass's the person points at; the big picture wears it meanwhile. */
+  drawn: Drawn | null;
   /** The question on the card. */
   cardId: string | null;
   /** How the person came to it: from which side (1 is on, -1 is back), and how often they moved. */
@@ -34,6 +36,7 @@ export const LINE = 32;
 const START: Asking = {
   size: null,
   look: null,
+  drawn: null,
   cardId: null,
   turn: { way: 1, count: 0 },
   all: false,

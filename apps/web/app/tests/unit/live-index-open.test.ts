@@ -67,7 +67,7 @@ describe("a new project", () => {
     expect(one?.state.idea).toBe(IDEA);
     expect(asked.filter((a) => a === "POST /agents/compass/sessions")).toHaveLength(1);
     expect(m.saved(id)?.live?.compass).toMatch(/^ses_/);
-    expect(m.saved(id)?.summary.line).toBe("Choose how big your app is");
+    expect(m.saved(id)?.summary.line).not.toContain("how big");
     one?.shut();
   });
 

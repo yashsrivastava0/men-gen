@@ -12,6 +12,8 @@ export interface ProjectSummary {
   /** One line: what waits for the person, or what is happening ("Your Brief is waiting for you"). */
   line: string;
   size: SizeId | null;
+  /** The size is never asked for (live projects). */
+  noSize?: true;
   /** Its screens, once they are known: all of them in the Brief, those of the first version once there is a plan. */
   screens: number | null;
   /** The plan leaves this many screens for a later version. */
@@ -48,7 +50,7 @@ export function statusLine(s: ProjectState): string {
     }
     return WORK_TEXT[work.kind];
   }
-  if (!s.size) return "Choose how big your app is";
+  if (!s.size && !s.noSize) return "Choose how big your app is";
   const batch = openBatch(s);
   if (batch) {
     const n = cardsOf(batch).length;
@@ -92,6 +94,7 @@ export function summarize(s: ProjectState): ProjectSummary {
     turn: turnOf(s),
     line: statusLine(s),
     size: s.size,
+    ...(s.noSize ? { noSize: true as const } : {}),
     screens: first ?? s.brief?.counts.screens ?? null,
     ...(later > 0 ? { later } : {}),
     ...(s.failure ? { failed: true } : {}),

@@ -166,10 +166,9 @@ describe("the interview", () => {
       "you: What does this app cost?",
       expect.stringContaining("mobigen: We do not quote price or time here."),
     ]);
-    expect(page.state.chat[1]).toMatchObject({
-      command: { type: "choose_size", size: "medium" },
-      label: "Switch to Medium",
-    });
+    // the size is counted now: the notice is said, and no button to change it is offered
+    expect(page.state.chat[1]).toMatchObject({ kind: "notice" });
+    expect(page.state.chat[1]).not.toHaveProperty("command");
     // the batch that was open is still the same one
     expect(page.told.filter((e) => e.type === "questions.asked")).toHaveLength(1);
     const { event } = sent(page, { type: "say", text: "Make it warm", about: "Kind of app" }, "m1");

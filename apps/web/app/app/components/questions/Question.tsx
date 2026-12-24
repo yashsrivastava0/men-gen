@@ -2,11 +2,13 @@ import { type ReactNode, useEffect, useId, useRef } from "react";
 import { cn } from "~/lib/cn";
 import { ownWords, pickedIds, togglePick, usualIds, withOwnWords } from "~/session/answers";
 import type { Answer, Card } from "~/session/types";
+import { Features } from "./Features";
 import { FileAnswer } from "./FileAnswer";
 import { FormAnswer, OpenAnswer } from "./fields";
 import { Looks } from "./Looks";
 import { Ranking } from "./Ranking";
 import { AnswerRow, LIST, Mark, OwnWords, YouDecide } from "./rows";
+import { SketchLooks } from "./SketchLooks";
 
 export interface AnswerProps {
   card: Card;
@@ -99,7 +101,9 @@ function Answers(p: AnswerProps) {
     case "rank":
       return <Ranking {...p} />;
     case "look":
-      return <Looks {...p} />;
+      return p.card.sketch ? <SketchLooks {...p} /> : <Looks {...p} />;
+    case "features":
+      return <Features {...p} />;
     case "form":
       return <FormAnswer {...p} />;
     case "file":

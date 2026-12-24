@@ -25,6 +25,7 @@ export function emptyState(): ProjectState {
     idea: "",
     title: "",
     size: null,
+    noSize: false,
     about: null,
     work: null,
     failure: null,
@@ -120,7 +121,13 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
 
   switch (e.type) {
     case "project.started":
-      return { ...s, idea: e.idea, title: e.title, chat: say({ kind: "idea", from: "you", text: e.idea }) };
+      return {
+        ...s,
+        idea: e.idea,
+        title: e.title,
+        noSize: e.noSize === true,
+        chat: say({ kind: "idea", from: "you", text: e.idea }),
+      };
     case "project.named":
       return { ...s, title: e.title };
     case "size.chosen":

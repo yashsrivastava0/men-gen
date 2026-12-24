@@ -191,7 +191,10 @@ export function startProject(idea: string, slug?: string): string {
   const own = card.idea.trim().toLowerCase() !== text.toLowerCase();
   const title = own ? titleFromIdea(text) : card.title;
   const source = own && !slug && agentsHere() ? "live" : "example";
-  const project = { ...blankProject({ idea: text, title, recording: card.slug, own }), source } as const;
+  const blank = blankProject({ idea: text, title, recording: card.slug, own });
+  // our agents never ask how big it is
+  const summary = source === "live" ? { ...START, line: "Getting ready", noSize: true as const } : START;
+  const project = { ...blank, source, summary } as const;
   useProjects.getState().add(project);
   return project.id;
 }

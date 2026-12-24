@@ -1,6 +1,7 @@
 import type { SendResult, StudioCommand } from "../types";
 import type { AgentPart, AgentSink, LiveEvent } from "./agent";
 import { briefDoc } from "./compass-brief";
+import { packagePage } from "./compass-package";
 import { CompassStory, type Item, itemOf } from "./compass-story";
 import { ask, type Reply, read } from "./http";
 import { codeIn, type Json, number, object, rows, text } from "./json";
@@ -47,6 +48,8 @@ export interface Conversation {
 
 export interface CompassPart extends AgentPart {
   attach: (file: File) => Promise<SendResult>;
+  /** The whole document of a version of the package, as markdown. */
+  document: (version: number) => Promise<string | null>;
 }
 
 /** A new conversation. It costs nothing until somebody says something. */
@@ -105,13 +108,20 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
 
   /** One version of the Brief, as data and as a page; both have to be the same one. */
   async function load(version: number) {
-    const [data, page] = await Promise.all([
+    const [data, page, whole] = await Promise.all([
       read(`${path}/brief?version=${version}`),
       read(`${path}/brief/view?version=${version}`),
+      read(`${path}/package?version=${version}`),
     ]);
     if (!data.ok || !page.ok) return null;
+    // an older conversation has no package: the Brief page stays as it is
+    if (!whole.ok && whole.code !== "not_found") return null;
     const doc = briefDoc(data.data, page.data, about.title);
-    return doc?.version === version ? { doc, raw: data.data } : null;
+    if (doc?.version !== version) return null;
+    const pack = whole.ok ? packagePage(whole.data) : null;
+    if (!pack) return { doc, raw: data.data };
+    const blockers = pack.approvable ? doc.blockers : [...new Set([...doc.blockers, ...pack.blockers])];
+    return { doc: { ...doc, package: pack, blockers }, raw: data.data };
   }
 
   async function catchUp(): Promise<Refused | null> {
@@ -258,12 +268,6 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
     if (typeof what === "string") return Promise.resolve({ ok: false, code: "refused", text: what });
     const { id = newId(), event } = what;
     switch (command.type) {
-      case "choose_size": {
-        const first = !story.begun.idea;
-        const result = doNow(id, event);
-        if (first) sendIdea();
-        return Promise.resolve(result);
-      }
       case "send_answers":
       case "say":
       case "undo":
@@ -277,7 +281,8 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
 
   /** Compass is busy with one thing at a time; a known event is answered when it is free, and does nothing. */
   async function untilFree(): Promise<Refused | null> {
-    const event = { type: "command", name: "budget_quick", event_id: "size" };
+    // the first message again, under its own id: Compass knows it and does nothing
+    const event = { type: "user_message", text: about.idea, event_id: "idea" };
     const reply = await ask("POST", `${path}/events`, { body: event, timeoutMs: TURN_MS });
     return reply.ok ? null : reply;
   }
@@ -394,7 +399,8 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
         void inLine(() => bring(what));
       }
     }
-    if (story.begun.size && !story.begun.idea) sendIdea();
+    // nothing is asked before the idea is read
+    if (!story.begun.idea) sendIdea();
     // Compass may still be at it, or it was started again and has forgotten: when it is free we know
     if (waiting)
       void inLine(async () => {
@@ -405,9 +411,15 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
   }
   void open();
 
+  async function document(version: number): Promise<string | null> {
+    const reply = await read(`${path}/package/document?version=${version}`);
+    return reply.ok ? text(object(reply.data).markdown) || null : null;
+  }
+
   return {
     send,
     attach,
+    document,
     close() {
       closed = true;
       stream?.close();

@@ -52,7 +52,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
 
   const box = useRef<HTMLDivElement>(null);
   const interview = step === "questions" && !narrow;
-  const asked = useStudio((s) => s.idea !== "" && (!s.size || openBatch(s) !== null));
+  const asked = useStudio((s) => s.idea !== "" && ((!s.size && !s.noSize) || openBatch(s) !== null));
   const reading = useAsking((s) => s.reading);
   const docked = interview && !readOnly && asked;
   const under = docked && !reading;

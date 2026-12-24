@@ -1,5 +1,16 @@
 import { answerText, usualIds } from "../answers";
-import type { Answer, AnswerRecord, Card, CardGroup, CardOption, CardType } from "../types";
+import { featureAnswer } from "../features";
+import type {
+  Answer,
+  AnswerRecord,
+  Card,
+  CardGroup,
+  CardOption,
+  CardType,
+  Decision,
+  LookPartName,
+} from "../types";
+import { drawnOf, sketchOf } from "./compass-look";
 import { plain, topicLabel, valueWords } from "./compass-words";
 import { type Json, object, rows, text, texts } from "./json";
 
@@ -11,12 +22,15 @@ export interface Asked {
   slots: string[];
   /** What it is about, by Compass's name. */
   topic: string;
+  /** Where it came from: "look" questions are extra and do not count. */
+  origin?: string;
 }
 
 const TYPES: Record<string, CardType> = {
   choose_one: "choose_one",
-  // the looks of Compass are words, there is nothing to draw
+  // a look without a drawing is words only
   look_signals: "choose_one",
+  features: "features",
   pick_many: "pick_many",
   priority: "rank",
   confirm: "confirm",
@@ -29,12 +43,19 @@ const YES: CardOption[] = [
   { id: "no", label: "No" },
 ];
 
+const DECIDED: readonly Decision[] = ["first", "later", "no"];
+const PARTS: readonly LookPartName[] = ["style", "colours", "main_screen", "liked_app"];
+
 const optionOf = (o: Json): CardOption => ({
   id: text(o.id),
   label: plain(o.label),
   ...(text(o.description) ? { description: plain(o.description) } : {}),
   ...(o.recommended === true ? { suggested: true } : {}),
   ...(o.recommended === true && text(o.reason) ? { reason: plain(o.reason) } : {}),
+  ...(text(o.group) ? { group: text(o.group) } : {}),
+  ...(DECIDED.includes(o.decision as Decision) ? { decision: o.decision as Decision } : {}),
+  ...(o.from_user === true ? { fromUser: true } : {}),
+  ...(o.look ? { drawing: drawnOf(o.look) } : {}),
 });
 
 export function askedCard(x: Json): Asked | null {
@@ -49,7 +70,15 @@ export function askedCard(x: Json): Asked | null {
   const options = kind === "confirm" && given.length === 0 ? YES : given;
   // one field alone is a question like any other
   const form = kind === "quick_form" && slots.length > 1;
-  const type = form ? "form" : (TYPES[kind] ?? (options.length > 0 ? "choose_one" : "open"));
+  const sketch = sketchOf(x.sketch);
+  const lookPart = PARTS.find((p) => p === x.look_part);
+  // the look questions that can be drawn: on the person's own main screen, as options or in their words
+  const drawnLook = lookPart !== undefined && sketch !== null && options.length > 0;
+  const type = drawnLook
+    ? "look"
+    : form
+      ? "form"
+      : (TYPES[kind] ?? (options.length > 0 ? "choose_one" : "open"));
   const free = x.must_confirm !== true;
   const decide = object(x.you_decide);
   // what Compass takes when it decides: the one it named, or else what it recommends
@@ -60,6 +89,7 @@ export function askedCard(x: Json): Asked | null {
     kind,
     slots,
     topic: texts(x.need_ids)[0] ?? slots[0] ?? id,
+    ...(text(x.origin) ? { origin: text(x.origin) } : {}),
     card: {
       id,
       type,
@@ -73,6 +103,9 @@ export function askedCard(x: Json): Asked | null {
       allowSkip: free && object(x.skip).enabled !== false,
       ...(decideAs ? { decideAs } : {}),
       ...(text(x.language) ? { language: text(x.language) } : {}),
+      ...(drawnLook && sketch ? { sketch } : {}),
+      ...(lookPart ? { lookPart } : {}),
+      ...(x.more === true && drawnLook ? { more: true } : {}),
     },
   };
 }
@@ -96,6 +129,8 @@ export interface CompassAnswer {
   action: "answer" | "skip" | "you_decide" | "none";
   value: unknown;
   custom_text: string | null;
+  /** Look cards only: a tap is a wish, "it must be so" is a rule. */
+  strength?: "wish" | "rule";
 }
 const said = (value: unknown, words = ""): CompassAnswer => ({
   action: "answer",
@@ -118,10 +153,16 @@ export function toCompass({ card, kind, slots }: Asked, answer: Answer | undefin
     case "picks": {
       const words = answer.text ?? "";
       if (card.options === YES) return answer.ids[0] === "yes" ? said("yes") : said(null, words || "No");
-      if (answer.ids.length === 0) return said(null, words);
+      if (answer.ids.length === 0)
+        return answer.strength && card.lookPart
+          ? { ...said(null, words), strength: answer.strength }
+          : said(null, words);
       const many = card.type === "pick_many" || card.type === "rank";
-      return said(many ? answer.ids : answer.ids[0], words);
+      const sent = said(many ? answer.ids : answer.ids[0], words);
+      return answer.strength && card.lookPart ? { ...sent, strength: answer.strength } : sent;
     }
+    case "features":
+      return said(featureAnswer(card, answer).choices, answer.text ?? "");
     default:
       return { action: "skip", value: null, custom_text: null };
   }
@@ -153,6 +194,14 @@ function answerIn({ card, kind }: Asked, given: Json): Answer {
   const words = text(given.custom_text);
   if (action === "you_decide") return { kind: "decide" };
   if (action === "skip") return { kind: "skip" };
+  if (card.type === "features") {
+    const choices = Object.fromEntries(
+      Object.entries(object(value)).filter(
+        ([id, v]) => card.options.some((o) => o.id === id) && DECIDED.includes(v as Decision),
+      ),
+    ) as Record<string, Decision>;
+    return { kind: "features", choices, ...(words ? { text: words } : {}) };
+  }
   if (card.type === "form")
     return {
       kind: "fields",
@@ -164,5 +213,6 @@ function answerIn({ card, kind }: Asked, given: Json): Answer {
   const ids = (Array.isArray(value) ? texts(value) : [text(value)]).filter((id) =>
     card.options.some((o) => o.id === id),
   );
-  return { kind: "picks", ids, ...(words ? { text: words } : {}) };
+  const strength = given.strength === "rule" || given.strength === "wish" ? given.strength : undefined;
+  return { kind: "picks", ids, ...(words ? { text: words } : {}), ...(strength ? { strength } : {}) };
 }
