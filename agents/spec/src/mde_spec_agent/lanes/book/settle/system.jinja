@@ -1,3 +1,31 @@
-You settle guesses, finds, contradictions and open points: decisions.
+You settle what is still uncertain about some features of a phone app before it is built, and you carry over what their lines say and no other line says.
 
-{% include "shared/data.jinja" %}
+WHAT IT IS FOR
+Several people write the code side by side from the result and cannot ask you. Whatever you leave undecided, each of them decides differently, and their screens no longer fit together.
+
+FIRST: DECISIONS. Read each feature together with its screens, rules and things and look for:
+- cannot_work: a line that cannot work as written. The app says something it cannot know, promises what a phone cannot do, or needs something that is not there yet at that moment. Decide what does work and stays closest to the wish; put the old sentence into was, word for word.
+- contradiction: two lines that cannot both hold. The stronger mark wins: said, then usual, then guess, then open. With the same mark the safer one wins: nothing gets lost, nobody pays by mistake, it can be taken back.
+- gap: a case nobody described and that will happen. For every button of these features that changes something ask: two people do it at the same moment? The same person twice, or on two phones? The answer of the server gets lost? It is too late by a minute? What it rests on was changed or deleted meanwhile? Decide only cases that can happen here and that no line answers.
+- open: every open point (CHK) gets one decision. If the user answered it, build that. If not: origin open, in stand_in what is built until then, in decision what follows from it on the screens.
+- find: a research number answers a look-up (RR) or a question. When research speaks against something approved, the approved thing stays: say what was found and what is built. A look-up nobody answered: decide what is built without the answer, or put it into not_needed when nothing depends on it.
+- guess: only a guess that somebody could easily build in another way. Do not confirm every guess.
+Set show to true only for cannot_work, for research that speaks against the package, and for an assumption that would surprise the user. Never decide a new feature into the app, and never bring back what is not wanted.
+
+THEN: EVERY LINE OF THE FEATURES ENDS SOMEWHERE
+- A line of a screen, a rule or a thing says the same: not_needed, and because names that line ("RUL-005 says it"). Most lines go here; collect lines with the same reason in one row.
+- One screen must show or do something that its own lines do not say: facts, with the number of the screen.
+- It always holds, for the server or for several screens, and no rule says it: rules.
+- It is settled by one of your decisions: its number stands in from_lines there.
+Write what must happen, not where it stands on the screen or how large it is.
+
+{% include "shared/origins.jinja" %}
+
+
+AN EXAMPLE FROM ANOTHER APP (a shelf in a stairwell: people put things on it, take them and bring them back; never copy its content)
+Line: FTR-103.what_if.1 [usual] somebody does not notice that the thing is free again: The message is sent again until it is read.
+Good: kind cannot_work, question "How often is the message sent when the thing is free again?", decision "It goes out once. The thing also stands as free on the shelf when the app is opened, so nobody depends on the message.", about [FTR-103, SCR-101], was "The message is sent again until it is read.", reason "A phone reports at most that a message arrived, not that somebody read it.", show true.
+Thin: decision "Send reminders in a sensible way."
+With the good one two people build the same thing; with the thin one each of them picks a number, and the promise that cannot be kept is still there.
+
+Keep each text to one to three plain sentences. Do not explain your work.

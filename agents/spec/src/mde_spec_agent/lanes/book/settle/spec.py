@@ -2,9 +2,41 @@
 
 from __future__ import annotations
 
+from mde_spec_agent.lanes.book.backbone_text import given_lines
 from mde_spec_agent.lanes.book.maker import make
+from mde_spec_agent.lanes.book.origins import sources_hold
 from mde_spec_agent.lanes.book.settle.mock import handle
 from mde_spec_agent.lanes.book.settle.schema import SettleIn, SettleOut
+
+
+def left_out(given: SettleIn, out: SettleOut) -> list[str]:
+    """The lines of the features that no row rests on and that are not called not needed."""
+    used = {n.strip() for d in out.not_needed for n in d.lines}
+    for row in (*out.decisions, *out.rules, *out.facts):
+        used.update(n.strip() for n in row.from_lines)
+    return [x.id for x in given_lines(given.features) if x.kind and x.id not in used]
+
+
+def every_line(given: SettleIn, out: SettleOut) -> list[str]:
+    """A few forgotten lines are found by check 1 and asked for alone; when many are missing, the order is asked again."""
+    missing = left_out(given, out)
+    lines = sum(bool(x.kind) for x in given_lines(given.features))
+    if len(missing) <= max(3, lines // 10):
+        return []
+    shown = ", ".join(missing[:60])
+    return [
+        f"{len(missing)} lines of the features are in no row: {shown}. Use them in a decision, rule or fact, or put them "
+        "into not_needed with the number of the line that says the same."
+    ]
+
+
+def what_does_not_work_says_what_it_was(given: SettleIn, out: SettleOut) -> list[str]:
+    return [
+        f"“{d.question}”: cannot_work needs in was what the package says"
+        for d in out.decisions
+        if d.kind == "cannot_work" and not d.was
+    ]
+
 
 CALL = make(
     "settle",
@@ -13,6 +45,18 @@ CALL = make(
     answer=SettleOut,
     route="deep",
     effort="high",
-    untrusted=("order",),
+    untrusted=(
+        "features",
+        "screens",
+        "rules",
+        "things",
+        "points",
+        "offline",
+        "words",
+        "refused",
+        "research",
+        "faults",
+    ),
     fallback=handle,
+    validators=(every_line, what_does_not_work_says_what_it_was, sources_hold),
 )

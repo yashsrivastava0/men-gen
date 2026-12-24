@@ -1,2 +1,50 @@
-{{ order }}
+{% include "shared/data.jinja" %}
+
+THE FEATURES OF THIS ORDER
+{{ features }}
+
+THEIR SCREENS
+{{ screens }}
+{% if rules|striptags %}
+
+RULES ABOUT THEM
+{{ rules }}
+{% endif %}
+{% if things|striptags %}
+
+WHAT IS REMEMBERED
+{{ things }}
+{% endif %}
+{% if points|striptags %}
+
+OPEN POINTS AND LOOK-UPS TO SETTLE HERE
+{{ points }}
+{% endif %}
+{% if offline|striptags %}
+
+WITHOUT INTERNET
+{{ offline }}
+{% endif %}
+{% if words|striptags %}
+
+THE USER'S OWN SENTENCES BEHIND THESE LINES
+{{ words }}
+{% endif %}
+{% if research|striptags %}
+
+WHAT RESEARCH FOUND
+{{ research }}
+{% endif %}
+{% if refused|striptags %}
+
+NOT WANTED: must not come back under any name
+{{ refused }}
+{% endif %}
+{% if faults %}
+
+WHAT IS WRONG WITH WHAT STANDS NOW. Settle exactly this and nothing else:
+{% for f in faults %}
+{{ f }}
+{% endfor %}
+{% endif %}
 {% include "shared/reask.jinja" %}

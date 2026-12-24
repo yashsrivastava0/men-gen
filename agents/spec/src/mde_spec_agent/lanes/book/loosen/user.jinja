@@ -1,2 +1,12 @@
-{{ order }}
+{% include "shared/data.jinja" %}
+
+THE SCREENS
+{{ screens }}
+{% if faults %}
+
+WHAT IS WRONG WITH THE FACTS AND FORMS THAT STAND NOW. Write these screens once more so that it is right:
+{% for f in faults %}
+{{ f }}
+{% endfor %}
+{% endif %}
 {% include "shared/reask.jinja" %}
