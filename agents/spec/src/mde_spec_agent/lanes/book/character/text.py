@@ -4,7 +4,6 @@ from __future__ import annotations
 
 from mde_spec_core.book.looks import Character
 
-
 # lines that say what is not wanted, or that only list values: no wishes to judge a look by
 _NO_WISH = ("CHR.wish.must_not", "CHR.wish.palette")
 
