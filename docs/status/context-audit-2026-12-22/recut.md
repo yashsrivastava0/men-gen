@@ -14,15 +14,17 @@ uv run python <gaps.py> <out>
 
 ## 2. Values on 2026-12-24
 
-Tokens are characters divided by 3. Today's numbers come from the pack's own build plan and include 4,000 for the builder's instructions; the new ones do not.
+Tokens are characters divided by 3. Today's numbers come from the pack's own build plan, without the 4,000 it reserves for the builder's instructions. A task today holds 1 to 10 screens, so old and new are compared task by task, with the same screens.
 
 | Measure | Small (16 screens) | Medium (58) |
 | --- | --- | --- |
-| A screen task today, middle / largest | 18,845 / 24,856 | 27,007 / 32,727 |
+| Screen tasks today, middle / largest | 14,845 / 20,856 | 23,007 / 28,727 |
+| The same tasks in the new form, middle / largest | 8,532 / 8,610 | 11,725 / 15,668 |
+| All of them together, today / new | 63,532 / 33,666 | 740,312 / 395,399 |
 | Global sheet per app | 5,654 | 10,494, 9,812, 8,800 |
 | Screen packet, middle / largest | 620 / 1,905 | 1,122 / 2,353 |
-| One worker, one screen, middle / largest | 6,274 / 7,559 | 10,824 / 12,847 |
-| All reading of the whole app, today / new | 79,532 / 101,514 | 872,312 / 820,835 |
+| One worker for one single screen, middle / largest | 6,274 / 7,559 | 10,824 / 12,847 |
+| The whole app with one worker per single screen | 101,514 | 820,835 |
 | `NOT STATED` marks / screens that have one | 29 / 14 | 207 / 56 |
 | Screens where the call that loads the data is not said | 8 | 45 |
 | Values a button sends: all / without a source | 23 / 10 | 186 / 121 |

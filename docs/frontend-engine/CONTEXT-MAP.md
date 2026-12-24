@@ -12,7 +12,7 @@
 2. Give the engine four layers: **global**, **shared by a few screens**, **one screen**, **ideas**. Every line is marked MUST, DEFAULT, OPEN or IDEA. Only MUST binds.
 3. A fifth thing is not ours: the engine's **own record** (names of its components, hooks and spacing), written after its foundation and first screens. Our global sheet and that record together are the "global cache" every parallel worker reads. What we owe for it is a written job for the foundation; today that job is only a title (PCK-17).
 4. **Do not ship sample rows.** Ship the recipe for them (section 7).
-5. **Spec cuts, Verify checks the cut.** Cutting is plain code. It makes the reading three times smaller, but it does not add one missing fact.
+5. **Spec cuts, Verify checks the cut.** Cutting is plain code. It halves the reading, but it does not add one missing fact.
 6. **Competitor looks are welcome as ideas**, never as rules, and never as pictures inside the product (section 5).
 
 ## 2. Global sheet: read by every worker
@@ -64,7 +64,7 @@ Read only by the workers of that group.
 
 ## 4. One screen
 
-Target: 600 to 2,400 tokens. With the global sheet one worker reads about 6,000 (small) or 11,000 (medium) tokens instead of 19,000 or 27,000.
+Target: 600 to 2,400 tokens. With the global sheet one worker reads about 6,000 (small) or 11,000 (medium) tokens for one screen.
 
 | # | What | Today (small / medium) |
 | --- | --- | --- |
@@ -141,27 +141,29 @@ Measured on the same facts:
 
 | | Small | Medium |
 | --- | --- | --- |
-| One worker reads today (middle / largest) | 18,845 / 24,856 | 27,007 / 32,727 |
+| Today's build tasks, the same screens in the old and the new form, middle | 14,845 -> 8,532 | 23,007 -> 11,725 |
+| the largest one | 20,856 -> 8,610 | 28,727 -> 15,668 |
+| all of them together | 63,532 -> 33,666 | 740,312 -> 395,399 |
 | Global sheet, per app | 5,654 | 10,494, 9,812, 8,800 |
 | Screen packet (middle / largest) | 620 / 1,905 | 1,122 / 2,353 |
-| One worker after cutting (middle / largest) | 6,274 / 7,559 | 10,824 / 12,847 |
+| If every worker builds one single screen, all together | 101,514 | 820,835 |
 | Holes that the cut makes visible ("not stated") | 29 on 14 screens | 207 on 56 screens |
 
-Tokens are characters divided by 3. Today's numbers include 4,000 for the engine's own instructions; add that to the new ones to compare. No screen would pass the 28,000 limit any more, so the medium app would no longer need a raised limit.
+Tokens are characters divided by 3. The 4,000 that Spec reserves for the engine's own instructions are left out on both sides. With them the largest new task has 19,668, so nothing would pass the 28,000 limit any more, and the medium app would no longer need a raised limit.
 
 **One screen per worker, or a batch?** A batch of screens that belong together. In the new form one worker can read a whole path (the global sheet and every screen of it):
 
 | | Small | Medium |
 | --- | --- | --- |
 | A whole path, middle / largest | 8,532 / 8,610 (3 screens) | 14,914 / 19,965 (7 screens, "Book a service") |
-| One single screen today, middle | 18,845 | 27,007 |
+| One task today: middle of all / of those with one single screen | 14,845 / there are none | 23,007 / 21,817 |
 | Screens that are on a path | 8 of 16 | 46 of 58 |
 
-In the build test everything broke between screens of one path that were written by different hands. So: the steps of one path in one hand, the other screens by family (all lists, all forms). The pack names the groups; how many workers run at once is the engine's choice.
+Two reasons for batches. In the build test the booking broke between screens of one path that were written by different hands. And one worker per single screen reads more in total than today, because everybody reads the global sheet again. So: the steps of one path in one hand, the other screens by family (all lists, all forms). The pack names the groups; how many workers run at once is the engine's choice.
 
 ## 9. Agent 4, Verify: small, for every size, before Gate 2
 
-Its one job stays: is what we hand over correct, complete and in agreement? It already has the right idea, one reader per task card and one critic for the whole, and where real answers were given in the big example (134 screens) they were good: five readers asked 23 questions that stop the work, and the critic found 11 blocking problems, such as "a customer can ask for a quote, but nobody in the company can answer it".
+Its one job stays: is what we hand over correct, complete and in agreement? It already has the right idea, one reader per task card and one critic for the whole, and where real answers were given in the big example (134 screens) they were good: five readers asked 23 questions that stop the work, and the critic found 11 blocking problems, for example that a customer can ask for a quote but nobody in the company can answer it.
 
 What is wrong with it today:
 - **It never sees a small or a medium app.** It runs for the deepest profile only. Whether medium should be added was left open for the owner (OI-45 in [architecture-v3](../architecture-v3/00-index-and-decisions.md)); on 2026-12-24 the owner asked for it.
