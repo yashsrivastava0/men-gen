@@ -43,6 +43,8 @@ class AuditInput(Wire):
     needs: list[NeedWire]  # the listed needs; "domain:<topic>" ids are always allowed
     asked_list: str  # earlier questions, one per line: id, intent, status ("" when none)
     questions: list[QuestionWire]
+    # the complete package (D-285, v4): judge the swap test too; no question is exempt from it
+    swap_test: bool = False
 
 
 # ----------------------------------------------------------------------------------------------- output
@@ -57,6 +59,8 @@ class VerdictWire(Wire):
     maps_to_need: bool  # serves a listed need or a "domain:<topic>"
     # plain short English; at least one when the score is below 3 or any flag is set
     issues: list[str]
+    # only when the swap test is asked for: it would still fit when any other app is put into it
+    swap_fits: bool = False
     fix: str  # a SHORT hint on how to repair it, never a rewritten question; "" when nothing to fix
 
 

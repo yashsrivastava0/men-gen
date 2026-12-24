@@ -455,12 +455,7 @@ def test_audit_reasons_name_each_failure_and_pass_a_clean_verdict() -> None:
     ]  # fmt: skip
 
 
-# ------------------------------------------------------------------------------- pinned gaps (strict xfail)
-@pytest.mark.xfail(
-    strict=True,
-    reason="GAP-4: InterviewPolicy.high_confidence_closes_need is never read, so a base question about a need "
-    "that facts already satisfy is shown instead of becoming a confirmation (over-asking control, prompt 2.6)",
-)
+# --------------------------------------------------------------------------------- answered needs (GAP-4, closed)
 async def test_a_question_about_a_need_the_facts_already_satisfy_is_not_shown_as_a_question() -> (
     None
 ):

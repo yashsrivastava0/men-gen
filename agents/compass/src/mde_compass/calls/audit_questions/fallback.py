@@ -218,6 +218,16 @@ def _specific(q: QuestionWire, matches: int) -> int:
     return 3 if universal else 2
 
 
+def _swap_fits(q: QuestionWire, inp: AuditInput) -> bool:
+    """The swap test as far as words can tell: fewer than two of the person's own words in the question and its answers
+    (or none in the question itself) means it would fit any app."""
+    own = {tuple(tokens(t)) for t in inp.project_terms if tokens(t)}
+    if not own:
+        return False
+    in_all = matched_terms(tokens(" ".join([q.text, *q.option_labels])), inp.project_terms)
+    return matched_terms(tokens(q.text), inp.project_terms) < 1 or in_all < min(2, len(own))
+
+
 def _maps(q: QuestionWire, listed: set[str]) -> bool:
     if not q.serves:
         return False
@@ -241,6 +251,8 @@ def verdict_for(
     answerable = words <= MAX_ANSWERABLE_WORDS
     maps = _maps(q, {n.need_id for n in inp.needs})
 
+    swap = inp.swap_test and _swap_fits(q, inp)
+
     issues: list[str] = []
     hints: list[str] = []
     if specific < 3:
@@ -248,6 +260,9 @@ def verdict_for(
             "Uses none of the project's own words; it would read the same for an unrelated app."
         )
         hints.append("Name the project's own people, things or steps.")
+    if swap:
+        issues.append("Swap test: with another app put into it, it still fits.")
+        hints.append("Show a moment only this app has.")
     if lead:
         issues.append(f"Leading wording: {_quoted(lead)}.")
         hints.append(f"Remove {_quoted(lead)} and keep the wording neutral.")
@@ -275,6 +290,7 @@ def verdict_for(
         answerable=answerable,
         maps_to_need=maps,
         issues=issues,
+        swap_fits=swap,
         fix=fix,
     )
 

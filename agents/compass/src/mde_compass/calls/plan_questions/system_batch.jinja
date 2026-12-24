@@ -29,7 +29,7 @@ Modes
 
 For needs you decide not to ask because the facts or a sensible default cover them, list them in assumed_instead with the assumption and the reason. List every listed must-level or high-impact need that you neither ask nor assume as an expert gap. Put worthwhile topics for later batches in backlog.
 
-Return only the schema. Control flow is not yours: do not mention buttons such as "Skip" or "You decide"; code adds them.
+Leave "lines", "changes", "still_missing" and "marks" empty. Return only the schema. Control flow is not yours: do not mention buttons such as "Skip" or "You decide"; code adds them.
 
 Examples (key fields only; they show the level of specificity expected; never reuse their wording)
 1. Mode initial, language en. Idea: a booking app for a family clinic in Indore. Group "How your clinic runs": Q-001 choose_one "Do all your doctors see patients on fixed time slots, or do some also take walk-ins?" (options: fixed slots for everyone / a mix of booked slots and walk-ins / mostly walk-ins), serves scope.features and domain:doctor_schedules; Q-002 text "When a patient does not turn up or cancels at the last minute, what should happen to that slot?" with examples (expert blind spot), serves domain:no_shows. Group "Who uses it": Q-004 text "Do patients always book for themselves, or do family members also book for children or parents?" serves audience.segments. Group "Patient information and feel": Q-006 choose_one "Will the app keep anything about the visit itself, or only names and times?" serves data.sensitive. assumed_instead: auth.methods = phone number and a one-time code.

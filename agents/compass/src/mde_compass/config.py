@@ -57,7 +57,7 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.interpret_change", "high", 3500, "writer", "deep", 90),
         _p("cmp.make_variants", "high", 2500, "writer", "deep", 60),
         # the AI-planned interview (build prompt 02): starting caps, measured in the live batches
-        _p("cmp.plan_questions", "low", 3500, "writer", "standard", 90),
+        _p("cmp.plan_questions", "low", 5000, "writer", "standard", 90),
         _p("cmp.audit_questions", "low", 2000, "critic", "standard", 60),
         _p("cmp.update_summary", "medium", 2500, "writer", "standard", 60),
         _p("cmp.decide_answers", "low", 2000, "writer", "standard", 30),
@@ -186,8 +186,28 @@ class InterviewPolicy:
     # never asked for a size, and the package is written after the talk. Off here so that the older engine tests keep
     # their call counts; on in ``PRODUCT_INTERVIEW_POLICY``, which is what every started app runs.
     package_enabled: bool = False
+    # its numbers. There are no tiers: how much is already known decides how many questions there are (counted by code
+    # on the checklist, ``engine/question_checklist.py``). Every question counts, the feature card included; the look
+    # batch does not. A number is a ceiling, never something to fill up.
+    package_cap: int = 8
+    package_one_line: int = 7
+    package_half_page: int = 5
+    package_document: int = 3
+    package_you_decide: int = 1
+    package_batch: tuple[int, int] = (3, 4)
+    package_batches: int = 2  # planned again after the first; then at most one last question
+    package_question_words: int = 36  # a situation in one short sentence, then the question
+    package_listed: int = (
+        8  # so many features in a document: it lists them, the feature card is not needed
+    )
+    package_options: tuple[int, int] = (3, 5)  # ready answers of a question
+    # the open share of what only the person knows: from here it is a one-line idea, below it half a page or a document
+    package_one_line_open: float = 0.7
+    package_half_page_open: float = 0.3
 
     def budget_max(self, budget: InterviewBudget) -> int:
+        if self.package_enabled:
+            return self.package_one_line
         return {
             "quick": self.quick_max,
             "standard": self.standard_max,
@@ -196,6 +216,8 @@ class InterviewPolicy:
 
     def hard_cap(self, budget: InterviewBudget) -> int:
         """The most questions an interview of this tier may ever put to the person (ADR 0016)."""
+        if self.package_enabled:
+            return self.package_cap
         return {
             "quick": self.quick_hard,
             "standard": self.standard_hard,
@@ -297,12 +319,9 @@ def load_budget_policy(env: Mapping[str, str] | None = None) -> BudgetPolicy:
 
 
 PRODUCT_INTERVIEW_POLICY = InterviewPolicy(
-    quick_first_batch=(5, 6),
-    standard_first_batch=(5, 6),
-    thorough_batch=(7, 8),
-    groups_per_batch=(1, 3),
-    questions_per_group=(2, 4),
-    fan_out=True,
+    groups_per_batch=(1, 2),
+    questions_per_group=(1, 4),
+    fan_out=False,  # a batch is small: one call sees all of it, so two questions never overlap
     parallel_initial_plan=True,
     deterministic_taps=True,
     structure_enabled=True,

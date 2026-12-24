@@ -24,6 +24,7 @@ from pydantic import Field, JsonValue, field_validator
 
 from mde_compass.domain.cards import Card, QuestionOrigin  # noqa: F401  (re-exported vocabulary)
 from mde_compass.domain.common import Strict
+from mde_compass.domain.package import Palette
 from mde_compass.domain.situation import DomainHypothesis
 
 # --------------------------------------------------------------------------------------------- facts
@@ -311,6 +312,12 @@ class InterviewBlock(Strict):
     size_band: str = ""
     size_source: str = ""
     size_suggested: str = ""  # a larger band the idea asked for at idea time, once ("" = none)
+    # D-285, the complete package: what the planner said about each line of the checklist (line id -> mark, already
+    # checked by code) and every palette shown so far, so that "show me others" never repeats one
+    checklist: dict[str, str] = Field(default_factory=dict)
+    # how many questions the talk may have, set once when the idea is read (None = not yet; never above 8)
+    package_target: int | None = None
+    shown_palettes: list[Palette] = Field(default_factory=list)
     structure_modules: int = Field(default=0, ge=0)
     structure_screens: int = Field(default=0, ge=0)
     structure_flows: int = Field(default=0, ge=0)

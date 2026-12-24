@@ -9,6 +9,7 @@ import re
 from mde_compass.calls.plan_questions.fallback import empty_hypothesis
 from mde_compass.calls.plan_questions.schema import (
     AssumedInsteadWire,
+    LineWire,
     NeedWire,
     OptionWire,
     PlanInput,
@@ -174,9 +175,78 @@ def _closing(inp: PlanInput) -> PlanOutput:
     )
 
 
+PACKAGE_ANSWERS = ("the person", "the other side", "nobody, it happens by itself")
+
+
+def _package_question(
+    line: LineWire, terms: tuple[str, str], number: int, topic: str
+) -> QuestionWire:
+    """One question of the complete package: about one checklist line, with two of the person's own words."""
+    first, second = terms
+    options = [
+        OptionWire(
+            label=f"{TAG} {who} ({second})",
+            description=f"{TAG} {who} decides it",
+            basis="suggestion",
+            reason=f"{TAG} a canned answer" if i == 0 else "",
+        )
+        for i, who in enumerate(PACKAGE_ANSWERS)
+    ]
+    return QuestionWire(
+        id=f"Q-{number:03d}",
+        group_id="G1",
+        group_title=f"{TAG} About your {topic}",
+        intent=f"learn {line.what} for {first}",
+        serves=[],
+        unlocks=[],
+        answer_spec=line.what,
+        priority=1,
+        type="choose_one",
+        text=f"{TAG} {line.what}: how is that with your {first}?",
+        why_we_ask=f"{TAG} It changes the {line.part}.",
+        options=options,
+        recommended=options[0].label,
+        examples=[],
+        lines=[line.id],
+        changes=f"{TAG} {line.what}",
+    )
+
+
+def _pair(terms: list[str], start: int) -> tuple[str, str]:
+    """Two words of the person that stand side by side, other ones for every question."""
+    return terms[start % len(terms)], terms[(start + 1) % len(terms)]
+
+
+def _package(inp: PlanInput) -> PlanOutput:
+    """The first lines that may be asked, most important first (the order of the checklist), never one twice. No marks:
+    a mock cannot read, so what code knows stands."""
+    terms = list(inp.project_terms) or ["app"]
+    asked = _asked_intents(inp.asked_list)
+    pool = [
+        x
+        for x in inp.checklist
+        if x.can_ask and not any(i.startswith(f"learn {x.what}".casefold()) for i in asked)
+    ]
+    picked = pool[: 1 if inp.last else inp.want_max]
+    shift = inp.next_card_n - 1
+    return PlanOutput(
+        domain_hypothesis=empty_hypothesis(),
+        questions=[
+            _package_question(x, _pair(terms, shift + i), inp.next_card_n + i, terms[0])
+            for i, x in enumerate(picked)
+        ],
+        covered_needs=[],
+        assumed_instead=[],
+        expert_gaps=[],
+        backlog=[],
+    )
+
+
 def handle(inp: PlanInput) -> PlanOutput:
     if inp.mode == "closing":
         return _closing(inp)
+    if inp.package:
+        return _package(inp)
     terms = list(inp.project_terms) or ["your app"]
     needs = _ordered(inp)
     if inp.mode in ("followup", "simplify"):

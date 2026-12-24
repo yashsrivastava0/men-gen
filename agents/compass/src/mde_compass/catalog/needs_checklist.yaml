@@ -1,0 +1,61 @@
+# The 48 things every app needs (AGENT-DUTIES.md, sections 2 and 13). A checklist, never a list of questions: before each
+# batch the planner puts a mark on every line, and only a line that nobody but the person can know, or a costly one it is
+# only half sure of, may become a question. The same for every app; what stands in a line comes from the idea.
+#
+#   part   the part of the package the answer lands in
+#   who    who can know it: user (only the person), usual (a sensible default exists), card (the feature card asks it),
+#          look (the look batch asks it), outside (it is looked up), later (a later step writes it)
+#   wrong  how expensive a wrong guess is: high (a screen, a step or a right is built wrong), medium, low (one word or
+#          number to change)
+#   slots  the needs of slots.yaml it covers, the deciding one first; a line without one is served as domain:<id>
+#   facts  what the person said of this type tells the line too (three of them settle it, fewer leave it half known)
+version: 1
+lines:
+  - {id: purpose, n: N01, part: app, who: user, wrong: high, slots: [idea.summary, idea.problem_value, idea.differentiator, idea.category, idea.subcategory], what: "what the app does and for whom, and what goes wrong today"}
+  - {id: left_out, n: N02, part: not_included, who: usual, wrong: medium, slots: [scope.must_not, constraints.must_not], facts: [exclusion], what: "what is left out on purpose"}
+  - {id: people, n: N03, part: people, who: usual, wrong: high, slots: [roles.list, audience.segments, audience.traits, audience.usage_context], what: "the kinds of people and what each of them wants"}
+  - {id: how_many_apps, n: N04, part: app, who: usual, wrong: medium, slots: [apps.list], what: "one app, or one per kind of person"}
+  - {id: place, n: N05, part: app, who: user, wrong: medium, slots: [context.geo], what: "country, city, money and time zone it starts in"}
+  - {id: languages, n: N06, part: app, who: usual, wrong: high, slots: [locales], what: "which languages people read in it"}
+  - {id: name, n: N07, part: app, who: user, wrong: low, slots: [brand.name], what: "its name"}
+  - {id: money, n: N08, part: app, who: user, wrong: high, slots: [idea.business_model], what: "who pays whom, for what and when, or that it is free"}
+  - {id: amounts, n: N09, part: rules, who: user, wrong: medium, slots: [], facts: [number], what: "the amounts, and how a sum is worked out"}
+  - {id: rules, n: N10, part: rules, who: user, wrong: high, slots: [], facts: [rule], what: "the own rules: limits, deadlines, who may and who may not"}
+  - {id: trouble, n: N11, part: rules, who: usual, wrong: high, slots: [], what: "what happens when something goes wrong between people"}
+  - {id: law_and_safety, n: N12, part: look_ups, who: outside, wrong: high, slots: [data.sensitive], what: "what the law and safety ask for"}
+  - {id: sign_in, n: N13, part: people, who: usual, wrong: medium, slots: [auth.methods, auth.account_model, onboarding.approvals], what: "how each kind of person gets in, and who lets them in"}
+  - {id: who_sees_what, n: N14, part: people, who: usual, wrong: high, slots: [], what: "who may see and change what"}
+  - {id: first_screen, n: N15, part: people, who: usual, wrong: medium, slots: [], what: "the first screen of each kind of person"}
+  - {id: main_paths, n: N16, part: paths, who: usual, wrong: high, slots: [goals.primary], what: "the main job, step by step"}
+  - {id: screens, n: N17, part: screens, who: later, wrong: medium, slots: [], what: "the list of screens"}
+  - {id: screen_order, n: N18, part: screens, who: usual, wrong: medium, slots: [], what: "what the main screens show, the most important first"}
+  - {id: inputs, n: N19, part: screens, who: later, wrong: low, slots: [], what: "what a person types or chooses, with limits"}
+  - {id: finding, n: N20, part: screens, who: usual, wrong: medium, slots: [], what: "how one finds something: search, filter, order"}
+  - {id: life_of_things, n: N21, part: things, who: usual, wrong: high, slots: [], what: "the states the main thing goes through, and who moves it on"}
+  - {id: messages, n: N22, part: messages, who: usual, wrong: medium, slots: [], what: "which messages reach the phone, whom and when"}
+  - {id: buttons, n: N23, part: screens, who: later, wrong: low, slots: [], what: "what each button does and what follows"}
+  - {id: empty_and_failed, n: N24, part: screens, who: later, wrong: low, slots: [], what: "the words for empty, failed, closed and too late"}
+  - {id: offline, n: N25, part: offline, who: usual, wrong: medium, slots: [constraints.offline], what: "what must work without internet"}
+  - {id: things_kept, n: N26, part: things, who: later, wrong: medium, slots: [], what: "the things the app remembers, with their details"}
+  - {id: field_limits, n: N27, part: things, who: later, wrong: low, slots: [], what: "limits and sizes of the details"}
+  - {id: how_many, n: N28, part: things, who: user, wrong: low, slots: [context.scale_launch, constraints.performance], what: "how many there are, usually and at most"}
+  - {id: calls, n: N29, part: services, who: later, wrong: low, slots: [], what: "what is sent and what comes back"}
+  - {id: own_material, n: N30, part: things, who: user, wrong: medium, slots: [data.existing_systems], what: "what the person already has: lists, prices, files"}
+  - {id: services, n: N31, part: services, who: usual, wrong: medium, slots: [integrations.wanted, integrations.mode, constraints.must_use], what: "which outside services, and for what"}
+  - {id: service_ways, n: N32, part: look_ups, who: outside, wrong: medium, slots: [], what: "how such a service works inside an app"}
+  - {id: pretended, n: N33, part: pretend_world, who: later, wrong: low, slots: [], what: "what is real now and what is pretended"}
+  - {id: feeling, n: N34, part: look, who: look, wrong: medium, slots: [look.tone_words, look.density_mode], what: "the feeling, in two or three words"}
+  - {id: own_colours, n: N35, part: look, who: look, wrong: medium, slots: [brand.assets], what: "own logo, colours and typeface"}
+  - {id: own_pictures, n: N36, part: look, who: look, wrong: low, slots: [look.visual_references], what: "own pictures, and what each belongs to"}
+  - {id: liked_apps, n: N37, part: look, who: look, wrong: low, slots: [scope.references], what: "an app the person likes, and what about it"}
+  - {id: look_direction, n: N38, part: look, who: look, wrong: medium, slots: [], what: "the direction of the look"}
+  - {id: known_apps, n: N39, part: look_ups, who: outside, wrong: low, slots: [], what: "how known apps of this kind look and work"}
+  - {id: stand_in_pictures, n: N40, part: look, who: later, wrong: low, slots: [], what: "stand-in pictures and icons"}
+  - {id: own_words, n: N41, part: app, who: usual, wrong: medium, slots: [glossary.terms], facts: [glossary], what: "the words these people use for things"}
+  - {id: texts, n: N42, part: screens, who: later, wrong: low, slots: [], what: "the texts of titles, buttons and messages"}
+  - {id: readable, n: N43, part: look, who: usual, wrong: low, slots: [constraints.accessibility], what: "readable for everybody"}
+  - {id: tool_versions, n: N44, part: app, who: later, wrong: low, slots: [devices.profile], what: "the versions of the tools and the devices"}
+  - {id: building_order, n: N45, part: screens, who: later, wrong: low, slots: [], what: "the order of building"}
+  - {id: done_when, n: N46, part: features, who: later, wrong: low, slots: [goals.success_measures], what: "how one sees that something is done"}
+  - {id: undecided, n: N47, part: open_points, who: later, wrong: low, slots: [], what: "what nobody has decided, with a safe answer"}
+  - {id: features, n: N48, part: features, who: card, wrong: high, slots: [scope.features, scope.priority], what: "what a person can do in the app, and which of it comes first"}

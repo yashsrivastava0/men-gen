@@ -17,7 +17,7 @@ _P = CALL_PROFILES[CALL_ID]
 SPEC: CompassCallSpec[PlanInput, PlanOutput] = CompassCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=5,
+        version=6,
         input_model=PlanInput,
         output_model=PlanOutput,
         system_template="system.jinja",
@@ -35,6 +35,7 @@ SPEC: CompassCallSpec[PlanInput, PlanOutput] = CompassCallSpec(
             "last_qa",
             "focus_answer",
             "closing",
+            "idea_text",
         ),
         cacheable=False,
         repair=True,

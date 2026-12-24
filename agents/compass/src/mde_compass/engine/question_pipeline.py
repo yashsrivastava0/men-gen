@@ -43,6 +43,15 @@ from mde_compass.engine.ports import (
     QuestionPlanner,
     TurnContext,
 )
+from mde_compass.engine.question_checklist import (
+    PackageAuditRequest,
+    PackagePlanRequest,
+    PackagePlanResult,
+    lines_of,
+    merge_marks,
+    open_lines,
+    verified_marks,
+)
 from mde_compass.engine.question_validators import (
     LedgerEntry,
     ValidationContext,
@@ -69,6 +78,9 @@ class PipelineResult:
         default_factory=list
     )  # must/high-impact needs still unaccounted for
     reason: str = ""
+    marks: dict[str, str] = field(
+        default_factory=dict
+    )  # the planner's checklist marks that code let stand (the complete package)
 
     @property
     def fallbacks(self) -> int:
@@ -92,6 +104,43 @@ def audit_reasons(verdict: AuditVerdict, policy: InterviewPolicy) -> list[str]:
     if not verdict.maps_to_need:
         reasons.append("it serves no need")
     return reasons
+
+
+def _without_answered(
+    cards: list[Card], statuses: Mapping[str, NeedStatus], *, asking: bool
+) -> tuple[list[Card], list[RejectedQuestion]]:
+    """A base question whose needs are all answered already is not asked again (GAP-4). A confirmation, a follow-up and
+    the closing question have their own reasons to come back; the package has its own, stricter rule (``closed_line``)."""
+    if not asking:
+        return cards, []
+    kept: list[Card] = []
+    closed: list[RejectedQuestion] = []
+    for card in cards:
+        states = [statuses[n].state if n in statuses else "" for n in card.need_ids]
+        if (
+            card.origin == "planner"
+            and card.type != "confirm"
+            and states
+            and all(s == "satisfied" for s in states)
+        ):
+            closed.append(
+                RejectedQuestion(
+                    card_id=card.id,
+                    source="code",
+                    reasons=[f"necessity: {', '.join(card.need_ids)} is already answered"],
+                )
+            )
+        else:
+            kept.append(card)
+    return kept, closed
+
+
+def _open_only(batch: PlannedBatch, vctx: ValidationContext, request: PlanRequest) -> PlannedBatch:
+    """The registry cards the package may show when the planner failed: only those about a line that may be asked (the
+    features and the look have their own cards), and never more than there is room for."""
+    ask = {x.id for x in open_lines(vctx.marks)}
+    cards = [c for c in batch.cards() if ask & set(lines_of(c.need_ids))][: request.want_max]
+    return batch.model_copy(update={"groups": _regroup(batch, cards)})
 
 
 def _numbers(cards: list[Card]) -> int:
@@ -136,9 +185,10 @@ async def _screen(
     rejected = list(code.rejected)
     if not accepted:
         return [], rejected
+    wanted = PackageAuditRequest if isinstance(request, PackagePlanRequest) else AuditRequest
     audit = await auditor.audit(
         ctx,
-        AuditRequest(
+        wanted(
             language=request.language,
             cards=accepted,
             project_terms=list(request.project_terms),
@@ -424,15 +474,25 @@ async def plan_validated(
     result = PipelineResult(batch=PlannedBatch(batch_id="BAT-000", mode=stored_mode(request.mode)))
     first = await planner.plan(ctx, request)
     result.planner_calls = 1
+    package = request if isinstance(request, PackagePlanRequest) else None
     if first.used_fallback:
         # code-made registry cards: trusted as they are, flagged and counted
-        result.batch = first.batch
+        result.batch = first.batch if package is None else _open_only(first.batch, vctx, request)
         result.used_fallback = True
         result.reason = first.reason
         return result
     result.repaired = first.repaired
+    if package is not None and isinstance(first, PackagePlanResult):
+        # the planner marks the checklist in the same answer; what it calls known it may not ask
+        result.marks = verified_marks(
+            first.marks, [package.idea_text, vctx.user_text, *vctx.evidence]
+        )
+        vctx = replace(vctx, marks=merge_marks(vctx.shown_marks, {**result.marks}))
+    open_cards, closed = _without_answered(
+        first.batch.cards(), statuses, asking=package is None and policy.necessity_check
+    )
     cards, rejected = await _screen(
-        cards=first.batch.cards(),
+        cards=open_cards,
         vctx=vctx,
         auditor=auditor,
         ctx=ctx,
@@ -442,6 +502,7 @@ async def plan_validated(
         policy=policy,
         result=result,
     )
+    rejected = [*closed, *rejected]
     assumed = [a.need_id for a in first.batch.assumed_instead]
     uncovered = (
         uncovered_obligations(cards, first.batch.covered_needs, assumed, obligations)
@@ -525,6 +586,8 @@ async def plan_validated(
         cards = kept
     if (
         not cards
+        and package
+        is None  # a canned question is generic by nature: the package asks nothing instead
         and request.mode in ASKING_MODES
         and any(s.state in ("missing", "partial") for s in statuses.values())
     ):

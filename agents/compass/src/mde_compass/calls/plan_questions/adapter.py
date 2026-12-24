@@ -9,6 +9,7 @@ from mde_compass.calls.base import CallRunner
 from mde_compass.calls.plan_questions.fallback import fallback_batch
 from mde_compass.calls.plan_questions.schema import (
     ClosingWire,
+    LineWire,
     NeedWire,
     PlanInput,
     PlanOutput,
@@ -26,6 +27,14 @@ from mde_compass.domain.interview import (
 )
 from mde_compass.domain.situation import DomainHypothesis, GlossaryCandidate, HypothesisFeature
 from mde_compass.engine.ports import NeedBrief, PlanRequest, PlanResult, TurnContext
+from mde_compass.engine.question_checklist import (
+    STILL_OPEN,
+    PackagePlanRequest,
+    PackagePlanResult,
+    ProposedMark,
+    by_id,
+    needs_for,
+)
 from mde_compass.engine.question_validators import (
     CLOSING_MAX_OPTIONS,
     CLOSING_MAX_SUGGESTIONS,
@@ -128,7 +137,14 @@ def build_input(catalog: Catalog, request: PlanRequest) -> PlanInput:
     if focus is not None:
         answer = " | ".join([*focus.selected_labels, focus.answer_text]).strip(" |")
     closing = request.closing
+    package = request if isinstance(request, PackagePlanRequest) else None
     return PlanInput(
+        package=package is not None,
+        idea_text=redact_text(package.idea_text)[0] if package else "",
+        checklist=[LineWire(**x.model_dump()) for x in package.checklist] if package else [],
+        features_card=package.features_card if package else False,
+        last=package.last if package else False,
+        unclear=list(package.unclear) if package else [],
         mode=request.mode,
         language=request.language,
         project_card=redact_text(ctx.project_card)[0],
@@ -136,9 +152,9 @@ def build_input(catalog: Catalog, request: PlanRequest) -> PlanInput:
         asked_list=ctx.asked_list,
         last_qa=redact_text(ctx.last_qa)[0],
         project_terms=list(request.project_terms),
-        # the closing question is built from the closing context, not from the needs table
+        # the closing question is built from the closing context, the package's questions from the checklist
         needs=[]
-        if request.mode == "closing"
+        if request.mode == "closing" or package
         else [_need_wire(catalog, n, lang) for n in open_needs(catalog, request)],
         want_min=request.want_min,
         want_max=request.want_max,
@@ -189,6 +205,18 @@ def _parent(q: QuestionWire, request: PlanRequest) -> tuple[str | None, int]:
     return None, 0
 
 
+def _package_fields(catalog: Catalog, q: QuestionWire) -> tuple[list[str], list[str]]:
+    """The needs a package question serves, and what its answer changes: the part of the package and the line in it."""
+    lines = [by_id()[x] for x in dict.fromkeys(q.lines) if x in by_id()]
+    needs = needs_for([x.id for x in lines], q.serves, catalog)
+    unlocks: list[str] = []
+    if q.changes.strip() and lines:
+        unlocks.append(f"{lines[0].part}: {q.changes.strip()}")
+    if q.still_missing.strip():
+        unlocks.append(f"{STILL_OPEN}{q.still_missing.strip()}")
+    return needs, unlocks
+
+
 def _card(
     catalog: Catalog, q: QuestionWire, *, number: int, group_id: str, request: PlanRequest
 ) -> Card:
@@ -206,10 +234,13 @@ def _card(
     ]
     recommended = next((o for o in options if o.recommended), None)
     parent, depth = _parent(q, request)
+    needs, unlocks = list(q.serves), list(q.unlocks)
+    if isinstance(request, PackagePlanRequest):
+        needs, unlocks = _package_fields(catalog, q)
     return Card(
         id=f"Q-{number:03d}",
         frame="planned",
-        slots=[s for s in q.serves if s in catalog.slots],
+        slots=[s for s in needs if s in catalog.slots],
         type=_TYPE[q.type],
         question=q.text,
         why_we_ask=q.why_we_ask,
@@ -219,9 +250,9 @@ def _card(
         progress=None,
         language=request.language,
         group_id=group_id,
-        need_ids=list(q.serves),
+        need_ids=needs,
         intent=q.intent,
-        unlocks=list(q.unlocks),
+        unlocks=unlocks,
         answer_spec=q.answer_spec,
         examples=list(q.examples),
         parent_card_id=parent,
@@ -385,6 +416,9 @@ class PlanAdapter:
             )
             return PlanResult(batch=batch, used_fallback=True, reason=result.reason)
         batch = to_batch(self._catalog, result.output, request)
+        if isinstance(request, PackagePlanRequest):
+            marks = [ProposedMark(id=m.id, mark=m.mark, words=m.words) for m in result.output.marks]
+            return PackagePlanResult(batch=batch, repaired=result.repaired, marks=marks)
         return PlanResult(batch=batch, used_fallback=False, repaired=result.repaired)
 
     async def fallback(self, ctx: TurnContext, request: PlanRequest) -> PlanResult:

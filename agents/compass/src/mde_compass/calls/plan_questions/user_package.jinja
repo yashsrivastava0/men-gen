@@ -1,0 +1,34 @@
+Mode: {{ mode }}
+Language: {{ language }}
+Questions: at most {{ want_max }}{% if want_min %} (about {{ want_min }} to {{ want_max }} when that much is open){% endif %}. Number them from Q-{{ '%03d' % next_card_n }}.
+{% if features_card %}The feature card stands on the same page: ask nothing about features or their order.
+{% endif %}
+{% if last %}One last question, about this only: {{ unclear | join("; ") }}
+{% endif %}
+{% if pivot_from %}The person changed direction away from "{{ pivot_from }}".
+{% endif %}
+What the person wrote:
+{{ idea_text or "(only the facts below)" }}
+
+The person's own words: {{ project_terms | join(", ") or "(none)" }}
+
+Project card:
+{{ project_card }}
+
+Facts so far:
+{{ fact_digest or "(none yet)" }}
+
+Questions already asked:
+{{ asked_list or "(nothing asked yet)" }}
+
+Last answers:
+{{ last_qa or "(none)" }}
+
+The checklist (id [part, mark so far]: what must be known):
+{% for x in checklist %}- {{ x.id }} [{{ x.part }}, {{ x.mark }}{% if x.can_ask %}, may be asked{% endif %}]: {{ x.what }}{% if x.missing %} (still missing: {{ x.missing | join(", ") }}){% endif %}
+
+{% endfor %}{% if style_notes %}
+
+Notes:
+{% for s in style_notes %}- {{ s }}
+{% endfor %}{% endif %}

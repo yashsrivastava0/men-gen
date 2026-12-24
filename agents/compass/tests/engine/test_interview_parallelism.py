@@ -8,11 +8,12 @@ Verifies:
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from typing import Any
 
 from mde_compass.calls.registry import all_specs
 from mde_compass.compose import build_service
-from mde_compass.config import PRODUCT_INTERVIEW_POLICY, CompassConfig
+from mde_compass.config import PRODUCT_INTERVIEW_POLICY, CompassConfig, InterviewPolicy
 from mde_compass.domain.events import UserMessage
 from mde_compass.engine.ports import Caller
 from mde_compass.engine.service import Service
@@ -55,7 +56,21 @@ class TrackingGatewayClient:
         return await self.inner.budget_status()
 
 
-def build_tracking_service() -> tuple[Service, TrackingGatewayClient]:
+# the split of one plan into sub-planners belongs to the interview without the complete package
+FAN_OUT = replace(
+    PRODUCT_INTERVIEW_POLICY,
+    package_enabled=False,
+    fan_out=True,
+    quick_first_batch=(5, 6),
+    standard_first_batch=(5, 6),
+    groups_per_batch=(1, 3),
+    questions_per_group=(2, 4),
+)
+
+
+def build_tracking_service(
+    policy: InterviewPolicy = PRODUCT_INTERVIEW_POLICY,
+) -> tuple[Service, TrackingGatewayClient]:
     clock = FakeClock()
     settings = load_settings()
     registry = StaticRegistry([cs.spec for cs in all_specs()])
@@ -68,7 +83,7 @@ def build_tracking_service() -> tuple[Service, TrackingGatewayClient]:
         )
     )
     tracking_gw = TrackingGatewayClient(inner_gw)
-    cfg = CompassConfig(interview=PRODUCT_INTERVIEW_POLICY)
+    cfg = CompassConfig(interview=policy)
     svc = build_service(
         memory=True,
         clock=clock,
@@ -102,9 +117,38 @@ async def test_parallel_initial_plan_runs_concurrently() -> None:
     assert "cmp.plan_questions" in tracking_gw.call_history
 
 
+async def test_the_feature_proposal_runs_beside_the_first_plan() -> None:
+    """The person waits once: both calls are in flight at the same moment (D-285)."""
+    svc, tracking_gw = build_tracking_service()
+    caller = Caller(tenant_id="t1", user_id="u1")
+    session = await svc.create_session(caller, mode="guided", locale="en", user_label="Meals")
+    waiting = asyncio.Event()
+    arrived: set[str] = set()
+    inner = tracking_gw.inner
+
+    class Meeting:
+        """Each of the two calls answers only when the other one has started too."""
+
+        async def run(self, spec: Any, input: Any, ctx: CallContext) -> CallResult[Any]:
+            if spec.id in ("cmp.plan_questions", "cmp.propose_features") and not waiting.is_set():
+                arrived.add(spec.id)
+                if len(arrived) == 2:
+                    waiting.set()
+                await asyncio.wait_for(waiting.wait(), timeout=5)
+            return await inner.run(spec, input, ctx)
+
+        async def budget_status(self) -> Any:
+            return await inner.budget_status()
+
+    tracking_gw.inner = Meeting()  # type: ignore[assignment]
+    await svc.handle_event(caller, session.id, UserMessage(event_id="e1", text=IDEA))
+    assert arrived == {"cmp.plan_questions", "cmp.propose_features"}
+    assert tracking_gw.call_history.count("cmp.propose_features") == 1
+
+
 async def test_fan_out_planning_runs_sub_planners_concurrently() -> None:
     """Fan-out planning must execute sub-planner calls concurrently in asyncio.gather."""
-    svc, tracking_gw = build_tracking_service()
+    svc, tracking_gw = build_tracking_service(FAN_OUT)
     caller = Caller(tenant_id="t1", user_id="u1")
     session = await svc.create_session(
         caller, mode="guided", locale="en", user_label="Bangalore meals"
@@ -122,4 +166,4 @@ async def test_fan_out_planning_runs_sub_planners_concurrently() -> None:
 
     # Check whether cmp.plan_questions was called concurrently (fan-out sub-planners)
     plan_concurrent = tracking_gw.max_concurrent_by_call.get("cmp.plan_questions", 0)
-    assert plan_concurrent >= 2 or tracking_gw.max_concurrent_overall >= 2
+    assert plan_concurrent >= 2
