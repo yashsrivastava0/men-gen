@@ -29,6 +29,7 @@ MAX_OURS = 40
 MAX_NEAR = 1_500
 APPS_WANTED = 2  # a main screen should show how at least this many apps build it
 WORD_KINDS = ("layout", "steps", "state")
+NEAR_KINDS = ("layout", "steps")
 
 
 # ------------------------------------------------------------------------------------------------------- seen
@@ -168,7 +169,7 @@ async def fill_layouts(ctx: BookContext, ev: Evidence) -> list[LayoutReference]:
             continue
         wanted.append((order, APPS_WANTED - len(have)))
         if ctx.ask.has_model:
-            groups = _groups(ev.finds_for(order.id, WORD_KINDS), have)
+            groups = _groups(_words_about(ctx, ev, order), have)
             # one more than needed: some words place nothing
             jobs += [(order, app, finds) for app, finds in groups[: APPS_WANTED - len(have) + 1]]
 
@@ -193,6 +194,17 @@ async def fill_layouts(ctx: BookContext, ev: Evidence) -> list[LayoutReference]:
 
 def _apps(layouts: Sequence[LayoutReference]) -> set[str]:
     return {y.app for y in layouts if y.app and y.mark != "basic"}
+
+
+def _words_about(ctx: BookContext, ev: Evidence, order: Order) -> list[Find]:
+    """What words say about how this screen looks elsewhere: its own finds, and where things stand by the finds of its
+    features (a help page about reserving tells where the day is chosen, and is filed under the feature)."""
+    found = {f.id: f for f in ev.finds_for(order.id, WORD_KINDS)}
+    for near in order.neighbours:
+        other = ctx.work.order(near)
+        if other is not None and other.kind == "feature":
+            found.update({f.id: f for f in ev.finds_for(near, NEAR_KINDS)})
+    return list(found.values())
 
 
 def _groups(finds: Sequence[Find], have: set[str]) -> list[tuple[str, list[Find]]]:

@@ -1,9 +1,9 @@
 # Plain structures of common KINDS of screen, used when no app can be shown or described for one of our main screens.
-# They are our own thinking (mark "basic") and never somebody's app. A kind is chosen by the words of our screen: every
-# word of `words` that stands in its name counts three, in its text one; no match gives the last kind.
+# They are our own thinking (mark "basic") and never somebody's app. A kind is chosen by the words of our screen: first by its
+# name, then by its text; no match gives the last kind.
 kinds:
   - name: Form
-    words: [form, enter, add, new, create, edit, book, choose, pick, send, write, sign, register, request]
+    words: [form, enter, add, new, create, edit, choose, pick, send, write, sign, register, request]
     in_short: A title, the fields one under the other, one main button at the bottom.
     fixed: The title and the main button.
     scrolls: The fields, up and down.

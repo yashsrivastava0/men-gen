@@ -21,15 +21,13 @@ def kinds() -> tuple[dict[str, Any], ...]:
 
 
 def kind_for(order: Order) -> dict[str, Any]:
-    """The kind whose words stand most in the screen's name and text; the last one when none does."""
-    name, text = stem_set(order.name), stem_set(order.text)
-
-    def score(kind: dict[str, Any]) -> int:
-        words = stem_set(" ".join(kind["words"]))
-        return 3 * len(words & name) + len(words & text)
-
-    best = max(kinds(), key=score)
-    return best if score(best) else kinds()[-1]
+    """The kind whose words stand in the screen's name; when none does, most often in its text; else the last one. The name
+    says what a screen is, the text what else can be done from it."""
+    for words in (stem_set(order.name), stem_set(order.text)):
+        counts = [len(stem_set(" ".join(kind["words"])) & words) for kind in kinds()]
+        if max(counts):
+            return kinds()[counts.index(max(counts))]
+    return kinds()[-1]
 
 
 def basic_layout(order: Order, number: str) -> LayoutReference:
