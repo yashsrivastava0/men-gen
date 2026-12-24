@@ -31,6 +31,8 @@ The script of the talk is one JSON file. Only ``messages`` is needed::
      "otherwise": "you_decide",
      "changes": [{"action": "set_feature", "target": "F03", "value": "later"}]}
 
+``documents`` is a list of files the person uploads before the first message.
+
 ``about`` is searched (as a regular expression, upper and lower case the same) in the question, its intent and its needs, or
 is ``type:<card type>`` or ``look:<look question>``. The first answer that fits is taken; the list ``questions`` of the
 result shows every question and what was answered, so one sees which question the script did not expect. ``changes`` are
@@ -131,6 +133,7 @@ class Script(BaseModel):
 
     language: str = "en"
     messages: list[str] = Field(min_length=1)
+    documents: list[str] = Field(default_factory=list)  # paths, uploaded before the first message
     answers: list[ScriptAnswer] = Field(default_factory=list)
     otherwise: Literal["you_decide", "recommended", "skip"] = "you_decide"
     changes: list[dict[str, Any]] = Field(default_factory=list)
@@ -245,6 +248,15 @@ async def _talk(
     """The person writes, answers every form, and stops when no form is left."""
     conv = await Conversation.start(service, locale=script.language)
     typed: list[tuple[str, str]] = []
+    for name in script.documents:
+        file = Path(name)
+        res = await service.ingest_upload(
+            conv.caller,
+            conv.session_id,
+            file.name,
+            await asyncio.to_thread(file.read_bytes),
+        )
+        conv.events.extend(res.events)
     for text in script.messages:
         await conv.say(text)
         typed.append((f"evt_c{len(typed) + 1:04d}", text))
