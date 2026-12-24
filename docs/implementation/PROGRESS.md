@@ -430,3 +430,10 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] One ignored `.cache/` for ruff, pytest, Hypothesis, import-linter and bytecode; `scripts/clean.py` and `just clean`, pinned by `tests/security/test_clean_script.py`
 - [x] Removed 253 cache paths (121.5 MB) and the 102 MB `data/worktree-leftovers-20261223/`; `CLAUDE.md` has a folder-structure section and `just clean`
 
+## Context map for agent 5, small and medium apps (owner request 2026-12-24; docs only, no code changed, no live call; safe-point tag `pre/context-map-20261224`; decisions D-269 to D-272)
+
+- [x] Every item agent 5 needs, by layer, with today's state and the agent that must supply it: `docs/frontend-engine/CONTEXT-MAP.md`
+- [x] Four screens, the global sheet and one ideas sheet written by hand in the proposed format: `docs/frontend-engine/examples/target-format/`
+- [x] Build test, nine builds, two blind gradings: `docs/status/context-audit-2026-12-22/build-test-2026-12-24.md`; the cut as a script: `recut.md` beside it
+- [x] 18 new findings in the register (SPC-22 to 29, PCK-14 to 17, RES-13, DSG-12, VER-01 to 04)
+- [ ] Build it, in the order of `CONTEXT-MAP.md` section 14: the owner's go
