@@ -1,0 +1,345 @@
+{
+ "points": [
+  {
+   "screen": "S05",
+   "point": "An old link is still remembered on this phone (it ran out, was turned down, was used, or one was removed after joining) and the other parent sends a new one. The field to put a link in is only shown when 'no link was opened on this phone', so 'I have an invitation' would lead to the dead old invitation, although P12 says one comes back with exactly this button. When is the old link forgotten, and is the field there next to 'does not count any more'?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": true,
+   "guess": "Forget a link as soon as it is answered or found dead; under 'This invitation does not count any more' also show the field for a new link.",
+   "where": "line 546 (S05 special moments) and line 543 (S03) against line 323 (P12)"
+  },
+  {
+   "screen": "S05",
+   "point": "What stands on the screen when the text put into the link field is not a link of this app: no words given, only 'as soon as it is right, the move appears'.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Under the field: 'This is not an invitation link. Please copy the whole link.'",
+   "where": "line 546"
+  },
+  {
+   "screen": "S05",
+   "point": "Invitation that does not count any more: are sender, cities, day and name field still shown, and what does 'No, not our move' do then? Only 'Join this move' is said to be grey.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Show only the sentence, no cities and no name field; both buttons grey.",
+   "where": "line 546, line 102 ('the link opens nothing any more')"
+  },
+  {
+   "screen": "S05",
+   "point": "No 'No internet' moment on this screen, although it can be opened directly by a link and then has nothing loaded. The general rule (part 10) covers the grey buttons, not what stands in place of the move.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Reuse the sentence from S03: 'A plan can only be started or joined with internet.'",
+   "where": "line 546, line 506"
+  },
+  {
+   "screen": "S05",
+   "point": "Leaving without an answer (back), and 'Stay' in the question about the other move: where does one land, and does Invitation come up again at the next opening for somebody who is in a move?",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Back and 'Stay' leave the invitation unanswered; 'Stay' stays on S05, back goes to S03 or S06; no automatic return, touching the link again brings it back.",
+   "where": "line 546, R28 and R29 (lines 386, 387)"
+  },
+  {
+   "screen": "S06",
+   "point": "Which task is the large one when nothing stands under 'Do this now', the normal state on most days? The large task is only described inside 'Do this now', yet 'the next open task becomes the large one at once'. Also open: with nothing due this week either (plan made ten weeks ahead) only folded headlines would remain; and in the group 'In this order' while moving day is unknown.",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "The first open task of the first group that exists is always large, also from 'This week', 'In this order' or, if nothing else, the next later group; the group headline stays above it.",
+   "where": "line 559 (S06), line 79 (F05)"
+  },
+  {
+   "screen": "S06",
+   "point": "On moving day itself the tasks of that day belong both under 'Do this now' (R37: tasks of today) and under 'Moving day' (R38: the tasks of the day itself, folded, with a number). Nothing says which of the two wins on the most important day.",
+   "class": "product",
+   "bad": 2,
+   "contradiction": true,
+   "guess": "'Do this now' wins; the group 'Moving day' is empty that day and therefore not there.",
+   "where": "R37 and R38 (lines 395, 396), line 559"
+  },
+  {
+   "screen": "S06",
+   "point": "Lines shown 'once' or 'for this once' (plan is ready, 14 tasks moved, you said no): until one leaves the screen, until touched, or for some seconds?",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Until one leaves the screen, with a small cross to close.",
+   "where": "lines 559, 568, 546"
+  },
+  {
+   "screen": "S06",
+   "point": "Where the just crossed-off large task goes as a small row, and whether opened groups and shown done tasks stay open after coming back from a task.",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "The small row stays on top of its group; opened groups stay open until the app is closed.",
+   "where": "line 559"
+  },
+  {
+   "screen": "S07",
+   "point": "F24 promises that the other parent sees the mark 'booked' and who set it. The page S07 only shows 'Booked, keeps its date', and T3 does not keep who set the mark. 'Last changed by' is overwritten by the next change.",
+   "class": "product",
+   "bad": 2,
+   "contradiction": true,
+   "guess": "Keep who and when for the mark and write 'Booked by Ben, keeps its date'.",
+   "where": "line 94 (F24, The other side) against line 562 (S07) and line 464 (T3)"
+  },
+  {
+   "screen": "S07",
+   "point": "'The page says who opened it' has no words and T3 has no field for it. Is it a line of its own or just 'Last changed by Mia'?",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Opened again by Mia, yesterday at 20:14' until the next change, then the usual line.",
+   "where": "line 562, R24 (line 382), line 464"
+  },
+  {
+   "screen": "S07",
+   "point": "The small line 'Last changed by' for a ready-made task nobody has touched yet, and whether a new moving day that shifts 14 tasks counts as a change of each of them.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "No line until a parent changes the task itself; a shift by moving day does not count.",
+   "where": "line 562, R03 (line 361)"
+  },
+  {
+   "screen": "S07",
+   "point": "Words of the date line in the other cases: no date yet, on moving day, after moving day, moving day unknown; and the line 'Moves with moving day' on a done task that was not booked, which by R05 keeps its date.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Comes with moving day' (as in S08), 'on moving day', '7 days after moving day', date alone; no line about moving on done tasks.",
+   "where": "line 562, line 565, R05 (line 363)"
+  },
+  {
+   "screen": "S07",
+   "point": "'Booked' on a task without a date: the app says a day has to be chosen first, but the words are not there and S07 does not list the case.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Grey button; touched, it says: 'Choose a day first, then you can mark it as booked.'",
+   "where": "line 94 (F24), R53 (line 411)"
+  },
+  {
+   "screen": "S07",
+   "point": "A done task of a parent who has left is opened again. R58 gives it back to the parent who had it, R15 only speaks of the tasks that were open when this parent left.",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "It belongs to nobody.",
+   "where": "R58 (line 416), R15 (line 373)"
+  },
+  {
+   "screen": "S14",
+   "point": "A ready-made task that is not a child's task is given to a child with 'For which child?' (S08). 'Also for Emil' and the '1 more' on S13 are only for tasks the parents added themselves, so by the letter it stands nowhere on this page.",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Everything with this child that is neither 'to leave' nor 'to find' stands under 'Also for'.",
+   "where": "line 593 (S14), line 590 (S13), line 565 (S08)"
+  },
+  {
+   "screen": "S14",
+   "point": "The other parent takes the child out while this page is open. S07 and S11 have a sentence for that, S14 has none.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Emil was taken out.' with the way back to Children.",
+   "where": "line 593, compare lines 562 and 584"
+  },
+  {
+   "screen": "S14",
+   "point": "Are the headlines 'To leave in' and 'To find in' still there when all tasks of the group were deleted, or when 'Everything is done for Emil' stands there; and does a crossed-off row stay in its place or go to the end of its group at once?",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "A group without any task is not there; the row stays in place until one leaves the screen, as on Tasks.",
+   "where": "line 593, line 91 (F23)"
+  },
+  {
+   "screen": "app",
+   "point": "The preview runs on one phone with a made-up family. Does it start with a plan already filled or at Welcome with nothing? Which address leads into the finished plan and which to 'No move yet'? How does the other parent answer an invitation, give a task or change moving day there, so that S05, M6 to M13 and 'left our move' can be seen at all?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "Any address starts empty; one fixed address opens the made-up family with both parents; a small preview-only switch 'act as the other parent' triggers the answers and messages.",
+   "where": "line 504 (part 10), lines 502, 503"
+  },
+  {
+   "screen": "app",
+   "point": "No word about a privacy page or terms, although the app keeps email addresses and names of children, and the app shops ask for such a page. Not under the open points either (L5 is only about deleting the account).",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "One line 'What we keep about you' on Me and a small link on Welcome.",
+   "where": "not in the document; nearest: L5 (line 623), S18 (line 601)"
+  },
+  {
+   "screen": "app",
+   "point": "No call shapes: which calls exist, what goes in and out, what a refusal looks like, how the change of the other phone arrives within 5 seconds. Part 9 gives the fields in words only.",
+   "class": "detail",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "One call per button, the fields of part 9 as they are, a live channel per move, refusals as short codes the app turns into the given sentences.",
+   "where": "part 9 (lines 460 to 469), R21 (line 379)"
+  },
+  {
+   "screen": "app",
+   "point": "Waiting and failing although there is internet: first loading of a list, a save that takes long, a call that fails. Only 'No internet' is described.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Grey placeholder rows; the button waits; on failure the same grey line pattern: 'That did not work. Please touch it again.'",
+   "where": "line 506; no hit for loading or failing anywhere"
+  },
+  {
+   "screen": "app",
+   "point": "What happens at a length limit or an upper limit: typing stops or a sentence comes? Words are missing for more than 20, 40, 80 or 500 characters and for a moving day more than 2 years away.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Typing stops at the limit; the calendar ends after 2 years.",
+   "where": "R31, R35, R36, R40, R60, R63"
+  },
+  {
+   "screen": "app",
+   "point": "300 tasks reached: F07 says the app takes no more, but S06 and S08 have neither the words nor the place (S12 and S13 have both). And: may a child be added when its 6 tasks would go over 300?",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Same sentence as for boxes on S08, 'Save task' grey; a child can always be added.",
+   "where": "line 85 (F07), R18 (line 376), lines 559 and 565"
+  },
+  {
+   "screen": "app",
+   "point": "Where the back arrow leads from Task and from Write a task when one came from Child, from a message or from a fresh 'Save task'. Only 'Tasks' is named, for one case.",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Back to the list one came from (Child or Tasks); after a message to Tasks; never back into a saved form.",
+   "where": "line 245 (P5), lines 562, 565"
+  },
+  {
+   "screen": "app",
+   "point": "Is the bottom row also there on the inner pages (Task, forms, Child, Me, Invitation)?",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "On the four main places, on Task, Box and Child; not on forms, Me and Invitation.",
+   "where": "line 532"
+  },
+  {
+   "screen": "app",
+   "point": "How dates and times are written in rows and lines: with weekday, with year, 'yesterday', 'today', 24 hours.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Tue 3 June' in rows, weekday in full on pages, 24 hours as in the examples, year only when it is another one.",
+   "where": "lines 562, 571, 443"
+  },
+  {
+   "screen": "app",
+   "point": "The example dates belong to two different years: 'Thursday 14 May' fits 2026; 'Tuesday 3 June', 'Saturday 14 June' and 'Saturday 28 June' fit 2025. They cannot be used together as pretend data.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": true,
+   "guess": "Work out all dates from today when the preview starts.",
+   "where": "lines 443 to 445 against 450, 562, 571"
+  },
+  {
+   "screen": "app",
+   "point": "'Remove Ben from our move? He no longer sees the plan': the app does not know whether the other parent is a he.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Remove Ben from our move? Ben no longer sees the plan, everything in it stays with you.'",
+   "where": "line 571 (S16), T1 (line 462)"
+  },
+  {
+   "screen": "app",
+   "point": "The 30 seconds before a new code can be asked for (R27) are not on S02: is the button grey, and what does it say?",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Grey with the seconds counting down.",
+   "where": "R27 (line 385), line 540"
+  },
+  {
+   "screen": "app",
+   "point": "The words of the email with the code and its subject.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Your code for Box by Box is 123456. It counts for 10 minutes.'",
+   "where": "line 502"
+  },
+  {
+   "screen": "app",
+   "point": "The form of the invitation link and the address of the app's page in the two app shops.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "A placeholder address in one settings file.",
+   "where": "lines 66, 102, 576"
+  },
+  {
+   "screen": "app",
+   "point": "Two parents change moving day at the same time: 'Both get to see who changed it', but no screen has such a line and T2 does not keep it; only message M8 tells it, and that can be switched off.",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "The message is enough; no line on the screens.",
+   "where": "line 88 (F08), M8 (line 450), line 463 (T2)"
+  },
+  {
+   "screen": "app",
+   "point": "Letters, text sizes, signs for the bottom row, sign of the app, the greys, and how secondary and dangerous buttons look when 'every button' is green with white on it (up to four on one Task page).",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "System letters, simple line signs; one filled green button per screen, the others with a green edge.",
+   "where": "part 11 (lines 513, 527)"
+  },
+  {
+   "screen": "app",
+   "point": "Content of the made-up family: cities, children, boxes, notes, who has which task. Only the names Mia, Ben and Emil occur.",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Invent it: two cities, two children, the 24 plus 12 tasks from R43 to R50, R64 and R65, about 15 boxes.",
+   "where": "line 504"
+  }
+ ],
+ "navigation": "Yes. All 20 screens, the four main places, every arrow, where each message leads and what stands there after signing in, removing, leaving and deleting can be drawn without asking. Only back arrows and the bottom row on inner pages are my own choice.",
+ "pretend_data": "Yes. All 30 ready-made tasks with their distance in days, all fields, states, limits and rooms are there. I have to invent cities, boxes and notes, and I have to decide how the preview starts and how the second parent acts in it. The example dates must not be copied, they come from two different years.",
+ "buttons": "Yes. Every button and every answer to a question has its exact words, also most refusals. Missing are only small sentences (wrong link put in, 300 tasks, booked without a date) and back arrows.",
+ "could_be_dropped": [
+  "Part 4 'Starts', 'Sees', 'Does', 'Step by step', 'Then' and 'Leads to' (part 4 is 47,000 characters, a third of the document): the same is said again, more exactly, in part 12",
+  "Part 6, the 14 paths (9,800 characters): every step is already an arrow in part 12; I found nothing there that is needed to build",
+  "The table 'The life of things' in part 9: repeats part 4, the rules and the screens; two or three half sentences would have to move to the rules",
+  "The 'Why' lines (4,500 characters) and the reasons in 118 brackets '(guess: ...)' (5,800 characters), the word '(usual)' 167 times: useful for the person who approves, not for the builder",
+  "The columns and lists of numbers: 'Counts on', 'Rules', 'Remembers', 'Needs', 'Leads to'; on S06 alone 40 rule numbers in one row, which help nobody to find the one that matters",
+  "The No-internet moment on 19 of 20 screens: one rule in part 10 plus the few screens that differ would do",
+  "'Done when' 40 times: good for a tester, but most of them repeat the feature in other words",
+  "R78, a question and an answer in the first person pasted in as a rule; R12, R19 and R57, which only repeat what the screens do",
+  "Part 2, part 14 and the look-up questions L1 to L6; from part 5 only the names are needed",
+  "'The other side ... without a message, nothing to answer' in every feature: the list of 13 messages already says it"
+ ],
+ "needed_most": [
+  "Part 12, the screens: order of what is shown, exact words, where every button leads, special moments; I would build from this part alone for most of the work",
+  "Part 7, the rules with numbers and order: R05, R07, R08, R10, R11, R17, R37, R38, R41, R51, R52 decide what Tasks shows",
+  "R43 to R50, R64 and R65: the ready-made tasks with their exact words and days",
+  "Part 8: the 13 messages with trigger, receiver, text, target and switch",
+  "The first table of part 9: the fields of each thing",
+  "Part 10: one way for 'no internet' and what the preview does",
+  "The colours with their job and 'Must not look like' in part 11",
+  "The 'What if' points in part 4 that are not in part 12, for example 300 tasks, both touching at once, the link in the wrong chat",
+  "'Not part of it' and part 5 in short: they stop me from building extras"
+ ]
+}

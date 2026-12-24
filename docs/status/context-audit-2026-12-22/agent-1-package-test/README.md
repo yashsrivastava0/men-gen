@@ -23,6 +23,22 @@
 | `researcher-and-architect.json` | first draft read as market researcher and as product architect |
 | `package_check.py` | the checks by code: numbers that lead nowhere, features without a screen, rules and screens that do not name each other, refused words, contrast, length. `uv run python -X utf8 package_check.py <package>` |
 
+## The packages Compass writes since prompt 14 (added 2026-12-24)
+
+Same task, one fresh reader each, only the finished document. The packages come from the real code and the real prompts of Compass; assistants wrote the model's answers (STAND-IN, no live call).
+
+| Open points | Tools app, first prompts | "Moving house", 20 screens, before the last repairs | "Moving house", final, four other screens |
+| --- | --- | --- | --- |
+| **Serious** | 5 | **0** | **1** |
+| Medium | 18 | 7 | 10 |
+| Small | 6 | 28 | 26 |
+| Contradictions among them | not noted | 4 | 2 |
+| Navigation / pretend data / buttons without asking | not noted | yes / yes / yes | yes / mostly / yes |
+
+Files: `builder-compass-moving-first.json` (Invitation, Tasks, Task, Child), `builder-compass-moving-second.json` (Tasks, Change our move, Box, Invite the other parent). The document of the second: [stand-in-package-small-moving.md](../../../compass/outputs/stand-in-package-small-moving.md). The serious point: how a task moves with moving day once its date was set by hand is told in two ways.
+
+Both readers call the document too long: 117,000 characters for 20 screens, where the hand-written example has 47,000 for 28. Parts 4 (features) and 6 (paths) repeat part 12 (screens).
+
 **The task for a builder:** "You receive one document about an app and nothing else. For four screens and the app as a whole write down everything you would still have to decide or ask. Sort each point: product (what the app does, which rule, which number, what happens next; also contradictions), detail (field lengths, exact words, call shapes), free (layout, movement). For each: how bad is a wrong guess, 1 trivial, 2 one screen changes, 3 several screens or data change. Then: could you draw the navigation, make the pretend data, name every button?"
 
 **The researcher's findings that changed the example:** 5 of 9 look-up requests were clear. "Expected back" had left out the way from the city; 500 members in two cities means "nobody left" is the usual state at the start; the two cities lie further apart than the largest distance of the filter.

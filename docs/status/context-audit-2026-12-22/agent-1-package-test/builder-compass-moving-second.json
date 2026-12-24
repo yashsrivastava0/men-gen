@@ -1,0 +1,317 @@
+{
+ "points": [
+  {
+   "screen": "app",
+   "point": "How a task that is not booked moves when somebody changed its date by hand. R05 and T3 say a usual task always goes back to its fixed weeks before or after the day (and an own one to the distance of the date it was given); F24, R17 and R43 say it moves by the days between the old and the new day, 'from then on' from where it stands. Example: the van task, dated by hand to moving day, booked, unbooked, then the day slips: 8 weeks before the new day (so 'Do this now') or on the new day? The same for an own task that was booked during one change of the day and unbooked afterwards.",
+   "class": "product",
+   "bad": 3,
+   "contradiction": true,
+   "guess": "Store a distance per task, counted anew whenever a date is given by hand or 'Booked' is taken away; every open unbooked task moves by the days between."
+  },
+  {
+   "screen": "app",
+   "point": "Taking moving day out while usual tasks stand under 'Do this now': R07 and T3 say a task leaves that group only when it is done, gets a date from a parent, or its new date lies ahead; R17 and the special moment of S06 say all usual tasks that are not booked stand without a date, below the dated ones.",
+   "class": "product",
+   "bad": 2,
+   "contradiction": true,
+   "guess": "R17 wins: usual ones lose the date and leave the group, own ones stay in it."
+  },
+  {
+   "screen": "app",
+   "point": "The 7 days of a task under 'Do this now' when moving day changes again and its date still lies in the past: R05 says it 'stays', R07 says it comes there 'with the date of that day' whenever the day is changed. Do the 7 days start again, does the word 'Late' go away?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "The 7 days start again at each change of the day, 'Late' goes away."
+  },
+  {
+   "screen": "app",
+   "point": "A usual task while no moving day is known: may a parent give it a date without booking it? R17 says unbooked usual tasks stand without a date, R44 wants a date before 'Booked' can be touched, so there is a moment with a date and no mark. Does the date stay, where does it stand in Tasks, is it overwritten when the day is set?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "The date is kept, it stands among the dated ones, and is counted anew when the first day is set."
+  },
+  {
+   "screen": "app",
+   "point": "'Booked' on a task under 'Do this now': S07 hides the date there, R44 allows the mark for any task with a date, and the stored date is only the day it came into the group. Is the button there, does it ask for the real date, does the task leave the group?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "'Booked' in grey with one line: 'Not yet. First choose a day.'; after a date is given it leaves the group and can be booked."
+  },
+  {
+   "screen": "app",
+   "point": "A second or new phone of somebody already in a move (P2): the phone asks for messages 1 time, 'when one has made or joined a move' (R66). On the new phone neither happens, so no message would ever come there.",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "Ask once per phone, the first time Tasks opens in a move."
+  },
+  {
+   "screen": "app",
+   "point": "What the preview starts with and who plays the other parent: 'a made-up family with a made-up plan' (part 10), yet P1 starts with an empty new move. Which address leads to the made-up family, and how do an accepted or refused invitation, M7 to M15 and 'in 2 days' come about on one phone?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "One fixed demo address opens the made-up family, every other starts empty; a hidden panel triggers the acts of the other parent and moves the clock."
+  },
+  {
+   "screen": "app",
+   "point": "The one or two sentences 'what to think of' for the 30 ready-made tasks (T4, shown on S07) are not written; the tasks themselves stand only as phrases inside R39 to R42 and R57.",
+   "class": "detail",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "Take the phrases of the rules as titles and write 30 neutral notes, all in one data file."
+  },
+  {
+   "screen": "app",
+   "point": "Lengths that are not given: the second field 'Anything else?', the city names, a room typed by oneself (task 120, box 100, names 30 are given).",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "500, 60 and 30 letters."
+  },
+  {
+   "screen": "app",
+   "point": "Exact words when something is missing in a form (no words, no date, no city, no name, no room); only the tone is given: 'Not yet. First choose a day.'",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "One line in that tone below the field."
+  },
+  {
+   "screen": "app",
+   "point": "The words of the questions that are only 'asked once' (Leave our move with somebody left, Take the invitation back, No, not our move) and of their two buttons.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Short question, one sentence on what follows, 'Yes' and 'No'."
+  },
+  {
+   "screen": "app",
+   "point": "'left our move' in place of the name: an open task belongs to nobody at the same time (R15), so does it say 'left our move' or 'Nobody has it yet'? And how do sentences with a name read ('Ticked off by ...', 'Unpacked by ...'), and does the name return when a removed parent joins again?",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Open tasks say 'Nobody has it yet', done ones and boxes 'by somebody who left our move'; the name returns on joining again."
+  },
+  {
+   "screen": "app",
+   "point": "What happens at the 300th box, the 8th child, or when the 6 tasks of a new child no longer fit into 300 tasks; only the full task list is described (F07).",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "The same line as for tasks; a child whose tasks do not fit is not saved."
+  },
+  {
+   "screen": "app",
+   "point": "Waiting for the first load and an error although the phone is connected: no words, no look.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Quiet grey rows; 'That did not work. Try again.'"
+  },
+  {
+   "screen": "app",
+   "point": "The shape of the data exchange (names of fields, ids, live updates within 5 seconds); part 9 gives contents in words only.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "A thin layer of functions over the pretend data, own field names after T1 to T8."
+  },
+  {
+   "screen": "app",
+   "point": "Where 'back' leads on a page opened by a message, and what a message opens when one has left that move meanwhile; whether the four places at the bottom stand on No move yet and on the inner pages.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Back leads to the main place of that page; no move leads to S03; the bar stands only on the four main places."
+  },
+  {
+   "screen": "app",
+   "point": "F10 says the box list remembers T6 (child) and T6 counts on F10, but no box page or field of a box knows a child.",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "A box has no child; 'child's room' is just a room."
+  },
+  {
+   "screen": "app",
+   "point": "Type, sizes, icons, colours for 'Late', errors, lines and grey, and a dark version for 'a flat without lamps': only seven light colours are given.",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "System type in large sizes, 'Late' in #2A6458, no dark version."
+  },
+  {
+   "screen": "S06",
+   "point": "The order inside 'Do this now': after a late start all have the same date (the day the plan was made). F05 puts tasks nobody has first for the same date, so the large first task would sink as soon as I take it. Is that meant, and what orders the rest?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "Order of the usual date (longest overdue first), taking a task does not move it."
+  },
+  {
+   "screen": "S06",
+   "point": "Moving day not known: 24 tasks without a date. Do 'This week', 'Late' and 'Later' still stand, are the undated ones all open or closed under a line, which task is the large one?",
+   "class": "product",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "Dated ones in the usual groups; undated ones in one open group 'Without a date', its first one large when nothing dated is due."
+  },
+  {
+   "screen": "S06",
+   "point": "The drawing of the way: 'a path of boxes, the next one stands open, all others closed' (part 11). What one box stands for (a task, a week, a group) is not said.",
+   "class": "free",
+   "bad": 2,
+   "contradiction": false,
+   "guess": "One box for each week up to moving day, the present week open."
+  },
+  {
+   "screen": "S06",
+   "point": "'Always the first group, Do this now' - does it stand there when it is empty (most families that start early)? For 'Late' it is said that it is not there, here not; P1 ends with reading what stands under it.",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Not there when empty."
+  },
+  {
+   "screen": "S06",
+   "point": "What a row under 'Do this now' shows in place of the date: rows hold the date (S06), S14 writes the word 'next to the date', S07 hides it because a past date confuses.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "No date in this group, as on S07."
+  },
+  {
+   "screen": "S06",
+   "point": "A done task from 'Do this now' that is opened again before its 7 days are over: back to 'Do this now' or 'late at once' (F26)?",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Back to 'Do this now', counted from the first day it came there."
+  },
+  {
+   "screen": "S06",
+   "point": "M8 ('Sofia has given you several tasks') opens Tasks, where these tasks may lie in the closed line 'Later'. Is anything opened or marked?",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Plain Tasks page, nothing marked."
+  },
+  {
+   "screen": "S06",
+   "point": "Exact words around the day: one day left, is the day after moving day 'Day 1' or 'Day 2 in the new home', where the day stands when it falls into 'This week'; whether 'When do you move?' is itself the button.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'1 day to moving day'; the day after is Day 1; a line inside 'This week'; touching it opens S09."
+  },
+  {
+   "screen": "S06",
+   "point": "Whether my own tasks say 'You' or my name in the rows, and what a row says when nobody has it.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'You', the other name, 'Nobody yet'."
+  },
+  {
+   "screen": "S06",
+   "point": "What 'large and open' shows of the first task beyond row and 'Done' (note, 'I take it').",
+   "class": "free",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Title, date, who, first line of the note, 'Done'."
+  },
+  {
+   "screen": "S09",
+   "point": "What the two numbers count: is a task that lands under 'Do this now' also one of the '9 tasks get a new date'; do tasks already in that group count among the '4 then have to be done now'; do tasks that had no date count as changed?",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Yes to all three."
+  },
+  {
+   "screen": "S09",
+   "point": "Only a city is changed after moving day has passed: the old day is no longer allowed (R45, from today on). For tasks an old date may stay (R36), for the day nothing is said.",
+   "class": "product",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "An unchanged past day may be saved."
+  },
+  {
+   "screen": "S09",
+   "point": "'Save changes' when nothing was changed, and whether the list of booked tasks stands there before another day is chosen.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Button in grey; the list appears only once the day is changed or taken out."
+  },
+  {
+   "screen": "S11",
+   "point": "What stands in place of the few words when a box has none (R51 allows it).",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Nothing written down', quiet."
+  },
+  {
+   "screen": "S11",
+   "point": "Whether 'Write this on the box.' also comes after changing an old box (saving always leads here), and where back leads after a row of 'Next box'.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Only for new boxes; back always leads to Boxes."
+  },
+  {
+   "screen": "S11",
+   "point": "Whether 'Next box' stands there too when the page was opened from the list or the box is unpacked.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Always there, quiet when not just saved."
+  },
+  {
+   "screen": "S17",
+   "point": "Whether 'Make a new invitation' stands there while one is still waiting (it says 'an older one no longer works', R13 speaks only of an invitation that ran out), and whether 'Take the invitation back' stands there before the first sharing.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "Waiting: share again and take back; new only after no, run out or taken back; not sent: only share."
+  },
+  {
+   "screen": "S17",
+   "point": "What stands there when the other parent had joined and then left or was removed: 'Not sent yet' with 'Share the link', or first 'Make a new invitation'?",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "'Not sent yet' with a fresh link."
+  },
+  {
+   "screen": "S17",
+   "point": "The address and form of the link, and who builds the small page in the browser that sends people to the shop (F02); it is none of the 20 screens.",
+   "class": "detail",
+   "bad": 1,
+   "contradiction": false,
+   "guess": "A placeholder link with an id; the browser page is left to the back end."
+  }
+ ],
+ "navigation": "Yes: every page names where it is opened from, where each button leads and which message opens it, and the 14 paths agree with that; only back from a page opened by a message and the bar on inner pages are my choice.",
+ "pretend_data": "Mostly: fields, states, amounts, the 30 tasks with their weeks and example texts are there; I must write the 30 notes, choose names and decide how the other parent acts in the preview.",
+ "buttons": "Yes for every button that does something, all are named word for word; only the yes/no buttons of a few questions and their wording are missing.",
+ "could_be_dropped": [
+  "The paths of part 6: the steps repeat the buttons and arrows of part 12; only a few 'What if' lines are new.",
+  "The same rule told three to five times: leaving, removing and deleting in F12, F14, F32, R14 to R16, the states of T1 to T3, S16 and S20; 'Do this now' in F05, F06, F08, R05 to R09, T3, S06 and S07; that is also where the contradictions come from.",
+  "Most of each feature in part 4 (Starts, Sees, Does, Step by step, Then, Done when): the screens say it more exactly; 'What if' and 'The other side' are worth keeping once.",
+  "The cross references in both directions (Rules, Remembers, Needs, Leads to, Counts on); one direction is enough.",
+  "The reasons in brackets '(guess: ...)' and the marks 'usual' in nearly every sentence; a builder needs only what is open.",
+  "For a front-end builder: part 2, the 'Why' lines, 'Not chosen', L1 to L6, the two 'not needed' headings and part 14, whose answers are already quoted in place."
+ ],
+ "needed_most": [
+  "Part 12: per screen the order of what it shows, the buttons with their goals, and the special moments with exact words.",
+  "The date rules R04 to R11, R17, R38 to R45 and R57 with real numbers.",
+  "The message table of part 8 with text, receiver, goal and switch.",
+  "Part 9 with the states of each thing, the colours of part 11 and the one way of behaving without internet in part 10."
+ ]
+}

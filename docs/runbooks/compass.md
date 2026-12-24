@@ -71,6 +71,22 @@ COMPASS_MEMORY=1 uv run python -m mde_compass       # same as --memory
 
 Checks: `curl -s http://127.0.0.1:8110/healthz` returns `{"status":"ok"}`; `/readyz` is 200 as soon as the app has a service or a factory to build one; it does **not** check the database (the service is composed lazily on the first request that needs it). Create a session and read the stream with the curl walk-through in [api/compass.md](../api/compass.md). To follow what the model calls did, open the Developer drawer in the UI or `GET /v1/compass/sessions/{id}/calls`; in mock mode every call shows cost 0.0000.
 
+### Try the package talk in the browser
+
+The talk of prompt 14 is what a person gets (`COMPASS_TALK=package`, set by the app; `tiers` is the older one). In mock mode the flow, the counts, the look and the approval page are real and the texts are plain.
+
+```bash
+uv run python -m mde_compass --port 8110 --memory
+```
+
+Console: `http://127.0.0.1:8110/ui/`. The website, in a second terminal (it finds Compass on port 8110):
+
+```bash
+cd apps/web/app && pnpm install && pnpm dev
+```
+
+Open `http://127.0.0.1:5180`, type one line, answer, choose a look, change something on the page, approve.
+
 ### Choosing the engine
 
 Two question engines are in the code while the AI-planned interview is finished ([package page](../packages/compass.md#the-ai-planned-interview)):

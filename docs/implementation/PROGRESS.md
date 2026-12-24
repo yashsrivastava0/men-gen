@@ -451,7 +451,7 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] The whole role of agent 1 and how it asks: `docs/frontend-engine/AGENT-1-ROLE.md` (D-281), findings CMP-19 and CMP-20
 - [x] Agent 1 for the owner's approval, with the new limits (at most 8 questions, the look apart), a complete package written out and a test with five readers: `docs/frontend-engine/AGENT-1-DESIGN.md` (D-282), `docs/frontend-engine/examples/agent-1/`, `docs/status/context-audit-2026-12-22/agent-1-package-test/`
 - [x] The build prompt for agent 1, to be run in another session: `docs/build-prompts/14-compass-complete-package-prompt.md` (D-283)
-- [ ] Agent 1 is built with prompt 14 (the session that runs it ticks this and adds its own section)
+- [x] Agent 1 is built with prompt 14: section "Agent 1, the complete package" at the end (offline and STAND-IN proven, live not run)
 - [ ] The owner settles the open points of section 8 of the summary
 - [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go
 
@@ -459,3 +459,17 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 
 - [x] `feat/combined-work` merged into `main` on the owner's order, with the knowledge of the session (`docs/frontend-engine/HANDOFF-2026-12-24.md`, chat log `634bc798`); safe point `pre/main-sync-20261224-2135`
 - [ ] The offline suite had not finished when the owner asked to push: more than 10,000 of 13,153 tests had run with no failure; the rest, integration, end-to-end and pyright were not checked
+
+## Agent 1, the complete package (prompt 14, 2026-12-24, branch `claude/pensive-davinci-ux3tv0`)
+
+Decisions D-285 to D-302. How it works: `docs/packages/compass.md`, "The package talk". Safe point: commit `fbb37b4` (the tag `pre/compass-package-20261224-1653` could not be pushed from the cloud session).
+
+- [x] Wave 0, the shapes: `domain/package.py`, one optional Brief section, old hashes unchanged (f92c2a06)
+- [x] Wave 1 and 2, the talk (checklist, feature card, situations, never more than 8), the look batch, the build with checks, second reading and one repair, the approval page and changes by touch or sentence, website and console, agents 2 to 4 read the package (SPC-30, SPC-32, VER-06) (903b7ae3 to 7e1db4d0)
+- [x] Wave 3: a code reader, ten users who tried to break it, stand-in talks from the real prompts, blind second readers, blind builders; what they found is repaired (c1322558 to the last commit)
+- [x] Saved examples, labelled STAND-IN: `docs/compass/outputs/stand-in-package-small-moving.*` (26 features, 20 screens) and `stand-in-package-medium-bakery.*` (33 features, 30 screens)
+- [x] Old exports load, old hashes unchanged; the ten mock talks are a test (`tests/scenarios/test_compass_package_talks.py`)
+- [ ] **Live proof, not run:** the cloud session has no key. Commands: `docs/runbooks/compass.md`, "Play whole talks from the command line". Under USD 1.00 for three talks, one after another
+- [ ] The document is about twice as long as the design asks (117,000 characters for 20 screens). Every row is short; there are many rows. Shorter means fewer kinds of lines: the owner's choice (D-299)
+- [ ] There is no second reading after the repair: a contradiction the repair makes, or does not close, stays and is listed in `package.findings`
+
