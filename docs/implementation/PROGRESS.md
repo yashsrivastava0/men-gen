@@ -476,3 +476,11 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [ ] **Three live talks** (needs a key, under USD 1.00): `LLM_MODE=live uv run python -m evals.compass.live_talk`; then read the three packages by eye
 - [ ] The package is long (small app about 16,000 words, medium about 19,700; the hand-written example 9,249): shorten it once a real model has written one
 - [ ] Known limits: `docs/packages/compass.md`, section "The complete package"
+
+## Agent 2, Market Research: design and build prompt (2026-12-25, D-300; docs only, no code changed)
+
+- [x] The role settled with the owner: how the best apps solve each feature, path and screen; one book; agent 5 is the reader that counts most
+- [x] Tried by hand: old queries against better ones, Keenable's search and page reader without a key, pictures in help articles and stores; the results stand in the prompt (sections 5.1 and 6)
+- [x] The build prompt for a cloud session: `docs/build-prompts/15-market-research-agent-prompt.md`
+- [ ] Build it with prompt 15: the owner sends it
+- [ ] A live run with a real model: needs a model key
