@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from mde_compass_intake import read_export, read_package
+from mde_compass_intake.package import HUNTED_KINDS
 
 HERE = Path(__file__).parent
 EXPORT = HERE / "fixtures" / "package" / "toolshelf-export.json"
@@ -39,6 +40,13 @@ def test_refused_names_carry_the_other_names_and_later_is_not_refused() -> None:
     assert {"Payment and deposit", "rent", "floor plan"} <= set(names)
     assert not [n for n in names if n.startswith("Ask all neighbours")]
     assert [r.kind for r in si.refusals() if not r.never] == ["later"]
+
+
+def test_an_option_nobody_picked_is_not_hunted_for() -> None:
+    kinds = {r.what: r.kind for r in read_export(export()).refusals()}
+    assert kinds["Stars for neighbours"] == "not_picked"
+    assert not {"not_picked", "later"} & HUNTED_KINDS
+    assert {"refused", "not_possible"} <= HUNTED_KINDS
 
 
 def test_a_guess_never_becomes_a_fact_on_the_way() -> None:

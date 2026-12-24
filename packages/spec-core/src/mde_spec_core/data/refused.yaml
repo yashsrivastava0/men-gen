@@ -1,7 +1,14 @@
 # When a sentence names a refused thing only to say it is not there, it is not a hit (refused.py).
 window: 4   # how many words before the name may say "no"
 breaks: [but, then, however, instead, so]   # words that end the reach of a "no"
-negation_before: ["no", "not", never, without, none, nobody, nothing, neither, nor, cannot, "can't", "don't", "doesn't", "won't", "isn't", "aren't", refused, excluded, नहीं, बिना, मत]
+# "nobody but the owner sees X" is still a "no" for everybody else: here the word after "nobody" does not end its reach.
+# What stands right after it ("nobody but the X") is not covered, nor what comes after a comma or an "and".
+nobody: [nobody, "no one", "no-one"]
+except: [but, except, besides, other than, apart from]
+except_window: 8
+except_ends: [and, or, while, because]
+articles: [a, an, the]
+negation_before: ["didn't", "wasn't", "weren't", "couldn't", "shouldn't", "wouldn't", "mustn't", "no", "not", never, without, none, nobody, nothing, neither, nor, cannot, "can't", "don't", "doesn't", "won't", "isn't", "aren't", refused, excluded, नहीं, बिना, मत]
 negation_after:   # phrases right after the name
   - is not included
   - are not included

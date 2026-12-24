@@ -15,8 +15,11 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 Mark = Literal["said", "usual", "guess", "open"]
 SOFT_MARKS: frozenset[str] = frozenset({"guess", "open"})  # never to be treated as fact
 SIZES: tuple[str, ...] = ("small", "medium", "large")
-# kinds of "not included" that must never be built; "later" is not built either, but room may be left for it
+# kinds of "not included" that are not built; "later" is not built either, but room may be left for it
 NEVER_KINDS: frozenset[str] = frozenset({"refused", "not_picked", "not_possible"})
+# of these, the ones whose name is looked for in what is written. An option nobody picked was never refused: it is just
+# not a feature, and its words may stand anywhere
+HUNTED_KINDS: frozenset[str] = NEVER_KINDS - {"not_picked"}
 
 
 class _P(BaseModel):

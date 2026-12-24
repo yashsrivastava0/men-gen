@@ -28,6 +28,7 @@ def graph_validators(
     rules: LaneRules,
     gate1: Gate1,
     never: tuple[str, ...] = (),
+    own: tuple[str, ...] = (),
 ) -> tuple[Validator, ...]:
     def assembled(inp: ScrnIn, out: ScrnOut) -> list[str]:
         return assemble(graph, inp, out, cfg, rules).errors
@@ -47,6 +48,8 @@ def graph_validators(
             texts |= screen_texts(s, built.copy)
             texts |= {f"{s.id}.usually.{n}": u.note for n, u in enumerate(s.usually)}
             texts |= {f"{s.id}.could.{n}": f"{c.when}. {c.effect}" for n, c in enumerate(s.could)}
+        # the person's own words may hold a refused name: repeating them brings nothing back
+        texts = {k: refused.without(t, own) for k, t in texts.items()}
         return [
             f"{h.where}: brings back {h.name!r}, which the person refused; take it out"
             for h in refused.find(texts, never)

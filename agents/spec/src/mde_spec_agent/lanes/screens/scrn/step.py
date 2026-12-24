@@ -13,7 +13,7 @@ from collections import defaultdict
 from typing import Any
 
 from mde_spec_agent.calls.base import Truncated
-from mde_spec_agent.derive.refused import names_of
+from mde_spec_agent.derive.refused import names_of, own_words
 from mde_spec_agent.lanes.screens.batching import gather_batches, run_split
 from mde_spec_agent.lanes.screens.common import (
     Gate1,
@@ -234,7 +234,14 @@ async def screens_step(ctx: RunContext) -> None:
         SPEC,
         validators=(
             *SPEC.validators,
-            *graph_validators(snap, cfg, rules, gate1, names_of(ctx.spec_input)),
+            *graph_validators(
+                snap,
+                cfg,
+                rules,
+                gate1,
+                names_of(ctx.spec_input),
+                own_words(ctx.spec_input),
+            ),
         ),
     )
     versions = call_versions(ctx, CALL_ID, VERSION, prompt_version(), out_schema_version())

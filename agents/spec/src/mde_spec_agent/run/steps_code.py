@@ -204,10 +204,14 @@ def refresh_rcode_evidence(ctx: RunContext) -> None:
 
 
 def _sweep_refused(ctx: RunContext) -> None:
-    """The last word on refused things (SPC-32): anything that still brings one back leaves the graph and is listed."""
-    found = sweep(ctx.graph, names_of(ctx.spec_input))
-    for f in found:
+    """The last word on refused things (SPC-32): anything that still brings one back leaves the graph and is listed;
+    what stands in the person's own words stays and is listed for a decision."""
+    rows = sweep(ctx.graph, names_of(ctx.spec_input), ctx.spec_input)
+    for (
+        f
+    ) in rows:  # a row that was kept brings its own kind: it is shown as a decision for the person
         ctx.flags.append({"kind": "refused_removed", "step": "assemble", **f})
+    found = [f for f in rows if "kind" not in f]
     if found:
         message = (
             f"{len(found)} places brought back something the person refused and were taken out."
