@@ -13,7 +13,9 @@ Every screen, button, state, failure, route, field, server call, rule and name. 
 - `works/screens/<SCR>.md`: one complete sheet per screen. `works/paths/<FLW>.md`: each path with its branches.
 - `works/global/`: app and people, names, navigation and `routes.json`, data and states, `contract.yaml` (server calls),
   shared state, rules, behaviour everywhere, phone, messages, pretend data, decisions and open points.
-- `words/<language>.json`: every text of the app by key. `tests.md`: given, when, then.
+- `words/<language>.json`: every text of the app by key; the sheets quote the same wording. A key is
+  `<route name>.<part or button>`, then `.done` (after success), `.not_1` (why it cannot be pressed), `.<error>`.
+- `tests.md`: given, when, then.
 
 ## Free: `looks/` (offers, the engine may do better)
 Four levels. Choose once, then keep:

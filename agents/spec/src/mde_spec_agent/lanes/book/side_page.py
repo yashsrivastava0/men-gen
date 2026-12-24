@@ -40,7 +40,7 @@ def _finds(run: BookRun) -> list[str]:
     return out
 
 
-def _given(run: BookRun) -> UserPageIn:
+def _given(run: BookRun, questions: str) -> UserPageIn:
     book = run.book
     code = book.meta.language
     shown = [d for d in book.decisions if d.show]
@@ -63,6 +63,7 @@ def _given(run: BookRun) -> UserPageIn:
         made_before="\n".join(f"{o.title}: {o.what}" for o in book.offers),
         refused=refused_text(book),
         research=run.research.mode,
+        questions=questions,
         offers_max=max(0, run.limits.page.offers_max - len(book.offers)),
         known_screens=[b.id for b in run.screens()],
         decision_ids=[d.id for d in shown],
@@ -70,10 +71,10 @@ def _given(run: BookRun) -> UserPageIn:
     )
 
 
-async def write(run: BookRun, round: int = 1) -> None:
+async def write(run: BookRun, questions: str = "", round: int = 1) -> None:
     if not run.screens():
         return
-    got = await run.ask(PAGE, _given(run), order="whole app", round=round)
+    got = await run.ask(PAGE, _given(run, questions), order="whole app", round=round)
     _apply(run, got)
 
 

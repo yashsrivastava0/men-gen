@@ -10,6 +10,7 @@ import json
 import re
 import unicodedata
 from collections.abc import Iterable
+from typing import Any, NamedTuple
 
 from .book import Book
 from .works import OpenPoint, Word
@@ -65,51 +66,81 @@ def _last(number: str) -> str:
     return number.rsplit(".", 1)[-1]
 
 
-def texts_of(book: Book) -> list[Word]:
-    """The texts as the writers drafted them, in the app's first language, in the order of the book. Keys are unique."""
-    lang = book.meta.language
-    out: list[Word] = []
+class Place(NamedTuple):
+    """Where one text of the app stands in the records: ``setattr(record, field, text)`` puts another wording there."""
+
+    key: str
+    text: str
+    where: str
+    record: Any
+    field: str
+
+
+def places(book: Book) -> list[Place]:
+    """Every text a person reads, in the order of the book, as the records hold it. Keys are unique."""
+    out: list[Place] = []
     used: set[str] = set()
 
-    def add(key: str, text: str, where: str) -> None:
-        if not text.strip():
+    def add(key: str, record: Any, field: str, where: str) -> None:
+        text = getattr(record, field).strip() if record is not None else ""
+        if not text:
             return
         unique, n = key, 2
         while unique in used:
             unique, n = f"{key}_{n}", n + 1
         used.add(unique)
-        out.append(Word(key=unique, language=lang, text=text.strip(), where=where))
+        out.append(Place(unique, text, where, record, field))
 
-    names = {b.id: b.name for b in book.briefs}
+    briefs = {b.id: b for b in book.briefs}
     for w in book.works:
         screen = _route(book, w.id)
-        add(f"{screen}.title", names.get(w.id, ""), w.id)
+        add(f"{screen}.title", briefs.get(w.id), "name", w.id)
         for p in w.parts:
-            add(f"{screen}.{_last(p.id)}", p.says, p.id)
+            add(f"{screen}.{_last(p.id)}", p, "says", p.id)
         for i in w.inputs:
-            add(f"{screen}.{_last(i.id)}.label", i.what, i.id)
-            add(f"{screen}.{_last(i.id)}.wrong", i.when_wrong, i.id)
+            add(f"{screen}.{_last(i.id)}.label", i, "what", i.id)
+            add(f"{screen}.{_last(i.id)}.wrong", i, "when_wrong", i.id)
         for a in w.actions:
             key = f"{screen}.{_last(a.id)}"
-            add(key, a.label, a.id)
-            add(f"{key}.done", a.says, a.id)
+            add(key, a, "label", a.id)
+            add(f"{key}.done", a, "says", a.id)
             for n, check in enumerate(a.works_when, 1):
-                add(f"{key}.not_{n}", check.says_otherwise, a.id)
+                add(f"{key}.not_{n}", check, "says_otherwise", a.id)
             for f in a.failures:
-                add(f"{key}.{_last(f.id)}", f.says, f.id)
+                add(f"{key}.{_last(f.id)}", f, "says", f.id)
         for m in w.moments:
-            add(f"{screen}.moment.{_last(m.id)}", m.says, m.id)
+            add(f"{screen}.moment.{_last(m.id)}", m, "says", m.id)
     for r in book.routes:
         if r.main_place and book.in_scope(r.id):
-            add(f"main_place.{r.name}", names.get(r.id, ""), r.id)
+            add(f"main_place.{r.name}", briefs.get(r.id), "name", r.id)
     for t in book.things:
         for s in t.states:
-            add(f"{snake(t.name)}.state.{s.name}", s.label, s.id)
+            add(f"{snake(t.name)}.state.{s.name}", s, "label", s.id)
     for msg in book.messages:
-        add(message_key(msg.id), msg.text, msg.id)
-        add(f"{message_key(msg.id)}.switch", msg.switch, msg.id)
+        add(message_key(msg.id), msg, "text", msg.id)
+        add(f"{message_key(msg.id)}.switch", msg, "switch", msg.id)
     for part in book.phone:
-        add(permission_key(part.ability), part.asks_with, part.id)
+        add(permission_key(part.ability), part, "asks_with", part.id)
+    return out
+
+
+def texts_of(book: Book) -> list[Word]:
+    """The texts as the writers drafted them, in the app's first language."""
+    lang = book.meta.language
+    return [Word(key=p.key, language=lang, text=p.text, where=p.where) for p in places(book)]
+
+
+def with_words(book: Book) -> Book:
+    """The book as it is printed: every text in its final wording, so a sheet and ``words/<language>.json`` say the same.
+    The name of a screen stays: it is also how the package and the paths call it."""
+    final = {w.key: w.text for w in book.words if w.language == book.meta.language}
+    if not final:
+        return book
+    out = book.model_copy(deep=True)
+    for p in places(out):
+        text = final.get(p.key)
+        if text and p.field != "name":
+            setattr(p.record, p.field, text)
     return out
 
 

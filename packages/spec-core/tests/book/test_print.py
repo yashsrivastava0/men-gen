@@ -10,6 +10,7 @@ from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion
 from mde_spec_core.book.print_common import cell, clean
 from mde_spec_core.book.printer import print_book
+from mde_spec_core.book.texts import texts_of, with_words
 from mde_spec_core.render import TokenCounter
 
 APPENDIX = Path(__file__).parents[1] / "fixtures" / "book" / "appendix-a.json"
@@ -72,6 +73,25 @@ def test_the_full_screen_reads_like_appendix_a() -> None:
     assert layouts.count("## Layout ") == 3 and "SCR-003.B.svg" in layouts
     assert {f"looks/screens/SCR-003.{x}.svg" for x in "ABC"} <= set(files)
     assert "#134925" in files["looks/look-1.tokens.json"]
+
+
+def test_sheets_and_words_say_the_same_and_the_records_keep_the_draft() -> None:
+    book = appendix()
+    button = next(a for w in book.works for a in w.actions if a.id == "SCR-003.send_order")
+    drafts = texts_of(book)
+    key = next(w.key for w in drafts if w.where == button.id and w.text == button.label)
+    book.words = [
+        w.model_copy(update={"text": "Send it now"}) if w.key == key else w for w in drafts
+    ]
+    files, plan = printed(book)
+    assert json.loads(files["words/en.json"])[key] == "Send it now"
+    sheet = files["works/screens/SCR-003.md"]
+    assert "### Send it now" in sheet and "### Send order" not in sheet
+    assert "Send order" in files["records.json"] and button.label == "Send order"
+    assert with_words(with_words(book)) == with_words(book)
+    builder = next(w["id"] for w in plan["workers"] if "SCR-003" in w["screens"])
+    assert "### Send it now" in portion(plan, files, builder)
+    assert not check(book, files, plan)
 
 
 def test_after_the_yes_only_the_chosen_look_is_printed() -> None:

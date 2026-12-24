@@ -36,6 +36,7 @@ from .print_looks import (
 from .print_screens import path_sheet, screen_sheet
 from .print_start import start_md
 from .testlist import tests_md
+from .texts import with_words
 
 # the files that are about the whole app; a portion reads a cut of them, made by printing a book that holds less
 GLOBAL: dict[str, Callable[[Book], str]] = {
@@ -66,6 +67,7 @@ def _tests(book: Book) -> str:
 
 def print_book(book: Book) -> dict[str, str]:
     """``{path inside book/: text}``. When a look is chosen, only that one is printed."""
+    records, book = dumps(book), with_words(book)
     out = {"START.md": start_md(book)}
     out.update({path: make(book) for path, make in GLOBAL.items()})
     for p in book.paths:
@@ -83,5 +85,5 @@ def print_book(book: Book) -> dict[str, str]:
     for language in book.meta.languages:
         out[f"words/{language}.json"] = words_file(book, language)
     out["tests.md"] = _tests(book)
-    out[RECORDS_FILE] = dumps(book)
+    out[RECORDS_FILE] = records
     return {path: text for path, text in sorted(out.items()) if text}

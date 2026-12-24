@@ -9,6 +9,7 @@ from .book import RECORDS_FILE, loads
 from .checking import Check, CheckInput, Finding
 from .plan import PLAN_FILE, join, tokens_of
 from .print_cut import render
+from .texts import with_words
 
 
 def _hole(where: str, what: str) -> Finding:
@@ -21,7 +22,7 @@ def portions(ci: CheckInput) -> list[Finding]:
     if not workers:
         return [_hole(PLAN_FILE, "There is no plan for the workers.")]
     out = [_hole(PLAN_FILE, text) for text in plan.get("findings", [])]
-    book = loads(files[RECORDS_FILE]) if RECORDS_FILE in files else ci.book
+    book = with_words(loads(files[RECORDS_FILE]) if RECORDS_FILE in files else ci.book)
     counter = TokenCounter(lim.chars_per_token)
     read: set[str] = set()
     built: set[str] = set()

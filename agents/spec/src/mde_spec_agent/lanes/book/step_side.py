@@ -56,8 +56,10 @@ async def repair_pretend(run: BookRun, findings: list[Finding]) -> None:
 
 
 async def repair_page(run: BookRun, findings: list[Finding]) -> None:
-    if wanted_of(findings, "user_page"):
-        await side_page.write(run, round=2)
+    wanted = wanted_of(findings, "user_page")
+    if wanted:
+        said = "\n".join(q for many in wanted.values() for q in many)
+        await side_page.write(run, questions=said, round=2)
 
 
 # call -> async def repair(run, findings): writes those parts once more

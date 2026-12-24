@@ -13,6 +13,7 @@ from mde_spec_core.book.print_looks import chosen_number, drawing_name, look_of
 from mde_spec_core.book.screens import Layout
 
 DRAWING = re.compile(r"^(SCR-\d+)\.([A-Z])\.svg$")
+_NUMBER = re.compile(r"^DEC-\d+: ")  # the page is for a person
 _ID = re.compile(r"\b(SCR-\d+)(?:\.[\w.]+)?")
 
 
@@ -80,8 +81,8 @@ def looks_view(book: Book, run_id: str) -> dict[str, Any]:
     )[: top.points_max]
     names = names_of_screens(book)
     built = book.page.will_be_built or [b.name for b in book.briefs if book.in_scope(b.id)]
-    differs = book.page.differs or [
-        f"{d.id}: {d.question} {d.decision}" for d in book.decisions if d.show
+    differs = [_NUMBER.sub("", x) for x in book.page.differs] or [
+        f"{d.question} {d.decision}" for d in book.decisions if d.show
     ]
     return {
         "main_screen": {"id": screen, "name": names.get(screen, "")},

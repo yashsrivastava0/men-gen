@@ -36,6 +36,7 @@ CALL = make(
     route="standard",
     effort="medium",
     untrusted=(
+        "questions",
         "app",
         "screens",
         "features",

@@ -18,6 +18,7 @@ from .limits import BookLimits, limits
 from .print_cut import keys_of, render
 from .print_looks import chosen_number
 from .print_screens import screen_operations, uses
+from .texts import with_words
 
 PLAN_FILE = "build/plan.json"
 FOUNDATION = (
@@ -223,6 +224,7 @@ def join(parts: Any) -> str:
 
 
 def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None) -> dict[str, Any]:
+    book = with_words(book)
     cut = _Cutter(book, files, lim or limits())
     top = cut.limits.portion_tokens_max
     workers: list[dict[str, Any]] = []
@@ -289,6 +291,6 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
 
 def portion(plan: Mapping[str, Any], files: Mapping[str, str], worker: str) -> str:
     """The exact text one worker reads, in order: what the 28,000 tokens are counted on."""
-    book = loads(files[RECORDS_FILE])
+    book = with_words(loads(files[RECORDS_FILE]))
     reads = next(w["read"] for w in plan["workers"] if w["id"] == worker)
     return join((r, render(book, files, r["file"], r.get("only"))) for r in reads)

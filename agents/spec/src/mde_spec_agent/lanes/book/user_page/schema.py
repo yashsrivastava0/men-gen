@@ -18,6 +18,7 @@ class UserPageIn(BookIn):
     made_before: str = ""  # offers that exist already
     refused: str = ""
     research: str = ""  # "none" when there was no research book
+    questions: str = ""  # what a check found in an earlier answer
     offers_max: int = 0
     known_screens: list[str] = []  # for code only
     decision_ids: list[str] = []
