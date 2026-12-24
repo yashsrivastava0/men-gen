@@ -1,0 +1,11 @@
+The picture follows as {{ picture }}.
+
+What stands around it on its page (data):
+{{ text }}
+
+OUR screens and features (only these numbers may be used in "helps"):
+{% for o in ours %}
+- {{ o.number }}: {{ o.name }}
+{% endfor %}
+
+Describe the picture.

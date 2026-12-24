@@ -1,0 +1,80 @@
+# Plain structures of common KINDS of screen, used when no app can be shown or described for one of our main screens.
+# They are our own thinking (mark "basic") and never somebody's app. A kind is chosen by the words of our screen: every
+# word of `words` that stands in its name counts three, in its text one; no match gives the last kind.
+kinds:
+  - name: Form
+    words: [form, enter, add, new, create, edit, book, choose, pick, send, write, sign, register, request]
+    in_short: A title, the fields one under the other, one main button at the bottom.
+    fixed: The title and the main button.
+    scrolls: The fields, up and down.
+    good: [One main action that is always in reach.]
+    zones:
+      - {name: Head, from: 0, to: 12, holds: [{what: back arrow, place: top left}, {what: title, place: top, content: what this step is for}]}
+      - {name: Fields, from: 12, to: 86, holds: [{what: labelled field, place: full width, content: one per value}, {what: hint line, place: under a field, content: what is wrong or wanted}]}
+      - {name: Action, from: 86, to: 100, holds: [{what: main button, place: "bottom, full width", content: the verb of the step}]}
+  - name: Detail
+    words: [detail, details, one, page, profile, info, information, about, view]
+    in_short: A large picture or head, the facts below, the main action fixed at the bottom.
+    fixed: The main action.
+    scrolls: Everything above the action, up and down.
+    good: [The most important fact stands near the top.]
+    zones:
+      - {name: Head, from: 0, to: 34, holds: [{what: picture or symbol, place: "top, full width"}, {what: back arrow, place: top left over the head}]}
+      - {name: Facts, from: 34, to: 86, holds: [{what: name, place: left, content: large}, {what: state label, place: beside the name}, {what: fact rows, place: "below, one under the other"}]}
+      - {name: Action, from: 86, to: 100, holds: [{what: main button, place: "bottom, full width"}]}
+  - name: Settings
+    words: [settings, setting, preferences, account, options, help]
+    in_short: Short groups of rows, each row with a word and its value or a switch.
+    fixed: The title.
+    scrolls: The groups, up and down.
+    good: [Related choices stand together.]
+    zones:
+      - {name: Head, from: 0, to: 12, holds: [{what: title, place: top left}]}
+      - {name: Groups, from: 12, to: 100, holds: [{what: group heading, place: "left, small"}, {what: row, place: full width, content: "word left, value or switch right"}]}
+  - name: Conversation
+    words: [chat, message, messages, conversation, talk, reply]
+    in_short: The messages from old to new, with the writing field fixed at the bottom.
+    fixed: The head and the writing field.
+    scrolls: The messages, up and down.
+    good: [The newest message stays next to the writing field.]
+    zones:
+      - {name: Head, from: 0, to: 11, holds: [{what: name of the other side, place: top}]}
+      - {name: Messages, from: 11, to: 88, holds: [{what: message bubble, place: "mine right, others left"}, {what: time line, place: between days}]}
+      - {name: Writing, from: 88, to: 100, holds: [{what: text field, place: "left, wide"}, {what: send button, place: right}]}
+  - name: Calendar
+    words: [calendar, date, dates, day, week, month, schedule, timetable, time, slot, slots]
+    in_short: A strip or grid of days at the top, what happens on the chosen day below.
+    fixed: The days.
+    scrolls: The entries of the day, up and down.
+    good: [The chosen day is always visible.]
+    zones:
+      - {name: Days, from: 0, to: 22, holds: [{what: day cell, place: in a row, content: weekday and number}, {what: marker, place: under a day with entries}]}
+      - {name: Entries, from: 22, to: 100, holds: [{what: entry row, place: full width, content: "time, name, state"}]}
+  - name: Map
+    words: [map, place, places, location, nearby, route, directions]
+    in_short: A map over the whole screen with a card of the chosen point at the bottom.
+    fixed: The search field and the card.
+    scrolls: The map moves in every direction.
+    good: [The chosen point and its main action stay in view.]
+    zones:
+      - {name: Map, from: 0, to: 70, holds: [{what: search field, place: "top, floating over the map"}, {what: point markers, place: on the map}]}
+      - {name: Card, from: 70, to: 100, holds: [{what: card of the chosen point, place: bottom, content: "name, distance, one button"}]}
+  - name: Overview
+    words: [home, start, overview, today, dashboard]
+    in_short: What needs doing now stands on top, the rest follows in short blocks.
+    fixed: The bottom menu.
+    scrolls: The blocks, up and down.
+    good: [The most urgent thing is seen without a touch.]
+    zones:
+      - {name: Now, from: 0, to: 30, holds: [{what: card, place: "top, full width", content: the next thing to do}]}
+      - {name: Blocks, from: 30, to: 90, holds: [{what: block with a heading, place: one under the other}]}
+      - {name: Menu, from: 90, to: 100, holds: [{what: tabs with symbol and word, place: bottom}]}
+  - name: List
+    words: [list, search, browse, all, find, results, items, history, mine]
+    in_short: A search field, then one row for each thing.
+    fixed: The search field.
+    scrolls: The rows, up and down.
+    good: [Many things can be scanned at once.]
+    zones:
+      - {name: Search, from: 0, to: 15, holds: [{what: title, place: top left}, {what: search field, place: full width}]}
+      - {name: Rows, from: 15, to: 100, holds: [{what: row, place: full width, content: "name, one fact, state"}, {what: empty line, place: middle when nothing is there, content: what to do}]}
