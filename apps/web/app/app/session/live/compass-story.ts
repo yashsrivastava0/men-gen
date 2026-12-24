@@ -723,12 +723,17 @@ export class CompassStory {
       if (!read) this.problems.set(id, plain(outs[0]?.payload.text));
       told.push(this.source(at, id, turn?.sent ?? {}, read ? "read" : "failed"));
     }
-    if (kind === "undo" && patches.length > 0) this.changes = Math.max(0, this.changes - 1);
+    // "undo" typed in the conversation is a message whose only change takes one back
+    const typed = kind === "message" && patches.every((p) => p.undoable === false);
+    const back = patches.length > 0 && (kind === "undo" || typed);
+    if (back) this.changes = Math.max(0, this.changes - 1);
     else this.changes += patches.filter((p) => p.undoable === true).length;
 
     // before the first Brief Compass counts versions too, but there is nothing to show yet
     const shown = version > 0 && (this.version > 0 || has("brief_ready"));
-    const brief = shown ? this.brief(at, version, hash, doc, () => this.summary(kind, replies)) : [];
+    const brief = shown
+      ? this.brief(at, version, hash, doc, () => this.summary(back ? "undo" : kind, replies))
+      : [];
     told.push(...brief);
     // a message is never left without an answer, also when Compass only repeats what was there
     if (kind === "message" && replies === 0 && brief.length === 0) told.push(this.unchanged(at));

@@ -172,7 +172,7 @@ function Feature({ feature }: { feature: PageFeature }) {
       <div className="flex items-start gap-2">
         <p className="min-w-0 flex-1">
           <span className="t-label">{feature.name}</span>
-          {feature.sentence && (
+          {feature.sentence && feature.sentence !== feature.name && (
             <span className="t-small block text-pretty text-ink-soft">{feature.sentence}</span>
           )}
         </p>

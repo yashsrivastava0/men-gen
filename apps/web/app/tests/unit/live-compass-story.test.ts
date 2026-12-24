@@ -357,6 +357,16 @@ describe("the Brief", () => {
     page.tell([did("u1", { type: "command", name: "undo" }), ...answers("u1", patch(11, false))]);
     expect(page.state.versions.at(-1)?.summary).toBe("Undone.");
     expect(page.story.eventOf({ type: "undo" }, {})).toBeTypeOf("string");
+
+    // the same, typed in the conversation
+    page.tell([
+      did("m2", { type: "user_message", text: "Please add a waiting list" }),
+      ...answers("m2", patch(12, true)),
+      did("m3", { type: "user_message", text: "undo" }),
+      ...answers("m3", patch(13, false)),
+    ]);
+    expect(page.state.versions.at(-1)?.summary).toBe("Undone.");
+    expect(page.story.eventOf({ type: "undo" }, {})).toBeTypeOf("string");
   });
 
   it("follows the conversation, and says when nothing changed", () => {

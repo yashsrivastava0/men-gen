@@ -2298,7 +2298,7 @@ CONTRACT*/
     (p.groups || []).forEach(function (g) {
       box.appendChild(h("strong", { class: "hint", text: g.title || groupTitle(g.id) }));
       (g.features || []).forEach(function (f) {
-        var item = h("div", { class: "pkg-item" }, h("strong", { text: f.name }), h("span", { text: f.sentence }));
+        var item = h("div", { class: "pkg-item" }, h("strong", { text: f.name }), f.sentence !== f.name ? h("span", { text: f.sentence }) : null);
         if (!approved) {
           item.appendChild(h("details", null, h("summary", { text: t("ui.pkg.change") }),
             h("div", { class: "pkg-actions" },
