@@ -1,0 +1,13 @@
+# What the book leaves out (section 6 of the order), and the words that show it. One exception: a "please look up" of the
+# package is always answered, shortly. A topic that stands in the name of one of our own features or screens is not left out.
+topics:
+  - name: comparing payment providers
+    words: [payment gateway, payment gateways, payment provider, payment providers, payment processor, payment processors, merchant account, transaction fee, transaction fees, payout schedule, chargeback, chargebacks]
+  - name: law
+    words: [terms of service, terms and conditions, legal requirement, legal requirements, liability, liable, lawsuit, legislation, statute, regulatory, court order]
+  - name: privacy
+    words: [privacy policy, privacy notice, data protection, personal data processing, data controller, data processor, gdpr, cookie policy, cookies policy]
+  - name: security
+    words: [encryption, encrypted at rest, penetration test, security audit, vulnerability, vulnerabilities, security certification, iso 27001]
+  - name: market size
+    words: [market size, market share, market value, market report, cagr, compound annual growth, revenue forecast, billion dollars, billion by, funding round, series a, investors]

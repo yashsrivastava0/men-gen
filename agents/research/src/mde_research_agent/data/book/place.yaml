@@ -1,0 +1,5 @@
+# When does the answer to a question depend on the country? Only then a country goes into a search (section 6 of the order).
+# Whole words or phrases in the name or the words of an order.
+signs: [price, prices, fee, fees, cost, costs, currency, tax, taxes, public holiday, public holidays, holiday, holidays, school holidays, address, addresses, postcode, postal code, phone number format, surname, surnames, first names, opening hours, law, legal, duty, duties, licence, license, id number, bank, salary, wage]
+# kinds of orders that are looked at
+kinds: [feature, content, figure, look_up]

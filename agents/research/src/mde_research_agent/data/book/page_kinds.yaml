@@ -1,0 +1,53 @@
+# What kind of page is it? Plain patterns over the address and the title; the first kind that fits wins. "maker" (the app's
+# own site) is decided by code from the app's address. Then: which kind is read first.
+rules:
+  - kind: agency
+    title:
+      - "\\bhow to (build|make|create|develop|design|launch)\\b.{0,60}\\b(app|application|platform|software|marketplace|website)\\b"
+      - "\\bapps? (development|developers?|builders?|design) (company|companies|agency|agencies|cost|costs|services?|guide|firm)\\b"
+      - "\\b(cost|price) (to|of) (build|building|develop|developing|create|creating|make|making)\\b"
+      - "\\b(clone script|white[- ]label|source code|ui kit|app template|templates? for|turnkey)\\b"
+      - "\\b(features and cost|cost and features|cost breakdown)\\b"
+    url: ["/(app|mobile-app|software)-development", "-clone(-script)?(/|$)"]
+  - kind: list
+    title:
+      - "\\b(top|best) \\d+\\b"
+      - "^\\W*(the )?\\d+\\+? (best|top|great|free|must-have|popular|leading)\\b"
+      - "^\\W*(the )?best\\b.{0,60}\\b(apps?|software|tools|platforms)\\b"
+      - "\\balternatives? (to|for)\\b|\\balternatives in \\d{4}\\b"
+      - "\\b(compared|comparison)\\b.{0,20}\\b(apps?|software|tools)\\b"
+    url: ["/(top|best)-\\d+-", "/best-[a-z-]*(apps?|software)"]
+  - kind: review
+    url: ["customerreviews", "/reviews?(/|$)"]
+  - kind: store
+    url: ["^https?://(apps?|play|store|galaxystore|appgallery)\\.[^/]+/.*(app|apps|details|id)"]
+  - kind: docs
+    url: ["^https?://(docs|developers?|devdocs|reference|api)\\.", "/(docs|documentation|reference|api-reference)(/|$)", "readthedocs\\."]
+    title: ["\\b(documentation|api reference|developer guide)\\b"]
+  - kind: help
+    url:
+      - "^https?://(help|support|faq|hilfe|ayuda|aide|ajuda|aiuto|kundenservice|helpcenter|knowledge|kb|guide|guides)\\."
+      - "/(help|support|hc|faq|faqs|help-cent(er|re)|knowledge-?base|kb|hilfe|ayuda|aide|ajuda|user-guide|user-manual|manual|how-to)(/|$|\\?)"
+      - "\\.(zendesk|helpscoutdocs|freshdesk|intercom|gitbook)\\."
+    title: ["\\b(help cent(er|re)|support cent(er|re)|knowledge base|user guide|user manual)\\b"]
+  - kind: story
+    title:
+      - "\\b(redesign(ed|ing)?|rebrand(ed|ing)?|case study|design story|behind the (design|scenes))\\b"
+      - "\\b(how|why) we (design|built|build|made|changed|rethought|redesigned|created)\\b"
+      - "\\bwhy .{2,40} (shows?|looks?|moved|changed|works)\\b"
+      - "\\bdesigning\\b"
+    url: ["/(story|design-story|case-stud(y|ies))(/|$)"]
+  - kind: people
+    url: ["^https?://(forums?|community|communities|boards?|discuss|old\\.reddit|www\\.reddit|reddit)\\.", "/(forums?|community|threads?|discussions?|viewtopic|t|r)(/|$)", "stackexchange\\.", "\\.(substack|blogspot|wordpress)\\."]
+    title: ["\\b(what (we|i) learned|my experience|anyone else|how do you all)\\b"]
+  - kind: public
+    url: ["\\.(gov|gob|gouv|gub|govt|edu|int|mil)(\\.[a-z]{2})?(/|$|:)", "\\.ac\\.[a-z]{2}(/|$)"]
+  - kind: press
+    url: ["^https?://(news|press|magazine)\\.", "/(news|press|press-release)(/|$)"]
+# lower is read first
+rank: {help: 0, store: 2, maker: 1, people: 2, story: 1, docs: 1, public: 2, review: 2, other: 4, press: 5, list: 8, agency: 9}
+last: [list, agency]     # only read when nothing else came
+wanted_bonus: 3          # a page of the kind the search asked for moves up by so much
+apps_own: [help, store, maker, story, review]   # an app can speak on such a page
+store_title_tail_list:   # what a store or a help centre adds behind the name of the app
+  - "\\s*(?:[-–—|:·]|\\bon the\\b|\\bon\\b|\\bhelp\\b|\\bsupport\\b|\\bapp\\b).*$"

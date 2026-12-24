@@ -1,0 +1,20 @@
+# The five points of view a question is asked from (step 5).
+views:
+  person: "the person using it: what do I see first, what do I touch, what do I read, when am I done"
+  other_side: "the person on the other side: what do I see and get when somebody else does this, and when do I hear of it"
+  goes_wrong: "somebody for whom it goes wrong: nothing there, too late, somebody was faster, no internet, not allowed, a mistake to undo"
+  designer: "the designer: what stands where, what is large, what is said by colour, word and place, and why"
+  developer: "the developer who builds it: every state of every button, order, limits, figures, what is kept, what comes back from the phone"
+wants:
+  steps: "what a person does and sees, in order"
+  rule: "a rule, limit or figure with its unit"
+  state: "empty, failed, full, too late, no internet"
+  problem: "what goes wrong, a complaint"
+  praise: "what people like"
+  layout: "where something stands on a screen"
+  look: "colour, letters, shape, motion"
+  words: "words a person reads or uses"
+  content: "real lists, names, figures of the things the app keeps"
+  build: "what the platform or a library offers"
+  feature: "the app has it"
+  other: "anything else that helps to build it"

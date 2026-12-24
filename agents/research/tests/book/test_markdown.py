@@ -1,0 +1,79 @@
+"""A true quote is found whatever marks stand between its words; a false one is not."""
+
+import pytest
+from support.book_world import EXAMPLE_BOOK, BookWorld
+
+from mde_research_agent.core.markdown import locate, plain, quote_on_page
+from mde_research_agent.domain.book import ResearchBook
+
+PAGE = """# How to **book**
+
+Open the [Plan](https://help.example/plan "the plan") and touch a *free* slot. ![icon](https://x.example/i(1).png) It turns blue.
+
+1. Choose the day.
+2. Touch __Book__ at the bottom.
+
+| Plan | Longest | Price |
+|:-----|--------:|-------|
+| Small | 7 days | free |
+
+> You can cancel until 10\\. Fees &amp; fines do not exist.<br>Really.
+
+- [ ] A line with `code_name` and snake_case_words
+"""
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "Open the Plan and touch a free slot.",
+        "Open the [Plan](https://help.example/plan) and touch a *free* slot.",
+        "touch a free slot. It turns blue.",
+        "Choose the day. Touch Book at the bottom.",
+        "1. Choose the day. 2. Touch __Book__ at the bottom.",
+        "Small 7 days free",
+        "| Small | 7 days | free |",
+        "You can cancel until 10. Fees & fines do not exist. Really.",
+        "A line with code_name and snake_case_words",
+        "Open the Plan ... It turns blue.",
+    ],
+)
+def test_a_true_quote_is_found_with_or_without_its_marks(quote: str) -> None:
+    assert quote_on_page(PAGE, quote)
+
+
+@pytest.mark.parametrize(
+    "quote",
+    [
+        "",
+        "Open the Plan and touch a booked slot.",
+        "It turns blue. Open the Plan",
+        "You can cancel until 12.",
+        "Small 14 days free",
+        "Plan",
+    ],
+)
+def test_a_wrong_quote_is_not_found(quote: str) -> None:
+    assert not quote_on_page(PAGE, quote)
+
+
+def test_the_place_of_a_quote_is_its_place_in_the_stored_page() -> None:
+    span = locate(PAGE, "touch a free slot")
+    assert span is not None
+    assert PAGE[span[0] : span[1]] == "touch a *free* slot"
+
+
+def test_plain_text_reads_like_the_page_and_stays_as_it_is_when_cleaned_again() -> None:
+    text = plain(PAGE)
+    assert text.startswith("How to book\n\nOpen the Plan and touch a free slot.")
+    assert not any(sign in text for sign in ("**", "](", "|", "<br>", "&amp;"))
+    assert plain(text, numbers=True) == plain(plain(PAGE, numbers=True), numbers=True)
+
+
+async def test_every_quote_of_the_example_book_is_found() -> None:
+    book = ResearchBook.model_validate_json(EXAMPLE_BOOK.read_text(encoding="utf-8"))
+    fetch = BookWorld().fetcher
+    pages = {q.id: (await fetch.fetch(q.url)).text for q in book.sources}
+    for find in book.finds:
+        assert quote_on_page(pages[find.source], find.quote), find.id
+        assert quote_on_page(pages[find.source], plain(find.quote)), find.id

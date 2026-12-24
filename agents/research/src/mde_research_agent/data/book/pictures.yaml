@@ -1,0 +1,9 @@
+# Which pictures of a page are worth keeping. The model decides later whether a kept one shows a screen.
+skip:       # patterns over the address or the words of a picture: never a screen
+  - "\\.(svg|ico|gif)(\\?|$)"
+  - "(^|[/_.-])(logos?|icons?|favicon|avatars?|emoji|sprites?|badges?|spinner|pixel|tracking|gravatar|flags?)([/_.-]|\\d|$)"
+  - "\\b(app store badge|get it on|download on)\\b"
+advert:     # noted as an advert, not opened
+  - "^https?://(ads?|adserver|adservice|banners?|pagead\\d*)\\."
+  - "/(ads?|adserver|banners?)/"
+order: [help, story, store, other]

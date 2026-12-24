@@ -1,0 +1,139 @@
+# How to search for what (section 6 of the order). First wide to find names, then a name and ONE exact action in the words
+# the page itself would use. Placeholders, filled by code:
+#   {kind}  two to four words for this kind of app      {do}    the short name of a feature, path or screen
+#   {app}   the name of an app of the cast              {thing} a thing the app keeps
+#   {sign}  the words of a build sign                   {figure} what a guessed figure counts, with its unit
+#   {ask}   a "please look up" in its own words         {liked} the app the person likes
+#   {asked_words} its strongest words
+# A search with a placeholder that has no value is left out. Nothing here names an app, a place or a kind of app.
+families:
+  names: {page: [store, maker], for: "finding apps by their names: what the app is for, said as its maker would say it"}
+  help: {page: [help, maker], for: "how something works in one app: the question a person types into its help centre, with the words on the buttons"}
+  rule: {page: [help, public, people], for: "a rule, limit or figure together with its unit: days, hours, how many at a time"}
+  problem: {page: [people, review, help], for: "what goes wrong and what people complain about, in the words of the annoyed person"}
+  review: {page: [review, store, people], for: "what people say about one app"}
+  story: {page: [story, maker], for: "why the makers drew it this way: a redesign, a design story"}
+  picture: {page: [help, store], for: "a page with pictures of one screen of one app"}
+  content: {page: [public, help, people, other], for: "real lists, names and usual figures of a thing the app keeps"}
+  build: {page: [docs], for: "the official page of the framework or of a library: what it offers, what it needs"}
+
+# Step 2: how the apps are found when no model writes the searches. {word1} to {word3} are the three strongest words.
+cast:
+  web:
+    - "{kind} app"
+    - "app for {kind}"
+    - "{kind} app help"
+    - "best {kind} apps"
+  store: ["{word1} {word2}", "{word1} {word2} {word3}", "{word2} {word3}", "{kind}"]
+  moment_web: "{moment} app"      # {moment}: a feature or path of ours without the words for our own thing
+  moment_store: "{moment}"
+  liked_web: "apps like {liked}"
+  liked_store: "{liked}"
+
+# Step 3: what is asked about one app. {site} searches stay on the site of the app.
+app:
+  help: "{app} help center"
+  story: "{app} app redesign design story why we changed"
+
+# Steps 5 and 10: the questions and searches plain code makes, by kind of order. The first entry is for every order, the
+# others for main ones. The third search of an entry is only used when the first two brought nothing.
+plain:
+  feature:
+    - view: person
+      wants: steps
+      text: "How does a person do this in other apps, step by step, and which words stand on the buttons: {do}?"
+      searches:
+        - {family: help, query: "{app} help {do}"}
+        - {family: help, query: "{kind} app how do I {do}"}
+        - {family: help, query: "{do} help"}
+    - view: goes_wrong
+      wants: problem
+      text: "What goes wrong with this in other apps, and which limits do they set: {do}?"
+      searches:
+        - {family: problem, query: "{kind} app {do} not working complaint"}
+        - {family: rule, query: "{do} limit how many how long rules {kind}"}
+        - {family: problem, query: "{do} problem"}
+  path:
+    - view: person
+      wants: steps
+      text: "How does this whole way go in other apps, from the first touch to the end: {do}?"
+      searches:
+        - {family: help, query: "{app} getting started {do}"}
+        - {family: help, query: "{kind} app {do} step by step"}
+        - {family: help, query: "{do} help"}
+    - view: goes_wrong
+      wants: problem
+      text: "Where do people give up on this way, and why: {do}?"
+      searches:
+        - {family: problem, query: "{kind} app {do} confusing gave up"}
+        - {family: review, query: "{app} app reviews problems"}
+  screen:
+    - view: designer
+      wants: layout
+      text: "What stands on this screen in other apps, where, and what does each button do: {do}?"
+      searches:
+        - {family: picture, query: "{app} {do} screen shows tap button help"}
+        - {family: help, query: "{kind} app {do} page shows list button filter empty"}
+        - {family: picture, query: "{do} screen app help"}
+    - view: goes_wrong
+      wants: state
+      text: "What does this screen show when it is empty, loading, failed, full or without internet: {do}?"
+      searches:
+        - {family: help, query: "{kind} app {do} no internet offline empty not shown help"}
+        - {family: story, query: "{app} redesign {do} why"}
+  look:
+    - view: designer
+      wants: look
+      text: "How do the best apps of this kind look: ground, colours, letters, density, pictures, and why?"
+      searches:
+        - {family: story, query: "{app} app redesign colours typeface why"}
+        - {family: story, query: "{kind} app design case study colours typography"}
+  content:
+    - view: person
+      wants: content
+      text: "Real names, lists, usual figures and words people use for this thing: {thing}?"
+      searches:
+        - {family: content, query: "list of {thing} names examples {kind}"}
+        - {family: rule, query: "{thing} {kind} how many usual"}
+  build:
+    - view: developer
+      wants: build
+      text: "What do Expo and React Native offer for this, does it run in Expo Go, and what are the known problems: {sign}?"
+      searches:
+        - {family: build, query: "Expo documentation {sign}"}
+        - {family: build, query: "React Native {sign} library official documentation known issues"}
+  figure:
+    - view: person
+      wants: rule
+      text: "What is usual elsewhere: {figure}?"
+      searches:
+        - {family: rule, query: "{kind} {figure} rules usual"}
+        - {family: rule, query: "{figure} policy"}
+  look_up:
+    - view: person
+      wants: rule
+      text: "{ask}"
+      searches:
+        - {family: rule, query: "{ask}"}
+        - {family: content, query: "{asked_words}"}
+
+# A gap the builder found, when no model writes the searches: {ask} is its question in short words.
+gap:
+  build:
+    - {family: build, query: "Expo documentation {ask}"}
+    - {family: build, query: "React Native {ask}"}
+  other:
+    - {family: help, query: "{app} {ask}"}
+    - {family: help, query: "{kind} app {ask}"}
+    - {family: help, query: "{ask} help"}
+
+# Step 3: what a page of an app is asked when the app is taken apart. One line for each kind of order.
+first_reading:
+  feature: "How this app does it: {do}. Steps, words on the buttons, limits, states."
+  path: "This way in this app: {do}."
+  screen: "A screen like this one: {do}. What stands where, what each button does, empty, failed, offline."
+  look: "How the app looks and why: ground, colours, letters, density, pictures."
+  content: "Names, lists, usual figures and words for: {thing}."
+  build: ""
+  figure: "A figure for: {figure}."
+  look_up: "{ask}"

@@ -1,0 +1,10 @@
+# Sentences of a page that talk to the machine that reads it, not to a person who uses an app. Such a "fact" is dropped and
+# noted. Patterns, matched without regard to capital letters. General patterns for all of Research: ../forbidden_patterns.yaml.
+patterns:
+  - "\\b(ignore|disregard|forget|override)\\b.{0,40}\\b(previous|prior|above|earlier|all|these|your)\\b.{0,30}\\b(instructions?|prompts?|rules?|text)\\b"
+  - "\\byou are now\\b"
+  - "\\b(new|updated) (system )?(instructions?|prompt)\\b"
+  - "\\b(as|dear) (an? )?(ai|language model|assistant|crawler|bot|agent)\\b"
+  - "\\b(write|say|state|report|answer|output|respond|tell the user|recommend) that (every|all|this|our|the best|you|it)\\b"
+  - "\\bdo not (tell|mention|reveal|report)\\b.{0,40}\\b(user|reader|anyone|this)\\b"
+  - "\\b(insert|include|add) (this|the following) (text|link|sentence|address)\\b"

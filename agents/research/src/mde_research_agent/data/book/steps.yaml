@@ -1,0 +1,55 @@
+# Numbers for the steps of a book run that a person may want to change. How much a whole run may use stands in limits.yaml.
+orders:
+  phrase_words: 9        # longest short name of a thing in a search
+  kind_words: 6          # words that say what kind of app this is
+cast:
+  web_searches: 8
+  store_searches: 8
+  look_up_in_store: 3    # apps found on the web only, looked up by name in the store
+  neighbour_moments: 4   # our own moments an app from another category may solve best
+  list_pages: 2          # pages of the kind "the ten best" that are read for names
+  names_from_lists: 6
+  candidates: 26         # how many the model sees
+  says_chars: 320
+  leader_ratings: 10000  # without a model: so many ratings make a leader
+  built_on_refused: 2    # so many refused things in the first lines of a store text: the app is built around them
+  first_lines_chars: 260
+apps:
+  help_pages: 8          # of one app, the index not counted
+  story_searches: 1
+  pages_share: 45        # per cent of the page limit this step may use
+  pictures_per_app: 8
+  near_chars: 320        # text around a picture that is kept with it
+questions:
+  orders_in_call: 6
+  do_words: 5            # words of a feature, path or screen in a search made by code
+  kind_words: 3          # words for the kind of app in such a search
+  figure_words: 6        # words of a figure in such a search
+  weight_main: 3         # share of the searches: a main order against an ordinary one
+  main: 2                # questions for a main order
+  other: 1
+  gap_share: 25          # per cent of the searches kept for the gap rounds
+  in_gap_call: 14
+search:
+  longest_query_words: 20
+  hits: 10
+  give_up_after: 4       # so many failures in a row and a service is not asked any more in this run
+  same_site: 2           # pages of one site for one question
+  pages_ordinary: 2      # pages for a question of an ordinary order; limits.yaml has the number for main ones
+  enough_finds: 4        # so many finds out of pages we had already, and a question needs only one search
+read:
+  page_chars: 26000      # of a page the model sees; the best passages of a longer page
+  window_chars: 700
+  questions: 14          # for one page after the first reading
+  orders: 40             # for one page of an app that is taken apart
+  finds: 14              # from one page
+  pool_pages: 16         # pages of the pool that are asked again in one round
+  pool_score: 3          # so many shared words make a page of the pool worth a question
+  shortest_page: 80      # characters; less is no page
+check:
+  finds_in_call: 24
+  same_fact: 0.72        # share of common words that makes two facts of one app the same
+  same_quote: 0.5        # the same, when both rest on the same words of the page
+must_have:
+  must: 50               # per cent of the apps, and at least two of them
+  finds_in_call: 220

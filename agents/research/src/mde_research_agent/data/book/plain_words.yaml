@@ -1,0 +1,13 @@
+# Word lists for plain code: what a short name leaves out, what "any place" is called, what says that dark is refused.
+# Words only; nothing here belongs to a kind of app or to a place.
+languages: [en]
+# never a word that says what an app is about
+empty: [a, an, the, of, for, to, in, "on", by, with, at, from, into, onto, up, "off", out, over, under, about, between, before, after, until, during, and, or, but, if, so, that, which, who, whom, whose, what, when, where, why, how, than, then, there, here, this, these, those, it, its, he, she, they, them, their, his, her, my, your, our, me, us, we, you, i, one, ones, is, are, was, were, be, been, being, has, have, had, do, does, did, done, can, could, may, might, must, shall, should, will, would, not, "no", "yes", all, any, each, every, some, more, most, many, much, few, less, least, other, others, another, same, own, only, also, just, still, again, always, never, very, too, app, apps, application, applications, mobile, phone, phones, screen, screens, page, pages, people, person, persons, somebody, everybody, nobody, user, users, thing, things, something, nothing, new, good, best, top, first, last, next, way, ways, time, times, day, days, small, big, large, two, three, four, five, six, seven, eight, nine, ten, usual, see, get, gets, got, take, takes, make, makes, use, uses, used, look, looks, say, says, know, knows, like, likes, go, goes, come, comes, give, gives, let, lets, keep, keeps, find, finds, show, shows, want, wants, need, needs, love, really, whether, while, both, either, because, bring, brings, back, each other, different, bringing, needing, having, going, making, taking, getting, giving, keeping, coming, showing, looking]
+# the same for a package that is written in another language: only the smallest words
+empty_other: [der, die, das, den, dem, des, ein, eine, einen, einem, einer, und, oder, für, von, mit, im, zum, zur, auf, ist, sind, wird, werden, sich, nicht, le, les, du, une, et, ou, pour, avec, dans, sur, qui, que, est, sont, el, los, las, un, una, y, o, para, con, en, por, es, son, os, um, uma, e, em, "no", na, nos, nas, do, da, dos, das, com, se, il, lo, gli, di, del, della, per, che, è, app, का, के, की, को, में, से, और, या, है, हैं, एक, पर, यह, वह, लिए, ऐप]
+# left out of the short name of a feature, path or screen
+name_empty: [the, a, an, my, our, your, its, his, her, their]
+any_place: [any, anywhere, worldwide, everywhere, all countries, any country, open, not named, global]
+dark_words: [dark, black, night]
+# a screen with one of these names is an ordinary one, whatever it is linked to
+ordinary_screens: [settings, help, about, imprint, faq, terms]

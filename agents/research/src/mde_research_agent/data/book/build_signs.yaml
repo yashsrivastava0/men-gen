@@ -1,0 +1,29 @@
+# Special parts of an app that need more than ordinary lists, texts and buttons. A build hint is made only when the package
+# really shows a sign: one of its words in the services, messages, features, paths, screens or the offline part, a main
+# layout, or a part of the package that is filled. What was refused never counts. Add new signs at the end.
+#   name: how the hint is called   words: whole words or phrases   layouts: values of look.main_layout
+#   parts: a part of the package that is not empty   sign: the words for a search
+signs:
+  - {key: camera, name: Taking a photo with the camera, sign: "camera take photo permission", words: [camera, take a photo, takes a photo, take photos, take a picture, takes a picture, photo of the, adds a photo, add a photo]}
+  - {key: gallery, name: Choosing a photo from the phone, sign: "image picker choose photo library", words: [choose a photo, chooses a photo, photo library, gallery, upload a photo, uploads a photo, own photos, choose photos, upload photos, uploads photos]}
+  - {key: messages, name: Messages to the phone, sign: "push notifications local reminders permission", parts: [messages], words: [notification, notifications, push message, push messages]}
+  - {key: scan, name: Scanning a code, sign: "barcode QR code scanner camera", words: [qr, qr code, barcode, bar code, scan, scans, scanning, scanner]}
+  - {key: map, name: A map, sign: "map view markers region", layouts: [map], words: [map, maps, pin on the map, route on the map]}
+  - {key: place, name: Knowing where the phone is, sign: "location permission foreground background", words: [gps, current location, own location, nearby, distance to, how far away, meeting point]}
+  - {key: calendar, name: Choosing a day or a time slot, sign: "calendar date time picker component", layouts: [calendar], words: [calendar, date picker, choose a day, chooses a day, choose the day, chooses the day, days to choose from, row of days, time slot, time slots, slot, slots]}
+  - {key: swipe, name: One card at a time with a swipe, sign: "swipe cards gesture handler reanimated", layouts: [one_large], words: [swipe, swipes, swiping]}
+  - {key: chat, name: A conversation, sign: "chat inverted list keyboard avoiding real time messages", words: [chat, chats, conversation, conversations, message thread]}
+  - {key: drag, name: Moving things with the finger, sign: "drag and drop reorder list gesture", layouts: [board], words: [drag, drags, dragging, reorder, rearrange, move the card]}
+  - {key: chart, name: Drawing figures, sign: "chart graph svg skia", layouts: [chart], words: [chart, charts, graph, graphs, curve, statistics, bar chart]}
+  - {key: offline, name: Keeping data on the phone, sign: "offline storage local database sync network state", parts: [offline], words: [without internet, no internet, no connection, without a connection, offline]}
+  - {key: sound, name: Recording or playing sound, sign: "audio recording playback", words: [voice message, voice messages, record a, recording, microphone, play the sound, audio]}
+  - {key: video, name: Playing a video, sign: "video player", words: [video, videos, film clip]}
+  - {key: file, name: Making and sharing a file, sign: "print pdf share file sharing", words: [pdf, export, exports, share sheet, shares a file, print]}
+  - {key: code_entry, name: Getting in with a code, sign: "one time code input autofill sms", words: [one-time code, code by sms, sms code, 6 digits, six digits, field for 6, code from the message]}
+  - {key: finger, name: Opening with a finger or face, sign: "local authentication biometrics", words: [fingerprint, face id, face recognition, biometric]}
+  - {key: background, name: Working while the app is closed, sign: "background task fetch limits", words: [in the background, while the app is closed, while the phone is locked]}
+  - {key: steps, name: Reading the sensors of the phone, sign: "sensors pedometer accelerometer", words: [step counter, count steps, counts steps, pedometer, heart rate]}
+  - {key: phone_calendar, name: Writing into the calendar of the phone, sign: "device calendar add event", words: [calendar of the phone, phone's calendar, add to calendar, adds it to the calendar]}
+  - {key: contacts, name: Reading the contacts of the phone, sign: "contacts permission", words: [address book, phone contacts, contacts of the phone]}
+  - {key: right_to_left, name: Writing from right to left, sign: "right to left layout RTL I18nManager", scripts: [rtl], words: []}
+  - {key: talk_aloud, name: Reading aloud and speaking, sign: "text to speech speech recognition", words: [reads aloud, read aloud, speech, dictate, dictates]}
