@@ -51,6 +51,7 @@ from pathlib import Path
 from typing import Any
 
 from mde_core.clock import Clock, SystemClock
+from mde_research_agent.adapters import services as catalogue
 
 try:  # POSIX only; elsewhere the thread lock is the only lock
     import fcntl as _fcntl
@@ -59,8 +60,8 @@ except ImportError:  # pragma: no cover - not POSIX
 
 SCHEMA = "research.credits.v1"
 FILE_NAME = "provider-credits.json"
-PROVIDERS = ("tavily", "serper")
-LABELS = {"tavily": "Tavily", "serper": "Serper"}
+PROVIDERS = catalogue.names()
+LABELS = {s.name: s.label for s in catalogue.services()}
 KINDS = ("used", "remaining")
 SOURCES = ("provider", "counted", "unverified_endpoint")
 KEEP_RUNS = 50
@@ -458,21 +459,19 @@ def _note(
     name: str, view: Mapping[str, Any], level: str, need_high: int | None, rec: Mapping[str, Any]
 ) -> str:
     label = LABELS.get(name, name)
+    found = catalogue.service(name)
+    can_ask = bool(found and found.balance_check)
     parts: list[str] = []
     changed = rec.get("key_changed_at")
     if view["used"] is None and view["remaining"] is None:
         parts.append(
             f"No count yet for {label}. Enter what your {label} account shows (below), "
-            + (
-                "or let the app ask Tavily."
-                if name == "tavily"
-                else "and the app counts from there."
-            )
+            + (f"or let the app ask {label}." if can_ask else "and the app counts from there.")
         )
     elif view["source"] == "provider":
         parts.append(f"{label} itself reported this figure.")
-    elif name == "tavily":
-        parts.append("Counted by this app: Tavily has not been asked since, or did not answer.")
+    elif can_ask:
+        parts.append(f"Counted by this app: {label} has not been asked since, or did not answer.")
     else:
         parts.append(
             f"{label} does not report its balance, so the app counts: the figure you entered minus what it has booked since."
@@ -502,9 +501,13 @@ def describe(
 ) -> list[dict[str, Any]]:
     """The providers as the console shows them (labels, level, plain note). Credits only; advisory."""
     out: list[dict[str, Any]] = []
-    for name in PROVIDERS:
+    for entry in catalogue.services():
+        name = entry.name
         rec = snapshot["providers"][name]
         view = rec["view"]
+        # A service that works without a key gets a line only once there is something to say about it.
+        if entry.keyless and not (keys or {}).get(name) and view["used"] is None:
+            continue
         need = (need_high or {}).get(name)
         level = level_of(view, need)
         baseline = rec.get("baseline")
@@ -525,7 +528,7 @@ def describe(
                 "key_present": bool((keys or {}).get(name, True)),
                 "key_fingerprint": rec.get("key_fingerprint"),
                 "key_changed_at": rec.get("key_changed_at"),
-                "can_check": name == "tavily",
+                "can_check": entry.balance_check,
                 "baseline": dict(baseline) if isinstance(baseline, dict) else None,
             }
         )

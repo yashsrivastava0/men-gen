@@ -12,10 +12,13 @@ from typing import Any
 
 from mde_core.money import micros_to_usd
 from mde_core.settings import Settings
+from mde_research_agent.adapters import services as catalogue
+from mde_research_agent.adapters.keenable import key_is_used_up, key_was_rejected
 from mde_research_agent.config import (
     ResearchSettings,
     data_dir,
     inputs_dir,
+    key_of,
     keys_present,
     ui_dir,
 )
@@ -56,6 +59,27 @@ def _credit_checks(service: ResearchService, keys: dict[str, bool]) -> list[dict
     return out
 
 
+def _key_checks(cfg: ResearchSettings, keys: dict[str, bool]) -> list[dict[str, Any]]:
+    """One line per search service. A key is information; "ready" asks only for a search that works."""
+    out: list[dict[str, Any]] = []
+    for s in catalogue.services():
+        present = keys[s.name]
+        detail = "present" if present else "missing"
+        ok = present
+        fix = f"Set {s.keys[0]} in the app's environment (at least one search key is needed)."
+        key = key_of(cfg, s.name)
+        if s.keyless and not present:
+            ok, detail = True, "no key: the keyless address is used, with lower limits"
+        elif s.keyless and key and key_was_rejected(key):
+            ok, detail = False, "key rejected (401): the keyless address is used"
+            fix = f"Check {s.keys[0]}, then restart the app."
+        elif s.keyless and key and key_is_used_up(key):
+            ok, detail = False, "credits used up (402)"
+            fix = f"Add credits for the key in {s.keys[0]}."
+        out.append(_check(f"key:{s.name}", f"Search key: {s.label}", ok, detail, fix))
+    return out
+
+
 def _writable(folder: Path) -> bool:
     try:
         folder.mkdir(parents=True, exist_ok=True)
@@ -72,23 +96,14 @@ def run_preflight(
 ) -> dict[str, Any]:
     checks: list[dict[str, Any]] = []
     keys = keys_present(cfg)
-    for provider, env in (("tavily", "TAVILY_API_KEY"), ("serper", "SERPER_API_KEY")):
-        checks.append(
-            _check(
-                f"key:{provider}",
-                f"Search key: {provider.title()}",
-                keys[provider],
-                "present" if keys[provider] else "missing",
-                f"Set {env} in the app's environment (at least one search key is needed).",
-            )
-        )
+    checks.extend(_key_checks(cfg, keys))
     checks.append(
         _check(
             "search",
             "A search provider is ready",
             service.search is not None,
             service.search.name if service.search else "none",
-            "Set TAVILY_API_KEY or SERPER_API_KEY.",
+            f"Set {catalogue.key_names()}.",
         )
     )
     folder = inputs_dir(cfg)
@@ -153,7 +168,7 @@ def run_preflight(
     )
     # What the model routes still need (a vendor key, a price) is decided by the gateway when the app is composed
     # and kept in ``service.missing``; the search-key line is already shown by the checks above.
-    model_missing = [m for m in service.missing if "SERPER_API_KEY" not in m]
+    model_missing = [m for m in service.missing if m != catalogue.key_names()]
     checks.append(
         _check(
             "models",
@@ -165,11 +180,7 @@ def run_preflight(
     )
     checks.extend(_credit_checks(service, keys))
     # Credits are information only: whatever they say, they are not part of "ready".
-    ready = all(
-        c["ok"]
-        for c in checks
-        if c["id"] not in ("key:tavily", "key:serper") and not c["id"].startswith("credits:")
-    )
+    ready = all(c["ok"] for c in checks if not c["id"].startswith(("key:", "credits:")))
     return {
         "ready": ready and service.ready,
         "checks": checks,

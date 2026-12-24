@@ -35,6 +35,7 @@ from mde_core.errors import (
 from mde_core.hashing import hash_json
 from mde_core.logging import get_logger
 from mde_core.money import micros_to_usd
+from mde_research_agent.adapters.services import key_names
 from mde_research_agent.assemble.output import assemble_output
 from mde_research_agent.assemble.store import compact_view
 from mde_research_agent.calls import assemble as asm_call
@@ -208,7 +209,7 @@ class ResearchService:
         if not self.ready:
             raise NotReady(self.missing or ["a model gateway (MDE_FORBID_LIVE must be unset)"])
         if self.search is None:
-            raise NotReady(["TAVILY_API_KEY or SERPER_API_KEY"])
+            raise NotReady([key_names()])
         self._require_budget()
 
     def _require_budget(self) -> None:

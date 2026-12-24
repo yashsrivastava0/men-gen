@@ -3,14 +3,25 @@
 from __future__ import annotations
 
 from collections.abc import Awaitable, Callable
+from http.cookiejar import DefaultCookiePolicy
 
 import httpx
 
+from mde_research_agent.adapters.fetch.combined import CombinedFetch
+from mde_research_agent.adapters.fetch.keenable import KeenableReader
+from mde_research_agent.adapters.fetch.pictures import PageFetcher
+from mde_research_agent.adapters.fetch.reviews import ReviewReader
+from mde_research_agent.adapters.keenable import NEUTRAL_USER_AGENT, KeenableClient
+from mde_research_agent.adapters.search.metered import MeteredSearch
+from mde_research_agent.adapters.search.store import StoreSearch
+from mde_research_agent.adapters.services import Service, build_search, services
 from mde_research_agent.book.context import BookPorts
-from mde_research_agent.config import ResearchSettings
-from mde_research_agent.spend.credits import CreditLedger
+from mde_research_agent.config import ResearchSettings, key_of
+from mde_research_agent.ports.search import SearchPort
+from mde_research_agent.spend.credits import CreditLedger, current_run_id
 
 Closer = Callable[[], Awaitable[None]]
+_NO_COOKIES = DefaultCookiePolicy(allowed_domains=[])
 
 
 def real_ports(
@@ -22,4 +33,51 @@ def real_ports(
     """The ports for the services that can be used now, and what must be closed after the run.
 
     A missing key is no reason to stop: a service that also answers without one is used without."""
-    raise NotImplementedError
+    closers: list[Closer] = []
+    given = client
+    if client is None:
+        # The environment's proxy settings apply (trust_env), and no cookie is kept from one call to the next.
+        client = httpx.AsyncClient(timeout=30.0)
+        client.cookies.jar.set_policy(_NO_COOKIES)
+        closers.append(client.aclose)
+    if credits is None:
+        from mde_research_agent.compose import credit_ledger
+
+        credits = credit_ledger(settings)
+
+    usable = sorted(
+        (s for s in services() if "search" in s.can and (s.keyless or key_of(settings, s.name))),
+        key=lambda s: s.book_order,
+    )
+    found: list[SearchPort] = []
+    for entry in usable[:2]:
+        search = build_search(entry.name, key_of(settings, entry.name), client=client)
+        if search is not None:
+            found.append(MeteredSearch(search, credits, entry.name))
+
+    reader = None
+    for entry in usable:
+        if "read_pages" in entry.can:
+            reader = _reader(entry, settings, client, credits)
+            break
+    # Its own client unless one was given (tests): the direct reader keeps no cookies and never sends our product name.
+    pages = PageFetcher(client=given, user_agent=NEUTRAL_USER_AGENT)
+    closers.append(pages.aclose)
+    ports = BookPorts(
+        search=found[0] if found else None,
+        reserve=found[1] if len(found) > 1 else None,
+        store=StoreSearch(client=client),
+        fetch=CombinedFetch(pages=pages, reader=reader, reviews=ReviewReader(client=client)),
+    )
+    return ports, closers
+
+
+def _reader(
+    entry: Service, settings: ResearchSettings, client: httpx.AsyncClient, credits: CreditLedger
+) -> KeenableReader:
+    keenable = KeenableClient(key_of(settings, entry.name), client=client)
+
+    def book(n: int) -> None:
+        credits.add_credits(entry.name, n, current_run_id(), fingerprint=keenable.fingerprint)
+
+    return KeenableReader(keenable, on_billed=book)

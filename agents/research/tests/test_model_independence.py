@@ -66,7 +66,8 @@ def test_readiness_names_an_unpriced_model() -> None:
 
 def test_readiness_without_core_is_only_about_search_keys() -> None:
     assert readiness(_cfg()) == []
-    assert readiness(ResearchSettings(_env_file=None)) == ["TAVILY_API_KEY or SERPER_API_KEY"]  # type: ignore[call-arg]
+    nothing_set = ResearchSettings(_env_file=None)  # type: ignore[call-arg]
+    assert readiness(nothing_set) == ["TAVILY_API_KEY, SERPER_API_KEY or KEENABLE_API_KEY"]
 
 
 @pytest.mark.parametrize(

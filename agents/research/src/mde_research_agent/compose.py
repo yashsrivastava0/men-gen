@@ -21,6 +21,7 @@ from mde_core.money import usd_to_micros
 from mde_core.settings import Settings, load_settings
 from mde_llm_gateway import InProcessGatewayClient, StaticRegistry, create_gateway
 from mde_llm_gateway.factory import route_problems, routes_share_vendor
+from mde_research_agent.adapters import services as catalogue
 from mde_research_agent.calls.registry import all_specs
 from mde_research_agent.catalog import load_catalog
 from mde_research_agent.config import (
@@ -28,6 +29,7 @@ from mde_research_agent.config import (
     choose_provider,
     data_dir,
     gateway_config,
+    key_of,
     keys_present,
     load_research_settings,
     research_budget_config,
@@ -86,7 +88,8 @@ def build_ports(
     client: httpx.AsyncClient | None = None,
     credits: CreditLedger | None = None,
 ) -> tuple[SearchPort | None, FetchPort, list[Any]]:
-    """``(search, fetch, closers)`` for ``tavily``, ``serper`` or ``none`` (no key: no search, the app explains).
+    """``(search, fetch, closers)`` for one service of ``data/services.yaml``, or ``none``. A service that needs a key
+    and has none gives no search, and the app explains.
 
     Each real adapter is wrapped in ``MeteredSearch`` (below failover and cache) so the credits every provider billed
     are booked in the global ledger: ``credits`` if given, else the app's own ledger under the settings' data folder.
@@ -99,31 +102,11 @@ def build_ports(
     if client is None:
         closers.append(http.aclose)
     fetch = HttpFetcher(client=http, user_agent=settings.research_user_agent)
-    if provider == "tavily" and settings.tavily_api_key:
-        from mde_research_agent.adapters.search.tavily import TavilyAdapter
-
-        return (
-            MeteredSearch(
-                TavilyAdapter(settings.tavily_api_key.get_secret_value(), client=http),
-                credits if credits is not None else credit_ledger(settings),
-                "tavily",
-            ),
-            fetch,
-            closers,
-        )
-    if provider == "serper" and settings.serper_api_key:
-        from mde_research_agent.adapters.search.serper import SerperAdapter
-
-        return (
-            MeteredSearch(
-                SerperAdapter(settings.serper_api_key.get_secret_value(), client=http),
-                credits if credits is not None else credit_ledger(settings),
-                "serper",
-            ),
-            fetch,
-            closers,
-        )
-    return None, fetch, closers
+    search = catalogue.build_search(provider, key_of(settings, provider), client=http)
+    if search is None:
+        return None, fetch, closers
+    ledger = credits if credits is not None else credit_ledger(settings)
+    return MeteredSearch(search, ledger, provider), fetch, closers
 
 
 def build_gateway(
@@ -269,8 +252,9 @@ def readiness(cfg: ResearchSettings, core: Settings | None = None) -> list[str]:
     """
     missing: list[str] = []
     keys = keys_present(cfg)
-    if not any(keys.values()):
-        missing.append("TAVILY_API_KEY or SERPER_API_KEY")
+    chosen = catalogue.service(cfg.research_search_provider)
+    if not any(keys.values()) and not (chosen and chosen.keyless):
+        missing.append(catalogue.key_names())
     if core is not None:
         missing.extend(route_problems(core))
     return missing
@@ -342,7 +326,9 @@ def compose_app(
     credits = credit_ledger(cfg, clock=the_clock)  # global: one file, outside the budget periods
     search, fetch, _own = build_ports(chosen, cfg, client=http, credits=credits)
     closers: list[Any] = [http.aclose]
-    other = "serper" if chosen == "tavily" else "tavily"
+    # The reserve: the first other service that has a key.
+    have = keys_present(cfg)
+    other = next((n for n in catalogue.names() if n != chosen and have.get(n)), "none")
     second, _f, _c = build_ports(other, cfg, client=http, credits=credits)
     if (
         search is not None and second is not None
@@ -384,8 +370,9 @@ def compose_app(
 
     def providers(client: httpx.AsyncClient) -> list[SearchPort]:
         ports = [
-            build_ports(name, cfg, client=client, credits=credits)[0]
-            for name in ("tavily", "serper")
+            build_ports(s.name, cfg, client=client, credits=credits)[0]
+            for s in catalogue.services()
+            if s.bakeoff
         ]
         return [p for p in ports if p is not None]
 
@@ -405,4 +392,4 @@ def _saved_provider(data: Path) -> str | None:
         )
     except (OSError, ValueError):
         return None
-    return value if value in ("auto", "tavily", "serper") else None
+    return value if value in ("auto", *catalogue.names()) else None

@@ -1,0 +1,39 @@
+# The outside services the agent can use, as data: adding or changing one is a change here (and an adapter for a new kind
+# of API in adapters/services.py). Prices are in provider_prices.yaml under the same name. The measured default for the
+# older engine is in providers.yaml (the bake-off rewrites that file, so this list is kept apart from it).
+#
+# keys        environment names that may hold the key; the first one that is set wins
+# keyless     it answers without a key too (with lower limits)
+# book_order  order for the research book: the first usable one searches, the next one with a key is the reserve
+# The order of the list is the order "auto" tries the keys for the older engine, after the measured default.
+services:
+  - name: tavily
+    label: Tavily
+    keys: [TAVILY_API_KEY]
+    keyless: false
+    can: [search]
+    book_order: 2
+    bakeoff: true        # takes part in the older engine's comparison of search services
+    balance_check: true  # it can be asked how many credits are used
+  - name: serper
+    label: Serper
+    keys: [SERPER_API_KEY]
+    keyless: false
+    can: [search]
+    book_order: 3
+    bakeoff: true
+  - name: keenable
+    label: Keenable
+    keys: [KEENABLE_API_KEY, keenable]
+    keyless: true
+    can: [search, read_pages]
+    book_order: 1
+
+# The free app-store search with reviews. It needs no key. Without a country the service's own default applies.
+app_store:
+  name: app_store
+  search_url: https://itunes.apple.com/search
+  review_url: https://itunes.apple.com/rss/customerreviews/id={id}/sortBy=mostRecent/json
+  review_url_country: https://itunes.apple.com/{country}/rss/customerreviews/id={id}/sortBy=mostRecent/json
+  review_url_pattern: '^https://itunes\.apple\.com/(?:[a-z]{2}/)?rss/customerreviews/id=\d+/'
+  min_seconds_between_calls: 2.0  # its documentation asks for about 20 calls a minute

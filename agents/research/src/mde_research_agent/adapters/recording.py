@@ -9,6 +9,7 @@ goes live). With LLM cassettes from the gateway (``MDE_RECORD_CASSETTES``) a who
 
 from __future__ import annotations
 
+import base64
 import gzip
 import hashlib
 import json
@@ -18,7 +19,8 @@ from pathlib import Path
 from typing import Any
 
 from mde_research_agent.core.urls import canonical_url
-from mde_research_agent.ports.fetch import FetchedPage, FetchPort
+from mde_research_agent.domain.book_work import StoreFacts
+from mde_research_agent.ports.fetch import FetchedPage, FetchPort, PageImage, PageLink
 from mde_research_agent.ports.search import (
     Capabilities,
     SearchError,
@@ -81,7 +83,30 @@ def _hit(d: dict[str, Any]) -> SearchHit:
         published=date.fromisoformat(d["published"]) if d.get("published") else None,
         rank=d.get("rank", 0),
         provider_score=d.get("provider_score"),
+        store=StoreFacts.model_validate(d["store"]) if d.get("store") else None,
     )
+
+
+def _hit_record(hit: SearchHit) -> dict[str, Any]:
+    """A hit as JSON. Fields added for the research book are written only when they hold something, so a recording of
+    an older run reads and writes the same."""
+    out = asdict(replace(hit, store=None))
+    del out["store"]
+    if hit.store is not None:
+        out["store"] = hit.store.model_dump(mode="json")
+    return out
+
+
+def _page_record(page: FetchedPage) -> dict[str, Any]:
+    """A page as JSON: picture bytes as base64."""
+    out = asdict(replace(page, picture=None))
+    del out["picture"]
+    for name in ("images", "links"):
+        if not out[name]:
+            del out[name]
+    if page.picture is not None:
+        out["picture_b64"] = base64.b64encode(page.picture).decode("ascii")
+    return out
 
 
 class RecordingSearch:
@@ -92,9 +117,11 @@ class RecordingSearch:
 
     async def search(self, request: SearchRequest) -> SearchResult:
         result = await self.inner.search(request)
+        record = asdict(replace(result, hits=()))
+        record["hits"] = [_hit_record(h) for h in result.hits]
         _write(
             self.dir / "search" / f"{search_key(request)}.json.gz",
-            {"request": asdict(request), "result": asdict(result)},
+            {"request": asdict(request), "result": record},
         )
         return result
 
@@ -147,7 +174,7 @@ class RecordingFetch:
         page = await self.inner.fetch(url)
         if len(page.text) > MAX_PAGE_CHARS:
             page = replace(page, text=page.text[:MAX_PAGE_CHARS])
-        _write(_page_path(self.dir, url), {"url": url, "page": asdict(page)})
+        _write(_page_path(self.dir, url), {"url": url, "page": _page_record(page)})
         return page
 
 
@@ -161,4 +188,9 @@ class ReplayFetch:
             return FetchedPage(url=url, final_url=url, reason="error")
         d = _read(path)["page"]
         d["published"] = date.fromisoformat(d["published"]) if d.get("published") else None
+        d["images"] = tuple(PageImage(**i) for i in d.get("images", ()))
+        d["links"] = tuple(PageLink(**i) for i in d.get("links", ()))
+        picture = d.pop("picture_b64", None)
+        if picture is not None:
+            d["picture"] = base64.b64decode(picture)
         return FetchedPage(**d)

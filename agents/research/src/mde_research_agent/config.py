@@ -14,13 +14,14 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field, SecretStr
+from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from mde_core.money import usd_to_micros
 from mde_llm_gateway import BudgetConfig, GatewayConfig
+from mde_research_agent.adapters import services as catalogue
 
-SearchProviderName = Literal["auto", "tavily", "serper"]
+SearchProviderName = Literal["auto", "tavily", "serper", "keenable"]
 StoreName = Literal["file", "postgres"]
 RUN_SCOPE_KIND = "research_run"
 PERIOD_SCOPE_KIND = "research_period"
@@ -31,10 +32,19 @@ UNTRUSTED_CHARS = 120_000
 class ResearchSettings(BaseSettings):
     """Names match the environment variables (case-insensitive). Secrets are ``SecretStr``: never print them."""
 
-    model_config = SettingsConfigDict(extra="ignore", case_sensitive=False, env_file=None)
+    model_config = SettingsConfigDict(
+        extra="ignore",
+        case_sensitive=False,
+        env_file=None,
+        env_ignore_empty=True,  # an empty "KEY=" line must not hide the same key under its other name
+        populate_by_name=True,
+    )
 
     tavily_api_key: SecretStr | None = None
     serper_api_key: SecretStr | None = None
+    keenable_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("KEENABLE_API_KEY", "keenable")
+    )
     research_search_provider: SearchProviderName = "auto"
     # An export that carries a package gets the research book; "off" brings the older engine back for it.
     research_book: Literal["on", "off"] = "on"
@@ -54,10 +64,19 @@ class ResearchSettings(BaseSettings):
     )
     research_user_agent: str = USER_AGENT
 
+    @field_validator("keenable_api_key", mode="before")
+    @classmethod
+    def _bare_key(cls, value: object) -> object:
+        """A key copied with spaces or quotes around it still works."""
+        if not isinstance(value, str):
+            return value
+        return value.strip().strip("\"'").strip() or None
+
     def secret_values(self) -> list[str]:
         """Secret values for log scrubbing. Never log the return value."""
         out = []
-        for s in (self.tavily_api_key, self.serper_api_key, self.research_dev_token):
+        keys = [key_secret(self, name) for name in catalogue.names()]
+        for s in (*keys, self.research_dev_token):
             if s is not None and s.get_secret_value():
                 out.append(s.get_secret_value())
         return out
@@ -73,13 +92,21 @@ def load_research_settings(**overrides: object) -> ResearchSettings:
     return ResearchSettings(_env_file=env_file or None, **overrides)  # type: ignore[arg-type]
 
 
+def key_secret(settings: ResearchSettings, name: str) -> SecretStr | None:
+    """The stored key of a service (``data/services.yaml``); None for a service this app has no field for."""
+    return getattr(settings, f"{name}_api_key", None)
+
+
+def key_of(settings: ResearchSettings, name: str) -> str | None:
+    """The key itself, to hand to an adapter; None when it is not set. Never log it."""
+    secret = key_secret(settings, name)
+    return (secret.get_secret_value() or None) if secret is not None else None
+
+
 def keys_present(settings: ResearchSettings | None = None) -> dict[str, bool]:
     """Which search keys are set. Booleans only, never values."""
     s = settings or load_research_settings()
-    return {
-        "tavily": bool(s.tavily_api_key and s.tavily_api_key.get_secret_value()),
-        "serper": bool(s.serper_api_key and s.serper_api_key.get_secret_value()),
-    }
+    return {name: key_of(s, name) is not None for name in catalogue.names()}
 
 
 def model_route_problems() -> list[str]:
@@ -94,17 +121,13 @@ def model_route_problems() -> list[str]:
 
 
 def choose_provider(settings: ResearchSettings, default: str = "tavily") -> str:
-    """The search provider for a run: an explicit choice, else the measured default if its key is set, else the other."""
+    """The search provider for a run: an explicit choice, else the measured default if its key is set, else the first
+    other service with a key, else "none"."""
     want = settings.research_search_provider
-    if want in ("tavily", "serper"):
+    if want != "auto":
         return want
     keys = keys_present(settings)
-    other = "serper" if default == "tavily" else "tavily"
-    if keys.get(default):
-        return default
-    if keys.get(other):
-        return other
-    return "none"
+    return next((n for n in (default, *catalogue.names()) if keys.get(n)), "none")
 
 
 def research_budget_config(core_cap_usd: Decimal | str, total_usd: Decimal | str) -> BudgetConfig:

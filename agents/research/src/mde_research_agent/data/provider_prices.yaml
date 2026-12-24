@@ -46,3 +46,13 @@ serper:
   credits_when_num_over_10: 2
   credits_when_num_over_10_verified: false
   num_threshold: 10
+
+keenable:
+  # https://docs.keenable.ai/api-reference/search.md (opened 2026-12-24): one search and one page read cost one credit,
+  # one credit is USD 0.004, and the answer says in `usage.paid` whether it came out of the free allowance (100,000
+  # calls a month). The adapter books money only for a paid call.
+  unit: credit
+  micros_per_credit: 4000
+  verified: true
+  credits_per_query: 1
+  credits_per_query_verified: true

@@ -36,10 +36,10 @@ def table_credits(provider: str, request: SearchRequest) -> int:
     prices = load_prices().get(provider)
     if prices is None:
         return 1
-    if provider == "tavily":
+    if "credits_per_search" in prices:  # a provider with search depths bills raw page text on top
         extra = price_int(prices, "raw_content_extra_credits") if request.want_content else 0
         return price_int(prices, "credits_per_search", "basic") + extra
-    heavy = request.max_results > price_int(prices, "num_threshold")
+    heavy = "num_threshold" in prices and request.max_results > price_int(prices, "num_threshold")
     return price_int(prices, "credits_when_num_over_10" if heavy else "credits_per_query")
 
 

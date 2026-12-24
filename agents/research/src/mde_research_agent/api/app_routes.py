@@ -18,12 +18,13 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mde_core.errors import Conflict, NotFound
 from mde_research_agent import AGENT_NAME
+from mde_research_agent.adapters import services as catalogue
 from mde_research_agent.api.deps import Auth, Svc
 from mde_research_agent.config import data_dir
 from mde_research_agent.preflight import run_preflight
 
 MAX_UPLOAD = 25 * 1024 * 1024
-PROVIDERS = ("auto", "tavily", "serper")
+PROVIDERS = ("auto", *catalogue.names())
 
 
 class StartRunBody(BaseModel):
@@ -55,7 +56,7 @@ class CreditBaselineBody(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    provider: Literal["tavily", "serper"]
+    provider: Literal["tavily", "serper", "keenable"]
     kind: Literal["used", "remaining"]
     amount: int = Field(strict=True, ge=0, le=1_000_000_000)
     limit: int | None = Field(default=None, strict=True, ge=0, le=1_000_000_000)

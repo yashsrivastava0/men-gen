@@ -343,7 +343,7 @@ async def test_config_reports_booleans_and_never_a_key() -> None:
     assert (
         cfg["mode"] == "mock"
         and cfg["search_provider"] == "fake"
-        and set(cfg["keys"]) == {"tavily", "serper"}
+        and set(cfg["keys"]) == {"tavily", "serper", "keenable"}
     )
     assert all(isinstance(v, bool) for v in cfg["keys"].values())
     assert "key" not in json.dumps({k: v for k, v in cfg.items() if k != "keys"}).lower()
