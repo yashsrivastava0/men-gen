@@ -17,7 +17,9 @@ from typing import Any
 
 from pydantic import BaseModel
 
+from mde_compass.calls.plan_package.fallback import templates
 from mde_compass.calls.write_package.fallback import wire_fallback as write_floor
+from mde_compass.catalog.package_words import package_words
 from mde_compass.domain.changes import PatchOp
 from mde_compass.domain.events import PackageAction
 from mde_compass.domain.ids import IdLedger
@@ -32,6 +34,7 @@ from mde_compass.domain.package import (
     ScreenSheet,
     UserWords,
 )
+from mde_compass.engine.package_answers import already_answered, is_none
 from mde_compass.engine.package_checks import run_checks
 from mde_compass.engine.package_fix import (
     add_point,
@@ -252,7 +255,7 @@ class _Edit:
         )
         self.p.rules.append(rule)
         self._settle_open_lines(point, text, word)
-        touched = [*point.targets, *features, *screens]
+        touched = [*point.targets, *self._decide(point.question, text, word), *features, *screens]
         touched += [x for t in features for x in links_of(self.p).screens_of_feature.get(t, [])]
         what = f" ({changes})" if changes else ""
         request = f"{point.question} “{text}”{what} ({word})"
@@ -289,6 +292,35 @@ class _Edit:
             if group.mark == "open" and shared(self.t(title), point.question):
                 group.mark, group.words, group.reason = "said", [word], text
 
+    def _decide(self, question: str, text: str, word: str) -> list[str]:
+        """The line of the app an answer decides says it from now on. When it decides a whole group (does somebody
+        pay?), the group follows: "none" takes its features out, anything else brings one in. Returns what changed."""
+        t = templates(self.p.language)
+        sentence = UserWords(id=word, asked=question, answer=text)
+        touched: list[str] = []
+        for line_id, place in package_words().answers.items():
+            whether = str(t.get(f"{place.group}_question", ""))  # "Does somebody pay in the app?"
+            standing = any(x.kind == place.kind and word in x.words for x in self.p.app.lines)
+            if not whether or not (standing or already_answered(whether, [sentence])):
+                continue
+            for line in self.p.app.lines:
+                if line.kind == place.kind and word not in line.words:
+                    line.text, line.mark, line.words, line.reason = text, "said", [word], ""
+            group = next((g for g in self.p.groups if g.group == place.group), None)
+            if group is None:
+                continue
+            mine = [f for f in self.p.features if f.group == place.group]
+            if is_none(line_id, text):
+                if len(mine) < len(self.p.features):
+                    for card in mine:
+                        touched += self._leave(card, "no", word, quote=text)
+                    group.answer, group.mark = "not_needed", "said"
+                    group.words, group.reason = [word], text
+            elif not mine:
+                name = str(t["features"][place.group]["name"])
+                touched += self._put_in(self.ids.allocate("FTR"), name, place.group, word, [word])
+        return touched
+
     def _open_places(self, point: OpenPoint) -> list[Place]:
         return [x for x in places(self.p) if x.target in point.targets and x.mark == "open"]
 
@@ -312,6 +344,10 @@ class _Edit:
         touched = [*at.screens_of_feature.get(target, []), *at.paths_of_feature.get(target, [])]
         before = used_words(self.p)
         self._take_away(target)
+        if (
+            decision == "no"
+        ):  # their own rule about it falls with it; the sentence stands at what is left out
+            self.p.rules = [r for r in self.p.rules if not names_it(r.text, (card.name,))]
         lost = before - used_words(self.p)
         entry = NotIncluded(
             id=self.ids.allocate("NIN"),
@@ -490,12 +526,20 @@ class _Edit:
         if name:
             self._call_it(name, word)
             return self.done(touched, request)
-        refused, rest = refusals_in(text)
+        named = [*(f.name for f in self.p.features), *(n.what for n in self.p.not_included)]
+        refused, rest = refusals_in(text, named)
         for thing in refused:
             gone = self._refuse(thing, text, word)
             if gone is None:
                 return self.fail("last_feature")
             touched += gone
+        if asked or not touched:
+            touched += self._decide(asked, text, word)
+        self.p.open_points = [
+            o
+            for o in self.p.open_points
+            if o.answer or not already_answered(o.question, [self.p.user_words[-1]])
+        ]
         kept: Kept | None = None
         stands = any(word in x.words and text in x.text for x in places(self.p))
         if rest and not stands:  # another answer may already stand where the earlier one stood
@@ -510,8 +554,7 @@ class _Edit:
     def _more(self, asked: str, text: str, rest: str, word: str) -> tuple[list[str], Kept | None]:
         """What a sentence asks for besides what it refuses: something new, the look, or something that is there."""
         if is_about_look(rest):
-            self.p.look.lines.append(Line(kind="words", text=text, mark="said", words=[word]))
-            return [LOOK], None
+            return self._look_line(text, word), None
         wish = wish_in(rest)
         if wish:
             back = self._left_out_named(wish)
@@ -523,7 +566,13 @@ class _Edit:
         if found:
             kept = self._place_sentence(asked, text, word, found)
             return [*found, *self._owners([kept.target])], kept
+        if not wish and is_about_look(rest, loosely=True):
+            return self._look_line(text, word), None
         return (self._wish(wish, word) if wish else []), None
+
+    def _look_line(self, text: str, word: str) -> list[str]:
+        self.p.look.lines.append(Line(kind="words", text=text, mark="said", words=[word]))
+        return [LOOK]
 
     def _own_name(self) -> bool:
         """The app is not called like one of its parts, so its name can be replaced wherever it stands."""
@@ -533,7 +582,10 @@ class _Edit:
         app = self.p.app
         if self._own_name():
             self._rename(app.name, name)
+        earlier = set(app.name_words)
         app.name, app.name_mark, app.name_words = name, "said", [word]
+        unused = earlier - used_words(self.p)
+        self.p.user_words = [w for w in self.p.user_words if w.id not in unused]
 
     def _answer_instead(self, old: UserWords, text: str, word: str) -> list[str]:
         """An earlier answer is a different one now. The old sentence goes; a line that repeats it says the new one, a
@@ -549,6 +601,8 @@ class _Edit:
                 place.write(new, [word])
                 if isinstance(place.item, Rule):
                     place.item.figures = figures_of(new)
+            elif counts and place.target in (APP, NICHE):
+                place.write(text, [word])  # each of these lines has to stand
             elif (
                 counts
                 and isinstance(place.item, (Rule, Line))

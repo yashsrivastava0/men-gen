@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 from collections import Counter
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 
 from mde_compass.catalog.checklist import checklist
 from mde_compass.catalog.package_words import package_words
@@ -15,6 +15,8 @@ from mde_compass.engine.question_lines import refused_things
 from mde_compass.engine.terms import STOPWORDS, extract_terms, stem, tokenize
 
 _CLAUSE = re.compile(r"[.;:,!?\n।]+|\s[-–—]\s")
+_SENTENCE = re.compile(r"[.!?।\n]+")
+_THING = "thing"  # stands for a name while the words before it are read
 _QUOTES = "“”\"'‘’«» "
 _POLITE = re.compile(r"\s*\b(?:please|pls)\b\s*$", re.IGNORECASE)
 _ARTICLE = re.compile(r"^(?:an?|the|to|have|be able to)\s+", re.IGNORECASE)
@@ -56,15 +58,47 @@ def _conditional(clause: str) -> bool:
     return any(words.find(f" {fold(c)} ") > 0 for c in package_words().conditions)
 
 
-def refusals_in(text: str) -> tuple[list[str], str]:
-    """What the sentence says no to, and the sentence without these parts."""
+def _named(sentence: str, names: Iterable[str]) -> str:
+    """ "Leave out: Report a person or a problem" means the record of that name, not two things."""
+    text = sentence.strip(_QUOTES + ".!?।")
+    for name in sorted({n.strip() for n in names if n.strip()}, key=len, reverse=True):
+        if not text.casefold().endswith(name.casefold()):
+            continue
+        before = text[: len(text) - len(name)]
+        if (not before or not before[-1].isalnum()) and refused_things([f"{before}{_THING}"]) == [
+            _THING
+        ]:
+            return name
+    return ""
+
+
+def refusals_in(text: str, names: Iterable[str] = ()) -> tuple[list[str], str]:
+    """What the text says no to, and the text without these parts. ``names``: what the records are called."""
+    known = list(names)
     refused: list[str] = []
     rest: list[str] = []
-    for clause in _clauses(text):
-        things = [] if _conditional(clause) else refused_things([clause])
+    for sentence in _SENTENCE.split(text):
+        if not sentence.strip():
+            continue
+        name = _named(sentence, known)
+        if name:
+            refused.append(name)
+            continue
+        clauses = _clauses(sentence)
+        free = [c for c in clauses if _conditional(c)]
+        things = [
+            x
+            for x in refused_things([sentence])
+            if not any(f" {fold(x)} " in f" {fold(c)} " for c in free)
+        ]
+        if not things:  # the sentence as a whole says nothing: each part of it alone
+            things = [x for c in clauses if c not in free for x in refused_things([c])]
         refused += things
         if not things:
-            rest.append(clause)
+            rest.append(sentence.strip())
+        elif ":" not in sentence:  # a list with a title is nothing but the list
+            said = [f" {fold(x)} " for x in things]
+            rest += [c for c in clauses if not any(x in f" {fold(c)} " for x in said)]
     return list(dict.fromkeys(refused)), ", ".join(rest) if refused else text
 
 
@@ -97,9 +131,11 @@ def stands_for(name: str, thing: str) -> bool:
     return False
 
 
-def is_about_look(text: str) -> bool:
+def is_about_look(text: str, loosely: bool = False) -> bool:
+    """``loosely``: also a word like "blue" or "bigger", which can mean something else in a longer sentence."""
     words = f" {fold(text)} "
-    return any(f" {fold(cue)} " in words for cue in checklist().never_ask["look"])
+    cues = (*checklist().never_ask["look"], *(package_words().look_words if loosely else ()))
+    return any(f" {fold(cue)} " in words for cue in cues)
 
 
 def best_matches(

@@ -30,7 +30,9 @@ from mde_compass.calls.plan_package.schema import (
     StepRow,
 )
 from mde_compass.catalog.package_groups import package_groups
+from mde_compass.catalog.package_words import language_name, package_words
 from mde_compass.domain.package import Mark
+from mde_compass.engine.package_answers import LEFT_TO_US, SAID, is_none, line_id
 from mde_compass.engine.package_wire import cells, rows
 
 PATH = Path(__file__).with_name("templates.yaml")
@@ -39,6 +41,7 @@ ENTRIES = ("main_thing", "between_people")  # these get a page for one entry
 PLACES = ("main_thing", "between_people", "niche", "own_profile", "money")
 MAX_PLACES = 5
 MIN_CONSEQUENCES = 3
+MONEY_LINE = "N08"  # the one line of the checklist that decides whether a whole group is built
 _KINDS = ("refused", "later", "offered", "not_possible")
 
 
@@ -73,6 +76,7 @@ class _Floor:
         self.words = [cells(line, 4) for line in rows(inp.user_words)]
         self.idea = next((w for w in self.words if w[3] != "look" and w[2]), None)
         self.people = self._people()
+        self.settled = self._settled()
         self.features = self._features()
         self.screens = self._screens()
 
@@ -81,6 +85,27 @@ class _Floor:
         if not found:
             return [PersonRow(ref="p1", name=self.t["person"], mark="guess", reason=self.why)]
         return [PersonRow(ref=c[0], name=c[1], mark="guess", reason=self.why) for c in found]
+
+    def _settled(self) -> dict[str, tuple[str, str, list[str]]]:
+        """What the talk decided about the lines of the app: kind -> state, the answer, its sentences."""
+        out: dict[str, tuple[str, str, list[str]]] = {}
+        for line in rows(self.inp.checklist):
+            name, state, text, words = cells(line, 4)[:4]
+            place = package_words().answers.get(line_id(name))
+            if place is None:
+                continue
+            if state == SAID and _ids(words):
+                out[place.kind] = (state, text, _ids(words))
+            elif state in (SAID, LEFT_TO_US):
+                out[place.kind] = (state, "", [])
+        return out
+
+    def _pays(self) -> str:
+        """yes or no as the person said it, "" when nobody asked or they let us decide."""
+        state, text, words = self.settled.get("money", ("", "", []))
+        if state != SAID or not words:
+            return ""
+        return "no" if is_none(MONEY_LINE, text) else "yes"
 
     def _features(self) -> list[_Given]:
         groups = package_groups().ids
@@ -96,6 +121,9 @@ class _Floor:
                 t = self.t["features"][group]
                 words = [self.idea[0]] if group == "main_thing" and self.idea else []
                 given.append(_Given(f"f{n}", group, t["name"], False, words, t["sentence"]))
+        if self._pays() == "yes" and "money" not in have | set(self._left_out_groups()):
+            t, (_, text, words) = self.t["features"]["money"], self.settled["money"]
+            given.append(_Given("f9", "money", t["name"], True, words, text))
         given.sort(key=lambda f: groups.index(f.group))
         return given
 
@@ -209,17 +237,42 @@ class _Floor:
             said = LineRow(of="app", kind="sentence", text=first[:400], reason=self.why)
         out.append(said)
         for kind in ("problem", "place", "money"):
-            out.append(LineRow(of="app", kind=kind, text=t["open_line"], mark="open"))
+            out.append(
+                self._answered(kind)
+                or LineRow(of="app", kind=kind, text=t["open_line"], mark="open")
+            )
+        language = LineRow(
+            of="app",
+            kind="languages",
+            text=language_name(self.inp.language, hindi=template_lang(self.inp.language) == "hi"),
+            reason=t["talk_language"],
+        )
+        out.append(self._answered("languages") or language)
         for kind, text in t["app"].items():
             mark: Mark = "usual" if kind == "devices" else "guess"
             why = "" if mark == "usual" else self.why
-            out.append(LineRow(of="app", kind=kind, text=text, mark=mark, reason=why))
-        who = ", ".join(p.name for p in self.people)
-        out.append(LineRow(of="niche", kind="who", text=who, reason=self.why))
+            line = LineRow(of="app", kind=kind, text=text, mark=mark, reason=why)
+            out.append(self._answered(kind) or line)
+        if self.idea is not None:  # their sentence says for whom, better than any word of ours
+            out.append(said.model_copy(update={"of": "niche", "kind": "who"}))
+        else:
+            who = ", ".join(p.name for p in self.people)
+            out.append(LineRow(of="niche", kind="who", text=who, reason=self.why))
         situation = t["niche"]["situation"]
         out.append(LineRow(of="niche", kind="situation", text=situation, reason=self.why))
         out.append(LineRow(of="niche", kind="wrong_today", text=t["open_line"], mark="open"))
         return out
+
+    def _answered(self, kind: str) -> LineRow | None:
+        """The line as the talk settled it."""
+        _, text, words = self.settled.get(kind, ("", "", []))
+        if words:
+            return LineRow(of="app", kind=kind, text=text[:400], mark="said", words=words)
+        if kind == "money" and self.settled.get(kind, ("",))[0] == LEFT_TO_US:
+            return LineRow(
+                of="app", kind=kind, text=self.t["money_safe"], reason=self.t["your_choice"]
+            )
+        return None
 
     def _consequences(self) -> list[ConsequenceRow]:
         """What the person named themselves comes from exactly these people; the rest is a guess that says so."""
@@ -267,6 +320,17 @@ class _Floor:
                     group=group, answer="not_needed", reason=reason, mark=mark, words=words
                 )
                 out.append(row)
+                continue
+            if group == "money" and group in self.settled:
+                line = self._answered(group)
+                mark = line.mark if line else "guess"
+                reason = line.text if line else self.why
+                words = line.words if line else []
+                out.append(
+                    GroupRow(
+                        group=group, answer="not_needed", reason=reason, mark=mark, words=words
+                    )
+                )
                 continue
             t = self.t["groups"][group]
             mark = "open" if t["answer"] == "open" else "guess"
@@ -341,7 +405,7 @@ class _Floor:
                 OpenRow(question=question, safe=safe, expensive=expensive == "yes", mark="open")
             )
         touched = {f.group for f in self.features} | set(self._left_out_groups())
-        if "money" not in touched:
+        if "money" not in touched and "money" not in self.settled:
             t = self.t
             out.append(
                 OpenRow(

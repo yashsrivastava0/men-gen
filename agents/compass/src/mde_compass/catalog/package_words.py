@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -9,12 +10,20 @@ from typing import Any, Literal, cast
 
 import yaml
 
+from mde_compass.catalog.checklist import checklist
+from mde_compass.catalog.language_names import LANGUAGE_NAMES_PATH
 from mde_compass.catalog.loader import CatalogError
 from mde_compass.catalog.package_groups import package_groups
 from mde_compass.catalog.structure_patterns import load_structure_patterns
 
 PATH = Path(__file__).with_name("package_words.yaml")
 Severity = Literal["error", "warning"]
+
+
+@dataclass(frozen=True)
+class Place:
+    kind: str  # the kind of line of the app
+    group: str = ""  # the group of features the answer decides
 
 
 @dataclass(frozen=True)
@@ -32,6 +41,9 @@ class PackageWords:
     app_names: tuple[str, ...]  # "call it {name}"
     wishes: tuple[str, ...]
     conditions: tuple[str, ...]
+    answers: dict[str, Place]  # line of the checklist -> where its answer stands
+    amounts: tuple[str, ...]
+    look_words: tuple[str, ...]
 
 
 def _words(raw: Any, where: str) -> tuple[str, ...]:
@@ -61,6 +73,27 @@ def _names(templates: tuple[str, ...]) -> tuple[str, ...]:
     return templates
 
 
+def _answers(raw: Any) -> dict[str, Place]:
+    out: dict[str, Place] = {}
+    for line, item in (raw or {}).items():
+        place = Place(kind=str(item.get("kind", "")), group=str(item.get("group", "")))
+        known = place.group in ("", *package_groups().ids)
+        if checklist().line(str(line)) is None or not place.kind or not known:
+            raise CatalogError(f"package_words.yaml answers.{line}: unknown line, kind or group")
+        out[str(line)] = place
+    return out
+
+
+_DEVANAGARI = re.compile("[\u0900-\u097f]")
+
+
+def language_name(code: str, hindi: bool = False) -> str:
+    """The name of a language as ``language_names.yaml`` writes it, in English or Hindi; the code when it has none."""
+    raw = yaml.safe_load(LANGUAGE_NAMES_PATH.read_text(encoding="utf-8"))["languages"]
+    names = [str(n) for n in raw.get(code) or raw.get(code.split("-")[0]) or [code]]
+    return next((n for n in names if hindi and _DEVANAGARI.search(n)), names[0])
+
+
 def parse(raw: Any) -> PackageWords:
     if not isinstance(raw, dict) or not isinstance(raw.get("severity"), dict):
         raise CatalogError("package_words.yaml: must be a map with severity")
@@ -84,6 +117,9 @@ def parse(raw: Any) -> PackageWords:
         app_names=_names(_words(raw.get("app_names"), "app_names")),
         wishes=_words(raw.get("wishes"), "wishes"),
         conditions=_words(raw.get("conditions"), "conditions"),
+        answers=_answers(raw.get("answers")),
+        amounts=_words(raw.get("amounts"), "amounts"),
+        look_words=_words(raw.get("look_words"), "look_words"),
     )
 
 

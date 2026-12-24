@@ -14,11 +14,14 @@ from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.package import (
     AppPackage,
     CheckOption,
+    FeatureCard,
     Line,
+    NotIncluded,
     OpenPoint,
     Rule,
     UserWords,
 )
+from mde_compass.engine.package_answers import already_answered
 from mde_compass.engine.package_checks import NEEDED_FEATURE_LINES, run_checks
 from mde_compass.engine.package_frame import MAX_EXPENSIVE
 from mde_compass.engine.package_links import (
@@ -26,17 +29,18 @@ from mde_compass.engine.package_links import (
     links_of,
     places,
     records,
+    used_words,
 )
 from mde_compass.engine.package_merge import (
     Merger,
     drop_lost_ids,
     figures_of,
-    is_short,
     settle,
 )
 from mde_compass.engine.package_slices import Background, cut, slice_input
 from mde_compass.engine.package_words import (
     business_facts,
+    fold,
     names_it,
     numbers_in,
     shared,
@@ -49,6 +53,9 @@ _KEEP_LINES = ("sentence", "why", "starts", "sees", "does", "done_when", "purpos
 def _t(package: AppPackage) -> Callable[..., str]:
     t = load_catalog().t
     return lambda key, **values: t(f"package.{key}", package.language, **values)
+
+
+CARD_ROWS = 3  # an answer that names so many features is the feature card
 
 
 def add_point(
@@ -64,6 +71,8 @@ def add_point(
 ) -> OpenPoint | None:
     """One more open point, once. The page shows at most five expensive ones, so the rest is not called expensive."""
     if any(o.question == question for o in package.open_points):
+        return None
+    if source == "reading" and already_answered(question, package.user_words):
         return None
     have = sum(1 for o in package.open_points if o.expensive and not o.answer)
     point = OpenPoint(
@@ -183,6 +192,17 @@ def best_features(package: AppPackage, text: str) -> list[str]:
     return [i for n, i in scores if n == top][:2] if top else []
 
 
+def _on_the_card(package: AppPackage, w: UserWords) -> list[FeatureCard | NotIncluded]:
+    """What the answer of the feature card names, each of which stands in the package with its decision; none when the
+    sentence is something else."""
+    if not w.asked:
+        return []
+    answer = f" {fold(w.answer)} "
+    named = [f for f in package.features if f" {fold(f.name)} " in answer]
+    left = [n for n in package.not_included if f" {fold(n.what)} " in answer]
+    return [*named, *left] if len(named) + len(left) >= CARD_ROWS else []
+
+
 def placed_words(package: AppPackage) -> set[str]:
     """The sentences that some line really repeats: it rests on them and shares a word or a number with them. A feature
     that only carries the number of a sentence in its heading does not say what the sentence says."""
@@ -191,6 +211,7 @@ def placed_words(package: AppPackage) -> set[str]:
     picks = (look.style, look.colours, look.main_screen, look.liked_app)
     out = {w for x in (*package.not_included, *picks, *package.people) for w in x.words}
     out |= {w for g in package.groups if g.answer != "in" for w in g.words}
+    out |= {w.id for w in package.user_words if _on_the_card(package, w)}
     for place in places(package):
         if place.kind == "name":
             continue
@@ -204,6 +225,10 @@ def placed_words(package: AppPackage) -> set[str]:
 def place_words(package: AppPackage, look_words: frozenset[str], ids: IdLedger) -> None:
     """Every sentence of the person that no line rests on stands in the package word for word: about the look in the
     look, everything else as a rule of the features it speaks about."""
+    cited = used_words(package)
+    for w in package.user_words:
+        for item in _on_the_card(package, w) if w.id not in cited else []:
+            item.words.append(w.id)
     used = placed_words(package)
     for w in package.user_words:
         if w.id in used:
@@ -232,9 +257,8 @@ def place_words(package: AppPackage, look_words: frozenset[str], ids: IdLedger) 
 
 
 def _as_said(w: UserWords) -> str:
-    """The sentence as it is; a short answer only makes sense behind its question."""
-    answer = " ".join(w.answer.split())
-    return f"{' '.join(w.asked.split())} {answer}" if w.asked and is_short(answer) else answer
+    """The sentence as it is; an answer only makes sense behind its question."""
+    return " ".join(f"{w.asked} {w.answer}".split())
 
 
 def add_ways(package: AppPackage) -> None:

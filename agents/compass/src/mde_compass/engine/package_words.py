@@ -58,7 +58,8 @@ def _contains(haystack: list[str], needle: list[str]) -> bool:
     return n > 0 and any(haystack[i : i + n] == needle for i in range(len(haystack) - n + 1))
 
 
-def _denies(clause: str) -> bool:
+def denies(clause: str) -> bool:
+    """One of the words for "no" stands in it."""
     words = words_of(clause.replace("'", "").replace("’", ""))
     return any(_contains(words, words_of(n.replace("'", ""))) for n in package_words().negations)
 
@@ -71,7 +72,7 @@ def names_it(text: str, names: Iterable[str]) -> str:
     for clause in _CLAUSE.split(text):
         have = stems(clause)
         for name, needle in wanted:
-            if _contains(have, needle) and not _denies(clause):
+            if _contains(have, needle) and not denies(clause):
                 return name
     return ""
 
@@ -136,6 +137,7 @@ def shared(a: str, b: str) -> int:
 __all__ = [
     "alike",
     "business_facts",
+    "denies",
     "fold",
     "has_number_word",
     "names_it",

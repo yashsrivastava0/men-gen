@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 from datetime import UTC, datetime
+from typing import cast
 
 import pytest
+from pydantic import JsonValue
 
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.catalog.size_bands import get_band
@@ -133,7 +135,9 @@ def _guessed_slots() -> SlotStore:
         ("scope.features", [{"name": "Discount codes"}]),
     ):
         assert slot_id in load_catalog().slots
-        slots.write(slot_id, value, state="assumed", provenance=guess, confidence=0.5)
+        slots.write(
+            slot_id, cast(JsonValue, value), state="assumed", provenance=guess, confidence=0.5
+        )
     said = Provenance(type="user_text", ref="evt_1", quote="nothing in red")
     slots.write("constraints.must_not", ["Nothing in red"], state="confirmed", provenance=said)
     return slots

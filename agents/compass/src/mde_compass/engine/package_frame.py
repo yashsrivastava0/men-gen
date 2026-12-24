@@ -12,6 +12,7 @@ from typing import Any
 
 from mde_compass.calls.plan_package.fallback import templates
 from mde_compass.catalog.package_groups import package_groups
+from mde_compass.catalog.package_words import package_words
 from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.package import (
     AppPackage,
@@ -36,6 +37,13 @@ from mde_compass.domain.package import (
     SizeBand,
     Thing,
     UserWords,
+)
+from mde_compass.engine.package_answers import (
+    LEFT_TO_US,
+    SAID,
+    already_answered,
+    answer_to,
+    line_id,
 )
 from mde_compass.engine.package_checks import (
     MAX_MAIN_PLACES,
@@ -82,6 +90,7 @@ class ChecklistMark:
     line: str
     state: str
     text: str = ""
+    words: tuple[str, ...] = ()  # the WRD ids of the answers; "" = found by their text
 
 
 @dataclass(frozen=True)
@@ -148,6 +157,14 @@ def prepare(inputs: PackageInputs, ids: IdLedger) -> PackageInputs:
     )
 
 
+def _checklist_row(c: ChecklistMark, user_words: tuple[UserWords, ...]) -> str:
+    """The line with the sentences that answer it, so nobody has to look for them."""
+    said = answer_to(line_id(c.line), c.text, user_words, c.words) if c.state == SAID else None
+    if said is None:
+        return row(c.line, c.state, c.text)
+    return row(c.line, c.state, said.text, " ".join(said.words))
+
+
 def plan_input(inputs: PackageInputs) -> PackagePlanInput:
     groups = package_groups()
     left_out = [n for n in inputs.refused if n.what]
@@ -157,7 +174,7 @@ def plan_input(inputs: PackageInputs) -> PackagePlanInput:
         project_card=inputs.project_card,
         user_words=words_table(inputs.user_words, inputs.look_words),
         facts=inputs.facts,
-        checklist=table(row(c.line, c.state, c.text) for c in inputs.checklist),
+        checklist=table(_checklist_row(c, inputs.user_words) for c in inputs.checklist),
         people=table(row(p.id, p.name, p.goal) for p in inputs.people),
         features=table(
             row(
@@ -206,6 +223,13 @@ class _Frame:
         if inputs.size_by_user is not None:
             self.p.size = PackageSize(band=inputs.size_by_user, set_by="user")
         self.refs = Refs(self.p)
+        places = package_words().answers
+        # the kinds of line the talk has settled, each with the group it decides
+        self.settled = {
+            place.kind: place.group
+            for c in inputs.checklist
+            if (place := places.get(line_id(c.line))) and c.state in (SAID, LEFT_TO_US)
+        }
 
     def build(self) -> AppPackage:
         self._left_out()
@@ -513,10 +537,18 @@ class _Frame:
             return found
 
         own, floor = rows(self.plan), rows(self.floor)
-        return [
-            line_of((own.get(k) or r).model_copy(update={"kind": k}), self.refs)
-            for k, r in floor.items()
-        ]
+        out: list[Line] = []
+        for kind, r in floor.items():
+            mine = own.get(kind)
+            if mine is not None and of == APP and kind in self.settled and not self._cites(mine, r):
+                mine = None  # the talk answered it: nothing else can stand there
+            out.append(line_of((mine or r).model_copy(update={"kind": kind}), self.refs))
+        return out
+
+    def _cites(self, mine: LineRow, answer: LineRow) -> bool:
+        if answer.mark != "said":  # the person let us decide: any decision is one, "open" is none
+            return mine.mark != "open"
+        return mine.mark == "said" and bool(set(mine.words) & set(answer.words))
 
     def _parts(self) -> None:
         named = self.inputs.app_name.strip()
@@ -558,9 +590,12 @@ class _Frame:
 
     def _groups(self) -> None:
         filled = {f.group for f in self.p.features}
-        rows = {r.group: r for r in [*self.floor.groups, *self.plan.groups]}
+        floor = {r.group: r for r in self.floor.groups}
+        rows = {**floor, **{r.group: r for r in self.plan.groups}}
         for group in package_groups().ids:
             r = rows.get(group)
+            if r is not None and r.answer == "open" and group in self.settled.values():
+                r = floor.get(group, r)
             if r is None:
                 continue
             fields = marked(r, self.refs)
@@ -637,6 +672,8 @@ class _Frame:
                         **{**marked(r, self.refs), "mark": "open"},
                     )
                 )
+        # nothing is asked twice, whoever wrote the question
+        points = [o for o in points if not already_answered(o.question, self.p.user_words)]
         expensive = 0
         for o in points:
             if o.id:

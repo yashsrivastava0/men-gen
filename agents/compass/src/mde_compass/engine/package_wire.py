@@ -82,9 +82,7 @@ class PackagePlanInput(Strict):
     project_card: str
     user_words: str = ""  # WRD-001 | asked | answer | "look" when it is about the look; verbatim
     facts: str = ""
-    checklist: str = (
-        ""  # line | said, follows, usual, look_up, later, only_you, half_sure | what is known
-    )
+    checklist: str = ""  # line | said, follows, usual, look_up, can_wait, only_user, half_sure | what is known | WRD ids
     people: str = ""  # ROL-001 | name | what they want
     features: str = (
         ""  # FTR-001 | group | name | first, later or no | user or usual | words | sentence

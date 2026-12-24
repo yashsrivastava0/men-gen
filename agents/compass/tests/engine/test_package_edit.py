@@ -4,6 +4,7 @@ can be undone, and nobody is left with a broken package."""
 from __future__ import annotations
 
 import dataclasses
+from dataclasses import replace
 from datetime import UTC, datetime
 from typing import Any
 
@@ -27,6 +28,7 @@ from mde_compass.engine.package_fix import open_invented
 from mde_compass.engine.package_links import links_of, place_at, records
 from mde_compass.engine.package_project import project
 from mde_compass.engine.package_testing import CTX, build_mock, example, mock_ports, small_talk
+from mde_compass.engine.package_text import refusals_in
 from mde_compass.engine.package_wire import LineRow, PackageSliceInput, PackageSliceOutput, RuleRow
 from mde_compass.engine.patch import apply_ops
 from mde_compass.engine.ports import CallResult
@@ -263,6 +265,8 @@ def _named(package: AppPackage, name: str) -> AppPackage:
         ("चैट", "चैट नहीं चाहिए"),
         ("Chat", "chat nahi chahiye"),
         ("Checkout", "no payments"),
+        ("Report a person or a problem", "Please leave out: Report a person or a problem"),
+        ("Report a person or a problem", "please leave out Report a person or a problem."),
     ],
 )
 def test_a_typed_refusal_takes_the_feature_out(name: str, text: str) -> None:
@@ -275,6 +279,28 @@ def test_a_typed_refusal_takes_the_feature_out(name: str, text: str) -> None:
     word = done.package.user_words[-1]
     assert word.answer == text and word.ref == "evt_1" and word.id in entry.words
     assert errors(done.package.findings) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "refused", "rest"),
+    [
+        ("Not wanted: online payment, a shop", ["online payment", "shop"], ""),
+        ("No payments, ratings or adverts", ["payments", "ratings", "adverts"], ""),
+        ("No chat. Also let people export a list", ["chat"], "Also let people export a list"),
+        (
+            "no adverts, and also let people print the list",
+            ["adverts"],
+            "and also let people print the list",
+        ),
+        (
+            "people can look around without an account",
+            [],
+            "people can look around without an account",
+        ),
+    ],
+)
+def test_what_a_typed_sentence_refuses(text: str, refused: list[str], rest: str) -> None:
+    assert refusals_in(text) == (refused, rest)
 
 
 def test_a_feature_that_only_might_bring_it_in_becomes_a_question() -> None:
@@ -337,9 +363,10 @@ def test_the_name_of_the_app_is_set_directly(text: str, name: str) -> None:
     assert done.touched == [] and errors(done.package.findings) == []
 
 
-def test_a_wish_about_the_look_stays_in_the_look() -> None:
-    done = say(example(), "make the colours darker")
-    assert done.package.look.lines[-1].text == "make the colours darker"
+@pytest.mark.parametrize("text", ["make the colours darker", "make it blue and calm"])
+def test_a_wish_about_the_look_stays_in_the_look(text: str) -> None:
+    done = say(example(), text)
+    assert done.package.look.lines[-1].text == text
     assert done.touched == ["look"] and done.package.rules == example().rules
 
 
@@ -361,6 +388,61 @@ async def test_another_answer_takes_the_place_of_the_earlier_one() -> None:
     assert any("Five days" in r.text for r in mine) and done.touched
     assert errors(p.findings) == []
     assert not say(p, "five days", asked).changed  # the same answer again
+
+
+async def _nobody_asked_about_money() -> AppPackage:
+    talk = small_talk()
+    first = tuple(replace(f, words=()) for f in talk.features if f.decision == "first")
+    return (
+        await build_mock(
+            replace(
+                talk,
+                user_words=talk.user_words[:1],
+                refused=(),
+                look_words=frozenset(),
+                features=first,
+            )
+        )
+    ).package
+
+
+def _money(package: AppPackage) -> tuple[str, str, int]:
+    line = next(x.text for x in package.app.lines if x.kind == "money")
+    group = next(g.answer for g in package.groups if g.group == "money")
+    return line, group, len([f for f in package.features if f.group == "money"])
+
+
+async def test_the_answer_about_paying_decides_the_line_and_the_group() -> None:
+    p = await _nobody_asked_about_money()
+    point = p.open_points[0]
+    no = act(p, action="answer", target=point.id, text="Nobody pays in the app").package
+    assert _money(no) == ("Nobody pays in the app", "not_needed", 0)
+    yes = act(p, action="answer", target=point.id, text="People pay in the app").package
+    assert _money(yes) == ("People pay in the app", "in", 1)
+    assert errors(no.findings) == errors(yes.findings) == []
+    # the other answer later: what it brought in goes again
+    back = say(yes, "Never, nobody pays", point.question).package
+    assert _money(back) == ("Never, nobody pays", "not_needed", 0) and errors(back.findings) == []
+
+
+async def test_a_typed_sentence_closes_the_question_it_answers() -> None:
+    p = say(await _nobody_asked_about_money(), "nobody pays, it is free of charge").package
+    assert _money(p)[1:] == ("not_needed", 0) and p.open_points == []
+    assert errors(p.findings) == []
+
+
+def test_a_second_name_takes_the_place_of_the_first() -> None:
+    p = say(say(example(), "call it Shed").package, "call it Yard").package
+    assert p.app.name == "Yard" and errors(p.findings) == []
+    assert "call it Shed" not in [w.answer for w in p.user_words]
+
+
+def test_their_own_rule_about_a_feature_falls_with_it() -> None:
+    old = _named(example(), "Bookings")
+    p = say(old, "bookings must be free until 24 hours before").package
+    after = act(p, action="leave_out", target=old.features[1].id, decision="no").package
+    assert not [r for r in after.rules if "24 hours" in r.text]
+    assert errors(after.findings) == []
 
 
 def test_an_answer_to_an_open_question_decides_it() -> None:

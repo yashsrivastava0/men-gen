@@ -4,11 +4,12 @@
 en:
   reason: nobody has said more about it yet
   person: Person who uses the app
+  talk_language: the talk was in this language
+  your_choice: the person left it to us
   open_line: "Not told yet"
   app:
     goal: What people open the app for works from beginning to end
     measure: How many people come back in the second week
-    languages: The language of the talk
     devices: Phones, iPhone and Android, held upright
     how_many: One app for everybody
   niche:
@@ -16,6 +17,7 @@ en:
   consequence: "“{feature}” is in the app for exactly these people"
   features:
     getting_in: { name: Getting in, sentence: Somebody opens the app for the first time and gets in }
+    money: { name: Paying, sentence: Somebody pays in the app }
     main_thing: { name: The main thing, sentence: What the app is opened for }
     settings_account: { name: My settings, sentence: "Somebody changes their own details, finds help and can leave" }
   detail: "{feature}: one entry"
@@ -45,11 +47,12 @@ en:
 hi:
   reason: इस पर अभी किसी ने और कुछ नहीं कहा
   person: ऐप इस्तेमाल करने वाला व्यक्ति
+  talk_language: बातचीत इसी भाषा में हुई
+  your_choice: यह फ़ैसला हम पर छोड़ा गया
   open_line: "अभी नहीं बताया गया"
   app:
     goal: लोग जिस काम के लिए ऐप खोलते हैं, वह शुरू से अंत तक हो जाए
     measure: कितने लोग दूसरे हफ़्ते में लौटते हैं
-    languages: बातचीत की भाषा
     devices: फ़ोन, iPhone और Android, सीधा पकड़कर
     how_many: सबके लिए एक ऐप
   niche:
@@ -57,6 +60,7 @@ hi:
   consequence: "“{feature}” ख़ास इन्हीं लोगों के लिए ऐप में है"
   features:
     getting_in: { name: अंदर आना, sentence: कोई पहली बार ऐप खोलता है और अंदर आता है }
+    money: { name: भुगतान, sentence: कोई ऐप में भुगतान करता है }
     main_thing: { name: मुख्य काम, sentence: जिसके लिए ऐप खोला जाता है }
     settings_account: { name: मेरी सेटिंग, sentence: "व्यक्ति अपनी जानकारी बदलता है, मदद पाता है और ऐप छोड़ सकता है" }
   detail: "{feature}: एक प्रविष्टि"

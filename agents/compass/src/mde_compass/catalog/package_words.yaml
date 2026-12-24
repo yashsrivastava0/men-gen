@@ -96,3 +96,21 @@ conditions:
   en: [without, with no]
   hi: [बिना]
   hinglish: [bina]
+
+# Where an answered line of the checklist (catalog/checklist.yaml) stands in the package. ``group``: the group of
+# features it decides as well; an answer that says "none" leaves that group out, any other answer brings it in.
+answers:
+  N04: { kind: how_many }
+  N05: { kind: place }
+  N06: { kind: languages }
+  N08: { kind: money, group: money }
+# A question with one of these asks for a number. That somebody does something at all does not answer it.
+amounts:
+  en: [how much, how many, how long, how often, how far, how late, what amount, which amount]
+  hi: [कितना, कितनी, कितने, कितनी बार]
+  hinglish: [kitna, kitni, kitne]
+# A sentence that fits nothing in the package but has one of these is about the look.
+look_words:
+  en: [blue, red, green, yellow, orange, purple, pink, brown, black, white, grey, gray, beige, dark, darker, light, lighter, bright, brighter, calm, calmer, friendly, playful, modern, simple, simpler, warm, warmer, round, rounder, bigger, smaller, letters, pictures, icons]
+  hi: [नीला, नीली, लाल, हरा, हरी, पीला, पीली, नारंगी, गुलाबी, काला, काली, सफ़ेद, सफेद, गहरा, गहरी, हल्का, हल्की, शांत, बड़ा, बड़े, छोटा, छोटे, अक्षर]
+  hinglish: [neela, laal, hara, peela, kaala, safed, gehra, halka, bada, chhota]

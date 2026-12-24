@@ -3,17 +3,33 @@
 from __future__ import annotations
 
 import dataclasses
+from dataclasses import replace
 from typing import Any
 
 import pytest
 
+from mde_compass.calls.plan_package.fallback import wire_fallback as plan_floor
 from mde_compass.catalog.package_groups import package_groups
 from mde_compass.domain.ids import IdLedger
-from mde_compass.domain.package import AppPackage, CheckOption, OpenPoint, UserWords
+from mde_compass.domain.package import (
+    AppPackage,
+    CheckOption,
+    GroupAnswer,
+    Line,
+    OpenPoint,
+    UserWords,
+)
+from mde_compass.engine.package_answers import already_answered
 from mde_compass.engine.package_build import build_package
 from mde_compass.engine.package_checks import FeatureDecision, errors, run_checks
 from mde_compass.engine.package_fix import add_point, open_invented, place_words, take_out_refused
-from mde_compass.engine.package_frame import PackageInputs
+from mde_compass.engine.package_frame import (
+    ChecklistMark,
+    PackageInputs,
+    frame,
+    plan_input,
+    prepare,
+)
 from mde_compass.engine.package_links import places, records, used_words
 from mde_compass.engine.package_slices import cut
 from mde_compass.engine.package_testing import (
@@ -26,6 +42,7 @@ from mde_compass.engine.package_testing import (
 )
 from mde_compass.engine.package_wire import (
     LineRow,
+    OpenRow,
     PackageReviewOutput,
     PackageSliceInput,
     PackageSliceOutput,
@@ -278,3 +295,130 @@ def test_at_most_five_open_points_are_expensive() -> None:
     sixth = add_point(p, ids, "Q6", [], targets=[], safe="", expensive=True)
     assert sixth is not None and not sixth.expensive
     assert add_point(p, ids, "Q6", [], targets=[], safe="", expensive=True) is None
+
+
+# ------------------------------------------------------------------------------- nothing is asked twice
+PAY = "Somebody starts to use “the list”. When do they pay something?"
+
+
+def _talk_about_money(answer: str, state: str = "said", asked: str = PAY) -> PackageInputs:
+    """A talk in which only paying was settled, by a tapped answer, a sentence, or by leaving it to us."""
+    talk = small_talk()
+    words = [talk.user_words[0]]
+    if answer:
+        words.append(UserWords(id="WRD-002", asked=asked, answer=answer))
+    return replace(
+        talk,
+        user_words=tuple(words),
+        look_words=frozenset(),
+        refused=(),
+        open_points=(),
+        features=tuple(replace(f, words=()) for f in talk.features if f.decision == "first"),
+        checklist=(ChecklistMark("N08 How money moves", state, answer if asked else "a reason"),),
+    )
+
+
+def _money(package: AppPackage) -> tuple[Line, GroupAnswer]:
+    line = next(x for x in package.app.lines if x.kind == "money")
+    return line, next(g for g in package.groups if g.group == "money")
+
+
+@pytest.mark.parametrize("asked", [PAY, ""])
+async def test_an_answered_line_is_said_and_not_asked_again(asked: str) -> None:
+    package = (
+        await build_mock(_talk_about_money("Never, nobody pays in the app", asked=asked))
+    ).package
+    line, group = _money(package)
+    assert (line.text, line.mark, line.words) == (
+        "Never, nobody pays in the app",
+        "said",
+        ["WRD-002"],
+    )
+    assert (group.answer, group.mark, group.words) == ("not_needed", "said", ["WRD-002"])
+    assert package.open_points == [] and errors(package.findings) == []
+
+
+async def test_somebody_who_pays_gets_a_feature_for_it() -> None:
+    package = (await build_mock(_talk_about_money("Each time they use it"))).package
+    line, group = _money(package)
+    paying = [f for f in package.features if f.group == "money"]
+    assert line.text == "Each time they use it" and group.answer == "in"
+    assert [f.words for f in paying] == [["WRD-002"]]
+    assert package.open_points == [] and errors(package.findings) == []
+
+
+async def test_what_they_left_to_us_is_decided_and_not_asked() -> None:
+    package = (await build_mock(_talk_about_money("", state="usual"))).package
+    line, group = _money(package)
+    assert line.mark == "guess" and line.reason and group.answer == "not_needed"
+    assert package.open_points == []
+
+
+async def test_what_nobody_settled_is_still_asked() -> None:
+    package = (await build_mock(_talk_about_money("", state="only_user"))).package
+    assert _money(package)[0].mark == "open"
+    assert len(package.open_points) == 1
+
+
+async def test_a_plan_that_asks_again_is_corrected() -> None:
+    """A model leaves the line open and asks in other words: the answer of the talk stands."""
+    inputs = prepare(_talk_about_money("Never, nobody pays in the app"), IdLedger())
+    floor = plan_floor(plan_input(inputs))
+    plan = floor.model_copy(deep=True)
+    for line in plan.lines:
+        if line.kind == "money":
+            line.text, line.mark, line.words = "Not known", "open", []
+    for g in plan.groups:
+        if g.group == "money":
+            g.answer, g.mark, g.words = "open", "open", []
+    plan.open_points = [
+        OpenRow(question="Does somebody pay for something?", mark="open"),
+        OpenRow(question="Who decides who may come in?", mark="open"),
+    ]
+    package = frame(inputs, plan, floor, IdLedger()).package
+    line, group = _money(package)
+    assert line.words == ["WRD-002"] and group.answer == "not_needed"
+    assert [o.question for o in package.open_points] == ["Who decides who may come in?"]
+
+
+@pytest.mark.parametrize(
+    ("question", "answered"),
+    [
+        ("Does somebody pay in the app?", True),
+        ("How much do people pay?", False),  # that they pay does not say how much
+        ("What is allowed when somebody changes their mind at the last minute?", True),
+        ("Who may see the list?", False),
+    ],
+)
+def test_already_answered(question: str, answered: bool) -> None:
+    mind = "Somebody changes their mind at the last minute in “the list”. What is allowed?"
+    words = [
+        UserWords(id="WRD-001", asked=PAY, answer="Each time they use it"),
+        UserWords(id="WRD-002", asked=mind, answer="Only up to a certain time before"),
+    ]
+    assert bool(already_answered(question, words)) is answered
+
+
+@pytest.mark.parametrize(("language", "name"), [("en", "English"), ("hi", "हिंदी")])
+async def test_the_floor_names_the_language_and_the_people(language: str, name: str) -> None:
+    package = (await build_mock(replace(small_talk(), language=language))).package
+    assert next(x.text for x in package.app.lines if x.kind == "languages") == name
+    who = next(x for x in package.niche.lines if x.kind == "who")
+    assert who.text == small_talk().user_words[0].answer and who.mark == "said"
+
+
+def test_a_refused_fee_answers_the_question_about_paying() -> None:
+    words = [UserWords(id="WRD-001", answer="No fees in the app and no public page.")]
+    assert already_answered("Does somebody pay in the app?", words) == "WRD-001"
+    assert already_answered("What should people feel when they open it?", words) == ""
+
+
+async def test_the_answer_of_the_feature_card_is_no_rule() -> None:
+    talk = small_talk()
+    names = ", ".join(f.name for f in talk.features if f.decision == "first")
+    card = UserWords(
+        id="WRD-009", asked="What belongs in it?", answer=f"In it: {names}. Later: Calendar"
+    )
+    package = (await build_mock(replace(talk, user_words=(*talk.user_words, card)))).package
+    assert not [r for r in package.rules if "WRD-009" in r.words]
+    assert errors(package.findings) == []
