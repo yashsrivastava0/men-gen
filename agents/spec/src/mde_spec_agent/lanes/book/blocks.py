@@ -200,9 +200,11 @@ def route_text(book: Book, screen: str) -> str:
 
 def names_text(book: Book, screens: Sequence[str]) -> str:
     """The part of the name book these screens need: their routes in full, all other routes in one line each, the server
-    calls and things of these screens, the shared state, the components."""
+    calls and things of these screens, the calls no screen has claimed yet (signing in and the like), every other call in
+    one line, the shared state, the components."""
     mine = set(screens)
-    ops = [o for o in book.operations if mine & set(o.screens)]
+    ops = [o for o in book.operations if mine & set(o.screens) or not o.screens]
+    elsewhere = [f"{o.name}: {o.does}" for o in book.operations if o not in ops]
     in_ops = {v.ref.partition(".")[0] for o in ops for v in (*o.ins, *o.outs) if v.ref}
     things = [t for t in book.things if mine & set(t.screens) or t.name in in_ops]
     shared = [
@@ -215,6 +217,7 @@ def names_text(book: Book, screens: Sequence[str]) -> str:
         ("Routes of these screens", "\n".join(own) if any(r.id in mine for r in book.routes) else ""),
         ("All other screens", "\n".join(route_text(book, b.id) + f" “{b.name}”" for b in book.briefs if b.id not in mine)),
         ("Server calls", "\n".join(operation_text(o) for o in ops)),
+        ("Server calls of other screens, usable here too", "\n".join(elsewhere)),
         ("Things", "\n".join(thing_text(t) for t in things)),
         ("Shared state on the phone", yaml_text(shared, drop=HIDDEN) if shared else ""),
         ("Components", "\n".join(f"{c.name}: {c.job}" for c in book.components)),
