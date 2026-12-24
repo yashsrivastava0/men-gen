@@ -327,6 +327,8 @@ Real payments, real orders, real messages, live maps, store release, the backend
 | N46 | How one sees that a screen is done | **3 Spec** | 4 | screen | partly: 12 of 56 / 82 of 366 lines are about this screen |
 | N47 | What nobody has decided, with a safe answer | **4 Verify** | 1, 2, 3 | global, screen | partly: 14 / 52, many of them already answered |
 
+**N48, added later the same day after the owner asked for it: the features** (what a person can do in the app, and which of it comes first). Responsible: **1 Compass**, helped by 2; goes to the shared part and the screens; section 16. The counts and tests on this page are of the first 47 lines.
+
 "Good" to "missing" describes today's two example packs, not one agent's fault: a line can be right in the Brief and wrong on the screen (sign-in is).
 
 ## 14. What was asked, and what was decided
@@ -363,4 +365,43 @@ Real payments, real orders, real messages, live maps, store release, the backend
 
 Steps 1 and 2 are small. They can be built and tested without API credits; whether a live model then writes the sentence well needs a live run. Nothing is started; it waits for the owner's go.
 
+Section 16 (features and size) belongs to steps 2 and 3.
+
 **What this page rests on:** two example packs whose wording came from coding assistants, three live interviews and six invented ideas. The owners were played, so real people will surprise us more often: the share of right assumptions is an upper limit. Nobody has built a whole app from a pack yet.
+
+## 16. Features and size (added 2026-12-24, D-277; example: "create a dating app")
+
+**The owner's point:** a person who says "dating app" expects likes, matching, distance and chat without naming them. Where does that list come from? The 47 lines had "main jobs" and "screens", but no line for features. The owner is right; it is line N48.
+
+**What the code does today**
+
+| Agent | Today | Place |
+| --- | --- | --- |
+| 1 | Has a "features" field and asks about it. Typical features come from a fixed list: 16 families, 113 features, none about dating, matching or swiping. Without a model, "I want to create a dating app" gives no family and no feature at all. A model may add its own ideas ("custom"); they appear in the play-back, but are left out where features are offered as choices | `catalog/families.yaml`; `engine/interview.py:326, 675`; `engine/service.py:1210, 1446` |
+| 2 | Counts how common a feature is among comparable apps, but comparable apps were not found in 3 of 4 runs | `assemble/norms.py:132-160` |
+| 3 | Uses that count only to sort. A feature that others have and the Brief lacks is offered to nobody; a missing *screen* can be added without asking | `derive/inventory.py:852-930` |
+
+In the 10 saved test Briefs (some written by hand) there are 137 features: 118 from the user's text or file, 19 tapped from options.
+
+**How a feature travels**
+
+| Agent | Duty | Example: "like" |
+| --- | --- | --- |
+| 1 | Proposes the features of this kind of app from what the model knows, on **one** card: first version, later, no; the best choice already ticked. No fixed list per kind of app | "Like or pass on a person": ticked |
+| 2 | Compares with 3 to 5 known apps, says what most of them have and the list lacks. Never adds | "most also have undo" |
+| 3 | Writes each accepted feature completely: who, on which screen, what is sent, what is kept, what the other person sees, limits, what can go wrong. Takes agent 2's finds as offers for the second yes, not as screens | like is kept; if both like, a match and a chat are made; the other person is told only on a match |
+| 4 | Every accepted feature has a screen, a button, a call and a result; no feature that nobody accepted | a like without a match screen goes back |
+| 5 | Chooses how it feels: swipe, double tap, button | free, unless the user named the gesture; a gesture always has a button too |
+
+**Size is decided by agent 1, from the idea,** not by a fixed rule and not by asking the user for a tier. It looks at the accepted features, the kinds of people and the number of apps, says the size in one line, and the user can change it.
+
+| Size | Screens, as a guide | Work of the agents |
+| --- | --- | --- |
+| Small | up to about 20 | all four, light |
+| Medium | about 20 to 40 | all four, normal |
+| Full medium | about 40 to 60, when the idea needs it | all four, every screen checked |
+| Large | more, later | part by part |
+
+The numbers guide, they are never a target. Today the interview length the user picks sets the size (small 8 to 15 screens, medium 20 to 30, large 40 to 60); a bigger size is only suggested (`catalog/size_bands.yaml`, `engine/structure_derive.py:136-195`, `engine/structure_controller.py:134-165`).
+
+**What has to change:** no new agent and no rebuild. Agent 1: the feature card, own ideas offered as choices, size from the idea. Agent 3: feature finds become offers. Agent 4: the feature check, and it runs for every size.
