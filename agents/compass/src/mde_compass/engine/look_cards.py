@@ -38,11 +38,10 @@ from mde_compass.domain.cards import (
 from mde_compass.domain.package import LookPart, LookPick, Palette
 from mde_compass.engine import look_colours as colours
 from mde_compass.engine.look_wire import LookInput, LookOutput, PaletteRow, StyleRow
+from mde_compass.engine.look_words import SaidColours, find_colours, round_said
 from mde_compass.engine.ports import LookProposer, TurnContext
 
 FRAME = "brand_and_tone"
-SKIPPED = "skipped"
-LEFT_TO_US = "you left this to us"
 _HEX_IN_TEXT = re.compile(r"\s*\(?#[0-9A-Fa-f]{3,8}\)?")
 _CLAUSES = re.compile(r"[.;,!।\n]+|\bbut\b|\bलेकिन\b", re.IGNORECASE)
 
@@ -52,6 +51,7 @@ class LookBatch:
     cards: list[Card]
     shown: list[str]  # the palettes on screen, for InterviewBlock.look_shown
     used_fallback: bool
+    palette: Palette | None = None  # round the colours said before the batch; the drawings use it
 
 
 @dataclass(frozen=True)
@@ -281,6 +281,39 @@ def _main_options(out: LookOutput, lang: str) -> list[CardOption]:
     ]
 
 
+def _floor_rows(idea: str, language: str) -> list[PaletteRow]:
+    return [palette_row(p, language) for p in rotated_palettes(idea)]
+
+
+def _their_colours(
+    request: LookInput, rows: Sequence[PaletteRow]
+) -> tuple[SaidColours, Palette | None]:
+    """The palette round colours decided before the batch, or nothing when colours are still open or not named."""
+    if "colours" in parts_needed(request.said_about_look):
+        return SaidColours(), None
+    said = find_colours(request.said_about_look)
+    if not said.named:
+        return said, None
+    name = load_catalog().t("look.palette.yours", request.language)
+    floor = _floor_rows(request.project_card, request.language)
+    return said, round_said(said, [*rows, *floor], name=name)
+
+
+def _drawn_in(
+    options: list[CardOption], said: SaidColours, palette: Palette, request: LookInput
+) -> list[CardOption]:
+    """Every drawing in the person's colours; a dark style gets them on a dark ground unless they named the ground."""
+    floor = _floor_rows(request.project_card, request.language)
+    out: list[CardOption] = []
+    for option in options:
+        drawing = option.look or LookDrawing()
+        mine = palette
+        if drawing.dark is not None and drawing.dark != (colours.luminance(mine.ground) < 0.18):
+            mine = round_said(said, floor, name=palette.name, dark=drawing.dark) or palette
+        out.append(option.model_copy(update={"look": drawing.model_copy(update={"colours": mine})}))
+    return out
+
+
 def _sketch(out: LookOutput, request: LookInput, layout: str) -> ScreenSketch:
     floor = floor_sketch(request)
     got = out.sketch
@@ -344,6 +377,10 @@ async def build_look_cards(
         "main_screen": mains if "main_screen" in parts else [],
         "liked_app": [],
     }
+    said, theirs = _their_colours(request, out.palettes)
+    if theirs is not None:
+        for drawn in ("style", "main_screen"):
+            options[drawn] = _drawn_in(options[drawn], said, theirs, request)
     texts = {q.part: (_clean(q.question, 200), _clean(q.why, 160)) for q in out.questions}
     cards: list[Card] = []
     for part in parts:
@@ -370,7 +407,10 @@ async def build_look_cards(
             )
         )
     return LookBatch(
-        cards=cards, shown=shown_keys(options["colours"]), used_fallback=result.used_fallback
+        cards=cards,
+        shown=shown_keys(options["colours"]),
+        used_fallback=result.used_fallback,
+        palette=theirs,
     )
 
 
@@ -397,6 +437,57 @@ async def more_colours(
     return _colour_options(picked, f"{new_id_prefix}_", request.language)
 
 
+async def palette_for_words(
+    proposer: LookProposer, ctx: TurnContext, request: LookInput, *, words: list[str]
+) -> Palette | None:
+    """One checked palette when the colours were decided in words: round exactly the colours named (a hex value stays as
+    ``main``), the rest from the model or the floor. When nothing can be read from the words, the model's answer to them,
+    else a quiet floor palette without the refused colours. None only for no words at all."""
+    words = [w for w in words if w.strip()]
+    if not words:
+        return None
+    said_all = list(dict.fromkeys([*words, *request.said_about_look]))
+    asked = _prepared(request, ["colours"], request.options or 4).model_copy(
+        update={"said_about_look": said_all}
+    )
+    result = await proposer.propose(ctx, asked)
+    # their own colour words first: they decide which colour is the main one
+    said = find_colours(words)
+    if not said.named:
+        said = find_colours(said_all)
+    t, lang = load_catalog().t, request.language
+    rows = [] if result.used_fallback else list(result.output.palettes)
+    floor = _floor_rows(request.project_card, lang)
+    if said.named:
+        return round_said(said, [*rows, *floor], name=t("look.palette.yours", lang))
+    quiet = t("look.palette.paper.name", lang)
+    floor.sort(key=lambda r: r.name != quiet)
+    for row in [*sorted(rows, key=lambda r: not r.recommended), *floor]:
+        palette = colours.palette_from(_clean(row.name, 40) or quiet, row.model_dump())
+        if palette is not None and not any(
+            colours.distance(c, r) < 30
+            for c in (palette.main, palette.second)
+            for r in said.refused
+        ):
+            return palette
+    return None
+
+
+def needs_palette(look: LookPart) -> bool:
+    """The colours were decided in words and no palette stands for them yet: call ``palette_for_words``."""
+    return look.colours.mark == "said" and bool(look.colours.name) and look.palette is None
+
+
+def with_palette(look: LookPart, palette: Palette, language: str = "en") -> LookPart:
+    """The palette built round their words. The choice stays theirs ("said", rule or wish); what we added is named a
+    guess in its reason."""
+    out = look.model_copy(deep=True)
+    out.palette = palette
+    out.dark = colours.luminance(palette.ground) < 0.18
+    out.colours.reason = load_catalog().t("look.reason.round_words", language)
+    return out
+
+
 # --- what the answers mean ---------------------------------------------------------------------------------------
 
 
@@ -416,20 +507,22 @@ def _chosen(answer: LookAnswer) -> CardOption | None:
 def _pick(answer: LookAnswer, option: CardOption | None) -> LookPick:
     text = (answer.custom_text or "").strip()
     offered = [o.label for o in answer.card.options]
+    t, lang = load_catalog().t, answer.card.language
+    skipped, left = t("look.reason.skipped", lang), t("look.reason.left_to_us", lang)
     if answer.status == "skipped" and not text and option is None:
-        return LookPick(mark="open", reason=SKIPPED, not_chosen=offered)
+        return LookPick(mark="open", reason=skipped, not_chosen=offered)
     if answer.status == "you_decide" and not text:
         if option is None:
-            return LookPick(mark="open", reason=LEFT_TO_US)
+            return LookPick(mark="open", reason=left)
         return LookPick(
             mark="guess",
-            reason=LEFT_TO_US,
+            reason=left,
             name=option.label,
             description=option.description,
             not_chosen=[x for x in offered if x != option.label],
         )
     if option is None and not text:
-        return LookPick(mark="open", reason=SKIPPED, not_chosen=offered)
+        return LookPick(mark="open", reason=skipped, not_chosen=offered)
     # the person's own words are kept as written: beside the tapped option, or as the choice itself
     return LookPick(
         mark="said",
@@ -439,6 +532,17 @@ def _pick(answer: LookAnswer, option: CardOption | None) -> LookPick:
         strength=_strength(answer.strength, text),
         not_chosen=[o.label for o in answer.card.options if option is None or o.id != option.id],
     )
+
+
+def _their_words_win(part: LookPart, answer: LookAnswer, tapped: Palette | None) -> None:
+    """A tapped palette plus their own colour ("but our #12355B"): their colour is the main one."""
+    said = find_colours([answer.custom_text or ""])
+    if tapped is None or said.main is None or colours.distance(said.main, tapped.main) < 1:
+        return
+    built = round_said(said, [PaletteRow.model_validate(tapped.model_dump())], name=tapped.name)
+    if built is not None:
+        part.palette = built
+        part.colours.reason = load_catalog().t("look.reason.round_words", answer.card.language)
 
 
 def read_look(answers: list[LookAnswer]) -> LookPart:
@@ -454,12 +558,15 @@ def read_look(answers: list[LookAnswer]) -> LookPart:
         drawing = option.look if option else None
         if drawing is None:
             continue
+        if name != "colours" and part.palette is None:
+            part.palette = drawing.colours  # drawn in the colours they had said
         if name == "style":
             part.round = part.round if drawing.round is None else drawing.round
             part.density = drawing.density or part.density
             part.dark = part.dark if drawing.dark is None else drawing.dark
         elif name == "colours":
             part.palette = drawing.colours
+            _their_words_win(part, answer, drawing.colours)
         elif name == "main_screen":
             part.layout = drawing.layout
     if part.palette is not None and part.colours.mark != "open":
@@ -467,7 +574,7 @@ def read_look(answers: list[LookAnswer]) -> LookPart:
     return part
 
 
-def read_said(said: list[tuple[str, str]], look: LookPart) -> LookPart:
+def read_said(said: list[tuple[str, str]], look: LookPart, *, language: str = "en") -> LookPart:
     """The parts that were not asked because the person had already decided them: ``said`` is ``(WRD id, sentence)``.
     A choice made on a card stays; the sentence is kept verbatim."""
     out = look.model_copy(deep=True)
@@ -483,6 +590,8 @@ def read_said(said: list[tuple[str, str]], look: LookPart) -> LookPart:
                     mark="said", words=[word_id], name=sentence, strength=_strength(None, sentence)
                 ),
             )
+            if name == "colours" and out.palette is not None:
+                out = with_palette(out, out.palette, language)
     return out
 
 
@@ -507,9 +616,12 @@ __all__ = [
     "experience_values",
     "is_rule",
     "more_colours",
+    "needs_palette",
+    "palette_for_words",
     "palette_key",
     "parts_needed",
     "read_look",
     "read_said",
     "shown_keys",
+    "with_palette",
 ]

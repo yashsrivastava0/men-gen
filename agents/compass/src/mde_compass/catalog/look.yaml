@@ -84,6 +84,39 @@ answer_unless:
   - '\?'
   - 'नहीं|मत '
 
+# Colour names a person says, so that the floor can build a palette without a model. `shade` words move the lightness.
+colour_names:
+  - {hex: "#1F7A3D", words: [green, हरा, हरे, हरी]}
+  - {hex: "#84CC16", words: [lime]}
+  - {hex: "#6B7B2A", words: [olive]}
+  - {hex: "#00756F", words: [teal]}
+  - {hex: "#1FB5AD", words: [turquoise, फ़िरोज़ी, फिरोजी]}
+  - {hex: "#14285A", words: [navy blue, navy, गहरा नीला]}
+  - {hex: "#38A5E0", words: [sky blue, आसमानी]}
+  - {hex: "#1D4ED8", words: [blue, नीला, नीले, नीली]}
+  - {hex: "#C62828", words: [red, लाल]}
+  - {hex: "#7B1F2B", words: [maroon, burgundy, मैरून]}
+  - {hex: "#FF9933", words: [saffron, केसरिया, भगवा]}
+  - {hex: "#E8710A", words: [orange, नारंगी]}
+  - {hex: "#F2C200", words: [yellow, पीला, पीले, पीली]}
+  - {hex: "#B8860B", words: [golden, gold, सुनहरा, सुनहरे, सुनहरी]}
+  - {hex: "#6D28A8", words: [purple, violet, बैंगनी, जामुनी]}
+  - {hex: "#D6336C", words: [pink, गुलाबी]}
+  - {hex: "#7A4A2B", words: [brown, भूरा, भूरे, भूरी]}
+  - {hex: "#6B7280", words: [grey, gray, स्लेटी, धूसर]}
+  - {hex: "#111111", words: [black, काला, काले, काली]}
+  - {hex: "#FFFFFF", words: [white, सफ़ेद, सफेद]}
+  - {hex: "#F3E9D2", words: [cream, beige]}
+shade_darker: [dark, deep, गहरा, गहरे, गहरी]
+shade_lighter: [light, pale, soft, हल्का, हल्के, हल्की]
+# a colour after one of these is refused ("no blue"); in Hindi the refusal follows the colour
+refuse_before: '\b(no|not|never|without|avoid|don''?t (want|use|like))\b|n''t (want|use|like)\b'
+refuse_after: 'नहीं|मत '
+# ... unless the clause is about keeping it
+refuse_unless: '\b(change|replace|remove|lose|touch|other than)\b|बदल|हटा'
+background_words: '\b(background|backdrop)\b|पृष्ठभूमि|बैकग्राउंड'
+main_words: '\b(main|primary)\b|मुख्य'
+
 # In the package talk the look batch asks these; the planner of the eight questions must not.
 replaced_slots:
   - look.tone_words

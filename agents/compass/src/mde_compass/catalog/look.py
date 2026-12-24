@@ -39,6 +39,20 @@ class FloorPalette:
 
 
 @dataclass(frozen=True)
+class ColourWords:
+    """How a person names colours: ``names`` maps a lower-case word to its value."""
+
+    names: dict[str, str]
+    darker: tuple[str, ...]
+    lighter: tuple[str, ...]
+    refuse_before: re.Pattern[str]
+    refuse_after: re.Pattern[str]
+    refuse_unless: re.Pattern[str]
+    background: re.Pattern[str]
+    main: re.Pattern[str]
+
+
+@dataclass(frozen=True)
 class LookData:
     layouts: tuple[Layout, ...]
     default_layouts: tuple[str, ...]
@@ -49,6 +63,7 @@ class LookData:
     answered: dict[LookPartName, tuple[re.Pattern[str], ...]]
     answer_unless: tuple[re.Pattern[str], ...]
     replaced_slots: tuple[str, ...]
+    colour_words: ColourWords
 
     @property
     def layout_keys(self) -> tuple[str, ...]:
@@ -65,6 +80,30 @@ def _patterns(raw: Any, where: str) -> tuple[re.Pattern[str], ...]:
         return tuple(re.compile(str(p), re.IGNORECASE) for p in raw)
     except re.error as exc:
         raise CatalogError(f"look.yaml {where}: {exc}") from exc
+
+
+def _colour_words(raw: dict[str, Any]) -> ColourWords:
+    try:
+        names = {
+            str(word).lower(): str(row["hex"])
+            for row in raw["colour_names"]
+            for word in row["words"]
+        }
+        flags = (
+            "refuse_before",
+            "refuse_after",
+            "refuse_unless",
+            "background_words",
+            "main_words",
+        )
+        patterns = [re.compile(str(raw[k]), re.IGNORECASE) for k in flags]
+        darker = tuple(str(x) for x in raw["shade_darker"])
+        lighter = tuple(str(x) for x in raw["shade_lighter"])
+    except (KeyError, TypeError, re.error) as exc:
+        raise CatalogError(f"look.yaml colour words: {type(exc).__name__} {exc}") from exc
+    if not names or any(not re.fullmatch(r"#[0-9A-Fa-f]{6}", v) for v in names.values()):
+        raise CatalogError("look.yaml colour_names: every row needs a #RRGGBB value and words")
+    return ColourWords(names, darker, lighter, *patterns)
 
 
 def parse(raw: Any) -> LookData:
@@ -103,6 +142,7 @@ def parse(raw: Any) -> LookData:
         cast("dict[LookPartName, tuple[re.Pattern[str], ...]]", answered),
         _patterns(raw.get("answer_unless"), "answer_unless"),
         replaced,
+        _colour_words(raw),
     )
 
 
