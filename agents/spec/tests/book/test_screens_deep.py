@@ -1,0 +1,283 @@
+"""The free half, the judge, the critic, the family, and what the prompts of the real bakery screen hold."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from mde_llm_gateway.render import PromptRenderer
+from mde_spec_agent.lanes import book as lane
+from mde_spec_agent.lanes.book import screen_layout_write, screen_names, step_screens
+from mde_spec_agent.lanes.book.builder_check import schema as bc
+from mde_spec_agent.lanes.book.engine import BookRun
+from mde_spec_agent.lanes.book.family_check import schema as fc
+from mde_spec_agent.lanes.book.judging import Verdict
+from mde_spec_agent.lanes.book.screen_layouts import mock as layouts_mock
+from mde_spec_agent.lanes.book.screen_layouts import schema as ls
+from mde_spec_agent.lanes.book.screen_layouts.spec import CALL as LAYOUTS
+from mde_spec_agent.lanes.book.screen_works import schema as ws
+from mde_spec_agent.lanes.book.screen_works.mock import handle
+from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
+from mde_spec_agent.lanes.book.screen_write import Writer
+from mde_spec_core.book import CheckInput, Finding
+from mde_spec_core.book.checks import run_checks
+from mde_spec_core.book.screens import Moment
+from mde_spec_core.book.trace import read_trace
+
+ROOT = Path(__file__).resolve().parents[4]
+OUTPUTS = ROOT / "docs/compass/outputs"
+BEFORE = ("book_sort", "book_loosen", "book_backbone", "book_looks", "book_freeze")
+MINE = ("book_anchors", "book_screens", "book_deepen", "book_family")
+W, L, CRITIC, FAMILY = WORKS.id, LAYOUTS.id, "spec.book.builder_check", "spec.book.family_check"
+
+
+def package(name: str) -> dict[str, Any]:
+    return json.loads((OUTPUTS / f"stand-in-package-{name}.json").read_text(encoding="utf-8"))
+
+
+def steps(run: BookRun, *names: str) -> BookRun:
+    async def go() -> None:
+        for name in names:
+            await lane.STEPS[name](run.ctx)
+
+    asyncio.run(go())
+    return run
+
+
+def shown(call: Any, given: Any) -> Any:
+    return PromptRenderer(max_untrusted_chars=120_000).render(call.spec, given)
+
+
+def holes(run: BookRun, *checks: int) -> list[Finding]:
+    found = run_checks(CheckInput(book=run.book, limits=run.limits), checks)
+    return [f for f in found if f.severity == "hole"]
+
+
+def inputs(run: BookRun, call: str, round: int) -> list[Any]:
+    runner: Any = run.ctx.runner
+    rows = zip(runner.asked, runner.given, strict=True)
+    return [g for (c, node), g in rows if c == call and node.endswith(f":{round}")]
+
+
+@pytest.fixture
+def written(open_book: Callable[..., BookRun]) -> Callable[..., BookRun]:
+    def go(export: dict[str, Any], *names: str, **options: Any) -> BookRun:
+        return steps(open_book(export, sort=False, **options), *BEFORE, *(names or MINE))
+
+    return go
+
+
+# -------------------------------------------------------------------------------------------------------- the free half
+@pytest.mark.parametrize("name", ["medium-bakery", "small-moving"])
+def test_the_real_packages_get_layouts_that_hold_everything(written, name: str):
+    run = written(package(name))
+    book = run.book
+    assert len(book.works) == len(book.screen_looks) == len(book.briefs)
+    for looks in book.screen_looks:
+        wanted = 3 if book.brief(looks.id).main else 2
+        assert len(looks.layouts) == wanted and sum(x.recommended for x in looks.layouts) == 1
+    assert holes(run, 10, 11) == [] == holes(run, 2)
+
+
+def test_a_missing_component_gets_its_name(small, written, monkeypatch):
+    async def answer(run: BookRun, requests: Any, *, wave: str) -> dict[str, str]:
+        return {r.id: "TimeStrip" for r in requests}
+
+    def script(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
+        out = layouts_mock.handle(given)
+        for s in given.screens if not given.asked else []:
+            next(p for p in out.places if p.screen == s).component = "NEW-1"
+        if not given.asked:
+            out.needs_names = [ls.ComponentRow(screen=given.screens[0], placeholder="NEW-1", needs="a strip of times", why="no list shows a day")]  # fmt: skip
+        return out
+
+    monkeypatch.setattr(screen_names, "answer_requests", answer)
+    run = written(small, "book_anchors", answers={L: script})
+    used = {p.component for x in run.book.screen_looks for y in x.layouts for z in y.zones for p in z.parts}  # fmt: skip
+    assert "TimeStrip" in used and "NEW-1" not in used
+
+
+def test_small_slips_are_closed_and_real_holes_are_written_once_more(small, written):
+    def script(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
+        out = layouts_mock.handle(given)
+        for z in out.zones if not given.asked else []:
+            if z.layout == "A" and z.from_percent:
+                z.from_percent += 2  # a slip
+            if z.layout == "B" and z.name == "rest":
+                z.from_percent += 20  # a hole
+        if given.asked:
+            again = layouts_mock.handle(given.model_copy(update={"asked": []}))
+            for table in ("layouts", "zones", "places"):
+                setattr(out, table, [r for r in getattr(again, table) if r.layout == "B"])
+        return out
+
+    run = written(small, "book_anchors", answers={L: script})
+    assert holes(run, 10) == [] and inputs(run, L, 2)
+    assert all("a hole between 62 and 82 percent" in g.questions for g in inputs(run, L, 2))
+    assert all("layout.A" not in g.questions for g in inputs(run, L, 2))
+
+
+def test_a_button_that_comes_later_gets_its_place(small, written):
+    run = written(small, "book_anchors", "book_screens")
+    works = run.book.works[0]
+    number = f"{works.id}.call_somebody"
+
+    def second(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
+        out = handle(given)
+        out.actions = [ws.ActionRow(screen=works.id, key="call_somebody", label="Call", does="Calls.", from_lines=[], origin="decided", reason="Somebody must be asked.")]  # fmt: skip
+        return out
+
+    def places(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
+        assert number in given.questions and "layout.B" in given.questions
+        rows = [
+            ls.PlaceRow(screen=works.id, layout=x.id[-1], zone=x.zones[-1].name, piece=number, component="Button", place="last", width_percent=90, height_points=56, text_role="label", colour_role="text", content="Call")
+            for x in run.book.looks_of(works.id).layouts
+        ]  # fmt: skip
+        return ls.ScreenLayoutsOut(places=rows)
+
+    before = [z.parts for x in run.book.looks_of(works.id).layouts for z in x.zones]
+    run.ctx.runner.answers.update({W: second, L: places})  # type: ignore[union-attr]
+    found = [Finding(check=17, where=works.id, what="Nobody can be asked.", order=f"screen_works:{works.id}")]  # fmt: skip
+    asyncio.run(step_screens.repair_works(run, found))
+    assert holes(run, 10) == []
+    after = [z.parts for x in run.book.looks_of(works.id).layouts for z in x.zones]
+    assert [[p for p in z if p.part != number] for z in after] == before
+
+
+# ------------------------------------------------------------------------------------------------------------ the judge
+def test_what_the_judge_sends_back_is_written_once_more_then_said(small, written, monkeypatch):
+    rounds: list[int] = []
+
+    async def judge(run: Any, kind: str, cards: Any, *, about: str, keep: int = 0, round: int = 1) -> list[Verdict]:  # fmt: skip
+        assert all(c.text.startswith("SCR-") and "came for" in c.text for c in cards)
+        if kind == "layouts":
+            rounds.append(round)
+        bad = {".B"} if round == 1 else {".B", ".C", ".A"}
+        return [Verdict(id=c.id, keep=c.id[-2:] not in bad, reason="Fits any app.", place=n) for n, c in enumerate(cards, 1)]  # fmt: skip
+
+    monkeypatch.setattr(screen_layout_write, "judge", judge)
+    run = written(small, "book_anchors")
+    assert set(rounds) == {1, 2}
+    main = [w.id for w in run.book.works if run.book.brief(w.id).main]
+    asked = inputs(run, L, 2)
+    assert asked and all("Fits any app." in g.questions for g in asked)
+    for s in main:
+        looks = run.book.looks_of(s)
+        assert len(looks.layouts) == 2 and sum(x.recommended for x in looks.layouts) == 1
+        assert looks.rejected and "Fits any app." in looks.rejected[0]
+        assert any(f.code == "judge" and f.where.startswith(s) for f in run.book.flags)
+
+
+# ----------------------------------------------------------------------------------------------------------- the critic
+def test_the_critic_asks_the_second_writing_answers_and_the_rest_is_said(small, written):
+    target = "SCR-001"
+
+    def critic(given: bc.BuilderCheckIn) -> bc.BuilderCheckOut:
+        if given.asked:
+            assert "Who hears of it?" in given.before and "locked: the list" in given.sheets
+            return bc.BuilderCheckOut(still=[bc.StillRow(question=q, answered=q != "Q2", left="Who hears of it first?") for q in given.asked])  # fmt: skip
+        rows = [bc.QuestionRow(screen=target, about=f"{target}.x", question=q, breaks="Two ways.", kind="make_up") for q in ("What waits?", "Who hears of it?", *"abcdefgh")]  # fmt: skip
+        return bc.BuilderCheckOut(questions=rows if target in given.screens else [])
+
+    def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
+        out = handle(given)
+        if "What waits?" in given.questions:
+            key = run.book.work(target).actions[0].id.partition(".")[2]
+            out.actions = [ws.ActionRow(screen=target, key=key, label="", does="", locked="the list", from_lines=[])]  # fmt: skip
+        return out
+
+    run = written(small, "book_anchors", "book_screens")
+    run.ctx.runner.answers.update({W: script, CRITIC: critic})  # type: ignore[union-attr]
+    steps(run, "book_deepen")
+    works = run.book.work(target)
+    assert works.written == 2 and works.actions[0].locked == "the list"
+    assert any("Who hears of it first?" in q for q in works.still_open)
+    (flag,) = [f for f in run.book.flags if f.code == "critic"]
+    assert flag.where == target and flag.order == f"screen_works:{target}"
+    folder = run.ctx.store.run_dir(run.ctx.run_id)
+    note = next(x for x in read_trace(folder) if x.name == "critic")
+    assert "before 6, after 1" in note.model_dump_json() and target in note.orders
+    assert inputs(run, CRITIC, 1)[0].already_found  # what code found is not asked a second time
+
+
+# ----------------------------------------------------------------------------------------------------------- the family
+def test_the_family_changes_words_and_nothing_else(small, written):
+    run = written(small, "book_anchors", "book_screens", "book_deepen")
+    book = run.book
+    works = book.work(next(g for g in _families(run) if len(g) > 1)[-1])
+    works.moments.append(Moment(id=f"{works.id}.m.failed", moment="loading fails", happens="It is said.", says="Retry in {n} minutes.", origin="decided", reason="Usual."))  # fmt: skip
+    number, label = f"{works.id}.m.failed", works.actions[0].label
+
+    def family(given: fc.FamilyCheckIn) -> fc.FamilyCheckOut:
+        def change(n: str, field: str, text: str) -> fc.ChangeRow:
+            return fc.ChangeRow(number=n, field=field, text=text, why="the others say it")
+
+        if number not in given.side_by_side:
+            return fc.FamilyCheckOut()
+        return fc.FamilyCheckOut(
+            changes=[
+                change(number, "says", "Try again in {n} minutes."),
+                change(number, "happens", "It is said after 5 seconds."),  # a new figure
+                change(works.actions[0].id, "label", "Another word"),  # the package words it
+            ]
+        )
+
+    run.ctx.runner.answers[FAMILY] = family  # type: ignore[union-attr]
+    steps(run, "book_family")
+    works = book.work(works.id)
+    moment = next(m for m in works.moments if m.id == number)
+    assert moment.says == "Try again in {n} minutes." and moment.happens == "It is said."
+    assert works.actions[0].label == label
+
+
+def _families(run: BookRun) -> list[list[str]]:
+    out: dict[str, list[str]] = {}
+    for b in run.book.briefs:
+        out.setdefault(b.family or b.kind or "other", []).append(b.id)
+    return list(out.values())
+
+
+# ---------------------------------------------------------------------------------------- the prompts of a real screen
+def test_the_prompt_of_a_real_screen_holds_what_a_person_needed_to_write_it(written):
+    """Appendix A was written by hand from this package: everything it rests on must be in the prompt, none of its own
+    answers."""
+    run = written(package("medium-bakery"), "book_anchors")
+    writer = Writer(run)
+    given = writer._given(["SCR-003"], {}, later=False)  # pyright: ignore[reportPrivateUsage]
+    prompt = shown(WORKS, given).user
+    for wanted in (
+        *run.book.brief("SCR-003").lines,
+        *run.book.brief("SCR-003").rules,
+        "RUL-030",  # signing in elsewhere: it names another screen
+        "RUL-063",  # what is left on the phone after signing out
+        "MSG-005",  # goes out when the order has arrived
+        "CHK-003",
+        "WRD-012",
+        "FTR-004.what_if.2",
+        "Customer (ROL-004)",
+        "SCR-007 My order",
+        "opened_from",
+        "answer_lost",
+        "two_phones",
+    ):
+        assert wanted in prompt, wanted
+    for answer in ("We cannot see yet", "31.60", "send_id", "The receipt", "On the bag"):
+        assert answer not in prompt, answer
+    looks = screen_layout_write._given(writer, ["SCR-001"], {})  # pyright: ignore[reportPrivateUsage]
+    text = shown(LAYOUTS, looks).user
+    works = run.book.work("SCR-001")
+    assert all(x.id in text for x in (*works.parts, *works.actions, *works.moments))
+    assert looks.touch == 48 and "The receipt" not in text
+
+
+def test_blocks_without_content_have_no_headline():
+    text = shown(WORKS, ws.ScreenWorksIn(screens=["SCR-001"])).user
+    for title in ("FINISHED SHEETS", "WHAT OTHER APPS DO", "ALREADY DECIDED", "STILL OPEN"):
+        assert title not in text
+    again = shown(WORKS, ws.ScreenWorksIn(screens=["SCR-001"], asked=["Q1"], questions="Q1 x"))  # fmt: skip
+    assert "STILL OPEN" in again.user and "THIS IS THE SECOND WRITING" in again.system

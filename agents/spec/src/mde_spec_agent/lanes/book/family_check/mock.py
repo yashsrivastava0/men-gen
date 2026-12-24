@@ -1,4 +1,4 @@
-"""The answer without a model: from the lines that were given, nothing invented."""
+"""The answer without a model: nothing is changed."""
 
 from __future__ import annotations
 
