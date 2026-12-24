@@ -1,0 +1,28 @@
+Language: {{ language }}
+parts: {{ parts | join(", ") }}
+options: {{ options }}
+
+The app, as told so far:
+{{ project_card }}
+
+Its niche:
+{{ niche or "(not said)" }}
+
+Features of the first version:
+{% for f in features %}{{ f }}
+{% endfor %}{% if not features %}(not decided yet){% endif %}
+
+What the person said about the look (verbatim):
+{% for s in said_about_look %}{{ s }}
+{% endfor %}{% if not said_about_look %}(nothing){% endif %}
+
+Layout keys for main_screens:
+{% for l in layouts %}{{ l }}
+{% endfor %}
+Palettes already shown (avoid anything like them):
+{% for a in avoid %}{{ a }}
+{% endfor %}{% if not avoid %}(none){% endif %}
+
+issues:
+{% for i in issues %}{{ i }}
+{% endfor %}{% if not issues %}(none){% endif %}

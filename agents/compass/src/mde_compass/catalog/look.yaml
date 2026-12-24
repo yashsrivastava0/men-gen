@@ -1,0 +1,92 @@
+# The look batch (prompt 14, 3.3). Data only; the one reader is catalog/look.py. Names and sentences are the strings
+# look.layout.<key>.*, look.style.<id>.* and look.palette.<id>.* in catalog/strings.
+
+# The ways the website can draw a main screen. `about` is what the model reads.
+layouts:
+  - {key: one_large, about: "one thing at a time, large, with its main action under it"}
+  - {key: picture_cards, about: "big cards one under another, each with a picture"}
+  - {key: list, about: "a compact list of rows with a short second line"}
+  - {key: grid, about: "small tiles side by side, two in a row"}
+  - {key: map, about: "a map with places on it and a few rows below"}
+  - {key: timeline, about: "things in the order of time, by day or hour"}
+  - {key: dashboard, about: "a few large figures or states, then what needs attention"}
+
+# offered when the model gives fewer than two usable ones; the first is the recommended one
+default_layouts: [list, picture_cards, one_large]
+
+styles:
+  - {id: clear, round: 1, density: calm, dark: false}
+  - {id: soft, round: 2, density: balanced, dark: false}
+  - {id: firm, round: 0, density: full, dark: false}
+  - {id: night, round: 1, density: balanced, dark: true}
+
+# Checked palettes for the deterministic floor and to fill up. Every one passes engine/look_colours as it stands.
+palettes:
+  - {id: leaf, ground: "#F6F8F3", card: "#FFFFFF", text: "#1D2A20", quiet_text: "#55645A", main: "#1F6B3A", text_on_main: "#FFFFFF", second: "#8A4B12", text_on_second: "#FFFFFF"}
+  - {id: harbour, ground: "#F4F7FB", card: "#FFFFFF", text: "#14243A", quiet_text: "#4C5D75", main: "#1D4ED8", text_on_main: "#FFFFFF", second: "#0E7490", text_on_second: "#FFFFFF"}
+  - {id: clay, ground: "#FBF5EF", card: "#FFFFFF", text: "#33221A", quiet_text: "#6F5A4E", main: "#B4441C", text_on_main: "#FFFFFF", second: "#3F5F4A", text_on_second: "#FFFFFF"}
+  - {id: midnight, ground: "#10131C", card: "#1A1F2C", text: "#F1F4FA", quiet_text: "#A9B2C6", main: "#F4B740", text_on_main: "#1A1300", second: "#6EA8FE", text_on_second: "#06142B"}
+  - {id: plum, ground: "#F8F5FB", card: "#FFFFFF", text: "#261A35", quiet_text: "#61536F", main: "#6D28A8", text_on_main: "#FFFFFF", second: "#B0245E", text_on_second: "#FFFFFF"}
+  - {id: berry, ground: "#FFF5F7", card: "#FFFFFF", text: "#361620", quiet_text: "#72515B", main: "#C01F57", text_on_main: "#FFFFFF", second: "#54458C", text_on_second: "#FFFFFF"}
+  - {id: deep_sea, ground: "#0C1F22", card: "#132D31", text: "#EAF7F6", quiet_text: "#9FC1C0", main: "#35C7B4", text_on_main: "#03201C", second: "#FF9B7A", text_on_second: "#2A0D04"}
+  - {id: paper, ground: "#FAFAF8", card: "#FFFFFF", text: "#161616", quiet_text: "#595959", main: "#161616", text_on_main: "#FFFFFF", second: "#B3261E", text_on_second: "#FFFFFF"}
+  - {id: sun, ground: "#FFFBEA", card: "#FFFFFF", text: "#2C2400", quiet_text: "#6A5D25", main: "#F2C200", text_on_main: "#241C00", second: "#1F5FAD", text_on_second: "#FFFFFF"}
+  - {id: ember, ground: "#1B1210", card: "#291C19", text: "#FBEFEA", quiet_text: "#C9ADA4", main: "#FF6B4A", text_on_main: "#2B0800", second: "#E9C46A", text_on_second: "#241A00"}
+  - {id: lagoon, ground: "#EFFAF9", card: "#FFFFFF", text: "#0F2B2A", quiet_text: "#476462", main: "#00756F", text_on_main: "#FFFFFF", second: "#A2410D", text_on_second: "#FFFFFF"}
+  - {id: orchid, ground: "#17121F", card: "#231C2F", text: "#F4EEFB", quiet_text: "#BCAFD0", main: "#D58CF5", text_on_main: "#220A2E", second: "#7BDCA8", text_on_second: "#062516"}
+  - {id: moss, ground: "#12170F", card: "#1C2417", text: "#EFF5E8", quiet_text: "#AFBDA2", main: "#A6D65C", text_on_main: "#152400", second: "#F29BC0", text_on_second: "#33081B"}
+  - {id: stone, ground: "#EFEDE8", card: "#FBFAF7", text: "#23211C", quiet_text: "#57534A", main: "#7A5C14", text_on_main: "#FFFFFF", second: "#334E68", text_on_second: "#FFFFFF"}
+
+# The person's words that make a choice a rule and not a wish (searched without regard to case).
+rule_words:
+  - '\bmust\b'
+  - '\bha(s|ve) to\b'
+  - '\bneeds? to (be|stay|remain)\b'
+  - '\b(should|will) (stay|remain)\b'
+  - '\bonly (our|my|the)\b'
+  - '\b(mandatory|compulsory|non-negotiable)\b'
+  - 'ज़रूर|जरूर|अनिवार्य|ही होना|ही रहना|ही चाहिए|सिर्फ़ हमार|सिर्फ हमार'
+# ... unless the same clause takes it back
+rule_unless:
+  - "\\b(not|n't) (have|need) to\\b|\\bneed ?n[o']t\\b"
+  - '\bmust not (be )?sure\b'
+  - 'ज़रूरी नहीं|जरूरी नहीं'
+
+# What shows that the person has already answered a look question. Conservative: a clause with a word of
+# `answer_unless` counts for nothing.
+answered:
+  style:
+    - '\b(keep|make) (it|the (app|design|look)) (very )?(minimal|modern|clean|playful|bold|warm|elegant|serious|professional|colou?rful)\b'
+    - '\b(minimal|minimalist|modern|clean|playful|bold|warm|elegant|retro|formal) (design|style|look|feel)\b'
+    - '\b(design|style|look|feel)\b[^,.;]{0,20}\b(must|should|has to) be (very )?(minimal|modern|clean|simple|playful|bold|warm|elegant|serious|professional)\b'
+    - '(डिज़ाइन|डिजाइन|स्टाइल|लुक)[^,।]{0,20}(सादा|आधुनिक|साफ़|साफ)'
+  colours:
+    - '#[0-9a-f]{6}\b'
+    - '\b(our|brand|company) (\w+ )?(green|blue|red|orange|yellow|purple|pink|black|white|teal|navy|maroon|gold|brown|gr[ae]y)\b'
+    - '\b(our|brand|company|logo) colou?rs?\b'
+    - '\bcolou?rs?\b[^,.;]{0,20}\b(must|should|has to|have to) (be|stay|remain)\b'
+    - '\b(must|should|has to|have to) be (in )?(dark |light )?(green|blue|red|orange|yellow|purple|pink|teal|navy|maroon|gold|brown)\b'
+    - '\b(in|use|using) (dark |light )?(green|blue|red|orange|yellow|purple|pink|teal|navy|maroon|gold|brown) (and \w+ )?colou?rs?\b'
+    - '(हमारा|हमारे|हमारी)[^,।]{0,15}(रंग|हरा|नीला|लाल|पीला|नारंगी)'
+  main_screen:
+    - '\b(main|home|first) screen\b[^,.;]{0,40}\b(list|map|calendar|grid|cards?|timeline|feed|dashboard|one at a time|one by one)\b'
+    - '\b(open|start)s? (on|with) (a |the )?(list|map|calendar|grid|timeline|feed|dashboard)\b'
+    - '\b(list|map|calendar|grid|timeline|dashboard) (on|as) the (main|home|first) screen\b'
+    - '(मुख्य|पहली) स्क्रीन[^,।]{0,30}(सूची|नक्शा|नक़्शा|कैलेंडर)'
+  liked_app:
+    - '(?<!would )\blike (the )?app \w+'
+    - '\b(looks?|feels?|designed|works?) (just )?(like|similar to) (the )?(?-i:[A-Z])\w+'
+    - '\b(similar to|same as|just like) (the )?(?-i:[A-Z])\w+'
+    - '\bi (really )?(like|love) (how|the way) (?-i:[A-Z])\w+'
+    - '(जैसा|जैसी) (दिखे|दिखना|लगे|डिज़ाइन|डिजाइन)'
+answer_unless:
+  - "\\b(no|not|never|don'?t|doesn'?t|haven'?t|without|unsure|undecided|yet to|nothing)\\b|n't\\b"
+  - '\?'
+  - 'नहीं|मत '
+
+# In the package talk the look batch asks these; the planner of the eight questions must not.
+replaced_slots:
+  - look.tone_words
+  - look.density_mode
+  - look.visual_references
+  - brand.assets

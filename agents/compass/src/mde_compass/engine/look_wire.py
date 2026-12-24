@@ -27,7 +27,7 @@ class LookInput(Strict):
 
 
 class SketchOut(Strict):
-    title: str
+    title: str = ""
     items: list[str] = Field(default_factory=list)
     details: list[str] = Field(default_factory=list)
     action: str = ""
@@ -53,14 +53,14 @@ class StyleRow(Strict):
 class PaletteRow(Strict):
     name: str
     sentence: str = ""
-    ground: str
-    card: str
-    text: str
-    quiet_text: str
-    main: str
-    text_on_main: str
-    second: str
-    text_on_second: str
+    ground: str = ""
+    card: str = ""
+    text: str = ""
+    quiet_text: str = ""
+    main: str = ""
+    text_on_main: str = ""
+    second: str = ""
+    text_on_second: str = ""
     recommended: bool = False
 
 
@@ -72,7 +72,7 @@ class MainScreenRow(Strict):
 
 
 class LookOutput(Strict):
-    sketch: SketchOut
+    sketch: SketchOut = Field(default_factory=SketchOut)
     questions: list[LookQuestion] = Field(default_factory=list)
     styles: list[StyleRow] = Field(default_factory=list)
     palettes: list[PaletteRow] = Field(default_factory=list)
