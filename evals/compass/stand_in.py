@@ -69,6 +69,7 @@ from mde_compass.engine.package_base import WriteInput, base_package, write_inpu
 from mde_compass.engine.package_change import plan_change
 from mde_compass.engine.package_checks import run_checks
 from mde_compass.engine.package_project import project
+from mde_compass.engine.package_text_change import plan_text
 from mde_compass.engine.package_words import Talk
 from mde_compass.engine.package_write import WriteResult, write_package
 from mde_compass.engine.patch import apply_ops
@@ -94,6 +95,7 @@ FROM_FILES = (
     "cmp.package_read",
     "cmp.package_repair",
     "cmp.package_change",
+    "cmp.package_text",
 )
 ROUTES: tuple[str, ...] = ("fast", "standard", "deep")
 QUIET_CHECKS, CHECK_S = (
@@ -237,7 +239,9 @@ async def _brief(conv: Conversation) -> Brief:
     return Brief.model_validate({k: v for k, v in raw.items() if not k.startswith("_")})
 
 
-async def _talk(service: Any, script: Script, asked: list[dict[str, Any]]) -> tuple[Brief, Talk]:
+async def _talk(
+    service: Any, script: Script, asked: list[dict[str, Any]], result: dict[str, Any]
+) -> tuple[Brief, Talk]:
     """The person writes, answers every form, and stops when no form is left."""
     conv = await Conversation.start(service, locale=script.language)
     typed: list[tuple[str, str]] = []
@@ -262,6 +266,8 @@ async def _talk(service: Any, script: Script, asked: list[dict[str, Any]]) -> tu
         )
     async with service.store.begin(conv.caller.tenant_id) as uow:
         qa = await uow.qa.list(conv.session_id)
+        log = await uow.call_log.list(conv.session_id, limit=500)
+    result["fallbacks"] = [e.spec_id for e in log if e.outcome in ("fallback", "error")]
     return await _brief(conv), Talk(messages=typed, qa=qa, language=script.language)
 
 
@@ -276,15 +282,21 @@ def _ctx(language: str) -> TurnContext:
 
 async def _change(service: Any, brief: Brief, raw: dict[str, Any], n: int) -> tuple[Brief, Any]:
     event = f"evt_change{n:02d}"
-    action = PackageAction.model_validate({"event_id": event, **raw})
-    language = brief.package.language if brief.package else "en"
-    plan = await plan_change(brief, action, service.ports, _ctx(language), turn_id=event)
+    ctx = _ctx(brief.package.language if brief.package else "en")
+    if "say" in raw:  # typed freely on the page: {"say": "...", "about": "R04"}
+        plan = await plan_text(
+            brief, raw["say"], service.ports, ctx, turn_id=event, about=raw.get("about", "")
+        )
+    else:
+        action = PackageAction.model_validate({"event_id": event, **raw})
+        plan = await plan_change(brief, action, service.ports, ctx, turn_id=event)
     if plan.error or not plan.ops:
-        return brief, {"change": raw, "error": plan.error}
+        told = {"error": plan.error, "reply": plan.reply, "notices": plan.notices}
+        return brief, {"change": raw, **told}
     done = apply_ops(brief, plan.ops, load_catalog(), now=service.clock.now(), turn_id=event)
     if done.errors:
         return brief, {"change": raw, "error": "; ".join(done.errors)}
-    return project(done.brief), {"change": raw, "notices": plan.notices}
+    return project(done.brief), {"change": raw, "reply": plan.reply, "notices": plan.notices}
 
 
 def _save(work: Path, brief: Brief, result: dict[str, Any]) -> None:
@@ -317,7 +329,7 @@ async def _round(
             result["step"] = "package"
             brief, wrote = await _write(service, brief, inp)
             result["notes"] = wrote.notes
-            result["fallbacks"] = wrote.fallbacks
+            result["fallbacks"] = [*result.get("fallbacks", []), *wrote.fallbacks]
         result["changes"] = []
         for n, raw in enumerate(changes, 1):
             result["step"] = f"change {n}"
@@ -345,7 +357,7 @@ async def run_talk(
     async def begin(service: Any, result: dict[str, Any]) -> tuple[Brief, WriteInput]:
         asked: list[dict[str, Any]] = []
         result["questions"] = asked
-        brief, talk = await _talk(service, script, asked)
+        brief, talk = await _talk(service, script, asked, result)
         return brief, write_input(brief, talk)
 
     return await _round(work, calls, begin, script.changes)

@@ -55,6 +55,7 @@ PORT_BY_CALL: dict[str, str] = {
     "package_read": "package_reader",
     "package_repair": "package_repairer",
     "package_change": "package_changer",
+    "package_text": "package_text_reader",
 }
 # their folders land one by one: a missing one leaves the port None until then
 LANDING: frozenset[str] = frozenset(

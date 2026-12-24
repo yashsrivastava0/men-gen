@@ -47,3 +47,16 @@ empty_answers:
 common:
   en: [the, a, an, and, or, of, to, in, "on", at, is, are, was, be, for, it, its, i, we, you, he, she, my, our, one, who, how, can, do, does, not, "no", "yes", if, by, as, so, but, all, any, has, had, get, app, apps, person, people, user, users, somebody, everybody, screen, first, version, want, need, please]
   hi: [का, की, के, को, में, से, पर, है, हैं, और, या, एक, यह, वह, हम, आप, मैं, तो, भी, ही, कर, करें, लिए, ऐप, लोग]
+
+# what somebody types on the approval page, read without a model. A piece of the text that has one of these and otherwise
+# only the words of one feature means that feature; any other word makes it something only a model can read.
+typed:
+  "no":
+    en: ["no", not, without, never, remove, drop, delete, "take out", out, "get rid of", "don't"]
+    hi: [नहीं, बिना, मत, हटाओ, हटा, हटाएँ, निकालो, nahi, nahin, bina, mat, hatao, hata, hatado]
+  later:
+    en: [later, "not now", "not yet", afterwards]
+    hi: [बाद, "अभी नहीं", baad]
+  filler:
+    en: [please, take, taking, get, rid, of, any, a, an, the, i, we, you, want, need, do, does, should, be, is, it, this, that, one, there, in, "on", at, all, app, thanks, feature, make, put, for, "now", "yet", can, comes, come]
+    hi: [कृपया, को, का, की, के, में, से, है, यह, वह, इसे, इसको, दो, दें, करो, करें, कर, चाहिए, मुझे, हमें, अभी, ऐप, लिए, रखो, रखें, ko, ka, ki, ke, me, mein, se, hai, yeh, isko, isse, do, karo, chahiye, mujhe, abhi, rakho]

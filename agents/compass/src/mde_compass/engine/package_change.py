@@ -57,7 +57,7 @@ from mde_compass.engine.package_plan import (
     word_rows,
 )
 from mde_compass.engine.package_repair import part_rows, put_part_lines, record_rows
-from mde_compass.engine.package_text import areas, fold, t
+from mde_compass.engine.package_text import areas, content_words, fold, t
 from mde_compass.engine.package_walk import (
     Spot,
     map_texts,
@@ -65,7 +65,7 @@ from mde_compass.engine.package_walk import (
     ref_spots,
     text_spots,
 )
-from mde_compass.engine.package_wire import ChangeInput, ChangeOutput, Todo, blocks
+from mde_compass.engine.package_wire import ChangeInput, ChangeOutput, LineOut, Todo, blocks
 from mde_compass.engine.package_write import Run, close_cards, size_of, strip_refused
 from mde_compass.engine.ports import Ports, TurnContext
 
@@ -96,14 +96,19 @@ class ChangePlan:
     error: str = ""
     findings: list[Finding] = field(default_factory=list)  # new faults, also kept in reading.left
     used_fallback: bool = False
+    reply: str = ""  # the answer to a question that was typed (engine/package_text_change)
 
 
-class _Refused(Exception):
-    """The touch is not possible; the key of a sentence in the catalog."""
+class Refused(Exception):
+    """The touch is not possible; the key of a sentence in the catalog, and what stands in it."""
+
+    def __init__(self, key: str, **values: object) -> None:
+        super().__init__(key)
+        self.key, self.values = key, values
 
 
 @dataclass
-class _Work:
+class Work:
     pack: Package
     action: PackageAction
     turn_id: str = ""
@@ -112,12 +117,21 @@ class _Work:
     speak: list[str] = field(default_factory=list)  # records that speak of it and have to follow
     write: Todo = field(default_factory=Todo)
     notices: list[str] = field(default_factory=list)
+    sentence: str = ""  # typed freely: one sentence, one U record, however many things it changes
+    sentence_about: str = ""
+    again: set[str] = field(default_factory=set)  # may be written again although changed by hand
+    touched: list[str] = field(default_factory=list)  # what the touches were about
+    changed: set[str] = field(default_factory=set)  # what the call wrote again
 
     def t(self, key: str, **values: object) -> str:
         return t(self.pack.language, key, **values)
 
     def say(self, text: str, asked: str) -> str:
         """The person's words as a record of part 14."""
+        if self.sentence:
+            if self.word:
+                return self.word
+            text, asked = self.sentence, self.sentence_about
         number = self.pack.new_id("U")
         self.pack.words.append(
             UserWords(id=number, asked=asked, text=text, origin="change", source=self.turn_id)
@@ -132,16 +146,28 @@ async def plan_change(
     old = brief.package
     if old is None or not old.written:
         return ChangePlan(error=t(ctx.language, "error.no_package"))
-    pack = old.model_copy(deep=True)
-    work = _Work(pack=pack, action=action, turn_id=turn_id)
+    work = Work(pack=old.model_copy(deep=True), action=action, turn_id=turn_id)
     try:
-        _DO[action.action](work)
-    except _Refused as exc:
-        return ChangePlan(error=work.t(str(exc)))
-    run = Run(ports=ports, ctx=ctx)
+        touch(work)
+    except Refused as exc:
+        return ChangePlan(error=work.t(exc.key, **exc.values))
+    return await finish(old, work, Run(ports=ports, ctx=ctx))
+
+
+def touch(work: Work) -> None:
+    """Carry out ``work.action`` on the copy. Raises :class:`Refused` before anything is changed."""
+    TOUCHES[work.action.action](work)
+    work.touched.append(work.action.target.split(".")[0])
+
+
+async def finish(old: Package, work: Work, run: Run) -> ChangePlan:
+    """What depends on the touches follows, the checks run, and the difference becomes one set of operations."""
+    pack = work.pack
     await _follow(work, run)
     _join(old, pack)
     strip_refused(pack, run)
+    _cite(work)
+    _replaced(old, pack, work)
     if pack.size_from != "user":
         pack.size = size_of(len(pack.screens))
     findings = _new_faults(old, pack)
@@ -161,14 +187,65 @@ async def plan_change(
     )
 
 
+def _cite(w: Work) -> None:
+    """The sentence stands with a record that was written again because of it. Where nothing was, the check says that it
+    has no place yet."""
+    if not w.word or w.word not in join.uncited(w.pack):
+        return
+    rec = next((r for i in w.speak if i in w.changed and (r := w.pack.find(i)) is not None), None)
+    if rec is not None:
+        rec.words = [*rec.words, w.word]
+
+
+def _replaced(old: Package, pack: Package, w: Work) -> None:
+    """An older sentence that lost its place because of this one stays in part 14, with that reason."""
+    before = {*join.uncited(old), w.word}
+    for number in join.uncited(pack):
+        said = pack.find(number)
+        if number not in before and old.find(number) is not None and said is not None:
+            said.no_place = w.t("words.replaced")
+
+
+def _give_way(w: Work, written: ChangeOutput) -> None:
+    """A line the person said is never written over, except by what they say now: an answer that cites the new sentence
+    takes the place of one old line of a record they asked to change."""
+    for name in join.BUILD.keys() | {"features"}:
+        for out in getattr(written, name):
+            rec = w.pack.find(out.id) if out.id in w.again else None
+            if rec is None:
+                continue
+            if isinstance(rec, RuleRecord) and w.word in join.u_numbers(out.words):
+                rec.mark = "usual"
+            for key in type(out).model_fields:
+                was, now = getattr(rec, key, None), getattr(out, key)
+                if isinstance(was, Line) and isinstance(now, LineOut):
+                    if now.text.strip() and w.word in join.u_numbers(now.words):
+                        was.mark = "usual"
+                elif isinstance(was, list) and isinstance(now, list):
+                    _one_gives_way(cast("list[Any]", was), cast("list[Any]", now), w.word)
+
+
+def _one_gives_way(was: list[Any], now: list[Any], word: str) -> None:
+    kept = {fold(x.text) for x in now if isinstance(x, LineOut)}
+    old = [x for x in was if isinstance(x, Line) and x.mark == "said" and fold(x.text) not in kept]
+    for new in now:
+        if not (old and isinstance(new, LineOut) and word in join.u_numbers(new.words)):
+            continue
+        want = content_words(new.text)
+        best = max(old, key=lambda x: len(want & content_words(x.text)))
+        if want & content_words(best.text):
+            best.mark = "usual"
+            old.remove(best)
+
+
 # ------------------------------------------------------------------------------------------------ the touches
-def _set_feature(w: _Work) -> None:
+def _set_feature(w: Work) -> None:
     target, value = w.action.target, w.action.value
     rec = w.pack.find(target)
     if rec is None or target[0] not in "FN":
-        raise _Refused("error.no_target")
+        raise Refused("error.no_target")
     if value not in ("first", "later", "no"):
-        raise _Refused("error.no_value")
+        raise Refused("error.no_value")
     name = rec.name if isinstance(rec, FeatureCard) else rec.what
     said = w.t(f"words.{value}", names=name)
     said = f"{said} {w.action.text.strip()}".strip()
@@ -177,12 +254,12 @@ def _set_feature(w: _Work) -> None:
             rec.mark, rec.words = "said", [*rec.words, w.say(said, name)]
             return
         if len(w.pack.features) == 1:
-            raise _Refused("error.last_feature")
+            raise Refused("error.last_feature")
         _take_out(w, rec, value, w.say(said, name))
         return
     number = w.say(said, name)
     if value == "first":
-        _bring_in(w, rec, number)
+        bring_in(w, rec, number)
         return
     rec.kind = "later" if value == "later" else "refused"
     rec.why = w.action.text.strip() or w.t(f"words.{_WHY[value]}")
@@ -193,14 +270,14 @@ def _set_feature(w: _Work) -> None:
 _WHY = {"later": "later_from", "no": "not_included_from"}
 
 
-def _answer_check(w: _Work) -> None:
+def _answer_check(w: Work) -> None:
     check = next((c for c in w.pack.please_check if c.id == w.action.target), None)
     if check is None:
-        raise _Refused("error.no_target")
+        raise Refused("error.no_target")
     text = w.action.text.strip()
     ready = next((a for a in check.answers if a.id == w.action.value), None)
     if ready is None and not text:
-        raise _Refused("error.no_text" if not w.action.value else "error.no_value")
+        raise Refused("error.no_text" if not w.action.value else "error.no_value")
     said = " ".join(x for x in (ready.text if ready else "", text) if x)
     check.answer = ready.id if ready else ""
     check.own_words, check.edited, check.mark = text, True, "said"
@@ -211,10 +288,10 @@ def _answer_check(w: _Work) -> None:
     w.speak += check.about
 
 
-def _assumed(w: _Work) -> None:
+def _assumed(w: Work) -> None:
     row = next((a for a in w.pack.assumed if a.id == w.action.target), None)
     if row is None:
-        raise _Refused("error.no_target")
+        raise Refused("error.no_target")
     text = w.action.text.strip()
     if not text:
         row.state = "accepted"
@@ -244,13 +321,13 @@ def _same_change(rule: str, before: str, now: str) -> str:
     return NUMERAL.sub(lambda m: new[0] if m[0] == old[0] else m[0], rule)
 
 
-def _answer_open(w: _Work) -> None:
+def _answer_open(w: Work) -> None:
     point = next((o for o in w.pack.open_points if o.id == w.action.target), None)
     if point is None:
-        raise _Refused("error.no_target")
+        raise Refused("error.no_target")
     text = w.action.text.strip()
     if not text:
-        raise _Refused("error.no_text")
+        raise Refused("error.no_text")
     number = w.say(text, point.question)
     w.pack.open_points.remove(point)
     others = {a for o in w.pack.open_points if o.stand_in == point.stand_in for a in o.about}
@@ -273,25 +350,33 @@ def _said(pack: Package, spot: Spot, number: str) -> None:
         holder.mark, holder.words = "said", list(dict.fromkeys([*holder.words, number]))
 
 
-def _change_line(w: _Work) -> None:
-    text = w.action.text.strip()
-    if not text:
-        raise _Refused("error.no_text")
-    m = re.fullmatch(r"(\w+)\.(\w+)(?:\[(\d+)\])?", w.action.target)
+def line_at(pack: Package, target: str) -> tuple[Any, str, int | None, str | Line]:
+    """``F03.does``, ``app.name``, ``S05.shows[0]``: whose field it is, which one, which row of it, what stands there."""
+    m = re.fullmatch(r"(\w+)\.(\w+)(?:\[(\d+)\])?", target)
     if m is None:
-        raise _Refused("error.no_target")
-    head, name, at = m[1], m[2], m[3]
+        raise Refused("error.no_target")
+    head, name, at = m[1], m[2], int(m[3]) if m[3] else None
     numbered = PACKAGE_ID_RE.match(head) is not None
     if not numbered and head not in ("app", "niche", "look"):
-        raise _Refused("error.no_target")
-    owner: Any = w.pack.find(head) if numbered else getattr(w.pack, head)
+        raise Refused("error.no_target")
+    owner: Any = pack.find(head) if numbered else getattr(pack, head)
     if owner is None or name not in type(owner).model_fields or name in _NOT_TEXT or head[0] == "U":
-        raise _Refused("error.no_target")
+        raise Refused("error.no_target")
     value = getattr(owner, name)
     if at is not None:
-        value = value[int(at)] if isinstance(value, list) and int(at) < len(value) else None
+        value = value[at] if isinstance(value, list) and at < len(value) else None
     if not isinstance(value, str | Line):
-        raise _Refused("error.no_target")
+        raise Refused("error.no_target")
+    return owner, name, at, value
+
+
+def _change_line(w: Work) -> None:
+    text = w.action.text.strip()
+    if not text:
+        raise Refused("error.no_text")
+    owner, name, at, value = line_at(w.pack, w.action.target)
+    head = w.action.target.split(".")[0]
+    numbered = isinstance(owner, PackageRecord)
     before = value.text if isinstance(value, Line) else value
     if text == before:
         return
@@ -299,7 +384,7 @@ def _change_line(w: _Work) -> None:
     if isinstance(value, Line):
         value.text, value.mark, value.words, value.reason = text, "said", [number], ""
     elif at is not None:
-        getattr(owner, name)[int(at)] = text
+        getattr(owner, name)[at] = text
     elif isinstance(owner, RuleRecord) and name == "text":
         _rule_text(owner, text, number)
     else:
@@ -309,8 +394,10 @@ def _change_line(w: _Work) -> None:
         if not isinstance(value, Line):
             owner.mark, owner.words = "said", list(dict.fromkeys([*owner.words, number]))
     for row in w.pack.assumed:  # what we assumed there is no guess any more
-        if fold(row.text) == fold(before):
-            row.text, row.state, row.mark, row.words = text, "changed", "said", [number]
+        same = fold(row.text) == fold(before)
+        now = text if same else _same_change(row.text, before, text) if head in row.about else ""
+        if now:
+            row.text, row.state, row.mark, row.words = now, "changed", "said", [number]
     what = head if numbered else w.action.target
     w.asked.append(w.t("change.line", what=what, old=before, new=text))
     if numbered:
@@ -322,12 +409,12 @@ _NOT_TEXT = frozenset(
 )
 
 
-def _change_look(w: _Work) -> None:
+def _change_look(w: Work) -> None:
     text = w.action.text.strip()
     if w.action.target not in LOOKS:
-        raise _Refused("error.no_target")
+        raise Refused("error.no_target")
     if not text:
-        raise _Refused("error.no_text")
+        raise Refused("error.no_text")
     look = w.pack.look
     choice = getattr(look, w.action.target)
     number = w.say(text, w.t(f"doc.look_{w.action.target}"))
@@ -347,9 +434,9 @@ def _change_look(w: _Work) -> None:
             look.sketch.layout = cast(Any, layout)
 
 
-def _set_size(w: _Work) -> None:
+def _set_size(w: Work) -> None:
     if w.action.value not in ("small", "medium", "large"):
-        raise _Refused("error.no_value")
+        raise Refused("error.no_value")
     w.pack.size, w.pack.size_from = cast(SizeName, w.action.value), "user"
     size = w.t(f"size.{w.action.value}")
     number = w.say(w.t("change.size", size=size), "")
@@ -360,7 +447,7 @@ def _set_size(w: _Work) -> None:
     w.notices.append(w.t("notice.size", size=size))
 
 
-_DO = {
+TOUCHES = {
     "set_feature": _set_feature,
     "answer_check": _answer_check,
     "assumed": _assumed,
@@ -407,7 +494,7 @@ def _dependants(pack: Package, number: str, *, name: str = "") -> list[str]:
 
 
 # ------------------------------------------------------------------------------------- a feature leaves, or comes
-def _take_out(w: _Work, card: FeatureCard, value: str, number: str) -> None:
+def _take_out(w: Work, card: FeatureCard, value: str, number: str) -> None:
     pack = w.pack
     entry = NotIncluded(
         id=pack.new_id("N"),
@@ -510,10 +597,15 @@ def _clean(pack: Package, gone: set[str]) -> None:
             )
 
 
-def _bring_in(w: _Work, entry: NotIncluded, number: str) -> None:
+def bring_in(
+    w: Work, entry: NotIncluded, number: str, *, group_id: str = "", sentence: str = ""
+) -> None:
+    """Something left out, or something new, gets its card and a first screen; the call fills them."""
     pack = w.pack
-    pack.not_included.remove(entry)
-    group = next((g for g in pack.groups if g.area == floor.DEFAULT_AREA), None)
+    pack.not_included = [n for n in pack.not_included if n is not entry]
+    group = next((g for g in pack.groups if g.id == group_id), None) or next(
+        (g for g in pack.groups if g.area == floor.DEFAULT_AREA), None
+    )
     if group is None:
         label = next(a.name(pack.language) for a in areas() if a.id == floor.DEFAULT_AREA)
         group = FeatureGroupRecord(id=pack.new_id("G"), name=label, area=floor.DEFAULT_AREA)
@@ -531,6 +623,7 @@ def _bring_in(w: _Work, entry: NotIncluded, number: str) -> None:
         mark="said",
         words=[number],
         people=people,
+        sentence=Line(text=sentence, mark="said", words=[number]) if sentence else Line(),
     )
     sheet = ScreenSheet(
         id=pack.new_id("S"),
@@ -546,13 +639,14 @@ def _bring_in(w: _Work, entry: NotIncluded, number: str) -> None:
         w.speak.append(home.id)
     pack.features.append(card)
     pack.screens.append(sheet)
-    w.write = Todo(features=[feature_in(pack, card)], screens=[screen_in(sheet, [])])
+    w.write.features.append(feature_in(pack, card))
+    w.write.screens.append(screen_in(sheet, []))
     w.asked.append(w.t("change.came_in", name=entry.what))
     w.notices.append(w.t("notice.first", name=entry.what))
 
 
 # --------------------------------------------------------------------------------- the call, and code after it
-async def _follow(w: _Work, run: Run) -> None:
+async def _follow(w: Work, run: Run) -> None:
     """The records that speak of the change are written again, at most ten in a call, side by side."""
     pack = w.pack
     speak = [
@@ -560,8 +654,11 @@ async def _follow(w: _Work, run: Run) -> None:
         for i in dict.fromkeys(w.speak)
         if i[:1] in REWRITTEN
         and (r := pack.find(i)) is not None
-        and not getattr(r, "edited", False)
+        and (i in w.again or not getattr(r, "edited", False))
     ]
+    # a later touch of the same sentence may have taken it out again
+    w.write.features = [f for f in w.write.features if pack.find(f.id) is not None]
+    w.write.screens = [s for s in w.write.screens if pack.find(s.id) is not None]
     parts = [i for i in dict.fromkeys(w.speak) if i in ("app", "niche", "pretend_world", "offline")]
     if not (speak or parts or w.write.features):
         return
@@ -587,25 +684,34 @@ async def _follow(w: _Work, run: Run) -> None:
     numbers = join.Numbers(pack=pack)
     new = {x.id for x in (*w.write.features, *w.write.screens)}
     silent: list[str] = list(rest)
+    by_hand = [
+        r for i in w.again if (r := pack.find(i)) is not None and getattr(r, "edited", False)
+    ]
+    for rec in by_hand:  # the person asks for it again, so what they changed before is not closed
+        rec.edited = False
     for ids, (out, by_model) in zip(portions, answers, strict=True):
         written: ChangeOutput = out
-        join.apply_records(pack, written, numbers, allowed={*ids, *new})
+        if w.again and w.word:
+            _give_way(w, written)
+        w.changed |= join.apply_records(pack, written, numbers, allowed={*ids, *new})
         put_part_lines(pack, written.lines)
         w.notices += [n.strip() for n in written.notices[:3] if n.strip()]
         if not by_model:
             silent += ids
+    for rec in by_hand:
+        if (now := pack.find(rec.id)) is not None:
+            now.edited = True
     if silent and not w.write.features and (names := _names(pack, silent)):
         w.notices.append(w.t("notice.not_rewritten", names=names))
 
 
-def _around(pack: Package, ids: Sequence[str], w: _Work) -> list[str]:
+def _around(pack: Package, ids: Sequence[str], w: Work) -> list[str]:
     near: list[str] = []
     for i in ids:
         rec = pack.find(i)
         for name in ("rules", "screens", "features", "remembers"):
             near += getattr(rec, name, [])
-    if w.action.target.split(".")[0] in {r.id for r in pack.records()}:
-        near.append(w.action.target.split(".")[0])
+    near += [i for i in w.touched if pack.find(i) is not None]
     return [x for x in dict.fromkeys(near) if x not in ids and x[0] in REWRITTEN][:20]
 
 
@@ -659,9 +765,6 @@ def diff(old: Package, new: Package) -> list[PatchOp]:
             return value.model_dump(mode="json")
         return [dump(v) for v in value] if isinstance(value, list) else value
 
-    # ``package_patch`` keeps the old value of an op as JSON and cannot do that for a list without numbers yet
-    if old.areas != new.areas or old.offline != new.offline:
-        return [PatchOp(op="set", path="package", value=dump(new))]
     for name in RECORD_LISTS.values():
         was = {r.id: r for r in getattr(old, name)}
         now = {r.id: r for r in getattr(new, name)}
@@ -682,4 +785,16 @@ def diff(old: Package, new: Package) -> list[PatchOp]:
     return ops
 
 
-__all__ = ["ChangePlan", "diff", "plan_change"]
+__all__ = [
+    "LOOKS",
+    "REWRITTEN",
+    "ChangePlan",
+    "Refused",
+    "Work",
+    "bring_in",
+    "diff",
+    "finish",
+    "line_at",
+    "plan_change",
+    "touch",
+]

@@ -213,6 +213,7 @@ words:
   later: {en: "Later: {names}.", hi: "बाद में: {names}।"}
   "no": {en: "No: {names}.", hi: "नहीं: {names}।"}
   nothing_in_it: {en: nothing about the app is in it, hi: इसमें ऐप के बारे में कुछ नहीं है}
+  replaced: {en: "a later sentence took its place", hi: "इसकी जगह बाद के एक वाक्य ने ले ली"}
   no_place_yet: {en: "no place found yet, please look at it", hi: "अभी जगह नहीं मिली, कृपया देख लें"}
   not_included_from: {en: "you said no to it", hi: "आपने मना किया"}
   later_from: {en: "you want it later", hi: "आप इसे बाद में चाहते हैं"}
@@ -231,8 +232,16 @@ change:
   line: {en: "{what} said \"{old}\" and now says \"{new}\"", hi: "{what} में \"{old}\" था, अब \"{new}\" है"}
   came_in: {en: "\"{name}\" comes into the first version", hi: "\"{name}\" पहले संस्करण में आता है"}
   went_out: {en: "\"{name}\" leaves the first version", hi: "\"{name}\" पहले संस्करण से हटता है"}
+  typed: {en: "They wrote: \"{text}\"", hi: "उन्होंने लिखा: \"{text}\""}
 
 notice:
+  not_understood: {en: "We did not understand \"{text}\". Nothing was changed for it. Please say it in other words, or touch the line itself.", hi: "हम \"{text}\" समझ नहीं पाए। इसके लिए कुछ नहीं बदला गया। कृपया दूसरे शब्दों में कहें, या उसी पंक्ति को छुएँ।"}
+  not_done: {en: "\"{text}\" was not done. {why}", hi: "\"{text}\" नहीं किया गया। {why}"}
+  too_many: {en: "One message can change {most} things. Please send this again: {text}", hi: "एक संदेश से {most} चीज़ें बदल सकती हैं। कृपया यह फिर भेजें: {text}"}
+  now: {en: "It says now: \"{text}\"", hi: "अब यह लिखा है: \"{text}\""}
+  look: {en: "The look follows your words: \"{text}\"", hi: "रूप आपके शब्दों के अनुसार बदला: \"{text}\""}
+  answered: {en: "\"{question}\" is settled: {text}", hi: "\"{question}\" तय हो गया: {text}"}
+  rewritten: {en: "Written again: {names}.", hi: "दोबारा लिखा गया: {names}।"}
   later: {en: "\"{name}\" is kept for later.", hi: "\"{name}\" बाद के लिए रखा गया।"}
   refused: {en: "\"{name}\" is out.", hi: "\"{name}\" हटा दिया गया।"}
   first: {en: "\"{name}\" is in the first version now.", hi: "\"{name}\" अब पहले संस्करण में है।"}
@@ -248,3 +257,6 @@ error:
   no_value: {en: "This choice is not possible here.", hi: "यह विकल्प यहाँ संभव नहीं है।"}
   no_package: {en: "The package is not written yet.", hi: "पैकेज अभी लिखा नहीं गया है।"}
   last_feature: {en: "This is the last feature. Without it there is no app.", hi: "यह आख़िरी सुविधा है। इसके बिना ऐप नहीं बचता।"}
+  there_already: {en: "\"{name}\" is in the first version already.", hi: "\"{name}\" पहले संस्करण में पहले से है।"}
+  so_already: {en: "The package says so already.", hi: "पैकेज में पहले से यही है।"}
+  not_said: {en: "It is not clear what exactly should stand there. Please touch the line and write it.", hi: "यह साफ़ नहीं है कि वहाँ ठीक-ठीक क्या होना चाहिए। कृपया उस पंक्ति को छूकर लिखें।"}

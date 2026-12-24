@@ -722,6 +722,7 @@ class Ports:
     package_reader: WireCall[Any, Any] | None = None
     package_repairer: WireCall[Any, Any] | None = None
     package_changer: WireCall[Any, Any] | None = None
+    package_text_reader: WireCall[Any, Any] | None = None
 
 
 # --- hand-off ---------------------------------------------------------------------------------------

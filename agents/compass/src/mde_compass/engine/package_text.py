@@ -89,6 +89,9 @@ class FactWords:
     empty_answers: frozenset[str]
     common: frozenset[str]
     english: frozenset[str]
+    typed_no: tuple[str, ...]
+    typed_later: tuple[str, ...]
+    typed_filler: tuple[str, ...]
 
 
 @lru_cache(maxsize=1)
@@ -113,6 +116,9 @@ def fact_words() -> FactWords:
         empty_answers=frozenset(flat(raw["empty_answers"])),
         common=frozenset(flat(raw["common"])),
         english=frozenset(str(w) for w in raw["common"]["en"]),
+        typed_no=flat(raw["typed"]["no"]),
+        typed_later=flat(raw["typed"]["later"]),
+        typed_filler=flat(raw["typed"]["filler"]),
     )
 
 

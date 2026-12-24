@@ -23,6 +23,9 @@ class PackagePatchError(ValueError):
 
 
 def _dump(value: Any) -> Any:
+    """The JSON of a value: a model, a list of models or a plain value."""
+    if isinstance(value, list):
+        return [_dump(v) for v in value]  # pyright: ignore[reportUnknownVariableType]
     return value.model_dump(mode="json") if isinstance(value, BaseModel) else value
 
 

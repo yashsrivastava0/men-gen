@@ -42,6 +42,7 @@ from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_wire as wire
 from mde_compass.engine.package_base import WriteInput, base_package
 from mde_compass.engine.package_text import areas
+from mde_compass.engine.package_typed import floor_text
 from mde_compass.engine.package_write import WriteResult, write_package
 from mde_compass.engine.ports import TurnContext, WireResult
 
@@ -101,6 +102,7 @@ class Player:
             package_reader=self._port("read"),
             package_repairer=self._port("repair"),
             package_changer=self._port("change"),
+            package_text_reader=self._port("text"),
         )
 
     def requests(self, name: str) -> list[Any]:
@@ -207,6 +209,9 @@ class Player:
 
     def change(self, inp: wire.ChangeInput) -> wire.ChangeOutput:
         return floor.floor_change(inp)
+
+    def text(self, inp: wire.TextInput) -> wire.TextOutput:
+        return floor_text(inp)
 
 
 def decided(pack: Package) -> WriteInput:

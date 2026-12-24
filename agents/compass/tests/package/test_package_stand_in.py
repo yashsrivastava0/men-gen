@@ -25,7 +25,7 @@ SCRIPT: dict[str, Any] = {
     "messages": ["An app where people lend each other tools and bring them back"],
     "answers": [{"about": "type:features", "say": "no payments"}],
     "otherwise": "recommended",
-    "changes": [{"action": "set_size", "value": "large"}],
+    "changes": [{"action": "set_size", "value": "large"}, {"say": "Who can see this?"}],
 }
 
 
@@ -70,6 +70,7 @@ def test_a_whole_talk_ends_with_a_package(tmp_path: Path, somebody: list[str]) -
     assert "cmp.package_slice" not in [c for r in asked[: first + 1] for c in r]
     assert {"cmp.package_slice", "cmp.package_shared"} <= set(asked[first + 1])
     assert result["questions"] and result["fallbacks"] == [] and result["findings"] == []
+    assert "cmp.package_text" in calls and "error" in result["changes"][1]  # a question: no change
     pack = Package.model_validate_json((tmp_path / "out" / "package.json").read_text("utf-8"))
     assert pack.written and (pack.size, pack.size_from) == ("large", "user")
     assert any("lend each other tools" in u.text for u in pack.words)

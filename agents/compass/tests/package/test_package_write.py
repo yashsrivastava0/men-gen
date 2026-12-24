@@ -21,7 +21,7 @@ from mde_compass.engine.package_write import size_of, write_package
 
 def mock_ports() -> Any:
     specs = [s for s in all_specs() if s.spec.id.startswith("cmp.package_")]
-    assert len(specs) == 6
+    assert len(specs) == 7
     return build_ports(CallRunner(make_client(specs)), load_catalog())
 
 

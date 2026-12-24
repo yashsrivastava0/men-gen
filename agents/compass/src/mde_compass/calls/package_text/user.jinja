@@ -1,0 +1,39 @@
+Language of the package: {{ language }}
+
+text (what the person typed just now):
+{% for x in text %}{{ x }}
+{% endfor %}
+about (the line they were looking at):
+{{ about }}
+
+near (records their words speak of, complete):
+{% for x in near %}{{ x }}
+{% endfor %}{% if not near %}(none){% endif %}
+
+lines (lines without a number: path | mark | text):
+{% for x in lines %}{{ x }}
+{% endfor %}{% if not lines %}(none){% endif %}
+
+plan (every number of the package):
+{% for x in plan %}{{ x }}
+{% endfor %}{% if not plan %}(none){% endif %}
+
+left_out (not included: number | kind | what):
+{% for x in left_out %}{{ x }}
+{% endfor %}{% if not left_out %}(none){% endif %}
+
+assumed (number | text | where it stands | state):
+{% for x in assumed %}{{ x }}
+{% endfor %}{% if not assumed %}(none){% endif %}
+
+checks (please check: number | question | ready answers | what counts now):
+{% for x in checks %}{{ x }}
+{% endfor %}{% if not checks %}(none){% endif %}
+
+open_points (only the person knows: number | question | stand-in):
+{% for x in open_points %}{{ x }}
+{% endfor %}{% if not open_points %}(none){% endif %}
+
+look (and the size):
+{% for x in look %}{{ x }}
+{% endfor %}{% if not look %}(none){% endif %}

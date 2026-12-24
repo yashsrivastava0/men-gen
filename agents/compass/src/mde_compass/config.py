@@ -77,6 +77,7 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.package_read", "medium", 6000, "critic", "deep", 120),
         _p("cmp.package_repair", "low", 12000, "writer", "standard", 120),
         _p("cmp.package_change", "low", 8000, "writer", "standard", 90),
+        _p("cmp.package_text", "low", 3000, "writer", "standard", 45),
     )
 }
 

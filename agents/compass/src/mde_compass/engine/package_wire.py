@@ -466,6 +466,52 @@ class ChangeOutput(RecordsOut):
     notices: list[str] = Field(default_factory=list)  # what else changed, for the person
 
 
+# ---------------------------------------------------------------------------------------- what the person just typed
+class TextInput(Wire):
+    language: str = "en"  # of the package
+    text: list[str] = Field(default_factory=list)  # what they typed, word for word
+    about: str = ""  # the line they were looking at
+    near: list[str] = Field(
+        default_factory=list
+    )  # that record and those their words speak of, as JSON
+    lines: list[str] = Field(default_factory=list)  # lines without a number, "path | mark | text"
+    plan: list[str] = Field(default_factory=list)
+    left_out: list[str] = Field(default_factory=list)
+    assumed: list[str] = Field(default_factory=list)
+    checks: list[str] = Field(default_factory=list)
+    open_points: list[str] = Field(default_factory=list)
+    look: list[str] = Field(default_factory=list)
+
+
+TouchName = Literal[
+    "set_feature",
+    "add_feature",
+    "change_line",
+    "answer_check",
+    "answer_open",
+    "assumed",
+    "change_look",
+    "set_size",
+    "other",
+]
+
+
+class TouchOut(Wire):
+    said: str = ""  # the piece of their text it comes from, word for word
+    action: TouchName = "other"
+    target: str = ""  # as in ``domain/events.PackageAction``; add_feature: the group
+    value: str = ""
+    text: str = ""
+    name: str = ""  # add_feature: what they would call it
+    ids: list[str] = Field(default_factory=list)  # other: the records to write again
+
+
+class TextOutput(Wire):
+    touches: list[TouchOut] = Field(default_factory=list)
+    reply: str = ""  # the answer when they asked something
+    unclear: list[str] = Field(default_factory=list)  # pieces of their text nothing was made of
+
+
 # --------------------------------------------------------------------------------------------- nothing is ever cut
 def blocks(rows: Iterable[str], room: int = ROOM) -> list[str]:
     """The rows joined into as few blocks as fit. A row that is too long alone is divided at a space, never cut off."""

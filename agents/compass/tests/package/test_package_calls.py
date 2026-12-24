@@ -1,4 +1,4 @@
-"""The six calls of the package: safe to send, whole in the prompt, honest without a model, and no kind of app in them."""
+"""The seven calls of the package: safe to send, whole in the prompt, honest without a model, and no kind of app in them."""
 
 from __future__ import annotations
 
@@ -18,6 +18,7 @@ from mde_compass.calls.testing import ScriptedGateway, make_client
 from mde_compass.config import CALL_PROFILES
 from mde_compass.domain.package import Package
 from mde_compass.engine import package_checks
+from mde_compass.engine.package_text_change import text_input
 from mde_compass.engine.package_wire import RepairInput, too_long
 from mde_core.errors import ProviderError
 from mde_llm_gateway.strict_schema import to_strict_schema
@@ -32,6 +33,7 @@ NAMES = {
     "read": "package_read",
     "repair": "package_repair",
     "change": "package_change",
+    "text": "package_text",
 }
 SPECS = {k: import_module(f"mde_compass.calls.{v}.spec").SPEC for k, v in NAMES.items()}
 
@@ -48,6 +50,7 @@ def requests() -> dict[str, Any]:
     changer = Player(result.package)
     touch(result.package, changer, action="change_line", target="R01.text", text="Within 9 days")
     out["change"] = changer.requests("change")[0]
+    out["text"] = text_input(result.package, "Within 9 days, please", "R01", ["R01", "F01"])
     follow = out["change"]
     out["repair"] = RepairInput(
         findings=["1 | contradiction | R01 | R01 says 3 days and F01 says 9 days | say one number"],
@@ -143,6 +146,10 @@ def test_every_text_the_code_asks_for_exists() -> None:
     raw = yaml.safe_load((ROOT / "catalog" / "package_text.yaml").read_text(encoding="utf-8"))
     parts = "|".join(k for k in raw if k != "version")
     for name, text in _texts().items():
+        if name.endswith(
+            "package_controller.py"
+        ):  # it speaks with catalog/strings, like the service
+            continue
         for part, key in re.findall(rf'"({parts})\.(\w+)"', text):
             assert key in raw[part], f"{name}: {part}.{key}"
 
