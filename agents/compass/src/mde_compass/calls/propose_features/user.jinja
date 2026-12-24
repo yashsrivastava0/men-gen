@@ -1,0 +1,21 @@
+Language: {{ language }}
+
+What the person wrote:
+{{ idea or "(nothing yet)" }}
+
+What else is known:
+{{ facts or "(nothing)" }}
+
+Their own words for things: {{ own_words | join(", ") or "(none)" }}
+
+Features they named:
+{% for f in own_features %}- {{ f }}
+{% endfor %}{% if not own_features %}(find them in what they wrote)
+{% endif %}
+Refused:
+{% for r in refused %}- {{ r }}
+{% endfor %}{% if not refused %}(nothing listed; read what they wrote)
+{% endif %}
+The ten areas:
+{% for a in areas %}- {{ a.id }} ({{ a.label }}): {{ a.means }}
+{% endfor %}
