@@ -20,6 +20,7 @@ from mde_spec_agent.derive.choices import (
 )
 from mde_spec_agent.derive.honesty import policy_sheet_stale_note
 from mde_spec_agent.derive.pipeline import derive_graph
+from mde_spec_agent.derive.refusals import scrub_graph
 from mde_spec_agent.derive.seed import research_adapter
 from mde_spec_agent.views.notes import note_banner, note_flag
 from mde_spec_core import glossary as glossary_mod
@@ -204,6 +205,11 @@ async def assemble_and_check(ctx: RunContext) -> None:
     log = run_rcode(ctx.graph, ctx.facts)
     ctx.rcode.extend(log)
     _sync_contract(ctx, "assemble")
+    # what the person refused never reaches the pack, whatever a step wrote (SPC-32)
+    ctx.graph, came_back = scrub_graph(ctx.graph, ctx.spec_input)
+    if came_back:
+        ctx.flags.append({"kind": "refused_removed", "things": came_back})
+        ctx.emit("notice", step="assemble", what="refused.removed", things=came_back)
     # data-bound asset needs by code (media fields and hero image briefs exist only after the Freeze and hero records)
     for need in data_bound_asset_needs(ctx.graph):
         ctx.graph.assets.setdefault(need.id, need)

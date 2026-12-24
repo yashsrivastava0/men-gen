@@ -18,10 +18,11 @@ from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
 from mde_spec_core.graph import Entity, SpecGraph
+from mde_spec_core.refused import PACK_GENERAL_FILES, Matcher, Refusal
 from mde_spec_core.render import bound_fields
 from mde_spec_core.validators.base import Finding, run_all
 from mde_spec_core.validators.context import make_context
-from mde_spec_core.verify_port import Defect, LockedFact, Patch
+from mde_spec_core.verify_port import Defect, LockedFact, Patch, RefusedRef
 
 # The validators that look at STRUCTURE (what exists and how it connects): what the Freeze can judge on the graph
 # alone. The model-free half of the structure critic runs exactly these, plus the S-checks below.
@@ -284,6 +285,34 @@ def locked_fact_defects(graph: SpecGraph, locked: Iterable[LockedFact]) -> list[
                         code="S-LOCKED",
                     )
                 )
+    return out
+
+
+def refused_defects(files: Mapping[str, str], refused: Iterable[RefusedRef]) -> list[Defect]:
+    """VER-06: the files about this app are searched for what the person refused or put off; one finding per file and
+    thing. A line saying the thing is absent is not a finding, and general platform text is not searched."""
+    matcher = Matcher(Refusal(r.what, tuple(r.also_called)) for r in refused)
+    if not matcher:
+        return []
+    kinds = {r.what: r.kind for r in refused}
+    out: list[Defect] = []
+    for path in sorted(files):
+        if path in PACK_GENERAL_FILES or path.startswith("evidence/"):
+            continue
+        lines = files[path].splitlines()
+        for what in matcher.hits(files[path]):
+            line = next((x.strip() for x in lines if what in matcher.hits(x)), "")[:160]
+            out.append(
+                Defect(
+                    id=f"S-REFUSED:{path}:{slug(what)}",
+                    cls="B",
+                    node=path,
+                    change=f"take {what!r} out",
+                    reason=f"the person does not want {what!r} ({kinds.get(what, 'refused')}): {line}",
+                    severity="blocker",
+                    code="S-REFUSED",
+                )
+            )
     return out
 
 

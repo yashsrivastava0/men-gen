@@ -13,13 +13,13 @@ from .schema import FusedIn, FusedOut
 from .validate import validate
 
 CALL_ID = "spec.plan_fused"
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 SCHEMA_VERSION = "1"
 
 SPEC: SpecCallSpec[FusedIn, FusedOut] = SpecCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=1,
+        version=2,  # 2: the NOT INCLUDED lines (SPC-32)
         input_model=FusedIn,
         output_model=FusedOut,
         system_template="system.jinja",

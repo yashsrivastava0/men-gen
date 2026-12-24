@@ -14,13 +14,13 @@ from .schema import ModuleIn, ModuleOut
 from .validate import validate
 
 CALL_ID = "spec.prod_module"
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 SCHEMA_VERSION = "1"
 
 SPEC: SpecCallSpec[ModuleIn, ModuleOut] = SpecCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=1,
+        version=2,  # 2: the NOT INCLUDED lines (SPC-32)
         input_model=ModuleIn,
         output_model=ModuleOut,
         system_template="system.jinja",

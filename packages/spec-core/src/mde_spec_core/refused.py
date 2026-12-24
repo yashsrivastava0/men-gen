@@ -1,0 +1,170 @@
+"""Does a text bring back something the person does not want built? (SPC-32, VER-06).
+
+Pure code, shared by Spec (which removes what comes back) and Verify (which reports it). A refused thing is matched by
+its name and its other names (``also_called``) as whole words in order, plural and verb endings folded, so "rating
+people" also finds "rate people" but never "generate". A sentence that says the thing is absent ("no payments", "ratings
+are not included") is not a finding, and a single ordinary word ("user", "list") is never searched on its own.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from itertools import pairwise
+
+NEGATIONS = frozenset({"no", "not", "never", "without", "nor", "neither", "nobody", "none", "nahi"})
+ABSENT_HEADS = ("not included", "left out", "refused", "excluded", "out of scope", "never include")
+FILLERS = frozenset({"a", "an", "the", "to", "of", "in", "on", "for", "with", "their", "your"})
+# words too common to stand for a refused thing on their own
+ORDINARY = frozenset(
+    [
+        "account",
+        "app",
+        "button",
+        "data",
+        "day",
+        "feature",
+        "file",
+        "item",
+        "list",
+        "message",
+        "mobile",
+        "more",
+        "name",
+        "one",
+        "online",
+        "option",
+        "other",
+        "page",
+        "people",
+        "person",
+        "phone",
+        "screen",
+        "service",
+        "setting",
+        "text",
+        "thing",
+        "time",
+        "user",
+        "way",
+        "web",
+    ]
+)
+# pack files that hold general platform and library text, not what this app does
+PACK_GENERAL_FILES = (
+    "MANIFEST.json",
+    "index.json",
+    "prefix.bundle.md",
+    "global/platform.md",
+    "global/blocks.md",
+    "global/behaviors.md",
+    "global/design-direction.md",
+    "global/tokens.dtcg.json",
+    "global/scope-ledger.json",
+    "global/needs.json",
+)
+
+_WORD = re.compile(r"[^\W_]+", re.UNICODE)
+_CLAUSE = re.compile(r"(?<=[.!?;])\s+|\n+")
+
+
+def stem(word: str) -> str:
+    """A light fold of plural and verb endings, the same on both sides of a match."""
+    w = word.casefold()
+    if len(w) > 4 and w.endswith("ies"):
+        w = w[:-3] + "y"
+    elif len(w) > 3 and w.endswith("s") and not w.endswith("ss"):
+        w = w[:-1]  # the plural first: "ratings", "rating" and "rate" end the same
+    if len(w) > 5 and w.endswith("ing"):
+        w = w[:-3]
+    elif len(w) > 4 and w.endswith("ed"):
+        w = w[:-2]
+    if len(w) > 2 and w[-1] == w[-2] and w[-1] in "bdgmnprt":
+        w = w[:-1]
+    return w[:-1] if len(w) > 3 and w.endswith("e") else w
+
+
+_ORDINARY_STEMS = frozenset(stem(w) for w in ORDINARY)
+
+
+@dataclass(frozen=True)
+class Refusal:
+    what: str
+    also_called: tuple[str, ...] = ()
+
+    def terms(self) -> list[tuple[str, ...]]:
+        out: list[tuple[str, ...]] = []
+        for name in (self.what, *self.also_called):
+            words = [w for w in _WORD.findall(name.casefold()) if w not in FILLERS]
+            if not words or (len(words) == 1 and (stem(words[0]) in _ORDINARY_STEMS or len(words[0]) < 3)):
+                continue
+            out.append(tuple(stem(w) for w in words))
+        return out
+
+
+def _absent(words: Sequence[str], start: int, end: int, clause: str) -> bool:
+    if any(head in clause for head in ABSENT_HEADS):
+        return True
+    if NEGATIONS & set(words[max(0, start - 4) : start]):
+        return True
+    after = words[end : end + 4]
+    return any(a in ("is", "are", "was") and b in ("not", "never") for a, b in pairwise(after))
+
+
+def _find(term: Sequence[str], stems: Sequence[str]) -> Iterable[tuple[int, int]]:
+    for i, first in enumerate(stems):
+        if first != term[0]:
+            continue
+        j, k = i + 1, 1
+        while k < len(term) and j < len(stems):
+            if stems[j] == term[k]:
+                j, k = j + 1, k + 1
+            elif stems[j] in FILLERS:
+                j += 1
+            else:
+                break
+        if k == len(term):
+            yield i, j
+
+
+class Matcher:
+    """The refusals of one run, ready to search texts."""
+
+    def __init__(self, refusals: Iterable[Refusal]) -> None:
+        self._terms = [(r.what, t) for r in refusals for t in r.terms()]
+
+    def __bool__(self) -> bool:
+        return bool(self._terms)
+
+    def hits(self, text: str) -> list[str]:
+        """The refused things (by their name) that this text brings back."""
+        if not text or not self._terms:
+            return []
+        found: list[str] = []
+        for clause in _CLAUSE.split(text.casefold()):
+            words = _WORD.findall(clause)
+            stems = [stem(w) for w in words]
+            for what, term in self._terms:
+                if what in found:
+                    continue
+                if any(not _absent(words, a, b, clause) for a, b in _find(term, stems)):
+                    found.append(what)
+        return found
+
+    def keep_sentences(self, text: str) -> str:
+        """``text`` without the sentences that bring a refused thing back."""
+        if not self.hits(text):
+            return text
+        return " ".join(c for c in _CLAUSE.split(text) if c and not self.hits(c))
+
+
+__all__ = [
+    "ABSENT_HEADS",
+    "NEGATIONS",
+    "ORDINARY",
+    "PACK_GENERAL_FILES",
+    "Matcher",
+    "Refusal",
+    "stem",
+]

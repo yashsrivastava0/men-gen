@@ -116,6 +116,8 @@ def build_plan_in(inp: ResearchInput, catalog: Catalog) -> plan_call.PlanIn:
         ][:20],
         existing=[plan_call.ExistingIn(job=t.job, anchor=t.anchors[0]) for t in base.targets],
         declined=list(inp.declined),
+        niche=list(inp.niche)[:30],
+        look=list(inp.look_chosen),
     )
 
 

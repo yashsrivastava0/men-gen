@@ -31,6 +31,7 @@ from mde_compass_intake.countries import (
 from mde_compass_intake.formats import ExportRefused, Normalised, fold, normalise
 from mde_compass_intake.marks import OriginJudge, apply_priorities, phases_after
 from mde_compass_intake.models import Failure, Tier
+from mde_compass_intake.package import Package, read_package
 from mde_compass_intake.spec_input import (
     App,
     Assumption,
@@ -49,6 +50,7 @@ from mde_compass_intake.spec_input import (
     Merge,
     Module,
     NameClash,
+    RefusedThing,
     Role,
     Screen,
     ScreenUse,
@@ -597,6 +599,105 @@ def _drift(
     return flags
 
 
+# --- the complete package (D-282) ----------------------------------------------------------------------------
+
+_BAND_TIER = {"small": "quick", "medium": "standard", "large": "thorough"}
+
+
+def _same_words(text: str) -> str:
+    return " ".join(text.casefold().split()).rstrip(".")
+
+
+def _package_facts(package: Package, facts: tuple[Fact, ...]) -> tuple[Fact, ...]:
+    """The package's rules as facts of kind ``rule``, linked to their features and screens, so every step that reads
+    rules reads them (SPC-30). A rule the ledger already states word for word is not repeated."""
+    have = {_same_words(f.statement) for f in facts}
+    out: list[Fact] = []
+    for rule in package.rules:
+        if _same_words(rule.text) in have:
+            continue
+        said = rule.mark == "said"
+        quoted = said and bool(package.said(rule.words))
+        statement = f"{rule.text} Except: {rule.exceptions}" if rule.exceptions else rule.text
+        out.append(
+            Fact(
+                id=f"FCT-{rule.id}",  # a fact id, so it never reads as a rule of the graph
+                kind="rule",
+                type="rule",
+                statement=statement,
+                refs=(*rule.features, *rule.screens),
+                tier="locked" if said else "default",
+                has_quote=quoted,
+                trust=Trust(
+                    grade="locked" if quoted else "default",
+                    assumed=rule.mark in ("guess", "open"),
+                    verified_quote=quoted,
+                    quote_ids=(f"FCT-{rule.id}",) if quoted else (),
+                ),
+            )
+        )
+    return tuple(out)
+
+
+def _refused(brief: Mapping[str, Any], package: Package | None) -> tuple[RefusedThing, ...]:
+    """What is not to be built: the package's "not included" first (it names the kind and other names), then every
+    ``declined`` record it does not already hold."""
+    out = [
+        RefusedThing(what=x.what, kind=x.kind, also_called=x.also_called, quote=x.quote)
+        for x in (package.not_included if package else ())
+        if x.what
+    ]
+    seen = {_same_words(x.what) for x in out}
+    for r in rows(brief.get("declined"), "what"):
+        what = s(r.get("what"))
+        if what and _same_words(what) not in seen:
+            seen.add(_same_words(what))
+            out.append(RefusedThing(what=what))
+    return tuple(out)
+
+
+def _with_package(spec: SpecInput, package: Package) -> SpecInput:
+    """The package on top of what the older sections say: the size, the rules as facts, the chosen look as the words
+    the design step already reads, and the refusals."""
+    update: dict[str, Any] = {"package": package}
+    if package.size_band:  # the size counted from the finished lists wins over the interview budget
+        update["size_band"] = package.size_band
+        update["size_band_source"] = "package"
+        update["tier"] = _BAND_TIER[package.size_band]
+    facts = _package_facts(package, spec.domain_facts)
+    kinds = load_cleaning().rule_fact_kinds
+    update["domain_facts"] = (*spec.domain_facts, *facts)
+    update["rules_and_numbers"] = (
+        *spec.rules_and_numbers,
+        *(f for f in facts if f.kind in kinds),
+    )
+    look = package.look
+    if look.palette and not spec.brand_assets.values:
+        rule = look.colours.strength == "rule"
+        colours = ", ".join(f"{role} {value}" for role, value in look.palette)
+        main = dict(look.palette).get("main", "")
+        words = (
+            f"{main} is the main colour of the palette '{look.colours.name}' "
+            f"({'a rule of the person' if rule else 'a wish'}): {colours}"
+        )
+        update["brand_assets"] = Setting(
+            values=(words,), trust=Trust(grade="locked" if rule else "default")
+        )
+    if look.style.name and not spec.tone.values:
+        update["tone"] = Setting(values=(look.style.name,), trust=Trust(grade="default"))
+    if look.density and not spec.density.values:
+        update["density"] = Setting(values=(look.density,), trust=Trust(grade="default"))
+    declined = list(spec.declined)
+    have = {_same_words(x) for x in declined}
+    declined += [
+        x.what
+        for x in package.not_included
+        if x.what and x.kind != "later" and _same_words(x.what) not in have
+    ]
+    update["declined"] = tuple(declined)
+    return spec.model_copy(update=update)
+
+
 # --- the reader ---------------------------------------------------------------------------------------------
 
 
@@ -724,7 +825,8 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
         readiness=dict(norm.readiness),
         weak_inputs=degraded or norm.binding != "verified",
     )
-    return SpecInput(
+    package = read_package(brief)
+    spec = SpecInput(
         program_id=program_id or norm.program_id or norm.session_id,
         session_id=norm.session_id,
         brief_version=norm.brief_version,
@@ -816,4 +918,6 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
         flags=tuple(dict.fromkeys(flags)),
         drift_flags=tuple(dict.fromkeys(drift)),
         cleaning_flags=tuple(cleaning_flags),
+        refused=_refused(brief, package),
     )
+    return _with_package(spec, package) if package else spec

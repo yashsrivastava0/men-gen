@@ -17,6 +17,8 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict
 
+from mde_compass_intake.package import line_text, look_text
+from mde_spec_agent.lanes.screens.scrn.decided import app_wide_rules
 from mde_spec_agent.run.checkpoint import Versions
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.patch import Patch, apply_patch
@@ -122,7 +124,24 @@ def facts_text(graph: SpecGraph, spec_input: Any = None) -> str:
     for iid, i in sorted(graph.integrations.items()):
         flow = "; the person leaves for the provider's own flow" if i.provider_side_flow else ""
         lines.append(f"INTEGRATION {iid} {i.name} ({i.mode}){flow}")
+    lines += _decided_everywhere(spec_input)
     return "\n".join(lines)
+
+
+def _decided_everywhere(spec_input: Any) -> list[str]:
+    """What counts on every screen: what is not built (SPC-32), the chosen look and the rules with no feature."""
+    out = [
+        f"NOT INCLUDED ({x.kind}; never build it, offer it or mention it): {x.what}"
+        + (f" (also called: {', '.join(x.also_called)})" if x.also_called else "")
+        for x in getattr(spec_input, "refused", ()) or ()
+    ]
+    package = getattr(spec_input, "package", None)
+    if package is not None:
+        out += [f"LOOK {line}" for line in look_text(package.look)]
+        out += [f"APP {line_text(x)}" for x in package.app_lines]
+        out += [f"OFFLINE {line_text(x)}" for x in package.offline]
+    out += [f"RULE FOR EVERY SCREEN {r}" for r in app_wide_rules(spec_input)[:40]]
+    return out
 
 
 def glossary_block(graph: SpecGraph, *, config: SpecConfig | None = None) -> str:

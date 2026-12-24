@@ -258,6 +258,10 @@ class ResearchInput(Frozen):
     facts: tuple[Fact, ...] = ()
     requests: tuple[Request, ...] = ()
     declined: tuple[str, ...] = ()
+    # from the Brief's package (D-282), empty without one; every niche line keeps its mark
+    niche: tuple[str, ...] = ()
+    look_chosen: tuple[str, ...] = ()
+    size_band: str = ""  # small | medium | large, counted from the finished lists
     hints: SearchHints = SearchHints()
     focus: tuple[FocusTopic, ...] = ()
     sensitive_flags: tuple[str, ...] = ()

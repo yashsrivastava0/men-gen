@@ -209,6 +209,12 @@ class SlotIn(W):
     flows: list[MomentIn]
     integrations: list[str]
     confirm_rules: list[str]
+    decided: list[
+        str
+    ] = []  # what the person has settled that counts here (SPC-30): never ask it again
+    sheet: list[
+        str
+    ] = []  # the screen sheet and feature cards of the Brief's package, every line marked
     norms: list[NormIn]
     delight: list[PatternIn]
     library_states: list[str]  # code instantiates these: never write them

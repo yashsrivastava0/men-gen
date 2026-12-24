@@ -83,6 +83,7 @@ from mde_spec_core.verify_port import (
     CanaryResult,
     FinalInput,
     PortCallSpec,
+    RefusedRef,
     VerifyPort,
     canary_cards,
     load_verify_port,
@@ -102,6 +103,31 @@ PLANNING_IN_TOKENS = (
 
 
 # --------------------------------------------------------------------------------------------------- errors
+
+
+def brief_view(spec_input: Any) -> BriefView:
+    """What Verify sees of the Brief: the idea, what is refused (VER-06) and, with a package, the person's sentences, the
+    decided rules and each feature's "done when"."""
+    package = getattr(spec_input, "package", None)
+    return BriefView(
+        summary=str(getattr(getattr(spec_input, "idea", None), "summary", "")),
+        quotes=[w.answer for w in package.user_words] if package else [],
+        refused=[
+            RefusedRef(what=x.what, also_called=list(x.also_called), kind=x.kind)
+            for x in getattr(spec_input, "refused", ())
+        ],
+        rules=[f"{f.id} {f.statement}" for f in getattr(spec_input, "rules_and_numbers", ())]
+        if package
+        else [],
+        done_when=[
+            f"{feature.id}: {line.text}"
+            for feature in package.features
+            for line in feature.lines
+            if line.kind == "done_when"
+        ]
+        if package
+        else [],
+    )
 
 
 class SpecServiceError(Exception):
@@ -1024,11 +1050,11 @@ class SpecService:
 
         canaries = list(await asyncio.gather(*(one(t) for t in ids)))
         merged = [merge_canaries([c]) for c in canaries]
-        brief = BriefView(
-            summary=str(getattr(getattr(ctx.spec_input, "idea", None), "summary", ""))
-        )
+        brief = brief_view(ctx.spec_input)
         ctx.guard.start_wave()
-        report = await port.final_critic(FinalInput(graph=ctx.graph, brief=brief, check=ctx.check))
+        report = await port.final_critic(
+            FinalInput(graph=ctx.graph, brief=brief, check=ctx.check, pack_files=pack.files)
+        )
         report.canaries = merged
         dumper = getattr(port, "evidence_json", None)
         try:

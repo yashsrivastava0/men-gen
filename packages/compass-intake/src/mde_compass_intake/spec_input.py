@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import Literal
 
 from mde_compass_intake.models import Country, Failure, Frozen, Idea, InputBinding, Tier
+from mde_compass_intake.package import Package
 
 Reason = Literal["user", "capacity", "unknown"]
 # Who a structure record comes from: the person's own words (``user``), a model's draft (``model``), or Compass's failure
@@ -283,6 +284,16 @@ class CompassAssumption(Frozen):
     decision: str = ""
 
 
+class RefusedThing(Frozen):
+    """Something the person does not want built: a ``declined`` record or a "not included" line of the package.
+    ``kind`` is refused | offered | not_possible (never in the app) or later (not in the first version)."""
+
+    what: str
+    kind: str = "refused"
+    also_called: tuple[str, ...] = ()
+    quote: str = ""
+
+
 class TrustProfile(Frozen):
     """How far the whole input can be relied on (doc 15 sections 3.4 and 3.5)."""
 
@@ -345,6 +356,9 @@ class SpecInput(Frozen):
     glossary: tuple[str, ...] = ()
     declined: tuple[str, ...] = ()
     references: tuple[str, ...] = ()
+    # everything not to be built, from ``declined`` and the package's "not included" (SPC-32)
+    refused: tuple[RefusedThing, ...] = ()
+    package: Package | None = None  # the complete package of Compass (D-282); None for older Briefs
 
     trust: TrustProfile = TrustProfile()
     merges: tuple[Merge, ...] = ()

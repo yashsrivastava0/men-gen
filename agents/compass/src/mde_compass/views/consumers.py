@@ -245,6 +245,41 @@ def _assumed_details(brief: Brief, view: str) -> JsonDict:
     return {"assumed_details": rows} if rows else {}
 
 
+# What each consumer gets of the complete package (D-282). Parts are copied whole: every record keeps its ``mark``
+# (said, usual, guess, open), so a guess never looks like a fact to the next agent.
+_PACKAGE_PARTS: dict[str, tuple[str, ...]] = {
+    "research": ("niche", "look", "look_ups", "not_included"),
+    "blueprint": (
+        "size", "app", "people", "features", "not_included", "paths", "rules", "messages", "things",
+        "services", "offline", "screens", "open_points", "user_words",
+    ),
+    "design": ("app", "niche", "look"),
+    "verify": ("features", "not_included", "rules", "user_words"),
+}  # fmt: skip
+
+
+def _package_block(brief: Brief, consumer: str) -> JsonDict:
+    """``{"package": {...}}`` for this consumer, or nothing at all for a Brief without a package."""
+    if brief.package is None:
+        return {}
+    dumped = brief.package.model_dump(mode="json")
+    block: JsonDict = {k: dumped[k] for k in _PACKAGE_PARTS[consumer] if k in dumped}
+    if consumer == "verify":  # per feature, only what a check needs: its "done when" lines
+        block["features"] = [
+            {
+                "id": f["id"],
+                "name": f["name"],
+                "done_when": [
+                    {"text": x["text"], "mark": x["mark"]}
+                    for x in f["lines"]
+                    if x["kind"] == "done_when"
+                ],
+            }
+            for f in dumped["features"]
+        ]
+    return {"package": _compact(block)}
+
+
 def research_view(brief: Brief) -> dict[str, JsonValue]:
     """Idea, geography, languages, audience, references, in-scope feature intents, glossary, the full
     research requests, search hints and declined items."""
@@ -267,6 +302,7 @@ def research_view(brief: Brief) -> dict[str, JsonValue]:
         **research_guidance_block(brief),  # ADR 0017: what kind of app this is and how deep to go
         **structure_block(brief, "research"),
         **_facts(brief, "research"),
+        **_package_block(brief, "research"),
     }
 
 
@@ -313,6 +349,7 @@ def blueprint_view(brief: Brief) -> dict[str, JsonValue]:
         **({"unlinked_details": unlinked} if unlinked else {}),
         **_assumed_details(brief, "blueprint"),
         **structure_block(brief, "blueprint"),
+        **_package_block(brief, "blueprint"),
         **_facts(brief, "blueprint"),
     }
 
@@ -346,6 +383,7 @@ def design_view(brief: Brief) -> dict[str, JsonValue]:
         "assets": _assets_for(brief, "design"),
         **_org(brief, "design"),
         **structure_block(brief, "design"),
+        **_package_block(brief, "design"),
         **_facts(brief, "design"),
     }
 
@@ -369,6 +407,7 @@ def verify_view(brief: Brief) -> dict[str, JsonValue]:
         **_org(brief, "verify"),
         **_assumed_details(brief, "verify"),
         **structure_block(brief, "verify"),
+        **_package_block(brief, "verify"),
         **_facts(brief, "verify"),
     }
 

@@ -13,13 +13,13 @@ from .schema import PlanIn, PlanOut
 from .validate import validate
 
 CALL_ID = "spec.plan"
-PROMPT_VERSION = "1"
+PROMPT_VERSION = "2"
 SCHEMA_VERSION = "1"
 
 SPEC: SpecCallSpec[PlanIn, PlanOut] = SpecCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=1,
+        version=2,  # 2: the NOT INCLUDED lines (SPC-32)
         input_model=PlanIn,
         output_model=PlanOut,
         system_template="system.jinja",

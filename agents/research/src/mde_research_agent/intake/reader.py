@@ -289,6 +289,63 @@ def _locales(norm: Normalised, cat: Catalog) -> Locales:
     )
 
 
+# --- the complete package (D-282): niche, look-ups, what is refused, the chosen look --------------------
+
+
+def _marked(line: Mapping[str, Any]) -> str:
+    """A package line with where it comes from, so a guess never reads as a fact."""
+    mark = s(line.get("mark")) or "guess"
+    kind = s(line.get("kind"))
+    return f"[{mark}] {kind}: {s(line.get('text'))}" if kind else f"[{mark}] {s(line.get('text'))}"
+
+
+def _niche(package: Mapping[str, Any]) -> tuple[str, ...]:
+    niche = m(package.get("niche"))
+    return tuple(
+        _marked(x) for x in (*rows(niche.get("lines"), "text"), *rows(niche.get("follows"), "text"))
+    )
+
+
+def _look_chosen(package: Mapping[str, Any]) -> tuple[str, ...]:
+    look = m(package.get("look"))
+    out: list[str] = []
+    for label, key in (
+        ("style", "style"),
+        ("colours", "colours"),
+        ("main screen", "main_screen"),
+        ("liked app", "liked_app"),
+    ):
+        pick = m(look.get(key))
+        if s(pick.get("name")):
+            strength = "rule" if s(pick.get("strength")) == "rule" else "wish"
+            out.append(f"{label} ({strength}): {s(pick.get('name'))}")
+    return tuple(out)
+
+
+def _refused(package: Mapping[str, Any], declined: tuple[str, ...]) -> tuple[str, ...]:
+    """The declined list plus what the package refuses, under every name, so no topic is planned for it. "Later" things
+    are not refused."""
+    out = list(declined)
+    for item in rows(package.get("not_included"), "what"):
+        if s(item.get("kind")) != "later":
+            out += [s(item.get("what")), *strs(item.get("also_called"))]
+    return tuple(dict.fromkeys(x for x in out if x))
+
+
+def _with_look_ups(brief: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The package's look-ups as research requests, for the ids the Brief's own list does not hold."""
+    look_ups = rows(m(brief.get("package")).get("look_ups"), "id", "question")
+    have = {str(r["id"]) for r in rows(brief.get("research_requests"), "id")}
+    extra = [
+        {"id": str(x["id"]), "topic": s(x.get("question")), "question": s(x.get("question"))}
+        for x in look_ups
+        if str(x["id"]) not in have
+    ]
+    if not extra:
+        return brief
+    return {**brief, "research_requests": [*rows(brief.get("research_requests"), "id"), *extra]}
+
+
 # --- the reader --------------------------------------------------------------------------------------
 
 
@@ -300,7 +357,8 @@ def read_export(
     Raises :class:`ExportRefused` only when there is no usable Brief. An unverified seal is a flag
     (``quality.input_binding``), not a refusal."""
     norm = normalise(data, catalog.languages)
-    brief = norm.brief
+    brief = _with_look_ups(norm.brief)
+    package = m(brief.get("package"))
     flags = list(norm.flags)
 
     geography = _geography(norm)
@@ -462,7 +520,10 @@ def read_export(
         glossary=norm.glossary,
         facts=facts,
         requests=requests,
-        declined=norm.declined,
+        declined=_refused(package, norm.declined),
+        niche=_niche(package),
+        look_chosen=_look_chosen(package),
+        size_band=s(m(package.get("size")).get("band")),
         hints=hints,
         focus=norm.focus,
         sensitive_flags=sensitive,

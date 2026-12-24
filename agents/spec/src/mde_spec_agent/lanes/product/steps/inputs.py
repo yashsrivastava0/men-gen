@@ -92,12 +92,22 @@ def counter_for(ctx: RunContext) -> TokenCounter:
 
 
 # ------------------------------------------------------------------------------------------------ plan
+def refused_lines(spec_input) -> list[str]:
+    """What the person does not want built (SPC-32): told to every step that writes features, stories and screens."""
+    return [
+        f"NOT INCLUDED ({x.kind}; never write it): {x.what}"
+        + (f" (also called: {', '.join(x.also_called)})" if x.also_called else "")
+        for x in getattr(spec_input, "refused", ()) or ()
+    ]
+
+
 def _brief_lines(env: Env, release: ReleasePlan | None) -> list[str]:
     g, si = env.graph, env.spec_input
     m = g.meta
     lines: list[str] = []
     if si is not None:
         lines.append(f"IDEA {clip(si.idea.summary, 300)}")
+        lines += refused_lines(si)
         lines.append(
             f"TIER {si.tier}; size {si.size_band}; profile {m.profile}; languages {','.join(m.languages)}; "
             f"country {m.country or '-'}; thin input {si.thin_input}"
@@ -328,7 +338,7 @@ def module_input_factory(ctx: RunContext, env: Env):
                 module_name=v.module.name,
                 app_ids=sorted(v.module.app_ids),
                 slice=chunk_lines(lines),
-                facts=chunk_lines(facts_lines(v.facts)),
+                facts=chunk_lines([*refused_lines(env.spec_input), *facts_lines(v.facts)]),
                 research=chunk_lines(read.lines),
                 research_note=read.note,
                 feature_ids=sorted(g.features),

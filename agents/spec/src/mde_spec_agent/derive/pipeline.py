@@ -12,6 +12,7 @@ from .facts import facts_from_input
 from .honesty import GateNotes, apply_and_note
 from .inventory import Inventory, build_inventory
 from .profile import ProfileDecision, decide_profile
+from .refusals import clean_input
 from .release import ReleasePlan, plan_release
 from .seed import SeedResult, seed
 from .signin import signin_by_role
@@ -43,6 +44,7 @@ def derive_graph(
     moves: Collection[tuple[str, str]] = (),
 ) -> Derived:
     cfg = config or default_config()
+    spec_input = clean_input(spec_input)  # refused things are never derived (SPC-32)
     facts = facts_from_input(spec_input, research_view)
     decision = decide_profile(spec_input, cfg, facts)
     inventory = build_inventory(spec_input, research_view, facts, decision.profile, cfg)

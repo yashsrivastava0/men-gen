@@ -121,7 +121,14 @@ async def screens_step(ctx: RunContext) -> None:
     incoming = incoming_edges(snap)
     slots = {
         i: build_slot(
-            snap.screens[i], snap, cfg, rules, research=ctx.research, copy=copy0, incoming=incoming
+            snap.screens[i],
+            snap,
+            cfg,
+            rules,
+            research=ctx.research,
+            copy=copy0,
+            incoming=incoming,
+            spec_input=ctx.spec_input,
         )
         for i in ids
     }

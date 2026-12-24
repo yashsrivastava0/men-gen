@@ -21,6 +21,7 @@ from mde_research_agent.plan.build import build_plan
 from mde_research_agent.plan.candidates import trusted_requests
 from mde_research_agent.plan.signals import compute_signals, trust_decision
 
+_BAND_TIER = {"small": "quick", "medium": "standard", "large": "thorough"}
 TEXTS_FILE = Path(__file__).resolve().parent.parent / "data" / "preview.yaml"
 
 
@@ -127,8 +128,13 @@ def compass_info(data: dict[str, Any]) -> dict[str, Any]:
     """Information only (never an input to the load): the Compass interview size and whether it ran degraded."""
     meta: dict[str, Any] = (data.get("brief") or {}).get("meta") or {}
     plan: dict[str, Any] = meta["plan"] if isinstance(meta.get("plan"), dict) else {}
+    package: Any = (data.get("brief") or {}).get("package")
+    size: Any = package.get("size") if isinstance(package, dict) else None
+    band = size.get("band") if isinstance(size, dict) else None
+    # with a package, the size counted from the finished lists wins over the interview budget
+    tier = _BAND_TIER.get(str(band)) or str(plan.get("interview_budget") or "unknown")
     return {
-        "tier": str(plan.get("interview_budget") or "unknown"),
+        "tier": tier,
         "degraded": bool(meta.get("degraded")),
     }
 

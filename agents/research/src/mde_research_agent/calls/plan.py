@@ -66,6 +66,8 @@ class PlanIn(W):
     requests: list[RequestIn]
     existing: list[ExistingIn]
     declined: list[str]
+    niche: list[str] = []  # who it is for and what follows, each line marked
+    look: list[str] = []  # the look the person chose
     text: str = ""  # the whole Brief view as ONE untrusted block
 
     @model_validator(mode="after")
@@ -89,6 +91,13 @@ class PlanIn(W):
             *[f"- {e.job}: {e.anchor}" for e in self.existing],
             f"Declined by the person, never research: {'; '.join(self.declined)}",
         ]
+        if self.niche:
+            lines += [
+                "The niche (marked said, usual, guess or open):",
+                *[f"- {x}" for x in self.niche],
+            ]
+        if self.look:
+            lines.append(f"The chosen look (design finds should fit it): {'; '.join(self.look)}")
         self.text = "\n".join(lines)
         return self
 

@@ -15,6 +15,7 @@ from typing import Any
 
 from mde_spec_agent.derive.text import first_sentences, humanize, slug
 from mde_spec_agent.lanes.screens.common import LaneRules, needs_decision_flag
+from mde_spec_agent.lanes.screens.scrn.decided import answered
 from mde_spec_agent.lanes.screens.scrn.schema import (
     AcceptOut,
     ActionOut,
@@ -985,7 +986,15 @@ def build_screen(
     s.could = could
     s.mock_profiles = sorted(set(mock_profiles))
     s.hero_refs = sorted(set(mock_states))
-    s.confirm = list(dict.fromkeys(card.confirm))
+    s.confirm = []
+    for point in dict.fromkeys(card.confirm):
+        rid = answered(point, slot.decided if slot else [])
+        if rid is None:
+            s.confirm.append(point)
+        else:  # SPC-30: what the person decided is never asked again
+            built.notes.add(
+                DROP, f"{sid}.confirm", f"open point dropped: {rid} answers it", point, ""
+            )
     s.copy_keys = sorted(set(lib_keys) | set(keys))
     if not any(p.kind == "model" and p.ref == PROMPT_REF for p in s.provenance):
         s.provenance = [*s.provenance, Prov(kind="model", ref=PROMPT_REF)]
