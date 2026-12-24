@@ -2,12 +2,123 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
+from pydantic import Field
+
+from mde_spec_agent.lanes.book.look_ideas.schema import Nearness
 from mde_spec_agent.lanes.book.maker import BookIn, BookOut
+
+ColourRole = Literal["ground", "card", "text", "main", "second", "dark_ground"]
+TextRole = Literal["display", "title", "heading", "body", "label", "small", "number"]
+PartKey = Literal[
+    "main_button",
+    "second_button",
+    "row",
+    "card",
+    "picture",
+    "field",
+    "choice",
+    "bar",
+    "message",
+    "empty_state",
+    "number",
+]
+# what the parts are called until the family of components has names for them
+PART_NAMES: dict[str, str] = {
+    "main_button": "MainButton",
+    "second_button": "SecondButton",
+    "row": "ItemRow",
+    "card": "GroupCard",
+    "picture": "ItemPicture",
+    "field": "TextField",
+    "choice": "ChoiceRow",
+    "bar": "PlacesBar",
+    "message": "MessageLine",
+    "empty_state": "EmptyState",
+    "number": "BigNumber",
+}
 
 
 class LookIn(BookIn):
-    order: str = ""
+    number: int = 1
+    relation: Nearness = "inside"
+    exact: bool = False  # the colours of the person's palette as they are
+    tone: Literal["", "light", "dark"] = ""  # only when a rule of the person asks for it
+    smallest: int = 0  # the smallest letters somebody asked for
+    named: list[str] = Field(default_factory=list)  # roles whose colour the person named
+    character: str = ""
+    chosen: str = ""  # the lines about the look as the person knows them
+    idea: str = ""
+    others: str = ""  # the ideas of the other looks of this app
+    palette: str = ""  # the colours that go with the person's choice
+    languages: str = ""
+    letters: str = ""  # the typefaces to choose from
+    stay_away: str = ""  # looks given out before that are near
+    before: str = ""  # this look as it was written the first time
+    questions: str = ""  # why it came back
+
+
+class ColourRow(BookOut):
+    set: Literal["first", "other"] = Field(description="first = the look; other = the second set to choose from")  # fmt: skip
+    role: ColourRole = Field(description="dark_ground: the ground at night, for a look that is light by day")  # fmt: skip
+    hex: str = Field(description="#RRGGBB as seen by day")
+    used_for: str = Field(description="where it is used in this look and where never, in a few words")  # fmt: skip
+
+
+class FontRow(BookOut):
+    pair: Literal["first", "second"]
+    role: TextRole
+    family: str = Field(description="a name from the list exactly as it stands there, or: system")
+    points: int
+    weight: int
+    line_height: float = Field(description="as a factor of the size, 1.0 to 1.8")
+    note: str = Field(description="only what one must know to use it, for example numbers of one width; else empty")  # fmt: skip
+
+
+class PairRow(BookOut):
+    pair: Literal["first", "second"]
+    name: str
+    why: str = Field(description="what these letters bring to the idea, in one sentence")
+
+
+class MotionRow(BookOut):
+    what: str
+    why: str
+    how_fast: str = Field(description="in milliseconds, and how it begins and ends")
+    without_motion: str = Field(description="what happens instead when motion is switched off")
+
+
+class PartRow(BookOut):
+    part: PartKey
+    looks: str = Field(description="its form in this look: ground, edge, letters, height in points, what stands where")  # fmt: skip
+    states: str = Field(description="touched, chosen, cannot be used now, waiting: how one sees it, each in a few words")  # fmt: skip
+
+
+class SpoilerRow(BookOut):
+    would_spoil: str = Field(description="what somebody could easily do here that ruins exactly this look")  # fmt: skip
+    better: str
 
 
 class LookOut(BookOut):
-    notes: list[str] = []
+    idea: str = Field(description="the idea in one sentence, sharpened; everything below follows from it")  # fmt: skip
+    name: str
+    colours: list[ColourRow] = Field(
+        description="for each set: ground, text, main, second, and card when it is not white; code computes all other roles"
+    )
+    shares: str = Field(description="how much of a screen each colour takes, in percent")
+    other_name: str = Field(description="the name of the other set of colours")
+    pairs: list[PairRow] = Field(description="two pairs, the first is the one you recommend")
+    fonts: list[FontRow] = Field(description="all seven roles for each pair")
+    shapes: str
+    corner_points: int = Field(description="the usual corner radius, 0 to 32")
+    spacing: str = Field(description="distances between lines, groups and sections, in points, all different")  # fmt: skip
+    spacing_points: int = Field(description="the usual distance from the edge of the screen, 12 to 32")  # fmt: skip
+    depth: str = Field(description="how one sees what lies above what")
+    icons: str
+    pictures: str = Field(description="which pictures, how they are cut, and what stands there without one")  # fmt: skip
+    touch_feedback: str
+    sound: str = Field(description="which sound and when, or that there is none and why")
+    motion: list[MotionRow] = Field(description="2 to 5")
+    parts: list[PartRow] = Field(description="one for each part")
+    spoilers: list[SpoilerRow] = Field(description="exactly three")

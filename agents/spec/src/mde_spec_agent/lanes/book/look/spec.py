@@ -6,6 +6,22 @@ from mde_spec_agent.lanes.book.look.mock import handle
 from mde_spec_agent.lanes.book.look.schema import LookIn, LookOut
 from mde_spec_agent.lanes.book.maker import make
 
+
+def can_be_built(given: LookIn, out: LookOut) -> list[str]:
+    """Only what makes the answer unusable: a missing first pair or parts told twice. All else code completes, or it comes
+    back as a question of the second writing (``look/build.py``)."""
+    errors = []
+    roles = {r.role for r in out.fonts if r.pair == "first"}
+    for role in ("title", "body"):
+        if role not in roles:
+            errors.append(f"fonts: the first pair has no row for {role}")
+    parts = [p.part for p in out.parts]
+    errors += [f"parts: {p} is described twice" for p in dict.fromkeys(parts) if parts.count(p) > 1]
+    if not out.idea.strip():
+        errors.append("idea: it is empty")
+    return errors
+
+
 CALL = make(
     "look",
     version=1,
@@ -13,6 +29,18 @@ CALL = make(
     answer=LookOut,
     route="deep",
     effort="high",
-    untrusted=("order",),
+    untrusted=(
+        "character",
+        "chosen",
+        "idea",
+        "others",
+        "palette",
+        "languages",
+        "letters",
+        "stay_away",
+        "before",
+        "questions",
+    ),
     fallback=handle,
+    validators=(can_be_built,),
 )

@@ -39,6 +39,9 @@ class SpecSettings(BaseSettings):
     spec_book: Literal["on", "off"] = (
         "on"  # SPEC_BOOK=off: an export with a package runs the old way
     )
+    spec_looks_memory: Literal["auto", "on"] = (
+        "auto"  # SPEC_LOOKS_MEMORY=on: offline runs add their looks to the memory too
+    )
 
     @property
     def cap_micros(self) -> int:

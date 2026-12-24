@@ -1,2 +1,28 @@
-{{ order }}
+{% include "shared/data.jinja" %}
+
+
+THE CHARACTER OF THE APP
+{{ character }}
+{% if chosen|striptags|trim %}
+
+WHAT THE PERSON CHOSE AND SAID ABOUT THE LOOK
+{{ chosen }}
+{% endif %}
+{% if research|striptags|trim %}
+
+WHAT RESEARCH FOUND ABOUT HOW OTHERS LOOK (to know what everybody does already; not to be copied)
+{{ research }}
+{% endif %}
+{% if rejected|striptags|trim %}
+
+IDEAS THAT WERE REJECTED, AND WHY (do not bring them back in other words)
+{{ rejected }}
+{% endif %}
+{% if kept|striptags|trim %}
+
+IDEAS THAT STAY ALREADY (yours must be far from them)
+{{ kept }}
+{% endif %}
+
+Give {{ want }} ideas.
 {% include "shared/reask.jinja" %}
