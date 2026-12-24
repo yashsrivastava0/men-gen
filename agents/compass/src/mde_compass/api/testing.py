@@ -943,6 +943,18 @@ class ScriptedService:
             },
         }
 
+    async def package_page(
+        self, caller: Caller, session_id: str, *, version: int | None = None
+    ) -> dict[str, JsonValue]:
+        self._get(caller, session_id)
+        raise NotFound("package")  # the scripted fake plays the older talk
+
+    async def package_document(
+        self, caller: Caller, session_id: str, *, version: int | None = None
+    ) -> dict[str, JsonValue]:
+        self._get(caller, session_id)
+        raise NotFound("package")
+
     async def brief_view(
         self,
         caller: Caller,

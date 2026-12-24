@@ -39,6 +39,7 @@ class CardAnswer(_InboundBase):
         None  # option id, list of ids (pick_many), ordered ids (priority), text, or form dict
     )
     custom_text: str | None = None
+    strength: Literal["wish", "rule"] | None = None  # the look: a wish, or it must be so
 
 
 class CardSkip(_InboundBase):
@@ -84,6 +85,7 @@ class AnswerEdit(_InboundBase):
     card_id: str
     value: JsonValue = None
     custom_text: str | None = None
+    strength: Literal["wish", "rule"] | None = None  # the look: a wish, or it must be so
 
 
 class LookMore(_InboundBase):

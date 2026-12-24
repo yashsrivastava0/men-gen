@@ -100,6 +100,9 @@ _MODE: dict[str, PlanMode] = {
 UNCOUNTED = frozenset({"look"})
 OWN_CARDS = frozenset({"features", "look"})  # cards this module reads itself
 HALF_PAGE_WORDS = 90
+DOCUMENT_WORDS = (
+    230  # a page of text explains the app as a file does, also when it was typed or pasted
+)
 DOCUMENT_FACTS = 8  # that many statements from a document: the document explains the app
 SOME_DOCUMENT_FACTS = 3
 FULL_LIST = 5  # a document that names that many features gives the list
@@ -199,11 +202,18 @@ class PackageTalk:
         if self._picked_just_build(turn) or wants_us_to_decide(texts):
             return p.package_decide_all, p.package_decide_all
         facts = len(self._document_facts(turn))
-        if facts >= DOCUMENT_FACTS:
+        if self._full_document(turn):
             return p.package_document[1], p.package_document[1]
         if facts >= SOME_DOCUMENT_FACTS or sum(len(t.split()) for t in texts) >= HALF_PAGE_WORDS:
             return p.package_half_page[1], p.package_half_page[1]
         return min(p.package_target, p.package_hard), p.package_hard
+
+    def _full_document(self, turn: _Turn) -> bool:
+        """The person explained the whole app: a file with enough statements, or a page of their own text."""
+        return (
+            len(self._document_facts(turn)) >= DOCUMENT_FACTS
+            or sum(len(t.split()) for t in self.texts(turn)) >= DOCUMENT_WORDS
+        )
 
     def limits(self, turn: _Turn) -> tuple[int, int]:
         """Fixed when the first question is prepared; until then what the words so far would give."""
@@ -522,8 +532,7 @@ class PackageTalk:
     def _list_given(self, turn: _Turn) -> bool:
         """A document already gives the full list of features: the card would only repeat it."""
         return (
-            len(self._document_facts(turn)) >= DOCUMENT_FACTS
-            and len(self._slot_list(turn, "scope.features")) >= FULL_LIST
+            self._full_document(turn) and len(self._slot_list(turn, "scope.features")) >= FULL_LIST
         )
 
     async def _ask_part(self, turn: _Turn, part: Part) -> bool:
@@ -945,7 +954,7 @@ class PackageTalk:
 
     def _look_input(self, turn: _Turn) -> LookInput:
         niche = turn.slots.get("audience.segments")
-        full = len(self._document_facts(turn)) >= DOCUMENT_FACTS
+        full = self._full_document(turn)
         said = self.said_about_look(turn)
         parts = parts_needed(said)
         most = self.iv.policy.look_questions[0 if full else 1]

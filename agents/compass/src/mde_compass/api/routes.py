@@ -344,6 +344,29 @@ async def structure_slice(
     return _json(await service.structure_slice(caller, session_id, module_id))
 
 
+@router.get("/sessions/{session_id}/package")
+async def package_page(
+    session_id: str,
+    caller: CallerDep,
+    service: ServiceDep,
+    version: Annotated[int | None, Query(ge=1)] = None,
+) -> JSONResponse:
+    """The approval page of the complete package (D-282): readable in two minutes, every line changeable. 404 while
+    the session has none (an older session, or the talk is not finished)."""
+    return _json(await service.package_page(caller, session_id, version=version))
+
+
+@router.get("/sessions/{session_id}/package/document")
+async def package_document(
+    session_id: str,
+    caller: CallerDep,
+    service: ServiceDep,
+    version: Annotated[int | None, Query(ge=1)] = None,
+) -> JSONResponse:
+    """The long document: the fourteen parts as markdown, printed by code from the records."""
+    return _json(await service.package_document(caller, session_id, version=version))
+
+
 @router.post("/sessions/{session_id}/decide-preview")
 async def decide_preview(session_id: str, caller: CallerDep, service: ServiceDep) -> JSONResponse:
     """Stateless AI preview for the open batch form (ADR 0016 / A5 / A9)."""

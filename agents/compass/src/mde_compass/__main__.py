@@ -61,6 +61,8 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if args.memory:
         os.environ["COMPASS_MEMORY"] = "1"  # inherited by the app factory
+    # the product's talk (D-282), in mock mode too: the page shows the same steps with or without a paid model
+    os.environ.setdefault("COMPASS_TALK", "package")
 
     import uvicorn
 

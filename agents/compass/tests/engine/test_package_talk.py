@@ -312,8 +312,12 @@ async def test_skipping_everything_is_respected() -> None:
     shown = await _play(conv, "skip")
     assert [c.origin for c in shown[1]] == ["look"] * len(shown[1]), "no second batch of questions"
     brief = await conv.brief()
-    assert brief["scope"], "the proposed features stand"
-    assert all(f["status"] == "assumed" for f in brief["scope"])
+    ours = [f for f in brief["scope"] if f["status"] == "assumed"]
+    assert ours, "the proposed features stand"
+    # only what their own first sentence says is theirs; a skipped card adds nothing to that
+    theirs = [f for f in brief["scope"] if f not in ours]
+    assert all(f["name"].lower() in ONE_LINE.lower() for f in theirs)
+    assert [w["answer"] for w in brief["package"]["user_words"]] == [ONE_LINE]
 
 
 async def test_ask_more_stays_within_eight() -> None:

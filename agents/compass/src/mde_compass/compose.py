@@ -44,6 +44,9 @@ def resolve_config(config: CompassConfig | None = None) -> CompassConfig:
         "off",
     ):  # ADR 0017: the structure draft, for mock runs and the owner's browser
         cfg = replace(cfg, interview=replace(cfg.interview, structure_enabled=structure == "on"))
+    talk = os.environ.get("COMPASS_TALK", "").strip().lower()
+    if talk in ("package", "tiers"):  # D-282: which talk a NEW session has, in mock and live alike
+        cfg = replace(cfg, interview=replace(cfg.interview, talk=talk))  # type: ignore[arg-type]
     return cfg
 
 
