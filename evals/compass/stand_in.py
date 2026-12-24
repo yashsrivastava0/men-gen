@@ -244,11 +244,15 @@ async def _brief(conv: Conversation) -> Brief:
     return Brief.model_validate({k: v for k, v in raw.items() if not k.startswith("_")})
 
 
-async def _talk(
-    service: Any, script: Script, asked: list[dict[str, Any]], result: dict[str, Any]
+async def talk(
+    service: Any,
+    script: Script,
+    asked: list[dict[str, Any]],
+    result: dict[str, Any],
+    conv: Conversation | None = None,
 ) -> tuple[Brief, Talk]:
     """The person writes, answers every form, and stops when no form is left."""
-    conv = await Conversation.start(service, locale=script.language)
+    conv = conv or await Conversation.start(service, locale=script.language)
     typed: list[tuple[str, str]] = []
     for name in script.documents:
         file = Path(name)
@@ -313,7 +317,7 @@ async def _change(service: Any, brief: Brief, raw: dict[str, Any], n: int) -> tu
     return project(done.brief), {"change": raw, "reply": plan.reply, "notices": plan.notices}
 
 
-def _save(work: Path, brief: Brief, result: dict[str, Any]) -> None:
+def save(work: Path, brief: Brief, result: dict[str, Any]) -> None:
     out = work / "out"
     out.mkdir(parents=True, exist_ok=True)
     assert brief.package is not None
@@ -358,7 +362,7 @@ async def _round(
         result["screens"], result["features"] = len(pack.screens), len(pack.features)
         result["size"] = pack.size
         result["findings"] = [f.model_dump(mode="json") for f in run_checks(pack)]
-        _save(work, brief, result)
+        save(work, brief, result)
     pending = sorted({r["stem"]: r for r in provider.pending}.values(), key=lambda r: r["stem"])
     return {**result, "answered": provider.answered, "mocked": provider.mocked, "pending": pending}
 
@@ -371,8 +375,8 @@ async def run_talk(
     async def begin(service: Any, result: dict[str, Any]) -> tuple[Brief, WriteInput]:
         asked: list[dict[str, Any]] = []
         result["questions"] = asked
-        brief, talk = await _talk(service, script, asked, result)
-        return brief, write_input(brief, talk)
+        brief, spoken = await talk(service, script, asked, result)
+        return brief, write_input(brief, spoken)
 
     if script.documents and calls == FROM_FILES:
         calls = (*FROM_FILES, *READS_A_DOCUMENT)
@@ -450,7 +454,16 @@ def main(argv: Sequence[str] | None = None) -> int:
     return 0
 
 
-__all__ = ["FROM_FILES", "Script", "check_answers", "run_talk", "run_write", "service_of"]
+__all__ = [
+    "FROM_FILES",
+    "Script",
+    "check_answers",
+    "run_talk",
+    "run_write",
+    "save",
+    "service_of",
+    "talk",
+]
 
 
 if __name__ == "__main__":

@@ -1,0 +1,81 @@
+{
+ "messages": [
+  "I want to create a dating app for people who love trekking. They like each other and chat."
+ ],
+ "otherwise": "you_decide",
+ "answers": [
+  {
+   "about": "type:features",
+   "no": [
+    "video",
+    "comment",
+    "exact",
+    "public"
+   ],
+   "later": [
+    "voice",
+    "who liked",
+    "paid",
+    "premium",
+    "subscription"
+   ],
+   "say": "No video calls. No comments on photos, people get nasty. Never the exact place. Voice later. Who liked you: later, maybe paid."
+  },
+  {
+   "about": "look:style",
+   "pick": [
+    "warm",
+    "natural"
+   ],
+   "say": "Warm and natural"
+  },
+  {
+   "about": "look:colours",
+   "pick": [
+    "pine",
+    "clay",
+    "green",
+    "forest"
+   ],
+   "say": ""
+  },
+  {
+   "about": "look:main_screen",
+   "pick": [
+    "one at a time",
+    "one person",
+    "one large",
+    "big photo"
+   ],
+   "say": "One at a time, big photo"
+  },
+  {
+   "about": "look:liked_app",
+   "say": "Strava, how the walks are shown. It should not look like Tinder."
+  },
+  {
+   "about": "where|city|cities|country|language",
+   "say": "Start with Pune and Mumbai. English, and Hindi also."
+  },
+  {
+   "about": "free|pay|money|price",
+   "say": "Free for now. Later maybe a paid plan."
+  },
+  {
+   "about": "miss|today|goes wrong|annoy|frustrat",
+   "say": "On normal apps you can't see if the person can really walk. I went with someone who gave up after one hour."
+  },
+  {
+   "about": "write first|first message|who may write|who starts",
+   "say": "Both. Nobody before the match."
+  },
+  {
+   "about": "safe|first trek|meet|friend",
+   "say": "They plan it in the chat. And share it with a friend, for safety."
+  },
+  {
+   "about": "suggest|level|close|near|order",
+   "say": "Same level first, then close by."
+  }
+ ]
+}
