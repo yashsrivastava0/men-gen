@@ -43,6 +43,27 @@ const PHASE: Record<string, PlanPhase> = {
   g2summary: "checks",
 };
 
+/** The steps of a run that writes a build book, with what is being done in each. Some run side by side. */
+const BACKBONE = "Deciding what the app keeps and where each screen leads, and drawing up three looks";
+const WRITING = "Writing every screen, and the messages and words that go with them";
+const BOOK: Record<string, readonly [PlanPhase, string]> = {
+  book_sort: ["reading", "Sorting what you asked for"],
+  book_loosen: ["reading", "Separating what your app must do from how it may look"],
+  book_backbone: ["outline", BACKBONE],
+  book_looks: ["outline", BACKBONE],
+  book_freeze: ["outline", "Fixing the names, so that every screen agrees"],
+  book_anchors: ["screens", "Writing the most important screens first"],
+  book_screens: ["screens", WRITING],
+  book_side: ["screens", WRITING],
+  book_connect: ["rules", "Checking that every button leads somewhere"],
+  book_deepen: ["rules", "Asking what a builder would still have to guess"],
+  book_family: ["rules", "Making screens of one kind behave alike"],
+  book_words: ["rules", "Finishing every text in the app"],
+  book_check: ["checks", "Checking the whole plan"],
+  book_page: ["checks", "Preparing your choices"],
+  book_print: ["checks", "Writing it all down"],
+};
+
 /** Why a run stopped, for a person. Spec's own messages are for programmers. */
 const REASON: Record<string, string> = {
   budget_cap: "The spending limit is reached, so the plan stopped before it was finished.",
@@ -72,6 +93,14 @@ export class SpecStory {
   /** The run ended by itself, and can be asked to go on. */
   halted = false;
   approved = false;
+  /** The run writes a build book. Null until it is known. */
+  book: boolean | null = null;
+  /** How often a build book has asked for the yes: each time is a version. */
+  private asked = 0;
+  /** What is at work now: a change to a finished book has its own name. */
+  private kind: "planning" | "updating_plan" = "planning";
+  private doing = "";
+  private page = "";
   /** What the person let wait, sent but not told yet: the page follows Spec's word, not our own. */
   chosen: string[] | null = null;
 
@@ -91,6 +120,12 @@ export class SpecStory {
     const { at } = e;
     switch (e.type) {
       case "run.queued": {
+        // the person chose something at the second yes: the parts it touches are written again
+        if (e.data.change === true) {
+          this.kind = "updating_plan";
+          this.phase = null;
+          this.doing = "";
+        }
         const estimate = object(e.data.estimate);
         const low = number(estimate.minutes_low);
         const high = number(estimate.minutes_high);
@@ -102,11 +137,13 @@ export class SpecStory {
         return [...this.begin(at), ...this.working(at)];
 
       case "step.started": {
-        const phase = PHASE[e.step];
+        const [phase, doing = ""] = BOOK[e.step] ?? [PHASE[e.step]];
         const told: LiveEvent[] = [];
-        if (phase && phase !== this.phase) {
+        if (doing) this.book = true;
+        if (phase && (phase !== this.phase || doing !== this.doing)) {
           this.phase = phase;
-          told.push({ at, type: "plan.phase", phase });
+          this.doing = doing;
+          told.push({ at, type: "plan.phase", phase, ...(doing ? { doing } : {}) });
         }
         if (needsOf(e) && views.g15) told.push(this.outline(at, views));
         return told;
@@ -121,7 +158,10 @@ export class SpecStory {
 
       case "gate.opened": {
         const rest = this.rested(at);
-        if (e.data.gate === "g2") return [...rest, ...this.offer(at, views)];
+        if (e.data.gate === "g2") {
+          if (this.book) this.asked += 1;
+          return [...rest, ...this.offer(at, views)];
+        }
         const parts = partsOf(views.g15);
         this.parts = parts;
         const named = (later: boolean) =>
@@ -145,7 +185,7 @@ export class SpecStory {
       case "run.finished": {
         this.approved = true;
         const hash = text(e.data.content_hash);
-        const version = this.versionOf(hash);
+        const version = this.offered?.hash === hash ? this.offered.version : this.versionOf(hash);
         this.offered = null;
         return [
           { at, type: "approved", approval: { gate: "plan", version, hash, at, by: "You" } },
@@ -198,7 +238,8 @@ export class SpecStory {
 
   /** The page goes on after a failure of its own; Spec itself never stopped. */
   again(at: number): LiveEvent {
-    return { at, type: "work.started", work: "planning", usual: this.usual, stoppable: true };
+    const usual = this.kind === "planning" ? this.usual : USUAL.updating_plan;
+    return { at, type: "work.started", work: this.kind, usual, stoppable: true };
   }
 
   private begin(at: number): LiveEvent[] {
@@ -213,7 +254,12 @@ export class SpecStory {
           done: "Your Brief is approved and saved.",
           next: "Now I'm planning every screen: what it shows, what it does and what it says when something goes wrong.",
           usual: `This usually takes ${spanText(this.usual)}.`,
-          meanwhile: ["Open any screen as soon as it is written.", "You can close this page and come back."],
+          meanwhile: [
+            this.book
+              ? "When it is ready, you choose how your app looks."
+              : "Open any screen as soon as it is written.",
+            "You can close this page and come back.",
+          ],
         },
       },
     ];
@@ -224,7 +270,7 @@ export class SpecStory {
     this.halted = false;
     this.work = "running";
     if (was === "running") return [];
-    if (was === "stopped") return [{ at, type: "work.resumed", work: "planning" }];
+    if (was === "stopped") return [{ at, type: "work.resumed", work: this.kind }];
     return [this.again(at)];
   }
 
@@ -232,7 +278,7 @@ export class SpecStory {
   private rested(at: number): LiveEvent[] {
     if (this.work === "none") return [];
     this.work = "none";
-    return [{ at, type: "work.finished", work: "planning" }];
+    return [{ at, type: "work.finished", work: this.kind }];
   }
 
   private outline(at: number, views: SpecViews): LiveEvent {
@@ -271,13 +317,28 @@ export class SpecStory {
     return this.hashes.indexOf(hash) + 1;
   }
 
+  /**
+   * The events of a build book carry no fingerprint, so its versions are counted by how often it asked. A newer
+   * book that reaches the page before its event counts one more.
+   */
+  private bookVersion(hash: string): number {
+    const before = this.offered;
+    const next = before && before.hash !== hash ? before.version + 1 : (before?.version ?? 1);
+    return Math.max(this.asked, next);
+  }
+
   private offer(at: number, views: SpecViews): LiveEvent[] {
     const hash = text(object(views.g2).content_hash);
-    const version = this.versionOf(this.latest || hash);
+    const version = this.book ? this.bookVersion(hash) : this.versionOf(this.latest || hash);
     // the answers are of now; a plan that was offered before this one only counts
     if (!hash || (this.latest && this.latest !== hash)) return [];
-    if (this.offered?.hash === hash) return [];
+    const same = this.offered?.hash === hash;
+    if (!this.book && same) return [];
     const plan = planOf(views, version);
+    // a book can ask again with the same fingerprint and a page that says something else
+    const page = JSON.stringify(plan.book ?? null);
+    if (same && this.offered?.version === version && this.page === page) return [];
+    this.page = page;
     const first = this.offered === null;
     this.offered = { version, hash };
     if (first) return [{ at, type: "plan.ready", plan }];
@@ -286,7 +347,14 @@ export class SpecStory {
         at,
         plan.screens.map((x) => x.id),
       ),
-      { at, type: "plan.changed", plan, summary: `The plan was written again. This is version ${version}.` },
+      {
+        at,
+        type: "plan.changed",
+        plan,
+        summary: this.book
+          ? `The plan was written again with your choices. This is version ${version}.`
+          : `The plan was written again. This is version ${version}.`,
+      },
     ];
   }
 

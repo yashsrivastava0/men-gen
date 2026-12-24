@@ -17,7 +17,8 @@ import { useDesk, usePage } from "./desk";
 /** The thing itself being worked on, when the agent says so. */
 function detailOf(s: ProjectState): string | undefined {
   if (s.work?.kind === "researching") return s.research?.now?.text;
-  if (s.work?.kind === "planning" && s.plan) return PLAN_PHASE_TEXT[s.plan.phase];
+  if (s.work?.kind === "planning" && s.plan) return s.plan.doing ?? PLAN_PHASE_TEXT[s.plan.phase];
+  if (s.work?.kind === "updating_plan") return s.plan?.doing;
   if (s.work?.kind === "building") {
     const task = s.build?.tasks.find((t) => t.state === "doing");
     return task ? `Now: ${task.title}` : undefined;
@@ -183,6 +184,7 @@ export function ApprovalBar({
   label = `Approve ${GATE_NAME[gate]}`,
   next,
   known,
+  look,
   children,
 }: {
   gate: Gate;
@@ -191,6 +193,8 @@ export function ApprovalBar({
   next: string;
   /** What stands in the way is listed above already: this is said next to the tick instead. */
   known?: string;
+  /** The look that is approved with it, for a plan that offers some. */
+  look?: number;
   /** More to do next to the button ("4 things to check"). */
   children?: ReactNode;
 }) {
@@ -226,7 +230,8 @@ export function ApprovalBar({
     setBusy(true);
     setProblem(null);
     old.approving(target.version);
-    const result = await send({ type: "approve", gate, ...target, acceptBlockers: accept });
+    const chosen = look ? { look } : {};
+    const result = await send({ type: "approve", gate, ...target, acceptBlockers: accept, ...chosen });
     if (!result.ok) setProblem(result.text);
     setBusy(false);
   };

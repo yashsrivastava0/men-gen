@@ -1,8 +1,9 @@
-import type { SendResult } from "../types";
+import type { SendResult, StudioCommand } from "../types";
 import type { AgentPart, AgentSink, LiveEvent, RunAgent } from "./agent";
 import { ask, type Reply, read } from "./http";
 import { codeIn, type Json, object, rows, text } from "./json";
 import { followRun } from "./run-feed";
+import { secondYesOf } from "./spec-book";
 import { filesToRead, NO_VIEWS, type SpecViews, screensWithoutKind } from "./spec-plan";
 import { isLast, needsOf, type SpecEvent, SpecStory, specEvent } from "./spec-story";
 
@@ -20,6 +21,8 @@ const START_MS = 5 * MINUTE;
 const VIEW_MS = 2 * MINUTE;
 /** So many questions at once; browsers allow six for one address, and one of those is the stream. */
 const AT_ONCE = 4;
+
+type ChangePlan = Extract<StudioCommand, { type: "change_plan" }>;
 
 const OK: SendResult = { ok: true };
 const no = (reply: Extract<Reply, { ok: false }>, words = reply.text): SendResult => ({
@@ -56,16 +59,25 @@ function answersOf(run: string) {
     const [g15, graph] = await Promise.all([view("views/g15"), view("views/graph")]);
     return g15 && graph ? { ...NO_VIEWS, g15, graph } : null;
   };
-  const askPlan = async (): Promise<SpecViews | null> => {
-    const [shape, g2, data, tree] = await Promise.all([
+  const askPlan = async (book: boolean): Promise<SpecViews | null> => {
+    const [shape, g2, data, tree, looks] = await Promise.all([
       outline(),
       view("views/g2"),
       view("views/data"),
       view("pack/tree"),
+      book ? view("views/looks") : undefined,
     ]);
     // a plan with something missing would be approved without having been seen
-    if (!shape || !g2 || !data || !tree) return null;
-    const views: SpecViews = { ...shape, g2, data, tree, journeys: {}, files: {} };
+    if (!shape || !g2 || !data || !tree || (book && !secondYesOf(looks))) return null;
+    const views: SpecViews = {
+      ...shape,
+      g2,
+      data,
+      tree,
+      journeys: {},
+      files: {},
+      ...(book ? { looks } : {}),
+    };
     const keep = async (name: string) => {
       const words = await file(name);
       if (words) views.files[name] = words;
@@ -90,8 +102,8 @@ function answersOf(run: string) {
   };
   return {
     outline,
-    plan: () => {
-      plan ??= askPlan();
+    plan: (book: boolean) => {
+      plan ??= askPlan(book);
       return plan;
     },
   };
@@ -112,7 +124,12 @@ function follow(run: string, sink: AgentSink): AgentPart {
       const told: LiveEvent[] = [];
       for (const [i, e] of events.entries()) {
         const needs = needsOf(e);
-        const views = needs && (await answers[needs]());
+        // which kind of run this is decides what it is asked for and how it is told
+        if (story.book === null) {
+          const run = await look();
+          if (run) story.book = run.book === true;
+        }
+        const views = needs && (await answers[needs](story.book === true));
         // a plan that could not be read is not offered; its event waits until the person tries again
         if (needs === "plan" && !views && e.type === "gate.opened") {
           told.push({
@@ -149,9 +166,14 @@ function follow(run: string, sink: AgentSink): AgentPart {
     return OK;
   }
 
-  async function approve(hash: string, acceptBlockers: boolean): Promise<SendResult> {
+  async function approve(hash: string, acceptBlockers: boolean, picked?: number): Promise<SendResult> {
     const reply = await ask("POST", `${path}/g2`, {
-      body: { decision: "approve", content_hash: hash, acknowledge_blockers: acceptBlockers },
+      body: {
+        decision: "approve",
+        content_hash: hash,
+        acknowledge_blockers: acceptBlockers,
+        ...(picked ? { look: picked } : {}),
+      },
       timeoutMs: MINUTE,
     });
     if (reply.ok) {
@@ -170,6 +192,30 @@ function follow(run: string, sink: AgentSink): AgentPart {
     return refused(object(object(reply.data).error), text(now?.content_hash), hash);
   }
 
+  /** Offers, answers and a look for a build book. Spec writes again what they touch, and then asks again. */
+  async function change(command: ChangePlan): Promise<SendResult> {
+    const { hash, offers, answers, look: picked } = command;
+    const reply = await ask("POST", `${path}/changes`, {
+      body: { content_hash: hash, offers, answers, ...(picked ? { look: picked } : {}) },
+      timeoutMs: MINUTE,
+    });
+    if (reply.ok) {
+      feed.wake();
+      return OK;
+    }
+    const now = await look();
+    feed.wake();
+    // it is writing already: the choices did arrive
+    if (reply.unsure)
+      return ["queued", "running"].includes(text(now?.status))
+        ? OK
+        : no(reply, now ? "Your choices did not arrive. Please send them again." : UNKNOWN);
+    const error = object(object(reply.data).error);
+    if ((text(error.content_hash) || text(now?.content_hash)) !== hash)
+      return refused(error, text(now?.content_hash), hash);
+    return no(reply);
+  }
+
   /** Spec said no. The page shows why, and the newest plan when it was an older one. */
   async function refused(error: Json, latest: string, hash: string): Promise<SendResult> {
     const newest = text(error.content_hash) || latest;
@@ -178,7 +224,7 @@ function follow(run: string, sink: AgentSink): AgentPart {
       return OK;
     };
     if (newest && newest !== hash) {
-      const views = await answersOf(run).plan();
+      const views = await answersOf(run).plan(story.book === true);
       if (views) say(story.renew(Date.now(), views));
       const version = story.offered?.hash === hash ? null : story.offered?.version;
       return refusal(
@@ -232,8 +278,14 @@ function follow(run: string, sink: AgentSink): AgentPart {
           return story.parts ? once(() => choose(command.later)) : null;
         case "approve":
           return command.gate === "plan" && story.offered
-            ? once(() => approve(command.hash, command.acceptBlockers === true))
+            ? once(() => approve(command.hash, command.acceptBlockers === true, command.look))
             : null;
+        case "change_plan":
+          if (!story.book || !story.offered) return null;
+          // a look alone needs no writing, and must not stand in the way of what is sent after it
+          return Object.keys({ ...command.offers, ...command.answers }).length > 0
+            ? once(() => change(command))
+            : change(command);
         case "stop":
           return story.running ? once(stop) : null;
         case "resume":
