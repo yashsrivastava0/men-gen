@@ -755,5 +755,6 @@
   "look.conflict.refused_q": "आपने कहा कि {colour} नहीं चाहिए, पर वह आ भी रहा है। क्या मानें?",
   "look.conflict.refused_out": "{colour} बिलकुल न रखें",
   "look.conflict.refused_in": "{colour} रखें",
-  "look.conflict.refused_other": "{colour} की जगह कोई और रंग"
+  "look.conflict.refused_other": "{colour} की जगह कोई और रंग",
+  "look.conflict.decided": "“{option}” की जगह: {answer}"
 }

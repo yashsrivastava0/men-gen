@@ -37,7 +37,12 @@ from mde_compass.domain.cards import (
 )
 from mde_compass.domain.package import LookPart, LookPick, Palette
 from mde_compass.engine import look_colours as colours
-from mde_compass.engine.look_conflicts import LookConflict, accent_of, look_conflicts
+from mde_compass.engine.look_conflicts import (
+    LookConflict,
+    accent_of,
+    look_conflicts,
+    settle_conflict,
+)
 from mde_compass.engine.look_wire import LookInput, LookOutput, PaletteRow, StyleRow
 from mde_compass.engine.look_words import (
     SaidColours,
@@ -758,6 +763,7 @@ __all__ = [
     "parts_needed",
     "read_look",
     "read_said",
+    "settle_conflict",
     "shown_keys",
     "under_a_look_heading",
     "with_palette",

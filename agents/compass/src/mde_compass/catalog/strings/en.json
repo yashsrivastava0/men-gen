@@ -755,5 +755,6 @@
   "look.conflict.refused_q": "You said you do not want {colour}, and it also comes up. Which holds?",
   "look.conflict.refused_out": "Leave {colour} out",
   "look.conflict.refused_in": "Keep {colour}",
-  "look.conflict.refused_other": "Take another colour instead of {colour}"
+  "look.conflict.refused_other": "Take another colour instead of {colour}",
+  "look.conflict.decided": "Instead of “{option}”: {answer}"
 }
