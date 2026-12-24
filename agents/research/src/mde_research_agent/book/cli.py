@@ -50,7 +50,7 @@ def _run_folder(text: str) -> Path:
     raise SystemExit(f"no run folder: {text}")
 
 
-def _pairs(items: Sequence[str]) -> dict[str, Any]:
+def pairs(items: Sequence[str]) -> dict[str, Any]:
     out: dict[str, Any] = {}
     for item in items:
         key, _, value = item.partition("=")
@@ -100,7 +100,7 @@ async def _run(args: argparse.Namespace) -> int:
             gateway=gateway,
             label=label,
             as_of=args.as_of,
-            limits=_pairs(args.set),
+            limits=pairs(args.set),
             only=[x.strip() for x in args.only.split(",") if x.strip()],
             earlier=args.from_run,
         )

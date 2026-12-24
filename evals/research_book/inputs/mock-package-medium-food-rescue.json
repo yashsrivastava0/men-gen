@@ -1,0 +1,4838 @@
+{
+ "export": {
+  "format": 2,
+  "note": "MOCK: written by hand to test the Market Research agent; not an output of Compass"
+ },
+ "brief": {
+  "program_id": "prg_mock_food_rescue",
+  "package": {
+   "format_version": 1,
+   "written": true,
+   "language": "en",
+   "size": "medium",
+   "size_from": "features",
+   "app": {
+    "name": {
+     "text": "Piato Dromos",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "sentence": {
+     "text": "An app that brings food that is left over in shops to people who need it, carried by volunteers.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "problem": {
+     "text": "In the evening good bread and vegetables are thrown away, while shelters nearby do not have enough.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "goal": {
+     "text": "Every evening most of the offered food is on a table two hours later.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "place": {
+     "text": "Thessaloniki, Greece.",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": ""
+    },
+    "languages": {
+     "text": "Greek and English.",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": ""
+    },
+    "money": {
+     "text": "Nobody pays, nobody earns.",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    "devices": {
+     "text": "iPhones and Android phones, held upright; many volunteers use it on a bicycle.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "apps": {
+     "text": "One app for all four kinds of people.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    }
+   },
+   "niche": {
+    "who": {
+     "text": "About 40 shops, 120 volunteers and 9 shelters in one town.",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": ""
+    },
+    "situation": {
+     "text": "The shop is about to close, the volunteer is on the way home, the kitchen is waiting.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "gap": {
+     "text": "Apps for leftover food sell bags to guests; here food goes to kitchens and somebody must carry it.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "consequences": [
+     {
+      "text": "Everything about one offer happens within two hours, so the time left stands everywhere.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": "",
+      "points": [
+       "F02",
+       "F03",
+       "S04",
+       "S06"
+      ]
+     },
+     {
+      "text": "One hand holds the handlebars: one step, one large button.",
+      "mark": "guess",
+      "words": [],
+      "reason": "",
+      "points": [
+       "F05",
+       "S06"
+      ]
+     }
+    ]
+   },
+   "people": [
+    {
+     "id": "W01",
+     "ref": "ROL-001",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Shop",
+     "who": {
+      "text": "Bakeries, greengrocers and small restaurants",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "wants": {
+      "text": "To give away what is left without extra work.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "With an invitation link.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S10",
+     "may_see": {
+      "text": "The own offers and who comes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "The own offers and page.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "Names of people who eat at the shelter.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "W02",
+     "ref": "ROL-002",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Volunteer",
+     "who": {
+      "text": "Students and neighbours with a bicycle, a car or two hands",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "wants": {
+      "text": "To help on the way home without much planning.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "With e-mail and a code.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S04",
+     "may_see": {
+      "text": "Open runs nearby, the own runs.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "The own evenings and runs.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "Other volunteers' addresses.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "W03",
+     "ref": "ROL-003",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Shelter",
+     "who": {
+      "text": "Houses and kitchens that cook for people in need",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "wants": {
+      "text": "To know early what comes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "With an invitation link.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S13",
+     "may_see": {
+      "text": "What is on its way.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "The needs of the day.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "W04",
+     "ref": "ROL-004",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Coordinator",
+     "who": {
+      "text": "One person each evening who helps when something goes wrong",
+      "mark": "said",
+      "words": [
+       "U03"
+      ],
+      "reason": ""
+     },
+     "wants": {
+      "text": "To see at once where help is needed.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "With e-mail and a code.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S16",
+     "may_see": {
+      "text": "Everything of the evening.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "Who takes which run.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    }
+   ],
+   "groups": [
+    {
+     "id": "G01",
+     "name": "Joining and profile",
+     "area": "getting_in"
+    },
+    {
+     "id": "G02",
+     "name": "Offering",
+     "area": "main_thing"
+    },
+    {
+     "id": "G03",
+     "name": "Runs",
+     "area": "main_thing"
+    },
+    {
+     "id": "G04",
+     "name": "Shelters",
+     "area": "between_people"
+    },
+    {
+     "id": "G05",
+     "name": "Messages and help",
+     "area": "messages"
+    },
+    {
+     "id": "G06",
+     "name": "Knowing and seeing",
+     "area": "special"
+    },
+    {
+     "id": "G07",
+     "name": "The evening",
+     "area": "behind_the_scenes"
+    }
+   ],
+   "areas": [],
+   "features": [
+    {
+     "id": "F01",
+     "ref": "FTR-001",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Join as a volunteer",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W02"
+     ],
+     "sentence": {
+      "text": "One joins with an e-mail address and says when and how one can carry food.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Whoever promises to come must be reachable.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The button Join on S01.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One types name, e-mail and phone, chooses bicycle, car or on foot, and the evenings one is free.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The first runs nearby appear on S04.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The coordinator sees the new name.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "The address is already known: the app offers to sign in.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Nobody is needed in this part of town yet: the app says so and asks whether to write later.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "The volunteer sees runs that fit within 2 minutes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R01"
+     ],
+     "screens": [
+      "S01",
+      "S02",
+      "S04"
+     ],
+     "remembers": [
+      "T01"
+     ],
+     "needs": [],
+     "leads_to": [
+      "F03"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F02",
+     "ref": "FTR-002",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Offer food",
+     "group": "G02",
+     "must": true,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "A shop says in under a minute what is left over, how much, and until when it can be fetched.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "At closing time nobody has time for a form.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The large button Offer food on S10.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One chooses the kind of food, the number of crates or bags, takes a photo if one likes, and sets the time window.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The offer goes to volunteers nearby and stands on S10 as open.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Volunteers nearby get a message; the shelter sees what may come.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "The time window is too short: the app says from when it works.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The food must stay cold: only volunteers with a cooling bag are asked.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The shop made a mistake: it changes or withdraws the offer until somebody has taken it.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "A usual offer is made in 60 seconds.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R02",
+      "R03",
+      "R04",
+      "R08"
+     ],
+     "screens": [
+      "S10",
+      "S11"
+     ],
+     "remembers": [
+      "T02",
+      "T03"
+     ],
+     "needs": [],
+     "leads_to": [
+      "F03"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F03",
+     "ref": "FTR-003",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Find a run",
+     "group": "G03",
+     "must": true,
+     "people": [
+      "W02"
+     ],
+     "sentence": {
+      "text": "A volunteer sees the open runs nearby on a map and in a list.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "One takes what lies on the way.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The app opens on it (S04).",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One moves the map or scrolls the list, and filters by time and by what one can carry.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "A touch opens the run (S05).",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The shop sees nothing until somebody takes the run.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "No run nearby: the app shows the next one further away and offers to tell one about new ones.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Location is not allowed: one types a street or a part of town.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "One sees within 5 seconds what is open nearby.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R05"
+     ],
+     "screens": [
+      "S04",
+      "S05"
+     ],
+     "remembers": [
+      "T03"
+     ],
+     "needs": [
+      "F01"
+     ],
+     "leads_to": [
+      "F04"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F04",
+     "ref": "FTR-004",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Take a run",
+     "group": "G03",
+     "must": true,
+     "people": [
+      "W02"
+     ],
+     "sentence": {
+      "text": "One touch reserves the run for one volunteer.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Two people must not stand in front of the shop.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The button I will go on S05.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One reads what, how much, from where to where and until when, then taps I will go.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The run stands on S06 with the first step.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The shop reads the first name and when the person comes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Somebody was faster: the app says so and shows the next run.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The person cannot go after all: one gives the run back, and it is offered again at once.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "A run belongs to one volunteer at a time.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R05",
+      "R06"
+     ],
+     "screens": [
+      "S05",
+      "S06"
+     ],
+     "remembers": [
+      "T03"
+     ],
+     "needs": [
+      "F03"
+     ],
+     "leads_to": [
+      "F05"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F05",
+     "ref": "FTR-005",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Fetch and bring, step by step",
+     "group": "G03",
+     "must": true,
+     "people": [
+      "W02"
+     ],
+     "sentence": {
+      "text": "The app leads through the run: to the shop, take the food, to the shelter, hand it over.",
+      "mark": "said",
+      "words": [
+       "U02"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "One has both hands full and rides at night.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S06 after a run is taken.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "Each step shows one address, one button for the way there and one large button for done.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "After the last step the run is closed and the thanks appear (S08).",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Shop and shelter see at which step the volunteer is.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "The shop is closed: one taps Nobody is here, and the coordinator is told.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "There is less or more food than said: one corrects the amount.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "No internet: the step is kept and sent later.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Each step can be done with one hand.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R06",
+      "R07",
+      "R08"
+     ],
+     "screens": [
+      "S06",
+      "S07",
+      "S08"
+     ],
+     "remembers": [
+      "T03",
+      "T04"
+     ],
+     "needs": [
+      "F04"
+     ],
+     "leads_to": [
+      "F06"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F06",
+     "ref": "FTR-006",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Confirm the handing over",
+     "group": "G04",
+     "must": true,
+     "people": [
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "The shelter confirms with one touch what arrived.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "The shop wants to know that it was not in vain.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S06 at the shelter, or S14 of the shelter.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "The volunteer shows a short code, or the shelter taps Arrived and corrects the amount.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The amount counts in the numbers (F14).",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The shop reads: 3 crates arrived at 21:10.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Nobody at the shelter answers: a photo of the handed over crates is enough.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Something is spoiled: the shelter says what, and only the coordinator reads it.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Every run ends with an amount and a time.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R08",
+      "R09"
+     ],
+     "screens": [
+      "S06",
+      "S14"
+     ],
+     "remembers": [
+      "T03",
+      "T04"
+     ],
+     "needs": [
+      "F05"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F07",
+     "ref": "FTR-007",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Say what the shelter needs",
+     "group": "G04",
+     "must": true,
+     "people": [
+      "W03"
+     ],
+     "sentence": {
+      "text": "A shelter says how many people eat, what it can use today and what not.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Forty loaves help nobody who has no bread knife.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S13 of the shelter.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One sets the number of people, taps kinds of food that are welcome or not today, and until when the door is open.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Offers that fit are led there first.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Volunteers see where the food is wanted.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "The shelter is full: one touch says enough for today.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "The needs of the day are set with 3 touches.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R09"
+     ],
+     "screens": [
+      "S13"
+     ],
+     "remembers": [
+      "T05"
+     ],
+     "needs": [],
+     "leads_to": [
+      "F08"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F08",
+     "ref": "FTR-008",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Match offer and shelter",
+     "group": "G04",
+     "must": true,
+     "people": [
+      "W04"
+     ],
+     "sentence": {
+      "text": "The app proposes to which shelter an offer goes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Nobody should have to telephone in the evening.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "By itself, when an offer is made.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "The nearest shelter that needs this kind and is open is chosen; the coordinator can change it.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The run shows the address.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The shelter reads what is coming and when.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "No shelter fits: the coordinator gets a message and decides.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Every offer has a shelter before a volunteer starts.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R04",
+      "R09"
+     ],
+     "screens": [
+      "S16"
+     ],
+     "remembers": [
+      "T02",
+      "T05"
+     ],
+     "needs": [
+      "F02",
+      "F07"
+     ],
+     "leads_to": [
+      "F03"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F09",
+     "ref": "FTR-009",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Offers that repeat",
+     "group": "G02",
+     "must": false,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "A bakery offers every evening without typing.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Bakeries have something left almost every day.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The switch Every week on S11.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One chooses days and the usual amount; on the day one only confirms or says nothing today.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The offer appears by itself.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Volunteers see it a day ahead.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Holiday: the app asks the day before.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "One touch a day is enough.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R03"
+     ],
+     "screens": [
+      "S11",
+      "S12"
+     ],
+     "remembers": [
+      "T02"
+     ],
+     "needs": [
+      "F02"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F10",
+     "ref": "FTR-010",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "A fixed run every week",
+     "group": "G03",
+     "must": false,
+     "people": [
+      "W02"
+     ],
+     "sentence": {
+      "text": "A volunteer takes the same run every week.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "A regular face is worth more than ten new ones.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The line Every week? on S08.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One says yes and chooses until when.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The run is reserved ahead.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The shop knows who comes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "One is on holiday: the run is free for others on these days.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "A fixed run needs no touch any more.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R06"
+     ],
+     "screens": [
+      "S08",
+      "S09"
+     ],
+     "remembers": [
+      "T03"
+     ],
+     "needs": [
+      "F04"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F11",
+     "ref": "FTR-011",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Messages",
+     "group": "G05",
+     "must": true,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "The phone says what is new: a run nearby, somebody is coming, something has arrived.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Food does not wait.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "By itself.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One reads the message and touches it.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The right screen opens.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Nobody sees whether a message was read.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Too many: one chooses times without messages.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "No message comes at night.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R10"
+     ],
+     "screens": [
+      "S17"
+     ],
+     "remembers": [
+      "T06"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F12",
+     "ref": "FTR-012",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Write to each other during a run",
+     "group": "G05",
+     "must": true,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "During a run shop, volunteer and shelter can write short messages.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "The back door is hard to find.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The line Write on S06.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One taps a ready sentence or types.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The other gets a message.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Phone numbers stay hidden.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "The run is over: the chat closes the next day.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "A question is answered without a phone number.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R11"
+     ],
+     "screens": [
+      "S07"
+     ],
+     "remembers": [
+      "T07"
+     ],
+     "needs": [
+      "F05"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F13",
+     "ref": "FTR-013",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "When something goes wrong",
+     "group": "G05",
+     "must": true,
+     "people": [
+      "W02",
+      "W04"
+     ],
+     "sentence": {
+      "text": "One button for: nobody is here, food is spoiled, I cannot go on.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "At nine in the evening somebody must help.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The line Something is wrong on S06.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One chooses what it is and adds a photo.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The coordinator is told at once.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "The others read only what they need.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Nobody answers within 10 minutes: the app shows what one may do with the food.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Every problem has an answer in 10 minutes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R07",
+      "R12"
+     ],
+     "screens": [
+      "S06",
+      "S16"
+     ],
+     "remembers": [
+      "T08"
+     ],
+     "needs": [
+      "F05"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F14",
+     "ref": "FTR-014",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "What we saved",
+     "group": "G06",
+     "must": false,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "Everybody sees what was saved: kilos, meals, own runs.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "People come back when they see that it helps.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S15.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One sees the own number large, then that of the whole town.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "One can share a picture of it.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Shops can show their number at the till.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Nothing yet: the page shows the town and the way to the first run.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "The number is right on the same evening.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R08"
+     ],
+     "screens": [
+      "S15"
+     ],
+     "remembers": [
+      "T04"
+     ],
+     "needs": [
+      "F06"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F15",
+     "ref": "FTR-015",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Rules for food",
+     "group": "G06",
+     "must": true,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "Short cards say what may be given and how it is carried.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Nobody may get ill.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The line What may I give? on S11, and S06.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One reads one card for each kind of food with a picture.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "One goes back to where one was.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "A kind is missing: one asks the coordinator.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "A card is read in 15 seconds.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R04"
+     ],
+     "screens": [
+      "S18"
+     ],
+     "remembers": [
+      "T09"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F16",
+     "ref": "FTR-016",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Profile and free evenings",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W02"
+     ],
+     "sentence": {
+      "text": "One changes evenings, means of transport and the distance one likes to go.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Life changes.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S09.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One touches the evenings and moves the distance.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Only runs that fit are shown.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Only the first name is shown to others.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "One takes a break: no messages until a day one chooses.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "A change counts at once.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R01",
+      "R05"
+     ],
+     "screens": [
+      "S09"
+     ],
+     "remembers": [
+      "T01"
+     ],
+     "needs": [
+      "F01"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F17",
+     "ref": "FTR-017",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "The page of a shop",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "A shop has a page with address, back door, opening times and who may offer.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "The volunteer must find the door.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S12.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One types it once and adds colleagues.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "It stands in every run.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Volunteers see the page during a run only.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "The shop moves: open offers get the new address.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "A new colleague can offer on the same day.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R02"
+     ],
+     "screens": [
+      "S12"
+     ],
+     "remembers": [
+      "T10"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F18",
+     "ref": "FTR-018",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "The evening of the coordinator",
+     "group": "G07",
+     "must": true,
+     "people": [
+      "W04"
+     ],
+     "sentence": {
+      "text": "The coordinator sees all runs of the evening and what needs help.",
+      "mark": "said",
+      "words": [
+       "U03"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "One person holds it together.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S16.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One sees problems first, then open offers, then runs on the way, and can give a run to somebody.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "The person asked gets a message.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Too much at once: only what needs help is shown.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "What needs help stands on top.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R12"
+     ],
+     "screens": [
+      "S16"
+     ],
+     "remembers": [
+      "T03",
+      "T08"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F19",
+     "ref": "FTR-019",
+     "mark": "said",
+     "words": [
+      "U02"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Two languages",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "Everybody chooses Greek or English.",
+      "mark": "said",
+      "words": [
+       "U02"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Many volunteers are students from abroad.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "The first start, and S17.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One touches the language.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Everything changes at once; messages come in the own language.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Free texts stay as they were written.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "A text is missing in one language: English is shown.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "No screen mixes the two.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [],
+     "screens": [
+      "S01",
+      "S17"
+     ],
+     "remembers": [],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F20",
+     "ref": "FTR-020",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Leave",
+     "group": "G01",
+     "must": false,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "One can delete the own account.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "People must be able to go.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "S17.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "One confirms with the word delete.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Name and address are gone, numbers stay.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Others read: former volunteer.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "A run is still open: it is given back first.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "After 30 days nothing personal is left.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R13"
+     ],
+     "screens": [
+      "S17"
+     ],
+     "remembers": [
+      "T01"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    }
+   ],
+   "not_included": [
+    {
+     "id": "N01",
+     "ref": "FTR-050",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Selling food",
+     "kind": "refused",
+     "why": "Nobody pays, nobody earns.",
+     "instead": "",
+     "falls_away": [
+      "prices",
+      "payment"
+     ],
+     "also_called": [
+      "Surprise bags for sale",
+      "Paying for a bag"
+     ]
+    },
+    {
+     "id": "N02",
+     "ref": "FTR-051",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Ranking of volunteers",
+     "kind": "refused",
+     "why": "It is not a race.",
+     "instead": "Everybody sees the own number and that of the town.",
+     "falls_away": [
+      "points",
+      "badges"
+     ],
+     "also_called": [
+      "Leaderboard",
+      "Points for volunteers",
+      "Streaks"
+     ]
+    },
+    {
+     "id": "N03",
+     "ref": "FTR-052",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "what": "Food from private homes",
+     "kind": "refused",
+     "why": "Nobody can check how it was kept.",
+     "instead": "",
+     "falls_away": [],
+     "also_called": [
+      "Neighbours sharing leftovers"
+     ]
+    },
+    {
+     "id": "N04",
+     "ref": "FTR-053",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "what": "Routes with several stops",
+     "kind": "later",
+     "why": "First one shop and one shelter for each run.",
+     "instead": "A volunteer may hold 2 runs.",
+     "falls_away": [],
+     "also_called": []
+    }
+   ],
+   "paths": [
+    {
+     "id": "P01",
+     "ref": "FLW-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "A shop offers for the first time",
+     "people": [
+      "W01"
+     ],
+     "screens": [
+      "S01",
+      "S12",
+      "S11",
+      "S10"
+     ],
+     "steps": [
+      {
+       "text": "The baker opens the invitation and chooses Greek.",
+       "screen": "S01"
+      },
+      {
+       "text": "The baker types the address and the back door.",
+       "screen": "S12"
+      },
+      {
+       "text": "The baker taps Offer food and chooses bread, 3 crates, until 21:00.",
+       "screen": "S11"
+      },
+      {
+       "text": "The baker sees that a volunteer is coming.",
+       "screen": "S10"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "Nobody takes the offer: 30 minutes before the end the coordinator is told, and the baker reads what happens.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "The bread is fetched on the first evening.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P02",
+     "ref": "FLW-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "The first run",
+     "people": [
+      "W02"
+     ],
+     "screens": [
+      "S02",
+      "S04",
+      "S05",
+      "S06",
+      "S08"
+     ],
+     "steps": [
+      {
+       "text": "The student joins and chooses bicycle and Tuesday.",
+       "screen": "S02"
+      },
+      {
+       "text": "The student sees three runs on the map.",
+       "screen": "S04"
+      },
+      {
+       "text": "The student reads one run and taps I will go.",
+       "screen": "S05"
+      },
+      {
+       "text": "The student rides to the bakery and takes the crates.",
+       "screen": "S06"
+      },
+      {
+       "text": "The student hands them over and shows the code.",
+       "screen": "S06"
+      },
+      {
+       "text": "The student reads the thanks and is asked for every week.",
+       "screen": "S08"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "The bakery has already closed: Nobody is here tells the coordinator, and the run ends without blame.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The student gets lost: one button opens the map app of the phone.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "The shelter has confirmed the amount.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P03",
+     "ref": "FLW-003",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Less food than said",
+     "people": [
+      "W02",
+      "W03"
+     ],
+     "screens": [
+      "S06",
+      "S14"
+     ],
+     "steps": [
+      {
+       "text": "The volunteer finds one crate and not three.",
+       "screen": "S06"
+      },
+      {
+       "text": "The volunteer corrects the amount.",
+       "screen": "S06"
+      },
+      {
+       "text": "The shelter reads the new amount and plans.",
+       "screen": "S14"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "Nothing at all is left: the run is closed and the shelter is told at once.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "The shelter knew it before the volunteer arrived.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P04",
+     "ref": "FLW-004",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "A volunteer cannot go on",
+     "people": [
+      "W02",
+      "W04"
+     ],
+     "screens": [
+      "S06",
+      "S16",
+      "S05"
+     ],
+     "steps": [
+      {
+       "text": "The bicycle has a flat tyre; the volunteer taps Something is wrong.",
+       "screen": "S06"
+      },
+      {
+       "text": "The coordinator sees it on top and asks somebody nearby.",
+       "screen": "S16"
+      },
+      {
+       "text": "A second volunteer takes over and reads where the food is.",
+       "screen": "S05"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "Nobody is free: the coordinator goes, or the food stays at the shop until morning if it keeps.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "The food arrives or is not lost through silence.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P05",
+     "ref": "FLW-005",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "A quiet evening of the shelter",
+     "people": [
+      "W03"
+     ],
+     "screens": [
+      "S13",
+      "S14"
+     ],
+     "steps": [
+      {
+       "text": "The shelter sets 35 people and no bread today.",
+       "screen": "S13"
+      },
+      {
+       "text": "The shelter sees two runs on the way with their times.",
+       "screen": "S14"
+      },
+      {
+       "text": "The shelter taps Arrived.",
+       "screen": "S14"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "More comes than needed: Enough for today leads the next ones elsewhere.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "The shelter needed no telephone.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P06",
+     "ref": "FLW-006",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Every Thursday",
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "screens": [
+      "S11",
+      "S08",
+      "S10"
+     ],
+     "steps": [
+      {
+       "text": "The bakery switches on every Thursday.",
+       "screen": "S11"
+      },
+      {
+       "text": "The volunteer takes the run for every week.",
+       "screen": "S08"
+      },
+      {
+       "text": "On Thursday the bakery only confirms.",
+       "screen": "S10"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "A public holiday: the app asks both the day before.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "Four weeks run without typing.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P07",
+     "ref": "FLW-007",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "The coordinator's evening",
+     "people": [
+      "W04"
+     ],
+     "screens": [
+      "S16",
+      "S15"
+     ],
+     "steps": [
+      {
+       "text": "The coordinator opens the evening and sees one offer without a volunteer.",
+       "screen": "S16"
+      },
+      {
+       "text": "The coordinator gives it to somebody who is near.",
+       "screen": "S16"
+      },
+      {
+       "text": "The coordinator reads what was saved today.",
+       "screen": "S15"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "Three problems at once: the one whose time runs out first stands on top.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "No offer was lost without a decision.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     }
+    }
+   ],
+   "rules": [
+    {
+     "id": "R01",
+     "ref": "RUL-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A volunteer is at least 18 years old.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "18",
+       "unit": "years",
+       "of": "age"
+      }
+     ],
+     "features": [
+      "F01",
+      "F16"
+     ],
+     "screens": [
+      "S02"
+     ]
+    },
+    {
+     "id": "R02",
+     "ref": "RUL-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "An offer is worth a run from about 3 kilos.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "3",
+       "unit": "kilos",
+       "of": "one offer"
+      }
+     ],
+     "features": [
+      "F02",
+      "F17"
+     ],
+     "screens": [
+      "S11"
+     ]
+    },
+    {
+     "id": "R03",
+     "ref": "RUL-003",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "The time window of an offer is at least 45 minutes long.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "45",
+       "unit": "minutes",
+       "of": "time window"
+      }
+     ],
+     "features": [
+      "F02",
+      "F09"
+     ],
+     "screens": [
+      "S11"
+     ]
+    },
+    {
+     "id": "R04",
+     "ref": "RUL-004",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Cooked food and dairy are handed over within 90 minutes after they are fetched.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "90",
+       "unit": "minutes",
+       "of": "carrying"
+      }
+     ],
+     "features": [
+      "F02",
+      "F08",
+      "F15"
+     ],
+     "screens": [
+      "S11",
+      "S18"
+     ]
+    },
+    {
+     "id": "R05",
+     "ref": "RUL-005",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A volunteer sees runs up to 4 kilometres away; one can change it.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "4",
+       "unit": "kilometres",
+       "of": "distance"
+      }
+     ],
+     "features": [
+      "F03",
+      "F04",
+      "F16"
+     ],
+     "screens": [
+      "S04",
+      "S09"
+     ]
+    },
+    {
+     "id": "R06",
+     "ref": "RUL-006",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A volunteer holds at most 2 open runs.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "2",
+       "unit": "runs",
+       "of": "at a time"
+      }
+     ],
+     "features": [
+      "F04",
+      "F05",
+      "F10"
+     ],
+     "screens": [
+      "S05"
+     ]
+    },
+    {
+     "id": "R07",
+     "ref": "RUL-007",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A run that nobody has started 20 minutes before the end of the window is offered again.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "20",
+       "unit": "minutes",
+       "of": "before the end"
+      }
+     ],
+     "features": [
+      "F05",
+      "F13"
+     ],
+     "screens": [
+      "S06"
+     ]
+    },
+    {
+     "id": "R08",
+     "ref": "RUL-008",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "One crate counts as 6 kilos, one kilo as 2 meals.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "6",
+       "unit": "kilos",
+       "of": "one crate"
+      },
+      {
+       "value": "2",
+       "unit": "meals",
+       "of": "one kilo"
+      }
+     ],
+     "features": [
+      "F02",
+      "F05",
+      "F06",
+      "F14"
+     ],
+     "screens": [
+      "S15"
+     ]
+    },
+    {
+     "id": "R09",
+     "ref": "RUL-009",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A shelter gets no kind of food that it has switched off for the day.",
+     "applies_to": [],
+     "figures": [],
+     "features": [
+      "F06",
+      "F07",
+      "F08"
+     ],
+     "screens": [
+      "S13"
+     ]
+    },
+    {
+     "id": "R10",
+     "ref": "RUL-010",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "No messages between 22:30 and 8:00, except about the own open run.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "22:30",
+       "unit": "o'clock",
+       "of": "quiet from"
+      },
+      {
+       "value": "8:00",
+       "unit": "o'clock",
+       "of": "quiet until"
+      }
+     ],
+     "features": [
+      "F11"
+     ],
+     "screens": [
+      "S17"
+     ]
+    },
+    {
+     "id": "R11",
+     "ref": "RUL-011",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "The chat of a run closes 24 hours after its end.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "24",
+       "unit": "hours",
+       "of": "chat"
+      }
+     ],
+     "features": [
+      "F12"
+     ],
+     "screens": [
+      "S07"
+     ]
+    },
+    {
+     "id": "R12",
+     "ref": "RUL-012",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A problem that nobody answered for 10 minutes goes to every coordinator.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "10",
+       "unit": "minutes",
+       "of": "answer"
+      }
+     ],
+     "features": [
+      "F13",
+      "F18"
+     ],
+     "screens": [
+      "S16"
+     ]
+    },
+    {
+     "id": "R13",
+     "ref": "RUL-013",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A deleted account can come back for 30 days.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "30",
+       "unit": "days",
+       "of": "delete"
+      }
+     ],
+     "features": [
+      "F20"
+     ],
+     "screens": [
+      "S17"
+     ]
+    }
+   ],
+   "messages": [
+    {
+     "id": "M01",
+     "ref": "MSG-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "A new offer lies on the way",
+     "to": "Volunteers nearby",
+     "text": "3 crates of bread, 800 metres from you, until 21:00.",
+     "opens": "S05",
+     "switch": "New runs"
+    },
+    {
+     "id": "M02",
+     "ref": "MSG-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "Somebody takes the run",
+     "to": "The shop",
+     "text": "Eleni is coming by bicycle at about 20:30.",
+     "opens": "S10",
+     "switch": ""
+    },
+    {
+     "id": "M03",
+     "ref": "MSG-003",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "The food is on its way",
+     "to": "The shelter",
+     "text": "3 crates of bread arrive at about 21:00.",
+     "opens": "S14",
+     "switch": ""
+    },
+    {
+     "id": "M04",
+     "ref": "MSG-004",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "It has arrived",
+     "to": "The shop",
+     "text": "Your bread has arrived. Thank you!",
+     "opens": "S10",
+     "switch": "Thanks"
+    },
+    {
+     "id": "M05",
+     "ref": "MSG-005",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "The own run begins in one hour",
+     "to": "The volunteer",
+     "text": "At 20:30 at the back door of the bakery.",
+     "opens": "S06",
+     "switch": "Reminders"
+    },
+    {
+     "id": "M06",
+     "ref": "MSG-006",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "A run was given back",
+     "to": "Volunteers nearby",
+     "text": "A run is free again, until 21:00.",
+     "opens": "S05",
+     "switch": "New runs"
+    },
+    {
+     "id": "M07",
+     "ref": "MSG-007",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "Something is wrong",
+     "to": "The coordinator",
+     "text": "Nobody opens at the bakery.",
+     "opens": "S16",
+     "switch": ""
+    },
+    {
+     "id": "M08",
+     "ref": "MSG-008",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "The day before a fixed run",
+     "to": "The volunteer",
+     "text": "Tomorrow is your Thursday run. Can you come?",
+     "opens": "S08",
+     "switch": "Reminders"
+    }
+   ],
+   "things": [
+    {
+     "id": "T01",
+     "ref": "ENT-001",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Volunteer",
+     "details": [
+      "first name",
+      "e-mail",
+      "phone",
+      "transport",
+      "evenings",
+      "distance"
+     ],
+     "how_many": {
+      "text": "About 120.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T02",
+     "ref": "ENT-002",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Offer",
+     "details": [
+      "kind of food",
+      "amount",
+      "photo",
+      "needs cooling",
+      "time window"
+     ],
+     "how_many": {
+      "text": "About 25 an evening.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": [
+      {
+       "name": "open",
+       "how": "just offered",
+       "others": "",
+       "message": "M01",
+       "mark": "usual"
+      },
+      {
+       "name": "taken",
+       "how": "a volunteer goes",
+       "others": "",
+       "message": "M02",
+       "mark": "usual"
+      },
+      {
+       "name": "withdrawn",
+       "how": "the shop takes it back",
+       "others": "",
+       "message": "",
+       "mark": "usual"
+      },
+      {
+       "name": "expired",
+       "how": "nobody came in time",
+       "others": "",
+       "message": "",
+       "mark": "usual"
+      }
+     ]
+    },
+    {
+     "id": "T03",
+     "ref": "ENT-003",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Run",
+     "details": [
+      "offer",
+      "volunteer",
+      "shelter",
+      "step",
+      "times"
+     ],
+     "how_many": {
+      "text": "About 25 an evening.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": [
+      {
+       "name": "free",
+       "how": "waits for somebody",
+       "others": "",
+       "message": "",
+       "mark": "usual"
+      },
+      {
+       "name": "reserved",
+       "how": "I will go",
+       "others": "",
+       "message": "M02",
+       "mark": "usual"
+      },
+      {
+       "name": "on the way",
+       "how": "the food was fetched",
+       "others": "",
+       "message": "M03",
+       "mark": "usual"
+      },
+      {
+       "name": "handed over",
+       "how": "the shelter confirmed",
+       "others": "",
+       "message": "M04",
+       "mark": "usual"
+      },
+      {
+       "name": "broken off",
+       "how": "something went wrong",
+       "others": "",
+       "message": "M07",
+       "mark": "usual"
+      }
+     ]
+    },
+    {
+     "id": "T04",
+     "ref": "ENT-004",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Handing over",
+     "details": [
+      "amount",
+      "time",
+      "code or photo"
+     ],
+     "how_many": {
+      "text": "One for each run.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T05",
+     "ref": "ENT-005",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Needs of the day",
+     "details": [
+      "number of people",
+      "welcome kinds",
+      "open until"
+     ],
+     "how_many": {
+      "text": "One a day for each shelter.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T06",
+     "ref": "ENT-006",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Message",
+     "details": [
+      "text",
+      "for whom",
+      "time"
+     ],
+     "how_many": {
+      "text": "A few a day.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T07",
+     "ref": "ENT-007",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Chat of a run",
+     "details": [
+      "who wrote",
+      "text",
+      "time"
+     ],
+     "how_many": {
+      "text": "Short.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T08",
+     "ref": "ENT-008",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Problem",
+     "details": [
+      "kind",
+      "photo",
+      "who",
+      "when"
+     ],
+     "how_many": {
+      "text": "Rare.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T09",
+     "ref": "ENT-009",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Food card",
+     "details": [
+      "kind",
+      "picture",
+      "may be given",
+      "how to carry"
+     ],
+     "how_many": {
+      "text": "About 20.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T10",
+     "ref": "ENT-010",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Shop",
+     "details": [
+      "name",
+      "address",
+      "back door",
+      "times",
+      "colleagues"
+     ],
+     "how_many": {
+      "text": "About 40.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T11",
+     "ref": "ENT-011",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Shelter",
+     "details": [
+      "name",
+      "address",
+      "open from and until",
+      "people"
+     ],
+     "how_many": {
+      "text": "About 9.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    }
+   ],
+   "pretend_world": {
+    "text": "30 shops, 80 volunteers, 6 shelters, 18 offers this evening, one problem.",
+    "mark": "guess",
+    "words": [],
+    "reason": ""
+   },
+   "services": [
+    {
+     "id": "V01",
+     "ref": "",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "A map",
+     "used_for": "Shows runs and distances.",
+     "features": [
+      "F03",
+      "F05",
+      "F16"
+     ],
+     "in_preview": "A fixed picture of the town with moving pins."
+    },
+    {
+     "id": "V02",
+     "ref": "",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Messages to the phone",
+     "used_for": "Brings the messages while the app is closed.",
+     "features": [
+      "F11"
+     ],
+     "in_preview": "A band at the top of the screen."
+    }
+   ],
+   "offline": [
+    {
+     "text": "The own run with its addresses and steps can be read without internet; done steps are sent later.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "look": {
+    "style": {
+     "label": "Street and lively",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U04"
+     ],
+     "reason": ""
+    },
+    "style_look": {
+     "round": 1,
+     "density": "balanced",
+     "letters": "strong",
+     "dark": true
+    },
+    "colours": {
+     "label": "Your colours",
+     "own_words": "tomato red and warm white, with olive",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U04"
+     ],
+     "reason": ""
+    },
+    "palette": {
+     "name": "Your colours",
+     "ground": "#FFF9F2",
+     "card": "#FFFFFF",
+     "text": "#2A1D17",
+     "quiet_text": "#6B5A50",
+     "main": "#C8321F",
+     "text_on_main": "#FFFFFF",
+     "second": "#5E6B2B",
+     "text_on_second": "#FFFFFF"
+    },
+    "main_screen": {
+     "label": "Map with a list",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U04"
+     ],
+     "reason": ""
+    },
+    "main_layout": "map",
+    "liked_app": {
+     "label": "Too Good To Go",
+     "own_words": "Too Good To Go, but without buying",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U04"
+     ],
+     "reason": ""
+    },
+    "first_sight": {
+     "text": "The nearest run with the time that is left.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "letters": {
+     "text": "Strong and clear, the same in Greek and Latin letters.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "tone": {
+     "text": "Short, warm, never pushing.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "pictures": {
+     "text": "Photos of crates and bread; drawings for the kinds of food.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "avoid": [
+     {
+      "text": "No pity: no sad faces, no pictures of people in need.",
+      "mark": "said",
+      "words": [
+       "U04"
+      ],
+      "reason": ""
+     },
+     {
+      "text": "Nothing that looks like a shop with prices.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    ],
+    "sketch": {
+     "title": "Runs nearby",
+     "layout": "map",
+     "items": [
+      {
+       "title": "Bread, 3 crates",
+       "line": "800 metres, until 21:00",
+       "badge": "25 min"
+      }
+     ],
+     "main_action": "I will go",
+     "places": [
+      "Runs",
+      "My run",
+      "Saved"
+     ]
+    }
+   },
+   "screens": [
+    {
+     "id": "S01",
+     "ref": "SCR-001",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Welcome",
+     "group": "G01",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "purpose": {
+      "text": "What is this, and what am I here?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F01",
+      "F19"
+     ],
+     "rules": [],
+     "shows": [
+      {
+       "text": "The name and one sentence.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The choice Greek or English.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Three doors: I have food, I can carry, we need food.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch I can carry",
+       "follows": "Joining begins.",
+       "to": "S02"
+      },
+      {
+       "text": "Touch I have food",
+       "follows": "The page of the shop.",
+       "to": "S12"
+      }
+     ],
+     "special": [
+      {
+       "text": "No connection: the page stays readable.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S02",
+     "ref": "SCR-002",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Join",
+     "group": "G01",
+     "main_place": 0,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "What do they need to know from me?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S01"
+     ],
+     "features": [
+      "F01"
+     ],
+     "rules": [
+      "R01"
+     ],
+     "shows": [
+      {
+       "text": "Name, e-mail, phone.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Bicycle, car, on foot.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The evenings as seven buttons.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch Done",
+       "follows": "The runs nearby appear.",
+       "to": "S04"
+      }
+     ],
+     "special": [
+      {
+       "text": "The address is already known.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S04",
+     "ref": "SCR-004",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Runs nearby",
+     "group": "G03",
+     "main_place": 1,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "What can I fetch on my way now?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S02"
+     ],
+     "features": [
+      "F03"
+     ],
+     "rules": [
+      "R05"
+     ],
+     "shows": [
+      {
+       "text": "A map with the open runs.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The same runs as a list below: food, amount, distance, until when.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The filter for time and size.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch a run",
+       "follows": "The run opens.",
+       "to": "S05"
+      },
+      {
+       "text": "Touch the filter",
+       "follows": "Only what fits stays.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "No run nearby.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Location is not allowed.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "No connection: the last list with its time.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S05",
+     "ref": "SCR-005",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "One run",
+     "group": "G03",
+     "main_place": 0,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "Can I do this one?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S04",
+      "M01"
+     ],
+     "features": [
+      "F03",
+      "F04"
+     ],
+     "rules": [
+      "R05",
+      "R06"
+     ],
+     "shows": [
+      {
+       "text": "What and how much, with a photo.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "From where to where, with both distances.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Until when.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "What one needs: a crate on the bicycle, a cooling bag.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap I will go",
+       "follows": "The run is mine.",
+       "to": "S06"
+      }
+     ],
+     "special": [
+      {
+       "text": "Somebody was faster.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "I already have two runs.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S06",
+     "ref": "SCR-006",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "My run",
+     "group": "G03",
+     "main_place": 2,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "What do I do next?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S05",
+      "M05"
+     ],
+     "features": [
+      "F05",
+      "F06",
+      "F13"
+     ],
+     "rules": [
+      "R06",
+      "R07",
+      "R08"
+     ],
+     "shows": [
+      {
+       "text": "The step I am at, large.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The address and the hint for the door.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "One button for the way there, one for done.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The steps that follow, small.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Done",
+       "follows": "The next step appears.",
+       "to": ""
+      },
+      {
+       "text": "Tap Something is wrong",
+       "follows": "The choice what it is.",
+       "to": ""
+      },
+      {
+       "text": "Tap Write",
+       "follows": "The chat opens.",
+       "to": "S07"
+      }
+     ],
+     "special": [
+      {
+       "text": "No run: the way to S04.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "No connection: the step is kept.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The time is running out: the line turns to the warning colour.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S07",
+     "ref": "SCR-007",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Chat of the run",
+     "group": "G05",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "purpose": {
+      "text": "How do I tell them?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S06"
+     ],
+     "features": [
+      "F12"
+     ],
+     "rules": [
+      "R11"
+     ],
+     "shows": [
+      {
+       "text": "Ready sentences as buttons.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The few messages.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap a ready sentence",
+       "follows": "It is sent.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "The run is over: reading only.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S08",
+     "ref": "SCR-008",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Thanks",
+     "group": "G03",
+     "main_place": 0,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "Did it help?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S06"
+     ],
+     "features": [
+      "F05",
+      "F10"
+     ],
+     "rules": [
+      "R08"
+     ],
+     "shows": [
+      {
+       "text": "What arrived where.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The own number, one higher.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The question Every week?",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch Every week",
+       "follows": "The run is reserved ahead.",
+       "to": "S09"
+      }
+     ],
+     "special": [
+      {
+       "text": "The shelter has not confirmed yet.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S09",
+     "ref": "SCR-009",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "My evenings",
+     "group": "G01",
+     "main_place": 0,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "When and how far do I go?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S17"
+     ],
+     "features": [
+      "F10",
+      "F16"
+     ],
+     "rules": [
+      "R05"
+     ],
+     "shows": [
+      {
+       "text": "The evenings.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The distance with a circle on a small map.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Bicycle, car, on foot.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Move the distance",
+       "follows": "The circle grows.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "A break until a day.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S10",
+     "ref": "SCR-010",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "My offers",
+     "group": "G02",
+     "main_place": 1,
+     "people": [
+      "W01"
+     ],
+     "purpose": {
+      "text": "Is somebody coming for today's food?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S12",
+      "M02",
+      "M04"
+     ],
+     "features": [
+      "F02"
+     ],
+     "rules": [
+      "R03"
+     ],
+     "shows": [
+      {
+       "text": "The large button Offer food.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Today's offers with their state: open, somebody comes at 20:30, arrived.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Earlier ones, short.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Offer food",
+       "follows": "The offer begins.",
+       "to": "S11"
+      },
+      {
+       "text": "Touch an offer",
+       "follows": "It can be changed or withdrawn.",
+       "to": "S11"
+      }
+     ],
+     "special": [
+      {
+       "text": "Nothing offered yet.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Nobody has taken it and time is running out.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S11",
+     "ref": "SCR-011",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Offer food",
+     "group": "G02",
+     "main_place": 0,
+     "people": [
+      "W01"
+     ],
+     "purpose": {
+      "text": "What is left, how much, until when?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S10"
+     ],
+     "features": [
+      "F02",
+      "F09",
+      "F15"
+     ],
+     "rules": [
+      "R02",
+      "R03",
+      "R04"
+     ],
+     "shows": [
+      {
+       "text": "Kinds of food as large buttons with drawings.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The amount in crates or bags with plus and minus.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The time window with a proposal.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "A photo if one likes.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Send",
+       "follows": "The offer is open.",
+       "to": "S10"
+      },
+      {
+       "text": "Touch What may I give?",
+       "follows": "The cards.",
+       "to": "S18"
+      }
+     ],
+     "special": [
+      {
+       "text": "The window is too short.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The food must stay cold.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S12",
+     "ref": "SCR-012",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Our shop",
+     "group": "G01",
+     "main_place": 3,
+     "people": [
+      "W01"
+     ],
+     "purpose": {
+      "text": "Where is the back door, and who may offer?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S01"
+     ],
+     "features": [
+      "F17",
+      "F09"
+     ],
+     "rules": [
+      "R02"
+     ],
+     "shows": [
+      {
+       "text": "Address and a photo of the door.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Opening times.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Colleagues.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Add a colleague",
+       "follows": "A link is shared.",
+       "to": ""
+      }
+     ],
+     "special": []
+    },
+    {
+     "id": "S13",
+     "ref": "SCR-013",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "What we need today",
+     "group": "G04",
+     "main_place": 1,
+     "people": [
+      "W03"
+     ],
+     "purpose": {
+      "text": "How many eat, and what do we have enough of?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S01"
+     ],
+     "features": [
+      "F07"
+     ],
+     "rules": [
+      "R09"
+     ],
+     "shows": [
+      {
+       "text": "The number of people, large.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The kinds of food: welcome, not today.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Open until.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch Enough for today",
+       "follows": "No more offers come.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Closed today.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S14",
+     "ref": "SCR-014",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "On its way to us",
+     "group": "G04",
+     "main_place": 2,
+     "people": [
+      "W03"
+     ],
+     "purpose": {
+      "text": "What comes when?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "M03"
+     ],
+     "features": [
+      "F06"
+     ],
+     "rules": [
+      "R09"
+     ],
+     "shows": [
+      {
+       "text": "The runs on the way: what, how much, when, who.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The button Arrived on each.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Arrived",
+       "follows": "The run is closed.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Nothing is on its way.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The amount was different.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S15",
+     "ref": "SCR-015",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "What we saved",
+     "group": "G06",
+     "main_place": 3,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "purpose": {
+      "text": "Does it help?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S08"
+     ],
+     "features": [
+      "F14"
+     ],
+     "rules": [
+      "R08"
+     ],
+     "shows": [
+      {
+       "text": "The own number, large.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The number of the town.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "The last weeks as bars.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Tap Share",
+       "follows": "A picture is made.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Nothing yet.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S16",
+     "ref": "SCR-016",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "This evening",
+     "group": "G07",
+     "main_place": 1,
+     "people": [
+      "W04"
+     ],
+     "purpose": {
+      "text": "What needs me now?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "M07"
+     ],
+     "features": [
+      "F08",
+      "F13",
+      "F18"
+     ],
+     "rules": [
+      "R12"
+     ],
+     "shows": [
+      {
+       "text": "What is wrong, on top.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Offers without a volunteer, by the time left.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Runs on the way.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch an offer",
+       "follows": "Volunteers nearby are shown to choose.",
+       "to": ""
+      },
+      {
+       "text": "Touch a problem",
+       "follows": "Who, where, photo, call.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Everything is going well: a calm line.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S17",
+     "ref": "SCR-017",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Settings",
+     "group": "G01",
+     "main_place": 4,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "purpose": {
+      "text": "Language, messages, leaving.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F11",
+      "F19",
+      "F20"
+     ],
+     "rules": [
+      "R10",
+      "R13"
+     ],
+     "shows": [
+      {
+       "text": "Greek or English.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Switches for messages.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Quiet hours.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Delete account.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch a switch",
+       "follows": "It counts at once.",
+       "to": ""
+      }
+     ],
+     "special": []
+    },
+    {
+     "id": "S18",
+     "ref": "SCR-018",
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "What may I give?",
+     "group": "G06",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Is this allowed, and how is it carried?",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S11",
+      "S06"
+     ],
+     "features": [
+      "F15"
+     ],
+     "rules": [
+      "R04"
+     ],
+     "shows": [
+      {
+       "text": "One card for each kind of food with a drawing.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Yes, no, or only cold.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Touch a card",
+       "follows": "The short rule opens.",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "A kind is missing.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    }
+   ],
+   "assumed": [
+    {
+     "id": "A01",
+     "ref": "ASM-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A volunteer is at least 18 years old.",
+     "about": [
+      "R01"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A02",
+     "ref": "ASM-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "An offer is worth a run from about 3 kilos.",
+     "about": [
+      "R02"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A03",
+     "ref": "ASM-003",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "The time window of an offer is at least 45 minutes long.",
+     "about": [
+      "R03"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A04",
+     "ref": "ASM-004",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Cooked food and dairy are handed over within 90 minutes after they are fetched.",
+     "about": [
+      "R04"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A05",
+     "ref": "ASM-005",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A volunteer sees runs up to 4 kilometres away; one can change it.",
+     "about": [
+      "R05"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A06",
+     "ref": "ASM-006",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A volunteer holds at most 2 open runs.",
+     "about": [
+      "R06"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A07",
+     "ref": "ASM-007",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A run that nobody has started 20 minutes before the end of the window is offered again.",
+     "about": [
+      "R07"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A08",
+     "ref": "ASM-008",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "One crate counts as 6 kilos, one kilo as 2 meals.",
+     "about": [
+      "R08"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A09",
+     "ref": "ASM-009",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "No messages between 22:30 and 8:00, except about the own open run.",
+     "about": [
+      "R10"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A10",
+     "ref": "ASM-010",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "The chat of a run closes 24 hours after its end.",
+     "about": [
+      "R11"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A11",
+     "ref": "ASM-011",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A problem that nobody answered for 10 minutes goes to every coordinator.",
+     "about": [
+      "R12"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A12",
+     "ref": "ASM-012",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "A deleted account can come back for 30 days.",
+     "about": [
+      "R13"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A13",
+     "ref": "ASM-013",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Shelters have somebody at the door until 22:00.",
+     "about": [
+      "S13"
+     ],
+     "figure": true,
+     "state": "shown"
+    }
+   ],
+   "please_check": [],
+   "open_points": [
+    {
+     "id": "O01",
+     "ref": "OPQ-001",
+     "mark": "open",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "Who is the coordinator on Sundays?",
+     "stand_in": "",
+     "about": [
+      "F18"
+     ]
+    }
+   ],
+   "look_ups": [
+    {
+     "id": "L01",
+     "ref": "RR-001",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "How long may cooked food be carried without cooling?",
+     "helps": [
+      "R04",
+      "F15"
+     ],
+     "here": "Greece"
+    },
+    {
+     "id": "L02",
+     "ref": "RR-002",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "How many kilos does one volunteer carry on a bicycle in such projects?",
+     "helps": [
+      "R02",
+      "R08"
+     ],
+     "here": "any country"
+    }
+   ],
+   "words": [
+    {
+     "id": "U01",
+     "asked": "",
+     "text": "every night the bakeries on our street throw away bread and two streets further the kitchen has nothing, we want volunteers to bring it over",
+     "origin": "message",
+     "source": "t1",
+     "no_place": ""
+    },
+    {
+     "id": "U02",
+     "asked": "",
+     "text": "it is for Thessaloniki, in Greek but also in English because many of our helpers study here, and they come by bike",
+     "origin": "message",
+     "source": "t2",
+     "no_place": ""
+    },
+    {
+     "id": "U03",
+     "asked": "",
+     "text": "nobody pays or earns anything and please no ranking who carried most, and one of us is always there in the evening to help",
+     "origin": "message",
+     "source": "t3",
+     "no_place": ""
+    },
+    {
+     "id": "U04",
+     "asked": "",
+     "text": "lively like the market, tomato red and olive, a map with a list, like Too Good To Go but nothing to buy, and no sad pictures",
+     "origin": "message",
+     "source": "t4",
+     "no_place": ""
+    }
+   ],
+   "reading": null,
+   "last": {}
+  }
+ }
+}
