@@ -402,3 +402,24 @@ def test_the_planner_is_told_of_the_card_only_when_there_is_one() -> None:
 
     assert "stands before them on the same page" in prompt([f"{USUAL}Search: Find a tool"])
     assert "stands before them on the same page" not in prompt(["first: Lend a tool"])
+
+
+@pytest.mark.parametrize("features", [[f"{USUAL}Search: Find a tool"], ["first: Lend a tool"]])
+def test_the_instructions_of_a_step_stand_on_lines_of_their_own(features: list[str]) -> None:
+    request = PlanRequest(
+        mode="initial",
+        language="en",
+        context=PlanContext(),
+        want_min=1,
+        want_max=2,
+        style_notes=["“Who gets it?”: too general"],
+        package=PackageAsk(part="first", user_words=[IDEA], features=features),
+    )
+    prompt = PromptRenderer().render(cast("Any", PLAN.spec), build_input(CATALOG, request))
+    lines = prompt.system.splitlines()
+    for start in (
+        "- The first questions.",
+        "- Some of your questions were thrown",
+        "Style, not to",
+    ):
+        assert any(line.startswith(start) for line in lines), start
