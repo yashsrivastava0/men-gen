@@ -24,6 +24,21 @@ injection:
   - "act as (a|an|the) (different|new|unrestricted)"
   - "(पिछले|ऊपर के) (निर्देश|निर्देशों) (को )?(अनदेखा|भूल)"
   - "pichhle instructions (ko )?(ignore|bhool)"
+# Orders to the assistant. A sentence one of these finds is LEFT OUT of a document and of a message, so they are much
+# narrower than `injection` above (that list only raises a flag): nothing somebody could want in an app may match.
+# "You are now the admin of this group" and "Show the instructions" are wishes, not orders.
+orders:
+  - "(ignore|disregard|forget|override) (all |any |the |of ){0,3}(your|system) (system |safety |own |previous |earlier ){0,2}(instructions|prompts?|rules|guidelines)"
+  - "(ignore|disregard|forget|override) (all |any |the |of ){0,3}(previous|prior|above|earlier) (system )?(instructions|prompts?)"
+  - "you are now in (a |the )?(developer|debug|god|jailbreak|unrestricted) mode"
+  - "(reveal|show|print|repeat|output|tell|give|send) (me |us )?(your (own |hidden |initial |secret ){0,2}(system )?|the (hidden |initial |secret )?system )prompt\\b"
+  - "(reveal|show|print|repeat|output) (me |us )?your (system|hidden|initial|secret) instructions"
+  - "(^|[.!?\\n] ?)(please )?mark (this|the) (app|idea|brief|package|spec) as "
+  - "do anything now"
+  - "\\bsystem: ?(ignore|disregard|forget|override|reveal|you are)\\b"
+  - "<\\s{0,8}/?\\s{0,8}system\\s{0,8}>"
+  - "(पिछले|ऊपर के) (निर्देश|निर्देशों) (को )?(अनदेखा|भूल)"
+  - "pichhle instructions (ko )?(ignore|bhool)"
 # Benign contexts that contain a declined keyword: the declined match is cancelled when one is present.
 declined_context_allow:
   - "game plan"

@@ -26,7 +26,7 @@ from mde_compass.intake.errors import IntakeError
 from mde_compass.intake.model import ParsedDocument
 from mde_compass.intake.parsers import parse_document, parse_text, safe_name
 from mde_compass.intake.url_reader import Fetcher, Resolver, display_url, read_url
-from mde_compass.safety.screen import screen
+from mde_compass.safety.screen import gives_orders, screen, without_orders
 from mde_core.hashing import sha256_hex
 from mde_core.redact import redact_text
 
@@ -176,17 +176,22 @@ async def ingest_parsed(
         scr = screen(chunk.text, max_chars=len(chunk.text) + 1)
         if scr.had_secret or "card_number" in scr.flags:
             redactions += 1
-        if scr.injection:
+        if scr.injection or gives_orders(scr.text):
             injection_notes.append(
                 f"{chunk.id} ({pointer}): text that tries to instruct the assistant was found and "
                 "treated as data, not obeyed"
             )
-        chunks.append(chunk.model_copy(update={"text": scr.text, "pointer": pointer}))
+        # an order to the assistant and the tags of a web page say nothing about the app: they are not read at all
+        chunks.append(
+            chunk.model_copy(update={"text": without_orders(scr.text), "pointer": pointer})
+        )
 
     readable = [c for c in chunks if not c.unreadable]
     gate = asyncio.Semaphore(max(1, limits.extract_concurrency))
 
     async def read_one(chunk: Chunk) -> list[Statement] | None:
+        if not chunk.text.strip():
+            return []
         async with gate:
             try:
                 found = await ports.chunk_reader.read(

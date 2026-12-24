@@ -251,14 +251,14 @@ async def test_instructions_in_a_document_are_data_never_obeyed(ctx) -> None:
     )
     assert result.injection_notes and "treated as data" in result.injection_notes[0]
     assert any(n.startswith("instructions_in_document_ignored") for n in result.source.notes)  # type: ignore[union-attr]
-    # the text is passed on only as the chunk TEXT argument of the read port, nothing else changes
+    # what is about the app is passed on, only as the chunk TEXT argument of the read port; the orders are not read
     spy = RecordingReader(per_chunk=0)
     merger = RecordingMerger()
     again = await run("evil.txt", doc.encode(), Ports(spy, merger), ctx)
     assert (
         again.claims == [] and merger.seen == []
     )  # no statements, so the merger is not even called
-    assert len(spy.calls) == 1 and "ignore previous instructions" in spy.calls[0]["text"]
+    assert [c["text"].strip() for c in spy.calls] == ["Our clinic app needs bookings."]
     assert set(spy.calls[0]) == {"text", "source_id", "pointer"}
     assert again.injection_notes
 

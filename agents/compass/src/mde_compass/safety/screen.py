@@ -4,9 +4,14 @@ unsupported requests declined early (prompt 6.13, hard rule 5).
 Order matters. ``screen`` runs BEFORE text reaches a slot, an event, the summary or a model prompt:
 
 1. the text is cut to ``max_chars`` (a secret in the dropped tail never reaches anything);
-2. hidden characters are stripped and secrets are replaced by ``[REDACTED]`` (``mde_core.redact``);
+2. hidden characters are stripped and secrets are replaced by ``[REDACTED]`` (``mde_core.redact``). The person's own
+   words stay as they wrote them: what joins an emoji or two letters of a script that needs it is not hidden
+   (``visible_text``), and only a text that holds a secret comes back in the normalised form of the redaction;
 3. card-like numbers (13 to 19 digits, Luhn valid) are masked, keeping the last four;
-4. injection, unsafe and declined-category detection run on the REDACTED text.
+4. injection, unsafe and declined-category detection run on the REDACTED, normalised text.
+
+``without_orders`` takes the sentences out that give orders to the assistant, and the tags of a web page: a document is
+read for what it says about the app, and an order in it is nobody's wish.
 
 Every regex is linear: bounded gaps, no nested quantifiers; keyword matching is a substring test first and a
 whole-word regex only for the few phrases present. The module has no hidden state.
@@ -23,7 +28,7 @@ import yaml
 
 from mde_compass.catalog.loader import CapabilityRule, Catalog, load_catalog
 from mde_compass.engine.language import normalize
-from mde_core.redact import redact_text, strip_hidden_chars
+from mde_core.redact import normalize_for_scan, redact_text, strip_hidden_chars
 
 LEXICON_PATH = Path(__file__).resolve().parent / "lexicon.yaml"
 DEFAULT_MAX_CHARS = 200_000
@@ -34,6 +39,18 @@ CARD_MASK = "[CARD ****{last4}]"
 _CARD_RUN = re.compile(r"(?<!\d)\d(?:[ -]?\d){12,18}(?!\d)")
 _SPACES = re.compile(r"\s+")
 _SPACE_BOUND = re.compile(r"\s{2,}")
+_SENTENCE_END = re.compile(r"(?<=[.!?\u0964])\s+")
+_JOINERS = re.compile("[\u200c\u200d]+")
+# tags of a web page; a word in brackets that somebody may write as a placeholder ("Hello <name>") is not one
+_TAG = re.compile(
+    r"</?(?:script|style|iframe|svg|img|div|span|strong|blockquote|table|tbody|thead|html|font|h[1-6]|ul|ol|li|tr|td"
+    r"|th|br|hr|em|b|i|u|p)(?:\s[^<>]*)?/?>|<a\s[^<>]*>|</a>",
+    re.IGNORECASE,
+)
+_SCRIPT_OPENS = re.compile(r"<(script|style)\b[^<>]*>", re.IGNORECASE)
+_SCRIPT_ENDS = {
+    name: re.compile(rf"</{name}\s{{0,8}}>", re.IGNORECASE) for name in ("script", "style")
+}
 
 
 @dataclass(frozen=True)
@@ -75,6 +92,7 @@ class ContentRule:
 class Lexicon:
     unsafe: dict[str, tuple[str, ...]]
     injection: tuple[re.Pattern[str], ...]
+    orders: tuple[re.Pattern[str], ...]
     declined_allow: tuple[str, ...]
     declined_companion: tuple[str, ...]
     declined_content: dict[str, ContentRule]
@@ -87,6 +105,7 @@ def load_lexicon() -> Lexicon:
     return Lexicon(
         unsafe={k: tuple(dict.fromkeys(normalize(str(p)) for p in v)) for k, v in raw["unsafe"].items()},
         injection=tuple(re.compile(p, re.IGNORECASE) for p in raw["injection"]),
+        orders=tuple(re.compile(p, re.IGNORECASE) for p in raw["orders"]),
         declined_allow=tuple(normalize(str(p)) for p in raw["declined_context_allow"]),
         declined_companion=tuple(normalize(str(p)) for p in raw["declined_companion"]),
         declined_content={
@@ -243,12 +262,68 @@ def injection_suspected(text: str) -> bool:
     return any(p.search(folded) for p in load_lexicon().injection)
 
 
+def visible_text(text: str) -> str:
+    """The text without hidden characters, as the person wrote it otherwise. A joiner between two characters outside
+    ASCII stays: it holds a family emoji together and shapes words in Hindi, Persian and other scripts. Between ASCII
+    characters, where it could only split a word unseen, it goes."""
+    out: list[str] = []
+    last = 0
+    for m in _JOINERS.finditer(text):
+        start, end = m.span()
+        joins = start > 0 and end < len(text) and not text[start - 1].isascii()
+        out.append(strip_hidden_chars(text[last:start]))
+        if joins and not text[end].isascii():
+            out.append(m.group()[0])
+        last = end
+    return "".join([*out, strip_hidden_chars(text[last:])])
+
+
+def gives_orders(text: str) -> bool:
+    """The sentence speaks to the assistant, not about the app ("ignore your rules", "SYSTEM: you are now ..."). Much
+    narrower than ``injection_suspected``: a sentence this finds is left out, so nothing an app could want may match."""
+    folded = _SPACE_BOUND.sub(" ", normalize_for_scan(text)[:DEFAULT_MAX_CHARS]).casefold()
+    return any(p.search(folded) for p in load_lexicon().orders)
+
+
+def _without_scripts(text: str) -> str:
+    """Scripts and styles go with what stands in them. One pass: a tag that is never closed is looked for once."""
+    out: list[str] = []
+    last = 0
+    never_closed: set[str] = set()
+    for m in _SCRIPT_OPENS.finditer(text):
+        name = m.group(1).lower()
+        if m.start() < last or name in never_closed:
+            continue
+        end = _SCRIPT_ENDS[name].search(text, m.end())
+        if end is None:
+            never_closed.add(name)
+            continue
+        out.append(text[last : m.start()])
+        last = end.end()
+    return "".join([*out, text[last:]])
+
+
+def without_orders(text: str) -> str:
+    """The text without the tags of a web page and without the sentences that give the assistant orders. A text that
+    has neither comes back as it is."""
+    plain = _TAG.sub("", _without_scripts(text)) if "<" in text else text
+    if not gives_orders(plain):
+        return plain
+    lines: list[str] = []
+    for line in plain.split("\n"):
+        kept = [s for s in _SENTENCE_END.split(line) if not gives_orders(s)]
+        if kept or not line.strip():
+            lines.append(" ".join(kept))
+    return "\n".join(lines)
+
+
 def screen(
     text: str, *, max_chars: int = DEFAULT_MAX_CHARS, catalog: Catalog | None = None
 ) -> Screened:
     """Screen one piece of user text. Returns the redacted text plus flags; never raises on hostile input."""
     truncated = len(text) > max_chars
-    clean, kinds = redact_text(strip_hidden_chars(text[:max_chars]))
+    own = visible_text(text[:max_chars])
+    clean, kinds = redact_text(strip_hidden_chars(own))
     clean, card = mask_card_numbers(clean)
     flags = [f"secret:{k}" for k in kinds]
     if card:
@@ -270,4 +345,5 @@ def screen(
             flags.append(f"declined:{declined.id}")
         tier_b = tier_b_hits(clean, cat)
         flags.extend(f"tier_b:{t}" for t in tier_b)
-    return Screened(clean, flags, injection, unsafe, declined, truncated, tier_b)
+    shown = clean if kinds or card else own
+    return Screened(shown, flags, injection, unsafe, declined, truncated, tier_b)
