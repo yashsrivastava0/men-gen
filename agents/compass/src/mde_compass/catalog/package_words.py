@@ -10,6 +10,8 @@ from typing import Any, Literal, cast
 import yaml
 
 from mde_compass.catalog.loader import CatalogError
+from mde_compass.catalog.package_groups import package_groups
+from mde_compass.catalog.structure_patterns import load_structure_patterns
 
 PATH = Path(__file__).with_name("package_words.yaml")
 Severity = Literal["error", "warning"]
@@ -25,6 +27,8 @@ class PackageWords:
     opening_hours: tuple[str, ...]
     address: tuple[str, ...]
     state_words: frozenset[str]
+    patterns: dict[str, tuple[str, str]]  # group -> pattern of its first screen, of the others
+    standard_groups: frozenset[str]
 
 
 def _words(raw: Any, where: str) -> tuple[str, ...]:
@@ -34,6 +38,18 @@ def _words(raw: Any, where: str) -> tuple[str, ...]:
     if not isinstance(raw, list) or not raw or not all(isinstance(w, str) and w for w in raw):
         raise CatalogError(f"package_words.yaml {where}: must be a list of words")
     return tuple(cast("list[str]", raw))
+
+
+def _patterns(raw: Any) -> dict[str, tuple[str, str]]:
+    known = load_structure_patterns().patterns
+    out: dict[str, tuple[str, str]] = {}
+    for group in package_groups().ids:
+        item = (raw or {}).get(group) or {}
+        pair = (str(item.get("first", "")), str(item.get("rest", "")))
+        if not set(pair) <= set(known):
+            raise CatalogError(f"package_words.yaml patterns.{group}: unknown pattern")
+        out[group] = pair
+    return out
 
 
 def parse(raw: Any) -> PackageWords:
@@ -54,6 +70,8 @@ def parse(raw: Any) -> PackageWords:
         opening_hours=_words(raw.get("opening_hours"), "opening_hours"),
         address=_words(raw.get("address"), "address"),
         state_words=frozenset(_words(raw.get("state_words"), "state_words")),
+        patterns=_patterns(raw.get("patterns")),
+        standard_groups=frozenset(_words(raw.get("standard_groups"), "standard_groups")),
     )
 
 

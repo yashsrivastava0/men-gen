@@ -215,8 +215,9 @@ class _Frame:
         self._screens()
         self._things()
         self._paths()
-        self._cover_features()
-        self._places()
+        first = [self.refs.one(r.first_screen, "SCR") for r in self.plan.people]
+        set_places(self.p, wanted=first)
+        cover_features(self.p, self.ids)
         self._cover_paths()
         self._parts()
         self._rules()
@@ -482,81 +483,6 @@ class _Frame:
                 )
             )
 
-    def _cover_features(self) -> None:
-        """A feature whose screen is walked over belongs to that path. The rest gets a path of its own per group."""
-        for path in self.p.paths:
-            on = {step.screen for step in path.steps}
-            crossed = [f for s in self.p.screens if s.id in on for f in s.features]
-            at = links_of(self.p).paths_of_feature
-            path.features += [f for f in dict.fromkeys(crossed) if f not in at]
-        self._places()
-        home = home_screen(self.p)
-        if home is None:
-            return
-        for group in package_groups().ids:
-            at = links_of(self.p)
-            left = [
-                f for f in self.p.features if f.group == group and not at.paths_of_feature.get(f.id)
-            ]
-            screens = [
-                s
-                for s in self.p.screens
-                if any(f.id in s.features for f in left) and s.id != home.id
-            ]
-            if not left:
-                continue
-            walk = [home, *screens] if screens else [home, home]
-            t = self.t
-            steps = [
-                PathStep(screen=a.id, action=t["step_open"].format(name=b.name))
-                for a, b in pairwise(walk)
-            ]
-            steps.append(PathStep(screen=walk[-1].id, action=t["step_done"]))
-            who = next(iter(left[0].people), self.p.people[0].id)
-            self.p.paths.append(
-                PathRecord(
-                    id=self.ids.allocate("FLW"),
-                    name=t["path"].format(name=left[0].name),
-                    people=[who],
-                    features=[f.id for f in left],
-                    steps=steps,
-                    mark="guess",
-                    reason=self.why,
-                )
-            )
-
-    def _places(self) -> None:
-        """The bottom row: at most five, numbered without holes, and the app always has somewhere to stand."""
-        main = main_screens(self.p)
-        if not main and self.p.screens:
-            first = [self.refs.one(r.first_screen, "SCR") for r in self.plan.people]
-            wanted = next((s for s in self.p.screens if s.id in first), None)
-            groups = ("main_thing", "between_people", "niche")
-            own = [s for g in groups for s in self.p.screens if s.group == g]
-            main = [wanted or next(iter(own), self.p.screens[0])]
-            main[0].main_place = 1
-        row_of: dict[str, set[int]] = {}
-        for s in main:
-            place = next(
-                (
-                    n
-                    for n in range(1, MAX_MAIN_PLACES + 1)
-                    if not any(n in row_of.get(p, set()) for p in s.people)
-                ),
-                0,
-            )
-            s.main_place = place
-            for p in s.people:
-                row_of.setdefault(p, set()).add(place)
-        if (
-            len(main) > MAX_MAIN_PLACES
-        ):  # one row per kind of person is fine, more than five screens is not
-            for s in main[MAX_MAIN_PLACES:]:
-                s.main_place = 0
-        if not any(s.start for s in self.p.screens) and self.p.screens:
-            entry = next((s for s in self.p.screens if s.group == "getting_in"), None)
-            (entry or home_screen(self.p) or self.p.screens[0]).start = self.t["first_opening"]
-
     def _cover_paths(self) -> None:
         """Who walks a path may open its screens, and everybody has a first screen they may open."""
         screens = {s.id: s for s in self.p.screens}
@@ -722,6 +648,75 @@ class _Frame:
         self.p.open_points = points
 
 
+def set_places(package: AppPackage, wanted: Iterable[str] = ()) -> None:
+    """The bottom row: at most five, numbered without holes, and the app always has somewhere to stand. ``wanted``:
+    where people should land when no screen has a place."""
+    if not package.screens:
+        return
+    main = main_screens(package)
+    if not main:
+        first = set(wanted)
+        landing = next((s for s in package.screens if s.id in first), None)
+        groups = ("main_thing", "between_people", "niche")
+        own = [s for g in groups for s in package.screens if s.group == g]
+        main = [landing or next(iter(own), package.screens[0])]
+    row_of: dict[str, set[int]] = {}
+    for n, s in enumerate(main):
+        taken = {place for p in s.people for place in row_of.get(p, set())}
+        free = [x for x in range(1, MAX_MAIN_PLACES + 1) if x not in taken]
+        # one row per kind of person is fine, more than five screens is not
+        s.main_place = free[0] if free and n < MAX_MAIN_PLACES else 0
+        if s.main_place:
+            for p in s.people:
+                row_of.setdefault(p, set()).add(s.main_place)
+    if not any(s.start for s in package.screens):
+        entry = next((s for s in package.screens if s.group == "getting_in"), None)
+        landing = entry or home_screen(package) or package.screens[0]
+        landing.start = str(templates(package.language)["first_opening"])
+
+
+def cover_features(package: AppPackage, ids: IdLedger) -> None:
+    """A feature whose screen is walked over belongs to that path. The rest gets a path of its own per group."""
+    t = templates(package.language)
+    for path in package.paths:
+        on = {step.screen for step in path.steps}
+        crossed = [f for s in package.screens if s.id in on for f in s.features]
+        at = links_of(package).paths_of_feature
+        path.features += [f for f in dict.fromkeys(crossed) if f not in at]
+    home = home_screen(package)
+    if home is None:
+        return
+    for group in package_groups().ids:
+        at = links_of(package)
+        left = [f for f in package.features if f.group == group and f.id not in at.paths_of_feature]
+        if not left:
+            continue
+        screens = [
+            s for s in package.screens if s.id != home.id and any(f.id in s.features for f in left)
+        ]
+        walk = [home, *screens] if screens else [home, home]
+        steps = [
+            PathStep(screen=a.id, action=t["step_open"].format(name=b.name))
+            for a, b in pairwise(walk)
+        ]
+        steps.append(PathStep(screen=walk[-1].id, action=t["step_done"]))
+        who = next(iter(left[0].people), package.people[0].id if package.people else "")
+        taken = {fold(p.name) for p in package.paths}
+        titles = [t["path"].format(name=f.name) for f in left]
+        titles += [f"{titles[0]} {n}" for n in range(2, len(taken) + 3)]
+        package.paths.append(
+            PathRecord(
+                id=ids.allocate("FLW"),
+                name=next(x for x in titles if fold(x) not in taken),
+                people=[who] if who else [],
+                features=[f.id for f in left],
+                steps=steps,
+                mark="guess",
+                reason=str(t["reason"]),
+            )
+        )
+
+
 def _same_question(a: str, b: str) -> bool:
     return fold(a) == fold(b) or shared(a, b) >= 4
 
@@ -747,9 +742,11 @@ __all__ = [
     "Frame",
     "KnownPerson",
     "PackageInputs",
+    "cover_features",
     "frame",
     "look_text",
     "plan_input",
     "prepare",
+    "set_places",
     "words_table",
 ]

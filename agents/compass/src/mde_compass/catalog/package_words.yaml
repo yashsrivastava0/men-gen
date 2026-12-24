@@ -64,3 +64,19 @@ address: [Street, Road, Avenue, Lane, Boulevard, Marg, Nagar, Square]
 state_words:
   en: [state, status, stage]
   hi: [स्थिति, दशा, हालत]
+
+# For the older structure of the Brief (engine/package_project.py): what kind of screen the screens of a group are, a
+# key of structure_patterns.yaml. ``first`` is the first screen of the group, ``rest`` the others.
+patterns:
+  getting_in: {first: auth, rest: onboarding}
+  own_profile: {first: profile, rest: form}
+  main_thing: {first: list, rest: detail}
+  between_people: {first: list, rest: detail}
+  niche: {first: list, rest: detail}
+  safety: {first: form, rest: status}
+  messages: {first: notifications, rest: settings}
+  money: {first: checkout, rest: confirmation}
+  settings_account: {first: settings, rest: form}
+  behind_the_scenes: {first: list, rest: detail}
+# The groups every app has whatever it is about: their modules are small by nature.
+standard_groups: [getting_in, own_profile, safety, messages, settings_account, behind_the_scenes]

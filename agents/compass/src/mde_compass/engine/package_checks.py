@@ -134,12 +134,16 @@ def _left_out(p: AppPackage) -> Iterable[PackageFinding]:
         texts += [(path.id, step.action, False) for step in path.steps]
     for thing in p.things:
         texts += [(thing.id, text, False) for text in (thing.name, *thing.details)]
+    have = records(p)
     for code, entries in (("refused_in_package", refused), ("left_out_in_package", later)):
         for entry in entries:
+            names = (entry.what, *entry.also_called)
+            fine = _allowed_there(p, names)
             hits = [
                 target
                 for target, text, _ in texts
-                if names_it(text, (entry.what, *entry.also_called))
+                if names_it(text, names)
+                and not fine & {target, *getattr(have[target], "features", [])}
             ]
             if hits:
                 kind = "refused" if code == "refused_in_package" else "not in the first version"
@@ -151,6 +155,12 @@ def _left_out(p: AppPackage) -> Iterable[PackageFinding]:
             if other in out:
                 text = f"{f.name!r} needs or leads to {out[other]!r}, which is left out"
                 yield finding("needs_left_out", text, [f.id])
+
+
+def _allowed_there(p: AppPackage, names: Sequence[str]) -> set[str]:
+    """The features that carry a refused name and that the person was asked about and kept."""
+    asked = {t for o in p.open_points if o.answer for t in o.targets}
+    return {f.id for f in p.features if f.id in asked and names_it(f.name, names)}
 
 
 def _options(p: AppPackage, offered: Sequence[FeatureDecision]) -> Iterable[PackageFinding]:

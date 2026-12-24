@@ -17,6 +17,9 @@ Operations (what the applied ops and the inverse ops mean exactly, so undo resto
   report it). An explicit id is accepted only to restore a tombstoned id (its tombstone is removed).
 * ``remove`` deletes a record (tombstoning its id, the id is never reused) or a dict key.
 * ``clear`` empties a dict key (explicit negation) or resets a record field to its default.
+* The complete package (path ``package``, D-282) is replaced as a whole: ``set`` with its full dump also writes the
+  sections that are a copy of it (``engine/package_project``). The inverse carries the old package and those sections
+  as they were (``old_value.restore``), so undo brings back exactly the same content. ``clear`` takes it away.
 
 Everything is applied on a copy; any error means nothing is applied and ``PatchResult.brief`` is the
 unchanged input. ``inverse_ops`` are in application order (already reversed); applying them as a NEW
@@ -64,6 +67,7 @@ from mde_compass.domain.common import (
 )
 from mde_compass.domain.hashing import changed_sections, section_hashes
 from mde_compass.domain.ids import ITEM_ID_RE, parse_id
+from mde_compass.domain.package import AppPackage
 from mde_compass.domain.research import ResearchRequest
 from mde_compass.domain.structure import (
     ID_PREFIX_BY_STRUCTURE_SECTION,
@@ -73,6 +77,7 @@ from mde_compass.domain.structure import (
     ScreenRecord,
 )
 from mde_compass.engine.brief_builder import META_FIELDS, dict_targets, locales_of
+from mde_compass.engine.package_project import PROJECTED_SECTIONS, project, settle_ledger
 from mde_compass.engine.validate import validate_brief
 
 RECORD_MODELS: dict[str, type[BaseModel]] = {
@@ -462,6 +467,59 @@ def _edit_meta(
     return ctx.meta(provenance, history)
 
 
+# ----------------------------------------------------------------------------------- the complete package
+
+_RESTORE = "restore"
+_WITH_PACKAGE: tuple[str, ...] = (*PROJECTED_SECTIONS, "summary")
+
+
+def _package_sections(brief: Brief) -> dict[str, Any]:
+    dump = brief.model_dump(mode="json")
+    out = {key: dump.get(key) for key in _WITH_PACKAGE if dump.get(key)}
+    return {**out, "plan": dump["meta"]["plan"]}
+
+
+def _apply_package(ctx: _Ctx, op: PatchOp) -> tuple[PatchOp, PatchOp]:
+    work = ctx.work
+    before = work.model_copy(deep=True)
+    old_dump = _dump(work.package) if work.package is not None else None
+    undo = PatchOp(
+        op="set" if old_dump is not None else "clear",
+        path="package",
+        value=old_dump,
+        old_value={_RESTORE: _package_sections(work)},
+    )
+    if op.op not in ("set", "add", "clear", "remove"):
+        raise PatchError(f"package: {op.op} is not possible")
+    package = None
+    if op.op in ("set", "add"):
+        if not isinstance(op.value, dict):
+            raise PatchError("package: set needs the whole package")
+        package = _validated(AppPackage, op.value, "package")
+    elif old_dump is None:
+        raise PatchError(f"package: nothing to {op.op}")
+    saved = op.old_value.get(_RESTORE) if isinstance(op.old_value, dict) else None
+    if isinstance(saved, dict):
+        plan = saved.get("plan")
+        sections = {k: v for k, v in saved.items() if k in _WITH_PACKAGE}
+        source = _validated(Brief, {**sections, "meta": {"plan": plan}}, "package")
+        work.meta.plan = source.meta.plan
+    elif package is not None:
+        source = project(package, work)
+        work.meta = source.meta
+        work.ids = source.ids
+    else:
+        source = work
+    for key in _WITH_PACKAGE:
+        setattr(work, key, getattr(source, key))
+    work.package = package
+    settle_ledger(before, work)
+    done = PatchOp(op=op.op, path="package", value=op.value, provenance=op.provenance)
+    if isinstance(saved, dict):
+        done.old_value = op.old_value
+    return done, undo
+
+
 # ----------------------------------------------------------------------------------- entry points
 
 
@@ -469,6 +527,8 @@ def _apply_one(ctx: _Ctx, op: PatchOp) -> tuple[PatchOp, PatchOp]:
     section, _, rest = op.path.partition(".")
     if section not in SECTION_KEYS:
         raise PatchError(f"{op.path}: unknown section {section!r}")
+    if op.path == "package":
+        return _apply_package(ctx, op)
     if section in READ_ONLY_SECTIONS:
         raise PatchError(
             f"{op.path}: {section} is read from your answers and cannot be edited directly; "

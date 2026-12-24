@@ -2,7 +2,8 @@
 
 Dict-section items are addressed ``<section>.<key>``; list records by id (or natural key) and, when only
 some fields moved, ``<section>.<id>.<field>``. A record that appears or disappears is one ``added`` or
-``removed`` entry carrying the whole record. Provenance, history and confidence are not content, so they
+``removed`` entry carrying the whole record. The complete package (D-282) is compared record by record
+(``package.<id>.<field>``) and part by part where a part has no ids (``package.look``). Provenance, history and confidence are not content, so they
 never produce entries (the section hashes still tell which sections moved).
 """
 
@@ -11,7 +12,13 @@ from __future__ import annotations
 from pydantic import BaseModel, JsonValue
 
 from mde_compass.api.schemas import DiffEntry, DiffResponse
-from mde_compass.domain.brief import DICT_SECTIONS, LIST_SECTIONS, SECTION_KEYS, Brief
+from mde_compass.domain.brief import (
+    DICT_SECTIONS,
+    LIST_SECTIONS,
+    SECTION_KEYS,
+    SINGLE_SECTIONS,
+    Brief,
+)
 from mde_compass.domain.common import BriefItem
 from mde_compass.domain.hashing import changed_sections, section_hashes
 from mde_compass.views.paths import iter_records, json_dump
@@ -72,6 +79,42 @@ def _list_entries(brief_a: Brief, brief_b: Brief, section: str) -> list[DiffEntr
     return out
 
 
+def _package_records(brief: Brief) -> dict[str, dict[str, JsonValue]]:
+    """Every record of the package by its id, every other part by its name; findings and sizes are counts, not content."""
+    out: dict[str, dict[str, JsonValue]] = {}
+    if brief.package is None:
+        return out
+    for part, value in json_dump(brief.package).items():
+        if part in ("findings", "size"):
+            continue
+        if (
+            isinstance(value, list)
+            and value
+            and all(isinstance(r, dict) and "id" in r for r in value)
+        ):
+            out.update({str(r["id"]): dict(r) for r in value if isinstance(r, dict)})
+        elif isinstance(value, dict):
+            out[part] = dict(value)
+        elif value not in (None, "", []):
+            out[part] = {"value": value}
+    return out
+
+
+def _package_entries(a: Brief, b: Brief) -> list[DiffEntry]:
+    if a.package == b.package:
+        return []
+    old, new = _package_records(a), _package_records(b)
+    out: list[DiffEntry | None] = []
+    for key in [*old, *(k for k in new if k not in old)]:
+        path, before, after = f"package.{key}", old.get(key), new.get(key)
+        if before is None or after is None:
+            out.append(_entry(path, before, after))
+            continue
+        fields = [*before, *(k for k in after if k not in before)]
+        out += [_entry(f"{path}.{k}", before.get(k), after.get(k)) for k in fields]
+    return [e for e in out if e is not None]
+
+
 def diff_briefs(a: Brief, b: Brief, *, from_version: int, to_version: int) -> DiffResponse:
     """What changed from ``a`` to ``b``: entries per path plus the sections whose hash moved."""
     entries: list[DiffEntry] = []
@@ -80,6 +123,8 @@ def diff_briefs(a: Brief, b: Brief, *, from_version: int, to_version: int) -> Di
             entries.extend(_dict_entries(section, getattr(a, section), getattr(b, section)))
         elif section in LIST_SECTIONS:
             entries.extend(_list_entries(a, b, section))
+        elif section in SINGLE_SECTIONS:
+            entries.extend(_package_entries(a, b))
     for field in ("summary", "pitch"):
         entry = _entry(field, getattr(a, field) or None, getattr(b, field) or None)
         if entry is not None:
