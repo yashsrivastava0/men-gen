@@ -17,6 +17,7 @@ from typing import Any
 import yaml
 from pydantic import BaseModel, ConfigDict
 
+from mde_spec_agent.derive.refused import never_build_lines
 from mde_spec_agent.run.checkpoint import Versions
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.patch import Patch, apply_patch
@@ -122,6 +123,7 @@ def facts_text(graph: SpecGraph, spec_input: Any = None) -> str:
     for iid, i in sorted(graph.integrations.items()):
         flow = "; the person leaves for the provider's own flow" if i.provider_side_flow else ""
         lines.append(f"INTEGRATION {iid} {i.name} ({i.mode}){flow}")
+    lines += never_build_lines(spec_input)
     return "\n".join(lines)
 
 

@@ -53,6 +53,7 @@ TIERS = ("quick", "standard", "thorough")
 SIZE_BANDS = ("small", "medium", "large")
 # the size band a tier stands for when the export does not state one (the user's own size statement, doc 15 section 4.1)
 BAND_OF_TIER = {"quick": "small", "standard": "medium", "thorough": "large"}
+TIER_OF_BAND = {band: tier for tier, band in BAND_OF_TIER.items()}
 # older exports name the depth instead of the interview budget
 TIER_OF_DEPTH = {
     "quick": "quick",
@@ -111,9 +112,9 @@ class Normalised:
     # --- what Spec needs on top of what Research reads -----------------------------------------------------
     locale_source: str = "none"  # view | experience | meta | search_hints | none
     tier: str = "standard"  # quick | standard | thorough
-    tier_source: str = "default"  # interview_budget | depth | default
+    tier_source: str = "default"  # package | interview_budget | depth | default
     size_band: str = "medium"  # small | medium | large
-    size_band_source: str = "tier"  # structure | view | tier
+    size_band_source: str = "tier"  # package | structure | view | tier
     structure_band: str = ""  # the band only when the structure block stated it
     structure_block: Mapping[str, Any] = field(
         default_factory=dict
@@ -529,6 +530,10 @@ def normalise(
     structure = m(data.get("structure"))
     tier, tier_source = _tier(meta)
     band, band_source = _size_band(structure, view, tier)
+    packaged = s(m(brief.get("package")).get("size")).lower()
+    if packaged in SIZE_BANDS:  # read off the finished feature list: better than any earlier choice
+        band, band_source = packaged, "package"
+        tier, tier_source = TIER_OF_BAND[packaged], "package"
     return Normalised(
         brief=brief,
         brief_hash=brief_hash,

@@ -14,6 +14,7 @@ model vendor (only `mde_core`, pydantic, pyyaml, regex).
 | `intake(data) -> Intake` | `read_export` plus `check_readiness`; a refused file is a failed readiness with a plain list, not an exception. |
 | `normalise(data, languages=None) -> Normalised` | The adapter alone: the export in one internal shape (the only place that knows the file layout). |
 | `read_research(research) -> ResearchView` | A `research.v5` dict in, a small typed view out; missing, partial or failed research is `thin=True`, never an exception. |
+| `read_package(raw) -> (PackageView or None, drift flags)` | `brief.package` alone. |
 | `pack(research, need_card)` | Select what applies to a need card by Brief id (direct, one hop, lane essentials, title index); split, never truncate. |
 
 `SpecInput` (`spec_input.py`) carries the idea, audience, geography, locales (with their source), tone, density, devices,
@@ -26,6 +27,20 @@ Trust is graded per field (doc 15 section 3.4), not taken from Compass: a featur
 person's own words supports it and is found in the interview record; facts, geography, locales and style values also need
 a confidence of 0.7 or more; priority is default unless the person deferred it; the structure is always `default`. The
 words and thresholds are in `data/cleaning.yaml`.
+
+## The complete package
+
+`SpecInput.package` (`package.py`, `PackageView`) is `brief.package` read into small typed models: features with all
+their lines, rules with figures and screens, screen sheets, messages, things and their states, paths, "not included"
+(kind, `also_called`, `falls_away`), the look, assumed, please check (`decided` = the answer, else the proposal), open
+points with their stand-ins, look-ups and the user's words. It is `None` for older exports.
+
+* Every line keeps its mark (`said`, `usual`, `guess`, `open`); an unreadable mark is `guess`. An older record whose
+  package record is a guess or open (matched by `ref`) is never graded `locked`.
+* A future field is ignored; a record that cannot be read is dropped with the drift flag `package_broken:<list>:<n>`.
+* Lookups: `sheet_of(SCR id)`, `rules_of_screen(SCR id)`, `feature_of(FTR id)`; on `SpecInput`, `refusals()` and
+  `refused_names()` (the package's noes and the Brief's declined items; "later" is not a refusal).
+* `package.size` sets `size_band` and `tier` (`size_band_source = "package"`).
 
 ## Adding a Compass version
 

@@ -64,7 +64,9 @@ from mde_spec_agent.derive.choices import (
     moves_in_force,
 )
 from mde_spec_agent.derive.pipeline import derive_graph
+from mde_spec_agent.derive.refused import strip_input, strip_research
 from mde_spec_agent.run.context import RunContext
+from mde_spec_agent.run.handover import verify_brief
 from mde_spec_agent.run.orchestrator import Orchestrator, Outcome, Stage, StepDef
 from mde_spec_agent.run.pipeline import build_pipeline
 from mde_spec_agent.run.store import ACTIVE, RunStore
@@ -78,7 +80,6 @@ from mde_spec_core.graph import SpecGraph
 from mde_spec_core.profiles import ConsumerProfile, ProfileSet, load_profiles
 from mde_spec_core.synth import PRESETS, make_graph
 from mde_spec_core.verify_port import (
-    BriefView,
     CallOutcome,
     CanaryResult,
     FinalInput,
@@ -887,11 +888,13 @@ class SpecService:
             return
         export = json.loads(Path(rec["compass_path"]).read_text(encoding="utf-8"))
         got = read_intake(export)
-        ctx.spec_input = got.spec_input
         rpath = rec.get("research_path")
-        ctx.research = (
+        research = (
             read_research(json.loads(Path(rpath).read_text(encoding="utf-8"))) if rpath else None
         )
+        assert got.spec_input is not None, "a started run has a readable export"
+        ctx.spec_input = strip_input(got.spec_input)  # refused things reach no prompt (SPC-32)
+        ctx.research = strip_research(ctx.spec_input, research)
         ctx.derived = derive_graph(
             ctx.spec_input,
             ctx.research,
@@ -1024,11 +1027,11 @@ class SpecService:
 
         canaries = list(await asyncio.gather(*(one(t) for t in ids)))
         merged = [merge_canaries([c]) for c in canaries]
-        brief = BriefView(
-            summary=str(getattr(getattr(ctx.spec_input, "idea", None), "summary", ""))
-        )
+        brief = verify_brief(ctx.graph, ctx.spec_input)
         ctx.guard.start_wave()
-        report = await port.final_critic(FinalInput(graph=ctx.graph, brief=brief, check=ctx.check))
+        report = await port.final_critic(
+            FinalInput(graph=ctx.graph, brief=brief, check=ctx.check, files=dict(pack.files))
+        )
         report.canaries = merged
         dumper = getattr(port, "evidence_json", None)
         try:

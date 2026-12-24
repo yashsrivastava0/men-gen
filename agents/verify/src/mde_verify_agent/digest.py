@@ -196,6 +196,7 @@ def structure_digest(graph: SpecGraph) -> list[str]:
 def brief_text(brief: BriefView) -> str:
     parts = [f"Summary: {brief.summary}"] if brief.summary else []
     parts += [f"Quote: {q}" for q in brief.quotes]
+    parts += [f"Refused by the person, must not be in the app: {r}" for r in brief.refused]
     return "\n".join(parts)
 
 

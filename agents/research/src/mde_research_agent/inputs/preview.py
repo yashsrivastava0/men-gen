@@ -123,12 +123,18 @@ def risk_topics(plan: Plan) -> dict[str, Any]:
     return {"total": sum(by_class.values()), "by_class": dict(sorted(by_class.items()))}
 
 
+_TIER_OF_SIZE = {"small": "quick", "medium": "standard", "large": "thorough"}
+
+
 def compass_info(data: dict[str, Any]) -> dict[str, Any]:
     """Information only (never an input to the load): the Compass interview size and whether it ran degraded."""
     meta: dict[str, Any] = (data.get("brief") or {}).get("meta") or {}
     plan: dict[str, Any] = meta["plan"] if isinstance(meta.get("plan"), dict) else {}
+    package = (data.get("brief") or {}).get("package")
+    size = str(package.get("size") or "") if isinstance(package, dict) else ""
+    # the package's size is read off the finished feature list, so it beats the budget written from it
     return {
-        "tier": str(plan.get("interview_budget") or "unknown"),
+        "tier": _TIER_OF_SIZE.get(size) or str(plan.get("interview_budget") or "unknown"),
         "degraded": bool(meta.get("degraded")),
     }
 

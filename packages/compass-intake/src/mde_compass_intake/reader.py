@@ -31,6 +31,7 @@ from mde_compass_intake.countries import (
 from mde_compass_intake.formats import ExportRefused, Normalised, fold, normalise
 from mde_compass_intake.marks import OriginJudge, apply_priorities, phases_after
 from mde_compass_intake.models import Failure, Tier
+from mde_compass_intake.package import read_package
 from mde_compass_intake.spec_input import (
     App,
     Assumption,
@@ -108,9 +109,12 @@ def _empty(value: Any) -> bool:
 class _Grader:
     """Grades one value: Compass tier, confidence and a verified quote of the person's own words."""
 
-    def __init__(self, norm: Normalised, cleaning: Cleaning) -> None:
+    def __init__(
+        self, norm: Normalised, cleaning: Cleaning, guessed: frozenset[str] = frozenset()
+    ) -> None:
         self.cleaning = cleaning
         self.interview = norm.interview_text
+        self.guessed = guessed  # ids the package marks as a guess or open: never more than a guess
 
     def verified(self, quote: str) -> bool:
         q = fold(quote)
@@ -138,11 +142,14 @@ class _Grader:
         ids = tuple(dict.fromkeys(ref for ref, q in candidates if ref and self.verified(q)))
         verified = any(self.verified(q) for _, q in candidates)
         enough = conf is None or conf >= min_confidence
+        guess = s(raw.get("id")) in self.guessed
+        if guess:
+            verified, ids = False, ()
         grade: Tier = "locked" if tier == "locked" and verified and enough else "default"
         return Trust(
             grade=grade,
             confidence=conf,
-            assumed=s(raw.get("status")) == "assumed" or tier == "default",
+            assumed=guess or s(raw.get("status")) == "assumed" or tier == "default",
             verified_quote=verified,
             quote_ids=ids,
         )
@@ -608,7 +615,8 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
     norm = normalise(data)
     brief = norm.brief
     cleaning = load_cleaning()
-    grader = _Grader(norm, cleaning)
+    package, package_flags = read_package(brief.get("package"))
+    grader = _Grader(norm, cleaning, package.guessed_refs() if package else frozenset())
     flags = list(norm.flags)
     assumptions: list[Assumption] = []
 
@@ -696,7 +704,7 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
     if not structure.present:
         flags.append("structure_missing")
 
-    drift = _drift(brief, norm, grader, scope_rows) + alias_flags
+    drift = _drift(brief, norm, grader, scope_rows) + alias_flags + package_flags
     if locale_assumption:
         drift.append("locales_defaulted")
 
@@ -809,6 +817,7 @@ def read_export(data: Mapping[str, Any], *, program_id: str | None = None) -> Sp
         glossary=norm.glossary,
         declined=norm.declined,
         references=tuple(s(r.get("label")) for r in rows(brief.get("references"), "label")),
+        package=package,
         trust=trust,
         merges=tuple(merges),
         assumptions=tuple(assumptions),

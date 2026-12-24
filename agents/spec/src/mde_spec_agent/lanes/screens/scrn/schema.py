@@ -209,6 +209,12 @@ class SlotIn(W):
     flows: list[MomentIn]
     integrations: list[str]
     confirm_rules: list[str]
+    decided_rules: list[
+        str
+    ] = []  # "R02 [said] text (figures: 4)": each must be found on this screen
+    special_moments: list[
+        str
+    ] = []  # "[guess] text" of the screen's sheet, its open points included
     norms: list[NormIn]
     delight: list[PatternIn]
     library_states: list[str]  # code instantiates these: never write them

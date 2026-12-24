@@ -1,0 +1,19 @@
+# When a sentence names a refused thing only to say it is not there, it is not a hit (refused.py).
+window: 4   # how many words before the name may say "no"
+breaks: [but, then, however, instead, so]   # words that end the reach of a "no"
+negation_before: ["no", "not", never, without, none, nobody, nothing, neither, nor, cannot, "can't", "don't", "doesn't", "won't", "isn't", "aren't", refused, excluded, नहीं, बिना, मत]
+negation_after:   # phrases right after the name
+  - is not included
+  - are not included
+  - not included
+  - is not possible
+  - are not possible
+  - not possible
+  - is not part
+  - are not part
+  - is not offered
+  - are not offered
+  - left out
+  - is left out
+  - are left out
+  - नहीं

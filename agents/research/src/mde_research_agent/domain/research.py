@@ -444,6 +444,9 @@ class ResearchOutput(Model):
     by_entity: dict[str, list[str]] = Field(default_factory=dict)
     by_flow: dict[str, list[str]] = Field(default_factory=dict)
     by_integration: dict[str, list[str]] = Field(default_factory=dict)
+    by_package: dict[str, list[str]] = Field(
+        default_factory=dict
+    )  # package number -> item ids; only when the Brief carries a package
     items: list[Item] = Field(default_factory=list)
     norms: list[Norm] = Field(default_factory=list)
     suggestions: Suggestions = Field(default_factory=Suggestions)
@@ -468,7 +471,10 @@ class ResearchOutput(Model):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     def to_json_dict(self) -> dict[str, Any]:
-        return self.model_dump(mode="json", by_alias=True)
+        out = self.model_dump(mode="json", by_alias=True)
+        if not self.by_package:  # an output without a package keeps exactly its old shape and hash
+            out.pop("by_package")
+        return out
 
 
 def content_payload(output: dict[str, Any]) -> dict[str, Any]:

@@ -3596,6 +3596,16 @@
       "title": "By Integration",
       "type": "object"
     },
+    "by_package": {
+      "additionalProperties": {
+        "items": {
+          "type": "string"
+        },
+        "type": "array"
+      },
+      "title": "By Package",
+      "type": "object"
+    },
     "by_role": {
       "additionalProperties": {
         "items": {

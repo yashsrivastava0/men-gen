@@ -6,16 +6,19 @@ need card). Imports no agent and no model vendor.
 """
 
 from mde_compass_intake.formats import ExportRefused, Normalised, normalise
+from mde_compass_intake.package import PackageView, read_package
 from mde_compass_intake.reader import read_export
 from mde_compass_intake.readiness import Intake, Readiness, check_readiness, intake
 from mde_compass_intake.research_reader import ResearchView, pack, read_research
-from mde_compass_intake.spec_input import SpecInput
+from mde_compass_intake.spec_input import Refusal, SpecInput
 
 __all__ = [
     "ExportRefused",
     "Intake",
     "Normalised",
+    "PackageView",
     "Readiness",
+    "Refusal",
     "ResearchView",
     "SpecInput",
     "check_readiness",
@@ -23,5 +26,6 @@ __all__ = [
     "normalise",
     "pack",
     "read_export",
+    "read_package",
     "read_research",
 ]

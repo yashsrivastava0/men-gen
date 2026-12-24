@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import Literal
 
 from mde_compass_intake.models import Country, Failure, Frozen, Idea, InputBinding, Tier
+from mde_compass_intake.package import NEVER_KINDS, PackageView
 
 Reason = Literal["user", "capacity", "unknown"]
 # Who a structure record comes from: the person's own words (``user``), a model's draft (``model``), or Compass's failure
@@ -283,6 +284,24 @@ class CompassAssumption(Frozen):
     decision: str = ""
 
 
+class Refusal(Frozen):
+    """Something the person does not want built. ``also_called`` are other names it must not come back under."""
+
+    what: str
+    also_called: tuple[str, ...] = ()
+    kind: str = "refused"  # refused | not_picked | not_possible | later
+    why: str = ""
+    ref: str = ""  # the package's N number, "" for an older export
+
+    @property
+    def never(self) -> bool:
+        """False only for "later": not built now, but room may be left."""
+        return self.kind != "later"
+
+    def names(self) -> tuple[str, ...]:
+        return tuple(n for n in dict.fromkeys((self.what, *self.also_called)) if n.strip())
+
+
 class TrustProfile(Frozen):
     """How far the whole input can be relied on (doc 15 sections 3.4 and 3.5)."""
 
@@ -345,6 +364,7 @@ class SpecInput(Frozen):
     glossary: tuple[str, ...] = ()
     declined: tuple[str, ...] = ()
     references: tuple[str, ...] = ()
+    package: PackageView | None = None  # the complete package; None for every older export
 
     trust: TrustProfile = TrustProfile()
     merges: tuple[Merge, ...] = ()
@@ -363,6 +383,22 @@ class SpecInput(Frozen):
     def in_scope_features(self) -> tuple[Feature, ...]:
         """Features that are neither a duplicate nor out of scope."""
         return tuple(f for f in self.features if f.duplicate_of is None and f.scope_status != "out")
+
+    def refusals(self) -> tuple[Refusal, ...]:
+        """Everything left out: the package's "not included" and the Brief's declined items, each once."""
+        out: list[Refusal] = []
+        seen: set[str] = set()
+        for n in self.package.not_included if self.package else ():
+            kind = n.kind if n.kind in NEVER_KINDS or n.kind == "later" else "refused"
+            r = Refusal(what=n.what, also_called=n.also_called, kind=kind, why=n.why, ref=n.id)
+            out.append(r)
+            seen |= {name.casefold() for name in r.names()}
+        out += [Refusal(what=d) for d in self.declined if d.casefold() not in seen]
+        return tuple(out)
+
+    def refused_names(self) -> tuple[str, ...]:
+        """Every name under which a refused thing must not come back."""
+        return tuple(dict.fromkeys(n for r in self.refusals() if r.never for n in r.names()))
 
     def clean_roles(self) -> tuple[Role, ...]:
         """Roles that are a real person: not a duplicate, not an app's name, not junk (derived ones included)."""
