@@ -33,7 +33,7 @@ One sheet per app (a program with three apps has three). Target: 4,000 to 10,000
 | 10 | Status words, their order, who moves them, by which button | "On the way" | partly: 4 of 9 / 31 of 60 moves can be reached by a button | Spec |
 | 11 | How many there are: usual and most | 30 services, 200 bookings a year | missing for 6 of 6 / 17 of 17 records | Compass draft |
 | 12 | The calls: what goes in, what comes back, filter, sort, paging, upload | `GET /bookings?state=open` | partly: 30 / 102 calls; a list shows names the server only sends as ids in 1 of 7 / 13 of 32 lists | Spec |
-| 13 | Whose records a call returns: own, team, all | a customer sees own bookings | missing: 0 of 5 / 1 of 15 calls say it | Compass, Spec |
+| 13 | Whose records a call returns: own, team, all | a customer sees own bookings | missing: said for 0 of 5 / 0 of 15 kinds of data; the record knows only role and action (SPC-04) | Compass, Spec |
 | 14 | What goes wrong: one shape for errors, the words, the next step | "Nothing is booked yet." | partly: 12 / 13 kinds, one sentence for all of them | Spec |
 | 15 | After a change, load again | paid: the booking, the receipt, My bookings | missing for 16 of 16 / 57 of 57 changes | Spec |
 | 16 | Rules that hold everywhere; money with its formula | prices include GST | there: 23 / 77 rules, but in medium 14 groups of rules repeat each other. 7 of its 21 money fields have a formula; the agreed price, the professional's earning, the bill total and the GST have none, and the contract lets the app send them | Compass, Spec |
