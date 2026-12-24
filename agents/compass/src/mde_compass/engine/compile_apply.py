@@ -3,14 +3,19 @@
 What a compile may and may not do to the Brief, decided here in code whatever the model said:
 
 * it never overwrites a value the person gave (``volunteered``, ``confirmed`` or ``disputed`` slots are left alone);
-* a single-value target is filled when empty, or replaced when it only holds a guess AND the cited facts are verified;
+* a single-value target is filled when empty, or replaced when it only holds a guess and the cited facts are the
+  person's; without a verified quote the new value is a guess too, but one that rests on what they said;
 * a LIST target is extended: every new element cites at least one active fact, shares a real word with the fact it
-  cites (an invented element is dropped) and is new by normalized name; a guess list (``assumed``) is replaced by
-  the person's own elements, a user list only grows;
+  cites (an invented element is dropped) and is new by normalized name; a guess list (``assumed``) counts as empty and
+  is replaced by the person's own elements, a user list only grows, and so does a list in ``kept_guesses`` (the
+  features the person was shown);
+* a kind of people the person never named with a word ("everybody says whether they come" is said by a singer) joins
+  their list as our guess, Default, when verified facts stand behind it;
 * a Locked tier still needs every cited fact to pass ``Fact.supports_locked()``: elements resting on anything else are
   not written to a slot the person already filled, and in an empty slot they stay Default (``assumed``);
 * a fact counts as used only when a write that cites it was actually applied: facts whose element was refused stay
   details (they are placed, never lost);
+* a value the compile is not sure of itself (confidence below ``SURE``) is a guess, also when its facts are verified;
 * a slot in ``guesses_only`` takes compiled values as guesses only (Default tier, ``assumed``, in an empty slot), never
   as the person's own value: the apps the person named stay assumed until the person confirms them (BUG-21).
 """
@@ -47,6 +52,10 @@ MAX_REFS = 4
 MAX_DERIVED_REFS = 2
 MIN_REF_NAME_CHARS = 4
 MIN_TOKEN_CHARS = 4
+PEOPLE = "roles.list"
+SURE = (
+    0.5  # below it the compile itself calls a value a guess, however true the fact is that it cites
+)
 
 FactLookup = Callable[[str], Fact | None]
 
@@ -230,6 +239,17 @@ def _active(lookup: FactLookup, ids: Iterable[str]) -> list[Fact]:
     return [f for f in found if f is not None and f.status == "active"]
 
 
+def _said(cited: Iterable[Fact]) -> bool:
+    """The person said it (or their document does): none of the facts is itself an assumption."""
+    return all(f.origin != "assumption" for f in cited)
+
+
+def _verified(item: CompiledItem, cited: Iterable[Fact]) -> bool:
+    """The value is the person's own: verified facts stand behind it, and the compile is not merely guessing from them
+    ("they want to save time", read out of "I want an app for my bakery")."""
+    return item.confidence >= SURE and all(f.supports_locked() for f in cited)
+
+
 def _as_list(value: JsonValue) -> list[JsonValue]:
     return list(value) if isinstance(value, list) else [value]
 
@@ -281,9 +301,9 @@ def _apply_single(
     if filled and record is not None and record.status in USER_GIVEN:
         report.refused.append(f"{slot.id}: the person already gave it")
         return
-    verified = may_verify and all(f.supports_locked() for f in cited)
-    if filled and not verified:
-        report.refused.append(f"{slot.id}: a guess is replaced only by verified evidence")
+    verified = may_verify and _verified(best, cited)
+    if filled and not verified and not (may_verify and _said(cited)):
+        report.refused.append(f"{slot.id}: a guess is replaced only by what the person said")
         return
     if _write(
         slots,
@@ -306,6 +326,7 @@ class _Candidate:
     confidence: float
     verified: bool
     source: CompiledItem
+    named: bool = True  # False: a kind of people we named, no word of the facts does
 
 
 def _candidates(
@@ -313,38 +334,26 @@ def _candidates(
     items: list[CompiledItem],
     additions: list[CompiledItem],
     *,
-    filled: bool,
+    grows: bool,
     lookup: FactLookup,
 ) -> list[_Candidate]:
     """Elements the compile proposes for a list slot, each with the active facts that cite it. Elements of a whole
-    value for an EMPTY slot are taken as they are (the model read the ledger for them); every other element must
-    share a word with a fact it cites."""
+    value for a slot nobody filled are taken as they are (the model read the ledger for them); every other element must
+    share a word with a fact it cites, only a kind of people may be named by us."""
     check = (
         slot.value_schema.kind != "enum_list"
     )  # option codes are checked by the value schema instead
     out: list[_Candidate] = []
-    for item in items:
+    proposed = [(item, element, grows) for item in items for element in _as_list(item.value)]
+    proposed += [(item, item.value, True) for item in additions]
+    for item, element, must_stand in proposed:
         cited = _active(lookup, item.fact_ids)
-        for element in _as_list(item.value):
-            if cited and (not filled or not check or grounded(element, cited)):
-                out.append(
-                    _Candidate(
-                        element,
-                        cited,
-                        item.confidence,
-                        all(f.supports_locked() for f in cited),
-                        item,
-                    )
-                )
-    for item in additions:
-        cited = _active(lookup, item.fact_ids)
-        element = item.value
-        if cited and (not check or grounded(element, cited)):
-            out.append(
-                _Candidate(
-                    element, cited, item.confidence, all(f.supports_locked() for f in cited), item
-                )
-            )
+        if not cited:
+            continue
+        verified = _verified(item, cited)
+        named = not (check and must_stand) or grounded(element, cited)
+        if named or (slot.id == PEOPLE and verified):
+            out.append(_Candidate(element, cited, item.confidence, verified, item, named))
     return out
 
 
@@ -359,18 +368,20 @@ def _apply_list(
     now: datetime,
     turn_id: str | None,
     may_verify: bool = True,
+    keep_guess: bool = False,
 ) -> None:
     record = slots.get(slot.id)
     filled = slots.filled(slot.id)
     user_given = filled and record is not None and record.status in USER_GIVEN
+    grows = user_given or (filled and keep_guess)
     base: list[JsonValue] = (
         list(record.value)
-        if user_given and record is not None and isinstance(record.value, list)
+        if grows and record is not None and isinstance(record.value, list)
         else []
     )
     seen = {_key(slot, e) for e in base}
     fresh: list[_Candidate] = []
-    for cand in _candidates(slot, items, additions, filled=filled, lookup=lookup):
+    for cand in _candidates(slot, items, additions, grows=grows, lookup=lookup):
         key = _key(slot, cand.element)
         if not key or key in seen:
             continue  # already there under the same normalized name
@@ -381,10 +392,10 @@ def _apply_list(
         target_of(slot).kind == "list"
     )  # records of a list section each carry their own evidence
     if verified:
-        if per_record and record is not None and user_given:
+        if per_record and record is not None and grows:
             base = [_tagged(e, _meta_of_slot(record)) for e in base]
         added = [
-            _tagged(c.element, _meta_of_candidate(c, verified=True, now=now))
+            _tagged(c.element, _meta_of_candidate(c, verified=c.named, now=now))
             if per_record
             else c.element
             for c in verified
@@ -406,10 +417,12 @@ def _apply_list(
                 report.extended.append(slot.id)
             for c in verified:
                 report.applied.update(f.id for f in c.facts)
-    elif fresh and not filled:
+    elif fresh and (
+        not filled or (not grows and may_verify and all(_said(c.facts) for c in fresh))
+    ):
         value = fact_projector.clean_list(
             slot, [c.element for c in fresh]
-        )  # nothing verified, nothing there yet: a guess, Default tier
+        )  # nothing verified, and nothing there but a guess of ours: a guess that rests on their words, Default
         if _write(
             slots,
             slot.id,
@@ -473,6 +486,7 @@ def apply_values(
     now: datetime,
     turn_id: str | None,
     guesses_only: frozenset[str] = frozenset(),
+    kept_guesses: frozenset[str] = frozenset(),
 ) -> ApplyReport:
     """Write the compiled values and elements into the slots under the rules in the module docstring."""
     report = ApplyReport()
@@ -485,7 +499,7 @@ def apply_values(
         if slot.value_schema.kind in LIST_KINDS:
             _apply_list(
                 slot, items, additions, slots, lookup, report,
-                now=now, turn_id=turn_id, may_verify=may_verify,
+                now=now, turn_id=turn_id, may_verify=may_verify, keep_guess=path in kept_guesses,
             )  # fmt: skip
         elif items:
             _apply_single(

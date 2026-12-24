@@ -246,12 +246,33 @@ def _join_parts(
     return joined
 
 
+_LITTLE_WORDS = frozenset(
+    {
+        "the",
+        "and",
+        "for",
+        "our",
+        "its",
+        "his",
+        "her",
+        "you",
+        "per",
+        "via",
+        "are",
+        "was",
+        "can",
+        "has",
+    }
+)
+
+
 def _stems(text: str) -> frozenset[str]:
-    """The words of a name that carry meaning (four letters or more), cut to four letters so "pack" and "packs", "book"
-    and "booking", "manage" and "management" meet."""
+    """The words of a name that carry meaning (three letters or more: "see all repairs" and "see my repairs" are two
+    things), cut to four letters so "pack" and "packs", "book" and "booking", "manage" and "management" meet."""
     import re
 
-    return frozenset(w[:4] for w in re.findall(r"\w+", text.casefold()) if len(w) >= 4)
+    words = re.findall(r"\w+", text.casefold())
+    return frozenset(w[:4] for w in words if len(w) >= 3 and w not in _LITTLE_WORDS)
 
 
 def _same_element(a: JsonValue, b: JsonValue, *, loose: bool = True) -> bool:

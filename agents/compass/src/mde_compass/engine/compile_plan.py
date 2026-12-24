@@ -137,14 +137,17 @@ def stale_keys(digests: dict[str, str], plans: Sequence[CallPlan]) -> list[str]:
 
 
 # ------------------------------------------------------------------------------- what a call is told
-def existing_lines(brief: Brief) -> str:
+def existing_lines(brief: Brief, *, hide_guesses: bool = False) -> str:
     """The Brief items that already exist, one per line: ``FTR-001 | scope | Order tracking`` (``-`` when the
-    record has no id). The model uses it not to repeat an item and to point a fact at a real id."""
+    record has no id). The model uses it not to repeat an item and to point a fact at a real id. ``hide_guesses``: an
+    app or a kind of people that only we assumed is not shown (the features are: the person saw them on a card)."""
     lines: list[str] = []
     for section, name_field in _EXISTING_SECTIONS:
         for record in getattr(brief, section):
             name = str(getattr(record, name_field, "")).strip()
             if not name:
+                continue
+            if hide_guesses and section != "scope" and getattr(record, "status", "") == "assumed":
                 continue
             ident = str(getattr(record, "id", "") or "-")
             lines.append(f"{ident} | {section} | {' '.join(name.split())}")
@@ -153,15 +156,18 @@ def existing_lines(brief: Brief) -> str:
     return "\n".join(lines)
 
 
-def project_card(slots: SlotStore, catalog: Catalog) -> str:
+def project_card(slots: SlotStore, catalog: Catalog, *, hide_guesses: bool = False) -> str:
     """What the project is, from the slots the person (or the interview) has already filled: the first stage of the
-    catalog (idea, geography, audience, locales). Short by design: the facts carry the detail."""
+    catalog (idea, geography, audience, locales). Short by design: the facts carry the detail. ``hide_guesses`` leaves
+    out what only we assumed."""
     lines: list[str] = []
     for slot_id in catalog.slot_ids_by_order():
         slot = catalog.slots[slot_id]
         if slot.order > 2 or not slots.filled(slot_id):
             continue
         record = slots.get(slot_id)
+        if hide_guesses and record is not None and record.status == "assumed":
+            continue
         value: JsonValue = record.value if record is not None else None
         text = " ".join(text_of(value).split())
         if text:

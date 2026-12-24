@@ -308,15 +308,28 @@ def test_structural_accepts_a_good_answer_and_does_not_demand_full_coverage() ->
                     ItemWire(
                         path="idea.summary", value_json='"a"', fact_ids=["FCT-999"], confidence=0.5
                     )
-                ]
+                ],
+                "placements": [],
+                "not_used": [],
             },
-            "not in the ledger",
+            "not one fact id of the ledger is named",
         ),
         (
-            {"placements": [PlacementWire(fact_id="FCT-998", topic="t", consumers=["all"])]},
-            "not a fact id of the ledger",
+            {
+                "items": [],
+                "placements": [PlacementWire(fact_id="FCT-998", topic="t", consumers=["all"])],
+                "not_used": [],
+            },
+            "not one fact id of the ledger is named",
         ),
-        ({"not_used": [NotUsedWire(fact_id="FCT-997", reason="x")]}, "not a fact id of the ledger"),
+        (
+            {
+                "items": [],
+                "placements": [],
+                "not_used": [NotUsedWire(fact_id="FCT-997", reason="x")],
+            },
+            "not one fact id of the ledger is named",
+        ),
         (
             {
                 "placements": [PlacementWire(fact_id="FCT-002", topic="t", consumers=["all"])],
@@ -329,6 +342,11 @@ def test_structural_accepts_a_good_answer_and_does_not_demand_full_coverage() ->
 def test_structural_rejects(changes: dict[str, object], message: str) -> None:
     errors = structural(mini(LEDGER), good(**changes))
     assert any(message in e for e in errors), errors
+
+
+def test_one_unknown_fact_id_beside_known_ones_is_no_reason_to_lose_the_section() -> None:
+    mixed = good(not_used=[NotUsedWire(fact_id="FCT-997", reason="x")])
+    assert structural(mini(LEDGER), mixed) == []
 
 
 def test_structural_caps_the_number_of_errors() -> None:

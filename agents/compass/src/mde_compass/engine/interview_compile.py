@@ -80,6 +80,7 @@ COMPILE_BATCH_CHARS = 30_000
 TYPICAL_LEDGER_CHARS = 40_000
 MAX_ASSUMPTION_LINES = 80
 SECOND_PASS_GROUP = "place"  # noqa: S105 (a compile group id, not a secret)
+FEATURES = frozenset({"scope.features"})
 GUESSES_ONLY = frozenset({REFERENCES_SLOT})
 """Slots a compile fills only with guesses: an app the person named stays assumed until they confirm it (BUG-21)."""
 
@@ -157,9 +158,20 @@ async def compile_ledger(ctl: InterviewController, turn: _Turn) -> None:
         )
 
     # 1. what each call is told: the facts of its group, the project card, what the Brief already holds
-    project = project_card(turn.slots, catalog)
-    existing = existing_lines(turn.brief)
+    # in the package talk a value that only we assumed is not told to the model and gives way to what the text says;
+    # the features stay, also when the choice was left to us: the person saw them on the card
+    talk = ctl.packaged(turn)
+    project = project_card(turn.slots, catalog, hide_guesses=talk)
+    existing = existing_lines(turn.brief, hide_guesses=talk)
     guesses = [a.claim for a in turn.brief.assumptions if a.slot_id][:MAX_ASSUMPTION_LINES]
+    guesses = [] if talk else guesses
+
+    def states(paths: list[str]) -> dict[str, str]:
+        found = slot_state(turn.slots, paths)
+        if not talk:
+            return found
+        return {k: v for k, v in found.items() if v != "assumed" or k in FEATURES}
+
     plans = plan_calls(active, max_facts=cfg.compile_chunk_facts, max_chars=COMPILE_BATCH_CHARS)
     todo = [p for p in plans if digests.get(p.key) != p.digest]
     cached_ids = {f.id for p in plans if p not in todo for f in p.facts}
@@ -173,7 +185,7 @@ async def compile_ledger(ctl: InterviewController, turn: _Turn) -> None:
             ledger=full_ledger(plan.facts),
             project=project,
             existing=existing,
-            slot_state=slot_state(turn.slots, group_paths(catalog, plan.sections)),
+            slot_state=states(group_paths(catalog, plan.sections)),
             assumptions=guesses,
         )
 
@@ -186,7 +198,9 @@ async def compile_ledger(ctl: InterviewController, turn: _Turn) -> None:
         ledger=_typical_ledger(active),
         project=project,
         existing=existing,
-        assumptions=[a.claim for a in turn.brief.assumptions][:MAX_ASSUMPTION_LINES],
+        assumptions=[a.claim for a in turn.brief.assumptions if not (talk and a.slot_id)][
+            :MAX_ASSUMPTION_LINES
+        ],
     )
 
     # 2. the calls, in parallel: one failing never affects the others
@@ -207,6 +221,7 @@ async def compile_ledger(ctl: InterviewController, turn: _Turn) -> None:
         now=now,
         turn_id=turn.turn_id,
         guesses_only=GUESSES_ONLY,
+        kept_guesses=FEATURES if talk else frozenset(),
     )
     fresh = {
         f.id: f
@@ -244,7 +259,7 @@ async def compile_ledger(ctl: InterviewController, turn: _Turn) -> None:
         merged = merge_results([*fill_results, *second])
         second_report = apply_values(
             merged, turn.slots, catalog, mem.fact, now=now, turn_id=turn.turn_id,
-            guesses_only=GUESSES_ONLY,
+            guesses_only=GUESSES_ONLY, kept_guesses=FEATURES if talk else frozenset(),
         )  # fmt: skip
         report.applied |= second_report.applied
         report.written += [s for s in second_report.written if s not in report.written]

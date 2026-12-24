@@ -1,8 +1,9 @@
 """Structural checks on the compile output (run by ``CallRunner``; a failure means the flagged fallback).
 
-They refuse an output that cannot be trusted as evidence: a path that is not one of the offered targets, a fact id
-that is not in the ledger, an item or addition with no fact behind it, a fact that is both placed and called not used,
-a value that is not JSON. For the typical task only the proposals matter (nothing is filled or placed). They do NOT require full coverage and do not look inside a value: the adapter checks each value
+They refuse an output that cannot be trusted as evidence: a path that is not one of the offered targets, an item or
+addition with no fact behind it, a fact that is both placed and called not used, a value that is not JSON, and an answer
+that names facts but not one of this ledger. A single unknown fact id is no reason to lose a whole section: the adapter
+drops the id (and the entry that rests on nothing else). For the typical task only the proposals matter (nothing is filled or placed). They do NOT require full coverage and do not look inside a value: the adapter checks each value
 against its slot's ``value_schema`` and drops what does not fit, and it completes coverage (a fact the model
 mentioned nowhere is placed by code), so one gap never costs the whole compile.
 """
@@ -40,9 +41,6 @@ def structural(inp: CompileInput, out: CompileOutput) -> list[str]:
             errors.append(f"{where}: no supporting fact id")
         if not _parses(add.value_json):
             errors.append(f"{where}: value_json is not JSON")
-        unknown = [f for f in add.fact_ids if f not in known]
-        if unknown:
-            errors.append(f"{where}: fact ids not in the ledger {unknown[:5]}")
     for item in out.items:
         where = f"item {item.path!r}"
         if item.path not in paths:
@@ -51,15 +49,13 @@ def structural(inp: CompileInput, out: CompileOutput) -> list[str]:
             errors.append(f"{where}: no supporting fact id")
         if not _parses(item.value_json):
             errors.append(f"{where}: value_json is not JSON")
-        unknown = [f for f in item.fact_ids if f not in known]
-        if unknown:
-            errors.append(f"{where}: fact ids not in the ledger {unknown[:5]}")
-    for p in out.placements:
-        if p.fact_id not in known:
-            errors.append(f"placement {p.fact_id!r}: not a fact id of the ledger")
-    for n in out.not_used:
-        if n.fact_id not in known:
-            errors.append(f"not_used {n.fact_id!r}: not a fact id of the ledger")
+    cited = {
+        *(f for entry in (*out.items, *out.additions) for f in entry.fact_ids),
+        *(p.fact_id for p in out.placements),
+        *(n.fact_id for n in out.not_used),
+    }
+    if cited and not cited & known:
+        errors.append(f"not one fact id of the ledger is named, only {sorted(cited)[:5]}")
     both = {p.fact_id for p in out.placements} & {n.fact_id for n in out.not_used}
     if both:
         errors.append(f"facts both placed and not used: {sorted(both)[:5]}")

@@ -597,3 +597,23 @@ def test_the_registry_serves_the_adapter_and_the_spec() -> None:
     assert "cmp.compile_brief" in {s.id for s in all_specs()}
     ports = build_ports(CallRunner(ScriptedGateway()), CATALOG)
     assert isinstance(ports.brief_compiler, CompileAdapter)
+
+
+async def test_one_unknown_fact_id_costs_the_id_and_not_the_section() -> None:
+    """A stand-in answer cited a fact of another section beside a real one, and the whole section fell to the floor."""
+    mixed = out(
+        items=[item("idea.summary", "A tiffin service in Pune", ["FCT-001", "FCT-905"])],
+        placements=[
+            {"fact_id": "FCT-002", "topic": "pricing", "consumers": ["backend"]},
+            {"fact_id": "FCT-906", "topic": "pricing", "consumers": ["backend"]},
+        ],
+        not_used=[{"fact_id": "FCT-907", "reason": "x"}],
+    )
+    result = await CompileAdapter(CallRunner(ScriptedGateway(mixed)), CATALOG).compile_brief(
+        CTX, req()
+    )
+    assert not result.used_fallback
+    assert [i.fact_ids for i in result.items] == [["FCT-001"]]
+    named = {p.fact_id for p in result.placements} | {n.fact_id for n in result.not_used}
+    assert named <= {"FCT-002", "FCT-003", "FCT-004"}, "no invented id is left"
+    assert "FCT-002" in named

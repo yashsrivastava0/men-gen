@@ -612,3 +612,118 @@ async def test_the_downgraded_guess_is_replaced_by_verified_evidence_in_the_same
     await compile_ledger(svc.interview, turn)
     assert turn.brief.idea["summary"].value == "A clinic booking app in Indore"
     assert turn.brief.idea["summary"].tier == "Locked"
+
+
+# ----------------------------------------------------------------- the package talk: a guess is nobody's word
+def _guess(turn: _Turn, path: str, value: Any) -> None:
+    turn.slots.write(
+        path,
+        value,
+        state="assumed",
+        provenance=Provenance(type="pattern", ref="", date=NOW),
+        turn_id="evt_test",
+    )
+
+
+PEOPLE_FACTS = [
+    fact(1, "requirement", "Everyone says for each evening whether they come", "attendance"),
+    fact(2, "role", "The conductor plans which pieces are sung", "pieces"),
+    fact(3, "rule", "A new account needs a code from the office", "auth", unverified_quote=True),
+]
+
+
+def _people(request: SectionRequest, ids: list[str]) -> SectionResult:
+    """What a good model answers: a kind of people the person never named with a word, and what the text says."""
+    items = []
+    if "roles" in request.sections:
+        items = [
+            item("roles.list", [{"name": "Singer"}, {"name": "Conductor"}], "FCT-001", "FCT-002")
+        ]
+    if "access" in request.sections:
+        items = [item("auth.account_model", "admin_created", "FCT-003", confidence=0.6)]
+    return placed(ids, items=items)
+
+
+async def test_an_assumed_value_gives_way_to_what_the_text_says() -> None:
+    svc = planner_service()
+    turn = await make_turn(svc, PEOPLE_FACTS)
+    _guess(turn, "roles.list", [{"name": "customer"}])
+    _guess(turn, "auth.account_model", "individual")
+    install(svc, Script(_people))
+    await compile_ledger(svc.interview, turn)
+    assert [r.name_in_user_words for r in turn.brief.roles] == ["Singer", "Conductor"]
+    account = turn.slots.get("auth.account_model")
+    assert account is not None and account.value == "admin_created"
+    assert account.status == "assumed", "without a verified quote it is still our reading"
+
+
+async def test_a_guess_that_rests_on_a_guess_replaces_nothing() -> None:
+    svc = planner_service()
+    ours = fact(3, "rule", "Accounts come from the office", "auth", origin="assumption", quote="")
+    turn = await make_turn(svc, [ours])
+    _guess(turn, "auth.account_model", "individual")
+    install(svc, Script(_people))
+    await compile_ledger(svc.interview, turn)
+    account = turn.slots.get("auth.account_model")
+    assert account is not None and account.value == "individual"
+
+
+async def test_a_kind_of_people_we_named_joins_their_list_as_a_guess() -> None:
+    svc = planner_service()
+    turn = await make_turn(svc, PEOPLE_FACTS)
+    user_slot(turn, "roles.list", [{"name": "Conductor"}], "FCT-002")
+    install(svc, Script(_people))
+    await compile_ledger(svc.interview, turn)
+    roles = {r.name_in_user_words: r for r in turn.brief.roles}
+    assert list(roles) == ["Conductor", "Singer"]
+    assert roles["Conductor"].status == "confirmed"
+    assert roles["Singer"].status == "assumed" and roles["Singer"].tier == "Default"
+
+
+async def test_the_package_talk_tells_the_model_no_value_that_only_we_assumed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    svc = planner_service()
+    turn = await make_turn(svc, PEOPLE_FACTS)
+    _guess(turn, "roles.list", [{"name": "customer"}])
+    _guess(turn, "idea.category", "music school")
+    _guess(turn, "scope.features", [{"name": "Say whether I come"}, {"name": "Share a file"}])
+    svc._rebuild(turn)
+    monkeypatch.setattr(svc.interview, "packaged", lambda _turn: True)
+
+    def fill(request: SectionRequest, ids: list[str]) -> SectionResult:
+        if "scope" not in request.sections:
+            return placed(ids)
+        return placed(ids, additions=[item("scope.features", {"name": "Plan pieces"}, "FCT-002")])
+
+    script = install(svc, Script(fill))
+    await compile_ledger(svc.interview, turn)
+    for call in script.calls:
+        told = "\n".join([call.project, call.existing, *call.assumptions])
+        assert "customer" not in told and "music school" not in told
+        assert "Share a file" in told, "the features they saw on the card are no secret"
+        assert set(call.slot_state.values()) <= {"assumed"}
+        assert set(call.slot_state) <= {"scope.features"}
+    # the list that was left to us grows; one more feature does not throw the others away
+    assert features_of(turn) == ["Say whether I come", "Share a file", "Plan pieces"]
+    kept = {f.name: f.status for f in turn.brief.scope}
+    assert kept["Share a file"] == "assumed" and kept["Plan pieces"] == "volunteered"
+
+
+async def test_a_guess_read_out_of_a_true_sentence_is_shown_as_a_guess() -> None:
+    """ "save_time" at 0.4, read out of "an app for my bakery", stood in the Brief as the person's own word."""
+    svc = planner_service()
+    turn = await make_turn(svc, [fact(1, "context", "An app for my bakery", "business")])
+
+    def fill(request: SectionRequest, ids: list[str]) -> SectionResult:
+        items = [
+            item("goals.primary", "save_time", "FCT-001", confidence=0.4),
+            item("idea.summary", "An app for a bakery", "FCT-001", confidence=0.9),
+        ]
+        return placed(ids, items=items)
+
+    install(svc, Script(fill))
+    await compile_ledger(svc.interview, turn)
+    goal, summary = turn.slots.get("goals.primary"), turn.slots.get("idea.summary")
+    assert goal is not None and (goal.status, goal.tier) == ("assumed", "Default")
+    assert summary is not None and summary.status == "volunteered"
