@@ -2,17 +2,27 @@
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
+
 import pytest
 
+from mde_compass.domain.brief import Brief
 from mde_compass.domain.claims import Claim
 from mde_compass.domain.package import Finding, NotIncluded, Package, UserWords
 from mde_compass.engine import feature_card as fc
+from mde_compass.engine import look_fallback as lf
 from mde_compass.engine import package_marks as marks
 from mde_compass.engine.document_flow import plan_from_claims
 from mde_compass.engine.look_cards import _own_label
+from mde_compass.engine.look_words import palette_from_own
 from mde_compass.engine.package_base import _laters
+from mde_compass.engine.package_plan import shared_plan
+from mde_compass.engine.package_project import project
 from mde_compass.engine.package_repair import repair_jobs
 from mde_compass.views.package_doc import print_package
+
+OUTPUTS = Path(__file__).resolve().parents[4] / "docs/compass/outputs"
 
 
 @pytest.mark.parametrize(
@@ -134,3 +144,36 @@ def test_a_question_about_a_stand_in_that_is_gone_goes_too(example: Package) -> 
     screen.purpose.text = "Write to the caretaker."
     marks.drop_answered(example)
     assert [o.id for o in example.open_points] == before
+
+
+def test_the_number_of_a_machine_is_not_a_time_of_day() -> None:
+    said = "The office hours of machine 1 were not changed."
+    assert marks.invented_facts(said, "") == []
+    kinds = [k for k, _ in marks.invented_facts("Office hours are from 9 to 18.", "")]
+    assert kinds == ["hours", "hours"]
+
+
+def test_the_messages_of_the_plan_stand_in_what_is_to_be_written(example: Package) -> None:
+    assert [m.id for m in shared_plan(example).messages] == [m.id for m in example.messages]
+
+
+def test_white_beside_a_colour_is_the_ground() -> None:
+    base = lf.palettes("a house", "en", count=1)[0]
+    mine = palette_from_own("blue and white, nothing dark", base)
+    assert mine is not None and mine.ground == "#FFFFFF" and mine.second != "#FFFFFF"
+    assert mine.main not in ("#FFFFFF", mine.second)
+
+
+def test_a_thing_no_feature_remembers_still_has_an_area() -> None:
+    """Spec stopped at "the house": a thing without an area has no owner."""
+    example = json.loads(
+        (OUTPUTS / "stand-in-package-small-laundry-room.json").read_text(encoding="utf-8")
+    )
+    brief = Brief.model_validate(
+        {k: v for k, v in example["brief"].items() if not k.startswith("_")}
+    )
+    assert brief.package is not None
+    for f in brief.package.features:
+        f.remembers = []
+    areas = {m.id for m in brief.modules}
+    assert {e.module for e in project(brief).entities} <= areas

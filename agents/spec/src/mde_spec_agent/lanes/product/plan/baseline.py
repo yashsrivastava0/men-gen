@@ -46,11 +46,12 @@ def baseline_plan_out(graph: SpecGraph, release: ReleasePlan | None) -> PlanOut:
             )
         )
     for e in sorted(graph.entities.values(), key=lambda x: x.id):
-        if e.owner_module:
+        owner = e.owner_module or min(graph.modules, default="")
+        if owner:  # without an area of its own a thing belongs to the first one
             out.owners.append(
                 OwnerRec(
                     entity=e.id,
-                    module=e.owner_module,
+                    module=owner,
                     reason="",
                     prov=_prov(e.provenance, f"compass:{e.id}"),
                 )

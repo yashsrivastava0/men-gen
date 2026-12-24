@@ -40,6 +40,7 @@ from mde_compass.engine.package_wire import (
     Chosen,
     FeatureIn,
     GroupIn,
+    MessageOut,
     OutlineInput,
     OutlineOutput,
     PlanPath,
@@ -558,6 +559,19 @@ def shared_plan(pack: Package) -> SharedPlan:
             PlanThing(id=x.id, name=x.name, states=[s.name for s in x.states])
             for x in pack.things
             if not x.edited
+        ],
+        messages=[
+            MessageOut(
+                id=m.id,
+                mark=m.mark,
+                when=m.when,
+                to=m.to,
+                text=m.text,
+                opens=m.opens,
+                switch=m.switch,
+            )
+            for m in pack.messages
+            if not m.edited
         ],
     )
 

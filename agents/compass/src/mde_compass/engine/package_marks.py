@@ -143,6 +143,20 @@ _MONEY = _money()
 _NOBODYS = re.compile(r"[@.]example(?:\.(?:com|net|org))?\.?$", re.I)
 
 
+def _is_time(sentence: str, m: re.Match[str]) -> bool:
+    """A bare number is a time only beside a word for one ("from 9 to 18"): "machine 1 was opened" names a machine."""
+    if not m[0].strip().isdigit():
+        return True
+    before = re.split(r"[^\w-]+", sentence[: m.start()].strip())[-1].casefold()
+    after = re.split(r"[^\w]+", sentence[m.end() :].strip())[0].casefold()
+    beside = fact_words().clock
+    return (
+        before in beside
+        or after in beside
+        or bool(re.search(r"\d\s?[-–]\s?$", sentence[: m.start()]))
+    )
+
+
 def invented_facts(text: str, said: str) -> list[tuple[str, str]]:
     """``(kind, the words)`` for every fact about the business in ``text`` that the person never said."""
     known = numerals(said)
@@ -159,7 +173,7 @@ def invented_facts(text: str, said: str) -> list[tuple[str, str]]:
     facts = fact_words()
     for sentence in re.split(r"(?<=[.;!?।])\s+", text):
         if has_phrase(sentence, facts.opening):
-            times = [m[0].strip() for m in CLOCK.finditer(sentence)]
+            times = [m[0].strip() for m in CLOCK.finditer(sentence) if _is_time(sentence, m)]
             new = [x for x in times if numerals(x) - known]
             out += [("hours", x) for x in new]
         for kind, phrases in (("legal", facts.legal), ("partner", facts.partner)):

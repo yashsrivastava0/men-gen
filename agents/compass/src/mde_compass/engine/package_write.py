@@ -241,6 +241,7 @@ def _shared_inputs(inp: WriteInput, plan: Plan) -> list[SharedInput]:
             todo=SharedPlan(
                 paths=todo.paths if "paths" in wanted else [],
                 things=todo.things if "things" in wanted else [],
+                messages=todo.messages if "paths" in wanted else [],
             ),
             app=app_rows(pack),
             plan=plan_rows(pack, plan.to),

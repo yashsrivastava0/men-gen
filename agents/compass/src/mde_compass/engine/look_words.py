@@ -130,6 +130,9 @@ def _other_ground(main: str) -> tuple[str, str, str]:
     return "#FAF9F7", "#FFFFFF", "#1F2328"
 
 
+NEARLY_WHITE = 0.85
+
+
 def palette_from_own(text: str, base: Palette, *, name: str = "") -> Palette | None:
     """``base`` with the person's own colours. Their colour is never changed; only what stands around it."""
     wanted = [n for n in colours_in(text) if not n.refused]
@@ -137,6 +140,10 @@ def palette_from_own(text: str, base: Palette, *, name: str = "") -> Palette | N
         return None
     grounds = [n for n in wanted if n.background]
     fronts = [n for n in wanted if not n.background and not n.text]
+    if not grounds and len(fronts) > 1 and lc.luminance(fronts[0].value) < NEARLY_WHITE:
+        # "blue and white": the white is what the blue stands on, as a second colour nobody would see it
+        grounds = [n for n in fronts if lc.luminance(n.value) >= NEARLY_WHITE][:1]
+        fronts = [n for n in fronts if n not in grounds]
     written = next((n.value for n in wanted if n.text), None)
     changes: dict[str, str] = {}
     mine_ground = grounds[0].value if grounds else None

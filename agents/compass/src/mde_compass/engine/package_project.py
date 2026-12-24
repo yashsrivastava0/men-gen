@@ -28,6 +28,7 @@ from mde_compass.domain.brief import (
 )
 from mde_compass.domain.common import Provenance, ProvenanceType, max_tier
 from mde_compass.domain.package import (
+    FeatureCard,
     Line,
     NotIncludedKind,
     Package,
@@ -48,7 +49,7 @@ from mde_compass.domain.structure import (
     ScreenEntityUse,
     ScreenRecord,
 )
-from mde_compass.engine.package_text import fold, t
+from mde_compass.engine.package_text import fold, has_phrase, t
 from mde_compass.engine.structure_checks import slug_key
 from mde_compass.engine.structure_merge import DRAFT_REF, FLOOR_REF
 
@@ -385,6 +386,18 @@ def _pattern(pack: Package, s: ScreenSheet) -> str:
     return "list" if s.main_place else "detail"
 
 
+def _module_of(
+    pack: Package, x: ThingRecord, keepers: Sequence[FeatureCard], module: dict[str, str]
+) -> str:
+    """The area a thing belongs to. One no feature says it remembers ("the house") belongs to the first that speaks
+    of it, else to the first area: a thing without an area has no owner, and Spec cannot plan it."""
+    speaks = [f for f in pack.features if has_phrase(f"{f.name}. {f.sentence.text}", (x.name,))]
+    for f in (*keepers, *speaks):
+        if f.group in module:
+            return module[f.group]
+    return next(iter(module.values()), "")
+
+
 def _entity(
     out: Brief,
     pack: Package,
@@ -417,7 +430,7 @@ def _entity(
         key=was.key if was and was.key else slug_key(x.name, f"thing_{int(x.id[1:])}"),
         name=x.name,
         purpose=x.how_many.text,
-        module=module.get(keepers[0].group, "") if keepers else "",
+        module=_module_of(pack, x, keepers, module),
         fields=fields,
         states=[s.name for s in x.states],
         access=dict(sorted(access.items())),
