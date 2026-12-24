@@ -37,9 +37,11 @@ from mde_compass.domain.cards import (
 )
 from mde_compass.domain.package import LookPart, LookPick, Palette
 from mde_compass.engine import look_colours as colours
+from mde_compass.engine.look_conflicts import LookConflict, accent_of, look_conflicts
 from mde_compass.engine.look_wire import LookInput, LookOutput, PaletteRow, StyleRow
 from mde_compass.engine.look_words import (
     SaidColours,
+    colour_label,
     demanded_colour,
     find_colours,
     round_said,
@@ -588,7 +590,20 @@ def with_palette(look: LookPart, palette: Palette, language: str = "en") -> Look
     out.dark = colours.luminance(palette.ground) < 0.18
     key = "round_words" if find_colours([look.colours.name]).named else "all_guess"
     out.colours.reason = load_catalog().t(f"look.reason.{key}", language)
+    _say_accent(out, [look.colours.name, look.colours.description], language)
     return out
+
+
+def _say_accent(part: LookPart, words: list[str], language: str) -> None:
+    """A third colour of theirs that has a place is named in the colour line, with where it is used."""
+    if part.palette is None:
+        return
+    accent = accent_of(find_colours([w for w in words if w]), part.palette)
+    if accent is None:
+        return
+    line = load_catalog().t("look.accent", language, colour=colour_label(accent, language))
+    if line not in part.colours.description:
+        part.colours.description = "; ".join(x for x in (part.colours.description, line) if x)
 
 
 # --- what the answers mean ---------------------------------------------------------------------------------------
@@ -658,6 +673,7 @@ def _their_words_win(part: LookPart, answer: LookAnswer, tapped: Palette | None)
     if built is not None:
         part.palette = built
         part.colours.reason = load_catalog().t("look.reason.round_words", answer.card.language)
+    _say_accent(part, [answer.custom_text or ""], answer.card.language)
 
 
 def read_look(answers: list[LookAnswer]) -> LookPart:
@@ -729,10 +745,12 @@ def experience_values(look: LookPart) -> dict[str, JsonValue]:
 __all__ = [
     "LookAnswer",
     "LookBatch",
+    "LookConflict",
     "build_look_cards",
     "choose_palettes",
     "experience_values",
     "is_rule",
+    "look_conflicts",
     "more_colours",
     "needs_palette",
     "palette_for_words",

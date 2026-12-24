@@ -742,5 +742,18 @@
   "look.palette.lagoon.sentence": "Fresh white with a sea green.",
   "look.palette.orchid.sentence": "Deep violet night with a light orchid.",
   "look.palette.moss.sentence": "Dark forest with a lively lime.",
-  "look.palette.stone.sentence": "Warm grey with a dark ochre."
+  "look.palette.stone.sentence": "Warm grey with a dark ochre.",
+  "look.accent": "{colour} is used for small things: lines, badges and marks",
+  "look.conflict.text_q": "You asked for {colour} letters on {ground}. They can hardly be read, so we made the letters {used}. Which is right?",
+  "look.conflict.text_keep": "Letters in {used}, and {colour} on buttons and highlights",
+  "look.conflict.text_plain": "Letters in {used}, so they can be read",
+  "look.conflict.text_dark": "{colour} letters on a dark background",
+  "look.conflict.text_shade": "A darker shade of {colour} for the letters",
+  "look.conflict.room_q": "You also named {colour}. There is no place left where it would show well, so we left it out. What shall we do?",
+  "look.conflict.room_out": "Leave {colour} out",
+  "look.conflict.room_in": "Use {colour} instead of {other}",
+  "look.conflict.refused_q": "You said you do not want {colour}, and it also comes up. Which holds?",
+  "look.conflict.refused_out": "Leave {colour} out",
+  "look.conflict.refused_in": "Keep {colour}",
+  "look.conflict.refused_other": "Take another colour instead of {colour}"
 }

@@ -7,7 +7,7 @@ from __future__ import annotations
 import colorsys
 import re
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 from mde_compass.catalog.look import look_data
 from mde_compass.domain.package import Palette
@@ -28,10 +28,12 @@ class SaidColours:
     second: str | None = None
     ground: str | None = None
     refused: tuple[str, ...] = ()
+    text: str | None = None  # asked for the writing
+    extras: tuple[str, ...] = ()  # named beyond the main and the second colour
 
     @property
     def named(self) -> bool:
-        return bool(self.main or self.ground)
+        return bool(self.main or self.ground or self.text)
 
 
 def _is_dark(colour: str) -> bool:
@@ -69,12 +71,34 @@ def _background_of(clause: str, found: Sequence[tuple[int, int, str]]) -> int | 
     return min(found, key=lambda f: max(word.start() - f[1], f[0] - word.end()))[0]
 
 
+def _written_in(clause: str, found: Sequence[tuple[int, int, str]]) -> int | None:
+    """Where the colour starts that is asked for the writing: the one right beside "text" or "letters"."""
+    near: list[tuple[int, int]] = []
+    for word in look_data().colour_words.text.finditer(clause):
+        for start, end, _ in found:
+            gap = max(word.start() - end, start - word.end())
+            if gap <= 12:
+                near.append((gap, start))
+    return min(near)[1] if near else None
+
+
+def colour_label(value: str, language: str) -> str:
+    """ "yellow (#FFFF00)": the closest name in the person's script, and the exact value."""
+    names = look_data().colour_words.names
+    hindi = language == "hi"
+    fitting = [(n, v) for n, v in names.items() if (not n.isascii()) == hindi]
+    name, _ = min(fitting, key=lambda x: colours.distance(value, x[1]))
+    return f"{name} ({value})"
+
+
 def find_colours(sentences: Sequence[str]) -> SaidColours:
     """What was named, what of it is the background, what was refused. A hex value wins over a name."""
     words = look_data().colour_words
     wanted: list[tuple[int, str]] = []  # rank (lower first), value
     ground: str | None = None
     refused: list[str] = []
+    text: str | None = None
+    exact_text = False
     for sentence in sentences:
         for clause in _CLAUSES.split(sentence):
             hexes = [
@@ -84,12 +108,16 @@ def find_colours(sentences: Sequence[str]) -> SaidColours:
             is_main = bool(words.main.search(clause))
             keeping = bool(words.refuse_unless.search(clause))
             behind = _background_of(clause, found)
+            written = _written_in(clause, found)
             for start, end, value in found:
                 if not keeping and (
                     words.refuse_before.search(clause[:start])
                     or words.refuse_after.search(clause[end:])
                 ):
                     refused.append(value)
+                elif start == written:
+                    if text is None or (hexes and not exact_text):  # a hex value wins over a name
+                        text, exact_text = value, bool(hexes)
                 elif start == behind:
                     ground = ground or value
                 else:
@@ -101,9 +129,24 @@ def find_colours(sentences: Sequence[str]) -> SaidColours:
         if pale is not None and any(colours.luminance(v) <= 0.75 for v in ordered):
             ground = pale
             ordered.remove(pale)
-    main = ordered[0] if ordered else None
-    second = next((v for v in ordered[1:] if main and colours.distance(v, main) >= 20), None)
-    return SaidColours(main, second, ground, tuple(dict.fromkeys(refused)))
+    # a writing colour that is a real colour and cannot be read on their ground can still fill buttons
+    unread = text is not None and colours.contrast(text, ground or "#FFFFFF") < colours.TEXT_MIN
+    if (
+        not ordered
+        and text
+        and unread
+        and all(colours.distance(text, x) > 30 for x in ("#FFFFFF", "#000000"))
+    ):
+        ordered = [text]
+    distinct: list[str] = []
+    for value in ordered:
+        if all(colours.distance(value, v) >= 20 for v in distinct):
+            distinct.append(value)
+    main = distinct[0] if distinct else None
+    second = distinct[1] if len(distinct) > 1 else None
+    return SaidColours(
+        main, second, ground, tuple(dict.fromkeys(refused)), text, tuple(distinct[2:])
+    )
 
 
 def _second_for(main: str, row: PaletteRow, refused: Sequence[str]) -> str:
@@ -147,6 +190,8 @@ def round_said(
             if not colours.visible_on(main, ground):
                 continue
             lent = row.model_dump() if ground == own else {}
+            if said.text and colours.contrast(said.text, ground) >= colours.TEXT_MIN:
+                lent = {**lent, "text": said.text, "card": ground}
             roles = colours.repair({**lent, "ground": ground, "main": main, "second": second})
             if roles is None or roles["main"] != main:
                 continue
@@ -157,9 +202,7 @@ def round_said(
     if (
         loose is None and said.ground is not None
     ):  # their background and main colour cannot go together
-        return round_said(
-            SaidColours(said.main, said.second, None, said.refused), rows, name=name, dark=dark
-        )
+        return round_said(replace(said, ground=None), rows, name=name, dark=dark)
     return loose
 
 
@@ -203,7 +246,13 @@ def words_over_palette(text: str, tapped: Palette) -> Palette | None:
         ground = said.ground
     if any(colours.same_family(second, r) or _near(second, [r]) for r in said.refused):
         second = _second_for(main, PaletteRow(name=tapped.name, second=main), said.refused)
-    if (main, second, ground) == (tapped.main, tapped.second, tapped.ground):
+    wanted = said.text
+    if wanted and (
+        colours.contrast(wanted, ground) < colours.TEXT_MIN
+        or colours.distance(wanted, tapped.text) < 6
+    ):
+        wanted = None  # unreadable is told to them (look_conflicts); already there needs nothing
+    if (main, second, ground) == (tapped.main, tapped.second, tapped.ground) and not wanted:
         return None
     if not colours.visible_on(main, ground):
         ground = tapped.ground
@@ -215,7 +264,16 @@ def words_over_palette(text: str, tapped: Palette) -> Palette | None:
         roles.pop("text_on_main")
     if second != tapped.second:
         roles.pop("text_on_second")
+    if wanted:
+        roles |= {"text": wanted, "card": ground}
     return colours.palette_from(tapped.name, roles)
 
 
-__all__ = ["SaidColours", "demanded_colour", "find_colours", "round_said", "words_over_palette"]
+__all__ = [
+    "SaidColours",
+    "colour_label",
+    "demanded_colour",
+    "find_colours",
+    "round_said",
+    "words_over_palette",
+]

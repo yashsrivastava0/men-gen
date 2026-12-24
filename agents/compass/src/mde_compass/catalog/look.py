@@ -50,6 +50,7 @@ class ColourWords:
     refuse_unless: re.Pattern[str]
     background: re.Pattern[str]
     main: re.Pattern[str]
+    text: re.Pattern[str]
 
 
 @dataclass(frozen=True)
@@ -118,6 +119,7 @@ def _colour_words(raw: dict[str, Any]) -> ColourWords:
             "refuse_unless",
             "background_words",
             "main_words",
+            "text_words",
         )
         patterns = [re.compile(str(raw[k]), re.IGNORECASE) for k in flags]
         darker = tuple(str(x) for x in raw["shade_darker"])

@@ -742,5 +742,18 @@
   "look.palette.lagoon.sentence": "ताज़े सफ़ेद पर समुद्री हरा।",
   "look.palette.orchid.sentence": "गहरी बैंगनी रात पर हल्का ऑर्किड।",
   "look.palette.moss.sentence": "गहरे जंगल पर चटख हरा-पीला।",
-  "look.palette.stone.sentence": "गर्म धूसर पर गहरा गेरू।"
+  "look.palette.stone.sentence": "गर्म धूसर पर गहरा गेरू।",
+  "look.accent": "{colour} छोटी चीज़ों में: रेखाएँ, बिल्ले और निशान",
+  "look.conflict.text_q": "आपने {ground} पर {colour} अक्षर माँगे। वे मुश्किल से पढ़े जाते, इसलिए हमने अक्षर {used} रखे। क्या सही है?",
+  "look.conflict.text_keep": "अक्षर {used}, और {colour} बटनों व ख़ास जगहों पर",
+  "look.conflict.text_plain": "अक्षर {used}, ताकि पढ़े जा सकें",
+  "look.conflict.text_dark": "गहरी पृष्ठभूमि पर {colour} अक्षर",
+  "look.conflict.text_shade": "अक्षरों के लिए {colour} का गहरा रूप",
+  "look.conflict.room_q": "आपने {colour} भी बताया था। ऐसी कोई जगह नहीं बची जहाँ वह ठीक दिखे, इसलिए हमने उसे छोड़ा। क्या करें?",
+  "look.conflict.room_out": "{colour} छोड़ दें",
+  "look.conflict.room_in": "{other} की जगह {colour} रखें",
+  "look.conflict.refused_q": "आपने कहा कि {colour} नहीं चाहिए, पर वह आ भी रहा है। क्या मानें?",
+  "look.conflict.refused_out": "{colour} बिलकुल न रखें",
+  "look.conflict.refused_in": "{colour} रखें",
+  "look.conflict.refused_other": "{colour} की जगह कोई और रंग"
 }

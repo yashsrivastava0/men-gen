@@ -119,7 +119,9 @@ refuse_before: '\b(no|not|never|without|avoid|don''?t (want|use|like))\b|n''t (w
 refuse_after: 'नहीं|मत '
 # ... unless the clause is about keeping it
 refuse_unless: '\b(change|replace|remove|lose|touch|other than)\b|बदल|हटा'
-background_words: '\b(background|backdrop)\b|\bon (a |plain )?(?=white|black|cream|beige)|पृष्ठभूमि|बैकग्राउंड'
+background_words: '\b(background|backdrop|ground)\b|\bon (a |plain )?(?=white|black|cream|beige)|पृष्ठभूमि|बैकग्राउंड'
+# a colour standing right beside one of these is asked for the writing
+text_words: '\b(text|writing|letters|lettering|font)\b|अक्षर|लिखावट|टेक्स्ट'
 main_words: '\b(main|primary)\b|मुख्य'
 
 # A colour named in a sentence with one of these is demanded (a hex value always is): every offered palette keeps it.
