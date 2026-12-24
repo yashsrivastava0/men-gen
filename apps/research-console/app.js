@@ -182,6 +182,7 @@ const VIEWS = {
   runs: { title: "Runs", nav: "runs", load: () => import("./views/runs.js") },
   run: { title: "Run", nav: "runs", load: () => import("./views/run.js") },
   results: { title: "Results", nav: "runs", load: () => import("./views/results.js") },
+  book: { title: "Research book", nav: "runs", load: () => import("./views/book.js") },
   budget: { title: "Budget", nav: "budget", load: () => import("./views/budget.js") },
   guide: { title: "Guide", nav: "guide", load: () => import("./views/guide.js") },
   spotcheck: { title: "Spot-check", nav: "spotcheck", load: () => import("./views/spotcheck.js") },

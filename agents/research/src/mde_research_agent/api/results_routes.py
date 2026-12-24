@@ -1,4 +1,5 @@
-"""Reading a committed run: overview, paged review, sources, report, metrics, decisions, compact view, and the spot-check.
+"""Reading a committed run: overview, paged review, sources, report, metrics, decisions, compact view, the research book
+and the spot-check.
 
 All need the dev token. A run that is not committed yet answers 404. The page and the filters are served from an index
 built once per committed run, so filters answer in memory.
@@ -14,7 +15,9 @@ from pydantic import BaseModel, ConfigDict
 
 from mde_core.errors import NotFound
 from mde_research_agent import API_PREFIX
+from mde_research_agent.api.book_view import book_view
 from mde_research_agent.api.deps import Auth, Svc
+from mde_research_agent.domain.book import BOOK_SCHEMA, Book
 from mde_research_agent.spotcheck import export_markdown, summarize
 
 
@@ -35,6 +38,15 @@ class VerdictBody(BaseModel):
 def make_results_router() -> APIRouter:
     router = APIRouter()
     runs = f"{API_PREFIX}/runs"
+
+    @router.get("/api/runs/{run_id}/book")
+    async def book(run_id: str, who: Auth, svc: Svc) -> Any:
+        result = await svc.result(who.tenant_id, run_id)  # from the store; no path from the caller
+        if result.get("schema") != BOOK_SCHEMA:
+            raise NotFound("this run wrote no research book")
+        return JSONResponse(
+            book_view(Book.model_validate(result)), headers={"Cache-Control": "no-store"}
+        )
 
     @router.get(f"{runs}/{{run_id}}/overview")
     async def overview(run_id: str, who: Auth, svc: Svc) -> Any:

@@ -378,3 +378,14 @@ kbd { font: 700 0.85rem ui-monospace, Menlo, Consolas, monospace; border: 1px so
 
 .verdict-bar { position: sticky; bottom: 0; z-index: 5; background: var(--bg); border-top: 1px solid var(--border); padding: 4px 0 8px; margin-top: 8px; }
 .verdict-bar .verdicts { margin: 8px 0; }
+
+/* the research book */
+.book-cols { display: grid; grid-template-columns: minmax(10rem, 16rem) minmax(0, 1fr); gap: var(--gap); align-items: start; }
+.book-sheets { position: sticky; top: var(--gap); max-height: 90vh; overflow: auto; display: flex; flex-direction: column; align-items: flex-start; }
+.book-text { overflow-x: auto; overflow-wrap: anywhere; }
+.book-text td { border: 1px solid var(--muted); padding: 2px 6px; vertical-align: top; }
+.book-li { margin: 2px 0 2px 1rem; }
+.book-li1 { margin-left: 2.5rem; }
+.book-li2 { margin-left: 4rem; }
+.book-trail { position: fixed; right: var(--gap); bottom: var(--gap); max-width: min(30rem, 90vw); max-height: 60vh; overflow: auto; z-index: 5; }
+@media (max-width: 700px) { .book-cols { grid-template-columns: 1fr; } .book-sheets { position: static; max-height: 30vh; } }
