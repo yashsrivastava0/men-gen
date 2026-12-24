@@ -462,7 +462,7 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 
 ## Agent 1, the complete package (prompt 14, 2026-12-24, branch `claude/pensive-davinci-ux3tv0`)
 
-Decisions D-285 to D-302. How it works: `docs/packages/compass.md`, "The package talk". Safe point: commit `fbb37b4` (the tag `pre/compass-package-20261224-1653` could not be pushed from the cloud session).
+Decisions D-285 to D-303. How it works: `docs/packages/compass.md`, "The package talk". Safe point: commit `fbb37b4` (the tag `pre/compass-package-20261224-1653` could not be pushed from the cloud session).
 
 - [x] Wave 0, the shapes: `domain/package.py`, one optional Brief section, old hashes unchanged (f92c2a06)
 - [x] Wave 1 and 2, the talk (checklist, feature card, situations, never more than 8), the look batch, the build with checks, second reading and one repair, the approval page and changes by touch or sentence, website and console, agents 2 to 4 read the package (SPC-30, SPC-32, VER-06) (903b7ae3 to 7e1db4d0)

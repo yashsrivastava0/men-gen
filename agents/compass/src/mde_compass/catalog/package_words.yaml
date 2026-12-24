@@ -142,6 +142,11 @@ amounts:
   en: [how much, how many, how long, how often, how far, how late, what amount, which amount]
   hi: [कितना, कितनी, कितने, कितनी बार]
   hinglish: [kitna, kitni, kitne]
+# A question with one of these asks where the app is used: its answer decides the open line about the place as well.
+place_words:
+  en: [country, countries, city, cities, town, towns, region, regions]
+  hi: [देश, देशों, शहर, शहरों, राज्य, इलाके]
+  hinglish: [desh, shahar, shehar, rajya, ilake]
 # A sentence that fits nothing in the package but has one of these is about the look.
 look_words:
   en: [blue, red, green, yellow, orange, purple, pink, brown, black, white, grey, gray, beige, dark, darker, light, lighter, bright, brighter, calm, calmer, friendly, playful, modern, simple, simpler, warm, warmer, round, rounder, bigger, smaller, letters, pictures, icons]

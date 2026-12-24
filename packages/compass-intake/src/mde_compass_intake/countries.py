@@ -116,3 +116,23 @@ def languages() -> dict[str, LanguageInfo]:
         yaml.safe_load((COUNTRIES_FILE.parent / "languages.yaml").read_text(encoding="utf-8")) or {}
     )
     return {str(k): LanguageInfo(**v) for k, v in (raw.get("languages") or {}).items()}
+
+
+def countries_in(text: str) -> tuple[str, ...]:
+    """The countries a short answer names, wherever they stand in it ("in Portugal, prices in euros"), as display names.
+    A code counts only in capitals: "no", "in" and "it" are words."""
+    words = tokens(text)
+    longest = max((len(n.split()) for n in _by_name()), default=0)
+    found: list[str] = []
+    at = 0
+    while at < len(words):
+        for size in range(min(longest, len(words) - at), 0, -1):
+            name = " ".join(words[at : at + size])
+            code = _by_name().get(name)
+            if code and (code != name or re.search(rf"\b{re.escape(name.upper())}\b", text)):
+                found.append(_display(country_name(code) or name))
+                at += size
+                break
+        else:
+            at += 1
+    return tuple(dict.fromkeys(found))

@@ -79,6 +79,8 @@ EXPECTED_SECTIONS = (
     "access",
     "domain_facts",
 )
+# with a complete package these may be empty: they hold only what somebody said, the package says the rest with its marks
+PACKAGE_SAYS = ("context", "access")
 SCOPE_ALIASES = ("features",)  # a renamed scope section is still read, and flagged
 
 
@@ -576,7 +578,7 @@ def _drift(
         found = next((n for n in names if n in brief), None)
         if found is None:
             flags.append(f"field_missing:brief.{key}")
-        elif _empty(brief.get(found)):
+        elif _empty(brief.get(found)) and not (key in PACKAGE_SAYS and brief.get("package")):
             flags.append(f"field_empty:brief.{key}")
     if not norm.idea.summary:
         flags.append("field_empty:brief.idea.summary")

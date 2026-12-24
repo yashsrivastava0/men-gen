@@ -43,6 +43,7 @@ class PackageWords:
     conditions: tuple[str, ...]
     answers: dict[str, Place]  # line of the checklist -> where its answer stands
     amounts: tuple[str, ...]
+    place_words: tuple[str, ...]  # a question with one of them asks where the app is used
     look_words: tuple[str, ...]
     wish_starts: tuple[str, ...]  # "also ...": only at the beginning of a sentence
     rule_words: tuple[str, ...]
@@ -125,6 +126,7 @@ def parse(raw: Any) -> PackageWords:
         conditions=_words(raw.get("conditions"), "conditions"),
         answers=_answers(raw.get("answers")),
         amounts=_words(raw.get("amounts"), "amounts"),
+        place_words=_words(raw.get("place_words"), "place_words"),
         look_words=_words(raw.get("look_words"), "look_words"),
         wish_starts=_words(raw.get("wish_starts"), "wish_starts"),
         rule_words=_words(raw.get("rule_words"), "rule_words"),

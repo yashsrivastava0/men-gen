@@ -205,6 +205,19 @@ def test_the_answer_about_money_fills_the_open_money_line() -> None:
     assert line.text == "A small yearly fee for shops" and line.mark == "said"
 
 
+def test_the_answer_about_the_country_fills_the_open_line_about_the_place() -> None:
+    package = _with_point("In which country do they live?")
+    line = next(x for x in package.app.lines if x.kind == "place")
+    line.text, line.mark, line.words, line.reason = "Until a country is named, ...", "open", [], ""
+    done = act(package, action="answer", target="CHK-090", text="Portugal")
+    line = next(x for x in done.package.app.lines if x.kind == "place")
+    assert line.text == "In which country do they live? Portugal" and line.mark == "said"
+    assert done.package.user_words[-1].id in line.words
+    other = act(_with_point(), action="answer", target="CHK-090", text="Portugal")
+    before = next(x for x in _with_point().app.lines if x.kind == "place")
+    assert next(x for x in other.package.app.lines if x.kind == "place") == before
+
+
 def test_a_stand_in_can_be_confirmed_or_corrected() -> None:
     package, ids = example(), IdLedger()
     for i in records(package):

@@ -34,12 +34,29 @@ HASHES_BEFORE = {
     "thorough-freight-fleet-india": "0e29e718c91b770866370f32bde66b5066723f4045a58c0866375eeb52f9bc36",
 }
 
+# exports of the package talk (prompt 14): number of features and screens, and the hash the person approved
+PACKAGES = {
+    "stand-in-package-small-moving": (
+        "small",
+        26,
+        20,
+        "feb3d60b7279d8ef46f0e16cfe22dcc48deabe2de03f6bd8bc3f51a7b626439e",
+    ),
+    "stand-in-package-medium-bakery": (
+        "medium",
+        33,
+        30,
+        "6ed3d8015d670c06ef1f273a39e381823de73f8b6e225054f7b387b4a82e8faa",
+    ),
+}
+
 
 def exports() -> list[Path]:
     return sorted(
         p
         for folder in ("outputs", "research-inputs")
         for p in (COMPASS_DOCS / folder).glob("*.json")
+        if p.stem not in PACKAGES
     )
 
 
@@ -56,6 +73,22 @@ def test_every_old_export_loads_for_research_and_spec_with_the_same_hash(path: P
     assert spec.size_band_source != "package"
     assert [x.what for x in spec.refused] == list(spec.declined)
     assert not any(f.id.startswith("FCT-RUL") for f in spec.domain_facts)
+
+
+@pytest.mark.parametrize("name", sorted(PACKAGES))
+def test_a_saved_package_loads_for_research_and_spec_with_its_hash(name: str) -> None:
+    size, features, screens, seal = PACKAGES[name]
+    export = json.loads((COMPASS_DOCS / "outputs" / f"{name}.json").read_text("utf-8"))
+    brief = {k: v for k, v in export["brief"].items() if not k.startswith("_")}
+    assert brief_hash(Brief.model_validate(brief)) == seal
+
+    result = intake(export)
+    spec, research = result.spec_input, research_read_export(export, load_catalog())
+    assert spec is not None and spec.package is not None and not spec.drift_flags
+    assert spec.brief_hash == research.brief_hash == seal
+    assert (len(spec.package.features), len(spec.package.screens)) == (features, screens)
+    assert spec.size_band_source == "package" and research.size_band == size
+    assert research.niche and spec.refused
 
 
 def with_package(stem: str = "synthetic-small-bike-repair-porto") -> dict:
@@ -114,3 +147,42 @@ def test_research_gets_niche_refusals_and_the_chosen_look() -> None:
     assert "deposit" in research.declined and "Several streets" not in research.declined
     assert "colours (rule): Street green" in research.look_chosen
     assert [r.id for r in research.requests] == ["RR-001"]  # the package's look-up
+
+
+def answered(answer: str, *, asked: str = "In which country is it?", mark: str = "said") -> dict:
+    """The saved bakery package after its point about the country was answered on the approval page."""
+    path = COMPASS_DOCS / "outputs" / "stand-in-package-medium-bakery.json"
+    export = json.loads(path.read_text("utf-8"))
+    package = export["brief"]["package"]
+    package["user_words"].append({"id": "WRD-900", "asked": asked, "answer": answer, "ref": "t"})
+    place = next(x for x in package["app"]["lines"] if x["kind"] == "place")
+    place.update(mark=mark, words=["WRD-900"], text=answer)
+    return export
+
+
+@pytest.mark.parametrize(
+    ("answer", "country", "code"),
+    [
+        ("Portugal", "Portugal", "pt"),
+        ("In Germany, prices in euros", "Germany", "de"),
+        ("It is in the United Arab Emirates", "United Arab Emirates", "ae"),
+        ("No idea yet, it is not decided", "", None),  # "no", "it" and "is" are words, not codes
+        ("One country, one language", "", None),
+    ],
+)
+def test_a_country_said_on_the_approval_page_reaches_research_and_spec(
+    answer: str, country: str, code: str | None
+) -> None:
+    export = answered(answer)
+    spec = intake(export).spec_input
+    research = research_read_export(export, load_catalog())
+    assert spec is not None
+    for place in (spec.geography, research.geography):
+        assert (place.country or "", place.country_code) == (country, code)
+        assert place.uncertain is (code is None)
+
+
+def test_only_an_answer_of_the_person_about_the_place_names_the_country() -> None:
+    for export in (answered("Portugal", mark="guess"), answered("Portugal", asked="")):
+        spec = intake(export).spec_input
+        assert spec is not None and not spec.geography.country

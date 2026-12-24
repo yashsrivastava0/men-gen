@@ -384,8 +384,13 @@ class _Edit:
         return None
 
     def _settle_open_lines(self, point: OpenPoint, text: str, word: str) -> None:
-        """An open line about the app itself whose heading the question names (money, languages, a group) is decided
-        by the same answer."""
+        """An open line about the app itself whose heading the question names (money, languages, a group, the place) is
+        decided by the same answer."""
+        where = names_it(point.question, package_words().place_words)
+        for line in self.p.app.lines:
+            if where and line.mark == "open" and line.kind == "place":
+                line.text = f"{point.question} {text}" if is_short(text) else text
+                line.mark, line.words, line.reason = "said", [word], ""
         for line in (*self.p.app.lines, *self.p.niche.lines):
             if line.mark == "open" and shared(self.t(f"line.{line.kind}"), point.question):
                 line.text, line.mark, line.words, line.reason = text, "said", [word], ""

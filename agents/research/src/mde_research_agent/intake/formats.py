@@ -34,7 +34,7 @@ from typing import Any
 
 from mde_core.errors import MdeError
 from mde_research_agent.catalog.models import LanguageInfo
-from mde_research_agent.core.countries import code_for_name
+from mde_research_agent.core.countries import code_for_name, countries_in
 from mde_research_agent.domain.input import (
     Failure,
     FocusTopic,
@@ -218,6 +218,35 @@ def _geo_from_text(text: str) -> dict[str, str]:
     }
 
 
+def _with_place(brief: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The country somebody named when the approval page asked for it. It stands in the package (its line about the
+    place, in their words); the older part of the Brief, which both readers take the place from, does not have it."""
+    if slot_value(m(brief.get("context")).get("geo")):
+        return brief
+    package = m(brief.get("package"))
+    said = {
+        w
+        for line in rows(m(package.get("app")).get("lines"), "text")
+        if s(line.get("kind")) == "place" and s(line.get("mark")) == "said"
+        for w in strs(line.get("words"))
+    }
+    for row in reversed(rows(package.get("user_words"), "id", "answer")):
+        named = countries_in(s(row.get("answer")))
+        if s(row.get("id")) not in said or not s(row.get("asked")) or not named:
+            continue
+        geo = {
+            "value": {"country": ", ".join(named)},
+            "tier": "Locked",
+            "confidence": 1.0,
+            "status": "confirmed",
+            "provenance": [
+                {"type": "user_text", "ref": s(row.get("id")), "quote": s(row.get("answer"))}
+            ],
+        }
+        return {**brief, "context": {**m(brief.get("context")), "geo": geo}}
+    return brief
+
+
 def _geo(brief: Mapping[str, Any], view: Mapping[str, Any]) -> GeoStated:
     context = m(brief.get("context"))
     slot_raw = context.get("geo")
@@ -366,6 +395,7 @@ def normalise(data: Mapping[str, Any], languages: Mapping[str, LanguageInfo]) ->
 
     brief_hash, version, binding, hash_flags = _binding(export, brief)
     flags += hash_flags
+    brief = _with_place(brief)
     codes, search, from_text = _locales(brief, view, languages)
     if from_text:
         flags.append("locales_parsed_from_text")
