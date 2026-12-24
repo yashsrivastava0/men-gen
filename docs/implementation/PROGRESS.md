@@ -454,3 +454,8 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [ ] Agent 1 is built with prompt 14 (the session that runs it ticks this and adds its own section)
 - [ ] The owner settles the open points of section 8 of the summary
 - [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go
+
+## Everything merged into `main` (2026-12-24, D-284)
+
+- [x] `feat/combined-work` merged into `main` on the owner's order, with the knowledge of the session (`docs/frontend-engine/HANDOFF-2026-12-24.md`, chat log `634bc798`); safe point `pre/main-sync-20261224-2135`
+- [ ] The offline suite had not finished when the owner asked to push: more than 10,000 of 13,153 tests had run with no failure; the rest, integration, end-to-end and pyright were not checked
