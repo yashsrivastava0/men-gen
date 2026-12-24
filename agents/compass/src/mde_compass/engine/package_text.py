@@ -101,6 +101,11 @@ def terms(text: str) -> set[str]:
     return {stem(t) for t in found or words}
 
 
+def _in_names(text: str) -> set[str]:
+    """The words that can be part of a name: also "tool" and "page", which say nothing about an app by themselves."""
+    return {stem(w) for w in tokenize(text) if w not in STOPWORDS and not w.isdigit()}
+
+
 def _clauses(text: str) -> list[str]:
     return [c.strip() for c in _CLAUSE.split(text) if c.strip()]
 
@@ -325,20 +330,27 @@ def best_matches(
     said: Mapping[str, Sequence[str]],
 ) -> list[str]:
     """The records that share telling words with the sentence, the best first. A word that stands in many records tells
-    little; a word of the name tells the most, and one of a line that rests on the person's words (``said``) more than
-    one of a usual line of ours."""
+    little, unless it is in the name: the word the whole app is about stands everywhere, and still means the feature
+    that is called so. A word of a line that rests on the person's words (``said``) tells more than one of a usual
+    line of ours."""
     wanted = terms(text)
     have = {i: terms(" ".join(lines)) for i, lines in texts.items()}
     often = Counter(w for words in have.values() for w in words & wanted)
     limit = max(3.0, COMMON * len(have))
     telling = {w for w, n in often.items() if n <= limit}
+    spoken = _in_names(text)
+    in_name = {i: _in_names(names.get(i, "")) & spoken for i in have}
+    named = Counter(w for words in in_name.values() for w in words)
     scores: dict[str, float] = {}
     for i, words in have.items():
-        hits = words & telling
+        title = {w for w in in_name[i] if named[w] <= limit}
+        hits = (words & telling) | title
         if hits:
-            in_name, theirs = terms(names.get(i, "")), terms(" ".join(said.get(i, ())))
-            weight = {w: 3.0 if w in in_name else 1.0 if w in theirs else 0.5 for w in hits}
-            scores[i] = len(hits) * sum(weight[w] / often[w] for w in hits)
+            theirs = terms(" ".join(said.get(i, ())))
+            weight = {
+                w: 3.0 if w in title else (1.0 if w in theirs else 0.5) / often[w] for w in hits
+            }
+            scores[i] = len(hits) * sum(weight.values())
     top = max(scores.values(), default=0.0)
     good = [i for i, score in scores.items() if score >= top / 2]
     return sorted(good, key=lambda i: -scores[i])[:MAX_FOUND]

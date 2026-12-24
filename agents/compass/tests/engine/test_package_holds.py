@@ -385,3 +385,15 @@ async def test_an_order_beside_a_form_brings_the_whole_form_back() -> None:
     assert "question_batch" in [kind for kind, _ in out]
     again, shown = talk.form()
     assert (again, [c.id for c in shown]) == (batch_id, [c.id for c in cards])
+
+
+async def test_a_rule_goes_to_the_feature_that_is_called_so() -> None:
+    """ "Tool" is what the whole app is about: it stands everywhere, and still names the lending."""
+    talk = await Talk.new()
+    out = await talk.say("Nobody may keep a tool longer than nine days")
+    package = await talk.package()
+    lending = next(f for f in package["features"] if "tools" in f["name"])
+    rule = next(r for r in package["rules"] if "nine days" in r["text"])
+    assert rule["features"] == [lending["id"]]
+    notes = [p["text"] for kind, p in out if kind == "notice" and p["code"] == "package_note"]
+    assert len(notes) == 1 and lending["name"] in notes[0]

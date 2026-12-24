@@ -146,7 +146,7 @@
   "change.variants_question": "What would you prefer instead of: {current}?",
   "change.nothing_changed": "I did not change anything.",
   "change.target_unknown": "Which part do you mean?",
-  "brief.ready": "Your Brief is ready. Look it over on the right: tap 'Looks right' if it is correct, or tell me what to change.",
+  "brief.ready": "Your Brief is ready. Look it over: approve it when it is right, or tell me what to change.",
   "flows.priority.question_five": "If you launched with only {n} features, which ones?",
   "flows.priority.question_few": "Which of these must be in the first version?",
   "flows.priority.why": "A clear first version is faster to build and test. The rest wait for the next release.",

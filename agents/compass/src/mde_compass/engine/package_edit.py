@@ -855,7 +855,10 @@ class _Edit:
             texts.setdefault(place.target, [names.get(place.target, "")]).append(place.text)
             if place.mark == "said":
                 said.setdefault(place.target, []).append(place.text)
-        found = best_matches(text, texts, names, said)
+        called = {
+            i: n for i, n in names.items() if not i.startswith("RUL-")
+        }  # a rule is a sentence
+        found = best_matches(text, texts, called, said)
         return list(dict.fromkeys(x for i in found for x in (i, *self._owners([i]))))
 
     def _place_sentence(self, asked: str, text: str, word: str, found: Sequence[str]) -> Kept:

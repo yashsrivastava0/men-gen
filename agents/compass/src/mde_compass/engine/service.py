@@ -2171,8 +2171,10 @@ class Service(FlowHooks):
 
     async def _finish_with_defaults(self, turn: _Turn) -> None:
         if turn.brief.package is not None:
-            # "that's enough" on the approval page: nothing is asked any more, and what they changed there stays
-            turn.say(self._t(turn, "talk.already_finished"))
+            # "that's enough" on the approval page: nothing is asked any more, and what they changed there stays.
+            # During the review the page is shown again, with a sentence of its own.
+            if turn.state != "BRIEF_REVIEW":
+                turn.say(self._t(turn, "talk.already_finished"))
             await self._advance(turn)
             return
         if (
