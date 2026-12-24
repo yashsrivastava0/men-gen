@@ -96,7 +96,7 @@ async def _finds(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> s
     before = len(state.finds)
     got = await guarded(ctx, state, "searching and reading", answer(ctx, state, mine, share=share))
     if got is not None:
-        note_down(state, got)
+        note_down(state, got.down)
     if not ctx.search_only:
         refs = await guarded(ctx, state, "layout references", read_layouts(ctx, state))
         state.layouts = refs if refs is not None else state.layouts

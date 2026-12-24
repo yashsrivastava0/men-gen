@@ -1,8 +1,9 @@
 """Step 10: one more round (medium: two) for what is still missing.
 
-Two sources: what the reader who writes the screen would have to make up (``builder_first``, as far as the web can answer it)
-and the holes code can count: an order without a find, a main screen that fewer than two apps show, a look-up without an
-answer, a question of a must-have nobody answered. A round that brings hardly anything new is the last one.
+Three sources: what the reader who writes the screen would have to make up (``builder_first``, as far as the web can answer
+it); the holes code can count: an order without a find, a main screen that fewer than two apps show, a look-up without an
+answer, a question of a must-have nobody answered; and the questions the round before could not search for, as they are. A
+round that brings hardly anything new is the last one.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ from mde_research_agent.book.questions import ask
 from mde_research_agent.book.reading import Outcome, answer
 from mde_research_agent.book.steering import knob
 from mde_research_agent.calls.book.questions import MissingIn
-from mde_research_agent.domain.book_run import BookState, Order
+from mde_research_agent.domain.book_run import BookState, Order, Question
 
 
 def _apps_that_show(state: BookState, screen: str) -> set[str]:
@@ -46,10 +47,16 @@ def holes(state: BookState, orders: Sequence[Order]) -> list[MissingIn]:
     return out
 
 
+def never_searched(state: BookState) -> list[Question]:
+    """Questions no search went out for, because the limit or the service stopped them."""
+    texts = {z.question for z in state.not_found if not z.searches}
+    return [q for q in state.questions if q.text in texts]
+
+
 def open_questions(state: BookState, orders: Sequence[Order]) -> list[MissingIn]:
-    """Questions of must-haves and main screens that ended without a find."""
+    """Questions of must-haves and main screens that were searched for and ended without a find."""
     ids = {o.id for o in orders}
-    not_found = {z.question for z in state.not_found}
+    not_found = {z.question for z in state.not_found if z.searches}
     return [
         MissingIn(order=q.orders[0], text=q.text, why="not_answered")
         for q in state.questions
@@ -81,15 +88,17 @@ def what_is_missing(ctx: BookContext, state: BookState, orders: Sequence[Order])
 async def one_round(ctx: BookContext, state: BookState, orders: Sequence[Order]) -> Outcome | None:
     """Asks, searches, reads and looks at pictures once more. ``None``: nothing is missing."""
     missing = what_is_missing(ctx, state, orders)
-    if not missing:
-        return None
+    ids = {o.id for o in orders}
+    left = [q for q in never_searched(state) if ids & set(q.orders)]
     number = state.gap_rounds + 1
-    questions = await ask(ctx, state, orders, missing=missing, round_=number)
-    if not questions:
+    questions = await ask(ctx, state, orders, missing=missing, round_=number) if missing else []
+    if not questions and not left:
         return None
+    again = {q.text for q in left}
+    state.not_found = [z for z in state.not_found if z.searches or z.question not in again]
     state.questions = [*state.questions, *questions]
     last = number >= ctx.limits.gap_rounds
-    got = await answer(ctx, state, questions, hole=True, share=1.0 if last else 0.6)
+    got = await answer(ctx, state, [*questions, *left], hole=True, share=1.0 if last else 0.6)
     state.gap_rounds = number
     _drop_answered(state)
     refs = await guarded(ctx, state, "more layout references", layouts.read_layouts(ctx, state))
@@ -108,26 +117,33 @@ def _drop_answered(state: BookState) -> None:
     state.not_found = [z for z in state.not_found if z.question not in texts]
 
 
-def note_down(state: BookState, got: Outcome) -> None:
-    """Says in plain words when a service stopped or the limit left questions unsearched."""
-    if got.down:
-        note_gap(state, f"The search service stopped answering ({got.down.replace('_', ' ')}).")
-    if got.unsearched:
-        named = list(dict.fromkeys(o for q in got.unsearched for o in q.orders))
-        rest = f" and {len(named) - 12} more" if len(named) > 12 else ""
-        note_gap(
-            state,
-            f"{len(got.unsearched)} questions could not be searched for: {', '.join(named[:12])}{rest}.",
-        )
+def note_down(state: BookState, down: str = "") -> None:
+    """Says in plain words that the service stopped, and which questions no search went out for."""
+    if down:
+        note_gap(state, f"The search service stopped answering ({down.replace('_', ' ')}).")
+    if note := _unsearched(state):
+        note_gap(state, note)
+
+
+def _unsearched(state: BookState) -> str:
+    left = never_searched(state)
+    named = list(dict.fromkeys(o for q in left for o in q.orders))
+    rest = f" and {len(named) - 12} more" if len(named) > 12 else ""
+    return (
+        f"{len(left)} questions could not be searched for: {', '.join(named[:12])}{rest}."
+        if left
+        else ""
+    )
 
 
 async def close_gaps(ctx: BookContext, state: BookState, orders: Sequence[Order]) -> None:
     """Fills what the step ``gaps`` fills. At most ``gap_rounds`` rounds."""
     while state.gap_rounds < ctx.limits.gap_rounds:
-        before = len(state.finds)
+        before, note = len(state.finds), _unsearched(state)
         got = await one_round(ctx, state, orders)
         if got is None:
             break
-        note_down(state, got)
+        state.gaps = [g for g in state.gaps if g != note]  # it may be shorter now, or gone
+        note_down(state, got.down)
         if got.down or got.new_finds < ctx.limits.gap_stops_below * max(1, before):
             break

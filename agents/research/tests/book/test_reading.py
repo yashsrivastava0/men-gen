@@ -12,6 +12,7 @@ from support.book_world import BookWorld
 
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.finds import Raw, check, take
+from mde_research_agent.book.gaps import never_searched, note_down, one_round
 from mde_research_agent.book.orders import make_orders
 from mde_research_agent.book.page_kinds import (
     choose,
@@ -346,6 +347,25 @@ async def test_a_round_that_goes_on_makes_no_search_and_opens_no_page_again(
     await answer(ctx, again, qs)
     assert world.searches == [] and world.fetched == []
     assert again == state
+
+
+async def test_the_gap_round_takes_along_what_was_never_searched(tmp_path: Path) -> None:
+    ctx, state = begin(tmp_path, BookWorld(), limits={"searches": 8, "extra_searches": 0})
+    state.orders = [o for o in state.orders if o.id == "F02"]
+    words = ["alpha", "beta", "gamma", "delta"]
+    state.questions = [question(n, "F02", f"Which {w} hooks?", f"{w} hooks shed", must=False) for n, w in enumerate(words, 1)]  # fmt: skip
+    got = await answer(ctx, state, state.questions, share=0.25)
+    note_down(state, got.down)
+    assert [q.id for q in never_searched(state)] == ["q003", "q004"]
+    assert state.gaps == ["2 questions could not be searched for: F02."]
+    note_down(state, "quota")
+    assert len(state.gaps) == 2  # nothing is said twice
+    assert await one_round(ctx, state, state.orders)
+    assert never_searched(state) == []
+    assert sorted(z.question for z in state.not_found if "hooks" in z.question) == sorted(
+        q.text for q in state.questions if "hooks" in q.text
+    )
+    assert ctx.pool.searches_used <= 8
 
 
 # --- kinds of pages ------------------------------------------------------------------------------------------------------
