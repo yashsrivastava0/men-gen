@@ -459,3 +459,23 @@ async def test_the_tier_talk_is_untouched() -> None:
     cards = [c for b in _batches(conv) for c in _cards(b)]
     assert cards and not any(c.origin in ("features", "look") for c in cards)
     assert (await _interview(conv))["talk"] == "tiers"
+
+
+async def test_another_idea_starts_again_within_the_eight() -> None:
+    conv = await _start(ONE_LINE)
+    await _submit(conv, [_first_answer(c) for c in _cards(_batches(conv)[-1])])
+    svc = conv.service
+    turn = await _turn(conv)
+    await svc.interview.on_pivot(
+        turn, "No, something else: an app for a choir to learn its songs", []
+    )
+    assert not turn.memory.open_qa()
+    assert await svc.interview.next_question(turn) == "asked"
+    fresh = turn.memory.open_qa()
+    assert fresh[0].card.origin == "features", "the feature card is made again"
+    counted = [
+        q
+        for q in turn.memory.qa
+        if q.card.origin != "look" and q.status not in ("dropped", "superseded")
+    ]
+    assert len(counted) <= 8
