@@ -30,7 +30,7 @@ async def sort_step(run: BookRun) -> None:
     fill_from_package(run.book, run.package)
     apply_changes(run.book, run.previous, run.changes)
     run.book.meta.research = run.research.mode
-    run.book.meta.label = "MOCK" if run.ctx.offline else ""
+    run.book.meta.label = run.ctx.label or ("MOCK" if run.ctx.offline else "")
 
 
 @book_step("book_freeze")

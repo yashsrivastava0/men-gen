@@ -6,6 +6,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from mde_spec_agent.views.book_holes import holes
 from mde_spec_core.book import Book, limits
 from mde_spec_core.book.drawing import draw_layout
 from mde_spec_core.book.print_looks import chosen_number, drawing_name, look_of
@@ -120,7 +121,7 @@ def looks_view(book: Book, run_id: str) -> dict[str, Any]:
             if p.answer
         ],
         "differs": [plain_text(book, x) for x in differs],
-        "holes": [{"where": f.where, "text": plain_text(book, f.text)} for f in book.flags],
+        "holes": holes(book, lambda text: plain_text(book, text)),
         "research_note": book.page.research_note,
         "label": book.meta.label,
         "partial": list(book.meta.only),

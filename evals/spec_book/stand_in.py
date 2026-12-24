@@ -7,7 +7,7 @@
 One ``round`` goes as far as the answers allow and lists the requests that still need one (``requests/<name>.md``, the
 answer goes to ``answers/<name>.json``). It is built on ``evals.spec.stand_in`` without a change there. The difference: each
 round starts from the round before (``--from-run`` of the agent), so nothing that was answered is asked again, not even when
-an example sheet changed. Label what comes out STAND-IN.
+an example sheet changed. The book says STAND-IN.
 """
 
 from __future__ import annotations
@@ -30,6 +30,13 @@ from mde_spec_core.config import default_config
 LAST = "last-run.txt"
 
 
+class BookStandIn(StandInService):
+    """Says STAND-IN in the book, so nobody takes it for a live or a mock one."""
+
+    async def _before_step(self, ctx: Any, name: str) -> None:
+        ctx.label = "STAND-IN"
+
+
 async def round_of(
     work: Path,
     compass: Path,
@@ -38,7 +45,7 @@ async def round_of(
     only: Sequence[str] = (),
     mock_calls: Collection[str] = (),
 ) -> dict[str, Any]:
-    service = StandInService(
+    service = BookStandIn(
         SpecSettings(spec_data_dir=work / "data"),
         Settings(llm_mode="mock"),
         research_runs_dir=work / "no-research",

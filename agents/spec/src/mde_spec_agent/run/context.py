@@ -42,6 +42,7 @@ class RunContext:
     facts: set[str] = field(default_factory=set)
     rcode: RCodeLog = field(default_factory=RCodeLog)
     offline: bool = False
+    label: str = ""  # who answered when no model did, printed in the book; empty = MOCK for an offline run
     banners: list[dict[str, Any]] = field(default_factory=list)
     plan: dict[str, Any] = field(
         default_factory=dict
