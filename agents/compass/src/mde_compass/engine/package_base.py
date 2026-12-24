@@ -71,10 +71,6 @@ def base_package(brief: Brief, words: Sequence[UserWords], *, language: str = "e
             pack.last[kind] = max([pack.last.get(kind, 0), *top])
     known = {u.id for u in words}
     pack.look = old.look.model_copy(deep=True)
-    if old.written:  # these five lines are written by a call, the choices are the person's
-        for name in ("first_sight", "letters", "tone", "pictures"):
-            setattr(pack.look, name, Line())
-        pack.look.avoid = []
     pack.groups = [g.model_copy(deep=True) for g in old.groups]
     pack.not_included = [n.model_copy(deep=True) for n in old.not_included]
     for f in old.features:

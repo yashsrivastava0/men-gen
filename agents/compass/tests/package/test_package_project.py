@@ -65,7 +65,7 @@ def test_the_old_sections_follow_the_package(example: Any) -> None:
             "not_possible": "unsupported",
         }
         assert names[n.what].scope_status == want[n.kind]
-    assert [r.id for r in out.roles][0] == "ROL-001"
+    assert out.roles[0].id == "ROL-001"
     assert "ROL-002" in out.ids.tombstones and "FTR-005" in out.ids.tombstones
     assert "ROL-002" not in out.apps[0].roles and len(out.apps[0].roles) == len(pack.people)
     assert [s.name for s in out.screens] == [s.name for s in pack.screens]

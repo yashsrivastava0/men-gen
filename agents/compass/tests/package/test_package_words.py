@@ -7,7 +7,7 @@ from typing import Any
 from mde_compass.domain.cards import Card, CardOption
 from mde_compass.domain.claims import Claim, Statement
 from mde_compass.domain.interview import QaRecord
-from mde_compass.domain.package import Package, UserWords
+from mde_compass.domain.package import NotIncluded, Package, UserWords
 from mde_compass.engine.package_words import Talk, collect_words
 
 
@@ -75,7 +75,21 @@ def test_numbers_stay_when_it_runs_again_and_are_never_given_twice() -> None:
     assert words == {
         "One": "U01",
         "Changed by hand": "U04",
-        "Once a week": "U05",  # another answer is another sentence
-        "Four": "U06",
-        "Three": "U07",
+        "Once a week": "U02",  # the same question answered again keeps its number
+        "Four": "U05",
+        "Three": "U06",
     }
+
+
+def test_a_sentence_a_decision_points_to_is_never_dropped() -> None:
+    noted = UserWords(id="U02", text="no fireworks", origin="message", source="t9")
+    pack = Package(
+        words=[UserWords(id="U01", text="One", source="t1"), noted],
+        not_included=[NotIncluded(id="N01", what="Fireworks", kind="refused", words=["U02"])],
+    )
+    words = collect_words(Talk(messages=[("t1", "One"), ("t2", "Two")]), pack)
+    assert [(u.id, u.text) for u in words] == [
+        ("U01", "One"),
+        ("U02", "no fireworks"),
+        ("U03", "Two"),
+    ]

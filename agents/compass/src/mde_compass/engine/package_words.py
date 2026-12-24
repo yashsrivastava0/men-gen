@@ -15,6 +15,7 @@ from mde_compass.domain.interview import QaRecord
 from mde_compass.domain.package import PACKAGE_ID_RE, Package, UserWords, package_id
 from mde_compass.engine.context_pack import answer_text
 from mde_compass.engine.package_text import fact_words, fold, t
+from mde_compass.engine.package_walk import look_words
 
 CHOICES = ("first", "later", "no")
 
@@ -105,12 +106,24 @@ def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords
     ]
     rows = [*messages[:1], *documents, *answers, *messages[1:]]
     old = list(previous.words) if previous else []
-    rows += [*talk.changes, *(u for u in old if u.origin == "change")]
+    cited = _cited(previous) if previous else set[str]()
+    rows += [*talk.changes, *(u for u in old if u.origin == "change" or u.id in cited)]
     return _number(rows, old, (previous.last.get("U", 0) if previous else 0))
 
 
+def _cited(pack: Package) -> set[str]:
+    """What the person's decisions point to: a sentence noted during the talk is not dropped under them."""
+    return {w for r in (*pack.features, *pack.not_included) for w in r.words} | look_words(
+        pack.look
+    )
+
+
 def _key(u: UserWords) -> tuple[str, str, str]:
-    return (u.origin, fold(u.asked), fold(u.text) or u.text.strip())
+    """An answer is recognised by its question: given again, it keeps its number (as ``feature_card.word_for`` does).
+    Everything else is recognised by its text."""
+    if u.origin == "answer" and u.source:
+        return (u.origin, u.source, "")
+    return (u.origin, fold(u.asked) if u.origin == "change" else "", fold(u.text) or u.text.strip())
 
 
 def _number(rows: Sequence[UserWords], old: Sequence[UserWords], last: int) -> list[UserWords]:
@@ -124,7 +137,6 @@ def _number(rows: Sequence[UserWords], old: Sequence[UserWords], last: int) -> l
         before = known.get(key)
         if before is None:
             top += 1
-        # a reason why it has no place is found again at every writing, unless code gave it
         out[key] = u.model_copy(update={"id": before.id if before else package_id("U", top)})
     return sorted(out.values(), key=lambda u: int(u.id[1:]))
 

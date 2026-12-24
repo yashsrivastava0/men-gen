@@ -166,9 +166,9 @@ async def write_package(inp: WriteInput, ports: Ports, ctx: TurnContext) -> Writ
     run.doubts += read.doubts
     outcome = await repair_package(pack, findings, numbers, run, owners=_owners(plan, todos))
     settle(pack, numbers)
-    _strip_refused(pack, run)
+    strip_refused(pack, run)
     homeless = _no_place(pack)
-    _close_cards(pack)
+    close_cards(pack)
     _finish(pack, plan, inp, numbers, run)
     settle(pack, numbers)
 
@@ -329,8 +329,9 @@ def _take_shared(
         pack.pretend_world = join.line(out.pretend_world)
     for name in ("first_sight", "letters", "tone", "pictures"):
         if getattr(out, name).text.strip():
-            setattr(pack.look, name, join.line(getattr(out, name)))
-    pack.look.avoid += [join.line(x) for x in out.avoid if x.text.strip()]
+            setattr(pack.look, name, join.line(getattr(out, name), getattr(pack.look, name)))
+    if out.avoid:
+        pack.look.avoid = join.lines(out.avoid, pack.look.avoid)
     for o in out.open_points:
         if o.question.strip():
             marks.add_open(
@@ -398,7 +399,7 @@ def _owners(plan: Plan, todos: Sequence[Todo]) -> dict[str, str]:
     return owner
 
 
-def _close_cards(pack: Package) -> None:
+def close_cards(pack: Package) -> None:
     """After the repair an empty list of numbers means that there are none, and the card says so. An empty text is never
     closed like this: it stays a finding."""
     for f in pack.features:
@@ -407,7 +408,7 @@ def _close_cards(pack: Package) -> None:
                 f.not_applicable.append(name)
 
 
-def _strip_refused(pack: Package, run: Run) -> None:
+def strip_refused(pack: Package, run: Run) -> None:
     """The last word on a refused thing: a line of a list that still brings it back after the repair is taken out."""
     for entry in pack.not_included:
         if entry.kind != "refused":
