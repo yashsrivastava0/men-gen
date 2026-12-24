@@ -301,7 +301,7 @@ These are facts about today's pack, so that you can decide who fixes each: Spec,
 | Merging and journeys across tasks (PCK-07) | every task can pass while the whole journey fails |
 | Screens used by several apps | the plan gives such a screen to every app that has it. In freight 42 screens are shared, so 134 screens are built 226 times; in home services 9 are shared, 58 become 76. Nothing says whether that is wanted |
 | What a finished task hands on | later tasks wait for the foundation and the pilots, but no card says what those export (names, folders, client, theme) |
-| The critic's findings | Verify found 11 blocking problems in freight, for example that no staff screen can answer a quote. They are in `evidence/verify.json`; the Gate 2 summary and the pack do not mention them |
+| The critic's findings | Verify found 11 blocking problems in freight, for example that no staff screen can answer a quote. They are in `evidence/verify.json`; the Gate 2 summary gives only their number, the pack does not mention them |
 | Questions back (PCK-10) | the pack says "raise a decision", but there is no format and nobody receives it |
 | Changes later (SCL-06, SCL-07) | any change is a full new Spec run; there is no plan for a second release |
 | Backend (PCK-13) | the contract exists, but no task and no rules for a backend engine |

@@ -5,7 +5,8 @@ Everything you need to design the fifth agent, the engine that writes the Expo /
 ## Read in this order
 
 1. [AGENT-HANDOFFS.md](AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 receives; what is missing; the decisions that are yours.
-2. One example, best the medium one:
+2. [CONTEXT-MAP.md](CONTEXT-MAP.md) (2026-12-24): what agent 5 needs, item by item: global, per screen, optional ideas; what is missing today and from which agent. With four screens [written in that format](examples/target-format/GLOBAL.md) and a [first build test](../status/context-audit-2026-12-22/build-test-2026-12-24.md).
+3. One example, best the medium one:
 
 | Size | App | Screens | Guide | The input itself |
 | --- | --- | --- | --- | --- |
@@ -13,8 +14,8 @@ Everything you need to design the fifth agent, the engine that writes the Expo /
 | Medium | home services, Pune: 3 phone apps | 58 | [medium-home-services.md](examples/medium-home-services.md) | [pack](../spec-agent/outputs/stand-in-2026-12-23/run_01MAH07EBM5T12P83XKXMD44XS/pack/INDEX.md) |
 | Enterprise | freight fleet, India: 6 apps, 4 of them on the web | 134 | [enterprise-freight.md](examples/enterprise-freight.md) | [pack](../spec-agent/outputs/stand-in-2026-12-23/run_01MAGYZRT0MW2MSN0MFMDSYR3C/pack/INDEX.md) |
 
-3. [examples/task-inputs/](examples/task-inputs/): the exact text agent 5 would read for single tasks. This is the closest you can get to standing in its place.
-4. [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md): the whole project: folders, agents, data, model gateway, web pages, components, rules, known gaps.
+4. [examples/task-inputs/](examples/task-inputs/): the exact text agent 5 would read for single tasks. This is the closest you can get to standing in its place.
+5. [PROJECT-STRUCTURE.md](PROJECT-STRUCTURE.md): the whole project: folders, agents, data, model gateway, web pages, components, rules, known gaps.
 
 ## How the examples were made
 
