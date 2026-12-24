@@ -1,8 +1,8 @@
 # What we have discussed so far: the agents before the front-end engine
 
-**Status, 2026-12-24: a discussion. Nothing is final and nothing of it is built.** The owner said so: "We haven't finalized anything". Everything under "Proposed" waits for the owner's word, also where another page or DECISIONS.md says "decided" (D-269 to D-277 are proposals, D-278).
+**Status, 2026-12-24: a discussion. Nothing is final and nothing of it is built.** The owner said so: "We haven't finalized anything". Everything under "Proposed" waits for the owner's word, also where another page or DECISIONS.md says "decided" (D-269 to D-277 and D-279 are proposals, D-278).
 
-Read this page first. Details: [AGENT-DUTIES.md](AGENT-DUTIES.md) (who does what), [CONTEXT-MAP.md](CONTEXT-MAP.md) (what agent 5 needs, item by item), [the tests](../status/context-audit-2026-12-22/duties-test-2026-12-24.md).
+Read this page first. Details: [PRODUCT-TEAM-VIEW.md](PRODUCT-TEAM-VIEW.md) (the agents as a product team, the newest thinking), [AGENT-DUTIES.md](AGENT-DUTIES.md) (who does what), [CONTEXT-MAP.md](CONTEXT-MAP.md) (what agent 5 needs, item by item), [the tests](../status/context-audit-2026-12-22/duties-test-2026-12-24.md).
 
 ## 1. What the owner said
 
@@ -67,5 +67,8 @@ All four share one list of 48 things that must be known: agent 1 is responsible 
 | 9 | The user's pictures | 1 matches, 3 places them in the description, 4 checks, 5 shows |
 | 10 | Sample data | no rows, only a recipe; the engine makes one pretend world |
 | 11 | What to build first | agent 3 sees the decided rules (SPC-30), then the feature card and the size in agent 1 |
+| 12 | Look at the market twice ([PRODUCT-TEAM-VIEW.md](PRODUCT-TEAM-VIEW.md)) | a quick look beside the first questions, the deep one after the first yes |
+| 13 | How the user chooses the look | three complete concepts, shown as pictures of the same screen; nothing is mixed |
+| 14 | Who tests the finished app | its own tester, later; agent 4 writes the test list before |
 
 When a point is settled, write it here with the date and into DECISIONS.md.

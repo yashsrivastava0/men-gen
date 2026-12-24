@@ -1,0 +1,128 @@
+{
+ "dating": {
+  "known_without_search": [
+   "Swipe and mutual match",
+   "Profile prompts",
+   "Like one profile part",
+   "Dating intentions",
+   "Photo or selfie verification",
+   "Share date details",
+   "Unmatch and flag",
+   "Incognito mode",
+   "Snooze mode",
+   "See who likes you",
+   "Travel mode",
+   "Undo a pass",
+   "Profile boost",
+   "Super like or rose",
+   "Video chat"
+  ],
+  "new_and_useful": [
+   "ID verification",
+   "Offensive message hiding",
+   "Advanced filters",
+   "Compliment before matching",
+   "Conversation starters"
+  ],
+  "new_but_does_not_fit": [
+   "Voice and video profiles",
+   "Daily curated matches",
+   "Verified profiles only",
+   "Match Note",
+   "Signals badge",
+   "Chat time limit",
+   "Date follow-up question",
+   "Double Date",
+   "In-person events",
+   "Entry waitlist and screenshot block"
+  ],
+  "musts_missing_on_web": [
+   "Phone or email sign-up",
+   "Adults-only age check",
+   "Gender and interest choice",
+   "Matches and chats list",
+   "Age and distance filters"
+  ]
+ },
+ "yoga": {
+  "known_without_search": [
+   "Online class timetable",
+   "Book a class",
+   "Different class types",
+   "Class limit and waitlist",
+   "Passes and memberships",
+   "UPI and card payment",
+   "Check-in and attendance",
+   "Automatic credit return",
+   "Bookings, credits and invoices",
+   "One-time login code",
+   "Online class link",
+   "Confirmations and class reminders",
+   "No-show penalty",
+   "Block after three no-shows",
+   "Home workout library",
+   "Search and filters",
+   "Verified reviews",
+   "Teacher bios and directions",
+   "Intro offers and deals"
+  ],
+  "new_and_useful": [
+   "Renewal reminders",
+   "Member records",
+   "Messages to groups",
+   "Book ahead weekly",
+   "Bring a guest",
+   "Phone calendar sync",
+   "Late waitlist exemption"
+  ],
+  "new_but_does_not_fit": [
+   "Cancel one or all",
+   "Promo code",
+   "Studio's own branding",
+   "Guided meditation"
+  ],
+  "musts_missing_on_web": []
+ },
+ "produce": {
+  "known_without_search": [
+   "Grading before listing",
+   "Grade shown to buyers",
+   "Buyer price offer",
+   "Selling as farmer group",
+   "Farmer registration",
+   "My Lots",
+   "Accept or reject bid",
+   "Remote bidding",
+   "Market price range",
+   "Trade record",
+   "Pay and collect money",
+   "Vehicle and order tracking",
+   "Live price updates",
+   "Ratings and reviews",
+   "One catalogue for kitchens"
+  ],
+  "new_and_useful": [
+   "Lot progress steps",
+   "Payments matched to orders",
+   "Delivery time slot"
+  ],
+  "new_but_does_not_fit": [
+   "Cold storage and warehouses",
+   "Lowest and highest bid",
+   "Winners and bid history",
+   "Market arrivals",
+   "Market list by state",
+   "Business loans",
+   "Farmer training",
+   "Market insight",
+   "Pre-cut vegetables",
+   "Cold-chain delivery",
+   "Recipe and menu support"
+  ],
+  "musts_missing_on_web": [
+   "Search and filter",
+   "Delivery or pickup choice",
+   "Marathi and Hindi"
+  ]
+ }
+}

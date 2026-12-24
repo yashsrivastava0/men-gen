@@ -446,5 +446,6 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] Five new findings (CMP-15, CMP-16, SPC-30, PCK-18, VER-05); corrections in `CONTEXT-MAP.md` (who divides, the rules row) and `AGENT-HANDOFFS.md` section 2
 - [x] Features and size, after the owner's dating example: section 16, D-277, CMP-17, SPC-31
 - [x] The whole discussion on one page, marked as not final: `docs/frontend-engine/DISCUSSION-SUMMARY.md` (D-278)
-- [ ] The owner settles the 11 points of its section 4
+- [x] The agents seen as a product team, with a test of the market search: `docs/frontend-engine/PRODUCT-TEAM-VIEW.md` (D-279), `docs/status/context-audit-2026-12-22/market-look-test/`
+- [ ] The owner settles the 14 points of its section 4
 - [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go

@@ -1,0 +1,803 @@
+{
+ "dating": {
+  "apps": [
+   {
+    "name": "Tinder",
+    "sure": 99
+   },
+   {
+    "name": "Bumble",
+    "sure": 99
+   },
+   {
+    "name": "Hinge",
+    "sure": 99
+   },
+   {
+    "name": "OkCupid",
+    "sure": 95
+   },
+   {
+    "name": "Aisle",
+    "sure": 82
+   }
+  ],
+  "features": [
+   {
+    "name": "Phone or email sign-up",
+    "what": "A person can create an account with a phone number, email or an existing Google or Apple login.",
+    "level": "must",
+    "sure": 94
+   },
+   {
+    "name": "Photo profile",
+    "what": "A person can add several photos, reorder them and show a name and age.",
+    "level": "must",
+    "sure": 97
+   },
+   {
+    "name": "Adults-only age check",
+    "what": "A person must give a date of birth and can only join if they are 18 or older.",
+    "level": "must",
+    "sure": 90
+   },
+   {
+    "name": "Gender and interest choice",
+    "what": "A person can say who they are and whom they want to meet.",
+    "level": "must",
+    "sure": 93
+   },
+   {
+    "name": "Browse suggested people",
+    "what": "A person can look through profiles of people chosen for them, usually one at a time.",
+    "level": "must",
+    "sure": 95
+   },
+   {
+    "name": "Like or pass",
+    "what": "A person can show interest in someone or skip them.",
+    "level": "must",
+    "sure": 95
+   },
+   {
+    "name": "Mutual match",
+    "what": "Two people who like each other are told so and can start talking.",
+    "level": "must",
+    "sure": 84
+   },
+   {
+    "name": "One-to-one chat",
+    "what": "A person can exchange messages with someone they matched with.",
+    "level": "must",
+    "sure": 97
+   },
+   {
+    "name": "Matches and chats list",
+    "what": "A person can see all their matches and open conversations in one place.",
+    "level": "must",
+    "sure": 88
+   },
+   {
+    "name": "Age and distance filters",
+    "what": "A person can limit suggestions to an age range and a distance from them.",
+    "level": "must",
+    "sure": 84
+   },
+   {
+    "name": "Block or unmatch",
+    "what": "A person can end contact with someone so that person can no longer see or message them.",
+    "level": "must",
+    "sure": 94
+   },
+   {
+    "name": "Report a person",
+    "what": "A person can report a fake, abusive or unsafe profile to the people running the app.",
+    "level": "must",
+    "sure": 94
+   },
+   {
+    "name": "Pause or delete account",
+    "what": "A person can hide their profile for a while or remove the account and its data.",
+    "level": "must",
+    "sure": 83
+   },
+   {
+    "name": "Bio and prompts",
+    "what": "A person can write a short text or answer ready-made prompts to show personality.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Photo or selfie verification",
+    "what": "A person can take a live selfie to earn a badge that shows the photos are really them.",
+    "level": "common",
+    "sure": 82
+   },
+   {
+    "name": "Interests and lifestyle tags",
+    "what": "A person can add hobbies, height, habits, religion or languages to the profile.",
+    "level": "common",
+    "sure": 86
+   },
+   {
+    "name": "Dating intention",
+    "what": "A person can state whether they want something serious, casual or are not sure yet.",
+    "level": "common",
+    "sure": 80
+   },
+   {
+    "name": "New match notifications",
+    "what": "A person gets an alert when there is a match, like or message and can switch alerts off.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "See who liked you",
+    "what": "A person can open a list of people who already liked them, usually blurred until they pay.",
+    "level": "common",
+    "sure": 87
+   },
+   {
+    "name": "Stand-out like",
+    "what": "A person can send a stronger like (super like, rose) that is noticed first.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Paid membership",
+    "what": "A person can subscribe for unlimited likes, more filters and other extras.",
+    "level": "common",
+    "sure": 90
+   },
+   {
+    "name": "Profile boost",
+    "what": "A person can pay to be shown to more people for a short time.",
+    "level": "common",
+    "sure": 82
+   },
+   {
+    "name": "Undo last pass",
+    "what": "A person can bring back a profile they skipped by mistake.",
+    "level": "common",
+    "sure": 72
+   },
+   {
+    "name": "Comment on profile part",
+    "what": "A person can like or comment on one particular photo or answer to start the talk.",
+    "level": "extra",
+    "sure": 72
+   },
+   {
+    "name": "Change location for travel",
+    "what": "A person can set another city and meet people there before a trip.",
+    "level": "extra",
+    "sure": 73
+   },
+   {
+    "name": "Private browsing mode",
+    "what": "A person can stay hidden from everyone except the people they have liked.",
+    "level": "extra",
+    "sure": 72
+   },
+   {
+    "name": "Voice notes and calls",
+    "what": "A person can send voice messages or make a voice or video call without sharing a phone number.",
+    "level": "extra",
+    "sure": 60
+   },
+   {
+    "name": "Share date plans",
+    "what": "A person can send details of a planned date to a trusted friend for safety.",
+    "level": "extra",
+    "sure": 66
+   }
+  ],
+  "look": [
+   {
+    "app": "Tinder",
+    "colours": {
+     "what": "Pink-to-orange flame gradient (roughly #FD297B to #FF655B) on white, with a dark mode; coloured round action buttons.",
+     "sure": 90
+    },
+    "typeface": {
+     "what": "Geometric sans; Proxima Nova in the past, possibly Gotham or a custom face now.",
+     "sure": 45
+    },
+    "layout": {
+     "what": "One full-height photo card in a stack that is swiped left or right, name and age at the bottom of the card, round action buttons below, tab bar with about five items.",
+     "sure": 93
+    }
+   },
+   {
+    "app": "Bumble",
+    "colours": {
+     "what": "Honey yellow (roughly #FFC629) with black text on white.",
+     "sure": 93
+    },
+    "typeface": {
+     "what": "Rounded geometric sans, close to Montserrat or a custom Bumble face.",
+     "sure": 45
+    },
+    "layout": {
+     "what": "One large profile card that is scrolled up for more photos and answers and swiped sideways to decide; bottom tab bar with profile, people, likes and chats.",
+     "sure": 82
+    }
+   },
+   {
+    "app": "Hinge",
+    "colours": {
+     "what": "Mostly black on white or off-white, with a muted purple accent on some buttons.",
+     "sure": 74
+    },
+    "typeface": {
+     "what": "A serif (I believe Tiempos) for names and prompt answers, with a plain sans (I believe Modern Era) for the rest.",
+     "sure": 58
+    },
+    "layout": {
+     "what": "One profile as a vertical scroll of separate photo and prompt cards, each with its own heart button, and a round X button fixed at the bottom left; no swiping.",
+     "sure": 91
+    }
+   }
+  ],
+  "complaints": [
+   {
+    "what": "Fake profiles, bots and scammers.",
+    "sure": 95
+   },
+   {
+    "what": "Too much is behind payment, and subscriptions are expensive.",
+    "sure": 93
+   },
+   {
+    "what": "Few matches, or a feeling that the app hides profiles until you pay.",
+    "sure": 86
+   },
+   {
+    "what": "Accounts banned without a reason and no useful help from support.",
+    "sure": 85
+   },
+   {
+    "what": "Matches do not answer, or conversations die quickly.",
+    "sure": 76
+   },
+   {
+    "what": "Suggestions ignore the distance or preferences that were set.",
+    "sure": 68
+   }
+  ]
+ },
+ "yoga": {
+  "apps": [
+   {
+    "name": "Mindbody",
+    "sure": 96
+   },
+   {
+    "name": "Momoyoga",
+    "sure": 88
+   },
+   {
+    "name": "Cult.fit (Bengaluru gyms and classes, not a single studio)",
+    "sure": 86
+   },
+   {
+    "name": "Momence",
+    "sure": 78
+   },
+   {
+    "name": "Glofox",
+    "sure": 78
+   }
+  ],
+  "features": [
+   {
+    "name": "Member sign-in",
+    "what": "A member can sign in, probably with a phone number and one-time code in India.",
+    "level": "must",
+    "sure": 88
+   },
+   {
+    "name": "Class timetable",
+    "what": "A member can see which classes run on each day, with time, teacher and length.",
+    "level": "must",
+    "sure": 98
+   },
+   {
+    "name": "Class details",
+    "what": "A member can open a class to read its style, level, teacher, place and what to bring.",
+    "level": "must",
+    "sure": 80
+   },
+   {
+    "name": "Book a class",
+    "what": "A member can reserve a place in a class in a few taps.",
+    "level": "must",
+    "sure": 99
+   },
+   {
+    "name": "Places left shown",
+    "what": "A member can see how many places are free or that the class is full.",
+    "level": "must",
+    "sure": 76
+   },
+   {
+    "name": "Cancel a booking",
+    "what": "A member can cancel a booked class within the studio's time limit.",
+    "level": "must",
+    "sure": 95
+   },
+   {
+    "name": "My bookings",
+    "what": "A member can see upcoming and past classes in one list.",
+    "level": "must",
+    "sure": 93
+   },
+   {
+    "name": "Membership and class packs",
+    "what": "A member can see their plan, how many classes are left and when it ends.",
+    "level": "must",
+    "sure": 82
+   },
+   {
+    "name": "Studio manages timetable",
+    "what": "Studio staff can add, change or cancel classes and set how many people fit.",
+    "level": "must",
+    "sure": 92
+   },
+   {
+    "name": "Class attendee list",
+    "what": "A teacher or staff member can see who has booked a class.",
+    "level": "must",
+    "sure": 84
+   },
+   {
+    "name": "Buy a plan online",
+    "what": "A member can pay for a pack, membership or single class by UPI or card.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Waiting list",
+    "what": "A member can join a queue for a full class and get the place when someone cancels.",
+    "level": "common",
+    "sure": 88
+   },
+   {
+    "name": "Class reminders",
+    "what": "A member gets a reminder before class by notification or message.",
+    "level": "common",
+    "sure": 85
+   },
+   {
+    "name": "Class change alerts",
+    "what": "A member is told when a class is cancelled or its teacher or time changes.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Attendance check-in",
+    "what": "A member or staff member can mark attendance, by tap or QR code at the door.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Cancellation and no-show rules",
+    "what": "The studio can set a cut-off time and take a class credit for late cancelling or not coming.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Teacher profiles",
+    "what": "A member can read about each teacher and see the classes they lead.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Filter classes",
+    "what": "A member can narrow the timetable by style, level, teacher or time of day.",
+    "level": "common",
+    "sure": 72
+   },
+   {
+    "name": "Trial class",
+    "what": "A new person can book a free or cheap first class before buying a plan.",
+    "level": "common",
+    "sure": 68
+   },
+   {
+    "name": "Payment history",
+    "what": "A member can see past payments and download receipts.",
+    "level": "common",
+    "sure": 68
+   },
+   {
+    "name": "Online live classes",
+    "what": "A member can join a class over video from home.",
+    "level": "extra",
+    "sure": 60
+   },
+   {
+    "name": "Recorded class library",
+    "what": "A member can play recorded sessions whenever they like.",
+    "level": "extra",
+    "sure": 70
+   },
+   {
+    "name": "Workshops and retreats",
+    "what": "A member can find and book special events, teacher trainings or retreats.",
+    "level": "extra",
+    "sure": 60
+   },
+   {
+    "name": "Attendance streaks",
+    "what": "A member can see how many classes they attended and milestones they reached.",
+    "level": "extra",
+    "sure": 66
+   },
+   {
+    "name": "Freeze a membership",
+    "what": "A member can pause a plan while travelling or ill and have the end date moved.",
+    "level": "extra",
+    "sure": 55
+   },
+   {
+    "name": "Rate a class",
+    "what": "A member can give a rating or private feedback after a class.",
+    "level": "extra",
+    "sure": 60
+   },
+   {
+    "name": "Health notes",
+    "what": "A member can tell the teacher about injuries, pregnancy or other conditions before class.",
+    "level": "extra",
+    "sure": 52
+   }
+  ],
+  "look": [
+   {
+    "app": "Mindbody",
+    "colours": {
+     "what": "White and dark text with an orange brand accent in the past; the present app may lean on black, teal or another accent.",
+     "sure": 38
+    },
+    "typeface": {
+     "what": "A plain modern sans; I do not know which.",
+     "sure": 15
+    },
+    "layout": {
+     "what": "Home with search and nearby studios as photo cards, then a studio page with a day strip and a list of classes, each with a book button.",
+     "sure": 62
+    }
+   },
+   {
+    "app": "Momoyoga",
+    "colours": {
+     "what": "White and calm soft tones, perhaps with a teal, green or purple accent.",
+     "sure": 22
+    },
+    "typeface": {
+     "what": "A friendly rounded sans; not known exactly.",
+     "sure": 12
+    },
+    "layout": {
+     "what": "Simple list timetable grouped by day, with class name, time, teacher and places, and a book button.",
+     "sure": 58
+    }
+   },
+   {
+    "app": "Cult.fit",
+    "colours": {
+     "what": "Dark, near-black background with white text and bright pink or red accents, and big photos.",
+     "sure": 62
+    },
+    "typeface": {
+     "what": "Bold sans, perhaps Brandon Text earlier and Inter now.",
+     "sure": 28
+    },
+    "layout": {
+     "what": "Scrolling home of banners and cards by activity; the booking screen has a date strip on top, a centre selector and time slots grouped by class type.",
+     "sure": 66
+    }
+   }
+  ],
+  "complaints": [
+   {
+    "what": "The app crashes, loads slowly or signs members out.",
+    "sure": 78
+   },
+   {
+    "what": "Popular classes fill at once and it is hard to get a place.",
+    "sure": 72
+   },
+   {
+    "what": "Strict cancellation or no-show penalties that take a class away.",
+    "sure": 72
+   },
+   {
+    "what": "Refunds, automatic renewals or membership cancellations are hard to get.",
+    "sure": 74
+   },
+   {
+    "what": "The timetable or class change is not updated or not announced in time.",
+    "sure": 60
+   },
+   {
+    "what": "Paid packs or credits do not show, or booking takes too many steps.",
+    "sure": 58
+   }
+  ]
+ },
+ "produce": {
+  "apps": [
+   {
+    "name": "Ninjacart",
+    "sure": 90
+   },
+   {
+    "name": "Hyperpure by Zomato (supplies restaurants, but does not let farmers sell directly)",
+    "sure": 82
+   },
+   {
+    "name": "eNAM (government online market, traders more than shops)",
+    "sure": 80
+   },
+   {
+    "name": "DeHaat (farmer services with produce buying)",
+    "sure": 70
+   },
+   {
+    "name": "KisanKonnect (Maharashtra farmers selling mostly to homes)",
+    "sure": 58
+   }
+  ],
+  "features": [
+   {
+    "name": "Sign-up by role",
+    "what": "A person can join with a phone number and one-time code as a farmer or as a shop or restaurant.",
+    "level": "must",
+    "sure": 91
+   },
+   {
+    "name": "List produce for sale",
+    "what": "A farmer can post a crop with photo, quantity, price and when it is ready.",
+    "level": "must",
+    "sure": 97
+   },
+   {
+    "name": "Browse available produce",
+    "what": "A buyer can see what is on sale now by category, such as onions, tomatoes or grapes.",
+    "level": "must",
+    "sure": 97
+   },
+   {
+    "name": "Search and filter",
+    "what": "A buyer can look for a crop and narrow by price, place, grade or date.",
+    "level": "must",
+    "sure": 78
+   },
+   {
+    "name": "Produce details",
+    "what": "A buyer can open an item to see photos, unit price, grade, smallest order and the farmer.",
+    "level": "must",
+    "sure": 88
+   },
+   {
+    "name": "Place an order",
+    "what": "A buyer can choose quantities, put items in a basket and send the order.",
+    "level": "must",
+    "sure": 95
+   },
+   {
+    "name": "Accept or refuse orders",
+    "what": "A farmer can confirm an order, refuse it or change what can be supplied.",
+    "level": "must",
+    "sure": 80
+   },
+   {
+    "name": "Delivery or pickup choice",
+    "what": "A buyer can choose an address, day and time slot, or collect the goods.",
+    "level": "must",
+    "sure": 86
+   },
+   {
+    "name": "Order status",
+    "what": "Both sides can see whether an order is confirmed, packed, on its way or delivered.",
+    "level": "must",
+    "sure": 87
+   },
+   {
+    "name": "Payment and payout",
+    "what": "A buyer can pay by UPI, bank or cash on delivery, and the farmer can see what is owed and paid.",
+    "level": "must",
+    "sure": 87
+   },
+   {
+    "name": "Marathi and Hindi",
+    "what": "A person can use the app in Marathi, Hindi or English.",
+    "level": "must",
+    "sure": 76
+   },
+   {
+    "name": "Order history",
+    "what": "A person can look at past orders and sales with amounts.",
+    "level": "common",
+    "sure": 82
+   },
+   {
+    "name": "Daily market prices",
+    "what": "A person can see today's mandi rates for a crop to judge a fair price.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Quality grades",
+    "what": "A farmer can state grade and size, and a buyer knows what each grade means.",
+    "level": "common",
+    "sure": 74
+   },
+   {
+    "name": "Report a bad delivery",
+    "what": "A buyer can report damaged, short or poor goods with photos and ask for money back.",
+    "level": "common",
+    "sure": 77
+   },
+   {
+    "name": "Farmer profile and verification",
+    "what": "A buyer can see who the farmer is, the village and whether the identity was checked.",
+    "level": "common",
+    "sure": 70
+   },
+   {
+    "name": "Business buyer verification",
+    "what": "A shop or restaurant can add GST or FSSAI details so farmers know it is real.",
+    "level": "common",
+    "sure": 58
+   },
+   {
+    "name": "Ratings and reviews",
+    "what": "Buyers and farmers can rate each other after an order.",
+    "level": "common",
+    "sure": 66
+   },
+   {
+    "name": "Repeat an order",
+    "what": "A buyer can order the same items again in one tap.",
+    "level": "common",
+    "sure": 73
+   },
+   {
+    "name": "Order and price alerts",
+    "what": "A person gets an app, SMS or WhatsApp alert for new orders, changes and prices.",
+    "level": "common",
+    "sure": 78
+   },
+   {
+    "name": "Invoice or bill",
+    "what": "A buyer can download a bill for each order for their accounts.",
+    "level": "common",
+    "sure": 72
+   },
+   {
+    "name": "Call or chat",
+    "what": "A buyer and a farmer can speak or message about an order.",
+    "level": "common",
+    "sure": 60
+   },
+   {
+    "name": "Price bargaining or bids",
+    "what": "A buyer can offer another price or bid, and the farmer can accept or answer.",
+    "level": "extra",
+    "sure": 62
+   },
+   {
+    "name": "Buyer posts a need",
+    "what": "A buyer can say what is needed, how much and by when, and farmers can answer.",
+    "level": "extra",
+    "sure": 60
+   },
+   {
+    "name": "Standing orders",
+    "what": "A restaurant can set the same delivery every day or week.",
+    "level": "extra",
+    "sure": 60
+   },
+   {
+    "name": "Advance harvest booking",
+    "what": "A buyer can reserve part of a crop before it is harvested.",
+    "level": "extra",
+    "sure": 52
+   },
+   {
+    "name": "Pay later credit",
+    "what": "A trusted shop can take goods now and pay after some days.",
+    "level": "extra",
+    "sure": 60
+   },
+   {
+    "name": "Farmer group selling",
+    "what": "Several farmers or a producer company can pool small lots to fill one large order.",
+    "level": "extra",
+    "sure": 50
+   },
+   {
+    "name": "Weather and crop advice",
+    "what": "A farmer can see local weather and tips on growing and harvesting.",
+    "level": "extra",
+    "sure": 68
+   }
+  ],
+  "look": [
+   {
+    "app": "Ninjacart",
+    "colours": {
+     "what": "White with green as the main colour, perhaps with an orange or yellow accent.",
+     "sure": 45
+    },
+    "typeface": {
+     "what": "A plain sans; not known.",
+     "sure": 10
+    },
+    "layout": {
+     "what": "Buyer app as a grocery-style list: categories, item rows with photo, price per kg and plus or minus quantity, basket bar at the bottom.",
+     "sure": 52
+    }
+   },
+   {
+    "app": "Hyperpure by Zomato",
+    "colours": {
+     "what": "White with a red or pink-red accent related to Zomato, possibly with dark blue.",
+     "sure": 38
+    },
+    "typeface": {
+     "what": "Probably Okra or Metropolis, as in Zomato's own apps.",
+     "sure": 28
+    },
+    "layout": {
+     "what": "Search on top, category tiles with photos, product cards with pack size, price and add button, and an outlet and delivery-day selector.",
+     "sure": 58
+    }
+   },
+   {
+    "app": "eNAM",
+    "colours": {
+     "what": "Green and orange with white, in the style of an Indian government service.",
+     "sure": 45
+    },
+    "typeface": {
+     "what": "Default Android type (Roboto).",
+     "sure": 35
+    },
+    "layout": {
+     "what": "Language choice first, then a grid of icon tiles for prices, bids, lots and payments.",
+     "sure": 42
+    }
+   }
+  ],
+  "complaints": [
+   {
+    "what": "Quality or weight delivered is not what was shown or ordered.",
+    "sure": 82
+   },
+   {
+    "what": "Late, missing or partly filled deliveries.",
+    "sure": 80
+   },
+   {
+    "what": "Payments to farmers or refunds to buyers arrive late.",
+    "sure": 72
+   },
+   {
+    "what": "Prices change often or are no better than the local market.",
+    "sure": 68
+   },
+   {
+    "what": "Customer support does not answer or solve the problem.",
+    "sure": 74
+   },
+   {
+    "what": "The app is hard for farmers to use, has poor local language or works badly on weak internet.",
+    "sure": 62
+   }
+  ]
+ }
+}
