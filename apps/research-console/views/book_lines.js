@@ -48,13 +48,20 @@ function field(key, value, address, book) {
       numbers ? value.map((v) => [number(v, book), " "]) : h("ul", null, value.map((v) => h("li", null, untrusted(v))))
     );
   }
+  if (key === "zones") return h("section", { class: "book-field" }, h("h4", null, "Zones, top to bottom"), h("ul", null, value.map(zone)));
   return h("section", { class: "book-field" }, h("h4", null, words(key)), render(value, address, book));
+}
+
+/** One zone of a layout: its share of the height as the lead, then its components. */
+function zone(z) {
+  const part = (p) => [p.what, p.place, p.size, p.shape, p.content ? "holds: " + p.content : ""].filter(Boolean).join(", ");
+  return h("li", null, h("strong", null, untrusted(z.name), ", " + z.from_pct + " to " + z.to_pct + "% of the height: "), untrusted((z.holds || []).map(part).join("; ")));
 }
 
 function line(v, address, book) {
   const lead = ["state", "name", "case", "moment", "what", "field", "word", "part", "option", "screen", "title"]
     .filter((k) => typeof v[k] === "string" && v[k])
-    .map((k) => v[k]);
+    .map((k) => (k === "state" ? words(v[k]) : v[k]));
   const rest = Object.keys(v).filter((k) => ["text", "mark", "rests_on", "state", "name", "case", "moment", "what", "field", "word", "part", "option", "screen", "title", "id"].indexOf(k) === -1);
   return h(
     "div",

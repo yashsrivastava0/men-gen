@@ -394,4 +394,5 @@ kbd { font: 700 0.85rem ui-monospace, Menlo, Consolas, monospace; border: 1px so
 .why { font-size: 0.75rem; }
 .mark-found { border-color: var(--ok); color: var(--ok); }
 .mark-advice { border-color: var(--primary); color: var(--primary); }
-.trail { border-color: var(--primary); max-height: 50vh; overflow: auto; }
+.book-trail { position: sticky; top: 8px; z-index: 3; }
+.trail { border-color: var(--primary); max-height: 45vh; overflow: auto; }

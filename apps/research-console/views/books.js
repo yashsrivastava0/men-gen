@@ -63,6 +63,7 @@ function trailPanel(data) {
   };
   const searches = data.searches.filter(Boolean);
   return h("aside", { class: "card trail", "aria-label": "Where this comes from" },
+    h("button", { type: "button", class: "btn btn-small", onclick: (e) => e.target.parentNode.remove() }, "Close"),
     h("h3", null, untrusted(data.title)),
     data.lines.length && !data.lines.some((x) => x.rests_on.length)
       ? h("p", null, "No page stands behind this: it is what is usual for this kind of app.") : null,
