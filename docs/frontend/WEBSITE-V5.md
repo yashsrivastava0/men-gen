@@ -18,7 +18,7 @@ One rule for the layout of every step: **the left column holds what we need from
 
 | Step | Left column | Stage | Always in view under the conversation |
 | --- | --- | --- | --- |
-| Questions | the idea, "Here is what I understood", the answers so far | the phone and "Your app so far" | the size card, then one question at a time |
+| Questions | the idea, "Here is what I understood", the answers so far | the phone and "Your app so far" | one question at a time (recorded examples: the size card first) |
 | Brief (approval 1) | "Please check": what we assumed | the document, and the phone when there is room | Approve the Brief, version |
 | Research | "What this changes in your app" | the board: topics, facts, sources | Write my plan |
 | Plan (approval 2) | what to confirm, what is different, what Verify found | the map of every screen, and five other views | Approve the plan, version |
@@ -99,7 +99,8 @@ Rules: a move never blocks typing or a tap; content that is still leaving is `in
 
 ### 8.1 Questions (`components/questions/`, `components/studio/Conversation.tsx`, `ChatBox.tsx`)
 
-- **Size, the first card.** Compass needs it before it reads the idea. Three rows: Small, Medium, Large, with what they are for, screens and questions. Pointing at one spreads that many blank screens out behind the phone; picking it gathers them again. On a phone each row shows the same as a small picture. The size cannot be changed afterwards in the example, so the card does not promise it.
+- **Size, the first card: recorded examples only** (a live project is never asked; Compass counts the size, see [the package talk](../api/website-connection.md#the-package-talk)). Three rows: Small, Medium, Large, with what they are for, screens and questions. Pointing at one spreads that many blank screens out behind the phone; picking it gathers them again. On a phone each row shows the same as a small picture. The size cannot be changed afterwards in the example, so the card does not promise it.
+- **The package talk** (live projects): the feature card (groups; first version, later, no), then "How should it look?" with drawn options, "Show me others" for colours, own words and "a wish / it must be so". "Your app so far" has one line for each question.
 - **Reading the idea** takes 24 to 64 seconds for real. Meanwhile the person can add a link or a file.
 - **"Here is what I understood".** Every line can be corrected in place. It folds into one line when the first answers are sent.
 - **One question at a time**, docked above the text box, sized for the longest real one (146 characters in at most three lines, eight answers with an explanation each) without the button leaving the screen. The head says the group and "Question 3 of about 12"; "of about" goes away past the target. Small segments show this group's questions and jump between them.
@@ -111,6 +112,8 @@ Rules: a move never blocks typing or a tap; content that is still leaving is `in
 - **"Your app so far"** shows an answer the moment it is picked (lighter until it is sent), opens the question behind a line, and says what is still to decide.
 
 ### 8.2 Brief (`components/brief/`)
+
+- **With a complete package** (`components/brief/package/`) the approval page stands here instead of the document below: the app in two lines, "Please check these" with ready answers, the features in groups, what is left out with the person's words, "We assumed this" with figures first, the chosen look drawn, the number of screens and a size to change, and "Open the whole document" (markdown drawn as page elements, never as HTML). One touch changes a line. A Brief without a package keeps the document.
 
 - **While it is written** (2 to 3 minutes for real) the sheet shows what the person told us, answer by answer. When the Brief is there, those lines move to their places in the document.
 - **The document:** the name, one sentence, the numbers (screens, areas, kinds of users, journeys), then the sections. A row has a label, a value and its source. The person's exact words are one tap away behind "You said".

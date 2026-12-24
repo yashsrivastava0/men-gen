@@ -9,7 +9,9 @@ The agents' own pages stay the reference: [compass.md](compass.md), [research-ag
 
 1. A person types an idea. If Compass answers at that moment, the project is **live**: from then on every word on the page comes
    from our agents. If it does not, the closest recorded example plays, and the page says so.
-2. **Compass** asks questions and writes the Brief. The person approves one version of it.
+2. **Compass** asks a few questions, nearly always first the feature card (first version, later or no), then a short batch
+   about the look, and writes the Brief with the complete package. Nothing is asked about the size: Compass counts it. The
+   person reads the approval page and approves one version.
 3. **Research** reads the web about that Brief. The person watches, may stop it, and reads what it found. If Research is not
    there, this step is left out and the plan is written from the Brief alone.
 4. **Spec** asks what can wait for a later version, writes the plan and asks for approval. The person approves one version of it.
@@ -99,10 +101,13 @@ JSON unless noted.
 | `GET .../{s}/history?after=&limit=` | none | `{items, next_after_idx}`, both directions, at most 200 |
 | `GET .../{s}/brief?version=` | none | the raw Brief of that version |
 | `GET .../{s}/brief/view?version=` | none | the Brief as a page: `header`, `sections`, `footer`, `brief_hash` |
+| `GET .../{s}/package?version=` | none | the approval page of the complete package (`views/package_models.py`, `PackagePage`); 404 when that version has no package |
+| `GET .../{s}/package/document?version=` | none | `{session_id, version, brief_hash, markdown}`: the whole document |
 | `POST .../{s}/uploads` | multipart `file`, 15 MB | the stored file |
 | `POST .../{s}/gate` | `{type: "approve_all", event_id, version, brief_hash}` | `{accepted, state, version, brief_hash, baseline, blockers}`; 409 `conflict` for an old version |
 
-The site sends only some of the events Compass knows: the list is `EVENTS` and `COMMANDS` in the proxy.
+The site sends only some of the events Compass knows: the list is `EVENTS` and `COMMANDS` in the proxy. The only command is
+`undo`: no `budget_*` command is sent or let through.
 
 ### Research (`/v1/research`, needs identity headers)
 
@@ -145,7 +150,7 @@ the last `idx` it has. It holds the person's side too, so a refresh and a second
 
 | Compass says | The page |
 | --- | --- |
-| in `command budget_*` | the size is chosen |
+| in `command budget_*` | only in a conversation begun before the size question went: the line with the size |
 | in `user_message` | the first is the idea; later ones are lines of the conversation |
 | `playback` | "Here is what I understood" |
 | `question_batch`, a `card` that is new | questions; the same open ones again change nothing |
@@ -177,6 +182,21 @@ the last `idx` it has. It holds the person's side too, so a refresh and a second
 Spec writes its checks, differences and risks for builders. `spec-words.ts` says those its code can make in plain words, by the
 number of the check or the shape of the sentence. One it does not know is only counted, and stands word for word behind "Details
 for builders". Open checks are gaps in our own work, so the person is told and not asked to decide.
+
+### The package talk
+
+| What | On the wire | On the page |
+| --- | --- | --- |
+| Feature card | a card of type `features`; each option has `group`, `decision`, `from_user`. Answered with `value` = `{option_id: "first" \| "later" \| "no"}` and `custom_text` | features under the titles of the ten groups, preset from `decision`; a card nobody touches is sent as it stands |
+| Look cards | cards with `origin: "look"`, `look_part` (`style`, `colours`, `main_screen`, `liked_app`), `sketch`, options with `look`; answered with `value` and/or `custom_text`, and `strength` `wish` or `rule` | every option drawn on the person's own main screen; unnumbered, "How should it look?" |
+| Show me others | `{type: "look_more", card_id}`; Compass answers with a `question_batch` of the same `batch_id` | the new options take the place of the old; the other cards stay |
+| A changed answer | `answer_edit` with `card_id`, `value`, `custom_text` and, for a look card, `strength` | the firmness stays with the answer |
+| Numbers | `progress.target` of the batch | "Question 3 of about 7"; a closing batch of one is "Last question" |
+| Approval page | asked for only when the raw Brief has a `package` | instead of the Brief page: please check, features, left out, assumed, look, size, the whole document. A Brief without a package keeps the old page |
+| One touch | `{type: "package_action", action: "change" \| "answer" \| "leave_out" \| "bring_in" \| "set_size", ...}` | the new version of the Brief is loaded with its package; not offered after approval |
+| Approval | the same `approve_all` with `version` and `brief_hash` | as for any Brief |
+
+"Your app so far" names a line by the topic, the part of the look or a few words of the question, never by an id of Compass.
 
 ## Errors
 
@@ -223,7 +243,7 @@ agents are played. No agent, model or key is needed.
 - **Only the agent says** that something is approved or finished.
 - **Reading may be repeated, sending may not:** a failed read is tried twice more.
 - **A blank answer is a skip.** "Decide the rest" is `decide_rest: true` and leaves the blank ones out.
-- **The size goes first,** then the idea.
+- **The idea goes at once;** nothing is asked before it.
 - `hard_cap` in a batch's progress is Compass's own limit. It is not read and not shown.
 - Text from the agents, the web and the person is shown as text. A link is a link only when it begins with `http`.
 - What an agent does not say, the page does not show.
