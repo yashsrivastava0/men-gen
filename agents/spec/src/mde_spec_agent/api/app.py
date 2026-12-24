@@ -31,7 +31,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from mde_core.logging import get_logger
 from mde_core.settings import Settings, load_settings
-from mde_spec_agent import service_book, views
+from mde_spec_agent import bookcli, service_book, views
 from mde_spec_agent.api.packdata import PackFolder, simulate
 from mde_spec_agent.api.security import SameOrigin
 from mde_spec_agent.api.sse import event_stream
@@ -361,6 +361,21 @@ def _make_router() -> APIRouter:
             return json.loads(_svc(request).store.read_text(run_id, book_load.PLAN))
         except StoreNotFound:
             raise Conflict("The plan is not written yet.", "Wait for the run to finish.") from None
+
+    @r.get("/runs/{run_id}/views/trace")
+    async def view_trace(run_id: str, request: Request) -> Any:
+        if not is_book(request, run_id):
+            raise Conflict("This run wrote no build book, so it has no trail.")
+        run_dir = _svc(request).store.run_dir(run_id)  # also while the run goes on
+        return {"text": await asyncio.to_thread(bookcli.trace_text, run_dir)}
+
+    @r.get("/runs/{run_id}/views/why")
+    async def view_why(
+        run_id: str, request: Request, number: Annotated[str, Query(min_length=1, max_length=200)]
+    ) -> Any:
+        book_of(request, run_id)
+        run_dir = _svc(request).store.run_dir(run_id)
+        return {"text": await asyncio.to_thread(bookcli.why_text, run_dir, number)}
 
     # ---- the pack -----------------------------------------------------------------------------------------
     def folder(request: Request, run_id: str) -> PackFolder:

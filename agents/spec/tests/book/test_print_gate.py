@@ -14,11 +14,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from mde_core.settings import load_settings
+from mde_spec_agent import bookcli
 from mde_spec_agent.api import create_app
 from mde_spec_agent.config import load_spec_settings
 from mde_spec_agent.lanes import book as lane
 from mde_spec_agent.service import SpecService
 from mde_spec_agent.spend import StopRequested
+from mde_spec_agent.views.book_load import load_book
 from mde_spec_core.book import put
 from mde_spec_core.book.looks import ColourUse, FontPair, FontUse, Look
 from mde_spec_core.book.screens import Layout, Placed, ScreenLooks, Zone
@@ -204,6 +206,22 @@ def test_a_change_that_was_stopped_goes_on_after_resume(client: TestClient, smal
     assert answered[0]["answer"] == "Friday."
 
 
+def test_the_trail_over_the_api_is_the_one_of_the_terminal(client: TestClient, small) -> None:
+    run_id, _ = start(client, small)
+    api = f"/api/runs/{run_id}"
+    store = client.app.state.service.store  # type: ignore[attr-defined]
+    folder = store.run_dir(run_id)
+    trace = client.get(f"{api}/views/trace").json()["text"]
+    assert "book_sort" in trace and trace == bookcli.trace_text(folder)
+    number = load_book(store, run_id).rules[0].id  # type: ignore[union-attr]
+    said = client.get(f"{api}/views/why", params={"number": number}).json()["text"]
+    assert number in said and said == bookcli.why_text(folder, number)
+    nothing = client.get(f"{api}/views/why", params={"number": "no such line anywhere"})
+    assert nothing.status_code == 200 and nothing.json()["text"]
+    assert client.get(f"{api}/views/why").status_code in (400, 422)
+    assert client.get(f"{api}/views/why", params={"number": "x" * 201}).status_code in (400, 422)
+
+
 def test_an_old_run_has_no_looks_and_no_changes(client: TestClient) -> None:
     res = client.post("/api/runs", json={"compass_id": "quick-yoga-studio-bengaluru"})
     run_id = res.json()["run_id"]
@@ -211,5 +229,7 @@ def test_an_old_run_has_no_looks_and_no_changes(client: TestClient) -> None:
     assert snap["status"] == "awaiting_g2" and "book" not in snap
     api = f"/api/runs/{run_id}"
     assert client.get(f"{api}/views/looks").status_code == 409
+    assert client.get(f"{api}/views/trace").status_code == 409
+    assert client.get(f"{api}/views/why?number=RUL-001").status_code == 409
     assert client.post(f"{api}/changes", json={"content_hash": "x"}).status_code == 409
     assert client.get(f"{api}/views/graph").json()["nodes"]

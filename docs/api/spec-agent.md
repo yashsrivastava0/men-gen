@@ -87,9 +87,11 @@ Its record carries `book: true` and `chosen_look` (0 until the yes). There is no
 | `POST /api/runs/{id}/g2` | the yes: `{decision: "approve", content_hash, look: 1..3}`. Without `look` the recommended one is taken and the book says so. The final book holds the chosen look only; the record keeps the approved hash and the hash of the final book |
 | `GET /api/runs/{id}/views/progress` | `{status, step, screens[{id, name, main, written, layouts}]}` while the run goes on |
 | `GET /api/runs/{id}/views/plan` | `build/plan.json`: the workers, their order, and exactly what each reads |
+| `GET /api/runs/{id}/views/trace` | `{text}`: the run as a tree with times, tokens and cost, also while it goes on. The same text as `book trace` |
+| `GET /api/runs/{id}/views/why?number=` | `{text}`: where a line comes from, by its number (`SCR-003.send_order`, `RUL-005`) or some of its words. The same text as `book why`; an unknown number is answered in the text |
 
 `pack/tree`, `pack/file` and the views `graph`, `data`, `g15`, `g2`, `journey`, `screen` answer a book run in their old shapes, made from
-the records. `views/looks` and `changes` answer 409 for a run without a book. `simulate`, `probe` and `pack/tasks` know packs only.
+the records. `views/looks`, `views/trace`, `views/why` and `changes` answer 409 for a run without a book. `simulate`, `probe` and `pack/tasks` know packs only.
 Files of a run: `book/` (the product), `book-checks.json` (findings and numbers of the twenty checks), `book-previous.json` and
 `changes.json` (after a change), `trace.jsonl` (what `book why` and `book trace` read).
 

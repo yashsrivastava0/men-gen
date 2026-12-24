@@ -1,4 +1,5 @@
-"""``python -m mde_spec_agent book show|why|trace <run>``: read a build book from a terminal.
+"""``python -m mde_spec_agent book show|why|trace <run>``: read a build book from a terminal. The API gives the same
+texts (``views/why``, ``views/trace``).
 
 ``<run>`` is a run id, a run folder, a book folder or a ``records.json``."""
 
@@ -76,18 +77,22 @@ def show(folder: Path, wanted: str) -> str:
     return json.dumps(found[0][1].model_dump(mode="json"), ensure_ascii=False, indent=1)
 
 
+def trace_text(folder: Path) -> str:
+    lines = read_trace(folder)
+    return tree(lines) if lines else "this run has no trace"
+
+
+def why_text(folder: Path, number: str) -> str:
+    return why(read_book(folder), number, trace=read_trace(folder), research=_research(folder))
+
+
 def _run(args: argparse.Namespace) -> int:
     try:
         folder = folder_of(args.run)
         if args.book_command == "trace":
-            text = tree(read_trace(folder)) if read_trace(folder) else "this run has no trace"
+            text = trace_text(folder)
         elif args.book_command == "why":
-            text = why(
-                read_book(folder),
-                " ".join(args.number),
-                trace=read_trace(folder),
-                research=_research(folder),
-            )
+            text = why_text(folder, " ".join(args.number))
         else:
             text = show(folder, args.number or "")
     except NoBook as exc:
