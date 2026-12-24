@@ -96,6 +96,22 @@ Each mock question is the label of a need in the Needs Registry plus a `[mock]` 
 
 Things to try: answer a card with the recommended option; answer a free-text card with a short vague reply (a mock "vague" answer to a high-impact need earns one follow-up); type "I don't understand" on a pending question; send the command `ask_more` or `budget_thorough` (see [api/compass.md](../api/compass.md#planned-batches)); preview AI suggestions with "Suggest answers with AI" (`/decide-preview`); approve all assumptions at Gate 1 via "Approve All"; read `GET .../qa` and `GET .../brief` (`meta.interview`, `domain_facts`). Option taps in product mode bypass the understander model for 0 ms deterministic slot updates.
 
+### Play whole talks from the command line
+
+Ten invented ideas, from one line to a full document, played to the approved package. In mock mode nothing is paid; the text is plain, the flow, the counts and the checks are real.
+
+```bash
+uv run python -m evals.compass.play --all --out data/talks
+```
+
+Each folder gets `talk.md` (questions and answers), `package.md` (the long document), `page.json` (the approval page) and `export.json`. The same with the real model, one idea (costs money, lead or owner only, `LLM_MODE=live` is the only switch):
+
+```bash
+LLM_MODE=live uv run python -m evals.compass.play --idea tools --out data/talks/live-tools
+```
+
+`evals/compass/stand_in.py` plays a talk with answers from files instead of a model (label the result STAND-IN).
+
 ## 4. Run the tests
 
 ```bash

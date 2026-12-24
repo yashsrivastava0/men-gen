@@ -68,6 +68,22 @@ Tenant isolation: a session id from another tenant behaves exactly like a missin
 
 Query limits: `version` and `from`/`to` at least 1; `history` `limit` 1 to 200 (default 50), `slot` and `q` at most 200 characters; `calls` `limit` 1 to 200 (default 30); `lang` two lowercase letters and one of `en`, `hi` (else `422`); stream `after` 0 to 2,147,483,647.
 
+### The complete package (D-282)
+
+| Method | Path | What it gives |
+| --- | --- | --- |
+| GET | `/sessions/{id}/package?version=` | the approval page: title, "Please check these", features by group, left out, "We assumed this" (figures first), the look, the size, `version`, `brief_hash`, `approvable`. 404 while the session has no package |
+| GET | `/sessions/{id}/package/document?version=` | the long document (`markdown`), the fourteen parts |
+
+New events a client may send:
+
+| Event | Fields | What it does |
+| --- | --- | --- |
+| `package_action` | `action`: `change` (`target`, `line`, `text`), `answer` (`target`, `option` or `text`), `leave_out` (`target`, `decision` later or no, `text`), `bring_in` (`target`), `set_size` (`band`) | one change set; answers with `brief_patch` and `brief_ready` (new version and hash) |
+| `look_more` | `card_id` | four other palettes on the same card; answers with a `question_batch` of the same `batch_id` |
+
+`batch_answer` items, `card_answer` and `answer_edit` take `strength`: `wish` or `rule` ("it must be so"). A feature card (`type: "features"`) is answered with a map option id to `first`, `later` or `no`, plus `custom_text`. In a package session `brief_edit` and `structure_action` answer with the notice `edit_unavailable`: the older sections are a copy of the package. The `budget_*` commands are still accepted and change nothing.
+
 ## Bodies
 
 **`POST /sessions`** request (all optional): `{"mode": "guided" | "enterprise", "locale": "en", "user_label": ""}`. `locale` matches `^[a-z]{2}(-[A-Za-z]{2,4})?$` and falls back to `en` if Compass has no strings for it (`en`, `hi`); `user_label` at most 120 characters. An enterprise session also gets two contributors, `approver` and `commenter`.

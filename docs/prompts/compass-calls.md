@@ -253,3 +253,17 @@ Three calls draft and review the structure of the app (modules, screens, flows, 
 
 * `cmp.seed_research` v3: the input gains `size_band`, `research_depth` and `max_requests` (from `catalog/size_bands.yaml`: small light up to 6 requests, medium standard up to 12, large deep up to 20); the cap is enforced in code (`normalize` and the floor), the prompt names the depth. The profile is low effort, 4500 tokens, standard route, 60 s (the older table row above said deep, 4000, 90 s).
 * `cmp.plan_questions` v5: `PlanInput.structure_focus` (false renders exactly as before); the engine sets it for the medium and large bands: one short block asking for answers that decide the structure (who can do what, journeys, approvals, data kept, numbers, named systems) and not for what the breakdown can propose and the person approve.
+
+## The complete package (D-282, prompt 14)
+
+All five use the `standard` route, read the person's text as untrusted data, use no tools, and have a mock and a floor by code. What they return is a flat list of rows; ids are given by code, never by the model.
+
+| Call | Job | In | Out | When it fails |
+| --- | --- | --- | --- | --- |
+| `cmp.propose_features` | the feature card: what the person named, what apps of this kind usually have, what fits only these people | idea, project card, document facts, refused things, hints | rows with group, first / later / no, a half sentence | usual rows of the ten groups plus the person's own words |
+| `cmp.propose_look` | styles, palettes, ways to show the main screen, a sketch of the person's own main screen | project card, features, niche, what was said about the look, what was already shown | four options per part; colours are checked and repaired by code (contrast 4.5 : 1) or dropped | palettes and styles from `catalog/look.yaml` |
+| `cmp.plan_package` | the skeleton: app, niche, people, features per group, screens, things, paths, open points, look-ups | sentences with their WRD numbers, facts, the 48 lines, the decided features, refusals | rows; links by name, turned into ids by code | a floor from the same input |
+| `cmp.write_package` | one slice of the package in full (feature cards, rules, messages, life of a thing, screen sheets); also the repair and the follow-up after a change | the slice, the skeleton, the background, for a repair the issues | rows for exactly that slice; anything else is dropped | plain sentences per line, marked as guesses |
+| `cmp.review_package` | the second reading: contradictions, gaps, invented business facts | only the printed package, in up to four parts | rows: kind, text, which records, whether only the person can decide it | no findings, and a note that nobody read it a second time |
+
+`cmp.plan_questions` and `cmp.audit_questions` have a package mode: situations, not topics; 3 to 5 ready answers; at most one recommended, with its reason; an answer must change something in the package; the swap test (a question that fits any other app is refused).
