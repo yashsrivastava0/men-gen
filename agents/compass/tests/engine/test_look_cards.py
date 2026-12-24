@@ -262,6 +262,6 @@ def test_what_was_said_before_the_look_batch_lands_in_the_package() -> None:
         [("WRD-002", "Our green must stay."), ("WRD-003", "make it minimal")],
         lc.read_look([]),
     )
-    assert look.colours.name == "Our green must stay." and look.colours.strength == "rule"
+    assert look.colours.name == "Our green must stay" and look.colours.strength == "rule"
     assert look.style.strength == "wish" and look.style.words == ["WRD-003"]
     assert lc.experience_values(look)["tone_words"] == ["make it minimal"]

@@ -24,6 +24,8 @@ class LookInput(Strict):
     avoid: list[str] = Field(default_factory=list)  # palettes already shown: names and main colours
     options: int = 4
     issues: list[str] = Field(default_factory=list)
+    words: list[str] = Field(default_factory=list)  # what the person wrote, verbatim
+    answers: list[str] = Field(default_factory=list)  # "question -> answer" about how the app works
 
 
 class SketchOut(Strict):
@@ -62,6 +64,7 @@ class PaletteRow(Strict):
     second: str = ""
     text_on_second: str = ""
     recommended: bool = False
+    why_it_fits: str = ""  # only for the recommended one
 
 
 class MainScreenRow(Strict):
@@ -69,6 +72,7 @@ class MainScreenRow(Strict):
     sentence: str = ""
     layout: str  # one of the given layout keys
     recommended: bool = False
+    why_it_fits: str = ""  # only for the recommended one
 
 
 class LookOutput(Strict):

@@ -8,16 +8,17 @@ sketch: the person's OWN main screen, the one they open most.
 - details: one short second line for each item, in the same order.
 - action: the words on the main button, one to three words.
 - places: three to five names of the bottom row, one word each.
+The person's own words and their answers say how the main thing works. A card on the main screen shows only what those rules allow: what is hidden, partial or revealed later (an exact place, a name, a number, a photo) stays hidden or partial in the sketch too.
 Never invent a price, a brand, a business name, an opening hour, a rating, a legal claim or a real person's name. Where such a thing would stand, write what kind of thing it is.
 
 questions: one row for each part listed in "parts" (style, colours, main_screen, liked_app), with the question and half a line why we ask. The question is about this app and speaks of its own things. For liked_app ask which app they like to use and what about it, with examples of WHAT could be liked and no app names.
 
 styles (only when "style" is in parts): exactly {{ options }} rows that each lead to a clearly different app.
-- name, sentence (what it feels like, one line), why_it_fits (half a line).
+- name, sentence (what it feels like, one line). Every row has a sentence.
 - round: 0 square corners, 1 gentle, 2 very round. density: calm (little on a screen), balanced, full (much at once). dark: true for a dark ground.
 - vary all three; no two rows may have the same round and density. Mark exactly one as recommended.
 
-palettes (only when "colours" is in parts): exactly {{ options }} palettes, VERY different from each other: different families of hue for the main colour, at least one dark ground where it suits the use and at least two light ones. Each has a name, one sentence, and eight colours as #RRGGBB:
+palettes (only when "colours" is in parts): exactly {{ options }} palettes, VERY different from each other. When the person demanded no colour: different families of hue for the main colour. When they demanded a colour (a brand colour, "as on our ...", a colour in their text about the look): ALL {{ options }} keep that colour as the main colour and differ clearly in ground, brightness, second colour and mood. In both cases use at least one dark ground where it suits the use and at least two light ones. Each has a name, one sentence, and eight colours as #RRGGBB:
 - ground: the background of the screen. card: a panel on it, close to the ground.
 - text: the reading colour. quiet_text: second lines. Both must read on ground AND on card with a contrast of at least 4.5 to 1.
 - main: the colour of the main button and what matters most; it stands out clearly from the ground. text_on_main: its label, at least 4.5 to 1 on main.
@@ -25,6 +26,8 @@ palettes (only when "colours" is in parts): exactly {{ options }} palettes, VERY
 Think of where it is used: in sunlight a light ground and strong contrast, at night a dark one. Mark exactly one as recommended. None may look like the ones listed in "avoid".
 
 main_screens (only when "main_screen" is in parts): two or three rows, each with a different layout key from the given list, chosen for what this screen is for (what is compared, what is looked at one by one, what has a place or a time). name in plain words of this app, sentence: what the person sees and why that helps. Mark exactly one as recommended.
+
+Why it fits: in styles, palettes and main_screens, give why_it_fits for the recommended row only: half a line saying why it suits THESE people, built on something they said or on how they use the app. Never a general phrase such as "a safe choice"; leave it empty on the other rows.
 
 If the person already said something about the look ("said_about_look"), their words win: every choice respects them, and a colour or manner they demanded appears in every palette or style offered.
 

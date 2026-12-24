@@ -163,4 +163,57 @@ def round_said(
     return loose
 
 
-__all__ = ["SaidColours", "find_colours", "round_said"]
+def demanded_colour(sentences: Sequence[str]) -> str | None:
+    """The colour they insist the app has: a hex value, or a name in a sentence about the look. A doubt demands nothing."""
+    rules = look_data().said
+    wanted: list[str] = []
+    for sentence in sentences:
+        if rules.hedge.search(sentence):
+            continue
+        if _HEX.search(sentence) or rules.demand_cues.search(sentence):
+            wanted.append(sentence)
+    return find_colours(wanted).main if wanted else None
+
+
+def words_over_palette(text: str, tapped: Palette) -> Palette | None:
+    """Their words under a palette they tapped. The palette stays: an added colour becomes the second one, the main one
+    changes only when the words replace it, the ground only when they name it. None when nothing has to change."""
+    said = find_colours([text])
+    rules = look_data().said
+    main, second, ground = tapped.main, tapped.second, tapped.ground
+    exact = bool(_HEX.search(text))  # a hex value means exactly that colour, not one like it
+    for value in (said.main, said.second):
+        if value is None or any(
+            colours.distance(value, c) < 6 if exact else colours.same_family(value, c)
+            for c in (tapped.main, tapped.second)
+        ):
+            continue  # already there
+        replaces = value == said.main and (
+            bool(rules.main_change.search(text))
+            or (
+                not rules.addition.search(text)
+                and bool(rules.own_colour.search(text) or _HEX.search(text))
+            )
+        )
+        if replaces:
+            main = value
+        else:
+            second = value
+    if said.ground and not colours.same_family(said.ground, ground):
+        ground = said.ground
+    if (main, second, ground) == (tapped.main, tapped.second, tapped.ground):
+        return None
+    if not colours.visible_on(main, ground):
+        ground = tapped.ground
+    roles: dict[str, object] = tapped.model_dump()
+    roles |= {"main": main, "second": second, "ground": ground}
+    if ground != tapped.ground:
+        roles.pop("card")
+    if main != tapped.main:
+        roles.pop("text_on_main")
+    if second != tapped.second:
+        roles.pop("text_on_second")
+    return colours.palette_from(tapped.name, roles)
+
+
+__all__ = ["SaidColours", "demanded_colour", "find_colours", "round_said", "words_over_palette"]

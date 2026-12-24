@@ -38,10 +38,20 @@ from mde_compass.domain.cards import (
 from mde_compass.domain.package import LookPart, LookPick, Palette
 from mde_compass.engine import look_colours as colours
 from mde_compass.engine.look_wire import LookInput, LookOutput, PaletteRow, StyleRow
-from mde_compass.engine.look_words import SaidColours, find_colours, round_said
+from mde_compass.engine.look_words import (
+    SaidColours,
+    demanded_colour,
+    find_colours,
+    round_said,
+    words_over_palette,
+)
 from mde_compass.engine.ports import LookProposer, TurnContext
+from mde_core.logging import get_logger
+
+log = get_logger(__name__)
 
 FRAME = "brand_and_tone"
+_SENTENCES = re.compile(r"(?<=[.!?।\n])\s+")
 _HEX_IN_TEXT = re.compile(r"\s*\(?#[0-9A-Fa-f]{3,8}\)?")
 _CLAUSES = re.compile(r"[.;,!।\n]+|\bbut\b|\bलेकिन\b", re.IGNORECASE)
 
@@ -52,6 +62,7 @@ class LookBatch:
     shown: list[str]  # the palettes on screen, for InterviewBlock.look_shown
     used_fallback: bool
     palette: Palette | None = None  # round the colours said before the batch; the drawings use it
+    rejected: list[str] = field(default_factory=list)  # "palette: why it was not shown"
 
 
 @dataclass(frozen=True)
@@ -102,6 +113,22 @@ def is_rule(text: str) -> bool:
     )
 
 
+def under_a_look_heading(text: str) -> set[str]:
+    """The sentences that stand in a part of their text headed "Look:" (and its like), as written."""
+    heading = look_data().said.look_heading
+    found: set[str] = set()
+    for paragraph in re.split(r"\n\s*\n", text):
+        inside = False
+        for sentence in (s.strip() for s in _SENTENCES.split(paragraph)):
+            if heading.search(sentence):
+                inside = True
+            elif re.match(r"(\d+[.)]|[^\W\d][\w ]{0,28}:(\s|$))", sentence):
+                inside = False
+            if inside and sentence and not re.fullmatch(r"\d+[.)]", sentence):
+                found.add(sentence)
+    return found
+
+
 # --- what is offered ---------------------------------------------------------------------------------------------
 
 
@@ -118,13 +145,13 @@ def shown_keys(options: Iterable[CardOption]) -> list[str]:
     return [palette_key(o.look.colours) for o in options if o.look and o.look.colours]
 
 
-def _seen(shown: Sequence[str]) -> list[tuple[str, str]]:
-    """``(main, ground)`` of every remembered palette."""
-    out: list[tuple[str, str]] = []
+def _seen(shown: Sequence[str]) -> list[tuple[str, str, str]]:
+    """``(main, ground, second)`` of every remembered palette."""
+    out: list[tuple[str, str, str]] = []
     for entry in shown:
         found = re.findall(r"#[0-9A-Fa-f]{6}", entry)
         if len(found) >= 2:
-            out.append((found[0], found[1]))
+            out.append((found[0], found[1], found[2] if len(found) > 2 else found[0]))
     return out
 
 
@@ -149,41 +176,99 @@ def _turn(colour: str, by: float) -> str:
     return "#" + "".join(f"{round(v * 255):02X}" for v in rgb)
 
 
+def _round_the_demanded(
+    demanded: str, refused: Sequence[str], language: str
+) -> Iterable[PaletteRow]:
+    """Palettes made from the colour they insist on: other ground, other second colour, other mood."""
+    t = load_catalog().t
+    for turn in range(6):
+        for around in look_data().demanded_rounds:
+            second = around.second if turn == 0 else _turn(around.second, turn / 6)
+            if any(colours.distance(second, r) < 30 for r in refused):
+                continue
+            name = t(f"look.round.{around.id}.name", language)
+            if turn:
+                name = f"{name} {turn + 1}"
+            lent = PaletteRow(name=name, main=demanded, ground=around.ground)
+            said = SaidColours(demanded, second, around.ground, tuple(refused))
+            palette = round_said(said, [lent], name=name)
+            if palette is not None:
+                sentence = t(f"look.round.{around.id}.sentence", language)
+                yield PaletteRow(sentence=sentence, **palette.model_dump())
+
+
+Picked = tuple[Palette, str, bool, str]  # palette, sentence, recommended, why it fits
+
+
 def choose_palettes(
-    rows: Sequence[PaletteRow], *, count: int, shown: Sequence[str], idea: str, language: str
-) -> list[tuple[Palette, str, bool]]:
-    """``(palette, sentence, recommended)``: the model's readable and very different ones first, filled up from the
-    floor. When little room is left, "very different" is asked less strictly rather than showing fewer."""
+    rows: Sequence[PaletteRow],
+    *,
+    count: int,
+    shown: Sequence[str],
+    idea: str,
+    language: str,
+    demanded: str | None = None,
+    refused: Sequence[str] = (),
+    rejected: list[str] | None = None,
+) -> list[Picked]:
+    """The model's readable and very different palettes first, filled up with our own. Without a demanded colour "very
+    different" is about the main colour or light against dark. With one, every palette keeps it and they differ in ground
+    and second colour; what we add is made from it. ``rejected`` collects why a model's palette was not shown."""
     seen = _seen(shown)
     old_names = {entry.rsplit(" (", 1)[0].casefold() for entry in shown}
-    chosen: list[tuple[Palette, str, bool]] = []
+    chosen: list[Picked] = []
+    why_not: dict[int, str] = {}
 
-    def take(row: PaletteRow, relax: float) -> None:
+    def alike(p: Palette, main: str, ground: str, second: str, relax: float) -> bool:
+        if demanded is None:
+            return not colours.very_different(p.main, p.ground, main, ground, relax=relax)
+        return (
+            colours.distance(p.ground, ground) < 20 * relax
+            and colours.distance(p.second, second) < 30 * relax
+        )
+
+    def take(row: PaletteRow, relax: float) -> str:
         name = _clean(row.name, 40)
-        if not name or len(chosen) >= count:
-            return
-        if name.casefold() in old_names | {p.name.casefold() for p, _, _ in chosen}:
-            return
+        if not name:
+            return "no name"
+        if name.casefold() in old_names | {p.name.casefold() for p, *_ in chosen}:
+            return "same name as another"
         palette = colours.palette_from(name, row.model_dump())
         if palette is None:
-            return
-        others = [*seen, *((p.main, p.ground) for p, _, _ in chosen)]
-        if all(
-            colours.very_different(palette.main, palette.ground, m, g, relax=relax)
-            for m, g in others
-        ):
-            chosen.append((palette, _clean(row.sentence, 120), row.recommended))
+            return "cannot be made readable (contrast or a colour is missing)"
+        if demanded is not None and not colours.same_family(palette.main, demanded):
+            return "no demanded colour"
+        if demanded is None and any(colours.distance(palette.main, r) < 30 for r in refused):
+            return "a refused colour"
+        others = [*seen, *((p.main, p.ground, p.second) for p, *_ in chosen)]
+        if any(alike(palette, m, g, s, relax) for m, g, s in others):
+            return "too alike"
+        chosen.append(
+            (palette, _clean(row.sentence, 120), row.recommended, _clean(row.why_it_fits, 160))
+        )
+        return ""
 
     for relax in (1.0, 0.7, 0.45, 0.25, 0.0):
-        for row in rows:
-            take(row, relax)
-        if len(chosen) < count:
-            for row in _variants(idea, language):
-                take(row, relax)
-                if len(chosen) >= count:
-                    break
+        for i, row in enumerate(rows):
+            if len(chosen) < count and why_not.get(i) != "":
+                why_not[i] = take(row, relax)
         if len(chosen) >= count:
             break
+        ours = (
+            _variants(idea, language)
+            if demanded is None
+            else _round_the_demanded(demanded, refused, language)
+        )
+        for row in ours:
+            if len(chosen) >= count:
+                break
+            take(row, relax)
+    for i, row in enumerate(rows):
+        reason = why_not.get(i, "not needed, enough were chosen")
+        if reason:
+            log.info("look_palette_dropped", palette=row.name[:40], reason=reason)
+            if rejected is not None:
+                rejected.append(f"{_clean(row.name, 40) or '?'}: {reason}")
     return chosen
 
 
@@ -200,9 +285,8 @@ def _option(
     why: str,
     lang: str,
 ) -> CardOption:
-    reason = ""
-    if recommended:
-        reason = _clean(why, 160) or load_catalog().t("look.reason.recommended", lang)
+    # only a reason that was really given; never a filler sentence
+    reason = _clean(why, 160) if recommended else ""
     return CardOption(
         id=option_id,
         label=label,
@@ -231,7 +315,7 @@ def _style_options(rows: Sequence[StyleRow], count: int, lang: str) -> list[Card
         _option(
             f"st{i + 1}",
             row.name,
-            _clean(row.sentence, 120),
+            _clean(row.sentence, 120) or load_catalog().t(f"look.describe.{row.density}", lang),
             i == best,
             LookDrawing(round=row.round, density=row.density, dark=row.dark),
             row.why_it_fits,
@@ -241,27 +325,30 @@ def _style_options(rows: Sequence[StyleRow], count: int, lang: str) -> list[Card
     ]
 
 
-def _colour_options(
-    picked: Sequence[tuple[Palette, str, bool]], prefix: str, lang: str
-) -> list[CardOption]:
-    best = _recommended([flag for _, _, flag in picked])
+def _ground_words(palette: Palette, lang: str) -> str:
+    shade = "dark" if colours.luminance(palette.ground) < 0.18 else "light"
+    return load_catalog().t(f"look.describe.{shade}", lang)
+
+
+def _colour_options(picked: Sequence[Picked], prefix: str, lang: str) -> list[CardOption]:
+    best = _recommended([flag for _, _, flag, _ in picked])
     return [
         _option(
             f"{prefix}{i + 1}",
             palette.name,
-            sentence,
+            sentence or _ground_words(palette, lang),
             i == best,
             LookDrawing(colours=palette, dark=colours.luminance(palette.ground) < 0.18),
-            "",
+            why,
             lang,
         )
-        for i, (palette, sentence, _) in enumerate(picked)
+        for i, (palette, sentence, _, why) in enumerate(picked)
     ]
 
 
 def _main_options(out: LookOutput, lang: str) -> list[CardOption]:
     keys = set(look_data().layout_keys)
-    chosen: list[tuple[str, str, str, bool]] = []  # layout, name, sentence, recommended
+    chosen: list[tuple[str, str, str, bool, str]] = []  # layout, name, sentence, recommended, why
     floor = floor_main_screens(lang)
     for row, fill in [*((r, False) for r in out.main_screens), *((r, True) for r in floor)]:
         name = _clean(row.name, 40)
@@ -273,11 +360,14 @@ def _main_options(out: LookOutput, lang: str) -> list[CardOption]:
             c[1].casefold() for c in chosen
         }:
             continue
-        chosen.append((row.layout, name, _clean(row.sentence, 120), row.recommended and not fill))
+        sentence = _clean(row.sentence, 120) or load_catalog().t(
+            f"look.layout.{row.layout}.sentence", lang
+        )
+        chosen.append((row.layout, name, sentence, row.recommended and not fill, row.why_it_fits))
     best = _recommended([c[3] for c in chosen])
     return [
-        _option(f"ms{i + 1}", name, sentence, i == best, LookDrawing(layout=layout), "", lang)
-        for i, (layout, name, sentence, _) in enumerate(chosen)
+        _option(f"ms{i + 1}", name, sentence, i == best, LookDrawing(layout=layout), why, lang)
+        for i, (layout, name, sentence, _, why) in enumerate(chosen)
     ]
 
 
@@ -362,7 +452,9 @@ async def build_look_cards(
     mains = _main_options(out, lang)
     base_layout = next((o.look.layout for o in mains if o.recommended and o.look), "")
     sketch = _sketch(out, asked, base_layout)
-    picked: list[tuple[Palette, str, bool]] = []
+    picked: list[Picked] = []
+    rejected: list[str] = []
+    demanded = demanded_colour(request.said_about_look) if "colours" in parts else None
     if "colours" in parts:
         picked = choose_palettes(
             out.palettes,
@@ -370,6 +462,9 @@ async def build_look_cards(
             shown=request.avoid,
             idea=request.project_card,
             language=lang,
+            demanded=demanded,
+            refused=find_colours(request.said_about_look).refused,
+            rejected=rejected,
         )
     options: dict[LookPartName, list[CardOption]] = {
         "style": _style_options(out.styles, policy.look_options, lang) if "style" in parts else [],
@@ -378,6 +473,10 @@ async def build_look_cards(
         "liked_app": [],
     }
     said, theirs = _their_colours(request, out.palettes)
+    if theirs is None and demanded is not None and picked:
+        # the other drawings show the demanded colour too, as the recommended palette has it
+        theirs = picked[_recommended([flag for _, _, flag, _ in picked])][0]
+        said = SaidColours(theirs.main, theirs.second, None)
     if theirs is not None:
         for drawn in ("style", "main_screen"):
             options[drawn] = _drawn_in(options[drawn], said, theirs, request)
@@ -411,6 +510,7 @@ async def build_look_cards(
         shown=shown_keys(options["colours"]),
         used_fallback=result.used_fallback,
         palette=theirs,
+        rejected=rejected,
     )
 
 
@@ -433,6 +533,8 @@ async def more_colours(
         shown=shown,
         idea=request.project_card,
         language=request.language,
+        demanded=demanded_colour(request.said_about_look),
+        refused=find_colours(request.said_about_look).refused,
     )
     return _colour_options(picked, f"{new_id_prefix}_", request.language)
 
@@ -505,8 +607,23 @@ def _chosen(answer: LookAnswer) -> CardOption | None:
     return found
 
 
+def _no_stop(text: str) -> str:
+    """Without the closing full stop: the printed line brings its own."""
+    cut = text.rstrip()
+    return cut[:-1] if cut.endswith((".", "।")) and not cut.endswith("..") else cut
+
+
 def _pick(answer: LookAnswer, option: CardOption | None) -> LookPick:
     text = (answer.custom_text or "").strip()
+    rules = look_data().said
+    points_back = any(p.search(text) for p in rules.said_before)
+    if answer.card.look_part == "liked_app":
+        # "none" and "I wrote it already" name no app; what they wrote before is read from their text
+        if points_back or any(p.search(text) for p in rules.not_an_app):
+            text = ""
+    elif points_back and option is not None:
+        text = ""  # "that is what I wrote" confirms the tap and adds nothing
+    text = _no_stop(text)
     offered = [o.label for o in answer.card.options]
     t, lang = load_catalog().t, answer.card.language
     skipped, left = t("look.reason.skipped", lang), t("look.reason.left_to_us", lang)
@@ -519,7 +636,7 @@ def _pick(answer: LookAnswer, option: CardOption | None) -> LookPick:
             mark="guess",
             reason=left,
             name=option.label,
-            description=option.description,
+            description=_no_stop(option.description),
             not_chosen=[x for x in offered if x != option.label],
         )
     if option is None and not text:
@@ -529,18 +646,15 @@ def _pick(answer: LookAnswer, option: CardOption | None) -> LookPick:
         mark="said",
         words=list(answer.words),
         name=option.label if option else text,
-        description=(text or option.description) if option else "",
+        description=_no_stop(text or option.description) if option else "",
         strength=_strength(answer.strength, text),
         not_chosen=[o.label for o in answer.card.options if option is None or o.id != option.id],
     )
 
 
 def _their_words_win(part: LookPart, answer: LookAnswer, tapped: Palette | None) -> None:
-    """A tapped palette plus their own colour ("but our #12355B"): their colour is the main one."""
-    said = find_colours([answer.custom_text or ""])
-    if tapped is None or said.main is None or colours.distance(said.main, tapped.main) < 1:
-        return
-    built = round_said(said, [PaletteRow.model_validate(tapped.model_dump())], name=tapped.name)
+    """A tapped palette plus their own words about colour: ``words_over_palette`` says what may change."""
+    built = words_over_palette(answer.custom_text or "", tapped) if tapped else None
     if built is not None:
         part.palette = built
         part.colours.reason = load_catalog().t("look.reason.round_words", answer.card.language)
@@ -588,7 +702,10 @@ def read_said(said: list[tuple[str, str]], look: LookPart, *, language: str = "e
                 out,
                 name,
                 LookPick(
-                    mark="said", words=[word_id], name=sentence, strength=_strength(None, sentence)
+                    mark="said",
+                    words=[word_id],
+                    name=_no_stop(sentence),
+                    strength=_strength(None, sentence),
                 ),
             )
             if name == "colours" and out.palette is not None:
@@ -624,5 +741,6 @@ __all__ = [
     "read_look",
     "read_said",
     "shown_keys",
+    "under_a_look_heading",
     "with_palette",
 ]

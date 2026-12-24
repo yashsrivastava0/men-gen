@@ -53,6 +53,27 @@ class ColourWords:
 
 
 @dataclass(frozen=True)
+class Surround:
+    id: str
+    ground: str
+    second: str
+
+
+@dataclass(frozen=True)
+class SaidRules:
+    """The word patterns that read what a person wrote about colours and apps."""
+
+    demand_cues: re.Pattern[str]
+    hedge: re.Pattern[str]
+    main_change: re.Pattern[str]
+    addition: re.Pattern[str]
+    own_colour: re.Pattern[str]
+    not_an_app: tuple[re.Pattern[str], ...]
+    said_before: tuple[re.Pattern[str], ...]
+    look_heading: re.Pattern[str]
+
+
+@dataclass(frozen=True)
 class LookData:
     layouts: tuple[Layout, ...]
     default_layouts: tuple[str, ...]
@@ -64,6 +85,8 @@ class LookData:
     answer_unless: tuple[re.Pattern[str], ...]
     replaced_slots: tuple[str, ...]
     colour_words: ColourWords
+    said: SaidRules
+    demanded_rounds: tuple[Surround, ...]
 
     @property
     def layout_keys(self) -> tuple[str, ...]:
@@ -106,6 +129,42 @@ def _colour_words(raw: dict[str, Any]) -> ColourWords:
     return ColourWords(names, darker, lighter, *patterns)
 
 
+def _said_rules(raw: dict[str, Any]) -> SaidRules:
+    keys = (
+        "demand_cues",
+        "hedge_words",
+        "main_change_words",
+        "addition_words",
+        "own_colour_words",
+    )
+    try:
+        one = [re.compile(str(raw[k]), re.IGNORECASE) for k in keys]
+        heading = re.compile(str(raw["look_heading"]), re.IGNORECASE)
+    except (KeyError, TypeError, re.error) as exc:
+        raise CatalogError(f"look.yaml words: {type(exc).__name__} {exc}") from exc
+    demand, hedge, main_change, addition, own = one
+    return SaidRules(
+        demand,
+        hedge,
+        main_change,
+        addition,
+        own,
+        _patterns(raw.get("not_an_app"), "not_an_app"),
+        _patterns(raw.get("said_before"), "said_before"),
+        heading,
+    )
+
+
+def _rounds(raw: Any) -> tuple[Surround, ...]:
+    try:
+        found = tuple(Surround(str(x["id"]), str(x["ground"]), str(x["second"])) for x in raw)
+    except (KeyError, TypeError) as exc:
+        raise CatalogError(f"look.yaml demanded_rounds: {type(exc).__name__} {exc}") from exc
+    if len(found) < 4:
+        raise CatalogError("look.yaml demanded_rounds: at least four")
+    return found
+
+
 def parse(raw: Any) -> LookData:
     if not isinstance(raw, dict):
         raise CatalogError("look.yaml file: must be a map")
@@ -143,6 +202,8 @@ def parse(raw: Any) -> LookData:
         _patterns(raw.get("answer_unless"), "answer_unless"),
         replaced,
         _colour_words(raw),
+        _said_rules(raw),
+        _rounds(raw.get("demanded_rounds")),
     )
 
 

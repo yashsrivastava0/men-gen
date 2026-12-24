@@ -88,6 +88,17 @@ def very_different(
     return distance(main, other_main) >= 32 * relax or light_and_dark
 
 
+def same_family(a: str, b: str) -> bool:
+    """The same colour to a person: the same hue at a similar strength ("their yellow"), or two close neutrals."""
+    hue_a, light_a, sat_a = colorsys.rgb_to_hls(*_rgb(a))
+    hue_b, light_b, sat_b = colorsys.rgb_to_hls(*_rgb(b))
+    plain = [s < 0.15 or v < 0.08 or v > 0.93 for v, s in ((light_a, sat_a), (light_b, sat_b))]
+    if any(plain):
+        return distance(a, b) < 30
+    gap = abs(hue_a - hue_b)
+    return min(gap, 1 - gap) <= 20 / 360 and abs(light_a - light_b) <= 0.25 and distance(a, b) < 55
+
+
 def problems(roles: Mapping[str, str]) -> list[str]:
     """Why a palette cannot be shown; empty when every role is there and readable."""
     found = [f"{role} is missing" for role in PALETTE_ROLES if parse_hex(roles.get(role)) is None]
@@ -174,6 +185,7 @@ __all__ = [
     "parse_hex",
     "problems",
     "repair",
+    "same_family",
     "shift_lightness",
     "very_different",
     "visible_on",

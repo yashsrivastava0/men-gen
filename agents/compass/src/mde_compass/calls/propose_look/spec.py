@@ -18,7 +18,7 @@ _P = CALL_PROFILES.get(CALL_ID) or CallProfile(CALL_ID, "low", 3500, "writer", "
 SPEC: CompassCallSpec[LookInput, LookOutput] = CompassCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=1,
+        version=2,
         input_model=LookInput,
         output_model=LookOutput,
         system_template="system.jinja",
@@ -36,6 +36,8 @@ SPEC: CompassCallSpec[LookInput, LookOutput] = CompassCallSpec(
             "said_about_look",
             "avoid",
             "issues",
+            "words",
+            "answers",
         ),
         cacheable=False,
         repair=True,

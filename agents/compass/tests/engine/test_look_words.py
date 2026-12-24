@@ -108,7 +108,7 @@ async def test_their_hex_beats_the_tapped_palette() -> None:
     batch = await _build(_mock(), _request(IDEAS[0]))
     card = _card(batch, "colours")
     look = lc.read_look(
-        [lc.LookAnswer(card=card, value=card.options[0].id, custom_text="but with #7A1F5C")]
+        [lc.LookAnswer(card=card, value=card.options[0].id, custom_text="but use our #7A1F5C")]
     )
     assert look.palette is not None and look.palette.main == "#7A1F5C"
     assert c.problems(look.palette.model_dump()) == []

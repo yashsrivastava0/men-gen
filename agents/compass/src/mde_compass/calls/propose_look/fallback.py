@@ -61,8 +61,10 @@ def floor_styles(language: str) -> list[StyleRow]:
 
 
 def palette_row(palette: FloorPalette, language: str) -> PaletteRow:
-    name = load_catalog().t(f"look.palette.{palette.id}.name", language)
-    return PaletteRow.model_validate({"name": name, **palette.roles})
+    t = load_catalog().t
+    name = t(f"look.palette.{palette.id}.name", language)
+    sentence = t(f"look.palette.{palette.id}.sentence", language)
+    return PaletteRow.model_validate({"name": name, "sentence": sentence, **palette.roles})
 
 
 def floor_main_screens(language: str) -> list[MainScreenRow]:

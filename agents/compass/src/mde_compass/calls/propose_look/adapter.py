@@ -35,6 +35,9 @@ class LookAdapter:
                 "said_about_look": _cut(request.said_about_look),
                 "avoid": _cut(request.avoid[-40:]),
                 "issues": _cut(request.issues),
+                # their own text is long: whole sentences up to the field's size, the latest answers kept
+                "words": [w[:2_000] for w in request.words[-8:]],
+                "answers": [a[:400] for a in request.answers[-16:]],
             }
         )
         result = await self._runner.run(

@@ -73,12 +73,17 @@ answered:
     - '\b(open|start)s? (on|with) (a |the )?(list|map|calendar|grid|timeline|feed|dashboard)\b'
     - '\b(list|map|calendar|grid|timeline|dashboard) (on|as) the (main|home|first) screen\b'
     - '(मुख्य|पहली) स्क्रीन[^,।]{0,30}(सूची|नक्शा|नक़्शा|कैलेंडर)'
+    # a text that says what the first screen shows
+    - '\b(main|home|first|start) screen\b[^.;?]{0,50}?\b(shows?|lists?|displays?|is (a|an|the) (one )?(map|list|calendar|timeline|grid|feed|dashboard))\b'
+    - '(पहली|मुख्य) स्क्रीन[^।]{0,40}(दिखे|दिखाए|दिखाती|दिखता|दिखेगा)'
   liked_app:
     - '(?<!would )\blike (the )?app \w+'
     - '\b(looks?|feels?|designed|works?) (just )?(like|similar to) (the )?(?-i:[A-Z])\w+'
     - '\b(similar to|same as|just like) (the )?(?-i:[A-Z])\w+'
     - '\bi (really )?(like|love) (how|the way) (?-i:[A-Z])\w+'
     - '(जैसा|जैसी) (दिखे|दिखना|लगे|डिज़ाइन|डिजाइन)'
+    - '\b(we|i) (really )?(like|love) (the )?(?!idea\b)(\w+ ){0,3}?(app|look|design|layout|style|screens?|tracking|page|website) (of|from|by|in)\b'
+    - '\bwe (really )?(like|love) (how|the way) \w+'
 answer_unless:
   - "\\b(no|not|never|don'?t|doesn'?t|haven'?t|without|unsure|undecided|yet to|nothing)\\b|n't\\b"
   - '\?'
@@ -114,8 +119,41 @@ refuse_before: '\b(no|not|never|without|avoid|don''?t (want|use|like))\b|n''t (w
 refuse_after: 'नहीं|मत '
 # ... unless the clause is about keeping it
 refuse_unless: '\b(change|replace|remove|lose|touch|other than)\b|बदल|हटा'
-background_words: '\b(background|backdrop)\b|पृष्ठभूमि|बैकग्राउंड'
+background_words: '\b(background|backdrop)\b|\bon (a |plain )?(?=white|black|cream|beige)|पृष्ठभूमि|बैकग्राउंड'
 main_words: '\b(main|primary)\b|मुख्य'
+
+# A colour named in a sentence with one of these is demanded (a hex value always is): every offered palette keeps it.
+demand_cues: '\b(look|colou?rs?|design|theme|brand|logo|our|must|has to)\b|रंग|लुक|हमार'
+hedge_words: '\b(maybe|perhaps|not sure|unsure|either|or something)\b|\?|शायद'
+
+# Words under a tapped palette: does a named colour replace the main colour, or is it an addition (second colour)?
+main_change_words: '\b(main|primary|instead|rather)\b|मुख्य|की जगह'
+addition_words: '\b(some|too|also|a bit|a touch|a little|with|add|accent|plus|as well)\b|\bभी\b|थोड़|साथ'
+own_colour_words: '\b(our|must|has to|only|use|make)\b|हमार'
+
+# An answer to "an app you like" that names none, and words that point back to something said before.
+not_an_app:
+  - '^\W*(none|no|nothing|nope|no idea|not really|skip|n/?a|नहीं|कोई नहीं)\W*$'
+  - '^\W*(none|nothing)\b'
+said_before:
+  - '\b(wrote|written|said|told|mentioned) (it|that|this)\b|\balready (wrote|written|said|told|mentioned)\b'
+  - '\bwhat (i|we) (wrote|said|told)\b'
+  - 'लिख (चुका|चुकी|दिया)|पहले ही (बताया|कहा|लिखा)'
+
+# The surroundings offered round a demanded colour: they differ in ground, second colour and mood. Names and sentences
+# are the strings look.round.<id>.*
+demanded_rounds:
+  - {id: daylight, ground: "#FFFFFF", second: "#1F4E79"}
+  - {id: night, ground: "#121317", second: "#6FB7FF"}
+  - {id: warm, ground: "#F8EFDC", second: "#9E2B25"}
+  - {id: fresh, ground: "#EEF7F0", second: "#1B6B45"}
+  - {id: dusk, ground: "#10172A", second: "#F29BC0"}
+  - {id: stone, ground: "#EFEDE8", second: "#2B2B2B"}
+  - {id: cool, ground: "#F1F6FB", second: "#5B2A86"}
+  - {id: earth, ground: "#1F1712", second: "#8FD175"}
+
+# A sentence that opens a part about the look: what follows it in the same paragraph speaks about the look too.
+look_heading: '^\W*(\d+[.)]\s*)?(look|design|style|appearance|रूप|लुक|डिज़ाइन)\b[^:]{0,30}:'
 
 # In the package talk the look batch asks these; the planner of the eight questions must not.
 replaced_slots:

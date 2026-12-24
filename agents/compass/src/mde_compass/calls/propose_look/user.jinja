@@ -8,6 +8,14 @@ The app, as told so far:
 Its niche:
 {{ niche or "(not said)" }}
 
+The person's own words, verbatim:
+{% for w in words %}{{ w }}
+{% endfor %}{% if not words %}(none){% endif %}
+
+What they answered about how the app works:
+{% for a in answers %}{{ a }}
+{% endfor %}{% if not answers %}(nothing){% endif %}
+
 Features of the first version:
 {% for f in features %}{{ f }}
 {% endfor %}{% if not features %}(not decided yet){% endif %}
