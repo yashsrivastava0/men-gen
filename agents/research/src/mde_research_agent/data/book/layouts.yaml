@@ -1,0 +1,18 @@
+# How pictures and passages are chosen for layout references (book/layouts.py). Words and numbers, never topics.
+
+# A picture whose address or alt text holds one of these words is decoration, not a screen.
+skip_words: [icon, icons, logo, favicon, avatar, badge, sprite, emoji, flag]
+
+# Words that tell a passage is about what is on a screen (used to choose passages when no picture shows a screen).
+screen_words:
+  [tap, button, screen, top, bottom, swipe, list, tab, menu, field, page, shows, see, select, choose, press, open,
+   header, card, search, switch, filter, empty]
+
+# Which pages give passages, the best first.
+text_page_kinds: [help, design, maker, experience, other]
+
+passage_chars: 1800
+min_parts: 3        # a layout with fewer parts is too thin to keep
+min_side: 100       # a picture whose longer side is smaller than this is decoration
+words_chars: 600    # how much of the text beside a picture a call gets
+apps_wanted: 2      # a main screen should have references from so many apps
