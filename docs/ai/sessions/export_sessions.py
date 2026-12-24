@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Export Claude Code chat sessions of this repo into docs/ai/sessions/log/ (stdlib only).
 
-Usage:  uv run python -I docs/ai/sessions/export_sessions.py [--src DIR] [--force]
+Usage:  uv run python -I docs/ai/sessions/export_sessions.py [--src DIR] [--session ID] [--force]
+
+--session exports only the chat whose id starts with ID (repeatable); without it every chat of this machine is exported.
 
 Self-contained: touches nothing outside docs/ai/sessions/. Condensed (user + assistant text,
 tool names), secrets redacted, idempotent, file name = session id (no merge conflicts).
@@ -17,7 +19,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-REPO = HERE.parent.parent
+REPO = HERE.parents[2]  # docs/ai/sessions -> the repository (the folder moved in D-258)
 LOG = HERE / "log"
 MEM = HERE / "memory"
 
@@ -31,7 +33,10 @@ REDACT = [
         r"\1=[REDACTED]",
     ),
     (re.compile(r"[\w.+\-]+@[\w\-]+\.[\w.\-]+"), "[EMAIL]"),
+    # the home folder: Windows (one or two backslashes, or slashes) before macOS, then Claude Code's folder names
+    (re.compile(r"(?i)\b[A-Z]:(?:\\{1,2}|/)Users(?:\\{1,2}|/)[^\\/\s\"'`]+"), "~"),
     (re.compile(r"/Users/[^/\s]+"), "~"),
+    (re.compile(r"\b[A-Z]--Users-[A-Za-z0-9]+-"), "~-"),
     # tests/security/test_single_live_switch.py scans every tracked text file for these phrases (D-140); a chat that
     # discusses the rule must not trip it, so the phrases are replaced in the exported copy only.
     (
@@ -66,7 +71,9 @@ def clean(text: str) -> str:
 
 
 def default_src() -> Path:
-    slug = str(REPO).replace("/", "-")
+    slug = re.sub(
+        r"[^A-Za-z0-9]", "-", str(REPO)
+    )  # the way Claude Code names the folder, on Windows too
     return Path.home() / ".claude" / "projects" / slug
 
 
@@ -89,7 +96,39 @@ def blocks(msg: dict):
                 or inp.get("pattern")
                 or ""
             )
-            yield "tool", f"{b.get('name')}: {str(hint)[:140]}"
+            yield "tool", f"{b.get('name')}: {clean(str(hint))[:140]}"
+
+
+def speaker(kind: str, text: str) -> str:
+    """Who really wrote it: the harness also files its own messages and subagent reports under ``user``."""
+    if kind != "user":
+        return "CLAUDE"
+    if text.startswith("This session is being continued from a previous conversation"):
+        return "SUMMARY"
+    if text.startswith(("Another Claude session sent a message", "<task-notification", "[SYSTEM")):
+        return "SUBAGENT OR SYSTEM (not the user)"
+    return "USER"
+
+
+def add_memory(source: Path) -> None:
+    """Add this machine's notes. The index is merged, never replaced: other machines have notes of their own."""
+    MEM.mkdir(exist_ok=True)
+    for m in source.glob("*.md"):
+        text = clean(m.read_text(encoding="utf-8"))
+        target = MEM / m.name
+        if m.name == "MEMORY.md" and target.exists():
+            lines = target.read_text(encoding="utf-8").rstrip("\n").split("\n")
+            for line in text.split("\n"):
+                link = re.search(r"\]\(([^)]+)\)", line)
+                if not link:
+                    continue
+                same = [i for i, old in enumerate(lines) if f"]({link.group(1)})" in old]
+                if same:
+                    lines[same[0]] = line
+                else:
+                    lines.append(line)
+            text = "\n".join(lines) + "\n"
+        target.write_text(text, encoding="utf-8", newline="\n")
 
 
 def render(path: Path) -> tuple[str, str, str]:
@@ -107,7 +146,6 @@ def render(path: Path) -> tuple[str, str, str]:
             continue
         if ts:
             start, end = start or ts, ts
-        who = "USER" if t == "user" else "CLAUDE"
         for kind, val in blocks(d.get("message", {})):
             val = clean(val)
             if not val:
@@ -115,6 +153,12 @@ def render(path: Path) -> tuple[str, str, str]:
             if kind == "tool":
                 out.append(f"- `{val}`")
             else:
+                who = speaker(t, val)
+                if (
+                    who == "SUMMARY"
+                ):  # Claude's own notes: they repeat the chat and quote its instructions
+                    out.append("\n*(Here the chat got long and Claude went on from a summary.)*\n")
+                    continue
                 if who == "USER" and not first:
                     first = val.replace("\n", " ")[:120]
                 if who == "CLAUDE":
@@ -130,11 +174,14 @@ def render(path: Path) -> tuple[str, str, str]:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", type=Path, default=default_src())
+    ap.add_argument("--session", action="append", default=[])
     ap.add_argument("--force", action="store_true")
     a = ap.parse_args()
     LOG.mkdir(exist_ok=True)
     n = 0
     for f in sorted(a.src.glob("*.jsonl")):
+        if a.session and not f.stem.startswith(tuple(a.session)):
+            continue
         date = datetime.fromtimestamp(f.stat().st_ctime, tz=UTC).strftime("%Y%m%d")
         existing = list(LOG.glob(f"*_{f.stem[:8]}.md"))
         if existing and not a.force and existing[0].stat().st_mtime >= f.stat().st_mtime:
@@ -143,13 +190,11 @@ def main() -> None:
         day = (start[:10].replace("-", "")) or date
         for e in existing:
             e.unlink()
-        (LOG / f"{day}_{f.stem[:8]}.md").write_text(text, encoding="utf-8")
+        (LOG / f"{day}_{f.stem[:8]}.md").write_text(text, encoding="utf-8", newline="\n")
         n += 1
     mem_src = a.src / "memory"
     if mem_src.is_dir():
-        MEM.mkdir(exist_ok=True)
-        for m in mem_src.glob("*.md"):
-            (MEM / m.name).write_text(clean(m.read_text(encoding="utf-8")), encoding="utf-8")
+        add_memory(mem_src)
     rows = []
     for p in sorted(LOG.glob("*.md"), reverse=True):
         meta = dict(
@@ -163,6 +208,7 @@ def main() -> None:
     (HERE / "INDEX.md").write_text(
         "# Chat session index (generated; newest first)\n\n" + "\n".join(rows) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
     ref = [
         "# Global reference: what was done in each chat session",
@@ -188,7 +234,7 @@ def main() -> None:
             f"- ended with: {meta.get('last', '')[:500]}",
             "",
         ]
-    (HERE / "REFERENCE.md").write_text("\n".join(ref), encoding="utf-8")
+    (HERE / "REFERENCE.md").write_text("\n".join(ref), encoding="utf-8", newline="\n")
     sys.stdout.write(f"exported {n} new/updated, {len(rows)} total\n")
 
 

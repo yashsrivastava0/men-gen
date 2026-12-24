@@ -11,3 +11,6 @@
 - [Model-vendor independence and the Claude test (2026-11-13)](project-llm-providers-2026-11-13.md) — rule 14, how to switch, results, money, open items
 - [Save agent run outputs in docs](feedback-save-outputs-in-docs.md) — owner wants outputs under docs/<agent>/outputs/
 - [Docs by a cheap agent](feedback-docs-by-cheap-agent.md) — delegate documentation writing to Haiku or another cheap agent
+- [Website v5 moved to the MacBook](website-v5-moved-to-macbook.md) — finished for this round on 2026-12-23, in `feat/combined-work`
+- [Context for agent 5 and the duties of agents 1 to 4 are a proposal, not final](context-for-agent-5.md) — read `docs/frontend-engine/HANDOFF-2026-12-24.md` first; agent 1 is to be built with prompt 14 in another session
+- [Save research in the repo](save-research-in-repo.md) — save research in full detail under docs/ so it is never redone; the code-generator context audit is already there

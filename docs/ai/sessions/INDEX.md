@@ -1,5 +1,6 @@
 # Chat session index (generated; newest first)
 
+- [20261224_dcd12379.md](log/20261224_dcd12379.md) — AI mobile app builder agents  (255 KB)
 - [20261114_5ea5d75b.md](log/20261114_5ea5d75b.md) — Claude Code session sync  (7 KB)
 - [20261113_e90a88de.md](log/20261113_e90a88de.md) — build-spec-agent  (1101 KB)
 - [20261113_96e3f573.md](log/20261113_96e3f573.md) — merge-main-and-prune-branches  (8 KB)

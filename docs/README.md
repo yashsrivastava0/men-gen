@@ -52,7 +52,8 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 
 - [frontend-engine/README.md](frontend-engine/README.md): start here: the three examples, how they were made and what is not real about them
 - [frontend-engine/AGENT-HANDOFFS.md](frontend-engine/AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 gets; gaps; open decisions
-- [frontend-engine/DISCUSSION-SUMMARY.md](frontend-engine/DISCUSSION-SUMMARY.md): **start here: what was discussed with the owner so far** (2026-12-24), what is proposed for each agent, and the points still to be settled. Nothing is final (D-278)
+- [frontend-engine/HANDOFF-2026-12-24.md](frontend-engine/HANDOFF-2026-12-24.md): **continue here on another device**: where the discussion stands, what the owner has decided, which page for what, what comes after agent 1
+- [frontend-engine/DISCUSSION-SUMMARY.md](frontend-engine/DISCUSSION-SUMMARY.md): **what was discussed with the owner so far** (2026-12-24), what is proposed for each agent, and the points still to be settled. Nothing is final (D-278)
 - [frontend-engine/AGENT-1-DESIGN.md](frontend-engine/AGENT-1-DESIGN.md): **agent 1 for the owner's approval** (2026-12-24, newest): at most 8 questions, the look apart, the package and who uses which part, order of work (D-282, proposed)
 - [frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md](frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md): a complete package of agent 1 written out by hand (invented app); [how it was tested with readers](status/context-audit-2026-12-22/agent-1-package-test/README.md)
 - [frontend-engine/AGENT-1-ROLE.md](frontend-engine/AGENT-1-ROLE.md): the role of agent 1 and how it asks (2026-12-24; its numbers of questions are replaced by D-282): 14 duties, four batches with one question about the look each, a complete example interview, how research enriches the result (D-281, proposed)
