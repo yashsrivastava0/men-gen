@@ -199,8 +199,10 @@ def words_over_palette(text: str, tapped: Palette) -> Palette | None:
             main = value
         else:
             second = value
-    if said.ground and not colours.same_family(said.ground, ground):
+    if said.ground and colours.distance(said.ground, ground) >= 3:
         ground = said.ground
+    if any(colours.same_family(second, r) or _near(second, [r]) for r in said.refused):
+        second = _second_for(main, PaletteRow(name=tapped.name, second=main), said.refused)
     if (main, second, ground) == (tapped.main, tapped.second, tapped.ground):
         return None
     if not colours.visible_on(main, ground):

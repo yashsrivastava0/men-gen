@@ -128,6 +128,15 @@ def test_the_tapped_palette_stays(words: str, main: str, second: str, ground: st
     assert c.problems(built.model_dump()) == []
 
 
+def test_a_refused_second_colour_goes_and_a_named_ground_is_exact() -> None:
+    tapped = c.palette_from("Cardboard", _row("x", "#8B5A2B", "#FAF6EF", "#134925").model_dump())
+    assert tapped is not None
+    built = words_over_palette("no green please, and a white background", tapped)
+    assert built is not None and built.main == "#8B5A2B" and built.ground == "#FFFFFF"
+    assert not c.same_family(built.second, "#1F7A3D")
+    assert c.problems(built.model_dump()) == []
+
+
 def test_the_same_yellow_on_white_changes_only_the_ground() -> None:
     tapped = c.palette_from("Dawn road", _row("x", "#FFD21F", "#141414", "#6FB7FF").model_dump())
     assert tapped is not None
