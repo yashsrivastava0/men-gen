@@ -180,3 +180,22 @@ def test_two_writers_close_the_same_finding_and_the_owner_words_the_rule() -> No
 def test_a_sample_address_is_no_fact_about_the_business() -> None:
     assert list(business_facts("Under it stands mia@example.com")) == []
     assert list(business_facts("Write to help@boxbybox.app")) == ["help@boxbybox.app"]
+
+
+def test_a_no_the_reader_finds_in_their_words_becomes_theirs() -> None:
+    """The talk noted "nobody pays" as our choice; the person had said it (stand-in talk "moving")."""
+    package = example()
+    left_out, word = package.not_included[0], package.user_words[0].id
+    left_out.mark, left_out.words, left_out.reason = (
+        "guess",
+        [],
+        "nobody has said anything about it",
+    )
+    row = LineRow(of=left_out.id, kind="instead", text="It is free", mark="guess")
+    _merge(package, PackageSliceOutput(lines=[row]), "app")
+    assert (left_out.mark, left_out.instead) == ("guess", "It is free")
+    for words in (["WRD-999"], [word]):
+        said = LineRow(of=left_out.id, kind="instead", text="It is free", mark="said", words=words)
+        _merge(package, PackageSliceOutput(lines=[said]), "app")
+        assert (left_out.mark == "said") is (words == [word])
+    assert (left_out.words, left_out.reason) == ([word], "")

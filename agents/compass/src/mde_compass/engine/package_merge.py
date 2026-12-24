@@ -220,6 +220,11 @@ class Merger:
                 texts = [x.text for x in lines]
                 value = texts if kind == "falls_away" else " ".join(texts)
                 setattr(holder, kind, value)
+                theirs = next((x.words for x in lines if x.mark == "said" and x.words), None)
+                if (
+                    theirs and holder.mark != "said"
+                ):  # a reader found the sentence in which they said no to it
+                    holder.mark, holder.words, holder.reason = "said", list(theirs), ""
                 self.changed.add(target)
                 continue
             if target.startswith("SCR-") and kind in _PLACE:
