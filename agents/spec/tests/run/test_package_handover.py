@@ -112,6 +112,33 @@ def test_the_rule_reaches_its_screen_and_no_other() -> None:
     )
 
 
+def test_every_rule_of_a_busy_screen_arrives_its_own_first() -> None:
+    """The main screen of a complete package had 38 rules, and 21 of them were cut (stand-in talk "moving")."""
+    export = planted()
+    rules = export["brief"]["package"]["rules"]
+    texts = [
+        f"Case {n}: " + "a long sentence that says who may do what, how often and until when, " * 3
+        for n in range(40)
+    ]
+    for n, text in enumerate(texts):
+        place = {"features": ["FTR-002"], "screens": []} if n < 5 else {"screens": ["SCR-004"]}
+        rules.append({"id": f"RUL-{n + 100}", "text": text, "mark": "usual", **place})
+    si = read_export(export)
+    graph = derive_graph(si).graph
+    slot = build_slot(
+        graph.screens["SCR-004"],
+        graph,
+        default_config(),
+        lane_rules(),
+        copy={},
+        incoming=incoming_edges(graph),
+        spec_input=si,
+    )
+    lines = "\n".join(slot.decided)
+    assert all(text.strip() in lines for text in texts)
+    assert lines.index("Case 39:") < lines.index("Case 0:")
+
+
 def test_an_open_point_the_rule_answers_is_recognised() -> None:
     rules = [f"FCT-006 [said] {RULE}"]
     asked = "How long before class start does a cancellation still return the credit?"

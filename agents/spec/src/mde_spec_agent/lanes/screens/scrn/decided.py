@@ -22,8 +22,10 @@ from mde_spec_core.graph import Screen, SpecGraph
 from mde_spec_core.refused import stem
 from mde_spec_core.validators.release import screen_features
 
-MAX_RULE_CHARS = 4_000
-MAX_SHEET_CHARS = 7_000
+# A busy screen of a complete package has 40 rules (8,000 characters): each of them has to arrive. The two limits only stop
+# a runaway input, and with them the largest slot stays far below what a call may read (``compose.UNTRUSTED_CHARS``).
+MAX_RULE_CHARS = 14_000
+MAX_SHEET_CHARS = 14_000
 _WORD = re.compile(r"[^\W_]+", re.UNICODE)
 _SMALL = frozenset(
     [
@@ -128,6 +130,10 @@ def decided_rules(screen: Screen, graph: SpecGraph, spec_input: Any) -> list[str
     package = spec_input.package
     by_id = {f"FCT-{r.id}": r for r in (package.rules if package else ())}
     out: list[str] = []
+    here: set[str] = (
+        set()
+    )  # the lines that name this screen itself: they come first, whatever the limit cuts
+    screens = {x for x in ids if x.startswith("SCR-")}
     seen: set[str] = set()
     for fact in (*spec_input.rules_and_numbers, *spec_input.domain_facts):
         linked = bool(ids & set(fact.refs)) or bool(names & {e.casefold() for e in fact.entities})
@@ -140,14 +146,16 @@ def decided_rules(screen: Screen, graph: SpecGraph, spec_input: Any) -> list[str
         out.append(
             f"FCT-{rule_text(rule)}" if rule else f"{fact.id} [{_mark(fact)}] {fact.statement}"
         )
+        if screens & {*fact.refs, *(rule.screens if rule else ())}:
+            here.add(out[-1])
     if package:  # a rule the ledger already held word for word still names its screens here
         have = " ".join(out)
-        out += [
-            f"FCT-{rule_text(r)}"
-            for r in package.rules
-            if (ids & {*r.features, *r.screens}) and r.text not in have
-        ]
-    return _cap(out, MAX_RULE_CHARS)
+        for r in package.rules:
+            if (ids & {*r.features, *r.screens}) and r.text not in have:
+                out.append(f"FCT-{rule_text(r)}")
+                if screens & set(r.screens):
+                    here.add(out[-1])
+    return _cap(sorted(out, key=lambda line: line not in here), MAX_RULE_CHARS)
 
 
 def screen_sheet(screen: Screen, graph: SpecGraph, spec_input: Any) -> list[str]:
