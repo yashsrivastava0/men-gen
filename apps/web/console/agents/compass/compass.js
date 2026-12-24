@@ -2237,6 +2237,8 @@ CONTRACT*/
   /** The complete package of the version on screen (GET /package), or null when this project has none. */
   function loadPackage(vm) {
     var sid = state.sessionId;
+    // the package is written when the talk is over: a draft has none, so it is not asked for
+    if (vm.header && vm.header.status === "draft") { return Promise.resolve(); }
     var key = sid + ":" + (vm.header && vm.header.version) + ":" + vm.brief_hash;
     if (state.packageKey === key) { return Promise.resolve(); }
     return api("GET", "/sessions/" + sid + "/package?version=" + vm.header.version).then(function (pkg) {
