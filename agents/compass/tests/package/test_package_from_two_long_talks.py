@@ -113,7 +113,9 @@ def test_every_feature_a_document_lists_stays_one_of_its_own() -> None:
         _claim(3, "The app is in Estonian and English.", ""),
     ]
     write = next(w for w in plan_from_claims(claims, listed=True).writes if "features" in w.slot_id)
-    assert [x["name"] for x in write.value] == ["See all seed kinds", "Add and change seed kinds"]
+    assert isinstance(write.value, list)
+    names = [x["name"] for x in write.value if isinstance(x, dict)]
+    assert names == ["See all seed kinds", "Add and change seed kinds"]
 
 
 def test_an_address_kept_for_examples_is_nobodys_contact() -> None:

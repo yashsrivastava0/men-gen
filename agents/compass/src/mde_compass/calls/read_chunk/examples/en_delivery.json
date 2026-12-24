@@ -13,14 +13,14 @@
         "text": "The app must let riders accept orders.",
         "quote": "The app must let riders accept orders.",
         "confidence": "high",
-        "name": ""
+        "name": "The app must let riders accept orders."
       },
       {
         "type": "requirement",
         "text": "Customers should pay by UPI or card.",
         "quote": "Customers should pay by UPI or card.",
         "confidence": "high",
-        "name": ""
+        "name": "Customers should pay by UPI or card."
       },
       {
         "type": "rule_or_number",

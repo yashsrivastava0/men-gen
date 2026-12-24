@@ -15,6 +15,7 @@ from mde_spec_core.handover import content_words, figures_arrived, numbers_in
 from mde_spec_core.validators.release import screen_features
 
 MAX_RULES = 20
+MOST_WORDS = 0.7  # so much of a rule without a figure must stand on its screen
 
 
 @dataclass(frozen=True)
@@ -22,7 +23,7 @@ class Decided:
     id: str
     text: str
     mark: str  # said | usual | guess | open
-    numbers: tuple[str, ...] = ()  # the figures that must arrive; none = nothing to check
+    numbers: tuple[str, ...] = ()  # the figures that must arrive; none = its words are looked for
     words: frozenset[str] = frozenset()
 
     def line(self) -> str:
@@ -50,9 +51,12 @@ def _sheet(package: Any, screen: Screen) -> Any:
 
 
 def decided_rules(graph: SpecGraph, screen: Screen, spec_input: Any) -> list[Decided]:
-    if spec_input is None or screen.system:
+    if spec_input is None:
         return []
     package = getattr(spec_input, "package", None)
+    # a standard screen (the code, the settings) has rules only when the package has a sheet for it
+    if screen.system and (package is None or _sheet(package, screen) is None):
+        return []
     out: list[Decided] = []
     if package is not None and package.rules:
         sheet = _sheet(package, screen)
@@ -101,6 +105,13 @@ def screen_notes(screen: Screen, spec_input: Any) -> list[str]:
 
 def arrived(rule: Decided, texts: Iterable[str]) -> bool:
     return figures_arrived(rule.numbers, rule.words, texts)
+
+
+def spoken_of(rule: Decided, texts: Iterable[str]) -> bool:
+    """Most of what the rule is about stands in one text of the screen (over all of them, a screen with ten rules about
+    the same things would seem to say everything)."""
+    need = len(rule.words) * MOST_WORDS
+    return any(len(rule.words & content_words(t)) >= need for t in texts if t)
 
 
 def brief_rules(graph: SpecGraph, spec_input: Any) -> list[Decided]:

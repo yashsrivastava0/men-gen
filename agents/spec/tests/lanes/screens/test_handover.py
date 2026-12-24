@@ -11,12 +11,12 @@ from mde_compass_intake import read_export
 from mde_spec_agent.calls.registry import all_steps
 from mde_spec_agent.derive import derive_graph
 from mde_spec_agent.derive.refused import never_build_lines, sweep
-from mde_spec_agent.lanes.screens.rules import decided_rules
+from mde_spec_agent.lanes.screens.rules import Decided, decided_rules, spoken_of
 from mde_spec_agent.lanes.screens.scrn import mock as scrn_mock
 from mde_spec_agent.run.handover import verify_brief
 from mde_spec_agent.run.orchestrator import Orchestrator, Stage, StepDef
 from mde_spec_agent.testing import make_test_context
-from mde_spec_core.handover import screen_texts
+from mde_spec_core.handover import content_words, screen_texts
 from mde_spec_core.refused import find
 
 from .conftest import ROOT, Run, go
@@ -140,3 +140,33 @@ def test_the_sweep_takes_out_what_still_got_in(tmp_path: Path) -> None:
     found = sweep(g, run.spec_input.refused_names())
     assert {f["node"] for f in found} == {"SCR-006.purpose", "SCR-006.confirm"}
     assert screen.purpose == screen.name and "floor plan" not in " ".join(screen.confirm)
+
+
+FREE = "Everything in this tool app is free, and nobody is ever asked for money."
+
+
+def test_a_rule_without_a_figure_reaches_its_screens_too(tmp_path: Path) -> None:
+    """A whole package showed it: 13 of its 34 rules had no figure, and none of them was in the pack."""
+    raw = export()
+    rules = raw["brief"]["package"]["rules"]
+    rule = {**rules[0], "id": "R90", "text": FREE, "figures": [], "screens": ["S06", "S08"]}
+    rules.append(rule)
+    run = screens_run(tmp_path, raw)
+    screen = run.graph.screens["SCR-008"]
+    screen.system = (
+        True  # a standard screen gets its rules as well when the package has a sheet for it
+    )
+    assert "R90" in {r.id for r in decided_rules(run.graph, screen, run.spec_input)}
+    screen.system = False
+    go(run)
+    for sid in ("SCR-006", "SCR-008"):
+        assert said(run, sid).count(FREE) == 1
+    assert not [f for f in run.ctx.flags if "R90" in str(f.get("why"))]
+
+
+def test_the_same_in_other_words_is_not_written_twice() -> None:
+    rule = Decided("R90", FREE, "said", (), content_words(FREE))
+    assert spoken_of(
+        rule, ["The tool app is free: nobody is asked for money, ever, for everything"]
+    )
+    assert not spoken_of(rule, ["The tool app", "Free places", "Nobody is asked", "for money"])

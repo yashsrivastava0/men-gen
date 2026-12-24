@@ -26,7 +26,7 @@ from mde_spec_agent.lanes.screens.common import (
     log_rcode,
     needs_decision_flag,
 )
-from mde_spec_agent.lanes.screens.rules import Decided, arrived, decided_rules
+from mde_spec_agent.lanes.screens.rules import Decided, arrived, decided_rules, spoken_of
 from mde_spec_agent.lanes.screens.scrn.build import Built, assemble, screens_patch
 from mde_spec_agent.lanes.screens.scrn.schema import ScrnIn, SlotIn
 from mde_spec_agent.lanes.screens.scrn.slots import build_slot, incoming_edges, vocab_lines
@@ -170,14 +170,23 @@ async def _repair_rules(
             built.copy.update({k: v for k, v in again.copy.items() if k in s.copy_keys})
 
 
+def unspoken_rules(screen: Screen, copy: dict[str, str], rules: list[Decided]) -> list[Decided]:
+    """The decided rules WITHOUT a figure ("everything is free") that the screen's words do not speak of."""
+    texts = list(screen_texts(screen, copy).values())
+    return [r for r in rules if not r.numbers and not spoken_of(r, texts)]
+
+
 def place_rules(ctx: RunContext, rules: dict[str, list[Decided]]) -> None:
-    """A rule still missing is written on its screen by code, word for word, and listed as an issue."""
+    """A rule still missing is written on its screen by code, word for word. One with a figure is listed as an issue,
+    because the writer was asked for it twice; one without is only written down: whether other words say the same,
+    code cannot tell."""
     copy = ctx.graph.locale_copy.get(ctx.graph.meta.source_language, {})
     for sid, mine in sorted(rules.items()):
         screen = ctx.graph.screens.get(sid)
         if screen is None:
             continue
-        for r in missing_rules(screen, copy, mine):
+        lost = missing_rules(screen, copy, mine)
+        for r in [*lost, *unspoken_rules(screen, copy, mine)]:
             screen.acceptance.append(
                 Acceptance(
                     given=f"a person on {screen.name}",
@@ -185,6 +194,8 @@ def place_rules(ctx: RunContext, rules: dict[str, list[Decided]]) -> None:
                     then=r.text,
                 )
             )
+            if r not in lost:
+                continue
             ctx.flags.append(
                 needs_decision_flag(
                     sid, f"the card's writer left out the rule {r.id}; code added it: {r.text}"
