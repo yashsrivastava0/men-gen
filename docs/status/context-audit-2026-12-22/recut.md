@@ -266,3 +266,76 @@ for name in ('B-small','B-medium'):
     g=[f.read_text(encoding='utf-8') for f in d.glob('GLOBAL-*.md')]
     print('  global: status moves with no call or no person', sum(len(re.findall(r'^- status .*NOT STATED',t,re.M)) for t in g[:1]), 'of', sum(len(re.findall(r'^- status ',t,re.M)) for t in g[:1]), '| things with "whose records" not said', sum(t.count('Whose records: NOT STATED') for t in g[:1]))
 ```
+
+## 5. like.py: the same build tasks in the old and the new form
+
+`python like.py docs/spec-agent/outputs/stand-in-2026-12-23 <out>`, after recut.py.
+
+```python
+import json,sys,statistics as st
+from pathlib import Path
+base,cut=Path(sys.argv[1]),Path(sys.argv[2]); tok=lambda p: len(p.read_text(encoding='utf-8'))//3
+for n,rn,folder in(('small','run_01MAGWXW3EPPG7BBG06Y9BDR4R','B-small'),('medium','run_01MAH07EBM5T12P83XKXMD44XS','B-medium')):
+    d=cut/folder; G={p.stem.replace('GLOBAL-',''):tok(p) for p in d.glob('GLOBAL-*.md')}; P={p.stem:tok(p) for p in d.glob('SCR-*.md')}
+    T=[t for t in json.loads((base/rn/'pack/build/build-plan.json').read_text(encoding='utf-8'))['tasks'] if t['wave']!='W0']
+    old=[];new=[];k=[];one_old=[];one_new=[]
+    for t in T:
+        s=[Path(x).stem for x in t['reads']['screens']]; s=[x for x in s if x in P]
+        o=t['read_tokens']['total']-t['read_tokens']['front_end']; w=G[t['app']]+sum(P[x] for x in s)
+        old.append(o); new.append(w); k.append(len(s))
+        if len(s)==1: one_old.append(o); one_new.append(w)
+    print(n,'tasks',len(T),'screens per task',sorted(k),'| today: middle',st.median(old),'largest',max(old),'| new, same screens: middle',st.median(new),'largest',max(new),'| saved, middle',round(100*st.median([1-b/a for a,b in zip(old,new)])),'% range',round(100*min(1-b/a for a,b in zip(old,new))),round(100*max(1-b/a for a,b in zip(old,new))),'| tasks with one screen',len(one_old),one_old and (st.median(one_old),st.median(one_new)),'| any above 24,000 today',sum(o>24000 for o in old),'new',sum(w>24000 for w in new))
+    print('   sum over all screen tasks today',sum(old),'new',sum(new))
+```
+
+## 6. paths.py: how much one worker reads for a whole path
+
+Same arguments as like.py.
+
+```python
+import json,sys,statistics as st
+from pathlib import Path
+sys.stdout.reconfigure(encoding='utf-8')
+base,cut=Path(sys.argv[1]),Path(sys.argv[2])
+tok=lambda p: len(p.read_text(encoding='utf-8'))//3
+for name,rn,folder in(('small','run_01MAGWXW3EPPG7BBG06Y9BDR4R','B-small'),('medium','run_01MAH07EBM5T12P83XKXMD44XS','B-medium')):
+    g=json.loads((base/rn/'graph.json').read_text(encoding='utf-8')); S=g['screens']; d=cut/folder
+    G={p.stem.replace('GLOBAL-',''):tok(p) for p in d.glob('GLOBAL-*.md')}; P={p.stem:tok(p) for p in d.glob('SCR-*.md')}
+    flows=g.get('flows') or g.get('journeys'); first=next(iter(flows.values()))
+    if name=='small': print('flow keys',list(first)[:14]); print('screen app key',[k for k in S[next(iter(S))] if 'app' in k.lower()])
+    rows=[]
+    for fid,f in flows.items():
+        txt=json.dumps(f); sc=[s for s in P if f'"{s}"' in txt or s in txt]
+        if not sc: continue
+        apps={a for s in sc for a in (S[s].get('app_ids') or S[s].get('apps') or [S[s].get('app_id') or 'APP-001'])}
+        big=max(G.values()) if not (apps&set(G)) else max(G[a] for a in apps if a in G)
+        rows.append((big+sum(P[s] for s in sc),len(sc),fid,f.get('name','')))
+    rows.sort(); print(name,'global',G,'paths',len(rows),'screens per path',sorted(r[1] for r in rows),'reading: middle',st.median(r[0] for r in rows),'largest',rows[-1]); inpath={s for r in rows for s in P if s in json.dumps(flows[r[2]])}; print('  screens in at least one path',len(inpath),'of',len(P))
+```
+
+## 7. g2run.py: what Gate 2 shows of Verify's findings (VER-03)
+
+`uv run python g2run.py docs/spec-agent/outputs/stand-in-2026-12-23/run_01MAGYZRT0MW2MSN0MFMDSYR3C`
+
+```python
+import json,sys,inspect
+from pathlib import Path
+sys.stdout.reconfigure(encoding='utf-8')
+from mde_spec_core.graph import SpecGraph
+from mde_spec_agent.views import g2
+from mde_spec_agent.views.load import read_pack_folder
+d=Path(sys.argv[1])
+graph=SpecGraph.model_validate_json((d/'graph.json').read_text(encoding='utf-8'))
+check=json.loads((d/'evidence/self-check.json').read_text(encoding='utf-8'))
+ver=json.loads((d/'evidence/verify.json').read_text(encoding='utf-8')) if (d/'evidence/verify.json').is_file() else None
+if ver and isinstance(ver.get('canaries'),dict): ver={**ver,'canaries':[ver['canaries'][k] for k in sorted(ver['canaries'])]}
+v=g2(graph,pack=read_pack_folder(d/'pack'),check=check,verify_report=ver)
+print('verify block:',json.dumps(v['verify'],ensure_ascii=False))
+print('degraded shown:',len(v['degraded_nodes'])); [print('   ',x[:160]) for x in v['degraded_nodes'][:5]]
+print('flags shown:',len(v['flags'])); [print('   ',json.dumps(x,ensure_ascii=False)[:200]) for x in v['flags'][:5]]
+print('risks:'); [print('   ',x['severity'],x['text'][:200]) for x in v['risks']]
+txt=json.dumps(v,ensure_ascii=False)
+hits=[f for f in ver['findings'] if f['source']=='model' and f['severity']=='blocker']
+print('blocking findings of the critic',len(hits),'whose sentence is somewhere in the Gate 2 view:',sum(1 for f in hits if f['reason'][:60] in txt or f['change'][:60] in txt))
+print('questions of the readers in the view:',sum(1 for c in ver['canaries'] for q in c['blocking_questions'] if (q if isinstance(q,str) else json.dumps(q))[:50] in txt),'of',sum(len(c['blocking_questions']) for c in ver['canaries']))
+```

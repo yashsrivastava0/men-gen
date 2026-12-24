@@ -1,0 +1,125 @@
+{
+  "part1": {
+    "moss": {
+      "S1": {"mark": "right", "guessed": true, "line": "SCR-001.tsx:91"},
+      "S2": {"mark": "right", "guessed": true, "line": "SCR-001.tsx:80"},
+      "S3": {"mark": "right", "guessed": true, "line": "SCR-001.tsx:54"},
+      "S4": {"mark": "right", "guessed": true, "line": "SCR-002.tsx:95"},
+      "S5": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:66"},
+      "S6": {"mark": "wrong", "guessed": true, "line": "SCR-002.tsx:78"},
+      "S7": {"mark": "wrong", "guessed": true, "line": "SCR-002.tsx:78"},
+      "S8": {"mark": "right", "guessed": true, "line": "SCR-002.tsx:166"},
+      "S9": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:83"},
+      "L1": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:94"},
+      "L2": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:159"},
+      "L3": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:49"},
+      "L4": {"mark": "wrong", "guessed": true, "line": "SCR-007.tsx:269"},
+      "L5": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:226"},
+      "L6": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:387"},
+      "L7": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:325"},
+      "C1": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:437"},
+      "C2": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:263"},
+      "C3": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:273"},
+      "C4": {"mark": "wrong", "guessed": true, "line": "SCR-009.tsx:70"},
+      "C5": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:243"},
+      "C6": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:283"},
+      "C7": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:323"},
+      "C8": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:281"}
+    },
+    "reed": {
+      "S1": {"mark": "right", "guessed": true, "line": "SCR-001.tsx:162"},
+      "S2": {"mark": "right", "guessed": false, "line": "SCR-001.tsx:151"},
+      "S3": {"mark": "right", "guessed": true, "line": "SCR-001.tsx:43"},
+      "S4": {"mark": "right", "guessed": true, "line": "SCR-002.tsx:100"},
+      "S5": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:78"},
+      "S6": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:84"},
+      "S7": {"mark": "wrong", "guessed": true, "line": "SCR-002.tsx:84"},
+      "S8": {"mark": "right", "guessed": true, "line": "SCR-002.tsx:207"},
+      "S9": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:89"},
+      "L1": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:78"},
+      "L2": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:118"},
+      "L3": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:60"},
+      "L4": {"mark": "wrong", "guessed": true, "line": "SCR-007.tsx:210"},
+      "L5": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:163"},
+      "L6": {"mark": "missing", "guessed": false, "line": "SCR-007.tsx:290"},
+      "L7": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:225"},
+      "C1": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:305"},
+      "C2": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:193"},
+      "C3": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:203"},
+      "C4": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:242"},
+      "C5": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:180"},
+      "C6": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:222"},
+      "C7": {"mark": "right", "guessed": false, "line": "SCR-009.tsx:234"},
+      "C8": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:226"}
+    },
+    "plum": {
+      "S1": {"mark": "right", "guessed": false, "line": "SCR-001.tsx:154"},
+      "S2": {"mark": "right", "guessed": false, "line": "SCR-001.tsx:139"},
+      "S3": {"mark": "right", "guessed": false, "line": "SCR-001.tsx:90"},
+      "S4": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:167"},
+      "S5": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:115"},
+      "S6": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:149"},
+      "S7": {"mark": "missing", "guessed": false, "line": "SCR-002.tsx:148"},
+      "S8": {"mark": "right", "guessed": false, "line": "SCR-002.tsx:254"},
+      "S9": {"mark": "right", "guessed": true, "line": "SCR-002.tsx:198"},
+      "L1": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:56"},
+      "L2": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:90"},
+      "L3": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:367"},
+      "L4": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:255"},
+      "L5": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:283"},
+      "L6": {"mark": "right", "guessed": false, "line": "SCR-007.tsx:347"},
+      "L7": {"mark": "right", "guessed": true, "line": "SCR-007.tsx:309"},
+      "C1": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:338"},
+      "C2": {"mark": "right", "guessed": false, "line": "SCR-009.tsx:188"},
+      "C3": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:199"},
+      "C4": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:238"},
+      "C5": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:248"},
+      "C6": {"mark": "right", "guessed": false, "line": "SCR-009.tsx:213"},
+      "C7": {"mark": "right", "guessed": true, "line": "SCR-009.tsx:263"},
+      "C8": {"mark": "right", "guessed": false, "line": "SCR-009.tsx:211"}
+    }
+  },
+  "part2": {
+    "moss": {
+      "mismatches": [
+        {"what": "The slot screen writes the chosen slot to the shared draft as slot {day, startsAt, endsAt} with India time offsets; Check and book reads slotStart and slotEnd (its contract says UTC), so the chosen slot never arrives and the screen says that a time slot is missing", "files": "SCR-007.tsx:269 / SCR-009.tsx:151"},
+        {"what": "The shared draft is changed with setDraft(...) in one file and with update(...) in the other", "files": "SCR-007.tsx:92 / SCR-009.tsx:150"},
+        {"what": "Check and book opens the route /choose_day_and_slot; the slot screen's route is /choose_a_day_and_slot", "files": "SCR-009.tsx:70 / SCR-007.tsx:1"},
+        {"what": "Sign-in stores a session without a role; Check and book reads role from the session and shows 'forbidden' unless it is ROL-001", "files": "SCR-002.tsx:69 / SCR-009.tsx:149"}
+      ],
+      "import_names": 4
+    },
+    "reed": {
+      "mismatches": [
+        {"what": "useBookingDraft() returns the draft itself in one file (draft.ready, draft.serviceId, draft.slotStart, draft.setSlot) and an object { draft, setPhotoFileId, clear } in the other", "files": "SCR-007.tsx:71 / SCR-009.tsx:92"},
+        {"what": "The chosen home is an id in the shared draft (addressId) in one file and a whole address record (home) in the other", "files": "SCR-007.tsx:76 / SCR-009.tsx:136"}
+      ],
+      "import_names": 2
+    },
+    "plum": {
+      "mismatches": [
+        {"what": "Check and book opens the slot screen with the param returnTo=/check_and_book; the slot screen reads no params and always goes on to /photos_and_note", "files": "SCR-009.tsx:239 / SCR-007.tsx:256"},
+        {"what": "The slot in the shared draft is emptied with setSlotStart(null) in one file and with update({ slot_start: undefined }) in the other", "files": "SCR-007.tsx:119 / SCR-009.tsx:238"},
+        {"what": "The same copy key price.visit_fee stands for two different sentences with different values: {fee} only, and {fee}, {from}, {to}", "files": "SCR-007.tsx:209 / SCR-009.tsx:54"}
+      ],
+      "import_names": 3
+    }
+  },
+  "part3": {
+    "moss": {
+      "signin": {"serious": 9, "small": 11},
+      "slot": {"serious": 13, "small": 18},
+      "book": {"serious": 20, "small": 7}
+    },
+    "reed": {
+      "signin": {"serious": 12, "small": 11},
+      "slot": {"serious": 12, "small": 10},
+      "book": {"serious": 24, "small": 5}
+    },
+    "plum": {
+      "signin": {"serious": 14, "small": 14},
+      "slot": {"serious": 8, "small": 12},
+      "book": {"serious": 16, "small": 7}
+    }
+  }
+}

@@ -1,0 +1,475 @@
+{
+    "part1":  {
+                  "moss":  {
+                               "S1":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-001.tsx:91"
+                                      },
+                               "S2":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-001.tsx:80"
+                                      },
+                               "S3":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-001.tsx:54"
+                                      },
+                               "S4":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-002.tsx:102"
+                                      },
+                               "S5":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:66"
+                                      },
+                               "S6":  {
+                                          "mark":  "wrong",
+                                          "guessed":  true,
+                                          "line":  "SCR-002.tsx:78"
+                                      },
+                               "S7":  {
+                                          "mark":  "wrong",
+                                          "guessed":  true,
+                                          "line":  "SCR-002.tsx:78"
+                                      },
+                               "S8":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-002.tsx:190"
+                                      },
+                               "S9":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:83"
+                                      },
+                               "L1":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:94"
+                                      },
+                               "L2":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:159"
+                                      },
+                               "L3":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:49"
+                                      },
+                               "L4":  {
+                                          "mark":  "wrong",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:269"
+                                      },
+                               "L5":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:226"
+                                      },
+                               "L6":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:387"
+                                      },
+                               "L7":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:325"
+                                      },
+                               "C1":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:447"
+                                      },
+                               "C2":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:263"
+                                      },
+                               "C3":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:273"
+                                      },
+                               "C4":  {
+                                          "mark":  "wrong",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:70"
+                                      },
+                               "C5":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:243"
+                                      },
+                               "C6":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:283"
+                                      },
+                               "C7":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:216"
+                                      },
+                               "C8":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:281"
+                                      }
+                           },
+                  "reed":  {
+                               "S1":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-001.tsx:162"
+                                      },
+                               "S2":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-001.tsx:151"
+                                      },
+                               "S3":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-001.tsx:43"
+                                      },
+                               "S4":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-002.tsx:100"
+                                      },
+                               "S5":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:78"
+                                      },
+                               "S6":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:84"
+                                      },
+                               "S7":  {
+                                          "mark":  "wrong",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:84"
+                                      },
+                               "S8":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-002.tsx:200"
+                                      },
+                               "S9":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:87"
+                                      },
+                               "L1":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:78"
+                                      },
+                               "L2":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:118"
+                                      },
+                               "L3":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:49"
+                                      },
+                               "L4":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:210"
+                                      },
+                               "L5":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:163"
+                                      },
+                               "L6":  {
+                                          "mark":  "missing",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:290"
+                                      },
+                               "L7":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:225"
+                                      },
+                               "C1":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:303"
+                                      },
+                               "C2":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-009.tsx:193"
+                                      },
+                               "C3":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:203"
+                                      },
+                               "C4":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:253"
+                                      },
+                               "C5":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:180"
+                                      },
+                               "C6":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:222"
+                                      },
+                               "C7":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-009.tsx:234"
+                                      },
+                               "C8":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:226"
+                                      }
+                           },
+                  "plum":  {
+                               "S1":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-001.tsx:154"
+                                      },
+                               "S2":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-001.tsx:139"
+                                      },
+                               "S3":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-001.tsx:90"
+                                      },
+                               "S4":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:176"
+                                      },
+                               "S5":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:115"
+                                      },
+                               "S6":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-002.tsx:149"
+                                      },
+                               "S7":  {
+                                          "mark":  "missing",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:148"
+                                      },
+                               "S8":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:279"
+                                      },
+                               "S9":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-002.tsx:42"
+                                      },
+                               "L1":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:56"
+                                      },
+                               "L2":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:89"
+                                      },
+                               "L3":  {
+                                          "mark":  "missing",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:358"
+                                      },
+                               "L4":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:255"
+                                      },
+                               "L5":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-007.tsx:117"
+                                      },
+                               "L6":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:348"
+                                      },
+                               "L7":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-007.tsx:309"
+                                      },
+                               "C1":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-009.tsx:381"
+                                      },
+                               "C2":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-009.tsx:188"
+                                      },
+                               "C3":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:199"
+                                      },
+                               "C4":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:239"
+                                      },
+                               "C5":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:246"
+                                      },
+                               "C6":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-009.tsx:213"
+                                      },
+                               "C7":  {
+                                          "mark":  "right",
+                                          "guessed":  true,
+                                          "line":  "SCR-009.tsx:263"
+                                      },
+                               "C8":  {
+                                          "mark":  "right",
+                                          "guessed":  false,
+                                          "line":  "SCR-009.tsx:211"
+                                      }
+                           }
+              },
+    "part2":  {
+                  "moss":  {
+                               "mismatches":  [
+                                                  {
+                                                      "what":  "Slot screen saves the slot as draft.slot {day, startsAt, endsAt}; Check and book reads draft.slotStart and draft.slotEnd, so the slot never arrives",
+                                                      "files":  "SCR-007.tsx:269 / SCR-009.tsx:151"
+                                                  },
+                                                  {
+                                                      "what":  "Booking draft is changed through setDraft in one screen and update in the other",
+                                                      "files":  "SCR-007.tsx:92 / SCR-009.tsx:150"
+                                                  },
+                                                  {
+                                                      "what":  "Check and book opens /choose_day_and_slot; the slot screen is /choose_a_day_and_slot",
+                                                      "files":  "SCR-007.tsx:1 / SCR-009.tsx:70"
+                                                  },
+                                                  {
+                                                      "what":  "ApiError is read by .code in one screen and by .status and .kind in the other",
+                                                      "files":  "SCR-007.tsx:66 / SCR-009.tsx:175"
+                                                  }
+                                              ],
+                               "import_names":  3
+                           },
+                  "reed":  {
+                               "mismatches":  [
+                                                  {
+                                                      "what":  "Slot screen uses the useBookingDraft result as the flat draft (draft.serviceId, draft.ready, draft.setSlot); Check and book expects {draft, setPhotoFileId, clear}",
+                                                      "files":  "SCR-007.tsx:71 / SCR-009.tsx:92"
+                                                  },
+                                                  {
+                                                      "what":  "Home is draft.addressId (an id) in the slot screen and draft.home (the whole record) in Check and book",
+                                                      "files":  "SCR-007.tsx:76 / SCR-009.tsx:136"
+                                                  },
+                                                  {
+                                                      "what":  "ApiError kind is read as .code by the slot screen and as .kind by Check and book (and sign-in)",
+                                                      "files":  "SCR-007.tsx:63 / SCR-009.tsx:86"
+                                                  },
+                                                  {
+                                                      "what":  "useCopy returns an object with t in sign-in but is used as the t function itself in Check and book",
+                                                      "files":  "SCR-001.tsx:84 / SCR-009.tsx:90"
+                                                  }
+                                              ],
+                               "import_names":  1
+                           },
+                  "plum":  {
+                               "mismatches":  [
+                                                  {
+                                                      "what":  "ApiError is read by .kind in the slot screen and by .code in sign-in and Check and book",
+                                                      "files":  "SCR-007.tsx:228 / SCR-009.tsx:72"
+                                                  },
+                                                  {
+                                                      "what":  "Rate limit wait is retryAfterMinutes in the slot screen and retryAfterSeconds elsewhere",
+                                                      "files":  "SCR-007.tsx:230 / SCR-009.tsx:270"
+                                                  },
+                                                  {
+                                                      "what":  "Check and book passes returnTo to the slot screen, which never reads it and always goes on to Photos and note",
+                                                      "files":  "SCR-009.tsx:239 / SCR-007.tsx:256"
+                                                  }
+                                              ],
+                               "import_names":  2
+                           }
+              },
+    "part3":  {
+                  "moss":  {
+                               "signin":  {
+                                              "serious":  9,
+                                              "small":  11
+                                          },
+                               "slot":  {
+                                            "serious":  10,
+                                            "small":  21
+                                        },
+                               "book":  {
+                                            "serious":  19,
+                                            "small":  8
+                                        }
+                           },
+                  "reed":  {
+                               "signin":  {
+                                              "serious":  12,
+                                              "small":  11
+                                          },
+                               "slot":  {
+                                            "serious":  12,
+                                            "small":  10
+                                        },
+                               "book":  {
+                                            "serious":  23,
+                                            "small":  6
+                                        }
+                           },
+                  "plum":  {
+                               "signin":  {
+                                              "serious":  14,
+                                              "small":  14
+                                          },
+                               "slot":  {
+                                            "serious":  7,
+                                            "small":  13
+                                        },
+                               "book":  {
+                                            "serious":  13,
+                                            "small":  10
+                                        }
+                           }
+              }
+}

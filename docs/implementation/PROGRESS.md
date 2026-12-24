@@ -436,4 +436,5 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] Four screens, the global sheet and one ideas sheet written by hand in the proposed format: `docs/frontend-engine/examples/target-format/`
 - [x] Build test, nine builds, two blind gradings: `docs/status/context-audit-2026-12-22/build-test-2026-12-24.md`; the cut as a script: `recut.md` beside it
 - [x] 18 new findings in the register (SPC-22 to 29, PCK-14 to 17, RES-13, DSG-12, VER-01 to 04)
+- [x] Test kit (24 points, briefs, tested sheet, nine builds, gradings) and the owner's wishes saved: `docs/status/context-audit-2026-12-22/build-test-kit/`, `CONTEXT-MAP.md` section 16
 - [ ] Build it, in the order of `CONTEXT-MAP.md` section 14: the owner's go

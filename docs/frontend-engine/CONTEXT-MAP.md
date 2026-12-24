@@ -235,7 +235,7 @@ Layout, order on the page, navigation style, components, colours and type (unles
 | 6 | Rules on their screens; own words for states, failures and buttons | no rule without a screen, no code name as text |
 | 7 | The cut, the recipe, the foundation's job, the ideas sheet | sizes of section 8 |
 | 8 | Verify for every size, and its findings go back to Spec or to the user | planted mistakes are found, and come back repaired or as a question |
-| 9 | The build test again, by the same key | fewer guesses, no broken hand-over |
+| 9 | The build test again, by the same key ([test kit](../status/context-audit-2026-12-22/build-test-kit/README.md)) | fewer guesses, no broken hand-over |
 
 Steps 1 to 3 and 7 are plain code and data. Steps 4 to 6 also need the model calls of Spec to write the links, so they need credits to prove live.
 
@@ -245,3 +245,21 @@ Steps 1 to 3 and 7 are plain code and data. Steps 4 to 6 also need the model cal
 - A build test with three jobs and one try each ([report](../status/context-audit-2026-12-22/build-test-2026-12-24.md)): of 24 points, 4 to 5 were right because today's text said so, 7 to 8 with the same facts cut, 15 to 16 with the completed sheet. It shows where things break, not a percentage to rely on.
 - The target format was written by hand for four jobs. That it can be produced by code and models for a whole app is not proven.
 - Nobody has built and run a whole app from a pack yet.
+
+## 16. What the owner asked for, and where this page answers it
+
+The owner's wishes of 2026-12-24, so that nobody has to ask again. The owner left what to add, improve and remove to us ("you are the sole authority").
+
+| The owner said | Decided here |
+| --- | --- |
+| Only the first four agents for now, small (about 20 screens) and medium (about 60). Agent 5 (Expo / React Native) comes later, then agent 6, the backend, after the user has approved the preview | scope of this page; section 13 |
+| Think like the front-end developer: routes, API, logic, state, behaviour, "when the button clicks, what should be happening" | sections 2 to 4 |
+| One part global, one part per screen, and optional context | four layers, section 1 |
+| A first screen, then parallel workers, "per screen or in a batch", that check a "global cache" | foundation first, then batches by path; our global sheet plus the engine's own record: sections 1 and 8 |
+| Sample data is probably not needed and may restrict | no rows, only a recipe: section 7 |
+| Do not bind the engine; the design should be advanced and still consistent | only MUST binds; one direction chosen once and then kept: sections 5 and 12 |
+| Looks of competitors by web search, for any category; "we can give thousands of options", "we are not deciding" | an optional ideas sheet per category: section 5 |
+| Agent 4 is small and mainly checks that everything matches; it or an earlier agent may divide the content | Spec divides, Verify checks: sections 8 and 9 |
+| Tell it in simple words, with statistics, and test what we give | the counts here and the build test |
+
+**State on 2026-12-24:** understood, measured and written down. Nothing of section 14 is built. The first step has been offered to the owner and is not started.

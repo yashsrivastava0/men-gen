@@ -84,7 +84,7 @@ The lesson for Verify: even a careful sheet contradicts itself. Comparing the gl
 2. **Two halves of the "global cache".** Our sheet names facts and fields. The names in code (hooks, the error class, components) come from the engine's own foundation, which must be finished and written down before parallel work starts.
 3. **Cutting is not completing.** Set B was much smaller than A and its booking path was broken too.
 4. **Count seriousness, not questions.** The number of notes did not fall with better context.
-5. Repeat this test after the fixes, with the same list, more jobs and three tries per case.
+5. Repeat this test after the fixes, with the same list, more jobs and three tries per case. The list, both briefs, the tested sheet, the nine builds and the gradings are in the [test kit](build-test-kit/README.md).
 
 ## 6. Limits
 
