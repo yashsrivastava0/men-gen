@@ -240,4 +240,6 @@ class WorldReader:
             return FetchedPicture(
                 url, data=png("icon", 8, 8), media_type="image/png", width=8, height=8
             )
-        return FetchedPicture(url, data=png(kind), media_type="image/png", width=90, height=195)
+        width = 90 + zlib.crc32(url.encode()) % 90  # another picture for another address
+        data = png(kind, width)
+        return FetchedPicture(url, data=data, media_type="image/png", width=width, height=195)

@@ -16,7 +16,7 @@ from mde_research_agent.calls.extract import (
     extract_out_model,
     mock_extract,
 )
-from mde_research_agent.calls.registry import all_specs
+from mde_research_agent.calls.registry import BOOK_PREFIX, all_specs, book_specs, engine_specs
 from mde_research_agent.core.quotes import verify_quote
 from mde_research_agent.domain.atoms import KINDS
 from mde_research_agent.ids import CounterIds
@@ -30,7 +30,10 @@ def runner(gateway: Any) -> CallRunner:
 
 def test_every_spec_is_registered_versioned_and_strict_schema_safe() -> None:
     ids = [s.id for s in SPECS]
-    assert len(ids) == len(set(ids)) == 18 and all(i.startswith("rsch.") for i in ids)
+    assert len(ids) == len(set(ids)) and all(i.startswith("rsch.") for i in ids)
+    assert len(engine_specs()) == 18  # the older engine; the calls of the research book come on top
+    assert not any(s.id.startswith(BOOK_PREFIX) for s in engine_specs())
+    assert all(s.id.startswith(BOOK_PREFIX) for s in book_specs())
     for s in SPECS:
         to_strict_schema(s.spec.output_model)  # pyright: ignore[reportArgumentType]
         assert s.spec.version >= 1 and s.spec.mock_handler and s.fallback
@@ -39,7 +42,8 @@ def test_every_spec_is_registered_versioned_and_strict_schema_safe() -> None:
 
 
 def test_the_checker_has_its_own_route_and_writers_do_not_use_it() -> None:
-    assert [s.id for s in SPECS if s.spec.route == "standard"] == ["rsch.check"]
+    engine = engine_specs()
+    assert [s.id for s in engine if s.spec.route == "standard"] == ["rsch.check"]
     assert check.SPEC.checker and not any(s.checker for s in SPECS if s.id != "rsch.check")
 
 
