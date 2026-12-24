@@ -17,6 +17,7 @@ QuestionType = Literal[
     "choose_one", "pick_many", "priority", "confirm", "text", "quick_form", "upload_or_link"
 ]
 LineMark = Literal["said", "follows", "usual", "look_up", "can_wait", "only_user", "half_sure"]
+Opens = Literal["", "only_user", "half_sure"]
 Basis = Literal["your_document", "your_words", "typical", "suggestion"]
 
 
@@ -65,7 +66,10 @@ class LineWire(Wire):
     part: str  # the part of the package its answer lands in
     what: str
     mark: LineMark
-    can_ask: bool  # only these may become a question
+    can_ask: bool  # may become a question as it is marked now
+    opens: Opens = (
+        ""  # the mark that opens it: only_user, half_sure (either will do), or "" for closed
+    )
     missing: list[str]  # the named parts an earlier answer left open
 
 
@@ -112,6 +116,12 @@ class PlanInput(Wire):
     features_card: bool = False  # the feature card stands on the same page
     last: bool = False  # one last question, only when something does not fit or is unclear
     unclear: list[str] = Field(default_factory=list)
+    # v7: every question so far with its answer; the chosen features by name; nobody knows yet what the app is about;
+    # what was refused and what to change
+    earlier: list[str] = Field(default_factory=list)
+    chosen: list[str] = Field(default_factory=list)
+    unknown: bool = False
+    repairs: list[str] = Field(default_factory=list)
 
 
 # ----------------------------------------------------------------------------------------------- output

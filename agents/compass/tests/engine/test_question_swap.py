@@ -12,8 +12,8 @@ from mde_compass.config import PRODUCT_INTERVIEW_POLICY, CompassConfig
 from mde_compass.domain.cards import Card, CardOption
 from mde_compass.domain.interview import NeedStatus
 from mde_compass.engine import question_checklist as qc
-from mde_compass.engine.question_validators import ValidationContext, validate_batch
-from mde_compass.engine.terms import project_terms
+from mde_compass.engine.question_validators import ValidationContext, how_to_pass, validate_batch
+from mde_compass.engine.terms import own_words, project_terms
 
 CAT = load_catalog()
 IDEA = "People lend their drills and ladders to neighbours in the same street"
@@ -153,3 +153,85 @@ def test_the_same_question_in_other_words_is_dropped() -> None:
 def test_a_look_card_is_never_judged_here() -> None:
     out = check([card("Which colours?", "#112233", "#445566", origin="look", unlocks=[])])
     assert out == {"Q-001": []}
+
+
+# ------------------------------------------------------------------------------------------- a short idea, other words
+def judge(
+    cards: list[Card],
+    idea: str,
+    *,
+    chosen: tuple[str, ...] = (),
+    language: str = "en",
+    typed: str = "",
+) -> dict[str, list[str]]:
+    marks = qc.settle(
+        {"rules": "only_user", "purpose": "only_user", "trouble": "only_user"}, {}, []
+    )
+    ctx = ValidationContext.build(
+        CAT,
+        own_words([idea]),
+        language=language,
+        config=CompassConfig(interview=PRODUCT_INTERVIEW_POLICY),
+        user_text=typed or idea,
+        batch_limit=8,
+        statuses={},
+    )
+    done = validate_batch(
+        cards, replace(ctx, package=True, marks=marks, shown_marks=marks, chosen=chosen)
+    )
+    return {c.id: [] for c in done.accepted} | {r.card_id: r.reasons for r in done.rejected}
+
+
+def test_only_what_the_person_typed_is_an_own_word_and_no_word_of_the_talk() -> None:
+    assert own_words(["I want a ladder app, you decide everything"]) == {"ladder"}
+    assert own_words(["i want app"]) == frozenset()
+
+
+def test_one_word_is_enough_when_the_person_wrote_hardly_any() -> None:
+    one = card("Somebody wants a ladder that is out. What happens?", "Wait", "Ask", "Swap")
+    assert judge([one], "Create a ladder app")["Q-001"] == []
+    assert any(r.startswith("swap_test") for r in judge([one], IDEA)["Q-001"])
+
+
+def test_a_question_without_answers_needs_one_word_only() -> None:
+    where = card("In which street do the first ladder people live?", type="open_prompt", options=[], examples=["Oak Lane", "Mill Road"])  # fmt: skip
+    long_idea = "Neighbours borrow ladders, drills, saws, tents and trailers"
+    assert not any(r.startswith("swap_test") for r in judge([where], long_idea)["Q-001"])
+
+
+def test_a_chosen_feature_is_a_word_of_this_app() -> None:
+    asked = card("Somebody leaves a voice hello at night. When does it ring?", "Now", "Later", "Never")  # fmt: skip
+    assert any(r.startswith("swap_test") for r in judge([asked], "Create a ladder app")["Q-001"])
+    assert judge([asked], "Create a ladder app", chosen=("Record a voice hello",))["Q-001"] == []
+
+
+def test_a_hindi_word_with_another_ending_counts() -> None:
+    idea = "मोहल्ले में टिफिन पहुँचाने का ऐप"
+    asked = card("किसी ग्राहक को आज टिफिन नहीं चाहिए। वह कब तक मना कर सकता है?", "रात तक", "सुबह तक", "कभी भी", language="hi")  # fmt: skip
+    assert not any(r.startswith("swap_test") for r in judge([asked], idea, language="hi")["Q-001"])
+    ends = card("मोहल्लों में खाने का समय कौन चुने?", "घर", "रसोई", "दोनों", language="hi")
+    assert not any(r.startswith("swap_test") for r in judge([ends], "मोहल्ला", language="hi")["Q-001"])  # fmt: skip
+
+
+def test_a_language_or_a_place_is_no_brand_but_a_brand_is() -> None:
+    asked = card("Which ladder words do your people read?", "In Russian and Polish", "In Estonian, as in Tallinn", "With Zapbox words")  # fmt: skip
+    reasons = judge([asked], "Create a ladder app")["Q-001"]
+    assert [r for r in reasons if r.startswith("brand_name")] and "Zapbox" in " ".join(reasons)
+    assert not any(w in " ".join(reasons) for w in ("Russian", "Polish", "Estonian", "Tallinn"))
+
+
+def test_the_same_line_in_a_new_situation_is_a_repeat() -> None:
+    asked = card("Someone sends you a ladder request. What are they asking you for?", lines=("trouble",))  # fmt: skip
+    ctx = ValidationContext.build(
+        CAT, own_words([IDEA]), language="en", ledger_cards=[asked],
+        config=CompassConfig(interview=PRODUCT_INTERVIEW_POLICY), user_text=IDEA, batch_limit=8, statuses={},
+    )  # fmt: skip
+    marks = qc.settle({"trouble": "only_user"}, {}, [])
+    again = card("A request for a ladder comes. What is the neighbour asking for?", n=2, lines=("trouble",))  # fmt: skip
+    done = validate_batch([again], replace(ctx, package=True, marks=marks, shown_marks=marks))
+    assert any(r.startswith("duplicate_text") for r in done.rejected[0].reasons)
+
+
+def test_code_tells_how_to_pass() -> None:
+    assert "own words" in how_to_pass(["swap_test: it still fits"])
+    assert how_to_pass(["something_else: x"]) == ""

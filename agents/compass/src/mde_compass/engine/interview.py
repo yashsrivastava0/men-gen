@@ -224,6 +224,8 @@ class InterviewController:
         )
 
     def _terms(self, turn: _Turn) -> frozenset[str]:
+        if self.talk.on:
+            return self.talk.own_words(turn)
         idea = text_of(turn.brief.idea["summary"].value) if "summary" in turn.brief.idea else ""
         glossary = [g.term for g in turn.brief.glossary]
         active = turn.memory.active_facts()
@@ -393,6 +395,7 @@ class InterviewController:
             marks=self.talk.marks(turn, known),
             shown_marks=self.talk.shown(turn, known),
             reopened=frozenset(request.focus_needs) if request.last else frozenset(),
+            chosen=tuple(request.chosen),
         )
 
     # -------------------------------------------------------------------------------------- planning
@@ -1169,6 +1172,8 @@ class InterviewController:
             close_others_at=self.policy.high_confidence_closes_need,
             own_needs=frozenset(card.need_ids) if card is not None else frozenset(),
         )
+        if self.talk.on and card is not None and "pivot" not in understood.flags:
+            extracted = self.talk.beside_the_idea(turn, card, extracted)
         origin = "tap" if tap else "stated"
         speaker = getattr(turn.event, "contributor_id", None)  # enterprise: who said it (BUG-22)
         new_ids: list[str] = []

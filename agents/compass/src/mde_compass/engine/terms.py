@@ -86,11 +86,24 @@ jaise waise yahan wahan theek thik accha achha haan ji rha rahi rahe gaya gayi g
 """
 )
 
+# Words said to us (decide this, show me that), and small words of time and number: they stand in every talk, so they say
+# nothing about one app. Only the complete package leaves them out (``own_words``).
+_TALK = _words(
+    """
+decide decides deciding choose chooses choosing suggest suggests tell tells ask asks asked start starts stop
+continue skip everything recommend run runs row comes come coming says said half small big short long two three four
+five six seven eight nine ten hour hours day days daily week weekly month monthly time times today tomorrow
+तय चुनो चुनें चुनिए बताओ बताएं बताइए पूछो शुरू छोड़ो दिन आज कल रोज़ रोज समय महीने हफ़्ते दो तीन चार पाँच
+tay chuno chuniye batao bataiye bolo pucho shuru chhodo din aaj kal roz samay mahine hafte teen char paanch
+"""
+)
+
 STOPWORDS: frozenset[str] = frozenset(
     w.replace("'", "") for w in (*_EN_STOP, *_HI_STOP, *_HINGLISH_STOP)
 )
 GENERIC_WORDS: frozenset[str] = frozenset(_GENERIC)
 _DROP: frozenset[str] = STOPWORDS | GENERIC_WORDS
+TALK_WORDS: frozenset[str] = frozenset(_TALK)
 
 _IRREGULAR = {
     "children": "child",
@@ -186,6 +199,12 @@ def project_terms(
     for source in (*glossary, *extra):
         terms.update(dict.fromkeys(extract_terms(source)))
     return frozenset(terms)
+
+
+def own_words(texts: Iterable[str]) -> frozenset[str]:
+    """The person's own words in what they TYPED (D-285): never a word of our ready answers, and no word of the talk
+    itself ("you decide")."""
+    return frozenset(t for text in texts for t in extract_terms(text) if t not in TALK_WORDS)
 
 
 def contains_project_term(text: str, terms: Collection[str]) -> bool:

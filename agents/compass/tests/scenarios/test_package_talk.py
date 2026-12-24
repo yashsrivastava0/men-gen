@@ -21,6 +21,7 @@ from mde_compass.domain.interview import QaRecord
 from mde_compass.domain.package import LookSketch, StyleLook
 from mde_compass.engine import question_checklist as qc
 from mde_compass.engine.interview import AnswerItem
+from mde_compass.engine.terms import own_words
 from mde_compass.testing import Conversation
 
 ROOT = Path(__file__).resolve().parents[2] / "src/mde_compass"
@@ -378,3 +379,56 @@ async def test_a_document_that_lists_the_features_gets_no_feature_card() -> None
         if feature.name in named:
             assert feature.mark == "said" and feature.words
             assert all(words[w].origin == "document" for w in feature.words)
+
+
+# ----------------------------------------------------------------------------------------- what stand-in talks showed
+async def test_an_answer_never_replaces_the_idea() -> None:
+    conv = await talk(ONE_LINE)
+    turn = await _open_turn(conv)
+    ctl = conv.service.interview
+    before = turn.slots.get("idea.summary").value
+    card = Card(
+        id="Q-090", frame="planned", slots=[], type="open_prompt", question="Who should find each other here?",
+        need_ids=["idea.summary"], origin="planner", intent="who", examples=["Families"],
+    )  # fmt: skip
+    turn.memory.put_qa(QaRecord(card_id=card.id, card=card, status="open"))
+    await ctl.on_answers(turn, [AnswerItem(card, "answer", "Families of one street")])
+    assert turn.slots.get("idea.summary").value == before
+    assert any(
+        "Families of one street" in f.statement + f.quote for f in turn.memory.active_facts()
+    )
+
+
+async def test_nothing_known_asks_what_it_is_about_and_shows_the_card_after_that() -> None:
+    conv = await talk("i want app")
+    (first,) = conv.on_screen()
+    assert first.type != "features" and qc.lines_of(first.need_ids)[0] == "purpose"
+    await conv.submit(
+        BatchAnswerItem(card_id=first.id, custom_text="Neighbours lend each other ladders")
+    )
+    second = conv.on_screen()
+    assert second[0].type == "features" and len(second) > 1
+    await to_the_end(conv)
+    assert sum(c.type == "features" for c in conv.shown()) == 1 and len(conv.shown()) <= 8
+
+
+async def test_nothing_known_and_finished_early_still_has_features() -> None:
+    conv = await talk("i want app")
+    await conv.command("finish_with_defaults")
+    brief = await conv.package_brief()
+    assert brief.package is not None and brief.package.features
+    assert {f.mark for f in brief.package.features} == {"usual"}
+
+
+async def test_the_question_about_today_is_shown_after_the_first_sentence() -> None:
+    conv = await talk(ONE_LINE)
+    assert "purpose" in [qc.lines_of(c.need_ids)[0] for c in conv.on_screen()[1:]]
+
+
+async def test_our_answers_are_not_the_persons_words() -> None:
+    gateway = marking({})
+    conv = await talk(ONE_LINE, gateway=gateway)
+    await conv.submit(*(tap(c) for c in conv.on_screen()))
+    last = gateway.plans[-1]
+    assert set(last.project_terms) <= set(own_words([ONE_LINE]))
+    assert last.chosen and last.earlier

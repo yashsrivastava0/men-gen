@@ -13,6 +13,8 @@ texts:
 no_words: ["no", "not", "without", "never", "remove", "drop", "skip", "don't", "dont", "नहीं", "बिना", "मत", "हटाओ", "हटा", "nahi", "nahin", "bina", "mat", "hatao", "hata"]
 # words that add nothing to such a part; any other word ("before", "2027") makes it a rule about the line, not a no to it
 filler_words: ["please", "any", "a", "an", "the", "i", "we", "want", "need", "do", "does", "should", "be", "is", "there", "in", "it", "this", "app", "thanks", "at", "all", "koi", "chahiye", "hai", "karo", "do", "kripya", "कोई", "चाहिए", "है", "करो", "दो", "कृपया"]
+# any of these, or a number, in a sentence with a no makes it a rule ("nobody before ..."), not something that is left out
+rule_words: ["before", "after", "until", "till", "unless", "except", "when", "if", "while", "during", "more", "less", "fewer", "than", "only", "every", "longer", "later", "earlier", "without", "must", "may", "can", "cannot", "problem", "idea", "sure", "know", "matter", "पहले", "बाद", "जब", "अगर", "तक", "ज़्यादा", "ज्यादा", "कम", "सिर्फ़", "सिर्फ", "केवल", "पता", "pehle", "baad", "jab", "agar", "tak", "zyada", "kam", "sirf", "kewal", "pata"]
 # where one sentence part ends and the next begins
 breaks: ["but", "and", "lekin", "par", "aur", "और", "लेकिन", "पर"]
 # said in the first message, one of these means: ask me nothing more than this card

@@ -16,10 +16,12 @@ from mde_compass.calls.plan_questions.spec import SPEC
 from mde_compass.calls.plan_questions.validate import structural
 from mde_compass.calls.testing import ScriptedGateway, make_client
 from mde_compass.catalog.loader import load_catalog
+from mde_compass.engine import question_checklist as qc
 from mde_compass.engine.ports import AnswerFocus, NeedBrief, PlanContext, PlanRequest, TurnContext
 from mde_compass.engine.question_validators import NECESSITY_MIN_IMPACT
 from mde_core.errors import ProviderError
 from mde_llm_gateway.registry import AnySpec
+from mde_llm_gateway.render import PromptRenderer
 
 EXAMPLES_DIR = Path(__file__).parents[3] / "src/mde_compass/calls/plan_questions/examples"
 EXAMPLES = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(EXAMPLES_DIR.glob("*.json"))]
@@ -64,7 +66,7 @@ def _request(inp: PlanInput, **changes: object) -> PlanRequest:
 
 def test_spec_matches_profile() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.plan_questions" and s.version == 6
+    assert s.id == "cmp.plan_questions" and s.version == 7
     assert s.reasoning_effort == "low" and s.max_output_tokens == 5000 and s.route == "standard"
     assert s.untrusted_inputs and not s.tools and SPEC.lane == "writer"
     assert "focus_answer" in s.untrusted_inputs and "fact_digest" in s.untrusted_inputs
@@ -605,3 +607,58 @@ def test_the_request_flag_reaches_the_wire_input() -> None:
     request = _request(inp, structure_focus=True)
     assert build_input(CATALOG, request).structure_focus is True
     assert build_input(CATALOG, _request(inp)).structure_focus is False
+
+
+# ------------------------------------------------------------------------------------------------ the complete package
+def _package_case() -> tuple[PlanInput, PlanOutput, qc.PackagePlanRequest]:
+    raw = EXAMPLES[0]
+    out = _output(raw)
+    inp = _input(raw).model_copy(update={"package": True, "mode": "replan"})
+    lines = ["rules", "trouble", "money"]
+    questions = [
+        q.model_copy(
+            update={"group_id": "G1", "group_title": f"Title {i}", "lines": [lines[i % 3]]}
+        )
+        for i, q in enumerate(out.questions[:3])
+    ]
+    base = _request(_input(raw))
+    fields = {k: getattr(base, k) for k in type(base).model_fields}
+    request = qc.PackagePlanRequest(**{**fields, "mode": "replan"}, idea_text="ladders")
+    return inp, out.model_copy(update={"questions": questions}), request
+
+
+def test_two_titles_for_one_group_cost_no_question() -> None:
+    inp, out, request = _package_case()
+    assert structural(inp, out) == []
+    batch = to_batch(CATALOG, out, request)
+    assert [g.title for g in batch.groups] == ["Title 0"]
+    assert len(batch.cards()) == len(out.questions)
+
+
+def test_one_question_without_a_text_is_dropped_alone() -> None:
+    inp, out, request = _package_case()
+    broken = [out.questions[0].model_copy(update={"text": " "}), *out.questions[1:]]
+    slip = out.model_copy(update={"questions": broken})
+    assert structural(inp, slip) == []
+    assert len(to_batch(CATALOG, slip, request).cards()) == len(broken) - 1
+    nothing = out.model_copy(update={"questions": broken[:1]})
+    assert structural(inp, nothing)
+
+
+def test_the_package_prompt_prints_what_code_lets_through() -> None:
+    _, _, request = _package_case()
+    marks = qc.settle({}, {}, [])
+    request = request.model_copy(
+        update={
+            "checklist": qc.marked(marks),
+            "earlier": ['Q-002 "Who lends?": everybody'],
+            "chosen": ["Reserve a ladder"],
+            "repairs": ['"What now?". Name a person.'],
+            "unknown": True,
+        }
+    )
+    prompt = PromptRenderer().render(cast("AnySpec", SPEC.spec), build_input(CATALOG, request))
+    assert "may be asked" not in prompt.user
+    assert "ask if only_user or half_sure" in prompt.user and "; closed]" in prompt.user
+    for text in ("everybody", "Reserve a ladder", "What now?", "Nobody knows yet"):
+        assert text in prompt.user

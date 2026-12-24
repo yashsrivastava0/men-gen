@@ -144,7 +144,11 @@ def build_input(catalog: Catalog, request: PlanRequest) -> PlanInput:
         checklist=[LineWire(**x.model_dump()) for x in package.checklist] if package else [],
         features_card=package.features_card if package else False,
         last=package.last if package else False,
-        unclear=list(package.unclear) if package else [],
+        unclear=_clean_list(package.unclear) if package else [],
+        earlier=_clean_list(package.earlier) if package else [],
+        chosen=_clean_list(package.chosen) if package else [],
+        unknown=package.unknown if package else False,
+        repairs=_clean_list(package.repairs) if package else [],
         mode=request.mode,
         language=request.language,
         project_card=redact_text(ctx.project_card)[0],
@@ -337,6 +341,15 @@ def _closing_batch(
     )
 
 
+def _readable(questions: list[QuestionWire], most: int) -> list[QuestionWire]:
+    """What can be put on a card: a question without a text and an answer without a label are left out, nothing else."""
+    return [
+        q.model_copy(update={"options": [o for o in q.options if o.label.strip()]})
+        for q in questions
+        if q.text.strip()
+    ][:most]
+
+
 def to_batch(
     catalog: Catalog, out: PlanOutput, request: PlanRequest, *, batch_id: str = PLACEHOLDER_BATCH_ID
 ) -> PlannedBatch:
@@ -348,12 +361,16 @@ def to_batch(
     order: list[str] = []
     titles: dict[str, str] = {}
     by_group: dict[str, list[Card]] = {}
-    for q in out.questions:
+    questions = out.questions
+    if isinstance(request, PackagePlanRequest):
+        questions = _readable(questions, max(request.want_max * 2, 6))
+    for q in questions:
         key = q.group_id or "G1"
         if key not in by_group:
             order.append(key)
-            titles[key] = q.group_title
+            titles[key] = ""
             by_group[key] = []
+        titles[key] = titles[key] or q.group_title.strip()  # two titles for one group: the first
         gid = f"G{order.index(key) + 1}"
         by_group[key].append(_card(catalog, q, number=number, group_id=gid, request=request))
         number += 1

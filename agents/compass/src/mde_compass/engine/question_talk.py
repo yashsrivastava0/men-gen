@@ -7,7 +7,9 @@ in here, so the older interview stays as it is.
   one last question, and only when two answers do not fit or something important is unclear. Never more than 8 in all
   (``interview_policy.Room.for_package``); how many is decided once, from how much the person has already told us
   (``question_checklist.question_target``). The look batch never counts.
-* **The feature card** is proposed while the first questions are planned, so nobody waits twice. Its answer is read by code
+* **The feature card** is proposed while the first questions are planned, so nobody waits twice. When the first message
+  says nothing about the app ("I want an app"), a list of features would fit any app: the talk then asks what the app is
+  about, and the card comes with the second batch, made for the answer. Its answer is read by code
   (``engine/feature_card.py``) into ``Brief.package`` and into the slot ``scope.features``.
 * From then on the package leads: a feature or a refusal that comes up later goes into it (:meth:`settle`), and the slot is
   written from it, so nothing is lost when slots are rebuilt.
@@ -37,8 +39,11 @@ from mde_compass.engine import feature_card as fc
 from mde_compass.engine import interview_policy, look_cards
 from mde_compass.engine import question_checklist as qc
 from mde_compass.engine.feature_wire import FeaturesInput
+from mde_compass.engine.interview_support import next_card_number
 from mde_compass.engine.package_words import said_text
-from mde_compass.engine.ports import PlanRequest
+from mde_compass.engine.ports import ExtractedFact, PlanRequest
+from mde_compass.engine.terms import own_words
+from mde_compass.intake import is_document_text
 
 if TYPE_CHECKING:  # pragma: no cover
     from mde_compass.engine.interview import AnswerItem, InterviewController
@@ -46,6 +51,7 @@ if TYPE_CHECKING:  # pragma: no cover
 
 FEATURES_GROUP = "G0"
 FEATURES_SLOT = "scope.features"
+IDEA_SLOT = "idea.summary"
 REFUSAL_SLOTS = ("scope.must_not", "constraints.must_not")
 USER_GIVEN = ("volunteered", "confirmed", "disputed")
 GONE = ("dropped", "superseded")
@@ -74,6 +80,71 @@ def _strings(value: JsonValue) -> list[str]:
 class PackageTalk:
     def __init__(self, ctl: InterviewController) -> None:
         self.ctl = ctl
+
+    # ------------------------------------------------------------------------------------------- the person's own words
+    def own_words(self, turn: _Turn) -> frozenset[str]:
+        """The words the person typed: messages, own-words answers, sentences of their documents. Never a word of our ready
+        answers, whatever slot or fact it reached (``chosen`` holds the features they ticked)."""
+        mem = turn.memory
+        gone = {f.source_ref for f in mem.facts if f.status == "superseded"}
+        kept = {f.source_ref for f in mem.active_facts()}
+        # after a change of direction the old idea's words are not this app's words any more
+        texts = [words for ref, words in turn.messages if ref not in gone or ref in kept]
+        texts.append(turn.original_text)
+        # a pasted document speaks through the sentences read from it, like an uploaded one
+        texts = [x for x in texts if not is_document_text(x, self.ctl.svc.config.intake)]
+        suggested = {f.qa_card_id for f in mem.active_facts() if f.origin == "assumption"}
+        texts += [
+            q.custom_text
+            if q.custom_text
+            else q.answer
+            if isinstance(q.answer, str) and not q.card.options
+            else ""
+            for q in mem.qa
+            if q.status == "answered" and not is_look(q.card) and q.card_id not in suggested
+        ]
+        texts += [f.quote for f in mem.active_facts() if f.origin == "document"]
+        return own_words(texts)
+
+    def chosen(self, turn: _Turn) -> list[str]:
+        """The features on the list by now, by name: they are words of this app as well."""
+        package = turn.brief.package
+        return [f.name for f in package.features] if package is not None else []
+
+    def knows_nothing(self, turn: _Turn) -> bool:
+        """Has nobody said a word about what the app is for?"""
+        answered = any(q.status == "answered" for q in turn.memory.qa)
+        return not answered and not self.own_words(turn)
+
+    def earlier(self, turn: _Turn) -> list[str]:
+        """Every question so far as it was asked, with the answer: what may not be asked again, also not in other words."""
+        return [
+            f'{q.card_id} "{q.card.question}": {said_text(q, turn.lang) or f"({q.status})"}'
+            for q in turn.memory.qa
+            if q.status not in GONE and not is_look(q.card)
+        ]
+
+    def beside_the_idea(
+        self, turn: _Turn, card: Card, facts: Sequence[ExtractedFact]
+    ) -> list[ExtractedFact]:
+        """An answer never replaces the idea the person wrote: it stands beside it, as a statement with its question. Only
+        an idea that says nothing ("I want an app") makes room for the first answer that does."""
+        rec = turn.slots.get(IDEA_SLOT)
+        if (
+            rec is None
+            or rec.status not in USER_GIVEN
+            or not own_words([rec.value if isinstance(rec.value, str) else ""])
+        ):
+            return list(facts)
+        out: list[ExtractedFact] = []
+        for ef in facts:
+            effects = [e for e in ef.effects if e.slot_id != IDEA_SLOT]
+            if len(effects) < len(ef.effects):
+                about = ef.quote.strip() or ef.statement
+                statement = ef.statement if effects else f"{card.question.strip()} {about}"
+                ef = ef.model_copy(update={"effects": effects, "statement": statement})
+            out.append(ef)
+        return out
 
     # --------------------------------------------------------------------------------------------- what is known
     @property
@@ -154,8 +225,11 @@ class PackageTalk:
     ) -> qc.PackagePlanRequest:
         """The planner's request in this mode. ``sized``: the caller chose the number of questions itself."""
         room = self.room(turn)
-        card = self._wants_card(turn, base)
+        card = self._wants_card(turn, base, sized=sized, last=last)
         low, high = self.ctl.policy.package_batch
+        unknown = self.knows_nothing(turn)
+        if unknown and not sized:
+            low = high = 1  # what the app is about; every other question waits for the answer
         places = room.last_room if base.pivot_from is not None else room.base_room
         want = base.want_max if sized else min(high, places) - (1 if card else 0)
         want = max(0, min(want, room.last_room - (1 if card else 0)))
@@ -172,20 +246,29 @@ class PackageTalk:
         return qc.PackagePlanRequest(
             **fields,
             idea_text=qc.idea_field(self.ctl.svc._corpus(turn)),
-            checklist=qc.marked(self.marks(turn, statuses), statuses),
+            checklist=qc.marked(self.marks(turn, statuses), statuses, self.shown(turn, statuses)),
             features_card=card,
             last=last,
             unclear=self.what_is_unclear(turn, base.focus_needs) if last else [],
+            earlier=self.earlier(turn),
+            chosen=self.chosen(turn),
+            unknown=unknown,
         )
 
-    def _wants_card(self, turn: _Turn, base: PlanRequest) -> bool:
-        if base.mode != "initial" and base.pivot_from is None:
+    def _wants_card(self, turn: _Turn, base: PlanRequest, *, sized: bool, last: bool) -> bool:
+        if self.room(turn).last_room == 0:
             return False
-        return (
-            self.features_qa(turn) is None
-            and self.room(turn).last_room > 0
-            and not self._listed(turn)
-        )
+        if base.mode == "initial" or base.pivot_from is not None:
+            return (
+                self.features_qa(turn) is None
+                and not self._listed(turn)
+                and not self.knows_nothing(turn)
+            )
+        return base.mode == "replan" and not sized and not last and self._owed(turn)
+
+    def _owed(self, turn: _Turn) -> bool:
+        """The feature card was put off, because nobody knew yet what the app is about."""
+        return not any(is_features(q.card) for q in turn.memory.qa) and not self._listed(turn)
 
     def _listed(self, turn: _Turn) -> bool:
         """A document that already lists the features: asking for them again would be rude."""
@@ -207,19 +290,24 @@ class PackageTalk:
         """The proposal for this idea as a card. Runs beside the planner."""
         svc = self.ctl.svc
         assert svc.ports is not None
-        inp = FeaturesInput(
-            language=turn.lang,
-            idea=qc.idea_field(svc._corpus(turn)),
-            facts=digest,
-            own_words=sorted(self.ctl._terms(turn)),
-            own_features=self.own_features(turn),
-            refused=self.refused(turn),
-            areas=fc.areas_in(turn.lang),
-        )
+        inp = self._features_input(turn, digest)
         out, used_fallback = await fc.propose_features(svc.ports, svc._ctx(turn), inp)
         if used_fallback:
             self.ctl.count_fallback(turn)
         return fc.build_features_card(out, inp, svc.catalog, card_id=card_id)
+
+    def _features_input(self, turn: _Turn, digest: str = "") -> FeaturesInput:
+        svc = self.ctl.svc
+        return FeaturesInput(
+            language=turn.lang,
+            idea=qc.idea_field(svc._corpus(turn)),
+            facts=digest,
+            own_words=sorted(self.own_words(turn)),
+            own_features=self.own_features(turn),
+            refused=self.refused(turn),
+            areas=fc.areas_in(turn.lang),
+            few=self.knows_nothing(turn),
+        )
 
     def with_card(self, batch: PlannedBatch, card: Card) -> PlannedBatch:
         """The feature card stands first in the batch, in a group of its own."""
@@ -244,9 +332,13 @@ class PackageTalk:
             marks,
             self.ctl.policy,
             you_decide=self.you_decide_all(turn),
-            features_card=self.features_qa(turn) is not None,
+            features_card=self.features_qa(turn) is not None or self._owed(turn),
         )
         waiting = [q for q in mem.open_qa() if q.asked_at is None]
+        late = None
+        if not waiting and target > 0 and self._owed(turn):
+            # nothing else to ask after all: then the card is the first question
+            late = await self._add_card(turn, statuses, first.id)
         for qa in waiting[
             target:
         ]:  # the card is first, then the planner's order: most important first
@@ -259,7 +351,30 @@ class PackageTalk:
             g.model_copy(update={"cards": [cards[c.id] for c in g.cards if c.id in cards]})
             for g in batch.groups
         ]
-        return batch.model_copy(update={"groups": [g for g in groups if g.cards]})
+        batch = batch.model_copy(update={"groups": [g for g in groups if g.cards]})
+        return self.with_card(batch, late) if late is not None else batch
+
+    async def _add_card(
+        self, turn: _Turn, statuses: dict[str, NeedStatus], batch_id: str | None
+    ) -> Card:
+        """Propose the feature card now and put it on the list of questions."""
+        number = next_card_number(turn.asked_cards(), turn.memory.qa)
+        digest = self.ctl._context(turn, statuses).fact_digest
+        card = await self.features_card(turn, f"Q-{number:03d}", digest)
+        return self._list_card(turn, card, batch_id)
+
+    def _list_card(self, turn: _Turn, card: Card, batch_id: str | None) -> Card:
+        card = card.model_copy(update={"batch_id": batch_id, "group_id": FEATURES_GROUP})
+        turn.memory.put_qa(
+            QaRecord(
+                card_id=card.id,
+                batch_id=batch_id,
+                group_id=FEATURES_GROUP,
+                card=card,
+                status="open",
+            )
+        )
+        return card
 
     def _refresh_card(self, turn: _Turn) -> None:
         qa = self.features_qa(turn)
@@ -291,6 +406,17 @@ class PackageTalk:
     async def after_batch(
         self, turn: _Turn, statuses: dict[str, NeedStatus], *, said_enough: bool
     ) -> Literal["asked", "done"]:
+        """What comes after a batch. When the questions are over and the feature card was put off, its proposal is taken as
+        the usual choice, like "you decide" on the card."""
+        done = await self._next(turn, statuses, said_enough=said_enough)
+        if done == "done" and self._owed(turn):
+            await self._add_card(turn, statuses, None)
+            self.decide_open_card(turn)
+        return done
+
+    async def _next(
+        self, turn: _Turn, statuses: dict[str, NeedStatus], *, said_enough: bool
+    ) -> Literal["asked", "done"]:
         """The second batch, then perhaps one last question, then the questions are over."""
         ctl, policy = self.ctl, self.ctl.policy
         block = ctl.block(turn)
@@ -311,7 +437,7 @@ class PackageTalk:
         if (
             len(rounds) < policy.package_batches
             and room.base_room > 0
-            and qc.open_lines(self.marks(turn, statuses))
+            and (self._owed(turn) or qc.open_lines(self.marks(turn, statuses)))
         ):
             result, _ = await ctl.plan(turn, "replan", statuses)
             if self._put(turn, result.batch):
@@ -588,7 +714,15 @@ class PackageTalk:
         )
 
     def decide_open_card(self, turn: _Turn) -> None:
-        """The talk ends while the feature card is still open: what was chosen beforehand stands, marked usual."""
+        """The talk ends while the feature card is still open: what was chosen beforehand stands, marked usual.
+        When the card was put off and the person stops before it came, the usual lines of every app stand."""
+        if self._owed(turn):
+            inp = self._features_input(turn)
+            number = next_card_number(turn.asked_cards(), turn.memory.qa)
+            card = fc.build_features_card(
+                fc.floor(inp), inp, self.ctl.svc.catalog, card_id=f"Q-{number:03d}"
+            )
+            self._list_card(turn, card, None)
         qa = self.features_qa(turn)
         if qa is None or qa.status != "open":
             return

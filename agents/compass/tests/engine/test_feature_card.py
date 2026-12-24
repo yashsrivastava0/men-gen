@@ -243,3 +243,23 @@ def test_two_features_with_nearly_the_same_name_stay_two() -> None:
     assert not fc.same_feature("Chat", "Video chat")
     assert fc.same_feature("Reserve a ladder", "ladder reserve")
     assert fc.is_refused("Video calls", ["video"]) and not fc.is_refused("Calls", ["video calls"])
+
+
+def test_what_is_refused_beside_the_list_is_kept_and_a_rule_is_not() -> None:
+    card, package = small_card(), Package()
+    words = "No comments on photos, people get nasty. Never the exact place. Nobody may have more than two. No late fee before 2027."  # fmt: skip
+    fc.apply_features_answer(package, card, tap(card), custom_text=words, word_id="U01")
+    refused = {n.what: n.why for n in package.not_included if n.kind == "refused"}
+    assert refused == {
+        "Comments on photos": "No comments on photos",
+        "The exact place": "Never the exact place",
+    }
+    assert all(n.words == ["U01"] for n in package.not_included if n.kind == "refused")
+
+
+def test_an_edit_takes_an_older_refusal_back() -> None:
+    card, package = small_card(), Package()
+    for text in ("No comments on photos", "No maps"):
+        word = fc.word_for(package, text, source=card.id, asked=card.question)
+        fc.apply_features_answer(package, card, tap(card), custom_text=text, word_id=word)
+    assert [n.what for n in package.not_included if n.kind == "refused"] == ["Maps"]

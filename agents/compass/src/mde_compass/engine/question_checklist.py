@@ -36,6 +36,8 @@ from mde_compass.engine.terms import stem, tokenize
 
 CHECKLIST_PATH = Path(__file__).resolve().parents[1] / "catalog" / "needs_checklist.yaml"
 LineMark = Literal["said", "follows", "usual", "look_up", "can_wait", "only_user", "half_sure"]
+Opens = Literal["", "only_user", "half_sure"]
+"""Which mark of the planner opens a line: none, ``only_user`` alone, or ``half_sure`` too."""
 MARKS: tuple[LineMark, ...] = (
     "said",
     "follows",
@@ -67,6 +69,7 @@ class ChecklistLine:
     what: str
     slots: tuple[str, ...]
     facts: tuple[str, ...]
+    also: tuple[str, ...] = ()
 
     @property
     def need_id(self) -> str:
@@ -93,6 +96,7 @@ def _line(raw: Any) -> ChecklistLine:
         what=str(raw.get("what") or "").strip(),
         slots=tuple(raw.get("slots") or ()),
         facts=tuple(raw.get("facts") or ()),
+        also=tuple(raw.get("also") or ()),
     )
     where = f"needs_checklist.yaml {line.id or raw!r}"
     if not (line.id and line.n and line.what):
@@ -101,6 +105,8 @@ def _line(raw: Any) -> ChecklistLine:
         raise CatalogError(f"{where}: unknown who or wrong")
     if line.part not in Package.model_fields:
         raise CatalogError(f"{where}: {line.part!r} is no part of the package")
+    if set(line.also) - set(line.slots):
+        raise CatalogError(f"{where}: also names a need the line does not cover")
     if set(line.facts) - set(FACT_TYPES):
         raise CatalogError(f"{where}: unknown fact type")
     return line
@@ -156,6 +162,7 @@ class MarkedLine(Strict):
     what: str
     mark: LineMark
     can_ask: bool
+    opens: Opens = ""  # what the planner may still mark to ask about it; "" is closed for good
     missing: list[str] = Field(default_factory=list)  # parts an earlier answer left open
 
 
@@ -175,6 +182,14 @@ class PackagePlanRequest(PlanRequest):
         False  # at most one question more, and only if something does not fit or is unclear
     )
     unclear: list[str] = Field(default_factory=list)  # last: what that is
+    earlier: list[str] = Field(
+        default_factory=list
+    )  # every question so far with its answer, in words
+    chosen: list[str] = Field(default_factory=list)  # the features chosen on the card, by name
+    unknown: bool = False  # nobody knows yet what the app is about: that is the one thing to ask
+    repairs: list[str] = Field(
+        default_factory=list
+    )  # refused questions, and what to change in each
 
 
 class PackagePlanResult(PlanResult):
@@ -182,9 +197,14 @@ class PackagePlanResult(PlanResult):
 
 
 class PackageAuditRequest(AuditRequest):
-    """Asks the auditor for the swap test too: does the question still fit when another app is put into it?"""
+    """Asks the auditor for the swap test too (does the question still fit when another app is put into it?), and whether
+    the person has already told the answer."""
 
     swap_test: bool = True
+    idea_text: str = ""
+    earlier: list[str] = Field(default_factory=list)
+    chosen: list[str] = Field(default_factory=list)
+    few_words: bool = False  # the person wrote so little that no question can be very special yet
 
 
 def idea_field(text: str) -> str:
@@ -218,7 +238,12 @@ def verified_marks(proposed: Iterable[ProposedMark], sources: Sequence[str]) -> 
             p.words.strip() and quotes.verify_against(p.words, sources, min_chars=3)
         ):
             mark = "half_sure"
-        if line.who == "user" and line.wrong != "low" and mark in ("usual", "look_up", "can_wait"):
+        if (
+            line.who == "user"
+            and line.wrong != "low"
+            and p.mark in ("usual", "look_up", "can_wait", "half_sure")
+            and not (p.mark == "half_sure" and line.wrong == "high")  # open as it is
+        ):
             mark = "only_user"  # nobody else can know it: it is asked or stays open, never guessed as usual
         out[p.id] = mark
     return out
@@ -245,15 +270,13 @@ def said_lines(
     for line in checklist():
         states = [statuses[s] for s in line.slots if s in statuses]
         of_type = sum(1 for f in told if f.type in line.facts) if line.facts else 0
-        if (
-            asked.get(line.id)
-            or any(s.state == "satisfied" for s in states)
-            or of_type >= SETTLED_BY_FACTS
-        ):
+        told_in_part = any(s.state == "satisfied" for s in states)
+        whole = all(s in statuses and statuses[s].state == "satisfied" for s in line.also)
+        if asked.get(line.id) or (told_in_part and whole) or of_type >= SETTLED_BY_FACTS:
             out[line.id] = "said"
         elif line.id in asked:
             out[line.id] = "usual"  # skipped or "you decide": assumed and shown, never asked again
-        elif of_type or any(s.state == "partial" for s in states):
+        elif of_type or told_in_part or any(s.state == "partial" for s in states):
             out[line.id] = "half_sure"
     return out
 
@@ -287,15 +310,27 @@ def can_ask(line: ChecklistLine, mark: str) -> bool:
     return mark == "only_user" or (mark == "half_sure" and line.wrong == "high")
 
 
+def opens_with(line: ChecklistLine, shown: str | None) -> Opens:
+    """What the planner may mark to ask about this line, exactly as ``verified_marks``, ``merge_marks`` and ``can_ask``
+    let it through: the prompt prints it, so prompt and code say the same. ``shown`` is the ledger's own mark."""
+    if line.who not in ("user", "usual") or shown not in (None, "half_sure"):
+        return ""
+    if line.wrong == "high" or (line.who == "user" and line.wrong != "low"):
+        return "half_sure"
+    return "only_user"
+
+
 def open_lines(marks: Mapping[str, str]) -> list[ChecklistLine]:
     return [x for x in checklist() if can_ask(x, marks.get(x.id, default_mark(x)))]
 
 
 def marked(
-    marks: Mapping[str, str], statuses: Mapping[str, NeedStatus] | None = None
+    marks: Mapping[str, str],
+    statuses: Mapping[str, NeedStatus] | None = None,
+    shown: Mapping[str, str] | None = None,
 ) -> list[MarkedLine]:
-    """The checklist as the planner sees it."""
-    known = statuses or {}
+    """The checklist as the planner sees it. ``shown``: what the ledger alone says (``said_lines``)."""
+    known, ledger = statuses or {}, shown or {}
     out: list[MarkedLine] = []
     for x in checklist():
         mark = cast(LineMark, marks.get(x.id, default_mark(x)))
@@ -306,6 +341,7 @@ def marked(
                 what=x.what,
                 mark=mark,
                 can_ask=can_ask(x, mark),
+                opens=opens_with(x, ledger.get(x.id)),
                 missing=[
                     a.replace("_", " ")
                     for s in x.slots
@@ -382,6 +418,7 @@ __all__ = [
     "needs_for",
     "open_lines",
     "open_share",
+    "opens_with",
     "question_target",
     "said_lines",
     "settle",

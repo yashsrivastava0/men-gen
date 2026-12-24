@@ -9,9 +9,11 @@
 #          number to change)
 #   slots  the needs of slots.yaml it covers, the deciding one first; a line without one is served as domain:<id>
 #   facts  what the person said of this type tells the line too (three of them settle it, fewer leave it half known)
+#   also   needs that must be told too before the line counts as said: the first sentence of a talk names the app, but not
+#          what goes wrong today
 version: 1
 lines:
-  - {id: purpose, n: N01, part: app, who: user, wrong: high, slots: [idea.summary, idea.problem_value, idea.differentiator, idea.category, idea.subcategory], what: "what the app does and for whom, and what goes wrong today"}
+  - {id: purpose, n: N01, part: app, who: user, wrong: high, slots: [idea.summary, idea.problem_value, idea.differentiator, idea.category, idea.subcategory, goals.primary], also: [idea.problem_value], what: "what the app does and for whom, and what goes wrong today"}
   - {id: left_out, n: N02, part: not_included, who: usual, wrong: medium, slots: [scope.must_not, constraints.must_not], facts: [exclusion], what: "what is left out on purpose"}
   - {id: people, n: N03, part: people, who: usual, wrong: high, slots: [roles.list, audience.segments, audience.traits, audience.usage_context], what: "the kinds of people and what each of them wants"}
   - {id: how_many_apps, n: N04, part: app, who: usual, wrong: medium, slots: [apps.list], what: "one app, or one per kind of person"}
@@ -26,7 +28,7 @@ lines:
   - {id: sign_in, n: N13, part: people, who: usual, wrong: medium, slots: [auth.methods, auth.account_model, onboarding.approvals], what: "how each kind of person gets in, and who lets them in"}
   - {id: who_sees_what, n: N14, part: people, who: usual, wrong: high, slots: [], what: "who may see and change what"}
   - {id: first_screen, n: N15, part: people, who: usual, wrong: medium, slots: [], what: "the first screen of each kind of person"}
-  - {id: main_paths, n: N16, part: paths, who: usual, wrong: high, slots: [goals.primary], what: "the main job, step by step"}
+  - {id: main_paths, n: N16, part: paths, who: usual, wrong: high, slots: [], what: "the main job, step by step"}
   - {id: screens, n: N17, part: screens, who: later, wrong: medium, slots: [], what: "the list of screens"}
   - {id: screen_order, n: N18, part: screens, who: usual, wrong: medium, slots: [], what: "what the main screens show, the most important first"}
   - {id: inputs, n: N19, part: screens, who: later, wrong: low, slots: [], what: "what a person types or chooses, with limits"}

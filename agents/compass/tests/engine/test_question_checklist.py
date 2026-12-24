@@ -181,3 +181,34 @@ def test_only_a_clash_or_something_important_is_unclear() -> None:
     assert unclear_needs(statuses, vague, qa) == ["idea.business_model"]
     assert unclear_needs(statuses, {"Q-002": ["contradiction"]}, qa) == ["brand.name"]
     assert unclear_needs(statuses, {"Q-001": []}, qa) == []
+
+
+def test_the_first_sentence_does_not_tell_what_goes_wrong_today() -> None:
+    told = NeedStatus(need_id="idea.summary", state="satisfied", impact=5)
+    marks = qc.settle({}, {"idea.summary": told}, [])
+    assert marks["purpose"] == "half_sure" and qc.can_ask(qc.by_id()["purpose"], marks["purpose"])
+    value = NeedStatus(need_id="idea.problem_value", state="satisfied", impact=3)
+    both = {"idea.summary": told, "idea.problem_value": value}
+    assert qc.settle({}, both, [])["purpose"] == "said"
+
+
+def test_a_question_about_the_steps_is_not_filed_as_the_goal() -> None:
+    assert qc.by_id()["main_paths"].need_id == "domain:main_paths"
+    assert qc.lines_of(["goals.primary"]) == ["purpose"]
+
+
+def test_the_prompt_says_exactly_what_code_lets_through() -> None:
+    """For every line and mark: it may be asked just when ``opens`` names the mark."""
+    words = "we say this"
+    for line in qc.checklist():
+        for shown in (None, *qc.MARKS):
+            opens = qc.opens_with(line, shown)
+            ledger = {line.id: shown} if shown else {}
+            for mark in ("only_user", "half_sure"):
+                checked = qc.verified_marks(
+                    [qc.ProposedMark(id=line.id, mark=mark, words=words)], [words]
+                )
+                asked = qc.can_ask(line, qc.merge_marks(ledger, checked)[line.id])
+                if shown in ("only_user",):
+                    continue  # the ledger never says this
+                assert asked == (opens == "half_sure" or opens == mark), (line.id, shown, mark)

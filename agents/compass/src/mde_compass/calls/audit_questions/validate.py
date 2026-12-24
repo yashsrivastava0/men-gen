@@ -42,8 +42,10 @@ def structural(inp: AuditInput, out: AuditOutput) -> list[str]:
         if not MIN_SPECIFIC <= v.specific <= MAX_SPECIFIC:
             errors.append(f"{where}: specific must be {MIN_SPECIFIC} to {MAX_SPECIFIC}")
         swap = inp.swap_test and v.swap_fits
-        if (v.specific < ACCEPT_SPECIFIC or is_flagged(v) or swap) and not any(
-            i.strip() for i in v.issues
+        if (
+            (v.specific < ACCEPT_SPECIFIC or is_flagged(v) or swap)
+            and not v.told.strip()
+            and not any(i.strip() for i in v.issues)
         ):
             errors.append(f"{where}: a low score or a flag needs at least one issue")
         if v.duplicate_of.strip() == v.card_id:

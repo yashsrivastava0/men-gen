@@ -30,6 +30,7 @@ class FeaturesInput(Wire):
     own_features: list[str] = Field(default_factory=list)  # named by the person: always on the card
     refused: list[str] = Field(default_factory=list)  # never offered
     areas: list[AreaIn] = Field(default_factory=list)
+    few: bool = False  # hardly anything is known about the app: a short list, nothing made up
 
 
 class FeatureOut(Wire):

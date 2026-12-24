@@ -233,6 +233,7 @@ class AuditVerdict(Strict):
     maps_to_need: bool = True
     issues: list[str] = Field(default_factory=list)
     fix: str = ""
+    told: str = ""  # the person's own words that already answer it (the complete package)
 
 
 class RejectedQuestion(Strict):

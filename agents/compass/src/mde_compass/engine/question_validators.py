@@ -48,8 +48,10 @@ Rules (code: meaning)
 The complete package (D-285, ``ValidationContext.package``) asks at most 8 questions, so its rules are stricter:
 
 * ``swap_test``: put another app into the question; if it still fits it is generic and dropped. The code part counts the
-  person's own words in the question and its answers (one in the question, two in all when they gave that many); what
-  the question means is judged by the auditor. It takes the place of ``no_project_term`` and has no exemption.
+  words of this app in the question and its answers: what the person typed, and the names of the features they chose
+  (one in the question; two in all once they have written more than ``FEW_OWN_WORDS`` words of their own). What the
+  question means is judged by the auditor. While the person has written so little, a question that stands in this app's
+  situation (``stands_here``) is never dropped for being too general: nothing more special could be asked yet.
 * ``closed_line``: a question must be about a line of the checklist that is still worth asking
   (``engine/question_checklist.py``). A line that was asked or told is closed, unless the question names what is still
   missing from it. It takes the place of ``necessity`` and ``type_fit``.
@@ -72,6 +74,7 @@ from math import ceil
 from typing import Literal
 
 from mde_compass.catalog.loader import Catalog
+from mde_compass.catalog.place_names import is_language_or_place
 from mde_compass.config import CompassConfig, InterviewPolicy, QuestionPolicy
 from mde_compass.domain.cards import Card
 from mde_compass.domain.interview import AssumedInstead, NeedStatus, RejectedQuestion
@@ -80,7 +83,14 @@ from mde_compass.engine import question_checklist as checklist_mod
 from mde_compass.engine.language import normalize
 from mde_compass.engine.needs import expert_gap_obligations
 from mde_compass.engine.ports import CardDraft, CardRequest, ClosingContext
-from mde_compass.engine.terms import contains_project_term, extract_terms, jaccard, stem, tokenize
+from mde_compass.engine.terms import (
+    contains_project_term,
+    extract_terms,
+    jaccard,
+    own_words,
+    stem,
+    tokenize,
+)
 from mde_compass.safety.screen import declined_category, phrase_hits
 
 IssueCode = Literal[
@@ -151,8 +161,14 @@ _CALENDAR = (
 OPEN_TYPES: frozenset[str] = frozenset({"open_prompt", "quick_form"})
 SWAP_OWN_WORDS = 2
 """Different words of the person a question with its answers must use (fewer only when they gave fewer)."""
+FEW_OWN_WORDS = 4
+"""Up to so many own words the person has told us hardly more than the kind of app."""
 SAME_MEANING = 0.6
 """Two questions that share this much of their content words ask the same thing in other words."""
+SAME_LINE_MEANING = 0.4
+"""The same for two questions about the same line of the checklist, their own words left out."""
+MAIN_LINE = "purpose"
+"""The line that says what the app is about: as long as nobody knows, a question about it can only be general."""
 
 # The reserved last question (ADR 0016): what it serves and how it is shaped.
 CLOSING_NEEDS: tuple[str, ...] = ("scope.priority", "goals.primary")
@@ -314,6 +330,18 @@ class ValidationContext:
     marks: Mapping[str, str] = field(default_factory=dict)
     shown_marks: Mapping[str, str] = field(default_factory=dict)
     reopened: frozenset[str] = frozenset()
+    chosen: tuple[
+        str, ...
+    ] = ()  # the names of the features chosen on the card: this app's words too
+
+    @property
+    def few_words(self) -> bool:
+        return len({stem(t) for t in self.terms}) <= FEW_OWN_WORDS
+
+    @property
+    def vocabulary(self) -> frozenset[str]:
+        """The words of this app: what the person typed, and the features they chose."""
+        return self.terms | own_words(self.chosen)
 
     @classmethod
     def build(
@@ -542,24 +570,50 @@ def _check_basics(card: Card, ctx: ValidationContext) -> list[Issue]:
 
 
 def own_words_in(text: str, terms: Collection[str]) -> int:
-    """How many different words of the person the text uses."""
-    return len({stem(t) for t in terms if contains_project_term(text, {t})})
+    """How many different words of the person the text uses. A word in another script counts with another ending too:
+    only English and Hinglish endings are cut by ``stem``."""
+    words = {t for t in tokenize(text) if not t.isascii()}
+    return len(
+        {
+            stem(t)
+            for t in terms
+            if contains_project_term(text, {t})
+            or (not t.isascii() and any(_same_word(t, w) for w in words))
+        }
+    )
 
 
-def passes_swap_test(card: Card, terms: Collection[str]) -> bool:
-    """The code part of the swap test: a question that would fit any other app uses few of this person's own words."""
-    answers = " ".join(f"{o.label} {o.description}" for o in card.options)
+def passes_swap_test(card: Card, terms: Collection[str], chosen: Collection[str] = ()) -> bool:
+    """The code part of the swap test: a question that would fit any other app uses few of this app's words. ``terms``
+    are the person's own, ``chosen`` the words of the features they chose."""
     known = {stem(t) for t in terms}
     if not known:
         return True  # nothing is known about the idea: the auditor alone judges
-    return own_words_in(card.question, terms) >= 1 and own_words_in(
-        f"{card.question} {answers} {' '.join(card.examples)}", terms
-    ) >= min(SWAP_OWN_WORDS, len(known))
+    vocabulary = {*terms, *chosen}
+    answers = " ".join(f"{o.label} {o.description}" for o in card.options)
+    # a question without ready answers has only its own sentence to show them in
+    wanted = SWAP_OWN_WORDS if card.options and len(known) > FEW_OWN_WORDS else 1
+    return (
+        own_words_in(card.question, vocabulary) >= 1
+        and own_words_in(f"{card.question} {answers} {' '.join(card.examples)}", vocabulary)
+        >= wanted
+    )
+
+
+def stands_here(card: Card, ctx: ValidationContext) -> bool:
+    """Is this question as close to the app as it can be while the person has hardly said anything? It uses a word of
+    theirs (the kind of app is one) or of a feature they chose, or it asks what the app is about at all."""
+    if not ctx.few_words:
+        return False
+    if own_words_in(card.question, ctx.vocabulary) >= 1:
+        return True
+    lines = checklist_mod.lines_of(card.need_ids)
+    return not ctx.terms and bool(lines) and lines[0] == MAIN_LINE
 
 
 def _check_project_term(card: Card, ctx: ValidationContext) -> list[Issue]:
     if ctx.package:
-        if passes_swap_test(card, ctx.terms):
+        if passes_swap_test(card, ctx.terms, own_words(ctx.chosen)):
             return []
         return [
             Issue(
@@ -573,11 +627,21 @@ def _check_project_term(card: Card, ctx: ValidationContext) -> list[Issue]:
     return [Issue("no_project_term", "a non-universal question must use a word from the project")]
 
 
-def _same_meaning(a: str, b: str, terms: Collection[str]) -> bool:
-    """Most content words are shared. The person's own words alone do not count: every question of the talk has them."""
+def _same_meaning(a: str, b: str, terms: Collection[str], *, same_line: bool = False) -> bool:
+    """Most content words are shared. The person's own words alone do not count: every question of the talk has them.
+    About one line of the checklist less is enough, when what is shared is more than one of the other words."""
     own = {stem(t) for t in terms}
     first, second = _content(a), _content(b)
-    return bool((first & second) - own) and jaccard(first, second) >= SAME_MEANING
+    if bool((first & second) - own) and jaccard(first, second) >= SAME_MEANING:
+        return True
+    left, right = first - own, second - own
+    return same_line and len(left & right) > 1 and jaccard(left, right) >= SAME_LINE_MEANING
+
+
+def _same_line(a: Iterable[str], b: Iterable[str]) -> bool:
+    """Are both questions, first of all, about the same line of the checklist?"""
+    first, second = checklist_mod.lines_of(a)[:1], checklist_mod.lines_of(b)[:1]
+    return bool(first) and first == second
 
 
 def _check_duplicates(card: Card, ctx: ValidationContext) -> list[Issue]:
@@ -614,7 +678,12 @@ def _check_duplicates(card: Card, ctx: ValidationContext) -> list[Issue]:
                     entry.card_id,
                 )
             ]
-        if ctx.package and _same_meaning(card.question, entry.text, ctx.terms):
+        if ctx.package and _same_meaning(
+            card.question,
+            entry.text,
+            ctx.terms,
+            same_line=_same_line(card.need_ids, entry.need_ids),
+        ):
             return [
                 Issue(
                     "duplicate_text",
@@ -917,6 +986,12 @@ def _from_card_errors(errors: Iterable[str]) -> list[Issue]:
     return issues
 
 
+def _names_a_place(error: str) -> bool:
+    if not error.startswith("brand.name: '"):
+        return False
+    return is_language_or_place(error.split("'", 1)[1].split("' looks like")[0])
+
+
 def _check_wording_and_basis(card: Card, ctx: ValidationContext) -> list[Issue]:
     draft = _draft(card)
     wording_evidence = [*ctx.evidence, *sorted(ctx.terms)]
@@ -938,6 +1013,12 @@ def _check_wording_and_basis(card: Card, ctx: ValidationContext) -> list[Issue]:
             errors.append(
                 f"ticked.basis: {option.id} is pre-ticked on a suggestion, not on evidence"
             )
+    if ctx.package:
+        # an answer of the planner's own is welcome here (its schema has no flag for it), and the name of a language, a
+        # country or a city is no brand
+        errors = [
+            e for e in errors if not e.startswith("families.outside") and not _names_a_place(e)
+        ]
     issues = _from_card_errors(errors)
     norm = _scan_text(card)
     for phrase in phrase_hits(norm, [normalize(p) for p in _LEADING_EXTRA]):
@@ -1046,6 +1127,39 @@ def untagged(card: Card) -> Card:
             ],
         }
     )
+
+
+_HOW_TO_PASS: dict[str, str] = {
+    "swap_test": "Show one moment that only this app has: a named person of it does something with a named thing of it. "
+    "Use the person's own words, or the name of a feature they chose, in the question itself.",
+    "closed_line": "This is answered, asked already, or nobody needs to be asked. Leave it, and take another line that "
+    "is printed as open.",
+    "duplicate_text": "It was asked before. Take another decision, not other words.",
+    "duplicate_intent": "It was asked before. Take another decision, not other words.",
+    "no_effect": 'Say in "changes" which screen, step, right or rule the answer changes.',
+    "choose_one_options": "Give 3 to 5 answers that each lead to a different app. For a yes or no add the way in "
+    "between that somebody would really choose.",
+    "options_count": "Give 3 to 8 answers, or 3 to 5 when only one can be true.",
+    "options_not_distinct": "Every answer needs its own words.",
+    "missing_examples": "Add two or three examples of an answer.",
+    "question_too_long": "Shorten it to one situation and one question, about 30 words.",
+    "option_too_long": "Shorten the answer to a few words; the rest belongs into its description.",
+    "wrong_language": "Write the question and all its answers in the language of the talk.",
+    "technology_question": "Ask what a person sees or does, never with which technology.",
+    "leading_wording": "Ask without praise and without pushing towards one answer.",
+    "invented_number": "Leave out numbers nobody gave.",
+    "brand_name": "Leave out the brand, say what it does instead.",
+    "multiple_questions": "Ask one thing only.",
+    "not_a_question": "End it with a question.",
+    "declined_option": "Take this answer out, it cannot be built.",
+    "recommended_without_reason": "Give the reason, from what the person said, or recommend nothing.",
+}
+
+
+def how_to_pass(reasons: Iterable[str]) -> str:
+    """One plain sentence for the planner about a question code refused ("" when there is nothing useful to say)."""
+    codes = [r.split(":", 1)[0].strip() for r in reasons]
+    return " ".join(dict.fromkeys(_HOW_TO_PASS[c] for c in codes if c in _HOW_TO_PASS))
 
 
 def validate_question(card: Card, ctx: ValidationContext) -> list[Issue]:

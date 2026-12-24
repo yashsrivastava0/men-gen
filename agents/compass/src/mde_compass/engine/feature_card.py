@@ -147,6 +147,20 @@ def _says_no_to(part: str, name: str) -> bool:
     return bool(left) and left <= {stem(t) for t in tokenize(name)}
 
 
+def left_out_by(part: str) -> str:
+    """What a sentence part with a no in it leaves out ("Never the exact place" -> "The exact place"), or "" when it is a
+    rule or says nothing by itself."""
+    words = tokenize(part)
+    if set(words) & _words("rule_words") or any(w.isdigit() for w in words):
+        return ""
+    empty = _words("no_words")
+    kept = [w for w in part.split() if not set(tokenize(w)) & empty]
+    if not set(tokenize(" ".join(kept))) - _words("filler_words"):
+        return ""
+    what = " ".join(kept).strip()
+    return what[:1].upper() + what[1:]
+
+
 # ---------------------------------------------------------------------------------------------------------- the proposal
 def floor(inp: FeaturesInput) -> FeaturesOutput:
     """The card without a model: the person's own features and the usual lines of the ten areas."""
@@ -503,9 +517,36 @@ def apply_features_answer(
         else:
             put_not_included(package, o.label, "refused", mark=mark, words=words)
             outcome.refused.append(o.label)
+    _refused_in_words(package, card, noes, word_id, outcome)
     used = {f.group for f in package.features}
     package.groups = [g for g in package.groups if g.id in used]
     return outcome
+
+
+def _refused_in_words(
+    package: Package, card: Card, noes: list[str], word_id: str, outcome: FeaturesOutcome
+) -> None:
+    """What the person typed beside the list that they do not want, though no line of it says that."""
+    labels = [o.label for o in card.options]
+    # an edited answer: what only its older words refused goes, a no that is still there is written again below
+    older = {w.id for w in package.words if w.source == card.id}
+    listed = {key(name) for name in labels}
+    package.not_included = [
+        n
+        for n in package.not_included
+        if n.kind != "refused" or key(n.what) in listed or not older.intersection(n.words)
+    ]
+    for part in noes:
+        what = left_out_by(part)
+        if not what or any(_says_no_to(part, label) for label in labels):
+            continue
+        if any(key(what) == key(name) for name in [*labels, *(f.name for f in package.features)]):
+            continue  # the line itself decides
+        words = [word_id] if word_id else []
+        put_not_included(
+            package, what, "refused", mark="said" if words else "usual", words=words, why=part
+        )
+        outcome.refused.append(what)
 
 
 # --------------------------------------------------------------------------------- the older Brief, and what comes later

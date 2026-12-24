@@ -23,6 +23,7 @@ from mde_compass.calls.audit_questions.schema import (
     QuestionWire,
     VerdictWire,
 )
+from mde_compass.engine.terms import own_words
 
 MOCK_TAG = "[mock]"
 
@@ -95,6 +96,7 @@ MAX_ANSWERABLE_WORDS = 40  # a longer question is not answerable in one go
 DUPLICATE_RATIO = 0.8  # SequenceMatcher ratio at which two questions count as the same
 MAX_COMPARE_CHARS = 400  # bounds the cost of one similarity check
 MAX_REPORTED = 3  # words named in one issue
+FEW_WORDS = 4  # up to so many own words, one of them in the question is enough for the swap test
 _TOKEN = re.compile(r"[\wऀ-ॿ]+")  # word characters plus the Devanagari block (marks included)
 
 
@@ -219,13 +221,20 @@ def _specific(q: QuestionWire, matches: int) -> int:
 
 
 def _swap_fits(q: QuestionWire, inp: AuditInput) -> bool:
-    """The swap test as far as words can tell: fewer than two of the person's own words in the question and its answers
-    (or none in the question itself) means it would fit any app."""
+    """The swap test as far as words can tell: none of this app's words in the question (the person's own, or a chosen
+    feature), or fewer than two with its answers once the person has written more, means it would fit any app."""
     own = {tuple(tokens(t)) for t in inp.project_terms if tokens(t)}
     if not own:
         return False
-    in_all = matched_terms(tokens(" ".join([q.text, *q.option_labels])), inp.project_terms)
-    return matched_terms(tokens(q.text), inp.project_terms) < 1 or in_all < min(2, len(own))
+    words = _app_words(inp)
+    in_all = matched_terms(tokens(" ".join([q.text, *q.option_labels])), words)
+    wanted = 2 if q.option_labels and len(own) > FEW_WORDS else 1
+    return matched_terms(tokens(q.text), words) < 1 or in_all < wanted
+
+
+def _app_words(inp: AuditInput) -> list[str]:
+    """The words of this app: the person's own, and those of the features they chose."""
+    return [*inp.project_terms, *sorted(own_words(inp.chosen))]
 
 
 def _maps(q: QuestionWire, listed: set[str]) -> bool:
@@ -243,7 +252,7 @@ def verdict_for(
     mock: bool = False,
 ) -> VerdictWire:
     text_tokens = tokens(q.text)
-    specific = _specific(q, matched_terms(text_tokens, inp.project_terms))
+    specific = _specific(q, matched_terms(text_tokens, _app_words(inp)))
     lead = leading_words(text_tokens)
     tech = jargon_words(text_tokens, inp.project_terms)
     dup = duplicate_of(q, earlier, asked)
@@ -291,6 +300,7 @@ def verdict_for(
         maps_to_need=maps,
         issues=issues,
         swap_fits=swap,
+        told="",  # reading is the model's work
         fix=fix,
     )
 
