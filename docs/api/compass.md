@@ -79,8 +79,10 @@ New events a client may send:
 
 | Event | Fields | What it does |
 | --- | --- | --- |
-| `package_action` | `action`: `change` (`target`, `line`, `text`), `answer` (`target`, `option` or `text`), `leave_out` (`target`, `decision` later or no, `text`), `bring_in` (`target`), `set_size` (`band`) | one change set; answers with `brief_patch` and `brief_ready` (new version and hash) |
+| `package_action` | `action`: `change` (`target`, `line`, `text`, and `was` = the text the person saw there), `answer` (`target`, `option` or `text`), `leave_out` (`target`, `decision` later or no, `text`), `bring_in` (`target`), `set_size` (`band`) | one change set; answers with `brief_patch` and `brief_ready` (new version and hash) |
 | `look_more` | `card_id` | four other palettes on the same card; answers with a `question_batch` of the same `batch_id` |
+
+Notices of this page: `package_note` (what became of a typed sentence: "Added as a feature ...", "Noted as a rule for ..."), `package_nothing_changed` (with the reason when there is one: the name is taken, the last feature stays), `package_line_changed` (`was` no longer stands on that line, so nothing was written), `changed_since_approval` (a change or an "undo" after the yes: the page has to be approved again), `nothing_more` (the questions are over), `edit_unavailable` (a late answer after the yes).
 
 `batch_answer` items, `card_answer` and `answer_edit` take `strength`: `wish` or `rule` ("it must be so"). A feature card (`type: "features"`) is answered with a map option id to `first`, `later` or `no`, plus `custom_text`. In a package session `brief_edit` and `structure_action` answer with the notice `edit_unavailable`: the older sections are a copy of the package. The `budget_*` commands are still accepted and change nothing.
 

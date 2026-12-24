@@ -22,6 +22,6 @@ Package `mde_spec_core` (`packages/spec-core/`). The shared heart of the Spec en
 
 ## Changes of 2026-12-24 (the complete package of Compass, D-282, D-291)
 
-- **What is not built** (`refused.py`): one matcher for Spec (removes what comes back) and Verify (reports it). Whole words in order, endings folded; a sentence that says the thing is absent is no finding; a name never runs across a comma, bracket or quote; a name that the approved package itself uses is not searched for (`unambiguous`), the refusal stays in the critic's list (`RefusedRef.searchable`). General platform files (`PACK_GENERAL_FILES`) are not searched.
+- **What is not built** (`refused.py`): one matcher for Spec (removes what comes back) and Verify (reports it). Whole words in order, endings folded; a sentence that says the thing is absent is no finding; a name never runs across a comma, bracket or quote; a name that the approved package itself uses is not searched for (`unambiguous`; what goes wrong today does not count as use, D-298), the refusal stays in the critic's list (`RefusedRef.searchable`). General platform files (`PACK_GENERAL_FILES`) are not searched.
 
 Test: `uv run pytest packages/spec-core`.
