@@ -10,6 +10,10 @@ money:
     hi: [रुपये, रुपए, रुपया, रु, डॉलर, यूरो, पैसे]
 
 # a time of day in a sentence with one of these is an opening time
+# "for example name@example.org": an address that is kept free for examples is nobody's contact after one of these
+sample:
+  en: [example, "e.g"]
+  hi: [उदाहरण, जैसे]
 opening:
   en: [opening hours, opening times, business hours, office hours, working hours, open from, opens at, opens from, closes at, closed on, open until, open every]
   hi: [खुलने का समय, बंद होने का समय, खुला रहता, खुलता है, बंद होता है, काम के घंटे]

@@ -2800,7 +2800,7 @@ class Service(FlowHooks):
                 "document_instruction_ignored", self._t(turn, "intake.injection_note"), warn=True
             )
         existing = {sid: rec.value for sid, rec in turn.slots.all().items()}
-        plan = docflow.plan_from_claims(res.claims, existing)
+        plan = docflow.plan_from_claims(res.claims, existing, listed=self.package.enabled)
         if self.package.enabled:
             self.package.on_document(turn, res)
         if self.interview.active:  # the document's statements join the fact ledger

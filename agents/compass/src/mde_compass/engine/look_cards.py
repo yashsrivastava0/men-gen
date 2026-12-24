@@ -181,6 +181,9 @@ def _clip(value: str, limit: int) -> str:
 def _own_label(words: str) -> str:
     """The own words as a name for the choice: their first sentence, and a sign where it had to be cut."""
     first = (lw.sentences(words) or [words])[0].strip()
+    first = re.sub(
+        r"^[^\s:]{2,20}:\s+(?=\S)", "", first
+    )  # "Look: calm": the label of a line of a document
     cut = _clip(first, NAME_LIMIT * 2)
     return cut if len(cut) == len(" ".join(first.split())) else f"{cut} …"
 

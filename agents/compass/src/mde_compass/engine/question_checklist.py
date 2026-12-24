@@ -396,6 +396,10 @@ def question_target(
         most = policy.package_half_page
     else:
         most = policy.package_document
+    if (
+        not features_card
+    ):  # a document that lists the features is a complete one, whatever else it leaves open
+        most = min(most, policy.package_document)
     return min(most, policy.package_cap, card + len(open_lines(marks)))
 
 

@@ -139,6 +139,8 @@ def _money() -> re.Pattern[str]:
 
 
 _MONEY = _money()
+# addresses that are kept free for examples (RFC 2606): "for example name@example.org" is nobody's contact
+_NOBODYS = re.compile(r"[@.]example(?:\.(?:com|net|org))?\.?$", re.I)
 
 
 def invented_facts(text: str, said: str) -> list[tuple[str, str]]:
@@ -149,6 +151,9 @@ def invented_facts(text: str, said: str) -> list[tuple[str, str]]:
         if {n for n in numerals(m[0]) if n != "0"} - known:
             out.append(("price", m[0]))
     for m in CONTACT.finditer(text):
+        lead = re.split(r"[.;!?।]\s", text[: m.start()])[-1]
+        if _NOBODYS.search(m[0]) and has_phrase(lead, fact_words().sample):
+            continue
         if fold(m[0]) not in fold(said):
             out.append(("contact", m[0]))
     facts = fact_words()
@@ -231,6 +236,18 @@ def add_open(
     return point
 
 
+def drop_answered(pack: Package) -> None:
+    """An open point that asks for one of our stand-ins goes when the repair has written the place anew and the
+    stand-in stands nowhere any more."""
+    ours = {
+        t(pack.language, f"stand_in.{k}") for k in ("price", "contact", "hours", "legal", "partner")
+    }
+    texts = " ".join(s.value for s in text_spots(pack) if s.owner[0] not in "CO")
+    pack.open_points = [
+        o for o in pack.open_points if o.edited or o.stand_in not in ours or o.stand_in in texts
+    ]
+
+
 def open_lines(pack: Package, give: Give | None = None) -> None:
     """A line that is marked open and that nobody asks for gets its open point."""
     asked = {a for o in pack.open_points for a in o.about} | {
@@ -251,6 +268,7 @@ def open_lines(pack: Package, give: Give | None = None) -> None:
 
 __all__ = [
     "add_open",
+    "drop_answered",
     "invented_facts",
     "numerals",
     "open_lines",

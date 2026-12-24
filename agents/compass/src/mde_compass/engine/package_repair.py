@@ -37,6 +37,7 @@ MAX_CALLS = 14
 MAX_NEAR = (
     6  # and so many records beside them that nobody else writes: a repair often needs its neighbour
 )
+WITHOUT_NUMBER = frozenset({"app", "niche", "pretend_world", "offline"})
 NOT_REPAIRED = frozenset("GNACOLU")  # decided by the person or by code
 
 
@@ -140,7 +141,7 @@ async def read_package(pack: Package, run: Any) -> tuple[ReadResult, bool]:
             if not text:
                 continue
             named = [*f.ids, *numbers_in(text), *numbers_in(f.fix)]
-            ids = [i for i in dict.fromkeys(named) if i in known]
+            ids = [i for i in dict.fromkeys(named) if i in known or i in WITHOUT_NUMBER]
             choices = [a for a in f.answers if a.strip()]
             if f.only_person and f.question.strip() and len(choices) >= 2:
                 out.doubts.append(
@@ -184,17 +185,24 @@ def repair_jobs(
     for f in sorted(findings, key=lambda f: not f.serious):
         ids = [i for i in f.ids if i in known]
         free = [i for i in ids if i not in claimed]
-        home = next((owners.get(i, "shared") for i in ids), "shared")
+        first = next((i for i in f.ids if i in known or i in WITHOUT_NUMBER), "")
+        home = "shared" if first in WITHOUT_NUMBER else owners.get(first, "shared")
         # a finding goes to the call that may already write one of its records: only then can it change all of them
         having = Counter(id(claimed[i]) for i in ids if i in claimed)
         near = sorted((j for j in jobs if id(j) in having), key=lambda j: -having[id(j)])
-        if near and not free:
+        if (
+            first in claimed
+        ):  # it says itself which record should change: only this call may write it
+            job = claimed[first]
+            free = free[: max(0, MAX_RECORDS - len(job.writes))]
+        elif near and not free and first not in WITHOUT_NUMBER:
             job = near[0]
         else:
             job = next(
                 (
                     j
                     for j in (*near, *(j for j in jobs if j.home == home))
+                    if first not in WITHOUT_NUMBER or j.home == home
                     if len(j.writes) + len(free) <= MAX_RECORDS
                 ),
                 None,
@@ -264,7 +272,7 @@ def put_part_lines(pack: Package, rows: Sequence[PartLineOut]) -> set[str]:
         if (holder.text, holder.mark) != (new.text, new.mark):
             holder.text, holder.mark, holder.words = new.text, new.mark, new.words
             holder.reason = new.reason
-            changed.add(row.path.strip())
+            changed |= {row.path.strip(), m[1]}
     return changed
 
 

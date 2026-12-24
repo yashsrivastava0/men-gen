@@ -277,15 +277,16 @@ def _screens(out: OutlineOutput, plan: Plan, numbers: join.Numbers) -> None:
     pack = plan.pack
     group_of = {f.id: f.group for f in pack.features}
     groups = {g.id for g in pack.groups}
-    places: set[int] = set()
+    places: set[tuple[int, str]] = set()  # each kind of person has a row of places of its own
     for s in _once(out.screens):
         mine = [f for f in dict.fromkeys(s.features) if f in group_of]
         if not mine:
             mine = [f.id for f in pack.features if f.group == s.group][:1]
         if not mine or not s.name.strip():
             continue
-        place = s.main_place if 1 <= s.main_place <= 5 and s.main_place not in places else 0
-        places.add(place)
+        row = {(s.main_place, who) for who in s.people or [w.id for w in pack.people]}
+        place = s.main_place if 1 <= s.main_place <= 5 and not row & places else 0
+        places |= row if place else set()
         pack.screens.append(
             ScreenSheet(
                 id=s.id,

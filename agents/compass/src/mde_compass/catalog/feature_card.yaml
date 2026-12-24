@@ -15,6 +15,10 @@ no_words: ["no", "not", "without", "never", "remove", "drop", "skip", "don't", "
 filler_words: ["please", "any", "a", "an", "the", "i", "we", "want", "need", "do", "does", "should", "be", "is", "there", "in", "it", "this", "app", "thanks", "at", "all", "koi", "chahiye", "hai", "karo", "do", "kripya", "कोई", "चाहिए", "है", "करो", "दो", "कृपया"]
 # any of these, or a number, in a sentence with a no makes it a rule ("nobody before ..."), not something that is left out
 rule_words: ["before", "after", "until", "till", "unless", "except", "when", "if", "while", "during", "more", "less", "fewer", "than", "only", "every", "longer", "later", "earlier", "without", "must", "may", "can", "cannot", "problem", "idea", "sure", "know", "matter", "पहले", "बाद", "जब", "अगर", "तक", "ज़्यादा", "ज्यादा", "कम", "सिर्फ़", "सिर्फ", "केवल", "पता", "pehle", "baad", "jab", "agar", "tak", "zyada", "kam", "sirf", "kewal", "pata"]
+# in a short sentence of a document, one of these means: not in the first version
+later_cues: ["maybe later", "perhaps later", "possibly later", "later maybe", "later perhaps", "in a later version", "not in the first version", "in the second version", "in version 2", "in phase 2", "shayad baad mein", "शायद बाद में", "अगले संस्करण में"]
+# two or three words that end with this mean the same ("Voice later")
+later_words: ["later"]
 # where one sentence part ends and the next begins
 breaks: ["but", "and", "lekin", "par", "aur", "और", "लेकिन", "पर"]
 # said in the first message, one of these means: ask me nothing more than this card

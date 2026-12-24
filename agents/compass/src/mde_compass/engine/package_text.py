@@ -81,6 +81,7 @@ class FactWords:
     money_signs: tuple[str, ...]
     money_words: tuple[str, ...]
     opening: tuple[str, ...]
+    sample: tuple[str, ...]
     legal: tuple[str, ...]
     partner: tuple[str, ...]
     negation: tuple[str, ...]
@@ -108,6 +109,7 @@ def fact_words() -> FactWords:
         money_signs=tuple(raw["money"]["signs"]),
         money_words=flat(raw["money"]["words"]),
         opening=flat(raw["opening"]),
+        sample=flat(raw["sample"]),
         legal=flat(raw["legal"]),
         partner=flat(raw["partner"]),
         negation=flat(raw["negation"]),

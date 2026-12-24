@@ -59,6 +59,8 @@ FEATURES_NEEDS = ("scope.features", "scope.priority")
 MAX_LINES = 25
 MAX_OWN = 20  # a long list of the person's own leaves room for a few usual lines
 NAME_CHARS, LINE_CHARS = 60, 120
+MAX_SHORT_LATER = 3
+MAX_NAME_WORDS, MAX_LATER_WORDS = 6, 12  # longer is a sentence about something, not a name
 MAIN_AREA = "main_thing"
 MUST_AREAS = (MAIN_AREA, "getting_in")
 CATALOG = Path(__file__).resolve().parents[1] / "catalog"
@@ -159,6 +161,48 @@ def left_out_by(part: str) -> str:
         return ""
     what = " ".join(kept).strip()
     return what[:1].upper() + what[1:]
+
+
+def names_left_out(said: str) -> list[str]:
+    """What a sentence of a document leaves out, name by name: "The app has no chat, no payments" is two. Empty when it
+    is a rule or cannot be told apart: then the sentence stays whole."""
+    names: list[str] = []
+    for part in refusals_in(said):
+        row = part.split()
+        at = next(i for i, w in enumerate(row) if set(tokenize(w)) & _words("no_words"))
+        tail = [w.strip(".,;:!?।") for w in row[at + 1 :]]
+        while tail and set(tokenize(tail[0])) <= _words("filler_words"):
+            tail = tail[1:]
+        if any(set(tokenize(w)) & _words("rule_words") or w.isdigit() for w in tail):
+            return []
+        name = " ".join(tail) if tail else left_out_by(part)
+        if not name or len(name.split()) > MAX_NAME_WORDS:
+            return []
+        names.append(name[:1].upper() + name[1:])
+    return names
+
+
+def later_in(said: str) -> list[str]:
+    """What a document wants "maybe later": the thing without these words."""
+    out: list[str] = []
+    for sentence in _BREAK.split(said):
+        row = tokenize(sentence)
+        cues = [*_data()["later_cues"]]
+        if len(row) <= MAX_SHORT_LATER and row and row[-1] in _data()["later_words"]:
+            cues.append(row[-1])  # "Voice later"
+        for cue in cues:
+            want = tokenize(cue)
+            at = next((i for i in range(len(row)) if row[i : i + len(want)] == want), None)
+            if at is None or len(row) > MAX_LATER_WORDS or any(w.isdigit() for w in row):
+                continue
+            plain = [w for w in sentence.split() if not set(tokenize(w)) <= set(want)]
+            while plain and set(tokenize(plain[0])) <= _words("filler_words"):
+                plain = plain[1:]
+            name = " ".join(plain).strip(" .,;:-–()")
+            if set(tokenize(name)) - _words("filler_words"):
+                out.append(name[:1].upper() + name[1:])
+            break
+    return out
 
 
 # ---------------------------------------------------------------------------------------------------------- the proposal
@@ -594,7 +638,8 @@ def take_in(
         name = str(row.get("name") or "").strip() if isinstance(row, dict) else str(row).strip()
         status = str(row.get("status") or "in") if isinstance(row, dict) else "in"
         if listed:
-            have = [*(f.name for f in package.features), *(f[0] for f in fresh), *noes]
+            left = [n.what for n in package.not_included]
+            have = [*(f.name for f in package.features), *(f[0] for f in fresh), *noes, *left]
             if not name or key(name) in {key(h) for h in have}:
                 continue
         elif (
@@ -633,6 +678,8 @@ __all__ = [
     "build_features_card",
     "choices_of",
     "floor",
+    "later_in",
+    "names_left_out",
     "propose_features",
     "refresh_card",
     "refusals_in",

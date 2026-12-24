@@ -390,6 +390,10 @@ class PackageTalk:
     def _from_document(self, turn: _Turn, own: Sequence[str], refused: Sequence[str]) -> None:
         """The document lists the features: they are taken as it says, each with its sentence."""
         package = self.package(turn)
+        lines = [u for u in package.words if u.origin == "document"]
+        for line in lines:
+            for name in fc.later_in(line.text):
+                fc.take_in(package, [{"name": name, "status": "later"}], word=lambda n=line.id: n)
         for name in own:
             fact = self._in_document(turn, name)
             word = ""
@@ -399,7 +403,10 @@ class PackageTalk:
                     package, fact.quote, source=source, origin="document", asked=pointer
                 )
             fc.take_in(package, [{"name": name}], word=lambda w=word: w, listed=fact is not None)
-        fc.take_in(package, [], refused=refused)
+        for sentence in refused:
+            for name in fc.names_left_out(sentence) or [sentence]:
+                number = next((u.id for u in lines if fc.key(name) in fc.key(u.text)), "")
+                fc.take_in(package, [], refused=[name], word=lambda n=number: n)
         self._write_slot(turn)
 
     # --------------------------------------------------------------------------------------------- after a batch
@@ -688,7 +695,7 @@ class PackageTalk:
             package,
             rec.value if rec is not None and rec.status in USER_GIVEN else None,
             word=word,
-            refused=self.refused(turn),
+            refused=[n for s in self.refused(turn) for n in fc.names_left_out(s) or [s]],
         )
         if not fresh and rec is not None and rec.value == fc.slot_value(package):
             return

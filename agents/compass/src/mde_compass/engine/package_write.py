@@ -374,6 +374,7 @@ def settle(pack: Package, numbers: join.Numbers) -> None:
     join.mend_links(pack)
     marks.settle_marks(pack)
     marks.take_out_invented(pack, numbers.give)
+    marks.drop_answered(pack)
     marks.open_lines(pack, numbers.give)
     join.mend_links(pack)
 

@@ -120,6 +120,7 @@ def test_how_much_is_known_decides_how_many_questions() -> None:
     assert qc.question_target(told(1), POLICY) in (6, 7)
     assert 3 <= qc.question_target(told(len(counting) // 2), POLICY) <= 5
     assert qc.question_target(told(len(counting) - 1), POLICY, features_card=False) <= 3
+    assert qc.question_target(told(len(counting) // 2), POLICY, features_card=False) <= 3
     assert qc.question_target(told(1), POLICY, you_decide=True) == 1
     everything = dict.fromkeys(nothing, "said")
     assert qc.question_target(everything, POLICY, features_card=False) == 0

@@ -25,6 +25,7 @@ from mde_compass.domain.package import (
     Package,
     UserWords,
 )
+from mde_compass.engine.feature_card import later_in, same_feature
 from mde_compass.engine.package_text import content_words, fold, t
 from mde_compass.engine.package_words import Talk, collect_words
 
@@ -93,7 +94,21 @@ def base_package(brief: Brief, words: Sequence[UserWords], *, language: str = "e
                 sentence=keep.model_copy(deep=True),
             )
         )
+    _laters(pack)
     return pack
+
+
+def _laters(pack: Package) -> None:
+    """ "Voice later", said anywhere: it is kept like a no, and the next version finds it."""
+    for u in pack.words:
+        for name in later_in(u.text):
+            there = [*(f.name for f in pack.features), *(n.what for n in pack.not_included)]
+            if not any(same_feature(name, x) for x in there):
+                pack.not_included.append(
+                    NotIncluded(
+                        id=pack.new_id("N"), what=name, kind="later", mark="said", words=[u.id]
+                    )
+                )
 
 
 def _mark(meta: ItemMeta) -> Mark:

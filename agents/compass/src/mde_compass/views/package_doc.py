@@ -260,7 +260,7 @@ class Printer:
 
             def cells(x: ThingRecord, s: LifeState) -> tuple[str, ...]:
                 how = f"{s.how} (*{self.t(f'mark_{s.mark}')}*)" if s.mark != "said" else s.how
-                others = "; ".join(y for y in (s.others, s.message) if y)
+                others = "; ".join(y for y in (_bare(s.others), s.message) if y)
                 return (x.name if s is x.states[0] else "", s.name, how, others)
 
             out += ["", self.t("life"), ""]
@@ -351,12 +351,16 @@ class Printer:
         out: list[str] = []
         places = sorted((s for s in self.p.screens if s.main_place), key=lambda s: s.main_place)
         if places:
-            out.append(
-                f"{self.t('main_places')} "
-                + ", ".join(f"**{s.name}** ({s.id})" for s in places)
-                + ". "
-                + self.t("shows_order")
-            )
+            rows: dict[str, list[str]] = {}  # who has the same places at the bottom has one row
+            for who in [w.id for w in self.p.people] or [""]:
+                mine = [s for s in places if not s.people or not who or who in s.people]
+                if mine:
+                    row = ", ".join(f"**{s.name}** ({s.id})" for s in mine)
+                    rows.setdefault(row, []).append(self.person.get(who, who))
+            for row, whose in rows.items():
+                name = f" ({', '.join(whose)})" if len(rows) > 1 else ""
+                out.append(f"{self.t('main_places')}{name} {row}. ")
+            out[-1] += self.t("shows_order")
         placed: set[str] = set()
         for g in self.p.groups:
             mine = [s for s in self.p.screens if s.group == g.id]
@@ -392,7 +396,7 @@ class Printer:
             rules = [a for a in ordered if len(a.about) == 1 and texts.get(a.about[0]) == a.text]
             twice = {a.id for a in rules if a.state == "shown"}
             if twice:
-                numbers = _join([a.about[0] for a in rules if a.id in twice])
+                numbers = _join([r.id for r in p.rules if r.mark == "guess"])
                 out.append(f"- {self.t('assumed_rules', numbers=numbers)}")
             for a in (a for a in ordered if a.id not in twice):
                 about = f" ({_join(a.about)})" if a.about else ""
