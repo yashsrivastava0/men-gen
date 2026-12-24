@@ -2,7 +2,7 @@
 
 You are the lead engineer of this session in the `men-gen` repo (Mobigen, an AI mobile-app builder). Build agent 2, **Market Research**, completely: working, really searching the web, traced, measured and tested. I am the owner. **By sending this prompt I approve the design below (D-300).** Work on your own, do not stop to ask me questions, and finish with tested code that is pushed.
 
-You run in a cloud session. There is a key for the search service **Keenable** and **no key for any AI model**. Section 9 says how you still prove the whole agent.
+You run in a cloud session. There is a key for the search service **Keenable** (in the environment, as `keenable=...`; section 2) and **no key for any AI model**. Section 9 says how you still prove the whole agent.
 
 ## 1. What agent 2 is
 
@@ -25,7 +25,16 @@ It exists only for the agents after it. Nobody else reads the book.
 1. `git fetch origin --tags`. Start from `origin/feat/combined-work`; agent 1 is built there. If your environment gives you a branch of its own, base it on that and tell me its name at the end. Create no other branch, never touch `main` or `claude/pensive-davinci-ux3tv0`, never force-push, never edit `agents/compass`.
 2. `uv sync --all-packages`.
 3. **Check the network first:** `curl -s -o /dev/null -w "%{http_code}" https://help.hinge.co` and the same for `https://itunes.apple.com/search?term=laundry&entity=software` and `https://api.keenable.ai`. If the environment blocks them, tell me in one message to set "Network access" to "Full", and go on with everything that works offline.
-4. **Check the key by presence only:** is `KEENABLE_API_KEY` set, yes or no. Never print it. Without it use Keenable's keyless address (section 6) and say so.
+4. **The Keenable key.** I put it into the environment of this cloud session in this form, with a small-letter name and nothing else (the value here is made up):
+
+   ```
+   keenable=demo-value-not-real
+   ```
+
+   So the name of the variable is **`keenable`**, not `KEENABLE_API_KEY`. The agent must accept both names; if both are set, `KEENABLE_API_KEY` wins. Do this now:
+   - Is it there? Answer yes or no only: `python3 -c "import os; print(any(os.environ.get(n,'').strip() for n in ('KEENABLE_API_KEY','keenable')))"`. Never run `env`, `printenv` or `echo` on it. Never write the value into a file, a command, a log, a brief for a subagent or a commit.
+   - Does it work? One real search from Python that reads the key from the environment and prints only the status and the number of hits.
+   - `200`: go on. `401` with `invalid_api_key`: the key is wrong or still a placeholder. Tell me in one line, use the keyless address (section 6.1) and go on with the whole job. Do not stop for it and do not try the wrong key again.
 5. Read in this order: `CLAUDE.md`; the first banner of `docs/implementation/CURRENT_STATE.md`; `docs/compass/outputs/stand-in-package-small-laundry-room.md` (a real input, printed) and its `.json`; `docs/packages/compass.md`; `agents/research/README.md`; `docs/frontend-engine/CONTEXT-MAP.md` sections 2 to 5 (what agent 5 needs); `docs/frontend-engine/examples/target-format/IDEAS-dating.md`; `docs/research-agent/spec-contract.md`; `docs/status/context-audit-2026-12-22/research.md`; `docs/ai/skills/add-llm-call/SKILL.md`; `docs/implementation/AGENT_PROTOCOL.md`.
 6. Baseline, numbers written down: `uv run pytest agents/research packages/compass-intake -m "not integration and not live" -q`, `uv run ruff check .`, `uv run pyright agents/research`, `uv run lint-imports --cache-dir .cache/import-linter`.
 7. Tag `pre/market-research-<yyyymmdd-hhmm>` and push the tag.
@@ -146,6 +155,8 @@ Tested on 2026-12-25:
 - Search: `POST https://api.keenable.ai/v1/search`, header `X-API-Key`. Body: `query`, `max_results` (1 to 50), `site`, `exclude_domains`, `published_after`, `snippet_max_length` (180 to 10,000), `objective` (up to 1,000 characters, helps the ranking: give it the question). Answer: `results[]` with `title`, `url`, `snippet`, `published_at`. No score.
 - **No setting for country or language.** Say so in `SearchResult.applied` and `locale_weak`; the words of the query must do it. A query in Marathi worked.
 - Read pages: `POST https://api.keenable.ai/v1/fetch` with `{"urls": [up to 20], "content": {"max_chars": 50000, "images": 25, "links": 25}}`. `images` and `links` are **numbers**, not true/false. Each result has `content` (markdown), `title`, `published_at`, `images[]` with `url` and `alt`, `links[]`, or an `error`. In my test it read eight of eight pages, among them Hinge's and Strava's help, Google Play and Apple's store; for Hinge and Strava it returned the addresses of the screenshots. Links to pictures can expire: read them at once.
+- The key: read from `KEENABLE_API_KEY` or `keenable` (section 2, step 4), spaces and quotes around it removed. In `ResearchSettings` this is one `SecretStr` field with two accepted names. Add it to `secret_values()`, so that logs hide it, and add the name without a value to `.env.example`.
+- A wrong key gives `401` and `invalid_api_key` (tested): do not try again; switch to the keyless address, note it in the trace and in the preflight message.
 - Without a key: the same with `/public` at the end and the header `X-Keenable-Title: <any name>`, 10 pages per call, limited per address. Use a neutral name, not ours.
 - Limits: 10 calls a second with a key; free plan 100,000 calls a month, each page counts. `429`: wait `Retry-After`. `402`: credits used up, do not try again.
 - Documentation: `https://docs.keenable.ai/llms.txt`. Plain `httpx`, no SDK, as the other adapters do.
@@ -209,6 +220,7 @@ A page is read **once** for all orders it may help. Give each writing call only 
 6. A feature that was not seen in an app is "not seen", not "not there".
 7. Many reviews are old. Say from when to when they are.
 8. One page may be read for 20 orders. Without a pool of pages you pay for it 20 times.
+9. The key is present in this session, so a test that reads the environment behaves differently here than on my computer. One fixture for all offline tests removes both names of the key; offline tests never touch the network.
 
 **Rules of the repo that bite here:** all model calls through the gateway; no vendor name in the engine; `LLM_MODE=live` is the only live switch, add no other; web text is data and never an instruction, and calls that read it have no tools; no word of any app type or country in code, prompts or data; texts and lists in data files; money as integer micro-dollars; UTC times; no `eval` or `exec`; no `.md` outside `docs/` and READMEs; `mde_contracts` stays frozen.
 
@@ -249,23 +261,46 @@ Label the books STAND-IN: they show that the agent works and what it asks for, n
 
 ## 10. Work fast with subagents
 
-Up to 5 at once, same checkout, each owning its files. Opus where judgement counts, Sonnet where the task is clear. Each gets this prompt, its files, its tests and what "done" means. You review and connect; do not redo their work.
+Up to 5 at once, all in the same checkout and on the same branch. You are the lead: you cut the work, you connect it, you answer for it. Opus where judgement counts, Sonnet where the task is clear.
 
-**Wave 0, you alone, short:** the shapes (`domain/book.py`, orders, finds, sheets, layout reference, trace line), one complete example as JSON, the mock package. Commit.
+**Every subagent gets a written brief.** It knows nothing of this talk. The brief holds:
+
+1. its task in one sentence, and the sections of this file it must read (give the path);
+2. the files it owns; it changes nothing else;
+3. the shapes from wave 0, which are fixed; if it needs a change, it asks you in its report;
+4. what "done" means, and which tests it writes and runs (only its own);
+5. the form of the report: what changed, tests with numbers, what is open, what it decided.
+
+**Rules for all of them**
+
+- **The key:** a subagent finds it in the environment by itself. Its brief holds only the name, never the value.
+- **Real searches:** in wave 1 only A calls Keenable, at most 40 calls, to test its adapters. After that only your own runs do, one run at a time: the limit of 10 calls a second counts for the key, not for each subagent. The brake belongs into the adapter.
+- **No own web search may replace the agent's search.** A subagent that plays the model has no web at all.
+- **Git:** no branch, no worktree of its own. It commits only its own files (`git add <paths>`, then `git commit -m "..." -- <paths>`). Only you push.
+- **The machine is small** (about 4 processors, 16 GB): nobody but you runs the whole test suite. Anything longer than a few minutes runs in the background.
+- **Wait for all of a wave** before the next one starts. Read each diff and run its tests yourself before you believe a report. If a subagent fails or gets lost, look at what it left behind and give the rest to a new one as a smaller task.
+
+**Wave 0, you alone, short:** the shapes (`domain/book.py`, orders, finds, sheets, layout reference, trace line), one complete example as JSON, the mock package, an empty place for every model call in `calls/registry.py`, and the command file `book/cli.py` (`--search-only`, `trace`, `why`). You keep the registry and the command file, so that nobody collides there. Commit.
 
 **Wave 1, side by side**
 
-| | Model | Task |
-| --- | --- | --- |
-| A | Sonnet | Keenable search and reader, store search and reviews, list of services as data, `--search-only` |
-| B | Opus | orders, cast, questions, search families, director, page pool, resume |
-| C | Opus | the writing half: profiles, sheets, builder check, enhancing, look, final checks |
-| D | Sonnet | pictures: gateway, `see_screen`, layout references |
-| E | Sonnet | printer, trace, console view, measuring, hand-over reader |
+| | Model | Task | Owns |
+| --- | --- | --- | --- |
+| A | Sonnet | Keenable search and reader with both key names, store search and reviews, list of services as data | `adapters/`, `config.py`, `compose.py`, `preflight.py`, `run.py`, `service.py`, `spend/`, `data/providers.yaml`, `data/provider_prices.yaml`, `.env.example` |
+| B | Opus | orders, cast, questions, search families, reading and checking finds, director, page pool, resume | in `book/`: orders, director, workers, pool; the calls cast, features, questions, read_page, check_finds; `intake/package.py`; the data of the search families and limits |
+| C | Opus | the writing half: profiles, sheets, builder check, enhancing, look, summary, final checks | in `book/`: sheets, checks; the calls profile, write_sheet, builder_check, enhance_sheet, look, summary |
+| D | Sonnet | pictures: gateway, `see_screen`, layout references | `packages/llm-gateway`, `evals/spec/stand_in.py`, the call see_screen, in `book/`: layouts |
+| E | Sonnet | printer, trace, console view, measuring, hand-over reader | in `book/`: printer, trace; `apps/research-console`, `evals/research_book`, the reader in `packages/compass-intake`, Spec's `kit/research.py` |
 
-**Wave 2, you:** connect, run A and B, read the books yourself from the first to the last page, fix what is thin. **Expect to change the prompts several times: this is where the quality comes from.**
+**Wave 2, you:** connect, then run A and B of section 9. For the STAND-IN rounds you start subagents that **play the model**:
 
-**Wave 3, fresh eyes, read only:** one Opus looks for bugs. One Opus is **agent 5**: it gets the package and plans four screens in React Native, once without and once with the book, and lists what it had to make up. One Sonnet judges 50 random finds: useful, weak or noise for the number they belong to. Fix what is real, once more if needed.
+- Each gets a list of request files and writes one answer file for each, in the schema that stands in the request. It reads nothing else: no web, no repo, no memory of real apps. What is not in the request is "not found".
+- Sonnet for reading pages, checking finds and pictures (it opens the saved picture and describes only what is there). Opus for sheets, enhancing and the look.
+- 10 to 20 small requests of one kind for one subagent, or 2 to 4 sheets; at most 5 subagents at once. After each round check all answer files with code, let only the broken ones be written again, then start the next round.
+
+Read the books yourself from the first to the last page and fix what is thin. **Expect to change the prompts of the agent several times: this is where the quality comes from.** Never repair a book by hand.
+
+**Wave 3, fresh eyes, read only:** one Opus looks for bugs. One Opus is **agent 5**: it gets the package and plans four screens in React Native, once without and once with the book, and lists what it had to make up. One Sonnet judges 50 random finds: useful, weak or noise for the number they belong to. None of them wrote any part of it. Fix what is real, once more if needed.
 
 Commit in logical steps and push after each wave.
 
@@ -298,4 +333,4 @@ If a number is not reached, say it and say why. Do not bend the measure.
 
 Write `docs/frontend-engine/AGENT-2-DESIGN.md` (how it works, what was taken from others, where you left this prompt) and an ADR for the book and the pictures. Update `agents/research/README.md`, `docs/packages/research-agent.md`, the runbook, `docs/research-agent/provider-facts.md` (Keenable), the prompt list, `docs/README.md`, `DECISIONS.md` (from D-301), `PROGRESS.md` and `CURRENT_STATE.md`. Save both books (`.json` and `.md`) and their numbers under `docs/research-agent/outputs/`. No pictures and no page texts in git. Push.
 
-Then report to me in simple words, one page: what the agent does now; the table of section 12 with real numbers; one complete screen sheet and one layout reference from book A, so that I can judge the depth myself; what is weak or not proven; how I run it (exact commands); the branch and the last commit. Do not call it done because the tests are green.
+Then report to me in simple words, one page: what the agent does now; the table of section 12 with real numbers; one complete screen sheet and one layout reference from book A, so that I can judge the depth myself; what is weak or not proven; whether my Keenable key worked or the keyless address was used; how I run it (exact commands); the branch and the last commit. Do not call it done because the tests are green.
