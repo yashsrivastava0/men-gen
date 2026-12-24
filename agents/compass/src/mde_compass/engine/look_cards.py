@@ -480,11 +480,12 @@ def needs_palette(look: LookPart) -> bool:
 
 def with_palette(look: LookPart, palette: Palette, language: str = "en") -> LookPart:
     """The palette built round their words. The choice stays theirs ("said", rule or wish); what we added is named a
-    guess in its reason."""
+    guess in its reason, and the whole palette is when their words name no colour we can read ("like our van")."""
     out = look.model_copy(deep=True)
     out.palette = palette
     out.dark = colours.luminance(palette.ground) < 0.18
-    out.colours.reason = load_catalog().t("look.reason.round_words", language)
+    key = "round_words" if find_colours([look.colours.name]).named else "all_guess"
+    out.colours.reason = load_catalog().t(f"look.reason.{key}", language)
     return out
 
 

@@ -530,6 +530,7 @@
   "look.reason.skipped": "skipped",
   "look.reason.left_to_us": "you left this to us",
   "look.reason.round_words": "The colours you named are kept as you said them; the colours round them are our guess.",
+  "look.reason.all_guess": "We could not tell the exact colours from your words, so all of these colours are our guess.",
   "package.title": "{name}: the complete package",
   "package.no_name": "The app",
   "package.legend": "Every line says where it comes from: U = the person said it (part 14), usual = apps of this kind do it, guess = Compass decided and the person can change it, open = only the person can say it. A line without a mark has the mark of its heading.",

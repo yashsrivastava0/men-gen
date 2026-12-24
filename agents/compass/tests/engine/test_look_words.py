@@ -123,3 +123,14 @@ async def test_the_reasons_come_from_the_strings(language: str, skipped: str, le
     liked = _card(batch, "liked_app")
     assert lc.read_look([lc.LookAnswer(card=liked, status="skipped")]).liked_app.reason == skipped
     assert lc.read_look([lc.LookAnswer(card=liked, status="you_decide")]).liked_app.reason == left
+
+
+async def test_words_without_a_colour_never_claim_that_one_was_kept() -> None:
+    look = LookPart(colours=LookPick(name="like our van", mark="said", words=["WRD-002"]))
+    palette = await lc.palette_for_words(_mock(), CTX, _request(IDEAS[0]), words=["like our van"])
+    assert palette is not None
+    vague = lc.with_palette(look, palette).colours.reason
+    named = lc.with_palette(
+        look.model_copy(update={"colours": LookPick(name="our green", mark="said")}), palette
+    ).colours.reason
+    assert "kept" in named and "kept" not in vague and "all of these colours are our guess" in vague
