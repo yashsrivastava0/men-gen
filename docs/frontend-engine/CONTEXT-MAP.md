@@ -2,7 +2,7 @@
 
 **Question of the owner (2026-12-24):** for small and medium apps, what exactly must the first four agents hand to the engine that writes the Expo / React Native app? What is shared by all screens, what belongs to one screen, what is optional, what is missing today and from whom? The engine must stay free and creative.
 
-**Scope:** agents 1 to 4 (Compass, Research, Spec, Verify). Agent 5 is not designed here. This page is a proposal; the code does not do it yet. Decision: D-269 in [DECISIONS.md](../implementation/DECISIONS.md). **Which agent is responsible for which item, and how the four work together: [AGENT-DUTIES.md](AGENT-DUTIES.md).**
+**Scope:** agents 1 to 4 (Compass, Research, Spec, Verify). Agent 5 is not designed here. This page is a proposal, not final ([DISCUSSION-SUMMARY.md](DISCUSSION-SUMMARY.md)); the code does not do it yet. D-269 in [DECISIONS.md](../implementation/DECISIONS.md). **Which agent is responsible for which item, and how the four work together: [AGENT-DUTIES.md](AGENT-DUTIES.md).**
 
 **Read with it:** the same screens written in this format, [examples/target-format/](examples/target-format/GLOBAL.md); the build test that compares today's text with it, [build-test-2026-12-24.md](../status/context-audit-2026-12-22/build-test-2026-12-24.md); every gap with its place in the code, [findings.md](../status/context-audit-2026-12-22/findings.md). Numbers are "small / medium": the yoga app (16 screens) and the home services app (58 screens, 3 apps) of 2026-12-23, whose wording was written by coding assistants, not by live models (D-242).
 
@@ -125,7 +125,7 @@ Example of the result: [IDEAS-dating.md](examples/target-format/IDEAS-dating.md)
 | Screens that Research added with "The user uses Add photos to get this part of the job done" | 4 in medium. They are suggestions, not screens; they also cost the app its home screen (SPC-24) |
 | Research facts about other businesses | in an earlier sample of 68 facts 13 were useful and 35 noise |
 
-## 7. Sample data: decided, no rows, only a recipe
+## 7. Sample data: proposed, no rows, only a recipe
 
 The owner thought sample data is not needed and may restrict. Mostly right. The rows do harm: they are wrong, and they show only a pretty day. But a screen built without any data looks finished and breaks with real names. So:
 
@@ -250,7 +250,7 @@ Steps 1 to 3 and 7 are plain code and data. Steps 4 to 6 also need the model cal
 
 The owner's wishes of 2026-12-24, so that nobody has to ask again. The owner left what to add, improve and remove to us ("you are the sole authority").
 
-| The owner said | Decided here |
+| The owner said | Proposed here |
 | --- | --- |
 | Only the first four agents for now, small (about 20 screens) and medium (about 60). Agent 5 (Expo / React Native) comes later, then agent 6, the backend, after the user has approved the preview | scope of this page; section 13 |
 | Think like the front-end developer: routes, API, logic, state, behaviour, "when the button clicks, what should be happening" | sections 2 to 4 |

@@ -2,7 +2,7 @@
 
 **Question of the owner (2026-12-24):** divide the work between the four agents, in depth, so that agent 5 (Expo / React Native, built later) gets the right input: one shared part and one part per screen. They work one after the other, so each one depends on the one before. Do not overload them. Real payments and real orders come later.
 
-**Status:** decided, not built. Decisions D-273 to D-276 in [DECISIONS.md](../implementation/DECISIONS.md). What agent 5 needs, item by item, is in [CONTEXT-MAP.md](CONTEXT-MAP.md); how the files look today is in [AGENT-HANDOFFS.md](AGENT-HANDOFFS.md); the tests behind the numbers are in [duties-test-2026-12-24.md](../status/context-audit-2026-12-22/duties-test-2026-12-24.md). Numbers with a slash are "small / medium": the yoga app (16 screens) and the home services app (58 screens, 3 apps).
+**Status:** a proposal under discussion, not final and not built ([DISCUSSION-SUMMARY.md](DISCUSSION-SUMMARY.md), D-278). Proposals D-273 to D-277 in [DECISIONS.md](../implementation/DECISIONS.md). What agent 5 needs, item by item, is in [CONTEXT-MAP.md](CONTEXT-MAP.md); how the files look today is in [AGENT-HANDOFFS.md](AGENT-HANDOFFS.md); the tests behind the numbers are in [duties-test-2026-12-24.md](../status/context-audit-2026-12-22/duties-test-2026-12-24.md). Numbers with a slash are "small / medium": the yoga app (16 screens) and the home services app (58 screens, 3 apps).
 
 ## 1. In short
 
@@ -331,9 +331,9 @@ Real payments, real orders, real messages, live maps, store release, the backend
 
 "Good" to "missing" describes today's two example packs, not one agent's fault: a line can be right in the Brief and wrong on the screen (sign-in is).
 
-## 14. What was asked, and what was decided
+## 14. What was asked, and what is proposed
 
-| The owner said | Decided |
+| The owner said | Proposed |
 | --- | --- |
 | Divide the work between the four agents; one depends on the other | one list, one responsible agent per line, rules for every hand-over: sections 2 and 8 |
 | The position of each agent can change | checked, it stays: section 4 |
