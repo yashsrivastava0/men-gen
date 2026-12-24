@@ -51,3 +51,11 @@ def test_a_name_the_approved_app_uses_is_left_out_and_the_refusal_stays() -> Non
     m = Matcher(rows)
     assert m.hits("Block a day") == []
     assert m.hits("Ban a member") == ["Blocking"]  # named by its own name, found by the other
+
+
+def test_what_the_pack_calls_its_own_parts_is_not_the_app() -> None:
+    """ "Block" as another name of a refusal matched ``use_block:`` and ``global/blocks.md`` in every file."""
+    m = Matcher([Refusal("Stop somebody from ordering", ("Block",))])
+    assert m.hits("- global/blocks.md\n- {key: hero, use_block: BLK-S005@full}") == []
+    assert m.hits("- {key: block_customer, label: Block this customer}")
+    assert m.hits("See global/blocks.md, then block the customer.")

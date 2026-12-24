@@ -81,6 +81,10 @@ _TOKEN = re.compile(
 _OPENS = re.compile(
     r"\bopen_(?=[^\W_])"
 )  # the key of a way to a screen: "open_" and the screen's name
+# what the pack calls its own parts: the key of a region and the paths of its files say nothing about the app
+_PACK_NAMES = re.compile(
+    r"\buse_block\b|\bblock blk-[\w@-]+|\b[a-z][\w-]*/[\w./-]+\.(?:md|json|yaml|css|ts|tsx)\b"
+)
 _CLAUSE = re.compile(r"(?<=[.!?;])\s+|\n+")
 
 
@@ -188,7 +192,7 @@ class Matcher:
         if not text or not self._terms:
             return []
         found: list[str] = []
-        for clause in _CLAUSE.split(text.casefold()):
+        for clause in _CLAUSE.split(_PACK_NAMES.sub(", ", text.casefold())):
             words = _TOKEN.findall(_OPENS.sub(", ", clause))
             stems = [stem(w) for w in words]
             for what, term in self._terms:
