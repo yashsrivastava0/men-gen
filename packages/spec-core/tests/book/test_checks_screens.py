@@ -1,0 +1,272 @@
+"""Checks 2, 3, 9, 10 and 17: quiet on Appendix A, loud on a copy with one fault."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+import pytest
+
+from mde_spec_core import vocab
+from mde_spec_core.book import Book, CheckInput, Finding, Line, dumps, limits, load, loads
+from mde_spec_core.book import looks as lk
+from mde_spec_core.book import screens as sc
+from mde_spec_core.book import works as wk
+from mde_spec_core.book.checks import run_checks
+from mde_spec_core.book.checks_screens import source_problem, touch_height
+from mde_spec_core.book.depth import anchors, depth_of, first_and_last, written_order
+from mde_spec_core.book.questions import button_questions, kinds, questions_of, screen_questions
+
+APPENDIX = Path(__file__).parents[1] / "fixtures/book/appendix-a.json"
+S = "SCR-003"
+
+
+@pytest.fixture
+def book() -> Book:
+    return load(APPENDIX)
+
+
+def holes(book: Book, number: int) -> list[Finding]:
+    return [f for f in run_checks(CheckInput(book=book), [number]) if f.severity == "hole"]
+
+
+def button(book: Book, key: str = "send_order") -> sc.Action:
+    return next(a for a in book.work(S).actions if a.id == f"{S}.{key}")
+
+
+@pytest.mark.parametrize("number", [2, 3, 9, 10, 17])
+def test_the_hand_written_screen_has_no_hole(book: Book, number: int):
+    assert holes(book, number) == []
+
+
+# ------------------------------------------------------------------------------------------------ one fault, one finding
+def _no_second_press(b: Book) -> None:
+    button(b).second_press = ""
+
+
+def _error_forgotten(b: Book) -> None:
+    a = button(b)
+    a.failures = [f for f in a.failures if f.code != "price_changed"]
+
+
+def _one_mode_only(b: Book) -> None:
+    a = button(b)
+    a.failures = [f for f in a.failures if not f.id.endswith("closed_change")]
+
+
+def _failure_says_nothing(b: Book) -> None:
+    button(b).failures[0].next = ""
+
+
+def _unknown_error(b: Book) -> None:
+    button(b).failures[0].code = "bread_burnt"
+
+
+def _value_not_sent(b: Book) -> None:
+    a = button(b)
+    a.sends = [x for x in a.sends if x.name != "send_id"]
+
+
+def _unknown_call(b: Book) -> None:
+    button(b).operation = "postOrder"
+
+
+@pytest.mark.parametrize(
+    ("fault", "says"),
+    [
+        (_no_second_press, "second press"),
+        (_error_forgotten, "price_changed"),
+        (_one_mode_only, "not in change"),
+        (_failure_says_nothing, "does not say: next"),
+        (_unknown_error, "bread_burnt"),
+        (_value_not_sent, "needs send_id"),
+        (_unknown_call, "postOrder"),
+    ],
+)
+def test_check_2_finds_a_button_without_an_answer(book: Book, fault: Callable[[Book], None], says: str):  # fmt: skip
+    fault(book)
+    found = holes(book, 2)
+    assert any(says in f.what for f in found)
+    assert {f.order for f in found} == {f"screen_works:{S}"}
+
+
+def test_a_reason_is_an_answer_and_a_small_button_needs_few(book: Book):
+    a = button(book)
+    a.others_see = ""
+    assert holes(book, 2)
+    a.not_needed = [sc.NotNeeded(what="others_see", because="nobody else reads it")]
+    assert holes(book, 2) == []
+    a.failures = [f for f in a.failures if f.code != "signed_out"]
+    assert holes(book, 2)
+    book.everywhere.append(Line(id="EVW.signed_out", topic="signed_out", text="to the sign-in"))
+    assert holes(book, 2) == []  # behaviour everywhere says it once for all screens
+    assert [q.key for q in questions_of(button(book, "choose_sliced"), None)] == ["success"]
+    reads = {q.key for q in button_questions("reads")}
+    assert "failures" in reads and "answer_lost" not in reads and "second_press" not in reads
+
+
+def test_check_3_finds_values_without_a_source(book: Book):
+    parts = {p.id: p for p in book.work(S).parts}
+    parts[f"{S}.total"].sources = ["checkOrder.sum"]
+    parts[f"{S}.breads"].sources = []
+    parts[f"{S}.morning"].sources = ["fixed"]
+    button(book).sends[0].comes_from = "basket.check"
+    found = {f.where: f.what for f in holes(book, 3)}
+    assert "gives back no value sum" in found[f"{S}.total"]
+    assert "Nothing says where" in found[f"{S}.breads"]
+    assert "its words are missing" in found[f"{S}.morning"]
+    assert "basket has no field check" in found[f"{S}.send_order"]
+
+
+def test_which_sources_exist(book: Book):
+    works = book.work(S)
+    works.inputs = [sc.Input(id=f"{S}.note", what="a note")]
+    book.route(S).needs = [wk.RouteParam(name="morning")]
+    for ok in (
+        "checkOrder.total",
+        "checkOrder.lines.price",
+        "checkOrder.check_id of the check on the screen",
+        "getMyOrder.order.total",
+        "basket.lines",
+        "me.name",
+        "route.morning",
+        "typed.note",
+        "phone.clock",
+        "fixed",
+    ):
+        assert source_problem(book, works, ok) == "", ok
+    for bad in ("Order.total", "checkOrder.lines.colour", "getMyOrder.order.sum", "route.id", "typed.name", "phone", ""):  # fmt: skip
+        assert source_problem(book, works, bad), bad
+
+
+def test_check_9_finds_form_in_the_fixed_half_and_leaves_the_users_words(book: Book):
+    parts = book.work(S).parts
+    parts[2].what = "the total in a sticky banner at the bottom"
+    found = holes(book, 9)
+    assert [f.where for f in found] == [f"{S}.total"]
+    assert "sticky" in found[0].what and "banner" in found[0].what
+    parts[2].what = "the total; a button beside it says “Swipe the banner”"
+    assert holes(book, 9) == []  # button is a plain word, and quoted words belong to the app
+    parts[2].what = "the total, as a badge"
+    assert holes(book, 9)
+    book.line("WRD-012").text += " and the total as a badge please"
+    assert holes(book, 9) == []
+
+
+def test_check_9_finds_a_new_fact_in_a_layout(book: Book):
+    zones = book.looks_of(S).layouts[0].zones
+    zones[-1].parts[0].content = "Send order and save 15%"
+    found = holes(book, 9)
+    assert [f.where for f in found] == [f"{S}.layout.A"] and "15" in found[0].what
+    zones[-1].parts[0].content = "Send order"
+    zones[1].parts[0].content = "2 rye loaves by Müllerbrot 7.77"
+    notes = [f for f in run_checks(CheckInput(book=book), [9]) if "7.77" in f.what]
+    assert notes and notes[0].severity == "note" and "Müllerbrot" in notes[0].what
+
+
+def test_check_10_finds_a_missing_place_a_hole_and_a_small_target(book: Book):
+    layout = book.looks_of(S).layouts[1]
+    foot = layout.zones[-1]
+    foot.from_percent = 86
+    foot.parts = [p for p in foot.parts if p.part != f"{S}.send_order"]
+    layout.zones[1].parts[1].height_points = 44
+    layout.zones[1].parts[0].part = f"{S}.bread"
+    told = " ".join(f.what for f in holes(book, 10))
+    assert f"no place for {S}.send_order" in told and f"no place for {S}.breads" in told
+    assert "a hole between 84 and 86" in told
+    assert "44 points high" in told and "at least 48" in told
+    assert f"places {S}.bread, which this screen does not have" in told
+    book.looks_of(S).same_in_all.append(
+        f"Send order stands at the foot; {S}.breads fills the rest."
+    )
+    told = " ".join(f.what for f in holes(book, 10))
+    assert "no place for" not in told
+
+
+def test_the_package_can_ask_for_larger_targets(book: Book):
+    assert touch_height(book, limits()) == 48
+    book.rules.append(
+        wk.Rule(id="RUL-900", text="Every button is at least 60 points high.", origin="said")
+    )
+    assert touch_height(book, limits()) == 60
+    assert any("56 points high" in f.what for f in holes(book, 10))
+
+
+def test_a_screen_without_layouts_is_a_hole(book: Book):
+    book.screen_looks = []
+    assert "has 0 layouts" in holes(book, 10)[0].what
+
+
+# ------------------------------------------------------------------------------------------------------------- depth
+def _copies(book: Book, count: int) -> Book:
+    """The sheet of Appendix A as many screens of one family, written one after the other."""
+    text = dumps(Book(works=book.works, screen_looks=book.screen_looks))
+    out = book.model_copy(deep=True)
+    brief = book.brief(S)
+    out.briefs, out.works, out.screen_looks, out.lines = [], [], [], []
+    for n in range(1, count + 1):
+        name = f"SCR-{n:03d}"
+        part = loads(text.replace(S, name))
+        out.works += part.works
+        out.screen_looks += part.screen_looks
+        out.briefs.append(brief.model_copy(update={"id": name, "wave": n - 1, "lines": []}))
+    return out
+
+
+def test_check_17_sends_a_thin_sheet_back_to_the_level_of_its_anchor(book: Book):
+    many = _copies(book, 3)
+    assert anchors(many) == {"other": "SCR-001"}
+    assert holes(many, 17) == []
+    thin = many.work("SCR-002")
+    thin.actions = [sc.Action(id="SCR-002.go", label="Go", does="goes on", operation="sendOrder")]
+    thin.parts = thin.parts[:1]
+    thin.parts[0].format = thin.parts[0].missing = ""
+    found = holes(many, 17)
+    assert [f.where for f in found] == ["SCR-002"] and "its anchor SCR-001" in found[0].what
+    assert found[0].order == "screen_works:SCR-002"
+
+
+def test_check_17_compares_the_last_five_with_the_first_five(book: Book):
+    many = _copies(book, 12)
+    assert written_order(many)[0] == "SCR-001" and holes(many, 17) == []
+    for w in many.works[-5:]:
+        w.parts, w.moments = [], []
+        for a in w.actions:
+            a.failures, a.sends, a.never, a.reloads, a.empties = [], [], [], [], []
+            a.second_press = a.locked = a.no_internet = a.answer_lost = ""
+    first, last = first_and_last(many)
+    assert last < first
+    assert any("written last" in f.what for f in holes(many, 17))
+
+
+def test_an_approved_line_that_got_lost_is_found(book: Book):
+    works = book.work(S)
+    works.parts = [p for p in works.parts if p.id != f"{S}.bag_name"]
+    found = holes(book, 17)
+    assert [f.where for f in found] == [f"{S}.shows.4"]
+
+
+def test_not_needed_counts_as_an_answer_but_is_counted_apart(book: Book):
+    works = book.work(S)
+    before = depth_of(book, works)
+    works.answered = [
+        sc.Answered(question="iphone_android", not_needed="nothing differs"),
+        sc.Answered(question="back", answer="to the breads"),
+    ]
+    after = depth_of(book, works)
+    assert after.answered == before.answered + 2 and after.not_needed == before.not_needed + 1
+    assert "first_question" not in before.open
+
+
+def test_every_kind_has_its_questions_and_nothing_older_is_lost():
+    older = {t.name: t.adds for t in vocab.screen_types().values()}
+    assert set(kinds()) == set(older)
+    for kind, adds in older.items():
+        own = [q for q in screen_questions(kind) if q.kinds]
+        assert own and {c for q in own for c in q.covers} >= set(adds), kind
+        keys = [q.key for q in screen_questions(kind)]
+        assert len(keys) == len(set(keys)), kind
+    assert len(screen_questions("something new")) == len(screen_questions("")) >= 18
+    fields = set(sc.Action.model_fields)
+    assert all(set(q.fields) <= fields for q in button_questions())
+    assert lk.Component  # the free half is read by the same package

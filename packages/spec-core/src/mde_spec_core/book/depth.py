@@ -1,10 +1,95 @@
-"""How deep a sheet is: counted in answered questions, never in pages (prompt 16, section 8)."""
+"""How deep a sheet is: counted in answered questions, never in pages (prompt 16, section 8).
+
+Three sorts of questions count: those of the screen and its kind (``ScreenWorks.answered``), those of every value it shows
+and those of every button. "Not needed, because" is an answer; it is counted apart, so that a sheet cannot look deep by
+saying it everywhere.
+"""
 
 from __future__ import annotations
 
-from .screens import ScreenWorks
+from pydantic import Field
+
+from .base import Rec
+from .book import Book
+from .questions import answers, questions_of, screen_questions, value_questions
+from .screens import Action, Part, ScreenWorks
+
+
+class Depth(Rec):
+    screen: str
+    asked: int = 0
+    answered: int = 0  # with an answer or a reason
+    not_needed: int = 0  # of these: with a reason only
+    open: list[str] = Field(default_factory=list)  # first_time, SCR-003.total.longest ...
+
+    @property
+    def share(self) -> float:
+        return self.answered / self.asked if self.asked else 1.0
 
 
 def answered(works: ScreenWorks) -> set[str]:
     """The keys of the questions this sheet answers, or calls not needed with a reason."""
-    return {a.question for a in works.answered if a.answer or a.where or a.not_needed}
+    out = {a.question for a in works.answered if a.answer or a.where or a.not_needed}
+    out |= {m.question for m in works.moments if m.question and (m.happens or m.says)}
+    if works.first_question:
+        out.add("first_question")
+    return out
+
+
+def changes(part: Part) -> bool:
+    """Does it show a value, or only a fixed text?"""
+    return any(s.strip() and s.strip() != "fixed" for s in part.sources) or not part.sources
+
+
+def button_open(book: Book, action: Action) -> list[str]:
+    """The keys of the button questions nobody answered."""
+    reasons = {n.what for n in action.not_needed if n.because}
+    asked = questions_of(action, book.operation(action.operation))
+    return [q.key for q in asked if not answers(action, q) and q.key not in reasons]
+
+
+def depth_of(book: Book, works: ScreenWorks) -> Depth:
+    out = Depth(screen=works.id)
+
+    def count(name: str, has: bool, because: bool) -> None:
+        out.asked += 1
+        out.answered += has or because
+        out.not_needed += because and not has
+        if not has and not because:
+            out.open.append(name)
+
+    mine = answered(works)
+    only_reason = {a.question for a in works.answered if a.not_needed and not (a.answer or a.where)}
+    for q in screen_questions(works.kind):
+        count(q.key, q.key in mine and q.key not in only_reason, q.key in only_reason)
+    for p in works.parts:
+        for q in value_questions() if changes(p) else []:
+            count(f"{p.id}.{q.key}", answers(p, q), False)
+    for a in works.actions:
+        reasons = {n.what for n in a.not_needed if n.because}
+        for q in questions_of(a, book.operation(a.operation)):
+            count(f"{a.id}.{q.key}", answers(a, q), q.key in reasons)
+    return out
+
+
+def anchors(book: Book) -> dict[str, str]:
+    """``{family: screen}``: the sheet that set the level for its family (wave 0)."""
+    written = {w.id for w in book.works}
+    return {b.family or b.kind or "other": b.id for b in reversed(book.briefs) if b.wave == 0 and b.id in written}  # fmt: skip
+
+
+def written_order(book: Book) -> list[str]:
+    """The sheets in the order in which they were written: the anchors, then wave after wave."""
+    written = {w.id for w in book.works}
+    return [b.id for b in sorted(book.briefs, key=lambda b: (b.wave, b.id)) if b.id in written]
+
+
+def first_and_last(book: Book, count: int = 5) -> tuple[float, float]:
+    """The mean share of answered questions of the sheets written first and of those written last."""
+    order = written_order(book)
+    share = {w.id: depth_of(book, w).share for w in book.works}
+
+    def mean(ids: list[str]) -> float:
+        return sum(share[i] for i in ids) / len(ids) if ids else 1.0
+
+    return mean(order[:count]), mean(order[-count:])
