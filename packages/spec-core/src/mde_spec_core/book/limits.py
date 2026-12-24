@@ -67,6 +67,7 @@ class BookLimits(Rec):
     portions: Portions
     screens_max: int
     field_chars_max: int
+    wave_orders: int
     examples_per_order: int
     looks: LooksLimits
     deepen: Deepen
