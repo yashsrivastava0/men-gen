@@ -14,8 +14,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
+from pydantic import SerializerFunctionWrapHandler, model_serializer
+
 from mde_compass_intake.models import Frozen
 from mde_compass_intake.pack import pack
+from mde_compass_intake.research_book import is_book, sheet_numbers
 from mde_compass_intake.tolerant import m, rows, s, strs
 
 __all__ = [
@@ -175,6 +178,15 @@ class ResearchView(Frozen):
     items: tuple[ResearchItem, ...] = ()
     norms: tuple[Norm, ...] = ()
     slices: dict[str, tuple[str, ...]] = {}
+    # the whole file when it is a research book (``research_book.py`` reads it); absent otherwise, also in a dump
+    book: dict[str, Any] | None = None
+
+    @model_serializer(mode="wrap")
+    def _without_an_empty_book(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
+        out: dict[str, Any] = handler(self)
+        if out.get("book") is None:
+            out.pop("book", None)
+        return out
 
     def is_for(self, brief_hash: str) -> bool:
         """Was this research made for that Brief (``brief_hash``)? A view with no hash is not."""
@@ -314,10 +326,30 @@ def _dossier(r: Mapping[str, Any]) -> Dossier:
     )
 
 
+def _book_view(book: Mapping[str, Any]) -> ResearchView:
+    status = s(book.get("status"))
+    reasons: list[str] = []
+    if status != "complete":
+        reasons.append(f"research status is {status or 'missing'}, not complete")
+    if not sheet_numbers(book):
+        reasons.append("the research book has no sheet")
+    return ResearchView(
+        thin=bool(reasons),
+        thin_reasons=tuple(reasons),
+        schema_name=s(book.get("schema")),
+        status=status,
+        program_id=s(book.get("program_id")),
+        brief_hash=s(book.get("brief_hash")),
+        book=dict(book),
+    )
+
+
 def read_research(research: Any) -> ResearchView:
     """A typed view of a research file. Never raises: anything that is not a usable research file is a thin view."""
     if not isinstance(research, Mapping):
         return ResearchView(thin=True, thin_reasons=("research is missing or not an object",))
+    if is_book(research):
+        return _book_view(research)
     items = tuple(_item(r) for r in rows(research.get("items"), "id"))
     decisions = tuple(_decision(r) for r in rows(research.get("lane_decisions"), "id"))
     slices = {
