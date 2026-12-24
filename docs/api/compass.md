@@ -2,6 +2,8 @@
 
 The HTTP contract of [Compass](../packages/compass.md): sessions, events, the Brief, Gate 1 and the event stream. Hand-written from `agents/compass/src/mde_compass/api/` (`routes.py`, `schemas.py`, `auth.py`, `errors.py`, `middleware.py`, `sse.py`) and the event and card models in `agents/compass/src/mde_compass/domain/` (`events.py`, `cards.py`, `interview.py`, `brief.py`), and checked against the app running in mock mode with the in-memory store. The generated [openapi.json](openapi.json) and the JSON Schemas in `schemas/` describe the Context API and `mde_contracts` only; Compass serves its own OpenAPI at `GET /v1/compass/openapi.json` (the interactive docs are off) and its JSON Schemas are not exported yet. There is no chat UI in the API: a client sends **inbound events** and renders **outbound events**. A test UI ships with it at `/ui/` ([runbook](../runbooks/compass.md)).
 
+Every started app runs the talk of the **complete package** ([package page](../packages/compass.md#the-talk); `COMPASS_PACKAGE=off` turns it off): at most 8 questions, the look as its own batch, then the package and its approval page ([The complete package](#the-complete-package)).
+
 Two question engines sit behind the same routes (`InterviewPolicy.engine`, [package page](../packages/compass.md#the-ai-planned-interview)): `legacy` (a rollback) asks one frame card at a time; `planner` (the default) asks project-specific questions in batches. Every shape below is the same for both; the parts that only the planner engine produces or reads are marked **planner**. The engine is chosen with `COMPASS_INTERVIEW_ENGINE=planner|legacy` ([runbook](../runbooks/compass.md#3-run-the-app)).
 
 Base URL in development: `http://127.0.0.1:8110`. Run: `just compass-dev` or `uv run python -m mde_compass --port 8110 [--memory]`.
@@ -56,6 +58,8 @@ Tenant isolation: a session id from another tenant behaves exactly like a missin
 | `POST /v1/compass/sessions/{id}/gate` | a `gate_decision` or `approve_all` event; answers with the verdict | `200 {accepted, state, version, brief_hash, baseline, blockers}` |
 | `POST /v1/compass/sessions/{id}/decide-preview` | preview AI answers for open cards in the batch without mutating session state | `200 {"session_id": str, "answers": [...]}` |
 | `GET /v1/compass/sessions/{id}/export` | the full output of the session for the next engine (the research agent): one JSON, read-only, sent as an attachment | `200` JSON (`export.format_version` 2): `export`, `session`, `brief` (with `_hash`), `consumer_views` (research, blueprint, design, verify), `structure` (only when the Brief holds one), `brief_versions`, `interview` (`qa`, `facts`, `summary`, `batches`), `sources`, `contributors`, `change_sets`, `spend` |
+| `GET /v1/compass/sessions/{id}/package` | the approval page of the complete package | `200` `PackageView`; `ready: false` and empty lists before it is written |
+| `GET /v1/compass/sessions/{id}/package/document` | the whole package as one readable document | `200 {version, brief_hash, markdown, words}` (empty `markdown` before it is written) |
 | `GET /v1/compass/sessions/{id}/structure?lang=xx` | the Structure page ([ADR 0017](../adr/0017-brief-structure-sections-and-size-bands.md)): the app laid out for review, with the size band, counts, modules with their screens, journeys, data, the role by module matrix and the issues the checks left | `200` `StructureViewModel`: `language`, `session_id`, `enabled`, `drafted`, `band{id,label,source,screens[min,max],open_upper,review,research_depth}`, `counts{modules,screens,flows,entities}`, `verdict` (`fits`/`over`/`under`), `suggested_band`, `unreviewed`, `review_blocks`, `modules[]`, `flows[]`, `entities[]`, `matrix{roles,rows}`, `issues[]` |
 | `GET /v1/compass/sessions/{id}/structure/outline` | ids and names only (about 1-2K tokens for a 60-screen app): the first thing a downstream reader takes | `200 {counts, modules[{id,name,purpose,screens[{id,name}]}], entities[], flows[]}` |
 | `GET /v1/compass/sessions/{id}/structure/modules/{module_id}` | one module with what a call needs to build it, values only: its screens, the journeys that touch them, the data they use, who may do what, the features served and the detail facts routed to it | `200 {module, screens, flows, entities, roles, access, features, details}`; `404` for an unknown module |
@@ -83,12 +87,14 @@ Query limits: `version` and `from`/`to` at least 1; `history` `limit` 1 to 200 (
 | `user_message` | `text` (at most 20,000 characters), `input_mode` (`text`/`voice`), `lang_hint` |
 | `card_answer` | `card_id`, `value` (an option id; a list of ids for `pick_many`; ordered ids for `priority`; a form object; text), `custom_text` |
 | `card_skip`, `card_you_decide` | `card_id` |
+| `card_others` | `card_id`: "show me others" for a card with `can_show_others` (the colour question). The same card id comes back in a new `question_batch` with four new options; the old option ids are not reused. `404` for a card that is not open or cannot |
+| `package_action` | one touch on the approval page, see [The complete package](#the-complete-package): `action`, `target`, `value` (at most 200), `text` (at most 4000) |
 | `card_back` | none |
 | `batch_answer` | **planner.** `batch_id`, `answers[]` (at most 12; each `card_id`, `action` `answer` / `skip` / `you_decide` / `none` ("none of these": answered with no content, a follow-up or a visible assumption follows), `value`, `custom_text`, `ai_suggested` (bool, default false; when true and submitted untouched, saved with `origin="assumption"` rather than user fact)), `decide_rest` (every question the form left blank is decided for the person, the interview ends and each decision is listed in "We assumed"): the answers of one batch form, read in one turn ("answer all at once"). Every question of `batch_id` is closed by it: one the form left out counts as skipped, one that is already answered is ignored (a repeated submit changes nothing). An unknown `card_id` is `404`. The legacy engine ignores it |
 | `answer_edit` | **planner.** `card_id`, `value`, `custom_text`: edit an earlier answer. A new answer version is stored, the facts of the old one are superseded (never deleted), the slots they fed are rebuilt and the questions still waiting are planned again. Not allowed once the Brief is approved: the reply carries an `edit_unavailable` notice. During review it reopens the review |
 | `upload_added` | `source_id`. Created by the uploads route, not by clients: a bare `upload_added` event with no bytes behind it is answered with an "upload not ready" notice |
 | `link_added` | `url` (at most 2048): the page is read by the SSRF-safe reader and ingested like a document; a refused or unreachable link is explained in an `assistant_message` |
-| `command` | `name`: `undo`, `back`, `pause`, `resume`, `start_over`, `finish_with_defaults`, `show_what_you_know`, and for the **planner** engine `ask_more` ("Ask me more": drop the waiting questions, raise the budget to `thorough` and plan deeper questions on the least certain areas; a `nothing_more` notice if the planner has none), `mode_answer_all` / `mode_one_at_a_time` (show each batch as one form or one question at a time; the choice is kept), `budget_quick` / `budget_standard` / `budget_thorough` (interview depth: up to 5, 12 or 25 questions including follow-ups), and `prepare_questions` (internal, see below; clients do not send it) |
+| `command` | `name`: `undo`, `back`, `pause`, `resume`, `start_over`, `finish_with_defaults`, `show_what_you_know`, and for the **planner** engine `ask_more` ("Ask me more": drop the waiting questions, raise the budget to `thorough` and plan deeper questions on the least certain areas; a `nothing_more` notice if the planner has none), `mode_answer_all` / `mode_one_at_a_time` (show each batch as one form or one question at a time; the choice is kept), `budget_quick` / `budget_standard` / `budget_thorough` (interview depth: up to 5, 12 or 25 questions including follow-ups), and `prepare_questions` and `write_package` (internal; clients do not send them). With the package on, `budget_*` do not change how many questions there are |
 | `brief_edit` | `item_id` (a path such as `idea.summary`, `access.account_model`, `scope.FTR-004.priority`), `value` |
 | `brief_feedback` | `target` (section key, row id or path), `reason` (`not_what_i_meant`, `too_much`, `something_missing`, `wrong_tone`, `dont_want_assumption`, `other`), `text` (at most 4000) |
 | `assumption_decision` | `id` (`ASM-###`), `decision` (`accept`/`change`), `value` |
@@ -108,6 +114,81 @@ Query limits: `version` and `from`/`to` at least 1; `history` `limit` 1 to 200 (
 
 **`POST /sessions/{id}/decide-preview`** previews AI-generated answers for pending cards in the current batch without altering the session. The reply is `{"session_id": id, "answers": [{"card_id": str, "option_ids": [...], "value": ..., "custom_text": ..., "reasoning": str, "confidence": float}]}`. When submitted by the client via `batch_answer` with `ai_suggested: true`, answers that were untouched by the user are recorded as `Default` assumptions (`origin="assumption"`) in the ledger rather than user-confirmed facts.
 
+## The complete package
+
+The order on the stream: `playback` and the first `question_batch` (the feature card first), then more batches, then one batch of the look with `assistant_message` "Now a few pictures", then "I am writing everything down now", `lookup_preview`, "It is all written down", `brief_ready`. The writing runs in an internal turn inside the same `POST .../events` request, so the last answer's request can take minutes with a real model.
+
+### Answering the feature card and the look
+
+The feature card is one card of type `features`. Every option has a `group` (heading), an `area`, and `choice`, the value chosen beforehand. The answer's `value` is an object from option id to `first`, `later` or `no`; lines left out keep their `choice`. `custom_text` can add or refuse things. `card_you_decide` takes what was chosen beforehand.
+
+```json
+{"type": "batch_answer", "event_id": "e2", "batch_id": "BAT-001", "answers": [
+  {"card_id": "Q-002", "value": {"F1": "first", "F2": "later", "F3": "no"}},
+  {"card_id": "Q-004", "value": "A"}]}
+```
+
+The look cards have `origin: "look"` and `look_question` (`style`, `colours`, `main_screen`, `liked_app`). The first three are type `look`: every option has `look` (`style`, `palette` with eight named `#RRGGBB` roles, `layout`) and the card has `sketch` (the person's own main screen: `title`, `layout`, `items[]`, `main_action`, `places[]`) to draw each option on. `liked_app` is an `open_prompt` and the only one with `skip`. The answer's `value` is an option id; `custom_text` is the person's own words ("our green is #1F6F43").
+
+```json
+{"type": "card_others", "event_id": "e4", "card_id": "Q-011"}
+{"type": "batch_answer", "event_id": "e5", "batch_id": "BAT-003", "answers": [
+  {"card_id": "Q-010", "value": "A"}, {"card_id": "Q-011", "value": "E"},
+  {"card_id": "Q-012", "value": "A"}, {"card_id": "Q-013", "action": "skip"}]}
+```
+
+(From a mock run. `E` is one of the new colour sets.)
+
+### The approval page: `GET /sessions/{id}/package`
+
+`PackageView` (`views/package_models.py`), in the order of the page: `ready`, `version`, `brief_hash`, `language`, `title`, `summary[]` (lines), `please_check[]`, `groups[]` of `features[]`, `left_out[]`, `assumed[]` (figures first), `you_tell_us[]` (open points), `look` (`choices[]`, `style`, `palette`, `layout`, `sketch`), `screens`, `features`, `size`, `size_from`. A line that can be changed has `target` and `action`, which go back in a `package_action`.
+
+```json
+{"ready": true, "version": 8, "brief_hash": "da685961...", "language": "en", "title": "Working name",
+ "summary": [{"label": "Name", "text": "Working name", "mark": "guess",
+   "reason": "written without the model, please look at it", "target": "app.name", "action": "change_line"}],
+ "please_check": [],
+ "groups": [{"name": "Getting in", "features": [{"target": "F01", "name": "Join and sign in",
+   "sentence": "[mock] Everybody gets in with their own entry", "mark": "said", "choice": "first", "screens": 1}]}],
+ "left_out": [{"target": "N01", "what": "Look around before joining", "kind": "later", "why": "", "instead": ""}],
+ "look": {"choices": [{"target": "style", "label": "Clean", "own_words": "", "strength": "wish", "mark": "said"}]},
+ "screens": 9, "features": 9, "size": "small", "size_from": "features"}
+```
+
+(Cut from a mock run, so the words are thin.)
+
+### One touch: `package_action`
+
+| `action` | `target` | `value` / `text` |
+| --- | --- | --- |
+| `set_feature` | an `F` or `N` number | `value`: `first`, `later` or `no` |
+| `answer_check` | a `C` number | `value`: the id of a ready answer, or `text` in own words |
+| `assumed` | an `A` number | no `text` accepts it, `text` changes it |
+| `answer_open` | an `O` number | `text`: the answer |
+| `change_line` | a path such as `F03.does`, `app.name`, `R02.text` | `text`: the new words |
+| `change_look` | `style`, `colours`, `main_screen` or `liked_app` | `text` |
+| `set_size` | empty | `value`: `small`, `medium`, `large` |
+
+```json
+{"type": "package_action", "event_id": "e6", "action": "set_feature", "target": "F09", "value": "later"}
+```
+
+The turn answers with a `brief_patch` (one change set: `command` `undo` takes all of it back), an `assistant_message` "Changed: ...", a new `brief_ready` with the new version and hash, and `notice` events with code `package_change`, for example `"A desk for the team" is kept for later.` and `These screens go with it: "A desk for the team".`
+
+A `user_message` on the approval page goes the same way: it is changes, or a question, which changes nothing and is answered in an `assistant_message`. What was not done is told in a `package_change` notice. A typed yes approves as before. `brief_edit`, `assumption_decision` and `answer_edit` of a printed section are read as package changes; `structure_action` answers with a `use_package` notice.
+
+### Notices of the package
+
+`notice.code`: `package_change` (what a touch or a sentence did, or did not do), `change_failed` (the touch cannot be done; nothing changed), `use_package` (change it on the approval page), `package_thin` (live only: a call failed and the floor wrote part of it). `picked_up` and `assumed` are used as before.
+
+### Approving
+
+`gate_decision` (`approve`, `version`, `brief_hash`, `section_hashes`) or `approve_all` on `POST .../gate`, as before. The assumptions and open points stand on the page, so they do not block the yes.
+
+### Export
+
+`GET .../export` is still `format_version` 2. `brief.package` holds the records (`features`, `screens`, `rules`, ..., `words`, `reading`; marks `said`, `usual`, `guess`, `open`), and `export.reading_guide.package` says how to read them. The older sections are printed from it, and `ref` names the record there. `meta.plan.interview_budget` is still written (`quick`, `standard`, `thorough` for small, medium, large).
+
 ## Cards, batches and the Interview Memory
 
 ### The card
@@ -117,11 +198,12 @@ Query limits: `version` and `from`/`to` at least 1; `history` `limit` 1 to 200 (
 | Field | Meaning |
 | --- | --- |
 | `id` | `Q-###`, unique in the session |
+| `look_question`, `sketch`, `can_show_others` | look cards only, see [The complete package](#the-complete-package) |
 | `frame` | the frame id (`welcome`, `change_variants` and the catalog frames) or `planned` for a question the planner wrote |
 | `slots` | catalog slot ids the answer fills |
-| `type` | `choose_one`, `pick_many`, `priority`, `confirm`, `look_signals`, `quick_form`, `upload_or_link`, `open_prompt` |
+| `type` | `choose_one`, `pick_many`, `priority`, `confirm`, `look_signals`, `quick_form`, `upload_or_link`, `open_prompt`, and for the package `features`, `look` |
 | `question`, `why_we_ask` | the wording; a planner question is written in the person's language |
-| `options[]` | `id`, `label`, `basis` (`your_document`, `your_words`, `typical`, `suggestion`), `recommended`, `reason`, `sets` (slot values the option sets; empty for planner questions), `ticked`, `description` (a short line under the label; planner questions) |
+| `options[]` | `id`, `label`, `basis` (`your_document`, `your_words`, `typical`, `suggestion`), `recommended`, `reason`, `sets` (slot values the option sets; empty for planner questions), `ticked`, `description` (a short line under the label; planner questions), and for the package `group`, `area`, `choice`, `look` |
 | `custom_input` | `enabled`, `placeholder`, `voice`: the type-your-own box |
 | `you_decide`, `skip` | `enabled`; `you_decide.assumes` is the option id it takes |
 | `progress` | `{n, of_about}`: "question n of about N" |
@@ -140,10 +222,10 @@ Added for planned questions (**planner**; all optional or defaulted, so every ol
 | `answer_spec`, `followup_hint` | what a good answer contains; what to ask if the answer is vague |
 | `examples` | placeholder hints for a free-text question |
 | `parent_card_id`, `depth` | a follow-up points at the question it refines; `depth` 0 is a base question, 1 or 2 a follow-up |
-| `origin` | `planner`, `followup`, `fallback` (a registry card made by code) or `frame` (the legacy engine) |
+| `origin` | `planner`, `followup`, `fallback` (a registry card made by code), `closing`, `look` (the look batch) or `frame` (the legacy engine) |
 | `rephrased` | how many times the question was re-worded after "I do not understand" or "I do not know" |
 
-A free-text planner question is an `open_prompt` with `examples` and no options; a question with options is a `choose_one` with exactly three, or a `pick_many`, `priority`, `confirm` or `quick_form`. A re-worded or simplified question is sent again as a `card` event with the same `id` and a higher `rephrased`.
+A free-text planner question is an `open_prompt` with `examples` and no options; a question with options is a `choose_one` (3 to 5 ready answers with the package on, exactly three with it off), or a `pick_many`, `priority`, `confirm` or `quick_form`. A re-worded or simplified question is sent again as a `card` event with the same `id` and a higher `rephrased`.
 
 ### Planned batches
 
@@ -154,16 +236,16 @@ A free-text planner question is an `open_prompt` with `examples` and no options;
 | `batch_id` | `BAT-###` |
 | `mode` | why it was planned: `initial` (the first batch), `replan` (after a batch, an answer edit, a pivot, a hand-off gap, and the closing question), `followup` (the follow-ups of one submit, as ONE form), `deepen` ("Ask me more"). `simplify` is in the vocabulary but never emitted as a batch |
 | `ui_mode` | `answer_all` (the default: render a form, submit once) or `one_at_a_time` (older clients; the `mode_*` commands switch it) |
-| `groups[]` | `id`, `title` (written by the model in the person's language), `cards[]` (full cards, in the order to ask them); 1 to 2 groups; a batch is 3 (Quick), 4 (Standard) or 5 (Thorough) questions |
-| `progress` | `tier` (`quick` / `standard` / `thorough`), `target` (7 / 12 / 25: say "question 4 of about 7"), `hard_cap` (10 / 15 / 30: never shown), `committed` (questions planned so far, waiting ones included), `closing` (this batch is the reserved last question). Absent on batches written before the tiers existed |
+| `groups[]` | `id`, `title` (written by the model in the person's language), `cards[]` (full cards, in the order to ask them); 1 to 2 groups. With the package on: the feature card is its own first group (`G0`), the look batch is one group (`LOOK`); with it off a batch is 3 (Quick), 4 (Standard) or 5 (Thorough) questions |
+| `progress` | `tier` (`quick` / `standard` / `thorough`), `target` (with the package on, the ceiling code set for this talk, 8 at most; off, 7 / 12 / 25), `hard_cap` (8 with the package on, 10 / 15 / 30 off: never shown), `committed` (questions planned so far, waiting ones included), `closing` (this batch is the reserved last question). Absent on batches written before the tiers existed |
 | `total` | questions in the batch |
 | `answered` | 0 when emitted; it is not updated later (count the answers instead) |
 
 * **One at a time.** The engine emits the `question_batch`, then a `progress` and a `card` for the first question; each answer brings the next as a `card`. A client that ignores `question_batch` still works.
 * **Answer all (the default).** The engine emits the `question_batch` and a `card` for the first question only; the client renders the form from the batch and sends ONE `batch_answer` with every answer (`answer`, `skip`, `you_decide` or `none` per card). Nothing is planned or processed until then: a client that answers the form's cards one by one with `card_answer` plans nothing new until the batch is complete (follow-ups come with the last answer).
 * **Follow-ups are a form too.** The follow-ups of one submit arrive as one `question_batch` with `mode: "followup"`, their cards carry `origin: "followup"`, `parent_card_id` and `depth`.
-* **The closing question.** The last question of every interview is a `priority` card with `origin: "closing"` (and `progress.closing: true`): what matters most for the first version. Nothing is asked after it; if the person says enough, is tired or skips it, the first features they named are listed as an assumption instead.
-* **Tiers.** The person's tier sets the numbers (`budget_quick` / `budget_standard` / `budget_thorough`; Standard when none was chosen): target 7 / 12 / 25, hard cap 10 / 15 / 30. A question counts when it is planned, so a batch on screen already uses its places; follow-ups use only the slack above the target.
+* **The closing question (package off only).** The last question of every interview is a `priority` card with `origin: "closing"` (and `progress.closing: true`): what matters most for the first version. Nothing is asked after it; if the person says enough, is tired or skips it, the first features they named are listed as an assumption instead.
+* **Tiers (package off only).** The person's tier sets the numbers (`budget_quick` / `budget_standard` / `budget_thorough`; Standard when none was chosen): target 7 / 12 / 25, hard cap 10 / 15 / 30. A question counts when it is planned, so a batch on screen already uses its places; follow-ups use only the slack above the target.
 * **Progress.** `progress` events carry `stage: "interview"`, `n` (questions asked so far plus one) and `of_about` (the tier's target).
 * **Domain hypothesis.** There is no separate event. The `playback` of the first turn shows what `cmp.situate` guessed (category, likely roles and features, with a `basis`). The planner's own hypothesis arrives with the first batch and is merged into `meta.hypothesis` of the Brief (`GET /brief`).
 * **Notices of the planner engine** (`notice.code`): `picked_up` (the values just read from an answer, as chips the person can correct), `assumed` (a vague or undecided answer became a visible assumption), `simplified_decided` (a question was re-worded as far as it goes, so "You decide" took over), `edit_unavailable` (an answer cannot be edited after approval), `nothing_more` (the planner has nothing to add to "Ask me more"), `pivot` (the idea changed direction; names the old and new category).
@@ -297,7 +379,7 @@ curl -s $B/sessions/$SID/handoff "${H[@]}"
 #   {"version":13,"brief_hash":"...","views":{"research":{...},"blueprint":{...},"design":{...},"verify":{...}}}
 ```
 
-With the planner engine (`COMPASS_INTERVIEW_ENGINE=planner`) step 3 returns the events of both round-0 turns: `[notice, playback, question_batch, progress, card]`. The `question_batch` lists the groups (in mock mode the titles and questions are labelled `[mock]`), the `card` is the first question, and the rest of the interview is: answer each `card` (`card_answer` with an option id or `custom_text`), watch for follow-ups (a `card` with `origin: "followup"`) and further batches, read `GET .../qa` for the list of questions and answers, and approve the way steps 5 to 8 show.
+The talk of the complete package is shown in [The complete package](#the-complete-package); the steps above are the legacy engine (`COMPASS_INTERVIEW_ENGINE=legacy` with `COMPASS_PACKAGE=off`). With the planner engine and the package off, step 3 returns the events of both round-0 turns: `[notice, playback, question_batch, progress, card]`. The `question_batch` lists the groups (in mock mode the titles and questions are labelled `[mock]`), the `card` is the first question, and the rest of the interview is: answer each `card` (`card_answer` with an option id or `custom_text`), watch for follow-ups (a `card` with `origin: "followup"`) and further batches, read `GET .../qa` for the list of questions and answers, and approve the way steps 5 to 8 show.
 
 (The ids, version 13 and the hash above are from one mock run; yours differ. Every value in `curl` is a placeholder; do not put real secrets in a command line or a document.) If you approve with a wrong version or hash, or while a blocker stands, the reply is `{"accepted": false, ..., "blockers": [...]}` and nothing changes. A later edit voids only the sections it touches and returns the session to `BRIEF_REVIEW`; `POST .../events` with `{"type":"command","event_id":"u1","name":"undo"}` reverts the latest change as a new version.
 

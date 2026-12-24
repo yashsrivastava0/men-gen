@@ -13,6 +13,10 @@ Package `mde_spec_core` (`packages/spec-core/`). The shared heart of the Spec en
 - **Proof tools** (`planted.py`, `simulate.py`, `synth.py`): the 22 structural and 8 meaning planted defects, the consumption simulator (totals equal the packager's), seeded synthetic graphs (tiny to program and ERP).
 - **Call harness** (`callkit/`): tolerant JSON parse with array salvage, schema compile check against a profile's limits, the fusion rule, one re-ask per node, cache and checkpoint keys, prompt layout, the repair log and the `weak_route` banner. `verify_port.py` is the port Verify implements.
 
+## The complete package (D-285)
+
+`refused.py` (words in `data/refused.yaml`) tells whether a refused thing has come back: whole words, plural-tolerant; a sentence that says it is *not* there is not a hit. `handover.py` reads a screen's texts and tells whether a decided rule's figures arrived. Spec and Verify both use them.
+
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 
 - **Graph**: optional `FieldDef.writer` (`client` or `server`), `Operation.kind` may be `standard`, `Screen.app_ids` with `Screen.apps()`, `App.consent_id`, `Direction.chosen` and `chosen_reason`. Older graphs load unchanged.
