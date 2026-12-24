@@ -1,0 +1,10 @@
+{% include "book_part_rules.jinja" %}
+
+
+THE FIRST PAGE OF THE BOOK
+- lines: the {{ most }} things that matter most for this app, the most important first. Somebody who reads only them must build a better app than somebody who does not. Each line is a decision, not a topic: what to do, on which screen or in which feature (with its number), and because of what in the finds. Not "Reminders are important" but what the reminder says, when it comes and why then. Choose what decides whether people stay: the way to the main thing, the moment where others lose people, what nobody does yet. Five different matters. No line repeats a sentence of a sheet word for word.
+- offers: one row for each offer in the block OFFERS, with its id in "offer". Code chose them: many apps have them and ours does not. "text": why it would be worth it for THESE people, in one sentence, with its finds. When it does not suit our people, say in the same sentence what speaks against it. Without that block the list stays empty; you may not add an offer.
+{% if problems %}
+
+THIS IS THE SECOND TRY. Mend the problems in the block PROBLEMS and keep the rest.
+{% endif %}

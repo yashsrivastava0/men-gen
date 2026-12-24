@@ -1,0 +1,6 @@
+{% if kind == "short" %}
+Write the final short sheets {{ numbers | join(", ") }}.
+{% else %}
+Write the final sheet {{ numbers | join(", ") }}.
+{% endif %}
+{% include "book_part_blocks.jinja" %}

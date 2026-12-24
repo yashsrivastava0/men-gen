@@ -1,0 +1,12 @@
+{% if kind == "short" %}
+Write the short sheets {{ numbers | join(", ") }}.
+{% elif kind in ("feature", "journey", "screen") %}
+Write the sheet {{ numbers | join(", ") }}.
+{% elif kind == "content" %}
+Write the real content for {{ numbers | join(", ") }}.
+{% elif kind == "hints" %}
+Write the build hints.
+{% else %}
+Answer the look-ups {{ numbers | join(", ") }}.
+{% endif %}
+{% include "book_part_blocks.jinja" %}

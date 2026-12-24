@@ -1,0 +1,6 @@
+Languages of the app: {{ languages | join(", ") if languages else "not said; write English" }}
+
+{% for block in text %}
+{{ block }}
+
+{% endfor %}

@@ -1,0 +1,12 @@
+Propose the directions for the look.
+
+Languages of the app: {{ languages | join(", ") if languages else "not said; write English" }}
+Typefaces you may name (free, and each can write every script of the app):
+{% for t in typefaces %}
+- {{ t.kind }}: {{ t.names | join(", ") }}
+{% endfor %}
+
+{% for block in text %}
+{{ block }}
+
+{% endfor %}

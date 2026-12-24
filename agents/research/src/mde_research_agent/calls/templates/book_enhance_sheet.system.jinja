@@ -1,0 +1,17 @@
+{% include "book_part_rules.jinja" %}
+
+
+{% include "book_part_" ~ kind ~ ".jinja" %}
+
+
+{% if kind != "short" %}
+{% include "book_part_common.jinja" %}
+
+
+{% endif %}
+{% if kind == "screen" %}
+{% include "book_part_layouts.jinja" %}
+
+
+{% endif %}
+{% include "book_part_final.jinja" %}
