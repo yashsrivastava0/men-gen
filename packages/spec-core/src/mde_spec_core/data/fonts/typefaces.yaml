@@ -297,7 +297,7 @@ typefaces:  # 150
   "Karla":
     {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: true,
      scripts: [Latin, "Latin extended"],
-     character: "narrow quirks in a simple grotesque, a bit clumsy and honest"}
+     character: "small oddities in a plain grotesque, a bit clumsy and honest"}
   "Koulen":
     {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
      scripts: [Latin, Khmer],
@@ -349,7 +349,7 @@ typefaces:  # 150
   "Newsreader":
     {kind: serif, weights: [200, 300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: false,
      scripts: [Latin, "Latin extended", Vietnamese],
-     character: "steady text letters made for long reading on a screen, a little narrow"}
+     character: "steady text letters made for long reading on a screen, dry and exact"}
   "Noto Kufi Arabic":
     {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
      scripts: [Latin, "Latin extended", Arabic],

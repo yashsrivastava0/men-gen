@@ -1,0 +1,87 @@
+"""Colours by code: they can be read in light and dark, and what the person named stays what it is."""
+
+from __future__ import annotations
+
+import pytest
+
+from mde_spec_core.book.look_colours import (
+    colour_distance,
+    contrast,
+    fill_only,
+    grow,
+    is_dark,
+    tidy,
+    weak_pairs,
+)
+from mde_spec_core.book.looks import COLOUR_ROLES, ColourUse
+
+SETS = {
+    "light": {"ground": "#F7F4EE", "text": "#23201A", "main": "#2F5D8A", "second": "#A9552F"},
+    "dark": {"ground": "#1C1412", "text": "#F1E6DC", "main": "#8E2436"},
+    "loud": {"ground": "#FFFFFF", "text": "#111111", "main": "#FFC800", "second": "#0B5FFF"},
+    "pale": {"ground": "#FFFFFF", "text": "#1C2733", "main": "#1D4E89", "second": "#E9F1F7"},
+    "grey": {"ground": "#808080", "text": "#7F7F7F", "main": "#818181"},
+    "only one": {"main": "#C2410C"},
+    "nothing": {},
+}
+
+
+@pytest.mark.parametrize("name", SETS)
+def test_every_pair_can_be_read(name: str) -> None:
+    colours = grow(SETS[name])
+    assert [c.role for c in colours] == list(COLOUR_ROLES)
+    assert weak_pairs(colours) == []
+    by = {c.role: c for c in colours}
+    assert is_dark(by["ground"].dark)
+    assert all(tidy(c.light) == c.light and tidy(c.dark) == c.dark for c in colours)
+
+
+@pytest.mark.parametrize("name", ["dark", "loud", "pale"])
+def test_a_named_colour_stays_exact_in_light(name: str) -> None:
+    given = SETS[name]
+    named = [r for r in ("main", "second") if r in given]
+    colours = grow(given, keep=named, said=named)
+    by = {c.role: c for c in colours}
+    assert all(by[r].light == given[r] and by[r].said for r in named)
+    assert weak_pairs(colours) == []
+
+
+def test_a_named_colour_that_cannot_be_read_is_used_as_a_filled_area_and_says_why() -> None:
+    by = {c.role: c for c in grow(SETS["loud"], keep=["main"], said=["main"])}
+    assert fill_only(by["main"])
+    assert "text" in by["main"].used_for
+    assert any(ch.isdigit() for ch in by["main"].used_for)  # the measured contrast
+    assert contrast(by["text_on_main"].light, "#FFC800") >= 4.5
+    assert not fill_only({c.role: c for c in grow(SETS["light"], keep=["main"])}["main"])
+
+
+def test_a_colour_nobody_named_moves_in_lightness_only() -> None:
+    by = {c.role: c for c in grow(SETS["loud"])}
+    assert by["main"].light != "#FFC800"
+    assert contrast(by["main"].light, by["ground"].light) >= 3
+
+
+def test_weak_pairs_find_what_cannot_be_read() -> None:
+    colours = grow(SETS["light"])
+    bad = [
+        c.model_copy(update={"light": "#EEEAE2"}) if c.role == "quiet_text" else c for c in colours
+    ]
+    found = weak_pairs(bad)
+    assert {(w.role, w.side) for w in found} == {("quiet_text", "light")}
+    assert weak_pairs([ColourUse(role="ground", light="white", dark="#000000"), *colours[1:]])
+
+
+def test_distance_of_colours_follows_the_eye() -> None:
+    assert colour_distance("#FFFFFF", "#FFFFFF") == 0
+    near, far = colour_distance("#2F5D8A", "#305E8C"), colour_distance("#2F5D8A", "#A9552F")
+    assert near < 2 < 30 < far
+
+
+@pytest.mark.parametrize("word", ["blue", "", "#12", "#GGGGGG", "url(x)"])
+def test_what_is_no_colour_is_no_colour(word: str) -> None:
+    assert tidy(word) == ""
+    assert weak_pairs(grow({"ground": word, "main": word})) == []
+
+
+def test_the_same_colours_give_the_same_answer() -> None:
+    assert grow(SETS["dark"]) == grow(dict(reversed(list(SETS["dark"].items()))))

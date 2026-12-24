@@ -134,13 +134,16 @@ def stand_in_note(others: dict[str, str]) -> str:
 
 
 def named_stand_ins(note: str) -> dict[str, str]:
-    names = sorted([*typeface_list().typefaces, SYSTEM], key=len, reverse=True)
+    if " in " not in note:
+        return {}
     out: dict[str, str] = {}
-    for script in [*typeface_list().scripts, *re.findall(r"\b([A-Z][a-z]{3}) in system", note)]:
-        for family in names:
-            if re.search(rf"(?<!\w){re.escape(script)} in {re.escape(family)}(?!\w)", note):
-                out[script] = family
-                break
+    scripts = "|".join(sorted(map(re.escape, typeface_list().scripts), key=len, reverse=True))
+    names = sorted([*typeface_list().typefaces, SYSTEM], key=len, reverse=True)
+    for m in re.finditer(rf"(?<!\w)({scripts}|[A-Z][a-z]{{3}}(?= in system)) in ", note):
+        rest = note[m.end() :]
+        family = next((x for x in names if re.match(rf"{re.escape(x)}(?!\w)", rest)), "")
+        if family:
+            out.setdefault(m[1], family)
     return out
 
 

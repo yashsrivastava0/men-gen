@@ -1,0 +1,83 @@
+# Numbers and words for the looks of the build book: how colours are completed, how far two looks are apart, which words of
+# a layout mean the same. Read by mde_spec_core.book.look_tables. No kind of app stands here.
+version: 1
+
+# ---- completing the colours. A writer names a few; code fills in the rest. Lightness and strength are those of OKHSL, 0 to 1
+colours:
+  aims: {text: 7.0, quiet_text: 5.4, on_fill: 4.5, controls: 4.5}   # what code steers for; what must hold stands in book-limits.yaml
+  aims_dark: {text: 10.0, quiet_text: 8.0, on_fill: 4.5, controls: 6.0}
+  dark_ground: {lightness: 0.095, strength: 0.28}   # of the hue of the letters, or of the ground when they have none
+  muddy_hues: [66, 118, 58]                         # a dark ground with a hue between the first two takes the third
+  dark_fill: {lightness: 0.30, strength: 0.74}      # a colour at night is calmer; where a pale area starts from
+  dark_card_step: 0.055                             # a card is that much lighter than the dark ground
+  dark_text: {lightness: 0.945, strength: 0.42}
+  dark_quiet_strength: 0.16
+  light_card_step: 0.03
+  line: {contrast: 1.35}                            # a hairline: seen, never loud
+  meaning_hues: {success: 148, warning: 74, error: 27}
+  meaning_pull: 8                                   # degrees the hue may lean towards the main colour, so that they belong together
+  meaning_light: {ground: 0.915, letters: 0.33, strength: 0.72}
+  meaning_dark: {ground: 0.205, letters: 0.83, strength: 0.6}
+  disabled_step: 0.10                               # away from the ground
+  used_for:
+    ground: the floor of every screen
+    card: what lies on the floor and belongs together
+    text: what is read
+    quiet_text: what is read second; never something one must not miss
+    main: what can be touched now
+    text_on_main: letters and signs on the main colour
+    second: numbers, marks and what is chosen; never the main button
+    text_on_second: letters and signs on the second colour
+    line: thin lines between rows
+    success: the ground of a message that something worked, always with words
+    text_on_success: the words on it; can also be read on ground and card
+    warning: the ground of a message that something is missing or late, always with words
+    text_on_warning: the words on it; can also be read on ground and card
+    error: the ground of a message that something failed, and of a button that takes something away for good
+    text_on_error: the words on it; can also be read on ground and card
+    disabled: the ground of a button that cannot be used now; it can still be touched and says why
+    text_on_disabled: the words on it
+
+# ---- distance of two looks (0 = the same, 1 = nothing shared): the share of each part
+distance:
+  colours: 0.35
+  typefaces: 0.25
+  shapes: 0.15
+  idea: 0.10
+  patterns: 0.10
+  structure: 0.05
+  # inside colours: the share of a role and the difference (CIEDE2000) that counts as "another colour altogether"
+  colour_roles:
+    main: {share: 0.45, far: 45}
+    ground: {share: 0.35, far: 30}
+    second: {share: 0.20, far: 45}
+  typeface_roles: {title: 0.65, body: 0.35}
+  same_kind: 0.6                                    # two families of one kind (both serif) are this far apart, two kinds 1
+  corners_far: 14                                   # points
+memory_keeps: 300                                   # looks; the oldest go first
+
+# ---- words that say nothing about a look; code counts them, a sentence that lives from them goes back to its writer
+empty_look_words: [modern, clean, premium, sleek, elegant, intuitive, minimal, minimalist, minimalistic, beautiful, stunning,
+  stylish, vibrant, polished, engaging, immersive, delightful, seamless, sophisticated, contemporary, timeless,
+  user-friendly, professional, high-quality, cutting-edge, aesthetic]
+
+# ---- check 11: words that mean the same place or arrangement in a layout; the first word of a row stands for all
+same_words:
+  - [foot, bottom, lower, below, base, underneath]
+  - [head, top, upper, above, header]
+  - [side, edge, margin]
+  - [fixed, stays, stay, sticky, pinned, docked, always, permanently]
+  - [scrolls, scrolling, moves, floating]
+  - [list, rows, row, lines, line, listed]
+  - [grid, tiles, tile, columns, column, mosaic]
+  - [picture, pictures, photo, photos, image, images]
+  - [open, visible, shown, expanded, unfolded, everything]
+  - [folded, closed, hidden, collapsed, touch, tap, behind, sheet, drawer]
+  - [sentence, text, prose, running, words]
+  - [number, numbers, figure, figures, amount, count]
+  - [centre, center, middle, centred, centered]
+  - [button, action]
+  - [large, big, huge, largest, biggest]
+  - [map, maps]
+  - [group, groups, grouped, section, sections, block, blocks]
+unimportant_words: [the, a, an, of, at, in, "on", to, by, with, and, or, as, is, are, it, its, one, for, from, each, all, that, this, screen, there, into, be, own]
