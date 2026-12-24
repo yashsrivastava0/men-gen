@@ -115,6 +115,7 @@ from mde_compass.engine.interview import (
 from mde_compass.engine.interview_state import InterviewMemory
 from mde_compass.engine.language import detect_language
 from mde_compass.engine.package_controller import PackageController
+from mde_compass.engine.package_words import document_text
 from mde_compass.engine.ports import (
     Caller,
     ChangeInput,
@@ -809,6 +810,15 @@ class Service(FlowHooks):
         return sd.label.get(turn.lang) if sd else slot_id
 
     def _corpus(self, turn: _Turn) -> str:
+        lines = dict.fromkeys(line.text for line in turn.transcript if line.role == "user")
+        if self.package.enabled:  # what a document says was said too
+            document = document_text(turn.brief.package)
+            if document:  # a pasted one is not given twice
+                lines = dict.fromkeys(
+                    x for x in lines if not is_document_text(x, self.config.intake)
+                )
+                lines[document] = None
+            return "\n".join(lines)
         return " ".join(line.text for line in turn.transcript if line.role == "user")
 
     def _blockers(
@@ -2690,6 +2700,8 @@ class Service(FlowHooks):
             )
         existing = {sid: rec.value for sid, rec in turn.slots.all().items()}
         plan = docflow.plan_from_claims(res.claims, existing)
+        if self.package.enabled:
+            self.package.on_document(turn, res)
         if self.interview.active:  # the document's statements join the fact ledger
             self.interview.after_ingest(turn, res.claims, src.id)
         chips: list[str] = []
@@ -2717,6 +2729,9 @@ class Service(FlowHooks):
                     text=self._t(turn, "intake.needs_confirming", count=plan.needs_confirming),
                 )
             )  # fmt: skip
+        if self.package.written(turn.brief):
+            self.package.write_again(turn)
+            return
         if turn.state == "WELCOME":
             self._go(turn, "documents_received", "INTAKE")
         if not turn.slots.filled("idea.summary"):

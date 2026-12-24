@@ -107,14 +107,15 @@ def user_texts(brief: Brief, extra: Sequence[str] = ()) -> list[tuple[str, str]]
     return [(t, i) for t, i in out if t and t.strip()]
 
 
-def _project_text(brief: Brief) -> str:
+def _project_text(brief: Brief, extra: Sequence[str] = ()) -> str:
     parts: list[str] = []
     pkg = brief.package
     if pkg:
         parts += [pkg.app.name.text, pkg.app.sentence.text, pkg.app.problem.text]
     parts += [_value_text(item.value) for item in brief.idea.values()]
-    if pkg and not any(parts):
-        parts += [w.text for w in pkg.words[:3]]
+    if pkg:  # an answer may have taken the place of the idea: how it began always stands first
+        began = [w.text for w in pkg.words if w.origin in ("message", "document")]
+        parts = [*extra[:1], *began[:4], *parts]
     seen = dict.fromkeys(" ".join(p.split()) for p in parts if p and p.strip())
     return "\n".join(seen)[:1500]
 
@@ -158,14 +159,16 @@ def build_input(
     texts = user_texts(brief, extra)
     said = lw.read(texts)
     mine = [sentence for sentence, _ in said.found.values()]
+    # a line about the look counts whole: what stands beside the colours belongs to it ("no drawings of animals")
+    mine += [t for t, _ in texts if len(t) <= 400 and lw.has_cue(t, lw.data()["look_cues"])]
     mine += [c for t, _ in texts for c, _ in lw.refusals(t, about_look=False)]
     return LookInput(
         language=language,
         wanted="colours" if shown else "all",
-        project=_project_text(brief),
+        project=_project_text(brief, extra),
         features=listed,
         main_screen_idea=said.found.get("main_screen", ("", ""))[0][:200],
-        said=[s[:200] for s in dict.fromkeys(mine)][:MAX_SAID],
+        said=[s[:400] for s in dict.fromkeys(mine)][:MAX_SAID],
         shown=[f"{p.name}: main {p.main}, ground {p.ground}" for p in shown][-24:],
     )
 
@@ -173,6 +176,13 @@ def build_input(
 # ------------------------------------------------------------------------------------- checking the answer
 def _clip(value: str, limit: int) -> str:
     return lf.short(value.strip(), limit)
+
+
+def _own_label(words: str) -> str:
+    """The own words as a name for the choice: their first sentence, and a sign where it had to be cut."""
+    first = (lw.sentences(words) or [words])[0].strip()
+    cut = _clip(first, NAME_LIMIT * 2)
+    return cut if len(cut) == len(" ".join(first.split())) else f"{cut} …"
 
 
 def _no_money(value: str, limit: int) -> str:
@@ -564,16 +574,20 @@ def apply_look_answer(
         if skipped or you_decide or not words or words.casefold() in data()["skip_words"]:
             choice.mark = "open"
             return
-        _own(choice, words, word_id)
-        choice.label = _clip(
-            re.split(r"[,:;–-]|\s(?:because|for|क्योंकि)\s", words)[0], NAME_LIMIT * 2
-        )
         _avoid(look, words, word_id)
-        # "our logo is #1F6F43" answers the second half of the question
-        said = lw.read([(words, word_id)]).found
-        if "colours" in said and not look.colours.own_words:
+        # "our logo is #1F6F43" answers the second half of the question: it is about the colours, not about an app
+        ours = [x for x in lw.sentences(words) if "colours" in lw.read([(x, word_id)]).found]
+        if ours and not look.colours.own_words:
             base = look.palette or lf.palettes(words, language, count=1)[0]
-            _own_colours(look, words, word_id, base, language)
+            _own_colours(look, " ".join(ours), word_id, base, language)
+        rest = " ".join(x for x in lw.sentences(words) if x not in ours)
+        if not rest:
+            choice.mark = "open"
+            return
+        _own(choice, rest, word_id)
+        choice.label = _own_label(
+            re.split(r"[,:;–-]|\s(?:because|for|क्योंकि)\s", lw.sentences(rest)[0])[0]
+        )
         return
 
     if card.sketch is not None:
@@ -613,7 +627,7 @@ def apply_look_answer(
     only_no = bool(words) and option is None and _only_refuses(words)
     if words:
         _own(choice, words, word_id)
-        choice.label = option.label if option else _clip(words, NAME_LIMIT * 2)
+        choice.label = option.label if option else _own_label(words)
         choice.reason = ""
     if only_no:  # they said what not: what is drawn instead is our guess
         choice.label, choice.mark, choice.reason = taken.label, "guess", taken.description
@@ -653,7 +667,7 @@ def _record_said(package: Package, brief: Brief) -> None:
             _own_colours(look, sentence, source, base, package.language)
         else:
             _own(choice, sentence, source)
-            choice.label = _clip(sentence, NAME_LIMIT * 2)
+            choice.label = _own_label(sentence)
             if question == "style":
                 look.style_look = _merge_style(look.style_look, sentence)
             elif question == "main_screen":

@@ -357,6 +357,8 @@ def word_for(
         if u.origin == origin and u.source == source and (origin == "answer" or u.text == said):
             u.text = said
             return u.id
+        if origin == u.origin == "document" and u.source == source and key(said) in key(u.text):
+            return u.id  # a piece of a line that stands there whole
     rec = UserWords.model_validate(
         {
             "id": package.new_id("U"),

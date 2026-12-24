@@ -7,10 +7,11 @@ is never given twice. No model writes or shortens anything here.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from mde_compass.domain.claims import Claim
+from mde_compass.domain.claims import Chunk, Claim
 from mde_compass.domain.interview import QaRecord
 from mde_compass.domain.package import PACKAGE_ID_RE, Package, UserWords, package_id
 from mde_compass.engine.context_pack import answer_text
@@ -18,6 +19,11 @@ from mde_compass.engine.package_text import fact_words, fold, t
 from mde_compass.engine.package_walk import look_words
 
 CHOICES = ("first", "later", "no")
+DOCUMENT_CHARS = 120_000
+"""So much of the documents is taken line by line. What is over that comes in through the statements the reader found."""
+LINE_CHARS = 300  # a longer paragraph is divided at the ends of its sentences
+_BULLET = re.compile(r"^\s*(?:[-*+•]|\d+[.)])\s+")
+_SENTENCE_END = re.compile(r"(?<=[.!?।])\s+")
 
 
 @dataclass(frozen=True)
@@ -54,6 +60,63 @@ def said_text(qa: QaRecord, lang: str) -> str:
     return answer_text(qa).strip()
 
 
+def _in_lines(paragraph: str) -> list[str]:
+    out: list[str] = []
+    for piece in _SENTENCE_END.split(paragraph) if len(paragraph) > LINE_CHARS else [paragraph]:
+        if out and len(out[-1]) + len(piece) < LINE_CHARS:
+            out[-1] = f"{out[-1]} {piece}"
+        else:
+            out.append(piece)
+    return out
+
+
+def keep_document(pack: Package, chunks: Sequence[Chunk], headings: Sequence[str]) -> int:
+    """Every line of a document becomes one of the person's sentences, with the heading it stands under. So nothing is
+    lost that the reader of the document did not notice. Returns how many were added."""
+    titles = {h.strip() for h in headings}
+    room = DOCUMENT_CHARS - sum(len(u.text) for u in pack.words if u.origin == "document")
+    heading, added = "", 0
+    seen = {(u.asked, u.text) for u in pack.words if u.origin == "document"}
+    for chunk in chunks:
+        for raw in chunk.text.split("\n"):
+            line = _BULLET.sub("", raw).replace("**", "").strip()
+            if raw.strip() in titles:
+                heading = raw.strip()
+                continue
+            for text in _in_lines(line) if line else []:
+                room -= len(text)
+                if room < 0:
+                    return added
+                if (heading, text) in seen:  # the head of a table is repeated in every part
+                    continue
+                seen.add((heading, text))
+                pack.words.append(
+                    UserWords(
+                        id=pack.new_id("U"),
+                        asked=heading,
+                        text=text,
+                        origin="document",
+                        source=chunk.source_id,
+                    )
+                )
+                added += 1
+    return added
+
+
+def document_text(pack: Package | None) -> str:
+    """The documents as they were read, heading by heading: for the calls that must not ask what stands there."""
+    rows: list[str] = []
+    heading = ""
+    for u in pack.words if pack else []:
+        if u.origin != "document":
+            continue
+        if u.asked != heading:
+            heading = u.asked
+            rows.append(f"[{heading}]")
+        rows.append(u.text)
+    return "\n".join(rows)
+
+
 def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords]:
     """Part 14, in the order it was said."""
     rows: list[UserWords] = []
@@ -76,11 +139,15 @@ def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords
                 source=qa.card_id,
             )
         )
+    kept = [u for u in previous.words if u.origin == "document"] if previous else []
     messages: list[UserWords] = []
     for source, raw in talk.messages:
         text = raw.strip()
         # an answer that was typed into the talk stands once, with its question
         if not text or fold(text) in typed:
+            continue
+        # a long text that was typed or pasted is read as a document: its lines stand there already
+        if kept and 2 * sum(len(u.text) for u in kept if u.text in text) > len(text):
             continue
         empty = " ".join(text.casefold().split()).strip(" .!") in fact_words().empty_answers
         messages.append(
@@ -92,7 +159,7 @@ def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords
                 no_place=t(lang, "words.nothing_in_it") if empty else "",
             )
         )
-    documents = [
+    documents = kept + [
         UserWords(
             id="U00",
             asked=c.statement.pointer,
@@ -103,12 +170,19 @@ def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords
         for c in talk.claims
         if c.status not in ("duplicate", "ignored")
         and (c.statement.quote or c.statement.text).strip()
+        and not any(_same(c.statement.quote, u.text) for u in kept)
     ]
     rows = [*messages[:1], *documents, *answers, *messages[1:]]
     old = list(previous.words) if previous else []
     cited = _cited(previous) if previous else set[str]()
     rows += [*talk.changes, *(u for u in old if u.origin == "change" or u.id in cited)]
     return _number(rows, old, (previous.last.get("U", 0) if previous else 0))
+
+
+def _same(quote: str, line: str) -> bool:
+    """Whether a statement the reader found is (a part of) a line we have, or the line a part of it."""
+    a, b = fold(quote), fold(line)
+    return bool(a and b) and (a in b or (len(b) > 20 and b in a))
 
 
 def _cited(pack: Package) -> set[str]:
@@ -141,4 +215,4 @@ def _number(rows: Sequence[UserWords], old: Sequence[UserWords], last: int) -> l
     return sorted(out.values(), key=lambda u: int(u.id[1:]))
 
 
-__all__ = ["Talk", "choices_line", "collect_words", "said_text"]
+__all__ = ["Talk", "choices_line", "collect_words", "document_text", "keep_document", "said_text"]

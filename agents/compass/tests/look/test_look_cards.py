@@ -428,8 +428,22 @@ def test_the_liked_app_may_be_skipped_or_said() -> None:
     words = "Strava, how the walks are shown. Our logo is #1F6F43"
     package, _, _ = answered("liked_app", custom_text=words)
     assert package.look.liked_app.label == "Strava"
-    assert package.look.liked_app.own_words == words
+    assert package.look.liked_app.own_words == "Strava, how the walks are shown."
+    assert package.look.colours.own_words == "Our logo is #1F6F43"  # each half where it belongs
     assert package.look.palette is not None and package.look.palette.main == "#1F6F43"
+
+
+def test_only_colours_after_the_liked_app_are_not_an_app() -> None:
+    package, _, _ = answered("liked_app", custom_text="Our colour is blue, that is a must.")
+    assert package.look.liked_app.mark == "open" and not package.look.liked_app.label
+    assert package.look.colours.strength == "rule"
+
+
+def test_a_long_wish_is_not_cut_in_the_middle() -> None:
+    words = "The photo must be large. It should not look like a shop."
+    package, _, _ = answered("main_screen", custom_text=words)
+    assert package.look.main_screen.label == "The photo must be large."
+    assert package.look.main_screen.own_words == words
 
 
 @pytest.mark.parametrize("language", ["en", "hi"])

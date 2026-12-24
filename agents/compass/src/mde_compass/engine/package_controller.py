@@ -41,7 +41,8 @@ from mde_compass.engine.context_pack import answer_text
 from mde_compass.engine.package_base import write_input
 from mde_compass.engine.package_project import project
 from mde_compass.engine.package_text import t as words
-from mde_compass.engine.package_words import Talk
+from mde_compass.engine.package_words import Talk, keep_document
+from mde_compass.intake.pipeline import IngestResult
 from mde_core.errors import NotFound
 from mde_core.logging import get_logger
 
@@ -95,7 +96,9 @@ class PackageController:
         proposal = await look_cards.propose_look(
             turn.brief, self.svc.ports, self.svc._ctx(turn), extra=said
         )
-        taken = len(turn.asked_cards())
+        # a question that was planned and dropped keeps its number: it was never shown, but its record exists
+        numbers = [c.id for c in turn.asked_cards()] + [q.card_id for q in turn.memory.qa]
+        taken = max((int(n[2:]) for n in numbers if n[2:].isdigit()), default=0)
 
         def new_id() -> str:
             nonlocal taken
@@ -193,6 +196,20 @@ class PackageController:
                 ),
             )
         )
+
+    # ----------------------------------------------------------------------------------------------- a document
+    def on_document(self, turn: _Turn, res: IngestResult) -> None:
+        """Keep the document word for word, line by line, before anybody reads it."""
+        keep_document(self.svc.interview.talk.package(turn), res.chunks, res.headings)
+
+    def write_again(self, turn: _Turn) -> None:
+        """A document that arrives when the package is written: what it names joins the features, and the package is
+        written once more around everything that was decided and changed by hand."""
+        talk = self.svc.interview.talk
+        named = [n for n in talk.own_features(turn) if talk._in_document(turn, n) is not None]
+        talk._from_document(turn, named, talk.refused(turn))
+        turn.state = "SEEDING"
+        self.schedule(turn)
 
     # ------------------------------------------------------------------------------------------------ writing
     def schedule(self, turn: _Turn) -> None:

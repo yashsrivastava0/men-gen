@@ -42,6 +42,14 @@ export function drawn(layout: MainLayout | undefined, ...parts: (LookDrawing | u
   };
 }
 
+const PART = { style: "style", colours: "palette", main_screen: "layout" } as const;
+
+/** An option carries a whole drawing, but it only decides the part its question is about. */
+export function ownPart(question: string | undefined, drawing: LookDrawing | undefined): LookDrawing {
+  const part = PART[question as keyof typeof PART];
+  return part && drawing?.[part] ? { [part]: drawing[part] } : {};
+}
+
 /** The same in the words the big phone understands. */
 export const asLook = ({ style, palette }: Drawn): Look => ({
   accent: palette.main,

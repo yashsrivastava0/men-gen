@@ -90,7 +90,7 @@ def floor_outline(inp: OutlineInput) -> OutlineOutput:
         people.append(_person(lang, "W02", "team", first_team))
     present = {g.area for g in groups.values() if g.features}
     return OutlineOutput(
-        app=_app(lang, order),
+        app=_app(lang, order, inp.words),
         niche=_niche(lang, order, screens),
         people=people,
         areas=[
@@ -161,11 +161,20 @@ def _person(lang: str, ref: str, kind: str, first: str) -> PersonOut:
     )
 
 
-def _app(lang: str, order: Sequence[FeatureIn]) -> AppOut:
+def _first_words(words: Sequence[str]) -> LineOut | None:
+    """The first thing the person wrote, when it is short enough to stand as the sentence about the app."""
+    # a row of the words is "U01 | what was asked, or - | what they said"
+    parts = [x.strip() for x in words[0].split("\n")[0].split(" | ", 2)] if words else []
+    if len(parts) != 3 or parts[1] != "-" or not 4 <= len(parts[2].split()) <= 40:
+        return None
+    return LineOut(text=parts[2], mark="said", words=parts[0])
+
+
+def _app(lang: str, order: Sequence[FeatureIn], words: Sequence[str]) -> AppOut:
     names = ", ".join(f.name for f in order[:3])
     return AppOut(
         name=_line(lang, "app_name"),
-        sentence=_line(lang, "app_sentence", names=names),
+        sentence=_first_words(words) or _line(lang, "app_sentence", names=names),
         goal=_line(lang, "app_goal"),
         devices=_line(lang, "app_devices"),
         apps=_line(lang, "app_apps"),

@@ -1,6 +1,6 @@
 import { RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
-import { asLook, drawn } from "~/components/look/drawing";
+import { asLook, drawn, ownPart } from "~/components/look/drawing";
 import { MainScreen } from "~/components/look/MainScreen";
 import { Button } from "~/components/ui/Button";
 import { cn } from "~/lib/cn";
@@ -30,7 +30,7 @@ function useChosen(card: Card): LookDrawing {
       .filter((c) => c.id !== card.id)
       .map((c) => {
         const answer = drafts[c.id] ?? answers[c.id]?.answer;
-        return c.options.find((o) => o.id === pickedIds(c, answer)[0])?.drawing;
+        return ownPart(c.lookQuestion, c.options.find((o) => o.id === pickedIds(c, answer)[0])?.drawing);
       }),
   );
 }
@@ -65,7 +65,7 @@ export function SketchedLooks({ card, answer, onAnswer, onEnter }: AnswerProps) 
       <div className="grid grid-cols-2 gap-2">
         {card.options.map((o, i) => {
           const on = picked.includes(o.id);
-          const look = drawn(sketch.layout, chosen, o.drawing);
+          const look = drawn(sketch.layout, o.drawing, chosen, ownPart(card.lookQuestion, o.drawing));
           const tryOn = () => asking.set({ look: asLook(look) });
           const takeOff = () => asking.set({ look: null });
           // a set of colours is called by its name

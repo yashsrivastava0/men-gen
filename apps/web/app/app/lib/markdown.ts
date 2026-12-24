@@ -96,7 +96,8 @@ export function blocks(markdown: string): Block[] {
       if (last?.kind === "list" && (entry.depth > 0 || last.ordered === ordered)) last.items.push(entry);
       else out.push({ kind: "list", ordered, items: [entry] });
     } else if (!line.trim()) flush();
-    else words.push(line.trim());
+    // a quote is read as its words
+    else words.push(line.trim().replace(/^>\s?/, ""));
   }
   flush();
   return out;
