@@ -37,6 +37,7 @@ from mde_compass.domain.package import (
     ScreenSheet,
     UserWords,
 )
+from mde_compass.engine.look_cards import names_colours
 from mde_compass.engine.package_answers import already_answered, as_said, from_page, is_none
 from mde_compass.engine.package_checks import run_checks
 from mde_compass.engine.package_fix import (
@@ -701,9 +702,9 @@ class _Edit:
         wanted = next((n for n in self._left_out() if wants_back(rest, n.what)), None)
         if wanted is not None:
             return self._back(wanted, word), None
-        if is_about_look(rest):
-            return self._look_line(text, word), None
         wish = wish_in(rest)
+        if is_about_look(rest) or (names_colours(rest) and not wish):
+            return self._look_line(text, word), None
         if wish:
             back = self._left_out_named(wish)
             if back is not None:

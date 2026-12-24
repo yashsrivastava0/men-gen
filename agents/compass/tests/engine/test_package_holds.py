@@ -401,8 +401,22 @@ async def test_a_rule_goes_to_the_feature_that_is_called_so() -> None:
 
 async def test_typed_buttons_change_one_colour_and_keep_the_others() -> None:
     talk = await Talk.new()
-    before = (await talk.package())["look"]["palette"]
+    first = await talk.package()
+    before = first["look"]["palette"]
     await talk.say("Please make the buttons green")
-    after = (await talk.package())["look"]["palette"]
-    assert after["main"] == "#1F7A3D" and after["ground"] == before["ground"]
-    assert after["name"] == before["name"]
+    package = await talk.package()
+    look = package["look"]
+    assert look["palette"]["main"] == "#1F7A3D" and look["palette"]["ground"] == before["ground"]
+    assert look["palette"]["name"] == before["name"] == look["colours"]["name"]
+    assert "buttons green" in look["colours"]["description"]
+    # it is about the look: no rule of a feature, neither the sentence nor the choice before it
+    assert [r["text"] for r in package["rules"]] == [r["text"] for r in first["rules"]]
+
+
+async def test_other_colours_typed_leave_no_rule_behind() -> None:
+    talk = await Talk.new()
+    first = await talk.package()
+    await talk.say("The colours should be #003366 and white")
+    package = await talk.package()
+    assert package["look"]["palette"]["main"] == "#003366"
+    assert [r["text"] for r in package["rules"]] == [r["text"] for r in first["rules"]]

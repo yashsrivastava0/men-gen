@@ -18,7 +18,6 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from mde_compass.catalog.loader import load_catalog
-from mde_compass.catalog.look import look_data
 from mde_compass.domain.brief import Brief, FeatureRecord
 from mde_compass.domain.changes import ChangeSource
 from mde_compass.domain.events import LookupPreview, PackageAction
@@ -40,9 +39,9 @@ from mde_compass.engine.language import normalize
 from mde_compass.engine.look_cards import (
     is_rule,
     look_conflicts,
+    names_colours,
     needs_palette,
     palette_for_words,
-    parts_needed,
     read_look,
     read_said,
     settle_conflict,
@@ -66,8 +65,8 @@ from mde_compass.engine.package_edit import (
     package_op,
 )
 from mde_compass.engine.package_fix import OWN_WORDS, say_in_look
+from mde_compass.engine.package_links import used_words
 from mde_compass.engine.package_project import project
-from mde_compass.engine.package_text import is_about_look
 from mde_compass.engine.package_words import shared
 from mde_compass.engine.question_lines import LineMark, is_refused, wants_us_to_decide
 from mde_compass.engine.slots import USER_GIVEN
@@ -424,26 +423,34 @@ class PackageController:
     async def _typed_colours(
         self, turn: _Turn, package: AppPackage, text: str, ids: IdLedger
     ) -> None:
-        """Colours typed on the page take the place of the ones chosen before: the palette follows, not only a line."""
+        """Colours typed on the page take the place of the ones chosen before: the palette follows, not only a line. A
+        colour for the buttons alone changes that one and leaves the choice as it is."""
         word = next((w.id for w in reversed(package.user_words) if w.answer == text.strip()), "")
         if not word:
             return
-        plain = package.look.model_copy(update={"colours": LookPick(), "palette": None}, deep=True)
-        look = read_said([(word, text.strip())], plain, language=turn.lang)
-        if not look.colours.name:
-            look.colours = LookPick(mark="said", words=[word], name=text.strip())
-            if is_rule(text):
-                look.colours.strength = "rule"
-        chosen = package.look.palette
-        if (
-            chosen is not None and find_colours([text]).button
-        ):  # one colour changes, not all of them
+        chosen, earlier = package.look.palette, set(package.look.colours.words)
+        if chosen is not None and find_colours([text]).button:
+            look = package.look.model_copy(deep=True)
             look.palette = words_over_palette(text, chosen) or chosen
+            pick = look.colours
+            pick.mark, pick.words = "said", list(dict.fromkeys([*pick.words, word]))
+            pick.description = "; ".join(x for x in (pick.description, text.strip()) if x)
         else:
+            plain = package.look.model_copy(
+                update={"colours": LookPick(), "palette": None}, deep=True
+            )
+            look = read_said([(word, text.strip())], plain, language=turn.lang)
+            if not look.colours.name:
+                look.colours = LookPick(mark="said", words=[word], name=text.strip())
+                if is_rule(text):
+                    look.colours.strength = "rule"
             look = await self._coloured(turn, look, [text])
         if look.palette is None:
             return
         package.look = look
+        # an answer about the colours that nothing rests on any more is replaced, not a rule of the app
+        gone = earlier - used_words(package)
+        package.user_words = [w for w in package.user_words if w.id not in gone]
         have = {o.question for o in package.open_points}
         package.open_points += [
             o.model_copy(update={"id": ids.allocate("CHK")})
@@ -531,7 +538,7 @@ class PackageController:
         edit = apply_text(
             package, text, ids=ids, strings=self._strings(package), ref=turn.turn_id, asked=asked
         )
-        if edit.changed and not asked and _names_colours(text):
+        if edit.changed and not asked and names_colours(text):
             await self._typed_colours(turn, edit.package, text, ids)
         source: ChangeSource = "feedback" if reason else "chat"
         return await self._store(turn, edit, ids, source=source, what=text[:60], reason=reason)
@@ -742,21 +749,11 @@ def _as_on_the_page(
     return tuple(out.values()), (*refused, *more)
 
 
-def _names_colours(text: str) -> bool:
-    """The sentence decides the colours of the app: it says so, or it names a colour value, the colour of the buttons or
-    two colours that go together. "Late bookings are red" is about one line."""
-    said = find_colours([text])
-    if said.button and look_data().colour_words.all_buttons.search(text):
-        return True
-    pair = said.main and (said.second or said.ground) and is_about_look(text, loosely=True)
-    return bool(said.named and ("colours" not in parts_needed([text]) or "#" in text or pair))
-
-
 def _without_older_colours(package: AppPackage) -> None:
     """A colour chosen now takes the place of the colours they wrote before: these no longer stand beside it."""
     text = {w.id: w.answer for w in package.user_words}
     for line in [x for x in package.look.lines if x.kind == OWN_WORDS]:
-        stay = [w for w in line.words if w in text and not _names_colours(text[w])]
+        stay = [w for w in line.words if w in text and not names_colours(text[w])]
         if len(stay) == len(line.words):
             continue
         package.look.lines = [x for x in package.look.lines if x is not line]

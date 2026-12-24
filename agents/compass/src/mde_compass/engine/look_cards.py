@@ -52,6 +52,7 @@ from mde_compass.engine.look_words import (
     round_said,
     words_over_palette,
 )
+from mde_compass.engine.package_text import is_about_look
 from mde_compass.engine.ports import LookProposer, TurnContext
 from mde_core.logging import get_logger
 
@@ -100,6 +101,16 @@ def _parts_in(sentence: str) -> set[LookPartName]:
             if any(p.search(clause) for p in patterns)
         }
     return found
+
+
+def names_colours(text: str) -> bool:
+    """The sentence decides the colours of the app: it says so, or it names a colour value, the colour of the buttons or
+    two colours that go together. "Late bookings are red" is about one line."""
+    said = find_colours([text])
+    if said.button and look_data().colour_words.all_buttons.search(text):
+        return True
+    pair = said.main and (said.second or said.ground) and is_about_look(text, loosely=True)
+    return bool(said.named and ("colours" not in parts_needed([text]) or "#" in text or pair))
 
 
 def parts_needed(said_about_look: list[str]) -> list[LookPartName]:
@@ -757,6 +768,7 @@ __all__ = [
     "is_rule",
     "look_conflicts",
     "more_colours",
+    "names_colours",
     "needs_palette",
     "palette_for_words",
     "palette_key",
