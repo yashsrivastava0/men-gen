@@ -66,6 +66,7 @@ def _guess(check: FigureCheck) -> CheckRow:
     found = [x for x in check.lines if x.mark == "found"]
     return CheckRow(
         id=check.id,
+        name=check.name,
         ours=check.ours,
         verdict=check.verdict,
         rests_on=list(dict.fromkeys(i for x in found for i in x.rests_on)),
@@ -150,8 +151,10 @@ def _why_not(
     before: Iterable[Offer],
 ) -> str:
     """The reason an offer may not be made; "" when it may."""
-    if any(o.kind == offer.kind and same_thing(o.title, offer.title) for o in before):
-        return "offered already"
+    for o in before:
+        about_same = set(o.about) == set(offer.about) if offer.kind == "guess" else True
+        if o.kind == offer.kind and about_same and same_thing(o.title, offer.title):
+            return "offered already"
     if offer.kind == "feature":
         there = already_there(ctx.work, offer)
         return f"our package has it: {there}" if there else ""

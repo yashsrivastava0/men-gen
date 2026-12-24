@@ -45,6 +45,7 @@ class CheckRow(R):
     """A guess of the package that does not fit what was found."""
 
     id: str
+    name: str
     ours: str
     verdict: str
     rests_on: list[str] = Field(default_factory=list)
@@ -75,7 +76,7 @@ class SummaryIn(R):
         ] or ["(nothing)"]
         out += ["", "GUESSES OF OUR PACKAGE AGAINST WHAT WAS FOUND"]
         out += [
-            f"{c.id} ours: {c.ours} | {c.verdict} | [{' '.join(c.rests_on)}] {c.found}"
+            f"{c.id} {c.name} | ours: {c.ours} | {c.verdict} | [{' '.join(c.rests_on)}] {c.found}"
             for c in self.checks
         ] or ["(nothing)"]
         out += ["", "FINDS", *(line for f in self.finds for line in f.lines())]
@@ -110,8 +111,10 @@ class SummaryOut(R):
 def by_code(inp: SummaryIn) -> SummaryOut:
     """The opening lines of the main sheets that stand on finds, the must-haves we miss, the guesses that differ."""
     out = SummaryOut()
+    told: set[str] = set()
     for s in inp.said:
-        if s.main and s.mark == "found" and all(s.text != x.text for x in out.lines):
+        if s.main and s.mark == "found" and s.text not in told:
+            told.add(s.text)
             out.lines.append(
                 SummaryLine(rests_on=s.rests_on, mark="found", text=f"{s.name}: {s.text}")
             )
@@ -130,7 +133,7 @@ def by_code(inp: SummaryIn) -> SummaryOut:
             out.offers.append(
                 OfferRec(
                     kind="guess",
-                    title=f"{c.id} looks different elsewhere",
+                    title=f"{c.name.rstrip('.')}: other apps differ",
                     about=[c.id],
                     rests_on=c.rests_on,
                     mark="found",

@@ -34,6 +34,7 @@ repeated_share: 0.02       # of all sentences of the book
 repeated_words: 6          # a shorter sentence is no repetition worth counting
 zone_slip: 3               # per cent: a hole or overlap this small is a rounding matter and is closed by code
 short_words: 4             # a line with fewer words is not judged for "fits any app"
+least_exact_words: 2      # a usual line needs this many words that are not in the list `common`
 
 # --------------------------------------------------------------------------------------------------- texts code writes
 texts:
@@ -93,7 +94,7 @@ negations: >-
   no not never without nothing none nobody refused don't doesn't isn't neither nor instead
 # After one of these words an unknown word with a capital letter is read as the name of an app or a company.
 name_leads: >-
-  in like with by from as at than of and both unlike app apps on via
+  in like unlike by from as than both app apps via
 # Before one of these words, at the start of a sentence, too.
 name_verbs: >-
   shows lets uses has puts offers asks allows gives sends keeps opens does marks sorts hides calls limits starts
@@ -110,23 +111,23 @@ ordinary: >-
   calendar card row label badge text photo icon message code person people user users
 # Words that stand in every app. A line made of nothing else would fit any app, so it helps nobody.
 common: >-
-  a about above accessible account action active add after again all allow also always an and any anything app apps
+  a about above accessible account across action active add after again all allow also always an and any anything app apps
   appear are as ask at attractive available avoid back bar basic be beautiful because been before below best better
   between big bold both bottom bright button buttons but by can card cards careful change check choose clean clear
   clearly click close colour colours come common complete confirm consistent content control convenient could
-  delightful design detail details different display do does done down each easier easily easy effective efficient
-  element elements else engaging enough enter error even every everybody everyone everything experience familiar fast
+  delightful design detail details devices different display do does done down each easier easily easy effective efficient
+  element elements else engagement engaging enough ensure enter error even every everybody everyone everything experience familiar fast
   feature features feedback feel field find first flow follow for form friendly from full function general get give go
   good great group happen happy has have header help helpful here high home how icon icons if important improve in
   information input inside instead interaction interface into intuitive is it item items its just keep key know large
   last layout least left less let like line link list little long look looks low main make makes many may menu message
   minimal minimalist mobile modern more most move much must name natural navigation necessary need needed needs never
   new next nice no not nothing now of offer often on once one only open opens option options or order other others our
-  out over own page pages part people person place pleasant please possible press process professional proper provide
+  out over own page pages part people person place platform platforms pleasant please possible press process professional proper provide
   put quick quickly quiet read ready really relevant responsive right robust row rows same save say says screen
   screens scroll seamless search section see sees select set shape short should show shows side simple simply single
   small smooth so some somebody something soon sort space stand stands start state states stay step steps still
-  straightforward strong style such tab take tap task tell text than that the their them then there they thing things
+  straightforward strong style such sure tab take tap task tell text than that the their them then there they thing things
   this time title to together too top touch touches touching turn two type under understand until up use useful user
   users uses using usual usually very view visible visual want wants way we well what when where whether which while
   white who why will with without word words work works would write wrong you your

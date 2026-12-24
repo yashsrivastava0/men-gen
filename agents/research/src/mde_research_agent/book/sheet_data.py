@@ -39,6 +39,7 @@ class Writing(BaseModel):
     repeated_words: int
     zone_slip: int
     short_words: int
+    least_exact_words: int
     texts: dict[str, str]
     state_names: dict[str, str]
     state_words: dict[str, list[str]]

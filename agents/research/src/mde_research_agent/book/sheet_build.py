@@ -163,7 +163,7 @@ def _feature(b: Build, out: wire.FeaturesOut, sheet: str) -> FeatureBody:
     lines = b.of(out.lines, sheet)
     ways, steps, limits = _app_ways(b, lines), _plain(lines, "step"), _plain(lines, "limit")
     special = _plain(lines, "special_case")
-    head = _head(b, out, sheet, lines, "in_short", [steps, special, limits])
+    head = _head(b, out, sheet, lines, "in_short", [steps, limits, special])
     return FeatureBody(
         in_short=head,
         app_ways=ways,

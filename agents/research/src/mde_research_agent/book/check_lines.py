@@ -185,18 +185,24 @@ def refused_in(known: Known, text: str) -> str:
 
 
 def _fits_any(known: Known, line: Line, own: frozenset[str]) -> bool:
-    """No name, no number and no thing of this app: the sentence would fit any other one."""
+    """No name, no number and no thing of this app: the sentence would fit any other one.
+
+    A usual line may be true for every app ("the keyboard covers the lower half, so the button moves up"): that is what usual
+    means, and a developer needs it. It is only refused when it is made of words that say nothing."""
     if line.mark == "found" or isinstance(
         line, (ReviewLine, ContentLine, OurLayout, DirectionBody)
     ):
         return False
     text = " ".join(said(line))
-    words = stems(text, stop=frozenset())
+    words = set(stems(text, stop=frozenset()))
     if len(words) < writing().short_words or figures(text) or _QUOTED.search(text):
         return False
     if any(_named(name, text) for name in known.apps.values()) or RECORD.search(text):
         return False
-    return not (known.things | own) & set(words)
+    if (known.things | own) & words:
+        return False
+    empty = {stem(w) for w in writing().common}
+    return line.mark == "advice" or len(words - empty) < writing().least_exact_words
 
 
 def line_problems(

@@ -124,6 +124,22 @@ async def test_a_guess_that_looks_wrong_comes_with_its_evidence(tmp_path: Path) 
     assert guess.about == ["R02"] and guess.rests_on and "5 tools" in guess.text
 
 
+async def test_two_guesses_that_look_wrong_are_two_warnings(tmp_path: Path) -> None:
+    def both(inp: SummaryIn) -> SummaryOut:
+        rows = [("R01", "K021", "7 days"), ("R02", "K022", "5 tools"), ("R02", "K022", "5 tools")]
+        return SummaryOut(
+            offers=[
+                _offer(
+                    "guess", f"{i} looks different elsewhere", f"Elsewhere it is {what}.", [k], [i]
+                )
+                for i, k, what in rows
+            ]
+        )
+
+    _, _, offers, _ = await _run(tmp_path, both)
+    assert [o.about for o in offers] == [["R01"], ["R02"]]
+
+
 async def test_a_warning_about_a_guess_that_fits_is_left_out(tmp_path: Path) -> None:
     def alarms(inp: SummaryIn) -> SummaryOut:
         return SummaryOut(

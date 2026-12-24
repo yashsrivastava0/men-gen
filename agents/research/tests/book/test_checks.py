@@ -128,6 +128,8 @@ async def test_a_planted_invention_is_found_and_taken_out(
         (Line(text="Grey shapes stand for 800 ms where the tools will be.", mark="usual"), "number"),
         (Line(text="Put the tools that are in first.", mark="advice"), "advice_on_nothing"),
         (Line(text="Make everything easy to use and pleasant to look at.", mark="usual"), "fits_any_app"),
+        (Line(text="Make sure that the design is consistent across all platforms.", mark="usual"), "fits_any_app"),
+        (Line(text="Put the most important button where the thumb is.", mark="advice", rests_on=["S01"]), "fits_any_app"),
     ],
 )  # fmt: skip
 def test_a_line_keeps_to_its_mark(tmp_path: Path, line: Line, rule: str) -> None:
@@ -141,6 +143,8 @@ def test_a_line_keeps_to_its_mark(tmp_path: Path, line: Line, rule: str) -> None
         _found("The longest loan is 14 days.", "K007"),
         Line(text="Three touches lead to a tool: search, row, button.", mark="advice", rests_on=["K002"]),
         Line(text="There is no chat between households, so the tool names its keeper.", mark="advice", rests_on=["F01"]),
+        Line(text="Pulling the list down loads it again; a small wheel turns until that is done.", mark="usual"),
+        Line(text="The keyboard covers the lower half, so the button moves above it.", mark="usual"),
         Line(text="On S01 the tools stand in one list.", mark="advice", rests_on=["S01"]),
     ],
 )  # fmt: skip
@@ -157,7 +161,9 @@ def test_a_sheet_does_not_prove_its_own_inventions(tmp_path: Path) -> None:
     ctx, ev, book = _world(tmp_path)
     once = _with_line(book, _found("A tool can be kept for 45 days, like in Hammerhive.", "K007"))
     advice = Line(
-        text="Show the 45 days of Hammerhive beside the tool.", mark="advice", rests_on=["F01"]
+        text="Hammerhive shows 45 days beside the tool, so do the same.",
+        mark="advice",
+        rests_on=["F01"],
     )
     problems = check_book(ctx, ev, _with_line(once, advice, "advice"))
     assert Counter(p.rule for p in problems) == {"number": 2, "app_name": 2}
