@@ -19,6 +19,7 @@ from .languages import language
 
 PATH = Path(__file__).parents[1] / "data" / "fonts" / "typefaces.yaml"
 SYSTEM = "system"
+WESTERN = ("Latin", "Latin extended", "Vietnamese", "Greek", "Cyrillic")
 WEIGHTS = tuple(range(100, 1000, 100))
 
 
@@ -150,13 +151,19 @@ def named_stand_ins(note: str) -> dict[str, str]:
 def shown(scripts: Sequence[str], *, turn: int = 0) -> str:
     """The list as a writer reads it, only what can write these scripts. ``turn`` rotates the order: a reader tends to take
     what stands first, and each look should begin somewhere else."""
-    rows = families_for(scripts)
+    rows = [x for x in families_for(scripts) if not _for_others(x, scripts)]
     if not rows:
         return ""
     # neighbours in the alphabet are often sisters; a fixed stride mixes them without chance
     step = next(s for s in range(7, 7 + len(rows) + 1) if len(rows) == 1 or _coprime(s, len(rows)))
     mixed = [rows[(turn * 5 + i * step) % len(rows)] for i in range(len(rows))]
     return "\n".join(_line(x) for x in mixed)
+
+
+def _for_others(x: Typeface, scripts: Sequence[str]) -> bool:
+    """Noto Sans Hebrew writes Latin too, but nobody chooses it for an app without Hebrew."""
+    own = [s for s in x.scripts if s not in WESTERN]
+    return x.name.startswith("Noto ") and bool(own) and not set(own) & set(scripts)
 
 
 def _coprime(a: int, b: int) -> bool:

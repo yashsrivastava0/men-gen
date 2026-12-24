@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from itertools import pairwise
 
 from .draw_canvas import WIDE, Letters, Sheet, base_line, letters_of, shortened, width, wrapped
+from .look_colours import contrast
 from .screens import Placed
 
 Paint = Callable[[Sheet, float, float, float, float], None]  # sheet, x, y, width, height
@@ -94,12 +95,14 @@ def picture(s: Sheet, x: float, y: float, w: float, h: float, *, r: float | None
     """A calm shape that says "here is a picture": ground, hill and light, no icon."""
     r = s.corner if r is None else r
     key = f"p{len(s.out)}"
+    # a pale second colour would leave an empty place
+    role = "second" if contrast(s["second"], s["ground"]) >= 1.6 else "quiet_text"
     x0 = WIDE - x - w if s.rtl else x
     s.raw(f'<clipPath id="{key}"><rect x="{x0:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{min(r, w / 2, h / 2):.1f}"/></clipPath><g clip-path="url(#{key})">')  # fmt: skip
-    s.rect(x, y, w, h, s.soft("second", 0.22), r=0)
-    s.circle(x + w * 0.72, y + h * 0.3, min(w, h) * 0.13, s.soft("second", 0.1))
-    s.circle(x + w * 0.2, y + h * 1.18, max(w, h) * 0.55, s.soft("second", 0.38))
-    s.circle(x + w * 0.88, y + h * 1.3, max(w, h) * 0.52, s.soft("second", 0.52))
+    s.rect(x, y, w, h, s.soft(role, 0.22), r=0)
+    s.circle(x + w * 0.72, y + h * 0.3, min(w, h) * 0.13, s.soft(role, 0.1))
+    s.circle(x + w * 0.2, y + h * 1.18, max(w, h) * 0.55, s.soft(role, 0.38))
+    s.circle(x + w * 0.88, y + h * 1.3, max(w, h) * 0.52, s.soft(role, 0.52))
     s.raw("</g>")
 
 

@@ -89,5 +89,10 @@ def test_the_order_shown_is_fixed_but_begins_elsewhere_for_each_turn():
     one, two = shown(["Latin"], turn=1), shown(["Latin"], turn=2)
     assert one == shown(["Latin"], turn=1) and one != two
     assert sorted(one.splitlines()) == sorted(two.splitlines())
-    assert len(one.splitlines()) == len(families_for(["Latin"]))
     assert "Young Serif (serif; 400): " in one and shown(["Yi"]) == ""
+
+
+def test_families_made_for_another_script_are_not_shown_to_an_app_without_it():
+    one = shown(["Latin"])
+    assert "Noto Sans Georgian" not in one and "Noto Sans Georgian (" in shown(["Georgian"])
+    assert 100 <= len(one.splitlines()) < len(families_for(["Latin"]))
