@@ -257,12 +257,18 @@ class BudgetGuard:
 
     # ------------------------------------------------------------------ estimation
     def estimate_worst_case(
-        self, model: str, *, prompt_chars: int, max_output_tokens: int, max_tool_calls: int = 0
+        self,
+        model: str,
+        *,
+        prompt_chars: int,
+        max_output_tokens: int,
+        max_tool_calls: int = 0,
+        picture_tokens: int = 0,
     ) -> int:
         """Worst-case micros for one provider call. Raises ``UnknownModelPrice`` for unknown models."""
         return self.pricing.worst_case_micros(
             model,
-            input_tokens=self.estimator.estimate(prompt_chars),
+            input_tokens=self.estimator.estimate(prompt_chars) + picture_tokens,
             max_output_tokens=max_output_tokens,
             max_tool_calls=max_tool_calls,
         )

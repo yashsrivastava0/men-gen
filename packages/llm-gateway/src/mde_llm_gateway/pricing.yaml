@@ -61,3 +61,21 @@ tools:
     # L0 live smoke (2026-11-08) measured about 8,700 input tokens for ONE web_search call, so the
     # worst-case estimate assumes 12,000 (the first guess of 3,000 under-reserved).
     assumed_content_tokens: 12000
+
+# Pictures: an upper bound of the input tokens of one picture, per vendor, for the reservation before a call. The real count
+# comes back in the usage and is what is booked. A vendor without a row is refused a call with a picture. Read 2026-12-24.
+pictures:
+  # https://developers.openai.com/api/docs/guides/images-vision: 32 px patches times a model multiplier (1.2 to 2.46 in the
+  # published table), pictures are never enlarged. The configured model is not in that table, so the bound takes no resizing
+  # and a multiplier above the highest published one.
+  openai:
+    patch_px: 32
+    multiplier: "2.5"
+    overhead_tokens: 100
+  # https://platform.claude.com/docs/en/build-with-claude/vision: ceil(w/28) * ceil(h/28) visual tokens, pictures above the
+  # limit are scaled down; at most 4,784 on the high-resolution tier (the largest tier).
+  anthropic:
+    patch_px: 28
+    multiplier: "1"
+    max_tokens: 4784
+    overhead_tokens: 100

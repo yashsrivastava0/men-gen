@@ -3,6 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import struct
+import zlib
 from pathlib import Path
 
 import pytest
@@ -10,8 +13,22 @@ import pytest
 from evals.spec import stand_in
 from evals.spec.packs import from_dir
 from mde_core.errors import CassetteMissing
+from mde_llm_gateway import Picture
+from mde_llm_gateway.providers.base import ProviderRequest
+from mde_llm_gateway.testing_specs import ECHO_SPEC, EchoIn
 
 MAX_ROUNDS = 12
+
+
+def png(shade: int) -> bytes:
+    def chunk(tag: bytes, data: bytes) -> bytes:
+        return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data))
+
+    head = struct.pack(">IIBBBBB", 2, 2, 8, 2, 0, 0, 0)
+    pixels = zlib.compress((b"\x00" + bytes([shade]) * 6) * 2)
+    return (
+        b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", pixels) + chunk(b"IEND", b"")
+    )
 
 
 def _round(work: Path, **kw):
@@ -80,3 +97,37 @@ def test_a_larger_reading_limit_keeps_the_budgets_consistent() -> None:
     assert (own.task_read_budget, larger.task_read_budget) == (28_000, 42_000)
     assert larger.task_shards_cap - own.task_shards_cap == 14_000
     assert larger.slice_cap == own.slice_cap  # only the shared files get the room
+
+
+# ------------------------------------------------------------------------ pictures, and use outside Spec (any registry)
+def _plain_request(**kw: object) -> ProviderRequest:
+    base: dict[str, object] = {
+        "spec": ECHO_SPEC, "input": EchoIn(question="q"), "model": "gpt-6-luna", "system": "SYSTEM",
+        "user": "USER", "effort": "low", "max_output_tokens": 100, "tools": (), "schema": {},
+        "schema_name": "n", "schema_hash": "h", "timeout_s": 1.0,
+    }  # fmt: skip
+    return ProviderRequest(**{**base, **kw})  # type: ignore[arg-type]
+
+
+def test_a_request_without_pictures_keeps_its_name(tmp_path: Path) -> None:
+    text = "# SYSTEM\n\nSYSTEM\n\n# USER\n\nUSER\n\n# OUTPUT JSON SCHEMA\n\n{}\n"
+    digest = hashlib.sha256(text.encode()).hexdigest()[:16]
+    assert stand_in.FileProvider(tmp_path).stem(_plain_request()) == f"T1.echo-main-{digest}"
+
+
+def test_pictures_are_saved_beside_the_request_and_named_in_it(tmp_path: Path) -> None:
+    pictures = tuple(Picture.from_bytes(png(n)) for n in (1, 2))
+    provider = stand_in.FileProvider(tmp_path)
+    request = _plain_request(pictures=pictures)
+    other = _plain_request(pictures=(Picture.from_bytes(png(3)),))
+    stem = provider.stem(request)
+    assert stem != provider.stem(other) != provider.stem(_plain_request())
+    with pytest.raises(CassetteMissing):
+        asyncio.run(provider.complete(request))
+    body = (tmp_path / "requests" / f"{stem}.md").read_text(encoding="utf-8")
+    for n, picture in enumerate(pictures, 1):
+        name = f"{stem}-{n}.png"
+        assert name in body and picture.sha256 in body
+        assert (tmp_path / "requests" / name).read_bytes() == picture.data
+    (tmp_path / "answers" / f"{stem}.json").write_text('{"answer": "yes", "confidence": 1}')
+    assert asyncio.run(provider.complete(request)).text.startswith('{"answer"')

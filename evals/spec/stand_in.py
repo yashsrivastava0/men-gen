@@ -2,6 +2,8 @@
 
 Why: with no model credits an offline run writes placeholder text. Here the engine, its prompts, its checks and its packer
 are the real ones; each model request is written to ``<work>/requests/`` and the answer is read from ``<work>/answers/``.
+A request with pictures also writes them there (``<stem>-1.png`` ...) and names them; whoever answers opens those files.
+:class:`FileProvider` knows nothing of Spec: any engine's gateway can use it.
 Somebody (a coding assistant's subagent, or a person) writes the answer files. No network, no key, no cost.
 
     uv run python -m evals.spec.stand_in run --work data/stand-in/small --compass <export.json> --research <research.json>
@@ -51,7 +53,16 @@ DRAIN_S = 180.0
 def request_text(r: ProviderRequest) -> str:
     """Everything the model would be given."""
     schema = json.dumps(r.schema, ensure_ascii=False, separators=(",", ":"))
-    return f"# SYSTEM\n\n{r.system}\n\n# USER\n\n{r.user}\n\n# OUTPUT JSON SCHEMA\n\n{schema}\n"
+    pictures = ""
+    if (
+        r.pictures
+    ):  # the hashes are part of the name of the request: another picture, another answer
+        lines = [
+            f"picture {n}: {p.media_type}, {p.width}x{p.height}, sha256 {p.sha256}"
+            for n, p in enumerate(r.pictures, 1)
+        ]
+        pictures = "# PICTURES\n\n" + "\n".join(lines) + "\n\n"
+    return f"# SYSTEM\n\n{r.system}\n\n{pictures}# USER\n\n{r.user}\n\n# OUTPUT JSON SCHEMA\n\n{schema}\n"
 
 
 class FileProvider:
@@ -97,8 +108,16 @@ class FileProvider:
         return f"{r.spec.id}-{r.kind}-{digest}"
 
     def _write_request(self, stem: str, r: ProviderRequest) -> None:
+        names: list[str] = []
+        for n, picture in enumerate(r.pictures, 1):
+            name = f"{stem}-{n}.{picture.media_type.rsplit('/', 1)[-1].replace('jpeg', 'jpg')}"
+            (self.requests / name).write_bytes(picture.load())
+            names.append(name)
+        shown = ""
+        if names:
+            shown = f"<!-- open and look at these files beside this one, in this order: {', '.join(names)} -->\n"
         body = (
-            f"<!-- {r.spec.id} ({r.kind}); write the JSON answer to answers/{stem}.json -->\n\n"
+            f"<!-- {r.spec.id} ({r.kind}); write the JSON answer to answers/{stem}.json -->\n{shown}\n"
             f"{request_text(r)}"
         )
         (self.requests / f"{stem}.md").write_text(body, encoding="utf-8")
