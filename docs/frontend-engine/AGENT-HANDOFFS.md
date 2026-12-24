@@ -48,7 +48,7 @@ The yoga studio owner typed one sentence. This is what became of it, copied from
 | Spec, screen | `screens/SCR-005.md` | the action `cancel_booking` calls `OP-S3026` |
 | Agent 5 | task `T-0003` | reads all of these files together: 24,856 tokens |
 
-This is the chain working well. Section 7 shows where it does not.
+The chain works well up to the last step. There it breaks: both screens with the cancel button (`SCR-004`, `SCR-005`) list "how long before class start a cancellation still returns the credit" as a point that nobody has decided. The engine is told that it does not know what the owner said on the first day (SPC-30, found 2026-12-24; which other facts share this fate: [the test](../status/context-audit-2026-12-22/duties-test-2026-12-24.md), section 4). Section 7 shows the other gaps.
 
 ## 3. Agent 1: Compass
 

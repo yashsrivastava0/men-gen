@@ -2,7 +2,7 @@
 
 **Question of the owner (2026-12-24):** for small and medium apps, what exactly must the first four agents hand to the engine that writes the Expo / React Native app? What is shared by all screens, what belongs to one screen, what is optional, what is missing today and from whom? The engine must stay free and creative.
 
-**Scope:** agents 1 to 4 (Compass, Research, Spec, Verify). Agent 5 is not designed here. This page is a proposal; the code does not do it yet. Decision: D-269 in [DECISIONS.md](../implementation/DECISIONS.md).
+**Scope:** agents 1 to 4 (Compass, Research, Spec, Verify). Agent 5 is not designed here. This page is a proposal; the code does not do it yet. Decision: D-269 in [DECISIONS.md](../implementation/DECISIONS.md). **Which agent is responsible for which item, and how the four work together: [AGENT-DUTIES.md](AGENT-DUTIES.md).**
 
 **Read with it:** the same screens written in this format, [examples/target-format/](examples/target-format/GLOBAL.md); the build test that compares today's text with it, [build-test-2026-12-24.md](../status/context-audit-2026-12-22/build-test-2026-12-24.md); every gap with its place in the code, [findings.md](../status/context-audit-2026-12-22/findings.md). Numbers are "small / medium": the yoga app (16 screens) and the home services app (58 screens, 3 apps) of 2026-12-23, whose wording was written by coding assistants, not by live models (D-242).
 
@@ -12,7 +12,7 @@
 2. Give the engine four layers: **global**, **shared by a few screens**, **one screen**, **ideas**. Every line is marked MUST, DEFAULT, OPEN or IDEA. Only MUST binds.
 3. A fifth thing is not ours: the engine's **own record** (names of its components, hooks and spacing), written after its foundation and first screens. Our global sheet and that record together are the "global cache" every parallel worker reads. What we owe for it is a written job for the foundation; today that job is only a title (PCK-17).
 4. **Do not ship sample rows.** Ship the recipe for them (section 7).
-5. **Spec cuts, Verify checks the cut.** Cutting is plain code. It halves the reading, but it does not add one missing fact.
+5. **Verify cuts, after the last repair, with plain code** (first planned as a step of Spec, changed the same day, D-275). The cut halves the reading, but it does not add one missing fact.
 6. **Competitor looks are welcome as ideas**, never as rules, and never as pictures inside the product (section 5).
 
 ## 2. Global sheet: read by every worker
@@ -77,7 +77,7 @@ Target: 600 to 2,400 tokens. With the global sheet one worker reads about 6,000 
 | 7 | What the person gives: kind, limits, required, starts as, when wrong, kept if they leave | 10 / 68 inputs, a rule on 4 / 44, a length on none |
 | 8 | Every button, with the chain of section 4.1 | 38 / 159 buttons |
 | 9 | States of its own: first time, nothing found, all done, closed, too late, part failed | none: 108 / 418 states are library text |
-| 10 | The rules that count here, by sentence | none linked |
+| 10 | The rules that count here, by sentence | no card lists its rules; 2 of 23 / 10 of 77 rules can be found from a screen, through a field that is worked out from them |
 | 11 | What changes by itself while it is open | good: 2 / 19 parts |
 | 12 | What happens on back, on leaving half way, after success | partly |
 | 13 | Phone abilities used here, and what happens after a "no" | partly |
@@ -135,7 +135,7 @@ The owner thought sample data is not needed and may restrict. Mostly right. The 
 
 ## 8. Who cuts, and how
 
-Spec's plain code cuts, because Spec knows every link and code loses nothing. Verify then checks that nothing was lost and nothing disagrees; a checker must not check its own work. A model never cuts.
+Plain code cuts, as the last step of Verify, when nothing will be repaired any more (D-275; before, this page gave the step to Spec). Code loses nothing, and it proves it by counting: every fact of the whole is in the parts, no fact twice, no word changed. A model never cuts, and Verify writes no content, so it does not check its own work.
 
 Measured on the same facts:
 
@@ -197,10 +197,10 @@ Proposed:
 | --- | --- | --- | --- |
 | **1 Compass** | first screen and always-near things per role; what a main screen shows, as a list; rules and money as records; one batch about the look (logo, photos, one or two loved apps, feeling); one card "we assumed this" for limits, numbers, notifications | sign-in per role; read pictures; hand every open question on | the silent default tone; more single questions (do not add any) |
 | **2 Research** | the ideas sheet per category; how others solve this path and what goes wrong there; package, keys and test data of a chosen service | "is this about this kind of app?" for every fact | added filler screens; facts our own sheets already hold |
-| **3 Spec** | the wiring (load, source, reload, ask first, words); the state table; the menu; own, team or all; the cut into four layers; families, shared parts, order; the recipe; a written job for the foundation (session, shared state, calls with a pretend server behind them, shared parts, and a record of the names) | sign-in and the ten other ready-made screens; filters by meaning instead of by alphabet; names inside lists; a failed screen falls back alone, not with its batch | sample rows; repeats; rules for everybody; templates on main screens |
-| **4 Verify** | the plain checks and the walk of section 9; the check of the cut | runs for every size, not only the deepest; what it finds is repaired by Spec or decided by the user; Gate 2 shows the sentences, not a number | nothing; it never writes content |
+| **3 Spec** | the wiring (load, source, reload, ask first, words); the state table; the menu; own, team or all; families, shared parts, order; the recipe; a written job for the foundation (session, shared state, calls with a pretend server behind them, shared parts, and a record of the names) | sign-in and the ten other ready-made screens; filters by meaning instead of by alphabet; names inside lists; a failed screen falls back alone, not with its batch | sample rows; repeats; rules for everybody; templates on main screens |
+| **4 Verify** | the plain checks and the walk of section 9; the cut into four layers, and its proof; an address for every sentence of the user | runs for every size, not only the deepest; what it finds is repaired by Spec or decided by the user; Gate 2 shows the sentences, not a number | nothing; it never writes content |
 
-No new agent is needed. The cut is a step of Spec; the ideas sheet is a step of Research.
+No new agent is needed. The cut is the last step of Verify; the ideas sheet is a step of Research.
 
 ## 11. Small and medium
 
@@ -259,7 +259,7 @@ The owner's wishes of 2026-12-24, so that nobody has to ask again. The owner lef
 | Sample data is probably not needed and may restrict | no rows, only a recipe: section 7 |
 | Do not bind the engine; the design should be advanced and still consistent | only MUST binds; one direction chosen once and then kept: sections 5 and 12 |
 | Looks of competitors by web search, for any category; "we can give thousands of options", "we are not deciding" | an optional ideas sheet per category: section 5 |
-| Agent 4 is small and mainly checks that everything matches; it or an earlier agent may divide the content | Spec divides, Verify checks: sections 8 and 9 |
+| Agent 4 is small and mainly checks that everything matches; it or an earlier agent may divide the content | Verify checks, sends back and then divides: sections 8 and 9 |
 | Tell it in simple words, with statistics, and test what we give | the counts here and the build test |
 
 **State on 2026-12-24:** understood, measured and written down. Nothing of section 14 is built. The first step has been offered to the owner and is not started.

@@ -1,0 +1,198 @@
+[
+ {
+  "id": "FCT-001",
+  "statement": "People book a verified professional for cleaning, plumbing, electrical work, appliance repair or painting."
+ },
+ {
+  "id": "FCT-002",
+  "statement": "GharSeva is a home services company in Pune."
+ },
+ {
+  "id": "FCT-003",
+  "statement": "Bookings come in by phone calls and WhatsApp and go into a paper register, so slots clash and nobody knows where the professional is."
+ },
+ {
+  "id": "FCT-004",
+  "statement": "Field supervisors verify professionals, watch today's jobs and settle disputes."
+ },
+ {
+  "id": "FCT-005",
+  "statement": "There are three phone apps: GharSeva for customers, GharSeva Pro for professionals and GharSeva Supervisor for field supervisors."
+ },
+ {
+  "id": "FCT-006",
+  "statement": "Services come in five groups: cleaning, plumbing, electrical, appliance repair and painting."
+ },
+ {
+  "id": "FCT-007",
+  "statement": "Cleaning and small repairs have a fixed price, for example Rs 499 for a bathroom deep clean and Rs 199 for a tap repair."
+ },
+ {
+  "id": "FCT-008",
+  "statement": "Bigger plumbing, electrical and appliance jobs start with a visit fee of Rs 149, which is taken off the final bill."
+ },
+ {
+  "id": "FCT-009",
+  "statement": "Every price shown to a customer already includes GST."
+ },
+ {
+  "id": "FCT-010",
+  "statement": "The price must be as clear before booking as it is in Urban Company."
+ },
+ {
+  "id": "FCT-011",
+  "statement": "GharSeva keeps 18 percent of the bill, counted without GST."
+ },
+ {
+  "id": "FCT-012",
+  "statement": "The app is free for customers and professionals and there is no joining fee."
+ },
+ {
+  "id": "FCT-013",
+  "statement": "A service without a fixed price shows the visit fee and a usual price range before booking."
+ },
+ {
+  "id": "FCT-014",
+  "statement": "The customer marks the home on a map and adds the flat number and a landmark."
+ },
+ {
+  "id": "FCT-015",
+  "statement": "Bookings are for a day in the next 7 days, in a two hour slot between 8 am and 8 pm."
+ },
+ {
+  "id": "FCT-016",
+  "statement": "A booking can carry up to 5 photos of the problem and a short note."
+ },
+ {
+  "id": "FCT-017",
+  "statement": "A job is offered to free professionals of the area; the first to accept gets it, and after 10 minutes without an answer a supervisor gives it to someone."
+ },
+ {
+  "id": "FCT-018",
+  "statement": "On the day of the job the customer sees the professional coming on the map."
+ },
+ {
+  "id": "FCT-019",
+  "statement": "Customer and professional chat in the app without seeing each other's phone number."
+ },
+ {
+  "id": "FCT-020",
+  "statement": "A job starts only when the customer tells the professional the 4 digit start code."
+ },
+ {
+  "id": "FCT-021",
+  "statement": "The main updates also go out on WhatsApp, and by SMS when the person has no WhatsApp."
+ },
+ {
+  "id": "FCT-022",
+  "statement": "Extra work goes on the bill only after the customer approves its price in the app."
+ },
+ {
+  "id": "FCT-023",
+  "statement": "The professional takes photos before the work starts and after it is finished."
+ },
+ {
+  "id": "FCT-024",
+  "statement": "The customer pays after the service by UPI, card or cash."
+ },
+ {
+  "id": "FCT-025",
+  "statement": "For cash the professional enters the amount and the customer confirms it in the app; every payment gets a receipt in the app."
+ },
+ {
+  "id": "FCT-026",
+  "statement": "After the job the customer gives 1 to 5 stars and a few words; a rating below 3 stars reaches the supervisor of the area the same day."
+ },
+ {
+  "id": "FCT-027",
+  "statement": "Cancelling or moving a booking is free until 4 hours before the slot starts."
+ },
+ {
+  "id": "FCT-028",
+  "statement": "Later than that the fee is Rs 99, and Rs 199 when the professional is already at the door."
+ },
+ {
+  "id": "FCT-029",
+  "statement": "When the professional is more than 30 minutes late the customer can cancel for free and gets Rs 100 off the next booking."
+ },
+ {
+  "id": "FCT-030",
+  "statement": "A professional who drops 3 accepted jobs in one month is paused until a supervisor talks to him."
+ },
+ {
+  "id": "FCT-031",
+  "statement": "Everybody signs in with a mobile number and a code sent by SMS, without passwords, and customers can join on their own."
+ },
+ {
+  "id": "FCT-032",
+  "statement": "A field supervisor checks the papers of a new professional and meets him once before he gets any job."
+ },
+ {
+  "id": "FCT-033",
+  "statement": "The professional is visible on the map only from Start travel until the start code is entered, never outside a job."
+ },
+ {
+  "id": "FCT-034",
+  "statement": "When the professional's phone loses network the map shows the last place with its time."
+ },
+ {
+  "id": "FCT-035",
+  "statement": "A professional must give Aadhaar, PAN, a police verification certificate and a photo of his face."
+ },
+ {
+  "id": "FCT-036",
+  "statement": "Only supervisors can open the papers; customers see the name, photo, stars and a verified mark."
+ },
+ {
+  "id": "FCT-037",
+  "statement": "The professional must agree in the app before any paper is uploaded."
+ },
+ {
+  "id": "FCT-038",
+  "statement": "The police certificate is renewed every 12 months, and papers are deleted 6 months after a professional leaves."
+ },
+ {
+  "id": "FCT-039",
+  "statement": "A job offer shows the area, the service, the slot and what the professional will earn; the professional sets the days, hours and areas for work."
+ },
+ {
+  "id": "FCT-040",
+  "statement": "The job page, the start code and the photos must work without internet on cheap Android phones and be sent when the phone is online again."
+ },
+ {
+  "id": "FCT-041",
+  "statement": "Payout is every Monday to the bank account for jobs finished until Sunday night, less the cash already collected."
+ },
+ {
+  "id": "FCT-042",
+  "statement": "There are 6 supervisors and each one looks after one part of Pune."
+ },
+ {
+  "id": "FCT-043",
+  "statement": "Supervisors see today's jobs with who has not started and who is late, and can give a job to another professional."
+ },
+ {
+  "id": "FCT-044",
+  "statement": "A customer can complain within 7 days after the job; the supervisor answers within 24 hours and closes the complaint within 3 days with free rework, a part refund or a full refund."
+ },
+ {
+  "id": "FCT-045",
+  "statement": "A supervisor can refund up to Rs 5,000 alone; above that the head office decides."
+ },
+ {
+  "id": "FCT-046",
+  "statement": "All three apps speak English, Hindi and Marathi from the first day."
+ },
+ {
+  "id": "FCT-047",
+  "statement": "Everything discussed belongs in the first version, because the three apps only work together."
+ },
+ {
+  "id": "FCT-048",
+  "statement": "Monthly cleaning plans and refer a friend rewards wait until after the launch."
+ },
+ {
+  "id": "FCT-049",
+  "statement": "There is no booking on a website for now and no sale of spare parts in the app."
+ }
+]

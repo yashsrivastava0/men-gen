@@ -1,0 +1,443 @@
+[
+  {
+    "id": "FCT-001",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-003", "SCR-009"],
+    "where_shared": "global/personas.md:3",
+    "where_screen": "screens/SCR-003.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-002",
+    "verdict": "NO_SCREEN",
+    "screens": [],
+    "where_shared": "global/personas.md:4",
+    "where_screen": "",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-003",
+    "verdict": "NO_SCREEN",
+    "screens": [],
+    "where_shared": "",
+    "where_screen": "",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-004",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-037", "SCR-041", "SCR-046"],
+    "where_shared": "global/personas.md:14",
+    "where_screen": "screens/SCR-041.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-005",
+    "verdict": "CONTRADICTED",
+    "screens": ["SCR-001", "SCR-002"],
+    "where_shared": "global/rules.md:1",
+    "where_screen": "screens/SCR-002.md:3",
+    "what_is_wrong": "The app files give all three roles to every app, and SCR-002 sends everybody to the customers' home after the code, also in GharSeva Pro and Supervisor.",
+    "quote_against": "FACT global/rules.md:1 \"GharSeva for customers, GharSeva Pro for professionals and GharSeva Supervisor for field supervisors\" | AGAINST apps/APP-002/app.md:2 \"roles: ROL-001, ROL-002, ROL-003\" | AGAINST global/roles-and-access.md:1 \"apps: APP-001, APP-002, APP-003\" | AGAINST screens/SCR-002.md:21 \"check the code and start a session, effect: [call OP-S056, go SCR-003]\""
+  },
+  {
+    "id": "FCT-006",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-003", "SCR-004"],
+    "where_shared": "data-model/MOD-002-1.md:5",
+    "where_screen": "screens/SCR-003.md:37",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-007",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-004"],
+    "where_shared": "global/rules.md:2",
+    "where_screen": "screens/SCR-004.md:15",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-008",
+    "verdict": "SHARED_ONLY",
+    "screens": ["SCR-004", "SCR-009", "SCR-028"],
+    "where_shared": "global/rules.md:3",
+    "where_screen": "screens/SCR-028.md:13",
+    "what_is_wrong": "Only the bill (SCR-028) says it; SCR-004 and SCR-009 show the visit fee but not that it comes off the final bill, as must-story US-S6018 asks.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-009",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-004", "SCR-028"],
+    "where_shared": "global/rules.md:4",
+    "where_screen": "screens/SCR-004.md:15",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-010",
+    "verdict": "WEAKENED",
+    "screens": ["SCR-004", "SCR-009"],
+    "where_shared": "global/rules.md:51",
+    "where_screen": "screens/SCR-004.md:9",
+    "what_is_wrong": "The yardstick Urban Company is named nowhere in the pack; only 'see the price before booking' arrives, with no measure of how clear it must be.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-011",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-032"],
+    "where_shared": "global/rules.md:5",
+    "where_screen": "screens/SCR-032.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-012",
+    "verdict": "SHARED_ONLY",
+    "screens": ["SCR-001", "SCR-033"],
+    "where_shared": "global/rules.md:6",
+    "where_screen": "",
+    "what_is_wrong": "Neither the sign-in screen nor the application of a professional says that the app is free and that there is no joining fee.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-013",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-004", "SCR-009"],
+    "where_shared": "global/rules.md:51",
+    "where_screen": "screens/SCR-004.md:15",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-014",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-006"],
+    "where_shared": "global/rules.md:52",
+    "where_screen": "screens/SCR-006.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-015",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-007"],
+    "where_shared": "global/rules.md:7",
+    "where_screen": "screens/SCR-007.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-016",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-008"],
+    "where_shared": "global/rules.md:8",
+    "where_screen": "screens/SCR-008.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-017",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-019", "SCR-041", "SCR-043"],
+    "where_shared": "global/rules.md:9",
+    "where_screen": "screens/SCR-019.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-018",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-012", "SCR-011"],
+    "where_shared": "journeys/MOD-003-1.md:1",
+    "where_screen": "screens/SCR-012.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-019",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-013", "SCR-025"],
+    "where_shared": "global/rules.md:10",
+    "where_screen": "screens/SCR-013.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-020",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-022", "SCR-011"],
+    "where_shared": "global/rules.md:11",
+    "where_screen": "screens/SCR-022.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-021",
+    "verdict": "SHARED_ONLY",
+    "screens": ["SCR-S008", "SCR-S009"],
+    "where_shared": "global/rules.md:64",
+    "where_screen": "",
+    "what_is_wrong": "The notification screens never name WhatsApp or SMS, so the person is not told there that the main updates also come that way.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-022",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-015", "SCR-024", "SCR-030"],
+    "where_shared": "global/rules.md:12",
+    "where_screen": "screens/SCR-015.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-023",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-023"],
+    "where_shared": "global/rules.md:67",
+    "where_screen": "screens/SCR-023.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-024",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-028"],
+    "where_shared": "global/rules.md:13",
+    "where_screen": "screens/SCR-028.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-025",
+    "verdict": "WEAKENED",
+    "screens": ["SCR-030", "SCR-028", "SCR-029"],
+    "where_shared": "global/rules.md:14",
+    "where_screen": "screens/SCR-030.md:22",
+    "what_is_wrong": "SCR-030 makes the professional tick cash_confirmed, the field the customer sets, and never says the customer must still confirm; SCR-028 and the receipt are right.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-026",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-018", "SCR-041"],
+    "where_shared": "global/rules.md:15",
+    "where_screen": "screens/SCR-018.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-027",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-016", "SCR-011", "SCR-017"],
+    "where_shared": "global/rules.md:16",
+    "where_screen": "screens/SCR-016.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-028",
+    "verdict": "WEAKENED",
+    "screens": ["SCR-016", "SCR-017"],
+    "where_shared": "global/rules.md:17",
+    "where_screen": "screens/SCR-016.md:15",
+    "what_is_wrong": "SCR-016 knows only free or Rs 99; Rs 199 at the door is missing although SCR-011 allows moving after arrival. SCR-017 names no amount.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-029",
+    "verdict": "CONTRADICTED",
+    "screens": ["SCR-017", "SCR-011", "SCR-S001"],
+    "where_shared": "global/rules.md:18",
+    "where_screen": "screens/SCR-011.md:15",
+    "what_is_wrong": "SCR-S001 lets the customer type his own discount; SCR-017 never says that 30 minutes late makes cancelling free and gives Rs 100; SCR-009 never shows it.",
+    "quote_against": "FACT global/rules.md:57 \"A customer who cancels because the professional is more than 30 minutes late gets Rs 100 off the next booking.\" | AGAINST screens/SCR-S001.md:12 \"the details the user gives about the customer, bind: [ENT-001.name, ENT-001.mobile_number, ENT-001.language, ENT-001.next_booking_discount\" | AGAINST screens/SCR-S001.md:22 \"{key: next_booking_discount, type: money, source: ENT-001.next_booking_discount}\""
+  },
+  {
+    "id": "FCT-030",
+    "verdict": "WEAKENED",
+    "screens": ["SCR-021", "SCR-035", "SCR-037"],
+    "where_shared": "global/rules.md:19",
+    "where_screen": "screens/SCR-035.md:17",
+    "what_is_wrong": "No screen lets the professional drop an accepted job or shows the count of 3, and SCR-037 has no action to lift the pause after the talk.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-031",
+    "verdict": "CONTRADICTED",
+    "screens": ["SCR-001", "SCR-002", "SCR-S010"],
+    "where_shared": "global/rules.md:20",
+    "where_screen": "screens/SCR-001.md:9",
+    "what_is_wrong": "SCR-001 asks for an email and a secret and offers other sign-in methods instead of a mobile number; SCR-S010 wants the secret again to delete the account.",
+    "quote_against": "FACT global/rules.md:20 \"Everybody signs in with a mobile number and a code sent by SMS, without passwords\" | AGAINST screens/SCR-001.md:20 \"{key: identifier, type: email, required: True}\" | AGAINST screens/SCR-001.md:21 \"{key: secret, type: secret, required: True}\" | AGAINST screens/SCR-001.md:17 \"switch to another sign-in method\" | AGAINST screens/SCR-S010.md:18 \"{key: confirm_secret, type: secret, required: True}\""
+  },
+  {
+    "id": "FCT-032",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-037"],
+    "where_shared": "global/rules.md:21",
+    "where_screen": "screens/SCR-037.md:21",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-033",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-011", "SCR-012", "SCR-022"],
+    "where_shared": "global/rules.md:22",
+    "where_screen": "screens/SCR-011.md:14",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-034",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-012"],
+    "where_shared": "global/rules.md:62",
+    "where_screen": "screens/SCR-012.md:36",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-035",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-034"],
+    "where_shared": "global/rules.md:23",
+    "where_screen": "screens/SCR-034.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-036",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-014", "SCR-038"],
+    "where_shared": "global/rules.md:24",
+    "where_screen": "screens/SCR-014.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-037",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-034", "SCR-033"],
+    "where_shared": "global/rules.md:25",
+    "where_screen": "screens/SCR-034.md:23",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-038",
+    "verdict": "WEAKENED",
+    "screens": ["SCR-034", "SCR-036", "SCR-038"],
+    "where_shared": "global/rules.md:26",
+    "where_screen": "screens/SCR-034.md:27",
+    "what_is_wrong": "Neither 12 nor 6 months is on a screen: SCR-034 lets the professional type any later end date and asks how long papers are kept as an open question.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-039",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-019", "SCR-027"],
+    "where_shared": "global/rules.md:69",
+    "where_screen": "screens/SCR-019.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-040",
+    "verdict": "WEAKENED",
+    "screens": ["SCR-021", "SCR-022", "SCR-023"],
+    "where_shared": "global/rules.md:27",
+    "where_screen": "screens/SCR-022.md:17",
+    "what_is_wrong": "The start code offline is only a flag: SCR-022 leaves open how it is checked and SCR-026 cannot list it. Cheap Android phones are named on no screen.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-041",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-031", "SCR-032"],
+    "where_shared": "global/rules.md:28",
+    "where_screen": "screens/SCR-032.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-042",
+    "verdict": "WEAKENED",
+    "screens": ["SCR-041", "SCR-036", "SCR-044"],
+    "where_shared": "",
+    "where_screen": "screens/SCR-041.md:12",
+    "what_is_wrong": "'Own area' is on the supervisor screens, but no field or operation says which area a supervisor has; the number 6 is nowhere in the pack.",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-043",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-041", "SCR-043"],
+    "where_shared": "journeys/MOD-007-1.md:6",
+    "where_screen": "screens/SCR-041.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-044",
+    "verdict": "CONTRADICTED",
+    "screens": ["SCR-046", "SCR-039"],
+    "where_shared": "global/rules.md:29",
+    "where_screen": "screens/SCR-039.md:9",
+    "what_is_wrong": "SCR-046 adds a fourth outcome, 'No refund', so a complaint can be closed with nothing; it is not marked as an assumption. The time limits are right.",
+    "quote_against": "FACT global/rules.md:29 \"closes the complaint within 3 days with free rework, a part refund or a full refund.\" | AGAINST screens/SCR-046.md:9 \"choose free rework, a part refund, a full refund or no refund and close the complaint\" | AGAINST screens/SCR-046.md:22 \"one of: Free rework, Part refund, Full refund, No refund\""
+  },
+  {
+    "id": "FCT-045",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-046"],
+    "where_shared": "global/rules.md:30",
+    "where_screen": "screens/SCR-046.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-046",
+    "verdict": "ON_SCREEN",
+    "screens": ["SCR-001", "SCR-S007"],
+    "where_shared": "global/behaviors.md:3",
+    "where_screen": "screens/SCR-001.md:9",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-047",
+    "verdict": "NO_SCREEN",
+    "screens": [],
+    "where_shared": "global/rules.md:31",
+    "where_screen": "",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-048",
+    "verdict": "NO_SCREEN",
+    "screens": [],
+    "where_shared": "global/rules.md:32",
+    "where_screen": "",
+    "what_is_wrong": "",
+    "quote_against": ""
+  },
+  {
+    "id": "FCT-049",
+    "verdict": "NO_SCREEN",
+    "screens": [],
+    "where_shared": "global/rules.md:33",
+    "where_screen": "",
+    "what_is_wrong": "",
+    "quote_against": ""
+  }
+]

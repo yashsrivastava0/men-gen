@@ -1,0 +1,299 @@
+[
+ {
+  "id": "FCT-001",
+  "verdict": "SHARED_ONLY",
+  "screens": ["SCR-001", "SCR-S004"],
+  "where_shared": "global/design-direction.md:3",
+  "where_screen": "",
+  "what_is_wrong": "Only the design text names Sunrise Yoga. No screen shows it, and the app page and brand pictures call the app 'One app for everybody' (apps/APP-001/app.md:1).",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-002",
+  "verdict": "NO_SCREEN",
+  "screens": [],
+  "where_shared": "",
+  "where_screen": "",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-003",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-003"],
+  "where_shared": "journeys/MOD-002-1.md:2",
+  "where_screen": "screens/SCR-003.md:9",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-004",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-004"],
+  "where_shared": "journeys/MOD-002-1.md:6",
+  "where_screen": "screens/SCR-004.md:17",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-005",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-007", "SCR-008"],
+  "where_shared": "journeys/MOD-003-1.md:2",
+  "where_screen": "screens/SCR-008.md:9",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-006",
+  "verdict": "SHARED_ONLY",
+  "screens": ["SCR-S003"],
+  "where_shared": "modules/MOD-002/module.md:2",
+  "where_screen": "",
+  "what_is_wrong": "Notification settings speaks of 'the kinds of notification' and never names class reminders. Low harm, because the owner lets reminders wait for the second version.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-007",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-010", "SCR-011"],
+  "where_shared": "journeys/MOD-004-1.md:2",
+  "where_screen": "screens/SCR-011.md:9",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-008",
+  "verdict": "WEAKENED",
+  "screens": ["SCR-010"],
+  "where_shared": "global/roles-and-access.md:2",
+  "where_screen": "screens/SCR-010.md:18",
+  "what_is_wrong": "The button 'See who is coming' has no server call and no list (effect empty, marked unspecified). Bookings carry only a member id, so names cannot be shown.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-009",
+  "verdict": "NO_SCREEN",
+  "screens": [],
+  "where_shared": "global/roles-and-access.md:1",
+  "where_screen": "",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-010",
+  "verdict": "NO_SCREEN",
+  "screens": [],
+  "where_shared": "global/design-direction.md:3",
+  "where_screen": "",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-011",
+  "verdict": "NO_SCREEN",
+  "screens": [],
+  "where_shared": "global/design-direction.md:3",
+  "where_screen": "",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-012",
+  "verdict": "NO_SCREEN",
+  "screens": [],
+  "where_shared": "global/design-direction.md:3",
+  "where_screen": "",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-013",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-007", "SCR-004"],
+  "where_shared": "global/rules.md:1",
+  "where_screen": "screens/SCR-007.md:9",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-014",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-007", "SCR-008"],
+  "where_shared": "global/rules.md:2",
+  "where_screen": "screens/SCR-007.md:15",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-015",
+  "verdict": "WEAKENED",
+  "screens": ["SCR-S004", "SCR-003", "SCR-011"],
+  "where_shared": "global/design-direction.md:3",
+  "where_screen": "",
+  "what_is_wrong": "Only 'Indiranagar' arrives, inside the design text. 'Bengaluru' is nowhere in the pack, and no file says there is a single studio; help screen has no address.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-016",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-013"],
+  "where_shared": "",
+  "where_screen": "screens/SCR-013.md:8",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-017",
+  "verdict": "WEAKENED",
+  "screens": ["SCR-013", "SCR-003", "SCR-004"],
+  "where_shared": "global/rules.md:3",
+  "where_screen": "screens/SCR-013.md:8",
+  "what_is_wrong": "The shared rule is marked [confirm] although the owner decided it, and names no language. Only SCR-013 says English and Kannada; other screen files give English text only.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-018",
+  "verdict": "CONTRADICTED",
+  "screens": ["SCR-005", "SCR-004"],
+  "where_shared": "global/rules.md:4",
+  "where_screen": "screens/SCR-005.md:34",
+  "what_is_wrong": "Both cancel screens ask how long before class the credit still returns; the owner said 4 hours. The data model also allows no move from booked to cancelled.",
+  "quote_against": "screens/SCR-005.md:34 and screens/SCR-004.md:37: 'how long before class start a cancellation still returns the credit' (under confirm) | against global/rules.md:4: 'A member can cancel up to 4 hours before the class and the credit goes back to their pack. (4 hours)' | also data-model/MOD-002-1.md:3: 'transitions: booked->waitlisted, waitlisted->attended, waitlisted->cancelled, attended->no_show'"
+ },
+ {
+  "id": "FCT-019",
+  "verdict": "SHARED_ONLY",
+  "screens": ["SCR-005", "SCR-004"],
+  "where_shared": "global/rules.md:5",
+  "where_screen": "",
+  "what_is_wrong": "Screens show whether the credit came back, but neither says that a late cancellation or a no-show loses it, nor asks for a warning before a late cancel.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-020",
+  "verdict": "CONTRADICTED",
+  "screens": ["SCR-004", "SCR-005"],
+  "where_shared": "global/rules.md:6",
+  "where_screen": "screens/SCR-004.md:37",
+  "what_is_wrong": "SCR-004 asks how a waitlisted member moves into a freed spot, which the owner answered. The data model has no move from waitlisted to booked.",
+  "quote_against": "screens/SCR-004.md:37: 'how a waitlisted member moves into a freed spot and when the credit is used' (under confirm) | against global/rules.md:6: 'If the class was full, the first person on the waiting list gets the spot.' | also data-model/MOD-002-1.md:3: 'transitions: booked->waitlisted, waitlisted->attended, waitlisted->cancelled, attended->no_show'"
+ },
+ {
+  "id": "FCT-021",
+  "verdict": "SHARED_ONLY",
+  "screens": ["SCR-S003", "SCR-004", "SCR-005"],
+  "where_shared": "global/rules.md:14",
+  "where_screen": "",
+  "what_is_wrong": "No screen mentions this notification: notification settings names no kinds, and joining the waiting list neither asks permission nor registers the phone (call OP-S024 is on no screen).",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-022",
+  "verdict": "NO_SCREEN",
+  "screens": [],
+  "where_shared": "global/design-direction.md:3",
+  "where_screen": "",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-023",
+  "verdict": "LOST",
+  "screens": ["SCR-011", "SCR-003"],
+  "where_shared": "",
+  "where_screen": "",
+  "what_is_wrong": "Nowhere in the pack: no rule, no scope entry, no note in the data model, and a class has no studio field. First version still works without it.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-024",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-008"],
+  "where_shared": "global/rules.md:18",
+  "where_screen": "screens/SCR-008.md:9",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-025",
+  "verdict": "SHARED_ONLY",
+  "screens": ["SCR-007"],
+  "where_shared": "global/rules.md:7",
+  "where_screen": "",
+  "what_is_wrong": "No screen says that the app itself costs nothing; SCR-007 shows only pack prices. Nothing contradicts it, so the risk is small.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-026",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-001", "SCR-003"],
+  "where_shared": "global/roles-and-access.md:1",
+  "where_screen": "screens/SCR-001.md:8",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-027",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-010", "SCR-011"],
+  "where_shared": "global/roles-and-access.md:2",
+  "where_screen": "screens/SCR-010.md:12",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-028",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-010", "SCR-011"],
+  "where_shared": "global/roles-and-access.md:3",
+  "where_screen": "screens/SCR-010.md:12",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-029",
+  "verdict": "SHARED_ONLY",
+  "screens": ["SCR-011"],
+  "where_shared": "global/rules.md:8",
+  "where_screen": "",
+  "what_is_wrong": "The class editor takes the instructor as free text; it mentions neither six instructors nor a list to choose from, so names can be mistyped.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-030",
+  "verdict": "CONTRADICTED",
+  "screens": ["SCR-010"],
+  "where_shared": "global/rules.md:9",
+  "where_screen": "screens/SCR-010.md:36",
+  "what_is_wrong": "SCR-010 asks whether instructors see only their own classes; the owner answered it. The action that shows who has booked has no server call.",
+  "quote_against": "screens/SCR-010.md:36: 'confirm: [whether instructors see only the classes they teach, what instructors see about each booked member]' | against global/rules.md:9: 'The instructors only need to see who has booked for their class.'"
+ },
+ {
+  "id": "FCT-031",
+  "verdict": "SHARED_ONLY",
+  "screens": ["SCR-003", "SCR-010"],
+  "where_shared": "global/design-direction.md:3",
+  "where_screen": "",
+  "what_is_wrong": "The design text names all four situations; no screen file says where it is used, for example the timetable on the go or the schedule at the studio.",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-032",
+  "verdict": "ON_SCREEN",
+  "screens": ["SCR-003", "SCR-007", "SCR-011"],
+  "where_shared": "global/rules.md:10",
+  "where_screen": "screens/SCR-003.md:7",
+  "what_is_wrong": "",
+  "quote_against": ""
+ },
+ {
+  "id": "FCT-033",
+  "verdict": "CONTRADICTED",
+  "screens": ["SCR-010", "SCR-S003"],
+  "where_shared": "global/rules.md:11",
+  "where_screen": "screens/SCR-010.md:34",
+  "what_is_wrong": "SCR-010 and its journey ask for the attendance list now, without a word about the second version. The behaviour file likewise asks for notification permission 'for class reminders'.",
+  "quote_against": "screens/SCR-010.md:34: 'the instructor can see classes and who is booked but cannot add, change or cancel a class' and journeys/MOD-004-1.md:25: 'If no members have booked, show an empty attendance list.' | against global/rules.md:11: 'Reminders and the attendance list can come in the second version.' | also global/behaviors.md:4: 'says they are for class reminders'"
+ }
+]

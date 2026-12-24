@@ -1,0 +1,16 @@
+[
+ {"n": "S01", "screen": "Weekly Timetable", "open": "whether members can look at weeks beyond the current one, and how far ahead"},
+ {"n": "S02", "screen": "Class Details", "open": "how long before class start a cancellation still returns the credit"},
+ {"n": "S03", "screen": "Class Details", "open": "how a waitlisted member moves into a freed spot and when the credit is used"},
+ {"n": "S04", "screen": "My Bookings", "open": "how long before class start a cancellation still returns the credit"},
+ {"n": "S05", "screen": "My Bookings", "open": "whether past bookings marked attended or no show are listed here"},
+ {"n": "S06", "screen": "Class Packs", "open": "the pack names, prices, class counts and validity periods the studio sells"},
+ {"n": "S07", "screen": "Pay for Pack", "open": "which payment provider handles UPI and card"},
+ {"n": "S08", "screen": "Pay for Pack", "open": "how long a pending payment is waited for before it is shown as unknown"},
+ {"n": "S09", "screen": "Purchase Confirmation", "open": "how long a pending payment is waited for before it is shown as unknown"},
+ {"n": "S10", "screen": "Purchase Confirmation", "open": "whether members receive a receipt for a pack payment"},
+ {"n": "S11", "screen": "Studio Schedule", "open": "whether instructors see only the classes they teach"},
+ {"n": "S12", "screen": "Studio Schedule", "open": "what instructors see about each booked member"},
+ {"n": "S13", "screen": "Class Editor", "open": "whether cancelling a class returns the credit to every booked member and tells them"},
+ {"n": "S14", "screen": "Class Editor", "open": "how the class chosen on the schedule is handed to the editor"}
+]

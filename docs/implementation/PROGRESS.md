@@ -438,3 +438,10 @@ Open, for later (dropped or found on 2026-12-23, none of it stops anybody from u
 - [x] 18 new findings in the register (SPC-22 to 29, PCK-14 to 17, RES-13, DSG-12, VER-01 to 04)
 - [x] Test kit (24 points, briefs, tested sheet, nine builds, gradings) and the owner's wishes saved: `docs/status/context-audit-2026-12-22/build-test-kit/`, `CONTEXT-MAP.md` section 16
 - [ ] Build it, in the order of `CONTEXT-MAP.md` section 14: the owner's go
+
+## Division of work between the four agents (owner request 2026-12-24; docs only, no code changed, no live call; safe-point tag `pre/agent-duties-20261224-1530`; decisions D-273 to D-276)
+
+- [x] One list of 47 things, one responsible agent each, and each agent's duties in depth: `docs/frontend-engine/AGENT-DUTIES.md`
+- [x] Five tests: who can fill what and how many questions are left, the 51 real questions judged, how often an assumption is right, which facts reach the screens, who closes the open points: `docs/status/context-audit-2026-12-22/duties-test-2026-12-24.md` and `duties-test-kit/`
+- [x] Five new findings (CMP-15, CMP-16, SPC-30, PCK-18, VER-05); corrections in `CONTEXT-MAP.md` (who divides, the rules row) and `AGENT-HANDOFFS.md` section 2
+- [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go
