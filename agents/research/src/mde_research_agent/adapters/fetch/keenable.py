@@ -32,7 +32,7 @@ BATCH_KEYED, BATCH_KEYLESS = 20, 10
 GATHER_S = 0.03
 MAX_CHARS = 50_000
 MAX_IMAGES = 25
-MAX_LINKS = 25
+MAX_LINKS = 150  # the service allows 1,000 for the same price; an index page needs them
 NEAR_CHARS = 160
 MIN_TEXT_CHARS = 80
 

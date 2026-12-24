@@ -31,7 +31,7 @@ async def taken_apart(
     return ctx, state
 
 
-async def test_the_help_centre_is_followed_one_level_and_never_left(tmp_path: Path) -> None:
+async def test_the_help_centre_is_followed_and_never_left(tmp_path: Path) -> None:
     world = BookWorld.made_up()
     ctx, _state = await taken_apart(tmp_path, world)
     helps = {p.url for p in ctx.pool.pages(app="X01") if p.kind == "help"}
@@ -90,6 +90,36 @@ async def test_a_help_centre_without_links_is_searched_inside(tmp_path: Path) ->
     inside = [r for r in world.searches if r.domains == ("help.shedshare.example",)]
     assert inside and all(r.domain_mode == "restrict" for r in inside)
     assert len([p for p in ctx.pool.pages(app="X01") if p.kind == "help"]) >= 4
+
+
+async def test_the_shelves_of_a_help_centre_lead_to_its_articles(tmp_path: Path) -> None:
+    world = BookWorld.made_up()
+    shelf = f"{HELP}/en/collections/7-lending"
+    world.add_page(f"{HELP}/", "Shedshare Help", title="Shedshare Help",
+                   links=[(f"{HELP}/en/", "Home"), (shelf, "Borrow tools 12 articles")])  # fmt: skip
+    world.add_page(shelf, "Lending", title="Lending",
+                   links=[(f"{HELP}/en/articles/1-borrow", "Borrow a tool"), (f"{HELP}/en/collections/9-more", "More")])  # fmt: skip
+    world.add_page(f"{HELP}/en/articles/1-borrow", "You tap Borrow and choose the day. " * 8, title="Borrow a tool")  # fmt: skip
+    ctx, _ = await taken_apart(tmp_path, world)
+    urls = [p.url for p in ctx.pool.pages(app="X01") if p.kind == "help"]
+    assert f"{HELP}/en/articles/1-borrow" in urls and shelf in urls
+    assert f"{HELP}/en/" not in urls  # the front page in another address
+
+
+async def test_an_app_without_a_help_centre_is_read_on_its_own_site(tmp_path: Path) -> None:
+    world = BookWorld()
+    home = "https://streetshed.com"
+    text = "Streetshed is the app for people of one street who borrow tools from a shared shed."
+    links = [(f"{home}/how-it-works", "How to borrow a tool"), (f"{home}/privacy", "Privacy"),
+             (f"{home}/pricing", "Prices"), ("https://other.example/borrow", "Borrow a tool")]  # fmt: skip
+    world.add_page(f"{home}/", text, title="Streetshed | Borrow tools on your street", links=links)
+    for url, name in links:
+        world.add_page(url, f"{name}. You tap Borrow and choose the day. " * 6, title=name)
+    ctx, state = await taken_apart(tmp_path, world)
+    assert [a.name for a in state.cast] == ["Streetshed"] and not state.cast[0].help
+    own = {p.url for p in ctx.pool.pages(app="X01")}
+    assert f"{home}/how-it-works" in own
+    assert not {f"{home}/privacy", f"{home}/pricing", "https://other.example/borrow"} & own
 
 
 async def test_no_app_takes_more_than_its_share_of_the_pages(tmp_path: Path) -> None:

@@ -26,6 +26,11 @@ from mde_research_agent.ports.search import SearchHit
 _LOCALE = re.compile(r"^[a-z]{2}([-_][a-z]{2,4})?$", re.I)
 
 
+def is_locale(segment: str) -> bool:
+    """A part of a path that only says the language: "en", "pt-br"."""
+    return bool(_LOCALE.match(segment))
+
+
 def ends_with(host: str, domains: Iterable[str]) -> bool:
     return any(host == d or host.endswith(f".{d}") for d in domains)
 
@@ -108,7 +113,7 @@ def help_root(url: str) -> str:
     if at is None and not is_shared_host(host_of(url)):
         return f"{parts.scheme}://{parts.netloc}/"
     keep = 1 if at is None else at + 1
-    if len(segments) > keep and _LOCALE.match(segments[keep]):
+    if len(segments) > keep and is_locale(segments[keep]):
         keep += 1
     return f"{parts.scheme}://{parts.netloc}/" + "/".join(segments[:keep])
 
@@ -205,9 +210,13 @@ def name_in_title(title: str, host: str) -> str:
     for mark in data["title_marks"]:
         parts = [p for x in parts for p in x.split(mark)]
     domain = domain_of(host)
-    for part in (p.strip() for p in parts):
-        if part.casefold() in data["title_tails"] or not 0 < len(tokens(part)) <= 4:
-            continue
-        if own_site(part, domain):
-            return part
-    return ""
+    label = domain.split(".")[0].replace("-", "")
+    fits = [
+        part
+        for part in (p.strip() for p in parts)
+        if part.casefold() not in data["title_tails"]
+        and 0 < len(tokens(part)) <= 4
+        and own_site(part, domain)
+    ]
+    # "Table booking system | Tablebook": the part that is the address beats one that only shares words with it
+    return min(fits, key=lambda x: ("".join(tokens(x)) != label, len(tokens(x))), default="")

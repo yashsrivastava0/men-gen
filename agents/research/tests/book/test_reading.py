@@ -392,6 +392,7 @@ def test_the_own_site_of_an_app_is_the_makers() -> None:
     assert kind_of("https://www.shedshare.com/features", "Features", "Shedshare") == "maker"
     assert name_in_title("Shedshare | Borrow tools", "shedshare.com") == "Shedshare"
     assert name_in_title("Ten best apps", "magazine.com") == ""
+    assert name_in_title("Tool room booking | Toolroom", "toolroom.se") == "Toolroom"
 
 
 def test_the_start_of_a_help_centre_is_cut_out_of_an_article_address() -> None:

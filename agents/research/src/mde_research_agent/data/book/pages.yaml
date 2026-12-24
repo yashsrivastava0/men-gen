@@ -25,5 +25,8 @@ last: [agency]
 never_open: [youtube.com, youtu.be, facebook.com, instagram.com, tiktok.com, pinterest.com, linkedin.com, x.com, twitter.com, vimeo.com, slideshare.net, scribd.com]
 # Where a help centre starts when only one of its articles was found: the host itself, or these parts of the path.
 help_roots: [/hc, /help, /support, /faq, /help-center, /help-centre, /knowledge-base]
+help_shelves: [/collections/, /collection/, /sections/, /section/, /categories/, /category/, /topics/]   # pages of a help centre that only list articles
+# Words in the address of a maker's page that say nothing about how the app works.
+site_skip: [privacy, terms, login, signin, signup, sign, register, pricing, prices, preise, jobs, careers, press, legal, imprint, impressum, contact, kontakt, cookie, cookies, agb, datenschutz, api, status, partner, partners, investors, demo, developers, affiliate]
 title_marks: [" | ", " - ", " – ", " — ", ": ", " · ", " • "]   # what stands between a name and the rest of a title
 title_tails: [on the app store, apps on google play, app store, google play, official site, home, homepage]

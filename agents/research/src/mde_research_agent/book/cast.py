@@ -163,7 +163,7 @@ def _from_web(hit: SearchHit) -> Candidate | None:
         return None
     about = " ".join(hit.snippet.split())[: knob("cast", "about_chars")]
     if kind == "store":
-        name = _short_name(hit.title)
+        name = _short_name(hit.title).removesuffix(" App")  # how one store ends its page titles
         return Candidate(key=" ".join(tokens(name)), name=name, about=about, seen=0,
                          platforms=_platforms(hit), store=hit.url) if name else None  # fmt: skip
     if kind not in ("other", "maker", "help") or is_shared_host(host):

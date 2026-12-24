@@ -12,6 +12,8 @@ apps:
   share_of_pages: 0.45        # the most of all pages that go into taking the apps apart
   design_stories: 2
   few_links: 5                # an index with fewer fitting links gets searches inside the help centre as well
+  help_shelves: 4             # of a help centre sorted into collections: so many are opened for their articles
+  site_pages: 7               # pages of the maker's own site, for an app without a help centre
   help_searches: 2
 must_have_from: 0.7           # seen in at least this share of the apps: a must-have; two or more: common; one: special
 questions:

@@ -1,7 +1,8 @@
 """Step 3: every app of the cast is taken apart as a whole.
 
-Its help centre first: the index, then the articles it links to, one level deep and only inside the same help centre, those
-first whose words fit our orders. Then its store page, its reviews, its own site and at most two stories about its design.
+Its help centre first: the index, the shelves it is sorted into, then the articles, only inside the same help centre and those
+first whose words fit our orders. An app without a help centre explains itself on its own site, so pages of the site take that
+place. Then its store page, its reviews and at most two stories about its design.
 The pages are read for all our orders at once and the finds are checked; from them come the profile of the app and the layout
 references. Later steps look into these pages before they search.
 """
@@ -15,7 +16,7 @@ from mde_research_agent.book import layouts, sheets
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.finds import Raw, check, take
 from mde_research_agent.book.guard import guarded
-from mde_research_agent.book.page_kinds import rank_hits
+from mde_research_agent.book.page_kinds import domain_of, is_locale, kind_of, rank_hits
 from mde_research_agent.book.reading import ToRead, page_language, read
 from mde_research_agent.book.steering import load
 from mde_research_agent.book.wording import words_of
@@ -52,9 +53,40 @@ def rank_links(
         key = canonical_url(clean)
         if not _same_centre(clean, help_url) or key == canonical_url(help_url) or key in best:
             continue
+        if not _path_words(clean):
+            continue  # the front page again, in one language or another
         have = stem_set(f"{text} {' '.join(tokens(urlsplit(clean).path))}")
         score = sum(weight * len(have & w) for w, weight in words)
         best[key] = (-score, i, clean)
+    return [url for _, _, url in sorted(best.values())]
+
+
+def _path_words(url: str) -> list[str]:
+    return [x for x in urlsplit(url).path.split("/") if x and not is_locale(x)]
+
+
+def _is_shelf(url: str) -> bool:
+    """A page of a help centre that only lists articles."""
+    path = f"{urlsplit(url).path.casefold()}/"
+    return any(x in path for x in load("pages")["help_shelves"])
+
+
+def rank_site(
+    links: Sequence[tuple[str, str]], site: str, words: Sequence[tuple[frozenset[str], int]]
+) -> list[str]:
+    """The pages of the maker's own site that say most about our orders; sign-up, law and price pages are left out."""
+    home, skip = domain_of(host_of(site)), set(load("pages")["site_skip"])
+    best: dict[str, tuple[float, int, str]] = {}
+    for i, (url, text) in enumerate(links):
+        clean = url.split("#", 1)[0]
+        path = _path_words(clean)
+        key = "/".join(path).casefold() or host_of(clean)
+        if domain_of(host_of(clean)) != home or canonical_url(clean) == canonical_url(site):
+            continue
+        if key in best or skip & set(tokens(f"{host_of(clean)} {' '.join(path)}")):
+            continue
+        have = stem_set(f"{text} {' '.join(path)}")
+        best[key] = (-sum(weight * len(have & w) for w, weight in words), i, clean)
     return [url for _, _, url in sorted(best.values())]
 
 
@@ -79,23 +111,60 @@ async def _help_pages(
     found = [r for r in ctx.pool.search_records() if r.query == first and not r.question]
     links += [(u, "") for r in found for u in r.urls if _same_centre(u, app.help)]
     words = _order_words(orders)
-    ranked = rank_links(links, app.help, words)
     rule = load("steering")["apps"]
     most = min(ctx.limits.help_links_per_app, room - 1)
-    if len(ranked) < min(rule["few_links"], most):
-        more = await _inside(ctx, app, orders, rule["help_searches"])
-        ranked = rank_links([*((u, "") for u in ranked), *more], app.help, words)
-    pages = await ctx.together(
-        ctx.pool.page(u, kind="help", app=app.id, orders=ids, parent=index.id if index else "")
-        for u in ranked[:most]
+
+    async def opened(urls: Sequence[str]) -> list[PageRecord]:
+        got = await ctx.together(
+            ctx.pool.page(u, kind="help", app=app.id, orders=ids, parent=index.id if index else "")
+            for u in urls
+        )
+        return [p for p in got if p is not None]
+
+    ranked = rank_links(links, app.help, words)
+    shelves = await opened(
+        [u for u in ranked if _is_shelf(u)][: min(rule["help_shelves"], most // 2)]
     )
-    return [p for p in (index, *pages) if p is not None]
+    if shelves:
+        links += [link for shelf in shelves for link in shelf.links]
+        ranked = rank_links(links, app.help, words)
+    ranked = [u for u in ranked if not _is_shelf(u)]
+    most -= len(shelves)
+    if len(ranked) < min(rule["few_links"], most):
+        more = await _inside(ctx, app, orders, rule["help_searches"], app.help)
+        ranked = rank_links([*((u, "") for u in ranked), *more], app.help, words)
+    pages = await opened(ranked[:most])
+    return [p for p in (index, *shelves, *pages) if p is not None]
+
+
+async def _site_pages(
+    ctx: BookContext, app: CastApp, orders: Sequence[Order], room: int
+) -> list[PageRecord]:
+    """For an app without a help centre: the pages of its own site that say how it works. Those the front page links to, and
+    those a search inside the site brings."""
+    rule = load("steering")["apps"]
+    most = min(rule["site_pages"], room)
+    if app.help or not app.site or most <= 0:
+        return []
+    front = await ctx.pool.page(app.site, kind="maker", app=app.id)
+    found = await _inside(ctx, app, orders, rule["help_searches"], app.site)
+    links = [*(front.links if front else []), *found]
+    pages = await ctx.together(
+        ctx.pool.page(
+            u,
+            kind="help" if kind_of(u) == "help" else "maker",
+            app=app.id,
+            parent=front.id if front else "",
+        )
+        for u in rank_site(links, app.site, _order_words(orders))[:most]
+    )
+    return [p for p in pages if p is not None]
 
 
 async def _inside(
-    ctx: BookContext, app: CastApp, orders: Sequence[Order], most: int
+    ctx: BookContext, app: CastApp, orders: Sequence[Order], most: int, where: str
 ) -> list[tuple[str, str]]:
-    """A help centre that shows hardly any links gets searched inside, with the words of our first orders."""
+    """A help centre or a site that shows hardly any links gets searched inside, with the words of our first orders."""
     port = ctx.pool.ports.search
     restrict = bool(port and port.capabilities.domain_restrict)
     first = sorted((o for o in orders if o.must or o.main), key=lambda o: o.rank)[:most]
@@ -104,7 +173,7 @@ async def _inside(
             SearchRequest(
                 query=f"{app.name} help {words_of(ctx, o, 3)}",
                 domain_mode="restrict" if restrict else "none",
-                domains=(host_of(app.help),) if restrict else (),
+                domains=(host_of(where),) if restrict else (),
                 max_results=ctx.limits.hits_per_search,
             ),
             family="help",
@@ -146,7 +215,9 @@ async def pages_of(ctx: BookContext, app: CastApp, orders: Sequence[Order], room
         for u, k in fixed
     )
     design = await _design_stories(ctx, app, stories)
-    await _help_pages(ctx, app, orders, room - len(fixed) - len(design))
+    left = room - len(fixed) - len(design)
+    await _help_pages(ctx, app, orders, left)
+    await _site_pages(ctx, app, orders, left)
 
 
 # --- the step -----------------------------------------------------------------------------------------------------------------

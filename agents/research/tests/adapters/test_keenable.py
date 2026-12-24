@@ -245,7 +245,7 @@ async def test_fetches_side_by_side_go_out_as_one_request_of_at_most_twenty() ->
     urls = [f"https://a.example/{i}" for i in range(25)]
     pages = await asyncio.gather(*(reader.fetch(u) for u in [*urls, urls[-1]]))
     assert [len(server.body(i)["urls"]) for i in range(len(server.requests))] == [20, 5]
-    assert server.body()["content"] == {"max_chars": 50_000, "images": 25, "links": 25}
+    assert server.body()["content"] == {"max_chars": 50_000, "images": 25, "links": 150}
     assert all(p.ok for p in pages) and pages[-2] == pages[-1] and sum(credits) == 25
 
 
