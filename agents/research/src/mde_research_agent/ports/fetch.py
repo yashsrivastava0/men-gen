@@ -29,6 +29,37 @@ SkipReason = Literal[
 
 
 @dataclass(frozen=True)
+class PageImage:
+    """A picture a page shows. ``near`` is the text around it, when the reader could tell."""
+
+    url: str
+    alt: str = ""
+    near: str = ""
+
+
+@dataclass(frozen=True)
+class PageLink:
+    url: str
+    text: str = ""
+
+
+@dataclass(frozen=True)
+class FetchedPicture:
+    """The bytes of one picture, or the reason why there are none. Read, described and forgotten: never in git."""
+
+    url: str
+    data: bytes = b""
+    media_type: str = ""  # image/png, image/jpeg, image/webp, image/gif
+    width: int = 0
+    height: int = 0
+    reason: SkipReason | None = None
+
+    @property
+    def ok(self) -> bool:
+        return bool(self.data) and self.reason is None
+
+
+@dataclass(frozen=True)
 class FetchedPage:
     url: str  # the URL asked for
     final_url: str  # after redirects (still public)
@@ -47,6 +78,8 @@ class FetchedPage:
         None  # seconds a 429 asked us to wait (its Retry-After), when it said
     )
     attempts: int = 1  # how many times the page was asked for (1 = no retry was needed or allowed)
+    images: tuple[PageImage, ...] = ()  # filled by readers that report them
+    links: tuple[PageLink, ...] = ()
 
     @property
     def ok(self) -> bool:
@@ -56,3 +89,10 @@ class FetchedPage:
 @runtime_checkable
 class FetchPort(Protocol):
     async def fetch(self, url: str) -> FetchedPage: ...
+
+
+@runtime_checkable
+class PicturePort(Protocol):
+    """The same adapter that reads pages also loads a picture. It never raises."""
+
+    async def fetch_picture(self, url: str) -> FetchedPicture: ...
