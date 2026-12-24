@@ -50,3 +50,7 @@ layouts_differ_in: 2            # of: leads, grouping, action_place, open_or_fol
 look_distance_min: 0.30         # between two looks of one book, and to the memory (0 = the same, 1 = nothing shared)
 repeated_sentences_max: 0.03
 depth_share_min: 0.8            # answered questions of a sheet against its anchor
+
+# groups of agent 1 whose screens are never main by a button alone (a main place or a first screen still is): getting in
+# and one's own account exist in every app and are not what this app is about
+never_main_groups: [getting_in, own_profile, settings_account]

@@ -51,6 +51,7 @@ class RunContext:
     pack: Any = None  # the assembled Pack (set by the assemble step)
     check: Any = None  # the gate-3 CheckReport
     verify: Any = None  # the injected VerifyPort for deep packs, or None
+    book: Any = None  # the BookRun of a run that writes a build book (lanes/book/engine.py)
 
     # ---- events --------------------------------------------------------------------------------------------
     def emit(self, type_: str, *, step: str | None = None, **data: Any) -> None:

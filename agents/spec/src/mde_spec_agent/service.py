@@ -67,11 +67,12 @@ from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.derive.refusals import searched
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.orchestrator import Orchestrator, Outcome, Stage, StepDef
-from mde_spec_agent.run.pipeline import build_pipeline
+from mde_spec_agent.run.pipeline import build_book_pipeline, build_pipeline
 from mde_spec_agent.run.store import ACTIVE, RunStore
 from mde_spec_agent.run.store import NotFound as StoreNotFound
 from mde_spec_agent.run.store import RunActive as StoreRunActive
 from mde_spec_agent.spend import SpendRecord, StopRequested
+from mde_spec_agent.views.book_estimate import book_preview
 from mde_spec_agent.views.load import LoadedRun, load_run
 from mde_spec_agent.views.preview import preview as build_preview
 from mde_spec_core.config import SpecConfig, default_config
@@ -510,6 +511,7 @@ class SpecService:
         research_path: Path | None = None,
         consumer_profile: str | None = None,
         offline: bool = True,
+        from_run: str | None = None,
     ) -> Plan:
         entry, path, synth = self._resolve_compass(compass_id, compass_path, synth)
         self.consumer(consumer_profile)  # validates the id
@@ -547,6 +549,18 @@ class SpecService:
                 )
             research_view = None
             rid, rpath = self._resolve_research(research_id, research_path)
+            if self.writes_a_book(got.spec_input):
+                return self._plan_book(
+                    entry,
+                    path,
+                    got.spec_input,
+                    rid,
+                    rpath,
+                    compass_bytes=compass_bytes,
+                    consumer_profile=consumer_profile,
+                    offline=offline,
+                    from_run=from_run,
+                )
             if rpath is not None:
                 research_view = read_research(json.loads(rpath.read_text(encoding="utf-8")))
             dec = derive_graph(got.spec_input, research_view, self.cfg)
@@ -599,6 +613,63 @@ class SpecService:
         return Plan(program, input_hash, profile, preview, est, fields, compass_bytes)
 
     # ------------------------------------------------------------------------------------ refusals
+    # ------------------------------------------------------------------------------------ the build book (prompt 16)
+    def writes_a_book(self, spec_input: Any) -> bool:
+        """An export with a package gets a build book; without one, or with SPEC_BOOK=off, the run goes the old way."""
+        return self.settings.spec_book == "on" and getattr(spec_input, "package", None) is not None
+
+    def _plan_book(
+        self,
+        entry: CompassEntry,
+        path: Path,
+        spec_input: Any,
+        research_id: str | None,
+        research_path: Path | None,
+        *,
+        compass_bytes: bytes,
+        consumer_profile: str | None,
+        offline: bool,
+        from_run: str | None,
+    ) -> Plan:
+        if from_run is not None:
+            self._check_id(from_run)
+            if not self.get_record(from_run).get("book"):
+                raise BadRequest(
+                    f"{from_run} wrote no build book, so nothing of it can be used again.",
+                    "Name a run that wrote a book, or start without one.",
+                )
+        remaining = self.record.snapshot()["remaining_micros"]
+        preview = book_preview(spec_input.package, self.profiles.get("weak-default"), remaining)
+        preview["research"] = research_path is not None
+        if offline:
+            preview["refused"] = False
+            preview.pop("refusal_message", None)
+        research_sha = _sha(research_path.read_bytes()) if research_path else None
+        consumer = consumer_profile or "weak-default"
+        what = ["book", _sha(compass_bytes), research_sha, consumer, bool(offline), from_run]
+        fields = {
+            "compass_id": entry.id,
+            "compass_path": str(path),
+            "research_id": research_id,
+            "research_path": str(research_path) if research_path else None,
+            "book": True,
+            "from_run": from_run,
+            "offline": bool(offline),
+            "consumer_profile": consumer,
+            "profile": preview["profile"]["id"],
+            "estimate": preview["estimate"],
+            "preview": preview,
+        }
+        return Plan(
+            entry.brief_id or f"prog-{entry.id}",
+            _sha(json.dumps(what).encode()),
+            str(fields["profile"]),
+            preview,
+            preview["estimate"],
+            fields,
+            compass_bytes,
+        )
+
     def _live_gate(self, preview: dict[str, Any] | None) -> None:
         """The three refusals of a live run, in the order the owner would fix them: money state, estimate, keys."""
         snap = self.record.snapshot()
@@ -684,6 +755,7 @@ class SpecService:
         research_path: Path | None = None,
         consumer_profile: str | None = None,
         offline: bool = True,
+        from_run: str | None = None,
     ) -> StartResult:
         plan = self.plan_input(
             compass_id=compass_id,
@@ -693,6 +765,7 @@ class SpecService:
             research_path=research_path,
             consumer_profile=consumer_profile,
             offline=offline,
+            from_run=from_run,
         )
         if not offline:
             self._live_gate(plan.preview)
@@ -876,6 +949,10 @@ class SpecService:
             clock=self.clock,
         )
         profile = rec.get("profile") or "standard"
+        if rec.get(
+            "book"
+        ):  # the pack's verification does not know the book; agent 4 is designed next
+            return ctx
         if ctx.runner is not None and verify_enabled(self.cfg, profile):
             ctx.verify = load_verify_port(
                 _RunnerCall(ctx.runner),
@@ -920,6 +997,8 @@ class SpecService:
         export = json.loads(Path(rec["compass_path"]).read_text(encoding="utf-8"))
         got = read_intake(export)
         ctx.spec_input = got.spec_input
+        if rec.get("book"):
+            return  # the lane reads the package and the research book itself; nothing is derived from the old sections
         rpath = rec.get("research_path")
         ctx.research = (
             read_research(json.loads(Path(rpath).read_text(encoding="utf-8"))) if rpath else None
@@ -947,6 +1026,8 @@ class SpecService:
         """A hook before every step (a subclass may pace a run so it can be watched). Does nothing here."""
 
     def _pipeline(self, ctx: RunContext) -> list[Stage]:
+        if self.store.get_run(ctx.run_id).get("book"):
+            return self._guard_all(build_book_pipeline())
         profile = ctx.graph.meta.profile if ctx.graph.screens else None
         profile = profile or self.store.get_run(ctx.run_id).get("profile") or "standard"
         wants_verify = verify_enabled(self.cfg, profile)
@@ -955,6 +1036,9 @@ class SpecService:
             if wants_verify
             else None
         )
+        return self._guard_all(stages)
+
+    def _guard_all(self, stages: list[Stage]) -> list[Stage]:
         return [
             Stage(
                 tuple(StepDef(s.name, self._guarded(s.name, s.fn)) for s in st.steps),
@@ -972,7 +1056,7 @@ class SpecService:
             try:
                 ctx = self._make_ctx(run_id, rec)
                 self._ctx[run_id] = ctx
-                if rec.get("done_steps"):
+                if rec.get("done_steps") or rec.get("book"):
                     self._rehydrate(ctx, rec)
                 orch = Orchestrator(self.store, self._pipeline(ctx))
                 out = await orch.run(ctx)
@@ -1523,9 +1607,14 @@ async def _run_to_end(
     synth: str | None,
     research_path: Path | None,
     offline: bool,
+    from_run: str | None = None,
 ) -> dict[str, Any]:
     started = await service.start_run(
-        compass_path=compass_path, synth=synth, research_path=research_path, offline=offline
+        compass_path=compass_path,
+        synth=synth,
+        research_path=research_path,
+        offline=offline,
+        from_run=from_run,
     )
     rid = started.run_id
     gates: dict[str, str] = {}
@@ -1571,6 +1660,7 @@ def run_to_end(
     synth: str | None = None,
     research_path: Path | None = None,
     offline: bool = True,
+    from_run: str | None = None,
 ) -> dict[str, Any]:
     """The whole flow, synchronously, for ``bench run``. Prints nothing and returns
     ``{run_id, run_dir, status, gates, pack_hash}``. A live run is refused like in the app (budget, estimate, keys)."""
@@ -1585,6 +1675,7 @@ def run_to_end(
                 synth=synth,
                 research_path=research_path,
                 offline=offline,
+                from_run=from_run,
             )
         finally:
             await service.aclose()

@@ -82,6 +82,7 @@ class BookLimits(Rec):
     look_distance_min: float
     repeated_sentences_max: float
     depth_share_min: float
+    never_main_groups: list[str]
 
 
 @cache

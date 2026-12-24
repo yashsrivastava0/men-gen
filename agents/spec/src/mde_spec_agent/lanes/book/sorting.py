@@ -1,0 +1,196 @@
+"""Step 1, by code: the records that only copy the package, main or ordinary, and the order of the work.
+
+What the package already says exactly (people, rules, messages, paths, open points, what is refused) is copied, never
+rewritten by a model; the later calls add to these records.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Iterable, Sequence
+from typing import TypeVar
+
+from mde_compass_intake.package import Package, ScreenSheet
+from mde_spec_agent.lanes.book.package_lines import package_lines
+from mde_spec_core.book import Book, Line, PackageLine, Refused, limits
+from mde_spec_core.book.base import ORIGIN_OF_MARK
+from mde_spec_core.book.screens import ScreenBrief
+from mde_spec_core.book.works import (
+    Message,
+    OpenPoint,
+    PathSheet,
+    PathStep,
+    Person,
+    PointOption,
+    Rule,
+)
+
+T = TypeVar("T")
+APP_RECORDS = ("APP", "NICHE", "OFFLINE", "SERVICE", "GROUP")
+
+
+def chunks(items: Sequence[T], size: int) -> list[list[T]]:
+    size = max(1, size)
+    return [list(items[i : i + size]) for i in range(0, len(items), size)]
+
+
+def as_line(x: PackageLine, number: str = "", topic: str = "") -> Line:
+    """A package line as a line of the book: ``usual`` and ``guess`` become ``approved``, the old mark stays beside it."""
+    return Line(
+        id=number or f"L.{x.id}",
+        text=f"{x.case}: {x.text}" if x.case else x.text,
+        topic=topic or x.kind,
+        origin=ORIGIN_OF_MARK[x.mark],
+        mark=x.mark if x.mark in ("usual", "guess") else "",
+        from_lines=[x.id, *x.words],
+        reason=x.reason,
+        stand_in=x.text if x.mark == "open" else "",
+    )
+
+
+# ------------------------------------------------------------------------------------------- the records of the package
+def fill_from_package(book: Book, p: Package, languages: Sequence[str] = ()) -> None:
+    """Everything of the package that needs no model. Called once, on an empty book."""
+    book.lines = package_lines(p)
+    by_id = {x.id: x for x in book.lines}
+    book.meta.name = p.name
+    book.meta.language = p.language or "en"
+    book.meta.languages = list(dict.fromkeys([book.meta.language, *languages]))
+    book.meta.size = p.size_band
+    book.app = [as_line(x) for x in book.lines if x.record in APP_RECORDS]
+    book.refused = [
+        Refused(id=x.id, what=x.what, kind=x.kind, also_called=list(x.also_called), quote=x.quote)
+        for x in p.not_included
+    ]
+    places = sorted((s for s in p.screens if s.main_place), key=lambda s: (s.main_place, s.id))
+    book.people = [
+        Person(
+            id=x.id,
+            name=x.name,
+            first_screen=x.first_screen,
+            main_places=[s.id for s in places if x.id in (s.main_for or s.people)],
+            lines=[as_line(y) for y in book.lines if y.record == x.id and y.id != x.id],
+        )
+        for x in p.people
+    ]
+    book.open_points = [
+        OpenPoint(
+            id=x.id,
+            question=x.question,
+            options=[PointOption(text=o.text, changes=o.changes) for o in x.options],
+            stand_in=x.safe,
+            expensive=x.expensive,
+            about=list(x.targets),
+            answer=x.answer,
+        )
+        for x in p.open_points
+    ]
+    book.rules = [
+        Rule(
+            id=x.id,
+            text=x.text,
+            exceptions=x.exceptions,
+            figures=list(x.figures),
+            screens=list(x.screens),
+            people=list(x.people),
+            **_source(by_id[x.id]),
+        )
+        for x in p.rules
+    ]
+    book.messages = [
+        Message(
+            id=x.id,
+            when=x.when,
+            to=list(x.to),
+            to_whom=x.to_whom,
+            text=x.text,
+            opens=x.opens,
+            switch=x.switch,
+            **_source(by_id[x.id]),
+        )
+        for x in p.messages
+    ]
+    book.paths = [
+        PathSheet(
+            id=x.id,
+            name=x.name,
+            who=list(x.people),
+            steps=[PathStep(screen=s, does=a) for s, a in x.steps],
+            **_source(by_id[x.id]),
+        )
+        for x in p.paths
+    ]
+    book.briefs = [_brief(book, p, s) for s in p.screens]
+
+
+def _source(x: PackageLine) -> dict[str, object]:
+    line = as_line(x)
+    return {k: getattr(line, k) for k in ("origin", "mark", "from_lines", "reason", "stand_in")}
+
+
+def _brief(book: Book, p: Package, s: ScreenSheet) -> ScreenBrief:
+    rules = [r for r in p.rules if s.id in r.screens]
+    lines = [x for x in book.lines if x.record == s.id]
+    words = [
+        w
+        for x in (*lines, *(r for r in book.lines if r.id in {q.id for q in rules}))
+        for w in x.words
+    ]
+    main, because = main_screen(p, s)
+    return ScreenBrief(
+        id=s.id,
+        name=s.name,
+        main=main,
+        main_because=because,
+        people=list(s.people),
+        features=list(s.features),
+        main_place=s.main_place,
+        main_for=list(s.main_for),
+        start=s.start,
+        lines=[x.id for x in lines],
+        rules=[r.id for r in rules],
+        words=list(dict.fromkeys(words)),
+    )
+
+
+# --------------------------------------------------------------------------------------------------- main or ordinary
+def main_screen(p: Package, s: ScreenSheet) -> tuple[bool, str]:
+    """Main (section 8.3): a main place, the first screen of a person, or a button on a path that creates a thing one of
+    its features remembers, or moves it into another state. The state says in its ``how`` which button does it. Getting in
+    and one's own account are never main by a button alone (``never_main_groups``)."""
+    if s.main_place:
+        return True, f"main place {s.main_place}"
+    first = [x.name for x in p.people if x.first_screen == s.id]
+    if first:
+        return True, f"first screen of {', '.join(first)}"
+    if s.group in limits().never_main_groups:
+        return False, ""
+    remembered = {t for f in p.features if f.id in s.features for t in f.remembers}
+    walked = [a for path in p.paths for screen, a in path.steps if screen == s.id]
+    for button in (x.case for x in s.lines if x.kind == "action" and x.case):
+        if not any(_names(a, button) for a in walked):
+            continue
+        for thing in p.things:
+            for state in thing.states:
+                if thing.id in remembered and _names(state.how, button):
+                    return True, f"“{button}” makes {thing.name} {state.name}"
+    return False, ""
+
+
+def _names(text: str, button: str) -> bool:
+    """Does the text name this button, as a whole and with its own capital letter?"""
+    return bool(re.search(rf"(?<!\w){re.escape(button)}(?!\w)", text))
+
+
+# ------------------------------------------------------------------------------------------------------------- orders
+def families(briefs: Iterable[ScreenBrief]) -> dict[str, list[ScreenBrief]]:
+    """Screens that behave alike, the biggest family first."""
+    out: dict[str, list[ScreenBrief]] = {}
+    for b in briefs:
+        out.setdefault(b.family or b.kind or "other", []).append(b)
+    return dict(sorted(out.items(), key=lambda kv: (-len(kv[1]), kv[0])))
+
+
+def groups_of_screens(briefs: Sequence[ScreenBrief], size: int) -> list[list[str]]:
+    """For the first reading: neighbours of the package together, so that a call sees screens that belong together."""
+    return [[b.id for b in part] for part in chunks(list(briefs), size)]

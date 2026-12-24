@@ -55,3 +55,34 @@ time:
   call_seconds_high: 60
   workers_cap_low: 8                # the optimistic number of parallel calls
   serial_tail_seconds: 120          # the structure critic, the final critic and the summary after the last screen
+
+# A run that writes a build book (prompt 16): tokens per call, [J] until measured. `out` is what one call writes.
+book:
+  loosen:         {in: 9000,  out: 5000}
+  settle:         {in: 12000, out: 3500}
+  things:         {in: 10000, out: 6000}
+  ways:           {in: 16000, out: 8000}
+  operations:     {in: 12000, out: 7000}
+  name_requests:  {in: 10000, out: 2000}
+  character:      {in: 8000,  out: 1500}
+  look_ideas:     {in: 5000,  out: 1500}
+  look:           {in: 7000,  out: 5000}
+  patterns:       {in: 10000, out: 6000}
+  judge:          {in: 6000,  out: 1200}
+  screen_works:   {in: 16000, out: 8000}
+  screen_layouts: {in: 13000, out: 6500}
+  second_writing: {in: 20000, out: 8000}
+  builder_check:  {in: 16000, out: 1500}
+  family_check:   {in: 12000, out: 1500}
+  paths:          {in: 11000, out: 4500}
+  messages:       {in: 9000,  out: 4000}
+  words:          {in: 10000, out: 9000}
+  pretend_data:   {in: 7000,  out: 6000}
+  user_page:      {in: 9000,  out: 2000}
+  # shares and counts behind the number of calls
+  second_writing_percent: 70        # of the screens the critic sends back
+  layouts_again_percent: 15         # layouts of main screens the judge sends back once
+  texts_per_screen: 22
+  families_percent: 30              # families per 100 screens
+  areas_per_things: 4
+  waves: 4
