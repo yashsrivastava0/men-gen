@@ -314,7 +314,11 @@ refusals:
   before: # "X नहीं चाहिए"
     en: [is not needed, is not wanted, are not needed, are not wanted]
     hi: [नहीं चाहिए, मत रखो, मत डालो, nahi chahiye]
-  not_a_refusal: [matter, idea, problem, one, longer, more, doubt, way, worries, time, clue, record, need, questions, question, sure, only]
+  not_a_refusal: [matter, idea, problem, one, longer, more, doubt, way, worries, time, clue, record, need, questions, question, sure, only, lost, missed, forgotten, delay, delays, mistake, mistakes, error, errors, stress, internet, connection, network, signal, wifi, reception, इंटरनेट, नेटवर्क]
+  # the title of a list: "Not wanted: payments, ratings, a shop"
+  list_titles:
+    en: [not wanted, not included, not part of it, not in the app, not needed, out of scope, leave out, do not include, dont include, please no, we do not want, we dont want, not planned]
+    hi: [नहीं चाहिए, शामिल नहीं, nahi chahiye]
 
 # Other words for the same capability, so that a refused thing does not come back under another name.
 also_called:

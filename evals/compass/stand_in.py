@@ -46,8 +46,9 @@ ANSWERS: TypeAdapter[list[BatchAnswerItem]] = TypeAdapter(list[BatchAnswerItem])
 WHEN = datetime(2026, 12, 24, 9, 0, tzinfo=UTC)  # a fixed day, so a request keeps its name
 
 
-class AnswerMissing(RuntimeError):
-    """Not a model failure: it must stop the talk, never lead to a fallback."""
+class AnswerMissing(BaseException):
+    """Not a model failure: it must stop the talk, never lead to a fallback. The engine answers every ``Exception`` of
+    a call with its own floor, so this is none."""
 
 
 class Client(InProcessGatewayClient):
@@ -128,9 +129,7 @@ async def round_of(
     talk: Talk | None = None
     try:
         talk = await play(service, idea, person)
-    except Exception as exc:
-        if not provider.pending:
-            raise
+    except AnswerMissing as exc:
         logging.getLogger(__name__).debug("stopped at a missing answer: %s", exc)
     waiting = sorted({str(p["stem"]) for p in provider.pending})
     waiting += getattr(person, "pending", [])

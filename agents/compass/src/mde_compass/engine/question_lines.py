@@ -198,6 +198,43 @@ def extract_like(words: Sequence[str]) -> bool:
     return any(len(w) >= 2 and w not in _LOOSE_END for w in words)
 
 
+def _bare(words: Sequence[str]) -> str:
+    rest = list(words)
+    while rest and rest[0] in ("a", "an", "any", "the", "and", "or", "nor"):
+        rest = rest[1:]
+    return " ".join(rest) if rest and extract_like(rest) else ""
+
+
+def _refused_list(sentence: str, data: Checklist) -> list[str]:
+    """ "Not wanted: online payment, a shop, ratings": everything under such a title, up to the end of the sentence."""
+    head, colon, tail = sentence.partition(":")
+    title = " ".join(w for w in normalize(head).split() if not w.isdigit())
+    if not colon or not tail.strip():
+        return []
+    if not any(title.endswith(normalize(t)) for t in data.refusals.list_titles):
+        return []
+    parts = re.split(r"[,;/]|\s(?:and|और|aur)\s", tail)
+    pieces = (p for part in parts for p in _JOINED.split(f" {part} "))
+    return [x for x in (_bare(normalize(p).split()[:6]) for p in pieces) if x]
+
+
+def _and_the_rest(clauses: Sequence[str], data: Checklist) -> list[str]:
+    """ "No payments, ratings or adverts": short pieces after a refusal belong to it when an "or" closes the list."""
+    out: list[str] = []
+    for clause in clauses:
+        norm = normalize(clause)
+        if _refused_in(clause, data):
+            return []
+        pieces = [_bare(p.split()) for p in _JOINED.split(f" {norm} ")]
+        closes = len(pieces) > 1 or norm.startswith(("or ", "nor "))
+        if any(len(p.split()) > 3 for p in pieces):
+            return []
+        out += [p for p in pieces if p]
+        if closes:
+            return out
+    return []
+
+
 def refused_things(
     texts: Iterable[str], known: Iterable[str] = (), data: Checklist | None = None
 ) -> list[str]:
@@ -205,10 +242,17 @@ def refused_things(
     the things they set to "no"). Short pieces of their own words."""
     rules = data or checklist()
     found = [k.strip() for k in known if k.strip()]
-    for text in texts:
-        for clause in _CLAUSE.split(text):
-            if clause.strip():
-                found += _refused_in(clause, rules)
+    for sentence in (s for text in texts for s in _SENTENCE.split(text)):
+        listed = _refused_list(sentence, rules)
+        if listed:
+            found += listed
+            continue
+        clauses = [c.strip() for c in _CLAUSE.split(sentence) if c.strip()]
+        for n, clause in enumerate(clauses):
+            here = _refused_in(clause, rules)
+            found += here
+            if here and n + 2 <= len(clauses):
+                found += _and_the_rest(clauses[n + 1 :], rules)
     return list(dict.fromkeys(found))
 
 

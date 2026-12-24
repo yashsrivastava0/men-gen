@@ -58,6 +58,7 @@ class Refusals:
     after: tuple[str, ...]
     before: tuple[str, ...]
     not_a_refusal: frozenset[str]
+    list_titles: tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -167,6 +168,7 @@ def parse(raw: Any) -> Checklist:
             start=_words(refusals.get("start"), "refusals.start"),
             after=_words(refusals.get("after"), "refusals.after"),
             before=_words(refusals.get("before"), "refusals.before"),
+            list_titles=_words(refusals.get("list_titles"), "refusals.list_titles"),
             not_a_refusal=frozenset(_words(refusals.get("not_a_refusal"), "refusals")),
         ),
         also_called=tuple(_words(g, "also_called") for g in raw.get("also_called") or []),

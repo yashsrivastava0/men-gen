@@ -84,6 +84,27 @@ def test_refused_things_in_the_persons_own_words(text: str, want: list[str] | No
     assert (found == want) if want is not None else found
 
 
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        (
+            "5. Not wanted: online payment, a shop, ratings, home pickup. Later: a second workshop.",
+            ["online payment", "shop", "ratings", "home pickup"],
+        ),
+        ("Out of scope: chat and adverts", ["chat", "adverts"]),
+        ("No payments, ratings or adverts.", ["payments", "ratings", "adverts"]),
+        ("No chat, members can call each other.", ["chat"]),
+        ("Works without internet in the cellar.", []),
+        ("The list must work without internet", []),
+        ("Success: no lost slip, and people stop phoning.", []),
+        ("It has to work with no connection", []),
+        ("Wanted: a list, a map", []),
+    ],
+)
+def test_lists_of_refusals_and_things_that_only_sound_like_one(text: str, want: list[str]) -> None:
+    assert refused_things([text]) == want
+
+
 def test_a_refused_thing_is_known_under_its_other_names() -> None:
     assert is_refused("Checkout with a card", ["payments"])
     assert is_refused("Write to each other", ["chat"]) or is_refused("Messages", ["chat"])
