@@ -19,6 +19,7 @@ from mde_compass.domain.package import (
     FeatureCard,
     Line,
     Mark,
+    PathRecord,
     ScreenSheet,
 )
 
@@ -29,6 +30,8 @@ RECORD_LISTS: tuple[str, ...] = tuple(PACKAGE_ID_PREFIXES)
 # the parts that are addressed by a name, not by an id
 APP, NICHE, OFFLINE, LOOK, GROUPS = "app", "niche", "offline", "look", "groups"
 PART_NAMES: tuple[str, ...] = (APP, NICHE, OFFLINE, LOOK, GROUPS)
+WAY = "way"  # the line of the offline part that holds for every screen; the others are "offline"
+WRITTEN_PARTS: tuple[str, ...] = (APP, NICHE, OFFLINE, LOOK)  # a writer can write their lines again
 
 
 def records(package: AppPackage) -> dict[str, Any]:
@@ -123,6 +126,25 @@ def links_of(package: AppPackage) -> Links:
     for person in package.people:
         _put(t["ways_to"], [person.first_screen], Way("first_screen", person.id, person.name))
     return Links(**t)
+
+
+Step = Literal["stays", "button", "main_place", "message", "outside", "back", ""]
+
+
+def way_on(links: Links, path: PathRecord, n: int) -> Step:
+    """How one gets from step ``n`` of a path to the next one: by a button on the screen, or without one (the bottom
+    row, a message, from outside, by going back). "" when nothing leads there: then a button is missing."""
+    here, there = path.steps[n].screen, path.steps[n + 1].screen
+    if here == there:
+        return "stays"
+    if there in links.leads_to.get(here, []):
+        return "button"
+    kinds = {w.kind for w in links.ways_to.get(there, [])}
+    for kind in ("main_place", "message", "outside"):
+        if kind in kinds:
+            return kind
+    been = {step.screen for step in path.steps[:n]}
+    return "back" if there in been or here in links.leads_to.get(there, []) else ""
 
 
 def touches(package: AppPackage, record_id: str, links: Links | None = None) -> list[str]:
@@ -341,6 +363,8 @@ __all__ = [
     "OFFLINE",
     "PART_NAMES",
     "RECORD_LISTS",
+    "WAY",
+    "WRITTEN_PARTS",
     "Links",
     "Place",
     "Way",
@@ -356,4 +380,5 @@ __all__ = [
     "touches",
     "used_words",
     "walk",
+    "way_on",
 ]

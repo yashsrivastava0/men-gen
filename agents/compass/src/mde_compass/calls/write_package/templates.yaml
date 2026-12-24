@@ -78,9 +78,9 @@ en:
     details: [who added it, when, what it is about]
     how_many: a few for each person
     states:
-      - [new, somebody has added it, whoever it concerns sees it]
-      - [changed, somebody has changed it, whoever it concerns sees the new version]
-      - [over, it is done or was taken away, it no longer stands on top]
+      - [new, somebody has added it, whoever it concerns sees it, it stays until somebody changes it or it is done]
+      - [changed, somebody has changed it, whoever it concerns sees the new version, it stays until it is changed again or done]
+      - [over, it is done or was taken away, it no longer stands on top, nothing more happens and no message goes out]
 hi:
   reason: सामान्य वाक्य, इस पर किसी ने और कुछ नहीं कहा
   back: वापस जाता है
@@ -157,6 +157,6 @@ hi:
     details: [किसने जोड़ा, कब, किस बारे में है]
     how_many: हर व्यक्ति के कुछ
     states:
-      - [नया, किसी ने जोड़ा है, जिससे इसका संबंध है वह इसे देखता है]
-      - [बदला हुआ, किसी ने बदला है, जिससे इसका संबंध है वह नया रूप देखता है]
-      - [पूरा, काम हो गया या हटाया गया, अब सबसे ऊपर नहीं दिखता]
+      - [नया, किसी ने जोड़ा है, जिससे इसका संबंध है वह इसे देखता है, बदले जाने या पूरा होने तक ऐसा ही रहता है]
+      - [बदला हुआ, किसी ने बदला है, जिससे इसका संबंध है वह नया रूप देखता है, फिर बदले जाने या पूरा होने तक ऐसा ही रहता है]
+      - [पूरा, काम हो गया या हटाया गया, अब सबसे ऊपर नहीं दिखता, आगे कुछ नहीं होता और कोई संदेश नहीं जाता]

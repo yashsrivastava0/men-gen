@@ -33,6 +33,8 @@ SPEC: CompassCallSpec[PackageSliceInput, PackageSliceOutput] = CompassCallSpec(
             "user_words",
             "facts",
             "plan",
+            "buttons",
+            "one_way",
             "not_included",
             "rules",
             "switches",

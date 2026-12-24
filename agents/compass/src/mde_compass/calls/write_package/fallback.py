@@ -127,20 +127,23 @@ class _Floor:
         states: list[StateRow] = []
         for line in rows(inp.things):
             ref, _, life = cells(line, 3)[:3]
-            if (ref, "details") not in self.have:
+            details, how_many = ((ref, kind) not in self.have for kind in ("details", "how_many"))
+            if details or how_many:
                 things.append(
                     ThingRow(
                         ref=ref,
-                        details=t["thing"]["details"],
-                        how_many=t["thing"]["how_many"],
+                        details=t["thing"]["details"] if details else [],
+                        how_many=t["thing"]["how_many"] if how_many else "",
                         mark="guess",
                         reason=t["reason"],
                     )
                 )
             if life == "yes" and (ref, "state") not in self.have:
-                for name, how, others in t["thing"]["states"]:
+                for name, how, others, then in t["thing"]["states"]:
                     states.append(
-                        StateRow(thing=ref, name=name, how=how, others=others, mark="usual")
+                        StateRow(
+                            thing=ref, name=name, how=how, others=others, then=then, mark="usual"
+                        )
                     )
         return PackageSliceOutput(
             lines=self.out, messages=self.messages(), things=things, states=states

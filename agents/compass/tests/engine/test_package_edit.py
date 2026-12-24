@@ -15,7 +15,7 @@ from mde_compass.domain.brief import Brief
 from mde_compass.domain.events import PackageAction
 from mde_compass.domain.hashing import brief_hash
 from mde_compass.domain.ids import IdLedger
-from mde_compass.domain.package import AppPackage, CheckOption, OpenPoint
+from mde_compass.domain.package import AppPackage, CheckOption, OpenPoint, PackageFinding
 from mde_compass.engine.package_checks import errors
 from mde_compass.engine.package_edit import (
     EditResult,
@@ -368,6 +368,26 @@ def test_a_wish_about_the_look_stays_in_the_look(text: str) -> None:
     done = say(example(), text)
     assert done.package.look.lines[-1].text == text
     assert done.touched == ["look"] and done.package.rules == example().rules
+
+
+def test_two_wishes_about_the_look_stand_in_one_line_word_for_word() -> None:
+    done = say(say(example(), "make the colours darker").package, "make it blue and calm")
+    (line,) = [x for x in done.package.look.lines if x.kind == "own_words"]
+    assert line.text == "make the colours darker. make it blue and calm." and len(line.words) == 2
+
+
+def test_a_finding_about_a_part_is_kept_when_something_else_changes() -> None:
+    old = example()
+    old.findings = [
+        PackageFinding(code="reading_gap", text=text, targets=targets, source="reading")
+        for text, targets in (
+            ("Nobody says how a no sounds", ["look"]),
+            ("It names a thing that went", ["FTR-777"]),
+            ("It names nothing", []),
+        )
+    ]
+    left = [f.text for f in say(old, "call it Shed").package.findings if f.source == "reading"]
+    assert left == ["Nobody says how a no sounds", "It names nothing"]
 
 
 @pytest.mark.parametrize("text", ["zxcv qwerty", "hm"])

@@ -42,6 +42,7 @@ from mde_compass.engine.package_fix import (
     best_features,
     close_holes,
     fill_missing,
+    say_in_look,
     take_out_refused,
 )
 from mde_compass.engine.package_frame import (
@@ -56,6 +57,7 @@ from mde_compass.engine.package_links import (
     LOOK,
     NICHE,
     OFFLINE,
+    WRITTEN_PARTS,
     Place,
     home_screen,
     links_of,
@@ -571,7 +573,7 @@ class _Edit:
         return (self._wish(wish, word) if wish else []), None
 
     def _look_line(self, text: str, word: str) -> list[str]:
-        self.p.look.lines.append(Line(kind="words", text=text, mark="said", words=[word]))
+        say_in_look(self.p, text, word)
         return [LOOK]
 
     def _own_name(self) -> bool:
@@ -767,9 +769,10 @@ def _replace(value: Any, pattern: re.Pattern[str], new: str) -> None:
 def _findings(package: AppPackage, before: AppPackage) -> list[PackageFinding]:
     """The checks again, and what the second reader found and nobody has closed, as far as it still stands. That little
     follows from the niche is a finding about our writing; it is none when the person took those features out."""
-    have = set(records(package))
+    have = {*records(package), *WRITTEN_PARTS}
     thin = {f.code for f in before.findings}
-    kept = [f for f in package.findings if f.source == "reading" and set(f.targets) & have]
+    read = [f for f in package.findings if f.source == "reading"]
+    kept = [f for f in read if not f.targets or set(f.targets) & have]
     now = [f for f in run_checks(package) if f.code != "niche_thin" or f.code in thin]
     return [*now, *kept]
 

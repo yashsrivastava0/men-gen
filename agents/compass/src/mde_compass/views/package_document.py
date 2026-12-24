@@ -300,11 +300,18 @@ class _Printer:
                 note = self.note(s, t)
                 state = f"{self.text(s.name)}{note}"
                 lives.append(
-                    [short_id(t.id), state, self.text(s.how), self.text(s.others), message]
+                    [
+                        short_id(t.id),
+                        state,
+                        self.text(s.how),
+                        self.text(s.others),
+                        self.text(s.then),
+                        message,
+                    ]
                 )
         if lives:
             self.out += [self.t("life"), ""]
-            self.table(("thing", "state", "how", "others", "message"), lives)
+            self.table(("thing", "state", "how", "others", "then", "message"), lives)
 
     def services(self) -> None:
         self.heading(10)

@@ -15,12 +15,12 @@ from mde_compass.calls.compile_text.text_utils import template_lang
 from mde_compass.calls.plan_package.schema import (
     ConsequenceRow,
     GroupRow,
-    LineRow,
     LookUpRow,
     NoRow,
     OpenRow,
     PackagePlanInput,
     PackagePlanOutput,
+    PartRow,
     PathRow,
     PersonRow,
     PlannedFeature,
@@ -186,7 +186,6 @@ class _Floor:
                     group=f.group,
                     sentence=f.sentence,
                     people=[p.ref for p in self.people],
-                    main=f.group == "main_thing",
                     mark=f.mark,
                     words=f.words,
                 )
@@ -221,11 +220,11 @@ class _Floor:
     def home(self) -> PlannedScreen:
         return next(s for s in self.screens if s.main_place == 1)
 
-    def _lines(self) -> list[LineRow]:
+    def _lines(self) -> list[PartRow]:
         t = self.t
-        out: list[LineRow] = []
+        out: list[PartRow] = []
         if self.idea is not None:
-            said = LineRow(
+            said = PartRow(
                 of="app",
                 kind="sentence",
                 text=self.idea[2][:400],
@@ -234,14 +233,14 @@ class _Floor:
             )
         else:
             first = next(iter(rows(self.inp.project_card)), t["open_line"])
-            said = LineRow(of="app", kind="sentence", text=first[:400], reason=self.why)
+            said = PartRow(of="app", kind="sentence", text=first[:400], reason=self.why)
         out.append(said)
         for kind in ("problem", "place", "money"):
             out.append(
                 self._answered(kind)
-                or LineRow(of="app", kind=kind, text=t["open_line"], mark="open")
+                or PartRow(of="app", kind=kind, text=t["open_line"], mark="open")
             )
-        language = LineRow(
+        language = PartRow(
             of="app",
             kind="languages",
             text=language_name(self.inp.language, hindi=template_lang(self.inp.language) == "hi"),
@@ -251,25 +250,26 @@ class _Floor:
         for kind, text in t["app"].items():
             mark: Mark = "usual" if kind == "devices" else "guess"
             why = "" if mark == "usual" else self.why
-            line = LineRow(of="app", kind=kind, text=text, mark=mark, reason=why)
+            line = PartRow(of="app", kind=kind, text=text, mark=mark, reason=why)
             out.append(self._answered(kind) or line)
         if self.idea is not None:  # their sentence says for whom, better than any word of ours
             out.append(said.model_copy(update={"of": "niche", "kind": "who"}))
         else:
             who = ", ".join(p.name for p in self.people)
-            out.append(LineRow(of="niche", kind="who", text=who, reason=self.why))
+            out.append(PartRow(of="niche", kind="who", text=who, reason=self.why))
         situation = t["niche"]["situation"]
-        out.append(LineRow(of="niche", kind="situation", text=situation, reason=self.why))
-        out.append(LineRow(of="niche", kind="wrong_today", text=t["open_line"], mark="open"))
+        out.append(PartRow(of="niche", kind="situation", text=situation, reason=self.why))
+        out.append(PartRow(of="niche", kind="wrong_today", text=t["open_line"], mark="open"))
+        out.append(PartRow(of="offline", kind="way", text=t["one_way"], reason=self.why))
         return out
 
-    def _answered(self, kind: str) -> LineRow | None:
+    def _answered(self, kind: str) -> PartRow | None:
         """The line as the talk settled it."""
         _, text, words = self.settled.get(kind, ("", "", []))
         if words:
-            return LineRow(of="app", kind=kind, text=text[:400], mark="said", words=words)
+            return PartRow(of="app", kind=kind, text=text[:400], mark="said", words=words)
         if kind == "money" and self.settled.get(kind, ("",))[0] == LEFT_TO_US:
-            return LineRow(
+            return PartRow(
                 of="app", kind=kind, text=self.t["money_safe"], reason=self.t["your_choice"]
             )
         return None
@@ -343,7 +343,7 @@ class _Floor:
             if f.group in ENTRIES:
                 name = self.t["thing"].format(feature=f.name)
                 ref = f"t{len(out) + 1}"
-                out.append(PlannedThing(ref=ref, name=name, group=f.group, changes=True))
+                out.append(PlannedThing(ref=ref, name=name, group=f.group, states=self.t["states"]))
         return [x.model_copy(update={"mark": "guess", "reason": self.why}) for x in out]
 
     def _paths(self) -> tuple[list[PathRow], list[StepRow]]:

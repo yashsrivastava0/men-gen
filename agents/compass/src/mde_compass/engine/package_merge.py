@@ -33,6 +33,7 @@ from mde_compass.engine.package_links import (
     LOOK,
     NICHE,
     OFFLINE,
+    WAY,
     lines_of,
     links_of,
     long_id,
@@ -60,8 +61,11 @@ _LINES_OF = {
     APP: APP_LINES,
     NICHE: NICHE_LINES,
     LOOK: LOOK_LINES,
-    OFFLINE: ("offline",),
+    OFFLINE: (WAY, OFFLINE),
+    "NIN": ("instead", "falls_away"),  # what else such a row says was decided in the talk
 }
+_ONE_EACH = (APP, NICHE, LOOK, "ROL")  # printed under the name of the kind: one line of each
+_CLAIMS_LESS = ("said", "usual", "guess", "open")
 
 
 class Refs:
@@ -108,6 +112,22 @@ def line_of(row: LineRow, refs: Refs) -> Line:
         case=row.case.strip(),
         to=refs.one(row.to, "SCR"),
         **marked(row, refs),
+    )
+
+
+def as_one(lines: list[Line]) -> Line:
+    """Several lines of a kind of which there is one: all they say in one line, under the mark that claims least."""
+    if len(lines) == 1:
+        return lines[0]
+    texts = [x.text.strip() for x in lines if x.text.strip()]
+    weakest = max((x.mark for x in lines), key=_CLAIMS_LESS.index)
+    return lines[0].model_copy(
+        update={
+            "text": " ".join(t if t[-1] in ".!?।" else f"{t}." for t in dict.fromkeys(texts)),
+            "mark": weakest,
+            "words": list(dict.fromkeys(w for x in lines for w in x.words)),
+            "reason": "; ".join(dict.fromkeys(x.reason for x in lines if x.reason)),
+        }
     )
 
 
@@ -158,7 +178,7 @@ class Merger:
         low = of.strip().casefold()
         if low in (APP, NICHE, LOOK, OFFLINE):
             return low, low
-        for prefix in ("FTR", "SCR", "ROL", "FLW"):
+        for prefix in ("FTR", "SCR", "ROL", "FLW", "NIN"):
             found = self.refs.one(of, prefix)
             if found:
                 return found, prefix
@@ -169,7 +189,8 @@ class Merger:
         for row in rows:
             target, key = self._target(row.of)
             kind = row.kind.strip().casefold()
-            if target in allowed and kind in _LINES_OF.get(key, ()):
+            mine = target in allowed or (key == "NIN" and APP in allowed)
+            if mine and kind in _LINES_OF.get(key, ()):
                 line = line_of(row.model_copy(update={"kind": kind}), self.refs)
                 kept = new.setdefault((target, kind), [])
                 if line.text:
@@ -177,10 +198,20 @@ class Merger:
         at = records(self.package)
         for (target, kind), lines in new.items():
             if target == OFFLINE:
-                self.package.offline = lines or self.package.offline
+                rest = [x for x in self.package.offline if x.kind != kind]
+                both = [*rest, *(lines or lines_of_kind(self.package.offline, kind))]
+                self.package.offline = sorted(both, key=lambda x: x.kind != WAY)
                 self.changed.add(target)
                 continue
             holder: Any = at.get(target) or getattr(self.package, target)
+            if target.startswith("NIN-"):
+                texts = [x.text for x in lines]
+                value = texts if kind == "falls_away" else " ".join(texts)
+                setattr(holder, kind, value)
+                self.changed.add(target)
+                continue
+            if lines and target.split("-")[0] in _ONE_EACH:
+                lines = [as_one(lines)]
             put_lines(holder, kind, lines)
             self.changed.add(target)
 
@@ -296,8 +327,9 @@ class Merger:
             thing.details = [d.strip() for d in row.details if d.strip()] or thing.details
             thing.how_many = row.how_many.strip() or thing.how_many
             thing.features = _join(thing.features, self.refs.many(row.features, "FTR"))
-            for key, value in marked(row, self.refs).items():
-                setattr(thing, key, value)
+            if any(d.strip() for d in row.details):
+                for key, value in marked(row, self.refs).items():
+                    setattr(thing, key, value)
             self.changed.add(target)
         lives: dict[str, list[ThingState]] = {}
         for state in out.states:
@@ -308,6 +340,7 @@ class Merger:
                         name=state.name.strip(),
                         how=state.how.strip(),
                         others=state.others.strip(),
+                        then=state.then.strip(),
                         message=self.refs.one(state.message, "MSG"),
                         **marked(state, self.refs),
                     )
@@ -319,6 +352,10 @@ class Merger:
 
 def _join(first: Iterable[str], second: Iterable[str]) -> list[str]:
     return list(dict.fromkeys([*first, *second]))
+
+
+def lines_of_kind(lines: Iterable[Line], kind: str) -> list[Line]:
+    return [x for x in lines if x.kind == kind]
 
 
 def put_lines(holder: Any, kind: str, lines: list[Line]) -> None:
@@ -464,6 +501,7 @@ def is_short(answer: str) -> bool:
 __all__ = [
     "Merger",
     "Refs",
+    "as_one",
     "count_size",
     "drop_lost_ids",
     "figures_of",

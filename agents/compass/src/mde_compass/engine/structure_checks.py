@@ -69,6 +69,23 @@ def make_issue(code: str, ids: Sequence[str] = (), *, module: str = "", detail: 
 _issue = make_issue
 
 
+# In a talk that ends in the complete package the structure is only its projection. The size is counted from the finished
+# lists there, not wished for; the package's own checks see to it that every sentence of the person has a place
+# (``words_without_place``), and what a kind of data or sign-in needs stands in its features and rules, whose texts the
+# two word searches below do not read.
+SAID_BY_THE_PACKAGE = frozenset(
+    {
+        "feature_thin",
+        "module_thin",
+        "module_too_big",
+        "thin_draft",
+        "over_band",
+        "rule_unmet",
+        "fact_orphan",
+    }
+)
+
+
 # ------------------------------------------------------------------------------------------------ helpers
 
 
@@ -604,7 +621,7 @@ def run_checks(
     """Every issue the structure has, in a stable order (pointers first). Empty for a Brief with no structure."""
     if not derive.has_structure(brief):
         return []
-    return [
+    found = [
         *_pointers(brief),
         *_modules_and_screens(brief),
         *_flows(brief),
@@ -614,6 +631,9 @@ def run_checks(
         *_orphans(brief, facts),
         *_rules(brief, load_structure_rules() if rules is None else rules, lang),
     ]
+    if brief.package is not None:
+        found = [issue for issue in found if issue.code not in SAID_BY_THE_PACKAGE]
+    return found
 
 
 def errors(issues: Iterable[Issue]) -> list[Issue]:

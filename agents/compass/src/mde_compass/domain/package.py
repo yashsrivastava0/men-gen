@@ -237,11 +237,13 @@ class MessageRecord(Marked):
 
 
 class ThingState(Marked):
-    """One state in the life of a thing: how it gets there, what the others see, which message goes out."""
+    """One state in the life of a thing: how it gets there, what the others see, what it stops and what comes next,
+    which message goes out."""
 
     name: str
     how: str = ""
     others: str = ""
+    then: str = ""  # what stops, what goes on, what comes next and who does it
     message: str = ""  # MSG-###
 
 

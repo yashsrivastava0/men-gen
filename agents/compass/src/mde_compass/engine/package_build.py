@@ -7,7 +7,7 @@ returned. What is still wrong stands in ``package.findings``; what only the pers
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Container, Mapping, Sequence
 from dataclasses import dataclass, field
 
 from mde_compass.calls.plan_package.fallback import wire_fallback as plan_floor
@@ -16,8 +16,15 @@ from mde_compass.calls.write_package.fallback import wire_fallback as write_floo
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.package import AppPackage, PackageFinding
-from mde_compass.engine.package_checks import FeatureDecision, errors, finding, run_checks
-from mde_compass.engine.package_fix import add_point, close_holes
+from mde_compass.engine.package_answers import already_answered
+from mde_compass.engine.package_checks import (
+    FeatureDecision,
+    errors,
+    finding,
+    owed_checks,
+    run_checks,
+)
+from mde_compass.engine.package_fix import add_point, change_kind, close_holes, take_back
 from mde_compass.engine.package_frame import (
     ChecklistMark,
     KnownPerson,
@@ -28,7 +35,16 @@ from mde_compass.engine.package_frame import (
     prepare,
     words_table,
 )
-from mde_compass.engine.package_links import long_id, records
+from mde_compass.engine.package_links import (
+    APP,
+    LOOK,
+    NICHE,
+    OFFLINE,
+    SHORT_IN_TEXT,
+    WRITTEN_PARTS,
+    long_id,
+    records,
+)
 from mde_compass.engine.package_merge import Merger, count_size, settle
 from mde_compass.engine.package_slices import (
     Background,
@@ -44,6 +60,7 @@ from mde_compass.engine.package_wire import (
     ReviewRow,
     cells,
 )
+from mde_compass.engine.package_words import business_facts, numbers_in
 from mde_compass.engine.ports import CallResult, Ports, TurnContext
 from mde_compass.views.package_document import document_parts, was_cut
 from mde_core.logging import get_logger
@@ -144,19 +161,71 @@ def _issue(f: PackageFinding) -> str:
     return f"{f.code}: {f.text}" + (f" [{' '.join(f.targets)}]" if f.targets else "")
 
 
+@dataclass
+class _Found:
+    """One finding of the second reading on its way through the repair."""
+
+    row: ReviewRow
+    targets: list[str]
+    writers: list[int] = field(default_factory=list)  # the slices that were asked to close it
+    not_mine: int = 0  # how many of them said that they cannot
+    closed: bool = False  # by code alone
+
+    def left(self, before: Mapping[str, str], after: Mapping[str, str]) -> bool:
+        """Still there: nobody could close it, or nothing it names has changed."""
+        if self.closed:
+            return False
+        given_up = self.not_mine >= len(self.writers)
+        return given_up or all(before.get(t) == after.get(t) for t in self.targets)
+
+    def finding(self) -> PackageFinding:
+        code = f"reading_{self.row.kind}"
+        return PackageFinding(code=code, text=self.row.text, targets=self.targets, source="reading")
+
+
 def _targets(row: ReviewRow, package: AppPackage) -> list[str]:
+    """The records a finding names, by their numbers, and the parts without records, by their words."""
     known = records(package)
-    found = [long_id(t) for t in row.targets]
-    return [t for t in dict.fromkeys(found) if t in known]
+    found: list[str] = []
+    for text in row.targets:
+        word = text.strip().casefold()
+        found.append(word if word in WRITTEN_PARTS else long_id(text))
+    return [t for t in dict.fromkeys(found) if t in known or t in WRITTEN_PARTS]
 
 
-def _reading_issue(row: ReviewRow, targets: Sequence[str]) -> str:
-    fix = f" Write instead: {row.fix}" if row.fix else ""
-    return f"{row.kind}: {row.text}{fix} [{' '.join(targets)}]"
+def _by_code(package: AppPackage, f: _Found) -> bool:
+    """What no writer owns: the mark of something nobody said, and under which kind something is left out. True when
+    nothing is left for a writer."""
+    row = f.row
+    if row.kind == "invented" and take_back(package, f.targets, row.text):
+        return not any(business_facts(row.text))
+    changed = change_kind(package, f.targets, row.text, row.fix)
+    rest = [t for t in f.targets if t not in changed]
+    f.targets = rest or f.targets
+    return bool(changed) and not rest
+
+
+def _reading_issue(f: _Found, known: Container[str]) -> str:
+    """The finding for its writer, who knows the records by their long ids and not by the printed ones."""
+    fix = f" Write instead: {f.row.fix}" if f.row.fix else ""
+    text = SHORT_IN_TEXT.sub(
+        lambda m: long_id(m[0]) if long_id(m[0]) in known else m[0], f"{f.row.text}{fix}"
+    )
+    return f"{f.row.kind}: {text} [{' '.join(f.targets)}]"
 
 
 def _snapshot(package: AppPackage) -> dict[str, str]:
-    return {i: r.model_dump_json() for i, r in records(package).items()}
+    parts = {APP: package.app, NICHE: package.niche, LOOK: package.look}
+    out = {i: r.model_dump_json() for i, r in {**records(package), **parts}.items()}
+    return {**out, OFFLINE: " ".join(x.model_dump_json() for x in package.offline)}
+
+
+def _for_the_person(row: ReviewRow, package: AppPackage) -> bool:
+    """Only they can decide it, and they have not done so already."""
+    question = row.question.strip()
+    if not row.only_the_user or not question:
+        return False
+    return not already_answered(question, package.user_words)
 
 
 def _ask_the_person(package: AppPackage, rows: Sequence[ReviewRow], ids: IdLedger) -> None:
@@ -200,6 +269,8 @@ async def build_package(
         look=look_text(inputs.look),
         switches=", ".join(s.strip() for s in plan.switches if s.strip()),
         things=framed.things,
+        states=framed.states,
+        buttons=framed.buttons,
     )
     pieces = cut(package, framed.things)
     merger = Merger(package, ids)
@@ -208,37 +279,53 @@ async def build_package(
     settle(package)
     count_size(package)
 
-    found = errors(run_checks(package, inputs.features))
+    found = [
+        *errors(run_checks(package, inputs.features)),
+        *owed_checks(package, framed.buttons),
+    ]
     rows, notes = await run.read(package)
-    for_person = [r for r in rows if r.only_the_user and r.question.strip()]
-    for_writer = [(r, _targets(r, package)) for r in rows if r not in for_person]
-    issues: dict[int, list[str]] = {}
+    for_person = [r for r in rows if _for_the_person(r, package)]
+    read = [_Found(r, _targets(r, package)) for r in rows if r not in for_person]
+    known = records(package)
+    issues: dict[int, list[tuple[str, _Found | None]]] = {}
+    for f in read:
+        f.closed = _by_code(package, f)
+        f.writers = [] if f.closed else slices_of(pieces, package, f.targets)
+        for n in f.writers:
+            issues.setdefault(n, []).append((_reading_issue(f, known), f))
     for f in found:
         for n in slices_of(pieces, package, f.targets):
-            issues.setdefault(n, []).append(_issue(f))
-    for row, targets in for_writer:
-        for n in slices_of(pieces, package, targets):
-            issues.setdefault(n, []).append(_reading_issue(row, targets))
+            issues.setdefault(n, []).append((_issue(f), None))
     before = _snapshot(package)
     if issues:
         order = sorted(issues)
-        wrong = [issues[n][:MAX_ISSUES] for n in order]
+        wrong = [[text for text, _ in issues[n][:MAX_ISSUES]] for n in order]
         concerned = [pieces[n] for n in order]
-        for piece, out in zip(
-            concerned, await run.write(package, concerned, background, wrong), strict=True
-        ):
+        outs = await run.write(package, concerned, background, wrong)
+        for n, piece, out in zip(order, concerned, outs, strict=True):
             merger.merge(out, piece.allowed)
+            given_up = {int(x) for text in out.not_mine for x in numbers_in(text) if x.isdigit()}
+            for number, (_, f) in enumerate(issues[n], 1):
+                if f is not None and (number in given_up or number > MAX_ISSUES):
+                    f.not_mine += 1
         settle(package)
     _ask_the_person(package, for_person, ids)
     repaired = _snapshot(package)
-    close_holes(package, ids, things=framed.things, look_words=inputs.look_words)
+    close_holes(
+        package,
+        ids,
+        things=framed.things,
+        look_words=inputs.look_words,
+        buttons=framed.buttons,
+    )
     count_size(package)
-    left = [
-        PackageFinding(code=f"reading_{row.kind}", text=row.text, targets=targets, source="reading")
-        for row, targets in for_writer
-        if not any(before.get(t) != repaired.get(t) for t in targets)
+    left = [f.finding() for f in read if f.left(before, repaired)]
+    package.findings = [
+        *run_checks(package, inputs.features),
+        *owed_checks(package, framed.buttons),
+        *left,
+        *notes,
     ]
-    package.findings = [*run_checks(package, inputs.features), *left, *notes]
     return PackageBuild(
         package=package,
         calls=run.calls,

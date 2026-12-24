@@ -73,7 +73,7 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.propose_look", "low", 3500, "writer", "standard", 55),
         _p("cmp.plan_package", "medium", 14000, "writer", "standard", 110),
         _p("cmp.write_package", "low", 9000, "writer", "standard", 110),
-        _p("cmp.review_package", "medium", 4000, "critic", "standard", 90),
+        _p("cmp.review_package", "medium", 8000, "critic", "standard", 110),
     )
 }
 

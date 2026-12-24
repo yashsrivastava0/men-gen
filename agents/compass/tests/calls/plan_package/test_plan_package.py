@@ -60,6 +60,15 @@ def test_the_floor_marks_only_what_was_said_as_said() -> None:
         assert (row.mark == "said") <= bool(set(row.words) & known)
 
 
+@pytest.mark.parametrize("language", ["en", "hi"])
+def test_the_floor_has_one_way_for_what_cannot_be_done_and_names_the_states(language: str) -> None:
+    out = wire_fallback(request().model_copy(update={"language": language}))
+    (way,) = [x for x in out.lines if x.of == "offline"]
+    assert way.kind == "way" and way.text and (way.mark != "guess" or way.reason)
+    lives = [t.states for t in out.things if t.states]
+    assert lives and all(len(set(states)) == len(states) >= 3 for states in lives)
+
+
 def test_an_empty_plan_is_refused() -> None:
     assert len(structural(request(), PackagePlanOutput())) == 2
 

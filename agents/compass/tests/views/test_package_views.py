@@ -59,6 +59,18 @@ def test_every_text_stands_in_the_document() -> None:
         assert text.count(" ".join(r.text.split())) == 1  # one fact, one place
 
 
+def test_the_life_of_a_thing_says_what_comes_next() -> None:
+    package = example()
+    thing = next(t for t in package.things if t.states)
+    thing.states[0].then = "Reminders stop; the owner can open it again"
+    document = "\n".join(document_parts(package))
+    assert (
+        "| Thing | State | How it gets there | What the others see | What goes on, what comes next | Message |"
+        in document
+    )
+    assert "| Reminders stop; the owner can open it again |" in document
+
+
 async def test_the_pieces_for_the_second_reading_are_small_enough() -> None:
     for package in (example(), (await build_mock(larger_talk(40))).package):
         pieces = document_parts(package)

@@ -63,12 +63,17 @@ class Row(Strict):
     reason: str = ""
 
 
-class LineRow(Row):
-    of: str = (
-        ""  # the ref or id the line belongs to; "app", "niche", "look" or "offline" for those parts
-    )
+class PartRow(Row):
+    """A line of a part that has no records: ``of`` is app, niche, offline or look."""
+
+    of: str = ""
     kind: str
     text: str = ""
+
+
+class LineRow(PartRow):
+    """``of`` may also be the ref or id of a record."""
+
     case: str = ""
     to: str = ""  # a screen ref
 
@@ -106,7 +111,6 @@ class PlannedFeature(Row):
     group: str
     sentence: str = ""
     people: list[str] = Field(default_factory=list)
-    main: bool = False
 
 
 class RuleRow(Row):
@@ -127,13 +131,15 @@ class PlannedScreen(Strict):
     people: list[str] = Field(default_factory=list)
     main_place: int = 0
     start: str = ""
+    # "label | screen it leads to", without a screen when one stays
+    buttons: list[str] = Field(default_factory=list)
 
 
 class PlannedThing(Row):
     ref: str
     name: str
     group: str = ""  # the slice that writes its details
-    changes: bool = False  # it has a life (states)
+    states: list[str] = Field(default_factory=list)  # the names of its states; none = no life
 
 
 class PathRow(Row):
@@ -189,7 +195,7 @@ class LookUpRow(Strict):
 
 class PackagePlanOutput(Strict):
     app_name: str = ""
-    lines: list[LineRow] = Field(default_factory=list)  # of: app or niche
+    lines: list[PartRow] = Field(default_factory=list)  # of: app, niche or offline
     consequences: list[ConsequenceRow] = Field(default_factory=list)
     people: list[PersonRow] = Field(default_factory=list)
     groups: list[GroupRow] = Field(default_factory=list)
@@ -215,6 +221,8 @@ class PackageSliceInput(Strict):
     user_words: str = ""
     facts: str = ""
     plan: str = ""  # the names of everything, with ids
+    buttons: str = ""  # screen id | the names of its buttons: planned, or as they stand
+    one_way: str = ""  # what every screen does without internet and when something is not allowed
     not_included: str = ""  # what | kind | other names
     rules: str = ""  # rules that are already written: id | text | features | screens
     switches: str = ""
@@ -225,7 +233,7 @@ class PackageSliceInput(Strict):
     things: str = ""  # write these: id | name | life yes/no
     people: str = ""  # write these: id | name | first screen
     paths: str = ""  # write these: id | name | people | steps
-    ways: str = ""  # from | to | what one does: the steps of the main paths that start on a screen of this slice
+    ways: str = ""  # from | to | what one does | by: the steps of the paths that start on a screen of this slice
     look: str = ""  # only for the slice that writes the frame of the app
     current: str = (
         ""  # a repair or an edit: the lines as they stand, id | kind | case | text | mark | to
@@ -266,6 +274,7 @@ class StateRow(Row):
     name: str
     how: str = ""
     others: str = ""
+    then: str = ""  # what stops, what goes on, what comes next and who does it
     message: str = ""
 
 
@@ -276,6 +285,8 @@ class PackageSliceOutput(Strict):
     messages: list[MessageRow] = Field(default_factory=list)
     things: list[ThingRow] = Field(default_factory=list)
     states: list[StateRow] = Field(default_factory=list)
+    # a repair: the numbers of the issues this writer cannot close
+    not_mine: list[str] = Field(default_factory=list)
 
 
 # --- the second reading ---------------------------------------------------------------------------------------------
@@ -294,7 +305,8 @@ class PackageReviewInput(Strict):
 class ReviewRow(Strict):
     kind: Literal["contradiction", "gap", "invented", "unclear"]
     text: str  # what is wrong, one sentence
-    targets: list[str] = Field(default_factory=list)  # the short ids as printed (F04, S09, R07)
+    # the short ids as printed (F04, S09, N2), or app, niche, offline, look
+    targets: list[str] = Field(default_factory=list)
     fix: str = ""
     only_the_user: bool = False  # nobody but the user can decide it
     question: str = ""  # then: the question, with two or three ready answers

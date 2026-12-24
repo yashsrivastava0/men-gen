@@ -116,6 +116,7 @@ PLANTS: dict[str, Plant] = {
     "state_incomplete": lambda p: setattr(
         next(t for t in p.things if t.states).states[0], "others", ""
     ),
+    "thing_incomplete": lambda p: setattr(p.things[0], "how_many", ""),
     "same_name": lambda p: setattr(p.screens[1], "name", p.screens[0].name),
     "message_incomplete": lambda p: setattr(p.messages[0], "opens", ""),
     "app_line_missing": lambda p: p.offline.clear(),
@@ -133,9 +134,8 @@ def test_a_planted_fault_is_found(code: str) -> None:
 
 def test_every_code_of_the_data_file_is_planted_or_comes_from_elsewhere() -> None:
     elsewhere = {"group_without_feature", "option_without_end", "reading_missing"}
-    elsewhere |= {
-        "not_all_was_read"
-    }  # the first two have their own test, the others come from the build
+    # the first two have their own test, the others come from the build (test_package_repair.py has the last two)
+    elsewhere |= {"not_all_was_read", "planned_button_missing", "state_without_next"}
     assert set(package_words().severity) == set(PLANTS) | elsewhere
 
 

@@ -129,6 +129,16 @@ def alike(a: str, b: str) -> float:
     return len(one & two) / len(one | two) if one and two else 0.0
 
 
+def real_words(text: str) -> set[str]:
+    """The words of a text that mean something by themselves: four letters or more, or another script."""
+    return {w for w in stems(text) if len(w) > 3 or (len(w) > 1 and not w.isascii())}
+
+
+def clear_names(names: Iterable[str]) -> list[str]:
+    """The names that can only mean the thing. One ordinary word ("list", "alarm") stands in many harmless sentences."""
+    return [name for name in names if len(real_words(name)) > 1]
+
+
 def shared(a: str, b: str) -> int:
     """How many real words two texts share (four letters or more, or another script)."""
     return len({w for w in stems(a) if len(w) > 3} & {w for w in stems(b) if len(w) > 3})
@@ -137,11 +147,13 @@ def shared(a: str, b: str) -> int:
 __all__ = [
     "alike",
     "business_facts",
+    "clear_names",
     "denies",
     "fold",
     "has_number_word",
     "names_it",
     "numbers_in",
+    "real_words",
     "shared",
     "stem",
     "stems",

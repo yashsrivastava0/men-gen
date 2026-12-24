@@ -31,7 +31,10 @@ severity:
   guess_without_reason: error
   invented_fact: error
   thing_without_life: error
+  thing_incomplete: error
   state_incomplete: error
+  state_without_next: warning
+  planned_button_missing: error
   same_name: error
   message_incomplete: error
   app_line_missing: error

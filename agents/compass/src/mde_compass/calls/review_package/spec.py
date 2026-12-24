@@ -12,7 +12,7 @@ from mde_compass.config import CALL_PROFILES, CallProfile
 from mde_contracts.gateway import CallSpec
 
 CALL_ID = "cmp.review_package"
-_P = CALL_PROFILES.get(CALL_ID) or CallProfile(CALL_ID, "medium", 4000, "critic", "standard", 90.0)
+_P = CALL_PROFILES.get(CALL_ID) or CallProfile(CALL_ID, "medium", 8000, "critic", "standard", 110.0)
 
 SPEC: CompassCallSpec[PackageReviewInput, PackageReviewOutput] = CompassCallSpec(
     spec=CallSpec(

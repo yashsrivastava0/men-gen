@@ -33,6 +33,8 @@ en:
   left_out: "“{feature}” is left out"
   account: My details
   thing: "{feature}: entries"
+  states: [new, changed, over]
+  one_way: What cannot be done right now stands there in grey, and one line under it says why.
   path: "From the start to “{name}”"
   step_open: "opens “{name}”"
   step_done: gets it done and sees it
@@ -76,6 +78,8 @@ hi:
   left_out: "“{feature}” को छोड़ा गया है"
   account: मेरी जानकारी
   thing: "{feature}: प्रविष्टियाँ"
+  states: [नया, बदला हुआ, पूरा]
+  one_way: जो अभी नहीं हो सकता वह धूसर दिखता है, और नीचे एक पंक्ति बताती है कि क्यों।
   path: "शुरू से “{name}” तक"
   step_open: "“{name}” खोलता है"
   step_done: काम पूरा करता है और उसे देखता है

@@ -6,7 +6,10 @@ is still wrong afterwards is reported as a finding, never hidden."""
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+import re
+from collections.abc import Callable, Iterable, Mapping
+from itertools import pairwise
+from typing import Any, get_args
 
 from mde_compass.calls.write_package.fallback import wire_fallback as write_floor
 from mde_compass.catalog.loader import load_catalog
@@ -16,25 +19,39 @@ from mde_compass.domain.package import (
     CheckOption,
     FeatureCard,
     Line,
+    LookPick,
+    Marked,
+    NoKind,
     NotIncluded,
     OpenPoint,
     Rule,
     UserWords,
 )
 from mde_compass.engine.package_answers import already_answered
-from mde_compass.engine.package_checks import NEEDED_FEATURE_LINES, run_checks
+from mde_compass.engine.package_checks import (
+    NEEDED_FEATURE_LINES,
+    Buttons,
+    has_button,
+    run_checks,
+)
 from mde_compass.engine.package_frame import MAX_EXPENSIVE
 from mde_compass.engine.package_links import (
+    OFFLINE,
     home_screen,
     links_of,
+    long_id,
     places,
     records,
     used_words,
+    walk,
+    way_on,
 )
 from mde_compass.engine.package_merge import (
     Merger,
+    as_one,
     drop_lost_ids,
     figures_of,
+    put_lines,
     settle,
 )
 from mde_compass.engine.package_slices import Background, cut, slice_input
@@ -47,6 +64,8 @@ from mde_compass.engine.package_words import (
     was_said,
 )
 
+OWN_WORDS = "own_words"  # the line of the look that holds the person's own sentences
+_USER_WORD = re.compile(r"\bU\d{1,3}\b")
 _KEEP_LINES = ("sentence", "why", "starts", "sees", "does", "done_when", "purpose")
 
 
@@ -234,9 +253,7 @@ def place_words(package: AppPackage, look_words: frozenset[str], ids: IdLedger) 
         if w.id in used:
             continue
         if w.id in look_words:
-            package.look.lines.append(
-                Line(kind="words", text=" ".join(w.answer.split()), mark="said", words=[w.id])
-            )
+            say_in_look(package, " ".join(w.answer.split()), w.id)
             continue
         features = [f.id for f in package.features if w.id in f.words]
         features = features or best_features(package, f"{w.asked} {w.answer}")
@@ -256,6 +273,13 @@ def place_words(package: AppPackage, look_words: frozenset[str], ids: IdLedger) 
         )
 
 
+def say_in_look(package: AppPackage, text: str, word: str) -> None:
+    """A sentence of the person about the look, word for word: all of them stand in one line."""
+    line = Line(kind=OWN_WORDS, text=text, mark="said", words=[word])
+    have = [x for x in package.look.lines if x.kind == OWN_WORDS]
+    put_lines(package.look, OWN_WORDS, [as_one([*have, line])])
+
+
 def _as_said(w: UserWords) -> str:
     """The sentence as it is; an answer only makes sense behind its question."""
     return " ".join(f"{w.asked} {w.answer}".split())
@@ -266,12 +290,8 @@ def add_ways(package: AppPackage) -> None:
     t = _t(package)
     screens = {s.id: s for s in package.screens}
     for path in package.paths:
-        for a, b in zip(path.steps, path.steps[1:], strict=False):
-            at = links_of(package)
-            other = {w.kind for w in at.ways_to.get(b.screen, [])}
-            if a.screen == b.screen or b.screen in at.leads_to.get(a.screen, []):
-                continue
-            if other & {"main_place", "message", "outside"}:
+        for n, (a, b) in enumerate(pairwise(path.steps)):
+            if way_on(links_of(package), path, n):
                 continue
             text = a.action or screens[b.screen].name
             reason = t("reason.from_path", path=path.name)
@@ -288,12 +308,102 @@ def add_ways(package: AppPackage) -> None:
             )
 
 
+def add_buttons(package: AppPackage, buttons: Buttons) -> None:
+    """A button the plan put on a screen and nobody wrote there: a feature written elsewhere names it."""
+    t = _t(package)
+    for s in package.screens:
+        for label, to in buttons.get(s.id, ()):
+            if not has_button(s, label, to):
+                reason = t("reason.not_given")
+                line = Line(kind="action", text=label, to=to, mark="guess", reason=reason)
+                s.lines.append(line)
+
+
+# ------------------------------------------------------------------------------- what the second reading found
+
+
+def _items(package: AppPackage, target: str) -> list[Marked]:
+    """Everything in a record, or in a part without records, that says where it comes from. What the person tapped
+    on a card is theirs whatever the second reader thinks of it."""
+    if target == OFFLINE:
+        return list(package.offline)
+    found: Any = records(package).get(target) or getattr(package, target, None)
+    if (
+        found is None
+        or isinstance(found, list)
+        or (isinstance(found, NotIncluded) and found.feature)
+    ):
+        return []
+    inside = [
+        x
+        for _, value in walk(found)
+        for x in (value if isinstance(value, list) else [value])
+        if isinstance(x, Marked) and not isinstance(x, LookPick)
+    ]
+    return [*([found] if isinstance(found, Marked) else []), *inside]
+
+
+def _says(item: Marked) -> str:
+    return " ".join(str(getattr(item, key, "")) for key in ("name", "what", "case", "text", "how"))
+
+
+def take_back(package: AppPackage, targets: Iterable[str], text: str) -> bool:
+    """Something stands there as said that the person did not say: from now on it is ours, and says so. Meant are the
+    lines that have next to nothing in common with the sentence they rest on; when the finding names the sentence, at
+    least the one that has the least. True when a mark changed."""
+    t = _t(package)
+    said = {w.id: f"{w.asked} {w.answer}" for w in package.user_words}
+    named = {long_id(x) for x in _USER_WORD.findall(text)} & set(said)
+    found: list[tuple[int, Marked]] = []
+    for item in (x for i in dict.fromkeys(targets) for x in _items(package, i)):
+        rests_on = [w for w in item.words if w in (named or said)]
+        if item.mark == "said" and rests_on:
+            found.append((shared(_says(item), " ".join(said[w] for w in rests_on)), item))
+    limit = max(1, min((n for n, _ in found), default=0)) if named else 1
+    wrong = [item for n, item in found if n <= limit]
+    for item in wrong:
+        item.words = [w for w in item.words if named and w not in named]
+        if item.words:
+            continue
+        item.mark, item.reason = "guess", t("reason.never_said")
+        if isinstance(item, NotIncluded):
+            item.quote = ""
+            item.kind = "offered" if item.kind == "refused" else item.kind
+    return bool(wrong)
+
+
+def change_kind(package: AppPackage, targets: Iterable[str], text: str, fix: str) -> list[str]:
+    """What is left out stands under the wrong kind: the finding names the kind it has, and its repair one other. What
+    the person decided on the card stays as they decided it. Returns the entries that changed."""
+    t = _t(package)
+
+    def named(where: str) -> set[NoKind]:
+        folded = f" {fold(where)} "
+        return {
+            k
+            for k in get_args(NoKind)
+            if f" {k} " in folded or f" {fold(t(f'kind.{k}'))} " in folded
+        }
+
+    changed: list[str] = []
+    for n in package.not_included:
+        other = named(fix) - {n.kind}
+        if n.id not in set(targets) or n.feature or len(other) != 1 or n.kind not in named(text):
+            continue
+        kind = other.pop()
+        if kind != "refused" or n.words:  # nobody said no to something without their sentence
+            n.kind = kind
+            changed.append(n.id)
+    return changed
+
+
 def close_holes(
     package: AppPackage,
     ids: IdLedger,
     *,
     things: Mapping[str, tuple[str, bool]],
     look_words: frozenset[str] = frozenset(),
+    buttons: Buttons | None = None,
 ) -> set[str]:
     """All of it, in an order in which nothing opens a hole that was closed before. Returns the records whose lines
     had to come from the floor."""
@@ -307,6 +417,7 @@ def close_holes(
     package.messages = [m for m in package.messages if m.text and m.when]
     open_invented(package, ids)
     place_words(package, look_words, ids)
+    add_buttons(package, buttons or {})
     add_ways(package)
     drop_lost_ids(package)
     settle(package)
@@ -314,13 +425,17 @@ def close_holes(
 
 
 __all__ = [
+    "add_buttons",
     "add_point",
     "add_ways",
     "ask_needs",
     "best_features",
+    "change_kind",
     "close_holes",
     "fill_missing",
     "open_invented",
     "place_words",
+    "say_in_look",
+    "take_back",
     "take_out_refused",
 ]

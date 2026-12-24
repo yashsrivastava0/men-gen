@@ -53,24 +53,27 @@ from mde_compass.engine.package_checks import (
 from mde_compass.engine.package_links import (
     APP,
     NICHE,
+    OFFLINE,
+    WAY,
     home_screen,
     links_of,
     main_screens,
     records,
 )
-from mde_compass.engine.package_merge import Refs, figures_of, line_of, marked
+from mde_compass.engine.package_merge import Refs, figures_of, marked
 from mde_compass.engine.package_wire import (
-    LineRow,
+    NoRow,
     PackagePlanInput,
     PackagePlanOutput,
+    PartRow,
     cells,
     row,
     table,
 )
-from mde_compass.engine.package_words import fold, shared
+from mde_compass.engine.package_words import fold, names_it, real_words, shared, stems
 
 MAX_EXPENSIVE = 5
-_NO_KIND = {"later": "later", "no": "refused"}
+MAX_BUTTONS = 8  # so many buttons of a screen are planned
 
 
 @dataclass(frozen=True)
@@ -126,19 +129,33 @@ def words_table(words: Iterable[UserWords], look_words: Iterable[str] = ()) -> s
 
 
 def look_text(look: LookPart) -> str:
-    """The chosen look in a few lines, for a writer who has to fit words and pictures to it."""
+    """The chosen look in a few lines with the values of its colours, for a writer who has to fit words and pictures
+    to it."""
     picks = (("style", look.style), ("colours", look.colours), ("main screen", look.main_screen))
     out = [
         row(label, p.name, p.description, "must be so" if p.strength == "rule" else "a wish")
         for label, p in (*picks, ("an app they like", look.liked_app))
         if p.name or p.description
     ]
+    if look.palette is not None:
+        values = look.palette.model_dump(exclude={"name"})
+        out.append(
+            row("colour values", ", ".join(f"{k.replace('_', ' ')} {v}" for k, v in values.items()))
+        )
     return table(out)
+
+
+def speaks_of(sentence: str, name: str) -> bool:
+    """Whether a sentence names something: it holds every word of the name that means something. One word in common
+    ("after", "person") puts nothing into the person's mouth."""
+    wanted = real_words(name) or set(stems(name))
+    return bool(wanted) and wanted <= set(stems(sentence))
 
 
 def prepare(inputs: PackageInputs, ids: IdLedger) -> PackageInputs:
     """Every feature and person gets its number before the plan is asked for, so the plan can name it. The same feature
-    under the same name is one feature; the person's own decision wins over a pre-set one."""
+    under the same name is one feature; the person's own decision wins over a pre-set one. A kind of person rests only
+    on sentences that name it."""
     features: dict[str, FeatureDecision] = {}
     for f in inputs.features:
         if not f.name.strip():
@@ -148,9 +165,11 @@ def prepare(inputs: PackageInputs, ids: IdLedger) -> PackageInputs:
         if old is None or (f.from_user and not old.from_user):
             features[key] = replace(f, id=f.id or (old.id if old else ""))
     people: dict[str, KnownPerson] = {}
+    said = {w.id: w.answer for w in inputs.user_words}
     for p in inputs.people:
         if p.name.strip():
-            people.setdefault(fold(p.name) or p.name, p)
+            words = tuple(w for w in p.words if speaks_of(said.get(w, ""), p.name))
+            people.setdefault(fold(p.name) or p.name, replace(p, words=words))
     for item in (*features.values(), *people.values(), *inputs.user_words):
         ids.note_existing(item.id)
     return replace(
@@ -226,6 +245,9 @@ class _Frame:
         if inputs.size_by_user is not None:
             self.p.size = PackageSize(band=inputs.size_by_user, set_by="user")
         self.refs = Refs(self.p)
+        self.planned: dict[str, list[str]] = {}  # screen -> its buttons as the plan wrote them
+        self.states: dict[str, list[str]] = {}  # thing -> the names of its states
+        self.buttons: dict[str, list[tuple[str, str]]] = {}
         places = package_words().answers
         # the kinds of line the talk has settled, each with the group it decides
         self.settled = {
@@ -259,14 +281,14 @@ class _Frame:
         for f in self.inputs.features:
             if f.decision == "first":
                 continue
-            kind = _NO_KIND[f.decision]
-            if f.decision == "later" and not f.words and not f.from_user:
-                kind = "offered"
+            # the card shows every row as First, Later or No and is sent with what one sees. "Later" is later, touched
+            # or not; a "no" that we had set and nobody touched refuses nothing
+            theirs = f.from_user or bool(f.words)
             entries.append(
                 NotIncluded(
                     id="",
                     what=f.name,
-                    kind=kind,  # pyright: ignore[reportArgumentType]
+                    kind="later" if f.decision == "later" else "refused" if theirs else "offered",
                     quote=" ".join(quotes[w] for w in f.words[:1] if w in quotes),
                     mark="said" if f.words else "usual",
                     words=list(f.words),
@@ -282,12 +304,14 @@ class _Frame:
             key = fold(r.what)
             if not key or key in first:
                 continue
-            known = by_name.get(key)
+            known = by_name.get(key) or self._same_left_out(r, list(by_name.values()))
             if known is None:
+                # only what somebody said no to is refused; what we left out ourselves is not in, and that is all
+                nobody = r.kind == "refused" and not self.refs.many(r.words, "WRD")
                 by_name[key] = NotIncluded(
                     id="",
                     what=r.what.strip(),
-                    kind=r.kind,
+                    kind="offered" if nobody else r.kind,
                     instead=r.instead.strip(),
                     falls_away=r.falls_away,
                     also_called=r.also_called,
@@ -299,7 +323,8 @@ class _Frame:
             else:
                 known.instead = known.instead or r.instead.strip()
                 known.falls_away = known.falls_away or r.falls_away
-                known.also_called = known.also_called or r.also_called
+                names = [*known.also_called, *([] if fold(known.what) == key else [r.what.strip()])]
+                known.also_called = list(dict.fromkeys([*names, *r.also_called]))
         for n in by_name.values():
             if n.id:
                 self.ids.note_existing(n.id)
@@ -307,6 +332,25 @@ class _Frame:
             # another name that is the name of something in the first version would forbid the thing itself
             n.also_called = [x for x in n.also_called if fold(x) and fold(x) not in first]
         self.p.not_included = list(by_name.values())
+
+    def _same_left_out(self, r: NoRow, entries: list[NotIncluded]) -> NotIncluded | None:
+        """The entry that a row of the plan means under another name: the row says so itself, or both are of one kind,
+        rest on the same sentence, speak about the same, and the sentence does not name the row ("no A and no B" are
+        two things)."""
+        cited = set(self.refs.many(r.words, "WRD")) - self.inputs.ticks
+        about = " ".join([r.what, *r.also_called, *r.falls_away])
+        names = {fold(x) for x in r.also_called}
+        for n in entries:
+            if fold(n.what) in names:
+                return n
+            same = cited & set(n.words)
+            if not same or n.kind != r.kind:
+                continue
+            sentences = " ".join(w.answer for w in self.inputs.user_words if w.id in same)
+            both = shared(about, " ".join([n.what, *n.also_called, *n.falls_away]))
+            if both and not speaks_of(sentences, r.what):
+                return n
+        return None
 
     # ------------------------------------------------------------------------------------ the names
     def _people(self) -> None:
@@ -415,6 +459,7 @@ class _Frame:
             name = self._free(r.name.strip(), features[serves[0]].name, names)
             sid = self.ids.allocate("SCR")
             self.refs.alias(r.ref, sid)
+            self.planned[sid] = r.buttons
             group = r.group if r.group in groups else features[serves[0]].group
             self.p.screens.append(
                 ScreenSheet(
@@ -442,6 +487,8 @@ class _Frame:
                         reason=self.why,
                     )
                 )
+        self.refs.refresh(self.p)
+        self._buttons()
         everybody = [p.id for p in self.p.people]
         for s in self.p.screens:
             if not s.people:
@@ -452,6 +499,22 @@ class _Frame:
                 own = [p for s in self.p.screens if f.id in s.features for p in s.people]
                 f.people = list(dict.fromkeys(own)) or everybody
         self.refs.refresh(self.p)
+
+    def _buttons(self) -> None:
+        """The planned buttons with their screens. One that leads to a screen that went, or to something refused, goes."""
+        refused = [
+            name
+            for n in self.p.not_included
+            if n.kind == "refused"
+            for name in (n.what, *n.also_called)
+        ]
+        for sid, rows in self.planned.items():
+            found: dict[str, tuple[str, str]] = {}
+            for label, ref in (cells(x, 2)[:2] for x in rows):
+                to = self.refs.one(ref, "SCR") if ref else sid
+                if fold(label) and to and not names_it(label, refused):
+                    found.setdefault(fold(label), (label, to))
+            self.buttons[sid] = list(found.values())[:MAX_BUTTONS]
 
     @staticmethod
     def _free(name: str, more: str, names: set[str]) -> str:
@@ -476,8 +539,9 @@ class _Frame:
             )
         self.refs.refresh(self.p)
         self.groups_of_things = {
-            self.refs.one(r.ref, "ENT"): (r.group, r.changes) for r in self.plan.things
+            self.refs.one(r.ref, "ENT"): (r.group, bool(r.states)) for r in self.plan.things
         }
+        self.states = {self.refs.one(r.ref, "ENT"): r.states for r in self.plan.things if r.states}
 
     # ------------------------------------------------------------------------------------- the ways
     def _paths(self) -> None:
@@ -532,8 +596,8 @@ class _Frame:
 
     # ------------------------------------------------------------------------- the first two parts, the rest
     def _lines(self, of: str) -> list[Line]:
-        def rows(plan: PackagePlanOutput) -> dict[str, LineRow]:
-            found: dict[str, LineRow] = {}
+        def rows(plan: PackagePlanOutput) -> dict[str, PartRow]:
+            found: dict[str, PartRow] = {}
             for r in plan.lines:
                 if r.of.strip().casefold() == of and r.text.strip():
                     found.setdefault(r.kind.strip().casefold(), r)
@@ -545,10 +609,11 @@ class _Frame:
             mine = own.get(kind)
             if mine is not None and of == APP and kind in self.settled and not self._cites(mine, r):
                 mine = None  # the talk answered it: nothing else can stand there
-            out.append(line_of((mine or r).model_copy(update={"kind": kind}), self.refs))
+            row = mine or r
+            out.append(Line(kind=kind, text=row.text.strip(), **marked(row, self.refs)))
         return out
 
-    def _cites(self, mine: LineRow, answer: LineRow) -> bool:
+    def _cites(self, mine: PartRow, answer: PartRow) -> bool:
         if answer.mark != "said":  # the person let us decide: any decision is one, "open" is none
             return mine.mark != "open"
         return mine.mark == "said" and bool(set(mine.words) & set(answer.words))
@@ -589,6 +654,7 @@ class _Frame:
                 )
             )
         self.p.niche = NichePart(lines=self._lines(NICHE), follows=follows)
+        self.p.offline = [line for line in self._lines(OFFLINE) if line.kind == WAY]
         self._groups()
 
     def _groups(self) -> None:
@@ -765,6 +831,8 @@ def _same_question(a: str, b: str) -> bool:
 class Frame:
     package: AppPackage
     things: dict[str, tuple[str, bool]]  # ENT id -> (group whose writer describes it, has a life)
+    states: dict[str, list[str]]  # ENT id -> the names of its states
+    buttons: dict[str, list[tuple[str, str]]]  # SCR id -> (name of a button, where it leads)
 
 
 def frame(
@@ -773,7 +841,7 @@ def frame(
     """The package with every name in place and nothing written out yet. ``inputs`` come from ``prepare``."""
     f = _Frame(inputs, plan, floor, ids)
     package = f.build()
-    return Frame(package=package, things=f.groups_of_things)
+    return Frame(package=package, things=f.groups_of_things, states=f.states, buttons=f.buttons)
 
 
 __all__ = [
@@ -788,5 +856,6 @@ __all__ = [
     "plan_input",
     "prepare",
     "set_places",
+    "speaks_of",
     "words_table",
 ]

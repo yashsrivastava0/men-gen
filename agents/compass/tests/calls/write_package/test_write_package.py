@@ -56,6 +56,21 @@ async def test_mock_mode_writes_every_feature_of_the_slice_whole() -> None:
                 assert set(NEEDED_FEATURE_LINES) <= have
 
 
+async def test_mock_mode_gives_a_thing_what_it_lacks_and_every_state_its_next() -> None:
+    writer = PackageSliceAdapter(CallRunner(make_client([SPEC])), load_catalog())
+    package = example()
+    thing = package.things[0]
+    thing.how_many, details = "", list(thing.details)
+    things = {t.id: ("", bool(t.states)) for t in package.things}
+    for piece in cut(package, things):
+        inp = slice_input(package, piece, Background(things=things), issues=("a hole",))
+        out = (await writer.write(CTX, inp)).output
+        assert all(s.how and s.others and s.then for s in out.states)
+        for row in out.things:
+            assert row.details or row.how_many
+    assert thing.details == details
+
+
 def test_only_a_first_writing_that_says_nothing_is_refused() -> None:
     first, repair = requests()[0], requests(current=True, issues=("a hole",))[0]
     assert structural(first, PackageSliceOutput()) == ["the slice is empty"]

@@ -8,8 +8,9 @@ the work of the second reading."""
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 from typing import Any
 
 from mde_compass.catalog.package_groups import package_groups
@@ -22,10 +23,12 @@ from mde_compass.domain.package import (
     AppPackage,
     Decision,
     PackageFinding,
+    ScreenSheet,
 )
 from mde_compass.engine.package_links import (
     APP,
     ID_IN_TEXT,
+    OFFLINE,
     RECORD_LISTS,
     Links,
     lines_of,
@@ -34,13 +37,17 @@ from mde_compass.engine.package_links import (
     records,
     used_words,
     walk,
+    way_on,
 )
 from mde_compass.engine.package_words import (
+    alike,
     business_facts,
+    clear_names,
     fold,
     has_number_word,
     names_it,
     numbers_in,
+    stems,
     was_said,
 )
 
@@ -55,8 +62,10 @@ NEEDED_FEATURE_LINES: tuple[str, ...] = (
     "done_when",
 )
 MIN_CONSEQUENCES = 3
+SAME_BUTTON = 0.5  # from here on two names mean the same button
 MAX_MAIN_PLACES = 5
 MAX_NAMED = 6  # how many ids one finding names
+Buttons = Mapping[str, Sequence[tuple[str, str]]]  # screen -> (name of a button, where it leads)
 
 
 @dataclass(frozen=True)
@@ -137,7 +146,8 @@ def _left_out(p: AppPackage) -> Iterable[PackageFinding]:
     have = records(p)
     for code, entries in (("refused_in_package", refused), ("left_out_in_package", later)):
         for entry in entries:
-            names = (entry.what, *entry.also_called)
+            others = entry.also_called
+            names = (entry.what, *(others if entry.kind == "refused" else clear_names(others)))
             fine = _allowed_there(p, names)
             hits = [
                 target
@@ -305,12 +315,9 @@ def _paths(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
         if missing:
             text = f"the path {path.name!r} does not say: {', '.join(missing)}"
             yield finding("path_incomplete", text, [path.id])
-        for step, following in zip(path.steps, path.steps[1:], strict=False):
-            a, b = step.screen, following.screen
-            other_way = {"main_place", "message", "outside"} & {
-                w.kind for w in at.ways_to.get(b, [])
-            }
-            if a != b and b not in at.leads_to.get(a, []) and not other_way:
+        for n, (step, following) in enumerate(pairwise(path.steps)):
+            if not way_on(at, path, n):
+                a, b = step.screen, following.screen
                 text = f"the path {path.name!r} goes from {a} to {b} ({step.action!r}), but no action on {a} leads there"
                 yield finding("path_step_without_way", text, [a, path.id])
         who = path.people[0] if path.people else ""
@@ -346,6 +353,17 @@ def _marks(p: AppPackage) -> Iterable[PackageFinding]:
 def _things(p: AppPackage) -> Iterable[PackageFinding]:
     state_words = package_words().state_words
     for thing in p.things:
+        empty = [
+            name
+            for name, there in (
+                ("what is remembered about each one", any(d.strip() for d in thing.details)),
+                ("how many there are", bool(thing.how_many.strip())),
+            )
+            if not there
+        ]
+        if empty:
+            text = f"{thing.name!r} does not say: {', '.join(empty)}"
+            yield finding("thing_incomplete", text, [thing.id])
         if not thing.states and any(state_words & set(words_of(d)) for d in thing.details):
             text = f"{thing.name!r} remembers a state, but its states are not written"
             yield finding("thing_without_life", text, [thing.id])
@@ -369,7 +387,7 @@ def _parts(p: AppPackage) -> Iterable[PackageFinding]:
     if app or niche:
         text = f"nothing is said about: {', '.join([*app, *niche])}"
         yield finding("app_line_missing", text)
-    if not p.offline:
+    if not any(line.kind == OFFLINE and line.text.strip() for line in p.offline):
         yield finding("app_line_missing", "nothing is said about what works without internet")
     for part in RECORD_LISTS:
         if part in ("rules", "user_words", "open_points"):
@@ -415,6 +433,35 @@ def run_checks(
     return out
 
 
+def has_button(screen: ScreenSheet, label: str, to: str) -> bool:
+    """Whether something with this name can be touched on the screen, or something else that leads to the same place."""
+    wanted = set(stems(label))
+    for line in lines_of(screen, "action"):
+        if to and to != screen.id and line.to == to:
+            return True
+        have = set(stems(line.text))
+        if have and (wanted <= have or have <= wanted or alike(line.text, label) >= SAME_BUTTON):
+            return True
+    return False
+
+
+def owed_checks(package: AppPackage, buttons: Buttons) -> list[PackageFinding]:
+    """What the first writing owes the plan and no later check can know: the buttons the plan put on a screen, because
+    a feature written by somebody else names them, and what a state stops and what comes after it."""
+    out: list[PackageFinding] = []
+    for s in package.screens:
+        missing = [label for label, to in buttons.get(s.id, ()) if not has_button(s, label, to)]
+        if missing:
+            text = f"the screen {s.name!r} lacks buttons the plan put there: {', '.join(missing)}"
+            out.append(finding("planned_button_missing", text, [s.id]))
+    for thing in package.things:
+        silent = [state.name for state in thing.states if not state.then.strip()]
+        if silent:
+            text = f"{thing.name!r}: the states {', '.join(silent)} do not say what stops, what goes on and what comes next"
+            out.append(finding("state_without_next", text, [thing.id]))
+    return out
+
+
 def errors(findings: Iterable[PackageFinding]) -> list[PackageFinding]:
     return [f for f in findings if f.severity == "error"]
 
@@ -423,8 +470,11 @@ __all__ = [
     "MAX_MAIN_PLACES",
     "MIN_CONSEQUENCES",
     "NEEDED_FEATURE_LINES",
+    "Buttons",
     "FeatureDecision",
     "errors",
     "finding",
+    "has_button",
+    "owed_checks",
     "run_checks",
 ]

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
+from itertools import pairwise
 from typing import Any
 
 from mde_compass.domain.package import AppPackage, Line, Marked, Thing
@@ -17,16 +18,19 @@ from mde_compass.engine.package_links import (
     LOOK,
     NICHE,
     OFFLINE,
+    WAY,
+    WRITTEN_PARTS,
     lines_of,
     links_of,
     records,
+    way_on,
 )
 from mde_compass.engine.package_wire import PackageSliceInput, row, table
 
 # How many rows a record costs its writer, roughly. A slice of 70 rows stays under the output cap of the call.
 MAX_ROWS = 70
 _FEATURE, _SCREEN, _THING, _LIFE, _PERSON, _PATH = 14, 8, 2, 5, 6, 3
-FRAME_PARTS = (APP, NICHE, LOOK, OFFLINE)
+MAX_LABELS = 10  # so many buttons of a screen are named to the other writers
 
 
 @dataclass
@@ -44,7 +48,7 @@ class Slice:
 
     @property
     def allowed(self) -> list[str]:
-        return [*self.ids, *(FRAME_PARTS if self.frame else ())]
+        return [*self.ids, *(WRITTEN_PARTS if self.frame else ())]
 
 
 def cut(
@@ -87,13 +91,16 @@ def cut(
 
 
 def slices_of(slices: Sequence[Slice], package: AppPackage, targets: Iterable[str]) -> list[int]:
-    """The slices a finding concerns. A rule or a message belongs to the writer of its first feature; a finding that
-    names nothing belongs to the frame."""
+    """The slices a finding concerns: who wrote the record. A rule or a message belongs to the writer of its first
+    feature; the parts without records, what is left out and a finding that names nothing belong to the frame."""
     at = records(package)
     owner = {i: n for n, s in enumerate(slices) for i in s.ids}
     frame = next((n for n, s in enumerate(slices) if s.frame), 0)
     found: list[int] = []
     for target in targets:
+        if target in WRITTEN_PARTS or target.startswith("NIN-"):
+            found.append(frame)
+            continue
         record = at.get(target)
         ids = [target]
         if target not in owner and record is not None:
@@ -115,32 +122,58 @@ class Background:
     look: str = ""
     switches: str = ""
     things: Mapping[str, tuple[str, bool]] = field(default_factory=dict)
+    states: Mapping[str, Sequence[str]] = field(default_factory=dict)  # as planned, thing -> names
+    # as planned, screen -> (name, where it leads)
+    buttons: Mapping[str, Sequence[tuple[str, str]]] = field(default_factory=dict)
 
 
 def _ids(ids: Iterable[str]) -> str:
     return " ".join(ids)
 
 
-def plan_text(package: AppPackage) -> str:
-    """The names of everything with their ids: ``id | name | group | place``."""
+def plan_text(package: AppPackage, states: Mapping[str, Sequence[str]] | None = None) -> str:
+    """The names of everything with their ids: ``id | name | group | place``; a thing with the names of its states."""
+    planned = states or {}
     lines = [row(p.id, p.name, "", "") for p in package.people]
     lines += [row(f.id, f.name, f.group, "") for f in package.features]
     lines += [row(s.id, s.name, s.group, s.main_place or "") for s in package.screens]
-    lines += [row(t.id, t.name, "", "") for t in package.things]
+    for t in package.things:
+        names = [s.name for s in t.states] or planned.get(t.id, ())
+        lines.append(row(t.id, t.name, "", "", f"states: {', '.join(names)}" if names else ""))
     for path in package.paths:
         lines.append(row(path.id, path.name, _ids(step.screen for step in path.steps), ""))
     return table(lines)
 
 
-def ways(package: AppPackage, screens: Collection[str]) -> list[tuple[str, str, str]]:
-    """The steps of the main paths that start on one of these screens and lead to another one, and one way to every
-    screen that nothing else leads to."""
-    out: dict[tuple[str, str], str] = {}
+def buttons_text(package: AppPackage, planned: Mapping[str, Sequence[tuple[str, str]]]) -> str:
+    """What can be touched on every screen, by name, for writers who do not see each other's screens: as it stands,
+    before the first writing as it is planned."""
+    lines: list[str] = []
+    for s in package.screens:
+        names = [x.text for x in lines_of(s, "action")] or [
+            name for name, _ in planned.get(s.id, ())
+        ]
+        if names:
+            lines.append(row(s.id, "; ".join(names[:MAX_LABELS])))
+    return table(lines)
+
+
+def ways(package: AppPackage, screens: Collection[str]) -> list[tuple[str, str, str, str]]:
+    """The steps of the main paths that start on one of these screens and lead to another one, with how one gets
+    there. Only what nothing else leads to needs a button. The bottom row counts where one has it in front of one:
+    on its own places, or on the way back to one."""
+    links = links_of(package)
+    places = {s.id for s in package.screens if s.main_place}
+    out: dict[tuple[str, str], tuple[str, str]] = {}
     for path in package.paths:
-        for a, b in zip(path.steps, path.steps[1:], strict=False):
+        for n, (a, b) in enumerate(pairwise(path.steps)):
             if a.screen in screens and a.screen != b.screen:
-                out.setdefault((a.screen, b.screen), a.action)
-    return [(a, b, action) for (a, b), action in out.items()]
+                by: str = way_on(links, path, n) or "button"
+                if by == "main_place":
+                    been = {step.screen for step in path.steps[:n]}
+                    by = "bottom row" if a.screen in places or b.screen in been else "button"
+                out.setdefault((a.screen, b.screen), (a.action, by))
+    return [(a, b, action, by) for (a, b), (action, by) in out.items()]
 
 
 def _line_rows(target: str, lines: Iterable[Line]) -> list[str]:
@@ -152,10 +185,13 @@ def _mark(item: Marked) -> str:
 
 
 def _life(thing: Thing) -> list[str]:
-    out = [row(thing.id, "details", "", ", ".join(thing.details), _mark(thing), "")]
-    out = out if thing.details else []
+    out: list[str] = []
+    if thing.details:
+        out.append(row(thing.id, "details", "", ", ".join(thing.details), _mark(thing), ""))
+    if thing.how_many:
+        out.append(row(thing.id, "how_many", "", thing.how_many, thing.how_many_mark, ""))
     for s in thing.states:
-        text = f"{s.name}: {s.how}. {s.others}"
+        text = f"how: {s.how} others: {s.others} then: {s.then}"
         out.append(row(thing.id, "state", s.name, text, _mark(s), s.message))
     return out
 
@@ -167,6 +203,9 @@ def current_lines(package: AppPackage, piece: Slice) -> str:
     if piece.frame:
         out += _line_rows(APP, package.app.lines) + _line_rows(NICHE, package.niche.lines)
         out += _line_rows(LOOK, package.look.lines) + _line_rows(OFFLINE, package.offline)
+        for n in package.not_included:
+            out.append(row(n.id, "instead", n.what, n.instead, _mark(n), ""))
+            out.append(row(n.id, "falls_away", n.what, "; ".join(n.falls_away), _mark(n), ""))
     for i in piece.ids:
         record: Any = at.get(i)
         if record is None:
@@ -203,7 +242,9 @@ def slice_input(
         project_card=background.project_card,
         user_words=background.user_words,
         facts=background.facts,
-        plan=plan_text(package),
+        plan=plan_text(package, background.states),
+        buttons=buttons_text(package, background.buttons),
+        one_way=next((x.text for x in package.offline if x.kind == WAY), ""),
         not_included=table(
             row(n.what, n.kind, ", ".join(n.also_called)) for n in package.not_included
         ),
@@ -253,7 +294,7 @@ def slice_input(
         look=(background.look or "-") if piece.frame else "",
         current=current_lines(package, piece) if current else "",
         request=request,
-        issues=table(issues),
+        issues=table(f"{n}. {text}" for n, text in enumerate(issues, 1)),
     )
 
 
@@ -261,6 +302,7 @@ __all__ = [
     "MAX_ROWS",
     "Background",
     "Slice",
+    "buttons_text",
     "current_lines",
     "cut",
     "plan_text",

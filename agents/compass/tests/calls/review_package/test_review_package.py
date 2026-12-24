@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from typing import get_args
+
 from mde_compass.calls.base import CallRunner
 from mde_compass.calls.review_package.adapter import PackageReviewAdapter
 from mde_compass.calls.review_package.schema import PackageReviewInput, PackageReviewOutput
@@ -9,6 +12,7 @@ from mde_compass.calls.review_package.spec import SPEC
 from mde_compass.calls.review_package.validate import structural
 from mde_compass.calls.testing import ScriptedGateway, make_client
 from mde_compass.catalog.loader import load_catalog
+from mde_compass.engine.package_links import WRITTEN_PARTS
 from mde_compass.engine.package_testing import CTX, example
 from mde_compass.engine.package_wire import ReviewRow
 from mde_compass.views.package_document import document_parts
@@ -43,6 +47,23 @@ async def test_a_number_that_leads_nowhere_is_found_in_mock_mode() -> None:
     reader = PackageReviewAdapter(CallRunner(make_client([SPEC])), load_catalog())
     found = (await reader.read(CTX, inp)).output.findings
     assert found and "S99" in found[0].text
+
+
+def test_the_prompt_names_every_kind_and_every_target_a_finding_can_have() -> None:
+    text = (Path(SPEC.spec.template_root or "") / "system.jinja").read_text(encoding="utf-8")
+    each = text.split("EACH FINDING")[1]
+    kinds = get_args(ReviewRow.model_fields["kind"].annotation)
+    assert len(kinds) == 4 and all(f"{kind} (" in each for kind in kinds)
+    assert all(f"{part} (part " in each for part in WRITTEN_PARTS)
+    assert all(f"- {name}" in each for name in ("kind", "text", "targets", "fix", "only_the_user"))
+
+
+def test_there_is_room_for_twenty_four_findings() -> None:
+    row = ReviewRow(kind="gap", text="x" * 300, targets=["F01", "S02", "R03"], fix="y" * 300)
+    many = PackageReviewOutput(findings=[row] * 24)
+    assert structural(request(), many) == []
+    # about four characters a token, and as much again for thinking
+    assert SPEC.spec.max_output_tokens >= 1.4 * len(many.model_dump_json()) / 4
 
 
 def test_a_finding_needs_a_text() -> None:
