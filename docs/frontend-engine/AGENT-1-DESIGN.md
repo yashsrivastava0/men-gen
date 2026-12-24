@@ -1,6 +1,6 @@
 # Agent 1, the design for the owner's approval
 
-**Status, 2026-12-24:** waits for the owner's yes (D-282). Nothing is built. It replaces the numbers of [AGENT-1-ROLE.md](AGENT-1-ROLE.md) (four batches, 13 questions, one look question in each batch); the duties and the way of asking described there stay. After the yes, section 11 is the order of work.
+**Status, 2026-12-24:** waits for the owner's yes (D-282). Nothing is built. It replaces the numbers of [AGENT-1-ROLE.md](AGENT-1-ROLE.md) (four batches, 13 questions, one look question in each batch); the duties and the way of asking described there stay. After the yes, section 11 is the order of work. The build prompt for it: [prompt 14](../build-prompts/14-compass-complete-package-prompt.md); sending it is the owner's yes.
 **The owner:** "It is the most important agent. Its output should be detailed. It can assume stuff, it can add stuff, but it should be correct and logical. In a beautiful manner it will ask a question. After this, my approval, we will be going on with implementation."
 
 **See the result first:** [the complete package of one app](examples/agent-1/PACKAGE-trekking-dating.md), written by hand as agent 1 should write it, from one sentence, 8 questions and 4 questions about the look.
@@ -50,7 +50,7 @@ The list of 48 things is a **checklist, not a questionnaire**. It says what must
 | a complete document | 0 to 3: only gaps and contradictions | 2 or 3; what the document says about the look is not asked |
 | "just make it, you decide" | 0 or 1 | 0 or 1: four pictures to pick from |
 
-**Does a limit of 8 fit?** In our test two readers counted what only the user can fill: 3.5 lines (small) and 5.3 lines (medium), enough for 1 to 4 questions; with the half-sure and expensive ones 3 to 6 for small and 6 to 10 for medium ([AGENT-DUTIES.md](AGENT-DUTIES.md), section 7). So 8 is enough for small apps, and for medium apps in most cases. What does not fit into 8 is guessed. In the same test 25 of 134 guesses would have built something wrong. **That is why the page "We assumed this" is as important as the questions:** it is where the user catches these without being asked.
+**Does a limit of 8 fit?** In our test two readers counted what only the user can fill: 3.5 lines (small) and 5.3 lines (medium), enough for 1 to 4 questions; with the half-sure and expensive ones 3 to 6 for small and 6 to 10 for medium ([AGENT-DUTIES.md](AGENT-DUTIES.md), section 7). So 8 is enough for small apps, and for medium apps in most cases. What does not fit into 8 is not guessed silently when it is expensive (section 5, "The user decides"). In the same test 25 of 134 guesses would have built something wrong. **That is why the page "We assumed this" is as important as the questions:** it is where the user catches these without being asked.
 
 **What makes a question beautiful**
 
@@ -97,6 +97,13 @@ Agent 1 may assume and add. Nine rules keep that correct; the last three come ou
 7. **Everything stands in one place only.** The feature says how it works, the screen says what is on it, notices stand only in the table of messages, what happens without internet only in part 10. Whatever is told twice sooner or later says two different things.
 8. **Everything has a life.** For each thing that changes (a person, a match, a plan, a booking) one table: every state, who changes it, what the others see, which message goes out. 3 of the 5 serious gaps of the first draft were here.
 9. **A second reading with fresh eyes.** Before the user is asked for the yes, a separate call reads the package like a builder who knows nothing else and lists contradictions and gaps. Agent 1 repairs once. What is left becomes a guess or the optional last question.
+
+**The user decides, not the agent** (the owner, 2026-12-24: guessing is not always right, the user is the main one; D-283):
+
+- Guessing is only for what is usual and cheap to change. What only the user can know, or what is expensive to get wrong, is asked.
+- Facts about the user's business (prices, names, partners, opening hours) are never invented: "you tell us", with a marked stand-in.
+- When the 8 questions are used up and expensive points remain, they stand on top of the page to approve as **"Please check these"**, at most 5, each with 2 or 3 ready answers and a safe proposal. Small guesses stay in "We assumed this" below.
+- The marks said, usual, guess and open travel to agents 2, 3 and 4. A guess never becomes a fact on the way.
 
 ## 6. The package, and what each following agent does with it
 
