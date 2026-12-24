@@ -46,6 +46,7 @@ from mde_compass.engine.package_answers import (
     answer_to,
     line_id,
     speaks_about,
+    written_later,
 )
 from mde_compass.engine.package_checks import (
     MAX_MAIN_PLACES,
@@ -65,6 +66,7 @@ from mde_compass.engine.package_links import (
     records,
 )
 from mde_compass.engine.package_merge import Refs, figures_of, marked
+from mde_compass.engine.package_text import refusals_in
 from mde_compass.engine.package_wire import (
     NoRow,
     PackagePlanInput,
@@ -177,13 +179,40 @@ def prepare(inputs: PackageInputs, ids: IdLedger) -> PackageInputs:
             people.setdefault(fold(p.name) or p.name, replace(p, words=words))
     for item in (*features.values(), *people.values(), *inputs.user_words):
         ids.note_existing(item.id)
+    refused, user_words = _without_taken_back(inputs, tuple(features.values()))
     return replace(
         inputs,
-        checklist=tuple(_settled_or_not(c, inputs.user_words) for c in inputs.checklist),
-        refused=tuple(one_row_each(inputs.refused, inputs.user_words)),
+        user_words=user_words,
+        checklist=tuple(_settled_or_not(c, user_words) for c in inputs.checklist),
+        refused=tuple(one_row_each(refused, user_words)),
         features=tuple(replace(f, id=f.id or ids.allocate("FTR")) for f in features.values()),
         people=tuple(replace(p, id=p.id or ids.allocate("ROL")) for p in people.values()),
     )
+
+
+def _without_taken_back(
+    inputs: PackageInputs, features: tuple[FeatureDecision, ...]
+) -> tuple[list[NotIncluded], tuple[UserWords, ...]]:
+    """ "No chat." in the first message and "We want chat after all" on the page: the package is built again with both,
+    and the later one wins. The refusal goes, and with it a sentence that says nothing else. Only a sentence from the
+    page is later for sure; a tick on a card never takes a "no" away."""
+    no = {w.id: refusals_in(w.answer) for w in inputs.user_words}
+    later = {w.id for w in inputs.user_words if written_later(w)}
+
+    def for_it(f: FeatureDecision) -> bool:
+        said = [{fold(x) for x in no[w][0]} for w in f.words if w in later]
+        return f.decision == "first" and f.from_user and any(fold(f.name) not in x for x in said)
+
+    wanted = {fold(f.name) for f in features if for_it(f)}
+    back = {fold(n.what) for n in inputs.refused} & wanted
+    stay = [n for n in inputs.refused if fold(n.what) not in back]
+    used = {w for x in (*stay, *features) for w in x.words}
+
+    def only_no(w: UserWords) -> bool:
+        things, rest = no[w.id]
+        return bool(things) and not rest and {fold(x) for x in things} <= back
+
+    return stay, tuple(w for w in inputs.user_words if w.id in used or not only_no(w))
 
 
 def _settled_or_not(c: ChecklistMark, user_words: tuple[UserWords, ...]) -> ChecklistMark:

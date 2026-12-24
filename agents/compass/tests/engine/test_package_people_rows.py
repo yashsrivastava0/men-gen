@@ -13,7 +13,7 @@ from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.package import AppPackage, Line, NotIncluded, ScreenSheet, UserWords
 from mde_compass.engine.package_answers import is_heading, speaks_about
-from mde_compass.engine.package_checks import has_button, run_checks
+from mde_compass.engine.package_checks import FeatureDecision, has_button, run_checks
 from mde_compass.engine.package_fix import add_buttons, keep_decided
 from mde_compass.engine.package_frame import (
     ChecklistMark,
@@ -250,6 +250,31 @@ def test_a_refusal_that_was_cut_off_is_the_same_row() -> None:
     assert row.what == whole and row.also_called == ["map"]
     both = [UserWords(id="WRD-001", answer="No chat, no chat groups")]
     assert len(one_row_each([_no("chat"), _no("chat groups")], both)) == 2
+
+
+@pytest.mark.parametrize(("first", "stays"), [("No chat.", False), ("No chat, no map.", True)])
+def test_what_they_wanted_back_stays_when_the_package_is_built_again(
+    first: str, stays: bool
+) -> None:
+    talk = small_talk()
+    old = UserWords(id="WRD-080", answer=first, ref="message")
+    new = UserWords(id="WRD-081", answer="We want chat after all", ref="evt_9")
+    chat = FeatureDecision("Chat", from_user=True, group="between_people", words=(new.id,))
+    refused = tuple(_no(x, words=[old.id]) for x in (["chat", "map"] if stays else ["chat"]))
+    inputs = replace(
+        talk,
+        user_words=(*talk.user_words, new, old),
+        features=(*talk.features, chat),
+        refused=refused,
+    )
+    package = _framed(inputs)
+    assert "Chat" in {f.name for f in package.features}
+    left = {n.what for n in package.not_included}
+    assert "chat" not in left and ("map" in left) is stays
+    assert (old.id in {w.id for w in package.user_words}) is stays
+    # the same words in the talk, before or after the "no": nobody knows which is later, so the "no" stays
+    early = tuple(w.model_copy(update={"ref": "Q-004"}) for w in inputs.user_words)
+    assert "chat" in {n.what for n in _framed(replace(inputs, user_words=early)).not_included}
 
 
 def test_what_was_put_off_is_not_called_taken_away() -> None:

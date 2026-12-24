@@ -108,6 +108,12 @@ def from_page(w: UserWords) -> bool:
     return w.asked.strip().startswith(_page_headings())
 
 
+def written_later(w: UserWords) -> bool:
+    """Whether they wrote it on the page, so after the whole talk: it came with an event of its own, not with a first
+    message, a card (Q-###) or a document (FCT-###)."""
+    return bool(w.ref) and w.ref != "message" and not re.fullmatch(r"[A-Z]+-\d+", w.ref)
+
+
 def as_said(w: UserWords) -> str:
     """The sentence as it is; an answer only makes sense behind its question. What they wrote over a line of the page
     stands alone: the old line is not theirs."""
@@ -179,4 +185,5 @@ __all__ = [
     "line_id",
     "says_none",
     "speaks_about",
+    "written_later",
 ]
