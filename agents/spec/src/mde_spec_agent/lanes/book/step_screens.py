@@ -8,6 +8,7 @@ from typing import Any
 from mde_spec_agent.lanes.book.engine import BookRun, book_step
 from mde_spec_agent.lanes.book.screen_critic import first_look, second_look
 from mde_spec_agent.lanes.book.screen_family import check_families
+from mde_spec_agent.lanes.book.screen_keep import Keep
 from mde_spec_agent.lanes.book.screen_layout_write import layouts, layouts_of_wave
 from mde_spec_agent.lanes.book.screen_write import (
     AGAIN,
@@ -28,14 +29,14 @@ FRESH = (2, 3)  # the checks of a sheet that do not depend on the steps beside t
 
 
 def anchors_of(run: BookRun) -> list[str]:
-    """One screen for each family, the biggest family first: the one of the earlier book, else the main screen with most
-    package lines."""
-    before = {b.family or b.kind or "other": b.id for b in run.previous.briefs if b.wave == 0} if run.previous else {}  # fmt: skip
+    """One screen for each family, the biggest family first: the one of the finished book before this one, else the main
+    screen with most package lines."""
+    old = run.previous.briefs if run.previous and Keep(run).finished else []
+    before = {b.family or b.kind or "other": b.id for b in old if b.wave == 0}
     out: list[str] = []
     for name, briefs in families(run.screens()).items():
-        ids = [b.id for b in briefs]
         best = min(briefs, key=lambda b: (not b.main, -len(b.lines), b.id)).id
-        out.append(before[name] if before.get(name) in ids else best)
+        out.append(before[name] if before.get(name) in {b.id for b in briefs} else best)
     return out
 
 

@@ -269,9 +269,7 @@ def _drop(works: ScreenWorks, wanted: Sequence[str]) -> None:
 
 
 def changed_ids(before: ScreenWorks | None, after: ScreenWorks) -> list[str]:
-    """The numbers of the rows a writing made or changed; the whole sheet the first time."""
-    if before is None:
-        return [after.id]
+    """The numbers of the rows a writing made or changed; the first time the sheet and all its rows."""
 
     def rows(w: ScreenWorks) -> dict[str, BaseModel]:
         out: dict[str, BaseModel] = {}
@@ -281,6 +279,8 @@ def changed_ids(before: ScreenWorks | None, after: ScreenWorks) -> list[str]:
                 out[f.id] = f
         return out
 
+    if before is None:
+        return [after.id, *rows(after)]
     old = rows(before)
     changed = [k for k, x in rows(after).items() if old.get(k) != x]
     return changed or ([after.id] if before != after else [])

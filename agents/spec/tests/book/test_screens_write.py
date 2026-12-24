@@ -20,8 +20,10 @@ from mde_spec_agent.lanes.book.screen_works import schema as ws
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.screen_write import Writer, portions
+from mde_spec_agent.lanes.book.why import why
 from mde_spec_core.book import Finding, dumps, loads
 from mde_spec_core.book.depth import depth_of
+from mde_spec_core.book.trace import read_trace
 
 BEFORE = ("book_sort", "book_loosen", "book_backbone", "book_looks", "book_freeze")
 MINE = ("book_anchors", "book_screens", "book_deepen", "book_family")
@@ -90,6 +92,8 @@ def test_without_a_model_every_screen_gets_an_honest_sheet(small, written):
         )  # what nobody answered is said, not filled in
         assert "first_time" in " ".join(w.still_open)
     assert not [f for f in book.flags if f.code == "fallback"]
+    trace = read_trace(run.ctx.store.run_dir(run.ctx.run_id))
+    assert "made by: spec.book.screen_works" in why(book, book.works[0].actions[0].id, trace=trace)
 
 
 def test_each_family_has_one_anchor_and_the_first_one_is_written_alone(written):
@@ -262,11 +266,28 @@ def test_the_same_input_again_asks_nothing(small, written):
     assert [w.model_dump() for w in two.book.works] == [w.model_dump() for w in one.book.works]
 
 
+def test_a_stopped_run_goes_on_with_the_same_anchors_and_pays_nothing_twice(small, written):
+    one = written(small, "book_anchors", answers={W: full})
+    two = written(small, answers={W: full}, from_run=one.ctx.run_id)
+    level = [{b.id for b in r.book.briefs if b.wave == 0} for r in (one, two)]
+    assert level[0] == level[1] and not set(asked(one, round=1)) & set(asked(two, round=1))
+    assert asked(two, round=1)
+
+
 def test_a_change_leaves_every_other_sheet_byte_for_byte(small, written):
-    one = written(small, answers={W: full})
+    """Also the names the screens had asked for: the sheets that stay still use them."""
+
+    def script(given: ws.ScreenWorksIn, mark: str = "") -> ws.ScreenWorksOut:
+        out = full(given, mark)
+        for n, s in enumerate(given.screens if not given.asked else [], 1):
+            next(p for p in out.parts if p.screen == s).sources = [f"NEW-{n}"]
+            out.needs_names.append(ws.NameRow(screen=s, placeholder=f"NEW-{n}", kind="shared", needs=f"memory of {s}", why="kept"))  # fmt: skip
+        return out
+
+    one = written(small, answers={W: script})
     changed = json.loads(json.dumps(small).replace("A neighbour books one machine for one time.", "A neighbour books one or two machines for one time."))  # fmt: skip
     assert changed != small
-    two = written(changed, answers={W: lambda g: full(g, " now")}, previous=dumps(one.book))
+    two = written(changed, answers={W: lambda g: script(g, " now")}, previous=dumps(one.book))
     before, now = loads(dumps(one.book)), two.book
     touched = {b.id for b in now.briefs if "FTR-001" in b.features}
     assert touched and len(touched) < len(now.briefs)
