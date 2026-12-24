@@ -60,7 +60,7 @@ What I want, in my words: the last touch before the code, complete knowledge fro
 
 **Who wins:** the user's own words, then what the user approved (the package), then what research found, then what is usual, then Spec's own decision. What the person **typed** always binds, also when the pick beside it is only a wish: "the button dark green, like my shop door" holds in all three looks. When research contradicts something approved, the approved thing stays and the user sees the note at the second yes. **When something approved cannot work as written, Spec writes what does work, says so in the decisions, and shows it at the second yes** (Appendix A has a real case). Refused things appear nowhere in the book. Business facts (prices, names, addresses, hours) are never invented: "open", with a safe stand-in. A new feature is an offer to the user, never added silently.
 
-**Every line has a number and exactly one origin:** `said`, `approved` (with the package id), `found` (with the research number), `usual`, `decided` (Spec, with a reason of one sentence), `open` (with the stand-in).
+**Every line has a number and exactly one origin:** `said`, `approved` (with the package id), `found` (with the research number), `usual`, `decided` (Spec, with a reason of one sentence), `open` (with the stand-in). From agent 1: `said` stays `said`; `usual` and `guess` become `approved`, with the old mark kept beside it; `open` stays `open`. When two package lines contradict each other: `said` before `usual` before `guess` before `open`.
 
 ## 4. How a run goes
 
@@ -131,7 +131,7 @@ At every level the engine may make its own, as long as the fixed half holds; `ST
 ### 6.2 A look (2 to 3 pages each, not more)
 
 - **The idea in one sentence.** Everything follows from it; what does not follow is left out.
-- **Colours by role, light and dark:** the person's chosen colours grown into a full set (ground, card, text, quiet text, main, text on main, second, text on second, line, success, warning, error, grey for "cannot be used now"), how much of each on a screen, one tested alternative set. Colours the person named are kept exactly; code may shift only the others, in lightness, to reach the contrast.
+- **Colours by role, light and dark:** the person's chosen colours grown into a full set (ground, card, text, quiet text, main, text on main, second, text on second, line, success, warning, error, grey for "cannot be used now"), how much of each on a screen, one tested alternative set. Colours the person named are kept exactly in light; in dark the same colour may get lighter until it can be read. The others code may shift in lightness.
 - **Typefaces:** 2 tested pairs with roles, sizes and weights; free to use in apps; with every script and weight the app needs. One pair may use the phone's own typeface, with character.
 - **Shapes, spacing, depth, icons, pictures, touch feedback, sound, motion** (what moves, why, how fast, what instead when motion is switched off).
 - **How the main components look in it,** with states.
@@ -139,7 +139,7 @@ At every level the engine may make its own, as long as the fixed half holds; `ST
 
 Relation to what the person chose with agent 1: one look stays exactly inside the chosen style and colours; one reads the same wish differently; one may be **bolder**, if the pick was only a `wish`. If it was a `rule`, all three stay inside it.
 
-**Typefaces are data.** Today there is one Latin family in the repo. Build `typefaces.yaml` in `packages/spec-core/src/mde_spec_core/data/fonts/` with a script that reads the licence, scripts and weights from the Google Fonts repository (`https://raw.githubusercontent.com/google/fonts/main/ofl/<name>/METADATA.pb`) and checks that `@expo-google-fonts/<name>` exists on the npm registry. 100 to 150 families of very different character, also for the scripts in `script_fallbacks.yaml`; each with a few plain words about its character and "used very often: yes / no". No column that says for which kind of app it is good. The model chooses, code checks against the list. Agent 2 has started a list too (`agents/research/src/mde_research_agent/data/book/typefaces.yaml` on its branch): look at it first, use the same names and fields where they fit, and note in your report that the two lists should become one.
+**Typefaces are data.** Today there is one Latin family in the repo. Build `typefaces.yaml` in `packages/spec-core/src/mde_spec_core/data/fonts/` with a script that reads the licence, scripts and weights from the Google Fonts repository (`https://raw.githubusercontent.com/google/fonts/main/ofl/<name>/METADATA.pb`) and checks that `@expo-google-fonts/<name>` exists on the npm registry. 100 to 150 families of very different character, also for the scripts in `script_fallbacks.yaml`; each with a few plain words about its character and "used very often: yes / no". No column that says for which kind of app it is good. The model chooses, code checks against the list. Agent 2 has started a list too (`agents/research/src/mde_research_agent/data/book/typefaces.yaml` on its branch): look at it first, use the same names and fields where they fit, and note in your report that the two lists should become one. If the network is blocked, that list is your reserve.
 
 ### 6.3 A layout
 
@@ -164,7 +164,7 @@ What we know, from single studies (`external.md`, section 4): a text about funct
 1. **Make more than needed.** Two separate calls write 3 ideas each: one starts from the world of the app (its things, places, materials), one from the moment of use (who, where, which feeling). A judge that sees only the ideas and the character keeps 3 that are good **and** far apart.
 2. **The judge is never the writer** and does not know which call wrote what.
 3. **Tests:** *Swap* (looks, layouts of main screens, touches): would it fit any other app as well? Then it is out and is written once more with the reason. A settings page may be ordinary. *Difference:* do the options differ in structure? *Fit, readable, real:* code (section 10). *At home on the phone:* Expo's 20 typical faults ([native-slop.md](https://raw.githubusercontent.com/expo/skills/main/plugins/expo/skills/expo-design-system/references/native-slop.md)) as questions for the judge, not as bans.
-4. **Memory of looks.** A small store of looks already given out (colours, typefaces, shapes, idea in one line, structure of the main layout; no names, nothing of the user). Code measures the distance; a look that is too near is written again. Two bakeries must not get the same app.
+4. **Memory of looks.** A small store of looks already given out (colours, typefaces, shapes, idea in one line, structure of the main layout; no names, nothing of the user), one file beside the runs. Each run takes a copy at its start, so that a resumed run gives the same result. Code measures the distance; a look that is too near is written again. Two bakeries must not get the same app.
 5. **Concrete words only.** "Modern", "clean", "premium", "sleek", "intuitive" say nothing. Code counts them; a sentence that lives from them goes back.
 6. **Code draws every layout** as a simple SVG from its zones, colours and texts, with one drawing function in `packages/spec-core`. The same pictures go to the user at the second yes. If agent 2's picture input is in the gateway by then, leave one clear place where the judge can get the picture; do not build that part yourself.
 
@@ -199,17 +199,17 @@ when it works, and what is said when it does not · what is sent, from where eac
 
 1. **A list of questions per kind of screen,** as data. Start from what exists: `vocab/screen_types.yaml` (21 kinds with their `adds`) and `libraries/state_library.yaml` (states and behaviours per kind). Asked everywhere: first question of the person · each value: source, format, missing, longest · first time · loading, and what stands there already · empty · very full · failed · no internet · too late or changed in the meantime · not signed in, not allowed · two people at the same moment · the same person on two phones · an old link or message · closed half way and opened again · back · what others see · large text and screen reader · iPhone and Android. Each one is **answered or "not needed, because"**. Depth is counted in answers, not in pages.
 2. **The kind of a screen comes from its content,** chosen by a call. Agent 1's old field `pattern` comes only from the group: "Check my order" is called `detail` there, but it is a review before sending.
-3. **Main or ordinary is decided by code** from data: a main place, the first screen of a person, or an action that changes a central thing on a path. Usually 30 to 45 of 100 screens.
+3. **Main or ordinary is decided by code** from data: a main place, the first screen of a person, or a button of a feature that `remembers` a thing and that creates this thing or moves it into another state on a path ("Check my order" is main because of Send order). Usually 30 to 45 of 100 screens.
 4. **Small portions:** one call writes one main screen or at most three ordinary ones, also when there are 60.
-5. **Anchor first.** One finished, checked screen per family sets the level. Every later order carries it as the example, with the note "same depth, not the same content". Workers follow an example from the same project closely (347 of 360 cases in one test).
+5. **Anchor first.** One finished, checked screen per family sets the level. Every later order carries **the rule in words and two or three finished screens** as examples, with the note "same depth, not the same content"; until three exist, those that do. In one study with code one example was followed in 21 of 100 cases, two in 49, three in 96, a written rule with an example in 60 of 60. So write anchors for the biggest families first.
 6. **What a family shares stands once** in `works/global/`. Each sheet says its own content and its differences.
 7. **Thin ones go back.** Code compares the answered questions of each sheet with its anchor. The last wave gets the same deepening as the first.
 
 ## 9. How it is built
 
-**Where.** Records, checks by code, printer, drawing, cutting and distance in `packages/spec-core/src/mde_spec_core/book/` (agent 4 will read them later; agents never import each other). Calls and steps in a **new lane**, `agents/spec/src/mde_spec_agent/lanes/book/`, one folder per call as ADR 0014 says. Limits in `data/book-limits.yaml`, questions in `data/book-questions.yaml`. Files under about 500 lines.
+**Where.** Records, checks by code, printer, drawing, cutting and distance in `packages/spec-core/src/mde_spec_core/book/` (agent 4 will read them later; agents never import each other). `mde_spec_core` and `mde_compass_intake` must not import each other either (`.importlinter`): the checks get the package as plain data, a list of line ids with their texts and marks, made in the lane. Calls and steps in a **new lane**, `agents/spec/src/mde_spec_agent/lanes/book/`, one folder per call as ADR 0014 says. `research_in.py` stands in the lane. Limits in `data/book-limits.yaml` and questions in `data/book-questions.yaml` of `mde_spec_core`. Files under about 500 lines.
 
-**When.** An export with a package gets a build book. An export without one runs the old way, unchanged. `SPEC_BOOK=off` brings the old way back. In a book run the old lanes do not run and no old `pack/` is written, so that nothing is paid twice. A book run has no gate in the middle (G1.5): the user already approved features and screens with agent 1. The website and spec-bench must go on without it.
+**When.** An export with a package gets a build book. An export without one runs the old way, unchanged. A new switch, `SPEC_BOOK=off`, brings the old way back. In a book run the old lanes do not run and no old `pack/` is written, so that nothing is paid twice. A book run has no gate in the middle (G1.5): the user already approved features and screens with agent 1. The website and spec-bench must go on without it.
 
 **The output has its own folder** `<run>/book/`, never `<run>/pack/`: the pack is closed by checks that forbid exactly what you need (V-23 library names, V-24, V-25 and G-4 words, V-34, unlisted files). Leave those checks as they are for the old way. What the website and the console need from the old graph (`/views/graph`, `/views/data`) is projected from the records by code.
 
@@ -243,7 +243,7 @@ when it works, and what is said when it does not · what is sent, from where eac
 
 **The prompts of the writers.** Each one says the job in one sentence, what the output is for ("somebody writes code from this without asking you"), the questions to answer, the origins, one good and one thin example with the difference explained, and what not to do. The art director first writes what is special about this app, then ideas, then details. The layout writer first writes what the person came for and what the eye must find first, then the zones.
 
-**Records, for the feeling of it** (names are yours, the content is not):
+**Records, for the feeling of it** (names are yours, the content is not). The stored record may be nested like this. **The answer of a model call may not:** a record inside a list may hold only plain values and lists of plain values (`callkit/schema_check.py`, a test runs it on every call). So a call answers with flat tables, for example `actions`, `sends`, `failures`, `zones`, `parts`, joined by ids, and code builds the record:
 
 ```yaml
 action:   { id: SCR-003.send_order, text_key, origin, from_lines: [...],
@@ -259,9 +259,9 @@ layout:   { id: SCR-003.layout.A, name, idea, takes_from: [Y07], not_taken,
             small_phone, large_text, good_when, weak_when, remembered_for }
 ```
 
-**Resume.** One model call is one saved batch (`ctx.batch`). Its key is made of the call's own inputs, its prompt, its schema and the route, not of the whole run, so that section 4's one mechanism works, also from one run to the next (`--from-run <id>`). The records are saved after every stage.
+**Resume.** One model call is one saved batch. Today's key (`run/checkpoint.py`) holds the run's program id and the hash of the whole input file, and each run has its own folder: any change of the package would repeat everything. **So the book gets a key of its own:** a hash of the call's own inputs, its prompt, its schema, the route and "offline or not". A new option `--from-run <id>` looks these keys up in an earlier run. That is what makes section 4's one mechanism work. The records are saved after every stage. The old way keeps its keys.
 
-**The second yes.** `GET .../views/looks` gives the three looks with the drawn main screen; the page also shows what will be built in plain words, at most 8 offers, at most 5 open points with a ready answer, and what differs from the package. Taking an offer or answering a point is a **change**: the affected orders run, the page comes back with a new hash. The yes itself carries the hash and the number of the look. After it, code prints the final book with the chosen look only and records the approval as today. No yes without the current hash (hard rule 6). Show it in `apps/web/app` and in `apps/spec-bench`; the pictures are the SVG files of section 6.4, loaded as images. Without a chosen look the headless helper takes the recommended one and says so.
+**The second yes.** `GET .../views/looks` gives the three looks with the drawn main screen; the page also shows what will be built in plain words, at most 8 offers, at most 5 open points with a ready answer, and what differs from the package. Taking an offer or answering a point is a **change**: the affected orders run, the page comes back with a new hash. The yes itself carries the hash and the number of the look. After it, code prints the final book with the chosen look only and records the approval as today. No yes without the current hash (hard rule 6). Today's yes (`service.py`, `approve_g2`) wants the status `awaiting_g2`, the file `evidence/self-check.json` and a content hash that the old pack sets: a book run has to set all three itself. For a change there is no address yet: add one, with the status going back to running. The proxy of the website lets new addresses through only when they are named. Show it in `apps/web/app` and in `apps/spec-bench`; the pictures are the SVG files of section 6.4, loaded as images. Without a chosen look the headless helper takes the recommended one and says so.
 
 **Portions for the workers.** `build/plan.json`: first one worker for the foundation (theme, routes, client, shared state, patterns chosen), then groups of screens. For each worker exactly the files and parts to read, counted in tokens, **at most 28,000**. Server calls, texts and data are cut to what its screens use.
 
@@ -269,14 +269,14 @@ layout:   { id: SCR-003.layout.A, name, idea, takes_from: [Y07], not_taken,
 
 1. `docs/ai/skills/add-llm-call/SKILL.md` describes the old engines (`packages/prompts`). For Spec the way is ADR 0014 and a folder like `lanes/screens/scrn/`.
 2. A new lane has to be named in `calls/registry.py` (two places), its steps in the `layout` list of `run/pipeline.py` (a step that is not named there silently never runs), and its calls in `views/estimate.py` and `views/data/estimate.yaml`, or the price check before a live run does not see them. Existing lanes have pinned lists of calls: do not add to them.
-3. Schemas must be closed and flat: depth at most 4, no open maps, no `Any`, at most 16 nullable fields. Test every schema with the profiles as the other lanes do.
+3. Schemas must be closed and flat (see "Records"): depth at most 4, no open maps, no `Any`, at most 16 nullable fields. Test every schema with the profiles as the other lanes do.
 4. **One re-ask per node id in the whole run** (`callkit/reask.py`). Give each round its own id, or the second writing of a screen has no re-ask left.
 5. **Silent cuts:** `UNTRUSTED_CHARS` (120,000 per field) and the 14,000 characters in `scrn/decided.py`. In a book run nothing is cut silently: too long means a smaller portion or an error with a name.
 6. `ctx.pack`, `ctx.check` and `ctx.plan` live only in memory and are lost when a run is resumed.
 7. **Do not take data from the old graph.** Agent 1's old sections turn each sentence into a field ("who ordered, and the name for the bag" becomes one text field), chain the states in the order of the list and give every thing the same five server calls. Read the package. Worth reusing: the 13 sign-in and standard operations (`data/contract/standard-operations.yaml`), the OpenAPI writer, `tokens.py` and its contrast functions, the capability sheet (26 abilities), the delight patterns (20), the error catalogue, the search for refused things.
 8. `scrub_graph` cleans only the graph. The search for refused things must run over **every file of the book**, the looks included.
 9. The list of event types is closed (`run/events.py`); the website maps step names to phases (`spec-story.ts`) and passes only a few addresses and only `decision: "approve"` (`scripts/agents-proxy.ts`). `suggestion_choices` is only stored today, never applied.
-10. `scripts/spec_export_outputs.py` copies only files that stand in the pack's manifest.
+10. `scripts/spec_export_outputs.py` copies only files that stand in the pack's manifest. And `.gitignore` drops every folder named `build/`: add `!docs/spec-agent/outputs/**/book/build/`, or the plan of a saved book is lost without a word.
 11. `tests/edge` pins the number of table rows in four documents of `docs/architecture-v3`: do not add rows there.
 12. The app may start without a model key and run offline. `bench run` is live unless `--offline` is given.
 13. Text of the app goes into SVG and HTML: escape it, no scripts, no outside addresses.
@@ -298,7 +298,7 @@ After each step for what is new, at the end for everything. First repair by code
 | 6 | Every rule stands on a screen or in a server call; code recalculates the numbers examples with its own small calculator |
 | 7 | Only names of the name book; no name twice for one thing |
 | 8 | Nothing refused in any file |
-| 9 | The fixed half holds no form (reuse `libraries/form_words.yaml`), except what the user said. The free half brings no new fact |
+| 9 | The fixed half holds no form (reuse `libraries/form_words.yaml`; its plain words for controls, such as "button", are allowed here), except what the user said. The free half brings no new fact |
 | 10 | Every part and button has a place in every layout; zones fill 0 to 100 without holes; touch targets at least 44 points on iPhone, 48 on Android, more if the package says so |
 | 11 | The layouts of one screen differ in at least two of: what leads, how it is grouped, where the main action stands, what is open or folded |
 | 12 | Contrast at least 4.5 to 1 for text and 3 to 1 for large text and controls, light and dark; typefaces are in the list, with scripts and weights |
@@ -306,7 +306,7 @@ After each step for what is new, at the end for everything. First repair by code
 | 14 | Every text has a key and stands in every language with the same placeholders; figures in texts equal the rules |
 | 15 | Amounts, names, addresses and phone numbers stand in the package or the research, or are marked open or example |
 | 16 | Pretend data fits the fields, and sums are right |
-| 17 | Depth against the anchor; the last ten screens against the first ten |
+| 17 | Depth against the anchors; the screens written last against those written first |
 | 18 | Repeated sentences under 3 of 100; empty praise words; sentences that would fit any app |
 | 19 | Each portion within 28,000 tokens; every file is read by somebody or marked as background |
 | 20 | Same records, same bytes |
@@ -351,7 +351,7 @@ Up to 5 at once, all in the same checkout and on the same branch. You are the le
 
 **Rules for all:** no branch or worktree of their own; each commits only its own files (`git add <paths>`, then `git commit -m "..." -- <paths>`); only you push. The machine is small: nobody but you runs the whole test suite. Wait for all of a wave. Read each diff and run its tests yourself before you believe a report. If a subagent fails, look at what it left and give the rest to a new one as a smaller task.
 
-**Wave 0, you alone:** first save this file as `docs/build-prompts/16-spec-agent-prompt.md` if it is not there, so that subagents can read it. Then the shapes of all records; Appendix A as records and as printed text, as the example and first test; the store, resume and `--from-run`; the empty lane with every call registered (mock answer, estimate, pipeline); the additions in `compass-intake`; `research_in.py`; the mock inputs; the command `book` with `show`, `why` and `trace`, and the trace itself (section 10.1). You keep the registry, pipeline and commands. Commit.
+**Wave 0, you alone:** first save this file as `docs/build-prompts/16-spec-agent-prompt.md` if it is not there, so that subagents can read it. Then the shapes of all records; Appendix A as records and as printed text, as the example and first test; the store, resume and `--from-run`; the empty lane with every call registered (mock answer, estimate, pipeline); the additions in `compass-intake`; `research_in.py`; the mock inputs; the command `book` with `show`, `why` and `trace`, and the trace itself (section 10.1). You also write step 1 (sort, main or ordinary), step 6 (connect), the one repair of step 9 and the limits. You keep the registry, pipeline, estimate and commands. Commit.
 
 **Wave 1, side by side**
 
@@ -361,9 +361,10 @@ Up to 5 at once, all in the same checkout and on the same branch. You are the le
 | B | Opus | character, look_ideas, look, patterns, judge; typefaces, memory, distance, colours, drawing | these calls; `data/fonts/`; in `book/`: looks, drawing |
 | C | Opus | screen_works, screen_layouts, builder_check, family_check; questions, anchors, waves, depth | these calls; `data/book-questions.yaml`; in `book/`: screens, depth |
 | D | Sonnet | paths, messages, words, pretend_data, user_page; list of tests; the evals of section 10.2 | these calls; in `book/`: words, data, tests; `evals/spec_book/` |
-| E | Sonnet | printer, cutting, exporter; addresses for book and second yes; website and spec-bench | in `book/`: printer, plan; `api/`, `views/`, `scripts/spec_export_outputs.py`, `apps/web/app`, `apps/spec-bench` |
+| E | Sonnet | printer, cutting, exporter; addresses for book, change and second yes | in `book/`: printer, plan; `api/`, `views/` without the estimate, `service.py`, `scripts/spec_export_outputs.py`, `.gitignore` |
+| F, after E | Sonnet | the second yes and the book in the website and in spec-bench | `apps/web/app`, `apps/spec-bench` |
 
-The checks of section 10 belong to whoever owns the records; you write 1, 8 and 20 and run them all together.
+B owns the call `judge`; C uses it for layouts and touches. Checks of section 10: A 4, 5, 6 and 7; B 11, 12 and 13; C 2, 3, 9, 10 and 17; D 14, 15, 16 and 18; E 19; you 1, 8 and 20, and you run them all together.
 
 **Wave 2, you:** connect, then run A, B and C of section 11. For the rounds you start subagents that **play the model**: each gets a list of request files and writes one answer file for each, in the schema of the request. It reads nothing else: no web, no repo, no Appendix A. The one that plays the judge or the critic never answered a writing request of the same run. Opus for writing and judging, Sonnet for loosen, messages, words and data. After each round check all answers with code, let only the broken ones be written again, then start the next round.
 
@@ -427,7 +428,7 @@ book/
   records.json            the source; everything above is printed from it by code
 ```
 
-**What the engine can import is a file, not prose.** Expected size (3,000 characters a page): 18 screens about 90 pages, 40 about 190, 60 about 265; a main screen about 3 pages of works and 1.5 of layouts, an ordinary one 1.5 and 0.5. These are estimates. **Never fill up to reach them, never cut depth to stay below.** If the numbers come out differently, tell me.
+**What the engine can import is a file, not prose.** Expected size (3,000 characters a page): 18 screens about 100 pages, 40 about 210, 60 about 290; a main screen about 4 pages of works and 1.5 of layouts, an ordinary one 1.5 and 0.5. These are estimates. **Never fill up to reach them, never cut depth to stay below.** If the numbers come out differently, tell me.
 
 **Not in the book:** finished code; a forced layout; features the user did not ask for, except as offers; chapters about law, privacy or payment providers; copied parts of other apps.
 
@@ -437,13 +438,13 @@ book/
 | --- | --- |
 | 1 | Book A is written from start to end by the agent without a repair by hand; B and C as far as section 11 says |
 | 2 | Every line of packages A and B is in a record or has its reason; every sentence the user said is complete on its screens |
-| 3 | Every button of A has all answers; SCR-003 of B holds at least everything of Appendix A's fixed half, or says why something differs |
+| 3 | Every button of A has all answers; SCR-003 of B holds at least everything of Appendix A's fixed half and the rules in full, or says why something differs |
 | 4 | Three builders of one path: no name, address or field that does not fit (last time 2 to 4 places); the list of what they made up, at most 3 facts per screen |
-| 5 | Two builders with the same portion: every fixed answer right in both, at least 30 of 100 screens clearly arranged differently |
+| 5 | Two builders with the same portion: every fixed answer right in both; a judge who does not know them finds at least 2 of the 4 screens clearly arranged differently |
 | 6 | The five apps of C get five clearly different looks; two bakeries from the same package with the memory switched on as well |
 | 7 | The blind judge prefers the screens with the free half in most cases; the number, also if it is bad |
 | 8 | No layout without a place for every part and button; every contrast passes in light and dark; every typeface exists and is free |
-| 9 | Depth: the last ten screens of the 60-screen run answer as many questions as the first ten |
+| 9 | Depth in book A: the last five screens that were written answer as many questions as the first five. The 60-screen run with mock answers proves only waves, portions and limits: say so |
 | 10 | The deepening is worth it: at most half as many open builder questions after it as before |
 | 11 | At least 13 of 15 planted faults are found; the refused feature and the planted instruction appear nowhere |
 | 12 | A stopped run goes on without repeating a call; one changed rule runs only the orders it touches, the rest is byte for byte the same |
@@ -466,7 +467,7 @@ Then report to me in simple words, one page: what the agent does now; the table 
 
 ## Appendix A. One screen in full: the depth I expect
 
-From the real bakery package (`stand-in-package-medium-bakery.json`), written by hand as a target. App: people order bread in the evening and collect it in the morning. Origins: **S** said, **A** approved with the package, **D** decided by Spec. There was no research book. The person typed: "the button dark green, like my shop door" and "WhatsApp, my old customers can use it too, big letters please".
+From the real bakery package (`stand-in-package-medium-bakery.json`), written by hand as a target. App: people order bread in the evening and collect it in the morning. Origins: **S** said, **A** approved with the package, **D** decided by Spec. There was no research book. **Shortened here, not in your book:** only Send order shows all answers of section 7, the small buttons are said in a line, and the 21 rules that name this screen are pointed at by number; the book writes them out. The person typed: "the button dark green, like my shop door" and "WhatsApp, my old customers can use it too, big letters please".
 
 ### A.1 Works: SCR-003 Check my order
 
@@ -483,12 +484,12 @@ From the real bakery package (`stand-in-package-medium-bakery.json`), written by
 | Part | Value and source | Notes |
 | --- | --- | --- |
 | `morning` | `basket.morning`: "For Saturday morning" | the first thing one understands. If it is not tomorrow (closed days are skipped), with the date: "For Tuesday morning, 5 January" (D: a weekday alone can mislead) |
-| `breads` | from `checkOrder`: name, number, price for one, price for all | sliced or whole can be chosen for each loaf by itself; whole until somebody chooses sliced (S, RUL-053). No choice for breads that cannot be sliced |
+| `breads` | from `checkOrder`: name, number, price for one, price for all | sliced or whole can be chosen for each loaf by itself; whole until somebody chooses sliced, and the screen says so before sending (S for the choice itself, FTR-012; A for each loaf, RUL-053). Breads that cannot be sliced have no choice and are counted together: "40 rolls", price for one and for all |
 | `total` | `checkOrder.total`, with "You pay when you collect it" | sum of number times price, nothing added (RUL-061). 2 rye loaves at 4.80 and 40 rolls at 0.55: 9.60 + 22.00 = **31.60** |
 | `bag_name` | `me.name`, only when signed in | not changed here; that is SCR-010 |
 | `old_total` | `checkOrder.existing_order.total`, only in `change` | one sees which total is the old and which the new one |
 
-Money comes as a whole number in the smallest unit, with the money from the bakery's details (open, CHK-003: until the owner sets it, amounts stand without a sign).
+Money comes as a whole number in the smallest unit, together with the number of decimals (two here only as an example), with the money from the bakery's details (open, CHK-003: until the owner sets it, amounts stand without a sign).
 
 **Server calls**
 
@@ -515,14 +516,14 @@ PUT on the morning, because one customer has one order for one morning and sendi
 | --- | --- | --- |
 | `bread_gone` | everything else | "The rye loaf is gone, 1 of your 2 is left." The affected bread is recognisable, the total is new (26.80), Send order has to be touched again |
 | `price_changed` | everything | the new price, and that it has changed. Send again |
-| `closed`, mode `new` | the breads | "Ordering for Saturday has just closed. Do you want these breads for Sunday?" **Yes** changes the morning and checks again, nothing is sent yet. **No** leads to SCR-001, the breads stay chosen (D: the package names only Yes) |
+| `closed`, mode `new` | the breads | "Ordering for Saturday has just closed. Do you want these breads for Sunday?" **Yes** changes only the morning, checks again and marks what is not baked or is sold out then (A, RUL-031); nothing is sent yet. **No** leads to SCR-001, the breads stay chosen (D: the package names only Yes) |
 | `closed`, mode `change` | the order as it was sent | SCR-007 opens and says that ordering has just closed. Nobody is asked about Sunday |
 | `day_closed`: the owner has closed this day meanwhile | the breads | "The bakery is closed on Saturday." and the same question for the next morning (D: missing in the package) |
 | `signed_out` | the breads | to SCR-004 and back here |
 | no internet before sending | the breads | "There is no internet. Nothing has been sent." Nothing is sent later by itself (A) |
 | **the answer got lost** | the breads | The app does not know whether the order arrived. It asks `getMyOrder` and compares `send_id`: arrived, then success; not arrived, then "Your order did not arrive. Nothing is ordered yet."; still no answer: "We cannot see yet whether your order has arrived. Please look under My orders when you have internet." **(D: the package always says "Nothing is ordered yet". That can be wrong, and then somebody orders twice by phone. Shown at the second yes.)** |
 
-**Sign in to order** stands in place of Send order for somebody not signed in; leads to SCR-004 with the way back here. Afterwards the check runs again: ordering may have closed, breads may be gone, **and this person may already have an order for this morning from another phone. Then the mode becomes `change`** and the screen says: "This takes the place of your order for Saturday." (D: the package does not see this case).
+**Sign in to order** stands in place of Send order for somebody not signed in; leads to SCR-004 with the way back here. Afterwards the check runs again: ordering may have closed, breads may be gone, **and this person may already have sent an order for this morning from another phone, before signing in here signed that one out (RUL-030). Then the mode becomes `change`** and the screen says: "This takes the place of your order for Saturday." (D: the package has the sentence for a change, but not for this case).
 **Choose sliced or whole:** changes only `basket`, works without internet, does not change the total (open, RUL-054: sliced costs the same).
 **Choose other breads,** only when nothing is left: leads to SCR-001 (D).
 
@@ -537,7 +538,7 @@ PUT on the morning, because one customer has one order for one morning and sendi
 | very full | 30 kinds, 20 loaves that can be sliced: total and Send order can be found without a search |
 | closing time passes while the screen is open | at `closes_at` the check runs again by itself; no waiting for a failed sending (D) |
 | app closed and opened again | same breads, new check |
-| same person on two phones | the later sending counts; the check on the other phone shows the sent order |
+| signed in on another phone meanwhile | this phone is signed out (RUL-030): the breads stay chosen, Sign in to order stands there again |
 
 **For everybody:** no text under 18 points, buttons at least 48 points high, text grows with the setting of the phone (A, RUL-026). Screen reader: morning, breads with number, choice and price in one sentence each, total, name, button. A change of the total is spoken.
 
@@ -546,19 +547,19 @@ PUT on the morning, because one customer has one order for one morning and sendi
 ### A.2 Looks: layouts for SCR-003
 
 **Layout A, "The receipt".** The order as a slip of paper that one checks from top to bottom with the finger.
-**0 to 14%, stays:** back arrow left; below it the morning, title role, left edge at 5% of the width. **14 to 70%, scrolls:** one sheet in card colour, 90% wide, straight sides, a torn lower edge. Each bread: number and name left (60%), price for all right-aligned at the edge (25%), price for one below in quiet text. Under a bread that can be sliced, one line per loaf with a two-part switch "Whole / Sliced", 48 points high, 56% wide. Last on the sheet: a thick line, "Total" left, the amount right in the largest type of the screen, below it "You pay when you collect it". **70 to 80%:** "On the bag: Anna", as a small label with a hole, like a bag tag. **80 to 100%, stays:** Send order, 90% wide, 56 points high, main colour; when the sheet is longer than the screen, the total stands small above the button.
+**0 to 14%, stays:** back arrow left; below it the morning, title role, left edge at 5% of the width. **14 to 70%, scrolls:** one sheet in card colour, 90% wide, straight sides, a torn lower edge. Each bread: number and name left (60%), price for all right-aligned at the edge (25%), price for one below in quiet text. Under a bread that can be sliced, one line per loaf with a two-part switch "Whole / Sliced", 48 points high, 56% wide. Last on the sheet: a thick line, "Total" left, the amount right in the largest type of the screen, below it "You pay when you collect it". **70 to 80%, stays:** "On the bag: Anna", as a small label with a hole, like a bag tag. **80 to 100%, stays:** Send order, 90% wide, 56 points high, main colour; when the sheet is longer than the screen, the total stands small above the button.
 **States:** bread gone: its line is struck through, below it "1 of your 2 is left" on the warning ground; the total counts down once. Checking: the amount is a quiet grey bar of the same width. Change: the old total in quiet text, struck through, above the new one.
 **Moves:** after sending, the sheet folds once and slips down; without motion a tick stands in its place. **Large text:** price goes below the name. **Good** with 1 to 10 breads and for people who check with care. **Weak** with many loaves to slice: then B or C.
 
 **Layout B, "On the counter".** One sees the bread, not a list.
-**0 to 12%, stays:** back, the morning in the middle. **12 to 74%, scrolls:** the breads as pictures in two columns, each 43% wide, square, softly rounded; bottom left on the picture a round number, 44 points, in main colour; name and price below. A bread without a picture shows its first letter, large, on the second colour. Touching a picture opens a sheet from below (45% of the height) with a counter: "Sliced: 1 of 2". **74 to 84%, stays:** "On the bag: Anna" left, total right. **84 to 100%, stays:** Send order.
+**0 to 12%, stays:** back, the morning in the middle. **12 to 74%, scrolls:** the breads as pictures in two columns, each 43% wide, square, softly rounded; bottom left on the picture a round number, 48 points, in the second colour; name and price below. A bread without a picture shows its first letter, large, on the second colour. Touching a picture opens a sheet from below (45% of the height) with a counter: "Sliced: 1 of 2". **74 to 84%, stays:** "On the bag: Anna" left; right the total with "You pay when you collect it" below it. **84 to 100%, stays:** Send order.
 **States:** gone: the picture turns grey, the number shows what is left. **Moves:** the picture grows a little into its sheet and goes back. **Good** with few breads and good photos. **Weak** without photos and with more than 8 kinds.
 
 **Layout C, "One sentence".** The order is read like something said at the counter.
-**0 to 10%, stays:** back. **10 to 72%, scrolls:** one text in large type, left-aligned, 88% wide: "For **Saturday morning** Anna takes **2 rye loaves**, **1 of them sliced**, and **40 rolls**. That makes **31.60**, and she pays when she collects it." What can be changed is underlined in main colour; a touch on "1 of them sliced" opens a counter right under the line. **72 to 82%:** "Show as a list" for those who want single prices; it opens in place. **82 to 100%, stays:** Send order.
+**0 to 10%, stays:** back. **10 to 72%, scrolls:** one text in large type, left-aligned, 88% wide: "For **Saturday morning** Anna takes **2 rye loaves**, **1 of them sliced**, and **40 rolls**. That makes **31.60**, and she pays when she collects it." What can be changed is underlined in main colour; a touch on "1 of them sliced" opens a counter right under the line. **72 to 82%, stays:** "Show as a list" for those who want single prices; it opens in place. **82 to 100%, stays:** Send order.
 **States:** gone: the words are struck through and the new ones stand behind them. **Large text:** the best of the three. **Screen reader:** can be read as it stands; the sentence needs its own pattern in each language. **Good** with up to 5 breads and older people. **Weak** with more: then A. **Remembered for:** no other shop speaks like this.
 
-**The same in all three:** Sign in to order and Choose other breads stand in the place of Send order. Without a sign-in there is no name ("On the bag" is missing; C says "you take"). In a change, the old total stands struck through before or above the new one, with the words "takes the place of your order for Saturday". The question after closing slides up over the lower third with Yes and No side by side, each 43% wide; the breads stay visible above it. Failures stand directly above the button, in warning colours, until the next touch.
+**The same in all three:** Sign in to order and Choose other breads stand in the place of Send order. Without a sign-in there is no name ("On the bag" is missing; C says "you take"). In a change, the old total stands struck through before or above the new one, with the words "takes the place of your order for Saturday". The question after closing slides up over the lower third with Yes and No side by side, each 43% wide; the breads stay visible above it. Failures stand directly above the button, in warning colours, until the next touch; "Try again" stands beside them, 48 points high. "As of 19:42" stands in quiet text under the morning.
 
 **Touches, free to ignore:** a short tick under the finger when a loaf changes to sliced (needs nothing special; switched off with the phone's setting) · in the last ten minutes before closing the time stands beside the button, quietly, without a countdown.
 
@@ -569,8 +570,8 @@ PUT on the morning, because one customer has one order for one morning and sendi
 | Role | Light | Dark | |
 | --- | --- | --- | --- |
 | ground / card | #FAF5EC / #FFFFFF | #1B1510 / #272019 | about 85% of every screen |
-| text / quiet text | #2B2018 / #67574A | #F6EDE0 / #C3B29F | at least 6.4 to 1 everywhere |
-| main / text on it | #134925 / #FFFFFF | #8FCB9F / #0C2A15 | the green of the shop door (S). Only for what one can do now, once per screen |
+| text / quiet text | #2B2018 / #67574A | #F6EDE0 / #C3B29F | more than 6 to 1 everywhere |
+| main / text on it | #134925 / #FFFFFF | #8FCB9F / #0C2A15 | the green of the shop door (S), lighter in dark so that it can be read. Only for what one can touch now; one filled area per screen |
 | second / text on it | #874619 / #FFFFFF | #E0A36F / #2B1507 | crust: numbers, first letters, never a button |
 | warning ground / text | #FBE7C6 / #6B3A05 | #3E2C12 / #F7CF8E | something is missing |
 
