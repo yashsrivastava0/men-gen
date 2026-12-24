@@ -396,7 +396,8 @@ def test_describe_gives_the_console_everything_in_plain_words(tmp_path: Path) ->
         need_high={"tavily": 41, "serper": 41},
         keys={"tavily": True, "serper": False},
     )
-    tavily, serper = rows
+    tavily, serper, keenable = rows
+    assert keenable["provider"] == "keenable" and keenable["can_check"] is False
     assert tavily["provider"] == "tavily" and tavily["label"] == "Tavily"
     assert tavily["unit"] == "credit"
     assert tavily["level"] == "red" and "may stop early" in tavily["note"]

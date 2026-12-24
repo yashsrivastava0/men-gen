@@ -15,18 +15,22 @@ import asyncio
 import contextlib
 import gzip
 import hashlib
+import json
 import math
+import tempfile
 import time
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 from pathlib import Path
 from typing import Any, cast
 
+from mde_core.cancel import CancellationToken
 from mde_core.clock import Clock, SystemClock
 from mde_core.errors import (
     BudgetExceeded,
+    CallCancelled,
     CassetteMissing,
     Conflict,
     LiveCallForbidden,
@@ -35,12 +39,18 @@ from mde_core.errors import (
 from mde_core.hashing import hash_json
 from mde_core.logging import get_logger
 from mde_core.money import micros_to_usd
+from mde_research_agent.adapters.services import missing_engine_key
 from mde_research_agent.assemble.output import assemble_output
 from mde_research_agent.assemble.store import compact_view
+from mde_research_agent.book.context import BookContext, Events, Waiting
+from mde_research_agent.book.director import BookOutcome, run_book
+from mde_research_agent.book.setup import BookInput, open_book_run, read_book_input
+from mde_research_agent.book.trace import read_trace
 from mde_research_agent.calls import assemble as asm_call
 from mde_research_agent.catalog.models import Catalog
 from mde_research_agent.config import ResearchSettings, keys_present
 from mde_research_agent.core.hashing import content_hash
+from mde_research_agent.domain.book import BOOK_FILE, BOOK_PRINT, BOOK_SCHEMA, Book
 from mde_research_agent.domain.events import Counters, RunSnapshot
 from mde_research_agent.domain.input import ResearchInput
 from mde_research_agent.engine.context import RunContext
@@ -51,7 +61,9 @@ from mde_research_agent.events.reducer import fold
 from mde_research_agent.events.writer import EventWriter
 from mde_research_agent.ids import Ids, UlidIds
 from mde_research_agent.intake import read_export
+from mde_research_agent.intake.tolerant import m, s, to_int
 from mde_research_agent.metrics import run_metrics
+from mde_research_agent.ports.bundle import BookPorts
 from mde_research_agent.ports.fetch import FetchPort
 from mde_research_agent.ports.search import SearchPort
 from mde_research_agent.report import render_report
@@ -116,6 +128,37 @@ class LiveRun:
     pending_cancels: list[str] = field(default_factory=list)
 
 
+@dataclass
+class LiveBook:
+    """A run that writes a research book (an export with a package): its own input, the stop button and its events."""
+
+    run_id: str
+    tenant_id: str
+    program_id: str
+    given: BookInput
+    task: asyncio.Task[None] | None = None
+    cancel: CancellationToken = field(default_factory=CancellationToken)
+    events: EventWriter | None = None
+
+
+def _write_print(folder: Path, book: Book) -> None:
+    """``research_book.md`` in the run folder. The JSON is the result; the print can be made again from it."""
+    folder.mkdir(parents=True, exist_ok=True)
+    try:
+        from mde_research_agent.book.printer import print_book
+
+        (folder / BOOK_PRINT).write_text(print_book(book).text, encoding="utf-8")
+    except Exception:
+        log.exception("research_book_print_failed", run_id=book.run_id)
+
+
+def _write_json(folder: Path, book: dict[str, Any]) -> None:
+    """``research_book.json`` in the run folder, for a store that keeps results elsewhere."""
+    path = folder / BOOK_FILE
+    if not path.is_file():
+        path.write_text(json.dumps(book, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
 class ResearchService:
     def __init__(
         self,
@@ -149,6 +192,7 @@ class ResearchService:
         credits: CreditLedger | None = None,
         credits_http: Any = None,
         second_search: SearchPort | None = None,
+        book_ports: Callable[[], BookPorts] | None = None,
     ) -> None:
         self.store = store
         self.catalog = catalog
@@ -158,6 +202,9 @@ class ResearchService:
         # the other configured provider: one extra query on `engines: both` topics (engine/worker.py search_second)
         self.second_search = second_search
         self.fetch = fetch
+        # builds the outside world of one book run; None (test doubles): every export takes the older engine
+        self.book_ports = book_ports
+        self.service_notes: list[str] = []  # what the book services said, e.g. a refused key
         self.clock = clock or SystemClock()
         self.ids = ids or UlidIds()
         self.as_of = as_of
@@ -167,7 +214,7 @@ class ResearchService:
         self.live_budget_micros = live_budget_micros
         self.sleep = sleep
         self.language = language
-        self.live: dict[str, LiveRun] = {}
+        self.live: dict[str, LiveRun | LiveBook] = {}
         self._closers = closers or []
         self.missing = list(missing or [])
         self.control = control
@@ -204,12 +251,20 @@ class ResearchService:
     def ready(self) -> bool:
         return self.gateway is not None and not self.missing
 
-    def _require_ready(self) -> None:
-        if not self.ready:
-            raise NotReady(self.missing or ["a model gateway (MDE_FORBID_LIVE must be unset)"])
-        if self.search is None:
-            raise NotReady(["TAVILY_API_KEY or SERPER_API_KEY"])
+    def _require_ready(self, *, book: bool = False) -> None:
+        # a book run has services of its own, some without a key: a missing key of the older engine does not stop it
+        missing = [m for m in self.missing if not (book and m == missing_engine_key())]
+        if self.gateway is None or missing:
+            raise NotReady(missing or ["a model gateway (MDE_FORBID_LIVE must be unset)"])
+        if not book and self.search is None:
+            raise NotReady([missing_engine_key()])
         self._require_budget()
+
+    def _book_input(self, export: dict[str, Any]) -> BookInput | None:
+        """The package of an export when it gets a book; None: the older engine takes it."""
+        if self.book_ports is None or not self.settings.book_enabled:
+            return None
+        return read_book_input(export)
 
     def _require_budget(self) -> None:
         if self.control is not None:
@@ -228,10 +283,21 @@ class ResearchService:
         input_name: str | None = None,
         raw: bytes | None = None,
     ) -> RunRow:
+        given = self._book_input(export)
         if self.mode == "live" or self.gateway is None:
-            self._require_ready()
+            self._require_ready(book=given is not None)
         else:
             self._require_budget()
+        if given is not None:
+            return await self._start_book(
+                tenant_id,
+                program_id,
+                export,
+                given,
+                input_id=input_id,
+                input_name=input_name,
+                raw=raw,
+            )
         inp = read_export(
             export, self.catalog, program_id=program_id
         )  # raises ExportRefused (RV-13 and friends)
@@ -266,6 +332,60 @@ class ResearchService:
         self._save_input_copy(row.run_id, raw)
         live = LiveRun(run_id=row.run_id, tenant_id=tenant_id, program_id=pid, inp=inp)
         self.live[row.run_id] = live
+        self.queue.append(row.run_id)
+        await self._pump()
+        return await self.get_row(tenant_id, row.run_id)
+
+    async def _start_book(
+        self,
+        tenant_id: str,
+        program_id: str | None,
+        export: dict[str, Any],
+        given: BookInput,
+        *,
+        input_id: str | None,
+        input_name: str | None,
+        raw: bytes | None,
+    ) -> RunRow:
+        brief = m(export.get("brief")) or export
+        baseline = m(export.get("approved_baseline"))
+        pid = (
+            program_id
+            or given.program_id
+            or s(m(brief.get("meta")).get("program_id"))
+            or self.ids.new("prg")
+        )
+        brief_hash = (
+            given.brief_hash
+            or s(brief.get("_hash"))
+            or s(export.get("brief_hash"))
+            or s(baseline.get("hash"))
+            or hash_json(brief)
+        )
+        given = replace(given, program_id=pid, brief_hash=brief_hash)
+        row = RunRow(
+            run_id=self.ids.new("rrn"),
+            tenant_id=tenant_id,
+            program_id=pid,
+            status="queued",
+            brief_hash=brief_hash,
+            brief_version=to_int(baseline.get("version") or brief.get("version"), 0),
+            plan_source="book",
+            export_sha256=hash_json(export),
+            input_json={"book": True, "quality": {}},
+            meta={
+                "input_id": input_id,
+                "input_name": input_name,
+                "size_class": given.pack.size,
+                "idea": given.pack.app.sentence.text[:200],
+            },
+            created_at=self.clock.now(),
+        )
+        await self.store.create_run(row)  # RunActive -> 409
+        self._save_input_copy(row.run_id, raw)
+        self.live[row.run_id] = LiveBook(
+            run_id=row.run_id, tenant_id=tenant_id, program_id=pid, given=given
+        )
         self.queue.append(row.run_id)
         await self._pump()
         return await self.get_row(tenant_id, row.run_id)
@@ -314,7 +434,10 @@ class ResearchService:
                 if live is None:
                     continue
                 self._running.add(rid)
-                live.task = asyncio.create_task(self._execute(live), name=f"research-run-{rid}")
+                work = (
+                    self._execute_book(live) if isinstance(live, LiveBook) else self._execute(live)
+                )
+                live.task = asyncio.create_task(work, name=f"research-run-{rid}")
 
     def _pump_later(self) -> None:
         with contextlib.suppress(RuntimeError):
@@ -465,6 +588,218 @@ class ResearchService:
             self._running.discard(rid)
             self._pump_later()
 
+    # --- a book run ------------------------------------------------------------------------------------
+    async def _execute_book(self, live: LiveBook) -> None:
+        rid = live.run_id
+        set_current_run(rid)
+        started = self.clock.now()
+        entry_id: str | None = None
+        status = "failed"
+        ports: BookPorts | None = None
+        try:
+            await self.store.update_run(live.tenant_id, rid, status="running", started_at=started)
+            assert self.book_ports is not None
+            ports = self.book_ports()
+            folder = (
+                self.data_dir / "runs" / rid
+                if self.data_dir is not None
+                else Path(tempfile.mkdtemp(prefix="mde-research-book-"))
+            )
+            run_gateway = self.gateway
+            if (
+                self.gateway_factory is not None
+                and self.control is not None
+                and self.data_dir is not None
+                and self.mode == "live"
+            ):
+                run_gateway = self.gateway_factory(
+                    self.control, cassette_dir=folder / "cassettes" / "llm"
+                )
+            ctx: BookContext | None = None
+
+            def counters() -> Counters:
+                if ctx is None:
+                    return Counters()
+                return Counters(
+                    searches_used=ctx.pool.searches_used,
+                    searches_ceiling=ctx.limits.searches,
+                    pages_read=ctx.pool.pages_read,
+                    elapsed_s=int((self.clock.now() - started).total_seconds()),
+                )
+
+            writer = EventWriter(
+                rid,
+                self.store,
+                self.catalog,
+                clock=self.clock,
+                ids=self.ids,
+                counters=counters,
+                language=self.language,
+            )
+            live.events = writer
+            period = self.control.period_scope if self.control is not None else None
+            ctx = open_book_run(
+                live.given,
+                run_id=rid,
+                folder=folder,
+                ports=ports,
+                gateway=run_gateway,
+                as_of=self.as_of,
+                clock=self.clock,
+                ids=self.ids,
+                events=cast("Events", writer),
+                cancel=live.cancel,
+                extra_scopes=(period,) if period else (),
+            )
+            if self.record is not None and self.mode == "live":
+                meta = (await self.get_row(live.tenant_id, rid)).meta or {}
+                entry_id = self.record.start_entry(
+                    "run",
+                    run_id=rid,
+                    input_id=meta.get("input_id"),
+                    label=str(meta.get("input_name") or meta.get("idea") or rid),
+                )
+                self.record.set_meta(entry_id, {"size_class": meta.get("size_class")})
+            size = live.given.pack.size
+            await writer.emit(
+                "run.started",
+                phase="intake",
+                params={"depth_word": writer.labels.depth_word("standard")},
+                detail={"load_class": size, "depth_word": writer.labels.depth_word("standard")},
+            )
+            told = len(ports.notes)
+            try:
+                outcome = await run_book(ctx)
+            finally:
+                for note in ports.notes[told:]:  # said during the run: a refused key
+                    ctx.trace.note("services", note)
+                self.service_notes = list(ports.notes)
+                self._book_costs(rid, entry_id, ctx, ports, run_gateway)
+            status = await asyncio.shield(self._commit_book(live, ctx, outcome, folder))
+        except CallCancelled:
+            status = "skipped"
+            await asyncio.shield(self._end_skipped(live))
+        except (BudgetExceeded, CassetteMissing, LiveCallForbidden, Waiting) as exc:
+            await self._fail(live, f"{type(exc).__name__}", str(exc)[:160])
+        except asyncio.CancelledError:
+            await asyncio.shield(self._fail(live, "interrupted", "the run was cancelled"))
+            raise
+        except Exception as exc:  # a bug must not leave a run stuck
+            log.exception("research_book_run_failed", run_id=rid)
+            await self._fail(live, "internal_error", f"{type(exc).__name__}")
+        finally:
+            if ports is not None:
+                with contextlib.suppress(Exception):
+                    await ports.aclose()
+            self._finish_record(entry_id, status, rid)
+            self._check_credits_later()
+            self.live.pop(rid, None)
+            self._running.discard(rid)
+            self._pump_later()
+
+    def _book_costs(
+        self,
+        run_id: str,
+        entry_id: str | None,
+        ctx: BookContext,
+        ports: BookPorts,
+        gateway: Any,
+    ) -> None:
+        """What the run paid: model calls into the spend record; paid searches and pages into the record and ledger."""
+        if self.mode != "live":
+            return
+        try:
+            search = sum(x.cost_micros for x in read_trace(ctx.folder) if x.kind == "search")
+            paid = getattr(ports, "paid_fetch_micros", None)
+            search += paid() if paid is not None else 0
+            if self.record is not None and entry_id is not None:
+                for name, result in ctx.runner.calls if ctx.runner else []:
+                    if result.cost_micros:
+                        self.record.add_cost(entry_id, name, result.cost_micros)
+                if search:
+                    self.record.add_cost(entry_id, "search", search)
+            guard = getattr(getattr(gateway, "gateway", None), "guard", None)
+            if guard is not None and search:
+                period = self.control.period_scope if self.control is not None else None
+                GuardSpendBook(guard, run_id, self.ids, period)(search, "search")
+        except Exception:  # the record must never break a run
+            log.exception("research_book_costs_failed", run_id=run_id)
+
+    async def _commit_book(
+        self, live: LiveBook, ctx: BookContext, outcome: BookOutcome, folder: Path
+    ) -> str:
+        """Store the book and end the run with the book's own status."""
+        rid = live.run_id
+        writer = live.events
+        assert writer is not None
+        book = outcome.book
+        if book is None:
+            if live.cancel.cancelled:
+                await self._end_skipped(live)
+                return "skipped"
+            reason = outcome.reason or (
+                f"{outcome.waiting} calls have no answer" if outcome.waiting else "no book"
+            )
+            await self._fail(live, "no_book", reason[:160])
+            return "failed"
+        await self.store.update_run(live.tenant_id, rid, status="committing")
+        dumped = book.to_json_dict()
+        _write_print(folder, book)
+        run_credits = self._run_credits(rid)
+        events = await self.store.events_after(rid, 0, limit=100_000)
+        evidence: dict[str, Any] = {
+            "book": True,
+            "events": [e.model_dump(mode="json") for e in events],
+        }
+        if run_credits:
+            evidence["credits"] = run_credits
+        digest = hash_json(dumped)
+        await self.store.save_result(rid, dumped, evidence, digest)
+        _write_json(folder, dumped)
+        extra: dict[str, Any] = {}
+        if run_credits:
+            row = await self.get_row(live.tenant_id, rid)
+            extra["meta"] = {**(row.meta or {}), "credits": run_credits}
+        await self.store.update_run(
+            live.tenant_id,
+            rid,
+            status=book.status,
+            finished_at=self.clock.now(),
+            result_status=book.status,
+            content_hash=digest,
+            reason=outcome.reason or ("; ".join(book.gaps)[:300] or None),
+            **extra,
+        )
+        counts = {
+            "status": book.status,
+            "facts": len(book.finds),
+            "pages": ctx.pool.pages_read,
+            "searches": ctx.pool.searches_used,
+        }
+        await writer.emit(
+            "run.finished", phase="commit", params=counts, detail={**counts, "usd": ""}
+        )
+        return book.status
+
+    async def _end_skipped(self, live: LiveBook) -> None:
+        """Stopped before there was a book. What the run saved stays in its folder."""
+        row = await self.get_row(live.tenant_id, live.run_id)
+        if live.events is not None:
+            await live.events.emit(
+                "run.skipped",
+                phase="commit",
+                params={"facts": 0},
+                detail={"status": "skipped"},
+            )
+        await self.store.update_run(
+            row.tenant_id,
+            row.run_id,
+            status="skipped",
+            finished_at=self.clock.now(),
+            reason="stopped",
+            result_status="skipped",
+        )
+
     def _finish_record(self, entry_id: str | None, status: str, run_id: str) -> None:
         if entry_id is None or self.record is None:
             return
@@ -603,12 +938,17 @@ class ResearchService:
             detail=detail,
         )
 
-    async def _fail(self, live: LiveRun, code: str, message: str) -> None:
+    async def _fail(self, live: LiveRun | LiveBook, code: str, message: str) -> None:
         """A run that could not finish: say so plainly (event + status); never raise."""
         rid = live.run_id
         try:
-            if live.ctx is not None:
-                await live.ctx.events.emit(
+            writer = (
+                live.events
+                if isinstance(live, LiveBook)
+                else (live.ctx.events if live.ctx is not None else None)
+            )
+            if writer is not None:
+                await writer.emit(
                     "run.failed",
                     phase="commit",
                     params={"reason": message or code},
@@ -637,7 +977,9 @@ class ResearchService:
         if row.status not in ACTIVE_STATUSES:
             return row
         live = self.live.get(run_id)
-        if live is not None:
+        if isinstance(live, LiveBook):
+            live.cancel.cancel("skipped")
+        elif live is not None:
             if live.director is not None:
                 live.director.skip()
             else:
@@ -648,7 +990,7 @@ class ResearchService:
     async def cancel_target(self, tenant_id: str, run_id: str, target_id: str) -> bool:
         await self.get_row(tenant_id, run_id)
         live = self.live.get(run_id)
-        if live is None:
+        if live is None or isinstance(live, LiveBook):  # a book has no single targets to cancel
             return False
         if live.director is None:
             live.pending_cancels.append(target_id)
@@ -717,6 +1059,8 @@ class ResearchService:
         res = await self.store.get_result(run_id)
         if res is None:
             raise NotFound("result not committed yet")
+        if res.get("schema") == BOOK_SCHEMA:
+            raise NotFound("this run wrote a research book, which has no item views")
         return row, res
 
     async def _rejected(self, run_id: str) -> set[str]:

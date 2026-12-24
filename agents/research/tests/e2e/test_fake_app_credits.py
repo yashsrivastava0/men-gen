@@ -52,7 +52,7 @@ async def test_the_fake_shows_the_owners_two_numbers_by_default(tmp_path: Path) 
     app = load_fake().make_app(args(), tmp_path)
     async with client(app) as c:
         body = (await c.get("/api/credits")).json()
-    tavily, serper = body["providers"]
+    tavily, serper, _keenable = body["providers"]
     assert (tavily["used"], tavily["limit"], tavily["remaining"], tavily["level"]) == (
         93,
         1000,
@@ -74,7 +74,7 @@ async def test_the_fake_can_show_a_low_ledger_and_an_empty_one(tmp_path: Path) -
     assert (low["used"], low["level"]) == (962, "red") and "may stop early" in low["note"]
     async with client(fake.make_app(args(credits="empty"), tmp_path / "empty")) as c:
         empty = (await c.get("/api/credits")).json()["providers"]
-    assert [p["level"] for p in empty] == ["unknown", "unknown"]
+    assert [p["level"] for p in empty] == ["unknown"] * 3  # one per service
 
 
 async def test_asking_tavily_in_the_fake_is_answered_locally(tmp_path: Path) -> None:
@@ -93,5 +93,5 @@ async def test_the_real_app_has_no_seeded_numbers(tmp_path: Path) -> None:
 
     svc = build_app_test_service(tmp_path / "plain")
     snap = svc.credits_status()
-    assert [p["level"] for p in snap["providers"]] == ["unknown", "unknown"]
+    assert [p["level"] for p in snap["providers"]] == ["unknown"] * 3  # one per service
     await svc.aclose()
