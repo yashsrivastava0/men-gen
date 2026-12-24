@@ -188,9 +188,7 @@ SCREENS = [
         "Update delivery",
         appbar("Update delivery", "Stop 5 of 6 · Wednesday 3 Feb"),
         map_view(3, True),
-        item(
-            "Kothrud Kitchen", "Back door, before 1 pm", art="crops", badge="Next", tone="accent"
-        ),
+        item("Kothrud Kitchen", "Back door, before 1 pm", art="crops", badge="Next", tone="accent"),
         row("Load", "110 kg in 6 crates"),
         row("Picked up", "Niphad, Dindori, Sinnar"),
         item("Lakeside Hotel", "220 kg · before 2 pm", art="crops", badge="Stop 6"),
@@ -325,9 +323,7 @@ SCREENS = [
         item("Vegetable farm, Sinnar", "100 kg tomato", badge="6:50 am", tone="ok"),
         section("To deliver"),
         item("Corner Grocery, Nashik", "110 kg", art="crops", badge="Delivered", tone="ok"),
-        item(
-            "Kothrud Kitchen, Pune", "110 kg · by 1 pm", art="crops", badge="Next", tone="accent"
-        ),
+        item("Kothrud Kitchen, Pune", "110 kg · by 1 pm", art="crops", badge="Next", tone="accent"),
         item("Lakeside Hotel, Pune", "220 kg · by 2 pm", art="crops", badge="On board"),
         tabs(0, ("Deliveries", "truck"), ("Done", "check"), ("Profile", "user")),
     ),
@@ -347,7 +343,9 @@ SCREENS = [
             badge="New",
             tone="accent",
         ),
-        item("Friday has no driver yet", "4 orders to Pune", art="truck", badge="Today", tone="warn"),
+        item(
+            "Friday has no driver yet", "4 orders to Pune", art="truck", badge="Today", tone="warn"
+        ),
         item("A payment failed twice", "Order 1039, Nashik", art="receipt"),
         manager_tabs(0),
     ),
