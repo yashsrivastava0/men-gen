@@ -132,10 +132,10 @@ def _card(
 # ----------------------------------------------------------------------------------------- spec, examples
 def test_spec_matches_profile() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.audit_questions" and s.version == 3
+    assert s.id == "cmp.audit_questions" and s.version == 4
     assert s.reasoning_effort == "low" and s.max_output_tokens == 2000 and s.route == "standard"
     assert SPEC.lane == "critic" and SPEC.timeout_s == 60 and not s.tools
-    assert s.untrusted_inputs == ("asked_list",)
+    assert s.untrusted_inputs == ("asked_list", "user_words", "settled", "refused")
     assert set(s.untrusted_inputs) <= set(AuditInput.model_fields)
 
 
@@ -158,7 +158,7 @@ def test_examples_do_not_share_question_wording() -> None:
 
 
 def test_the_prompt_carries_the_rubric_and_the_rules() -> None:
-    system = (EXAMPLES_DIR.parent / "system.jinja").read_text(encoding="utf-8")
+    system = (EXAMPLES_DIR.parent / "system_batch.jinja").read_text(encoding="utf-8")
     for needle in (
         "specific (1 to 5)",
         "5 = could only be asked of this project",

@@ -15,6 +15,7 @@ from mde_compass.calls.plan_questions.schema import (
     QuestionWire,
 )
 from mde_compass.calls.plan_questions.spec import SPEC
+from mde_compass.catalog.checklist import checklist
 from mde_compass.catalog.loader import Catalog
 from mde_compass.domain.cards import Card, CardOption, CardType, CustomInput, YouDecide
 from mde_compass.domain.interview import (
@@ -25,7 +26,15 @@ from mde_compass.domain.interview import (
     stored_mode,
 )
 from mde_compass.domain.situation import DomainHypothesis, GlossaryCandidate, HypothesisFeature
-from mde_compass.engine.ports import NeedBrief, PlanRequest, PlanResult, TurnContext
+from mde_compass.engine.ports import (
+    LineBrief,
+    NeedBrief,
+    PackageAsk,
+    PlanRequest,
+    PlanResult,
+    TurnContext,
+)
+from mde_compass.engine.question_lines import need_of
 from mde_compass.engine.question_validators import (
     CLOSING_MAX_OPTIONS,
     CLOSING_MAX_SUGGESTIONS,
@@ -128,7 +137,7 @@ def build_input(catalog: Catalog, request: PlanRequest) -> PlanInput:
     if focus is not None:
         answer = " | ".join([*focus.selected_labels, focus.answer_text]).strip(" |")
     closing = request.closing
-    return PlanInput(
+    wire = PlanInput(
         mode=request.mode,
         language=request.language,
         project_card=redact_text(ctx.project_card)[0],
@@ -164,6 +173,52 @@ def build_input(catalog: Catalog, request: PlanRequest) -> PlanInput:
             assumptions=_clean_list(closing.assumptions if closing else []),
         ),
     )
+    return wire if request.package is None else _package_input(wire, request.package)
+
+
+_USER_WORDS = 18_000  # one untrusted field holds 20,000 characters
+_LIST_TEXT = 6_000
+
+
+def _line_text(line: LineBrief) -> str:
+    known = "only the person knows" if line.mark == "only_user" else "they touched it, not clear"
+    look = f" Look for: {line.look_for}." if line.look_for else ""
+    return f"{line.id} [cost {line.cost} of 5; {known}] {line.what}.{look}"
+
+
+def _package_input(wire: PlanInput, ask: PackageAsk) -> PlanInput:
+    """The package talk: the person's own words and the open lines take the place of the needs table."""
+
+    def text(items: list[str], limit: int = _LIST_TEXT) -> str:
+        return "\n".join(f"- {x}" for x in _clean_list(items))[:limit]
+
+    return wire.model_copy(
+        update={
+            "part": ask.part,
+            "needs": [],
+            "focus_needs": [],
+            "user_words": redact_text("\n\n".join(ask.user_words))[0][:_USER_WORDS],
+            "lines": [_line_text(x) for x in ask.lines],
+            "settled": text(ask.settled),
+            "chosen_features": text(ask.features),
+            "refused": text(ask.refused),
+            "unclear": text(ask.unclear),
+        }
+    )
+
+
+def _served(q: QuestionWire, request: PlanRequest) -> list[str]:
+    """The need ids of a question. In the package talk the model serves checklist lines: a line stands on the card as
+    ``domain:N08`` next to the Brief slots that hold its answer."""
+    if request.package is None:
+        return list(q.serves)
+    out: list[str] = []
+    for item in q.serves:
+        line = checklist().line(item.strip().removeprefix("domain:"))
+        if line is not None and line.asked_in == "questions":
+            out += [*line.slots, need_of(line.id)]
+    out += request.package.unclear_needs.get(_parent(q, request)[0] or "", [])
+    return list(dict.fromkeys(out))
 
 
 def _clean_list(items: list[str]) -> list[str]:
@@ -181,11 +236,16 @@ def _parent(q: QuestionWire, request: PlanRequest) -> tuple[str | None, int]:
     """``(parent card id, depth)``: the focus question of a follow-up call, or the earlier question this one
     ``refines`` (folded into a bigger batch). A ``refines`` that is not in the asked list is ignored: the question is
     then an ordinary one (never fatal, never a link to a question that does not exist)."""
-    if request.mode == "followup":
+    ask = request.package
+    if request.mode == "followup" and ask is None:
         return (request.focus.card_id if request.focus else None), request.followup_depth
     target = q.refines.strip()
     if target and target in _ASKED_ID.findall(request.context.asked_list):
         return target, 1
+    if ask is not None and ask.part == "last" and ask.unclear_needs:
+        return next(
+            iter(ask.unclear_needs)
+        ), 1  # the last question always belongs to an answer that was unclear
     return None, 0
 
 
@@ -206,10 +266,12 @@ def _card(
     ]
     recommended = next((o for o in options if o.recommended), None)
     parent, depth = _parent(q, request)
+    serves = _served(q, request)
     return Card(
         id=f"Q-{number:03d}",
         frame="planned",
-        slots=[s for s in q.serves if s in catalog.slots],
+        # package talk: a chosen answer is a statement about the app, never a role or a list element of the Brief
+        slots=[] if request.package is not None else [s for s in serves if s in catalog.slots],
         type=_TYPE[q.type],
         question=q.text,
         why_we_ask=q.why_we_ask,
@@ -219,7 +281,7 @@ def _card(
         progress=None,
         language=request.language,
         group_id=group_id,
-        need_ids=list(q.serves),
+        need_ids=serves,
         intent=q.intent,
         unlocks=list(q.unlocks),
         answer_spec=q.answer_spec,

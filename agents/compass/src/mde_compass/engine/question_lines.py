@@ -1,0 +1,331 @@
+"""The checklist against what the person said (prompt 14, 3.1): every line gets a mark, and the marks decide what may be
+asked, what is guessed and what the research step looks up.
+
+``mark_lines`` is the one place a mark is made. The planner sees the open lines, the validators refuse a question about a
+closed one (a line the person already answered is never asked again, CMP-15), and the package takes its guesses, open
+points and look-ups from the same marks. Pure functions over plain data: no model, no store, no kind of app."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Collection, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from typing import Literal
+
+from mde_compass.catalog.checklist import Checklist, Line, checklist
+from mde_compass.domain.interview import QaRecord
+from mde_compass.domain.slots import SlotRecord
+from mde_compass.engine.language import contains_phrase, normalize
+from mde_compass.engine.slots import USER_GIVEN, is_blank
+from mde_compass.engine.terms import extract_terms, stem, tokenize
+
+Mark = Literal["said", "follows", "usual", "look_up", "can_wait", "only_user", "half_sure"]
+LINE_PREFIX = "domain:"  # a line on a card: ``domain:N08`` (a need id every reader already accepts)
+ANSWERED = ("answered",)
+LEFT = ("skipped", "you_decide")
+_LINE_ID = re.compile(r"^N\d{2}$")
+_CLAUSE = re.compile(r"[.;:,!?\n()।]+|\s[-–—]\s")
+_JOINED = re.compile(r"\s+(?:or|nor|या|ya|and(?=\s+(?:no|never|not|without)\s))\s+")
+REFUSED_WORDS = 4  # "no <up to four words>"
+
+
+@dataclass(frozen=True)
+class LineMark:
+    """One line of the checklist as it stands now. ``closed``: it is not asked (again). ``cards`` are the questions that
+    touched it, ``left_to_us`` says the person had the choice and gave it to us."""
+
+    id: str
+    what: str
+    mark: Mark
+    cost: int
+    asked_in: str
+    closed: bool
+    why: str = ""
+    cards: list[str] = field(default_factory=list)
+    left_to_us: bool = False
+
+
+# --------------------------------------------------------------------------------------------- lines on a card
+def need_of(line_id: str) -> str:
+    return f"{LINE_PREFIX}{line_id}"
+
+
+def lines_of(need_ids: Iterable[str]) -> list[str]:
+    """The checklist lines a card serves."""
+    found = (n.removeprefix(LINE_PREFIX) for n in need_ids if n.startswith(LINE_PREFIX))
+    return [x for x in dict.fromkeys(found) if _LINE_ID.match(x)]
+
+
+# -------------------------------------------------------------------------------------------- the person's words
+def _hits(texts: Iterable[str], phrases: Iterable[str]) -> str:
+    """The first phrase that stands in one of the texts as whole words (a plural counts), or ""."""
+    norms = [normalize(t) for t in texts]
+    stems = [{stem(w) for w in tokenize(t)} for t in texts]
+    for phrase in phrases:
+        norm = normalize(phrase)
+        for text, words in zip(norms, stems, strict=True):
+            if contains_phrase(text, norm) or (" " not in norm and stem(norm) in words):
+                return phrase
+    return ""
+
+
+def wants_us_to_decide(texts: Sequence[str], data: Checklist | None = None) -> bool:
+    """ "You decide everything", "just build it": the person wants to answer (nearly) nothing."""
+    return bool(_hits(texts, (data or checklist()).decide_all))
+
+
+def is_vague(texts: Sequence[str]) -> bool:
+    """ "Make me an app": nothing in it says what the app is about."""
+    return not any(extract_terms(t) for t in texts)
+
+
+def with_others(texts: Sequence[str], data: Checklist | None = None) -> bool:
+    return bool(_hits(texts, (data or checklist()).others))
+
+
+_OPENINGS = tuple(
+    re.compile(p, re.IGNORECASE)
+    for p in (
+        r"^(?:hi|hello|hey|namaste|नमस्ते)\b[\s,!.]*",
+        r"^(?:i|we)(?:'d| would)?\s+(?:want|need|like)(?:\s+to)?\s+",
+        r"^(?:please\s+)?(?:make|build|create|develop|design|have)\s+(?:me\s+|us\s+)?",
+        r"^(?:an?|the|my|our|some)\s+",
+        r"^(?:(?:mobile|phone|new|simple|small|little)\s+)*(?:app|application)\s+"
+        r"(?:for|where|that|which|to|with|in\s+which|so\s+that)\s+",
+        r"^मुझे\s+(?:एक\s+)?",
+    )
+)
+_HI_ENDING = re.compile(
+    r"\s*(?:का|की|के)?\s*(?:लिए\s+)?(?:एक\s+)?(?:ऐप|एप)\s*(?:चाहिए|बनाना.*|बनाओ|बना दो)?$"
+)
+_LOOSE_END_WORDS = (
+    "a an the and or of to for with who that which in on at by from so their his her its is are "
+    "का की के और"
+)
+_LOOSE_END = frozenset(_LOOSE_END_WORDS.split())
+
+
+_SENTENCE = re.compile(r"(?<=[.!?।])\s+|\n+")
+_APP_WORD = re.compile(r"\b(?:app|application)\b|ऐप|एप", re.IGNORECASE)
+
+
+# who they are, not what the app does: such a sentence names the app only when there is no other
+_ABOUT_ME = re.compile(
+    r"^(?:hi\b\W*|hello\b\W*)?(?:i|we)(?:'m|'re| am| are| run| have| own| work| lead| manage)\b",
+    re.IGNORECASE,
+)
+
+
+def short_idea(texts: Sequence[str], *, words: int = 9) -> str:
+    """A few of the person's OWN words that name the idea, for a sentence made without a model ("" when they gave none).
+    Never a paraphrase: a cut piece of what they wrote."""
+    # the sentence that speaks of the app names it best ("I want an app where ..."), wherever it stands
+    sentences = [s for t in texts for s in _SENTENCE.split(t)]
+    for text in sorted(
+        sentences, key=lambda s: (not _APP_WORD.search(s), bool(_ABOUT_ME.search(s)))
+    ):
+        if not extract_terms(text):
+            continue
+        rest = " ".join(text.split())
+        for opening in _OPENINGS:
+            rest = opening.sub("", rest, count=1)
+        first = next((c.strip() for c in _CLAUSE.split(rest) if extract_terms(c)), "")
+        first = _HI_ENDING.sub("", first)
+        parts = first.replace("“", "").replace("”", "").split()
+        cut = parts[:words]
+        if len(parts) > words:
+            joint = next(
+                (i for i, w in enumerate(cut) if i >= 3 and w.casefold() in ("and", "और")), 0
+            )
+            cut = cut[:joint] if joint else cut
+        while cut and cut[-1].casefold() in _LOOSE_END:
+            cut.pop()
+        if cut:
+            return " ".join(cut)
+    return ""
+
+
+# ------------------------------------------------------------------------------------------------- refused
+def _refused_in(clause: str, data: Checklist) -> list[str]:
+    rules = data.refusals
+    norm = normalize(clause)
+    tail = ""
+    for phrase in rules.before:
+        cue = normalize(phrase)
+        if contains_phrase(norm, cue):
+            tail = norm.split(cue, 1)[0].strip()
+            return [" ".join(tail.split()[-REFUSED_WORDS:])] if tail else []
+    lead = re.sub(r"^(?:and|but|please|also|aur|lekin)\s+", "", norm)
+    for phrase in sorted(rules.start, key=len, reverse=True):
+        cue = normalize(phrase)
+        if lead.startswith(cue + " "):
+            tail = lead[len(cue) :].strip()
+            break
+    if not tail:
+        for phrase in sorted(rules.after, key=len, reverse=True):
+            cue = normalize(phrase)
+            if contains_phrase(norm, cue):
+                tail = norm.split(cue, 1)[1].strip()
+                break
+    if not tail:
+        return []
+    out: list[str] = []
+    for piece in _JOINED.split(f" {tail} "):
+        for phrase in sorted(
+            rules.start, key=len, reverse=True
+        ):  # "no chat and never any payments"
+            again = normalize(phrase)
+            piece = re.sub(rf"^\s*(?:and\s+)?{re.escape(again)}\s+", "", piece)
+        words = piece.split()
+        while words and words[0] in ("a", "an", "any", "the", "to", "have"):
+            words = words[1:]
+        stop = next(
+            (
+                i
+                for i, w in enumerate(words)
+                if i and w in _LOOSE_END | {"because", "but", "please", "when", "if"}
+            ),
+            len(words),
+        )
+        words = words[: min(stop, REFUSED_WORDS)]
+        if words and not data.refusals.not_a_refusal & {words[0]} and extract_like(words):
+            out.append(" ".join(words))
+    return out
+
+
+def extract_like(words: Sequence[str]) -> bool:
+    """At least one word that carries meaning (a capability word counts even when every app has it)."""
+    return any(len(w) >= 2 and w not in _LOOSE_END for w in words)
+
+
+def refused_things(
+    texts: Iterable[str], known: Iterable[str] = (), data: Checklist | None = None
+) -> list[str]:
+    """What the person does not want in the app: what their sentences refuse plus what is already ``known`` (the slots,
+    the things they set to "no"). Short pieces of their own words."""
+    rules = data or checklist()
+    found = [k.strip() for k in known if k.strip()]
+    for text in texts:
+        for clause in _CLAUSE.split(text):
+            if clause.strip():
+                found += _refused_in(clause, rules)
+    return list(dict.fromkeys(found))
+
+
+def _content(text: str) -> set[str]:
+    return {stem(w) for w in tokenize(text) if w not in _LOOSE_END}
+
+
+def is_refused(label: str, refused: Iterable[str], data: Checklist | None = None) -> str:
+    """The refused thing this label brings back, under its own or another name, or ""."""
+    rules = data or checklist()
+    mine = _content(label)
+    for thing in refused:
+        theirs = _content(thing)
+        if not theirs or not mine:
+            continue
+        if theirs <= mine:
+            return thing
+        # a refused capability in one or two words: the other words for it count too ("payments" and "checkout")
+        if len(theirs) <= 2:
+            for group in rules.also_called:
+                names = {stem(normalize(w)) for w in group}
+                if theirs & names and mine & names:
+                    return thing
+    return ""
+
+
+# --------------------------------------------------------------------------------------------------- marks
+def _said_by_slot(line: Line, slots: Mapping[str, SlotRecord]) -> str:
+    for slot_id in line.slots:
+        rec = slots.get(slot_id)
+        if rec is not None and rec.status in USER_GIVEN and not is_blank(rec.value):
+            return slot_id
+    return ""
+
+
+def _of_part(part: str, qa: Sequence[QaRecord]) -> list[QaRecord]:
+    return [q for q in qa if q.card.origin == part and q.status not in ("dropped", "superseded")]
+
+
+def mark_lines(
+    *,
+    texts: Sequence[str],
+    slots: Mapping[str, SlotRecord],
+    qa: Sequence[QaRecord],
+    reopened: Collection[str] = (),
+    data: Checklist | None = None,
+) -> list[LineMark]:
+    """A mark for each of the 48 lines. ``texts`` are the person's sentences, ``qa`` the ledger of questions, ``reopened``
+    the lines whose answer was unclear (they may be asked once more, by a question that refines the first)."""
+    rules = data or checklist()
+    vague = is_vague(texts)
+    refused = refused_things(texts, data=rules)
+    live = [q for q in qa if q.status not in ("dropped", "superseded")]
+    out: list[LineMark] = []
+    for line in rules.lines:
+        part = {"features": "features", "look": "look"}.get(line.asked_in)
+        mine = (
+            _of_part(part, live)
+            if part
+            else [q for q in live if line.id in lines_of(q.card.need_ids)]
+        )
+        cards = [q.card_id for q in mine]
+        answered = [q for q in mine if q.status in ANSWERED]
+        mark: Mark = line.unsaid
+        why, closed, left = "", line.asked_in != "questions", False
+        slot = _said_by_slot(line, slots)
+        cue = _hits(texts, line.cues) if line.cues else ""
+        plain = (
+            _hits(texts, line.settles) if line.settles else ""
+        )  # they said it outright ("nobody pays")
+        if answered:
+            mark, why, closed = "said", f"answered in {answered[-1].card_id}", True
+        elif slot:
+            mark, why, closed = "said", f"the person said it ({slot})", True
+        elif plain and line.id not in reopened:
+            mark, why, closed = "said", f"they wrote “{plain}”", True
+        elif mine:  # asked: open on screen, or left to us
+            closed = True
+            left = all(q.status in LEFT for q in mine)
+            if left:
+                mark, why = "usual", "the person left this to us"
+            else:
+                why = f"on screen in {cards[-1]}"
+        elif line.id == "N01":
+            mark, why = (
+                ("only_user", "nothing says what it is about") if vague else ("said", "the idea")
+            )
+            closed = not vague
+        elif line.cues and (thing := next((r for r in refused if _hits([r], line.cues)), "")):
+            mark, why, closed = "said", f"the person does not want {thing}", True
+        elif cue and mark == "only_user":
+            mark, why = "half_sure", f"they mentioned “{cue}”"
+        if line.id in reopened and answered:
+            mark, why, closed = "half_sure", "their answer left something open", False
+        out.append(
+            LineMark(line.id, line.what, mark, line.cost, line.asked_in, closed, why, cards, left)
+        )
+    return out
+
+
+def open_lines(marks: Sequence[LineMark]) -> list[LineMark]:
+    """What a counted question may still be about, the most expensive wrong guess first."""
+    pool = [m for m in marks if m.asked_in == "questions" and not m.closed]
+    return sorted(pool, key=lambda m: (m.mark != "only_user", -m.cost, m.id))
+
+
+__all__ = [
+    "LineMark",
+    "Mark",
+    "is_refused",
+    "is_vague",
+    "lines_of",
+    "mark_lines",
+    "need_of",
+    "open_lines",
+    "refused_things",
+    "short_idea",
+    "wants_us_to_decide",
+    "with_others",
+]

@@ -43,6 +43,9 @@ Rules (code: meaning)
   or labelled ``suggestion``, at most two options are invented (outside every list), and at most
   ``closing_suggestion_cap`` options are suggestions (two, or ``max(2, 8 - stated)`` when the person named fewer than
   three features: the question is then completed from the suggested features). The project-term rule applies as everywhere.
+* The package talk (``ValidationContext.package``, prompt 14) has its own rules on top, in ``engine.question_package``:
+  three to five answers, the swap test instead of the project-term rule, no answered line, nothing refused, and what the
+  answer changes must be named. The necessity rule is replaced by the checklist marks there.
 * Batch only: ``over_batch_size``, ``over_group_size``.
 
 Batch level: ``validate_batch`` also reports; ``project_term_share``, ``cross_idea_overlap`` measure specificity and
@@ -57,7 +60,7 @@ from dataclasses import dataclass, field, replace
 from difflib import SequenceMatcher
 from itertools import combinations
 from math import ceil
-from typing import Literal
+from typing import Literal, cast
 
 from mde_compass.catalog.loader import Catalog
 from mde_compass.config import CompassConfig, InterviewPolicy, QuestionPolicy
@@ -67,6 +70,13 @@ from mde_compass.engine import cards as card_rules
 from mde_compass.engine.language import normalize
 from mde_compass.engine.needs import expert_gap_obligations
 from mde_compass.engine.ports import CardDraft, CardRequest, ClosingContext
+from mde_compass.engine.question_package import (
+    CHOICES,
+    EXTRA_OPTION_WORDS,
+    EXTRA_QUESTION_WORDS,
+    PackageRules,
+    package_issues,
+)
 from mde_compass.engine.terms import contains_project_term, extract_terms, jaccard, stem, tokenize
 from mde_compass.safety.screen import declined_category, phrase_hits
 
@@ -105,6 +115,15 @@ IssueCode = Literal[
     "type_fit",
     "too_many_open",
     "necessity",
+    # the package talk only (``engine.question_package``)
+    "already_answered",
+    "asks_for_files",
+    "asks_for_look",
+    "asks_for_size",
+    "changes_nothing",
+    "fits_any_app",
+    "refused",
+    "topic_question",
 ]
 
 CHOICE_TYPES: frozenset[str] = frozenset({"choose_one", "look_signals", "confirm"})
@@ -284,6 +303,7 @@ class ValidationContext:
     open_prompt_share: float = 1.0
     # the state of every need (``engine.needs.compute``): what the necessity rule judges against (empty: not judged)
     statuses: Mapping[str, NeedStatus] = field(default_factory=dict)
+    package: PackageRules | None = None  # the package talk (prompt 14): its own rules on top
 
     @classmethod
     def build(
@@ -301,6 +321,7 @@ class ValidationContext:
         closing: ClosingContext | None = None,
         open_prompt_share: float | None = None,
         statuses: Mapping[str, NeedStatus] | None = None,
+        package: PackageRules | None = None,
     ) -> ValidationContext:
         cfg = config or CompassConfig()
         # the cap on open prompts is a policy knob: an explicit argument wins, then ``InterviewPolicy.open_prompt_share``
@@ -326,6 +347,7 @@ class ValidationContext:
             closing_max_suggestions=closing_suggestion_cap(closing),
             open_prompt_share=share,
             statuses=dict(statuses or {}),
+            package=package,
         )
 
     def effective_batch_limit(self) -> int:
@@ -512,6 +534,8 @@ def _check_basics(card: Card, ctx: ValidationContext) -> list[Issue]:
 
 
 def _check_project_term(card: Card, ctx: ValidationContext) -> list[Issue]:
+    if ctx.package is not None:
+        return []  # the swap test of the package talk judges it
     if is_universal(card, ctx.catalog) or contains_project_term(card.question, ctx.terms):
         return []
     return [Issue("no_project_term", "a non-universal question must use a word from the project")]
@@ -559,6 +583,9 @@ def _check_lengths(card: Card, ctx: ValidationContext) -> list[Issue]:
     if ctx.language == "hi":
         rules = card_rules.load_rules()
         extra_q, extra_o = rules.hi_extra_question, rules.hi_extra_option
+    if ctx.package is not None:  # a situation is longer than a topic
+        extra_q += EXTRA_QUESTION_WORDS
+        extra_o += EXTRA_OPTION_WORDS
     max_q = ctx.questions.max_question_words + extra_q
     max_o = ctx.questions.max_option_words + extra_o
     issues: list[Issue] = []
@@ -587,6 +614,8 @@ def _check_options(card: Card, ctx: ValidationContext) -> list[Issue]:
             Issue("options_not_distinct", "option ids and labels must be non-empty and distinct")
         )
     want = ctx.questions.option_count
+    if ctx.package is not None and card.type in CHOICES:
+        return issues  # three to five answers: counted by the rules of the package talk
     if card.type == "choose_one" and len(options) != want:
         issues.append(
             Issue(
@@ -858,6 +887,13 @@ def _check_declined(card: Card, ctx: ValidationContext) -> list[Issue]:
     return []
 
 
+def _check_package(card: Card, ctx: ValidationContext) -> list[Issue]:
+    if ctx.package is None:
+        return []
+    found = package_issues(card, ctx.package, ctx.terms)
+    return [Issue(cast("IssueCode", code), message) for code, message in found]
+
+
 def _set_texts(sets: Mapping[str, object]) -> list[str]:
     out: list[str] = []
     for value in sets.values():
@@ -930,6 +966,7 @@ def validate_question(card: Card, ctx: ValidationContext) -> list[Issue]:
         *_check_wording_and_basis(card, ctx),
         *_check_technology(card, ctx),
         *_check_declined(card, ctx),
+        *_check_package(card, ctx),
     ]
     return _dedupe(issues)
 

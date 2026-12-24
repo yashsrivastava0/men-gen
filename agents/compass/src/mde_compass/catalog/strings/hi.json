@@ -680,5 +680,18 @@
   "package.page.later": "बाद में",
   "package.page.no": "नहीं",
   "package.page.bring_in": "इसे शामिल करें",
-  "package.page.rule": "नियम"
+  "package.page.rule": "नियम",
+  "features.question": "पहले संस्करण में क्या होना चाहिए?",
+  "features.why": "जो बाद के लिए छोड़ेंगे वह अभी नहीं बनेगा।",
+  "features.words": "कुछ छूट गया? यहाँ लिखें",
+  "features.changes": "पहले संस्करण की सुविधाएँ",
+  "features.group": "यह क्या कर सकता है",
+  "features.fact.first": "पहले संस्करण में: {names}",
+  "features.fact.later": "बाद के लिए: {names}",
+  "features.fact.no": "ऐप में नहीं: {names}",
+  "talk.group.questions": "यह आपके लिए कैसे चलता है",
+  "talk.group.second": "आपके जवाबों से जो निकलता है",
+  "talk.group.last": "एक आख़िरी बात",
+  "talk.group.look": "यह कैसा दिखता है",
+  "talk.no_pictures": "मैं यहाँ अभी तस्वीरें नहीं ले सकता। यह कैसा दिखना चाहिए, इस पर एक पंक्ति काफ़ी है।"
 }

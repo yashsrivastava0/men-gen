@@ -233,8 +233,17 @@ def verdict_for(
     mock: bool = False,
 ) -> VerdictWire:
     text_tokens = tokens(q.text)
-    specific = _specific(q, matched_terms(text_tokens, inp.project_terms))
+    matches = matched_terms(text_tokens, inp.project_terms)
     lead = leading_words(text_tokens)
+    if (
+        inp.part
+    ):  # the package talk: the answers belong to the question, and a quoted word is no push
+        matches = matched_terms(tokens(" ".join([q.text, *q.option_labels])), inp.project_terms)
+        said = tokens(f"{inp.user_words} {inp.settled}")
+        lead = [w for w in lead if not _has_phrase(said, tuple(tokens(w)))]
+    specific = _specific(q, matches)
+    if inp.part == "idea" or q.refines:  # nothing is known yet, or it says back their own answer
+        specific = max(specific, 3)
     tech = jargon_words(text_tokens, inp.project_terms)
     dup = duplicate_of(q, earlier, asked)
     words = len(q.text.split())

@@ -680,5 +680,18 @@
   "package.page.later": "Later",
   "package.page.no": "No",
   "package.page.bring_in": "Bring it in",
-  "package.page.rule": "a rule"
+  "package.page.rule": "a rule",
+  "features.question": "What belongs in the first version?",
+  "features.why": "What you leave for later is not built now.",
+  "features.words": "Something missing? Write it here",
+  "features.changes": "the features of the first version",
+  "features.group": "What it can do",
+  "features.fact.first": "In the first version: {names}",
+  "features.fact.later": "For later: {names}",
+  "features.fact.no": "Not in the app: {names}",
+  "talk.group.questions": "How it works for you",
+  "talk.group.second": "What follows from your answers",
+  "talk.group.last": "One last thing",
+  "talk.group.look": "How it looks",
+  "talk.no_pictures": "I cannot take pictures here yet. One line about how it should look is enough."
 }

@@ -37,7 +37,8 @@ def structural(inp: PlanInput, out: PlanOutput) -> list[str]:
     questions = out.questions
     if inp.mode == "closing":
         return _closing(out)
-    if not questions and inp.mode not in ("replan", "deepen", "followup"):
+    may_be_empty = inp.mode in ("replan", "deepen", "followup") or (inp.part and inp.want_min == 0)
+    if not questions and not may_be_empty:
         errors.append("no questions in a mode that must ask something")
     if len(questions) > max(inp.want_max * 2, 6):
         errors.append(f"far too many questions ({len(questions)} for at most {inp.want_max})")
@@ -59,7 +60,7 @@ def structural(inp: PlanInput, out: PlanOutput) -> list[str]:
             errors.append(f"{where}: empty text")
         if not q.intent.strip():
             errors.append(f"{where}: empty intent")
-        if not q.serves:
+        if not q.serves and not q.refines.strip():
             errors.append(f"{where}: serves no need")
         # priority is only an ordering hint: an out-of-range value is clamped by the adapter, never fatal
         if q.type in _CHOICE and len(q.options) < 2:

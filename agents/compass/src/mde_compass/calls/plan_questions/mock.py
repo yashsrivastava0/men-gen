@@ -6,7 +6,11 @@ from __future__ import annotations
 
 import re
 
-from mde_compass.calls.plan_questions.fallback import empty_hypothesis
+from mde_compass.calls.plan_questions.fallback import (
+    empty_hypothesis,
+    package_cards,
+    package_title,
+)
 from mde_compass.calls.plan_questions.schema import (
     AssumedInsteadWire,
     NeedWire,
@@ -15,6 +19,8 @@ from mde_compass.calls.plan_questions.schema import (
     PlanOutput,
     QuestionWire,
 )
+from mde_compass.catalog.loader import load_catalog
+from mde_compass.engine.question_lines import lines_of
 
 TAG = "[mock]"
 OPEN = ("missing", "partial")
@@ -174,7 +180,63 @@ def _closing(inp: PlanInput) -> PlanOutput:
     )
 
 
+def _items(text: str) -> list[str]:
+    return [line.removeprefix("- ") for line in text.splitlines() if line.strip()]
+
+
+def _package(inp: PlanInput) -> PlanOutput:
+    """The package talk: the plain questions of the checklist round the person's own words, labelled ``[mock]``."""
+    lang = inp.language if inp.language in ("en", "hi") else "en"
+    cards = package_cards(
+        part=inp.part,
+        line_ids=[line.split(" ", 1)[0] for line in inp.lines],
+        user_words=inp.user_words.split("\n\n"),
+        refused=_items(inp.refused),
+        unclear=_items(inp.unclear),
+        language=inp.language,
+        first_number=inp.next_card_n,
+        limit=inp.want_max,
+        placeholder="",
+    )
+    title = load_catalog().t(package_title(inp.part), lang)
+    questions = [
+        QuestionWire(
+            id=c.id,
+            group_id="G1",
+            group_title=title,
+            intent=c.intent,
+            serves=lines_of(c.need_ids),
+            unlocks=c.unlocks,
+            answer_spec=c.answer_spec,
+            priority=c.priority,
+            type="choose_one",
+            text=f"{TAG} {c.question}",
+            why_we_ask=c.why_we_ask,
+            options=[
+                OptionWire(
+                    label=o.label, description=o.description, basis="suggestion", reason=o.reason
+                )
+                for o in c.options
+            ],
+            recommended=next((o.label for o in c.options if o.recommended), ""),
+            examples=[],
+            refines=c.parent_card_id or "",
+        )
+        for c in cards
+    ]
+    return PlanOutput(
+        domain_hypothesis=empty_hypothesis(),
+        questions=questions,
+        covered_needs=[],
+        assumed_instead=[],
+        expert_gaps=[],
+        backlog=[],
+    )
+
+
 def handle(inp: PlanInput) -> PlanOutput:
+    if inp.part:
+        return _package(inp)
     if inp.mode == "closing":
         return _closing(inp)
     terms = list(inp.project_terms) or ["your app"]

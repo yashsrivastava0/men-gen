@@ -19,6 +19,8 @@ from mde_compass.engine.ports import AuditRequest, AuditResult, TurnContext
 from mde_core.redact import REDACTED, redact_text
 
 NO_VERDICT = "no verdict"
+_USER_WORDS = 18_000  # one untrusted field holds 20,000 characters
+_LIST_TEXT = 6_000
 _NEED_ID = re.compile(
     r"[a-z][a-z0-9_]*(?:\.[a-z0-9_]+)+"
 )  # linear: dots are unambiguous separators
@@ -104,18 +106,26 @@ def _question(card: Card) -> QuestionWire:
         option_labels=[_clean(o.label) for o in card.options],
         recommended=_clean(recommended.label) if recommended else "",
         why_we_ask=_clean(card.why_we_ask),
+        option_lines=[_clean(o.description) for o in card.options],
+        changes=[_clean(u) for u in card.unlocks],
+        refines=card.parent_card_id or "",
     )
 
 
 def build_input(catalog: Catalog, request: AuditRequest) -> AuditInput:
     """The wire input. Everything that carries the person's words is secret-redacted first."""
     terms = [_clean(t) for t in request.project_terms]
+    ask = request.package
     return AuditInput(
         language=request.language,
         project_terms=[t for t in terms if t.strip() and REDACTED not in t],
         needs=_needs(catalog, request),
         asked_list=_clean(request.asked_list),
         questions=[_question(c) for c in request.cards],
+        part=ask.part if ask else "",
+        user_words=_clean("\n\n".join(ask.user_words))[:_USER_WORDS] if ask else "",
+        settled=_clean("\n".join(f"- {x}" for x in ask.settled))[:_LIST_TEXT] if ask else "",
+        refused=_clean("\n".join(f"- {x}" for x in ask.refused))[:_LIST_TEXT] if ask else "",
     )
 
 

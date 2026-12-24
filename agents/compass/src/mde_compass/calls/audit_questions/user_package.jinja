@@ -1,0 +1,24 @@
+Language of the questions: {{ language }}
+
+What the person wrote, verbatim:
+{{ user_words or "(nothing yet)" }}
+
+Settled:
+{{ settled or "(nothing)" }}
+
+Refused:
+{{ refused or "(nothing)" }}
+
+Questions already asked (id, status, intent):
+{{ asked_list or "(none)" }}
+
+Questions to judge ({{ questions | length }}):
+{% for q in questions %}
+[{{ q.card_id }}] ({{ q.type }}){% if part == "idea" %} first contact{% endif %}{% if q.refines %} refines {{ q.refines }}{% endif %} {{ q.text }}
+{% for label in q.option_labels %}  - {{ label }}{% if q.option_lines[loop.index0] %}: {{ q.option_lines[loop.index0] }}{% endif %}{% if label == q.recommended %} (recommended){% endif %}
+
+{% endfor %}  why we ask: {{ q.why_we_ask or "(none)" }}
+  changes: {{ q.changes | join(", ") or "(nothing named)" }}
+{% endfor %}
+
+Return exactly one verdict for each of the {{ questions | length }} questions above, in the same order, with the same card_id.

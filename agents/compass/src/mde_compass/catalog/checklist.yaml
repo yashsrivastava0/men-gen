@@ -1,0 +1,337 @@
+# The lines that must be known before an app can be built (docs/frontend-engine/AGENT-DUTIES.md, section 13), as data for
+# the talk that ends in the complete package (prompt 14, D-282). It is NOT a list of questions: the planner compares it
+# with what the person said and asks only what is expensive and still open. No kind of app is named here.
+# Read by catalog/checklist.py only.
+#
+# unsaid    what the line is while nobody said anything about it:
+#           only_user (only the person can know), follows (from other lines), usual (a safe habit of every app),
+#           look_up (the research step finds it), can_wait (the person tells us later, the app is not blocked)
+# asked_in  questions (a counted question may ask it), features (the feature card), look (the look batch), never
+# cost      1 to 5: how much would be built wrong if we guessed wrong
+# slots     Brief slots that hold the answer: filled by the person means the line is said
+# cues      words that mean the person already touched it: the line is then half sure, never "nothing said"
+# look_for  for the model: which situation to look for in the person's own words
+# alone     the plain question used when no model is available; {idea} is a few of the person's own words
+lines:
+  - id: N01
+    what: What the app does and for whom
+    unsaid: only_user
+    asked_in: questions
+    cost: 5
+    slots: []
+    look_for: only when the idea is empty of content; then ask what somebody can do with it, with three very different examples
+    changes: { en: what the whole app is about, hi: पूरा ऐप किस बारे में है }
+    alone:
+      question: { en: "What should somebody be able to do when they open it?", hi: "इसे खोलने पर कोई क्या कर सके?" }
+      why: { en: Everything else follows from this., hi: बाकी सब इसी से तय होता है। }
+      options:
+        - { label: { en: Arrange something with other people, hi: दूसरे लोगों के साथ कुछ तय करना }, means: { en: People find each other or work together in it, hi: लोग इसमें एक-दूसरे से मिलते या साथ काम करते हैं } }
+        - { label: { en: Keep track of something of their own, hi: अपनी किसी चीज़ का हिसाब रखना }, means: { en: One person uses it alone, hi: एक व्यक्ति इसे अकेले इस्तेमाल करता है } }
+        - { label: { en: Get something from you, hi: आपसे कुछ लेना }, means: { en: You offer something and others ask for it, hi: आप कुछ देते हैं और दूसरे उसे माँगते हैं } }
+  - id: N02
+    what: What is left out on purpose
+    unsaid: follows
+    asked_in: features
+    cost: 4
+    slots: [scope.must_not, constraints.must_not]
+    changes: { en: what is not built, hi: क्या नहीं बनेगा }
+  - id: N03
+    what: The kinds of people who use it, and what each wants
+    unsaid: only_user
+    asked_in: questions
+    cost: 4
+    slots: [roles.list, audience.segments]
+    look_for: a second or third kind of person hidden in what they said (who gives, who takes, who looks after it) and what that person must be able to do
+    changes: { en: who gets which screens, hi: किसे कौन सी स्क्रीन मिलेगी }
+    alone:
+      question: { en: "Who uses “{idea}” besides the person it is made for?", hi: "“{idea}” को मुख्य व्यक्ति के अलावा और कौन इस्तेमाल करता है?" }
+      why: { en: Every kind of person needs their own first screen., hi: हर तरह के व्यक्ति को अपनी पहली स्क्रीन चाहिए। }
+      safe: 2
+      reason: { en: somebody has to look after it from the first day, hi: पहले दिन से किसी को इसकी देखभाल करनी होगी }
+      options:
+        - { label: { en: "Nobody, one kind of person uses it", hi: "कोई नहीं, एक ही तरह के लोग" }, means: { en: Everybody sees the same app, hi: सबको एक ही ऐप दिखता है } }
+        - { label: { en: Two sides who need each other, hi: दो पक्ष जिन्हें एक-दूसरे की ज़रूरत है }, means: { en: Each side has its own screens, hi: हर पक्ष की अपनी स्क्रीन होती हैं } }
+        - { label: { en: Also somebody who looks after it, hi: एक व्यक्ति जो इसकी देखभाल करता है }, means: { en: That person sees more and can step in, hi: वह ज़्यादा देख सकता है और दखल दे सकता है } }
+  - id: N04
+    what: One app, or one per kind of person
+    unsaid: follows
+    asked_in: never
+    cost: 3
+    slots: [apps.list]
+    changes: { en: how many apps there are, hi: कितने ऐप होंगे }
+  - id: N05
+    what: Country, city, money, time zone
+    unsaid: only_user
+    asked_in: questions
+    cost: 3
+    slots: [context.geo]
+    cues: { en: [city, town, village, street, neighbourhood, neighborhood, country, worldwide, local], hi: [शहर, गाँव, देश, मोहल्ला, गली] }
+    look_for: ask it only when the place changes what is built (distance, currency, language, law)
+    changes: { en: "place, money and language", hi: "जगह, पैसा और भाषा" }
+    alone:
+      question: { en: "Where is “{idea}” used first?", hi: "“{idea}” सबसे पहले कहाँ इस्तेमाल होगा?" }
+      why: { en: "It sets the language, the money and the rules.", hi: "इससे भाषा, पैसा और नियम तय होते हैं।" }
+      safe: 1
+      reason: { en: it is easier to start where people know each other, hi: वहाँ शुरू करना आसान है जहाँ लोग एक-दूसरे को जानते हैं }
+      options:
+        - { label: { en: In one neighbourhood or building, hi: एक मोहल्ले या इमारत में }, means: { en: People can meet in person, hi: लोग आमने-सामने मिल सकते हैं } }
+        - { label: { en: In one city, hi: एक शहर में }, means: { en: Distance matters, hi: दूरी मायने रखती है } }
+        - { label: { en: In a whole country, hi: पूरे देश में }, means: { en: "One language, one currency", hi: "एक भाषा, एक मुद्रा" } }
+        - { label: { en: Anywhere in the world, hi: दुनिया में कहीं भी }, means: { en: Several languages and currencies, hi: कई भाषाएँ और मुद्राएँ } }
+  - id: N06
+    what: Languages
+    unsaid: follows
+    asked_in: never
+    cost: 2
+    slots: [locales]
+    changes: { en: the language of every text, hi: हर पाठ की भाषा }
+  - id: N07
+    what: The name
+    unsaid: can_wait
+    asked_in: never
+    cost: 1
+    slots: [brand.name]
+    changes: { en: the name, hi: नाम }
+  - id: N08
+    what: How money moves (who pays whom, for what, when; or nobody)
+    unsaid: only_user
+    asked_in: questions
+    cost: 5
+    slots: [idea.business_model]
+    cues:
+      en: [pay, payment, paid, price, fee, cost, money, free, subscription, subscribe, charge, buy, sell, sale, invoice, deposit, refund, commission, earn]
+      hi: [पैसा, पैसे, भुगतान, कीमत, दाम, शुल्क, फीस, मुफ़्त, मुफ्त, सदस्यता, खरीद, बेच, बिक्री, कमीशन]
+    settles:
+      en: [nobody pays, no one pays, nobody has to pay, no payments, no payment, free for everybody, free for everyone, free of charge, it is free, completely free, club pays, school pays, company pays]
+      hi: [कोई पैसा नहीं देता, कोई भुगतान नहीं, सबके लिए मुफ़्त, सबके लिए मुफ्त, sabke liye free]
+    look_for: the moment money changes hands, and what happens to it when the thing it was paid for does not happen; never ask for an amount
+    changes: { en: "payment, refunds and who is paid", hi: "भुगतान, वापसी और किसे पैसा मिलता है" }
+    alone:
+      question: { en: "Somebody starts to use “{idea}”. When do they pay something?", hi: "कोई “{idea}” इस्तेमाल करना शुरू करता है। वह कब कुछ देता है?" }
+      why: { en: Paying needs its own screens and rules., hi: भुगतान के लिए अलग स्क्रीन और नियम चाहिए। }
+      safe: 0
+      reason: { en: nothing was said about paying, hi: भुगतान के बारे में कुछ नहीं कहा गया }
+      options:
+        - { label: { en: "Never, nobody pays in the app", hi: "कभी नहीं, ऐप में कोई भुगतान नहीं" }, means: { en: No payment is built, hi: कोई भुगतान नहीं बनेगा } }
+        - { label: { en: Each time they use it, hi: हर बार इस्तेमाल करने पर }, means: { en: A price at every step that costs something, hi: हर उस कदम पर कीमत जिसमें खर्च है } }
+        - { label: { en: "Regularly, every month or year", hi: "नियमित रूप से, हर महीने या साल" }, means: { en: Access ends when it is not paid, hi: भुगतान न होने पर पहुँच बंद हो जाती है } }
+        - { label: { en: Only for some extras, hi: सिर्फ़ कुछ अतिरिक्त चीज़ों के लिए }, means: { en: The main thing stays free, hi: मुख्य चीज़ मुफ़्त रहती है } }
+  - id: N09
+    what: Every amount, and how a sum is worked out
+    unsaid: can_wait
+    asked_in: never
+    cost: 3
+    slots: []
+    changes: { en: the amounts on screen, hi: स्क्रीन पर दिखने वाली रकम }
+  - id: N10
+    what: The rules of the business (how long, how late, how many, who decides)
+    unsaid: only_user
+    asked_in: questions
+    cost: 5
+    only_with_others: true
+    slots: []
+    look_for: "a limit nobody named yet: how late, how long, how many at once, what happens at the limit; ask it as a case that happens to a person"
+    changes: { en: the rules and what is shown when they apply, hi: नियम और उनके लागू होने पर क्या दिखता है }
+    alone:
+      question: { en: "Somebody changes their mind at the last minute in “{idea}”. What is allowed?", hi: "“{idea}” में कोई आख़िरी समय पर मन बदल लेता है। क्या करने की अनुमति है?" }
+      why: { en: "One case gives the rule, the limit and the message.", hi: "एक मामले से नियम, सीमा और संदेश तय होते हैं।" }
+      safe: 1
+      reason: { en: a clear limit is fair to both sides, hi: साफ़ सीमा दोनों के लिए सही है }
+      options:
+        - { label: { en: They can undo it at any time, hi: वे कभी भी वापस ले सकते हैं }, means: { en: No limit is built, hi: कोई सीमा नहीं बनेगी } }
+        - { label: { en: Only up to a certain time before, hi: सिर्फ़ एक तय समय पहले तक }, means: { en: "After that it stays, and the app says why", hi: "उसके बाद नहीं बदलता, और ऐप कारण बताता है" } }
+        - { label: { en: Only when somebody agrees, hi: सिर्फ़ जब कोई मंज़ूरी दे }, means: { en: A request goes to another person, hi: किसी दूसरे व्यक्ति को अनुरोध जाता है } }
+        - { label: { en: "Not at all, done is done", hi: "बिल्कुल नहीं, जो हुआ सो हुआ" }, means: { en: The app asks once more before, hi: ऐप पहले एक बार और पूछता है } }
+  - id: N11
+    what: What happens when something goes wrong between people
+    unsaid: only_user
+    asked_in: questions
+    only_with_others: true
+    cost: 5
+    slots: []
+    look_for: somebody does not turn up, does not answer, is late, breaks something, behaves badly; what does the OTHER person see and what can they do
+    changes: { en: messages and what the other side can do, hi: संदेश और दूसरा पक्ष क्या कर सकता है }
+    alone:
+      question: { en: "In “{idea}”, two people agree on something and one of them does not keep to it. What happens?", hi: "“{idea}” में दो लोग कुछ तय करते हैं और एक उसे नहीं निभाता। क्या होता है?" }
+      why: { en: It happens in the first week and nobody likes to be left alone with it., hi: यह पहले ही हफ़्ते में होता है और कोई इसमें अकेला नहीं रहना चाहता। }
+      safe: 1
+      reason: { en: "the other person can plan again, and nobody is judged", hi: "दूसरा व्यक्ति फिर से योजना बना सकता है और किसी को दोष नहीं दिया जाता" }
+      options:
+        - { label: { en: "Nothing, they sort it out themselves", hi: "कुछ नहीं, वे खुद सुलझाते हैं" }, means: { en: The app stays out of it, hi: ऐप इसमें नहीं पड़ता } }
+        - { label: { en: The other one is told at once, hi: दूसरे को तुरंत बताया जाता है }, means: { en: A message and a way to go on, hi: एक संदेश और आगे बढ़ने का रास्ता } }
+        - { label: { en: It counts after a few times, hi: कुछ बार के बाद इसकी गिनती होती है }, means: { en: Others can see it or the person is stopped, hi: दूसरे इसे देख सकते हैं या व्यक्ति को रोका जाता है } }
+        - { label: { en: Somebody in charge decides, hi: कोई ज़िम्मेदार व्यक्ति फ़ैसला करता है }, means: { en: That person needs their own screen, hi: उस व्यक्ति को अपनी स्क्रीन चाहिए } }
+  - id: N12
+    what: Law and safety
+    unsaid: look_up
+    asked_in: never
+    cost: 4
+    slots: [data.sensitive]
+    changes: { en: what must be there by law, hi: क़ानून के अनुसार क्या ज़रूरी है }
+  - id: N13
+    what: How each kind of person signs in
+    unsaid: usual
+    asked_in: never
+    cost: 3
+    slots: [auth.methods, auth.account_model, onboarding.approvals]
+    changes: { en: the way in, hi: अंदर आने का तरीका }
+  - id: N14
+    what: Who may see and change what
+    unsaid: only_user
+    asked_in: questions
+    cost: 4
+    only_with_others: true
+    slots: []
+    look_for: one person looks at something of another person (a name, a place, a price, a past); what do they see, and from when on
+    changes: { en: what others can see, hi: दूसरे क्या देख सकते हैं }
+    alone:
+      question: { en: "A stranger opens “{idea}”. What do they see about the others in it?", hi: "एक अनजान व्यक्ति “{idea}” खोलता है। उसे दूसरों के बारे में क्या दिखता है?" }
+      why: { en: "Nobody uses it twice if too much was shown.", hi: "अगर बहुत ज़्यादा दिख गया तो कोई दोबारा इस्तेमाल नहीं करता।" }
+      safe: 1
+      reason: { en: every person decides for themselves, hi: हर व्यक्ति अपने लिए खुद तय करता है }
+      options:
+        - { label: { en: Nothing before they are let in, hi: अंदर आने से पहले कुछ नहीं }, means: { en: Somebody has to accept them first, hi: पहले किसी को उन्हें स्वीकार करना होगा } }
+        - { label: { en: Only what each person chose to show, hi: सिर्फ़ जो हर व्यक्ति ने दिखाना चुना }, means: { en: A switch in the own profile, hi: अपनी प्रोफ़ाइल में एक विकल्प } }
+        - { label: { en: Everything is open to everybody, hi: सब कुछ सबके लिए खुला }, means: { en: There is no private part, hi: कोई निजी हिस्सा नहीं है } }
+  - id: N15
+    what: The first screen per kind of person
+    unsaid: follows
+    asked_in: never
+    cost: 3
+    slots: []
+    changes: { en: the first screen, hi: पहली स्क्रीन }
+  - id: N16
+    what: The main jobs, step by step
+    unsaid: only_user
+    asked_in: questions
+    cost: 4
+    slots: []
+    look_for: the most important thing somebody does with it, at the one point where two good ways would give two different apps
+    changes: { en: the first screen and the main path, hi: पहली स्क्रीन और मुख्य रास्ता }
+    alone:
+      question: { en: "What does somebody do first in “{idea}” on a normal day?", hi: "एक सामान्य दिन “{idea}” में कोई सबसे पहले क्या करता है?" }
+      why: { en: That belongs on the first screen., hi: वही पहली स्क्रीन पर होना चाहिए। }
+      safe: 0
+      reason: { en: "it shows at once why they came back", hi: "इससे तुरंत दिखता है कि वे क्यों लौटे" }
+      options:
+        - { label: { en: See what is new for them, hi: अपने लिए नया क्या है देखना }, means: { en: The first screen is a short overview, hi: पहली स्क्रीन एक छोटा सार है } }
+        - { label: { en: Look for somebody or something, hi: किसी को या कुछ ढूँढना }, means: { en: The first screen is a search or a list, hi: पहली स्क्रीन खोज या सूची है } }
+        - { label: { en: Add something new, hi: कुछ नया जोड़ना }, means: { en: The first screen has one big button, hi: पहली स्क्रीन पर एक बड़ा बटन है } }
+  - { id: N17, what: The list of screens, unsaid: follows, asked_in: never, cost: 3, slots: [], changes: { en: the screens, hi: स्क्रीन } }
+  - { id: N18, what: "What each main screen shows, the most important first", unsaid: follows, asked_in: never, cost: 3, slots: [], changes: { en: the main screens, hi: मुख्य स्क्रीन } }
+  - { id: N19, what: "What a person types or chooses, with its limits", unsaid: follows, asked_in: never, cost: 2, slots: [], changes: { en: the forms, hi: फ़ॉर्म } }
+  - { id: N20, what: "Search, filter and sort", unsaid: usual, asked_in: never, cost: 2, slots: [], changes: { en: the lists, hi: सूचियाँ } }
+  - { id: N21, what: "The words for each state of a thing, and who moves it on", unsaid: follows, asked_in: never, cost: 3, slots: [], changes: { en: the states, hi: स्थितियाँ } }
+  - { id: N22, what: "Messages to the phone: which, to whom, when", unsaid: follows, asked_in: never, cost: 3, slots: [], changes: { en: the messages, hi: संदेश } }
+  - { id: N23, what: "Each button: what follows, what is loaded again", unsaid: follows, asked_in: never, cost: 2, slots: [], changes: { en: the buttons, hi: बटन } }
+  - { id: N24, what: "The words for empty, failed, closed and too late", unsaid: follows, asked_in: never, cost: 2, slots: [], changes: { en: the short texts, hi: छोटे पाठ } }
+  - { id: N25, what: What must work without internet, unsaid: usual, asked_in: never, cost: 3, slots: [constraints.offline], changes: { en: what works offline, hi: बिना इंटरनेट क्या चलता है } }
+  - { id: N26, what: "The things the app keeps, with their details", unsaid: follows, asked_in: never, cost: 3, slots: [], changes: { en: what is kept, hi: क्या रखा जाता है } }
+  - { id: N27, what: Limits and sizes of the details, unsaid: usual, asked_in: never, cost: 1, slots: [], changes: { en: the limits, hi: सीमाएँ } }
+  - id: N28
+    what: How many there are, usually and at most
+    unsaid: only_user
+    asked_in: questions
+    cost: 2
+    slots: [context.scale_launch]
+    cues: { en: [hundred, thousand, dozen, million], hi: [सौ, हज़ार, लाख, दर्जन] }
+    look_for: only when ten or ten thousand would make a different screen (a list, a map, a search)
+    changes: { en: lists or search, hi: सूची या खोज }
+    alone:
+      question: { en: "How many people are in “{idea}” after the first months?", hi: "पहले कुछ महीनों बाद “{idea}” में कितने लोग होंगे?" }
+      why: { en: A short list needs no search., hi: छोटी सूची को खोज की ज़रूरत नहीं होती। }
+      safe: 1
+      reason: { en: "it also works for a small group", hi: "यह छोटे समूह के लिए भी चलता है" }
+      options:
+        - { label: { en: "A small group, they know each other", hi: "छोटा समूह, सब एक-दूसरे को जानते हैं" }, means: { en: One simple list is enough, hi: एक आसान सूची काफ़ी है } }
+        - { label: { en: More than fit on one list, hi: एक सूची में न आएँ इतने }, means: { en: Search and filters are needed, hi: खोज और फ़िल्टर चाहिए } }
+        - { label: { en: Very many from the start, hi: शुरू से ही बहुत ज़्यादा }, means: { en: Everything has to be suggested or sorted, hi: सब कुछ सुझाना या छाँटना होगा } }
+  - { id: N29, what: "What is sent and what comes back", unsaid: follows, asked_in: never, cost: 1, slots: [], changes: { en: nothing you see, hi: जो दिखता नहीं } }
+  - id: N30
+    what: Data the person already has
+    unsaid: only_user
+    asked_in: questions
+    cost: 3
+    slots: [data.existing_systems]
+    cues: { en: [spreadsheet, excel, paper, notebook, list, whatsapp, today], hi: [कागज़, रजिस्टर, एक्सेल, सूची, व्हाट्सएप, आजकल] }
+    look_for: how it is done today and what must not be lost when they change to the app
+    changes: { en: what is there on the first day, hi: पहले दिन क्या मौजूद है }
+    alone:
+      question: { en: "Before “{idea}” exists: how is it done today?", hi: "“{idea}” बनने से पहले: आज यह कैसे होता है?" }
+      why: { en: What exists already should not be typed again., hi: जो पहले से है उसे दोबारा न लिखना पड़े। }
+      safe: 0
+      reason: { en: nothing was said about existing data, hi: मौजूदा जानकारी के बारे में कुछ नहीं कहा गया }
+      options:
+        - { label: { en: "Not at all, it starts empty", hi: "नहीं होता, यह खाली शुरू होता है" }, means: { en: The first screens explain how to begin, hi: पहली स्क्रीन बताती हैं कि कैसे शुरू करें } }
+        - { label: { en: On paper or in messages, hi: कागज़ पर या संदेशों में }, means: { en: Somebody enters the first things by hand, hi: कोई पहली चीज़ें हाथ से डालता है } }
+        - { label: { en: In a table or another program, hi: किसी तालिका या दूसरे प्रोग्राम में }, means: { en: The list is taken over once, hi: सूची एक बार ले ली जाती है } }
+  - { id: N31, what: "Which outside services, and for what", unsaid: usual, asked_in: never, cost: 3, slots: [integrations.wanted], changes: { en: the services, hi: सेवाएँ } }
+  - { id: N32, what: How such a service works inside an app, unsaid: look_up, asked_in: never, cost: 2, slots: [], changes: { en: the services, hi: सेवाएँ } }
+  - { id: N33, what: What is real now and what is pretended, unsaid: usual, asked_in: never, cost: 2, slots: [integrations.mode], changes: { en: the preview, hi: पूर्वावलोकन } }
+  - { id: N34, what: "The feeling, in two or three words", unsaid: only_user, asked_in: look, cost: 3, slots: [], changes: { en: the look, hi: रूप } }
+  - { id: N35, what: "Own logo, colours, typeface", unsaid: only_user, asked_in: look, cost: 3, slots: [], changes: { en: the look, hi: रूप } }
+  - { id: N36, what: "Own pictures, and what each belongs to", unsaid: can_wait, asked_in: never, cost: 1, slots: [], changes: { en: the pictures, hi: चित्र } }
+  - { id: N37, what: "Apps the person likes, and what about them", unsaid: only_user, asked_in: look, cost: 2, slots: [], changes: { en: the look, hi: रूप } }
+  - { id: N38, what: The direction of the look, unsaid: only_user, asked_in: look, cost: 3, slots: [], changes: { en: the main screen, hi: मुख्य स्क्रीन } }
+  - { id: N39, what: How known apps of this kind look and work, unsaid: look_up, asked_in: never, cost: 2, slots: [], changes: { en: habits people know, hi: लोगों की आदतें } }
+  - { id: N40, what: Stand-in pictures and icons, unsaid: usual, asked_in: never, cost: 1, slots: [], changes: { en: the pictures, hi: चित्र } }
+  - { id: N41, what: "The voice, and the words these people use", unsaid: follows, asked_in: never, cost: 2, slots: [glossary.terms], changes: { en: the words, hi: शब्द } }
+  - { id: N42, what: "The texts of titles, buttons and messages", unsaid: follows, asked_in: never, cost: 1, slots: [], changes: { en: the texts, hi: पाठ } }
+  - { id: N43, what: Readable for everybody, unsaid: usual, asked_in: never, cost: 2, slots: [constraints.accessibility], changes: { en: "size and contrast", hi: "आकार और कंट्रास्ट" } }
+  - { id: N44, what: The versions of the tools, unsaid: usual, asked_in: never, cost: 1, slots: [], changes: { en: nothing you see, hi: जो दिखता नहीं } }
+  - { id: N45, what: "The order of building, which screens belong together", unsaid: follows, asked_in: never, cost: 1, slots: [], changes: { en: what comes first, hi: पहले क्या आता है } }
+  - { id: N46, what: How one sees that a screen is done, unsaid: follows, asked_in: never, cost: 1, slots: [], changes: { en: the checks, hi: जाँच } }
+  - { id: N47, what: "What nobody has decided, with a safe answer", unsaid: follows, asked_in: never, cost: 1, slots: [], changes: { en: the open points, hi: खुले बिंदु } }
+  - { id: N48, what: "The features, and which of them come first", unsaid: only_user, asked_in: features, cost: 5, slots: [], changes: { en: the features of the first version, hi: पहले संस्करण की सुविधाएँ } }
+
+# The last question when no model is available: what an answer such as "it depends" hangs on. {answer} is what they wrote.
+unclear:
+  question: { en: "You wrote “{answer}”. What does it depend on?", hi: "आपने लिखा “{answer}”। यह किस पर निर्भर करता है?" }
+  why: { en: "Then the app can do it by itself.", hi: "तब ऐप यह खुद कर सकता है।" }
+  options:
+    - { label: { en: On who the person is, hi: व्यक्ति कौन है इस पर }, means: { en: Not everybody gets the same, hi: सबके लिए एक जैसा नहीं } }
+    - { label: { en: On the time that is left, hi: बचे हुए समय पर }, means: { en: Early is different from late, hi: जल्दी और देर में फ़र्क है } }
+    - { label: { en: Somebody decides each time, hi: हर बार कोई तय करता है }, means: { en: The app asks that person, hi: ऐप उस व्यक्ति से पूछता है } }
+
+# "You decide everything": the person wants to answer (nearly) nothing.
+decide_all:
+  en: [you decide everything, decide everything for me, you decide it all, you decide all of it, you decide the rest, decide everything yourself, you choose everything, just build it, just make it, surprise me with everything, no questions please, do not ask me anything, dont ask me anything]
+  hi: [सब कुछ आप तय करें, सब आप तय करें, सब आप तय कर लो, सब कुछ आप ही तय कर लो, बस बना दो, कोई सवाल मत पूछो, sab aap decide karo, sab kuch aap decide karo, bas bana do]
+
+# Words that say more than one person is involved.
+others:
+  en: [each other, one another, people, members, neighbours, neighbors, friends, customers, clients, guests, team, group, groups, others, together, between, partner, partners, someone, somebody, everybody, everyone, visitors, parents, students, teachers, staff, drivers, owners, community, share, meet, match]
+  hi: [लोग, लोगों, सदस्य, पड़ोसी, दोस्त, ग्राहक, मेहमान, टीम, समूह, एक दूसरे, एक-दूसरे, साथ, मिलकर, माता-पिता, छात्र, शिक्षक, logon, doston, sadasya]
+
+# How a person says that something shall not be in it. `{what}` is what follows, up to the end of the clause.
+refusals:
+  start:
+    en: ["no", not any, never any]
+    hi: [बिना]
+  after:
+    en: [do not want, dont want, does not need, doesnt need, do not need, dont need, no need for, leave out, leave away, skip the, "should have no", "shall have no", "must have no", "with no", "there should be no", "want no", without, without any, "need no", "please no", "but no", "and no"]
+    hi: []
+  before: # "X नहीं चाहिए"
+    en: [is not needed, is not wanted, are not needed, are not wanted]
+    hi: [नहीं चाहिए, मत रखो, मत डालो, nahi chahiye]
+  not_a_refusal: [matter, idea, problem, one, longer, more, doubt, way, worries, time, clue, record, need, questions, question, sure, only]
+
+# Other words for the same capability, so that a refused thing does not come back under another name.
+also_called:
+  - [payment, pay, paid, checkout, wallet, purchase, buy, fee, subscription, tip, भुगतान, पैसे]
+  - [chat, message, messaging, conversation, inbox, write, चैट, संदेश]
+  - [location, gps, map, distance, nearby, tracking, जगह, स्थान, नक्शा]
+  - [advert, advertising, ad, ads, banner, विज्ञापन]
+  - [sign, signin, login, account, password, registration, लॉगिन, खाता]
+  - [notification, reminder, push, alert, सूचना]
+  - [rating, review, star, रेटिंग]
+  - [photo, picture, image, gallery, फ़ोटो, तस्वीर]
+  - [video, call, वीडियो, कॉल]
+  - [contact, address, phonebook, संपर्क]
+
+# What a counted question never asks in this talk.
+never_ask:
+  look: [colour, colours, color, colors, logo, font, typeface, look and feel, look like, style of the app, design style, dark mode, रंग, लोगो, डिज़ाइन]
+  files: [upload, attach, send us a picture, send a photo of, screenshot, share a file, अपलोड, स्क्रीनशॉट]
+  size: [how big, how large should the app, how many screens, small or large, simple or complex, small medium or large, size of the app, कितना बड़ा, कितनी स्क्रीन]
+  topic: [what features, which features, what functions, who will use, who is your target, target audience, what is your budget, what are your rules, what problem does, what is the goal of, कौन सी सुविधाएँ, लक्षित दर्शक]

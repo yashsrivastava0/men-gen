@@ -135,6 +135,9 @@ class Card(Strict):
     look_part: LookPartName | None = None  # a question of the look batch
     sketch: ScreenSketch | None = None  # the user's own main screen, on every drawn look card
     more: bool = False  # "show me others" is possible (colours)
+    strength: Literal["wish", "rule"] | None = (
+        None  # the look batch: how firm the person's answer is
+    )
     rephrased: int = Field(default=0, ge=0)  # times it was rewritten after "I do not understand"
 
     def recommended_option(self) -> CardOption | None:

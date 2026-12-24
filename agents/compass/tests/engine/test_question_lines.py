@@ -1,0 +1,124 @@
+"""The checklist as data and its marks: what was said, what was refused, what a question may still be about."""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+
+from mde_compass.catalog.checklist import CatalogError, checklist, parse  # type: ignore[attr-defined]
+from mde_compass.engine.question_lines import (
+    is_refused,
+    is_vague,
+    mark_lines,
+    open_lines,
+    refused_things,
+    short_idea,
+    wants_us_to_decide,
+)
+
+IDEA = "An app where the people of one street lend each other tools"
+
+
+def _marks(*texts: str) -> dict[str, tuple[str, bool]]:
+    return {m.id: (m.mark, m.closed) for m in mark_lines(texts=texts, slots={}, qa=[])}
+
+
+def test_the_checklist_has_the_48_lines_and_a_plain_question_where_one_may_be_asked() -> None:
+    data = checklist()
+    assert [x.id for x in data.lines] == [f"N{i:02d}" for i in range(1, 49)]
+    for line in data.lines:
+        assert (line.alone is not None) == (line.asked_in == "questions"), line.id
+        if line.alone is not None:
+            assert 3 <= len(line.alone.options) <= 5
+            assert line.alone.question["en"] and line.alone.question["hi"]
+
+
+def test_a_broken_checklist_is_refused() -> None:
+    with pytest.raises(CatalogError):
+        parse({"lines": [{"id": "N01"}]})
+    with pytest.raises(CatalogError):
+        parse([])
+
+
+def test_a_mark_for_every_line() -> None:
+    marks = _marks(IDEA)
+    assert len(marks) == 48
+    assert marks["N01"] == ("said", True)
+    assert marks["N08"] == ("only_user", False)
+    assert {m for m, _ in marks.values()} <= {
+        "said", "follows", "usual", "look_up", "can_wait", "only_user", "half_sure",
+    }  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "text", ["Nobody pays for it", "It is free for everybody", "no payments please"]
+)
+def test_what_was_said_outright_is_never_asked(text: str) -> None:
+    assert _marks(IDEA, text)["N08"] == ("said", True)
+
+
+def test_a_line_that_was_only_touched_stays_open_and_comes_after_the_unknown_ones() -> None:
+    marks = mark_lines(texts=[IDEA, "Some will pay a deposit"], slots={}, qa=[])
+    assert next(m for m in marks if m.id == "N08").mark == "half_sure"
+    order = open_lines(marks)
+    kinds = [m.mark for m in order]
+    assert kinds == sorted(kinds, key=lambda k: k != "only_user")
+    unknown = [m.cost for m in order if m.mark == "only_user"]
+    assert unknown == sorted(unknown, reverse=True), "the most expensive wrong guess first"
+
+
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        ("A book app, no chat and never any payments", ["chat", "payments"]),
+        ("We do not want a chat or advertising.", ["chat", "advertising"]),
+        ("मुझे चैट नहीं चाहिए", None),
+        ("There is no problem with that", []),
+        ("Nobody knows who has the key", []),
+        ("I want a calm app without any ads", ["ads"]),
+    ],
+)
+def test_refused_things_in_the_persons_own_words(text: str, want: list[str] | None) -> None:
+    found = refused_things([text])
+    assert (found == want) if want is not None else found
+
+
+def test_a_refused_thing_is_known_under_its_other_names() -> None:
+    assert is_refused("Checkout with a card", ["payments"])
+    assert is_refused("Write to each other", ["chat"]) or is_refused("Messages", ["chat"])
+    assert not is_refused("Book a tool", ["chat", "payments"])
+
+
+@pytest.mark.parametrize(
+    "text", ["app", "I want the best app", "मुझे एक ऐप चाहिए", "make me an app please"]
+)
+def test_vague(text: str) -> None:
+    assert is_vague([text])
+
+
+@pytest.mark.parametrize("text", [IDEA, "bees", "मुझे अपनी सिलाई की दुकान के लिए एक ऐप चाहिए"])
+def test_not_vague(text: str) -> None:
+    assert not is_vague([text])
+
+
+def test_who_wants_us_to_decide() -> None:
+    assert wants_us_to_decide(["Bees. You decide everything."])
+    assert not wants_us_to_decide(["Members decide who gets the tool", "It is urgent"])
+
+
+def test_the_short_name_is_cut_out_of_the_persons_words() -> None:
+    long = "We are a club of forty people. I want an app where a keeper opens a hive, writes what they saw."
+    assert short_idea([long]) == "a keeper opens a hive"
+    assert short_idea([IDEA]) in IDEA
+    school = "I run a small music school. Parents book a lesson for their child."
+    assert short_idea([school]) == "Parents book a lesson for their child"
+    assert short_idea(["app"]) == ""
+
+
+def test_the_checklist_names_no_kind_of_app() -> None:
+    raw = " ".join(
+        [f"{x.what} {x.look_for}" for x in checklist().lines]
+        + [x.alone.question["en"] for x in checklist().lines if x.alone]
+    ).casefold()
+    assert not re.search(r"\b(dating|trek\w*|restaurant|taxi|clinic|gym|hotel|yoga)\b", raw)

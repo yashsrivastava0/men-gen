@@ -93,6 +93,14 @@ class PlanInput(Wire):
     # ADR 0017 (v5): the answers become a screen-by-screen breakdown, so prefer questions that decide it. Set only for
     # the medium and large size bands; false renders exactly as before.
     structure_focus: bool = False
+    # v6, the package talk (prompt 14): set only there; "" renders the tier talk exactly as before
+    part: Literal["", "idea", "first", "second", "last", "more"] = ""
+    user_words: str = ""  # everything the person wrote, verbatim
+    lines: list[str] = Field(default_factory=list)  # open lines of the checklist, our own words
+    settled: str = ""
+    chosen_features: str = ""
+    refused: str = ""
+    unclear: str = ""
 
 
 # ----------------------------------------------------------------------------------------------- output

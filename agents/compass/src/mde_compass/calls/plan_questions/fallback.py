@@ -14,10 +14,11 @@ from __future__ import annotations
 
 from mde_compass.calls.plan_questions.schema import HypothesisWire, PlanInput, PlanOutput
 from mde_compass.catalog.loader import Catalog
-from mde_compass.domain.cards import CardOption, CustomInput, YouDecide
+from mde_compass.domain.cards import Card, CardOption, CustomInput, YouDecide
 from mde_compass.domain.interview import BatchGroup, PlannedBatch, stored_mode
 from mde_compass.engine.cards import fallback_card
-from mde_compass.engine.ports import NeedBrief, PlanRequest
+from mde_compass.engine.ports import NeedBrief, PackageAsk, PlanRequest
+from mde_compass.engine.question_package import plain_cards, unclear_card
 from mde_compass.engine.question_validators import (
     CLOSING_MAX_OPTIONS,
     CLOSING_MIN_OPTIONS,
@@ -154,10 +155,85 @@ def closing_fallback(
     )
 
 
+def package_cards(
+    *,
+    part: str,
+    line_ids: list[str],
+    user_words: list[str],
+    refused: list[str],
+    unclear: list[str],
+    language: str,
+    first_number: int,
+    limit: int,
+    placeholder: str,
+) -> list[Card]:
+    """The package talk without a model: the plain questions of the checklist for the most expensive open lines, built
+    round the person's own words, and a last question that says back the unclear answer. The mock uses the same."""
+    if part == "last":
+        card = (
+            unclear_card(
+                unclear[0],
+                language=language,
+                card_id=f"Q-{first_number:03d}",
+                placeholder=placeholder,
+            )
+            if unclear
+            else None
+        )
+        return [card] if card else []
+    return plain_cards(
+        ["N01"] if part == "idea" else line_ids,
+        texts=user_words,
+        refused=refused,
+        language=language,
+        first_number=first_number,
+        limit=limit,
+        placeholder=placeholder,
+    )
+
+
+def _package_batch(
+    catalog: Catalog, request: PlanRequest, ask: PackageAsk, *, batch_id: str
+) -> PlannedBatch:
+    language = request.language if request.language in ("en", "hi") else "en"
+    cards = [
+        c.model_copy(
+            update={
+                "batch_id": batch_id,
+                "group_id": "G1",
+                "fallback": True,
+                "need_ids": c.need_ids or ask.unclear_needs.get(c.parent_card_id or "", []),
+            }
+        )
+        for c in package_cards(
+            part=ask.part,
+            line_ids=[x.id for x in ask.lines],
+            user_words=ask.user_words,
+            refused=ask.refused,
+            unclear=ask.unclear,
+            language=request.language,
+            first_number=request.next_card_n,
+            limit=request.want_max,
+            placeholder=catalog.t("card.custom_placeholder", language),
+        )
+    ]
+    title = catalog.t(package_title(ask.part), language)
+    groups = [BatchGroup(id="G1", title=title, cards=cards)] if cards else []
+    return PlannedBatch(batch_id=batch_id, mode=stored_mode(request.mode), groups=groups)
+
+
+def package_title(part: str) -> str:
+    return {"second": "talk.group.second", "last": "talk.group.last"}.get(
+        part, "talk.group.questions"
+    )
+
+
 def fallback_batch(
     catalog: Catalog, request: PlanRequest, *, batch_id: str, group_title: str
 ) -> PlannedBatch:
     """Last-resort cards for the top open needs, flagged as fallbacks."""
+    if request.package is not None:
+        return _package_batch(catalog, request, request.package, batch_id=batch_id)
     if request.mode == "closing":
         return closing_fallback(catalog, request, batch_id=batch_id, group_title=group_title)
     if request.mode in ("followup", "simplify"):

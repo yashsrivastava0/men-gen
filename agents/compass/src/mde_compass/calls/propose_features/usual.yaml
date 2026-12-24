@@ -1,0 +1,74 @@
+# What nearly every app needs, for the feature card when no model is available. No kind of app is named: what is special
+# about an app can only come from the person's words. `when`: always, or others (only when their words name more than one
+# person). `decision` is what it is set to before the person touches it.
+features:
+  - group: getting_in
+    when: always
+    decision: first
+    name: { en: Sign in with a code, hi: कोड से साइन इन }
+    sentence: { en: "No password to remember", hi: "कोई पासवर्ड याद नहीं रखना" }
+  - group: own_profile
+    when: always
+    decision: first
+    name: { en: My own page, hi: मेरा अपना पेज }
+    sentence: { en: See and change what the app knows about me, hi: ऐप मेरे बारे में जो जानता है उसे देखना और बदलना }
+  - group: main_thing
+    when: always
+    decision: first
+    name: { en: Search and filter, hi: खोज और फ़िल्टर }
+    sentence: { en: Find the right one in a long list, hi: लंबी सूची में सही चीज़ ढूँढना }
+  - group: main_thing
+    when: always
+    decision: later
+    name: { en: Look back at earlier entries, hi: पुरानी चीज़ें देखना }
+    sentence: { en: What was done before stays findable, hi: पहले जो हुआ वह मिल जाता है }
+  - group: between_people
+    when: others
+    decision: first
+    name: { en: Ask and answer each other, hi: एक-दूसरे से पूछना और जवाब देना }
+    sentence: { en: A request that the other person accepts or turns down, hi: एक अनुरोध जिसे दूसरा मानता या मना करता है }
+  - group: between_people
+    when: others
+    decision: first
+    name: { en: Write to each other, hi: एक-दूसरे को लिखना }
+    sentence: { en: A short chat about one thing, hi: एक चीज़ के बारे में छोटी बातचीत }
+  - group: between_people
+    when: others
+    decision: later
+    name: { en: Invite somebody, hi: किसी को बुलाना }
+    sentence: { en: A link that brings a new person in, hi: एक लिंक जो नए व्यक्ति को लाता है }
+  - group: safety
+    when: others
+    decision: first
+    name: { en: Report a person or a problem, hi: किसी व्यक्ति या समस्या की शिकायत }
+    sentence: { en: It reaches whoever looks after the app, hi: यह ऐप की देखभाल करने वाले तक पहुँचती है }
+  - group: safety
+    when: others
+    decision: first
+    name: { en: Block a person, hi: किसी को रोकना }
+    sentence: { en: They can no longer see or reach me, hi: वे मुझे न देख सकते हैं न संपर्क कर सकते हैं }
+  - group: safety
+    when: always
+    decision: first
+    name: { en: Ask before something is deleted, hi: हटाने से पहले पूछना }
+    sentence: { en: Nothing is lost by one wrong tap, hi: एक ग़लत टैप से कुछ नहीं खोता }
+  - group: messages
+    when: always
+    decision: first
+    name: { en: Reminders on the phone, hi: फ़ोन पर याद दिलाना }
+    sentence: { en: Each kind can be switched off, hi: हर तरह की सूचना बंद की जा सकती है }
+  - group: settings_account
+    when: always
+    decision: first
+    name: { en: Help and contact, hi: मदद और संपर्क }
+    sentence: { en: Somebody answers when it does not work, hi: कुछ न चले तो कोई जवाब देता है }
+  - group: settings_account
+    when: always
+    decision: first
+    name: { en: Delete my account, hi: मेरा खाता हटाना }
+    sentence: { en: With everything that belongs to it, hi: उससे जुड़ी हर चीज़ के साथ }
+  - group: behind_the_scenes
+    when: others
+    decision: first
+    name: { en: A view for whoever looks after it, hi: देखभाल करने वाले के लिए दृश्य }
+    sentence: { en: See reports and stop misuse, hi: शिकायतें देखना और दुरुपयोग रोकना }

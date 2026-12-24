@@ -1,0 +1,26 @@
+Language: {{ language }}
+
+Everything the person said so far, verbatim:
+{{ idea }}
+
+Project card:
+{{ project_card or "(nothing yet)" }}
+
+What their document says about features:
+{{ documents or "(no document)" }}
+
+refused (never offer these, under no name):
+{% for r in refused %}- {{ r }}
+{% endfor %}{% if not refused %}(nothing)
+{% endif %}
+Groups (id: what to ask yourself):
+{% for g in groups %}- {{ g }}
+{% endfor %}
+Hints from a general list (a help, never a limit):
+{% for h in hints %}- {{ h }}
+{% endfor %}{% if not hints %}(none)
+{% endif %}
+issues:
+{% for i in issues %}- {{ i }}
+{% endfor %}{% if not issues %}(none)
+{% endif %}

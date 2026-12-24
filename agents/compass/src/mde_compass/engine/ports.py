@@ -437,6 +437,32 @@ class ClosingContext(Strict):
     assumptions: list[str] = Field(default_factory=list)
 
 
+class LineBrief(Strict):
+    """One open line of the checklist for the planner of the package talk (``catalog/checklist.yaml``)."""
+
+    id: str  # N08
+    what: str
+    mark: str  # only_user | half_sure
+    cost: int = Field(default=3, ge=1, le=5)  # how much is built wrong if we guess wrong
+    look_for: str = ""
+
+
+class PackageAsk(Strict):
+    """What the package talk adds to a planner or auditor call (prompt 14, 3.1 and 3.2). Absent in the tier talk."""
+
+    part: Literal["idea", "first", "second", "last", "more"] = "first"
+    user_words: list[str] = Field(default_factory=list)  # everything the person wrote, verbatim
+    lines: list[LineBrief] = Field(default_factory=list)  # open lines, the most expensive first
+    closed: list[str] = Field(default_factory=list)  # line ids that are never asked again
+    settled: list[str] = Field(default_factory=list)  # the same in words, with what was said
+    features: list[str] = Field(
+        default_factory=list
+    )  # "first|later: name", once the card is answered
+    refused: list[str] = Field(default_factory=list)
+    unclear: list[str] = Field(default_factory=list)  # "Q-004 | the question | their answer"
+    unclear_needs: dict[str, list[str]] = Field(default_factory=dict)  # card id -> its need ids
+
+
 class PlanRequest(Strict):
     mode: PlanMode
     language: str = "en"
@@ -472,6 +498,7 @@ class PlanRequest(Strict):
         False  # ADR 0017: medium and large bands ask for what decides the app's structure
     )
     closing: ClosingContext | None = None  # mode "closing" only
+    package: PackageAsk | None = None  # the package talk only (D-282)
 
 
 class PlanResult(Strict):
@@ -496,6 +523,7 @@ class AuditRequest(Strict):
     project_terms: list[str] = Field(default_factory=list)
     needs_table: str = ""
     asked_list: str = ""
+    package: PackageAsk | None = None  # the package talk only (D-282)
 
 
 class AuditResult(Strict):

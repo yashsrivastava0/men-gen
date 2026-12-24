@@ -1,0 +1,38 @@
+Step: {{ part }}
+Language: {{ language }}
+Questions: {{ want_min }} to {{ want_max }}. Number them from Q-{{ '%03d' % next_card_n }}.
+
+Everything the person wrote, verbatim:
+{{ user_words or "(nothing yet)" }}
+
+Project card (what we understood):
+{{ project_card or "(nothing yet)" }}
+
+Their document, in facts:
+{{ fact_digest or "(none)" }}
+
+The features they chose:
+{{ chosen_features or "(not chosen yet)" }}
+
+refused (never bring these back):
+{{ refused or "(nothing)" }}
+
+Settled (never ask about these again):
+{{ settled or "(nothing)" }}
+
+Questions already asked:
+{{ asked_list or "(none)" }}
+
+Their answers, verbatim:
+{{ last_qa or "(none)" }}
+
+unclear (an answer left something open):
+{{ unclear or "(nothing)" }}
+
+Open lines, the most expensive first:
+{% for line in lines %}- {{ line }}
+{% endfor %}{% if not lines %}(none)
+{% endif %}
+{% if style_notes %}Thrown away before, with the reasons:
+{% for s in style_notes %}- {{ s }}
+{% endfor %}{% endif %}

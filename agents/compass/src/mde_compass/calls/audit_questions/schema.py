@@ -8,7 +8,7 @@ means (reject below 3 or on any flag; one repair of the rejected items; otherwis
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Wire(BaseModel):
@@ -35,6 +35,10 @@ class QuestionWire(Wire):
     option_labels: list[str]  # labels in order, empty for free-text questions
     recommended: str  # the recommended option's label, or ""
     why_we_ask: str
+    # the package talk only (prompt 14)
+    option_lines: list[str] = Field(default_factory=list)  # one line under each label
+    changes: list[str] = Field(default_factory=list)  # what the answer changes in the package
+    refines: str = ""  # the earlier question it follows up on
 
 
 class AuditInput(Wire):
@@ -43,6 +47,11 @@ class AuditInput(Wire):
     needs: list[NeedWire]  # the listed needs; "domain:<topic>" ids are always allowed
     asked_list: str  # earlier questions, one per line: id, intent, status ("" when none)
     questions: list[QuestionWire]
+    # v4, the package talk (prompt 14): set only there; "" renders the tier talk exactly as before
+    part: str = ""
+    user_words: str = ""
+    settled: str = ""
+    refused: str = ""
 
 
 # ----------------------------------------------------------------------------------------------- output

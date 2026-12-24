@@ -144,6 +144,7 @@ async def _screen(
             project_terms=list(request.project_terms),
             needs_table=needs_table,
             asked_list=asked_list,
+            package=request.package,
         ),
     )
     if audit.used_fallback:
@@ -474,6 +475,9 @@ async def plan_validated(
             )
         )
         notes = [f"Repair: {r.card_id} was rejected ({'; '.join(r.reasons)})" for r in rejected[:6]]
+        if request.package is not None:  # the wording that failed teaches more than its number
+            asked = {c.id: c.question for c in first.batch.cards()}
+            notes = [f"“{asked.get(r.card_id, '')}”: {'; '.join(r.reasons)}" for r in rejected[:6]]
         repair_request = request.model_copy(
             update={
                 "want_min": 1,
