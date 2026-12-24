@@ -1,0 +1,188 @@
+# Mock package A: a very small app of a made-up village. Used by every offline test of the research book, together with the
+# made-up web in agents/research/tests/fixtures/book/web.yaml. No place on purpose: nothing may invent a country.
+language: en
+size: small
+app:
+  name: Shed Key
+  sentence: "said: An app for the 60 households of a village that share one shed of tools, in which a household borrows a tool and brings it back."
+  problem: "said: Nobody knows who has the hedge trimmer, and tools come back broken without a word."
+  goal: Every tool in the shed can be found within a day.
+  place: "open: The village has not been named."
+  languages: "said: English only."
+  money: "said: Nothing is paid in the app."
+  devices: "usual: Phones, Android and iPhone."
+niche:
+  who: "said: 60 households of one village and the two people who look after the shed."
+  situation: They stand in the garden with dirty hands and want to know if the tool is there.
+  gap: Rental apps are made for paying customers and ask for a card first.
+people:
+  - {id: W01, name: Household, mark: said, first_screen: S01, who: "said: Everybody in a household shares one account.", wants: "said: The right tool on Saturday morning."}
+  - {id: W02, name: Shed keeper, mark: said, first_screen: S01, who: "said: Two people who look after the shed.", wants: "said: To know what is broken and where it is."}
+groups:
+  - {id: G01, name: Borrowing, area: main_thing}
+features:
+  - id: F01
+    name: See which tools are in the shed
+    group: G01
+    mark: said
+    people: [W01, W02]
+    sentence: "said: A list of all tools with a photo and whether they are in the shed or out."
+    why: "said: People walk to the shed for nothing."
+    starts: "usual: It is the first place at the bottom."
+    does: "usual: One sees tools with a photo, a name and In or Out. A search field and the kinds of tools stand above."
+    follows: "usual: A touch opens the tool."
+    what_if: ["usual: Nothing matches the search: a line says so and offers all tools.", "No internet: the last list with its time."]
+    done_when: A household finds a named tool in under ten seconds.
+    rules: [R02]
+    screens: [S01, S02]
+    remembers: [T01]
+    leads_to: [F02]
+  - id: F02
+    name: Borrow a tool
+    group: G01
+    mark: said
+    people: [W01]
+    sentence: "said: A household takes a tool that is in the shed and says when it brings it back."
+    why: "said: So that everybody sees who has it."
+    starts: "usual: The button Borrow on the page of a tool."
+    does: "usual: One chooses the day of return, at most 7 days ahead, and confirms."
+    follows: "usual: The tool turns to Out with the name of the household."
+    other_side: "usual: The others see Out until Saturday."
+    what_if: ["Two households take the same tool at the same moment: the first one gets it."]
+    done_when: The tool shows Out on every phone.
+    rules: [R01, R02]
+    screens: [S02, S03]
+    remembers: [T02]
+    needs: [F01]
+    leads_to: [F03]
+  - id: F03
+    name: Bring a tool back and say if it is damaged
+    group: G01
+    mark: said
+    people: [W01, W02]
+    sentence: "said: The household marks the tool as back and can add a photo of damage."
+    why: "said: Tools come back broken without a word."
+    starts: "usual: My tools, button Bring back."
+    does: "usual: One answers All fine or Something is broken, takes a photo and writes a sentence."
+    follows: "usual: The tool turns to In, or to In repair."
+    other_side: "usual: The shed keeper gets a message with the photo."
+    what_if: ["usual: The camera is not allowed: the sentence is enough."]
+    done_when: The shed keeper sees the damage before the next household takes the tool.
+    rules: [R03]
+    screens: [S04]
+    remembers: [T01, T02]
+    needs: [F02]
+  - id: F04
+    name: Be reminded of the day of return
+    group: G01
+    must: false
+    people: [W01]
+    sentence: "usual: The evening before, a message says which tool goes back tomorrow."
+    why: "usual: People forget."
+    starts: "usual: Nobody starts it."
+    does: "usual: A message comes at 18:00."
+    follows: "usual: A touch opens My tools."
+    rules: [R04]
+    screens: [S04]
+    needs: [F02]
+not_included:
+  - {id: N01, what: Chat between households, kind: refused, mark: said, why: "They know each other.", falls_away: [a message button], also_called: [messenger, direct messages]}
+  - {id: N02, what: Payment and deposits, kind: refused, mark: said, why: "The shed is free.", also_called: [rental fee, late fee]}
+  - {id: N03, what: Reserve a tool for later, kind: later, mark: said, instead: One asks the shed keeper.}
+paths:
+  - id: P01
+    name: From needing a tool to having it
+    people: [W01]
+    screens: [S01, S02, S03]
+    steps: ["S01: The household types hedge and sees the hedge trimmer with In.", "S02: It opens the tool and touches Borrow.", "S03: It chooses Saturday as the day of return and confirms."]
+    what_if: ["Somebody else was faster: the page says who has it and until when."]
+    done_when: The tool shows Out with the household's name.
+  - id: P02
+    name: Bringing a broken tool back
+    people: [W01, W02]
+    screens: [S04, S02]
+    steps: ["S04: The household touches Bring back.", "S04: It chooses Something is broken, takes a photo and writes one sentence.", "S02: The shed keeper opens the tool from the message and sees the photo."]
+    what_if: ["There is no signal at the shed: the report is sent later."]
+    done_when: The tool shows In repair.
+rules:
+  - {id: R01, text: "A tool may be kept for at most 7 days.", figures: [{value: "7", unit: days, of: one loan}], features: [F02], screens: [S03]}
+  - {id: R02, text: "A household may have 3 tools at the same time.", figures: [{value: "3", unit: tools, of: one household}], features: [F01, F02], screens: [S02, S03]}
+  - {id: R03, mark: said, text: "A damaged tool cannot be borrowed until the shed keeper says it is fine.", features: [F03], screens: [S02, S04]}
+  - {id: R04, text: "The reminder comes at 18:00 on the evening before.", figures: [{value: "18", unit: "o'clock", of: the reminder}], features: [F04], screens: [S04]}
+messages:
+  - {id: M01, when: "The evening before the day of return, at 18:00", to: W01, text: "{tool} goes back tomorrow.", opens: S04, switch: Reminders}
+  - {id: M02, when: "A household reports damage", to: W02, text: "{tool} came back damaged: {sentence}", opens: S02}
+things:
+  - {id: T01, name: Tool, mark: said, details: [name, photo, kind of tool, where it hangs, short note on how to use it safely], how_many: "said: about 80 tools"}
+  - {id: T02, name: Loan, details: [tool, household, day taken, day of return, day brought back], how_many: "usual: 5 to 20 at a time"}
+pretend_world: Twelve tools, four of them out, one in repair; the preview is the household Miller.
+services:
+  - {id: V01, name: Messages to the phone, used_for: "The reminder and the damage message.", features: [F03, F04], in_preview: "A strip at the top of the screen."}
+offline: ["Reading the list works with the last state; borrowing needs the internet."]
+look:
+  style: "said: Workshop"
+  style_look: {round: 1, density: balanced, letters: strong, dark: false}
+  colours: {label: Your colours, own_words: "dark green and wood, never a black screen", strength: rule, mark: said}
+  palette: {name: Your colours, ground: "#F6F1E7", card: "#FFFFFF", text: "#1F2A22", quiet_text: "#5A665D", main: "#1F5A3A", text_on_main: "#FFFFFF", second: "#C98A3B", text_on_second: "#1F2A22"}
+  main_screen: "said: A list with photos"
+  main_layout: list
+  first_sight: Whether the tool is in the shed.
+  letters: Strong and easy to read in sunlight.
+  tone: "said: Short and friendly, like a neighbour."
+  pictures: "said: Real photos of the tools."
+  avoid: ["said: A dark look"]
+  sketch: {title: Tools, layout: list, items: [{title: Hedge trimmer, line: "Hangs on wall 2", badge: In}, {title: Tile cutter, line: "Back on Saturday", badge: Out}], main_action: Borrow, places: [Tools, My tools]}
+screens:
+  - id: S01
+    name: Tools
+    group: G01
+    main_place: 1
+    people: [W01, W02]
+    purpose: "usual: Is the tool there?"
+    features: [F01]
+    rules: [R02]
+    shows: ["usual: A search field.", "usual: The kinds of tools as small buttons.", "usual: Every tool with photo, name and In, Out or In repair."]
+    does: ["Type a word -> the list gets shorter", "Touch a tool -> its page opens -> S02"]
+    special: ["usual: Nothing found: one line and the button Show all tools.", "No internet: As of 14:05 above the list."]
+  - id: S02
+    name: A tool
+    group: G01
+    people: [W01, W02]
+    purpose: "usual: What is it, and can I take it?"
+    comes_from: [S01, M02]
+    features: [F01, F02]
+    rules: [R02, R03]
+    shows: ["usual: The photo large.", "usual: In, Out until a day, or In repair.", "usual: The note on safe use.", "usual: The button Borrow."]
+    does: ["Touch Borrow -> the day is chosen -> S03"]
+    special: ["usual: The household has 3 tools already: the button is grey and says why."]
+  - id: S03
+    name: Borrow
+    group: G01
+    people: [W01]
+    purpose: "usual: Until when do I have it?"
+    comes_from: [S02]
+    features: [F02]
+    rules: [R01, R02]
+    shows: ["usual: The tool, small.", "usual: The next 7 days to choose from.", "usual: The button Take it."]
+    does: ["Choose a day -> it is marked", "Touch Take it -> the tool is Out -> S04"]
+    special: ["usual: Somebody was faster: one sentence and the way back."]
+  - id: S04
+    name: My tools
+    group: G01
+    main_place: 2
+    people: [W01]
+    purpose: "usual: What do I have, and when must it go back?"
+    comes_from: [M01]
+    features: [F03, F04]
+    rules: [R03, R04]
+    shows: ["usual: The tools the household has, the earliest day of return first.", "usual: The button Bring back on each."]
+    does: ["Touch Bring back -> All fine or Something is broken", "Take a photo -> it stands small beside the sentence"]
+    special: ["usual: Nothing borrowed: one sentence and the way to Tools."]
+assumed:
+  - {id: A01, text: "A tool may be kept for at most 7 days.", about: [R01], figure: true}
+open_points:
+  - {id: O01, mark: open, question: "In which country is the village?", stand_in: "[country]", about: [W01]}
+look_ups:
+  - {id: L01, question: "How long do lending libraries of tools usually let a household keep a tool?", helps: [R01, F02], here: any country}
+words:
+  - {id: U01, asked: "What should the app do?", text: "We are 60 households and share one shed of tools. Nobody knows who has the hedge trimmer, and tools come back broken without a word. See, borrow, bring back with a photo. No chat, no money. Dark green and wood, never a black screen.", origin: answer}
