@@ -38,6 +38,7 @@ from mde_compass.domain.interview import BatchGroup, BatchRecord, PlannedBatch, 
 from mde_compass.domain.package import PACKAGE_ID_RE, Package
 from mde_compass.engine import look_cards, package_change, package_text_change, package_write
 from mde_compass.engine.context_pack import answer_text
+from mde_compass.engine.package_back import Earlier
 from mde_compass.engine.package_base import write_input
 from mde_compass.engine.package_project import project
 from mde_compass.engine.package_text import t as words
@@ -317,7 +318,12 @@ class PackageController:
             raise NotFound("this session has no package")
         assert self.svc.ports is not None
         plan = await package_change.plan_change(
-            turn.brief, ev, self.svc.ports, self.svc._ctx(turn), turn_id=turn.turn_id
+            turn.brief,
+            ev,
+            self.svc.ports,
+            self.svc._ctx(turn),
+            turn_id=turn.turn_id,
+            earlier=await self._earlier(turn),
         )
         await self._carry_out(turn, plan, what=ev.text or self._name(turn.brief.package, ev.target))
 
@@ -331,10 +337,34 @@ class PackageController:
             self.svc._ctx(turn),
             turn_id=turn.turn_id,
             about=about,
+            earlier=await self._earlier(turn),
         )
         if plan.reply:
             turn.say(plan.reply)
         await self._carry_out(turn, plan, what=text, quiet=bool(plan.reply))
+
+    async def _earlier(self, turn: _Turn) -> Earlier:
+        """For everything the person took out since the last writing: the package before and after that change."""
+        out: dict[str, tuple[Package, Package]] = {}
+        sets = await self.svc._change_sets(turn)
+        undone = {c.undoes for c in sets if c.undoes}
+        left = {n.id for n in turn.brief.package.not_included} if turn.brief.package else set[str]()
+        async with self.svc.store.begin(turn.tenant) as uow:
+            for change in reversed(sets):
+                if change.reason == WRITTEN_AGAIN:
+                    break
+                added = {
+                    str(op.value.get("id"))
+                    for op in change.ops
+                    if op.path == "package.not_included" and isinstance(op.value, dict)
+                }
+                if change.id in undone or not (added & left) - set(out):
+                    continue
+                was = (await uow.briefs.get(turn.session.id, change.base_version)).brief.package
+                then = (await uow.briefs.get(turn.session.id, change.new_version)).brief.package
+                if was is not None and then is not None:
+                    out |= dict.fromkeys((added & left) - set(out), (was, then))
+        return out
 
     async def _carry_out(
         self, turn: _Turn, plan: package_change.ChangePlan, *, what: str, quiet: bool = False

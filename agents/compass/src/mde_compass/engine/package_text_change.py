@@ -21,6 +21,7 @@ from mde_compass.catalog.fact_kinds import words_of
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.events import PackageAction
 from mde_compass.domain.package import FeatureCard, Line, NotIncluded, Package
+from mde_compass.engine.package_back import Earlier
 from mde_compass.engine.package_change import (
     LOOKS,
     REWRITTEN,
@@ -69,6 +70,7 @@ async def plan_text(
     *,
     turn_id: str = "",
     about: str = "",
+    earlier: Earlier | None = None,
 ) -> ChangePlan:
     """The plan for what somebody typed. ``about`` is the number (or the path) of the line they were looking at. Without
     ``ops`` nothing is changed: then ``reply`` answers, or ``notices`` say what was not understood."""
@@ -95,6 +97,7 @@ async def plan_text(
         turn_id=turn_id,
         sentence=text,
         sentence_about=_called(known),
+        earlier=earlier or {},
         asked=[t(old.language, "change.typed", text=text)],
     )
     before = old.model_dump_json()

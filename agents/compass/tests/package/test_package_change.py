@@ -44,7 +44,11 @@ def applied(pack: Package, plan: ChangePlan) -> Package:
     assert got == want
     out = done.brief.package
     assert out is not None
-    assert [f for f in run_checks(out) if f not in run_checks(pack)] == plan.findings
+    assert [f for f in run_checks(out) if f not in run_checks(pack)] == [
+        f
+        for f in plan.findings
+        if f.code != "not_followed"  # said by the change itself, not by a check
+    ]
     return out
 
 

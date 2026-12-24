@@ -228,7 +228,7 @@ assume:
 
 change:
   size: {en: "Size: {size}", hi: "आकार: {size}"}
-  gone: {en: "[taken out]", hi: "[हटाया गया]"}
+  not_followed: {en: "The rule still says: {rule} You said: {said}", hi: "नियम अभी भी कहता है: {rule} आपने कहा: {said}"}
   area_out: {en: "you took it out", hi: "आपने इसे हटाया"}
   asked_line: {en: "Changed on the page: {what}", hi: "पन्ने पर बदला: {what}"}
   answer: {en: "\"{question}\" is answered with: {answer}", hi: "\"{question}\" का जवाब: {answer}"}
@@ -256,6 +256,9 @@ notice:
 
 error:
   no_target: {en: "This line is not there any more. Please open the page again.", hi: "यह पंक्ति अब नहीं है। कृपया पन्ना फिर खोलें।"}
+  stays_open: {en: "That is fine. It stays open, with a stand-in in the app until you know it.", hi: "कोई बात नहीं। यह खुला रहेगा, और जब तक आपको पता न चले, ऐप में एक अस्थायी जगह रहेगी।"}
+  stays_assumed: {en: "Fine, then our proposal stays, marked as a guess. You can change it at any time.", hi: "ठीक है, तो हमारा सुझाव रहेगा, अंदाज़े के रूप में। आप इसे कभी भी बदल सकते हैं।"}
+  name_too_long: {en: "This name is too long. Please use at most 80 letters.", hi: "यह नाम बहुत लंबा है। कृपया अधिकतम 80 अक्षर लिखें।"}
   no_text: {en: "Please write something.", hi: "कृपया कुछ लिखें।"}
   no_value: {en: "This choice is not possible here.", hi: "यह विकल्प यहाँ संभव नहीं है।"}
   no_package: {en: "The package is not written yet.", hi: "पैकेज अभी लिखा नहीं गया है।"}

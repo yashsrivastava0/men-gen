@@ -2134,6 +2134,10 @@ class Service(FlowHooks):
     async def _on_command(self, turn: _Turn, name: str) -> None:
         if name == "undo":
             await self._undo(turn)
+        elif self._on_review(turn) and name in ("back", "finish_with_defaults", "ask_more"):
+            # the questions are over: going back to one would write the whole package again
+            key = "package.decided_already" if name == "finish_with_defaults" else "package.no_back"
+            turn.say(self._t(turn, key))
         elif name == "back":
             await self._on_back(turn)
         elif name == "pause":

@@ -159,3 +159,34 @@ async def test_a_second_window_hears_that_the_first_answers_count() -> None:
     late = [BatchAnswerItem(card_id=rows[1].card_id, custom_text="quite another answer")]
     out = await w.send(BatchAnswer(event_id=w.eid(), batch_id=rows[0].batch_id or "", answers=late))
     assert "answered_already" in _codes(out)
+
+
+@pytest.mark.parametrize("name", ["back", "finish_with_defaults", "ask_more"])
+async def test_the_questions_do_not_open_again_over_what_was_changed_by_hand(name: str) -> None:
+    w = await Walk.start()
+    await w.to_review()
+    f = (await w.record()).brief.package.features[1]
+    await w.send(
+        PackageAction(event_id=w.eid(), action="change_line", target=f"{f.id}.name", text="My own")
+    )
+    before = await w.record()
+    await _do(w, name)
+    assert await w.state() == "BRIEF_REVIEW"
+    assert (await w.record()).hash == before.hash
+
+
+async def test_what_was_taken_out_comes_back_whole_in_the_talk() -> None:
+    w = await Walk.start()
+    await w.to_review()
+    pack = (await w.record()).brief.package
+    f = pack.features[1]
+    for value in ("no", "first"):
+        now = (await w.record()).brief.package
+        target = f.id if value == "no" else next(n.id for n in now.not_included if n.what == f.name)
+        await w.send(
+            PackageAction(event_id=w.eid(), action="set_feature", target=target, value=value)
+        )
+    now = (await w.record()).brief.package
+    assert [x.id for x in now.features] == [x.id for x in pack.features]
+    assert [x.id for x in now.screens] == [x.id for x in pack.screens]
+    assert [x.id for x in now.rules] == [x.id for x in pack.rules]

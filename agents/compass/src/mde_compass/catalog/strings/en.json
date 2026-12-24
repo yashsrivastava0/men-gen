@@ -454,6 +454,7 @@
   "package.thin": "Some parts could not be written fully just now, so they are shorter than usual. You can still change every line.",
   "package.changed": "Changed: {what}",
   "package.written_again": "I have written everything again, with your document in it.",
+  "package.no_back": "Your plan is written. To answer a question differently, change it in the list of questions, or just write here what should be different.",
   "package.no_undo": "I have written everything again since then, so I cannot take back an earlier change with one touch. Just write what should be different.",
   "package.decided_already": "That is done already: what you left open is filled in and marked as our guess. Look at it, change what does not fit, and approve.",
   "package.back_on_page": "Hello again. Everything is saved, and your plan is on the page. Change what does not fit, or approve it.",

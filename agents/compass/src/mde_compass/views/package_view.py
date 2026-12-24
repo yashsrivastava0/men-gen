@@ -27,7 +27,7 @@ from mde_compass.views.package_models import (
 SUMMARY = ("name", "sentence", "goal", "place", "languages", "money")
 LOOKS = ("style", "colours", "main_screen", "liked_app")
 _BRACKET = re.compile(r"\s*\(([^()]*)\)")
-_NUMBER = re.compile(r"\b[A-Z]\d{2,3}\b")
+_NUMBER = re.compile(r"\b([A-Z]\d{2,3})\b((?:(?!\b[A-Z]\d{2,3}\b).)*)", re.S)
 
 
 def plain(pack: Package, text: str) -> str:
@@ -39,12 +39,19 @@ def plain(pack: Package, text: str) -> str:
         return "" if ours else m[0]
 
     def name(m: re.Match[str]) -> str:
-        rec = pack.find(m[0])
+        rec = pack.find(m[1])
         called = next(
             (v for k in ("name", "what", "text", "question") if (v := getattr(rec, k, ""))), ""
         )
-        return f'"{called}"' if isinstance(called, str) and called else m[0]
+        if not isinstance(called, str) or not called:
+            return m[0]
+        rest = m[2] or ""
+        for form in (f' "{called}"', f" {called}"):  # the name stands there already
+            if rest.startswith(form):
+                return f'"{called}"{rest[len(form) :]}'
+        return f'"{called}"{rest}'
 
+    # one number at a time, with what stands behind it up to the next number
     return _NUMBER.sub(name, _BRACKET.sub(bracket, text))
 
 

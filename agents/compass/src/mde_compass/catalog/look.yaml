@@ -106,6 +106,8 @@ negation_before: ["no", not, never, without, avoid, "don't", dont, nothing, sin,
   ohne, sem, बिना]
 negation_after: [nahi, nahin, mat, नहीं, मत, not allowed, bilkul nahi]
 clause_breaks: [but, however, par, lekin, लेकिन, पर, pero, mais, aber]
+text_cues: [text, texts, letters, writing, words, font, अक्षर, लिखावट, texto, letras, texte, lettres, schrift]
+on_words: ["on", over, upon, sobre, sur, auf]
 background_cues: [background, ground, पृष्ठभूमि, बैकग्राउंड, fondo, fond, hintergrund]
 colour_cues: [colour, color, colours, colors, theme, palette, brand, logo, rang, रंग, couleur, farbe, cor]
 own_words: [our, my, hamara, hamari, हमारा, हमारी, हमारे, nuestro, nuestra, notre, unser, nosso]

@@ -46,6 +46,7 @@ class Named:
     refused: bool
     background: bool
     start: int = 0
+    text: bool = False  # the colour of what is written ("black text")
 
 
 def colours_in(text: str) -> list[Named]:
@@ -62,18 +63,36 @@ def colours_in(text: str) -> list[Named]:
             for m in _find(name, clause):
                 if not any(m.start() < e and s < m.end() for s, e, _, _ in hits):
                     hits.append((m.start(), m.end(), value, False))
-        background = has_cue(clause, data()["background_cues"])
+        beside = [_beside(clause, start, end) for start, end, _, _ in sorted(hits)]
+        # "white, as the background": no colour stands right beside the word, so it is about all of them
+        whole = has_cue(clause, data()["background_cues"]) and "background" not in beside
         for start, end, value, exact in sorted(hits):
             before = " ".join(clause[:start].split()[-BEFORE:])
             after = " ".join(clause[end:].split()[:AFTER])
             refused = has_cue(before, data()["negation_before"]) or has_cue(
                 after, data()["negation_after"]
             )
-            out.append(Named(value, exact, refused, background, start))
+            near = _beside(clause, start, end)
+            ground = near == "background" or (whole and near != "text")
+            out.append(Named(value, exact, refused, ground, start, near == "text"))
     # a code beside a name ("our green is #1F6F43") says the shade: the name adds nothing
     if any(n.exact and not n.refused for n in out):
-        out = [n for n in out if n.exact or n.refused]
+        out = [n for n in out if n.exact or n.refused or n.background or n.text]
     return out
+
+
+def _beside(clause: str, start: int, end: int) -> str:
+    """What the colour is of: "white background", "a background in white", "on white"; "black text"."""
+    before, after = clause[:start].split(), clause[end:].split()
+    for what, cues in (("background", "background_cues"), ("text", "text_cues")):
+        if has_cue(" ".join(after[:1]), data()[cues]):
+            return what
+    if before and before[-1] in data()["on_words"]:
+        return "background"
+    for what, cues in (("background", "background_cues"), ("text", "text_cues")):
+        if has_cue(" ".join(before[-2:]), data()[cues]):
+            return what
+    return ""
 
 
 def strength_of(text: str) -> Strength:
@@ -117,7 +136,8 @@ def palette_from_own(text: str, base: Palette, *, name: str = "") -> Palette | N
     if not wanted:
         return None
     grounds = [n for n in wanted if n.background]
-    fronts = [n for n in wanted if not n.background]
+    fronts = [n for n in wanted if not n.background and not n.text]
+    written = next((n.value for n in wanted if n.text), None)
     changes: dict[str, str] = {}
     mine_ground = grounds[0].value if grounds else None
     if mine_ground:
@@ -126,6 +146,8 @@ def palette_from_own(text: str, base: Palette, *, name: str = "") -> Palette | N
         if lc.luminance(mine_ground) < 0.2:
             h = lc.oklab(mine_ground)
             changes["card"] = lc.from_oklch(min(1.0, h[0] + 0.05), 0.0, 0.0)
+    if written:
+        changes["text"] = written
     if fronts:
         main = fronts[0].value
         changes["main"] = main
@@ -149,6 +171,17 @@ def palette_from_own(text: str, base: Palette, *, name: str = "") -> Palette | N
     if fixed is None:  # ground and card disagree: let the card be the ground
         fixed = lc.fix_text(palette.model_copy(update={"card": palette.ground}))
     return fixed
+
+
+def with_ground(palette: Palette, *, dark: bool) -> Palette:
+    """The same colours on a dark or a light ground, when the palette stands on the other one."""
+    if (lc.luminance(palette.ground) < 0.2) == dark:
+        return palette
+    ground, card, text = (
+        ("#17191E", "#22252C", "#F4F5F7") if dark else ("#FAF9F7", "#FFFFFF", "#1F2328")
+    )
+    update = {"ground": ground, "card": card, "text": text, "quiet_text": text}
+    return lc.fix_text(palette.model_copy(update=update)) or palette
 
 
 def _without_colours(text: str) -> str:
@@ -239,4 +272,5 @@ __all__ = [
     "sentences",
     "strength_of",
     "style_from_words",
+    "with_ground",
 ]

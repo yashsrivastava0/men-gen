@@ -47,6 +47,7 @@ from mde_compass.domain.package import (
 from mde_compass.engine import look_words
 from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_join as join
+from mde_compass.engine.package_back import Earlier, bring_back
 from mde_compass.engine.package_checks import came_back, names_it, run_checks
 from mde_compass.engine.package_marks import NUMERAL, open_lines, settle_marks, take_out_invented
 from mde_compass.engine.package_plan import (
@@ -68,6 +69,7 @@ from mde_compass.engine.package_walk import (
 from mde_compass.engine.package_wire import ChangeInput, ChangeOutput, LineOut, Todo, blocks
 from mde_compass.engine.package_write import Run, close_cards, size_of, strip_refused
 from mde_compass.engine.ports import Ports, TurnContext
+from mde_compass.engine.router import route, route_help
 from mde_compass.views.package_view import plain
 
 MAX_REPLY = 500  # letters
@@ -87,6 +89,8 @@ PARTS = (
 )
 LOOKS = ("style", "colours", "main_screen", "liked_app")
 REWRITTEN = frozenset("WFSRMTPV")
+MAX_NAME = 80
+MAX_LABEL = 60
 
 
 @dataclass
@@ -125,6 +129,7 @@ class Work:
     again: set[str] = field(default_factory=set)  # may be written again although changed by hand
     touched: list[str] = field(default_factory=list)  # what the touches were about
     changed: set[str] = field(default_factory=set)  # what the call wrote again
+    earlier: Earlier = field(default_factory=dict)  # how a feature was when the person took it out
 
     def t(self, key: str, **values: object) -> str:
         return t(self.pack.language, key, **values)
@@ -144,12 +149,20 @@ class Work:
 
 
 async def plan_change(
-    brief: Brief, action: PackageAction, ports: Ports, ctx: TurnContext, *, turn_id: str = ""
+    brief: Brief,
+    action: PackageAction,
+    ports: Ports,
+    ctx: TurnContext,
+    *,
+    turn_id: str = "",
+    earlier: Earlier | None = None,
 ) -> ChangePlan:
     old = brief.package
     if old is None or not old.written:
         return ChangePlan(error=t(ctx.language, "error.no_package"))
-    work = Work(pack=old.model_copy(deep=True), action=action, turn_id=turn_id)
+    work = Work(
+        pack=old.model_copy(deep=True), action=action, turn_id=turn_id, earlier=earlier or {}
+    )
     try:
         touch(work)
     except Refused as exc:
@@ -173,7 +186,8 @@ async def finish(old: Package, work: Work, run: Run) -> ChangePlan:
     _replaced(old, pack, work)
     if pack.size_from != "user":
         pack.size = size_of(len(pack.screens))
-    findings = _new_faults(old, pack)
+    findings = [*_new_faults(old, pack), *_not_followed(old, work)]
+    _settled(old, pack, work)
     if findings:
         pack.reading = pack.reading or ReadingResult()
         known = {(f.code, tuple(f.ids)) for f in pack.reading.left}
@@ -188,6 +202,37 @@ async def finish(old: Package, work: Work, run: Run) -> ChangePlan:
         findings=findings,
         used_fallback=bool(run.fallbacks),
     )
+
+
+def _settled(old: Package, pack: Package, w: Work) -> None:
+    """A fault that is mended, or whose line is gone or was just changed by the person, leaves the page."""
+    if pack.reading is None:
+        return
+    before = {(f.code, tuple(f.ids)) for f in run_checks(old)}
+    now = {(f.code, tuple(f.ids)) for f in run_checks(pack)}
+    pack.reading.left = [
+        f
+        for f in pack.reading.left
+        if ((key := (f.code, tuple(f.ids))) not in before or key in now)
+        and all(pack.find(i) is not None for i in f.ids if PACKAGE_ID_RE.match(i))
+        and (key in now or not set(f.ids) & set(w.touched))
+    ]
+
+
+def _not_followed(old: Package, w: Work) -> list[Finding]:
+    """The person corrected something we assumed, and the rule it was about still says another figure."""
+    out: list[Finding] = []
+    for row in w.pack.assumed:
+        if row.id not in w.touched or row.state != "changed":
+            continue
+        said = set(NUMERAL.findall(row.text))
+        for rule in w.pack.rules:
+            figures = set(NUMERAL.findall(rule.text))
+            same = rule.id in row.about and rule == old.find(rule.id)
+            if same and said and figures and not said & figures:
+                text = w.t("change.not_followed", rule=rule.text, said=row.text)
+                out.append(Finding(code="not_followed", text=text, ids=[rule.id, row.id]))
+    return out
 
 
 def _cite(w: Work) -> None:
@@ -273,6 +318,12 @@ def _set_feature(w: Work) -> None:
 _WHY = {"later": "later_from", "no": "not_included_from"}
 
 
+def _left_to_us(text: str) -> bool:
+    """ "I do not know", "you decide": an answer without content."""
+    found = route(text, has_pending_card=True)
+    return route_help(text) == "dont_know" or (found is not None and found.kind == "you_decide")
+
+
 def _answer_check(w: Work) -> None:
     check = next((c for c in w.pack.please_check if c.id == w.action.target), None)
     if check is None:
@@ -281,6 +332,8 @@ def _answer_check(w: Work) -> None:
     ready = next((a for a in check.answers if a.id == w.action.value), None)
     if ready is None and not text:
         raise Refused("error.no_text" if not w.action.value else "error.no_value")
+    if ready is None and _left_to_us(text):
+        raise Refused("error.stays_assumed")
     said = " ".join(x for x in (ready.text if ready else "", text) if x)
     check.answer = ready.id if ready else ""
     check.own_words, check.edited, check.mark = text, True, "said"
@@ -299,6 +352,8 @@ def _assumed(w: Work) -> None:
     if not text:
         row.state = "accepted"
         return
+    if _left_to_us(text):  # "I do not know" is no new text: our guess stays, and stays a guess
+        raise Refused("error.stays_assumed")
     before = row.text
     number = w.say(text, before)
     row.text, row.state, row.mark, row.words, row.edited = text, "changed", "said", [number], True
@@ -331,6 +386,8 @@ def _answer_open(w: Work) -> None:
     text = w.action.text.strip()
     if not text:
         raise Refused("error.no_text")
+    if _left_to_us(text):  # nobody else can know it
+        raise Refused("error.stays_open")
     number = w.say(text, point.question)
     w.pack.open_points.remove(point)
     others = {a for o in w.pack.open_points if o.stand_in == point.stand_in for a in o.about}
@@ -381,6 +438,10 @@ def _change_line(w: Work) -> None:
     head = w.action.target.split(".")[0]
     numbered = isinstance(owner, PackageRecord)
     before = value.text if isinstance(value, Line) else value
+    if name in ("name", "what"):  # a name is one line
+        text = " ".join(text.split())
+        if len(text) > MAX_NAME:
+            raise Refused("error.name_too_long")
     if text == before:
         return
     number = w.say(text, before or w.t("change.asked_line", what=w.action.target))
@@ -426,15 +487,25 @@ def _change_look(w: Work) -> None:
     if w.action.target == "liked_app":
         choice.label = choice.label or text[:80]
     elif w.action.target == "colours" and look.palette is not None:
-        mine = look_words.palette_from_own(text, look.palette, name=look.palette.name)
-        look.palette = mine or look.palette
+        mine = look_words.palette_from_own(text, look.palette, name=_label(text))
+        if mine is not None:
+            look.palette, choice.label = mine, mine.name
     elif w.action.target == "style" and look.style_look is not None:
         part = look_words.style_from_words(text)
         look.style_look = look.style_look.model_copy(update=part)
+        if part:
+            choice.label = _label(text)
+        if "dark" in part and look.palette is not None:
+            look.palette = look_words.with_ground(look.palette, dark=bool(part["dark"]))
     elif w.action.target == "main_screen" and (layout := look_words.layout_from_words(text)):
         look.main_layout = cast(Any, layout)
         if look.sketch is not None:
             look.sketch.layout = cast(Any, layout)
+
+
+def _label(text: str) -> str:
+    text = " ".join(text.split())
+    return text if len(text) <= MAX_LABEL else text[:MAX_LABEL].rsplit(" ", 1)[0] + " ..."
 
 
 def _set_size(w: Work) -> None:
@@ -541,6 +612,8 @@ def _take_out(w: Work, card: FeatureCard, value: str, number: str) -> None:
     # a sentence that speaks of it is written again; code takes it out where the call does not
     w.speak += [owner for owner, _ in came_back(pack, _as_refused(entry))]
     w.speak += [f.id for f in needing]
+    # what somebody gets, and what the app is about, may rest on it without saying its name
+    w.speak += [*card.people, "app"]
     w.asked.append(w.t("change.went_out", name=card.name))
     w.notices.append(w.t("notice.later" if value == "later" else "notice.refused", name=card.name))
     if lost:
@@ -605,6 +678,10 @@ def bring_in(
 ) -> None:
     """Something left out, or something new, gets its card and a first screen; the call fills them."""
     pack = w.pack
+    if entry.id in w.earlier and bring_back(pack, entry, w.earlier[entry.id], number):
+        w.asked.append(w.t("change.came_in", name=entry.what))
+        w.notices.append(w.t("notice.first", name=entry.what))
+        return
     pack.not_included = [n for n in pack.not_included if n is not entry]
     group = next((g for g in pack.groups if g.id == group_id), None) or next(
         (g for g in pack.groups if g.area == floor.DEFAULT_AREA), None
@@ -744,7 +821,10 @@ def _join(old: Package, pack: Package) -> None:
     join.mend_links(pack)
     # only what left just now: "bus A12" in the person's own words is no number of ours
     left = {r.id for r in old.records()} - {r.id for r in pack.records()}
-    gone = t(pack.language, "change.gone")
+
+    def called(number: str) -> str:
+        rec = old.find(number)
+        return next((f'"{v}"' for k in ("name", "what") if (v := getattr(rec, k, ""))), "")
 
     def clean(text: str) -> str:
         if not left & set(numbers_in(text)):
@@ -753,7 +833,7 @@ def _join(old: Package, pack: Package) -> None:
         kept = [p for p in parts if not left & set(numbers_in(p))]
         if kept:
             return " ".join(kept)
-        return re.sub(r"\b[A-Z]\d{2,3}\b", lambda m: gone if m[0] in left else m[0], text)
+        return re.sub(r"\b[A-Z]\d{2,3}\b", lambda m: called(m[0]) if m[0] in left else m[0], text)
 
     map_texts(pack, clean)
     close_cards(pack)
