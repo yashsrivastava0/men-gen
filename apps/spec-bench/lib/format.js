@@ -102,6 +102,21 @@ const STEPS = {
   package: "Packing the files",
   critic: "Final review",
   g2: "Preparing the spec for approval",
+  book_sort: "Sorting the package",
+  book_loosen: "Splitting facts from form",
+  book_backbone: "Things, ways and server calls",
+  book_looks: "Character and three looks",
+  book_freeze: "Freezing the names",
+  book_anchors: "Writing the anchor screens",
+  book_screens: "Writing the other screens",
+  book_side: "Paths, messages, words and pretend data",
+  book_connect: "Connecting everything",
+  book_deepen: "Asking what a builder must still make up",
+  book_family: "Comparing screens of one family",
+  book_words: "Finishing the words",
+  book_check: "Running the checks",
+  book_page: "Preparing the second yes",
+  book_print: "Printing the book",
 };
 export const stepWord = (s) => pick(STEPS, s, capitalize(humanize(s)) || "Step");
 

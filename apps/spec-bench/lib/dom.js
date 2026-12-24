@@ -110,6 +110,17 @@ export function link(url, label, cls) {
   a.textContent = label || href;
   return a;
 }
+/** A drawn screen of a build book, as a picture only: this app's own drawing address and nothing else. */
+const DRAWING = /^\/api\/runs\/run_[A-Za-z0-9]{1,40}\/drawings\/SCR-[0-9]{1,4}\.[A-Z]\.svg\?look=[1-9](&dark=true)?$/;
+export function drawing(path, alt, cls) {
+  if (typeof path !== "string" || !DRAWING.test(path)) return untrusted("No drawing.", "muted");
+  const img = document.createElement("img");
+  img.setAttribute("src", path);
+  img.setAttribute("alt", String(alt || ""));
+  if (cls) img.className = cls;
+  return img;
+}
+
 /** A link to one of this app's own files, such as the offline preview. `download` makes the browser save it. */
 export function fileLink(path, label, cls, filename) {
   const p = safeApiPath(path);
