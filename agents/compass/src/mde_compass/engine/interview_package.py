@@ -60,6 +60,7 @@ from mde_compass.engine.look_cards import (
     more_colours,
     parts_needed,
     shown_keys,
+    under_a_look_heading,
 )
 from mde_compass.engine.look_wire import LookInput
 from mde_compass.engine.look_words import find_colours
@@ -940,12 +941,14 @@ class PackageTalk:
         cues = [normalize(w) for w in checklist().never_ask["look"]]
         out: list[str] = []
         for text in self.texts(turn):
+            section = under_a_look_heading(text)
             for sentence in (s.strip() for s in _SENTENCES.split(text)):
                 if not sentence:
                     continue
                 norm = normalize(sentence)
                 if (
-                    any(contains_phrase(norm, c) for c in cues)
+                    sentence in section
+                    or any(contains_phrase(norm, c) for c in cues)
                     or len(parts_needed([sentence])) < len(PARTS)
                     or find_colours([sentence]).named
                 ):
@@ -965,6 +968,13 @@ class PackageTalk:
             niche=text_of(niche.value) if niche is not None else "",
             said_about_look=said,
             parts=parts[:most],
+            # what a card on the main screen may show follows from their words and their answers
+            words=self.texts(turn),
+            answers=[
+                f"{qa.card.question} -> {self._said(qa)}"
+                for qa in turn.memory.qa
+                if qa.status == "answered" and qa.card.origin not in ("look", "features")
+            ],
         )
 
     async def _look_batch(
