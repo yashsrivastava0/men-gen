@@ -350,7 +350,11 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
     if w is None:
         if brief is None:
             return ""
-        facts = [f"- {clean(f.text)} {tag(f)}" for f in brief.facts]
+        facts = [f"- {clean(f.text)} {tag(f)}" for f in brief.facts] or [
+            f"- {clean(x.case + ': ' if x.case else '')}{clean(x.text)} ({'S' if x.mark == 'said' else 'A'})"
+            for x in book.lines
+            if x.record == screen
+        ]
         return doc(
             title,
             ["This sheet was not written. Below is what the package asks of this screen.", ""],

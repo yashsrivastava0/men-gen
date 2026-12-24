@@ -179,3 +179,10 @@ def test_portions_for_many_full_screens() -> None:
         groups = [w for w in plan["workers"] if w["screens"]]
         assert check(book, files, plan) == [] and len(groups) >= fewest
         assert max(w["tokens"] for w in plan["workers"]) <= limits().portion_tokens_max
+
+
+def test_a_screen_nobody_wrote_still_says_what_the_package_asks() -> None:
+    book = appendix()
+    book.works, book.briefs[2].facts = [], []
+    sheet = print_book(book)["works/screens/SCR-003.md"]
+    assert "This sheet was not written" in sheet and "Send order:" in sheet
