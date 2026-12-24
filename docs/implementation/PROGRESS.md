@@ -490,5 +490,6 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] Colours said in words: refused, too loud, for the buttons (`engine/look_words.py`)
 - [x] The answer about the country reaches the line about the place; Spec reads the country out of it (`engine/package_change.py`, `mde_compass_intake/formats.py`)
 - [x] "No X" for something new is kept as refused; plain sentences are read without a model (`engine/package_typed.py`, `cmp.package_text` version 2)
+- [x] Offline on `29e0d48f`, no failure: Compass, intake, contract and security 4,470 passed; Spec, Verify and spec-core 1,619; apps 949; evals and the other cross-package tests 342; the database and end-to-end tests of Compass, Spec, the intake and `tests/`. Agent 2's code of 2026-12-24 reads `pt` out of the saved small package after its country question is answered; before, nothing
 - [ ] Not proven with a real model: the new touch in the prompt of `cmp.package_text`
 - [ ] The merge into `main`: the owner's word
