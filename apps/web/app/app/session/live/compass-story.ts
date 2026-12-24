@@ -261,9 +261,10 @@ export class CompassStory {
         const asked = this.asked.get(command.cardId);
         if (!asked) return null;
         const answer = command.answer.kind === "decide" ? decided(asked) : command.answer;
-        const { action, value, custom_text } = toCompass(asked, answer ?? undefined);
+        const { action, value, custom_text, strength } = toCompass(asked, answer ?? undefined);
         if (action !== "answer") return "Please say what should stand there instead.";
-        return { event: { type: "answer_edit", card_id: command.cardId, value, custom_text } };
+        const firm = strength ? { strength } : {};
+        return { event: { type: "answer_edit", card_id: command.cardId, value, custom_text, ...firm } };
       }
       case "say": {
         const words = command.text.trim();

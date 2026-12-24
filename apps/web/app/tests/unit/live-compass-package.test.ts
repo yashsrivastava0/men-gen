@@ -174,6 +174,24 @@ describe("the talk", () => {
     expect(cards[0]?.options.map((o) => o.label)).toEqual(["Dusk"]);
   });
 
+  it("keeps how firm a colour is when the answer is changed later", () => {
+    const { story, add } = play();
+    add([batch("idea", "B2", [colours("Moss", "p1"), liked])]);
+    const change = (strength?: "rule") =>
+      story.eventOf(
+        {
+          type: "change_answer",
+          cardId: "Q-010",
+          answer: { kind: "picks", ids: ["p1"], ...(strength ? { strength } : {}) },
+        },
+        {},
+      );
+    expect(change("rule")).toMatchObject({ event: { type: "answer_edit", value: "p1", strength: "rule" } });
+    expect(change()).toEqual({
+      event: { type: "answer_edit", card_id: "Q-010", value: "p1", custom_text: null },
+    });
+  });
+
   it("sends one touch as a package action", () => {
     const { story } = play();
     const action = { action: "leave_out", target: "FTR-002", decision: "later" } as const;
