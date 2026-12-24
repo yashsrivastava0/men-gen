@@ -1,0 +1,3672 @@
+{
+ "schema": "research.book.v1",
+ "label": "MOCK",
+ "status": "complete",
+ "gaps": [],
+ "run_id": "rrn_book",
+ "as_of": "2026-12-01",
+ "program_id": "prg_tool_shelf",
+ "brief_hash": "",
+ "package_hash": "",
+ "size": "small",
+ "languages": [
+  "en"
+ ],
+ "country": "",
+ "summary": [
+  {
+   "text": "Open on the shelf and answer on the tile: there, or the first name.",
+   "mark": "found",
+   "finds": [
+    "K07",
+    "K17"
+   ]
+  },
+  {
+   "text": "Ask for the day before the button, and let the button repeat it.",
+   "mark": "found",
+   "finds": [
+    "K01"
+   ]
+  },
+  {
+   "text": "Remind the day before in the evening, not on the morning.",
+   "mark": "advice",
+   "finds": [
+    "K05",
+    "K25"
+   ]
+  },
+  {
+   "text": "Say what to do when the hook is empty although the app says there.",
+   "mark": "found",
+   "finds": [
+    "K13",
+    "K26"
+   ]
+  },
+  {
+   "text": "Seven days and three tools are what others use too.",
+   "mark": "found",
+   "finds": [
+    "K10",
+    "K11"
+   ]
+  }
+ ],
+ "apps": [
+  {
+   "id": "X01",
+   "name": "Shedshare",
+   "kind": "rival",
+   "why": "The same job: people of one street share tools from one shed.",
+   "platforms": [
+    "ios",
+    "android"
+   ],
+   "site": "https://www.shedshare.example",
+   "store": "https://apps.store.example/app/shedshare/id9001",
+   "help": "https://help.shedshare.example/",
+   "in_short": {
+    "text": "A shelf of photos in which every tile says Here or who has the tool.",
+    "mark": "found",
+    "finds": [
+     "K07"
+    ]
+   },
+   "menu": [
+    {
+     "text": "Two places at the bottom, the shelf first.",
+     "mark": "found",
+     "finds": [
+      "K07"
+     ]
+    }
+   ],
+   "screens": [
+    {
+     "text": "Shelf, one tool, loans.",
+     "mark": "found",
+     "finds": [
+      "K07",
+      "K01"
+     ]
+    }
+   ],
+   "main_path": [
+    {
+     "text": "One taps a tool.",
+     "mark": "found",
+     "finds": [
+      "K01"
+     ]
+    },
+    {
+     "text": "One chooses the day of return.",
+     "mark": "found",
+     "finds": [
+      "K01"
+     ]
+    },
+    {
+     "text": "One taps Borrow and the tile turns grey with one's name.",
+     "mark": "found",
+     "finds": [
+      "K01"
+     ]
+    }
+   ],
+   "look": [],
+   "words": [
+    {
+     "text": "Borrow, Returned, Join the queue, Something is broken.",
+     "mark": "found",
+     "finds": [
+      "K01",
+      "K03",
+      "K04"
+     ]
+    }
+   ],
+   "praise": [
+    {
+     "text": "One sees who has a tool before walking to the shed.",
+     "mark": "found",
+     "finds": [
+      "K24"
+     ],
+     "reviews": 1
+    }
+   ],
+   "hate": [
+    {
+     "text": "The reminder comes too late.",
+     "mark": "found",
+     "finds": [
+      "K25"
+     ],
+     "reviews": 1
+    }
+   ],
+   "limits": [
+    {
+     "text": "At most 4 tools at the same time.",
+     "mark": "found",
+     "finds": [
+      "K02"
+     ]
+    },
+    {
+     "text": "New loans stop when a tool is 3 days late.",
+     "mark": "found",
+     "finds": [
+      "K06"
+     ]
+    }
+   ],
+   "features": [
+    {
+     "name": "Shelf with names",
+     "finds": [
+      "K07"
+     ]
+    },
+    {
+     "name": "Queue for a tool",
+     "finds": [
+      "K03"
+     ]
+    },
+    {
+     "name": "Reminders",
+     "finds": [
+      "K05"
+     ]
+    },
+    {
+     "name": "Scan the code on the hook",
+     "finds": [
+      "K04"
+     ]
+    }
+   ],
+   "reviews": {
+    "read": 4,
+    "low": 2,
+    "high": 2,
+    "first": "2025-03-11",
+    "last": "2026-11-02",
+    "rating": "4.6",
+    "ratings": 812
+   },
+   "not_seen": [
+    "extending a loan"
+   ]
+  },
+  {
+   "id": "X02",
+   "name": "Borrowbee",
+   "kind": "rival",
+   "why": "Lends the things of a club or house, with loans and reminders.",
+   "platforms": [
+    "ios",
+    "android"
+   ],
+   "site": "https://www.borrowbee.example",
+   "store": "https://apps.store.example/app/borrowbee/id9002",
+   "help": "https://help.borrowbee.example/",
+   "in_short": {
+    "text": "Opens on the shelf, because people come to look and not to manage.",
+    "mark": "found",
+    "finds": [
+     "K17"
+    ]
+   },
+   "menu": [],
+   "screens": [],
+   "main_path": [],
+   "look": [
+    {
+     "text": "Dark green on cream, with a large photo.",
+     "mark": "found",
+     "finds": [
+      "K17",
+      "K18"
+     ]
+    }
+   ],
+   "words": [],
+   "praise": [],
+   "hate": [
+    {
+     "text": "The app said there but the hook was empty.",
+     "mark": "found",
+     "finds": [
+      "K26"
+     ],
+     "reviews": 1
+    }
+   ],
+   "limits": [
+    {
+     "text": "A loan lasts 7 days and can be extended once.",
+     "mark": "found",
+     "finds": [
+      "K10",
+      "K12"
+     ]
+    },
+    {
+     "text": "At most 3 items at a time.",
+     "mark": "found",
+     "finds": [
+      "K11"
+     ]
+    }
+   ],
+   "features": [
+    {
+     "name": "Shelf with names",
+     "finds": [
+      "K17"
+     ]
+    },
+    {
+     "name": "Extend a loan",
+     "finds": [
+      "K12"
+     ]
+    },
+    {
+     "name": "Say that a tool is not on its hook",
+     "finds": [
+      "K13"
+     ]
+    }
+   ],
+   "reviews": {
+    "read": 2,
+    "low": 1,
+    "high": 1,
+    "first": "2024-01-05",
+    "last": "2026-05-20",
+    "rating": "4.1",
+    "ratings": 97
+   },
+   "not_seen": [
+    "a queue"
+   ]
+  },
+  {
+   "id": "X03",
+   "name": "Shelfmark",
+   "kind": "neighbour",
+   "why": "A public library solves one moment best: seeing at a glance what must go back next.",
+   "platforms": [
+    "ios",
+    "android"
+   ],
+   "site": "https://www.shelfmark.example",
+   "store": "https://apps.store.example/app/shelfmark/id9003",
+   "help": "",
+   "in_short": {
+    "text": "The loans of a library, the next due one first.",
+    "mark": "found",
+    "finds": [
+     "K15"
+    ]
+   },
+   "menu": [],
+   "screens": [],
+   "main_path": [],
+   "look": [],
+   "words": [],
+   "praise": [],
+   "hate": [],
+   "limits": [],
+   "features": [
+    {
+     "name": "Extend a loan",
+     "finds": [
+      "K15"
+     ]
+    },
+    {
+     "name": "Reminders",
+     "finds": [
+      "K16"
+     ]
+    }
+   ],
+   "reviews": {
+    "read": 0,
+    "low": 0,
+    "high": 0,
+    "first": null,
+    "last": null,
+    "rating": "",
+    "ratings": 0
+   },
+   "not_seen": [
+    "who else has a book"
+   ]
+  }
+ ],
+ "no_rival": "",
+ "must_haves": [
+  {
+   "feature": "Shelf with names",
+   "seen_in": [
+    "X01",
+    "X02"
+   ],
+   "of": 3,
+   "level": "common",
+   "ours": "there",
+   "numbers": [
+    "F01"
+   ],
+   "finds": [
+    "K07",
+    "K17"
+   ]
+  },
+  {
+   "feature": "Reminders",
+   "seen_in": [
+    "X01",
+    "X03"
+   ],
+   "of": 3,
+   "level": "common",
+   "ours": "there",
+   "numbers": [
+    "F04"
+   ],
+   "finds": [
+    "K05",
+    "K16"
+   ]
+  },
+  {
+   "feature": "Extend a loan",
+   "seen_in": [
+    "X02",
+    "X03"
+   ],
+   "of": 3,
+   "level": "common",
+   "ours": "missing",
+   "numbers": [
+    "F03"
+   ],
+   "finds": [
+    "K12",
+    "K15"
+   ]
+  },
+  {
+   "feature": "Queue for a tool",
+   "seen_in": [
+    "X01"
+   ],
+   "of": 3,
+   "level": "special",
+   "ours": "missing",
+   "numbers": [
+    "F02"
+   ],
+   "finds": [
+    "K03"
+   ]
+  }
+ ],
+ "features": [
+  {
+   "number": "F01",
+   "name": "See what is in the shed",
+   "depth": "full",
+   "neighbours": [
+    "F02",
+    "S01"
+   ],
+   "in_short": {
+    "text": "The best apps open on the shelf itself and say on every tile Here or who has the tool.",
+    "mark": "found",
+    "finds": [
+     "K07",
+     "K17"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "ways": [
+    {
+     "app": "X01",
+     "steps": [
+      {
+       "text": "The shelf opens first, the search field on top.",
+       "mark": "found",
+       "finds": [
+        "K07"
+       ]
+      },
+      {
+       "text": "A switch hides what is out.",
+       "mark": "found",
+       "finds": [
+        "K07"
+       ]
+      }
+     ],
+     "good": "One sees the answer without a tap.",
+     "weak": ""
+    },
+    {
+     "app": "X02",
+     "steps": [
+      {
+       "text": "The shelf is the first screen and the photo is large.",
+       "mark": "found",
+       "finds": [
+        "K17"
+       ]
+      }
+     ],
+     "good": "The photo is found faster than the name.",
+     "weak": "The state can be wrong when a hook is empty."
+    }
+   ],
+   "steps": [
+    {
+     "text": "Open on the shelf, tiles in two columns, every tile with photo, name and state.",
+     "mark": "advice",
+     "finds": [
+      "K07",
+      "K17"
+     ]
+    },
+    {
+     "text": "Search from the first letter.",
+     "mark": "advice",
+     "finds": [
+      "K07"
+     ]
+    },
+    {
+     "text": "A switch Only what is there under the search field.",
+     "mark": "advice",
+     "finds": [
+      "K07"
+     ]
+    }
+   ],
+   "states": [
+    {
+     "text": "The words No such tool on the shelf.",
+     "mark": "found",
+     "finds": [
+      "K09"
+     ],
+     "state": "nothing fits",
+     "way_out": "the button Clear search"
+    },
+    {
+     "text": "The last state with the time; borrowing is grey.",
+     "mark": "found",
+     "finds": [
+      "K08"
+     ],
+     "state": "no connection",
+     "way_out": "pull down to try again"
+    }
+   ],
+   "limits": [],
+   "special": [],
+   "goes_wrong": [
+    {
+     "text": "The app says there but the hook is empty; people then tap Not here.",
+     "mark": "found",
+     "finds": [
+      "K13",
+      "K26"
+     ]
+    }
+   ],
+   "other_side": [
+    {
+     "text": "Show the first name only, not the house.",
+     "mark": "advice",
+     "finds": [
+      "K07"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "F02",
+   "name": "Borrow a tool",
+   "depth": "full",
+   "neighbours": [
+    "F01",
+    "F03",
+    "S02"
+   ],
+   "in_short": {
+    "text": "One chooses the day of return first and then taps one button.",
+    "mark": "found",
+    "finds": [
+     "K01"
+    ]
+   },
+   "open_points": [
+    {
+     "question": "May a household or a person have 3 tools?",
+     "belongs_to": "user",
+     "until_then": "count per person"
+    }
+   ],
+   "guesses": [
+    {
+     "text": "3 is what Borrowbee uses; Shedshare allows 4.",
+     "mark": "found",
+     "finds": [
+      "K11",
+      "K02"
+     ],
+     "number": "R01",
+     "guess": "at most 3 tools at a time",
+     "verdict": "fits"
+    },
+    {
+     "text": "7 days is the most common loan.",
+     "mark": "found",
+     "finds": [
+      "K10",
+      "K19"
+     ],
+     "number": "R02",
+     "guess": "at most 7 days",
+     "verdict": "fits"
+    }
+   ],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "ways": [
+    {
+     "app": "X01",
+     "steps": [
+      {
+       "text": "Tap a tool.",
+       "mark": "found",
+       "finds": [
+        "K01"
+       ]
+      },
+      {
+       "text": "Choose the day.",
+       "mark": "found",
+       "finds": [
+        "K01"
+       ]
+      },
+      {
+       "text": "Tap Borrow; the tile turns grey and shows the name.",
+       "mark": "found",
+       "finds": [
+        "K01"
+       ]
+      }
+     ],
+     "good": "The day is part of the loan and not a later question.",
+     "weak": ""
+    }
+   ],
+   "steps": [
+    {
+     "text": "Offer the next seven days as a row and choose none beforehand.",
+     "mark": "advice",
+     "finds": [
+      "K01",
+      "K10"
+     ]
+    },
+    {
+     "text": "Let the button repeat the chosen day.",
+     "mark": "advice",
+     "finds": [
+      "K01"
+     ]
+    },
+    {
+     "text": "Show the tick for a moment and go to My tools.",
+     "mark": "advice",
+     "finds": [
+      "K01"
+     ]
+    }
+   ],
+   "states": [
+    {
+     "text": "The button changes to Join the queue.",
+     "mark": "found",
+     "finds": [
+      "K03"
+     ],
+     "state": "somebody was faster",
+     "way_out": "see who has it and until when"
+    },
+    {
+     "text": "The button says Bring one back first.",
+     "mark": "found",
+     "finds": [
+      "K02"
+     ],
+     "state": "limit reached",
+     "way_out": "the way to My tools"
+    }
+   ],
+   "limits": [
+    {
+     "text": "Shedshare allows 4 tools, Borrowbee 3.",
+     "mark": "found",
+     "finds": [
+      "K02",
+      "K11"
+     ]
+    }
+   ],
+   "special": [],
+   "goes_wrong": [],
+   "other_side": []
+  },
+  {
+   "number": "F03",
+   "name": "Bring it back",
+   "depth": "full",
+   "neighbours": [
+    "F02",
+    "S03"
+   ],
+   "in_short": {
+    "text": "One tap says it is back, and the app asks at once whether everything is fine.",
+    "mark": "found",
+    "finds": [
+     "K04"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "ways": [],
+   "steps": [
+    {
+     "text": "One button Brought back on each entry, no question before it.",
+     "mark": "advice",
+     "finds": [
+      "K04"
+     ]
+    },
+    {
+     "text": "Then one question: Is everything fine? with Yes and Something is broken.",
+     "mark": "advice",
+     "finds": [
+      "K04"
+     ]
+    }
+   ],
+   "states": [],
+   "limits": [
+    {
+     "text": "Shedshare stops new loans when a tool is 3 days late.",
+     "mark": "found",
+     "finds": [
+      "K06"
+     ]
+    }
+   ],
+   "special": [],
+   "goes_wrong": [
+    {
+     "text": "Tools stay out late; whoever waits may send a friendly nudge once a day.",
+     "mark": "found",
+     "finds": [
+      "K06"
+     ]
+    }
+   ],
+   "other_side": []
+  },
+  {
+   "number": "F04",
+   "name": "Be reminded",
+   "depth": "short",
+   "neighbours": [
+    "F03",
+    "S04"
+   ],
+   "in_short": {
+    "text": "One message the day before and one on the morning of the day.",
+    "mark": "found",
+    "finds": [
+     "K05"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "ways": [],
+   "steps": [
+    {
+     "text": "Send it the day before in the early evening, when people can still go to the shed.",
+     "mark": "advice",
+     "finds": [
+      "K05",
+      "K25"
+     ]
+    }
+   ],
+   "states": [],
+   "limits": [],
+   "special": [],
+   "goes_wrong": [],
+   "other_side": []
+  }
+ ],
+ "journeys": [
+  {
+   "number": "P01",
+   "name": "The first tool",
+   "depth": "full",
+   "neighbours": [
+    "F01",
+    "F02"
+   ],
+   "in_short": {
+    "text": "Three taps from the shelf to the loan.",
+    "mark": "found",
+    "finds": [
+     "K01"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "ways": [
+    {
+     "app": "X01",
+     "steps": [
+      {
+       "text": "Tool, day, Borrow.",
+       "mark": "found",
+       "finds": [
+        "K01"
+       ]
+      }
+     ],
+     "good": "No account question in between.",
+     "weak": ""
+    }
+   ],
+   "steps": [
+    {
+     "step": "Opens the shelf and looks for a drill.",
+     "screen": "S01",
+     "does": {
+      "text": "Types a few letters or scrolls through photos.",
+      "mark": "found",
+      "finds": [
+       "K07"
+      ]
+     },
+     "wants": {
+      "text": "To know at once whether it is there.",
+      "mark": "usual",
+      "finds": []
+     },
+     "fears": {
+      "text": "To walk to the shed for nothing.",
+      "mark": "found",
+      "finds": [
+       "K24"
+      ]
+     }
+    },
+    {
+     "step": "Opens the drill and chooses the day.",
+     "screen": "S02",
+     "does": {
+      "text": "Taps a day and reads it again on the button.",
+      "mark": "found",
+      "finds": [
+       "K01"
+      ]
+     },
+     "wants": {
+      "text": "To be sure it is allowed that long.",
+      "mark": "usual",
+      "finds": []
+     },
+     "fears": {
+      "text": "To promise something wrong.",
+      "mark": "usual",
+      "finds": []
+     }
+    },
+    {
+     "step": "Taps Borrow and sees the drill under My tools.",
+     "screen": "S03",
+     "does": {
+      "text": "Sees the name on the tile.",
+      "mark": "found",
+      "finds": [
+       "K01"
+      ]
+     },
+     "wants": {
+      "text": "A sign that it worked.",
+      "mark": "usual",
+      "finds": []
+     },
+     "fears": {
+      "text": "That somebody was faster.",
+      "mark": "found",
+      "finds": [
+       "K03"
+      ]
+     }
+    }
+   ],
+   "gives_up": [],
+   "what_if": [
+    {
+     "text": "One taps Not here and the last borrower is asked.",
+     "mark": "found",
+     "finds": [
+      "K13"
+     ],
+     "case": "The hook is empty although the shelf says there"
+    }
+   ],
+   "messages": [
+    {
+     "text": "The drill is yours until Sunday.",
+     "mark": "advice",
+     "finds": [
+      "K01"
+     ],
+     "when": "The tool is yours",
+     "to": ""
+    }
+   ],
+   "stories": [
+    {
+     "who": "Neighbour",
+     "wants": "to borrow a tool with the day it comes back",
+     "so_that": "the others know when they can have it",
+     "done_when": [
+      "The shelf shows my name",
+      "The tool stands under My tools with its day"
+     ],
+     "finds": [
+      "K01"
+     ]
+    }
+   ]
+  },
+  {
+   "number": "P02",
+   "name": "Late with a tool",
+   "depth": "full",
+   "neighbours": [
+    "F03",
+    "F04"
+   ],
+   "in_short": {
+    "text": "A friendly reminder first, a stop for new loans only later.",
+    "mark": "found",
+    "finds": [
+     "K05",
+     "K06"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [
+    "Z01"
+   ],
+   "ways": [],
+   "steps": [
+    {
+     "step": "The day before, a message reminds the person.",
+     "screen": "",
+     "does": {
+      "text": "Reads it on the locked phone.",
+      "mark": "found",
+      "finds": [
+       "K05"
+      ]
+     },
+     "wants": {
+      "text": "To know which tool and until when.",
+      "mark": "usual",
+      "finds": []
+     },
+     "fears": {
+      "text": "To be blamed.",
+      "mark": "usual",
+      "finds": []
+     }
+    },
+    {
+     "step": "Brings the tool two days late and taps Brought back.",
+     "screen": "S03",
+     "does": {
+      "text": "Finds the late one on top, marked.",
+      "mark": "found",
+      "finds": [
+       "K15"
+      ]
+     },
+     "wants": {
+      "text": "To get it over with.",
+      "mark": "usual",
+      "finds": []
+     },
+     "fears": {
+      "text": "That new loans are stopped.",
+      "mark": "found",
+      "finds": [
+       "K06"
+      ]
+     }
+    }
+   ],
+   "gives_up": [],
+   "what_if": [],
+   "messages": [
+    {
+     "text": "The drill is due tomorrow. Need it longer? Ask in the app.",
+     "mark": "advice",
+     "finds": [
+      "K05",
+      "K12"
+     ],
+     "when": "The day before",
+     "to": "whoever has it"
+    }
+   ],
+   "stories": [
+    {
+     "who": "Neighbour",
+     "wants": "to be reminded before the day",
+     "so_that": "nobody waits in vain",
+     "done_when": [
+      "The message comes once on the day before"
+     ],
+     "finds": [
+      "K05"
+     ]
+    }
+   ]
+  }
+ ],
+ "screens": [
+  {
+   "number": "S01",
+   "name": "Shelf",
+   "depth": "full",
+   "neighbours": [
+    "F01",
+    "S02"
+   ],
+   "in_short": {
+    "text": "A wall of photos that answers without a tap.",
+    "mark": "found",
+    "finds": [
+     "K07",
+     "K17"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "main": true,
+   "first_question": {
+    "text": "Is the tool there, and if not, who has it?",
+    "mark": "advice",
+    "finds": [
+     "K24"
+    ]
+   },
+   "content": [
+    {
+     "text": "First, because most people come for one tool.",
+     "mark": "found",
+     "finds": [
+      "K07"
+     ],
+     "part": "Search field"
+    },
+    {
+     "text": "The largest thing, it is found faster than a name.",
+     "mark": "found",
+     "finds": [
+      "K17"
+     ],
+     "part": "Tile: photo"
+    },
+    {
+     "text": "There, or the first name of who has it.",
+     "mark": "found",
+     "finds": [
+      "K07"
+     ],
+     "part": "Tile: state"
+    }
+   ],
+   "buttons": [
+    {
+     "text": "Always visible; hides tiles that are out.",
+     "mark": "found",
+     "finds": [
+      "K07"
+     ],
+     "button": "Only what is there",
+     "states": [
+      "on",
+      "off"
+     ],
+     "follows": "The tiles close up without a jump."
+    }
+   ],
+   "states": [
+    {
+     "text": "Grey tiles in the shape of the real ones.",
+     "mark": "usual",
+     "finds": [],
+     "state": "loading",
+     "way_out": "none needed"
+    },
+    {
+     "text": "No tool yet: the keeper sees the button Add the first tool, others a friendly line.",
+     "mark": "advice",
+     "finds": [
+      "K20"
+     ],
+     "state": "empty",
+     "way_out": "ask the keeper"
+    },
+    {
+     "text": "No such tool on the shelf.",
+     "mark": "found",
+     "finds": [
+      "K09"
+     ],
+     "state": "nothing fits",
+     "way_out": "Clear search"
+    },
+    {
+     "text": "The last state with the time.",
+     "mark": "found",
+     "finds": [
+      "K08"
+     ],
+     "state": "no connection",
+     "way_out": "pull down"
+    }
+   ],
+   "filter_sort": [
+    {
+     "text": "One switch is enough: what is here.",
+     "mark": "found",
+     "finds": [
+      "K07"
+     ]
+    },
+    {
+     "text": "What is there first, then by name.",
+     "mark": "advice",
+     "finds": [
+      "K07"
+     ]
+    }
+   ],
+   "components": [
+    {
+     "text": "Photo above, words below.",
+     "mark": "found",
+     "finds": [
+      "K07"
+     ],
+     "part": "Entry",
+     "option": "tile",
+     "fits_when": "Every tool has a photo."
+    },
+    {
+     "text": "Photo left, words right.",
+     "mark": "advice",
+     "finds": [
+      "K22"
+     ],
+     "part": "Entry",
+     "option": "row",
+     "fits_when": "Names are long."
+    }
+   ],
+   "references": [
+    "Y02",
+    "Y04"
+   ],
+   "no_reference": "",
+   "layouts": [
+    {
+     "idea": "The wall of the shed as it hangs, two tools side by side.",
+     "zones": [
+      {
+       "name": "Search and switch",
+       "top": 6,
+       "bottom": 19,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "search field",
+         "place": "full width",
+         "width": 92,
+         "height": 5,
+         "shape": "softly rounded",
+         "content": "Search the shed",
+         "text_style": "16 points",
+         "colour": "quiet text on card",
+         "tap": "filters with every letter",
+         "states": ""
+        },
+        {
+         "what": "switch",
+         "place": "left, under it",
+         "width": 60,
+         "height": 0,
+         "shape": "",
+         "content": "Only what is there",
+         "text_style": "15 points",
+         "colour": "",
+         "tap": "hides what is out",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Tiles",
+       "top": 19,
+       "bottom": 91,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "tile",
+         "place": "two columns",
+         "width": 45,
+         "height": 27,
+         "shape": "softly rounded, filled",
+         "content": "photo 70 percent of the tile, then the name in at most two lines, then the state",
+         "text_style": "name 16 points bold, state 13 points",
+         "colour": "card; out: photo half as strong and the first name",
+         "tap": "opens S02",
+         "states": "there, out, broken"
+        }
+       ]
+      },
+      {
+       "name": "Bottom bar",
+       "top": 91,
+       "bottom": 100,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "two places",
+         "place": "spread evenly",
+         "width": 0,
+         "height": 0,
+         "shape": "",
+         "content": "Shelf, My tools",
+         "text_style": "12 points",
+         "colour": "chosen one in the main colour",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      }
+     ],
+     "after": [
+      "Tap on a tile: S02 opens from the right, the photo grows into its place."
+     ],
+     "colours": [
+      {
+       "role": "ground",
+       "colour": "cream"
+      },
+      {
+       "role": "main action",
+       "colour": "dark green"
+      }
+     ],
+     "letters": "Names bold like labels on a wall.",
+     "density": "Six tiles on one screen.",
+     "states": [
+      "there",
+      "out",
+      "broken",
+      "nothing fits",
+      "no connection"
+     ],
+     "name": "Two columns of photos",
+     "fits_when": "Every tool has a photo.",
+     "borrows": [
+      "Y02",
+      "K17"
+     ],
+     "trade_off": "Long names need two lines."
+    },
+    {
+     "idea": "A list with a small photo left, for long names.",
+     "zones": [
+      {
+       "name": "Search and switch",
+       "top": 6,
+       "bottom": 19,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "search field",
+         "place": "full width",
+         "width": 92,
+         "height": 5,
+         "shape": "softly rounded",
+         "content": "Search the shed",
+         "text_style": "16 points",
+         "colour": "quiet text on card",
+         "tap": "filters with every letter",
+         "states": ""
+        },
+        {
+         "what": "switch",
+         "place": "left, under it",
+         "width": 60,
+         "height": 0,
+         "shape": "",
+         "content": "Only what is there",
+         "text_style": "15 points",
+         "colour": "",
+         "tap": "hides what is out",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Rows",
+       "top": 19,
+       "bottom": 91,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "row",
+         "place": "full width",
+         "width": 92,
+         "height": 11,
+         "shape": "softly rounded, filled",
+         "content": "photo left, name and place on the wall, state right",
+         "text_style": "name 17 points bold, place 13 points",
+         "colour": "card",
+         "tap": "opens S02",
+         "states": "there, out, broken"
+        }
+       ]
+      },
+      {
+       "name": "Bottom bar",
+       "top": 91,
+       "bottom": 100,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "two places",
+         "place": "spread evenly",
+         "width": 0,
+         "height": 0,
+         "shape": "",
+         "content": "Shelf, My tools",
+         "text_style": "12 points",
+         "colour": "chosen one in the main colour",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      }
+     ],
+     "after": [
+      "Tap on a tile: S02 opens from the right, the photo grows into its place."
+     ],
+     "colours": [
+      {
+       "role": "ground",
+       "colour": "cream"
+      },
+      {
+       "role": "main action",
+       "colour": "dark green"
+      }
+     ],
+     "letters": "Names bold like labels on a wall.",
+     "density": "Seven rows on one screen.",
+     "states": [
+      "there",
+      "out",
+      "broken",
+      "nothing fits",
+      "no connection"
+     ],
+     "name": "One wide row per tool",
+     "fits_when": "Many tools have long names or no good photo.",
+     "borrows": [
+      "Y03",
+      "K22"
+     ],
+     "trade_off": "Less like a wall, more like an inventory."
+    }
+   ]
+  },
+  {
+   "number": "S02",
+   "name": "One tool",
+   "depth": "full",
+   "neighbours": [
+    "F02",
+    "S01",
+    "S03"
+   ],
+   "in_short": {
+    "text": "Photo, day, button.",
+    "mark": "found",
+    "finds": [
+     "K01"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "main": true,
+   "first_question": {
+    "text": "Can I have it, and until when?",
+    "mark": "advice",
+    "finds": [
+     "K01"
+    ]
+   },
+   "content": [
+    {
+     "text": "Large, so one takes the right tool from the wall.",
+     "mark": "advice",
+     "finds": [
+      "K17"
+     ],
+     "part": "Photo"
+    },
+    {
+     "text": "Before the button, because it is part of the loan.",
+     "mark": "found",
+     "finds": [
+      "K01"
+     ],
+     "part": "Day of return"
+    }
+   ],
+   "buttons": [
+    {
+     "text": "Active as soon as a day is chosen.",
+     "mark": "advice",
+     "finds": [
+      "K01"
+     ],
+     "button": "Borrow",
+     "states": [
+      "grey",
+      "active",
+      "Join the queue"
+     ],
+     "follows": "The tool stands under My tools."
+    }
+   ],
+   "states": [
+    {
+     "text": "The name of who has it; the button offers the queue.",
+     "mark": "found",
+     "finds": [
+      "K03"
+     ],
+     "state": "out",
+     "way_out": "see the day of return"
+    },
+    {
+     "text": "Bring one back first.",
+     "mark": "found",
+     "finds": [
+      "K02"
+     ],
+     "state": "limit reached",
+     "way_out": "My tools"
+    },
+    {
+     "text": "The button is grey.",
+     "mark": "found",
+     "finds": [
+      "K08"
+     ],
+     "state": "no connection",
+     "way_out": "try again"
+    }
+   ],
+   "filter_sort": [],
+   "components": [
+    {
+     "text": "Every day is one touch.",
+     "mark": "advice",
+     "finds": [
+      "K10"
+     ],
+     "part": "Day of return",
+     "option": "row of seven days",
+     "fits_when": "The longest loan is a week."
+    },
+    {
+     "text": "A month opens from below.",
+     "mark": "usual",
+     "finds": [],
+     "part": "Day of return",
+     "option": "calendar sheet",
+     "fits_when": "Loans may be longer."
+    }
+   ],
+   "references": [
+    "Y01"
+   ],
+   "no_reference": "Only one app showed the page of a single thing with its button.",
+   "layouts": [
+    {
+     "idea": "One tool, one decision, one button.",
+     "zones": [
+      {
+       "name": "Header",
+       "top": 0,
+       "bottom": 9,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "arrow back",
+         "place": "left",
+         "width": 11,
+         "height": 0,
+         "shape": "",
+         "content": "",
+         "text_style": "",
+         "colour": "",
+         "tap": "back to S01",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Photo",
+       "top": 9,
+       "bottom": 50,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "photo",
+         "place": "full width",
+         "width": 100,
+         "height": 41,
+         "shape": "",
+         "content": "the tool on its hook",
+         "text_style": "",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        },
+        {
+         "what": "state",
+         "place": "bottom left of the photo",
+         "width": 30,
+         "height": 4,
+         "shape": "stencilled label",
+         "content": "There",
+         "text_style": "",
+         "colour": "cream on dark green",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Day",
+       "top": 52,
+       "bottom": 82,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "name of the tool",
+         "place": "left",
+         "width": 92,
+         "height": 0,
+         "shape": "",
+         "content": "",
+         "text_style": "24 points, stencil capitals",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        },
+        {
+         "what": "row of seven days",
+         "place": "full width",
+         "width": 92,
+         "height": 9,
+         "shape": "squares, outlined",
+         "content": "",
+         "text_style": "16 points",
+         "colour": "chosen one filled dark green",
+         "tap": "chooses the day",
+         "states": "chosen, too late"
+        }
+       ]
+      },
+      {
+       "name": "Button",
+       "top": 86,
+       "bottom": 96,
+       "behaves": "floats",
+       "above": "the page",
+       "parts": [
+        {
+         "what": "main button",
+         "place": "centre",
+         "width": 92,
+         "height": 7,
+         "shape": "softly rounded, filled",
+         "content": "Borrow until Sunday",
+         "text_style": "18 points, bold",
+         "colour": "white on dark green",
+         "tap": "borrows; then S03",
+         "states": "grey until a day is chosen"
+        }
+       ]
+      }
+     ],
+     "after": [
+      "Tap on a day: the button names it.",
+      "Tap on the button: a tick for a moment, then S03."
+     ],
+     "colours": [
+      {
+       "role": "ground",
+       "colour": "cream"
+      },
+      {
+       "role": "main action",
+       "colour": "dark green"
+      }
+     ],
+     "letters": "The name large, all else quiet.",
+     "density": "Four things.",
+     "states": [
+      "there",
+      "out",
+      "limit reached"
+     ],
+     "name": "Photo above, day below",
+     "fits_when": "Always.",
+     "borrows": [
+      "Y01"
+     ],
+     "trade_off": "Rules about the tool need a second look further down."
+    },
+    {
+     "idea": "The tool opens as a sheet, the shelf stays visible.",
+     "zones": [
+      {
+       "name": "Header",
+       "top": 0,
+       "bottom": 9,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "arrow back",
+         "place": "left",
+         "width": 11,
+         "height": 0,
+         "shape": "",
+         "content": "",
+         "text_style": "",
+         "colour": "",
+         "tap": "back to S01",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Photo",
+       "top": 9,
+       "bottom": 50,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "photo",
+         "place": "full width",
+         "width": 100,
+         "height": 41,
+         "shape": "",
+         "content": "the tool on its hook",
+         "text_style": "",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        },
+        {
+         "what": "state",
+         "place": "bottom left of the photo",
+         "width": 30,
+         "height": 4,
+         "shape": "stencilled label",
+         "content": "There",
+         "text_style": "",
+         "colour": "cream on dark green",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Day",
+       "top": 52,
+       "bottom": 82,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "name of the tool",
+         "place": "left",
+         "width": 92,
+         "height": 0,
+         "shape": "",
+         "content": "",
+         "text_style": "24 points, stencil capitals",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        },
+        {
+         "what": "row of seven days",
+         "place": "full width",
+         "width": 92,
+         "height": 9,
+         "shape": "squares, outlined",
+         "content": "",
+         "text_style": "16 points",
+         "colour": "chosen one filled dark green",
+         "tap": "chooses the day",
+         "states": "chosen, too late"
+        }
+       ]
+      },
+      {
+       "name": "Button",
+       "top": 86,
+       "bottom": 96,
+       "behaves": "floats",
+       "above": "the page",
+       "parts": [
+        {
+         "what": "main button",
+         "place": "centre",
+         "width": 92,
+         "height": 7,
+         "shape": "softly rounded, filled",
+         "content": "Borrow until Sunday",
+         "text_style": "18 points, bold",
+         "colour": "white on dark green",
+         "tap": "borrows; then S03",
+         "states": "grey until a day is chosen"
+        }
+       ]
+      }
+     ],
+     "after": [
+      "Tap on a day: the button names it.",
+      "Tap on the button: a tick for a moment, then S03."
+     ],
+     "colours": [
+      {
+       "role": "ground",
+       "colour": "cream"
+      },
+      {
+       "role": "main action",
+       "colour": "dark green"
+      }
+     ],
+     "letters": "The name large, all else quiet.",
+     "density": "Four things.",
+     "states": [
+      "there",
+      "out",
+      "limit reached"
+     ],
+     "name": "Sheet over the shelf",
+     "fits_when": "Always.",
+     "borrows": [
+      "Y01"
+     ],
+     "trade_off": "Less room for the photo."
+    }
+   ]
+  },
+  {
+   "number": "S03",
+   "name": "My tools",
+   "depth": "full",
+   "neighbours": [
+    "F03",
+    "S02"
+   ],
+   "in_short": {
+    "text": "A short list in the order of urgency.",
+    "mark": "found",
+    "finds": [
+     "K15"
+    ]
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "main": true,
+   "first_question": {
+    "text": "What must go back next?",
+    "mark": "advice",
+    "finds": [
+     "K15"
+    ]
+   },
+   "content": [
+    {
+     "text": "The next due first, late ones marked with a word and not only a colour.",
+     "mark": "found",
+     "finds": [
+      "K15"
+     ],
+     "part": "Loans"
+    }
+   ],
+   "buttons": [
+    {
+     "text": "On every card.",
+     "mark": "advice",
+     "finds": [
+      "K04"
+     ],
+     "button": "Brought back",
+     "states": [],
+     "follows": "The question whether everything is fine."
+    }
+   ],
+   "states": [
+    {
+     "text": "Nothing borrowed, with the way to the shelf.",
+     "mark": "advice",
+     "finds": [
+      "K15"
+     ],
+     "state": "empty",
+     "way_out": "To the shelf"
+    },
+    {
+     "text": "The word Late in red.",
+     "mark": "found",
+     "finds": [
+      "K15"
+     ],
+     "state": "too late",
+     "way_out": "Brought back"
+    }
+   ],
+   "filter_sort": [],
+   "components": [
+    {
+     "text": "Extends once when nobody waits.",
+     "mark": "found",
+     "finds": [
+      "K12"
+     ],
+     "part": "Ask for more days",
+     "option": "button on the card",
+     "fits_when": "The user adds extending."
+    }
+   ],
+   "references": [
+    "Y03"
+   ],
+   "no_reference": "Only one app of the cast showed its list of loans.",
+   "layouts": [
+    {
+     "idea": "One list, the most urgent on top.",
+     "zones": [
+      {
+       "name": "Header",
+       "top": 0,
+       "bottom": 12,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "title",
+         "place": "left",
+         "width": 70,
+         "height": 0,
+         "shape": "",
+         "content": "My tools",
+         "text_style": "28 points, bold",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Loans",
+       "top": 12,
+       "bottom": 91,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "card",
+         "place": "full width",
+         "width": 92,
+         "height": 20,
+         "shape": "softly rounded, filled",
+         "content": "photo left, name, Back on Sunday, button Brought back",
+         "text_style": "name 17 points bold, day 15 points",
+         "colour": "late: the day in the warning colour with the word Late",
+         "tap": "the button takes the card out of the list",
+         "states": "due, due tomorrow, late"
+        }
+       ]
+      },
+      {
+       "name": "Bottom bar",
+       "top": 91,
+       "bottom": 100,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "two places",
+         "place": "",
+         "width": 0,
+         "height": 0,
+         "shape": "",
+         "content": "Shelf, My tools",
+         "text_style": "12 points",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      }
+     ],
+     "after": [
+      "Tap on Brought back: the card folds up, then the question Is everything fine?"
+     ],
+     "colours": [
+      {
+       "role": "ground",
+       "colour": "cream"
+      },
+      {
+       "role": "warning",
+       "colour": "rust red"
+      }
+     ],
+     "letters": "The day as strong as the name.",
+     "density": "Three cards.",
+     "states": [
+      "due",
+      "late",
+      "nothing borrowed"
+     ],
+     "name": "Next due first",
+     "fits_when": "At most 3 tools.",
+     "borrows": [
+      "Y03"
+     ],
+     "trade_off": "No room for past loans."
+    },
+    {
+     "idea": "Seven days across the top, the tools hang under their day.",
+     "zones": [
+      {
+       "name": "Header",
+       "top": 0,
+       "bottom": 12,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "title",
+         "place": "left",
+         "width": 70,
+         "height": 0,
+         "shape": "",
+         "content": "My tools",
+         "text_style": "28 points, bold",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      },
+      {
+       "name": "Loans",
+       "top": 12,
+       "bottom": 91,
+       "behaves": "scrolls",
+       "above": "",
+       "parts": [
+        {
+         "what": "card",
+         "place": "full width",
+         "width": 92,
+         "height": 20,
+         "shape": "softly rounded, filled",
+         "content": "photo left, name, Back on Sunday, button Brought back",
+         "text_style": "name 17 points bold, day 15 points",
+         "colour": "late: the day in the warning colour with the word Late",
+         "tap": "the button takes the card out of the list",
+         "states": "due, due tomorrow, late"
+        }
+       ]
+      },
+      {
+       "name": "Bottom bar",
+       "top": 91,
+       "bottom": 100,
+       "behaves": "fixed",
+       "above": "",
+       "parts": [
+        {
+         "what": "two places",
+         "place": "",
+         "width": 0,
+         "height": 0,
+         "shape": "",
+         "content": "Shelf, My tools",
+         "text_style": "12 points",
+         "colour": "",
+         "tap": "",
+         "states": ""
+        }
+       ]
+      }
+     ],
+     "after": [
+      "Tap on Brought back: the card folds up, then the question Is everything fine?"
+     ],
+     "colours": [
+      {
+       "role": "ground",
+       "colour": "cream"
+      },
+      {
+       "role": "warning",
+       "colour": "rust red"
+      }
+     ],
+     "letters": "The day as strong as the name.",
+     "density": "Three cards.",
+     "states": [
+      "due",
+      "late",
+      "nothing borrowed"
+     ],
+     "name": "A week as a line",
+     "fits_when": "At most 3 tools.",
+     "borrows": [
+      "Y03"
+     ],
+     "trade_off": "Late ones have no day to hang under."
+    }
+   ]
+  },
+  {
+   "number": "S04",
+   "name": "Settings",
+   "depth": "short",
+   "neighbours": [
+    "F04"
+   ],
+   "in_short": {
+    "text": "One switch and a name, nothing else.",
+    "mark": "usual",
+    "finds": []
+   },
+   "open_points": [],
+   "guesses": [],
+   "against_user": [],
+   "advice": [],
+   "not_found": [],
+   "main": false,
+   "first_question": {
+    "text": "Are my reminders on?",
+    "mark": "usual",
+    "finds": []
+   },
+   "content": [
+    {
+     "text": "A switch with the words what it does.",
+     "mark": "usual",
+     "finds": [],
+     "part": "Reminders"
+    }
+   ],
+   "buttons": [],
+   "states": [
+    {
+     "text": "The switch is grey and a line says why.",
+     "mark": "usual",
+     "finds": [],
+     "state": "messages forbidden by the phone",
+     "way_out": "Open the settings of the phone"
+    }
+   ],
+   "filter_sort": [],
+   "components": [],
+   "references": [],
+   "no_reference": "",
+   "layouts": []
+  }
+ ],
+ "layouts": [
+  {
+   "idea": "One tool on the whole screen: the photo above, one decision below it.",
+   "zones": [
+    {
+     "name": "Header",
+     "top": 0,
+     "bottom": 9,
+     "behaves": "fixed",
+     "above": "",
+     "parts": [
+      {
+       "what": "arrow back",
+       "place": "left",
+       "width": 11,
+       "height": 0,
+       "shape": "line icon",
+       "content": "",
+       "text_style": "",
+       "colour": "text",
+       "tap": "back to the shelf",
+       "states": ""
+      },
+      {
+       "what": "name of the tool",
+       "place": "centre",
+       "width": 70,
+       "height": 0,
+       "shape": "",
+       "content": "Cordless drill",
+       "text_style": "17 points, semibold",
+       "colour": "text",
+       "tap": "",
+       "states": ""
+      }
+     ]
+    },
+    {
+     "name": "Photo",
+     "top": 9,
+     "bottom": 52,
+     "behaves": "scrolls",
+     "above": "",
+     "parts": [
+      {
+       "what": "photo of the tool",
+       "place": "full width",
+       "width": 100,
+       "height": 43,
+       "shape": "square corners",
+       "content": "the drill on its hook",
+       "text_style": "",
+       "colour": "",
+       "tap": "",
+       "states": ""
+      },
+      {
+       "what": "state label",
+       "place": "bottom left of the photo",
+       "width": 24,
+       "height": 4,
+       "shape": "pill, filled",
+       "content": "Here",
+       "text_style": "13 points, bold",
+       "colour": "white on green",
+       "tap": "",
+       "states": "grey with a first name when it is out"
+      }
+     ]
+    },
+    {
+     "name": "Day of return",
+     "top": 52,
+     "bottom": 82,
+     "behaves": "scrolls",
+     "above": "",
+     "parts": [
+      {
+       "what": "heading",
+       "place": "left",
+       "width": 90,
+       "height": 0,
+       "shape": "",
+       "content": "When do you bring it back?",
+       "text_style": "20 points, bold",
+       "colour": "",
+       "tap": "",
+       "states": ""
+      },
+      {
+       "what": "row of seven days",
+       "place": "full width, one line",
+       "width": 92,
+       "height": 9,
+       "shape": "softly rounded squares, outlined",
+       "content": "Mon 1, Tue 2 ...",
+       "text_style": "15 points",
+       "colour": "outline quiet, chosen day filled green",
+       "tap": "chooses the day; the button below names it",
+       "states": "one is chosen; days after the longest loan are grey"
+      }
+     ]
+    },
+    {
+     "name": "Button",
+     "top": 86,
+     "bottom": 96,
+     "behaves": "floats",
+     "above": "the page",
+     "parts": [
+      {
+       "what": "main button",
+       "place": "centre",
+       "width": 92,
+       "height": 7,
+       "shape": "softly rounded, filled",
+       "content": "Borrow until Sunday",
+       "text_style": "17 points, semibold",
+       "colour": "white on green",
+       "tap": "borrows the tool; the tile on the shelf turns grey and shows the name",
+       "states": "grey without a connection; Join the queue when somebody was faster"
+      }
+     ]
+    }
+   ],
+   "after": [
+    "Tap on a day: the button changes its words to that day.",
+    "Tap on the button: a tick for a moment, then back to the shelf."
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white"
+    },
+    {
+     "role": "main action",
+     "colour": "dark green"
+    },
+    {
+     "role": "quiet text",
+     "colour": "grey"
+    }
+   ],
+   "letters": "One size step only: headline 20, text 15 to 17; bold only for what can be decided.",
+   "density": "Wide: about four things on one screen.",
+   "states": [
+    "Here",
+    "chosen day"
+   ],
+   "id": "Y01",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "screen": "One tool",
+   "mark": "seen",
+   "read": "2026-12-01",
+   "page": "Q02",
+   "finds": [],
+   "helps": [
+    "S02"
+   ],
+   "good": [
+    "The button repeats the chosen day, so nobody is wrong about it."
+   ],
+   "not_to_take": [
+    "The name of the tool is cut at the end in the header."
+   ]
+  },
+  {
+   "idea": "A wall of photos in two columns, searched from the top.",
+   "zones": [
+    {
+     "name": "Search",
+     "top": 6,
+     "bottom": 13,
+     "behaves": "fixed",
+     "above": "",
+     "parts": [
+      {
+       "what": "search field",
+       "place": "full width",
+       "width": 92,
+       "height": 5,
+       "shape": "pill, filled",
+       "content": "Search the shed",
+       "text_style": "16 points",
+       "colour": "quiet text on light grey",
+       "tap": "opens the keyboard; the tiles are filtered with every letter",
+       "states": ""
+      }
+     ]
+    },
+    {
+     "name": "Switch",
+     "top": 13,
+     "bottom": 19,
+     "behaves": "fixed",
+     "above": "",
+     "parts": [
+      {
+       "what": "switch with words",
+       "place": "left",
+       "width": 60,
+       "height": 0,
+       "shape": "",
+       "content": "Only what is here",
+       "text_style": "15 points",
+       "colour": "",
+       "tap": "hides the tiles that are out",
+       "states": "on: green"
+      }
+     ]
+    },
+    {
+     "name": "Tiles",
+     "top": 19,
+     "bottom": 91,
+     "behaves": "scrolls",
+     "above": "",
+     "parts": [
+      {
+       "what": "tile",
+       "place": "two columns",
+       "width": 45,
+       "height": 26,
+       "shape": "softly rounded, filled",
+       "content": "photo above, name below, then Here or a first name",
+       "text_style": "name 15 points semibold, state 13 points",
+       "colour": "card white; a tile that is out is grey",
+       "tap": "opens the tool",
+       "states": "here, out"
+      }
+     ]
+    },
+    {
+     "name": "Bottom bar",
+     "top": 91,
+     "bottom": 100,
+     "behaves": "fixed",
+     "above": "",
+     "parts": [
+      {
+       "what": "two places",
+       "place": "spread evenly",
+       "width": 50,
+       "height": 0,
+       "shape": "",
+       "content": "Shelf, My tools",
+       "text_style": "11 points",
+       "colour": "chosen one green",
+       "tap": "",
+       "states": "a number on My tools when something is due"
+      }
+     ]
+    }
+   ],
+   "after": [
+    "Tap on a tile: the tool opens from the right."
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "light grey"
+    },
+    {
+     "role": "card",
+     "colour": "white"
+    },
+    {
+     "role": "main action",
+     "colour": "dark green"
+    }
+   ],
+   "letters": "Names semibold, states small and quiet.",
+   "density": "Six tiles on one screen.",
+   "states": [
+    "here",
+    "out"
+   ],
+   "id": "Y02",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "screen": "Shelf",
+   "mark": "seen",
+   "read": "2026-12-01",
+   "page": "Q05",
+   "finds": [],
+   "helps": [
+    "S01"
+   ],
+   "good": [
+    "What is out stays in its place, so the eye finds it again."
+   ],
+   "not_to_take": []
+  },
+  {
+   "idea": "A list ordered by what must go back next.",
+   "zones": [
+    {
+     "name": "Header",
+     "top": 0,
+     "bottom": 12,
+     "behaves": "fixed",
+     "above": "",
+     "parts": [
+      {
+       "what": "title",
+       "place": "left",
+       "width": 60,
+       "height": 0,
+       "shape": "",
+       "content": "My loans",
+       "text_style": "28 points, bold",
+       "colour": "",
+       "tap": "",
+       "states": ""
+      },
+      {
+       "what": "button Renew all",
+       "place": "right",
+       "width": 28,
+       "height": 4,
+       "shape": "pill, outlined",
+       "content": "",
+       "text_style": "15 points",
+       "colour": "",
+       "tap": "extends every loan at once",
+       "states": ""
+      }
+     ]
+    },
+    {
+     "name": "Loans",
+     "top": 12,
+     "bottom": 90,
+     "behaves": "scrolls",
+     "above": "",
+     "parts": [
+      {
+       "what": "row",
+       "place": "full width",
+       "width": 100,
+       "height": 13,
+       "shape": "flat, a thin line between rows",
+       "content": "cover left, title, due day right",
+       "text_style": "title 17 points, day 15 points",
+       "colour": "late rows: the word Late in red",
+       "tap": "opens the loan",
+       "states": "due, late"
+      }
+     ]
+    }
+   ],
+   "after": [
+    "Tap on Renew all: every day changes in place and a line says how many were extended."
+   ],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "white"
+    },
+    {
+     "role": "warning",
+     "colour": "red"
+    }
+   ],
+   "letters": "Title twice as large as the rows.",
+   "density": "Six rows on one screen.",
+   "states": [
+    "due",
+    "late"
+   ],
+   "id": "Y03",
+   "app": "X03",
+   "app_name": "Shelfmark",
+   "screen": "My loans",
+   "mark": "seen",
+   "read": "2026-12-01",
+   "page": "Q10",
+   "finds": [],
+   "helps": [
+    "S03"
+   ],
+   "good": [],
+   "not_to_take": []
+  },
+  {
+   "idea": "The first screen is the shelf; the photo is the largest thing on each entry.",
+   "zones": [
+    {
+     "name": "Shelf",
+     "top": 0,
+     "bottom": 100,
+     "behaves": "scrolls",
+     "above": "",
+     "parts": [
+      {
+       "what": "entry with a large photo",
+       "place": "",
+       "width": 0,
+       "height": 0,
+       "shape": "",
+       "content": "photo, name",
+       "text_style": "",
+       "colour": "dark green on cream",
+       "tap": "",
+       "states": ""
+      }
+     ]
+    }
+   ],
+   "after": [],
+   "colours": [
+    {
+     "role": "ground",
+     "colour": "cream"
+    },
+    {
+     "role": "main action",
+     "colour": "#1F6F4A"
+    }
+   ],
+   "letters": "",
+   "density": "",
+   "states": [],
+   "id": "Y04",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "screen": "Shelf",
+   "mark": "described",
+   "read": "2026-12-01",
+   "page": "Q11",
+   "finds": [
+    "K17",
+    "K18"
+   ],
+   "helps": [
+    "S01"
+   ],
+   "good": [],
+   "not_to_take": []
+  }
+ ],
+ "look": {
+  "frame": "Dark green and cream, like the wall of a workshop; strong letters; nothing that looks like a shop.",
+  "colours_open": false,
+  "all_do": [
+   {
+    "text": "The photo is the largest part of an entry.",
+    "mark": "found",
+    "finds": [
+     "K17"
+    ]
+   }
+  ],
+  "nobody_does": [
+   {
+    "text": "Nobody draws the outline of the missing tool on the wall.",
+    "mark": "advice",
+    "finds": [
+     "K20"
+    ]
+   }
+  ],
+  "directions": [
+   {
+    "id": "D01",
+    "name": "Shadow board",
+    "idea": "The painted outline of a tool stays on the wall when the tool is out.",
+    "fits": "Dark green and cream, strong letters, never like a shop.",
+    "light": {
+     "ground": "#FBF6EA",
+     "card": "#FFFFFF",
+     "text": "#1E2A22",
+     "quiet_text": "#55635A",
+     "main": "#1F6F4A",
+     "text_on_main": "#FFFFFF",
+     "second": "#E8DFC8",
+     "text_on_second": "#1E2A22",
+     "line": "#D9CFB4",
+     "good": "#1F6F4A",
+     "warning": "#A63A1E"
+    },
+    "dark": null,
+    "typefaces": [
+     {
+      "family": "Saira Stencil One",
+      "use": "names of tools",
+      "scripts": [
+       "Latin"
+      ],
+      "why": "like stencilled labels"
+     },
+     {
+      "family": "Inter",
+      "use": "text",
+      "scripts": [
+       "Latin"
+      ],
+      "why": ""
+     }
+    ],
+    "shapes": "square with small corners",
+    "density": "two columns, calm",
+    "pictures": "tools photographed from the front on their hooks",
+    "icons": "line, 2 points",
+    "components": [
+     "Tile with an outline drawing behind the photo"
+    ],
+    "motion": [
+     "The photo slides off its outline when somebody borrows the tool."
+    ],
+    "moment": "The outline that stays when a tool is gone.",
+    "borrows": [
+     "K20",
+     "Y02"
+    ],
+    "keep_away": [
+     "prices",
+     "stars"
+    ]
+   },
+   {
+    "id": "D02",
+    "name": "Label maker",
+    "idea": "Every name is a strip of embossed tape.",
+    "fits": "Dark green and cream, strong letters, never like a shop.",
+    "light": {
+     "ground": "#FBF6EA",
+     "card": "#FFFFFF",
+     "text": "#1E2A22",
+     "quiet_text": "#55635A",
+     "main": "#1F6F4A",
+     "text_on_main": "#FFFFFF",
+     "second": "#E8DFC8",
+     "text_on_second": "#1E2A22",
+     "line": "#D9CFB4",
+     "good": "#1F6F4A",
+     "warning": "#A63A1E"
+    },
+    "dark": null,
+    "typefaces": [
+     {
+      "family": "Barlow Condensed",
+      "use": "names and figures",
+      "scripts": [
+       "Latin"
+      ],
+      "why": ""
+     },
+     {
+      "family": "Barlow",
+      "use": "text",
+      "scripts": [
+       "Latin"
+      ],
+      "why": ""
+     }
+    ],
+    "shapes": "strips with straight ends",
+    "density": "rows, tight",
+    "pictures": "small, cut out",
+    "icons": "filled",
+    "components": [
+     "Name as a strip across the photo"
+    ],
+    "motion": [
+     "A new name is printed letter by letter, once."
+    ],
+    "moment": "The strip with one's own name on the tool.",
+    "borrows": [
+     "Y03"
+    ],
+    "keep_away": [
+     "gradients"
+    ]
+   },
+   {
+    "id": "D03",
+    "name": "Shed door",
+    "idea": "Quiet cream paper, one green door that opens.",
+    "fits": "Dark green and cream, strong letters, never like a shop.",
+    "light": {
+     "ground": "#FBF6EA",
+     "card": "#FFFFFF",
+     "text": "#1E2A22",
+     "quiet_text": "#55635A",
+     "main": "#1F6F4A",
+     "text_on_main": "#FFFFFF",
+     "second": "#E8DFC8",
+     "text_on_second": "#1E2A22",
+     "line": "#D9CFB4",
+     "good": "#1F6F4A",
+     "warning": "#A63A1E"
+    },
+    "dark": null,
+    "typefaces": [
+     {
+      "family": "Bitter",
+      "use": "headlines",
+      "scripts": [
+       "Latin"
+      ],
+      "why": ""
+     },
+     {
+      "family": "Source Sans 3",
+      "use": "text",
+      "scripts": [
+       "Latin"
+      ],
+      "why": ""
+     }
+    ],
+    "shapes": "softly rounded",
+    "density": "airy",
+    "pictures": "large, warm light",
+    "icons": "line",
+    "components": [
+     "One tool on the whole width"
+    ],
+    "motion": [
+     "The shelf opens like a door at the first start."
+    ],
+    "moment": "The door.",
+    "borrows": [
+     "K18"
+    ],
+    "keep_away": [
+     "dark ground"
+    ]
+   }
+  ]
+ },
+ "content": [
+  {
+   "id": "J01",
+   "about": [
+    "S01",
+    "S02",
+    "T01"
+   ],
+   "thing": "Tool",
+   "language": "en",
+   "entries": [
+    {
+     "text": "Cordless drill",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Hammer drill",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Orbital sander",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Jigsaw",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Spirit level",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Tile cutter",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Hedge trimmer",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Pressure washer",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Wheelbarrow",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    },
+    {
+     "text": "Sack truck",
+     "mark": "found",
+     "finds": [
+      "K21"
+     ]
+    }
+   ],
+   "figures": [
+    {
+     "text": "days of one loan",
+     "mark": "found",
+     "finds": [
+      "K10",
+      "K19"
+     ],
+     "low": "7",
+     "high": "14",
+     "unit": "days",
+     "sources": 2
+    }
+   ],
+   "longest": [
+    {
+     "text": "Telescopic aluminium combination ladder, 3.80 metres",
+     "mark": "found",
+     "finds": [
+      "K22"
+     ]
+    }
+   ],
+   "hard_cases": [
+    {
+     "text": "An empty hook: show a photo of the hook.",
+     "mark": "found",
+     "finds": [
+      "K20"
+     ]
+    }
+   ],
+   "words": [
+    {
+     "text": "People say borrow and bring back, not rent.",
+     "mark": "found",
+     "finds": [
+      "K01"
+     ]
+    }
+   ]
+  }
+ ],
+ "hints": [
+  {
+   "id": "H01",
+   "part": "Scanning the code on a hook",
+   "about": [
+    "F03"
+   ],
+   "offers": [
+    {
+     "text": "expo-camera scans QR codes.",
+     "mark": "found",
+     "finds": [
+      "K23"
+     ]
+    }
+   ],
+   "runs_in": "expo_go",
+   "runs_note": "Included in Expo Go.",
+   "problems": [],
+   "link": "https://docs.expo.dev/versions/latest/sdk/camera/",
+   "read": "2026-12-01"
+  }
+ ],
+ "offers": [
+  {
+   "id": "E01",
+   "name": "Extend a loan",
+   "why": {
+    "text": "Two of the three apps have it, and people ask for more days when nobody waits.",
+    "mark": "found",
+    "finds": [
+     "K12",
+     "K15"
+    ]
+   },
+   "seen_in": [
+    "X02",
+    "X03"
+   ],
+   "of": 3,
+   "about": [
+    "F03",
+    "S03"
+   ]
+  }
+ ],
+ "look_ups": [
+  {
+   "number": "L01",
+   "question": "For how many days do tool libraries lend, and how many tools at a time?",
+   "helps": [
+    "R01",
+    "R02"
+   ],
+   "answer": [
+    {
+     "text": "Most lend for 7 days, some for 14.",
+     "mark": "found",
+     "finds": [
+      "K10",
+      "K19"
+     ]
+    },
+    {
+     "text": "3 to 4 things at a time.",
+     "mark": "found",
+     "finds": [
+      "K11",
+      "K02"
+     ]
+    }
+   ],
+   "not_found": []
+  }
+ ],
+ "contradictions": [
+  {
+   "topic": "How long a loan lasts in Borrowbee",
+   "about": [
+    "R02"
+   ],
+   "sides": [
+    {
+     "text": "7 days",
+     "find": "K10",
+     "when": "2026-06-12"
+    },
+    {
+     "text": "14 days",
+     "find": "K14",
+     "when": "2023-02-01"
+    }
+   ]
+  }
+ ],
+ "not_found": [
+  {
+   "id": "Z01",
+   "about": [
+    "P02"
+   ],
+   "question": "What do tool libraries do when nobody answers the reminder for a month?",
+   "searches": [
+    "tool library overdue tool no answer after reminders",
+    "lending library overdue item policy block account"
+   ]
+  }
+ ],
+ "finds": [
+  {
+   "id": "K01",
+   "fact": "In Shedshare one taps a tool, chooses the day of return and then taps Borrow; the tile turns grey and shows one's name.",
+   "quote": "Tap a tool, choose the day you bring it back, then tap Borrow. The tile turns grey and shows your name.",
+   "page": "Q02",
+   "kind": "how",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F02",
+    "P01",
+    "S02"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K02",
+   "fact": "Shedshare lets a person have up to 4 tools at the same time and then says: Bring one back first.",
+   "quote": "You can borrow up to 4 tools at the same time. If you already have 4, the button says \"Bring one back first\".",
+   "page": "Q02",
+   "kind": "rule",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F02",
+    "S02",
+    "L01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K03",
+   "fact": "When somebody else was faster, Shedshare turns the button into Join the queue and keeps the tool 24 hours for the next one.",
+   "quote": "If someone else was faster, the button changes to Join the queue. You get a message when it is your turn, and the tool is kept for you for 24 hours.",
+   "page": "Q02",
+   "kind": "wrong",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F02",
+    "P01",
+    "S02"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K04",
+   "fact": "In Shedshare one brings a tool back by scanning the code on the hook or by tapping Returned; the app then asks whether everything is fine.",
+   "quote": "Scan the code on the hook or tap Returned. We ask whether everything is fine; tap Something is broken to tell the keeper.",
+   "page": "Q03",
+   "kind": "how",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F03",
+    "S03"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K05",
+   "fact": "Shedshare reminds one day before the due day and again on the morning of the day.",
+   "quote": "A reminder comes one day before the tool is due and once more on the morning of the day.",
+   "page": "Q03",
+   "kind": "how",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F04",
+    "P02",
+    "S04"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K06",
+   "fact": "Shedshare stops new loans when a tool is 3 days late; whoever waits may send a friendly nudge once a day.",
+   "quote": "If a tool is 3 days late we pause new loans until it is back. Whoever waits for it can send a friendly nudge, once a day.",
+   "page": "Q04",
+   "kind": "rule",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F03",
+    "P02",
+    "S03"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K07",
+   "fact": "Shedshare opens on the shelf: a search field on top, under it the switch Only what is here, then tiles with photo, name and Here or a first name.",
+   "quote": "At the top is a search field, under it the switch Only what is here. Each tile shows a photo, the name of the tool and either Here or the first name of the person who has it.",
+   "page": "Q05",
+   "kind": "design",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F01",
+    "S01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K08",
+   "fact": "Without a connection Shedshare shows the last state with the time and makes Borrow grey.",
+   "quote": "Without a connection the shelf shows the last state with the time, and Borrow is grey.",
+   "page": "Q05",
+   "kind": "state",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F01",
+    "S01",
+    "S02"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K09",
+   "fact": "When a search finds nothing, Shedshare says No such tool on the shelf and offers Clear search.",
+   "quote": "When nothing fits your search you see \"No such tool on the shelf\" and the button Clear search.",
+   "page": "Q05",
+   "kind": "state",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F01",
+    "S01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K10",
+   "fact": "A loan in Borrowbee lasts 7 days.",
+   "quote": "| A loan lasts | 7 days |",
+   "page": "Q07",
+   "kind": "figure",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "F02",
+    "L01"
+   ],
+   "question": "q002",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K11",
+   "fact": "In Borrowbee one can have 3 items at a time.",
+   "quote": "| Items at a time | 3 |",
+   "page": "Q07",
+   "kind": "figure",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "F02",
+    "L01"
+   ],
+   "question": "q002",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K12",
+   "fact": "In Borrowbee a loan can be extended once by 7 days when nobody waits.",
+   "quote": "A loan can be extended once by 7 days, as long as nobody waits for the item.",
+   "page": "Q07",
+   "kind": "rule",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "F03",
+    "S03"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K13",
+   "fact": "When a hook is empty although the app says here, one taps Not here in Borrowbee; after 2 days the item counts as missing.",
+   "quote": "When the hook is empty although the app says here, tap Not here. We ask the last borrower and mark the item as missing after 2 days.",
+   "page": "Q08",
+   "kind": "wrong",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "F01",
+    "P01",
+    "S02"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K14",
+   "fact": "In 2023 Borrowbee announced loans of 14 days.",
+   "quote": "From today a loan lasts 14 days for every member of Borrowbee.",
+   "page": "Q09",
+   "kind": "figure",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "L01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": "older than K10"
+  },
+  {
+   "id": "K15",
+   "fact": "Shelfmark puts the next due item first, marks late ones in red with the word Late and has one button Renew all.",
+   "quote": "The next due item stands first, items that are late are marked in red with the word Late. Tap Renew all to extend everything at once.",
+   "page": "Q10",
+   "kind": "design",
+   "app": "X03",
+   "app_name": "Shelfmark",
+   "orders": [
+    "F03",
+    "S03"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K16",
+   "fact": "Shelfmark reminds 3 days before the due date.",
+   "quote": "We remind you 3 days before the due date.",
+   "page": "Q10",
+   "kind": "figure",
+   "app": "X03",
+   "app_name": "Shelfmark",
+   "orders": [
+    "F04"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K17",
+   "fact": "Borrowbee made the shelf its first screen because people open the app to look, and made the photo twice as large.",
+   "quote": "People opened Borrowbee to look, not to manage. We moved the shelf to the first screen and made the photo twice as large.",
+   "page": "Q11",
+   "kind": "design",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "S01",
+    "look"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K18",
+   "fact": "In Borrowbee's test dark green #1F6F4A on cream did better than white, because photos of metal tools looked warmer.",
+   "quote": "Dark green #1F6F4A on a cream ground tested better than white, because photos of metal tools looked warmer.",
+   "page": "Q11",
+   "kind": "design",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "look"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K19",
+   "fact": "A tool library with 240 members says most lend for 7 days and some for 14.",
+   "quote": "Most lend for 7 days, some for 14.",
+   "page": "Q12",
+   "kind": "figure",
+   "app": "",
+   "app_name": "",
+   "orders": [
+    "L01",
+    "F02"
+   ],
+   "question": "q002",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K20",
+   "fact": "In a tool library a photo of the empty hook helped most, because people see at once that something is missing.",
+   "quote": "What helped most was a photo of the empty hook: people see at once that something is missing.",
+   "page": "Q12",
+   "kind": "design",
+   "app": "",
+   "app_name": "",
+   "orders": [
+    "S01",
+    "content"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K21",
+   "fact": "The tools people borrow most are cordless drill, hammer drill, orbital sander and jigsaw.",
+   "quote": "Cordless drill, hammer drill, orbital sander, jigsaw, spirit level, tile cutter, hedge trimmer, pressure washer, wheelbarrow, sack truck.",
+   "page": "Q13",
+   "kind": "content",
+   "app": "",
+   "app_name": "",
+   "orders": [
+    "content",
+    "S01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K22",
+   "fact": "A long name on a label is Telescopic aluminium combination ladder, 3.80 metres.",
+   "quote": "The longest name on our labels is Telescopic aluminium combination ladder, 3.80 metres.",
+   "page": "Q13",
+   "kind": "content",
+   "app": "",
+   "app_name": "",
+   "orders": [
+    "content",
+    "S01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K23",
+   "fact": "expo-camera can scan QR codes and is included in Expo Go.",
+   "quote": "It can scan barcodes and QR codes. It is included in Expo Go.",
+   "page": "Q14",
+   "kind": "build",
+   "app": "",
+   "app_name": "",
+   "orders": [
+    "hints",
+    "F03"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K24",
+   "fact": "A user praises that Shedshare shows who has the big drill before one walks to the shed.",
+   "quote": "I can see who has the big drill before I walk to the shed.",
+   "page": "Q15",
+   "kind": "praise",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K25",
+   "fact": "A user complains that the reminder of Shedshare comes on the same day, when it is too late.",
+   "quote": "The reminder comes on the same day, then it is already too late.",
+   "page": "Q15",
+   "kind": "praise",
+   "app": "X01",
+   "app_name": "Shedshare",
+   "orders": [
+    "F04"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  },
+  {
+   "id": "K26",
+   "fact": "A user complains that Borrowbee said there although the hook was empty.",
+   "quote": "It said there but the hook was empty.",
+   "page": "Q16",
+   "kind": "praise",
+   "app": "X02",
+   "app_name": "Borrowbee",
+   "orders": [
+    "F01"
+   ],
+   "question": "",
+   "language": "en",
+   "against": [],
+   "note": ""
+  }
+ ],
+ "sources": [
+  {
+   "id": "Q01",
+   "url": "https://help.shedshare.example/",
+   "title": "Shedshare Help",
+   "site": "help.shedshare.example",
+   "kind": "help",
+   "app": "X01",
+   "published": null,
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 10,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q02",
+   "url": "https://help.shedshare.example/borrow-a-tool",
+   "title": "Borrow a tool | Shedshare Help",
+   "site": "help.shedshare.example",
+   "kind": "help",
+   "app": "X01",
+   "published": "2026-10-01",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 79,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q03",
+   "url": "https://help.shedshare.example/bring-back",
+   "title": "Bring a tool back | Shedshare Help",
+   "site": "help.shedshare.example",
+   "kind": "help",
+   "app": "X01",
+   "published": "2026-10-01",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 47,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q04",
+   "url": "https://help.shedshare.example/late",
+   "title": "When a tool is late | Shedshare Help",
+   "site": "help.shedshare.example",
+   "kind": "help",
+   "app": "X01",
+   "published": "2026-10-03",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 33,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q05",
+   "url": "https://help.shedshare.example/shelf",
+   "title": "Read the shelf | Shedshare Help",
+   "site": "help.shedshare.example",
+   "kind": "help",
+   "app": "X01",
+   "published": "2026-10-01",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 80,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q06",
+   "url": "https://help.borrowbee.example/",
+   "title": "Borrowbee Support",
+   "site": "help.borrowbee.example",
+   "kind": "help",
+   "app": "X02",
+   "published": null,
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 3,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q07",
+   "url": "https://help.borrowbee.example/loans",
+   "title": "How long is a loan | Borrowbee Support",
+   "site": "help.borrowbee.example",
+   "kind": "help",
+   "app": "X02",
+   "published": "2026-06-12",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 50,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q08",
+   "url": "https://help.borrowbee.example/empty",
+   "title": "An item is not there | Borrowbee Support",
+   "site": "help.borrowbee.example",
+   "kind": "help",
+   "app": "X02",
+   "published": "2026-06-12",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 33,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q09",
+   "url": "https://blog.borrowbee.example/2023/loans",
+   "title": "New loan rules",
+   "site": "blog.borrowbee.example",
+   "kind": "maker",
+   "app": "X02",
+   "published": "2023-02-01",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 12,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q10",
+   "url": "https://help.shelfmark.example/renew",
+   "title": "Renew your loans | Shelfmark",
+   "site": "help.shelfmark.example",
+   "kind": "help",
+   "app": "X03",
+   "published": "2026-01-20",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 42,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q11",
+   "url": "https://design.example/borrowbee-shelf",
+   "title": "Why we moved the shelf to the first screen",
+   "site": "design.example",
+   "kind": "design",
+   "app": "X02",
+   "published": "2026-03-04",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 51,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q12",
+   "url": "https://community.example/t/tool-library",
+   "title": "Running a tool library, five years later",
+   "site": "community.example",
+   "kind": "experience",
+   "app": "",
+   "published": "2025-11-08",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 71,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q13",
+   "url": "https://tools.example/most-borrowed",
+   "title": "The 40 most borrowed tools",
+   "site": "tools.example",
+   "kind": "list",
+   "app": "",
+   "published": "2025-04-02",
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 37,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q14",
+   "url": "https://docs.expo.dev/versions/latest/sdk/camera/",
+   "title": "Camera - Expo Documentation",
+   "site": "docs.expo.dev",
+   "kind": "docs",
+   "app": "",
+   "published": null,
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 30,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q15",
+   "url": "https://itunes.apple.com/us/rss/customerreviews/id=9001/sortBy=mostRecent/json",
+   "title": "Customer reviews",
+   "site": "itunes.apple.com",
+   "kind": "reviews",
+   "app": "X01",
+   "published": null,
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 64,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  },
+  {
+   "id": "Q16",
+   "url": "https://itunes.apple.com/us/rss/customerreviews/id=9002/sortBy=mostRecent/json",
+   "title": "Customer reviews",
+   "site": "itunes.apple.com",
+   "kind": "reviews",
+   "app": "X02",
+   "published": null,
+   "read": "2026-12-01",
+   "language": "en",
+   "words": 25,
+   "search": "s0001",
+   "query": "share tools with neighbours app"
+  }
+ ],
+ "orders": [],
+ "counts": {
+  "searches": 14,
+  "pages": 16,
+  "pictures": 5,
+  "calls": 31,
+  "fallbacks": 0,
+  "gap_rounds": 1,
+  "finds_kept": 26,
+  "finds_dropped": 1,
+  "cost_micros": 0
+ }
+}
