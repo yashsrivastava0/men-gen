@@ -32,8 +32,8 @@ Write your choices into `build/chosen.json` before the first screen:
 First the foundation (theme, routes, client, shared state, patterns, components), then groups of screens.
 
 ## Not in this book
-Finished code, a forced layout, library versions, features nobody asked for, law and privacy chapters,
-payment providers. There is no server yet: the app first runs on the pretend data behind the same calls.
+Finished code, a forced layout, library versions, features nobody asked for, chapters about law or privacy,
+the choice of outside companies. There is no server yet: the app first runs on the pretend data behind the same calls.
 """
 
 
