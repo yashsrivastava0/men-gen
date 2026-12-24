@@ -59,8 +59,8 @@ BATCH = {
 DEFAULT_BATCH = 4
 
 
-async def run_round(work: Path, export: Path, args: argparse.Namespace) -> dict[str, Any]:
-    given = read_book_input(json.loads(export.read_text(encoding="utf-8")))
+async def run_round(work: Path, export: dict[str, Any], args: argparse.Namespace) -> dict[str, Any]:
+    given = read_book_input(export)
     if given is None:
         raise SystemExit("this export has no package")
     settings, clock = load_research_settings(), SystemClock()
@@ -187,7 +187,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write("\n".join(json.dumps(b) for b in batches(args.work)) + "\n")
         return 0
     configure_logging("ERROR")
-    out = asyncio.run(run_round(args.work, args.export, args))
+    export = json.loads(args.export.read_text(encoding="utf-8"))
+    out = asyncio.run(run_round(args.work, export, args))
     sys.stdout.write(out.pop("report") + "\n" + json.dumps(out, indent=1) + "\n")
     return 0
 
