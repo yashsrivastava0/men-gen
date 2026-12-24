@@ -14,6 +14,7 @@ from mde_compass_intake.package import Package, ScreenSheet
 from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_core.book import Book, Line, PackageLine, Refused, limits
 from mde_spec_core.book.base import ORIGIN_OF_MARK
+from mde_spec_core.book.languages import named_in
 from mde_spec_core.book.screens import ScreenBrief
 from mde_spec_core.book.works import (
     Message,
@@ -61,13 +62,19 @@ def as_line(x: PackageLine, number: str = "", topic: str = "") -> Line:
 
 
 # ------------------------------------------------------------------------------------------- the records of the package
-def fill_from_package(book: Book, p: Package, languages: Sequence[str] = ()) -> None:
+def app_languages(p: Package) -> list[str]:
+    """The languages of the app, the first one first: those its own line names, else the one of the talk."""
+    named = [c for x in p.app_lines if x.kind == "languages" for c in named_in(x.text)]
+    return list(dict.fromkeys(named)) or [p.language or "en"]
+
+
+def fill_from_package(book: Book, p: Package) -> None:
     """Everything of the package that needs no model. Called once, on an empty book."""
     book.lines = package_lines(p)
     by_id = {x.id: x for x in book.lines}
     book.meta.name = p.name
-    book.meta.language = p.language or "en"
-    book.meta.languages = list(dict.fromkeys([book.meta.language, *languages]))
+    book.meta.languages = app_languages(p)
+    book.meta.language = book.meta.languages[0]
     book.meta.size = p.size_band
     book.app = [as_line(x) for x in book.lines if x.record in APP_RECORDS]
     book.refused = [

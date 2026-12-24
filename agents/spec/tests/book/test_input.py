@@ -134,3 +134,23 @@ def test_the_big_package_is_made_by_code_and_holds_together():
     assert all(t in known for s in p.screens for x in s.lines for t in (x.to, *x.or_to) if t)
     assert all(screen in known for path in p.paths for screen, _ in path.steps)
     assert len({s.name for s in p.screens}) == 60
+
+
+@pytest.mark.parametrize(
+    ("text", "want"),
+    [
+        ("Georgian first, English for guests from abroad.", ["ka", "en"]),
+        ("Norwegian.", ["no"]),
+        ("Portuguese (Brazil) and Spanish", ["pt", "es"]),
+        ("whatever the phone says", ["de"]),  # nothing is named: the language of the talk
+    ],
+)
+def test_the_languages_of_the_app_come_from_its_own_line(small, text: str, want: list[str]):
+    package = small["brief"]["package"]
+    package["language"] = "de"
+    package["app"]["lines"] = [mock_inputs.line("languages", text)]
+    p = read_package(small["brief"])
+    assert p is not None
+    book = Book()
+    fill_from_package(book, p)
+    assert (book.meta.language, book.meta.languages) == (want[0], want)

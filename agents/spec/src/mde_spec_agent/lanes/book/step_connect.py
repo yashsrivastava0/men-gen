@@ -27,8 +27,7 @@ Repair = Callable[[BookRun, list[Finding]], Awaitable[None]]
 async def sort_step(run: BookRun) -> None:
     """Every line of the package gets a number and a place; main or ordinary; what is refused."""
     check_size(len(run.package.screens))
-    languages = tuple(getattr(run.ctx.spec_input, "languages", ()) or ())
-    fill_from_package(run.book, run.package, [x for x in languages if isinstance(x, str)])
+    fill_from_package(run.book, run.package)
     apply_changes(run.book, run.previous, run.changes)
     run.book.meta.research = run.research.mode
     run.book.meta.label = "MOCK" if run.ctx.offline else ""
