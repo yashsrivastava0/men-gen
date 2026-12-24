@@ -55,7 +55,7 @@ def looks_view(book: Book, run_id: str) -> dict[str, Any]:
                 "idea": look.idea,
                 "recommended": look.recommended,
                 "relation": look.relation,
-                "sentence": sentence or look.idea,
+                "sentence": sentence.removeprefix(f"{look.name}: ") or look.idea,
                 "colours": [
                     {"role": c.role, "light": c.light, "dark": c.dark, "yours": c.said}
                     for c in look.colours
