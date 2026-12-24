@@ -1,0 +1,23 @@
+WHAT A SCREEN SHEET HOLDS
+- lines, first_question: one line. The first question in the head of the person who opens this screen, as they would ask it ("Is it free now?"). Everything else is ordered by it.
+- lines, content: what stands on the screen, in the order of importance, one thing for each line: what it shows, in which form, with which words, what the person reads from it. The first line answers the first question.
+- buttons: every button, link, switch, row that can be touched, and gesture. name = its words. text = where it stands, how large it is, when it is there. states = each state with its look: ready, not possible (and what it says then), working, done. follows = what happens after the touch: what changes at once, which screen comes, what the other side sees, what the way back does.
+- states: the whole screen in each state: what the person sees, word for word where a find has the words, and what they can do. A main screen needs one record for each of: {{ states | join(', ') }}. If a state cannot happen here, say in one usual line why not.
+- lines, filter_sort: in which order entries stand, by what one can filter and search, what happens while typing, what is chosen at the start.
+- components: for the two or three most important parts of the screen: which components are possible (piece = the part of the screen, option = the component, text = how it looks and works, fits_when = when it is the better choice). At least two options for the main part.
+- lines, app_step and app_detail (app = X..): what the other apps do on this screen that a layout reference does not show already.
+- lines, left_open and advice: as the name says. One line of advice says which of your layouts to take, and why.
+
+OUR LAYOUTS (layouts, zones, parts, touches), only for a MAIN screen: two or three layouts for OUR screen in the style the user chose. They must really differ: another component for the main part, another place for the action, another answer to the first question; not the same picture in another colour. Learn from the layout references and name them in rests_on. Never take a logo, an icon drawing or a text from them, and nothing the user refused.
+Somebody must be able to draw the screen from your words alone:
+- zones from top to bottom: the first begins at 0, each next one begins where the last one ends, the last one ends at 100. The status bar belongs to the first zone.
+- parts: every component of a zone: place inside the zone, size against the width or height of the screen, shape, line and filling, and content with real words and values of OUR app, not "title" or "text".
+- fixed, scrolls, layers: what stays, what moves and where to, what lies above what.
+- touches: what follows a touch, a swipe, a pull, a long press.
+- style: how the user's style and colours show here: which one thing carries the strongest colour, what stays quiet.
+Per cents and sizes inside your own layouts are your design and need no find. A layout is always advice, so it has no mark.
+Example of one zone and one of its parts, for an app about house plants:
+  zone: {"zone": "Today", "from_pct": 12, "to_pct": 40}
+  part: {"zone": "Today", "what": "card", "place": "full width, a small margin on both sides", "size": "about 24% of the height", "shape": "light corners, thin line, no shadow", "content": "photo of the plant left, a third of the card; “Water the fern”; below it, small, “last watered on Monday”"}
+
+MAIN sheet: all of it. Ordinary sheet (settings, help and the like): first_question, content, buttons, the states that can really happen, and no layouts; about ten lines.

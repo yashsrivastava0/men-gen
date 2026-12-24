@@ -1,0 +1,212 @@
+# Numbers, lists and texts of the writing half of the book: sheets, look, summary and the final checks. Everything a person may
+# want to change without touching code.
+
+# --------------------------------------------------------------------------------------------- how much goes into one call
+# The gateway cuts a request at 120,000 characters (config.py). A request stays far below that, so nothing is ever cut.
+request_chars: 70000       # one call, all its sheets together
+sheet_chars: 48000         # one sheet; finds that do not fit are left out, the best ones stay
+quote_chars: 320           # a longer quote is shortened for the call (the book keeps the whole one)
+layouts_per_screen: 5      # layout references written out in full for one screen
+layouts_for_look: 24       # layout references whose colours and letters the look call sees
+neighbour_finds: 12        # finds of the neighbours shown to a screen or a path
+review_chars: 24000        # reviews of one app; the newest stay
+group:                     # how many ordinary sheets of one kind share a call; a main one always stands alone
+  feature: 4
+  path: 3
+  screen: 4
+  content: 4
+  build: 4
+  look_up: 5
+  figure: 8
+  builder: 5
+builder_chars: 40000       # sheets shown to the builder in one call
+
+# A second writing that has fewer lines than this share of the draft is a loss: the draft stays and gets the new finds.
+least_of_draft: 0.6
+least_layouts: 2           # layouts for our own main screen
+most_layouts: 3
+least_directions: 3
+most_directions: 4
+summary_lines: 5
+
+# ------------------------------------------------------------------------------------------------------- final checks
+repeated_share: 0.02       # of all sentences of the book
+repeated_words: 6          # a shorter sentence is no repetition worth counting
+zone_slip: 3               # per cent: a hole or overlap this small is a rounding matter and is closed by code
+short_words: 4             # a line with fewer words is not judged for "fits any app"
+
+# --------------------------------------------------------------------------------------------------- texts code writes
+texts:
+  nothing_found: "No page was found about “{name}”. What our package says counts."
+  see_below: "What the pages say about “{name}” stands below."
+  hole_state: "The screen when it is: {state}"
+  hole_layouts: "Layouts of this screen in two other apps"
+  hole_our_layouts: "Two layouts of our own for this screen"
+  hole_sheet: "Everything about “{name}”"
+  plain: "{n} sheets were put together by plain code from the finds, because the model gave no usable answer: {ids}."
+  later: "The user wants it later, not in the first version."
+  no_look: "The look was not written: the model gave no usable answer."
+  unknown_script: "The script of the language “{language}” is not known to this agent: check that the typefaces have it."
+  few_directions: "Only {n} complete directions for the look were kept."
+  kept_draft: "{ids}: the second writing was thinner than the draft; the draft stayed and got the new finds."
+state_names:
+  first_time: the first time
+  empty: empty
+  loading: loading
+  failed: loading has failed
+  offline: without internet
+  full: full, or a limit is reached
+  too_late: too late, or somebody was faster
+  nothing_found: nothing found
+  waiting: waiting for somebody
+  blocked: not possible at the moment
+  done: done
+  other: something else
+
+# --------------------------------------------------------------------------------- which state a find speaks about (plain code)
+state_words:
+  offline: [offline, without a connection, without internet, no internet, no connection, no signal]
+  nothing_found: [nothing matches, no results, nothing found, no match]
+  too_late: [faster, just taken, already taken, too late, expired, first confirmation]
+  full: [up to, at most, limit, maximum, full]
+  failed: [error, failed, does not work, try again]
+  loading: [loading, loads]
+  first_time: [first time, welcome, get started]
+  empty: [empty, nothing yet, "no items"]
+  waiting: [waiting, pending, in review]
+  blocked: [blocked, not allowed, cannot]
+  done: [confirms, confirmed, done, success]
+
+# ------------------------------------------------------------------------------------------------- reading a line by code
+# The word lists below are plain words with spaces between them.
+# A small number written as a word ("two cards side by side") is a way of speaking. It must stand in a find when it is larger
+# than this, or when a unit follows it.
+free_word_number: 3
+units: >-
+  second seconds minute minutes hour hours day days night nights week weeks month months year years percent per times
+  metre metres meter meters kilometre kilometres kilometer kilometers pixel pixels point points star stars
+  characters letters photos digits
+# "Two people at once" is a way of speaking; "40 people" is a claim, and people are not households.
+people_words: >-
+  people persons users
+negations: >-
+  no not never without nothing none nobody refused don't doesn't isn't neither nor instead
+# After one of these words an unknown word with a capital letter is read as the name of an app or a company.
+name_leads: >-
+  in like with by from as at than of and both unlike app apps on via
+# Before one of these words, at the start of a sentence, too.
+name_verbs: >-
+  shows lets uses has puts offers asks allows gives sends keeps opens does marks sorts hides calls limits starts
+  charges requires displays solves places groups names tells warns says makes takes reminds
+# Words with a capital letter that are no names of apps.
+ordinary: >-
+  i android iphone ipad ios expo go react native sms qr pdf wi-fi bluetooth gps id ok faq utc monday tuesday wednesday
+  thursday friday saturday sunday january february march april may june july august september october november
+  december english latin cyrillic greek arabic devanagari hebrew thai nobody everybody everyone somebody someone
+  anybody one two three each every this that it they he she we you who what when where why how if the a an some most
+  all both none another others his her their our your its nothing try again cancel save send done back next skip add
+  edit delete remove share undo help settings profile home search close open yes no later now today tomorrow yesterday
+  sort filter more less start stop continue confirm retry sign log account menu tab button screen page list map
+  calendar card row label badge text photo icon message code person people user users
+# Words that stand in every app. A line made of nothing else would fit any app, so it helps nobody.
+common: >-
+  a about above accessible account action active add after again all allow also always an and any anything app apps
+  appear are as ask at attractive available avoid back bar basic be beautiful because been before below best better
+  between big bold both bottom bright button buttons but by can card cards careful change check choose clean clear
+  clearly click close colour colours come common complete confirm consistent content control convenient could
+  delightful design detail details different display do does done down each easier easily easy effective efficient
+  element elements else engaging enough enter error even every everybody everyone everything experience familiar fast
+  feature features feedback feel field find first flow follow for form friendly from full function general get give go
+  good great group happen happy has have header help helpful here high home how icon icons if important improve in
+  information input inside instead interaction interface into intuitive is it item items its just keep key know large
+  last layout least left less let like line link list little long look looks low main make makes many may menu message
+  minimal minimalist mobile modern more most move much must name natural navigation necessary need needed needs never
+  new next nice no not nothing now of offer often on once one only open opens option options or order other others our
+  out over own page pages part people person place pleasant please possible press process professional proper provide
+  put quick quickly quiet read ready really relevant responsive right robust row rows same save say says screen
+  screens scroll seamless search section see sees select set shape short should show shows side simple simply single
+  small smooth so some somebody something soon sort space stand stands start state states stay step steps still
+  straightforward strong style such tab take tap task tell text than that the their them then there they thing things
+  this time title to together too top touch touches touching turn two type under understand until up use useful user
+  users uses using usual usually very view visible visual want wants way we well what when where whether which while
+  white who why will with without word words work works would write wrong you your
+
+# ----------------------------------------------------------------------------------------------------------- the look
+# Typefaces a direction may use: free to use in an app, with the scripts each one really has. Code takes licence and scripts
+# from here, never from the model. Scripts and licence were checked against the public list of open typefaces on 2026-12-24;
+# add one by adding a line, after the same check.
+licence: SIL Open Font Licence
+typefaces:
+  Archivo: [Latin]
+  Barlow: [Latin]
+  Bricolage Grotesque: [Latin]
+  DM Sans: [Latin]
+  DM Serif Display: [Latin]
+  Fira Sans: [Latin, Greek, Cyrillic]
+  Fraunces: [Latin]
+  IBM Plex Mono: [Latin, Cyrillic]
+  IBM Plex Sans: [Latin, Greek, Cyrillic]
+  IBM Plex Serif: [Latin, Cyrillic]
+  Inter: [Latin, Greek, Cyrillic]
+  Libre Franklin: [Latin, Cyrillic]
+  Literata: [Latin, Greek, Cyrillic]
+  Lora: [Latin, Cyrillic]
+  Manrope: [Latin, Greek, Cyrillic]
+  Merriweather: [Latin, Cyrillic]
+  Montserrat: [Latin, Cyrillic]
+  Nunito: [Latin, Cyrillic]
+  Outfit: [Latin]
+  Playfair Display: [Latin, Cyrillic]
+  Public Sans: [Latin]
+  Source Sans 3: [Latin, Greek, Cyrillic]
+  Source Serif 4: [Latin, Greek, Cyrillic]
+  Space Grotesk: [Latin]
+  Spectral: [Latin, Cyrillic]
+  Work Sans: [Latin]
+  Noto Sans: [Latin, Greek, Cyrillic, Devanagari]
+  Noto Serif: [Latin, Greek, Cyrillic]
+  Noto Serif Devanagari: [Latin, Devanagari]
+  Baloo 2: [Latin, Devanagari]
+  Hind: [Latin, Devanagari]
+  Mukta: [Latin, Devanagari]
+  Poppins: [Latin, Devanagari]
+  Tiro Devanagari Hindi: [Latin, Devanagari]
+  Cairo: [Latin, Arabic]
+  IBM Plex Sans Arabic: [Latin, Arabic]
+  Tajawal: [Latin, Arabic]
+  Vazirmatn: [Latin, Arabic]
+  Noto Naskh Arabic: [Latin, Arabic]
+  Rubik: [Latin, Cyrillic, Hebrew, Arabic]
+  Heebo: [Latin, Hebrew]
+  Assistant: [Latin, Hebrew]
+  Frank Ruhl Libre: [Latin, Hebrew]
+  Hind Siliguri: [Latin, Bengali]
+  Noto Sans Bengali: [Latin, Bengali]
+  Noto Serif Bengali: [Latin, Bengali]
+  Hind Guntur: [Latin, Telugu]
+  Noto Sans Telugu: [Latin, Telugu]
+  Noto Serif Telugu: [Latin, Telugu]
+  Hind Madurai: [Latin, Tamil]
+  Mukta Malar: [Latin, Tamil]
+  Noto Sans Tamil: [Latin, Tamil]
+  Hind Vadodara: [Latin, Gujarati]
+  Mukta Vaani: [Latin, Gujarati]
+  Noto Sans Gujarati: [Latin, Gujarati]
+  Mukta Mahee: [Latin, Gurmukhi]
+  Noto Sans Gurmukhi: [Latin, Gurmukhi]
+  Noto Sans Kannada: [Latin, Kannada]
+  Noto Serif Kannada: [Latin, Kannada]
+  Noto Sans Malayalam: [Latin, Malayalam]
+  Noto Serif Malayalam: [Latin, Malayalam]
+  Noto Sans Oriya: [Latin, Odia]
+  IBM Plex Sans Thai: [Latin, Thai]
+  Noto Sans Thai: [Latin, Thai]
+  Noto Serif Thai: [Latin, Thai]
+  IBM Plex Sans KR: [Latin, Hangul]
+  Noto Sans KR: [Latin, Cyrillic, Hangul]
+  Noto Serif KR: [Latin, Cyrillic, Hangul]
+  IBM Plex Sans JP: [Latin, Cyrillic, Japanese]
+  Noto Sans JP: [Latin, Cyrillic, Japanese]
+  Noto Serif JP: [Latin, Cyrillic, Japanese]
+  Noto Sans SC: [Latin, Cyrillic, Han]
+  Noto Serif SC: [Latin, Cyrillic, Han]
