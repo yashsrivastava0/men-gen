@@ -110,6 +110,7 @@ CommandName = Literal[
     "show_what_you_know",
     "ask_more",  # "Ask me more": the planner's deepen mode (build prompt 02)
     "prepare_questions",  # internal: plan the first batch after the playback card was shown
+    "write_package",  # internal: write the complete package after the last answer (D-285)
     "mode_answer_all",  # show each batch as one form
     "mode_one_at_a_time",  # show a batch one question at a time
     "budget_quick",  # interview depth: up to 5 questions

@@ -610,7 +610,7 @@ async def test_the_interview_strings_are_served_in_both_languages(anon: httpx.As
     for lang in ("en", "hi"):
         strings = (await anon.get(f"/v1/compass/strings/{lang}")).json()["strings"]
         interview = [k for k in strings if k.startswith("ui.interview.")]
-        assert len(interview) >= 40, lang
+        assert len(interview) >= 39, lang  # without the eight of the size question (D-285)
         assert "ui.interview.mock_banner" in interview and "ui.interview.why_button" in interview
 
 

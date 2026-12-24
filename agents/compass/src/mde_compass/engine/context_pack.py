@@ -271,6 +271,13 @@ def answer_text(qa: QaRecord) -> str:
         parts.append(_one_line(answer))
     elif isinstance(answer, list) and not labels:
         parts.extend(_one_line(str(a)) for a in answer if str(a).strip())
+    elif isinstance(answer, dict) and qa.card.type == "features":
+        # the feature card: names by what the person chose, never our option ids
+        label = {o.id: o.label for o in qa.card.options}
+        for choice in ("first", "later", "no"):
+            names = [_one_line(label[k]) for k, v in answer.items() if v == choice and k in label]
+            if names:
+                parts.append(f"{choice}: {', '.join(names)}")
     elif isinstance(answer, dict):
         parts.append(
             "; ".join(

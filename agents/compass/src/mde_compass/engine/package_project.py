@@ -110,7 +110,11 @@ class _Ids:
         self, prefix: str, ref: str, name: str, old: Sequence[Any], key: Callable[[Any], str]
     ) -> str:
         live = {r.id: r for r in old if r.id not in self.taken}
-        found = ref if ref in live else ""
+        # a record that left and came back (undo, "first version" again) is the same record: it gets its old id
+        back = ref in self.ledger.tombstones and ref not in self.taken
+        if back:
+            self.ledger.tombstones.remove(ref)
+        found = ref if ref in live or back else ""
         if not found:
             found = next((i for i, r in live.items() if fold(key(r)) == fold(name)), "")
         if found:

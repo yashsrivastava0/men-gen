@@ -34,8 +34,7 @@ from mde_compass.views.models import BriefViewModel, StructureViewModel
 from mde_compass.views.package_models import PackageView
 
 CONSOLE = Path(__file__).resolve().parents[1] / "console"
-# Strings of the size question, which the page no longer asks (D-285). The catalog may still hold them until they are
-# taken out there; the page must not.
+# Strings of the size question, which nobody asks any more (D-285): neither the page nor the catalog has them.
 RETIRED = {
     f"ui.interview.depth_{name}"
     for name in (
@@ -299,6 +298,7 @@ def _fallback_strings() -> dict[str, str]:
 def test_every_interview_string_exists_in_both_languages_and_the_embedded_english() -> None:
     strings = load_catalog().strings
     embedded = _fallback_strings()
+    assert not RETIRED & (set(strings["en"]) | set(strings["hi"]) | set(embedded))
     keys = {k for k in strings["en"] if k.startswith("ui.interview.")} - RETIRED
     assert len(keys) >= 35
     assert keys == {k for k in strings["hi"] if k.startswith("ui.interview.")} - RETIRED

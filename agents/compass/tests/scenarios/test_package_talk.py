@@ -35,8 +35,20 @@ class Talk(Conversation):
         raw = await self.brief()
         return Brief.model_validate({k: v for k, v in raw.items() if not k.startswith("_")})
 
-    def forms(self) -> list[dict[str, Any]]:
+    def all_forms(self) -> list[dict[str, Any]]:
         return [e.payload for e in self.events if e.type == "question_batch"]
+
+    @staticmethod
+    def is_look(form: dict[str, Any]) -> bool:
+        return any(c["origin"] == "look" for g in form["groups"] for c in g["cards"])
+
+    def forms(self) -> list[dict[str, Any]]:
+        """The forms with questions. The look is a batch of its own after them and counts for nothing."""
+        return [f for f in self.all_forms() if not self.is_look(f)]
+
+    async def asking(self) -> bool:
+        """Whether a question about the app (not the look) is on the screen."""
+        return await self.state() == "INTERVIEWING" and not self.is_look(self.all_forms()[-1])
 
     def shown(self) -> list[Card]:
         """Every question the person ever saw, once."""
@@ -49,12 +61,14 @@ class Talk(Conversation):
         return list(cards.values())
 
     def on_screen(self) -> list[Card]:
-        return [Card.model_validate(c) for g in self.forms()[-1]["groups"] for c in g["cards"]]
+        return [Card.model_validate(c) for g in self.all_forms()[-1]["groups"] for c in g["cards"]]
 
     async def submit(self, *answers: BatchAnswerItem) -> None:
         await self.send(
             BatchAnswer(
-                event_id=self._id(), batch_id=self.forms()[-1]["batch_id"], answers=list(answers)
+                event_id=self._id(),
+                batch_id=self.all_forms()[-1]["batch_id"],
+                answers=list(answers),
             )
         )
 
@@ -80,7 +94,7 @@ def tap(card: Card) -> BatchAnswerItem:
 
 async def to_the_end(conv: Talk, rounds: int = 6) -> None:
     for _ in range(rounds):
-        if await conv.state() != "INTERVIEWING":
+        if not await conv.asking():
             return
         await conv.submit(*(tap(c) for c in conv.on_screen()))
     raise AssertionError("the questions never end")
@@ -266,11 +280,11 @@ async def test_a_last_question_only_when_something_is_unclear() -> None:
     await conv.submit(*(tap(c) for c in conv.on_screen()))
     vague = [BatchAnswerItem(card_id=c.id, action="none") for c in conv.on_screen()]
     await conv.submit(*vague)  # "none of these" on questions that matter
-    assert await conv.state() == "INTERVIEWING"
+    assert await conv.asking()
     last = conv.on_screen()
     assert len(last) == 1 and len(conv.forms()) == 3 and len(conv.shown()) <= 8
     await conv.submit(BatchAnswerItem(card_id=last[0].id, action="none"))
-    assert await conv.state() != "INTERVIEWING" and len(conv.forms()) == 3
+    assert not await conv.asking() and len(conv.forms()) == 3
 
 
 async def test_nothing_unclear_means_no_last_question() -> None:

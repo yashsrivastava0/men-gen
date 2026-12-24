@@ -67,10 +67,15 @@ def _default_factory(memory: bool) -> Callable[[], Any]:
         compose = importlib.import_module("mde_compass.compose")
         fn = compose.build_service
         try:
-            takes_memory = "memory" in inspect.signature(fn).parameters
+            takes = set(inspect.signature(fn).parameters)
         except (TypeError, ValueError):
-            takes_memory = False
-        return fn(memory=memory) if takes_memory else fn()
+            takes = set[str]()
+        given: dict[str, Any] = {}
+        if "memory" in takes:
+            given["memory"] = memory
+        if "compass_config" in takes:
+            given["compass_config"] = compose.product_config()
+        return fn(**given)
 
     return build
 
