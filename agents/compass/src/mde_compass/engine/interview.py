@@ -54,6 +54,8 @@ from mde_compass.engine import facts as facts_mod
 from mde_compass.engine import needs as needs_mod
 from mde_compass.engine import terms as terms_mod
 from mde_compass.engine.context_pack import build_context, estimate_tokens, full_ledger, ledger_line
+from mde_compass.engine.feature_card import FeatureDecisions
+from mde_compass.engine.interview_package import OWN_CARDS, PackageTalk
 from mde_compass.engine.interview_support import (
     build_fact,
     counts_by_need,
@@ -67,6 +69,7 @@ from mde_compass.engine.interview_support import (
     style_notes,
     text_of,
 )
+from mde_compass.engine.look_cards import LookAnswer
 from mde_compass.engine.ports import (
     AnswerFocus,
     ClosingContext,
@@ -82,6 +85,7 @@ from mde_compass.engine.ports import (
     SummaryRequest,
     TurnUnderstanding,
 )
+from mde_compass.engine.question_lines import LineMark
 from mde_compass.engine.question_pipeline import PipelineResult, plan_validated
 from mde_compass.engine.question_validators import ValidationContext
 
@@ -107,6 +111,7 @@ class AnswerItem:
     custom_text: str | None = None
     input_mode: Literal["tap", "text", "voice"] = "tap"
     ai_suggested: bool = False
+    strength: Literal["wish", "rule"] | None = None  # the look batch: how firm the answer is
 
 
 def _untag(text: str) -> str:
@@ -121,6 +126,7 @@ def internal_event_id(parent: str, name: str) -> str:
 class InterviewController:
     def __init__(self, svc: Service) -> None:
         self.svc = svc
+        self.package = PackageTalk(self)
 
     # ------------------------------------------------------------------------------------ shortcuts
     @property
@@ -138,6 +144,25 @@ class InterviewController:
     def _now(self) -> Any:
         return self.svc.clock.now()
 
+    # -------------------------------------------------------------------------------- the package talk
+    def packaged(self, turn: _Turn) -> bool:
+        """This is the talk that ends in the complete package (prompt 14): its rules are in ``interview_package``."""
+        return self.package.active(turn)
+
+    def line_marks(self, turn: _Turn) -> list[LineMark]:
+        """The checklist as it stands: said, follows, usual, look_up, can_wait, only_user, half_sure for each line."""
+        return self.package.marks(turn)
+
+    def feature_decisions(self, turn: _Turn) -> FeatureDecisions | None:
+        """The answered feature card (first, later, no); None when a document gave the list, or while it is open."""
+        return self.package.features(turn)
+
+    def look_answers(self, turn: _Turn) -> list[LookAnswer]:
+        return self.package.look_answers(turn)
+
+    async def look_more(self, turn: _Turn, card_id: str) -> None:
+        await self.package.look_more(turn, card_id)
+
     # -------------------------------------------------------------------------------- budget and mode
     def budget_name(self, turn: _Turn) -> BudgetName:
         plan = self.svc._plan(turn)
@@ -151,11 +176,15 @@ class InterviewController:
         return "standard"
 
     def budget_max(self, turn: _Turn) -> int:
-        """The tier's target (7 / 12 / 25): it counts the closing question."""
+        """The tier's target (7 / 12 / 25): it counts the closing question. The package talk has its own."""
+        if self.packaged(turn):
+            return self.package.limits(turn)[0]
         return int(self.policy.budget_max(self.budget_name(turn)))
 
     def hard_cap(self, turn: _Turn) -> int:
-        """The most questions this interview may ever put to the person (10 / 15 / 30; ADR 0016)."""
+        """The most questions this interview may ever put to the person (10 / 15 / 30; ADR 0016; the package talk 8)."""
+        if self.packaged(turn):
+            return self.package.limits(turn)[1]
         return int(self.policy.hard_cap(self.budget_name(turn)))
 
     def room(self, turn: _Turn) -> interview_policy.Room:
@@ -176,7 +205,9 @@ class InterviewController:
     def block(self, turn: _Turn) -> InterviewBlock:
         if turn.brief.meta.interview is None:
             turn.brief.meta.interview = InterviewBlock(
-                budget=self.budget_name(turn), ui_mode=self.ui_mode(turn)
+                budget=self.budget_name(turn),
+                ui_mode=self.ui_mode(turn),
+                talk=self.policy.talk,
             )
         return turn.brief.meta.interview
 
@@ -374,6 +405,11 @@ class InterviewController:
         """Plan one batch through the pipeline; returns the result and the id of the stored batch (None when a
         retried turn found its earlier answer)."""
         assert self.svc.ports is not None
+        if self.packaged(turn):
+            # the package talk plans only after the message was understood, and by its own steps (CMP-15)
+            return PipelineResult(
+                batch=PlannedBatch(batch_id="BAT-000", mode=stored_mode(mode))
+            ), None
         ports = self.svc.ports
         request = self._request(turn, mode, statuses, **kw)
         digest = inputs_hash(request)
@@ -444,7 +480,10 @@ class InterviewController:
         return result, batch_id
 
     # ----------------------------------------------------------------------------------- showing it
-    def _progress(self, turn: _Turn) -> CardProgress:
+    def _progress(self, turn: _Turn, card: Card | None = None) -> CardProgress:
+        if card is not None and card.origin == "look":  # the look batch counts for itself
+            batch = [q.card_id for q in turn.memory.qa if q.batch_id == card.batch_id]
+            return CardProgress(n=batch.index(card.id) + 1, of_about=len(batch))
         n = turn.memory.asked_count() + 1
         return CardProgress(n=n, of_about=max(self.budget_max(turn), n))
 
@@ -477,7 +516,7 @@ class InterviewController:
         )
 
     def _show(self, turn: _Turn, qa: QaRecord, *, emit_card: bool = True) -> Card:
-        progress = self._progress(turn)
+        progress = self._progress(turn, qa.card)
         card = qa.card.model_copy(update={"progress": progress})
         turn.memory.put_qa(qa.model_copy(update={"card": card, "asked_at": self._now()}))
         turn.asked.append(
@@ -526,6 +565,9 @@ class InterviewController:
         """Plan and show the first batch (the internal ``prepare_questions`` turn after the playback card)."""
         if not self.active:
             return
+        if self.packaged(turn):
+            await self.package.prepare(turn)
+            return
         statuses = self.statuses(turn)
         self.block(turn)
         turn.brief.meta.plan = self.svc._plan(turn).model_copy(
@@ -571,6 +613,8 @@ class InterviewController:
     async def next_question(self, turn: _Turn) -> Literal["asked", "scheduled", "done"]:
         """What the interview does next. ``asked``: a question is on screen; ``scheduled``: round 0 continues in
         an internal turn; ``done``: nothing more to ask, the pipeline moves on to seeding."""
+        if self.packaged(turn):
+            return await self.package.next_question(turn)
         statuses = self.statuses(turn)
         self._drop_answered(turn, statuses)
         if turn.reshow_pending and self.reshow_pending(turn):
@@ -816,6 +860,9 @@ class InterviewController:
 
     def finish(self, turn: _Turn, reason: str, remaining: Sequence[str]) -> None:
         """Stop asking: what is still open becomes visible assumptions (never silence)."""
+        if self.packaged(turn):
+            self.package.finish(turn, reason)
+            return
         for qa in turn.memory.open_qa():
             turn.memory.put_qa(qa.model_copy(update={"status": "dropped"}))
         self.auto_close(
@@ -1018,6 +1065,8 @@ class InterviewController:
         self, turn: _Turn, item: AnswerItem, statuses: dict[str, NeedStatus]
     ) -> TurnUnderstanding:
         assert self.svc.ports is not None
+        if self.packaged(turn) and (tapped := self.package.tap_understanding(item)) is not None:
+            return tapped
         direct = (
             self._writes_understanding(item)
             or self._registry_match(item)
@@ -1183,6 +1232,14 @@ class InterviewController:
 
     async def on_answers(self, turn: _Turn, items: list[AnswerItem]) -> None:
         """Every way of answering reduces to this: record, interpret, store facts, update needs, decide."""
+        if self.packaged(turn):
+            await self.package.on_answers(turn, items)
+            return
+        flags = await self.take_answers(turn, items)
+        await self._after_answers(turn, items, flags)
+
+    async def take_answers(self, turn: _Turn, items: list[AnswerItem]) -> dict[str, list[str]]:
+        """Record the answers, read them and store what they say. Returns what the readings flagged, per card."""
         mem = turn.memory
         statuses = self.statuses(turn)
         sem = asyncio.Semaphore(self.policy.understand_concurrency)
@@ -1283,6 +1340,12 @@ class InterviewController:
                     chips=chips[:6],
                 )
             )
+        return flags
+
+    async def _after_answers(
+        self, turn: _Turn, items: list[AnswerItem], flags: dict[str, list[str]]
+    ) -> None:
+        """The tier talk: follow up where an important need is still thin, or fold it into the next batch."""
         statuses = self.statuses(turn)
         if not self.pending(turn):
             if self.ui_mode(turn) == "one_at_a_time":
@@ -1336,7 +1399,9 @@ class InterviewController:
         self.touch(turn)
 
     async def decide_for_cards(self, turn: _Turn, cards: Sequence[Card]) -> list[Decision]:
-        """Call AnswerDecider to decide answers for one or more cards in a single model call."""
+        """Call AnswerDecider to decide answers for one or more cards in a single model call. The feature card and the
+        look cards carry our choice themselves."""
+        cards = [c for c in cards if c.origin not in OWN_CARDS]
         if not cards or self.svc.ports is None:
             return []
         decide_items: list[DecideItem] = []
@@ -1456,6 +1521,8 @@ class InterviewController:
         answer_text: str = "",
         rationale: str = "",
     ) -> None:
+        if card.origin in OWN_CARDS:
+            return  # ``package.finish`` writes what the card itself proposes
         labels = (
             [_untag(o.label) for o in chosen]
             if chosen
@@ -1642,6 +1709,9 @@ class InterviewController:
         """ "Ask me more": the planner's deepen mode on the lowest-confidence areas."""
         if not self.active:
             return
+        if self.packaged(turn):
+            await self.package.ask_more(turn)
+            return
         statuses = self.statuses(turn)
         for qa in turn.memory.open_qa():
             turn.memory.put_qa(qa.model_copy(update={"status": "dropped"}))
@@ -1681,6 +1751,10 @@ class InterviewController:
         if qa is not None:
             card = qa.card  # the latest wording and rewrite count, not the card as first stored
         limit = 2 if kind == "explain" else 1
+        if card.origin in OWN_CARDS:
+            limit = (
+                0  # our choice stands on the card already: there is nothing to say in simpler words
+            )
         if qa is None or card.rephrased >= limit:
             await self.on_answers(turn, [AnswerItem(card, "you_decide")])
             turn.notice("simplified_decided", self.svc._t(turn, "notice.simplified_decided"))
@@ -1711,7 +1785,12 @@ class InterviewController:
 
     # ------------------------------------------------------------------- editing, pivots, documents
     async def on_answer_edit(
-        self, turn: _Turn, card_id: str, value: JsonValue, custom: str | None
+        self,
+        turn: _Turn,
+        card_id: str,
+        value: JsonValue,
+        custom: str | None,
+        strength: Literal["wish", "rule"] | None = None,
     ) -> None:
         """Edit an earlier answer: a new answer version, the old facts superseded (never deleted), the slots they
         fed rebuilt from the facts that remain, and the questions still waiting planned afresh."""
@@ -1726,7 +1805,9 @@ class InterviewController:
             mem.update_fact(fact.model_copy(update={"status": "superseded", "updated_at": now}))
         self._reproject(turn, old_facts)
         typed = bool(custom) and value in (None, "", [])
-        item = AnswerItem(qa.card, "answer", value, custom, "text" if typed else "tap")
+        item = AnswerItem(
+            qa.card, "answer", value, custom, "text" if typed else "tap", strength=strength
+        )
         new = qa.model_copy(
             update={
                 "version": qa.version + 1,
@@ -1738,6 +1819,10 @@ class InterviewController:
             }
         )
         mem.supersede_qa(qa, new)
+        if qa.card.origin in OWN_CARDS:
+            await self.package.on_edit(turn, new, item)
+            self.touch(turn)
+            return
         statuses = self.statuses(turn)
         understood = await self._interpret(turn, item, statuses)
         labels, text = self._labels_and_text(item)
@@ -1756,7 +1841,7 @@ class InterviewController:
         """Questions not yet shown are planned again from the current facts (an edit or a pivot can drop or add some)."""
         mem = turn.memory
         waiting = [q for q in mem.open_qa() if q.asked_at is None]
-        if not waiting:
+        if not waiting or self.packaged(turn):  # the package talk chooses again after each batch
             return
         for qa in waiting:
             mem.put_qa(qa.model_copy(update={"status": "dropped"}))
@@ -1820,6 +1905,9 @@ class InterviewController:
             ),
             chips=[situation.hypothesis.category] if situation.hypothesis.category else [],
         )
+        if self.packaged(turn):
+            self.package.on_pivot(turn)
+            return
         for qa in [q for q in mem.open_qa() if q.asked_at is None]:
             mem.put_qa(qa.model_copy(update={"status": "dropped"}))
         statuses = self.statuses(turn)
@@ -1854,7 +1942,10 @@ class InterviewController:
 
     async def ask_gap(self, turn: _Turn, slot_id: str) -> bool:
         """A handoff probe found a gap a consumer cannot work without: ask ONE planned question about it (at most
-        two per need, so the Brief is never held hostage). Returns True when a question is on screen."""
+        two per need, so the Brief is never held hostage). Returns True when a question is on screen. The package talk is
+        over by then: the gap is shown as a guess to check."""
+        if self.packaged(turn):
+            return False
         mem = turn.memory
         if self.block(turn).closing != "none" or counts_by_need(mem.qa).get(slot_id, 0) >= 2:
             return (
@@ -1882,6 +1973,8 @@ class InterviewController:
         from mde_compass.engine.interview_compile import compile_ledger
 
         if self.active:
+            if self.packaged(turn):
+                await self.package.settle(turn)
             await compile_ledger(self, turn)
 
     async def refresh_summary(self, turn: _Turn) -> None:
@@ -1963,6 +2056,7 @@ class InterviewController:
         self._show(turn, same[0])
 
     def set_budget(self, turn: _Turn, name: BudgetName) -> None:
+        """The tier the page picked. The package talk keeps the word for older readers and changes no limit."""
         turn.brief.meta.plan = self.svc._plan(turn).model_copy(update={"interview_budget": name})
         block = self.block(turn)
         turn.brief.meta.interview = block.model_copy(update={"tier_set": True})

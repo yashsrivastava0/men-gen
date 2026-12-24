@@ -166,7 +166,8 @@ def refresh_block(
     block: InterviewBlock, qa: Sequence[QaRecord], facts: Sequence[Fact], batches: int
 ) -> InterviewBlock:
     """Recount the audit block from the ledgers (counts only; the fallback count and stop reason are kept)."""
-    shown = [q for q in qa if q.status not in CLOSED_QA]
+    # the look batch stands beside the counted questions (prompt 14): it is never part of these numbers
+    shown = [q for q in qa if q.status not in CLOSED_QA and q.card.origin != "look"]
     active = [f for f in facts if f.status == "active"]
     return block.model_copy(
         update={

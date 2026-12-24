@@ -97,11 +97,13 @@ class InterviewMemory:
         return [q for q in self.qa if q.status == "open"]
 
     def asked_count(self, *, origins: tuple[str, ...] | None = None) -> int:
-        """Questions that were put to the person (shown), not those still waiting in a batch."""
+        """Questions that were put to the person (shown), not those still waiting in a batch, and never the look batch:
+        its cards stand beside the counted questions (prompt 14)."""
         return sum(
             1
             for q in self.qa
-            if q.status not in ("open", "dropped", "superseded")
+            if q.card.origin != "look"
+            and q.status not in ("open", "dropped", "superseded")
             and (origins is None or q.card.origin in origins)
         )
 

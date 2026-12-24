@@ -254,6 +254,8 @@ class Room:
             if q.status in ("dropped", "superseded"):
                 continue
             origin = q.card.origin
+            if origin == "look":
+                continue  # the look batch stands beside the counted questions (prompt 14)
             if origin == "closing":
                 closing_seen += 1
                 if closing_seen > reopened:
