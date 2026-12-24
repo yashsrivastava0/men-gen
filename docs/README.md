@@ -126,6 +126,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [0018 The Research agent: orchestrator-worker, code-verified quotes, data-defined ceilings](adr/0018-research-agent-architecture.md)
 - [0019 The customer website: a static React and TypeScript app with no JavaScript server](adr/0019-customer-website-frontend-stack.md)
 - [0020 The website draws one event log; streams over SSE; code in CodeMirror; paper for reading](adr/0020-website-event-log-code-view-surfaces.md)
+- [0021 The research book, and pictures in the gateway](adr/0021-research-book-and-pictures-in-the-gateway.md)
 
 ## Evals
 
