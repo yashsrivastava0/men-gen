@@ -15,7 +15,7 @@ from mde_research_agent.book.why_sources import Sources
 from mde_research_agent.domain import book as b
 
 PARTS = ("summary", "apps", "must_haves", "features", "journeys", "screens", "look", "content", "hints", "offers", "sources")  # fmt: skip
-STAMPS = {"schema", "run_id", "program_id", "brief_hash", "package_hash", "orders_stamp", "stamp"}
+STAMPS = {"schema", "run_id", "program_id", "brief_hash", "package_hash", "orders_stamp", "stamp", "refs"}
 # fields whose value is printed as a word of data/book/print.yaml, or that only steers the printing
 AS_WORDS = {"mark", "kind", "level", "ours", "verdict", "belongs_to", "runs_in", "behaves", "depth", "status"}  # fmt: skip
 

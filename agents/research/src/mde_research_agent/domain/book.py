@@ -551,6 +551,7 @@ class Book(Rec):
     finds: list[Find] = Field(default_factory=list)
     sources: list[SourcePage] = Field(default_factory=list)
     orders: list[OrderStamp] = Field(default_factory=list)
+    refs: dict[str, str] = Field(default_factory=dict)  # id in the older Brief -> number in the package
     counts: BookCounts = Field(default_factory=BookCounts)
 
     def to_json_dict(self) -> dict[str, Any]:
