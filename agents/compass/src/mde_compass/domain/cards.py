@@ -8,6 +8,7 @@ from typing import Literal
 from pydantic import Field, JsonValue
 
 from mde_compass.domain.common import Basis, Strict
+from mde_compass.domain.package import Decision, Palette
 
 CardType = Literal[
     "choose_one",
@@ -18,10 +19,13 @@ CardType = Literal[
     "quick_form",
     "upload_or_link",
     "open_prompt",
+    "features",
 ]
 # ``closing`` is the one reserved last question of an interview (ADR 0016); it is stored with mode ``replan``
-QuestionOrigin = Literal["planner", "followup", "fallback", "frame", "closing"]
-"""Where a question came from: the planner, a follow-up, a flagged fallback, or the legacy frame path."""
+QuestionOrigin = Literal["planner", "followup", "fallback", "frame", "closing", "features", "look"]
+"""Where a question came from: the planner, a follow-up, a flagged fallback, or the legacy frame path.
+``features`` is the feature card and ``look`` a question of the look batch, which does not count (D-282)."""
+LookPartName = Literal["style", "colours", "main_screen", "liked_app"]
 CARD_TYPES: tuple[str, ...] = (
     "choose_one",
     "pick_many",
@@ -31,7 +35,31 @@ CARD_TYPES: tuple[str, ...] = (
     "quick_form",
     "upload_or_link",
     "open_prompt",
+    "features",
 )
+
+
+class LookDrawing(Strict):
+    """How an option of the look batch is drawn: always the user's own main screen (``Card.sketch``), so a style, a
+    palette and a layout can be compared. Unset fields mean "as it is so far"."""
+
+    colours: Palette | None = None
+    round: Literal[0, 1, 2] | None = None  # 0 square, 2 very round
+    density: Literal["calm", "balanced", "full"] | None = None
+    dark: bool | None = None
+    layout: str = ""  # a key of catalog/look.yaml ("" = the layout of the sketch)
+
+
+class ScreenSketch(Strict):
+    """The user's own main screen in a few words, so the page can draw it: what it is called, what stands on it in the
+    order of importance (invented but fitting content, in the user's language) and its main button."""
+
+    title: str
+    items: list[str] = Field(default_factory=list)
+    details: list[str] = Field(default_factory=list)  # one short second line per item
+    action: str = ""
+    places: list[str] = Field(default_factory=list)  # the names in the bottom row
+    layout: str = ""
 
 
 class CardOption(Strict):
@@ -43,6 +71,11 @@ class CardOption(Strict):
     sets: dict[str, JsonValue] = Field(default_factory=dict)
     ticked: bool = False  # pick_many: conservatively pre-ticked only when strongly typical
     description: str = ""  # planner questions: a short line under the label
+    # the feature card: which group it stands in, what it is set to, and whether the user named it (D-282)
+    group: str = ""
+    decision: Decision | None = None
+    from_user: bool = False
+    look: LookDrawing | None = None  # the look batch: how this option is drawn
 
 
 class CustomInput(Strict):
@@ -99,6 +132,9 @@ class Card(Strict):
     priority: int = Field(
         default=3, ge=1, le=5
     )  # the planner's own rank, 1 (most important) to 5: batch truncation keeps the lowest numbers
+    look_part: LookPartName | None = None  # a question of the look batch
+    sketch: ScreenSketch | None = None  # the user's own main screen, on every drawn look card
+    more: bool = False  # "show me others" is possible (colours)
     rephrased: int = Field(default=0, ge=0)  # times it was rewritten after "I do not understand"
 
     def recommended_option(self) -> CardOption | None:

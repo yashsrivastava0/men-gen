@@ -11,7 +11,7 @@ Control flow stays in code: the model never chooses what to do next, it fills sc
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
+from typing import Any, Generic, Literal, Protocol, TypeVar
 
 from pydantic import Field, JsonValue
 
@@ -39,6 +39,16 @@ from mde_compass.domain.situation import (
     GlossaryCandidate,
     SituationProfile,
 )
+from mde_compass.engine.feature_wire import FeaturesInput, FeaturesOutput
+from mde_compass.engine.look_wire import LookInput, LookOutput
+from mde_compass.engine.package_wire import (
+    PackagePlanInput,
+    PackagePlanOutput,
+    PackageReviewInput,
+    PackageReviewOutput,
+    PackageSliceInput,
+    PackageSliceOutput,
+)
 from mde_compass.engine.structure_wire import (
     ModuleInput,
     ModuleOutput,
@@ -47,6 +57,8 @@ from mde_compass.engine.structure_wire import (
     ReviewInput,
     ReviewOutput,
 )
+
+_Out = TypeVar("_Out")
 
 # --- the compact context every call receives (never the whole chat) -------------------------------
 
@@ -662,6 +674,46 @@ class QuestionRephraser(Protocol):
     async def rephrase(self, ctx: TurnContext, request: RephraseRequest) -> RephraseResult: ...
 
 
+# --- the complete package (prompt 14, D-282) --------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class CallResult(Generic[_Out]):
+    """A validated answer, or the deterministic fallback of that call, flagged."""
+
+    output: _Out
+    used_fallback: bool = False
+    reason: str = ""
+
+
+class FeatureProposer(Protocol):
+    async def propose(
+        self, ctx: TurnContext, request: FeaturesInput
+    ) -> CallResult[FeaturesOutput]: ...
+
+
+class LookProposer(Protocol):
+    async def propose(self, ctx: TurnContext, request: LookInput) -> CallResult[LookOutput]: ...
+
+
+class PackagePlanner(Protocol):
+    async def plan(
+        self, ctx: TurnContext, request: PackagePlanInput
+    ) -> CallResult[PackagePlanOutput]: ...
+
+
+class PackageWriter(Protocol):
+    async def write(
+        self, ctx: TurnContext, request: PackageSliceInput
+    ) -> CallResult[PackageSliceOutput]: ...
+
+
+class PackageReader(Protocol):
+    async def read(
+        self, ctx: TurnContext, request: PackageReviewInput
+    ) -> CallResult[PackageReviewOutput]: ...
+
+
 @dataclass(frozen=True)
 class Ports:
     """All call ports, injected into the engine. Tests use the deterministic fallbacks."""
@@ -691,6 +743,12 @@ class Ports:
     structure_outliner: StructureOutliner
     structure_drafter: StructureModuleDrafter
     structure_reviewer: StructureReviewer
+    # the complete package (D-282)
+    feature_proposer: FeatureProposer
+    look_proposer: LookProposer
+    package_planner: PackagePlanner
+    package_writer: PackageWriter
+    package_reader: PackageReader
 
 
 # --- hand-off ---------------------------------------------------------------------------------------

@@ -25,7 +25,12 @@ ID_PREFIXES: tuple[str, ...] = (
     "SCR",
     "FLW",
     "ENT",
-)  # the last four are the structure of the app (ADR 0017; Spec Graph prefixes)
+    "RUL",
+    "MSG",
+    "WRD",
+    "NIN",
+    "CHK",
+)  # MOD to ENT are the structure of the app (ADR 0017; Spec Graph prefixes), RUL to CHK the package (D-282)
 ITEM_ID_RE = re.compile(r"^(?P<prefix>[A-Z]{1,3})-(?P<n>\d{3,})$")
 
 

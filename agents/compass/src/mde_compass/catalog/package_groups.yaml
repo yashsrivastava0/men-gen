@@ -1,0 +1,46 @@
+# The complete package (prompt 14, D-282): what is the same for EVERY app. No kind of app is named here; what stands in a
+# group comes from the user's idea. Read by catalog/package_groups.py only.
+
+# The ten groups every app has. The feature card and the package go through all of them and say for each: in, not needed
+# or open. `asks` is what the model asks itself, never the user.
+groups:
+  - id: getting_in
+    asks: How does a person come in for the first time, and how again on another phone? What must be true before they may?
+  - id: own_profile
+    asks: What does a person see and change about themselves?
+  - id: main_thing
+    asks: What do people open the app for? What must exist before it works, and what comes after it?
+  - id: between_people
+    asks: What happens between two people or two sides, and what does the other side notice?
+  - id: niche
+    asks: What do exactly these people need that others would not? What would fall away without them?
+  - id: safety
+    asks: What can go wrong between people or be misused, and what can the other side do about it?
+  - id: messages
+    asks: What must reach a person who is not looking at the app, and what can be switched off?
+  - id: money
+    asks: Does anybody pay, whom, for what and when?
+  - id: settings_account
+    asks: What does a person set once, how do they get help, leave for a while or for good?
+  - id: behind_the_scenes
+    asks: Who looks after the app, and what do they need to see and do?
+
+# The four questions asked of every feature a user names (AGENT-1-PACKAGE.md section 3).
+feature_questions:
+  - What must exist before it?
+  - What comes after it?
+  - Who is on the other side, and what can they do about it?
+  - Who looks after it, and what if it is misused?
+
+# The size is counted from the finished lists, never asked. `tier` is the older name the later agents still read
+# (`meta.plan.interview_budget`).
+sizes:
+  - id: small
+    screens_max: 20
+    tier: quick
+  - id: medium
+    screens_max: 60
+    tier: standard
+  - id: large
+    screens_max: null
+    tier: thorough

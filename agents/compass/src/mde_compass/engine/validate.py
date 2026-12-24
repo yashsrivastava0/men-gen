@@ -13,7 +13,13 @@ from __future__ import annotations
 from typing import Any
 
 from mde_compass.catalog.loader import Catalog
-from mde_compass.domain.brief import DICT_SECTIONS, ID_FIELD_BY_SECTION, SECTION_KEYS, Brief
+from mde_compass.domain.brief import (
+    DICT_SECTIONS,
+    ID_FIELD_BY_SECTION,
+    SECTION_KEYS,
+    SINGLE_SECTIONS,
+    Brief,
+)
 from mde_compass.domain.common import ItemMeta, tier_errors
 from mde_compass.domain.ids import parse_id
 from mde_compass.engine.brief_builder import dict_targets
@@ -37,7 +43,7 @@ def _tier_problems(brief: Brief) -> list[str]:
         for key, item in getattr(brief, section).items():
             errors += tier_errors(item, has_value=item.has_value(), where=f"{section}.{key}")
     for section in SECTION_KEYS:
-        if section in DICT_SECTIONS:
+        if section in DICT_SECTIONS or section in SINGLE_SECTIONS:
             continue
         for i, rec in enumerate(getattr(brief, section)):
             if isinstance(rec, ItemMeta):

@@ -86,3 +86,10 @@ class UnavailableQuestionRephraser:
             options=list(request.card.options),
             used_fallback=True,
         )
+
+
+class UnavailablePackageCall:
+    """Holds the place of a package call (D-282) until its call folder lands: using it is an error, not a guess."""
+
+    def __getattr__(self, name: str) -> object:
+        raise RuntimeError(f"the package call behind {name!r} is not built yet")

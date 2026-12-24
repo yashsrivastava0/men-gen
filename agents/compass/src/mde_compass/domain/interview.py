@@ -306,6 +306,12 @@ class InterviewBlock(Strict):
     # "Ask me more" after the closing question: how many closing questions were already asked when it was reopened
     # (they count as base questions; a new closing question ends the longer interview)
     reopened: int = Field(default=0, ge=0)
+    # D-282: which talk this is ("tiers": the person picked a size first; "package": at most eight questions, the size
+    # is counted at the end) and where the look batch stands. The look questions are never part of the counts above.
+    talk: Literal["tiers", "package"] = "tiers"
+    features: Literal["none", "asked", "answered"] = "none"
+    look: Literal["none", "asked", "answered", "not_needed"] = "none"
+    look_shown: list[str] = Field(default_factory=list)  # names already shown, for "show me others"
     # ADR 0017: the size band the app is planned for ("small", "medium", "large"; "" = not decided yet), what set it
     # (tier, document or user) and the counts of the drafted structure. Bookkeeping, outside the hash like the rest.
     size_band: str = ""

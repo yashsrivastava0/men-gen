@@ -1,0 +1,2971 @@
+{
+ "language": "en",
+ "size": {
+  "band": "small",
+  "features": 8,
+  "screens": 9,
+  "set_by": "counted"
+ },
+ "app": {
+  "name": "Shed",
+  "name_mark": "guess",
+  "name_words": [],
+  "lines": [
+   {
+    "mark": "said",
+    "words": [
+     "WRD-001",
+     "WRD-004"
+    ],
+    "reason": "",
+    "kind": "sentence",
+    "text": "The people of one street lend each other tools and always know who has what",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "said",
+    "words": [
+     "WRD-004"
+    ],
+    "reason": "",
+    "kind": "problem",
+    "text": "Borrowed tools never come back, and nobody remembers who has them",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "guess",
+    "words": [
+     "WRD-004"
+    ],
+    "reason": "follows from what goes wrong today",
+    "kind": "goal",
+    "text": "A tool that is lent comes back on time",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "guess",
+    "words": [],
+    "reason": "the goal as a figure",
+    "kind": "measure",
+    "text": "How many tools are back within the agreed week",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "said",
+    "words": [
+     "WRD-003"
+    ],
+    "reason": "",
+    "kind": "place",
+    "text": "One street with about 60 houses",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "guess",
+    "words": [],
+    "reason": "the talk was in English",
+    "kind": "languages",
+    "text": "English",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "said",
+    "words": [
+     "WRD-002"
+    ],
+    "reason": "",
+    "kind": "money",
+    "text": "No payments in the app",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "usual",
+    "words": [],
+    "reason": "",
+    "kind": "devices",
+    "text": "Phones, iPhone and Android, held upright",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "guess",
+    "words": [],
+    "reason": "a second app for one person is too much",
+    "kind": "how_many",
+    "text": "One app; the person who gives out the code uses the same one",
+    "case": "",
+    "to": "",
+    "applies": true
+   }
+  ]
+ },
+ "niche": {
+  "lines": [
+   {
+    "mark": "said",
+    "words": [
+     "WRD-001",
+     "WRD-003"
+    ],
+    "reason": "",
+    "kind": "who",
+    "text": "The households of one street, who know each other by sight",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "guess",
+    "words": [],
+    "reason": "lending a tool is about today, not next month",
+    "kind": "situation",
+    "text": "They stand in the garage and need a tool now, for one afternoon",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "said",
+    "words": [
+     "WRD-004"
+    ],
+    "reason": "",
+    "kind": "wrong_today",
+    "text": "The tool never comes back, and nobody remembers who has it",
+    "case": "",
+    "to": "",
+    "applies": true
+   }
+  ],
+  "follows": [
+   {
+    "mark": "said",
+    "words": [
+     "WRD-004"
+    ],
+    "reason": "",
+    "text": "Everything shows who has the tool now",
+    "features": [
+     "FTR-003",
+     "FTR-004"
+    ]
+   },
+   {
+    "mark": "said",
+    "words": [
+     "WRD-003"
+    ],
+    "reason": "",
+    "text": "Only the people of the street get in, with a code",
+    "features": [
+     "FTR-001"
+    ]
+   },
+   {
+    "mark": "said",
+    "words": [
+     "WRD-005"
+    ],
+    "reason": "",
+    "text": "After a week one has to ask again",
+    "features": [
+     "FTR-006"
+    ]
+   }
+  ]
+ },
+ "people": [
+  {
+   "mark": "said",
+   "words": [
+    "WRD-001"
+   ],
+   "reason": "",
+   "id": "ROL-001",
+   "name": "Neighbour",
+   "first_screen": "SCR-003",
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-003"
+     ],
+     "reason": "",
+     "kind": "who",
+     "text": "somebody who lives in the street and has the code",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-001",
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "wants",
+     "text": "find a tool today, and get the own one back",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "signs_in",
+     "text": "street code, then name and house number",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "may_see",
+     "text": "all tools and who has them",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "may_change",
+     "text": "the own tools, the own requests, the own name",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "never_sees",
+     "text": "the street code of others, messages between two others",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-003"
+   ],
+   "reason": "",
+   "id": "ROL-002",
+   "name": "Keeper",
+   "first_screen": "SCR-003",
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-003"
+     ],
+     "reason": "",
+     "kind": "who",
+     "text": "the one who started the street and gives out the code",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-003"
+     ],
+     "reason": "",
+     "kind": "wants",
+     "text": "only the right people inside",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "guess",
+     "words": [],
+     "reason": "somebody has to be the first",
+     "kind": "signs_in",
+     "text": "the same way; the first person of a street is the keeper",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "may_see",
+     "text": "what a neighbour sees, and the list of people",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "guess",
+     "words": [],
+     "reason": "a code can get into wrong hands",
+     "kind": "may_change",
+     "text": "renew the code, remove a person",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "never_sees",
+     "text": "messages between two others",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ]
+  }
+ ],
+ "groups": [
+  {
+   "mark": "said",
+   "words": [
+    "WRD-003"
+   ],
+   "reason": "",
+   "group": "getting_in",
+   "answer": "in"
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "name and house number, inside F08",
+   "group": "own_profile",
+   "answer": "in"
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-001"
+   ],
+   "reason": "",
+   "group": "main_thing",
+   "answer": "in"
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "group": "between_people",
+   "answer": "in"
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-004",
+    "WRD-005"
+   ],
+   "reason": "",
+   "group": "niche",
+   "answer": "in"
+  },
+  {
+   "mark": "guess",
+   "words": [],
+   "reason": "the keeper can remove a person",
+   "group": "safety",
+   "answer": "in"
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "group": "messages",
+   "answer": "in"
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-002"
+   ],
+   "reason": "no payments, ever",
+   "group": "money",
+   "answer": "not_needed"
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "group": "settings_account",
+   "answer": "in"
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-003"
+   ],
+   "reason": "",
+   "group": "behind_the_scenes",
+   "answer": "in"
+  }
+ ],
+ "features": [
+  {
+   "mark": "said",
+   "words": [
+    "WRD-003"
+   ],
+   "reason": "",
+   "id": "FTR-001",
+   "name": "Join the street",
+   "group": "getting_in",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-003"
+     ],
+     "reason": "",
+     "kind": "sentence",
+     "text": "A person joins with the code of the street",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-003"
+     ],
+     "reason": "",
+     "kind": "why",
+     "text": "only our street may be inside",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "the first screen after opening the app",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sees",
+     "text": "one field for the code, then name and house number",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "types the code, the name and the house number",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "code, name and house number, the tools of the street",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "the person sees all tools at once",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "the keeper sees the new name in the list of people",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "says that it is wrong and names the keeper to ask",
+     "case": "the code is wrong",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "guess",
+     "words": [],
+     "reason": "no password to forget",
+     "kind": "what_if",
+     "text": "the same code, name and house number bring everything back",
+     "case": "a new phone",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "not_part",
+     "text": "email and password",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "somebody with the code sees the tools within a minute",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [],
+   "leads_to": [
+    "FTR-002",
+    "FTR-003"
+   ],
+   "remembers": [
+    "ENT-001"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-001",
+    "WRD-002"
+   ],
+   "reason": "",
+   "id": "FTR-002",
+   "name": "Offer a tool",
+   "group": "main_thing",
+   "people": [
+    "ROL-001"
+   ],
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-001",
+      "WRD-002"
+     ],
+     "reason": "",
+     "kind": "sentence",
+     "text": "A neighbour puts a tool on the list with a picture",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "why",
+     "text": "without offers there is nothing to lend",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "the button on the first screen, and My things",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sees",
+     "text": "picture, name, one line about it",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "takes a picture, types a name, saves",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "picture, name, line, save",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "all neighbours see the tool at once",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "nobody gets a message",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "asks for one, a drawing of a tool stands there until then",
+     "case": "no picture",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-002"
+     ],
+     "reason": "",
+     "kind": "not_part",
+     "text": "prices",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "the tool is on the first screen of another phone",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [
+    "FTR-001"
+   ],
+   "leads_to": [
+    "FTR-003"
+   ],
+   "remembers": [
+    "ENT-002"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-001",
+    "WRD-004"
+   ],
+   "reason": "",
+   "id": "FTR-003",
+   "name": "See all tools",
+   "group": "main_thing",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-001",
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "sentence",
+     "text": "All tools of the street, and who has each one now",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "why",
+     "text": "nobody remembers who has it",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "the first screen",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004",
+      "WRD-009"
+     ],
+     "reason": "",
+     "kind": "sees",
+     "text": "large pictures, the name, free or with whom until when",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "searches, touches a tool",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "looks or searches, opens a tool",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "the tool with its request button",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "",
+     "case": "",
+     "to": "",
+     "applies": false
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "says so and offers to put in the first one",
+     "case": "no tools yet",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "not_part",
+     "text": "a map",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "a lent tool says with whom it is",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [
+    "FTR-001"
+   ],
+   "leads_to": [
+    "FTR-004"
+   ],
+   "remembers": [
+    "ENT-002",
+    "ENT-003"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-001"
+   ],
+   "reason": "",
+   "id": "FTR-004",
+   "name": "Ask for a tool",
+   "group": "between_people",
+   "people": [
+    "ROL-001"
+   ],
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-001"
+     ],
+     "reason": "",
+     "kind": "sentence",
+     "text": "A neighbour asks the owner for a tool",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "why",
+     "text": "the owner decides who gets it",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "the page of the tool",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sees",
+     "text": "the tool, the owner, the day it has to be back",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "touches Ask, may add a line",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "asks, waits, picks it up",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "the owner is asked; a yes makes a loan",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "the owner gets a message and says yes or no",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "guess",
+     "words": [],
+     "reason": "first come, first served is what neighbours expect",
+     "kind": "what_if",
+     "text": "the first one asked counts, the second is told when it is free",
+     "case": "two ask at the same time",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-002"
+     ],
+     "reason": "",
+     "kind": "not_part",
+     "text": "paying for it",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "a yes shows the tool as lent on every phone",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [
+    "FTR-003"
+   ],
+   "leads_to": [
+    "FTR-005",
+    "FTR-006"
+   ],
+   "remembers": [
+    "ENT-003"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-004"
+   ],
+   "reason": "",
+   "id": "FTR-005",
+   "name": "Give it back",
+   "group": "between_people",
+   "people": [
+    "ROL-001"
+   ],
+   "lines": [
+    {
+     "mark": "guess",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "only the owner knows",
+     "kind": "sentence",
+     "text": "The owner says that the tool is back",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "why",
+     "text": "it never comes back today",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "My things, or the page of the tool",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sees",
+     "text": "the open loans, the late ones first",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "touches It is back",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "gets the tool, touches It is back",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "the tool is free again",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "the borrower sees that the loan is closed",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-006"
+     ],
+     "reason": "",
+     "kind": "what_if",
+     "text": "they talk about it, the app stays out of it",
+     "case": "something is broken",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-006"
+     ],
+     "reason": "",
+     "kind": "not_part",
+     "text": "damage reports",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "the tool is free on every phone",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [
+    "FTR-004"
+   ],
+   "leads_to": [],
+   "remembers": [
+    "ENT-003"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-005"
+   ],
+   "reason": "",
+   "id": "FTR-006",
+   "name": "One week, then ask again",
+   "group": "niche",
+   "people": [
+    "ROL-001"
+   ],
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-005"
+     ],
+     "reason": "",
+     "kind": "sentence",
+     "text": "A loan lasts one week and can be asked for again",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004",
+      "WRD-005"
+     ],
+     "reason": "",
+     "kind": "why",
+     "text": "so that tools come back",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "the page of the loan",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sees",
+     "text": "the day it is due",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "touches Ask again",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "is reminded, brings it back or asks again",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "a new week after the owner's yes",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "the owner gets the question",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "guess",
+     "words": [],
+     "reason": "the first yes was for one week",
+     "kind": "what_if",
+     "text": "it has to go back on the day it was due",
+     "case": "the owner says no",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-002"
+     ],
+     "reason": "",
+     "kind": "not_part",
+     "text": "fines",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "after a yes the new day is shown to both",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [
+    "FTR-004"
+   ],
+   "leads_to": [],
+   "remembers": [
+    "ENT-003"
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "FTR-007",
+   "name": "Reminders",
+   "group": "messages",
+   "people": [
+    "ROL-001"
+   ],
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sentence",
+     "text": "The phone says when somebody asks and when a tool is due",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "why",
+     "text": "so that tools come back",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "by itself",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sees",
+     "text": "a short message",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "touches it and lands on the loan",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "message, loan, answer",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "",
+     "case": "",
+     "to": "",
+     "applies": false
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "",
+     "case": "",
+     "to": "",
+     "applies": false
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "the first screen shows the same as a line",
+     "case": "messages are off",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "not_part",
+     "text": "email",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "the message opens the right loan",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [
+    "FTR-004"
+   ],
+   "leads_to": [],
+   "remembers": [
+    "ENT-003"
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "FTR-008",
+   "name": "My name, help and leaving",
+   "group": "settings_account",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sentence",
+     "text": "Change the own name, get help, leave the street, and for the keeper the people and the code",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "guess",
+     "words": [],
+     "reason": "usual for a closed group",
+     "kind": "why",
+     "text": "people move; a code can get into wrong hands",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "starts",
+     "text": "Settings",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "sees",
+     "text": "name and house number, the switch for messages, help, leave; the keeper also people and code",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "does",
+     "text": "changes, switches, leaves; the keeper removes a person or renews the code",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "steps",
+     "text": "opens Settings, changes one thing",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "follows",
+     "text": "leaving takes the own tools off the list",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "other_side",
+     "text": "open loans of that person are named to the other side",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "says which tools have to go back first",
+     "case": "leaving with an open loan",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "not_part",
+     "text": "a password",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "somebody who left is not on the list and cannot see it",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ],
+   "needs": [
+    "FTR-001"
+   ],
+   "leads_to": [],
+   "remembers": [
+    "ENT-001"
+   ]
+  }
+ ],
+ "not_included": [
+  {
+   "mark": "said",
+   "words": [
+    "WRD-002"
+   ],
+   "reason": "",
+   "id": "NIN-001",
+   "what": "Payments",
+   "kind": "refused",
+   "quote": "No payments, ever.",
+   "instead": "",
+   "falls_away": [
+    "prices",
+    "deposits",
+    "fines"
+   ],
+   "also_called": [
+    "fee",
+    "deposit",
+    "price"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-002"
+   ],
+   "reason": "",
+   "id": "NIN-002",
+   "what": "Public ratings",
+   "kind": "refused",
+   "quote": "No public ratings, we are neighbours.",
+   "instead": "people talk to each other",
+   "falls_away": [
+    "stars",
+    "reviews"
+   ],
+   "also_called": [
+    "stars",
+    "reviews",
+    "score"
+   ]
+  },
+  {
+   "mark": "guess",
+   "words": [],
+   "reason": "only one street was named",
+   "id": "NIN-003",
+   "what": "Several streets",
+   "kind": "later",
+   "quote": "",
+   "instead": "one street",
+   "falls_away": [],
+   "also_called": []
+  }
+ ],
+ "paths": [
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "FLW-001",
+   "name": "From the code to the first tool",
+   "people": [
+    "ROL-001"
+   ],
+   "features": [
+    "FTR-001",
+    "FTR-003"
+   ],
+   "steps": [
+    {
+     "screen": "SCR-001",
+     "action": "types the code"
+    },
+    {
+     "screen": "SCR-002",
+     "action": "gives name and house number"
+    },
+    {
+     "screen": "SCR-003",
+     "action": "sees the tools"
+    }
+   ],
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "asks the keeper, who is named",
+     "case": "the code is wrong",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "the first tool is on the screen",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-001"
+   ],
+   "reason": "",
+   "id": "FLW-002",
+   "name": "A drill for the afternoon",
+   "people": [
+    "ROL-001"
+   ],
+   "features": [
+    "FTR-003",
+    "FTR-004",
+    "FTR-005",
+    "FTR-006",
+    "FTR-007"
+   ],
+   "steps": [
+    {
+     "screen": "SCR-003",
+     "action": "finds the drill"
+    },
+    {
+     "screen": "SCR-004",
+     "action": "asks for it"
+    },
+    {
+     "screen": "SCR-006",
+     "action": "the owner says yes"
+    },
+    {
+     "screen": "SCR-005",
+     "action": "the owner says it is back"
+    }
+   ],
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "the borrower is told and sees who else has one",
+     "case": "the owner says no",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "the drill is free again",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "FLW-003",
+   "name": "Put a tool on the list",
+   "people": [
+    "ROL-001"
+   ],
+   "features": [
+    "FTR-002"
+   ],
+   "steps": [
+    {
+     "screen": "SCR-003",
+     "action": "touches Offer"
+    },
+    {
+     "screen": "SCR-007",
+     "action": "takes a picture and saves"
+    }
+   ],
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "keeps what was typed and sends it later",
+     "case": "no internet",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "others see it",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "id": "FLW-004",
+   "name": "Look after the street",
+   "people": [
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-008"
+   ],
+   "steps": [
+    {
+     "screen": "SCR-008",
+     "action": "opens People"
+    },
+    {
+     "screen": "SCR-009",
+     "action": "removes a person and renews the code"
+    }
+   ],
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "what_if",
+     "text": "names the tools that have to go back first",
+     "case": "the person has a tool",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "done_when",
+     "text": "the old code does not work",
+     "case": "",
+     "to": "",
+     "applies": true
+    }
+   ]
+  }
+ ],
+ "rules": [
+  {
+   "mark": "said",
+   "words": [
+    "WRD-003"
+   ],
+   "reason": "",
+   "id": "RUL-001",
+   "text": "Only a person with the code of the street gets in",
+   "exceptions": "",
+   "figures": [],
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-001"
+   ],
+   "screens": [
+    "SCR-001"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-005"
+   ],
+   "reason": "",
+   "id": "RUL-002",
+   "text": "A loan lasts 7 days, then it has to be asked for again",
+   "exceptions": "",
+   "figures": [
+    {
+     "value": "7",
+     "unit": "days"
+    }
+   ],
+   "people": [
+    "ROL-001"
+   ],
+   "features": [
+    "FTR-004",
+    "FTR-006"
+   ],
+   "screens": [
+    "SCR-004",
+    "SCR-006"
+   ]
+  },
+  {
+   "mark": "said",
+   "words": [
+    "WRD-004"
+   ],
+   "reason": "",
+   "id": "RUL-003",
+   "text": "Everybody in the street sees who has a tool and until when",
+   "exceptions": "",
+   "figures": [],
+   "people": [],
+   "features": [
+    "FTR-003"
+   ],
+   "screens": [
+    "SCR-003",
+    "SCR-004"
+   ]
+  },
+  {
+   "mark": "guess",
+   "words": [],
+   "reason": "time to bring it back the next day",
+   "id": "RUL-004",
+   "text": "The reminder comes 1 day before the loan ends, at 18:00",
+   "exceptions": "",
+   "figures": [
+    {
+     "value": "1",
+     "unit": "day before"
+    },
+    {
+     "value": "18:00",
+     "unit": "o'clock"
+    }
+   ],
+   "people": [],
+   "features": [
+    "FTR-007"
+   ],
+   "screens": [
+    "SCR-006"
+   ]
+  },
+  {
+   "mark": "guess",
+   "words": [],
+   "reason": "enough to recognise a tool",
+   "id": "RUL-005",
+   "text": "A tool has 1 to 3 pictures",
+   "exceptions": "",
+   "figures": [
+    {
+     "value": "1 to 3",
+     "unit": "pictures"
+    }
+   ],
+   "people": [],
+   "features": [
+    "FTR-002"
+   ],
+   "screens": [
+    "SCR-007"
+   ]
+  },
+  {
+   "mark": "guess",
+   "words": [],
+   "reason": "only the owner knows",
+   "id": "RUL-006",
+   "text": "Only the owner can say that a tool is back",
+   "exceptions": "",
+   "figures": [],
+   "people": [],
+   "features": [
+    "FTR-005"
+   ],
+   "screens": [
+    "SCR-005",
+    "SCR-006"
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "MSG-001",
+   "when": "somebody asks for a tool, also again",
+   "to": [
+    "ROL-001"
+   ],
+   "to_whom": "the owner",
+   "text": "Ana asks for your drill",
+   "opens": "SCR-006",
+   "switch": "Requests",
+   "features": [
+    "FTR-004",
+    "FTR-006",
+    "FTR-007"
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "MSG-002",
+   "when": "the owner has answered",
+   "to": [
+    "ROL-001"
+   ],
+   "to_whom": "the one who asked",
+   "text": "Yes, you can have the drill until Friday",
+   "opens": "SCR-006",
+   "switch": "Requests",
+   "features": [
+    "FTR-004",
+    "FTR-006",
+    "FTR-007"
+   ]
+  },
+  {
+   "mark": "guess",
+   "words": [],
+   "reason": "this is what the app is for",
+   "id": "MSG-003",
+   "when": "one day before the loan ends, 18:00",
+   "to": [
+    "ROL-001"
+   ],
+   "to_whom": "the borrower",
+   "text": "The drill goes back tomorrow",
+   "opens": "SCR-006",
+   "switch": "",
+   "features": [
+    "FTR-006",
+    "FTR-007"
+   ]
+  }
+ ],
+ "things": [
+  {
+   "mark": "said",
+   "words": [
+    "WRD-003"
+   ],
+   "reason": "",
+   "id": "ENT-001",
+   "name": "Person",
+   "details": [
+    "name",
+    "house number",
+    "keeper yes or no",
+    "messages on or off"
+   ],
+   "how_many": "about 60 households",
+   "how_many_mark": "said",
+   "features": [
+    "FTR-001",
+    "FTR-008"
+   ],
+   "states": []
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "ENT-002",
+   "name": "Tool",
+   "details": [
+    "owner",
+    "name",
+    "one line about it",
+    "1 to 3 pictures"
+   ],
+   "how_many": "about 200",
+   "how_many_mark": "guess",
+   "features": [
+    "FTR-002",
+    "FTR-003"
+   ],
+   "states": []
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "ENT-003",
+   "name": "Loan",
+   "details": [
+    "tool",
+    "borrower",
+    "asked on",
+    "a line of text",
+    "due day",
+    "state"
+   ],
+   "how_many": "about 20 open at a time",
+   "how_many_mark": "guess",
+   "features": [
+    "FTR-003",
+    "FTR-004",
+    "FTR-005",
+    "FTR-006",
+    "FTR-007"
+   ],
+   "states": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "name": "asked",
+     "how": "a neighbour asks",
+     "others": "the owner is asked",
+     "message": "MSG-001"
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "",
+     "name": "lent",
+     "how": "the owner says yes",
+     "others": "everybody sees with whom it is",
+     "message": "MSG-002"
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "name": "refused",
+     "how": "the owner says no",
+     "others": "only the one who asked",
+     "message": "MSG-002"
+    },
+    {
+     "mark": "guess",
+     "words": [],
+     "reason": "nobody remembers who has it",
+     "name": "late",
+     "how": "the due day has passed",
+     "others": "everybody sees it on the tool",
+     "message": ""
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "name": "back",
+     "how": "the owner says so",
+     "others": "the tool is free",
+     "message": ""
+    }
+   ]
+  }
+ ],
+ "services": [
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "name": "Messages to the phone",
+   "used_for": "requests and reminders",
+   "preview": "pretended inside the app",
+   "features": [
+    "FTR-007"
+   ]
+  }
+ ],
+ "offline": [
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "kind": "offline",
+   "text": "What was loaded before stays readable, with a small line Offline; a request or a new tool is kept and goes later",
+   "case": "",
+   "to": "",
+   "applies": true
+  }
+ ],
+ "look": {
+  "style": {
+   "mark": "said",
+   "words": [
+    "WRD-007"
+   ],
+   "reason": "",
+   "name": "Friendly and round",
+   "description": "",
+   "strength": "wish",
+   "not_chosen": [
+    "Clear and quiet",
+    "Like a workshop",
+    "Like a notice board"
+   ]
+  },
+  "round": 2,
+  "density": "calm",
+  "dark": false,
+  "colours": {
+   "mark": "said",
+   "words": [
+    "WRD-008"
+   ],
+   "reason": "",
+   "name": "Street green",
+   "description": "",
+   "strength": "rule",
+   "not_chosen": [
+    "Brick and sand",
+    "Night blue",
+    "Sun yellow"
+   ]
+  },
+  "palette": {
+   "name": "Street green",
+   "ground": "#F6F8F3",
+   "card": "#FFFFFF",
+   "text": "#1D2A20",
+   "quiet_text": "#55645A",
+   "main": "#1F6B3A",
+   "text_on_main": "#FFFFFF",
+   "second": "#8A4B12",
+   "text_on_second": "#FFFFFF"
+  },
+  "main_screen": {
+   "mark": "said",
+   "words": [
+    "WRD-009"
+   ],
+   "reason": "",
+   "name": "Big pictures",
+   "description": "",
+   "strength": "wish",
+   "not_chosen": [
+    "A list",
+    "Grouped by house"
+   ]
+  },
+  "layout": "picture_cards",
+  "liked_app": {
+   "mark": "open",
+   "words": [],
+   "reason": "skipped",
+   "name": "",
+   "description": "",
+   "strength": "wish",
+   "not_chosen": []
+  },
+  "lines": [
+   {
+    "mark": "guess",
+    "words": [],
+    "reason": "tools that come back",
+    "kind": "thought",
+    "text": "A well-kept shed: everything has its place",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "usual",
+    "words": [],
+    "reason": "",
+    "kind": "pictures",
+    "text": "every tool; a drawing of a tool while a picture is missing",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "guess",
+    "words": [
+     "WRD-002"
+    ],
+    "reason": "no payments",
+    "kind": "words",
+    "text": "short and neighbourly; lend, not rent",
+    "case": "",
+    "to": "",
+    "applies": true
+   },
+   {
+    "mark": "guess",
+    "words": [],
+    "reason": "people stand in the garage",
+    "kind": "must_work_for",
+    "text": "dirty hands: large buttons",
+    "case": "",
+    "to": "",
+    "applies": true
+   }
+  ]
+ },
+ "screens": [
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-001",
+   "name": "Welcome",
+   "group": "getting_in",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-001"
+   ],
+   "main_place": 0,
+   "start": "first opening",
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-003"
+     ],
+     "reason": "",
+     "kind": "purpose",
+     "text": "Let the right people in",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "the name and one sentence",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "one field for the code",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Go on",
+     "case": "",
+     "to": "SCR-002",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "names the keeper to ask",
+     "case": "wrong code",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-002",
+   "name": "Who are you",
+   "group": "getting_in",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-001"
+   ],
+   "main_place": 0,
+   "start": "",
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "purpose",
+     "text": "Name and house number, so that people know each other",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "two fields",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Done",
+     "case": "",
+     "to": "SCR-003",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "asks which of the two one is",
+     "case": "the house number is taken",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-003",
+   "name": "Tools",
+   "group": "main_thing",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-003"
+   ],
+   "main_place": 1,
+   "start": "",
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "purpose",
+     "text": "See at a glance what is there and who has it",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004",
+      "WRD-009"
+     ],
+     "reason": "",
+     "kind": "shows",
+     "text": "large picture, name, free or with whom until when",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "search",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Touch a tool",
+     "case": "",
+     "to": "SCR-004",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Offer a tool",
+     "case": "",
+     "to": "SCR-007",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "invites to put in the first one",
+     "case": "no tools yet",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "keeps the last list with a line Offline",
+     "case": "no internet",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-004",
+   "name": "One tool",
+   "group": "main_thing",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-003",
+    "FTR-004"
+   ],
+   "main_place": 0,
+   "start": "",
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "purpose",
+     "text": "Decide whether this is the right one",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "pictures, name, the line, the owner, free or lent",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Ask",
+     "case": "",
+     "to": "SCR-006",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "shows when it is due and offers to be told",
+     "case": "lent",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-005",
+   "name": "My things",
+   "group": "between_people",
+   "people": [
+    "ROL-001"
+   ],
+   "features": [
+    "FTR-002",
+    "FTR-005"
+   ],
+   "main_place": 2,
+   "start": "",
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-004"
+     ],
+     "reason": "",
+     "kind": "purpose",
+     "text": "What I lent and what I borrowed",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "late ones, then open loans, then my tools",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "It is back",
+     "case": "",
+     "to": "SCR-005",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Touch a loan",
+     "case": "",
+     "to": "SCR-006",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Offer a tool",
+     "case": "",
+     "to": "SCR-007",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "one sentence how it works",
+     "case": "nothing yet",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-006",
+   "name": "One loan",
+   "group": "between_people",
+   "people": [
+    "ROL-001"
+   ],
+   "features": [
+    "FTR-004",
+    "FTR-005",
+    "FTR-006",
+    "FTR-007"
+   ],
+   "main_place": 0,
+   "start": "",
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "purpose",
+     "text": "Both sides see the same",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "the tool, both people, the due day, the state",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Yes or No, for the owner",
+     "case": "",
+     "to": "SCR-006",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Ask again, for the borrower",
+     "case": "",
+     "to": "SCR-006",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "stands on top in red words",
+     "case": "late",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-007",
+   "name": "Offer a tool",
+   "group": "main_thing",
+   "people": [
+    "ROL-001"
+   ],
+   "features": [
+    "FTR-002"
+   ],
+   "main_place": 0,
+   "start": "",
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "purpose",
+     "text": "Put a tool on the list in half a minute",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "picture, name, one line",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Save",
+     "case": "",
+     "to": "SCR-005",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "explains and opens the settings of the phone",
+     "case": "no permission for the camera",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-008",
+   "name": "Settings",
+   "group": "settings_account",
+   "people": [
+    "ROL-001",
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-007",
+    "FTR-008"
+   ],
+   "main_place": 3,
+   "start": "",
+   "lines": [
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "purpose",
+     "text": "The few things one sets once",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "name, house number, the switch Requests, help, leave the street; for the keeper People",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "People",
+     "case": "",
+     "to": "SCR-009",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "names the tools that have to go back first",
+     "case": "leaving with an open loan",
+     "to": "",
+     "applies": true
+    }
+   ]
+  },
+  {
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "id": "SCR-009",
+   "name": "People",
+   "group": "behind_the_scenes",
+   "people": [
+    "ROL-002"
+   ],
+   "features": [
+    "FTR-008"
+   ],
+   "main_place": 0,
+   "start": "",
+   "lines": [
+    {
+     "mark": "said",
+     "words": [
+      "WRD-003"
+     ],
+     "reason": "",
+     "kind": "purpose",
+     "text": "Only the right people inside",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "shows",
+     "text": "names with house numbers, the code",
+     "case": "",
+     "to": "",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "New code",
+     "case": "",
+     "to": "SCR-009",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "action",
+     "text": "Remove a person",
+     "case": "",
+     "to": "SCR-009",
+     "applies": true
+    },
+    {
+     "mark": "usual",
+     "words": [],
+     "reason": "",
+     "kind": "special",
+     "text": "only the keeper is there",
+     "case": "nobody has joined yet",
+     "to": "",
+     "applies": true
+    }
+   ]
+  }
+ ],
+ "open_points": [
+  {
+   "mark": "open",
+   "words": [],
+   "reason": "",
+   "id": "CHK-001",
+   "question": "Who becomes the keeper when you move away?",
+   "options": [
+    {
+     "text": "You choose somebody",
+     "changes": "one more button in Settings"
+    },
+    {
+     "text": "The one who joined first",
+     "changes": ""
+    }
+   ],
+   "safe": "You choose somebody",
+   "expensive": true,
+   "targets": [
+    "ROL-002"
+   ],
+   "answer": "",
+   "source": "talk"
+  }
+ ],
+ "look_ups": [
+  {
+   "id": "RR-001",
+   "question": "How do apps for lending between neighbours show who has a thing now?",
+   "helps": [
+    "FTR-003",
+    "SCR-003"
+   ]
+  }
+ ],
+ "user_words": [
+  {
+   "id": "WRD-001",
+   "asked": "",
+   "answer": "I want an app where the people in my street lend each other tools.",
+   "ref": "evt_1"
+  },
+  {
+   "id": "WRD-002",
+   "asked": "These parts are usual. First version, later, or no?",
+   "answer": "Keep those. No payments, ever. No public ratings, we are neighbours. Pictures of the tool yes.",
+   "ref": "evt_2"
+  },
+  {
+   "id": "WRD-003",
+   "asked": "Who may join?",
+   "answer": "Only our street, about 60 houses. I give out a code.",
+   "ref": "evt_3"
+  },
+  {
+   "id": "WRD-004",
+   "asked": "What goes wrong today when somebody borrows a drill?",
+   "answer": "It never comes back, and nobody remembers who has it.",
+   "ref": "evt_4"
+  },
+  {
+   "id": "WRD-005",
+   "asked": "For how long may somebody keep a tool?",
+   "answer": "One week, then ask again.",
+   "ref": "evt_5"
+  },
+  {
+   "id": "WRD-006",
+   "asked": "What happens when something breaks?",
+   "answer": "They talk about it. The app stays out of it.",
+   "ref": "evt_6"
+  },
+  {
+   "id": "WRD-007",
+   "asked": "Look: which style?",
+   "answer": "Friendly and round",
+   "ref": "evt_7"
+  },
+  {
+   "id": "WRD-008",
+   "asked": "Look: which colours?",
+   "answer": "It must be our green, like the street sign.",
+   "ref": "evt_8"
+  },
+  {
+   "id": "WRD-009",
+   "asked": "Look: how is the main screen built?",
+   "answer": "Big pictures",
+   "ref": "evt_9"
+  }
+ ],
+ "findings": []
+}

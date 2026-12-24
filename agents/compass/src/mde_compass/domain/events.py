@@ -62,6 +62,9 @@ class BatchAnswerItem(Strict):
     value: JsonValue = None
     custom_text: str | None = None
     ai_suggested: bool = False
+    # the look batch: "it must be our green" is a rule, a tap is a wish. None = nobody said (then it is a wish,
+    # unless the person's own words say otherwise)
+    strength: Literal["wish", "rule"] | None = None
 
 
 class BatchAnswer(_InboundBase):
@@ -81,6 +84,31 @@ class AnswerEdit(_InboundBase):
     card_id: str
     value: JsonValue = None
     custom_text: str | None = None
+
+
+class LookMore(_InboundBase):
+    """ "Show me others" on a look card: new options replace the ones on screen, nothing is answered yet."""
+
+    type: Literal["look_more"] = "look_more"
+    card_id: str
+
+
+class PackageAction(_InboundBase):
+    """One touch on the approval page (D-283): the package changes, and what depends on the line follows.
+
+    ``change`` puts the person's own text in the place of a line (``target`` = a record id, ``line`` = the address the
+    page got with the line). ``answer`` decides a "please check this" (``option`` = the ready answer, or ``text``).
+    ``leave_out`` takes a feature out of the first version (``decision`` later or no), ``bring_in`` puts one back.
+    ``set_size`` is the person's own size."""
+
+    type: Literal["package_action"] = "package_action"
+    action: Literal["change", "answer", "leave_out", "bring_in", "set_size"]
+    target: str = ""
+    line: str = ""
+    text: str = Field(default="", max_length=2000)
+    option: int | None = Field(default=None, ge=0, le=9)
+    decision: Literal["later", "no"] | None = None
+    band: Literal["small", "medium", "large"] | None = None
 
 
 class UploadAdded(_InboundBase):
@@ -196,6 +224,8 @@ InboundEvent = Annotated[
     | CardBack
     | BatchAnswer
     | AnswerEdit
+    | LookMore
+    | PackageAction
     | UploadAdded
     | LinkAdded
     | Command

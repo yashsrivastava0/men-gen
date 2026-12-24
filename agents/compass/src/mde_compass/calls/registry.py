@@ -18,6 +18,7 @@ from mde_compass.engine.fallback_ports import (
     NoChunkReader,
     NoClaimMerger,
     UnavailableBriefCompiler,
+    UnavailablePackageCall,
 )
 from mde_compass.engine.ports import Ports
 
@@ -46,6 +47,12 @@ PORT_BY_CALL: dict[str, str] = {
     "draft_outline": "structure_outliner",
     "draft_module": "structure_drafter",
     "review_structure": "structure_reviewer",
+    # the complete package (D-282)
+    "propose_features": "feature_proposer",
+    "propose_look": "look_proposer",
+    "plan_package": "package_planner",
+    "write_package": "package_writer",
+    "review_package": "package_reader",
 }
 PLACEHOLDERS: dict[str, Any] = {
     "chunk_reader": NoChunkReader,
@@ -53,6 +60,11 @@ PLACEHOLDERS: dict[str, Any] = {
     "ambiguity_scanner": NoAmbiguityScanner,
     # remove an entry when its call folder (spec + adapter) lands
     "brief_compiler": UnavailableBriefCompiler,
+    "feature_proposer": UnavailablePackageCall,
+    "look_proposer": UnavailablePackageCall,
+    "package_planner": UnavailablePackageCall,
+    "package_writer": UnavailablePackageCall,
+    "package_reader": UnavailablePackageCall,
 }
 
 

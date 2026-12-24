@@ -28,10 +28,11 @@ def test_every_call_has_a_profile_and_a_port() -> None:
     from mde_compass.engine.ports import Ports
 
     assert (
-        len(CALL_PROFILES) == 21
-    )  # twelve from the first build + five for the AI-planned interview + decide_answers (v2)
+        len(CALL_PROFILES) == 26
+    )  # twelve from the first build + five for the AI-planned interview + decide_answers (v2) + three for the
+    # structure (ADR 0017) + five for the complete package (D-282)
     assert all(cid.startswith("cmp.") for cid in CALL_PROFILES)
-    assert len(Ports.__dataclass_fields__) == 21  # type: ignore[attr-defined]
+    assert len(Ports.__dataclass_fields__) == 26  # type: ignore[attr-defined]
 
 
 def test_view_model_sections_match_the_prompt() -> None:

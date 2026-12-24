@@ -68,6 +68,12 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.draft_outline", "low", 4000, "writer", "standard", 40),
         _p("cmp.draft_module", "low", 5000, "writer", "standard", 55),
         _p("cmp.review_structure", "low", 2500, "critic", "standard", 45),
+        # the complete package (prompt 14, D-282): starting caps, not yet measured live
+        _p("cmp.propose_features", "low", 4500, "writer", "standard", 55),
+        _p("cmp.propose_look", "low", 3500, "writer", "standard", 55),
+        _p("cmp.plan_package", "medium", 9000, "writer", "standard", 110),
+        _p("cmp.write_package", "low", 9000, "writer", "standard", 110),
+        _p("cmp.review_package", "medium", 4000, "critic", "standard", 90),
     )
 }
 
@@ -173,6 +179,19 @@ class InterviewPolicy:
     # starts the draft while the closing question is on screen (optional, off until a live run shows it pays).
     structure_enabled: bool = False
     structure_prefetch: bool = False
+    # D-282, prompt 14: the talk that ends in the complete package. ``tiers`` is the talk before it (the person picks a
+    # size first) and stays the bare default, so the scripted scenarios keep their call counts; ``package`` is the
+    # product. All limits of the package talk stand here; the budgets of the tiers above are not used by it.
+    talk: Literal["tiers", "package"] = "tiers"
+    package_hard: int = 8  # never more, follow-ups, the gap question and the last question included
+    package_target: int = 7  # normally 6 or 7 for one line
+    package_batches: tuple[tuple[int, int], ...] = ((3, 4), (3, 4))
+    package_half_page: tuple[int, int] = (3, 5)
+    package_document: tuple[int, int] = (0, 3)
+    package_decide_all: int = 1
+    look_questions: tuple[int, int] = (3, 4)  # its own batch, not counted
+    look_options: int = 4
+    please_check_max: int = 5
 
     def budget_max(self, budget: InterviewBudget) -> int:
         return {
@@ -293,6 +312,7 @@ PRODUCT_INTERVIEW_POLICY = InterviewPolicy(
     parallel_initial_plan=True,
     deterministic_taps=True,
     structure_enabled=True,
+    talk="package",
 )
 
 
