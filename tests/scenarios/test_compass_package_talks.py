@@ -10,6 +10,7 @@ import pytest
 
 from evals.compass.ideas import IDEAS, LIMITS, Idea
 from evals.compass.play import Talk, play
+from mde_compass.engine.look_cards import parts_needed, under_a_look_heading
 from mde_compass.engine.look_colours import problems
 from mde_compass.engine.question_lines import is_refused
 
@@ -34,11 +35,12 @@ async def test_a_whole_talk(idea: Idea, monkeypatch: pytest.MonkeyPatch) -> None
         re.sub(r"\W+", " ", c.question.casefold()).strip() for c in [*talk.counted, *talk.look]
     ]
     assert len(asked) == len(set(asked))
-    # the look is one batch of its own, three or four cards
+    # the look is one batch of its own, three or four cards; what their text decided about the look is not asked again
     if idea.kind != "decide_all":
         batches = [b for b in talk.batches if any(c.origin == "look" for c in b)]
         assert len(batches) == 1 and all(c.origin == "look" for c in batches[0])
-        assert 3 <= len(batches[0]) <= 4
+        open_parts = len(parts_needed(list(under_a_look_heading(idea.text))))
+        assert min(3, open_parts) <= len(batches[0]) <= 4
     package = talk.package
     assert package is not None and talk.page is not None
     assert len(talk.page["please_check"]) <= 5
