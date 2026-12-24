@@ -6,6 +6,7 @@ A change set is validated on a copy, applied as ``version + 1`` and is revertibl
 Path grammar (one rule, used by the patch engine, the view model and the UI):
 * dict sections are addressed ``<section>.<key>``: ``idea.summary``, ``context.geo``, ``experience.tone_words``;
 * list sections address a record by id: ``scope.FTR-004`` (whole record) and ``scope.FTR-004.priority`` (a field);
+* the complete package is one object with its own numbers: ``package.F03``, ``package.F03.does``, ``package.app.name``;
 * ``op``: ``set`` replaces a value or field, ``add`` appends a record to a list section (value is the record),
   ``remove`` deletes a record (leaves a tombstone), ``clear`` empties a value (explicit negation).
 """
@@ -29,6 +30,7 @@ ChangeSource = Literal[
     "engine",
     "approve_all",
     "structure",
+    "package",
 ]
 FeedbackReason = Literal[
     "not_what_i_meant",

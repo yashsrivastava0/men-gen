@@ -68,6 +68,15 @@ CALL_PROFILES: dict[str, CallProfile] = {
         _p("cmp.draft_outline", "low", 4000, "writer", "standard", 40),
         _p("cmp.draft_module", "low", 5000, "writer", "standard", 55),
         _p("cmp.review_structure", "low", 2500, "critic", "standard", 45),
+        # the complete package (D-285): starting values, not measured live yet
+        _p("cmp.propose_features", "low", 5000, "writer", "standard", 55),
+        _p("cmp.propose_look", "low", 5000, "writer", "standard", 55),
+        _p("cmp.package_outline", "medium", 12000, "writer", "deep", 120),
+        _p("cmp.package_slice", "low", 12000, "writer", "standard", 120),
+        _p("cmp.package_shared", "low", 12000, "writer", "standard", 120),
+        _p("cmp.package_read", "medium", 6000, "critic", "deep", 120),
+        _p("cmp.package_repair", "low", 12000, "writer", "standard", 120),
+        _p("cmp.package_change", "low", 8000, "writer", "standard", 90),
     )
 }
 
@@ -173,6 +182,10 @@ class InterviewPolicy:
     # starts the draft while the closing question is on screen (optional, off until a live run shows it pays).
     structure_enabled: bool = False
     structure_prefetch: bool = False
+    # D-285: the complete package. The whole talk has at most 8 questions, the look is a batch of its own, the person is
+    # never asked for a size, and the package is written after the talk. Off here so that the older engine tests keep
+    # their call counts; on in ``PRODUCT_INTERVIEW_POLICY``, which is what every started app runs.
+    package_enabled: bool = False
 
     def budget_max(self, budget: InterviewBudget) -> int:
         return {
@@ -293,6 +306,7 @@ PRODUCT_INTERVIEW_POLICY = InterviewPolicy(
     parallel_initial_plan=True,
     deterministic_taps=True,
     structure_enabled=True,
+    package_enabled=True,
 )
 
 

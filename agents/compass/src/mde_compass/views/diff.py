@@ -11,9 +11,16 @@ from __future__ import annotations
 from pydantic import BaseModel, JsonValue
 
 from mde_compass.api.schemas import DiffEntry, DiffResponse
-from mde_compass.domain.brief import DICT_SECTIONS, LIST_SECTIONS, SECTION_KEYS, Brief
+from mde_compass.domain.brief import (
+    DICT_SECTIONS,
+    LIST_SECTIONS,
+    OBJECT_SECTIONS,
+    SECTION_KEYS,
+    Brief,
+)
 from mde_compass.domain.common import BriefItem
 from mde_compass.domain.hashing import changed_sections, section_hashes
+from mde_compass.domain.package import RECORD_LISTS
 from mde_compass.views.paths import iter_records, json_dump
 
 _META_FIELDS = frozenset({"history", "provenance", "confidence"})
@@ -72,6 +79,28 @@ def _list_entries(brief_a: Brief, brief_b: Brief, section: str) -> list[DiffEntr
     return out
 
 
+def _package_parts(brief: Brief) -> dict[str, JsonValue]:
+    """The package by number (``R03``) and by name for the parts without numbers (``app``)."""
+    if brief.package is None:
+        return {}
+    data = brief.package.model_dump(mode="json")
+    lists = set(RECORD_LISTS.values())
+    out: dict[str, JsonValue] = {k: v for k, v in data.items() if k not in lists and k != "last"}
+    for name in lists:
+        out.update({r["id"]: r for r in data[name]})
+    return out
+
+
+def _package_entries(a: Brief, b: Brief) -> list[DiffEntry]:
+    old, new = _package_parts(a), _package_parts(b)
+    out: list[DiffEntry] = []
+    for key in sorted(old.keys() | new.keys()):
+        entry = _entry(f"package.{key}", old.get(key), new.get(key))
+        if entry is not None:
+            out.append(entry)
+    return out
+
+
 def diff_briefs(a: Brief, b: Brief, *, from_version: int, to_version: int) -> DiffResponse:
     """What changed from ``a`` to ``b``: entries per path plus the sections whose hash moved."""
     entries: list[DiffEntry] = []
@@ -80,6 +109,8 @@ def diff_briefs(a: Brief, b: Brief, *, from_version: int, to_version: int) -> Di
             entries.extend(_dict_entries(section, getattr(a, section), getattr(b, section)))
         elif section in LIST_SECTIONS:
             entries.extend(_list_entries(a, b, section))
+        elif section in OBJECT_SECTIONS:
+            entries.extend(_package_entries(a, b))
     for field in ("summary", "pitch"):
         entry = _entry(field, getattr(a, field) or None, getattr(b, field) or None)
         if entry is not None:

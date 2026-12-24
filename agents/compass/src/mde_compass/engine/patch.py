@@ -4,6 +4,9 @@ Path grammar (``mde_compass.domain.changes``): ``<section>.<key>`` for dict sect
 (``idea.summary``, ``experience.brand.name``) and ``<section>.<ID>[.<field>]`` for list sections
 (``scope.FTR-004.priority``). Sections without ids (references, integrations, glossary, declined) are
 addressed by their name instead (``glossary.mithai``).
+The complete package is one object with its own numbers: ``package.<number>[.<field>]`` (``package.R03.text``),
+``package.<list>`` to add a record, ``package.<part>.<field>`` for the parts without numbers (``package.app.name``) and
+``package`` alone for all of it (``engine/package_patch.py``).
 
 Operations (what the applied ops and the inverse ops mean exactly, so undo restores the content hash):
 
@@ -37,6 +40,7 @@ from mde_compass.catalog.loader import Catalog
 from mde_compass.domain.brief import (
     DICT_SECTIONS,
     ID_FIELD_BY_SECTION,
+    OBJECT_SECTIONS,
     READ_ONLY_SECTIONS,
     SECTION_KEYS,
     AppRecord,
@@ -73,6 +77,7 @@ from mde_compass.domain.structure import (
     ScreenRecord,
 )
 from mde_compass.engine.brief_builder import META_FIELDS, dict_targets, locales_of
+from mde_compass.engine.package_patch import PackagePatchError, apply_package_op
 from mde_compass.engine.validate import validate_brief
 
 RECORD_MODELS: dict[str, type[BaseModel]] = {
@@ -474,6 +479,11 @@ def _apply_one(ctx: _Ctx, op: PatchOp) -> tuple[PatchOp, PatchOp]:
             f"{op.path}: {section} is read from your answers and cannot be edited directly; "
             "change the answer it came from"
         )
+    if section in OBJECT_SECTIONS:
+        try:
+            return apply_package_op(ctx.work, rest, op, by_person=ctx.evidence_actor)
+        except PackagePatchError as exc:
+            raise PatchError(str(exc)) from exc
     if section in DICT_SECTIONS:
         if not rest:
             raise PatchError(f"{op.path}: a field name is needed")

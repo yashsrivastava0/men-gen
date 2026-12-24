@@ -15,6 +15,7 @@ from pydantic import Field, SerializerFunctionWrapHandler, model_serializer
 from mde_compass.domain.common import BriefItem, ItemMeta, Strict
 from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.interview import InterviewBlock
+from mde_compass.domain.package import Package
 from mde_compass.domain.research import ResearchRequest, SearchHints
 from mde_compass.domain.situation import DiscoveryPlan, DomainHypothesis, SituationProfile
 from mde_compass.domain.structure import (
@@ -53,11 +54,12 @@ SECTION_KEYS: tuple[str, ...] = (
     "assets",
     "sources",
     "declined",
+    "package",
 )
 # Sections that join the hashes only once they hold something, so a Brief written before they existed keeps its
 # hash and its approvals (ADR 0015, ADR 0017: the structure of the app, drafted by the engine and edited through the
 # ordinary patch path, so it is NOT read-only).
-OPTIONAL_SECTIONS: tuple[str, ...] = ("domain_facts", *STRUCTURE_SECTIONS)
+OPTIONAL_SECTIONS: tuple[str, ...] = ("domain_facts", *STRUCTURE_SECTIONS, "package")
 # Sections edited by their own engine, never by a patch: the facts are the user's answers, change the answer.
 READ_ONLY_SECTIONS: tuple[str, ...] = ("domain_facts",)
 DICT_SECTIONS: tuple[str, ...] = (
@@ -69,7 +71,11 @@ DICT_SECTIONS: tuple[str, ...] = (
     "data",
     "constraints",
 )
-LIST_SECTIONS: tuple[str, ...] = tuple(s for s in SECTION_KEYS if s not in DICT_SECTIONS)
+# one object with its own numbered records (``domain/package``); edited as ``package.<number>[.<field>]``
+OBJECT_SECTIONS: tuple[str, ...] = ("package",)
+LIST_SECTIONS: tuple[str, ...] = tuple(
+    s for s in SECTION_KEYS if s not in DICT_SECTIONS and s not in OBJECT_SECTIONS
+)
 ID_FIELD_BY_SECTION: dict[str, str] = {
     s: "id"
     for s in LIST_SECTIONS
@@ -275,6 +281,8 @@ class Brief(Strict):
     assets: list[AssetRecord] = Field(default_factory=list)
     sources: list[SourceRecord] = Field(default_factory=list)
     declined: list[DeclinedRecord] = Field(default_factory=list)
+    # D-285: the complete package; None for every Brief written before it existed
+    package: Package | None = None
     readiness: Readiness = Field(default_factory=Readiness)
     ids: IdLedger = Field(default_factory=IdLedger)
     summary: str = ""  # one line (cmp.compile_text)
@@ -282,10 +290,10 @@ class Brief(Strict):
 
     @model_serializer(mode="wrap")
     def _omit_empty_structure(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        """The four structure lists are left out of the dump while empty, so a Brief that never held a structure is
+        """The four structure lists and the package are left out of the dump while empty, so a Brief that never held a structure is
         stored exactly as it was before they existed and code from before this change can still read it."""
         data = handler(self)
-        for key in STRUCTURE_SECTIONS:
+        for key in (*STRUCTURE_SECTIONS, "package"):
             if not data.get(key):
                 data.pop(key, None)
         return data

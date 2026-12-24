@@ -11,7 +11,7 @@ Control flow stays in code: the model never chooses what to do next, it fills sc
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Literal, Protocol
+from typing import Any, Generic, Literal, Protocol, TypeVar
 
 from pydantic import Field, JsonValue
 
@@ -662,6 +662,28 @@ class QuestionRephraser(Protocol):
     async def rephrase(self, ctx: TurnContext, request: RephraseRequest) -> RephraseResult: ...
 
 
+# --- the complete package (D-285) -------------------------------------------------------------------
+
+WireIn = TypeVar("WireIn", contravariant=True)
+WireOut = TypeVar("WireOut", covariant=True)
+
+
+@dataclass(frozen=True)
+class WireResult(Generic[WireOut]):
+    """What a package call gives back. ``used_fallback`` means that no model wrote it."""
+
+    output: WireOut
+    used_fallback: bool = False
+    reason: str = ""
+
+
+class WireCall(Protocol[WireIn, WireOut]):
+    """One structured call of the complete package: the wire models live beside the engine code that uses them
+    (``engine/feature_wire``, ``engine/package_wire``, ``engine/look_wire``); the engine checks what comes back."""
+
+    async def run(self, ctx: TurnContext, request: WireIn) -> WireResult[WireOut]: ...
+
+
 @dataclass(frozen=True)
 class Ports:
     """All call ports, injected into the engine. Tests use the deterministic fallbacks."""
@@ -691,6 +713,15 @@ class Ports:
     structure_outliner: StructureOutliner
     structure_drafter: StructureModuleDrafter
     structure_reviewer: StructureReviewer
+    # the complete package (D-285); None where a test builds the ports by hand without them
+    feature_proposer: WireCall[Any, Any] | None = None
+    look_proposer: WireCall[Any, Any] | None = None
+    package_outliner: WireCall[Any, Any] | None = None
+    package_slicer: WireCall[Any, Any] | None = None
+    package_shared: WireCall[Any, Any] | None = None
+    package_reader: WireCall[Any, Any] | None = None
+    package_repairer: WireCall[Any, Any] | None = None
+    package_changer: WireCall[Any, Any] | None = None
 
 
 # --- hand-off ---------------------------------------------------------------------------------------
