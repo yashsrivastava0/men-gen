@@ -17,7 +17,7 @@ OPEN POINTS, MESSAGES AND THE USER'S WORDS
 
 THE USER DOES NOT WANT
 {{ refused }}
-{% if questions %}
+{% if questions|striptags|trim %}
 
 WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
 {{ questions }}

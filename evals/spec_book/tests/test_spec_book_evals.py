@@ -1,0 +1,95 @@
+"""The evals of the build book: numbers, the judge with answers from files, the small cases, the planted faults."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+
+import pytest
+
+from evals.spec_book import mock_inputs, planted
+from evals.spec_book.cases import build, grade
+from evals.spec_book.cases.__main__ import main as cases_main
+from evals.spec_book.judge_book.run import judge, sample
+from evals.spec_book.judge_book.schema import CRITERIA
+from evals.spec_book.measure import measure, table
+from mde_compass_intake.package import read_package
+from mde_spec_agent.service import run_to_end
+from mde_spec_core.book import loads
+
+APPENDIX = planted.GOOD
+
+
+@pytest.fixture
+def runs(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    monkeypatch.setenv("MDE_ENV_FILE", "")
+    monkeypatch.setenv("SPEC_DATA_DIR", str(tmp_path / "spec"))
+    monkeypatch.setenv("RESEARCH_DATA_DIR", str(tmp_path / "no-research"))
+
+    def run(export: dict, name: str) -> Path:
+        path = tmp_path / f"{name}.json"
+        path.write_text(json.dumps(export), encoding="utf-8")
+        return Path(run_to_end(path, offline=True)["run_dir"])
+
+    return run
+
+
+def test_two_offline_books_are_measured(runs):
+    one = measure(runs(mock_inputs.small(), "one"))
+    two = measure(runs(mock_inputs.big(12), "two"))
+    assert one["screens"] == 6 and two["screens"] == 12
+    assert one["label"] == "MOCK" and one["calls"]["calls"] > 0
+    assert 0.99 < sum(one["origin_share"].values()) < 1.01
+    assert "answered_first_five" in table(two) and one["pages"] > 0
+
+
+def test_the_judge_reads_a_sample_and_takes_its_answer_from_a_file(tmp_path: Path):
+    book = loads(APPENDIX.read_text(encoding="utf-8"))
+    given = sample(book)
+    assert "SCR-003" in given.sample and "SCR-003.send_order" in given.numbers
+    work = tmp_path / "judge"
+    first = asyncio.run(judge(book, answers=work))
+    assert first["pending"]
+    rows = [{"criterion": c, "score": 0.8, "passed": True, "reason": "fine", "records": []} for c in CRITERIA]  # fmt: skip
+    (work / "answers" / f"{first['pending']}.json").write_text(json.dumps({"verdicts": rows}), encoding="utf-8")  # fmt: skip
+    second = asyncio.run(judge(book, answers=work))
+    assert [v["criterion"] for v in second["verdicts"]] == list(CRITERIA) and not second["errors"]
+
+
+def test_without_a_model_nothing_is_judged():
+    book = loads(APPENDIX.read_text(encoding="utf-8"))
+    got = asyncio.run(judge(book))
+    assert all(v["score"] == 0 and "not judged" in v["reason"] for v in got["verdicts"])
+
+
+def test_about_twenty_cases_of_different_apps_open_with_the_real_reader():
+    cases = build.load()
+    assert len(cases) >= 20 and len({c["from"] for c in cases}) == len(cases)
+    for case in cases:
+        package = read_package(build.export(case)["brief"])
+        assert package is not None and package.screens, case["id"]
+
+
+def test_appendix_a_is_a_good_answer_of_case_one_and_runs_compare(tmp_path: Path, capsys):
+    good, poor = tmp_path / "good", tmp_path / "poor"
+    for folder in (good, poor):
+        folder.mkdir()
+    (good / "c01.json").write_text(APPENDIX.read_text(encoding="utf-8"), encoding="utf-8")
+    (poor / "c01.json").write_text(json.dumps({"text": "Send order, delivery at 9"}), encoding="utf-8")  # fmt: skip
+    case = build.load()[0]
+    result = grade.grade(case, grade.answer_of(good, case))
+    assert result["good"], result
+    bad = grade.grade(case, grade.answer_of(poor, case))
+    assert bad["forbidden"] == ["delivery"] and not bad["good"]
+    assert cases_main(["compare", str(good), str(poor)]) == 1
+    said = capsys.readouterr().out
+    assert "c01 words worse" in said and "c02 words same" in said
+    assert grade.compare({"a": result}, {"a": result}) == [f"a {n} same ({result[n][0] if n != 'forbidden' else 0} -> {result[n][0] if n != 'forbidden' else 0})" for n in (*grade.COUNTS, "forbidden")]  # fmt: skip
+
+
+def test_the_planted_faults_that_have_their_check_are_found():
+    rows = {f.check: found for f, found, _ in planted.run(loads(APPENDIX.read_text(encoding="utf-8")))}  # fmt: skip
+    assert len(planted.FAULTS) == 15
+    for check in (3, 8, 10, 11, 12, 14, 15, 17):
+        assert rows[check], check

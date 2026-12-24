@@ -14,7 +14,7 @@ REAL WORDS FOUND BY THE RESEARCH
 
 THE USER DOES NOT WANT
 {{ refused }}
-{% if questions %}
+{% if questions|striptags|trim %}
 
 WHAT A CHECK FOUND IN AN EARLIER ANSWER (settle each)
 {{ questions }}
