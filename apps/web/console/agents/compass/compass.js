@@ -2304,7 +2304,7 @@ CONTRACT*/
             h("div", { class: "pkg-actions" },
               actionButton(t("ui.pkg.to_later"), { action: "leave_out", target: f.id, decision: "later" }),
               actionButton(t("ui.pkg.not_at_all"), { action: "leave_out", target: f.id, decision: "no" })),
-            ownWordsRow(t("ui.pkg.change"), f.sentence, function (v) { return { action: "change", target: f.id, line: "sentence", text: v }; })));
+            ownWordsRow(t("ui.pkg.change"), f.sentence, function (v) { return { action: "change", target: f.id, line: "sentence", was: f.sentence, text: v }; })));
         }
         box.appendChild(item);
       });
@@ -2323,7 +2323,7 @@ CONTRACT*/
         var item = h("div", { class: "pkg-item" }, h("span", { text: a.text }), a.about ? h("span", { class: "hint", text: a.about }) : null);
         if (!approved) {
           item.appendChild(h("details", null, h("summary", { text: t("ui.pkg.change") }),
-            ownWordsRow(t("ui.pkg.change"), a.text, function (v) { return { action: "change", target: a.target, line: a.line, text: v }; })));
+            ownWordsRow(t("ui.pkg.change"), a.text, function (v) { return { action: "change", target: a.target, line: a.line, was: a.text, text: v }; })));
         }
         box.appendChild(item);
       });

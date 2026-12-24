@@ -81,7 +81,8 @@ export interface PackagePage {
 }
 
 export type PackageAction =
-  | { action: "change"; target: string; line: string; text: string }
+  /** `was` is what the line said on screen: the engine does not write over a line that has changed since. */
+  | { action: "change"; target: string; line: string; was: string; text: string }
   | { action: "answer"; target: string; option?: number; text?: string }
   | { action: "leave_out"; target: string; decision: "later" | "no" }
   | { action: "bring_in"; target: string }

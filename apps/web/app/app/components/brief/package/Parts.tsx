@@ -211,7 +211,8 @@ function Feature({ feature }: { feature: PageFeature }) {
           start={feature.sentence}
           busy={busy}
           save={async (text) => {
-            const ok = await run({ action: "change", target: feature.id, line: "sentence", text });
+            const was = feature.sentence;
+            const ok = await run({ action: "change", target: feature.id, line: "sentence", was, text });
             if (ok) setEdit(false);
             return ok;
           }}
@@ -326,7 +327,8 @@ function Guess({ item }: { item: PageAssumed }) {
           busy={busy}
           onCancel={() => setEdit(false)}
           save={async (text) => {
-            const ok = await run({ action: "change", target: item.target, line: item.line, text });
+            const { target, line, text: was } = item;
+            const ok = await run({ action: "change", target, line, was, text });
             if (ok) setEdit(false);
             return ok;
           }}
