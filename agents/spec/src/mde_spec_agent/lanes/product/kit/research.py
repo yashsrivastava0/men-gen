@@ -11,6 +11,10 @@ GAP and status lines, and the call is told so in a fixed note. A call reads its 
 (RES-03), as whole lines until its research share of the input cap is used: the least relevant lines (the end of the
 order, see `_by_relevance`) are left out first, counted in `ResearchRead.dropped`, and named by title in INDEX lines
 where room is left.
+
+When `ctx.research` is agent 2's research book (`research.book.v1`), a call reads the sheets of its own numbers
+(`sheet_for`: the sheet, its neighbours, its finds); the plan reads the first page and one line per sheet. A find of a
+book is one checked page, so it is labelled `single_source`.
 """
 
 from __future__ import annotations
@@ -20,13 +24,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from mde_compass_intake import ResearchView, pack, read_research
+from mde_compass_intake import ResearchView, is_book, pack, read_research, sheet_numbers
 from mde_spec_core.callkit.fusion import input_cap
 from mde_spec_core.callkit.prompt import chars_per_token
 from mde_spec_core.config import SpecConfig
 from mde_spec_core.profiles import ConsumerProfile
 
 from .common import clip
+from .research_book import digest_rows, sheet_rows
 from .slices import CHUNK_CHARS, chunk_lines
 
 RESEARCH_SHARE_OF_INPUT = (
@@ -42,6 +47,7 @@ BUCKETS = ("lane_decisions", "items", "dossiers", "platform_constraints", "confi
 LEAD_BUCKETS = {"integrations": ("dossiers",)}
 UNUSABLE = "unverified"  # the evidence label that is never used (R21)
 PARTIAL = "partial"
+BOOK_EVIDENCE = "single_source"  # of a find of a research book: one page, its quote checked by code
 # A fixed note: it goes into the system prompt, so it never holds text from the research file (rule 5).
 NOTE_PARTIAL = (
     "Research stopped early (partial): only its verified and single-source findings are below, and what it did not "
@@ -208,6 +214,8 @@ def research_mapping(research: Any) -> Mapping[str, Any] | None:
 
 
 def is_thin(research: Any) -> bool:
+    if is_book(research):
+        return not sheet_numbers(research)
     v = research_view(research)
     if v is not None:
         return v.thin
@@ -358,6 +366,12 @@ def read_for(
 ) -> ResearchRead:
     """The research for one need, as whole lines within the call's research share. Never raises; thin research is an
     empty read with a note."""
+    if is_book(research):
+        note = (
+            "the research book has no sheet for this need: mark every research-like claim assumed"
+        )
+        rows = sheet_rows(research, brief_ids)
+        return _book_read(rows, research_chars(profile, config), note)
     mapping, left_out = _readable(research)
     if mapping is None:
         return _thin_read(research)
@@ -409,6 +423,25 @@ def read_for(
     )
 
 
+def _book_read(rows: Sequence[tuple[str, str]], budget: int, empty_note: str) -> ResearchRead:
+    """Rows of a research book as whole lines within `budget`; a find counts as shown when its line is."""
+    fill = _Filler(budget - LEFT_OUT_RESERVE)
+    finds: list[str] = []
+    dropped = 0
+    for line, find_id in rows:
+        if not fill.add(line):
+            dropped += 1
+        elif find_id:
+            finds.append(find_id)
+    lines = _done(fill, dropped)
+    ids = list(dict.fromkeys(finds))
+    labels = [f"{x}={BOOK_EVIDENCE}" for x in ids]
+    note = "" if lines else empty_note
+    return ResearchRead(
+        lines=lines, ids=ids, labels=labels, thin=not lines, note=note, dropped=dropped
+    )
+
+
 def dossiers_of(research: Any) -> list[Mapping[str, Any]]:
     """Dossier rows (id, provider, capability, needs, integrations) for provider names and the closed list."""
     mapping = research_mapping(research)
@@ -442,6 +475,9 @@ def digest(research: Any, *, max_items: int, budget_chars: int | None = None) ->
     """A short digest of the whole Research for the plan: the lane decisions (gaps named) and the best items by rank,
     each with its typed data in one compact clause; whole lines within `budget_chars` when given, the last ones left
     out first."""
+    if is_book(research):
+        budget = 10**9 if budget_chars is None else budget_chars
+        return _book_read(digest_rows(research), budget, "research has nothing to digest")
     mapping, left_out = _readable(research)
     if mapping is None:
         return _thin_read(research)

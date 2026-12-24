@@ -378,3 +378,43 @@ def test_the_integrations_call_reads_the_dossiers_first_and_may_cite_what_they_s
         sorted(f.id for f in e.graph.flows.values() if f.variant == "main")[:2]
     )
     assert len("\n".join(j.research)) <= kr.research_chars(ctx.writer, ctx.config)
+
+
+def research_book(feature: str = "FTR-002") -> dict:
+    return {
+        "schema": "research.book.v1",
+        "summary": [
+            {"text": "Sellers confirm within a day.", "mark": "found", "rests_on": ["K001"]}
+        ],
+        "features": [
+            {
+                "id": feature,
+                "name": "Orders",
+                "in_short": {
+                    "text": f"The seller confirms. {INJECTION}",
+                    "mark": "found",
+                    "rests_on": ["K001"],
+                },
+            }
+        ],
+        "finds": [
+            {"id": "K001", "fact": "Sellers confirm.", "quote": "We confirm.", "source": "Q001"}
+        ],
+        "sources": [{"id": "Q001", "url": "https://example.org/a"}],
+    }
+
+
+def test_a_research_book_is_read_sheet_by_sheet(env):
+    ctx = env.ctx("standard")
+    ensure_derived(ctx)
+    book = research_book()
+    got = kr.read_for(
+        book, ["FTR-002", "SCR-001"], lane="blueprint", profile=ctx.writer, config=ctx.config
+    )
+    assert any(line.startswith("SHEET FTR-002 Orders") for line in got.lines)
+    assert got.ids == ["K001"] and got.labels == ["K001=single_source"] and not got.thin
+    assert not kr.is_thin(book)
+    plan = kr.digest(book, max_items=10)
+    assert plan.lines[0].startswith("SUMMARY: Sellers confirm") and "SHEET FTR-002" in plan.lines[1]
+    other = kr.read_for(book, ["FTR-999"], lane="blueprint", profile=ctx.writer, config=ctx.config)
+    assert other.thin and not other.lines and "no sheet" in other.note
