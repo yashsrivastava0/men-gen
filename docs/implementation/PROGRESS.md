@@ -472,6 +472,7 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] Proof 7, a builder who sees only the package (STAND-IN), serious product points on four screens: 2 (small), 1 (small, from a document), 1 (medium); limit 3
 - [x] Proof 9, the whole talk in the browser from the first line to the yes (MOCK)
 - [x] Saved: `docs/compass/outputs/stand-in-package-small-laundry-room.*` and `stand-in-package-medium-trek-partners.*`
+- [x] Proof 10, everything offline on the final code: Compass 4,030 passed; Spec, Verify, spec-core, compass-intake, security and contract 2,043; the rest 7,603 with 1 failure that is older than this work (a logging test that depended on the order of the tests; fixed in `17265fe2`, those files run again, not the whole group); integration 554; end-to-end 210; website check 790 and build; ruff, 11 import layers, docs check clean. pyright: 0 errors in `agents/compass/src`; 14 older ones in Spec and spec-core stay
 - [ ] **Three live talks** (needs a key, under USD 1.00): `LLM_MODE=live uv run python -m evals.compass.live_talk`; then read the three packages by eye
 - [ ] The package is long (small app about 16,000 words, medium about 19,700; the hand-written example 9,249): shorten it once a real model has written one
 - [ ] Known limits: `docs/packages/compass.md`, section "The complete package"
