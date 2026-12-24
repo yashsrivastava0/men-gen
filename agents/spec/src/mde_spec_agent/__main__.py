@@ -223,6 +223,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
             research_path=research_path,
             offline=bool(args.offline),
             **({"from_run": args.from_run} if args.from_run else {}),
+            **({"only": args.only} if args.only else {}),
         )
         if inspect.isawaitable(result):
             result = asyncio.run(_await(result))
@@ -338,6 +339,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--from-run",
         default=None,
         help="a build book: use the saved answers of this earlier run where the order did not change",
+    )
+    run.add_argument(
+        "--only",
+        default=[],
+        type=lambda text: [x.strip() for x in text.split(",") if x.strip()],
+        help="a build book: write the sheets of these screens only (SCR-001,SCR-002); the book says that it is partial",
     )
     run.set_defaults(func=_cmd_run)
 

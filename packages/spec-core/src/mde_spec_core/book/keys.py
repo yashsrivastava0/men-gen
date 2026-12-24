@@ -5,8 +5,9 @@ keys an answer by **what the call itself was given**: its input, prompt, schema,
 mechanism serves four cases: a stopped run, an offer taken, an answer to an open point, a later change of the package. Only
 calls whose own input changed run again, also from another run (``--from-run``).
 
-``reask`` and ``already`` do not count: the first is the same order asked twice, the second tells a writer which names of an
-earlier version must stay.
+``reask``, ``already`` and ``examples`` do not count: the first is the same order asked twice, the second tells a writer
+which names of an earlier version must stay, the third shows how deep a finished sheet goes. When an example changes, the
+sheets written after it stay as they are.
 """
 
 from __future__ import annotations
@@ -16,7 +17,7 @@ from typing import Any
 
 from mde_spec_core.canon import sha256_json
 
-NOT_IN_KEY = ("reask", "already")
+NOT_IN_KEY = ("reask", "already", "examples")
 
 
 def book_key(

@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 from collections.abc import Awaitable, Callable, Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import wraps
 from typing import Any, Generic, TypeVar
 
@@ -23,13 +24,14 @@ from pydantic import BaseModel
 
 from mde_compass_intake.package import Package
 from mde_spec_agent.calls.base import CallInput, RunResult, SpecCallSpec, Truncated
-from mde_spec_agent.lanes.book.maker import prompt_version, schema_version
+from mde_spec_agent.lanes.book.maker import lane_version, prompt_version, schema_version
 from mde_spec_agent.lanes.book.research_in import ResearchIn
 from mde_spec_agent.lanes.book.sorting import chunks
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.store import NotFound
-from mde_spec_core.book import Book, BookLimits, Flag, dumps, limits, loads
+from mde_spec_core.book import Book, BookLimits, Flag, PackageLine, dumps, limits, loads
 from mde_spec_core.book.keys import book_key
+from mde_spec_core.book.screens import ScreenBrief
 from mde_spec_core.book.trace import Trace
 
 T = TypeVar("T")
@@ -38,6 +40,9 @@ O = TypeVar("O", bound=BaseModel)  # noqa: E741
 FOLDER = "book"
 RECORDS = f"{FOLDER}/records.json"
 PREVIOUS = "book-previous.json"  # the records before a change: names that exist never change
+CHANGES = (
+    "changes.json"  # {"answers": {"CHK-001": "..."}, "offers": {"OFF-01": true}} of the second yes
+)
 
 
 class TooLong(RuntimeError):
@@ -62,6 +67,10 @@ class BookRun:
     trace: Trace
     limits: BookLimits = field(default_factory=limits)
     previous: Book | None = None
+    same_version: bool = True  # were the previous records written with today's prompts and schemas?
+    changes: dict[str, Any] = field(
+        default_factory=dict
+    )  # what the user answered and took at the second yes
     from_run: str = ""
     step: str = ""  # the step that runs now; steps side by side set their own copy
     memory_path: str = ""  # the looks already given out, this run's own copy (section 6.4)
@@ -188,7 +197,7 @@ class BookRun:
                         raise
                     return [(batch, self._cut_off(call, make(batch), name(batch[0]), round, exc))]
                 half = (len(batch) + 1) // 2
-                self.trace.note("portion", f"{type(exc).__name__}: halved", orders=numbers)
+                self.note("portion", f"{type(exc).__name__}: halved", numbers)
                 return [*await part(batch[:half]), *await part(batch[half:])]
 
         return [
@@ -244,11 +253,33 @@ class BookRun:
                 if isinstance(text, str) and len(text) > cap:
                     raise TooLong(f"{call.id}: input {name} has {len(text)} characters, {cap} fit")
 
+    # ---- what stays --------------------------------------------------------------------------------------------
+    def screens(self) -> list[ScreenBrief]:
+        """The screens this book writes, in the order of the package (``--only`` makes a partial book)."""
+        return [b for b in self.book.briefs if self.book.in_scope(b.id)]
+
+    def same_lines(self, numbers: Iterable[str]) -> bool:
+        """Are these package lines (or whole package records, ``ENT-001``) word for word what they were in the previous
+        book? **Then keep the previous record** instead of the new answer, also when its order ran again because of a
+        neighbour in the same portion: what a change does not touch stays byte for byte."""
+        if self.previous is None or not self.same_version:
+            return False
+        wanted = set(numbers)
+
+        def own(book: Book) -> list[PackageLine]:
+            return [x for x in book.lines if x.id in wanted or x.record in wanted]
+
+        return own(self.previous) == own(self.book)
+
     # ---- writing down ----------------------------------------------------------------------------------------
     def made(self, answer: Answer[Any] | str, numbers: Iterable[str]) -> None:
         """Which records came out of a call (or a step): what ``book why`` follows back."""
         parent = answer if isinstance(answer, str) else answer.trace_id
         self.trace.line("note", "made", parent=parent or f"step:{self.step}", refs=list(numbers))
+
+    def note(self, name: str, text: str, orders: Sequence[str] = ()) -> None:
+        """A line in the trail of this step: a decision of code, a gap, a portion that was halved."""
+        self.trace.note(name, text, parent=f"step:{self.step}", orders=orders)
 
     def flag(self, code: str, where: str, text: str, order: str = "") -> None:
         """A hole that is said out loud. The same hole is flagged once."""
@@ -264,18 +295,7 @@ class BookRun:
 
     def for_step(self, name: str) -> BookRun:
         """The same run seen by one step: the book, the trace and the store are shared."""
-        return BookRun(
-            ctx=self.ctx,
-            package=self.package,
-            research=self.research,
-            book=self.book,
-            trace=self.trace,
-            limits=self.limits,
-            previous=self.previous,
-            from_run=self.from_run,
-            step=name,
-            memory_path=self.memory_path,
-        )
+        return replace(self, step=name)
 
 
 # ---------------------------------------------------------------------------------------------------------- the steps
@@ -308,20 +328,34 @@ def open_run(ctx: RunContext) -> BookRun:
     if package is None:
         raise RuntimeError("this export has no package: it runs the old way")
 
-    def read(name: str) -> Book | None:
-        try:
-            return loads(ctx.store.read_text(ctx.run_id, name))
-        except NotFound:
-            return None
+    store, now = ctx.store, lane_version()
 
+    def read(run_id: str, name: str) -> str:
+        try:
+            return store.read_text(run_id, name)
+        except NotFound:
+            return ""
+
+    from_run = str(rec.get("from_run") or "")
+    records = read(ctx.run_id, RECORDS) if rec.get("done_steps") else ""
+    before, version = read(ctx.run_id, PREVIOUS), rec.get("book_version")
+    if not before and from_run:
+        before, version = read(from_run, RECORDS), store.get_run(from_run).get("book_version")
+    if not records:
+        store.update_run(ctx.run_id, book_version=now)
+    book = loads(records) if records else Book()
+    if not records:
+        book.meta.only = [str(x) for x in rec.get("only") or []]
     ctx.book = BookRun(
         ctx=ctx,
         package=package,
         research=ResearchIn.load(rec.get("research_path")),
-        book=(read(RECORDS) if rec.get("done_steps") else None) or Book(),
-        previous=read(PREVIOUS),
-        trace=Trace(ctx.store.run_dir(ctx.run_id), clock=ctx.store.clock),
-        from_run=str(rec.get("from_run") or ""),
+        book=book,
+        previous=loads(before) if before else None,
+        same_version=version == now,
+        changes=json.loads(read(ctx.run_id, CHANGES) or "{}"),
+        trace=Trace(store.run_dir(ctx.run_id), clock=store.clock),
+        from_run=from_run,
     )
     return ctx.book
 

@@ -177,6 +177,7 @@ class Thing(Sourced):
     states: list[DataState] = Field(default_factory=list)
     moves: list[Move] = Field(default_factory=list)
     whose: str = ""  # whose records one may read
+    screens: list[str] = Field(default_factory=list)  # SCR ids that show it or change it
 
 
 # ------------------------------------------------------------------------------------------------- ways and shared state
@@ -263,6 +264,7 @@ class Operation(Sourced):
     paging: str = ""
     live: str = ""  # how a change arrives while a screen is open
     reloads: list[str] = Field(default_factory=list)  # operations whose data is old after this one
+    screens: list[str] = Field(default_factory=list)  # SCR ids that need it
 
 
 # ------------------------------------------------------------------------------------------------------------ rules

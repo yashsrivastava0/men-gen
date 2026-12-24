@@ -65,6 +65,7 @@ from mde_spec_agent.derive.choices import (
 )
 from mde_spec_agent.derive.pipeline import derive_graph
 from mde_spec_agent.derive.refusals import searched
+from mde_spec_agent.lanes.book.sorting import TooManyScreens, check_size
 from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.orchestrator import Orchestrator, Outcome, Stage, StepDef
 from mde_spec_agent.run.pipeline import build_book_pipeline, build_pipeline
@@ -512,6 +513,7 @@ class SpecService:
         consumer_profile: str | None = None,
         offline: bool = True,
         from_run: str | None = None,
+        only: Sequence[str] = (),
     ) -> Plan:
         entry, path, synth = self._resolve_compass(compass_id, compass_path, synth)
         self.consumer(consumer_profile)  # validates the id
@@ -560,6 +562,7 @@ class SpecService:
                     consumer_profile=consumer_profile,
                     offline=offline,
                     from_run=from_run,
+                    only=only,
                 )
             if rpath is not None:
                 research_view = read_research(json.loads(rpath.read_text(encoding="utf-8")))
@@ -630,6 +633,7 @@ class SpecService:
         consumer_profile: str | None,
         offline: bool,
         from_run: str | None,
+        only: Sequence[str],
     ) -> Plan:
         if from_run is not None:
             self._check_id(from_run)
@@ -638,15 +642,34 @@ class SpecService:
                     f"{from_run} wrote no build book, so nothing of it can be used again.",
                     "Name a run that wrote a book, or start without one.",
                 )
+        try:
+            check_size(len(spec_input.package.screens))
+        except TooManyScreens as exc:
+            raise BadRequest(str(exc), "Split it into two versions with agent 1.") from exc
+        unknown = sorted(set(only) - {s.id for s in spec_input.package.screens})
+        if unknown:
+            raise BadRequest(
+                f"The package has no screen {', '.join(unknown)}.",
+                "Name screens of the package, or none for the whole app.",
+            )
         remaining = self.record.snapshot()["remaining_micros"]
-        preview = book_preview(spec_input.package, self.profiles.get("weak-default"), remaining)
+        profile = self.profiles.get("weak-default")
+        preview = book_preview(spec_input.package, profile, remaining, only=only)
         preview["research"] = research_path is not None
         if offline:
             preview["refused"] = False
             preview.pop("refusal_message", None)
         research_sha = _sha(research_path.read_bytes()) if research_path else None
         consumer = consumer_profile or "weak-default"
-        what = ["book", _sha(compass_bytes), research_sha, consumer, bool(offline), from_run]
+        what = [
+            "book",
+            _sha(compass_bytes),
+            research_sha,
+            consumer,
+            bool(offline),
+            from_run,
+            sorted(only),
+        ]
         fields = {
             "compass_id": entry.id,
             "compass_path": str(path),
@@ -654,6 +677,7 @@ class SpecService:
             "research_path": str(research_path) if research_path else None,
             "book": True,
             "from_run": from_run,
+            "only": sorted(only),
             "offline": bool(offline),
             "consumer_profile": consumer,
             "profile": preview["profile"]["id"],
@@ -756,6 +780,7 @@ class SpecService:
         consumer_profile: str | None = None,
         offline: bool = True,
         from_run: str | None = None,
+        only: Sequence[str] = (),
     ) -> StartResult:
         plan = self.plan_input(
             compass_id=compass_id,
@@ -766,6 +791,7 @@ class SpecService:
             consumer_profile=consumer_profile,
             offline=offline,
             from_run=from_run,
+            only=only,
         )
         if not offline:
             self._live_gate(plan.preview)
@@ -1608,6 +1634,7 @@ async def _run_to_end(
     research_path: Path | None,
     offline: bool,
     from_run: str | None = None,
+    only: Sequence[str] = (),
 ) -> dict[str, Any]:
     started = await service.start_run(
         compass_path=compass_path,
@@ -1615,6 +1642,7 @@ async def _run_to_end(
         research_path=research_path,
         offline=offline,
         from_run=from_run,
+        only=only,
     )
     rid = started.run_id
     gates: dict[str, str] = {}
@@ -1661,6 +1689,7 @@ def run_to_end(
     research_path: Path | None = None,
     offline: bool = True,
     from_run: str | None = None,
+    only: Sequence[str] = (),
 ) -> dict[str, Any]:
     """The whole flow, synchronously, for ``bench run``. Prints nothing and returns
     ``{run_id, run_dir, status, gates, pack_hash}``. A live run is refused like in the app (budget, estimate, keys)."""
@@ -1676,6 +1705,7 @@ def run_to_end(
                 research_path=research_path,
                 offline=offline,
                 from_run=from_run,
+                only=only,
             )
         finally:
             await service.aclose()

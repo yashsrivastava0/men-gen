@@ -4,6 +4,7 @@ profile. Same shape as ``views.preview.preview``, so the price check before a li
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from typing import Any
 
 from mde_compass_intake.package import Package
@@ -27,8 +28,11 @@ def _share(n: int, percent: int) -> int:
     return _up(n * percent, 100)
 
 
-def book_calls(package: Package, *, screens: int | None = None) -> dict[str, int]:
-    """How many calls each kind makes. ``screens`` asks "what if it had so many", with the same share of main ones."""
+def book_calls(
+    package: Package, *, screens: int | None = None, only: Collection[str] = ()
+) -> dict[str, int]:
+    """How many calls each kind makes. ``screens`` asks "what if it had so many", with the same share of main ones;
+    ``only`` counts the sheets of these screens alone (the backbone and the looks are still those of the whole app)."""
     t, lim = estimate_table()["book"], limits()
     p = lim.portions
     have = len(package.screens)
@@ -40,13 +44,17 @@ def book_calls(package: Package, *, screens: int | None = None) -> dict[str, int
     def part(count: int, size: int) -> int:
         return _up(round(count * scale), size)
 
+    whole = n
+    if only:
+        n = len(only)
+        main = sum(1 for s in package.screens if s.id in only and main_screen(package, s)[0])
     ordinary = max(0, n - main)
     screen_calls = _up(main, p.main_screens) + _up(ordinary, p.ordinary_screens)
     families = max(1, _share(n, t["families_percent"]))
     things = len(package.things)
     ideas = 2
     return {
-        "loosen": _up(n, p.loosen_screens),
+        "loosen": _up(whole, p.loosen_screens),
         "settle": part(len(package.features), p.settle_features),
         "things": part(things, p.things),
         "ways": 1,
@@ -71,12 +79,16 @@ def book_calls(package: Package, *, screens: int | None = None) -> dict[str, int
 
 
 def book_estimate(
-    package: Package, writer: ConsumerProfile, *, screens: int | None = None
+    package: Package,
+    writer: ConsumerProfile,
+    *,
+    screens: int | None = None,
+    only: Collection[str] = (),
 ) -> dict[str, Any]:
     t = estimate_table()
     worst, tokens, tm = t["worst_case"], t["book"], t["time"]
     prices = prices_from_profile(writer)
-    calls = {k: n for k, n in book_calls(package, screens=screens).items() if n > 0}
+    calls = {k: n for k, n in book_calls(package, screens=screens, only=only).items() if n > 0}
     low = high = total_in = total_out = 0
     for kind, n in calls.items():
         tin, tout = int(tokens[kind]["in"]), int(tokens[kind]["out"])
@@ -109,10 +121,14 @@ def book_estimate(
 
 
 def book_preview(
-    package: Package, writer: ConsumerProfile, remaining_micros: int | None
+    package: Package,
+    writer: ConsumerProfile,
+    remaining_micros: int | None,
+    *,
+    only: Collection[str] = (),
 ) -> dict[str, Any]:
-    est = book_estimate(package, writer)
-    n = len(package.screens)
+    est = book_estimate(package, writer, only=only)
+    n = len(only) or len(package.screens)
     band = package.size_band or "small"
     out: dict[str, Any] = {
         "book": True,

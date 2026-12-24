@@ -7,8 +7,8 @@ rewritten by a model; the later calls add to these records.
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
-from typing import TypeVar
+from collections.abc import Iterable, Mapping, Sequence
+from typing import Any, TypeVar
 
 from mde_compass_intake.package import Package, ScreenSheet
 from mde_spec_agent.lanes.book.package_lines import package_lines
@@ -27,6 +27,18 @@ from mde_spec_core.book.works import (
 
 T = TypeVar("T")
 APP_RECORDS = ("APP", "NICHE", "OFFLINE", "SERVICE", "GROUP")
+
+
+class TooManyScreens(ValueError):
+    """More screens than one book holds."""
+
+
+def check_size(screens: int) -> None:
+    top = limits().screens_max
+    if screens > top:
+        # AREA BY AREA comes here later: cut the package into areas of at most ``screens_max`` screens, one backbone and
+        # one set of looks for all, one book per area. Until then nothing is written for a bigger app.
+        raise TooManyScreens(f"This app has {screens} screens; one build book holds at most {top}.")
 
 
 def chunks(items: Sequence[T], size: int) -> list[list[T]]:
@@ -106,7 +118,7 @@ def fill_from_package(book: Book, p: Package, languages: Sequence[str] = ()) -> 
             text=x.text,
             opens=x.opens,
             switch=x.switch,
-            **_source(by_id[x.id]),
+            **_source(by_id[x.id], *([f"{x.id}.switch"] if x.switch else [])),
         )
         for x in p.messages
     ]
@@ -116,16 +128,47 @@ def fill_from_package(book: Book, p: Package, languages: Sequence[str] = ()) -> 
             name=x.name,
             who=list(x.people),
             steps=[PathStep(screen=s, does=a) for s, a in x.steps],
-            **_source(by_id[x.id]),
+            **_source(by_id[x.id], *(f"{x.id}.step.{n}" for n in range(1, len(x.steps) + 1))),
         )
         for x in p.paths
     ]
     book.briefs = [_brief(book, p, s) for s in p.screens]
 
 
-def _source(x: PackageLine) -> dict[str, object]:
+def apply_changes(book: Book, previous: Book | None, changes: Mapping[str, Any]) -> None:
+    """What the user answered and took at the second yes, as lines of the package said by the user: so every order that
+    reads the line runs again, and no other."""
+    answers = {str(k): str(v) for k, v in dict(changes.get("answers") or {}).items() if v}
+    for p in book.open_points:
+        if p.id in answers:
+            p.answer = answers[p.id]
+            head = book.line(p.id)
+            head.mark, head.text = "said", f"{p.question} The user answered: {p.answer}"
+    taken = dict(changes.get("offers") or {})
+    for offer in previous.offers if previous else []:
+        book.offers.append(offer.model_copy(update={"taken": taken.get(offer.id, offer.taken)}))
+        if not book.offers[-1].taken:
+            continue
+        text = f"{offer.title}: {offer.what} The user took this offer."
+        book.lines.append(
+            PackageLine(
+                id=offer.id,
+                record=offer.id,
+                kind="offer",
+                text=text,
+                mark="said",
+                about=list(offer.about),
+            )  # fmt: skip
+        )
+        for b in book.briefs:
+            if b.id in offer.about:
+                b.lines.append(offer.id)
+
+
+def _source(x: PackageLine, *more: str) -> dict[str, Any]:
     line = as_line(x)
-    return {k: getattr(line, k) for k in ("origin", "mark", "from_lines", "reason", "stand_in")}
+    out = {k: getattr(line, k) for k in ("origin", "mark", "reason", "stand_in")}
+    return {**out, "from_lines": [x.id, *more, *x.words]}
 
 
 def _brief(book: Book, p: Package, s: ScreenSheet) -> ScreenBrief:

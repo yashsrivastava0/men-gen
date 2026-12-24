@@ -47,6 +47,7 @@ class BookMeta(Rec):
     languages: list[str] = Field(default_factory=lambda: ["en"])
     size: str = ""  # small, medium, large
     research: Literal["book", "facts", "none"] = "none"
+    only: list[str] = Field(default_factory=list)  # a partial book: SCR ids; [] = every screen
     label: str = ""  # "MOCK", "STAND-IN"; "" for a live run
     chosen_look: int = 0  # 0 until the second yes
     look_chosen_by: str = ""  # "user", or "recommended" for the headless helper
@@ -128,6 +129,10 @@ class Book(Rec):
 
     def route(self, screen: str) -> Route:
         return _one(self.routes, screen)
+
+    def in_scope(self, screen: str) -> bool:
+        """Is this screen written in this book? A partial book (``meta.only``) says so honestly."""
+        return not self.meta.only or screen in self.meta.only
 
     def line(self, line_id: str) -> PackageLine:
         return _one(self.lines, line_id)

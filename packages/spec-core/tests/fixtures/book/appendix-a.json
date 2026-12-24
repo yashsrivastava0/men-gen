@@ -8,6 +8,7 @@
   ],
   "size": "medium",
   "research": "none",
+  "only": [],
   "label": "",
   "chosen_look": 0,
   "look_chosen_by": ""
@@ -4060,7 +4061,8 @@
      "message": ""
     }
    ],
-   "whose": "a customer sees only their own; owner and helper see all of the bakery"
+   "whose": "a customer sees only their own; owner and helper see all of the bakery",
+   "screens": []
   }
  ],
  "routes": [
@@ -4536,7 +4538,8 @@
    "all_or_nothing": "",
    "paging": "",
    "live": "at closes_at the screen asks again by itself",
-   "reloads": []
+   "reloads": [],
+   "screens": []
   },
   {
    "origin": "approved",
@@ -4633,7 +4636,8 @@
     "getMyOrder",
     "listMyOrders",
     "listBreads"
-   ]
+   ],
+   "screens": []
   },
   {
    "origin": "decided",
@@ -4674,7 +4678,8 @@
    "all_or_nothing": "",
    "paging": "",
    "live": "",
-   "reloads": []
+   "reloads": [],
+   "screens": []
   },
   {
    "origin": "decided",
@@ -4697,7 +4702,8 @@
    "all_or_nothing": "",
    "paging": "",
    "live": "",
-   "reloads": []
+   "reloads": [],
+   "screens": []
   },
   {
    "origin": "decided",
@@ -4720,7 +4726,8 @@
    "all_or_nothing": "",
    "paging": "",
    "live": "",
-   "reloads": []
+   "reloads": [],
+   "screens": []
   }
  ],
  "rules": [
@@ -5424,7 +5431,8 @@
    "origin": "approved",
    "mark": "usual",
    "from_lines": [
-    "MSG-005"
+    "MSG-005",
+    "MSG-005.switch"
    ],
    "reason": "",
    "stand_in": "",
@@ -5449,6 +5457,20 @@
    "mark": "",
    "from_lines": [
     "FLW-002",
+    "FLW-002.step.1",
+    "FLW-002.step.2",
+    "FLW-002.step.3",
+    "FLW-002.step.4",
+    "FLW-002.step.5",
+    "FLW-002.step.6",
+    "FLW-002.step.7",
+    "FLW-002.step.8",
+    "FLW-002.step.9",
+    "FLW-002.step.10",
+    "FLW-002.step.11",
+    "FLW-002.step.12",
+    "FLW-002.step.13",
+    "FLW-002.step.14",
     "WRD-001"
    ],
    "reason": "",
@@ -6111,6 +6133,7 @@
      "stand_in": "",
      "id": "SCR-003.morning",
      "what": "for which morning",
+     "says": "",
      "sources": [
       "basket.morning"
      ],
@@ -6133,6 +6156,7 @@
      "stand_in": "",
      "id": "SCR-003.breads",
      "what": "each bread with number, price for one and price for all; sliced or whole can be chosen for each loaf by itself, whole until somebody chooses sliced, and the screen says so before sending; breads that cannot be sliced are counted together",
+     "says": "",
      "sources": [
       "checkOrder.lines",
       "basket.lines"
@@ -6156,6 +6180,7 @@
      "stand_in": "",
      "id": "SCR-003.total",
      "what": "the total, with “You pay when you collect it”",
+     "says": "",
      "sources": [
       "checkOrder.total"
      ],
@@ -6177,6 +6202,7 @@
      "stand_in": "",
      "id": "SCR-003.bag_name",
      "what": "the name on the bag, only when signed in; it is changed on SCR-010",
+     "says": "",
      "sources": [
       "me.name"
      ],
@@ -6196,6 +6222,7 @@
      "stand_in": "",
      "id": "SCR-003.old_total",
      "what": "the total of the order that is replaced; one sees which is the old and which the new one",
+     "says": "",
      "sources": [
       "checkOrder.existing_order"
      ],
@@ -6484,6 +6511,7 @@
      "id": "SCR-003.m.opening",
      "moment": "opening",
      "happens": "Breads, numbers and the last known prices stand there at once from the phone; the total says that it is being checked; Send order waits for the check.",
+     "says": "",
      "can_do": "",
      "question": ""
     },
@@ -6498,6 +6526,7 @@
      "id": "SCR-003.m.opening_offline",
      "moment": "opening without internet",
      "happens": "the same with “as of 19:42”; Send order says why it does not work",
+     "says": "",
      "can_do": "",
      "question": ""
     },
@@ -6510,6 +6539,7 @@
      "id": "SCR-003.m.check_fails",
      "moment": "the check fails",
      "happens": "the breads stay",
+     "says": "",
      "can_do": "Try again",
      "question": ""
     },
@@ -6522,6 +6552,7 @@
      "id": "SCR-003.m.nothing_left",
      "moment": "nothing is left",
      "happens": "“All your breads are sold out for {day}.”",
+     "says": "",
      "can_do": "Choose other breads",
      "question": ""
     },
@@ -6536,6 +6567,7 @@
      "id": "SCR-003.m.closing_time",
      "moment": "closing time passes while the screen is open",
      "happens": "at closes_at the check runs again by itself; no waiting for a failed sending",
+     "says": "",
      "can_do": "",
      "question": ""
     },
@@ -6550,6 +6582,7 @@
      "id": "SCR-003.m.reopened",
      "moment": "the app was closed and opened again",
      "happens": "same breads, new check",
+     "says": "",
      "can_do": "",
      "question": ""
     },
@@ -6564,6 +6597,7 @@
      "id": "SCR-003.m.other_phone",
      "moment": "signed in on another phone meanwhile",
      "happens": "this phone is signed out (RUL-030): the breads stay chosen, Sign in to order stands there again",
+     "says": "",
      "can_do": "",
      "question": ""
     }

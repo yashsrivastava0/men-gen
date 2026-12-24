@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Any
+
 from mde_spec_agent.lanes.book.engine import BookRun, book_step
 
 
@@ -23,3 +25,8 @@ async def deepen_step(run: BookRun) -> None:
 @book_step("book_family")
 async def family_step(run: BookRun) -> None:
     """The same behaviour and the same words inside a family."""
+
+
+REPAIRS: dict[
+    str, Any
+] = {}  # call -> async def repair(run, findings): writes those parts once more

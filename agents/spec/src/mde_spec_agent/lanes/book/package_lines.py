@@ -9,10 +9,12 @@ from __future__ import annotations
 
 from collections import Counter
 from collections.abc import Iterable, Iterator
+from typing import cast
 
 from mde_compass_intake.package import Line as SourceLine
 from mde_compass_intake.package import Package, Pick
 from mde_spec_core.book import PackageLine
+from mde_spec_core.book.base import PackageMark
 
 
 def package_lines(p: Package) -> list[PackageLine]:
@@ -240,5 +242,5 @@ def _head(
     )
 
 
-def _m(mark: str) -> str:
-    return mark if mark in ("said", "usual", "guess", "open") else "guess"
+def _m(mark: str) -> PackageMark:
+    return cast(PackageMark, mark) if mark in ("said", "usual", "guess", "open") else "guess"

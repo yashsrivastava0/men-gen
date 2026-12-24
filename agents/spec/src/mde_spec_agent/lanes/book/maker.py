@@ -95,5 +95,14 @@ def prompt_version(call: SpecCallSpec[Any, Any]) -> str:
 
 
 @cache
+def lane_version() -> str:
+    """Changes with any prompt or schema of the lane."""
+    h = hashlib.sha256()
+    for p in sorted([*LANE.glob("*/*.jinja"), *LANE.glob("*/schema.py")]):
+        h.update(p.relative_to(LANE).as_posix().encode() + p.read_bytes())
+    return h.hexdigest()[:12]
+
+
+@cache
 def schema_version(model: type[BaseModel]) -> str:
     return hashlib.sha256(canonical_json(model.model_json_schema()).encode("utf-8")).hexdigest()[:8]

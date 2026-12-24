@@ -55,6 +55,7 @@ class Part(Sourced):
 
     id: str  # SCR-003.total
     what: str
+    says: str = ""  # its fixed words in the app's first language, placeholders as {name}
     sources: list[str] = Field(default_factory=list)
     format: str = ""
     missing: str = ""  # what stands there when the value is not there
@@ -131,6 +132,7 @@ class Moment(Sourced):
     id: str  # SCR-003.m.opening
     moment: str
     happens: str
+    says: str = ""  # the words on the screen at this moment, placeholders as {name}
     can_do: str = ""
     question: str = ""
 
