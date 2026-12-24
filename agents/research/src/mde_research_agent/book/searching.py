@@ -125,6 +125,8 @@ class SearchDesk:
                 if not found.note.problem:
                     self._trace_saved(found)
                     return found
+            if ctx.ask.stopped:  # nobody could read what it brings; saved answers are still good
+                return None
             if self.left(extra=extra) <= 0:
                 ctx.trace.note("search not sent", "the limit is reached", orders=orders)
                 return None

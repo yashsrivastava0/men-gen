@@ -122,7 +122,7 @@ async def _searches(ctx: BookContext) -> list[Asked]:
 def _without_our_thing(ctx: BookContext, moments: Sequence[Order]) -> list[str]:
     """Our moments without the words for our own thing: "borrow a tool" is a loan everywhere else too. This is how
     apps of other categories are found."""
-    ours = {stem(w) for name in ctx.work.app.kind_words[:6] for w in key_words(name)}
+    ours = {stem(w.casefold()) for name in ctx.work.app.kind_words[:6] for w in key_words(name)}
     out = []
     for o in moments:
         for phrase in o.search_words[:3]:
@@ -216,7 +216,8 @@ async def _choose(
             ctx.trace.note("app left out", f"{c.name}: built around something the user refused")
     lines = lines_for(usable, app.kind_words, moments)
     if not lines:
-        ctx.notes.append(NO_APPS)
+        if not ctx.ask.stopped:  # else nobody searched, and the book says why
+            ctx.notes.append(NO_APPS)
         return []
     inp = CastIn(
         app=app.sentence,

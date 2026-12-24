@@ -94,6 +94,8 @@ class Pool:
             if saved is not None:
                 self._trace(saved.note, saved=True)
                 return _more(self._add(saved, known), found_by)
+            if self._ctx.ask.stopped:  # nobody could read it
+                return None
             if self.left() <= 0:
                 self._ctx.trace.note("page not read", "the limit is reached")
                 return None

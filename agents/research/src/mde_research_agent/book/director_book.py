@@ -34,10 +34,7 @@ SEARCH_ONLY = (
     "No model was asked. The searches are real and the pages were read and saved, but nobody has taken facts out of them "
     "yet: this book has apps, sources and searches, and no sheets."
 )
-STOPPED = (
-    "This book is not finished: {why}. What was found until then is in it; the sheets after that point were put together "
-    "by plain code from these finds. The same run can go on from here."
-)
+STOPPED = "Stopped early: {why}. What was found stays; sheets after that point were put together by plain code."
 NOBODY_READ = "{name}: pages were looked for, and nobody has read them for facts yet."
 NOTHING = "Nothing was found for: {name}."
 

@@ -145,6 +145,8 @@ async def _gap_rounds(run: Run) -> int:
     almost nothing new is the last one."""
     ctx, done = run.ctx, 0
     for n in range(1, ctx.limits.gap_rounds + 1):
+        if ctx.ask.stopped:
+            break
         if run.new_finds < ctx.limits.thin_round:
             ctx.trace.note("searching ends", f"the last round brought {run.new_finds} new finds")
             break

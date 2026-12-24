@@ -113,6 +113,8 @@ async def keep_pictures(
     stores: Sequence[tuple[CastApp, PageNote | None]] = (),
 ) -> list[PictureNote]:
     """Choose, fetch and save new pictures of these pages (and stores); adds them to ``ev.pictures``."""
+    if ctx.ask.stopped:  # nobody could look at them
+        return []
     known = {p.url for p in ev.pictures}
     found = _candidates(ctx, pool, pages)
     for app, page in stores:

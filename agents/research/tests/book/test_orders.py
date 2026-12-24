@@ -8,8 +8,10 @@ from typing import Any
 import pytest
 from support.book_run import export
 
+from mde_research_agent.book.order_words import key_words, short_name
 from mde_research_agent.book.orders import keep_numbers, read_work
 from mde_research_agent.domain.book_work import LOOK_ORDER, WorkList
+from mde_research_agent.domain.input import PrivateTerms
 
 
 def work(raw: dict[str, Any] | None = None) -> WorkList:
@@ -154,3 +156,24 @@ def test_an_older_book_keeps_its_numbers() -> None:
     hints = {o.name: o.id for o in w.of("build")}
     assert hints["Messages to the phone"] == "H07"
     assert min(i for n, i in hints.items() if n != "Messages to the phone") == "H08"
+
+
+@pytest.mark.parametrize(
+    ("name", "typed"),
+    [
+        ("Οι πρόβες της χορωδίας", "πρόβες"),  # the final sigma stays
+        ("ΠΡΟΒΕΣ", "προβες"),
+        ("पुस्तक लौटाना", "पुस्तक"),  # vowel signs do not cut a word
+        ("Straße sperren", "straße"),
+    ],
+)
+def test_words_of_every_script_stay_as_a_person_types_them(name: str, typed: str) -> None:
+    assert typed in short_name(name, PrivateTerms()).split()
+    assert typed in key_words(name)
+
+
+def test_a_greek_name_goes_whole_into_the_search_words() -> None:
+    raw = export()
+    package(raw)["features"][0]["name"] = "Πρόβες"
+    order = work(raw).order("F01")
+    assert order is not None and order.search_words[0] == "πρόβες"

@@ -158,10 +158,16 @@ async def test_no_money_left_ends_in_a_partial_book_and_new_money_goes_on(
     web = BookWorld()
     first = open_world(tmp_path, web=web, overrides={call: broke})
     book = await finish_book(first.run)
-    assert book.about.status == "partial" and "not finished" in book.about.notes[0]
+    assert book.about.status == "partial" and "Stopped early" in book.about.notes[0]
     assert book.apps and (book.finds or call == "rsch.book.read_page")
     assert not (tmp_path / "steps" / "12-the-book.json").exists()
-    before = len(first.searches)
+    before, fetched = len(first.searches), len(web.fetcher.fetched)
+    nobody = open_world(tmp_path, web=web)
+    nobody.ctx.ask.stop("skipped")
+    assert (await make_book(nobody.run)).about.counts.gap_rounds == 0
+    assert (len(nobody.searches), len(web.fetcher.fetched)) == (before, fetched), (
+        "nothing new is asked"
+    )
     again = open_world(tmp_path, web=web)
     whole_book = await make_book(again.run)
     same_content(whole_book, whole[1])
