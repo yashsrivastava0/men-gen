@@ -1,0 +1,151 @@
+# About 20 searches from different kinds of apps, countries and languages, each with what a good hit is.
+# A measuring file, not the engine: real names may stand here. ``poor`` is a wording that brings the wrong pages.
+# Run by evals/research_book/queries.py, and only by somebody who may spend searches.
+cases:
+  - id: cancel-rule
+    need: "A yoga studio app: what happens to a class pack credit when a booking is cancelled late"
+    country: ""
+    language: en
+    poor: "cancellations rules fees limits"
+    query: "yoga studio late cancellation policy class pack credit returned hours before class"
+    good_hit: "A studio's or a booking maker's help page that states the hours before class and what happens to the credit."
+  - id: class-page
+    need: "A class booking app: what the page of one class shows"
+    country: ""
+    language: en
+    poor: "yoga studio app booking screen sections components states"
+    query: "class details page shows instructor spots left book now join waitlist help"
+    good_hit: "A help page that names the parts of the class page and the states of its button."
+  - id: pass-left
+    need: "A studio app: where a member sees how much of a pass is left"
+    country: ""
+    language: en
+    poor: "yoga studio software payment object fields status requirements"
+    query: "where do I see how many classes are left on my pass help"
+    good_hit: "A help page that says where the remaining count stands and what counts down."
+  - id: skip-undo
+    need: "A dating app: skipping a person, undoing it and liking one photo"
+    country: ""
+    language: en
+    poor: "dating app features requirements screens user flow"
+    query: "Hinge help Discover feed skip a profile undo like a photo"
+    good_hit: "The maker's own help page about that feed, with its steps."
+  - id: laundry-cast
+    need: "Residents of a building book a shared washing machine"
+    country: ""
+    language: en
+    poor: "laundry management software"
+    query: "laundry room booking app shared building residents book machine slot"
+    good_hit: "Real apps for booking a shared laundry room, not firms that build apps."
+  - id: tool-loan
+    need: "Households share one shed of tools"
+    country: ""
+    language: en
+    poor: "rental software requirements"
+    query: "neighbourhood tool library app borrow a tool return date help"
+    good_hit: "A tool library's or lending app's help page with its loan steps and limits."
+  - id: trail-partner
+    need: "Hikers look for someone to walk a route with"
+    country: "ES"
+    language: es
+    poor: "social app features"
+    query: "app para encontrar compañeros de senderismo ruta ayuda"
+    good_hit: "A hiking partner app or its help, in Spanish or about Spain."
+  - id: choir-absence
+    need: "A choir member says that they miss a rehearsal"
+    country: "GR"
+    language: el
+    poor: "attendance system fields"
+    query: "εφαρμογή χορωδίας δηλώνω απουσία από πρόβα"
+    good_hit: "A choir or ensemble app or a choir's own rules about announcing an absence."
+  - id: food-queue
+    need: "A customer orders ahead at a lunch counter and picks it up"
+    country: "KE"
+    language: en
+    poor: "restaurant ordering requirements"
+    query: "order ahead pickup app help order is ready notification counter"
+    good_hit: "A help page on order ahead: the states from received to ready and collected."
+  - id: clinic-slot
+    need: "A patient moves an appointment at a small clinic"
+    country: "BR"
+    language: pt
+    poor: "scheduling software compliance"
+    query: "como remarcar consulta pelo aplicativo ajuda prazo"
+    good_hit: "A clinic or booking app's help with the deadline for moving an appointment."
+  - id: parcel-locker
+    need: "A parcel waits in a locker and the code is used"
+    country: "PL"
+    language: pl
+    poor: "logistics system architecture"
+    query: "jak odebrać paczkę z paczkomatu kod nie działa pomoc"
+    good_hit: "A locker operator's help: the code, how long the parcel waits, what goes wrong."
+  - id: pet-sitter
+    need: "An owner books somebody to walk a dog"
+    country: "GB"
+    language: en
+    poor: "pet care market size"
+    query: "dog walking app cancel a booking walker did not arrive help"
+    good_hit: "A dog walking app's help about no-shows and refunds."
+  - id: lesson-credit
+    need: "A music school tracks lesson credits"
+    country: "JP"
+    language: ja
+    poor: "school management software"
+    query: "音楽教室 予約アプリ レッスン 振替 期限 ヘルプ"
+    good_hit: "A lesson booking help page or a school's rule with how long a make-up lesson stays open."
+  - id: court-booking
+    need: "Players book a court and split the cost"
+    country: "AR"
+    language: es
+    poor: "sports facility software"
+    query: "reservar cancha de pádel app dividir pago entre jugadores ayuda"
+    good_hit: "A court booking app's help on shared payment and leaving a match."
+  - id: garden-water
+    need: "Members of a shared garden take turns watering"
+    country: ""
+    language: en
+    poor: "gardening app features"
+    query: "community garden watering rota app swap a shift"
+    good_hit: "An app or a garden's own page about the rota and how a turn is swapped."
+  - id: market-stall
+    need: "A stall holder reserves a place at a weekly market"
+    country: "DE"
+    language: de
+    poor: "event software pricing"
+    query: "Wochenmarkt Standplatz online buchen Frist Absage"
+    good_hit: "A town's or organiser's rules for booking a stall with deadlines."
+  - id: shift-swap
+    need: "Volunteers swap a shift"
+    country: ""
+    language: en
+    poor: "workforce management requirements"
+    query: "volunteer shift swap request approve app help"
+    good_hit: "A volunteer or shift app's help: who must accept, what the others see."
+  - id: reading-club
+    need: "A club lends books among members and reminds of the return"
+    country: "FR"
+    language: fr
+    poor: "library system"
+    query: "application prêt de livres entre membres rappel de retour aide"
+    good_hit: "A lending app or a library's help about reminders and late returns."
+  - id: ride-to-match
+    need: "Parents arrange rides to a children's match"
+    country: "US"
+    language: en
+    poor: "transportation app development"
+    query: "youth sports team app carpool request seats left help"
+    good_hit: "A team app's help about offering and taking a seat."
+  - id: expo-map
+    need: "The developer needs a map with markers"
+    country: ""
+    language: en
+    poor: "how to build a map app"
+    query: "expo react native maps markers development build documentation"
+    good_hit: "The official Expo or library documentation page, with whether it runs in Expo Go."
+  - id: redesign-story
+    need: "How a booking calendar was redesigned"
+    country: ""
+    language: en
+    poor: "calendar UI inspiration"
+    query: "booking calendar redesign case study why we changed the week view"
+    good_hit: "A maker's own design story, not a gallery or an agency advert."

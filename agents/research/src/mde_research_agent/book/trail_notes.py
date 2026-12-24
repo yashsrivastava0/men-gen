@@ -54,6 +54,7 @@ class Notes:
     orders: dict[str, Order] = field(default_factory=dict)
     dropped: dict[tuple[str, str, str], DroppedFind] = field(default_factory=dict)
     gaps: dict[tuple[str, str, int], GapQuestion] = field(default_factory=dict)
+    package_text: str = ""  # from the saved work list: what needs no find
 
 
 def _walk(node: Any) -> Iterator[dict[str, Any]]:
@@ -79,6 +80,8 @@ def _numbered(value: Any, letter: str) -> bool:
 
 def _keep(notes: Notes, raw: dict[str, Any]) -> None:
     key = raw.get("id")
+    if isinstance(raw.get("package_text"), str) and raw["package_text"]:
+        notes.package_text = raw["package_text"]
     if "query" in raw and "family" in raw and _numbered(key, "s"):
         if s := _as(SearchNote, raw):
             notes.searches[s.id] = s
