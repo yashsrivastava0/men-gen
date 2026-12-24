@@ -42,6 +42,7 @@ from mde_compass.engine.package_base import write_input
 from mde_compass.engine.package_project import project
 from mde_compass.engine.package_text import t as words
 from mde_compass.engine.package_words import Talk, keep_document
+from mde_compass.engine.router import route
 from mde_compass.intake.pipeline import IngestResult
 from mde_core.errors import NotFound
 from mde_core.logging import get_logger
@@ -231,7 +232,8 @@ class PackageController:
     async def _talk(self, turn: _Turn) -> Talk:
         async with self.svc.store.begin(turn.tenant) as uow:
             claims = await uow.sources.list_claims(turn.session.id)
-        return Talk(messages=turn.messages, qa=turn.memory.qa, claims=claims, language=turn.lang)
+        messages = [m for m in turn.messages if not _only_steers(m[1])]
+        return Talk(messages=messages, qa=turn.memory.qa, claims=claims, language=turn.lang)
 
     async def write(self, turn: _Turn) -> None:
         svc = self.svc
@@ -469,6 +471,12 @@ class PackageController:
             ),
         )
         return True
+
+
+def _only_steers(text: str) -> bool:
+    """ "Hello", "wait", "undo": said to the talk, not about the app."""
+    found = route(text, has_pending_card=True)
+    return found is not None and found.kind != "you_decide"
 
 
 __all__ = ["PackageController"]

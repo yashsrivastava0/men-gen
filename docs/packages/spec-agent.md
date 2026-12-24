@@ -11,7 +11,7 @@ Package `mde_spec_agent` (`agents/spec/`). The third engine: it turns an approve
 ## The complete package (D-285, SPC-30, SPC-32)
 
 - **Screens get their rules.** The screen step gets the decided rules of each screen with their marks (`lanes/screens/rules.py`): from the screen's sheet and the "please check" answers, or for an older export the rule facts linked to its features. Code checks that each rule's figures arrive; one repair, and if one is still missing code adds the line and lists it.
-- **Refused things are not built** (`derive/refused.py`): they are stripped from the input, named in the prompts, asked again when they come back, and swept from the finished graph. "Later" is named as not built now.
+- **Refused things are not built** (`derive/refused.py`): they are stripped from the input, named in the prompts, asked again when they come back, and swept from the finished graph (the sentence that brings them, not the whole feature). A thing the person chose stays, whatever refused word is inside its name; such a name is listed as `needs_decision`. An option nobody picked is only not a feature: it is not looked for. "Later" is named as not built now.
 
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 

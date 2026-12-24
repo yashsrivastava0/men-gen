@@ -19,7 +19,7 @@ from __future__ import annotations
 from typing import Literal
 
 from mde_compass_intake.models import Country, Failure, Frozen, Idea, InputBinding, Tier
-from mde_compass_intake.package import NEVER_KINDS, PackageView
+from mde_compass_intake.package import HUNTED_KINDS, NEVER_KINDS, PackageView
 
 Reason = Literal["user", "capacity", "unknown"]
 # Who a structure record comes from: the person's own words (``user``), a model's draft (``model``), or Compass's failure
@@ -398,7 +398,9 @@ class SpecInput(Frozen):
 
     def refused_names(self) -> tuple[str, ...]:
         """Every name under which a refused thing must not come back."""
-        return tuple(dict.fromkeys(n for r in self.refusals() if r.never for n in r.names()))
+        return tuple(
+            dict.fromkeys(n for r in self.refusals() if r.kind in HUNTED_KINDS for n in r.names())
+        )
 
     def clean_roles(self) -> tuple[Role, ...]:
         """Roles that are a real person: not a duplicate, not an app's name, not junk (derived ones included)."""

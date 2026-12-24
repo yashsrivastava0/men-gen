@@ -15,7 +15,7 @@ Package `mde_spec_core` (`packages/spec-core/`). The shared heart of the Spec en
 
 ## The complete package (D-285)
 
-`refused.py` (words in `data/refused.yaml`) tells whether a refused thing has come back: whole words, plural-tolerant; a sentence that says it is *not* there is not a hit. `handover.py` reads a screen's texts and tells whether a decided rule's figures arrived. Spec and Verify both use them.
+`refused.py` (words in `data/refused.yaml`) tells whether a refused thing has come back: whole words, plural-tolerant; a sentence that says it is *not* there ("no one can open the map", "nobody but the owner ...") is not a hit. `handover.py` reads a screen's texts and tells whether a decided rule's figures arrived. Spec and Verify both use them.
 
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 

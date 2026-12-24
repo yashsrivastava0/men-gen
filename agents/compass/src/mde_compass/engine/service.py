@@ -106,6 +106,7 @@ from mde_compass.engine import voi as voi_mod
 from mde_compass.engine.app_structure import expand_structure
 from mde_compass.engine.brief_builder import apply_slots, empty_brief, slots_from_brief
 from mde_compass.engine.expr import holds
+from mde_compass.engine.feature_card import leaves_all_to_us
 from mde_compass.engine.flows.hooks import FlowHooks
 from mde_compass.engine.interview import (
     FINISHED_BY_PERSON,
@@ -350,15 +351,30 @@ class _Turn:
         )
 
     def pending_card(self) -> Card | None:
-        for q in reversed([*self.questions]):
-            if q.outcome == "open" and q.card.frame != WELCOME_FRAME:
-                return q.card
+        """The question on screen: of a form with several open ones, the first."""
+        last = next(
+            (
+                q.card
+                for q in reversed(self.questions)
+                if q.outcome == "open" and q.card.frame != WELCOME_FRAME
+            ),
+            None,
+        )
+        if last is not None:
+            if last.frame != "planned" or not last.batch_id:
+                return last
+            form = (q.card for q in self.questions if q.outcome == "open")
+            return next((c for c in form if c.batch_id == last.batch_id), last)
         for card, _ in reversed(self.asked):
             return card
         return None
 
     def asked_cards(self) -> list[Card]:
         return [q.card for q in self.questions] + [c for c, _ in self.asked]
+
+
+def _shortened(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " ..."
 
 
 def _screen_value(value: Any) -> Any:
@@ -722,6 +738,7 @@ class Service(FlowHooks):
                 await uow.summaries.put(sid, mem.summary_write)
             session = await uow.sessions.get(sid)
             session.state = turn.state
+            session.resume_state = turn.session.resume_state if turn.state == "PAUSED" else None
             session.locale = turn.lang
             session.brief_version = version
             session.updated_at = self.clock.now()
@@ -1044,6 +1061,12 @@ class Service(FlowHooks):
             await self._first_understanding(turn, text)
         else:
             self._rebuild(turn)
+        enough = understood.intent in ("finish_with_defaults", "stop") or (
+            understood.intent == "you_decide" and leaves_all_to_us(text)
+        )
+        if self.package.enabled and enough and not first and turn.state == "INTERVIEWING":
+            await self._finish_with_defaults(turn)
+            return
         turn.reshow_pending = True  # BUG-27: a question still on screen is shown again, not skipped
         await self._advance(turn)
 
@@ -1917,6 +1940,12 @@ class Service(FlowHooks):
                 # "decide the rest": what the form left blank is decided for the person, otherwise it is skipped
                 items.append(AnswerItem(qa.card, "you_decide" if ev.decide_rest else "skip"))
         if not items and not ev.decide_rest:
+            stored = {q.card_id: (q.answer, q.custom_text or None) for q in mem.qa}
+            if any(
+                a.action == "answer" and stored.get(a.card_id) != (a.value, a.custom_text or None)
+                for a in ev.answers
+            ):  # another window answered first, and differently
+                turn.notice("answered_already", self._t(turn, "notice.answered_already"), warn=True)
             return  # everything in it was answered already: a no-op, never a second batch
         if items:
             await self.interview.on_answers(turn, items)
@@ -2075,8 +2104,18 @@ class Service(FlowHooks):
             "show_what_you_know": "show_what_you_know",
             "stop": "pause",
         }
+        if kind == "greeting" and turn.slots.filled("idea.summary"):
+            await self._recap(turn)  # somebody comes back: where we are, never the first page again
+            return
         if kind == "greeting":
             turn.out.append(CardEvent(card=self._welcome_card(turn.lang)))
+            return
+        everything = leaves_all_to_us(turn.original_text)
+        if kind in ("you_decide", "finish_with_defaults") and self._on_review(turn):
+            turn.say(self._t(turn, "package.decided_already"))
+            return
+        if kind == "you_decide" and everything and turn.state == "INTERVIEWING":
+            await self._finish_with_defaults(turn)
             return
         if kind == "you_decide":
             pending = turn.pending_card()
@@ -2134,15 +2173,24 @@ class Service(FlowHooks):
             items = [PlaybackItem(key=sid, label=self._label(turn, sid), value=rec.value, basis="your_words" if rec.status in ("volunteered", "confirmed") else "suggestion") for sid, rec in turn.slots.all().items() if rec.value not in (None, "", [], {})]  # fmt: skip
             turn.out.append(Playback(title=self._t(turn, "playback.title"), items=items))
 
+    def _on_review(self, turn: _Turn) -> bool:
+        """The package is written and stands on the page to approve, or is approved."""
+        return turn.state in ("BRIEF_REVIEW", "APPROVED") and self.package.written(turn.brief)
+
     async def _recap(self, turn: _Turn) -> None:
         app = turn.brief.idea.get("summary")
+        if self._on_review(turn):
+            turn.notice("resumed", self._t(turn, "package.back_on_page"))
+            if turn.state == "BRIEF_REVIEW":
+                self._after_change(turn, turn.rec.version, [])
+            return
         pending = turn.pending_card()
         turn.notice(
             "resumed",
             self._t(
                 turn,
                 "notice.resumed_recap",
-                app=_text(app.value)[:60] if app else "",
+                app=_shortened(_text(app.value), 60) if app else "",
                 question=pending.question if pending else "",
             ),
         )
@@ -2313,6 +2361,9 @@ class Service(FlowHooks):
         sets = await self._change_sets(turn)
         undone = {c.undoes for c in sets if c.undoes}
         target = next((c for c in reversed(sets) if c.id not in undone and c.undoes is None), None)
+        if target is None and self._on_review(turn):
+            turn.notice("nothing_to_undo", self._t(turn, "notice.nothing_to_undo"))
+            return
         if target is None:
             await self._on_back(turn)
             return
@@ -2717,6 +2768,10 @@ class Service(FlowHooks):
             turn.brief.ids.tombstone(source_id)  # an id that held nothing is never reused
             turn.say(res.message or self._t(turn, "error.generic"))
             return
+        if self.package.enabled and not any(c.text.strip() for c in res.chunks):
+            turn.brief.ids.tombstone(source_id)  # nothing could be read: nothing changes
+            turn.say(res.summary or self._t(turn, "error.generic"))
+            return
         async with self.store.begin(turn.tenant) as uow:
             fresh = await uow.sources.save_source(turn.session.id, res.source, chunks=res.chunks)
             if fresh:
@@ -2733,7 +2788,9 @@ class Service(FlowHooks):
                 provenance=[Provenance(type="document", ref=src.id, quote=src.name, date=self.clock.now())],
             )
         )  # fmt: skip
-        turn.say(self._t(turn, "intake.read_summary", name=src.name, summary=res.summary))
+        turn.say(
+            self._t(turn, "intake.read_summary", name=src.name, summary=res.summary.rstrip(" ."))
+        )
         if res.injection_notes:
             turn.notice(
                 "document_instruction_ignored", self._t(turn, "intake.injection_note"), warn=True
@@ -2796,19 +2853,24 @@ class Service(FlowHooks):
             turn.notice("changes_requested", self._t(turn, "change.target_unknown"))
             return
         if turn.state not in ("BRIEF_REVIEW", "APPROVED"):
-            turn.notice("gate_blocked", self._t(turn, "notice.gate_blocked"), warn=True)
+            turn.notice("gate_blocked", self._t(turn, "notice.gate_too_early"), warn=True)
             return
         if (
             turn.state == "APPROVED"
             and turn.session.approved_hash is not None
             and turn.session.approved_hash == brief_hash(turn.brief)
+            and ev.brief_hash in ("", None, turn.session.approved_hash)
         ):  # approving the same, unchanged Brief again is a no-op, never a second baseline
             turn.say(self._t(turn, "notice.approved", version=turn.session.approved_version or 0))
             return
         blockers = self._blockers(
             turn, supplied_version=ev.version, supplied_hash=ev.brief_hash or None
         )
-        if ev.section_hashes and ev.section_hashes != section_hashes(turn.brief):
+        if (
+            ev.section_hashes
+            and ev.section_hashes != section_hashes(turn.brief)
+            and not any(b.key == "blocker.hash_mismatch" for b in blockers)
+        ):
             blockers = [
                 *blockers,
                 gate_mod.Blocker(code="hash_mismatch", key="blocker.hash_mismatch", values={}),

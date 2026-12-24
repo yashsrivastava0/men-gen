@@ -18,7 +18,7 @@ rule_words: ["before", "after", "until", "till", "unless", "except", "when", "if
 # where one sentence part ends and the next begins
 breaks: ["but", "and", "lekin", "par", "aur", "और", "लेकिन", "पर"]
 # said in the first message, one of these means: ask me nothing more than this card
-decide_all: ["you decide everything", "decide everything for me", "decide it all for me", "you choose everything", "choose everything for me", "do everything yourself", "sab tum decide karo", "sab aap decide karo", "sab kuch aap decide karo", "aap hi sab decide karo", "सब आप तय करो", "सब आप तय करें", "सब आप तय कीजिए", "सब कुछ आप तय करें", "सब तुम तय करो"]
+decide_all: ["you decide everything", "decide everything for me", "decide it all for me", "you choose everything", "choose everything for me", "do everything yourself", "sab tum decide karo", "sab aap decide karo", "sab kuch aap decide karo", "aap hi sab decide karo", "सब आप तय करो", "आप ही सब तय करो", "आप सब तय करो", "aap hi sab tay karo", "सब आप तय करें", "सब आप तय कीजिए", "सब कुछ आप तय करें", "सब तुम तय करो"]
 # without a model, by area: the usual lines, with what is chosen beforehand
 lines:
   getting_in:

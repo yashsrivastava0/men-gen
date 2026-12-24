@@ -1791,6 +1791,10 @@ class InterviewController:
         qa = mem.qa_for(card.id)
         if qa is not None:
             card = qa.card  # the latest wording and rewrite count, not the card as first stored
+        if is_special(card):  # a list to tap or a picture: other words for the question do not help
+            turn.say(self.svc._t(turn, "package.help_card"))
+            turn.out.append(CardEvent(card=card))
+            return False
         limit = 2 if kind == "explain" else 1
         if qa is None or card.rephrased >= limit:
             await self.on_answers(turn, [AnswerItem(card, "you_decide")])
