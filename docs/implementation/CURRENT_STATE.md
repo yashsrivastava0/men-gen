@@ -2,6 +2,8 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
+> **2026-12-25 (later): the role of agent 3 (Spec) is approved by the owner, not built (D-320 to D-322).** Read `docs/frontend-engine/AGENT-3-DESIGN.md`; for agent 3 it wins over the older pages. There is no build prompt yet: it waits for the owner's word, and for the choice between the two builds of Compass.
+
 > **2026-12-25: `main` holds everything of `feat/combined-work` again (D-301),** with agent 1's complete package and prompt 15. Work goes on on `feat/combined-work`.
 
 > **2026-12-25: agent 2 (Market Research) is designed, not built.** The build prompt is `docs/build-prompts/15-market-research-agent-prompt.md` (D-300); it runs in a cloud session with a Keenable key and without a model key. Sending it is the owner's yes. It extends `agents/research` and turns it around: how the best apps solve each feature, path and screen, for agent 5 above all. For agent 2 it wins over `AGENT-DUTIES.md` and `DISCUSSION-SUMMARY.md` where they differ.

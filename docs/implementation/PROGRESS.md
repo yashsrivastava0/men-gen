@@ -484,3 +484,10 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] The build prompt for a cloud session: `docs/build-prompts/15-market-research-agent-prompt.md`
 - [ ] Build it with prompt 15: the owner sends it
 - [ ] A live run with a real model: needs a model key
+
+## Agent 3, Spec: the role (2026-12-25, D-320 to D-322; docs only, no code changed)
+
+- [x] The role settled with the owner: `docs/frontend-engine/AGENT-3-DESIGN.md`
+- [ ] The owner chooses which build of Compass counts: `main` or `claude/pensive-davinci-ux3tv0`
+- [ ] A worked example and its tests: when the owner asks
+- [ ] The build prompt (16): when the owner asks
