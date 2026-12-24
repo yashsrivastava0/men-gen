@@ -488,6 +488,9 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 ## Agent 3, Spec: the role (2026-12-25, D-320 to D-322; docs only, no code changed)
 
 - [x] The role settled with the owner: `docs/frontend-engine/AGENT-3-DESIGN.md`
-- [ ] The owner chooses which build of Compass counts: `main` or `claude/pensive-davinci-ux3tv0`
-- [ ] A worked example and its tests: when the owner asks
-- [ ] The build prompt (16): when the owner asks
+- [x] The owner chose the build of Compass that counts: `claude/pensive-davinci-ux3tv0` (D-323). It is not merged
+- [x] One real screen written out in full as the depth target: Appendix A of prompt 16
+- [x] The build prompt for a cloud session: `docs/build-prompts/16-spec-agent-prompt.md` (D-323)
+- [ ] Build it with prompt 16: the owner sends it
+- [ ] Prompt 15 still starts agent 2 from `feat/combined-work`, the other build of Compass: the owner decides whether to correct it
+- [ ] A live run with a real model: needs a model key

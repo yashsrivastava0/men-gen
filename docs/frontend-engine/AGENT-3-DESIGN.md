@@ -1,6 +1,6 @@
 # Agent 3: Spec, the last writer before the front end
 
-**Status, 2026-12-25: the owner has approved this role (D-320 to D-322). It is a design; nothing of it is built, and there is no build prompt yet.** For agent 3 this page wins over [AGENT-DUTIES.md](AGENT-DUTIES.md) (sections 5 and 6), [PRODUCT-TEAM-VIEW.md](PRODUCT-TEAM-VIEW.md), [CONTEXT-MAP.md](CONTEXT-MAP.md) and [DISCUSSION-SUMMARY.md](DISCUSSION-SUMMARY.md) where they differ. The agents before it: [agent 1](AGENT-1-DESIGN.md), [agent 2](../build-prompts/15-market-research-agent-prompt.md).
+**Status, 2026-12-25: the owner has approved this role (D-320 to D-322). It is a design; nothing of it is built. The build prompt is [prompt 16](../build-prompts/16-spec-agent-prompt.md) (D-323), with one screen written out in full.** For agent 3 this page wins over [AGENT-DUTIES.md](AGENT-DUTIES.md) (sections 5 and 6), [PRODUCT-TEAM-VIEW.md](PRODUCT-TEAM-VIEW.md), [CONTEXT-MAP.md](CONTEXT-MAP.md) and [DISCUSSION-SUMMARY.md](DISCUSSION-SUMMARY.md) where they differ. The agents before it: [agent 1](AGENT-1-DESIGN.md), [agent 2](../build-prompts/15-market-research-agent-prompt.md).
 
 After Spec nobody writes any more: Verify (agent 4) only checks, and the front-end engine (agent 5) writes the real code. **What Spec leaves out, the engine has to make up. What Spec fixes too tightly, the engine cannot do better.** Both ruin the app.
 
@@ -275,13 +275,9 @@ Write code · force a layout · add features on its own · ask the user during t
 
 ## 16. What comes next
 
-Each step only when the owner asks for it:
+The owner sends [prompt 16](../build-prompts/16-spec-agent-prompt.md) to a cloud session. It builds the whole agent without a model key and runs the tests of section 17 as far as that is possible; a live run comes later.
 
-1. A worked example from the trek package: character, three looks, one path with its screens and layouts.
-2. The tests of section 17 on that example.
-3. The build prompt (16).
-
-**Before agent 3 is built the owner has to choose one of two finished builds of Compass:** the one on `main` (D-285), or `claude/pensive-davinci-ux3tv0`, which is not merged. Both hand over the same 14 parts, but the code that reads them differs. The second already passes the whole screen sheets, the messages and the look on to Spec. The two talks themselves were not compared.
+**The Compass that counts is `claude/pensive-davinci-ux3tv0`** (the owner, 2026-12-25, D-323), not the one on `main` (D-285). It is not merged. It already passes the whole screen sheets, the messages and the look on to Spec. The counts in sections 2 and 3 come from a package of the build on `main`; in the bakery package of the chosen build 75 of 120 content lines name a place, a size or an arrangement, none of them said by the user.
 
 ## 17. How we will know it is good
 

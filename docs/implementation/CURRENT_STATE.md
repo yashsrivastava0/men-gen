@@ -2,7 +2,7 @@
 
 Written 2026-11-11 (evening) on branch `feat/research-yield`; updated 2026-11-13 and 2026-11-14 (see the banners just below). Keep it current: when the branch, the focus or what is open changes, update this page in the same commit (CLAUDE.md, resume protocol). Everything here was checked against the repository on that date; where something was **not** checked it says so. `git log -1` tells you how far the branch has moved since.
 
-> **2026-12-25 (later): the role of agent 3 (Spec) is approved by the owner, not built (D-320 to D-322).** Read `docs/frontend-engine/AGENT-3-DESIGN.md`; for agent 3 it wins over the older pages. There is no build prompt yet: it waits for the owner's word, and for the choice between the two builds of Compass.
+> **2026-12-25 (later): the role of agent 3 (Spec) is approved by the owner, not built (D-320 to D-322).** Read `docs/frontend-engine/AGENT-3-DESIGN.md`; for agent 3 it wins over the older pages. The build prompt is `docs/build-prompts/16-spec-agent-prompt.md` (D-323); sending it is the owner's yes. **The Compass that counts is the one on `claude/pensive-davinci-ux3tv0`, not the one on `main`** (the owner, 2026-12-25); it is not merged, and prompt 15 still starts from the other one.
 
 > **2026-12-25: `main` holds everything of `feat/combined-work` again (D-301),** with agent 1's complete package and prompt 15. Work goes on on `feat/combined-work`.
 
