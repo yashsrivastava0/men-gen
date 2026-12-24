@@ -68,6 +68,7 @@ from mde_compass.engine.package_links import (
     name_of,
     place_at,
     places,
+    plain,
     records,
     touches,
     used_words,
@@ -971,6 +972,13 @@ def _things(package: AppPackage) -> dict[str, tuple[str, bool]]:
     }
 
 
+def _reads(package: AppPackage, place: Place, seen: str) -> bool:
+    """The line still says what the person saw: our text, or the text as the page prints it."""
+    names = {i: name_of(r) for i, r in records(package).items()}
+    now = {"".join(x.split()) for x in (place.text, plain(place.text, names))}
+    return "".join(seen.split()) in now
+
+
 def apply_action(
     package: AppPackage,
     action: PackageAction,
@@ -983,6 +991,9 @@ def apply_action(
     ``strings`` are the texts in the language of the package; ``ref`` is the event the person's sentence came with."""
     edit = _Edit(package, ids, strings, ref)
     if action.action == "change":
+        place = place_at(package, action.target, action.line)
+        if action.was and place is not None and not _reads(package, place, action.was):
+            return edit.fail("line_changed")  # another change was quicker than this touch
         return edit.change(action.target, action.line, action.text)
     if action.action == "answer":
         return edit.answer(action.target, action.option, action.text)

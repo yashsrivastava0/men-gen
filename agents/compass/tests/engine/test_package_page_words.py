@@ -363,3 +363,26 @@ def test_a_sentence_over_a_line_of_the_page_becomes_a_rule_without_the_old_line(
     close_holes(package, ledger(package), things={})
     (rule,) = [r for r in package.rules if "WRD-091" in r.words]
     assert rule.text == answer
+
+
+# ------------------------------------------------------------------------------------ somebody was quicker (R10)
+
+
+def test_a_line_that_says_something_else_by_now_is_not_written_over() -> None:
+    package = example()
+    rule = package.rules[0]
+    change = {"action": "change", "target": rule.id, "line": "text", "text": NINE}
+    late = act(package, was="What stood there an hour ago", **change)
+    assert (late.error, late.changed, late.package) == ("line_changed", False, package)
+    assert late.note == STRINGS["package.note.line_changed"]
+    assert act(package, was=f"  {rule.text.replace(' ', '  ')} ", **change).changed
+    assert act(package, **change).changed
+
+
+def test_a_line_with_a_number_of_ours_is_recognised_as_the_page_prints_it() -> None:
+    package = example()
+    rule, first = package.rules[0], package.features[0]
+    rule.text = f"See {first.id} first"
+    was = f"See {first.name} first"
+    done = act(package, action="change", target=rule.id, line="text", text=NINE, was=was)
+    assert done.changed
