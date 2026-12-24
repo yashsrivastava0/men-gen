@@ -107,6 +107,9 @@ class PackageInputs:
     app_name_words: tuple[str, ...] = ()
     user_words: tuple[UserWords, ...] = ()
     look_words: frozenset[str] = frozenset()  # the WRD ids that are about the look only
+    ticks: frozenset[str] = (
+        frozenset()
+    )  # the WRD ids that are ticks on the feature card, not words to quote
     facts: str = ""
     checklist: tuple[ChecklistMark, ...] = ()
     people: tuple[KnownPerson, ...] = ()
@@ -252,7 +255,7 @@ class _Frame:
     def _left_out(self) -> None:
         """Every option that was not taken and everything refused, whatever the plan says."""
         entries = [n.model_copy(deep=True) for n in self.inputs.refused if n.what.strip()]
-        quotes = {w.id: w.answer for w in self.inputs.user_words}
+        quotes = {w.id: w.answer for w in self.inputs.user_words if w.id not in self.inputs.ticks}
         for f in self.inputs.features:
             if f.decision == "first":
                 continue

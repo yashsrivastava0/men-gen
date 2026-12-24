@@ -71,7 +71,7 @@ CALL_PROFILES: dict[str, CallProfile] = {
         # the complete package (prompt 14, D-282): starting caps, not yet measured live
         _p("cmp.propose_features", "low", 4500, "writer", "standard", 55),
         _p("cmp.propose_look", "low", 3500, "writer", "standard", 55),
-        _p("cmp.plan_package", "medium", 9000, "writer", "standard", 110),
+        _p("cmp.plan_package", "medium", 14000, "writer", "standard", 110),
         _p("cmp.write_package", "low", 9000, "writer", "standard", 110),
         _p("cmp.review_package", "medium", 4000, "critic", "standard", 90),
     )

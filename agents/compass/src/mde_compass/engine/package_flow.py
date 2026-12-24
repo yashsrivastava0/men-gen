@@ -25,6 +25,7 @@ from mde_compass.domain.package import AppPackage, LookPart, NotIncluded, UserWo
 from mde_compass.engine.compile_plan import project_card
 from mde_compass.engine.context_pack import UNTRUSTED_FIELD_CHARS, compact_ledger
 from mde_compass.engine.interview_package import _SENTENCES
+from mde_compass.engine.language import normalize
 from mde_compass.engine.look_cards import (
     needs_palette,
     palette_for_words,
@@ -49,7 +50,7 @@ from mde_compass.engine.package_edit import (
 )
 from mde_compass.engine.package_project import project
 from mde_compass.engine.package_words import shared
-from mde_compass.engine.question_lines import is_refused
+from mde_compass.engine.question_lines import LineMark, is_refused, wants_us_to_decide
 from mde_compass.engine.slots import USER_GIVEN
 from mde_compass.views.package_document import render_package
 from mde_compass.views.package_page import package_page
@@ -95,6 +96,9 @@ class _Words:
         )
         best = found[0][0] if found else 0
         return tuple(i for score, _, i in found if score and score == best)[:most]
+
+
+MANDATE_WORDS = 6
 
 
 class PackageController:
@@ -159,14 +163,7 @@ class PackageController:
             user_words=tuple(words.rows),
             look_words=frozenset(look_words),
             facts=facts.text,
-            checklist=tuple(
-                ChecklistMark(
-                    line=f"{m.id} {m.what}",
-                    state=m.mark,
-                    text=" / ".join(answered[c] for c in m.cards if answered.get(c)) or m.why,
-                )
-                for m in talk.marks(turn)
-            ),
+            checklist=tuple(self._mark(turn, m, answered, by_card) for m in talk.marks(turn)),
             people=tuple(
                 KnownPerson(
                     name=r.name_in_user_words,
@@ -178,10 +175,35 @@ class PackageController:
                 if r.tier == "Locked"
             ),
             features=self._features(turn, words, by_card),
-            refused=self._refused(turn, words),
+            refused=self._refused(turn, words, look_words),
+            ticks=frozenset(w for c in self._feature_cards(turn) if (w := by_card.get(c))),
             look=look,
             size_by_user=size.band if size is not None and size.set_by == "user" else None,
         )
+
+    @staticmethod
+    def _feature_cards(turn: _Turn) -> list[str]:
+        return [q.card_id for q in turn.memory.qa if q.card.origin == "features"]
+
+    def _mark(
+        self, turn: _Turn, m: LineMark, answered: dict[str, str], by_card: dict[str, str]
+    ) -> ChecklistMark:
+        """One line of the checklist with what the talk brought: the answer, what we decided when they left it to us,
+        or why the line needs no question. Features and the look have their own place and are only pointed at."""
+        words = tuple(dict.fromkeys(by_card[c] for c in m.cards if by_card.get(c)))
+        text = " / ".join(answered[c] for c in m.cards if answered.get(c))
+        if m.asked_in in ("features", "look") and words:
+            text = f"see the {m.asked_in}"
+        elif m.left_to_us:
+            taken = [
+                f.statement.rsplit(": ", 1)[-1]
+                for f in turn.memory.active_facts()
+                if f.origin == "assumption" and f.qa_card_id in m.cards
+            ]
+            asked = [q.card.question for c in m.cards if (q := turn.memory.qa_for(c)) is not None]
+            if taken:
+                text = f"{m.why}. {' '.join(asked)} We took: {' / '.join(taken)}"
+        return ChecklistMark(line=f"{m.id} {m.what}", state=m.mark, text=text or m.why, words=words)
 
     def _words(self, turn: _Turn) -> tuple[_Words, dict[str, str]]:
         """Every sentence the person wrote or tapped, and which one belongs to which card. A long document comes in
@@ -192,7 +214,9 @@ class PackageController:
             if len(line) > WORDS_CHARS // 2:
                 continue
             for sentence in _SENTENCES.split(line):
-                words.add("", sentence, "message")
+                # "You decide everything." is about the talk, not about the app
+                if len(sentence.split()) > MANDATE_WORDS or not wants_us_to_decide([sentence]):
+                    words.add("", sentence, "message")
         by_card: dict[str, str] = {}
         for qa in turn.memory.qa:
             if qa.status == "answered":
@@ -258,16 +282,20 @@ class PackageController:
             sentence=f.intent,
         )
 
-    def _refused(self, turn: _Turn, words: _Words) -> tuple[NotIncluded, ...]:
-        """What their sentences refuse. The rows set to "no" on the card come with the features."""
+    def _refused(self, turn: _Turn, words: _Words, look_words: set[str]) -> tuple[NotIncluded, ...]:
+        """What their sentences refuse. The rows set to "no" on the card come with the features, and "no neon" said
+        about the colours stays with the look."""
         decided = self.svc.interview.feature_decisions(turn)
         rows = [f.name for f in decided.no] if decided is not None else []
         out: list[NotIncluded] = []
         for thing in self.svc.interview.package.refused(turn):
             if is_refused(thing, rows) or is_refused(thing, [n.what for n in out]):
                 continue
-            said = next((w for w in words.rows if thing.casefold() in w.answer.casefold()), None)
+            whole = f" {normalize(thing)} "  # whole words: "shop" does not stand in "workshop"
+            said = next((w for w in words.rows if whole in f" {normalize(w.answer)} "), None)
             ids = [said.id] if said is not None else list(words.about(thing, 1))
+            if ids and ids[0] in look_words:
+                continue
             quote = next((w.answer for w in words.rows if w.id in ids), "")
             out.append(
                 NotIncluded(

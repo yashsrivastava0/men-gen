@@ -2638,6 +2638,10 @@ class Service(FlowHooks):
             existing_hashes=hashes, ports=self.ports, ctx=self._ctx(turn),
             limits=self.config.intake, session_files=files, session_bytes=size,
         )  # fmt: skip
+        if res.source is not None and res.source.kind == "image" and self.package.active(turn):
+            turn.brief.ids.tombstone(sid)  # a picture cannot be read yet: say so instead of keeping it unread
+            turn.say(self._t(turn, "talk.no_pictures"))
+            return
         await self._apply_ingest(turn, res, sid)
 
     async def _on_link_added(self, turn: _Turn, ev: LinkAdded) -> None:

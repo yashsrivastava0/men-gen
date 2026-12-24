@@ -289,7 +289,7 @@ test("what is first and what waits: moved by hand and with the keyboard", async 
     const page = await context.newPage();
     const press = (name: string | RegExp) => page.getByRole("button", { name }).click();
     await startWith(page, IDEA);
-    await press(/^Small/);
+    // our agents count the size themselves: nobody is asked for it (D-282)
     await press("Decide the rest for me");
     await press("Yes, decide the rest");
     await press("Approve the Brief");

@@ -630,6 +630,7 @@
   "package.life": "The life of things: every state, how it comes about, what the others see.",
   "package.what_follows": "What follows from it, and would fall away in an ordinary app:",
   "package.kind.refused": "refused",
+  "package.kind.ticked": "taken off the list by the person",
   "package.kind.later": "later",
   "package.kind.offered": "offered, not picked",
   "package.kind.not_possible": "not possible now",

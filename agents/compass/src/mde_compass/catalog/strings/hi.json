@@ -630,6 +630,7 @@
   "package.life": "चीज़ों का जीवन: हर स्थिति, वह कैसे आती है, दूसरे क्या देखते हैं।",
   "package.what_follows": "इससे क्या निकलता है, जो किसी आम ऐप में नहीं होता:",
   "package.kind.refused": "मना किया",
+  "package.kind.ticked": "आपने इसे सूची से हटाया",
   "package.kind.later": "बाद में",
   "package.kind.offered": "बताया, चुना नहीं",
   "package.kind.not_possible": "अभी संभव नहीं",

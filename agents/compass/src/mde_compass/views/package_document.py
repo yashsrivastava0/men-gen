@@ -222,6 +222,8 @@ class _Printer:
         rows: list[list[str]] = []
         for n in self.p.not_included:
             why = f"“{self.text(n.quote)}”" if n.quote else self.text(n.reason)
+            if not why and n.mark == "said":
+                why = self.t("kind.ticked")
             source = f" ({self.ids(n.words)})" if n.words else ""
             falls = "; ".join(self.text(x) for x in n.falls_away)
             rows.append(

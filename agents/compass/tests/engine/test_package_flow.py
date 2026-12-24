@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any, cast
 
 import pytest
@@ -40,7 +41,9 @@ def _answer(card: Card) -> BatchAnswerItem:
     return BatchAnswerItem(card_id=card.id, value=card.options[0].id)
 
 
-async def _to_page(idea: str = IDEA) -> tuple[Any, Conversation, list[Card]]:
+async def _to_page(
+    idea: str = IDEA, answer: Callable[[Card], BatchAnswerItem] = _answer
+) -> tuple[Any, Conversation, list[Card]]:
     service = build_service(memory=True)
     conv = await Conversation.start(service)
     await conv.say(idea)
@@ -57,7 +60,7 @@ async def _to_page(idea: str = IDEA) -> tuple[Any, Conversation, list[Card]]:
             BatchAnswer(
                 event_id=f"evt_b{n}",
                 batch_id=batch["batch_id"],
-                answers=[_answer(c) for c in shown],
+                answers=[answer(c) for c in shown],
             )
         )
     assert await conv.state() == "BRIEF_REVIEW"
@@ -261,3 +264,50 @@ async def test_secrets_typed_into_a_batch_are_not_stored() -> None:
     answers[-1] = answers[-1].model_copy(update={"custom_text": f"our key is {key}"})
     await conv.send(BatchAnswer(event_id="evt_b", batch_id=batch["batch_id"], answers=answers))
     assert key not in str(await service.export_full(conv.caller, conv.session_id))
+
+
+async def test_a_picture_is_answered_and_not_kept() -> None:
+    service = build_service(memory=True)
+    conv = await Conversation.start(service)
+    await conv.say(IDEA)
+    png = b"\x89PNG\r\n\x1a\n" + b"\x00" * 64
+    out = await service.ingest_upload(conv.caller, conv.session_id, "look.png", png)
+    assert "pictures" in " ".join(str(e.payload.get("text")) for e in out.events)
+    assert (await conv.brief())["sources"] == []
+
+
+async def test_a_typed_wish_changes_the_page_and_a_typed_yes_freezes_it() -> None:
+    service, conv, _ = await _to_page()
+    first = await _page(service, conv)
+    name = next(f["name"] for g in first["groups"] if g["id"] == "safety" for f in g["features"])
+    await conv.say(f"Please leave out: {name}")
+    page = await _page(service, conv)
+    assert name not in _features(page).values()
+    assert any(x["what"] == name and x["kind"] == "refused" for x in page["left_out"])
+    await conv.say("yes")
+    assert await conv.state() == "APPROVED"
+
+
+async def test_what_the_talk_hands_to_the_package() -> None:
+    """Words about the look refuse nothing in the app, ticks are not quoted as sentences, "you decide" is no rule, and
+    what we took for a question left to us is named."""
+
+    def answer(card: Card) -> BatchAnswerItem:
+        item = _answer(card)
+        if card.type == "features":
+            value = {**cast(Any, item.value), card.options[-1].id: "no"}
+            return item.model_copy(update={"value": value})
+        if card.look_part == "colours":
+            return item.model_copy(update={"custom_text": "soft, no neon"})
+        if card.origin == "planner":
+            return BatchAnswerItem(card_id=card.id, action="you_decide")
+        return item
+
+    service, conv, cards = await _to_page(f"{IDEA} You decide everything else.", answer)
+    package = (await service.export_full(conv.caller, conv.session_id))["brief"]["package"]
+    refused = {n["what"].casefold(): n for n in package["not_included"] if n["kind"] == "refused"}
+    assert "chat" in refused and not [w for w in refused if "neon" in w]
+    gone = next(c for c in cards if c.type == "features").options[-1].label
+    assert refused[gone.casefold()]["quote"] == "" and refused[gone.casefold()]["words"]
+    assert not [w for w in package["user_words"] if w["answer"].startswith("You decide")]
+    assert not [r for r in package["rules"] if "You decide" in r["text"]]
