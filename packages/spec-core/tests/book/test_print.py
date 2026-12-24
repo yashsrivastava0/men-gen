@@ -1,0 +1,181 @@
+"""The printer, the portions and check 19, on Appendix A (the fixture) and on copies of its one full screen."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+from mde_spec_core.book import Book, CheckInput, PackageLine, dumps, limits, load
+from mde_spec_core.book.checks import run_checks
+from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion
+from mde_spec_core.book.print_common import cell, clean
+from mde_spec_core.book.printer import print_book
+from mde_spec_core.render import TokenCounter
+
+APPENDIX = Path(__file__).parents[1] / "fixtures" / "book" / "appendix-a.json"
+_WORDS = ("text", "what", "does", "decision", "means", "happens", "case", "idea", "label", "name",
+          "title", "job", "then", "says", "question", "kept", "moment")  # fmt: skip
+
+
+def appendix() -> Book:
+    return load(APPENDIX)
+
+
+def printed(book: Book) -> tuple[dict[str, str], dict]:
+    files = print_book(book)
+    plan = build_plan(book, files)
+    files[PLAN_FILE] = json.dumps(plan)
+    return files, plan
+
+
+def check(book: Book, files: dict[str, str], plan: dict, **lim: int) -> list:
+    changed = limits().model_copy(update=lim)
+    return run_checks(CheckInput(book=book, limits=changed, files=files, plan=plan), only=(19,))
+
+
+def test_the_same_records_give_the_same_bytes_and_every_record_leaves_a_trace() -> None:
+    book = appendix()
+    files, _ = printed(book)
+    assert printed(appendix())[0] == files
+    text = "\n".join(t for p, t in files.items() if p not in ("records.json", PLAN_FILE))
+    for number, rec in book.ids().items():
+        if isinstance(rec, PackageLine):
+            continue
+        values = [number] + [v for k in _WORDS if isinstance(v := getattr(rec, k, ""), str) and v]
+        assert any(clean(v) in text or cell(v) in text for v in values), number
+
+
+def test_the_full_screen_reads_like_appendix_a() -> None:
+    files, _ = printed(appendix())
+    sheet = files["works/screens/SCR-003.md"]
+    for wanted in (
+        "**Route:** `/order/check`, name `order_check`",
+        "## Modes",
+        "`basket`",
+        "## What it shows, most important first",
+        "| `checkOrder` POST /orders/check",
+        "| `getMyOrder` GET",
+        "### Send order (`SCR-003.send_order`)",
+        "- **Never sends:**",
+        "- **The answer got lost:**",
+        "| `bread_gone` |",
+        "## States and special cases",
+        "## For everybody",
+        "## Read aloud in this order",
+        "## Done when",
+        "**RUL-061**",
+        "**CHK-003**",
+    ):
+        assert wanted in sheet, wanted
+    assert "<" not in sheet.replace("&lt;", "")
+    layouts = files["looks/screens/SCR-003.md"]
+    assert layouts.count("## Layout ") == 3 and "SCR-003.B.svg" in layouts
+    assert {f"looks/screens/SCR-003.{x}.svg" for x in "ABC"} <= set(files)
+    assert "#134925" in files["looks/look-1.tokens.json"]
+
+
+def test_after_the_yes_only_the_chosen_look_is_printed() -> None:
+    book = appendix()
+    two = book.looks[0].model_copy(update={"number": 2, "recommended": False, "name": "Other"})
+    book.looks.append(two)
+    before = print_book(book)
+    assert {"looks/look-1.md", "looks/look-2.md"} <= set(before)
+    book.meta.chosen_look, book.meta.look_chosen_by = 2, "user"
+    after = print_book(book)
+    assert "looks/look-2.md" in after and "looks/look-1.md" not in after
+    assert "**Chosen look:** 2 (by the user)" in after["START.md"]
+
+
+def test_an_empty_book_prints_and_says_nothing_empty() -> None:
+    files, plan = printed(Book())
+    assert {"START.md", "records.json"} <= set(files)
+    assert all("| |" not in t for p, t in files.items() if p.endswith(".md"))
+    assert check(Book(), files, plan) == []
+
+
+def test_every_portion_fits_and_check_19_is_quiet_on_appendix_a() -> None:
+    book = appendix()
+    files, plan = printed(book)
+    assert check(book, files, plan) == [] and plan["findings"] == []
+    counter = TokenCounter(limits().chars_per_token)
+    for worker in plan["workers"]:
+        text = portion(plan, files, worker["id"])
+        assert counter.count(text) == worker["tokens"] <= limits().portion_tokens_max
+    built = [s for w in plan["workers"] for s in w["screens"]]
+    assert sorted(built) == sorted(b.id for b in book.briefs)
+
+
+def test_a_part_of_a_file_is_printed_from_the_records() -> None:
+    files, plan = printed(appendix())
+    read = [{"file": "works/global/navigation.md", "only": ["SCR-003"]}]
+    plan["workers"] = [{"id": "W", "read": read}]
+    text = portion(plan, files, "W")
+    assert "`order_check`" in text and "`my_orders`" not in text
+
+
+def test_a_rule_named_by_its_number_is_written_out_on_the_sheet() -> None:
+    book = appendix()
+    named = book.rules[0].model_copy(
+        update={"id": "RUL-030", "text": "One phone only.", "screens": []}
+    )
+    book.rules.append(named)
+    assert "**RUL-030** One phone only." in print_book(book)["works/screens/SCR-003.md"]
+
+
+def test_check_19_finds_the_faults() -> None:
+    book = appendix()
+    files, plan = printed(book)
+    found = check(book, files, plan, portion_tokens_max=2000)
+    assert any("fit" in f.what for f in found)
+
+    unexplained = json.loads(files[PLAN_FILE])
+    for worker in unexplained["workers"]:
+        worker["read"] = [r for r in worker["read"] if r["file"] != "works/global/names.md"]
+    assert any("does not explain" in f.what for f in check(book, files, unexplained))
+
+    nobody = {**plan, "background": [x for x in plan["background"] if x["file"] != "records.json"]}
+    assert [f.where for f in check(book, files, nobody)] == ["records.json"]
+
+    missing = json.loads(files[PLAN_FILE])
+    missing["workers"] = [w for w in missing["workers"] if not w["screens"]]
+    assert any("No worker builds" in f.what for f in check(book, files, missing))
+
+
+def test_a_screen_too_big_alone_is_said_and_never_cut() -> None:
+    book = appendix()
+    files = print_book(book)
+    small = limits().model_copy(update={"portion_tokens_max": 6000})
+    plan = build_plan(book, files, small)
+    assert any("SCR-003" in x for x in plan["findings"])
+    alone = next(w for w in plan["workers"] if w["screens"] == ["SCR-003"])
+    assert alone["left_out"]
+    sheet = {r["file"]: r for r in alone["read"]}["works/screens/SCR-003.md"]
+    assert "only" not in sheet
+
+
+def many(screens: int) -> Book:
+    """``screens`` copies of the full screen of Appendix A, each with its own numbers."""
+    book = appendix()
+    text = dumps(book)
+    full = json.loads(text)
+    work, looks = full["works"][0], full["screen_looks"][0]
+    brief = next(b for b in full["briefs"] if b["id"] == "SCR-003")
+    route = next(r for r in full["routes"] if r["id"] == "SCR-003")
+    full.update(works=[], screen_looks=[], briefs=[], routes=[], paths=[])
+    for n in range(1, screens + 1):
+        new = f"SCR-{100 + n}"
+        for part, one in (("works", work), ("screen_looks", looks), ("briefs", brief), ("routes", route)):  # fmt: skip
+            copy = json.loads(json.dumps(one).replace("SCR-003", new))
+            if part == "routes":
+                copy["name"] = f"order_check_{n}"
+            full[part].append(copy)
+    return Book.model_validate(full)
+
+
+def test_portions_for_many_full_screens() -> None:
+    for screens, fewest in ((20, 5), (30, 8), (60, 15)):
+        book = many(screens)
+        files, plan = printed(book)
+        groups = [w for w in plan["workers"] if w["screens"]]
+        assert check(book, files, plan) == [] and len(groups) >= fewest
+        assert max(w["tokens"] for w in plan["workers"]) <= limits().portion_tokens_max
