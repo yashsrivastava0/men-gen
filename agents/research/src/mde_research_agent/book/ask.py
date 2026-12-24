@@ -1,0 +1,86 @@
+"""One door for every model call of a book run: saved, traced, a few at once, and stoppable.
+
+* A finished call is saved in the run folder under a key of the call, its version and its input: a run that goes on after a
+  stop never asks it again. A fallback is not saved: the call is tried again next time.
+* ``all`` runs many calls side by side and waits for ALL of them before it lets a stop through. So a run that waits for its
+  answers in files (STAND-IN) writes every request of a round at once, and a budget stop loses no finished answer.
+* Without a runner (``--search-only``, no model key) every call gives its deterministic fallback, which never invents.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from collections.abc import Awaitable, Iterable, Sequence
+from typing import Any, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+from mde_research_agent.book.run_folder import RunFolder, key_of
+from mde_research_agent.book.tracing import Trace
+from mde_research_agent.calls.base import CallRunner, ResearchCallSpec, RunResult
+
+I = TypeVar("I", bound=BaseModel)  # noqa: E741
+O = TypeVar("O", bound=BaseModel)  # noqa: E741
+T = TypeVar("T")
+
+
+class Asker:
+    def __init__(
+        self, runner: CallRunner | None, folder: RunFolder, trace: Trace, *, side_by_side: int = 8
+    ) -> None:
+        self._runner = runner
+        self._folder = folder
+        self._trace = trace
+        self._gate = asyncio.Semaphore(max(1, side_by_side))
+        self.calls = 0  # calls that a model really answered in this process
+        self.cost_micros = 0
+
+    @property
+    def has_model(self) -> bool:
+        return self._runner is not None
+
+    async def ask(
+        self, cs: ResearchCallSpec[I, O], inp: I, *, orders: Sequence[str] = (), takes: str = ""
+    ) -> RunResult[O]:
+        """Run one call (or give its saved answer). A stop (budget, missing answer file, cancel) goes through."""
+        if self._runner is None:
+            return RunResult(output=cs.fallback(inp), used_fallback=True, reason="no model")
+        name = f"{cs.id}-v{cs.spec.version}-{key_of(cs.id, cs.spec.version, inp.model_dump(mode='json'))}.json"
+        async with self._gate:
+            with self._trace.span("call", cs.id, orders=orders, takes=takes) as line:
+                saved = self._saved(cs, name)
+                if saved is not None:
+                    line.note(saved=True, gives="saved answer")
+                    return RunResult(output=saved, cache_hit=True)
+                result = await self._runner.run(cs, inp)
+                line.note(
+                    tokens_in=result.tokens_in,
+                    tokens_out=result.tokens_out,
+                    cost_micros=result.cost_micros,
+                    saved=result.cache_hit,
+                    gives=result.output.model_dump_json(),
+                    error=result.reason if result.failed else "",
+                )
+                self.calls += 1
+                self.cost_micros += result.cost_micros
+                if not result.used_fallback:
+                    self._folder.write_json(result.output, "calls", name)
+                return result
+
+    def _saved(self, cs: ResearchCallSpec[Any, O], name: str) -> O | None:
+        raw = self._folder.read_json("calls", name)
+        model = cs.spec.output_model
+        if raw is None or model is None:
+            return None
+        try:
+            return model.model_validate(raw)
+        except ValidationError:
+            return None
+
+    async def all(self, jobs: Iterable[Awaitable[T]]) -> list[T]:
+        """Every job side by side; the first stop is raised only after all of them have ended."""
+        done = await asyncio.gather(*jobs, return_exceptions=True)
+        for item in done:
+            if isinstance(item, BaseException):
+                raise item
+        return [item for item in done if not isinstance(item, BaseException)]

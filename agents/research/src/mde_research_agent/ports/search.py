@@ -14,6 +14,8 @@ from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal, Protocol, runtime_checkable
 
+from mde_research_agent.domain.book_work import StoreFacts
+
 DomainMode = Literal["none", "prefer", "restrict"]
 SearchErrorKind = Literal[
     "timeout",
@@ -41,6 +43,9 @@ class SearchRequest:
     recency_months: int | None = None  # only results from the last N months (None = any time)
     want_content: bool = False  # ask for page text in the same call when the provider can
     max_results: int = 10
+    # Added for the research book. A field left at its default never changes the key of a recorded search (D-163).
+    objective: str = ""  # what the search is for, in a sentence: helps a provider that ranks by it
+    exclude_domains: tuple[str, ...] = ()  # hosts that must not come back
 
 
 @dataclass(frozen=True)
@@ -52,6 +57,7 @@ class SearchHit:
     published: date | None = None
     rank: int = 0  # 1-based position in the provider's own order
     provider_score: float | None = None
+    store: StoreFacts | None = None  # only from an app-store search
 
 
 @dataclass(frozen=True)

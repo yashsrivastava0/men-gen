@@ -36,6 +36,8 @@ class ResearchSettings(BaseSettings):
     tavily_api_key: SecretStr | None = None
     serper_api_key: SecretStr | None = None
     research_search_provider: SearchProviderName = "auto"
+    # An export that carries a package gets the research book; "off" brings the older engine back for it.
+    research_book: Literal["on", "off"] = "on"
     # The total live budget for the app (every cent is recorded; never exceeded) and the tripwire: at or above it
     # the run in progress finishes and no new run starts.
     research_live_budget_usd: Decimal = Decimal("5.00")

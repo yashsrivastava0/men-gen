@@ -1,0 +1,21 @@
+# How much one book may use (section 6.2 of the order). The extra searches are only for a hole in a must-have feature, a main
+# screen or a main path. Nothing is filled up to reach a number: a book for a very small app is short.
+small:
+  apps: 5
+  searches: 120
+  searches_extra: 20
+  pages: 200
+  gap_rounds: 1
+  pictures: 60
+medium:
+  apps: 8
+  searches: 300
+  searches_extra: 20
+  pages: 480
+  gap_rounds: 2
+  pictures: 120
+# A large app is not part of this work yet. It takes the medium limits and the book says so. "Area by area" goes here later:
+# one run of these limits per area of the package, over one shared cast and one shared pool of pages.
+large:
+  takes: medium
+  note: This is a large app. The book was made with the limits of a medium one, so it is thinner than the app needs.

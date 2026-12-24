@@ -29,6 +29,18 @@ SkipReason = Literal[
 
 
 @dataclass(frozen=True)
+class PageImage:
+    url: str
+    alt: str = ""
+
+
+@dataclass(frozen=True)
+class PageLink:
+    url: str
+    text: str = ""
+
+
+@dataclass(frozen=True)
 class FetchedPage:
     url: str  # the URL asked for
     final_url: str  # after redirects (still public)
@@ -47,10 +59,14 @@ class FetchedPage:
         None  # seconds a 429 asked us to wait (its Retry-After), when it said
     )
     attempts: int = 1  # how many times the page was asked for (1 = no retry was needed or allowed)
+    # Added for the research book; empty from a reader that does not give them.
+    images: tuple[PageImage, ...] = ()  # pictures on the page: addresses only
+    links: tuple[PageLink, ...] = ()
+    picture: bytes | None = None  # the file itself, when the address asked for IS a picture
 
     @property
     def ok(self) -> bool:
-        return bool(self.text) and self.reason is None
+        return bool(self.text or self.picture) and self.reason is None
 
 
 @runtime_checkable

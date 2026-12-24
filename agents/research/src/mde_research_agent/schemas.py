@@ -1,8 +1,8 @@
-"""JSON Schemas of the two public contracts, generated from the package models.
+"""JSON Schemas of the three public contracts, generated from the package models.
 
 ``research.v5``: the item's ``data`` is validated PER KIND (an ``if kind == X then data matches X's payload`` block per
 kind, draft 2020-12), so a consumer (or RV-01) can check ``data`` against the kind it claims. ``research.event.v1``:
-the event with its closed list of types. The committed files in ``agents/research/contracts/`` must equal what this
+the event with its closed list of types. ``research.book.v1``: the research book. The committed files in ``agents/research/contracts/`` must equal what this
 module generates (a test keeps them in sync): regenerate with ``uv run python -m mde_research_agent.schemas --write``.
 """
 
@@ -14,12 +14,14 @@ from pathlib import Path
 from typing import Any
 
 from mde_research_agent.domain.atoms import PAYLOADS
+from mde_research_agent.domain.book import ResearchBook
 from mde_research_agent.domain.events import Event
 from mde_research_agent.domain.research import ResearchOutput
 
 CONTRACTS_DIR = Path(__file__).resolve().parents[2] / "contracts"
 RESEARCH_FILE = "research.v5.schema.json"
 EVENT_FILE = "research.event.v1.schema.json"
+BOOK_FILE = "research.book.v1.schema.json"
 
 
 def research_v5_schema() -> dict[str, Any]:
@@ -67,6 +69,21 @@ def event_schema() -> dict[str, Any]:
     return schema
 
 
+def book_schema() -> dict[str, Any]:
+    schema = ResearchBook.model_json_schema(by_alias=True, mode="serialization")
+    schema["$schema"] = "https://json-schema.org/draft/2020-12/schema"
+    schema["$id"] = "research.book.v1"
+    return schema
+
+
+def _all() -> tuple[tuple[str, dict[str, Any]], ...]:
+    return (
+        (RESEARCH_FILE, research_v5_schema()),
+        (EVENT_FILE, event_schema()),
+        (BOOK_FILE, book_schema()),
+    )
+
+
 def dumps(schema: dict[str, Any]) -> str:
     return json.dumps(schema, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
@@ -74,7 +91,7 @@ def dumps(schema: dict[str, Any]) -> str:
 def write_all(directory: Path = CONTRACTS_DIR) -> list[Path]:
     directory.mkdir(parents=True, exist_ok=True)
     out = []
-    for name, schema in ((RESEARCH_FILE, research_v5_schema()), (EVENT_FILE, event_schema())):
+    for name, schema in _all():
         path = directory / name
         path.write_text(dumps(schema), encoding="utf-8")
         out.append(path)
@@ -89,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     drift = [
         name
-        for name, schema in ((RESEARCH_FILE, research_v5_schema()), (EVENT_FILE, event_schema()))
+        for name, schema in _all()
         if not (CONTRACTS_DIR / name).exists()
         or (CONTRACTS_DIR / name).read_text(encoding="utf-8") != dumps(schema)
     ]

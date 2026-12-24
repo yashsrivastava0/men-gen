@@ -6,6 +6,7 @@ from typing import Any
 
 from mde_research_agent.calls import assemble, check, eval_probe, gaps, judge, plan, queries
 from mde_research_agent.calls.base import ResearchCallSpec
+from mde_research_agent.calls.book import book_specs
 from mde_research_agent.calls.extract import SPECS as EXTRACT_SPECS
 
 
@@ -20,4 +21,5 @@ def all_specs() -> list[ResearchCallSpec[Any, Any]]:
         judge.SPEC,
         eval_probe.PROBE_SPEC,
         eval_probe.JUDGE_SPEC,
+        *book_specs(),
     ]

@@ -1,0 +1,2655 @@
+{
+  "$defs": {
+    "Answer": {
+      "additionalProperties": false,
+      "description": "A 'please look up' of the package, answered shortly.",
+      "properties": {
+        "helps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Helps",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "in_short": {
+          "$ref": "#/$defs/Line"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "neighbours": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Neighbours",
+          "type": "array"
+        },
+        "not_found": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Found",
+          "type": "array"
+        },
+        "open_points": {
+          "items": {
+            "$ref": "#/$defs/OpenPoint"
+          },
+          "title": "Open Points",
+          "type": "array"
+        },
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "size": {
+          "default": "full",
+          "enum": [
+            "full",
+            "short"
+          ],
+          "title": "Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "in_short",
+        "question"
+      ],
+      "title": "Answer",
+      "type": "object"
+    },
+    "AppProfile": {
+      "additionalProperties": false,
+      "properties": {
+        "category": {
+          "default": "",
+          "title": "Category",
+          "type": "string"
+        },
+        "features": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Features",
+          "type": "array"
+        },
+        "hated": {
+          "items": {
+            "$ref": "#/$defs/ReviewLine"
+          },
+          "title": "Hated",
+          "type": "array"
+        },
+        "help_url": {
+          "default": "",
+          "title": "Help Url",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "rival",
+            "leader",
+            "neighbour"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "limits": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Limits",
+          "type": "array"
+        },
+        "look": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Look",
+          "type": "array"
+        },
+        "main_menu": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Main Menu",
+          "type": "array"
+        },
+        "main_path": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Main Path",
+          "type": "array"
+        },
+        "main_screens": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Main Screens",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "praised": {
+          "items": {
+            "$ref": "#/$defs/ReviewLine"
+          },
+          "title": "Praised",
+          "type": "array"
+        },
+        "rating": {
+          "default": "",
+          "title": "Rating",
+          "type": "string"
+        },
+        "reviews_from": {
+          "default": "",
+          "title": "Reviews From",
+          "type": "string"
+        },
+        "reviews_read": {
+          "default": 0,
+          "title": "Reviews Read",
+          "type": "integer"
+        },
+        "reviews_to": {
+          "default": "",
+          "title": "Reviews To",
+          "type": "string"
+        },
+        "sources": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sources",
+          "type": "array"
+        },
+        "store_url": {
+          "default": "",
+          "title": "Store Url",
+          "type": "string"
+        },
+        "why": {
+          "title": "Why",
+          "type": "string"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "kind",
+        "why"
+      ],
+      "title": "AppProfile",
+      "type": "object"
+    },
+    "AppWay": {
+      "additionalProperties": false,
+      "description": "How one app does it.",
+      "properties": {
+        "app": {
+          "description": "The number of the app (X..).",
+          "title": "App",
+          "type": "string"
+        },
+        "details": {
+          "description": "Its limits, states, words, and what is special.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Details",
+          "type": "array"
+        },
+        "steps": {
+          "description": "What the person does and sees there, step by step.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "app"
+      ],
+      "title": "AppWay",
+      "type": "object"
+    },
+    "BookAbout": {
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "title": "App",
+          "type": "string"
+        },
+        "counts": {
+          "$ref": "#/$defs/BookCounts",
+          "default": {
+            "cost_micros": 0,
+            "finds_dropped": 0,
+            "finds_kept": 0,
+            "gap_rounds": 0,
+            "model_calls": 0,
+            "pages_read": 0,
+            "pictures_read": 0,
+            "searches": 0
+          }
+        },
+        "label": {
+          "enum": [
+            "live",
+            "stand-in",
+            "mock",
+            "search-only"
+          ],
+          "title": "Label",
+          "type": "string"
+        },
+        "languages": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Languages",
+          "type": "array"
+        },
+        "made_on": {
+          "title": "Made On",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "package_hash": {
+          "default": "",
+          "title": "Package Hash",
+          "type": "string"
+        },
+        "place": {
+          "default": "",
+          "title": "Place",
+          "type": "string"
+        },
+        "run_id": {
+          "title": "Run Id",
+          "type": "string"
+        },
+        "size": {
+          "title": "Size",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "partial"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "run_id",
+        "label",
+        "status",
+        "made_on",
+        "app",
+        "size"
+      ],
+      "title": "BookAbout",
+      "type": "object"
+    },
+    "BookCounts": {
+      "additionalProperties": false,
+      "properties": {
+        "cost_micros": {
+          "default": 0,
+          "title": "Cost Micros",
+          "type": "integer"
+        },
+        "finds_dropped": {
+          "default": 0,
+          "title": "Finds Dropped",
+          "type": "integer"
+        },
+        "finds_kept": {
+          "default": 0,
+          "title": "Finds Kept",
+          "type": "integer"
+        },
+        "gap_rounds": {
+          "default": 0,
+          "title": "Gap Rounds",
+          "type": "integer"
+        },
+        "model_calls": {
+          "default": 0,
+          "title": "Model Calls",
+          "type": "integer"
+        },
+        "pages_read": {
+          "default": 0,
+          "title": "Pages Read",
+          "type": "integer"
+        },
+        "pictures_read": {
+          "default": 0,
+          "title": "Pictures Read",
+          "type": "integer"
+        },
+        "searches": {
+          "default": 0,
+          "title": "Searches",
+          "type": "integer"
+        }
+      },
+      "title": "BookCounts",
+      "type": "object"
+    },
+    "BuildHint": {
+      "additionalProperties": false,
+      "properties": {
+        "advice": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Advice",
+          "type": "array"
+        },
+        "helps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Helps",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "neighbours": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Neighbours",
+          "type": "array"
+        },
+        "not_found": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Found",
+          "type": "array"
+        },
+        "offers": {
+          "description": "What the platform or a library offers for this part.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Offers",
+          "type": "array"
+        },
+        "official": {
+          "default": "",
+          "title": "Official",
+          "type": "string"
+        },
+        "open_points": {
+          "items": {
+            "$ref": "#/$defs/OpenPoint"
+          },
+          "title": "Open Points",
+          "type": "array"
+        },
+        "problems": {
+          "description": "Known problems and their way out.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Problems",
+          "type": "array"
+        },
+        "read_on": {
+          "default": "",
+          "title": "Read On",
+          "type": "string"
+        },
+        "runs_in": {
+          "default": "not_stated",
+          "enum": [
+            "expo_go",
+            "development_build",
+            "not_stated"
+          ],
+          "title": "Runs In",
+          "type": "string"
+        },
+        "size": {
+          "default": "full",
+          "enum": [
+            "full",
+            "short"
+          ],
+          "title": "Size",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ],
+      "title": "BuildHint",
+      "type": "object"
+    },
+    "ButtonLine": {
+      "additionalProperties": false,
+      "description": "``text``: where it stands and when it is there.",
+      "properties": {
+        "follows": {
+          "default": "",
+          "description": "What happens after the touch, also what the other side sees.",
+          "title": "Follows",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "name": {
+          "description": "The words on it, or its icon in words.",
+          "title": "Name",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "states": {
+          "description": "Its states with their looks: ready, not possible, working, done.",
+          "items": {
+            "type": "string"
+          },
+          "title": "States",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "name"
+      ],
+      "title": "ButtonLine",
+      "type": "object"
+    },
+    "ColourUse": {
+      "additionalProperties": false,
+      "properties": {
+        "colour": {
+          "description": "The colour in words, with its code only when it can be read off.",
+          "title": "Colour",
+          "type": "string"
+        },
+        "role": {
+          "description": "What the colour is for: ground, text, action, line, warning ...",
+          "title": "Role",
+          "type": "string"
+        }
+      },
+      "required": [
+        "role",
+        "colour"
+      ],
+      "title": "ColourUse",
+      "type": "object"
+    },
+    "ContentLine": {
+      "additionalProperties": false,
+      "description": "``text``: the value itself, or the list.",
+      "properties": {
+        "field": {
+          "description": "Which detail of the thing it is for.",
+          "title": "Field",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "usual",
+            "list",
+            "longest",
+            "hard_case"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "default": "",
+          "description": "The language of the value (ISO 639-1), when it has one.",
+          "title": "Language",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "field",
+        "kind"
+      ],
+      "title": "ContentLine",
+      "type": "object"
+    },
+    "ContentSheet": {
+      "additionalProperties": false,
+      "properties": {
+        "figures": {
+          "items": {
+            "$ref": "#/$defs/FigureLine"
+          },
+          "title": "Figures",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "neighbours": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Neighbours",
+          "type": "array"
+        },
+        "not_found": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Found",
+          "type": "array"
+        },
+        "open_points": {
+          "items": {
+            "$ref": "#/$defs/OpenPoint"
+          },
+          "title": "Open Points",
+          "type": "array"
+        },
+        "size": {
+          "default": "full",
+          "enum": [
+            "full",
+            "short"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "thing": {
+          "title": "Thing",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/ContentLine"
+          },
+          "title": "Values",
+          "type": "array"
+        },
+        "words": {
+          "items": {
+            "$ref": "#/$defs/WordLine"
+          },
+          "title": "Words",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "thing"
+      ],
+      "title": "ContentSheet",
+      "type": "object"
+    },
+    "Contrast": {
+      "additionalProperties": false,
+      "properties": {
+        "ok": {
+          "title": "Ok",
+          "type": "boolean"
+        },
+        "pair": {
+          "title": "Pair",
+          "type": "string"
+        },
+        "ratio": {
+          "title": "Ratio",
+          "type": "string"
+        }
+      },
+      "required": [
+        "pair",
+        "ratio",
+        "ok"
+      ],
+      "title": "Contrast",
+      "type": "object"
+    },
+    "FeatureSheet": {
+      "additionalProperties": false,
+      "properties": {
+        "advice": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Advice",
+          "type": "array"
+        },
+        "app_ways": {
+          "description": "2 to 4 apps, one by one.",
+          "items": {
+            "$ref": "#/$defs/AppWay"
+          },
+          "title": "App Ways",
+          "type": "array"
+        },
+        "goes_wrong": {
+          "description": "What goes wrong and what people complain about.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Goes Wrong",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "in_short": {
+          "$ref": "#/$defs/Line"
+        },
+        "left_open": {
+          "description": "What our package does not say.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Left Open",
+          "type": "array"
+        },
+        "limits": {
+          "description": "Usual rules, limits and figures.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Limits",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "neighbours": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Neighbours",
+          "type": "array"
+        },
+        "not_found": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Found",
+          "type": "array"
+        },
+        "open_points": {
+          "items": {
+            "$ref": "#/$defs/OpenPoint"
+          },
+          "title": "Open Points",
+          "type": "array"
+        },
+        "other_side": {
+          "description": "What the other side sees and gets.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Other Side",
+          "type": "array"
+        },
+        "size": {
+          "default": "full",
+          "enum": [
+            "full",
+            "short"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "special_cases": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Special Cases",
+          "type": "array"
+        },
+        "states": {
+          "items": {
+            "$ref": "#/$defs/StateLine"
+          },
+          "title": "States",
+          "type": "array"
+        },
+        "steps": {
+          "description": "How it usually goes, step by step, across the apps.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Steps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "in_short"
+      ],
+      "title": "FeatureSheet",
+      "type": "object"
+    },
+    "FigureCheck": {
+      "additionalProperties": false,
+      "description": "A figure the package only guessed, against what was found.",
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "lines": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Lines",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "neighbours": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Neighbours",
+          "type": "array"
+        },
+        "not_found": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Found",
+          "type": "array"
+        },
+        "open_points": {
+          "items": {
+            "$ref": "#/$defs/OpenPoint"
+          },
+          "title": "Open Points",
+          "type": "array"
+        },
+        "ours": {
+          "title": "Ours",
+          "type": "string"
+        },
+        "size": {
+          "default": "full",
+          "enum": [
+            "full",
+            "short"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "fits",
+            "differs",
+            "mixed",
+            "not_found"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "ours",
+        "verdict"
+      ],
+      "title": "FigureCheck",
+      "type": "object"
+    },
+    "FigureLine": {
+      "additionalProperties": false,
+      "description": "``text``: the figure in words, with its unit and what it is of.",
+      "properties": {
+        "high": {
+          "default": "",
+          "description": "The highest figure found, with its unit.",
+          "title": "High",
+          "type": "string"
+        },
+        "low": {
+          "default": "",
+          "description": "The lowest figure found, with its unit.",
+          "title": "Low",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        },
+        "what": {
+          "title": "What",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "what"
+      ],
+      "title": "FigureLine",
+      "type": "object"
+    },
+    "Find": {
+      "additionalProperties": false,
+      "properties": {
+        "about": {
+          "items": {
+            "type": "string"
+          },
+          "title": "About",
+          "type": "array"
+        },
+        "app": {
+          "default": "",
+          "title": "App",
+          "type": "string"
+        },
+        "fact": {
+          "title": "Fact",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "other",
+          "enum": [
+            "steps",
+            "rule",
+            "state",
+            "problem",
+            "praise",
+            "layout",
+            "look",
+            "words",
+            "content",
+            "build",
+            "feature",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "default": "",
+          "title": "Language",
+          "type": "string"
+        },
+        "published": {
+          "default": "",
+          "title": "Published",
+          "type": "string"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        },
+        "read_on": {
+          "default": "",
+          "title": "Read On",
+          "type": "string"
+        },
+        "round": {
+          "default": 0,
+          "title": "Round",
+          "type": "integer"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "fact",
+        "quote",
+        "source"
+      ],
+      "title": "Find",
+      "type": "object"
+    },
+    "JourneySheet": {
+      "additionalProperties": false,
+      "properties": {
+        "advice": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Advice",
+          "type": "array"
+        },
+        "app_ways": {
+          "items": {
+            "$ref": "#/$defs/AppWay"
+          },
+          "title": "App Ways",
+          "type": "array"
+        },
+        "gives_up": {
+          "description": "Where people give up, and why.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Gives Up",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "in_short": {
+          "$ref": "#/$defs/Line"
+        },
+        "left_open": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Left Open",
+          "type": "array"
+        },
+        "messages": {
+          "items": {
+            "$ref": "#/$defs/MessageLine"
+          },
+          "title": "Messages",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "neighbours": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Neighbours",
+          "type": "array"
+        },
+        "not_found": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Found",
+          "type": "array"
+        },
+        "open_points": {
+          "items": {
+            "$ref": "#/$defs/OpenPoint"
+          },
+          "title": "Open Points",
+          "type": "array"
+        },
+        "size": {
+          "default": "full",
+          "enum": [
+            "full",
+            "short"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "steps": {
+          "items": {
+            "$ref": "#/$defs/JourneyStep"
+          },
+          "title": "Steps",
+          "type": "array"
+        },
+        "stories": {
+          "items": {
+            "$ref": "#/$defs/StoryLine"
+          },
+          "title": "Stories",
+          "type": "array"
+        },
+        "what_ifs": {
+          "items": {
+            "$ref": "#/$defs/WhatIfLine"
+          },
+          "title": "What Ifs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "in_short"
+      ],
+      "title": "JourneySheet",
+      "type": "object"
+    },
+    "JourneyStep": {
+      "additionalProperties": false,
+      "description": "``text``: what the person does and sees.",
+      "properties": {
+        "fears": {
+          "default": "",
+          "description": "What makes them hesitate at this moment.",
+          "title": "Fears",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "screen": {
+          "default": "",
+          "description": "The number of our screen, when it is one of ours.",
+          "title": "Screen",
+          "type": "string"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        },
+        "wants": {
+          "default": "",
+          "description": "What they want to know or reach at this moment.",
+          "title": "Wants",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark"
+      ],
+      "title": "JourneyStep",
+      "type": "object"
+    },
+    "LayoutReference": {
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "title": "App",
+          "type": "string"
+        },
+        "colours": {
+          "items": {
+            "$ref": "#/$defs/ColourUse"
+          },
+          "title": "Colours",
+          "type": "array"
+        },
+        "density": {
+          "default": "",
+          "description": "Density and spacing.",
+          "title": "Density",
+          "type": "string"
+        },
+        "finds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Finds",
+          "type": "array"
+        },
+        "fixed": {
+          "default": "",
+          "description": "What stays in place while the rest scrolls.",
+          "title": "Fixed",
+          "type": "string"
+        },
+        "good": {
+          "description": "What is good about it, and why.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Good",
+          "type": "array"
+        },
+        "helps": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Helps",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "in_short": {
+          "description": "How the screen is arranged, in one sentence.",
+          "title": "In Short",
+          "type": "string"
+        },
+        "layers": {
+          "default": "",
+          "description": "What lies above what.",
+          "title": "Layers",
+          "type": "string"
+        },
+        "letters": {
+          "default": "",
+          "description": "Sizes and weights of the text, from large to small.",
+          "title": "Letters",
+          "type": "string"
+        },
+        "mark": {
+          "enum": [
+            "seen",
+            "described",
+            "basic"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "not_to_take": {
+          "description": "Their logo, their own icons, their texts, what the user refused.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Not To Take",
+          "type": "array"
+        },
+        "screen": {
+          "title": "Screen",
+          "type": "string"
+        },
+        "scrolls": {
+          "default": "",
+          "description": "What scrolls, and in which direction.",
+          "title": "Scrolls",
+          "type": "string"
+        },
+        "seen_on": {
+          "default": "",
+          "title": "Seen On",
+          "type": "string"
+        },
+        "source": {
+          "default": "",
+          "title": "Source",
+          "type": "string"
+        },
+        "states": {
+          "description": "States that can be seen or are described.",
+          "items": {
+            "type": "string"
+          },
+          "title": "States",
+          "type": "array"
+        },
+        "touches": {
+          "items": {
+            "$ref": "#/$defs/Touch"
+          },
+          "title": "Touches",
+          "type": "array"
+        },
+        "zones": {
+          "description": "From top to bottom; together they cover the whole height.",
+          "items": {
+            "$ref": "#/$defs/Zone"
+          },
+          "title": "Zones",
+          "type": "array"
+        }
+      },
+      "required": [
+        "in_short",
+        "zones",
+        "id",
+        "app",
+        "screen",
+        "mark"
+      ],
+      "title": "LayoutReference",
+      "type": "object"
+    },
+    "Line": {
+      "additionalProperties": false,
+      "properties": {
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark"
+      ],
+      "title": "Line",
+      "type": "object"
+    },
+    "LookDirection": {
+      "additionalProperties": false,
+      "properties": {
+        "components": {
+          "title": "Components",
+          "type": "string"
+        },
+        "contrasts": {
+          "items": {
+            "$ref": "#/$defs/Contrast"
+          },
+          "title": "Contrasts",
+          "type": "array"
+        },
+        "dark": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Palette"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "null when the user refused a dark look."
+        },
+        "density": {
+          "title": "Density",
+          "type": "string"
+        },
+        "icons": {
+          "title": "Icons",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "keeps": {
+          "default": "",
+          "description": "How it keeps to the style and colours the user chose.",
+          "title": "Keeps",
+          "type": "string"
+        },
+        "light": {
+          "$ref": "#/$defs/Palette"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "moment": {
+          "default": "",
+          "description": "The one thing a person will remember.",
+          "title": "Moment",
+          "type": "string"
+        },
+        "motion": {
+          "title": "Motion",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "pictures": {
+          "title": "Pictures",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "shapes": {
+          "title": "Shapes",
+          "type": "string"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        },
+        "typefaces": {
+          "items": {
+            "$ref": "#/$defs/Typeface"
+          },
+          "title": "Typefaces",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "name",
+        "light",
+        "typefaces",
+        "shapes",
+        "density",
+        "pictures",
+        "icons",
+        "components",
+        "motion",
+        "id"
+      ],
+      "title": "LookDirection",
+      "type": "object"
+    },
+    "LookSheet": {
+      "additionalProperties": false,
+      "properties": {
+        "all_do": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "All Do",
+          "type": "array"
+        },
+        "directions": {
+          "items": {
+            "$ref": "#/$defs/LookDirection"
+          },
+          "title": "Directions",
+          "type": "array"
+        },
+        "nobody_does": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Nobody Does",
+          "type": "array"
+        }
+      },
+      "title": "LookSheet",
+      "type": "object"
+    },
+    "MessageLine": {
+      "additionalProperties": false,
+      "description": "``text``: the words of the message.",
+      "properties": {
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "moment": {
+          "description": "When it comes.",
+          "title": "Moment",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        },
+        "to": {
+          "default": "",
+          "description": "Who gets it.",
+          "title": "To",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "moment"
+      ],
+      "title": "MessageLine",
+      "type": "object"
+    },
+    "MustHaveRow": {
+      "additionalProperties": false,
+      "properties": {
+        "feature": {
+          "title": "Feature",
+          "type": "string"
+        },
+        "finds": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Finds",
+          "type": "array"
+        },
+        "level": {
+          "enum": [
+            "must",
+            "common",
+            "special"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "not_seen_in": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Seen In",
+          "type": "array"
+        },
+        "of": {
+          "title": "Of",
+          "type": "integer"
+        },
+        "ours": {
+          "enum": [
+            "there",
+            "later",
+            "refused",
+            "missing"
+          ],
+          "title": "Ours",
+          "type": "string"
+        },
+        "ours_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Ours Ids",
+          "type": "array"
+        },
+        "seen_in": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Seen In",
+          "type": "array"
+        }
+      },
+      "required": [
+        "feature",
+        "level",
+        "seen_in",
+        "of",
+        "ours"
+      ],
+      "title": "MustHaveRow",
+      "type": "object"
+    },
+    "NotFound": {
+      "additionalProperties": false,
+      "properties": {
+        "about": {
+          "items": {
+            "type": "string"
+          },
+          "title": "About",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "tried": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tried",
+          "type": "array"
+        },
+        "what": {
+          "title": "What",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "about",
+        "what"
+      ],
+      "title": "NotFound",
+      "type": "object"
+    },
+    "Offer": {
+      "additionalProperties": false,
+      "description": "Something the user may want to decide. Never a refused feature.",
+      "properties": {
+        "about": {
+          "items": {
+            "type": "string"
+          },
+          "title": "About",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "feature",
+            "guess",
+            "contradiction"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "id",
+        "kind",
+        "title"
+      ],
+      "title": "Offer",
+      "type": "object"
+    },
+    "OpenPoint": {
+      "additionalProperties": false,
+      "properties": {
+        "question": {
+          "title": "Question",
+          "type": "string"
+        },
+        "who": {
+          "enum": [
+            "spec",
+            "user",
+            "research"
+          ],
+          "title": "Who",
+          "type": "string"
+        }
+      },
+      "required": [
+        "question",
+        "who"
+      ],
+      "title": "OpenPoint",
+      "type": "object"
+    },
+    "OptionLine": {
+      "additionalProperties": false,
+      "description": "``text``: how the component looks and works.",
+      "properties": {
+        "fits_when": {
+          "default": "",
+          "description": "When it is the better choice.",
+          "title": "Fits When",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "option": {
+          "description": "The name of the component.",
+          "title": "Option",
+          "type": "string"
+        },
+        "part": {
+          "description": "The part of the screen it is for.",
+          "title": "Part",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "part",
+        "option"
+      ],
+      "title": "OptionLine",
+      "type": "object"
+    },
+    "OurLayout": {
+      "additionalProperties": false,
+      "description": "A layout for OUR screen in the user's chosen style. ``text``: its idea in one sentence. Always advice.",
+      "properties": {
+        "fixed": {
+          "default": "",
+          "title": "Fixed",
+          "type": "string"
+        },
+        "good_when": {
+          "default": "",
+          "description": "When this one is the better choice.",
+          "title": "Good When",
+          "type": "string"
+        },
+        "layers": {
+          "default": "",
+          "title": "Layers",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "scrolls": {
+          "default": "",
+          "title": "Scrolls",
+          "type": "string"
+        },
+        "style": {
+          "default": "",
+          "description": "How the user's chosen style and colours show in it.",
+          "title": "Style",
+          "type": "string"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        },
+        "touches": {
+          "items": {
+            "$ref": "#/$defs/Touch"
+          },
+          "title": "Touches",
+          "type": "array"
+        },
+        "zones": {
+          "items": {
+            "$ref": "#/$defs/Zone"
+          },
+          "title": "Zones",
+          "type": "array"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "name",
+        "zones"
+      ],
+      "title": "OurLayout",
+      "type": "object"
+    },
+    "Palette": {
+      "additionalProperties": false,
+      "description": "Every colour as #RRGGBB.",
+      "properties": {
+        "card": {
+          "title": "Card",
+          "type": "string"
+        },
+        "good": {
+          "title": "Good",
+          "type": "string"
+        },
+        "ground": {
+          "title": "Ground",
+          "type": "string"
+        },
+        "line": {
+          "title": "Line",
+          "type": "string"
+        },
+        "main": {
+          "title": "Main",
+          "type": "string"
+        },
+        "quiet_text": {
+          "title": "Quiet Text",
+          "type": "string"
+        },
+        "second": {
+          "title": "Second",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "text_on_main": {
+          "title": "Text On Main",
+          "type": "string"
+        },
+        "text_on_second": {
+          "title": "Text On Second",
+          "type": "string"
+        },
+        "warning": {
+          "title": "Warning",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ground",
+        "card",
+        "text",
+        "quiet_text",
+        "main",
+        "text_on_main",
+        "second",
+        "text_on_second",
+        "line",
+        "good",
+        "warning"
+      ],
+      "title": "Palette",
+      "type": "object"
+    },
+    "Part": {
+      "additionalProperties": false,
+      "properties": {
+        "content": {
+          "default": "",
+          "description": "What stands in it.",
+          "title": "Content",
+          "type": "string"
+        },
+        "place": {
+          "description": "Where it stands inside the zone, for example 'bottom right, over the photo'.",
+          "title": "Place",
+          "type": "string"
+        },
+        "shape": {
+          "default": "",
+          "description": "Shape, line, filling, shadow.",
+          "title": "Shape",
+          "type": "string"
+        },
+        "size": {
+          "default": "",
+          "description": "Its size against the screen, for example 'about 12% of the width'.",
+          "title": "Size",
+          "type": "string"
+        },
+        "what": {
+          "description": "The component, for example 'round button', 'outlined pill', 'card'.",
+          "title": "What",
+          "type": "string"
+        }
+      },
+      "required": [
+        "what",
+        "place"
+      ],
+      "title": "Part",
+      "type": "object"
+    },
+    "ReviewLine": {
+      "additionalProperties": false,
+      "description": "``text``: what people praise or hate. The count is made by code from the numbered reviews.",
+      "properties": {
+        "count": {
+          "default": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "of": {
+          "default": 0,
+          "title": "Of",
+          "type": "integer"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark"
+      ],
+      "title": "ReviewLine",
+      "type": "object"
+    },
+    "ScreenSheet": {
+      "additionalProperties": false,
+      "properties": {
+        "advice": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Advice",
+          "type": "array"
+        },
+        "app_ways": {
+          "items": {
+            "$ref": "#/$defs/AppWay"
+          },
+          "title": "App Ways",
+          "type": "array"
+        },
+        "buttons": {
+          "items": {
+            "$ref": "#/$defs/ButtonLine"
+          },
+          "title": "Buttons",
+          "type": "array"
+        },
+        "components": {
+          "items": {
+            "$ref": "#/$defs/OptionLine"
+          },
+          "title": "Components",
+          "type": "array"
+        },
+        "content": {
+          "description": "In the order of importance.",
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Content",
+          "type": "array"
+        },
+        "filter_sort": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Filter Sort",
+          "type": "array"
+        },
+        "first_question": {
+          "$ref": "#/$defs/Line",
+          "description": "The first question the person has on this screen."
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "layout_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Layout Refs",
+          "type": "array"
+        },
+        "left_open": {
+          "items": {
+            "$ref": "#/$defs/Line"
+          },
+          "title": "Left Open",
+          "type": "array"
+        },
+        "main": {
+          "default": false,
+          "title": "Main",
+          "type": "boolean"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "neighbours": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Neighbours",
+          "type": "array"
+        },
+        "not_found": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Not Found",
+          "type": "array"
+        },
+        "open_points": {
+          "items": {
+            "$ref": "#/$defs/OpenPoint"
+          },
+          "title": "Open Points",
+          "type": "array"
+        },
+        "our_layouts": {
+          "description": "2 or 3 for a main screen.",
+          "items": {
+            "$ref": "#/$defs/OurLayout"
+          },
+          "title": "Our Layouts",
+          "type": "array"
+        },
+        "size": {
+          "default": "full",
+          "enum": [
+            "full",
+            "short"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "states": {
+          "items": {
+            "$ref": "#/$defs/StateLine"
+          },
+          "title": "States",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "first_question"
+      ],
+      "title": "ScreenSheet",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "app": {
+          "default": "",
+          "title": "App",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "default": "other",
+          "enum": [
+            "help",
+            "store",
+            "review",
+            "maker",
+            "story",
+            "docs",
+            "people",
+            "public",
+            "press",
+            "agency",
+            "list",
+            "other"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "language": {
+          "default": "",
+          "title": "Language",
+          "type": "string"
+        },
+        "published": {
+          "default": "",
+          "title": "Published",
+          "type": "string"
+        },
+        "read_on": {
+          "default": "",
+          "title": "Read On",
+          "type": "string"
+        },
+        "title": {
+          "default": "",
+          "title": "Title",
+          "type": "string"
+        },
+        "url": {
+          "title": "Url",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "url"
+      ],
+      "title": "Source",
+      "type": "object"
+    },
+    "StateLine": {
+      "additionalProperties": false,
+      "description": "``text``: what the person sees in this state and what they can do.",
+      "properties": {
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "name": {
+          "default": "",
+          "description": "A short name of the state, for example 'Two people at once'.",
+          "title": "Name",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "state": {
+          "enum": [
+            "first_time",
+            "empty",
+            "loading",
+            "failed",
+            "offline",
+            "full",
+            "too_late",
+            "nothing_found",
+            "waiting",
+            "blocked",
+            "done",
+            "other"
+          ],
+          "title": "State",
+          "type": "string"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "state"
+      ],
+      "title": "StateLine",
+      "type": "object"
+    },
+    "StoryLine": {
+      "additionalProperties": false,
+      "description": "``text``: 'As a ..., I want ..., so that ...'. A proposal: Spec makes it final.",
+      "properties": {
+        "done_when": {
+          "description": "Checks a tester can answer with yes or no.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Done When",
+          "type": "array"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark"
+      ],
+      "title": "StoryLine",
+      "type": "object"
+    },
+    "Touch": {
+      "additionalProperties": false,
+      "properties": {
+        "follows": {
+          "description": "What happens and what comes next.",
+          "title": "Follows",
+          "type": "string"
+        },
+        "on": {
+          "description": "What is tapped, swiped, pulled or held.",
+          "title": "On",
+          "type": "string"
+        }
+      },
+      "required": [
+        "on",
+        "follows"
+      ],
+      "title": "Touch",
+      "type": "object"
+    },
+    "Typeface": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "licence": {
+          "default": "",
+          "description": "Free to use in an app, and under which licence.",
+          "title": "Licence",
+          "type": "string"
+        },
+        "scripts": {
+          "description": "Latin, Cyrillic, Greek, Devanagari ...",
+          "items": {
+            "type": "string"
+          },
+          "title": "Scripts",
+          "type": "array"
+        },
+        "use": {
+          "description": "Headlines, text, figures ...",
+          "title": "Use",
+          "type": "string"
+        }
+      },
+      "required": [
+        "family",
+        "use"
+      ],
+      "title": "Typeface",
+      "type": "object"
+    },
+    "WhatIfLine": {
+      "additionalProperties": false,
+      "description": "``text``: the way out.",
+      "properties": {
+        "case": {
+          "description": "What happens, in one sentence.",
+          "title": "Case",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "case"
+      ],
+      "title": "WhatIfLine",
+      "type": "object"
+    },
+    "WordLine": {
+      "additionalProperties": false,
+      "description": "``text``: where and how it is used.",
+      "properties": {
+        "language": {
+          "default": "",
+          "title": "Language",
+          "type": "string"
+        },
+        "mark": {
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "enum": [
+            "found",
+            "usual",
+            "advice"
+          ],
+          "title": "Mark",
+          "type": "string"
+        },
+        "meaning": {
+          "default": "",
+          "title": "Meaning",
+          "type": "string"
+        },
+        "rests_on": {
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Rests On",
+          "type": "array"
+        },
+        "text": {
+          "description": "One thing, said exactly: numbers and words instead of 'easy' or 'modern'.",
+          "title": "Text",
+          "type": "string"
+        },
+        "word": {
+          "title": "Word",
+          "type": "string"
+        }
+      },
+      "required": [
+        "text",
+        "mark",
+        "word"
+      ],
+      "title": "WordLine",
+      "type": "object"
+    },
+    "Zone": {
+      "additionalProperties": false,
+      "properties": {
+        "from_pct": {
+          "description": "Upper edge, in per cent of the screen's height.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "From Pct",
+          "type": "integer"
+        },
+        "holds": {
+          "items": {
+            "$ref": "#/$defs/Part"
+          },
+          "title": "Holds",
+          "type": "array"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "to_pct": {
+          "description": "Lower edge, in per cent of the screen's height.",
+          "maximum": 100,
+          "minimum": 0,
+          "title": "To Pct",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "from_pct",
+        "to_pct"
+      ],
+      "title": "Zone",
+      "type": "object"
+    }
+  },
+  "$id": "research.book.v1",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "about": {
+      "$ref": "#/$defs/BookAbout"
+    },
+    "answers": {
+      "items": {
+        "$ref": "#/$defs/Answer"
+      },
+      "title": "Answers",
+      "type": "array"
+    },
+    "apps": {
+      "items": {
+        "$ref": "#/$defs/AppProfile"
+      },
+      "title": "Apps",
+      "type": "array"
+    },
+    "build_hints": {
+      "items": {
+        "$ref": "#/$defs/BuildHint"
+      },
+      "title": "Build Hints",
+      "type": "array"
+    },
+    "content": {
+      "items": {
+        "$ref": "#/$defs/ContentSheet"
+      },
+      "title": "Content",
+      "type": "array"
+    },
+    "features": {
+      "items": {
+        "$ref": "#/$defs/FeatureSheet"
+      },
+      "title": "Features",
+      "type": "array"
+    },
+    "figure_checks": {
+      "items": {
+        "$ref": "#/$defs/FigureCheck"
+      },
+      "title": "Figure Checks",
+      "type": "array"
+    },
+    "finds": {
+      "items": {
+        "$ref": "#/$defs/Find"
+      },
+      "title": "Finds",
+      "type": "array"
+    },
+    "layouts": {
+      "items": {
+        "$ref": "#/$defs/LayoutReference"
+      },
+      "title": "Layouts",
+      "type": "array"
+    },
+    "look": {
+      "$ref": "#/$defs/LookSheet",
+      "default": {
+        "all_do": [],
+        "directions": [],
+        "nobody_does": []
+      }
+    },
+    "must_have": {
+      "items": {
+        "$ref": "#/$defs/MustHaveRow"
+      },
+      "title": "Must Have",
+      "type": "array"
+    },
+    "not_found": {
+      "items": {
+        "$ref": "#/$defs/NotFound"
+      },
+      "title": "Not Found",
+      "type": "array"
+    },
+    "offers": {
+      "items": {
+        "$ref": "#/$defs/Offer"
+      },
+      "title": "Offers",
+      "type": "array"
+    },
+    "paths": {
+      "items": {
+        "$ref": "#/$defs/JourneySheet"
+      },
+      "title": "Paths",
+      "type": "array"
+    },
+    "schema": {
+      "const": "research.book.v1",
+      "default": "research.book.v1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "screens": {
+      "items": {
+        "$ref": "#/$defs/ScreenSheet"
+      },
+      "title": "Screens",
+      "type": "array"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/Source"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "summary": {
+      "items": {
+        "$ref": "#/$defs/Line"
+      },
+      "title": "Summary",
+      "type": "array"
+    }
+  },
+  "required": [
+    "about"
+  ],
+  "title": "ResearchBook",
+  "type": "object"
+}

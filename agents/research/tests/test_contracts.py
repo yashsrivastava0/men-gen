@@ -8,9 +8,11 @@ import pytest
 from support.testing import load_fixture, run_engine
 
 from mde_research_agent.schemas import (
+    BOOK_FILE,
     CONTRACTS_DIR,
     EVENT_FILE,
     RESEARCH_FILE,
+    book_schema,
     dumps,
     event_schema,
     research_v5_schema,
@@ -22,10 +24,11 @@ def test_committed_schemas_have_not_drifted() -> None:
         research_v5_schema()
     )
     assert (CONTRACTS_DIR / EVENT_FILE).read_text(encoding="utf-8") == dumps(event_schema())
+    assert (CONTRACTS_DIR / BOOK_FILE).read_text(encoding="utf-8") == dumps(book_schema())
 
 
 def test_the_schemas_are_valid_draft_2020_12() -> None:
-    for name in (RESEARCH_FILE, EVENT_FILE):
+    for name in (RESEARCH_FILE, EVENT_FILE, BOOK_FILE):
         jsonschema.Draft202012Validator.check_schema(
             json.loads((CONTRACTS_DIR / name).read_text(encoding="utf-8"))
         )
