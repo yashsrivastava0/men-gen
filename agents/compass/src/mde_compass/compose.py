@@ -16,7 +16,12 @@ from mde_compass.budget import CompassBudget
 from mde_compass.calls.base import CallRunner
 from mde_compass.calls.registry import all_specs, build_ports
 from mde_compass.catalog import load_catalog
-from mde_compass.config import DEFAULT_CONFIG, CompassConfig, load_budget_policy
+from mde_compass.config import (
+    DEFAULT_CONFIG,
+    PRODUCT_INTERVIEW_POLICY,
+    CompassConfig,
+    load_budget_policy,
+)
 from mde_compass.engine.handoff import LoggingHandoff
 from mde_compass.engine.service import Service
 from mde_compass.ledger_spend import compass_spent_micros
@@ -44,7 +49,15 @@ def resolve_config(config: CompassConfig | None = None) -> CompassConfig:
         "off",
     ):  # ADR 0017: the structure draft, for mock runs and the owner's browser
         cfg = replace(cfg, interview=replace(cfg.interview, structure_enabled=structure == "on"))
+    package = os.environ.get("COMPASS_PACKAGE", "").strip().lower()
+    if package in ("on", "off"):  # D-285: the complete package, and the talk that goes with it
+        cfg = replace(cfg, interview=replace(cfg.interview, package_enabled=package == "on"))
     return cfg
+
+
+def product_config() -> CompassConfig:
+    """What every started app runs, in mock mode as well as live, so that both show the same talk."""
+    return CompassConfig(interview=PRODUCT_INTERVIEW_POLICY)
 
 
 def build_service(
@@ -72,9 +85,7 @@ def build_service(
         budget.reconcile(compass_spent_micros(the_settings.llm_budget_ledger))
 
     if mode == "live" and compass_config is None:
-        from mde_compass.config import PRODUCT_INTERVIEW_POLICY
-
-        compass_config = CompassConfig(interview=PRODUCT_INTERVIEW_POLICY)
+        compass_config = product_config()
 
     if memory:
         from mde_compass.store import InMemoryStore
@@ -117,4 +128,4 @@ def build_service(
     return service
 
 
-__all__ = ["AGENT_NAME", "build_service"]
+__all__ = ["AGENT_NAME", "build_service", "product_config"]

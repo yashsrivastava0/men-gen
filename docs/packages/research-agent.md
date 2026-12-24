@@ -16,6 +16,10 @@ from mde_research_agent.run import run_export          # headless: export in, re
 
 `ResearchService.start_run / snapshot / events / skip / cancel_target / result / review / reject_item`. One active run per program (partial unique index). A committed result is immutable and hashed; rejections are an overlay.
 
+## The complete package (D-285)
+
+Research also reads `brief.package` (`intake/package.py`; a broken record is left out). Refused, not picked and not possible things are never planned and a find that names one is left out (`core/refused.py`); a look-up carries the numbers it "helps"; a guess or open line is never Locked; the preview shows the package's size. The result then has `by_package` (package number to item ids). Without a package the output is unchanged. See [compass-contract](../research-agent/compass-contract.md).
+
 ## Model calls (14 specs, all with mock handler, fallback and must-not tests)
 
 `rsch.plan`, `rsch.write_queries`, `rsch.gap_analyst`, `rsch.extract.<job>` for each job (version 3 since D-209: the topic block names the kind of app, and a fact about another kind of business is noise), `rsch.assemble`, `rsch.check`, `rsch.bakeoff_judge` (the live bake-off only). Routes: writers use `fast` and `deep`; the **`standard` route is reserved for the checker** (D-127), flagged `checker_vendor: same`. Untrusted page text travels as one `text` field with no tools and no URL, action or tool fields in any output schema. Spend is booked in the shared ledger under `rsch.` ids; search cost is booked through the guard as `rsch.search.<provider>`.

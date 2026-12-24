@@ -58,6 +58,7 @@ from mde_compass.domain.events import (
     AssistantMessage,
     AssumptionDecision,
     BatchAnswer,
+    BatchAnswerItem,
     BriefApproved,
     BriefEdit,
     BriefFeedback,
@@ -66,6 +67,7 @@ from mde_compass.domain.events import (
     CardAnswer,
     CardBack,
     CardEvent,
+    CardOthers,
     CardSkip,
     CardYouDecide,
     Command,
@@ -77,6 +79,7 @@ from mde_compass.domain.events import (
     LookupEdit,
     LookupPreview,
     Notice,
+    PackageAction,
     Playback,
     PlaybackItem,
     ProbeResultEvent,
@@ -103,6 +106,7 @@ from mde_compass.engine import voi as voi_mod
 from mde_compass.engine.app_structure import expand_structure
 from mde_compass.engine.brief_builder import apply_slots, empty_brief, slots_from_brief
 from mde_compass.engine.expr import holds
+from mde_compass.engine.feature_card import leaves_all_to_us
 from mde_compass.engine.flows.hooks import FlowHooks
 from mde_compass.engine.interview import (
     FINISHED_BY_PERSON,
@@ -112,6 +116,8 @@ from mde_compass.engine.interview import (
 )
 from mde_compass.engine.interview_state import InterviewMemory
 from mde_compass.engine.language import detect_language
+from mde_compass.engine.package_controller import WRITTEN_AGAIN, PackageController
+from mde_compass.engine.package_words import document_text
 from mde_compass.engine.ports import (
     Caller,
     ChangeInput,
@@ -145,6 +151,8 @@ from mde_compass.store.ports import BriefVersionRecord, CallLogEntry, QuestionRe
 from mde_compass.views.build import build_view_model
 from mde_compass.views.consumers import build_handoff
 from mde_compass.views.diff import diff_briefs
+from mde_compass.views.package_doc import print_package
+from mde_compass.views.package_view import approval_view
 from mde_compass.views.provenance import provenance_for
 from mde_compass.views.readiness import compute_readiness
 from mde_compass.views.structure_view import build_structure_view, structure_export
@@ -205,6 +213,7 @@ SECTION_STRING = {
     "open_questions": "section.unknown",
     "research_requests": "section.lookup",
     "assets": "section.sources",
+    "package": "section.package",
     "sources": "section.sources",
     "declined": "section.cannot_build",
 }
@@ -233,6 +242,7 @@ PROBES_BY_SECTION = {
     "design": {"experience", "audience", "references"},
 }
 IDEA_CHARS = 500
+SHOWN_ON_THE_PAGE = ("high_impact_assumption", "blocking_question", "must_slots_empty")
 
 
 def _text(value: JsonValue) -> str:
@@ -313,6 +323,9 @@ class _Turn:
     handoff_views: dict[str, dict[str, JsonValue]] | None = None
     original_text: str = ""
     memory: InterviewMemory = field(default_factory=InterviewMemory)
+    messages: list[tuple[str, str]] = field(
+        default_factory=list
+    )  # (event id, words) of every message the person typed, all of them (the transcript is only the latest)
     internal: Any = (
         None  # an internal event to run right after this turn commits (round 0 planning)
     )
@@ -338,15 +351,49 @@ class _Turn:
         )
 
     def pending_card(self) -> Card | None:
-        for q in reversed([*self.questions]):
-            if q.outcome == "open" and q.card.frame != WELCOME_FRAME:
-                return q.card
+        """The question on screen: of a form with several open ones, the first."""
+        last = next(
+            (
+                q.card
+                for q in reversed(self.questions)
+                if q.outcome == "open" and q.card.frame != WELCOME_FRAME
+            ),
+            None,
+        )
+        if last is not None:
+            if last.frame != "planned" or not last.batch_id:
+                return last
+            form = (q.card for q in self.questions if q.outcome == "open")
+            return next((c for c in form if c.batch_id == last.batch_id), last)
         for card, _ in reversed(self.asked):
             return card
         return None
 
     def asked_cards(self) -> list[Card]:
         return [q.card for q in self.questions] + [c for c, _ in self.asked]
+
+
+def _shortened(text: str, limit: int) -> str:
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " ..."
+
+
+def _screen_value(value: Any) -> Any:
+    """Every text in a value of an event, also inside a form or a list, without secrets."""
+    if isinstance(value, str):
+        return screen(value).text
+    if isinstance(value, list):
+        return [_screen_value(v) for v in cast("list[Any]", value)]
+    if isinstance(value, dict):
+        return {k: _screen_value(v) for k, v in cast("dict[str, Any]", value).items()}
+    return value
+
+
+def _screened(event: CardAnswer | AnswerEdit | BatchAnswerItem) -> dict[str, Any]:
+    typed = event.custom_text
+    return {
+        "value": _screen_value(event.value),
+        "custom_text": screen(typed).text if typed else typed,
+    }
 
 
 class Service(FlowHooks):
@@ -380,6 +427,7 @@ class Service(FlowHooks):
         self.url_fetcher: Any = None
         self.interview = InterviewController(self)
         self.structure = StructureController(self)  # ADR 0017: modules, screens, flows, entities
+        self.package = PackageController(self)  # D-285: the look, the complete package, its changes
 
     def bind_ports(self, ports: Ports) -> None:
         self.ports = ports
@@ -531,12 +579,21 @@ class Service(FlowHooks):
         """Redact secrets and mask card numbers in every free-text field before anything is stored."""
         if isinstance(event, UserMessage):
             return event.model_copy(update={"text": screen(event.text).text})
-        if isinstance(event, BriefFeedback):
+        if isinstance(event, BriefFeedback | PackageAction):
             return event.model_copy(update={"text": screen(event.text).text})
         if isinstance(event, LookupEdit):
             return event.model_copy(update={"text": screen(event.text).text})
-        if isinstance(event, CardAnswer) and event.custom_text:
-            return event.model_copy(update={"custom_text": screen(event.custom_text).text})
+        if isinstance(event, CardAnswer | AnswerEdit):
+            return event.model_copy(update=_screened(event))
+        if isinstance(event, BatchAnswer):
+            rows = [a.model_copy(update=_screened(a)) for a in event.answers]
+            return event.model_copy(update={"answers": rows})
+        if isinstance(event, BriefEdit | AssumptionDecision):
+            return event.model_copy(update={"value": _screen_value(event.value)})
+        if isinstance(event, StructureAction):
+            return event.model_copy(
+                update={"text": screen(event.text).text, "value": _screen_value(event.value)}
+            )
         return event
 
     async def _emit_error(self, tenant: str, session_id: str, turn_id: str, exc: Exception) -> None:
@@ -572,6 +629,10 @@ class Service(FlowHooks):
             await self._on_assumption(turn, event)
         elif isinstance(event, StructureAction):
             await self._on_structure_action(turn, event)
+        elif isinstance(event, PackageAction):
+            await self.package.act(turn, event)
+        elif isinstance(event, CardOthers):
+            await self.package.on_others(turn, event)
         elif isinstance(event, LookupEdit):
             await self._on_lookup(turn, event)
         elif isinstance(event, ContributorSwitch):
@@ -603,6 +664,7 @@ class Service(FlowHooks):
                 summary=await uow.summaries.get(session_id),
             )
             transcript: list[TurnLine] = []
+            messages: list[tuple[str, str]] = []
             after = 0
             for _ in range(5):
                 page = await uow.events.list_history(session_id, after_idx=after, limit=200)
@@ -610,6 +672,8 @@ class Service(FlowHooks):
                     line = self._line(item)
                     if line:
                         transcript.append(line)
+                        if line.role == "user":
+                            messages.append((item.event_id or "", line.text))
                 if page.next_after_idx is None:
                     break
                 after = page.next_after_idx
@@ -619,7 +683,7 @@ class Service(FlowHooks):
         return _Turn(
             tenant=tenant, session=session, rec=rec, brief=rec.brief.model_copy(deep=True), slots=slots,
             questions=questions, event=event, lang=lang, state=session.state,
-            transcript=transcript[-self.config.gate.history_slice_turns :], memory=memory,
+            transcript=transcript[-self.config.gate.history_slice_turns :], memory=memory, messages=messages,
         )  # fmt: skip
 
     @staticmethod
@@ -674,6 +738,7 @@ class Service(FlowHooks):
                 await uow.summaries.put(sid, mem.summary_write)
             session = await uow.sessions.get(sid)
             session.state = turn.state
+            session.resume_state = turn.session.resume_state if turn.state == "PAUSED" else None
             session.locale = turn.lang
             session.brief_version = version
             session.updated_at = self.clock.now()
@@ -734,6 +799,7 @@ class Service(FlowHooks):
         brief = apply_slots(turn.brief, turn.slots, self.catalog)
         self._enrich_intents(brief)
         brief = assumptions_mod.sync_assumptions(brief, turn.slots.all(), self.catalog)
+        brief = self.package.print_sections(brief)  # once written, the package leads (D-285)
         brief.readiness = compute_readiness(brief, self.catalog)
         turn.brief = brief
 
@@ -790,6 +856,15 @@ class Service(FlowHooks):
         return sd.label.get(turn.lang) if sd else slot_id
 
     def _corpus(self, turn: _Turn) -> str:
+        lines = dict.fromkeys(line.text for line in turn.transcript if line.role == "user")
+        if self.package.enabled:  # what a document says was said too
+            document = document_text(turn.brief.package)
+            if document:  # a pasted one is not given twice
+                lines = dict.fromkeys(
+                    x for x in lines if not is_document_text(x, self.config.intake)
+                )
+                lines[document] = None
+            return "\n".join(lines)
         return " ".join(line.text for line in turn.transcript if line.role == "user")
 
     def _blockers(
@@ -800,7 +875,7 @@ class Service(FlowHooks):
         cur_version = turn.rec.version + (1 if cur_hash != turn.rec.hash else 0)
         roles = {c.id: c.role for c in turn.session.contributors}
         by_role = {roles[cid]: h for cid, h in brief.meta.approvals.items() if cid in roles}
-        return gate_mod.gate_blockers(
+        blockers = gate_mod.gate_blockers(
             brief,
             must_missing=must_slots_missing(turn.slots, self.catalog, mode=turn.session.mode),
             probes=brief.meta.probes,
@@ -814,6 +889,10 @@ class Service(FlowHooks):
             current_version=cur_version,
             structure_unreviewed=self.structure.unreviewed(turn),
         )
+        if self.package.written(brief):
+            # what is assumed and what is still open stands on top of the page the person says yes to: the yes covers it
+            blockers = [b for b in blockers if b.code not in SHOWN_ON_THE_PAGE]
+        return blockers
 
     def _blocker_lines(self, turn: _Turn, blockers: Sequence[gate_mod.Blocker]) -> list[str]:
         return [self.catalog.t(b.key, turn.lang, **b.values) for b in blockers]
@@ -889,6 +968,9 @@ class Service(FlowHooks):
                     GateDecision(event_id=turn.turn_id, contributor_id=getattr(ev, "contributor_id", None), decision="approve", version=turn.rec.version, brief_hash=brief_hash(brief), section_hashes=section_hashes(brief)),
                 )  # fmt: skip
                 return
+        if turn.state in ("BRIEF_REVIEW", "APPROVED") and self.package.written(turn.brief):
+            await self.package.on_text(turn, text)
+            return
         if await self._flow_voice_remove(turn, text):
             return
         ctx = self._ctx(turn)
@@ -979,6 +1061,12 @@ class Service(FlowHooks):
             await self._first_understanding(turn, text)
         else:
             self._rebuild(turn)
+        enough = understood.intent in ("finish_with_defaults", "stop") or (
+            understood.intent == "you_decide" and leaves_all_to_us(text)
+        )
+        if self.package.enabled and enough and not first and turn.state == "INTERVIEWING":
+            await self._finish_with_defaults(turn)
+            return
         turn.reshow_pending = True  # BUG-27: a question still on screen is shown again, not skipped
         await self._advance(turn)
 
@@ -1070,6 +1158,11 @@ class Service(FlowHooks):
         if hyp.likely_features:
             items.append(PlaybackItem(key="scope.features", label=self._label(turn, "scope.features"), value=", ".join(f.name for f in hyp.likely_features[:6]), basis="typical" if any(not f.custom for f in hyp.likely_features) else "suggestion"))  # fmt: skip
         missing = must_slots_missing(turn.slots, self.catalog, mode=turn.session.mode)
+        if (
+            self.package.enabled
+        ):  # two or three lines, and no list of what is missing: the questions say it
+            items = [i for i in items if i.key != "idea.category"]
+            missing = []
         turn.out.append(
             Playback(
                 title=self._t(turn, "playback.title"),
@@ -1096,6 +1189,13 @@ class Service(FlowHooks):
                     return
                 if outcome == "scheduled":  # round 0 continues in an internal turn
                     return
+                if self.package.enabled:
+                    if await self.package.ask_look(turn):
+                        turn.state = "INTERVIEWING"
+                        return
+                    self._go(turn, "queue_empty", "SEEDING")
+                    self.package.schedule(turn)
+                    return
                 self._derive_subcategory(turn)  # required, written by no card: derived and listed
                 self._assume_defaults(
                     turn
@@ -1107,6 +1207,13 @@ class Service(FlowHooks):
                 return
             else:
                 self._go(turn, "queue_empty", "SEEDING")
+        if turn.state == "SEEDING" and self.package.enabled:
+            if not self.package.is_write(turn):  # also after a restart in the middle of writing
+                self.package.schedule(turn)
+                return
+            await self.package.write(turn)
+            self._go(turn, "research_seeded", "PROBING")
+            self._go(turn, "probes_done", "BRIEF_REVIEW")
         if turn.state == "SEEDING":
             if self.interview.active:
                 await self._compile_brief(
@@ -1620,16 +1727,19 @@ class Service(FlowHooks):
 
     async def _open_review(self, turn: _Turn) -> None:
         assert self.ports is not None
-        await self._compile_brief(turn)
-        await self.structure.run(
-            turn
-        )  # a digest no-op unless an input changed since it was drafted (ADR 0017)
-        await self._flag_ambiguity(turn)
+        led = self.package.written(turn.brief)
+        if not led:
+            await self._compile_brief(turn)
+            await self.structure.run(
+                turn
+            )  # a digest no-op unless an input changed since it was drafted (ADR 0017)
+            await self._flag_ambiguity(turn)
         blockers = self._blockers(turn)
         lines = self._blocker_lines(turn, blockers)
         h = brief_hash(turn.brief)
         version = turn.rec.version + (1 if h != turn.rec.hash else 0)
-        turn.say(self._t(turn, "brief.ready" if not lines else "notice.gate_blocked"))
+        ready = "package.ready" if led else "brief.ready"
+        turn.say(self._t(turn, ready if not lines else "notice.gate_blocked"))
         turn.out.append(
             BriefReady(
                 version=version,
@@ -1642,6 +1752,9 @@ class Service(FlowHooks):
 
     # ------------------------------------------------------------------ card answers
     def _find_question(self, turn: _Turn, card_id: str) -> Card | None:
+        qa = turn.memory.qa_for(card_id)
+        if qa is not None and qa.card.can_show_others:
+            return qa.card  # "show me others" gave this question new options: the newest ones count
         for card in turn.asked_cards():
             if card.id == card_id:
                 return card
@@ -1779,6 +1892,9 @@ class Service(FlowHooks):
         if not self.interview.active or turn.state in ("APPROVED", "ARCHIVED"):
             turn.notice("edit_unavailable", self._t(turn, "notice.edit_unavailable"), warn=True)
             return
+        if self.package.written(turn.brief):
+            await self.package.on_answer_edit(turn, ev)
+            return
         await self.interview.on_answer_edit(turn, ev.card_id, ev.value, ev.custom_text)
         self._rebuild(turn)
         if turn.state == "BRIEF_REVIEW":
@@ -1824,6 +1940,12 @@ class Service(FlowHooks):
                 # "decide the rest": what the form left blank is decided for the person, otherwise it is skipped
                 items.append(AnswerItem(qa.card, "you_decide" if ev.decide_rest else "skip"))
         if not items and not ev.decide_rest:
+            stored = {q.card_id: (q.answer, q.custom_text or None) for q in mem.qa}
+            if any(
+                a.action == "answer" and stored.get(a.card_id) != (a.value, a.custom_text or None)
+                for a in ev.answers
+            ):  # another window answered first, and differently
+                turn.notice("answered_already", self._t(turn, "notice.answered_already"), warn=True)
             return  # everything in it was answered already: a no-op, never a second batch
         if items:
             await self.interview.on_answers(turn, items)
@@ -1982,8 +2104,18 @@ class Service(FlowHooks):
             "show_what_you_know": "show_what_you_know",
             "stop": "pause",
         }
+        if kind == "greeting" and turn.slots.filled("idea.summary"):
+            await self._recap(turn)  # somebody comes back: where we are, never the first page again
+            return
         if kind == "greeting":
             turn.out.append(CardEvent(card=self._welcome_card(turn.lang)))
+            return
+        everything = leaves_all_to_us(turn.original_text)
+        if kind in ("you_decide", "finish_with_defaults") and self._on_review(turn):
+            turn.say(self._t(turn, "package.decided_already"))
+            return
+        if kind == "you_decide" and everything and turn.state == "INTERVIEWING":
+            await self._finish_with_defaults(turn)
             return
         if kind == "you_decide":
             pending = turn.pending_card()
@@ -2002,6 +2134,10 @@ class Service(FlowHooks):
     async def _on_command(self, turn: _Turn, name: str) -> None:
         if name == "undo":
             await self._undo(turn)
+        elif self._on_review(turn) and name in ("back", "finish_with_defaults", "ask_more"):
+            # the questions are over: going back to one would write the whole package again
+            key = "package.decided_already" if name == "finish_with_defaults" else "package.no_back"
+            turn.say(self._t(turn, key))
         elif name == "back":
             await self._on_back(turn)
         elif name == "pause":
@@ -2013,12 +2149,18 @@ class Service(FlowHooks):
             if turn.state == "PAUSED":
                 back = turn.session.resume_state or "INTERVIEWING"
                 turn.state = back
+            if turn.state == "SEEDING" and self.package.enabled:  # it stopped while it was writing
+                await self._advance(turn)
+                return
             await self._recap(turn)
         elif name == "start_over":
             turn.say(self._t(turn, "notice.started_over"))
             turn.state = "ARCHIVED"
         elif name == "finish_with_defaults":
             await self._finish_with_defaults(turn)
+        elif name == "write_package":
+            if turn.state == "SEEDING" and self.package.enabled:
+                await self._advance(turn)
         elif name == "prepare_questions":
             await self.interview.prepare(turn)
             if turn.state not in ("INTERVIEWING", "PLAYBACK"):
@@ -2035,15 +2177,24 @@ class Service(FlowHooks):
             items = [PlaybackItem(key=sid, label=self._label(turn, sid), value=rec.value, basis="your_words" if rec.status in ("volunteered", "confirmed") else "suggestion") for sid, rec in turn.slots.all().items() if rec.value not in (None, "", [], {})]  # fmt: skip
             turn.out.append(Playback(title=self._t(turn, "playback.title"), items=items))
 
+    def _on_review(self, turn: _Turn) -> bool:
+        """The package is written and stands on the page to approve, or is approved."""
+        return turn.state in ("BRIEF_REVIEW", "APPROVED") and self.package.written(turn.brief)
+
     async def _recap(self, turn: _Turn) -> None:
         app = turn.brief.idea.get("summary")
+        if self._on_review(turn):
+            turn.notice("resumed", self._t(turn, "package.back_on_page"))
+            if turn.state == "BRIEF_REVIEW":
+                self._after_change(turn, turn.rec.version, [])
+            return
         pending = turn.pending_card()
         turn.notice(
             "resumed",
             self._t(
                 turn,
                 "notice.resumed_recap",
-                app=_text(app.value)[:60] if app else "",
+                app=_shortened(_text(app.value), 60) if app else "",
                 question=pending.question if pending else "",
             ),
         )
@@ -2077,8 +2228,11 @@ class Service(FlowHooks):
             self.interview.finish(turn, FINISHED_BY_PERSON, [])
             turn.slots_defaulted = True  # type: ignore[attr-defined]
             turn.notice("finish_defaults", self._t(turn, "notice.finish_defaults"))
-            self._derive_subcategory(turn)
-            self._assume_defaults(turn)  # the required and the should-level defaults, to a fixpoint
+            if not self.package.enabled:  # the package writer decides, and marks it as a guess
+                self._derive_subcategory(turn)
+                self._assume_defaults(
+                    turn
+                )  # the required and the should-level defaults, to a fixpoint
             self._go(turn, "queue_empty", "SEEDING")
             await self._advance(turn)
             return
@@ -2107,6 +2261,7 @@ class Service(FlowHooks):
         source: ChangeSource,
         reason: str = "",
         what: str = "",
+        summary: str = "",
     ) -> bool:
         res = patch_mod.apply_ops(
             turn.brief, list(ops), self.catalog, now=self.clock.now(), turn_id=turn.turn_id
@@ -2115,7 +2270,7 @@ class Service(FlowHooks):
             turn.notice("change_failed", self._t(turn, "change.nothing_changed"), warn=True)
             return False
         return await self._finish_change(
-            turn, res, list(ops), source=source, reason=reason, what=what
+            turn, res, list(ops), source=source, reason=reason, what=what, summary=summary
         )
 
     async def _finish_change(
@@ -2127,11 +2282,12 @@ class Service(FlowHooks):
         source: ChangeSource,
         reason: str = "",
         what: str = "",
+        summary: str = "",
     ) -> bool:
         """Everything after a change was applied to a Brief: the change set, the rebuild, the voided sections, research
         and probes, the events and the state. ``res`` is a ``PatchResult`` (its ``brief`` is the Brief after the change)."""
         where = self._section_label(turn, ops[0].path) if ops else ""
-        summary = self._t(turn, "change.updated", where=where, what=what or ops[0].path)
+        summary = summary or self._t(turn, "change.updated", where=where, what=what or ops[0].path)
         n = len(turn.questions) + 0  # unique per session via the store's change-set count below
         change_id = f"CHG-{len(await self._change_sets(turn)) + 1:03d}"
         cs = patch_mod.build_change_set(
@@ -2155,7 +2311,7 @@ class Service(FlowHooks):
         kinds: list[ProbeKind] = [
             cast(ProbeKind, k) for k, secs in PROBES_BY_SECTION.items() if secs & set(voided)
         ]
-        if kinds and turn.brief.meta.probes:
+        if kinds and turn.brief.meta.probes and not self.package.written(turn.brief):
             results = await self._run_probes(turn, kinds)
             for k, r in results.items():
                 turn.brief.meta.probes[k] = r.passed
@@ -2176,6 +2332,12 @@ class Service(FlowHooks):
             )
         )
         turn.say(summary)
+        self._after_change(turn, cs.new_version, voided)
+        _ = n
+        return True
+
+    def _after_change(self, turn: _Turn, version: int, voided: Sequence[str]) -> None:
+        """A changed Brief is a new version: an earlier yes does not count for it, and the page gets its hash."""
         if turn.state in ("APPROVED",):
             turn.notice(
                 "changed_since_approval",
@@ -2187,15 +2349,13 @@ class Service(FlowHooks):
             h = brief_hash(turn.brief)
             turn.out.append(
                 BriefReady(
-                    version=cs.new_version,
+                    version=version,
                     brief_hash=h,
                     section_hashes=section_hashes(turn.brief),
                     approvable=not blockers,
                     blockers=self._blocker_lines(turn, blockers),
                 )
             )
-        _ = n
-        return True
 
     async def _change_sets(self, turn: _Turn) -> list[ChangeSet]:
         async with self.store.begin(turn.tenant) as uow:
@@ -2205,8 +2365,14 @@ class Service(FlowHooks):
         sets = await self._change_sets(turn)
         undone = {c.undoes for c in sets if c.undoes}
         target = next((c for c in reversed(sets) if c.id not in undone and c.undoes is None), None)
+        if target is None and self._on_review(turn):
+            turn.notice("nothing_to_undo", self._t(turn, "notice.nothing_to_undo"))
+            return
         if target is None:
             await self._on_back(turn)
+            return
+        if target.reason == WRITTEN_AGAIN:
+            turn.notice("undo_failed", self._t(turn, "package.no_undo"), warn=True)
             return
         res = patch_mod.apply_ops(
             turn.brief, target.inverse_ops, self.catalog, now=self.clock.now(), turn_id=turn.turn_id
@@ -2226,6 +2392,7 @@ class Service(FlowHooks):
         cs = cs.model_copy(update={"undoes": target.id})
         before = turn.rec
         turn.brief = res.brief
+        await self.package.restore(turn, target)
         self._resync_slots(turn)
         self._rebuild(turn)
         cs = cs.model_copy(
@@ -2248,8 +2415,12 @@ class Service(FlowHooks):
             )
         )
         turn.say(cs.summary)
+        self._after_change(turn, cs.new_version, cs.voided_sections)
 
     async def _on_brief_edit(self, turn: _Turn, ev: BriefEdit) -> None:
+        if self.package.printed(turn.brief, ev.item_id):
+            await self.package.on_edit(turn, ev)
+            return
         if self._flow_locked_edit(turn, ev):
             return
         ops = [
@@ -2278,6 +2449,9 @@ class Service(FlowHooks):
     async def _on_structure_action(self, turn: _Turn, ev: StructureAction) -> None:
         """Accept, add, remove, redraft or re-size the structure of the app (ADR 0017). Each action is ONE change set:
         undo restores it whole. Renaming and moving use ``brief_edit``."""
+        if self.package.written(turn.brief):  # these sections are printed from the package
+            turn.notice("use_package", self._t(turn, "package.use_page"))
+            return
         named = ""  # the record's name as the person knows it (read before a removal takes it away)
         try:
             if ev.action in ("regenerate", "set_band"):
@@ -2319,6 +2493,8 @@ class Service(FlowHooks):
         )
 
     async def _on_assumption(self, turn: _Turn, ev: AssumptionDecision) -> None:
+        if self.package.written(turn.brief) and await self.package.on_assumption(turn, ev):
+            return
         asm = next((a for a in turn.brief.assumptions if a.id == ev.id), None)
         if asm is None:
             if turn.brief.ids.is_deleted(
@@ -2430,6 +2606,10 @@ class Service(FlowHooks):
         self, turn: _Turn, text: str, target: ResolvedTarget, *, reason: str = ""
     ) -> None:
         assert self.ports is not None
+        if self.package.written(turn.brief):
+            about = self.package.number_of(turn.brief, target.id.split(".")[-1])
+            await self.package.on_text(turn, text, about=about)
+            return
         history = []
         from mde_compass.engine.ports import HistoryLine
 
@@ -2592,6 +2772,10 @@ class Service(FlowHooks):
             turn.brief.ids.tombstone(source_id)  # an id that held nothing is never reused
             turn.say(res.message or self._t(turn, "error.generic"))
             return
+        if self.package.enabled and not any(c.text.strip() for c in res.chunks):
+            turn.brief.ids.tombstone(source_id)  # nothing could be read: nothing changes
+            turn.say(res.summary or self._t(turn, "error.generic"))
+            return
         async with self.store.begin(turn.tenant) as uow:
             fresh = await uow.sources.save_source(turn.session.id, res.source, chunks=res.chunks)
             if fresh:
@@ -2608,13 +2792,17 @@ class Service(FlowHooks):
                 provenance=[Provenance(type="document", ref=src.id, quote=src.name, date=self.clock.now())],
             )
         )  # fmt: skip
-        turn.say(self._t(turn, "intake.read_summary", name=src.name, summary=res.summary))
+        turn.say(
+            self._t(turn, "intake.read_summary", name=src.name, summary=res.summary.rstrip(" ."))
+        )
         if res.injection_notes:
             turn.notice(
                 "document_instruction_ignored", self._t(turn, "intake.injection_note"), warn=True
             )
         existing = {sid: rec.value for sid, rec in turn.slots.all().items()}
-        plan = docflow.plan_from_claims(res.claims, existing)
+        plan = docflow.plan_from_claims(res.claims, existing, listed=self.package.enabled)
+        if self.package.enabled:
+            self.package.on_document(turn, res)
         if self.interview.active:  # the document's statements join the fact ledger
             self.interview.after_ingest(turn, res.claims, src.id)
         chips: list[str] = []
@@ -2642,6 +2830,9 @@ class Service(FlowHooks):
                     text=self._t(turn, "intake.needs_confirming", count=plan.needs_confirming),
                 )
             )  # fmt: skip
+        if self.package.enabled and self.package.written(turn.brief):
+            self.package.write_again(turn)
+            return
         if turn.state == "WELCOME":
             self._go(turn, "documents_received", "INTAKE")
         if not turn.slots.filled("idea.summary"):
@@ -2666,19 +2857,24 @@ class Service(FlowHooks):
             turn.notice("changes_requested", self._t(turn, "change.target_unknown"))
             return
         if turn.state not in ("BRIEF_REVIEW", "APPROVED"):
-            turn.notice("gate_blocked", self._t(turn, "notice.gate_blocked"), warn=True)
+            turn.notice("gate_blocked", self._t(turn, "notice.gate_too_early"), warn=True)
             return
         if (
             turn.state == "APPROVED"
             and turn.session.approved_hash is not None
             and turn.session.approved_hash == brief_hash(turn.brief)
+            and ev.brief_hash in ("", None, turn.session.approved_hash)
         ):  # approving the same, unchanged Brief again is a no-op, never a second baseline
             turn.say(self._t(turn, "notice.approved", version=turn.session.approved_version or 0))
             return
         blockers = self._blockers(
             turn, supplied_version=ev.version, supplied_hash=ev.brief_hash or None
         )
-        if ev.section_hashes and ev.section_hashes != section_hashes(turn.brief):
+        if (
+            ev.section_hashes
+            and ev.section_hashes != section_hashes(turn.brief)
+            and not any(b.key == "blocker.hash_mismatch" for b in blockers)
+        ):
             blockers = [
                 *blockers,
                 gate_mod.Blocker(code="hash_mismatch", key="blocker.hash_mismatch", values={}),
@@ -2743,12 +2939,17 @@ class Service(FlowHooks):
         ):
             raise Conflict(f"Brief changed (version {turn.rec.version}, hash {current_hash[:8]})")
 
-        pending_asms = assumptions_mod.approve_all_assumptions(turn.brief)
+        led = self.package.written(
+            turn.brief
+        )  # the yes covers what the page shows; nothing is rewritten
+        pending_asms = [] if led else assumptions_mod.approve_all_assumptions(turn.brief)
         # the structure of the app is approved in the SAME change set (one change set per turn): accepted, never Locked.
         # What a failed draft left (CMP-01) is not accepted: the person checks it, accepts it by hand or redrafts it.
         undrafted = actions_mod.undrafted_modules(turn.brief)
-        structure_ops = actions_mod.accept_all_ops(
-            turn.brief, actions_mod.not_evidence(turn.turn_id)
+        structure_ops = (
+            []
+            if led
+            else actions_mod.accept_all_ops(turn.brief, actions_mod.not_evidence(turn.turn_id))
         )
         if pending_asms or structure_ops:
             ops = [
@@ -2895,6 +3096,25 @@ class Service(FlowHooks):
         async with self.store.begin(caller.tenant_id) as uow:
             return await uow.sessions.get(session_id), await uow.briefs.get(session_id)
 
+    async def package_view(self, caller: Caller, session_id: str) -> dict[str, JsonValue]:
+        """The approval page of the complete package (D-285). ``ready`` is false when there is none."""
+        _, rec = await self._structure_brief(caller, session_id)
+        view = approval_view(rec.brief).model_copy(
+            update={"version": rec.version, "brief_hash": rec.hash}
+        )
+        return cast("dict[str, JsonValue]", view.model_dump(mode="json"))
+
+    async def package_document(self, caller: Caller, session_id: str) -> dict[str, JsonValue]:
+        """The whole package as one readable document."""
+        _, rec = await self._structure_brief(caller, session_id)
+        text = print_package(rec.brief.package) if self.package.written(rec.brief) else ""  # type: ignore[arg-type]
+        return {
+            "version": rec.version,
+            "brief_hash": rec.hash,
+            "markdown": text,
+            "words": len(text.split()),
+        }
+
     async def structure_view(
         self, caller: Caller, session_id: str, *, language: str | None = None
     ) -> dict[str, JsonValue]:
@@ -2982,6 +3202,7 @@ class Service(FlowHooks):
                     "consumer_views": "what each downstream engine reads: research, blueprint, design, verify (values only, no quotes)",
                     "interview": "every question and answer (qa), every fact with verbatim quote, origin and status (facts), the rolling summary",
                     "sources": "documents the person gave and the claims read from them",
+                    "package": "brief.package, when it is there: the complete package (D-285) and the source of truth. Numbered records (F features, S screens, R rules, M messages, T things, P paths, W people, N not included, O open points, U the person's own words), each line with a mark: said, usual, guess or open; the older sections of the Brief are printed from it and `ref` names the record there",
                     "structure": "the user-approved structure of the app (ADR 0017): size band and source, counts, an outline (ids and names), one slice per module (screens, the journeys that touch them, the data they use, who may do what, the features served, the detail facts routed to it), the role by module matrix, navigation edges taken from the journeys, the issues left, and the research guidance; absent for a Brief without a structure",
                 },
             },

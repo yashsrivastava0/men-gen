@@ -7,6 +7,10 @@ Package `mde_compass_intake` (`packages/compass-intake/`). One tolerant reader f
 - Research is untouched. `tests/contract/test_intake_parity.py` keeps both copies in step on the nine exports; the two data folders and the format fixtures must stay identical.
 - To support a new Compass version: change `formats.py` here and in Research, add one trimmed fixture and one expected row.
 
+## The complete package (D-285)
+
+Compass now hands over `brief.package`. `SpecInput.package` (`package.py`, `PackageView`) reads it: features with all their lines, rules with figures and screens, screen sheets, messages, things and their states, paths, "not included", the look, assumed, please check (the answer, else the proposal), open points with stand-ins, look-ups and the person's words. Every line keeps its mark (`said`, `usual`, `guess`, `open`; an unreadable mark is `guess`), and an older record whose package record is a guess or open is never graded Locked. A broken record is dropped with a drift flag. `refusals()` lists what must not be built (the package's noes and the declined items; "later" is not a refusal). `package.size` sets the size band and tier. Older exports have `package = None` and read as before. Details: [package README](../../packages/compass-intake/README.md).
+
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 
 - **Research reader** (`research_reader.py`): each item keeps its typed `data` block, `use_note`, its sources with class and link, and `evidence_basis` when the file has it (an additive Research field); unknown labels and extra keys are tolerated. A `partial` run is usable: its verified items, no `unverified` ones, with its gaps named. Lane-decision gaps are read whether the file holds an object or text.

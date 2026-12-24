@@ -2,15 +2,8 @@
   {
     "slug": "yoga-studio",
     "minutesAgo": 24,
-    "startedAt": -26250,
+    "startedAt": -22750,
     "commands": [
-      {
-        "at": -22750,
-        "command": {
-          "type": "choose_size",
-          "size": "small"
-        }
-      },
       {
         "at": -16300,
         "command": {
@@ -82,17 +75,10 @@
   {
     "slug": "table-ordering",
     "minutesAgo": 95,
-    "startedAt": -150650,
+    "startedAt": -152350,
     "commands": [
       {
-        "at": -147150,
-        "command": {
-          "type": "choose_size",
-          "size": "small"
-        }
-      },
-      {
-        "at": -140700,
+        "at": -145900,
         "command": {
           "type": "send_answers",
           "batchId": "b1",
@@ -109,14 +95,24 @@
         }
       },
       {
-        "at": -135500,
+        "at": -140700,
         "command": {
           "type": "send_answers",
           "batchId": "b2",
           "answers": {
             "actions": {
-              "kind": "picks",
-              "ids": ["menu", "order", "split"]
+              "kind": "choices",
+              "choices": {
+                "menu": "first",
+                "order": "first",
+                "waiter": "later",
+                "note": "first",
+                "split": "first",
+                "tip": "no",
+                "receipt": "first",
+                "rate": "later",
+                "saved": "no"
+              }
             },
             "kitchen": {
               "kind": "picks",
@@ -130,7 +126,7 @@
         }
       },
       {
-        "at": -130300,
+        "at": -135500,
         "command": {
           "type": "send_answers",
           "batchId": "b3",
@@ -138,6 +134,27 @@
             "priority": {
               "kind": "picks",
               "ids": ["speed"]
+            }
+          }
+        }
+      },
+      {
+        "at": -130300,
+        "command": {
+          "type": "send_answers",
+          "batchId": "b4",
+          "answers": {
+            "style": {
+              "kind": "picks",
+              "ids": ["warm"]
+            },
+            "colours": {
+              "kind": "picks",
+              "ids": ["garden"]
+            },
+            "main-screen": {
+              "kind": "picks",
+              "ids": ["list"]
             }
           }
         }
@@ -209,13 +226,20 @@
         }
       }
     ],
-    "seq": 3257,
+    "seq": 3263,
     "summary": {
       "step": "build",
       "turn": "you",
       "line": "Your app's look is waiting for you",
       "size": "small",
       "screens": 13,
+      "look": {
+        "accent": "#1F6F5C",
+        "onAccent": "#FFFFFF",
+        "round": 2,
+        "density": "balanced",
+        "dark": false
+      },
       "phones": 1,
       "webs": 0
     }
@@ -223,15 +247,8 @@
   {
     "slug": "produce-market",
     "minutesAgo": 300,
-    "startedAt": -61450,
+    "startedAt": -57950,
     "commands": [
-      {
-        "at": -57950,
-        "command": {
-          "type": "choose_size",
-          "size": "medium"
-        }
-      },
       {
         "at": -51500,
         "command": {
@@ -362,15 +379,8 @@
   {
     "slug": "freight-fleet",
     "minutesAgo": 1560,
-    "startedAt": -95650,
+    "startedAt": -92150,
     "commands": [
-      {
-        "at": -92150,
-        "command": {
-          "type": "choose_size",
-          "size": "large"
-        }
-      },
       {
         "at": -85700,
         "command": {

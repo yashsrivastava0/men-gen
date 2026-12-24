@@ -1,0 +1,34 @@
+# The ten areas every app has (AGENT-1-PACKAGE.md, section 3). The same for every app: what is in them comes from the
+# idea, never from this file. For each area the package says: in, not needed, or asked.
+version: 1
+areas:
+  - id: getting_in
+    label: {en: Getting in, hi: शुरुआत}
+    means: how somebody gets in for the first time and again, also on another phone
+  - id: own_profile
+    label: {en: My profile, hi: मेरी प्रोफ़ाइल}
+    means: what a person says about themselves or their business, and how they change it
+  - id: main_thing
+    label: {en: The main thing, hi: मुख्य काम}
+    means: the one job people open the app for
+  - id: between_people
+    label: {en: Between people, hi: लोगों के बीच}
+    means: what happens when one person's action reaches another person
+  - id: special
+    label: {en: What is special here, hi: यहाँ क्या ख़ास है}
+    means: what only these people in their situation need, and an ordinary app of this kind lacks
+  - id: safety
+    label: {en: Safety, hi: सुरक्षा}
+    means: what a person can do when somebody or something is wrong
+  - id: messages
+    label: {en: Messages, hi: सूचनाएँ}
+    means: what the phone tells people while the app is closed
+  - id: money
+    label: {en: Money, hi: पैसे}
+    means: who pays whom, for what, and how one sees it
+  - id: settings
+    label: {en: Settings and account, hi: सेटिंग और खाता}
+    means: language, notices, help, and leaving for good
+  - id: behind_the_scenes
+    label: {en: Behind the scenes, hi: पर्दे के पीछे}
+    means: who looks after the app every day, and what they need for it

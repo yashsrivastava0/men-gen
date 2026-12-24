@@ -1,0 +1,268 @@
+# The words of the complete package that code writes (D-285), in en and hi: the same keys, the same placeholders. The
+# document, the plain messages of the approval page, and the thin text of the floor that is used when no model answers.
+version: 1
+
+doc:
+  title: {en: "{name}: the complete package", hi: "{name}: पूरा पैकेज"}
+  no_name: {en: Your app, hi: आपका ऐप}
+  intro: {en: "Every line says where it comes from: U03 = you said it (part 14), usual = apps of this kind do it, guess = we decided and you can change it, open = only you can know. F = feature, R = rule, S = screen, P = path, M = message, T = thing the app keeps, V = outside service, N = not included, L = please look up. Words on buttons and in messages are written here in the language of this document; the app shows them in the languages named in part 1.", hi: "हर पंक्ति बताती है कि वह कहाँ से आई: U03 = आपने कहा (भाग 14), आम = ऐसे ऐप आम तौर पर यही करते हैं, अंदाज़ा = हमने तय किया, आप बदल सकते हैं, खुला = केवल आप जानते हैं। F = सुविधा, R = नियम, S = स्क्रीन, P = रास्ता, M = सूचना, T = जो ऐप याद रखता है, V = बाहरी सेवा, N = शामिल नहीं, L = कृपया पता करें। बटन और सूचनाओं के शब्द यहाँ इस दस्तावेज़ की भाषा में हैं; ऐप उन्हें भाग 1 की भाषाओं में दिखाता है।"}
+  nothing: {en: Nothing., hi: कुछ नहीं।}
+  part_1: {en: The app, hi: ऐप}
+  part_2: {en: The niche, hi: ख़ास लोग}
+  part_3: {en: The people, hi: लोग}
+  part_4: {en: All features of the first version, hi: पहले संस्करण की सभी सुविधाएँ}
+  part_5: {en: Not included, hi: शामिल नहीं}
+  part_6: {en: The main paths, hi: मुख्य रास्ते}
+  part_7: {en: Rules and figures, hi: नियम और आँकड़े}
+  part_8: {en: Messages to the phone, hi: फ़ोन पर सूचनाएँ}
+  part_9: {en: What the app must remember, hi: ऐप को क्या याद रखना है}
+  part_10: {en: "Outside services, and without internet", hi: "बाहरी सेवाएँ, और बिना इंटरनेट"}
+  part_11: {en: The look, hi: रूप}
+  part_12: {en: The screens, hi: स्क्रीन}
+  part_13: {en: "Guesses, open points, please look up", hi: "अंदाज़े, खुली बातें, कृपया पता करें"}
+  part_14: {en: The user's own words, hi: आपके अपने शब्द}
+  mark_said: {en: said, hi: कहा गया}
+  mark_usual: {en: usual, hi: आम}
+  mark_guess: {en: guess, hi: अंदाज़ा}
+  mark_open: {en: open, hi: खुला}
+  from: {en: "from {words}", hi: "{words} से"}
+  everybody: {en: everybody, hi: सब}
+  app_name: {en: Name, hi: नाम}
+  app_sentence: {en: One sentence, hi: एक वाक्य में}
+  app_problem: {en: The problem, hi: समस्या}
+  app_goal: {en: What it must achieve, hi: क्या हासिल करना है}
+  app_place: {en: Where it starts, hi: कहाँ से शुरू}
+  app_languages: {en: Languages, hi: भाषाएँ}
+  app_money: {en: Money, hi: पैसे}
+  app_devices: {en: Devices, hi: उपकरण}
+  app_apps: {en: How many apps, hi: कितने ऐप}
+  app_size: {en: Size, hi: आकार}
+  size_line: {en: "{features} features, {screens} screens: {size}", hi: "{features} सुविधाएँ, {screens} स्क्रीन: {size}"}
+  niche_who: {en: Who exactly, hi: ठीक-ठीक कौन}
+  niche_situation: {en: Their situation, hi: उनकी स्थिति}
+  niche_gap: {en: What usual apps do wrong for them, hi: आम ऐप उनके लिए क्या ग़लत करते हैं}
+  niche_follows: {en: "What follows from it, and would fall away without these people:", hi: "इससे क्या निकलता है, और इन लोगों के बिना क्या हट जाता:"}
+  person_who: {en: Who, hi: कौन}
+  person_wants: {en: Wants, hi: क्या चाहिए}
+  person_signs_in: {en: Signs in with, hi: कैसे अंदर आते हैं}
+  person_first_screen: {en: First screen, hi: पहली स्क्रीन}
+  person_may_see: {en: May see, hi: देख सकते हैं}
+  person_may_change: {en: May change, hi: बदल सकते हैं}
+  person_never_sees: {en: Never sees, hi: कभी नहीं देखते}
+  why: {en: "Why:", hi: "क्यों:"}
+  starts: {en: "Starts:", hi: "शुरुआत:"}
+  does: {en: "One sees and does:", hi: "क्या दिखता है और क्या करते हैं:"}
+  follows: {en: "Then:", hi: "फिर:"}
+  other_side: {en: "The other side:", hi: "दूसरी तरफ़:"}
+  rules: {en: "Rules:", hi: "नियम:"}
+  what_if: {en: "What if:", hi: "अगर ऐसा हो:"}
+  not_part: {en: "Not part of it:", hi: "इसमें शामिल नहीं:"}
+  remembers: {en: "Remembers:", hi: "याद रखता है:"}
+  needs: {en: "Needs:", hi: "इसके लिए ज़रूरी:"}
+  leads_to: {en: "Leads to:", hi: "आगे ले जाता है:"}
+  done_when: {en: "Done when:", hi: "पूरा तब:"}
+  what: {en: What, hi: क्या}
+  kind: {en: Kind, hi: प्रकार}
+  why_no: {en: Why, hi: क्यों}
+  instead: {en: Instead, hi: इसकी जगह}
+  falls_away: {en: What falls away with it, hi: इसके साथ क्या हटता है}
+  areas_out: {en: "Areas every app has, and why they are not here:", hi: "हर ऐप के हिस्से, और वे यहाँ क्यों नहीं:"}
+  area_not_needed: {en: not needed, hi: ज़रूरी नहीं}
+  area_asked: {en: asked, hi: पूछा गया}
+  rule: {en: Rule, hi: नियम}
+  from_col: {en: From, hi: कहाँ से}
+  counts_on: {en: Counts on, hi: कहाँ लागू}
+  when: {en: When, hi: कब}
+  to: {en: To, hi: किसे}
+  text: {en: Text, hi: शब्द}
+  opens: {en: Opens, hi: क्या खुलता है}
+  switch: {en: Switch in the settings, hi: सेटिंग में बटन}
+  always: {en: always comes, hi: हमेशा आती है}
+  thing: {en: Thing, hi: चीज़}
+  details: {en: Details, hi: विवरण}
+  how_many: {en: How many, hi: कितने}
+  life: {en: "**The life of things.** Every state, who changes it, and what the others see.", hi: "**चीज़ों का जीवन।** हर अवस्था, उसे कौन बदलता है, और दूसरों को क्या दिखता है।"}
+  state: {en: State, hi: अवस्था}
+  how: {en: How it gets there, hi: यहाँ तक कैसे}
+  others: {en: What it means for the others, hi: दूसरों के लिए मतलब}
+  pretend: {en: "The pretend world for the preview:", hi: "नमूने के लिए बनाई गई दुनिया:"}
+  service: {en: Service, hi: सेवा}
+  used_for: {en: For, hi: किसलिए}
+  features_col: {en: Features, hi: सुविधाएँ}
+  in_preview: {en: In the preview, hi: नमूने में}
+  offline: {en: "**Without internet:**", hi: "**बिना इंटरनेट:**"}
+  look: {en: The look, hi: रूप}
+  look_style: {en: Style, hi: शैली}
+  look_colours: {en: Colours, hi: रंग}
+  look_main_screen: {en: Main screen, hi: मुख्य स्क्रीन}
+  look_liked_app: {en: An app the user likes, hi: पसंद का ऐप}
+  look_first_sight: {en: What catches the eye first, hi: सबसे पहले क्या दिखे}
+  look_letters: {en: Letters, hi: अक्षर}
+  look_tone: {en: Words, hi: बोलने का ढंग}
+  look_pictures: {en: Where pictures stand, hi: तस्वीरें कहाँ}
+  look_avoid: {en: Must not look like, hi: ऐसा न दिखे}
+  palette: {en: The set of colours, hi: रंगों का सेट}
+  colour_ground: {en: ground, hi: पृष्ठभूमि}
+  colour_card: {en: cards, hi: कार्ड}
+  colour_text: {en: text, hi: अक्षर}
+  colour_quiet_text: {en: quiet text, hi: हल्के अक्षर}
+  colour_main: {en: main colour, hi: मुख्य रंग}
+  colour_text_on_main: {en: text on the main colour, hi: मुख्य रंग पर अक्षर}
+  colour_second: {en: second colour, hi: दूसरा रंग}
+  colour_text_on_second: {en: text on the second colour, hi: दूसरे रंग पर अक्षर}
+  strength_rule: {en: it must be so, hi: यही होना चाहिए}
+  strength_wish: {en: a wish, hi: एक इच्छा}
+  main_place: {en: "main place {n}", hi: "मुख्य जगह {n}"}
+  main_places: {en: "Main places at the bottom:", hi: "नीचे की मुख्य जगहें:"}
+  shows_order: {en: "\"Shows\" is in the order of importance. How it is arranged is free.", hi: "\"दिखाता है\" महत्व के क्रम में है। सजावट खुली है।"}
+  from_screens: {en: from, hi: यहाँ से}
+  shows: {en: "Shows:", hi: "दिखाता है:"}
+  can_do: {en: "One can:", hi: "कर सकते हैं:"}
+  special: {en: "Special:", hi: "ख़ास पल:"}
+  please_check: {en: Please check these, hi: कृपया इन्हें देख लें}
+  answers: {en: "Answers:", hi: "जवाब:"}
+  proposal: {en: our proposal, hi: हमारा सुझाव}
+  taken: {en: your answer, hi: आपका जवाब}
+  assumed: {en: "We assumed this, figures first", hi: "हमने यह मान लिया, आँकड़े पहले"}
+  assumed_accepted: {en: accepted, hi: मान लिया गया}
+  assumed_rules: {en: "The rules of part 7 that are marked as a guess: {numbers}", hi: "भाग 7 के वे नियम जिन पर अंदाज़ा लिखा है: {numbers}"}
+  unsettled: {en: "Does not fit together yet", hi: "यह अभी आपस में मेल नहीं खाता"}
+  assumed_changed: {en: changed by you, hi: आपने बदला}
+  open: {en: "Open, you tell us", hi: "खुला, आप बताएँ"}
+  look_up: {en: Please look up, hi: कृपया पता करें}
+  question: {en: Question, hi: सवाल}
+  helps: {en: Where it helps, hi: कहाँ काम आएगा}
+  here: {en: About which place, hi: किस जगह के बारे में}
+  asked: {en: Asked, hi: पूछा गया}
+  answer: {en: Answer, hi: जवाब}
+  origin_message: {en: (own message), hi: (अपना संदेश)}
+  origin_answer: {en: (answer), hi: (जवाब)}
+  origin_document: {en: (from the document), hi: (दस्तावेज़ से)}
+  origin_change: {en: (change on the page), hi: (पन्ने पर बदलाव)}
+
+size:
+  small: {en: small, hi: छोटा}
+  medium: {en: medium, hi: मध्यम}
+  large: {en: large, hi: बड़ा}
+
+kind:
+  refused: {en: refused, hi: मना किया}
+  later: {en: later, hi: बाद में}
+  not_picked: {en: "offered, not picked", hi: "दिखाया गया, नहीं चुना"}
+  not_possible: {en: not possible now, hi: अभी संभव नहीं}
+
+stand_in:
+  price: {en: "[you tell us: price]", hi: "[आप बताएँ: कीमत]"}
+  contact: {en: "[you tell us: contact]", hi: "[आप बताएँ: संपर्क]"}
+  hours: {en: "[you tell us: time]", hi: "[आप बताएँ: समय]"}
+  legal: {en: "[you tell us: what is really true here]", hi: "[आप बताएँ: यहाँ असल में क्या सही है]"}
+  partner: {en: "[you tell us: partner]", hi: "[आप बताएँ: साझेदार]"}
+
+ask:
+  price: {en: "What is the right price here? \"{line}\"", hi: "यहाँ सही कीमत क्या है? \"{line}\""}
+  contact: {en: "Which contact belongs here? \"{line}\"", hi: "यहाँ कौन सा संपर्क होना चाहिए? \"{line}\""}
+  hours: {en: "Which times are right here? \"{line}\"", hi: "यहाँ सही समय क्या है? \"{line}\""}
+  legal: {en: "Is there an official approval, a licence or an insurance, and which one?", hi: "क्या कोई सरकारी मंज़ूरी, लाइसेंस या बीमा है, और कौन सा?"}
+  partner: {en: "Do you work with a partner, and who is it?", hi: "क्या आपका कोई साझेदार है, और कौन?"}
+  line: {en: "Only you can know this: \"{line}\"", hi: "यह केवल आप जानते हैं: \"{line}\""}
+
+floor:
+  reason: {en: "written without the model, please look at it", hi: "मॉडल के बिना लिखा गया, कृपया देख लें"}
+  person: {en: Person who uses the app, hi: ऐप इस्तेमाल करने वाला}
+  person_who: {en: everybody the app is made for, hi: "जिनके लिए यह ऐप है, वे सब"}
+  person_wants: {en: get done what the app is for, hi: "वह काम करना, जिसके लिए ऐप है"}
+  person_sees: {en: their own things and what is meant for everybody, hi: "अपनी चीज़ें और जो सबके लिए है"}
+  person_changes: {en: only their own things, hi: केवल अपनी चीज़ें}
+  team: {en: Team, hi: टीम}
+  team_who: {en: the people who look after the app every day, hi: जो रोज़ ऐप की देखभाल करते हैं}
+  team_wants: {en: see what needs them and act on it, hi: "देखना कि कहाँ उनकी ज़रूरत है, और काम करना"}
+  team_sees: {en: what is needed for their work, hi: जो उनके काम के लिए ज़रूरी है}
+  team_changes: {en: what belongs to their work, hi: जो उनके काम का है}
+  signs_in: {en: the usual way of this app, hi: इस ऐप के आम तरीक़े से}
+  never_sees: {en: private things of others, hi: दूसरों की निजी बातें}
+  app_name: {en: Working name, hi: काम का नाम}
+  app_sentence: {en: "An app with: {names}", hi: "एक ऐप, जिसमें है: {names}"}
+  app_goal: {en: People get done what they open it for, hi: "लोग वह काम कर पाएँ, जिसके लिए इसे खोलते हैं"}
+  app_devices: {en: "Phones, iPhone and Android", hi: "फ़ोन, iPhone और Android"}
+  app_apps: {en: One app for everybody, hi: सबके लिए एक ऐप}
+  consequence: {en: "\"{name}\" is in the first version", hi: "\"{name}\" पहले संस्करण में है"}
+  area_reason: {en: nothing in the talk asks for it, hi: बातचीत में इसकी ज़रूरत नहीं दिखी}
+  goal: {en: "The place for \"{name}\"", hi: "\"{name}\" की जगह"}
+  path: {en: "Through \"{group}\"", hi: "\"{group}\" से होकर"}
+  thing: {en: Account, hi: खाता}
+  detail_name: {en: name, hi: नाम}
+  detail_sign_in: {en: how the person signs in, hi: व्यक्ति कैसे अंदर आता है}
+  how_many: {en: one for each person, hi: हर व्यक्ति का एक}
+  sentence: {en: "\"{name}\" as the person asked for it", hi: "\"{name}\", जैसा माँगा गया"}
+  why: {en: it belongs to the first version, hi: यह पहले संस्करण का हिस्सा है}
+  starts: {en: "On the screen \"{screen}\"", hi: "\"{screen}\" स्क्रीन पर"}
+  does: {en: "Opens \"{screen}\", sees what is there and uses it", hi: "\"{screen}\" खोलते हैं, देखते हैं और इस्तेमाल करते हैं"}
+  follows: {en: "The result of \"{name}\" is seen at once", hi: "\"{name}\" का नतीजा तुरंत दिखता है"}
+  done_when: {en: "Somebody has used \"{name}\" and sees the result", hi: "किसी ने \"{name}\" इस्तेमाल किया और नतीजा देखा"}
+  what_if: {en: "Something goes wrong: the app says so and what was typed stays", hi: "कुछ ग़लत हो जाए: ऐप बताता है, और लिखा हुआ बना रहता है"}
+  shows: {en: "What belongs to \"{name}\"", hi: "जो \"{name}\" का है"}
+  open: {en: "Opens \"{name}\"", hi: "\"{name}\" खोलते हैं"}
+  empty: {en: "Nothing here yet: one sentence says what will stand here", hi: "अभी यहाँ कुछ नहीं: एक वाक्य बताता है कि यहाँ क्या आएगा"}
+  step: {en: Uses this screen and goes on, hi: यह स्क्रीन इस्तेमाल करके आगे बढ़ते हैं}
+  leaves: {en: "Somebody leaves in the middle: it goes on at the same place", hi: "कोई बीच में छोड़ दे: वहीं से आगे चलता है"}
+  path_done: {en: The last screen shows the result, hi: आख़िरी स्क्रीन नतीजा दिखाती है}
+  offline: {en: "What was loaded before stays readable; everything else says that there is no internet", hi: "जो पहले खुल चुका है वह पढ़ा जा सकता है; बाक़ी जगह लिखा होता है कि इंटरनेट नहीं है"}
+  pretend: {en: A few made-up people with a few made-up entries, hi: कुछ बनाए गए लोग और कुछ बनाई गई चीज़ें}
+  look_up: {en: "Which three to five apps do the same, what do people praise and complain about?", hi: "कौन से तीन से पाँच ऐप यही करते हैं, लोग किसकी तारीफ़ और किसकी शिकायत करते हैं?"}
+  no_place: {en: "it stays word for word in part 14; nobody has sorted it in yet", hi: "यह भाग 14 में शब्दशः रहता है; अभी इसे कहीं जोड़ा नहीं गया"}
+
+words:
+  first: {en: "First version: {names}.", hi: "पहला संस्करण: {names}।"}
+  later: {en: "Later: {names}.", hi: "बाद में: {names}।"}
+  "no": {en: "No: {names}.", hi: "नहीं: {names}।"}
+  nothing_in_it: {en: nothing about the app is in it, hi: इसमें ऐप के बारे में कुछ नहीं है}
+  replaced: {en: "a later sentence took its place", hi: "इसकी जगह बाद के एक वाक्य ने ले ली"}
+  no_place_yet: {en: "no place found yet, please look at it", hi: "अभी जगह नहीं मिली, कृपया देख लें"}
+  not_included_from: {en: "you said no to it", hi: "आपने मना किया"}
+  later_from: {en: "you want it later", hi: "आप इसे बाद में चाहते हैं"}
+  not_picked_from: {en: "it was offered and not picked", hi: "यह दिखाया गया था, चुना नहीं गया"}
+
+assume:
+  added: {en: "We added \"{name}\"", hi: "हमने \"{name}\" जोड़ा"}
+  added_for: {en: "We added \"{name}\", because \"{by}\" does not work without it", hi: "हमने \"{name}\" जोड़ा, क्योंकि \"{by}\" इसके बिना नहीं चलता"}
+
+change:
+  size: {en: "Size: {size}", hi: "आकार: {size}"}
+  not_followed: {en: "The rule still says: {rule} You said: {said}", hi: "नियम अभी भी कहता है: {rule} आपने कहा: {said}"}
+  area_out: {en: "you took it out", hi: "आपने इसे हटाया"}
+  asked_line: {en: "Changed on the page: {what}", hi: "पन्ने पर बदला: {what}"}
+  answer: {en: "\"{question}\" is answered with: {answer}", hi: "\"{question}\" का जवाब: {answer}"}
+  line: {en: "{what} said \"{old}\" and now says \"{new}\"", hi: "{what} में \"{old}\" था, अब \"{new}\" है"}
+  came_in: {en: "\"{name}\" comes into the first version", hi: "\"{name}\" पहले संस्करण में आता है"}
+  went_out: {en: "\"{name}\" leaves the first version", hi: "\"{name}\" पहले संस्करण से हटता है"}
+  typed: {en: "They wrote: \"{text}\"", hi: "उन्होंने लिखा: \"{text}\""}
+
+notice:
+  not_understood: {en: "We did not understand \"{text}\". Nothing was changed for it. Please say it in other words, or touch the line itself.", hi: "हम \"{text}\" समझ नहीं पाए। इसके लिए कुछ नहीं बदला गया। कृपया दूसरे शब्दों में कहें, या उसी पंक्ति को छुएँ।"}
+  not_done: {en: "\"{text}\" was not done. {why}", hi: "\"{text}\" नहीं किया गया। {why}"}
+  too_many: {en: "One message can change {most} things. Please send this again: {text}", hi: "एक संदेश से {most} चीज़ें बदल सकती हैं। कृपया यह फिर भेजें: {text}"}
+  now: {en: "It says now: \"{text}\"", hi: "अब यह लिखा है: \"{text}\""}
+  look: {en: "The look follows your words: \"{text}\"", hi: "रूप आपके शब्दों के अनुसार बदला: \"{text}\""}
+  answered: {en: "\"{question}\" is settled: {text}", hi: "\"{question}\" तय हो गया: {text}"}
+  rewritten: {en: "Written again: {names}.", hi: "दोबारा लिखा गया: {names}।"}
+  later: {en: "\"{name}\" is kept for later.", hi: "\"{name}\" बाद के लिए रखा गया।"}
+  refused: {en: "\"{name}\" is out.", hi: "\"{name}\" हटा दिया गया।"}
+  first: {en: "\"{name}\" is in the first version now.", hi: "\"{name}\" अब पहले संस्करण में है।"}
+  screens_gone: {en: "These screens go with it: {names}.", hi: "ये स्क्रीन भी हट गईं: {names}।"}
+  needed_by: {en: "\"{by}\" was built on it, please look at it again.", hi: "\"{by}\" इसी पर टिका था, कृपया उसे फिर देखें।"}
+  not_rewritten: {en: "Your words are kept. Other places that speak of it could not be written again now: {names}.", hi: "आपके शब्द रख लिए गए। दूसरी जगहें, जहाँ इसका ज़िक्र है, अभी दोबारा नहीं लिखी जा सकीं: {names}।"}
+  size: {en: "The app is planned as {size} now.", hi: "ऐप अब {size} माना जाता है।"}
+  look_at: {en: "Something does not fit together yet, please look at: {names}.", hi: "कुछ अभी मेल नहीं खाता, कृपया देखें: {names}।"}
+
+error:
+  no_target: {en: "This line is not there any more. Please open the page again.", hi: "यह पंक्ति अब नहीं है। कृपया पन्ना फिर खोलें।"}
+  stays_open: {en: "That is fine. It stays open, with a stand-in in the app until you know it.", hi: "कोई बात नहीं। यह खुला रहेगा, और जब तक आपको पता न चले, ऐप में एक अस्थायी जगह रहेगी।"}
+  stays_assumed: {en: "Fine, then our proposal stays, marked as a guess. You can change it at any time.", hi: "ठीक है, तो हमारा सुझाव रहेगा, अंदाज़े के रूप में। आप इसे कभी भी बदल सकते हैं।"}
+  name_too_long: {en: "This name is too long. Please use at most 80 letters.", hi: "यह नाम बहुत लंबा है। कृपया अधिकतम 80 अक्षर लिखें।"}
+  no_text: {en: "Please write something.", hi: "कृपया कुछ लिखें।"}
+  no_value: {en: "This choice is not possible here.", hi: "यह विकल्प यहाँ संभव नहीं है।"}
+  no_package: {en: "The package is not written yet.", hi: "पैकेज अभी लिखा नहीं गया है।"}
+  last_feature: {en: "This is the last feature. Without it there is no app.", hi: "यह आख़िरी सुविधा है। इसके बिना ऐप नहीं बचता।"}
+  there_already: {en: "\"{name}\" is in the first version already.", hi: "\"{name}\" पहले संस्करण में पहले से है।"}
+  so_already: {en: "The package says so already.", hi: "पैकेज में पहले से यही है।"}
+  not_said: {en: "It is not clear what exactly should stand there. Please touch the line and write it.", hi: "यह साफ़ नहीं है कि वहाँ ठीक-ठीक क्या होना चाहिए। कृपया उस पंक्ति को छूकर लिखें।"}

@@ -1,5 +1,8 @@
-"""The question card (prompt 5.5). One shape for all eight card types; content is generated, the
-shape and guardrails are fixed (validators live in ``mde_compass.engine``)."""
+"""The question card (prompt 5.5). One shape for all card types; content is generated, the
+shape and guardrails are fixed (validators live in ``mde_compass.engine``).
+
+Two types belong to the complete package (D-285): ``features`` (one question: every line gets first version, later or
+no; the answer is ``{option id: "first" | "later" | "no"}``) and ``look`` (each option is drawn on ``Card.sketch``)."""
 
 from __future__ import annotations
 
@@ -8,6 +11,7 @@ from typing import Literal
 from pydantic import Field, JsonValue
 
 from mde_compass.domain.common import Basis, Strict
+from mde_compass.domain.package import FeatureChoice, LookSketch, MainScreenSketch
 
 CardType = Literal[
     "choose_one",
@@ -18,10 +22,14 @@ CardType = Literal[
     "quick_form",
     "upload_or_link",
     "open_prompt",
+    "features",
+    "look",
 ]
 # ``closing`` is the one reserved last question of an interview (ADR 0016); it is stored with mode ``replan``
-QuestionOrigin = Literal["planner", "followup", "fallback", "frame", "closing"]
-"""Where a question came from: the planner, a follow-up, a flagged fallback, or the legacy frame path."""
+QuestionOrigin = Literal["planner", "followup", "fallback", "frame", "closing", "look"]
+"""Where a question came from: the planner, a follow-up, a flagged fallback, the legacy frame path, or the look
+batch (its questions never count among the 8)."""
+LookQuestion = Literal["style", "colours", "main_screen", "liked_app"]
 CARD_TYPES: tuple[str, ...] = (
     "choose_one",
     "pick_many",
@@ -31,6 +39,8 @@ CARD_TYPES: tuple[str, ...] = (
     "quick_form",
     "upload_or_link",
     "open_prompt",
+    "features",
+    "look",
 )
 
 
@@ -43,6 +53,11 @@ class CardOption(Strict):
     sets: dict[str, JsonValue] = Field(default_factory=dict)
     ticked: bool = False  # pick_many: conservatively pre-ticked only when strongly typical
     description: str = ""  # planner questions: a short line under the label
+    # --- the complete package (D-285): optional, so every older card still validates ---
+    group: str = ""  # features: the heading it stands under, in the person's language
+    area: str = ""  # features: one of the ten areas of catalog/package_areas.yaml
+    choice: FeatureChoice | None = None  # features: what is chosen beforehand ("first" = ticked)
+    look: LookSketch | None = None  # look: how the picture of this option is drawn
 
 
 class CustomInput(Strict):
@@ -100,6 +115,13 @@ class Card(Strict):
         default=3, ge=1, le=5
     )  # the planner's own rank, 1 (most important) to 5: batch truncation keeps the lowest numbers
     rephrased: int = Field(default=0, ge=0)  # times it was rewritten after "I do not understand"
+
+    # --- the look batch (D-285) ---
+    look_question: LookQuestion | None = None
+    sketch: MainScreenSketch | None = (
+        None  # the user's own main screen, drawn in each option's look
+    )
+    can_show_others: bool = False  # "show me others" gives new options (event ``card_others``)
 
     def recommended_option(self) -> CardOption | None:
         for option in self.options:

@@ -9,7 +9,7 @@ The agents' own pages stay the reference: [compass.md](compass.md), [research-ag
 
 1. A person types an idea. If Compass answers at that moment, the project is **live**: from then on every word on the page comes
    from our agents. If it does not, the closest recorded example plays, and the page says so.
-2. **Compass** asks questions and writes the Brief. The person approves one version of it.
+2. **Compass** asks at most 8 questions, then a few picture questions about the look, and writes the complete package (kept in the Brief). The person reads one page, changes what they like and approves one version.
 3. **Research** reads the web about that Brief. The person watches, may stop it, and reads what it found. If Research is not
    there, this step is left out and the plan is written from the Brief alone.
 4. **Spec** asks what can wait for a later version, writes the plan and asks for approval. The person approves one version of it.
@@ -39,8 +39,8 @@ cd apps/web/app && pnpm dev        # http://127.0.0.1:5180
 ```
 
 - `curl http://127.0.0.1:5180/agents/status` says which agents answer.
-- **Name the city and the country in the idea,** and tap a line or two in the last question, "What matters most". In practice mode
-  this one goes all the way to an approved plan: "An app for my yoga studio in Bengaluru, India: members book classes, pay for a
+- **Name the city and the country in the idea.** In practice mode
+  this one has gone all the way to an approved plan (checked before the complete package, not since): "An app for my yoga studio in Bengaluru, India: members book classes, pay for a
   monthly pass and get reminders". A bakery does not: its practice features all stay "nice to have", and Spec then stops with
   `missing_need`.
 - `node scripts/live-walk.mjs --out <folder>` (from `apps/web/app`) walks the same way by itself, in a browser of its own, with a
@@ -99,10 +99,12 @@ JSON unless noted.
 | `GET .../{s}/history?after=&limit=` | none | `{items, next_after_idx}`, both directions, at most 200 |
 | `GET .../{s}/brief?version=` | none | the raw Brief of that version |
 | `GET .../{s}/brief/view?version=` | none | the Brief as a page: `header`, `sections`, `footer`, `brief_hash` |
+| `GET .../{s}/package` | none | the approval page of the complete package; `ready: false` (or 404) for an older conversation, which keeps the Brief page |
+| `GET .../{s}/package/document` | none | the long document, as markdown |
 | `POST .../{s}/uploads` | multipart `file`, 15 MB | the stored file |
-| `POST .../{s}/gate` | `{type: "approve_all", event_id, version, brief_hash}` | `{accepted, state, version, brief_hash, baseline, blockers}`; 409 `conflict` for an old version |
+| `POST .../{s}/gate` | with a package `{type: "gate_decision", decision: "approve", event_id, version, brief_hash, section_hashes}`; for an older Brief `{type: "approve_all", event_id, version, brief_hash}` | `{accepted, state, version, brief_hash, baseline, blockers}`; 409 `conflict` for an old version |
 
-The site sends only some of the events Compass knows: the list is `EVENTS` and `COMMANDS` in the proxy.
+The site sends only some of the events Compass knows: the list is `EVENTS` and `COMMANDS` in the proxy. It includes `card_others` ("show me others") and `package_action` (one touch on the approval page); the only command is `undo`.
 
 ### Research (`/v1/research`, needs identity headers)
 
@@ -145,12 +147,11 @@ the last `idx` it has. It holds the person's side too, so a refresh and a second
 
 | Compass says | The page |
 | --- | --- |
-| in `command budget_*` | the size is chosen |
 | in `user_message` | the first is the idea; later ones are lines of the conversation |
 | `playback` | "Here is what I understood" |
-| `question_batch`, a `card` that is new | questions; the same open ones again change nothing |
+| `question_batch`, a `card` that is new | questions; the same open ones again change nothing. A `features` card is a list with first, later, no; a `look` card draws the person's main screen in each answer |
 | in `batch_answer` | the answers, then "Reading your answers" or "Writing your Brief" |
-| `brief_ready`, `brief_patch` | the Brief of that version is fetched and shown |
+| `brief_ready`, `brief_patch` | the Brief of that version is fetched and shown; with a package, the approval page from `/package` |
 | in `approve_all` with an old version or hash | "This Brief changed after you opened it" |
 | `brief_approved` | approved, with the version and hash of the event |
 | `notice`, `assistant_message` | only what a person can use; repeats and "see the list on the right" are dropped |
@@ -223,7 +224,8 @@ agents are played. No agent, model or key is needed.
 - **Only the agent says** that something is approved or finished.
 - **Reading may be repeated, sending may not:** a failed read is tried twice more.
 - **A blank answer is a skip.** "Decide the rest" is `decide_rest: true` and leaves the blank ones out.
-- **The size goes first,** then the idea.
+- **No size is asked.** The idea goes first; Compass takes the size from the features.
+- **Pictures are put off kindly** (`lib/pictures.ts`): Compass cannot read them yet.
 - `hard_cap` in a batch's progress is Compass's own limit. It is not read and not shown.
 - Text from the agents, the web and the person is shown as text. A link is a link only when it begins with `http`.
 - What an agent does not say, the page does not show.

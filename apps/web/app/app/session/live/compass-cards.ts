@@ -1,7 +1,8 @@
-import { answerText, usualIds } from "../answers";
+import { answerText, choicesOf, usualIds } from "../answers";
 import type { Answer, AnswerRecord, Card, CardGroup, CardOption, CardType } from "../types";
 import { plain, topicLabel, valueWords } from "./compass-words";
 import { type Json, object, rows, text, texts } from "./json";
+import { choiceOf, drawingOf, sketchOf } from "./looks";
 
 /** A question of Compass: how the page asks it, and what is needed to answer it in Compass's own way. */
 export interface Asked {
@@ -15,8 +16,10 @@ export interface Asked {
 
 const TYPES: Record<string, CardType> = {
   choose_one: "choose_one",
-  // the looks of Compass are words, there is nothing to draw
+  // the older looks of Compass are words, there is nothing to draw
   look_signals: "choose_one",
+  look: "look",
+  features: "features",
   pick_many: "pick_many",
   priority: "rank",
   confirm: "confirm",
@@ -37,6 +40,19 @@ const optionOf = (o: Json): CardOption => ({
   ...(o.recommended === true && text(o.reason) ? { reason: plain(o.reason) } : {}),
 });
 
+/** A line of the feature card and an option of a look card carry more than words. */
+function richer(type: CardType, o: Json): CardOption {
+  const base = optionOf(o);
+  if (type === "features") {
+    const choice = choiceOf(o.choice) ?? (o.ticked === true ? "first" : "no");
+    return { ...base, choice, ...(text(o.group) ? { group: plain(o.group) } : {}) };
+  }
+  const drawing = drawingOf(o.look);
+  return drawing ? { ...base, drawing } : base;
+}
+
+const LOOK_QUESTIONS = ["style", "colours", "main_screen", "liked_app"] as const;
+
 export function askedCard(x: Json): Asked | null {
   const id = text(x.id);
   const question = plain(x.question);
@@ -44,7 +60,7 @@ export function askedCard(x: Json): Asked | null {
   const kind = text(x.type);
   const slots = texts(x.slots);
   const given = rows(x.options)
-    .map(optionOf)
+    .map((o) => richer(TYPES[kind] ?? "open", o))
     .filter((o) => o.id && o.label);
   const options = kind === "confirm" && given.length === 0 ? YES : given;
   // one field alone is a question like any other
@@ -55,7 +71,10 @@ export function askedCard(x: Json): Asked | null {
   // what Compass takes when it decides: the one it named, or else what it recommends
   const named = rows(x.options).filter((o) => o.id === decide.assumes);
   const taken = named.length > 0 ? named : rows(x.options).filter((o) => o.recommended === true);
-  const decideAs = taken.map((o) => plain(o.label)).join(", ");
+  // a feature card says on every line what is chosen beforehand
+  const decideAs = type === "features" ? "" : taken.map((o) => plain(o.label)).join(", ");
+  const lookQuestion = LOOK_QUESTIONS.find((q) => q === x.look_question);
+  const sketch = sketchOf(x.sketch);
   return {
     kind,
     slots,
@@ -73,6 +92,9 @@ export function askedCard(x: Json): Asked | null {
       allowSkip: free && object(x.skip).enabled !== false,
       ...(decideAs ? { decideAs } : {}),
       ...(text(x.language) ? { language: text(x.language) } : {}),
+      ...(lookQuestion ? { lookQuestion } : {}),
+      ...(sketch ? { sketch } : {}),
+      ...(x.can_show_others === true ? { canShowOthers: true } : {}),
     },
   };
 }
@@ -104,6 +126,9 @@ const said = (value: unknown, words = ""): CompassAnswer => ({
 });
 
 export function toCompass({ card, kind, slots }: Asked, answer: Answer | undefined): CompassAnswer {
+  // the feature card always says every line, also those nobody touched
+  if (card.type === "features" && answer?.kind === "choices")
+    return said(choicesOf(card, answer), answer.text);
   switch (answer?.kind) {
     case "decide":
       return { action: "you_decide", value: null, custom_text: null };
@@ -153,6 +178,15 @@ function answerIn({ card, kind }: Asked, given: Json): Answer {
   const words = text(given.custom_text);
   if (action === "you_decide") return { kind: "decide" };
   if (action === "skip") return { kind: "skip" };
+  if (card.type === "features") {
+    const choices = Object.fromEntries(
+      Object.entries(object(value)).flatMap(([id, v]) => {
+        const choice = choiceOf(v);
+        return choice ? [[id, choice] as const] : [];
+      }),
+    );
+    return { kind: "choices", choices, ...(words ? { text: words } : {}) };
+  }
   if (card.type === "form")
     return {
       kind: "fields",

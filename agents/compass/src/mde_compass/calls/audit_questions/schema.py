@@ -8,7 +8,7 @@ means (reject below 3 or on any flag; one repair of the rejected items; otherwis
 
 from __future__ import annotations
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Wire(BaseModel):
@@ -33,6 +33,8 @@ class QuestionWire(Wire):
     serves: list[str]  # need ids, or "domain:<topic>"
     type: str  # card type: choose_one, pick_many, open_prompt ...
     option_labels: list[str]  # labels in order, empty for free-text questions
+    # v5: the same answers with what then happens in the app; empty when no answer says it
+    option_texts: list[str] = Field(default_factory=list)
     recommended: str  # the recommended option's label, or ""
     why_we_ask: str
 
@@ -43,6 +45,15 @@ class AuditInput(Wire):
     needs: list[NeedWire]  # the listed needs; "domain:<topic>" ids are always allowed
     asked_list: str  # earlier questions, one per line: id, intent, status ("" when none)
     questions: list[QuestionWire]
+    # the complete package (D-285, v4): judge the swap test too
+    swap_test: bool = False
+    # v5, the complete package: what the person wrote, every earlier question with its answer, the features they chose
+    idea_text: str = ""
+    earlier: list[str] = Field(default_factory=list)
+    chosen: list[str] = Field(default_factory=list)
+    few_words: bool = (
+        False  # the person has written very little: no question can be very special yet
+    )
 
 
 # ----------------------------------------------------------------------------------------------- output
@@ -57,6 +68,9 @@ class VerdictWire(Wire):
     maps_to_need: bool  # serves a listed need or a "domain:<topic>"
     # plain short English; at least one when the score is below 3 or any flag is set
     issues: list[str]
+    # only when the swap test is asked for: it would still fit when any other app is put into it
+    swap_fits: bool = False
+    told: str = ""  # the complete package: the person's own words that already answer it, copied
     fix: str  # a SHORT hint on how to repair it, never a rewritten question; "" when nothing to fix
 
 

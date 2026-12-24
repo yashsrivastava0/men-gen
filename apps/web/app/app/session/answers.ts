@@ -1,4 +1,4 @@
-import type { Answer, Batch, Card, Progress } from "./types";
+import type { Answer, Batch, Card, FeatureChoice, Progress } from "./types";
 
 /** The plain rules of answering a question. No React here; tests/unit/session-answers.test.ts. */
 
@@ -14,6 +14,7 @@ export function isAnswered(answer: Answer | undefined): boolean {
       return answer.text.trim().length > 0;
     case "fields":
       return Object.values(answer.values).some((v) => v.trim().length > 0);
+    case "choices":
     case "decide":
       return true;
     case "skip":
@@ -29,7 +30,11 @@ export function pickedIds(card: Card, answer: Answer | undefined): string[] {
 
 /** The person's own words next to their picks. */
 export const ownWords = (answer: Answer | undefined): string =>
-  answer?.kind === "picks" ? (answer.text ?? "") : answer?.kind === "text" ? answer.text : "";
+  answer?.kind === "picks" || answer?.kind === "choices"
+    ? (answer.text ?? "")
+    : answer?.kind === "text"
+      ? answer.text
+      : "";
 
 const allowsMany = (card: Card) => card.type === "pick_many" || card.type === "rank";
 
@@ -52,6 +57,10 @@ export function togglePick(card: Card, answer: Answer | undefined, id: string): 
  * to the picks.
  */
 export function withOwnWords(card: Card, answer: Answer | undefined, text: string): Answer {
+  if (card.type === "features") {
+    const choices = choicesOf(card, answer);
+    return text ? { kind: "choices", choices, text } : { kind: "choices", choices };
+  }
   if (card.options.length === 0) return { kind: "text", text };
   const ids = allowsMany(card) || card.type === "form" ? pickedIds(card, answer) : [];
   return text ? { kind: "picks", ids, text } : { kind: "picks", ids };
@@ -130,7 +139,8 @@ export function answersToSend(
 ): Record<string, Answer> {
   return Object.fromEntries(
     cardsOf(batch).map((card) => {
-      const answer = drafts[card.id];
+      // "Decide the rest" leaves an untouched feature card to us; "Send" takes it as it is shown
+      const answer = decideRest ? drafts[card.id] : standing(card, drafts[card.id]);
       return [card.id, answer && isAnswered(answer) ? answer : { kind: decideRest ? "decide" : "skip" }];
     }),
   );
@@ -172,6 +182,8 @@ export function answerText(card: Card, answer: Answer | undefined): string {
       return "Skipped";
     case "text":
       return answer.text.trim();
+    case "choices":
+      return choicesText(card, answer);
     case "fields":
       return (card.fields ?? [])
         .map((f) => ({ label: f.label, value: answer.values[f.id]?.trim() }))
@@ -187,6 +199,47 @@ export function answerText(card: Card, answer: Answer | undefined): string {
   }
 }
 
+/** What is chosen beforehand on a feature card: the usual ones are ticked, the others are "no". */
+export const beforehand = (card: Card): Record<string, FeatureChoice> =>
+  Object.fromEntries(card.options.map((o) => [o.id, o.choice ?? "no"]));
+
+/** Every line with its choice: what the person changed over what stood there. */
+export function choicesOf(card: Card, answer: Answer | undefined): Record<string, FeatureChoice> {
+  return { ...beforehand(card), ...(answer?.kind === "choices" ? answer.choices : {}) };
+}
+
+export function withChoice(
+  card: Card,
+  answer: Answer | undefined,
+  id: string,
+  choice: FeatureChoice,
+): Answer {
+  const text = answer?.kind === "choices" ? answer.text : undefined;
+  return {
+    kind: "choices",
+    choices: { ...choicesOf(card, answer), [id]: choice },
+    ...(text ? { text } : {}),
+  };
+}
+
+/**
+ * The answer a question has without being touched: a feature card comes filled in, so going on takes it as
+ * it stands. Every other question is blank until someone answers it.
+ */
+export const standing = (card: Card, answer: Answer | undefined): Answer | undefined =>
+  answer ?? (card.type === "features" ? { kind: "choices", choices: beforehand(card) } : undefined);
+
+/** "8 in the first version, 2 later, 3 left out" */
+function choicesText(card: Card, answer: Extract<Answer, { kind: "choices" }>): string {
+  const all = Object.values(choicesOf(card, answer));
+  const of = (c: FeatureChoice) => all.filter((x) => x === c).length;
+  const parts = [`${of("first")} in the first version`];
+  if (of("later") > 0) parts.push(`${of("later")} later`);
+  if (of("no") > 0) parts.push(`${of("no")} left out`);
+  const text = answer.text?.trim();
+  return [parts.join(", "), ...(text ? [text] : [])].join(BETWEEN);
+}
+
 /** Two answers that say the same thing. */
 export function sameAnswer(a: Answer | undefined, b: Answer | undefined): boolean {
   if (!a || !b || a.kind !== b.kind) return a === b;
@@ -194,6 +247,11 @@ export function sameAnswer(a: Answer | undefined, b: Answer | undefined): boolea
     return a.ids.join("|") === b.ids.join("|") && (a.text ?? "").trim() === (b.text ?? "").trim();
   }
   if (a.kind === "text" && b.kind === "text") return a.text.trim() === b.text.trim();
+  if (a.kind === "choices" && b.kind === "choices")
+    return (
+      JSON.stringify(Object.entries(a.choices).sort()) === JSON.stringify(Object.entries(b.choices).sort()) &&
+      (a.text ?? "").trim() === (b.text ?? "").trim()
+    );
   if (a.kind === "fields" && b.kind === "fields")
     return JSON.stringify(a.values) === JSON.stringify(b.values);
   return true;

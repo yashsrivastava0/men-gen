@@ -20,6 +20,7 @@ from mde_spec_agent.derive.choices import (
 )
 from mde_spec_agent.derive.honesty import policy_sheet_stale_note
 from mde_spec_agent.derive.pipeline import derive_graph
+from mde_spec_agent.derive.refused import names_of, strip_input, strip_research, sweep
 from mde_spec_agent.derive.seed import research_adapter
 from mde_spec_agent.views.notes import note_banner, note_flag
 from mde_spec_core import glossary as glossary_mod
@@ -63,13 +64,15 @@ async def intake(ctx: RunContext) -> None:
     got = read_intake(export)
     if not got.readiness.ready:
         raise MissingNeed(list(got.readiness.missing))
-    ctx.spec_input = got.spec_input
+    assert got.spec_input is not None, "a started run has a readable export"
+    ctx.spec_input = strip_input(got.spec_input)  # refused things reach no prompt (SPC-32)
     rpath = rec.get("research_path")
     ctx.research = (
         read_research(json.loads(await asyncio.to_thread(Path(rpath).read_text, "utf-8")))
         if rpath
         else None
     )
+    ctx.research = strip_research(ctx.spec_input, ctx.research)
     dec = derive_graph(
         ctx.spec_input,
         ctx.research,
@@ -117,6 +120,7 @@ def _vocab_ctx(ctx: RunContext, **kw: Any):
 
 async def join(ctx: RunContext) -> None:
     """Gate 2: R-code fixes, then the join validators. Blockers are listed (the lanes already used their one re-ask)."""
+    _sweep_refused(ctx)
     log = run_rcode(ctx.graph, ctx.facts)
     ctx.rcode.extend(log)
     if len(log):
@@ -197,6 +201,23 @@ def refresh_rcode_evidence(ctx: RunContext) -> None:
         "evidence/self-check.json",
         json.dumps(raw, sort_keys=True, indent=1, ensure_ascii=False) + "\n",
     )
+
+
+def _sweep_refused(ctx: RunContext) -> None:
+    """The last word on refused things (SPC-32): anything that still brings one back leaves the graph and is listed;
+    what stands in the person's own words stays and is listed for a decision."""
+    rows = sweep(ctx.graph, names_of(ctx.spec_input), ctx.spec_input)
+    for (
+        f
+    ) in rows:  # a row that was kept brings its own kind: it is shown as a decision for the person
+        ctx.flags.append({"kind": "refused_removed", "step": "assemble", **f})
+    found = [f for f in rows if "kind" not in f]
+    if found:
+        message = (
+            f"{len(found)} places brought back something the person refused and were taken out."
+        )
+        ctx.banners.append({"code": "refused_removed", "message": message})
+        ctx.emit("banner", step="assemble", code="refused_removed", message=message)
 
 
 async def assemble_and_check(ctx: RunContext) -> None:

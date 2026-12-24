@@ -118,6 +118,24 @@ worker refuses a query that contains one (`private_term`, counted, never logged)
 just before the provider, and validator RV-11 checks every recorded query. A stated city or country is never a private
 term. This is the owner's rule of 2026-11-13 and replaces the earlier decision AD-54.
 
+## The complete package (`brief.package`, newer exports)
+
+The older sections are still written and still read as above. When `brief.package` is there, Research also takes
+(`intake/package.py`; a broken record is left out, never an exception):
+
+| From the package | What Research does |
+| --- | --- |
+| `not_included` except kind `later`: `what` and `also_called` | added to the declined list (never planned), and a find whose label names one is left out (`core/refused.py`: whole words, plurals) with a run note |
+| `look_ups` (`ref` = the `research_requests` id): `helps`, `here`, `mark` | the request carries `helps`; a look-up with no request becomes one |
+| `mark` of a feature or fact (by `ref`) | `guess` and `open` stay a default, never Locked; the plan call reads "only a guess" |
+| `size` | the preview shows it instead of `meta.plan.interview_budget` (which Compass still writes) |
+
+The result then has `by_package` (package number -> item ids), through the look-up behind a request or the `ref` of the
+record an item applies to. Without a package the key is absent and the output is unchanged.
+
+`packages/compass-intake` (Spec's reader) reads more of the package: see its README. There `size` also sets the size band
+and the tier.
+
 ## Adding a new Compass version
 
 1. **Adapter.** Change `intake/formats.py` only: where the envelope, the view or the seal moved, read the new place (keep

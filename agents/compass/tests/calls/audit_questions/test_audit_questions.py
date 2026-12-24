@@ -132,10 +132,10 @@ def _card(
 # ----------------------------------------------------------------------------------------- spec, examples
 def test_spec_matches_profile() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.audit_questions" and s.version == 3
+    assert s.id == "cmp.audit_questions" and s.version == 5
     assert s.reasoning_effort == "low" and s.max_output_tokens == 2000 and s.route == "standard"
     assert SPEC.lane == "critic" and SPEC.timeout_s == 60 and not s.tools
-    assert s.untrusted_inputs == ("asked_list",)
+    assert s.untrusted_inputs == ("asked_list", "idea_text", "earlier", "chosen")
     assert set(s.untrusted_inputs) <= set(AuditInput.model_fields)
 
 
@@ -711,3 +711,21 @@ async def test_a_closing_priority_card_is_audited_like_any_other_and_maps_to_its
     (verdict,) = result.verdicts
     assert verdict.maps_to_need and verdict.answerable and verdict.specific >= 3
     assert not verdict.leading and not verdict.jargon and verdict.issues == []
+
+
+def test_the_table_of_the_engine_is_read_with_its_label_and_answer() -> None:
+    from mde_compass.domain.interview import NeedStatus
+    from mde_compass.engine.needs import needs_table
+
+    status = NeedStatus(need_id="context.geo", level="must", state="missing", impact=5)
+    (need,) = parse_needs_table(needs_table({"context.geo": status}, CATALOG), CATALOG)
+    assert need.label == CATALOG.slots["context.geo"].label.get("en")
+    assert "impact" not in need.sufficient and "ountry" in need.sufficient
+
+
+def test_the_auditor_sees_what_an_answer_does() -> None:
+    card = _card(1, "Who gets the slot?", options=["First", "Vote"])
+    options = [card.options[0].model_copy(update={"description": "the app gives it at once"}), *card.options[1:]]  # fmt: skip
+    request = AuditRequest(cards=[card.model_copy(update={"options": options})])
+    (q,) = build_input(CATALOG, request).questions
+    assert q.option_texts[0] == "First: the app gives it at once"

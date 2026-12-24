@@ -26,7 +26,7 @@ with the reasons of the screens it lost (``journey_cuts``). No code here names a
 from __future__ import annotations
 
 from collections import defaultdict
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass, field
 
 from mde_compass_intake import ResearchView, SpecInput
@@ -191,6 +191,32 @@ def _user_rank(f: InFeature) -> int:
     if f.priority_trust.grade == "locked":
         return {"must": 0, "should": 1, "nice": 2}.get(f.priority, 3)
     return 3
+
+
+def dependency_depths(deps: Mapping[str, set[str]]) -> dict[str, int]:
+    """The longest chain of needs behind each feature. Features that need each other in a ring count as that many steps
+    and have one depth. Every feature is settled once: an app whose features share many things has far too many
+    different chains to walk them one by one."""
+    reach: dict[str, set[str]] = {}
+    for f in deps:
+        behind: set[str] = set()
+        todo = list(deps[f])
+        while todo:
+            x = todo.pop()
+            if x not in behind:
+                behind.add(x)
+                todo.extend(deps.get(x, ()))
+        reach[f] = behind
+    out: dict[str, int] = {}
+    for f in sorted(deps, key=lambda x: (len(reach[x] | {x}), x)):  # what others need comes first
+        if f in out:
+            continue
+        ring = {f} | {x for x in reach[f] if f in reach.get(x, ())}
+        needs = {x for member in ring for x in deps.get(member, ())} - ring
+        behind_ring = max((out.get(x, 0) for x in needs), default=None)
+        steps = len(ring) if f in reach[f] else (0 if behind_ring is None else 1)
+        out.update(dict.fromkeys(ring, steps + (behind_ring or 0)))
+    return out
 
 
 def plan_release(
@@ -473,11 +499,7 @@ def plan_release(
             if f in deps.get(g, set()) and f < g:
                 deps[f].discard(g)
 
-    def depth(f: str, seen: tuple[str, ...] = ()) -> int:
-        if f in seen:
-            return 0
-        d = deps.get(f, set())
-        return 0 if not d else 1 + max(depth(x, (*seen, f)) for x in d)
+    depths = dependency_depths(deps)
 
     on_journey: dict[str, int] = defaultdict(int)
     for flid in journeys.values():
@@ -678,7 +700,7 @@ def plan_release(
             consented=fid in consented_set,
             outline=outline,
             criticality=on_journey.get(fid, 0),
-            depth=depth(fid),
+            depth=depths.get(fid, 0),
             peer_rank=peer_rank(f.name, research_view),
         )
 

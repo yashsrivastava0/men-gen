@@ -10,6 +10,7 @@
 * ``stop_decision``: stop when the user said enough, fatigue shows, the budget is reached, or every ``must`` need is
   satisfied or assumed and the last batch added too few facts. The needs left open are returned so the engine can turn
   them into visible assumptions.
+* ``unclear_needs`` (the complete package): what one last question may be about, when there is something at all.
 * ``next_batch_size``: the first batch is 4 to 5 (quick), 5 to 7 (standard), 6 to 8 (thorough, and every later batch),
   never past the budget.
 """
@@ -203,16 +204,26 @@ class Room:
     base: int = 0  # planner, fallback and frame questions committed so far
     followups: int = 0  # follow-ups committed so far
     closing_committed: bool = False
+    # the complete package (D-285): one number for everything, no reserved closing question. ``base`` counts every
+    # question of whatever kind; the target is what the talk aims at, ``last_room`` what one last question may use.
+    single: bool = False
 
     @property
     def committed(self) -> int:
         return self.base + self.followups + (1 if self.closing_committed else 0)
 
     @property
+    def last_room(self) -> int:
+        """Places left below the hard cap, for the one last question."""
+        return max(0, self.hard_cap - self.committed)
+
+    @property
     def base_room(self) -> int:
         """Base questions the planner may still add (the closing place is never offered)."""
         if self.closing_committed:
             return 0
+        if self.single:
+            return max(0, min(self.target, self.hard_cap) - self.committed)
         return max(0, self.target - 1 - self.base)
 
     @property
@@ -220,6 +231,8 @@ class Room:
         """Follow-ups that may still be added: the slack above the target, and never past ``hard_cap - 1`` overall."""
         if self.closing_committed:
             return 0
+        if self.single:
+            return self.last_room
         slack = max(0, self.hard_cap - self.target - self.followups)
         return max(0, min(slack, self.hard_cap - 1 - self.base - self.followups))
 
@@ -240,7 +253,20 @@ class Room:
             self.base + base,
             self.followups + followups,
             self.closing_committed or closing,
+            self.single,
         )
+
+    @classmethod
+    def for_package(cls, qa: Sequence[QaRecord], *, target: int, hard_cap: int) -> Room:
+        """The complete package: every question counts once, whatever its kind, and one that was on the screen keeps
+        its place even when it is dropped afterwards (the person did see it). The look batch never counts."""
+        counted = {
+            q.card_id  # an edited answer is a second record of the same question
+            for q in qa
+            if q.card.origin != "look"
+            and (q.asked_at is not None or q.status not in ("dropped", "superseded"))
+        }
+        return cls(target, hard_cap, len(counted), single=True)
 
     @classmethod
     def of(cls, qa: Sequence[QaRecord], *, target: int, hard_cap: int, reopened: int = 0) -> Room:
@@ -254,6 +280,8 @@ class Room:
             if q.status in ("dropped", "superseded"):
                 continue
             origin = q.card.origin
+            if origin == "look":
+                continue  # the look is a batch of its own and never counts
             if origin == "closing":
                 closing_seen += 1
                 if closing_seen > reopened:
@@ -265,6 +293,33 @@ class Room:
             else:
                 base += 1
         return cls(target, hard_cap, base, followups, closing)
+
+
+def unclear_needs(
+    statuses: Mapping[str, NeedStatus],
+    flags: Mapping[str, Collection[str]],
+    qa: Sequence[QaRecord],
+    *,
+    high_impact_at: int = DEFAULT_HIGH_IMPACT_AT,
+) -> list[str]:
+    """What the one last question may be about (D-285): a need two answers disagree on, or an important one whose answer
+    was unclear. ``flags`` is what reading the answers of the last batch reported, by card id. Empty is the normal case:
+    then nothing more is asked."""
+    by_card = {q.card_id: q for q in qa}
+    out: list[str] = []
+    for card_id, found in flags.items():
+        rec = by_card.get(card_id)
+        marks = {f.strip().casefold() for f in found}
+        if rec is None or rec.card.origin == "look" or rec.card.type == "features":
+            continue
+        clash = "contradiction" in marks
+        if not clash and not (marks & VAGUE_FLAGS):
+            continue
+        for need in rec.card.need_ids:
+            status = statuses.get(need)
+            if clash or status is None or status.impact >= high_impact_at:
+                out.append(need)
+    return list(dict.fromkeys(out))
 
 
 # --------------------------------------------------------------------------------------------- batch size
@@ -288,6 +343,8 @@ def batch_size_range(
 
 def batch_range(budget_name: str, policy: InterviewPolicy) -> tuple[int, int]:
     """(min, max) questions of one batch of this tier (3 / 4 / 5), before the room clips it (ADR 0016)."""
+    if policy.package_enabled:
+        return policy.package_batch
     return {
         "quick": policy.quick_first_batch,
         "standard": policy.standard_first_batch,

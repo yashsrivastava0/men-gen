@@ -17,7 +17,7 @@ import hashlib
 import json
 import time
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any, Literal, cast
 
 from pydantic import JsonValue
@@ -82,7 +82,14 @@ from mde_compass.engine.ports import (
     SummaryRequest,
     TurnUnderstanding,
 )
+from mde_compass.engine.question_checklist import PackagePlanRequest
 from mde_compass.engine.question_pipeline import PipelineResult, plan_validated
+from mde_compass.engine.question_talk import (
+    PackageTalk,
+    is_features,
+    is_special,
+    options_unchanged,
+)
 from mde_compass.engine.question_validators import ValidationContext
 
 if TYPE_CHECKING:  # pragma: no cover
@@ -121,6 +128,7 @@ def internal_event_id(parent: str, name: str) -> str:
 class InterviewController:
     def __init__(self, svc: Service) -> None:
         self.svc = svc
+        self.talk = PackageTalk(self)  # where the complete package asks differently (D-285)
 
     # ------------------------------------------------------------------------------------ shortcuts
     @property
@@ -151,7 +159,10 @@ class InterviewController:
         return "standard"
 
     def budget_max(self, turn: _Turn) -> int:
-        """The tier's target (7 / 12 / 25): it counts the closing question."""
+        """The tier's target (7 / 12 / 25): it counts the closing question. The complete package has no tiers: how much
+        the person already told decides."""
+        if self.talk.on:
+            return self.talk.target(turn)
         return int(self.policy.budget_max(self.budget_name(turn)))
 
     def hard_cap(self, turn: _Turn) -> int:
@@ -160,6 +171,8 @@ class InterviewController:
 
     def room(self, turn: _Turn) -> interview_policy.Room:
         """What is left of the tier's budget. Questions are charged when PLANNED (asked plus waiting)."""
+        if self.talk.on:
+            return self.talk.room(turn)
         return interview_policy.Room.of(
             turn.memory.qa,
             target=self.budget_max(turn),
@@ -211,6 +224,8 @@ class InterviewController:
         )
 
     def _terms(self, turn: _Turn) -> frozenset[str]:
+        if self.talk.on:
+            return self.talk.own_words(turn)
         idea = text_of(turn.brief.idea["summary"].value) if "summary" in turn.brief.idea else ""
         glossary = [g.term for g in turn.brief.glossary]
         active = turn.memory.active_facts()
@@ -258,6 +273,7 @@ class InterviewController:
         depth: int = 1,
         want: tuple[int, int] | None = None,
         followup_candidates: list[str] | None = None,
+        last: bool = False,
     ) -> PlanRequest:
         room = self.room(turn)
         budget = self.budget_name(turn)
@@ -289,7 +305,7 @@ class InterviewController:
             followup_candidates = getattr(turn, "followup_candidates", None)
             if not followup_candidates and turn.brief.meta.interview is not None:
                 followup_candidates = getattr(turn.brief.meta.interview, "followup_candidates", [])
-        return PlanRequest(
+        request = PlanRequest(
             mode=mode,
             language=turn.lang,
             context=self._context(turn, statuses, skip_closing=mode == "closing"),
@@ -310,6 +326,9 @@ class InterviewController:
             followup_candidates=list(followup_candidates or []),
             closing=closing,
         )
+        if self.talk.on:
+            return self.talk.request(turn, request, statuses, sized=want is not None, last=last)
+        return request
 
     def _grounding(self, turn: _Turn) -> tuple[list[str], list[str]]:
         """What an option may rest on: ``evidence`` (the person's recent words and document quotes, for
@@ -348,7 +367,7 @@ class InterviewController:
         statuses: dict[str, NeedStatus] | None = None,
     ) -> ValidationContext:
         evidence, hints = self._grounding(turn)
-        return ValidationContext.build(
+        ctx = ValidationContext.build(
             self.catalog,
             request.project_terms,
             language=turn.lang,
@@ -365,6 +384,18 @@ class InterviewController:
             batch_limit=max(request.want_max, 1),
             closing=request.closing,
             statuses=statuses if self.policy.necessity_check else None,
+        )
+        if not isinstance(request, PackagePlanRequest):
+            return ctx
+        known = statuses or self.statuses(turn)
+        return replace(
+            ctx,
+            package=True,
+            statuses=known,
+            marks=self.talk.marks(turn, known),
+            shown_marks=self.talk.shown(turn, known),
+            reopened=frozenset(request.focus_needs) if request.last else frozenset(),
+            chosen=tuple(request.chosen),
         )
 
     # -------------------------------------------------------------------------------------- planning
@@ -383,19 +414,46 @@ class InterviewController:
             return PipelineResult(batch=batch), None
         started = time.monotonic()
         ctx = self.svc._ctx(turn)
-        result = await plan_validated(
-            planner=ports.question_planner,
-            auditor=ports.question_auditor,
-            ctx=ctx,
-            request=request,
-            vctx=self._vctx(turn, request, statuses),
-            policy=self.policy,
-            catalog=self.catalog,
-            statuses=statuses,
-            obligations=needs_mod.expert_gap_obligations(statuses, self.catalog, self.svc.config),
-            needs_table=request.context.needs_table,
-            asked_list=request.context.asked_list,
-        )
+        package = request if isinstance(request, PackagePlanRequest) else None
+
+        async def questions() -> PipelineResult:
+            if package is not None and package.want_max == 0:  # no place, or the card fills it
+                return PipelineResult(
+                    batch=PlannedBatch(batch_id="BAT-000", mode=stored_mode(mode))
+                )
+            return await plan_validated(
+                planner=ports.question_planner,
+                auditor=ports.question_auditor,
+                ctx=ctx,
+                request=request,
+                vctx=self._vctx(turn, request, statuses),
+                policy=self.policy,
+                catalog=self.catalog,
+                statuses=statuses,
+                # the package has its checklist; a need nobody asked for is no reason for a repair there
+                obligations=needs_mod.expert_gap_obligations(
+                    statuses, self.catalog, self.svc.config
+                )
+                if package is None
+                else [],
+                needs_table=request.context.needs_table,
+                asked_list=request.context.asked_list,
+            )
+
+        if package is not None and package.features_card:
+            # side by side: the person waits once for the feature card and the first questions
+            card_id = f"Q-{package.next_card_n - 1:03d}"
+            result, features = await asyncio.gather(
+                questions(), self.talk.features_card(turn, card_id, request.context.fact_digest)
+            )
+            result.batch = self.talk.with_card(result.batch, features)
+        else:
+            result = await questions()
+        if result.marks:
+            block = self.block(turn)
+            turn.brief.meta.interview = block.model_copy(
+                update={"checklist": {**block.checklist, **result.marks}}
+            )
         batch_id = turn.memory.next_batch_id()
         planned = result.batch.cards()
         if mode == "closing":  # exactly one question, and it is marked: it is always the last one
@@ -531,7 +589,9 @@ class InterviewController:
         turn.brief.meta.plan = self.svc._plan(turn).model_copy(
             update={"interview_budget": self.budget_name(turn)}
         )
-        if turn.memory.batches:
+        if self.talk.on:
+            batch = await self.talk.prepare(turn, statuses)
+        elif turn.memory.batches:
             # Batch was planned in parallel during the idea turn (A1: speed)
             batch = PlannedBatch.model_validate(turn.memory.batches[0].output)
             self._drop_answered(turn, statuses)
@@ -560,6 +620,8 @@ class InterviewController:
     def _drop_answered(self, turn: _Turn, statuses: dict[str, NeedStatus]) -> None:
         """Questions whose needs the facts already satisfy are no longer needed (the matching cards disappear)."""
         for qa in turn.memory.open_qa():
+            if is_special(qa.card):
+                continue  # features named in passing do not answer the feature card
             slot_needs = [n for n in qa.card.need_ids if n in self.catalog.slots]
             if slot_needs and all(
                 statuses.get(n) is not None and statuses[n].state == "satisfied" for n in slot_needs
@@ -607,6 +669,8 @@ class InterviewController:
         self, turn: _Turn, statuses: dict[str, NeedStatus], *, said_enough: bool = False
     ) -> Literal["asked", "done"]:
         mem = turn.memory
+        if self.talk.on:
+            return await self.talk.after_batch(turn, statuses, said_enough=said_enough)
         if self.room(turn).closing_committed:
             # the closing question was answered, skipped or decided: it is always last, the interview is over
             block = self.block(turn)
@@ -816,11 +880,12 @@ class InterviewController:
 
     def finish(self, turn: _Turn, reason: str, remaining: Sequence[str]) -> None:
         """Stop asking: what is still open becomes visible assumptions (never silence)."""
+        if self.talk.on:
+            self.talk.decide_open_card(turn)
         for qa in turn.memory.open_qa():
             turn.memory.put_qa(qa.model_copy(update={"status": "dropped"}))
-        self.auto_close(
-            turn
-        )  # the closing question is always the last: nobody answered it, so it is decided
+        if not self.talk.on:  # the package has no closing question that would need an answer
+            self.auto_close(turn)  # it is always the last: nobody answered it, so it is decided
         block = self.block(turn)
         turn.brief.meta.interview = block.model_copy(update={"stop_reason": reason})
         self.touch(turn)
@@ -828,6 +893,8 @@ class InterviewController:
     # ------------------------------------------------------------------------------------- answers
     def _labels_and_text(self, item: AnswerItem) -> tuple[list[str], str]:
         card, value = item.card, item.value
+        if is_features(card):  # its ticks are read by code; only what was typed beside them is text
+            return [], (item.custom_text or "").strip()
         by_id = {o.id: o for o in card.options}
         ids = value if isinstance(value, list) else [value]
         labels = [by_id[str(i)].label for i in ids if str(i) in by_id]
@@ -901,7 +968,7 @@ class InterviewController:
             ],
         )
 
-    def _tap_understanding(self, item: AnswerItem) -> TurnUnderstanding | None:
+    def _tap_understanding(self, turn: _Turn, item: AnswerItem) -> TurnUnderstanding | None:
         """Deterministic option tap (ADR 0016 / Item 5): when an option is selected without
         custom free text, bypass understand_turn completely (0 ms latency). Directly project
         the chosen option values into facts with origin='tap' and aspects covering the card's needs."""
@@ -931,6 +998,12 @@ class InterviewController:
             if slot is None:
                 continue
             kind = slot.value_schema.kind
+            if self.talk.on and (
+                (kind in ("text_list", "object_list") and card.type != "pick_many")
+                or (kind == "string" and turn.slots.filled(slot_id))
+            ):
+                # an answer about a situation is no list entry, and never replaces what the line holds: it is read
+                continue
             val: JsonValue = None
             if kind in ("enum", "enum_list"):
                 registry = {
@@ -1021,7 +1094,7 @@ class InterviewController:
         direct = (
             self._writes_understanding(item)
             or self._registry_match(item)
-            or (self._tap_understanding(item) if self.policy.deterministic_taps else None)
+            or (self._tap_understanding(turn, item) if self.policy.deterministic_taps else None)
         )
         if direct is not None:
             return direct
@@ -1099,6 +1172,8 @@ class InterviewController:
             close_others_at=self.policy.high_confidence_closes_need,
             own_needs=frozenset(card.need_ids) if card is not None else frozenset(),
         )
+        if self.talk.on and card is not None and "pivot" not in understood.flags:
+            extracted = self.talk.beside_the_idea(turn, card, extracted)
         origin = "tap" if tap else "stated"
         speaker = getattr(turn.event, "contributor_id", None)  # enterprise: who said it (BUG-22)
         new_ids: list[str] = []
@@ -1190,6 +1265,8 @@ class InterviewController:
         async def read(item: AnswerItem) -> TurnUnderstanding | None:
             if item.action != "answer":
                 return None
+            if is_special(item.card) and not (is_features(item.card) and item.custom_text):
+                return None  # code reads the look and the ticks
             async with sem:
                 return await self._interpret(turn, item, statuses)
 
@@ -1198,7 +1275,9 @@ class InterviewController:
         chips: list[str] = []
         now = self._now()
         # Batch any you_decide items in ONE decide_answers call (Item A9)
-        you_decide_items = [it for it in items if it.action == "you_decide"]
+        you_decide_items = [
+            it for it in items if it.action == "you_decide" and not is_special(it.card)
+        ]
         decisions_by_card: dict[str, Decision] = {}
         if you_decide_items and self.svc.ports is not None:
             cards_to_decide = [it.card for it in you_decide_items]
@@ -1232,7 +1311,17 @@ class InterviewController:
             turn.answered.append(
                 (card.id, outcome, {"value": item.value, "custom": item.custom_text})
             )  # type: ignore[arg-type]
-            if item.action == "you_decide":
+            if is_special(card):
+                self.talk.answer_special(
+                    turn,
+                    card,
+                    action="you_decide" if item.ai_suggested else item.action,
+                    value=item.value,
+                    custom_text=(item.custom_text or "").strip(),
+                )
+                if understood is None:
+                    continue
+            elif item.action == "you_decide":
                 await self._assume_for(turn, card, decisions_by_card.get(card.id))
             elif item.ai_suggested:
                 # Untouched AI suggestion: record as Assumption (Default tier), NOT confirmed user fact (ADR 0005/0015/A5)
@@ -1275,6 +1364,10 @@ class InterviewController:
             )
             chips += got
             flags[card.id] = list(understood.flags)
+            if understood.contradicts:
+                flags[card.id].append("contradiction")
+            if self.talk.on:
+                self.talk.settle_answer(turn, item)
         if chips:
             turn.out.append(
                 Notice(
@@ -1284,7 +1377,10 @@ class InterviewController:
                 )
             )
         statuses = self.statuses(turn)
-        if not self.pending(turn):
+        if self.talk.on:
+            # no follow-up form of its own: what is unclear may become the one last question
+            self.talk.note_unclear(turn, statuses, flags)
+        elif not self.pending(turn):
             if self.ui_mode(turn) == "one_at_a_time":
                 await self._follow_ups(turn, items, statuses, flags)
             else:
@@ -1338,6 +1434,9 @@ class InterviewController:
     async def decide_for_cards(self, turn: _Turn, cards: Sequence[Card]) -> list[Decision]:
         """Call AnswerDecider to decide answers for one or more cards in a single model call."""
         if not cards or self.svc.ports is None:
+            return []
+        cards = [c for c in cards if not is_special(c)]
+        if not cards:
             return []
         decide_items: list[DecideItem] = []
         for c in cards[:12]:
@@ -1456,6 +1555,14 @@ class InterviewController:
         answer_text: str = "",
         rationale: str = "",
     ) -> None:
+        if is_special(card):
+            qa = turn.memory.qa_for(card.id)
+            if qa is not None and qa.status == "open":
+                turn.memory.put_qa(
+                    qa.model_copy(update={"status": "you_decide", "answered_at": self._now()})
+                )
+            self.talk.answer_special(turn, card, action="you_decide")
+            return
         labels = (
             [_untag(o.label) for o in chosen]
             if chosen
@@ -1635,12 +1742,16 @@ class InterviewController:
         )
         if "pivot" in understood.flags and turn.memory.batches:
             await self.on_pivot(turn, text, new_ids)
+        self.talk.settle_message(turn, text)
         self.touch(turn)
         return chips
 
     async def ask_more(self, turn: _Turn) -> None:
         """ "Ask me more": the planner's deepen mode on the lowest-confidence areas."""
         if not self.active:
+            return
+        if self.talk.on:
+            await self.talk.ask_more(turn)
             return
         statuses = self.statuses(turn)
         for qa in turn.memory.open_qa():
@@ -1680,6 +1791,10 @@ class InterviewController:
         qa = mem.qa_for(card.id)
         if qa is not None:
             card = qa.card  # the latest wording and rewrite count, not the card as first stored
+        if is_special(card):  # a list to tap or a picture: other words for the question do not help
+            turn.say(self.svc._t(turn, "package.help_card"))
+            turn.out.append(CardEvent(card=card))
+            return False
         limit = 2 if kind == "explain" else 1
         if qa is None or card.rephrased >= limit:
             await self.on_answers(turn, [AnswerItem(card, "you_decide")])
@@ -1700,7 +1815,7 @@ class InterviewController:
             update={
                 "question": result.question,
                 "why_we_ask": result.why_we_ask or card.why_we_ask,
-                "options": result.options or card.options,
+                "options": options_unchanged(card, result.options),
                 "examples": result.examples or card.examples,
                 "rephrased": card.rephrased + 1,
             }
@@ -1738,6 +1853,11 @@ class InterviewController:
             }
         )
         mem.supersede_qa(qa, new)
+        if is_special(qa.card):
+            self.talk.answer_special(turn, qa.card, value=value, custom_text=(custom or "").strip())
+            if not (is_features(qa.card) and (custom or "").strip()):
+                self.touch(turn)
+                return
         statuses = self.statuses(turn)
         understood = await self._interpret(turn, item, statuses)
         labels, text = self._labels_and_text(item)
@@ -1749,19 +1869,21 @@ class InterviewController:
             card=qa.card,
             tap=bool(labels) and not custom,
         )
+        self.talk.settle_answer(turn, item)
         await self.replan_waiting(turn)
         self.touch(turn)
 
     async def replan_waiting(self, turn: _Turn) -> None:
         """Questions not yet shown are planned again from the current facts (an edit or a pivot can drop or add some)."""
         mem = turn.memory
-        waiting = [q for q in mem.open_qa() if q.asked_at is None]
+        waiting = [q for q in mem.open_qa() if q.asked_at is None and not is_special(q.card)]
         if not waiting:
             return
         for qa in waiting:
             mem.put_qa(qa.model_copy(update={"status": "dropped"}))
         statuses = self.statuses(turn)
-        result, _ = await self.plan(turn, "replan", statuses)
+        size = {"want": (1, len(waiting))} if self.talk.on else {}
+        result, _ = await self.plan(turn, "replan", statuses, **size)
         if result.batch.cards():
             self._emit_batch(turn, result.batch)
 
@@ -1779,6 +1901,7 @@ class InterviewController:
             turn_id=turn.turn_id,
             now=self._now(),
         )
+        self.talk.settle(turn)
         lock_guard.downgrade_unsupported_locks(turn.slots, mem.facts)
 
     async def on_pivot(self, turn: _Turn, text: str, new_fact_ids: list[str]) -> None:
@@ -1804,6 +1927,8 @@ class InterviewController:
             if set(fact.topics) & about_idea or slots_of([fact]) & feeds:
                 mem.update_fact(fact.model_copy(update={"status": "superseded", "updated_at": now}))
                 gone.append(fact)
+        if self.talk.on:
+            gone += self.talk.start_over(turn)
         self._reproject(turn, gone)
         self.svc.structure.clear(
             turn
@@ -1855,6 +1980,8 @@ class InterviewController:
     async def ask_gap(self, turn: _Turn, slot_id: str) -> bool:
         """A handoff probe found a gap a consumer cannot work without: ask ONE planned question about it (at most
         two per need, so the Brief is never held hostage). Returns True when a question is on screen."""
+        if self.talk.on:
+            return await self.talk.ask_gap(turn, slot_id)
         mem = turn.memory
         if self.block(turn).closing != "none" or counts_by_need(mem.qa).get(slot_id, 0) >= 2:
             return (

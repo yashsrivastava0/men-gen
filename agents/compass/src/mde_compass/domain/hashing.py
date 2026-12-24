@@ -39,8 +39,18 @@ def sha256_hex(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _content(brief: Brief) -> dict[str, Any]:
+    """The Brief as it is hashed. How far the numbers of the package were counted is no content: a number is never given
+    twice, so the counter stays after an undo while everything else is as it was (D-285)."""
+    data: dict[str, Any] = brief.model_dump(mode="json")
+    package = data.get("package")
+    if isinstance(package, dict):
+        package.pop("last", None)
+    return data
+
+
 def brief_hash(brief: Brief) -> str:
-    data = brief.model_dump(mode="json")
+    data = _content(brief)
     for key in VOLATILE_TOP_LEVEL:
         data.pop(key, None)
     # who approved which hash is bookkeeping about the hash itself: recording it must not change it
@@ -63,7 +73,7 @@ def brief_hash(brief: Brief) -> str:
 
 
 def section_hashes(brief: Brief) -> dict[str, str]:
-    data = brief.model_dump(mode="json")
+    data = _content(brief)
     return {
         key: sha256_hex(canonical_json(data.get(key, [])))
         for key in SECTION_KEYS

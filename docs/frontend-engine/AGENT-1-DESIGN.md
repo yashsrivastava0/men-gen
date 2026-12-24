@@ -1,6 +1,6 @@
 # Agent 1, the design for the owner's approval
 
-**Status, 2026-12-24:** waits for the owner's yes (D-282). Nothing is built. It replaces the numbers of [AGENT-1-ROLE.md](AGENT-1-ROLE.md) (four batches, 13 questions, one look question in each batch); the duties and the way of asking described there stay. After the yes, section 11 is the order of work. The build prompt for it: [prompt 14](../build-prompts/14-compass-complete-package-prompt.md); sending it is the owner's yes.
+**Status, 2026-12-24 (night):** built with prompt 14, offline only and not yet run with a real model (D-285; where the build differs from this page is written there and in [the package page](../packages/compass.md#the-complete-package)). It replaces the numbers of [AGENT-1-ROLE.md](AGENT-1-ROLE.md) (four batches, 13 questions, one look question in each batch); the duties and the way of asking described there stay. After the yes, section 11 is the order of work. The build prompt for it: [prompt 14](../build-prompts/14-compass-complete-package-prompt.md); sending it is the owner's yes.
 **The owner:** "It is the most important agent. Its output should be detailed. It can assume stuff, it can add stuff, but it should be correct and logical. In a beautiful manner it will ask a question. After this, my approval, we will be going on with implementation."
 
 **See the result first:** [the complete package of one app](examples/agent-1/PACKAGE-trekking-dating.md), written by hand as agent 1 should write it, from one sentence, 8 questions and 4 questions about the look.

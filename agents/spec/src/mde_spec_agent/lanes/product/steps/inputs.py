@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from mde_spec_agent.derive.refused import never_build_lines
 from mde_spec_agent.derive.release import ReleasePlan
 from mde_spec_agent.lanes.product.kit import vocab
 from mde_spec_agent.lanes.product.kit.common import clip
@@ -127,6 +128,7 @@ def _brief_lines(env: Env, release: ReleasePlan | None) -> list[str]:
             lines.append(f"COMPASS INTEGRATION {it.name} [{it.preference}] {clip(it.notes, 120)}")
         for f in si.assumptions:
             lines.append(f"ASSUMED {f.field} = {clip(f.value, 80)} ({clip(f.reason, 80)})")
+    lines += never_build_lines(si)
     return lines
 
 
@@ -328,7 +330,7 @@ def module_input_factory(ctx: RunContext, env: Env):
                 module_name=v.module.name,
                 app_ids=sorted(v.module.app_ids),
                 slice=chunk_lines(lines),
-                facts=chunk_lines(facts_lines(v.facts)),
+                facts=chunk_lines([*facts_lines(v.facts), *never_build_lines(env.spec_input)]),
                 research=chunk_lines(read.lines),
                 research_note=read.note,
                 feature_ids=sorted(g.features),
@@ -461,7 +463,7 @@ def integ_input_factory(ctx: RunContext, env: Env):
             language=source_language(env),
             profile=g.meta.profile,
             slice=chunk_lines(lines),
-            facts=chunk_lines(facts[:60]),
+            facts=chunk_lines([*facts[:60], *never_build_lines(si)]),
             research=chunk_lines(read.lines),
             research_note=read.note,
             integration_ids=list(ids),
@@ -544,7 +546,7 @@ def journeys_input_factory(ctx: RunContext, env: Env):
             language=source_language(env),
             profile=g.meta.profile,
             slice=chunk_lines(lines),
-            facts=chunk_lines(facts),
+            facts=chunk_lines([*facts, *never_build_lines(si)]),
             research=chunk_lines(read.lines),
             research_note=read.note,
             flow_ids=list(ids),

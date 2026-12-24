@@ -53,6 +53,8 @@ from mde_research_agent.core.applies import BriefIndex
 from mde_research_agent.core.hashing import content_hash
 from mde_research_agent.core.norm_keys import clean_key
 from mde_research_agent.core.novelty import novel_tokens
+from mde_research_agent.core.refused import names_refused
+from mde_research_agent.domain.input import ResearchInput
 from mde_research_agent.domain.plan import Dropped, Target
 from mde_research_agent.domain.research import (
     Budget,
@@ -147,6 +149,20 @@ def _indexes(built: list[BuiltItem]) -> dict[str, dict[str, list[str]]]:
             if a.kind in idx and a.id and b.item.id not in idx[a.kind][a.id]:
                 idx[a.kind][a.id].append(b.item.id)
     return {k: {i: sorted(v) for i, v in sorted(d.items())} for k, d in idx.items()}
+
+
+def _by_package(built: list[BuiltItem], inp: ResearchInput) -> dict[str, list[str]]:
+    """Package number -> the finds that help it: through the look-up behind a request, or the record a find applies to."""
+    helps = {r.id: r.helps for r in inp.requests}
+    out: dict[str, set[str]] = defaultdict(set)
+    for b in built:
+        numbers = {n for rid in b.item.request_ids for n in helps.get(rid, ())}
+        numbers |= {
+            inp.package_numbers[a.id] for a in b.item.applies_to if a.id in inp.package_numbers
+        }
+        for n in numbers:
+            out[n].add(b.item.id)
+    return {n: sorted(v) for n, v in sorted(out.items())}
 
 
 def _gaps(ctx: RunContext, built: list[BuiltItem], reason: str | None) -> list[Gap]:
@@ -305,6 +321,13 @@ async def assemble_output(
     defaults = _defaults_data()
     index = BriefIndex.from_input(ctx.input, list(cat.needs.needs))
     built = build_items(ctx, index)
+    if ctx.input.refused:
+        kept = [b for b in built if not names_refused(b.item.label, ctx.input.refused)]
+        if len(kept) < len(built):
+            result.notes.append(
+                f"{len(built) - len(kept)} finds about things the person refused were left out"
+            )
+        built = kept
     targets = {tid: ts.target for tid, ts in ctx.targets.items()}
     drops = DroppedCounts(
         **{
@@ -488,6 +511,7 @@ async def assemble_output(
         by_entity=idx["ENT"],
         by_flow=idx["FLW"],
         by_integration=idx["INT"],
+        by_package=_by_package(built, ctx.input),
         items=[b.item for b in built],
         norms=norms,
         suggestions=suggestions,

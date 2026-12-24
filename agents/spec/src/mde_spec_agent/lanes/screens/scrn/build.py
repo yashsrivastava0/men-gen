@@ -677,19 +677,23 @@ def _acceptance(
     errors: list[str],
     cap: int,
     notes: Fixes,
+    stating: tuple[str, ...] = (),
 ) -> list[Acceptance]:
     lib = libraries.state_library_for(base.screen_type, profile)
     out = [a.to_acceptance(base.name) for a in lib.acceptance]
     have = {(a.given, a.when, a.then) for a in out}
-    if len(extras) > cap:
+    # a scenario that states a decided rule of the screen is never cut for the limit
+    ruled = [x for x in extras if any(t in x.then for t in stating)]
+    others = [x for x in extras if x not in ruled]
+    if len(others) > cap:
         notes.add(
             DROP,
             base.id,
-            f"{len(extras)} extra acceptance scenarios, the first {cap} kept",
-            str(len(extras)),
+            f"{len(others)} extra acceptance scenarios, the first {cap} kept",
+            str(len(others)),
             str(cap),
         )
-    for x in extras[:cap]:
+    for x in [*others[:cap], *ruled]:
         t = (x.given.strip(), x.when.strip(), x.then.strip())
         if not all(t):
             notes.add(
@@ -897,8 +901,13 @@ def build_screen(
     # states, acceptance
     states, lib_keys, lib_copy = _states(base, profile)
     extra_cap = rules.acceptance_extra_max.get(profile, 1)
+    stating = tuple(
+        line.partition(" (figures: ")[0].split("] ", 1)[-1]
+        for line in (slot.decided_rules if slot else [])
+        if " (figures: " in line
+    )
     acceptance = _acceptance(
-        base, mine(out.acceptance), profile, cfg, errors, extra_cap, built.notes
+        base, mine(out.acceptance), profile, cfg, errors, extra_cap, built.notes, stating
     )
     # usually, could
     usually = [

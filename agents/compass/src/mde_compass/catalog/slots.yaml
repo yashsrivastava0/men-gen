@@ -1161,6 +1161,7 @@ slots:
     placeholder:
       en: Upload a file or paste a link
       hi: फ़ाइल अपलोड करें या लिंक चिपकाएँ
+# never asked as words: the look batch shows styles as pictures, and code writes the mood that is nearest (D-285)
 - id: look.tone_words
   group: look
   label:

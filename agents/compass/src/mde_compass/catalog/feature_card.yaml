@@ -1,0 +1,52 @@
+# The feature card (D-285): its texts, the words that say no, and the lines it shows when no model answers. The lines hold
+# for every app; what is special to an idea comes from the person's own words or from the model, never from this file.
+version: 1
+texts:
+  question: {en: "Which of these should your app have, and what comes first?", hi: "इनमें से आपके ऐप में क्या-क्या हो, और पहले क्या बने?"}
+  why: {en: "This list becomes the plan: the first version, what comes later, and what stays out.", hi: "यही सूची योजना बनती है: पहला संस्करण, बाद में क्या, और क्या नहीं।"}
+  placeholder: {en: "Something missing, or something you do not want?", hi: "कुछ छूट गया, या कुछ नहीं चाहिए?"}
+  own_group: {en: "Named by you", hi: "आपने जो बताया"}
+  group: {en: "What the app can do", hi: "ऐप क्या-क्या करेगा"}
+  taken: {en: "{first} in the first version, {later} later", hi: "पहले संस्करण में {first}, बाद में {later}"}
+  usual: {en: "the usual choice, not yet said by you", hi: "आम तौर पर यही होता है, आपने अभी नहीं कहा"}
+# a sentence part with one of these and otherwise only the words of a line means: this line, no
+no_words: ["no", "not", "without", "never", "remove", "drop", "skip", "don't", "dont", "नहीं", "बिना", "मत", "हटाओ", "हटा", "nahi", "nahin", "bina", "mat", "hatao", "hata"]
+# words that add nothing to such a part; any other word ("before", "2027") makes it a rule about the line, not a no to it
+filler_words: ["please", "any", "a", "an", "the", "i", "we", "want", "need", "do", "does", "should", "be", "is", "there", "in", "it", "this", "app", "thanks", "at", "all", "koi", "chahiye", "hai", "karo", "do", "kripya", "कोई", "चाहिए", "है", "करो", "दो", "कृपया"]
+# any of these, or a number, in a sentence with a no makes it a rule ("nobody before ..."), not something that is left out
+rule_words: ["before", "after", "until", "till", "unless", "except", "when", "if", "while", "during", "more", "less", "fewer", "than", "only", "every", "longer", "later", "earlier", "without", "must", "may", "can", "cannot", "problem", "idea", "sure", "know", "matter", "पहले", "बाद", "जब", "अगर", "तक", "ज़्यादा", "ज्यादा", "कम", "सिर्फ़", "सिर्फ", "केवल", "पता", "pehle", "baad", "jab", "agar", "tak", "zyada", "kam", "sirf", "kewal", "pata"]
+# in a short sentence of a document, one of these means: not in the first version
+later_cues: ["maybe later", "perhaps later", "possibly later", "later maybe", "later perhaps", "in a later version", "not in the first version", "in the second version", "in version 2", "in phase 2", "shayad baad mein", "शायद बाद में", "अगले संस्करण में"]
+# two or three words that end with this mean the same ("Voice later")
+later_words: ["later"]
+# where one sentence part ends and the next begins
+breaks: ["but", "and", "lekin", "par", "aur", "और", "लेकिन", "पर"]
+# said in the first message, one of these means: ask me nothing more than this card
+decide_all: ["you decide everything", "decide everything for me", "decide it all for me", "you choose everything", "choose everything for me", "do everything yourself", "sab tum decide karo", "sab aap decide karo", "sab kuch aap decide karo", "aap hi sab decide karo", "सब आप तय करो", "आप ही सब तय करो", "आप सब तय करो", "aap hi sab tay karo", "सब आप तय करें", "सब आप तय कीजिए", "सब कुछ आप तय करें", "सब तुम तय करो"]
+# without a model, by area: the usual lines, with what is chosen beforehand
+lines:
+  getting_in:
+    - {choice: first, name: {en: Join and sign in, hi: जुड़ना और साइन इन}, sentence: {en: Everybody gets in with their own entry, hi: हर कोई अपनी पहचान से अंदर आता है}}
+    - {choice: later, name: {en: Look around before joining, hi: जुड़ने से पहले देखना}, sentence: {en: New people see what it is about first, hi: नए लोग पहले देख सकें कि यह क्या है}}
+  own_profile:
+    - {choice: first, name: {en: My details, hi: मेरी जानकारी}, sentence: {en: "What others need to know about me, and I can change it", hi: "जो दूसरों को मेरे बारे में जानना है, और मैं बदल सकूँ"}}
+  main_thing:
+    - {choice: first, name: {en: The main job, hi: मुख्य काम}, sentence: {en: "What people open the app for, from start to finish", hi: "जिसके लिए लोग ऐप खोलते हैं, शुरू से अंत तक"}}
+    - {choice: first, name: {en: Find what I need, hi: ज़रूरत की चीज़ ढूँढना}, sentence: {en: Search and narrow the list down, hi: खोजना और सूची छोटी करना}}
+    - {choice: later, name: {en: What I did before, hi: मैंने पहले क्या किया}, sentence: {en: A list of everything that is done, hi: जो हो चुका है उसकी सूची}}
+  between_people:
+    - {choice: first, name: {en: Answer a request, hi: अनुरोध का जवाब}, sentence: {en: "The other side sees it, says yes or no", hi: "दूसरा उसे देखता है, हाँ या ना कहता है"}}
+    - {choice: later, name: {en: Write to each other, hi: एक-दूसरे को लिखना}, sentence: {en: Short messages inside the app, hi: ऐप के अंदर छोटे संदेश}}
+  safety:
+    - {choice: first, name: {en: Report a problem, hi: समस्या बताना}, sentence: {en: Tell the team that something is wrong, hi: टीम को बताना कि कुछ गड़बड़ है}}
+    - {choice: later, name: {en: Block somebody, hi: किसी को रोकना}, sentence: {en: This person cannot reach me any more, hi: यह व्यक्ति अब मुझ तक नहीं पहुँच सकता}}
+  messages:
+    - {choice: first, name: {en: Messages on the phone, hi: फ़ोन पर सूचना}, sentence: {en: The phone says when something needs me, hi: "जब मेरी ज़रूरत हो, फ़ोन बताए"}}
+  money:
+    - {choice: "no", name: {en: Pay inside the app, hi: ऐप में भुगतान}, sentence: {en: "Money is paid here, not outside", hi: "पैसे यहीं दिए जाते हैं, बाहर नहीं"}}
+  settings:
+    - {choice: first, name: {en: Settings and language, hi: सेटिंग और भाषा}, sentence: {en: "Language, and which messages come", hi: "भाषा, और कौन सी सूचनाएँ आएँ"}}
+    - {choice: first, name: {en: Leave for good, hi: खाता हटाना}, sentence: {en: Delete my account and my details, hi: मेरा खाता और जानकारी हटाना}}
+  behind_the_scenes:
+    - {choice: first, name: {en: A desk for the team, hi: टीम के लिए जगह}, sentence: {en: The people who run it see and fix things here, hi: चलाने वाले यहीं सब देखते और ठीक करते हैं}}
+    - {choice: later, name: {en: Numbers at a glance, hi: आँकड़े एक नज़र में}, sentence: {en: How many people came and what they did, hi: कितने लोग आए और क्या किया}}

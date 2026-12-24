@@ -5,18 +5,60 @@ Audience: anyone who wants to run, test or debug [Compass](../packages/compass.m
 ## The short version
 
 ```bash
-just compass-dev                                        # API + test console on http://127.0.0.1:8110/ (needs the database)
-uv run python -m mde_compass --memory --port 8110       # the same with no database at all (nothing is kept)
-COMPASS_INTERVIEW_ENGINE=planner uv run python -m mde_compass --memory --port 8110   # the AI-planned interview, mock mode
+uv run python -m mde_compass --memory --port 8110       # API + test console, no database (nothing is kept), mock mode
+just compass-dev                                        # the same with the private database
 just compass-test                                       # offline unit tests, no database
 just compass-test-int                                   # store tests against the private PostgreSQL
-cd agents/compass && PYTHONPATH=src python -m evals.run_personas --no-write   # ten persona scripts, offline, prints the metrics
-uv run python agents/compass/scripts/compass_latency_report.py   # per-turn and per-call latency breakdown table
+cd agents/compass && PYTHONPATH=src python -m evals.run_personas --no-write   # ten persona scripts, offline
+uv run python agents/compass/scripts/compass_latency_report.py   # per-turn and per-call latency table
+uv run python -m evals.compass.stand_in --help          # a whole talk with answers from files (repo root)
 ```
 
-Open <http://127.0.0.1:8110/ui/>. The page is the global test console in `apps/web/console/` ([apps/web README](../../apps/web/README.md)); the server serves it from `MDE_WEB_DIR` (default `apps/web/console`; a relative path is resolved against the repository root) and refuses to start if that directory or its `index.html` is missing. Dev auth defaults are in the Settings dialog of the Compass screen (`dev-token`, tenant `demo`, user `demo-user`). UI smoke tests: `uv run pytest apps/web/tests -q`. The screens for the AI-planned interview (groups, answer-all, "Ask me more", the Questions-and-answers list, a mock banner) are being built separately; until they are merged the console shows the planner's questions as plain cards, and the API ([api/compass.md](../api/compass.md)) is the reference.
+Every started app runs the talk of the complete package ([the talk](../packages/compass.md#the-talk)). `COMPASS_PACKAGE=off` gives the older talk with tiers.
 
-Mock mode is the default (no `LLM_MODE` set, or `LLM_MODE=mock`): the real gateway pipeline runs, every call answers from its mock handler, nothing leaves the machine, every cost is 0.0000 and no key is read. With `--memory` nothing is stored either; with the database a session survives a restart.
+## See the whole talk (mock mode)
+
+Mock mode is the default (no `LLM_MODE`, or `LLM_MODE=mock`): the real gateway pipeline runs, every call answers from its mock handler, nothing leaves the machine, every cost is 0 and no key is read.
+
+**In the test console.** Start the server and open <http://127.0.0.1:8110/ui/> (the console lives in `apps/web/console/`, [README](../../apps/web/README.md); dev auth defaults are in its Settings dialog):
+
+```bash
+uv run python -m mde_compass --memory --port 8110
+```
+
+**In the website.** Keep that server running and, in a second terminal (Node 24, pnpm), start the website and open <http://127.0.0.1:5180>. It talks to Compass on port 8110 through its own proxy ([website connection](../api/website-connection.md)):
+
+```bash
+cd apps/web/app && pnpm install && pnpm dev
+```
+
+**The walk.** Type an idea, for example "I want an app for my tiffin delivery service in Pune. Office workers order a daily lunch."
+
+1. "Here is what I understood", then the first batch: the feature card first, plus a question or two.
+2. The second batch.
+3. The look: style, colours ("show me others" gives new sets), main screen, an app you like.
+4. "I am writing everything down now", then the page to approve. Change a line, undo, type a sentence.
+5. Say yes.
+
+**What mock text looks like, and why it is thin.** Questions are labelled `[mock]` and built from the need's label and one word of your message. The feature card holds the usual lines of the ten areas. The package is what code can write without a model: every line marked `guess` ("written without the model, please look at it"), a name such as "Working name". That proves the way, the records, the checks and the pages. It says nothing about how good a real model writes.
+
+## The stand-in: answers from files
+
+`evals/compass/stand_in.py` runs the real service, prompts, checks and printer, but each model request goes to `<work>/requests/<name>.md` and its answer is read from `<work>/answers/<name>.json`. A person or a coding assistant plays the model. No network, no key, no cost. Its module docstring says how to write the talk script (`messages`, `documents`, `answers`, `otherwise`, `changes`).
+
+```bash
+uv run python -m evals.compass.stand_in talk  --work data/stand-in/a1 --script <talk.json>   # one round; repeat until "done"
+uv run python -m evals.compass.stand_in check --work data/stand-in/a1                        # are the answers valid?
+uv run python -m evals.compass.stand_in write --work data/stand-in/a1 --brief <brief.json>   # only the package
+```
+
+When it is done, `<work>/out` holds `package.md`, `package.json`, `brief.json`, `view.json` and `result.json`. Label such output **STAND-IN**: it is neither a mock run nor a live run.
+
+Two finished ones are saved, as a document to read and as the full approved export the later agents take: a small app ([laundry room, 12 screens](../compass/outputs/stand-in-package-small-laundry-room.md)) and a medium one ([trek partners, 26 screens](../compass/outputs/stand-in-package-medium-trek-partners.md)). To take one through Spec offline:
+
+```bash
+uv run python -m mde_spec_agent bench run --input docs/compass/outputs/stand-in-package-small-laundry-room.json --no-research --offline
+```
 
 ## 1. Start the private PostgreSQL
 
@@ -63,38 +105,18 @@ COMPASS_MEMORY=1 uv run python -m mde_compass       # same as --memory
 | `COMPASS_MEMORY=1` | in-memory store |
 | `DATABASE_URL` | PostgreSQL URL (default: the private cluster) |
 | `COMPASS_INTERVIEW_ENGINE` | `legacy` or `planner`: which question engine runs (see below); read when the service is built, so restart the server after changing it |
+| `COMPASS_PACKAGE` | `on` or `off`: the talk of the complete package. On in every started app; read when the service is built |
 | `COMPASS_STRUCTURE` | `on` or `off`: draft the structure of the app (modules, screens, flows, entities, ADR 0017) while the Brief is built. On in live product runs; for a mock run set `COMPASS_STRUCTURE=on` (`COMPASS_STRUCTURE=on uv run python -m mde_compass --memory --port 8110`). Read when the service is built |
 | `MDE_WEB_DIR` | the directory served at `/ui/` (default `apps/web/console`) |
 | `COMPASS_LIVE_BUDGET_USD` | the Compass spend cap, at most 3.00 (live mode only matters; see section 5) |
 
-**The structure in the console (ADR 0017).** With the structure on (`COMPASS_STRUCTURE=on` in mock mode, on by default in live product runs) the tier cards show the app size each tier plans for, and once the Brief is drafted a **Structure** tab appears next to **Brief**: the size banner, one card per area with its screens, the journeys, the data the app keeps, the role by area matrix and the checks that were left. Each area can be accepted, renamed, redrafted with your own words or removed, and "Plan as Small / Medium / Enterprise" redrafts from the same answers; in an Enterprise-size plan every area must be accepted (or use Approve All) before Gate 1. A quick mock check: `COMPASS_STRUCTURE=on uv run python -m mde_compass --memory --port 8110`, pick Thorough, send an idea, answer "decide the rest" and open the Structure tab.
+**The structure draft (ADR 0017)** is on in every started app and can be switched with `COMPASS_STRUCTURE`. With a written package the structure sections are printed from the package, and structure actions point to the approval page.
 
 Checks: `curl -s http://127.0.0.1:8110/healthz` returns `{"status":"ok"}`; `/readyz` is 200 as soon as the app has a service or a factory to build one; it does **not** check the database (the service is composed lazily on the first request that needs it). Create a session and read the stream with the curl walk-through in [api/compass.md](../api/compass.md). To follow what the model calls did, open the Developer drawer in the UI or `GET /v1/compass/sessions/{id}/calls`; in mock mode every call shows cost 0.0000.
 
 ### Choosing the engine
 
-Two question engines are in the code while the AI-planned interview is finished ([package page](../packages/compass.md#the-ai-planned-interview)):
-
-| `COMPASS_INTERVIEW_ENGINE` | What you get |
-| --- | --- |
-| not set, or `legacy` | the frame engine: one catalog card at a time. In mock mode its questions are built from the catalog's canned fallback cards, so they barely change from idea to idea (that is the problem the new engine solves) |
-| `planner` | the AI-planned interview: after the playback, a batch of project-specific questions in 2 to 3 groups, follow-ups, replans, the Interview Memory |
-
-Any other value is ignored (the default stays). To check which engine a session used, read `GET /v1/compass/sessions/{id}/brief`: `meta.interview` is normally `null` on the legacy engine and an object with counts on the planner engine; `GET .../qa` lists questions only for the planner engine. The default will change to `planner` in Phase 7 and the legacy engine will be deleted in Phase 8; the variable is then removed with it.
-
-### What a mock session looks like
-
-With the planner engine in mock mode the questions are plumbing, not product, and are labelled so. For the idea "I want an app for my tiffin delivery service in Pune. Office workers order a daily lunch." the first turn gives a `notice` (what was picked up), the `playback`, then a `question_batch` of seven questions in two groups titled `[mock] Group 1` and `[mock] Group 2`:
-
-```
-Q-002  [mock] Who it is for, for your daily project?            (free text, serves audience.segments)
-Q-004  [mock] Apps needed, for your lunch project?              (choose one: [mock] One app for everybody / ... )
-Q-007  [mock] How it earns money, for your pune project?        (choose one: [mock] A small fee on each sale or booking / ...)
-```
-
-Each mock question is the label of a need in the Needs Registry plus a `[mock]` tag and one word taken from your own message (here "daily", "lunch", "pune"): that proves the project terms reach the planner, nothing more. The choices come from the registry's canned cards where it has three, and the auditor's hints are labelled `[mock]` too. A re-worded question starts with `[mock] rephrased: ` or `[mock] simpler: `. Real question quality can only be judged in the live batches. The spend meter shows `mode: mock` and 0.0000.
-
-Things to try: answer a card with the recommended option; answer a free-text card with a short vague reply (a mock "vague" answer to a high-impact need earns one follow-up); type "I don't understand" on a pending question; send the command `ask_more` or `budget_thorough` (see [api/compass.md](../api/compass.md#planned-batches)); preview AI suggestions with "Suggest answers with AI" (`/decide-preview`); approve all assumptions at Gate 1 via "Approve All"; read `GET .../qa` and `GET .../brief` (`meta.interview`, `domain_facts`). Option taps in product mode bypass the understander model for 0 ms deterministic slot updates.
+`COMPASS_INTERVIEW_ENGINE` is `planner` (default) or `legacy` (the older frame engine, one catalog card at a time, kept as a rollback). Any other value is ignored. The talk of the complete package needs `planner`. To check what a session did, read `GET /v1/compass/sessions/{id}/brief`: `meta.interview` holds counts and `brief.package` the records; `GET .../qa` lists the questions.
 
 ## 4. Run the tests
 
@@ -118,17 +140,24 @@ just ci-fast                                         # lint, typecheck, layers, 
 
 ## 5. Live calls (lead or the user only)
 
-Subagents and everyday development stay in mock or replay.
+Subagents and everyday development stay in mock or replay. The one switch is `LLM_MODE=live` (rule 13). A live call also needs `MDE_FORBID_LIVE` unset (test fixtures set it) and the key of every vendor the routes use (never print, paste or commit it; `uv run mde doctor` reports presence only). Compass names routes, never a model; `MODEL_ROUTES` chooses the models.
 
-### What a live run needs
+A live talk, in the console or the website:
 
-A live Compass call needs two things in the environment of the process that makes it, plus a key:
+```bash
+LLM_MODE=live uv run python -m mde_compass --memory --port 8110
+```
 
-1. **Live mode switched on** (`LLM_MODE=live`).
-2. **`MDE_FORBID_LIVE` unset** (the test fixtures set it; a normal shell does not).
-3. The key of every vendor the routes use (never print, paste or commit it; `uv run mde doctor` and `uv run python scripts/doctor.py` report presence only). Compass names routes, never a model: `MODEL_ROUTES` chooses the models (the default is the OpenAI model, so `OPENAI_API_KEY`; with `MODEL_ROUTES=claude-haiku-5-5` it is `ANTHROPIC_API_KEY`). The live batches and batch H check exactly the keys the routes need (the gateway's `route_problems`) and price their plan at the dearest route model.
+The caps in the code: the Compass total is USD 3.00 at most (`COMPASS_LIVE_BUDGET_USD` can only lower it), a call stops at 95% of it, one session may spend USD 1.00, and all live spend of the repository is capped by `LLM_BUDGET_USD` (default 6.00, ceiling 8.00). To hold a trial under one dollar, start with `COMPASS_LIVE_BUDGET_USD` set to what the ledger already shows for Compass plus 1.00 (the counter includes earlier Compass spend, see below). Check `just budget` before and after.
 
-Who may run what, the external dashboard backstop, the order of batches, the tripwires and how to read the ledger are in [live-llm-budget.md](live-llm-budget.md). Read it before any live work.
+No package talk has run live yet. The driver for it plays three scripted talks (small, medium, a whole document; `evals/compass/talks/`) from the first line to the yes, all together under USD 1.00 (`--limit`), and writes each package to `data/package-talks/<name>/out/`:
+
+```bash
+uv run python -m evals.compass.live_talk                    # offline first: the mock, free
+LLM_MODE=live uv run python -m evals.compass.live_talk      # the same with the model
+```
+
+It ends with an error when a talk does not reach the yes or a live call fell back. Read `package.md` yourself: the numbers do not say whether it is good.
 
 ### Batch H: the structure drafted on a recorded ledger (ADR 0017)
 
@@ -212,6 +241,7 @@ The prompt 13 fixes (D-215 to D-222, [package page](../packages/compass.md#conte
 | A turn ends with an `error` event `turn_failed` | an exception inside the turn: when live calls are forbidden (`MDE_FORBID_LIVE`) the gateway raises `LiveCallForbidden`, which Compass does not hide behind a fallback; otherwise read the server log line `compass_turn_failed` | in mock mode this should not happen: report it with the log. In live mode check `LLM_MODE` and `MDE_FORBID_LIVE` |
 | `CassetteMissing: no cassette for cmp.<call> v1 (key ...)` | `LLM_MODE=replay` and the rendered request has no recorded cassette (none exist for Compass yet; any prompt, schema, model or effort change invalidates old ones). Replay never goes live | use `LLM_MODE=mock` (the default) for development; record only in an authorised live batch. A worktree replays only cassettes already in the main checkout |
 | `budget_exceeded` (429) or calls showing `fallback` with a budget reason | the Compass cap (USD 2.85, which is 95% of 3.00, in total, or 1.00 per session) or the gateway cap was reached; in live mode the counter starts from the ledger, so spend of earlier batches counts; the engine used the deterministic fallbacks | read the call log and `GET /v1/compass/budget`; `just budget`; raise nothing: caps only go down |
+| The page says a part is thin (`package_thin`), or the package says "written without the model" | a package call failed and the floor wrote its piece (always so in mock mode) | live: read the call log for `outcome: fallback` |
 | The Brief does not become approvable | a `must` slot is empty, a high-impact assumption has no decision, a hand-off probe has not passed, or the hash is stale | read `blockers` in the `brief_ready` event or `footer.blockers`; decide the assumption or edit the slot, then approve the **latest** version and hash |
 | Enterprise gate says "Waiting for approval from: approver" | an approval counts only from a contributor with the role `approver` | send the gate decision with `contributor_id: "approver"` (created with the session); approving does not change the hash |
 | An upload answers with a plain message instead of reading the file | that is the designed failure path (HTTP 200, one bad file never stops the rest): password protected, damaged, unsupported type, too many pages or files, a duplicate (same sha256), a scanned PDF page with no text layer (never OCRed) | send an unprotected copy, a PDF with a text layer, or paste the text; a message over 3000 characters is read as a document |
@@ -226,11 +256,11 @@ The prompt 13 fixes (D-215 to D-222, [package page](../packages/compass.md#conte
 The checks below use the API of the planner engine ([api/compass.md](../api/compass.md)); `GET .../brief` is the Brief with `meta.interview`, `GET .../qa` the questions and answers, `GET .../calls` the call log.
 
 * **A fallback was used (`meta.interview.fallback_count` above 0, a card with `fallback: true`, a call with `outcome: fallback`).** A fallback is a failure. The server log line `compass_call_fallback` names the call and the reason (a validator message, a timeout, an empty output, or a budget stop). In mock mode the count must be 0; a non-zero count there is a bug, report it with the log. In a live batch fix the prompt, schema or validator offline and run the batch again; never hide it. The count covers the planner, auditor, rephraser, summary and compile; a fallback of `cmp.understand_turn` or another call is only in the call log.
-* **The first questions are plain catalog cards, not about the project.** The planner's questions were all rejected (code validators, then the auditor, then one repair) and the engine took the flagged registry cards (`origin: "fallback"`). The reasons are stored with the run: in PostgreSQL, table `compass_batches`, columns `rejected` (each question id with its reasons, written as `<issue code>: <message>`, for example `no_project_term`, `duplicate_intent`, `wrong_language`, `choose_one_options`, `technology_question`, or the auditor's `specificity 2 is below 3`) and `verdicts` (the auditor's scores), plus `used_fallback` and `repaired`. Fix the prompt (`calls/plan_questions/system.jinja`) or the rule it trips offline; do not loosen a validator to make a batch pass.
-* **Budget reached.** `GET /v1/compass/budget` shows `spent_usd` at or past `effective_stop_usd` (or the session at 0.50): every further call falls back with a budget reason. The counter starts from the ledger in live mode (section 5), so spend of earlier batches counts. Only `just budget` and the owner can say what is left; the caps do not go up.
-* **Still seeing the catalog's questions.** The planner engine is off. Start the server with `COMPASS_INTERVIEW_ENGINE=planner` (read when the service is built, so restart), and check `meta.interview` is an object.
-* **Too many or too few questions.** Read `meta.interview`: `budget` (5, 12 or 25 questions in all, follow-ups included), `questions_asked`, `followups`, `stop_reason` (`fatigue`, `budget_reached`, `coverage_reached`, or "the planner has nothing important left to ask"). The commands `budget_quick`, `budget_standard`, `budget_thorough` and `ask_more` change the depth.
-* **No follow-up after a vague answer.** A follow-up needs a high-impact need (catalog impact 4 or more) that is `partial` or flagged `vague`, no earlier follow-up for it, depth below 2 and follow-ups below 40% of the base questions. A second thin answer is assumed with a visible chip, not chased. A tap is never vague. In mock mode a typed answer is "vague" if it has fewer than six words and no digit, comma or "and".
+* **The first questions are plain catalog cards, not about the project.** The planner's questions were all rejected (code validators, then the auditor, then one repair) and the engine took the flagged registry cards (`origin: "fallback"`). The reasons are stored with the run: in PostgreSQL, table `compass_batches`, columns `rejected` (each question id with its reasons, written as `<issue code>: <message>`) and `verdicts`, plus `used_fallback` and `repaired`. Fix the prompt (`calls/plan_questions/system_package.jinja`, or `system_batch.jinja` with the package off) or the rule it trips offline; do not loosen a validator to make a batch pass.
+* **Budget reached.** `GET /v1/compass/budget` shows `spent_usd` at or past `effective_stop_usd` (or the session at 1.00): every further call falls back with a budget reason. The counter starts from the ledger in live mode (section 5), so spend of earlier batches counts. Only `just budget` and the owner can say what is left; the caps do not go up.
+* **Still seeing the catalog's questions.** The legacy engine is on. Unset `COMPASS_INTERVIEW_ENGINE` (read when the service is built, so restart).
+* **Too many or too few questions.** Read `meta.interview`: the ceiling for this talk (`package_target`), `questions_asked`, `stop_reason`. The number is a ceiling, never a number to fill; the rules are in `config.InterviewPolicy.package_*` and `engine/question_checklist.py`. With `COMPASS_PACKAGE=off` the tiers apply (`budget_quick` / `_standard` / `_thorough`, `ask_more`).
+* **No follow-up after a vague answer.** With the package on, answers are not followed up one by one; what stayed unclear is kept for the one last question. With it off: a high-impact need that is `partial` or `vague` gets one follow-up, once.
 * **"I do not understand" or "I do not know" does nothing.** It works on the planner engine, for a pending planned question, with a short phrase from the phrase tables (at most 8 words). The first requests re-word or simplify; the next one makes "You decide" assume visibly.
 * **A thing the person said is missing from the Brief.** `GET .../qa` shows the facts each answer produced; `domain_facts` in `GET .../brief` must hold every active fact that no slot cites. `meta.interview.facts_unreferenced` above 0 means the compile left a fact out and code placed it anyway (report it); `facts_not_used` counts facts the compile dropped with a reason.
 
@@ -243,6 +273,7 @@ The checks below use the API of the planner engine ([api/compass.md](../api/comp
 | Call folders | `agents/compass/src/mde_compass/calls/<name>/`, [catalog page](../prompts/compass-calls.md) |
 | Migrations | `agents/compass/src/mde_compass/store/migrations/` |
 | Test UI (global front end, not in the agent) | `apps/web/console/` (`agents/compass/` screens, `shared/`, `index.html` shell), [README](../../apps/web/README.md); tests in `apps/web/tests/` |
-| Engine modules of the AI-planned interview | `agents/compass/src/mde_compass/engine/` (`interview.py`, `question_pipeline.py`, `question_validators.py`, `needs.py`, `facts.py`, `quotes.py`, `fact_projector.py`, `context_pack.py`), listed on the [package page](../packages/compass.md#what-each-engine-module-owns) |
+| Engine modules | `agents/compass/src/mde_compass/engine/`, listed on the [package page](../packages/compass.md#package-modules) and [interview modules](../packages/compass.md#interview-modules) |
 | Build prompt 02 and the "before" evidence | `docs/compass/build-prompts/`, `docs/compass/evidence/before-first-questions.json` |
-| Decisions | D-084 to D-086 (first build) and D-090 to D-099 (AI-planned interview) in [DECISIONS.md](../implementation/DECISIONS.md), [ADR 0015](../adr/0015-ai-planned-interview-and-interview-memory.md); status in the Compass sections of [PROGRESS.md](../implementation/PROGRESS.md) |
+| The package: design and order | [AGENT-1-DESIGN](../frontend-engine/AGENT-1-DESIGN.md), [prompt 14](../build-prompts/14-compass-complete-package-prompt.md) |
+| Decisions | D-084 to D-086 (first build), D-282 to D-285 (the complete package) and D-090 to D-099 (AI-planned interview) in [DECISIONS.md](../implementation/DECISIONS.md), [ADR 0015](../adr/0015-ai-planned-interview-and-interview-memory.md); status in the Compass sections of [PROGRESS.md](../implementation/PROGRESS.md) |

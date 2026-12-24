@@ -6,7 +6,7 @@ from mde_compass_intake.spec_input import Feature, Flow, FlowStep, Screen, Scree
 from mde_spec_agent.derive.facts import facts_from_input
 from mde_spec_agent.derive.inventory import build_inventory
 from mde_spec_agent.derive.profile import detail_profile
-from mde_spec_agent.derive.release import plan_release
+from mde_spec_agent.derive.release import dependency_depths, plan_release
 from mde_spec_core.config import default_config
 
 from .conftest import tiny_input
@@ -232,3 +232,19 @@ def test_a_later_feature_keeps_dependencies_in_its_outline(export) -> None:
     _inv, pl = plan_of(export("thorough"))
     some = next(f for f in pl.order[2])
     assert pl.features[some].outline.text() != ""
+
+
+def test_the_depth_of_a_dependency_is_its_longest_chain() -> None:
+    chain = {"F1": set(), "F2": {"F1"}, "F3": {"F1", "F2"}, "F4": {"F3"}, "F5": set()}
+    assert dependency_depths(chain) == {"F1": 0, "F2": 1, "F3": 2, "F4": 3, "F5": 0}
+    ring = {"F1": {"F2"}, "F2": {"F3"}, "F3": {"F1"}, "F4": {"F1"}}
+    assert dependency_depths(ring) == {"F1": 3, "F2": 3, "F3": 3, "F4": 4}
+
+
+def test_features_that_all_share_things_are_ordered_at_once() -> None:
+    """A complete package of 20 features ran for minutes here: each chain was walked again from every feature."""
+    names = [f"F{i:03d}" for i in range(60)]
+    tight = {n: {x for x in names if x != n} for n in names}
+    assert set(dependency_depths(tight).values()) == {60}
+    down = {n: set(names[:i]) for i, n in enumerate(names)}
+    assert dependency_depths(down) == {n: i for i, n in enumerate(names)}

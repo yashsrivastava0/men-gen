@@ -13,14 +13,14 @@
         "text": "The app must support Hindi and English.",
         "quote": "The app must support Hindi and English.",
         "confidence": "high",
-        "name": ""
+        "name": "The app must support Hindi and English."
       },
       {
         "type": "requirement",
         "text": "Users should log in with their phone number.",
         "quote": "Users should log in with their phone number.",
         "confidence": "high",
-        "name": ""
+        "name": "Users should log in with their phone number."
       }
     ],
     "injection_suspected": true

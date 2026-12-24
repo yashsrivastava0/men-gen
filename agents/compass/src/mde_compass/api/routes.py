@@ -314,6 +314,18 @@ async def export_full(session_id: str, caller: CallerDep, service: ServiceDep) -
     )
 
 
+@router.get("/sessions/{session_id}/package")
+async def package_view(session_id: str, caller: CallerDep, service: ServiceDep) -> JSONResponse:
+    """The approval page of the complete package (D-285), readable in two minutes; ``ready`` false without one."""
+    return _json(await service.package_view(caller, session_id))
+
+
+@router.get("/sessions/{session_id}/package/document")
+async def package_document(session_id: str, caller: CallerDep, service: ServiceDep) -> JSONResponse:
+    """The whole package as one readable document (markdown)."""
+    return _json(await service.package_document(caller, session_id))
+
+
 @router.get("/sessions/{session_id}/structure")
 async def structure_view(
     session_id: str,

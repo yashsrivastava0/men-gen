@@ -920,48 +920,77 @@
             "cards": [
               {
                 "id": "actions",
-                "type": "pick_many",
-                "question": "What can guests do?",
-                "why": "Each choice becomes one or more screens in the plan.",
+                "type": "features",
+                "question": "What can guests do in the first version?",
+                "why": "The usual ones are chosen. Change only what is not right.",
                 "options": [
                   {
                     "id": "menu",
                     "label": "See the menu with pictures",
                     "description": "Dishes by course, with prices",
-                    "suggested": true
+                    "group": "Ordering",
+                    "choice": "first"
                   },
                   {
                     "id": "order",
                     "label": "Order dishes",
                     "description": "Straight from the phone to the kitchen",
-                    "suggested": true
+                    "group": "Ordering",
+                    "choice": "first"
                   },
                   {
                     "id": "waiter",
                     "label": "Call a waiter",
-                    "description": "One tap, and someone comes over"
+                    "description": "One tap, and someone comes over",
+                    "group": "Ordering",
+                    "choice": "later"
+                  },
+                  {
+                    "id": "note",
+                    "label": "Say what to leave out",
+                    "description": "A line with each dish",
+                    "group": "Ordering",
+                    "choice": "first"
                   },
                   {
                     "id": "split",
                     "label": "Split the bill",
                     "description": "Everyone pays their own part",
-                    "suggested": true
+                    "group": "Paying",
+                    "choice": "first"
                   },
                   {
                     "id": "tip",
                     "label": "Leave a tip",
-                    "description": "Guests choose an amount when they pay"
+                    "description": "An amount chosen when paying",
+                    "group": "Paying",
+                    "choice": "no"
+                  },
+                  {
+                    "id": "receipt",
+                    "label": "Get a receipt",
+                    "description": "On the screen and by message",
+                    "group": "Paying",
+                    "choice": "first"
                   },
                   {
                     "id": "rate",
                     "label": "Rate the meal",
-                    "description": "One question after paying"
+                    "description": "One question after paying",
+                    "group": "Afterwards",
+                    "choice": "later"
+                  },
+                  {
+                    "id": "saved",
+                    "label": "Order the same again",
+                    "description": "For guests who come back",
+                    "group": "Afterwards",
+                    "choice": "no"
                   }
                 ],
                 "allowOther": true,
                 "allowDecide": true,
                 "allowSkip": true,
-                "decideAs": "See the menu, order dishes and split the bill",
                 "language": "en"
               },
               {
@@ -1079,6 +1108,285 @@
           }
         ],
         "closing": true
+      },
+      {
+        "id": "b4",
+        "groups": [
+          {
+            "id": "b4-g1",
+            "title": "The look",
+            "cards": [
+              {
+                "id": "style",
+                "type": "look",
+                "lookQuestion": "style",
+                "question": "Which of these feels like your place?",
+                "why": "It sets corners, spacing and letters.",
+                "sketch": {
+                  "title": "Menu",
+                  "layout": "list",
+                  "mainAction": "Send the order",
+                  "places": ["Menu", "Order", "Bill"],
+                  "items": [
+                    {
+                      "title": "Tomato soup",
+                      "line": "With basil",
+                      "badge": "6"
+                    },
+                    {
+                      "title": "Lemon pasta",
+                      "line": "Vegetarian",
+                      "badge": "11"
+                    },
+                    {
+                      "title": "Green salad",
+                      "line": "Seeds and herbs",
+                      "badge": "8"
+                    },
+                    {
+                      "title": "Apple tart",
+                      "line": "Warm",
+                      "badge": "5"
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "id": "calm",
+                    "label": "Calm",
+                    "description": "Much room, soft corners",
+                    "drawing": {
+                      "style": {
+                        "round": 1,
+                        "density": "calm",
+                        "letters": "plain",
+                        "dark": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "warm",
+                    "label": "Warm",
+                    "description": "Round and friendly",
+                    "drawing": {
+                      "style": {
+                        "round": 2,
+                        "density": "balanced",
+                        "letters": "friendly",
+                        "dark": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "bistro",
+                    "label": "Bistro",
+                    "description": "Like a printed menu",
+                    "drawing": {
+                      "style": {
+                        "round": 0,
+                        "density": "balanced",
+                        "letters": "classic",
+                        "dark": false
+                      }
+                    }
+                  },
+                  {
+                    "id": "bold",
+                    "label": "Bold",
+                    "description": "Big words, dark room",
+                    "drawing": {
+                      "style": {
+                        "round": 1,
+                        "density": "full",
+                        "letters": "strong",
+                        "dark": true
+                      }
+                    }
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "language": "en"
+              },
+              {
+                "id": "colours",
+                "type": "look",
+                "lookQuestion": "colours",
+                "question": "Which colours are yours?",
+                "why": "Every screen uses them.",
+                "sketch": {
+                  "title": "Menu",
+                  "layout": "list",
+                  "mainAction": "Send the order",
+                  "places": ["Menu", "Order", "Bill"],
+                  "items": [
+                    {
+                      "title": "Tomato soup",
+                      "line": "With basil",
+                      "badge": "6"
+                    },
+                    {
+                      "title": "Lemon pasta",
+                      "line": "Vegetarian",
+                      "badge": "11"
+                    },
+                    {
+                      "title": "Green salad",
+                      "line": "Seeds and herbs",
+                      "badge": "8"
+                    },
+                    {
+                      "title": "Apple tart",
+                      "line": "Warm",
+                      "badge": "5"
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "id": "garden",
+                    "label": "Garden green",
+                    "drawing": {
+                      "palette": {
+                        "name": "Garden green",
+                        "ground": "#F5F4EE",
+                        "card": "#FFFFFF",
+                        "text": "#1E2A24",
+                        "quiet_text": "#55635B",
+                        "main": "#1F6F5C",
+                        "text_on_main": "#FFFFFF",
+                        "second": "#DDEBDD",
+                        "text_on_second": "#1E2A24"
+                      }
+                    }
+                  },
+                  {
+                    "id": "terracotta",
+                    "label": "Terracotta",
+                    "drawing": {
+                      "palette": {
+                        "name": "Terracotta",
+                        "ground": "#FBF3EC",
+                        "card": "#FFFFFF",
+                        "text": "#33241D",
+                        "quiet_text": "#6F5A50",
+                        "main": "#A4472B",
+                        "text_on_main": "#FFFFFF",
+                        "second": "#F4D9C8",
+                        "text_on_second": "#33241D"
+                      }
+                    }
+                  },
+                  {
+                    "id": "evening",
+                    "label": "Evening",
+                    "drawing": {
+                      "palette": {
+                        "name": "Evening",
+                        "ground": "#161A20",
+                        "card": "#232A33",
+                        "text": "#F2F4F7",
+                        "quiet_text": "#B4BDC9",
+                        "main": "#F2C14E",
+                        "text_on_main": "#231B05",
+                        "second": "#38424F",
+                        "text_on_second": "#F2F4F7"
+                      }
+                    }
+                  },
+                  {
+                    "id": "sea",
+                    "label": "Sea blue",
+                    "drawing": {
+                      "palette": {
+                        "name": "Sea blue",
+                        "ground": "#F1F6F9",
+                        "card": "#FFFFFF",
+                        "text": "#14252F",
+                        "quiet_text": "#4C636F",
+                        "main": "#135E82",
+                        "text_on_main": "#FFFFFF",
+                        "second": "#CFE5EF",
+                        "text_on_second": "#14252F"
+                      }
+                    }
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "language": "en",
+                "canShowOthers": true
+              },
+              {
+                "id": "main-screen",
+                "type": "look",
+                "lookQuestion": "main_screen",
+                "question": "How should the menu be shown?",
+                "why": "It is what guests see most.",
+                "sketch": {
+                  "title": "Menu",
+                  "layout": "list",
+                  "mainAction": "Send the order",
+                  "places": ["Menu", "Order", "Bill"],
+                  "items": [
+                    {
+                      "title": "Tomato soup",
+                      "line": "With basil",
+                      "badge": "6"
+                    },
+                    {
+                      "title": "Lemon pasta",
+                      "line": "Vegetarian",
+                      "badge": "11"
+                    },
+                    {
+                      "title": "Green salad",
+                      "line": "Seeds and herbs",
+                      "badge": "8"
+                    },
+                    {
+                      "title": "Apple tart",
+                      "line": "Warm",
+                      "badge": "5"
+                    }
+                  ]
+                },
+                "options": [
+                  {
+                    "id": "list",
+                    "label": "A list",
+                    "description": "Many dishes at a glance",
+                    "drawing": {
+                      "layout": "list"
+                    }
+                  },
+                  {
+                    "id": "cards",
+                    "label": "Large pictures",
+                    "description": "A dish sells by how it looks",
+                    "drawing": {
+                      "layout": "cards"
+                    }
+                  },
+                  {
+                    "id": "grid",
+                    "label": "Two by two",
+                    "description": "Short names, quick to scan",
+                    "drawing": {
+                      "layout": "grid"
+                    }
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "language": "en"
+              }
+            ]
+          }
+        ]
       }
     ],
     "answers": {
@@ -1091,8 +1399,18 @@
         "ids": ["qr"]
       },
       "actions": {
-        "kind": "picks",
-        "ids": ["menu", "order", "split"]
+        "kind": "choices",
+        "choices": {
+          "menu": "first",
+          "order": "first",
+          "waiter": "later",
+          "note": "first",
+          "split": "first",
+          "tip": "no",
+          "receipt": "first",
+          "rate": "later",
+          "saved": "no"
+        }
       },
       "kitchen": {
         "kind": "picks",
@@ -1105,6 +1423,18 @@
       "priority": {
         "kind": "picks",
         "ids": ["speed"]
+      },
+      "style": {
+        "kind": "picks",
+        "ids": ["warm"]
+      },
+      "colours": {
+        "kind": "picks",
+        "ids": ["garden"]
+      },
+      "main-screen": {
+        "kind": "picks",
+        "ids": ["list"]
       }
     },
     "start": {
@@ -1219,7 +1549,79 @@
         "text": "What matters most",
         "until": "priority"
       }
-    ]
+    ],
+    "otherLooks": {
+      "colours": [
+        {
+          "id": "plum",
+          "label": "Plum",
+          "drawing": {
+            "palette": {
+              "name": "Plum",
+              "ground": "#F8F3F7",
+              "card": "#FFFFFF",
+              "text": "#2C1B2A",
+              "quiet_text": "#6A5367",
+              "main": "#7A2F6E",
+              "text_on_main": "#FFFFFF",
+              "second": "#EBD7E8",
+              "text_on_second": "#2C1B2A"
+            }
+          }
+        },
+        {
+          "id": "olive",
+          "label": "Olive and sand",
+          "drawing": {
+            "palette": {
+              "name": "Olive and sand",
+              "ground": "#F6F3E8",
+              "card": "#FFFDF6",
+              "text": "#29281A",
+              "quiet_text": "#5F5D45",
+              "main": "#5A6320",
+              "text_on_main": "#FFFFFF",
+              "second": "#E9E0BD",
+              "text_on_second": "#29281A"
+            }
+          }
+        },
+        {
+          "id": "terracotta",
+          "label": "Terracotta",
+          "drawing": {
+            "palette": {
+              "name": "Terracotta",
+              "ground": "#FBF3EC",
+              "card": "#FFFFFF",
+              "text": "#33241D",
+              "quiet_text": "#6F5A50",
+              "main": "#A4472B",
+              "text_on_main": "#FFFFFF",
+              "second": "#F4D9C8",
+              "text_on_second": "#33241D"
+            }
+          }
+        },
+        {
+          "id": "sea",
+          "label": "Sea blue",
+          "drawing": {
+            "palette": {
+              "name": "Sea blue",
+              "ground": "#F1F6F9",
+              "card": "#FFFFFF",
+              "text": "#14252F",
+              "quiet_text": "#4C636F",
+              "main": "#135E82",
+              "text_on_main": "#FFFFFF",
+              "second": "#CFE5EF",
+              "text_on_second": "#14252F"
+            }
+          }
+        }
+      ]
+    }
   },
   "brief": {
     "title": "Garden Kitchen",
@@ -3651,5 +4053,294 @@
       }
     ]
   },
-  "took": {}
+  "took": {},
+  "package": {
+    "version": 1,
+    "briefHash": "",
+    "language": "en",
+    "title": "Garden Kitchen",
+    "summary": [
+      {
+        "text": "Guests scan a code on the table, order from their phone and pay their own part.",
+        "mark": "said",
+        "target": "app.sentence",
+        "action": "change_line"
+      },
+      {
+        "text": "The kitchen sees every order in one list, oldest first.",
+        "mark": "said",
+        "target": "app.problem",
+        "action": "change_line"
+      },
+      {
+        "text": "Guests of one restaurant, and the people in its kitchen.",
+        "mark": "usual",
+        "target": "app.who",
+        "action": "change_line",
+        "label": "For"
+      }
+    ],
+    "pleaseCheck": [
+      {
+        "target": "C01",
+        "question": "A guest orders and leaves without paying. What should happen?",
+        "why": "It decides whether paying comes before the food.",
+        "answers": [
+          {
+            "id": "a",
+            "text": "The table stays open until a waiter closes it"
+          },
+          {
+            "id": "b",
+            "text": "Guests pay before the kitchen starts"
+          }
+        ],
+        "proposal": "a"
+      },
+      {
+        "target": "C02",
+        "question": "A dish runs out in the middle of the evening. Who takes it off the menu?",
+        "why": "Otherwise guests order what is not there.",
+        "answers": [
+          {
+            "id": "a",
+            "text": "The kitchen, with one tap"
+          },
+          {
+            "id": "b",
+            "text": "Only the manager"
+          }
+        ],
+        "proposal": "a"
+      }
+    ],
+    "groups": [
+      {
+        "name": "Ordering",
+        "features": [
+          {
+            "target": "menu",
+            "name": "See the menu with pictures",
+            "sentence": "Dishes by course, with prices",
+            "mark": "said",
+            "choice": "first",
+            "screens": 2
+          },
+          {
+            "target": "order",
+            "name": "Order dishes",
+            "sentence": "From the phone to the kitchen",
+            "mark": "said",
+            "choice": "first",
+            "screens": 2
+          },
+          {
+            "target": "note",
+            "name": "Say what to leave out",
+            "sentence": "A line with each dish",
+            "mark": "usual",
+            "choice": "first",
+            "screens": 1
+          },
+          {
+            "target": "waiter",
+            "name": "Call a waiter",
+            "sentence": "One tap, and someone comes over",
+            "mark": "guess",
+            "choice": "later",
+            "screens": 1
+          }
+        ]
+      },
+      {
+        "name": "Paying",
+        "features": [
+          {
+            "target": "split",
+            "name": "Split the bill",
+            "sentence": "Everyone pays their own part",
+            "mark": "said",
+            "choice": "first",
+            "screens": 2
+          },
+          {
+            "target": "receipt",
+            "name": "Get a receipt",
+            "sentence": "On the screen and by message",
+            "mark": "usual",
+            "choice": "first",
+            "screens": 1
+          }
+        ]
+      },
+      {
+        "name": "Kitchen",
+        "features": [
+          {
+            "target": "F01",
+            "name": "Orders in one list",
+            "sentence": "Oldest first, marked when ready",
+            "mark": "said",
+            "choice": "first",
+            "screens": 2
+          },
+          {
+            "target": "F02",
+            "name": "Change the menu",
+            "sentence": "Names, prices, pictures",
+            "mark": "usual",
+            "choice": "first",
+            "screens": 2
+          }
+        ]
+      },
+      {
+        "name": "Afterwards",
+        "features": [
+          {
+            "target": "rate",
+            "name": "Rate the meal",
+            "sentence": "One question after paying",
+            "mark": "guess",
+            "choice": "later",
+            "screens": 1
+          }
+        ]
+      }
+    ],
+    "leftOut": [
+      {
+        "target": "tip",
+        "what": "Leave a tip",
+        "kind": "refused",
+        "why": "“No tips in the app”"
+      },
+      {
+        "target": "saved",
+        "what": "Order the same again",
+        "kind": "not_picked",
+        "why": ""
+      },
+      {
+        "target": "N01",
+        "what": "Booking a table",
+        "kind": "not_picked",
+        "instead": "People phone, as today"
+      }
+    ],
+    "assumed": [
+      {
+        "text": "A bill can be split between at most 8 people",
+        "mark": "guess",
+        "target": "A01",
+        "action": "assumed",
+        "reason": "most tables are smaller"
+      },
+      {
+        "text": "An order can be changed for 1 minute after sending",
+        "mark": "guess",
+        "target": "A02",
+        "action": "assumed",
+        "reason": "easy to change"
+      },
+      {
+        "text": "The menu has 4 courses",
+        "mark": "guess",
+        "target": "A03",
+        "action": "assumed"
+      },
+      {
+        "text": "Guests need no account",
+        "mark": "usual",
+        "target": "A04",
+        "action": "assumed"
+      }
+    ],
+    "youTellUs": [
+      {
+        "text": "What are the dishes and their prices? Until then: example dishes.",
+        "mark": "open",
+        "target": "O01",
+        "action": "answer_open"
+      },
+      {
+        "text": "Which card service do you use? Until then: paying is pretended.",
+        "mark": "open",
+        "target": "O02",
+        "action": "answer_open"
+      }
+    ],
+    "look": {
+      "choices": [
+        {
+          "target": "style",
+          "label": "Warm",
+          "strength": "wish",
+          "mark": "said"
+        },
+        {
+          "target": "colours",
+          "label": "Garden green",
+          "strength": "wish",
+          "mark": "said"
+        },
+        {
+          "target": "main_screen",
+          "label": "A list",
+          "strength": "wish",
+          "mark": "said"
+        }
+      ],
+      "style": {
+        "round": 2,
+        "density": "balanced",
+        "letters": "friendly",
+        "dark": false
+      },
+      "palette": {
+        "name": "Garden green",
+        "ground": "#F5F4EE",
+        "card": "#FFFFFF",
+        "text": "#1E2A24",
+        "quiet_text": "#55635B",
+        "main": "#1F6F5C",
+        "text_on_main": "#FFFFFF",
+        "second": "#DDEBDD",
+        "text_on_second": "#1E2A24"
+      },
+      "layout": "list",
+      "sketch": {
+        "title": "Menu",
+        "layout": "list",
+        "mainAction": "Send the order",
+        "places": ["Menu", "Order", "Bill"],
+        "items": [
+          {
+            "title": "Tomato soup",
+            "line": "With basil",
+            "badge": "6"
+          },
+          {
+            "title": "Lemon pasta",
+            "line": "Vegetarian",
+            "badge": "11"
+          },
+          {
+            "title": "Green salad",
+            "line": "Seeds and herbs",
+            "badge": "8"
+          },
+          {
+            "title": "Apple tart",
+            "line": "Warm",
+            "badge": "5"
+          }
+        ]
+      }
+    },
+    "screens": 13,
+    "features": 8,
+    "size": "small",
+    "sizeFrom": "features"
+  }
 }

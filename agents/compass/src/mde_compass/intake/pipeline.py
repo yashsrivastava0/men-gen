@@ -65,6 +65,7 @@ class IngestResult(Strict):
     status: Literal["ingested", "duplicate", "rejected"]
     source: SourceInfo | None = None
     chunks: list[Chunk] = Field(default_factory=list)
+    headings: list[str] = Field(default_factory=list)  # as they stand in the text of the chunks
     claims: list[Claim] = Field(default_factory=list)
     conflicts: list[tuple[str, str]] = Field(default_factory=list)
     report: IngestReport = Field(default_factory=IngestReport)
@@ -250,6 +251,7 @@ async def ingest_parsed(
     return IngestResult(
         status="ingested",
         source=info,
+        headings=list(dict.fromkeys(x.heading for x in parsed.sections if x.heading)),
         chunks=chunks,
         claims=list(merge.claims),
         conflicts=list(merge.conflicts),

@@ -166,6 +166,19 @@ def _acceptance(slot: SlotIn, actions: list[ActionOut]) -> list[AcceptOut]:
     return out[: slot.extra_acceptance_max]
 
 
+def _rule_acceptance(slot: SlotIn) -> list[AcceptOut]:
+    """One scenario per decided rule with a figure, in the rule's own words."""
+    out: list[AcceptOut] = []
+    for line in slot.decided_rules:
+        head, sep, _ = line.partition(" (figures: ")
+        if sep:
+            text = head.split("] ", 1)[-1]
+            when = f"the rule {line.split(' ', 1)[0]} applies"
+            given = f"a signed-in {_first_role(slot)} on {slot.name}"
+            out.append(AcceptOut(screen=slot.id, given=given, when=when, then=text))
+    return out
+
+
 def _usually(slot: SlotIn) -> list[UsuallyOut]:
     out: list[UsuallyOut] = []
     for n in slot.norms:
@@ -292,7 +305,7 @@ def handle(inp: ScrnIn) -> ScrnOut:
         regions += r
         actions += a
         inputs += slot.inputs
-        acceptance += _acceptance(slot, a)
+        acceptance += _acceptance(slot, a) + _rule_acceptance(slot)
         usually += _usually(slot)
         could += _could(slot)
         texts += slot.texts

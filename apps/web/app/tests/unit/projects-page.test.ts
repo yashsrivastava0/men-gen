@@ -102,8 +102,9 @@ describe("the words", () => {
           expect(meaningOf(s)).toMatch(/^[A-Z][^!]+\.$/);
           expect(`${actionOf(s)} ${meaningOf(s)}`).not.toMatch(/app is ready/i);
         }
+    // nothing asks for a size before the questions
     const { size: _, ...unsized } = summary({ step: "questions" });
-    expect(actionOf(unsized as ProjectSummary)).toBe("Choose the size");
+    expect(actionOf(unsized as ProjectSummary)).toBe("Answer the questions");
   });
 
   it("counts what waits", () => {

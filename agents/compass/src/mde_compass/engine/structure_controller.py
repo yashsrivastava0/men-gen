@@ -53,7 +53,10 @@ class StructureController:
     # ------------------------------------------------------------------------------------------- guards
     @property
     def enabled(self) -> bool:
-        return bool(self.svc.config.interview.structure_enabled)
+        policy = (
+            self.svc.config.interview
+        )  # with the complete package, screens and paths come from it (D-285)
+        return bool(policy.structure_enabled and not policy.package_enabled)
 
     def active(self, turn: _Turn, *, explicit: bool = False) -> bool:
         """Whether a draft may run this turn: the feature is on, the planner engine runs the interview, there is

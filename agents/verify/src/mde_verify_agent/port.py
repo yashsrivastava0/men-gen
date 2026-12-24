@@ -227,6 +227,7 @@ class VerifyAgent:
                 *checks.code_findings(g, inp.check),
                 *checks.structure_code_defects(g, inp.brief.locked_facts),
                 *checks.confirm_rank_defects(confirm),
+                *checks.handover_defects(g, inp.brief, inp.files),
             ],
             prefer=("S-XAPP",),
         )

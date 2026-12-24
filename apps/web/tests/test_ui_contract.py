@@ -31,8 +31,38 @@ from mde_compass.domain.events import (
 from mde_compass.domain.interview import FactStatus
 from mde_compass.engine.service import Service
 from mde_compass.views.models import BriefViewModel, StructureViewModel
+from mde_compass.views.package_models import PackageView
 
 CONSOLE = Path(__file__).resolve().parents[1] / "console"
+# Strings of the size question, which nobody asks any more (D-285): neither the page nor the catalog has them.
+RETIRED = {
+    f"ui.interview.depth_{name}"
+    for name in (
+        "title",
+        "quick",
+        "standard",
+        "thorough",
+        "quick_hint",
+        "standard_hint",
+        "thorough_hint",
+        "now",
+    )
+} | {
+    f"ui.v2.{name}"
+    for name in (
+        "tier_title",
+        "tier_help",
+        "tier_quick_desc",
+        "tier_standard_desc",
+        "tier_thorough_desc",
+        "tier_chosen",
+        "tier_change",
+        "tier_change_label",
+        "tier_needed",
+        "tier_failed",
+        "composer_locked",
+    )
+}
 APP_JS = (CONSOLE / "agents" / "compass" / "compass.js").read_text(encoding="utf-8")
 HELPER_JS = (CONSOLE / "agents" / "compass" / "interview.js").read_text(encoding="utf-8")
 ALL_JS = APP_JS + "\n" + HELPER_JS  # the screen script and the helpers it loads first
@@ -173,7 +203,7 @@ def test_command_names_the_ui_sends_are_server_commands() -> None:
     assert {"ask_more", "mode_answer_all"} <= set(names), (
         "the form layout is the only one the page asks for"
     )
-    assert {"budget_quick", "budget_standard", "budget_thorough"} <= set(names)
+    assert not [n for n in names if n.startswith("budget_")], "the page asks for no size"
     for name in names:
         assert re.search(rf"""["']{name}["']""", ALL_JS.split("CONTRACT*/", 1)[1]), (
             f"the UI never sends the {name} command"
@@ -211,7 +241,7 @@ def test_card_types_cover_card_types_constant() -> None:
     assert set(contract["card_types"]) == set(CARD_TYPES)
     handled = set(
         re.findall(
-            r"\b(choose_one|pick_many|priority|confirm|look_signals|quick_form|upload_or_link|open_prompt):\s*card",
+            r"\b(choose_one|pick_many|priority|confirm|look_signals|quick_form|upload_or_link|open_prompt|features|look):\s*card",
             APP_JS,
         )
     )
@@ -268,9 +298,10 @@ def _fallback_strings() -> dict[str, str]:
 def test_every_interview_string_exists_in_both_languages_and_the_embedded_english() -> None:
     strings = load_catalog().strings
     embedded = _fallback_strings()
-    keys = {k for k in strings["en"] if k.startswith("ui.interview.")}
-    assert len(keys) >= 40
-    assert keys == {k for k in strings["hi"] if k.startswith("ui.interview.")}
+    assert not RETIRED & (set(strings["en"]) | set(strings["hi"]) | set(embedded))
+    keys = {k for k in strings["en"] if k.startswith("ui.interview.")} - RETIRED
+    assert len(keys) >= 35
+    assert keys == {k for k in strings["hi"] if k.startswith("ui.interview.")} - RETIRED
     assert keys == {k for k in embedded if k.startswith("ui.interview.")}
     for key in keys:
         assert embedded[key] == strings["en"][key], f"{key}: the embedded copy drifted from en.json"
@@ -290,9 +321,9 @@ def test_every_v2_string_exists_in_both_languages_and_the_embedded_english() -> 
     key nothing uses is dead copy."""
     strings = load_catalog().strings
     embedded = _fallback_strings()
-    keys = {k for k in strings["en"] if k.startswith("ui.v2.")}
+    keys = {k for k in strings["en"] if k.startswith("ui.v2.")} - RETIRED
     assert len(keys) >= 10
-    assert keys == {k for k in strings["hi"] if k.startswith("ui.v2.")}
+    assert keys == {k for k in strings["hi"] if k.startswith("ui.v2.")} - RETIRED
     assert keys == {k for k in embedded if k.startswith("ui.v2.")}
     for key in keys:
         assert embedded[key] == strings["en"][key], f"{key}: the embedded copy drifted from en.json"
@@ -344,3 +375,13 @@ async def test_served_view_model_has_every_key_the_ui_reads(client: httpx.AsyncC
                 value = item[token]
                 nxt.extend(value if raw.endswith("[]") else [value])
             node = nxt
+
+
+def test_the_keys_the_approval_page_reads_are_in_the_package_view() -> None:
+    schema = PackageView.model_json_schema()
+    keys = _contract()["package_view_keys"]
+    assert [k for k in keys if not _resolve(schema, k)] == []
+    body = ALL_JS.split("CONTRACT*/", 1)[1]
+    for key in keys:
+        leaf = key.split(".")[-1].removesuffix("[]")
+        assert re.search(rf"\.{leaf}\b|[\"']{leaf}[\"']", body), f"{key} is listed but never read"

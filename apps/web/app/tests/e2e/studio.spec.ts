@@ -32,8 +32,7 @@ test("from the first idea to the approved plan, with both approvals", async ({ p
     conversation(page).getByText("Let guests order dinner and pay from their table"),
   ).toBeVisible();
 
-  // the size comes first; then the idea is read and the questions begin
-  await button(page, /^Small/).click();
+  // the idea is read at once, and the questions begin
   await button(page, "Skip").click();
   await expect(question(page).getByText("Question 1 of about 6")).toBeVisible();
   // whole where there is room for it, else as one line that opens

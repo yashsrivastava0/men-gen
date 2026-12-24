@@ -17,7 +17,7 @@ _P = CALL_PROFILES[CALL_ID]
 SPEC: CompassCallSpec[AuditInput, AuditOutput] = CompassCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=3,
+        version=5,
         input_model=AuditInput,
         output_model=AuditOutput,
         system_template="system.jinja",
@@ -29,7 +29,7 @@ SPEC: CompassCallSpec[AuditInput, AuditOutput] = CompassCallSpec(
         mock_handler="mde_compass.calls.audit_questions.mock:handle",
         # the earlier-questions list carries the person's words; the questions under review are model text
         # that the system prompt also declares to be data
-        untrusted_inputs=("asked_list",),
+        untrusted_inputs=("asked_list", "idea_text", "earlier", "chosen"),
         cacheable=False,
         repair=True,
         fallback="compass.audit_questions",

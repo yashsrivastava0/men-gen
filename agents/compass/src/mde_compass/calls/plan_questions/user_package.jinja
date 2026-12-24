@@ -1,0 +1,45 @@
+Mode: {{ mode }}
+Language: {{ language }}
+Questions: at most {{ want_max }}{% if want_min %} (about {{ want_min }} to {{ want_max }} when that much is open){% endif %}. Number them from Q-{{ '%03d' % next_card_n }}.
+{% if features_card %}The feature card stands on the same page: ask nothing about features or their order.
+{% endif %}
+{% if unknown %}Nobody knows yet what the app is about.
+{% endif %}
+{% if last %}One last question, about this only: {{ unclear | join("; ") }}
+{% endif %}
+{% if pivot_from %}The person changed direction away from "{{ pivot_from }}".
+{% endif %}
+What the person wrote:
+{{ idea_text or "(only the facts below)" }}
+
+The person's own words: {{ project_terms | join(", ") or "(none)" }}
+
+{% if chosen %}Features they chose (their words too):
+{% for x in chosen %}- {{ x }}
+{% endfor %}
+{% endif %}Project card:
+{{ project_card }}
+
+Facts so far:
+{{ fact_digest or "(none yet)" }}
+
+Questions already asked:
+{% for x in earlier %}- {{ x }}
+{% endfor %}{% if not earlier %}{{ asked_list or "(nothing asked yet)" }}
+{% endif %}
+
+Last answers:
+{{ last_qa or "(none)" }}
+
+The checklist (id [part, mark so far; is it open]: what must be known):
+{% for x in checklist %}- {{ x.id }} [{{ x.part }}, {{ x.mark }}; {% if x.opens == "half_sure" %}ask if only_user or half_sure{% elif x.opens %}ask if only_user{% else %}closed{% endif %}]: {{ x.what }}{% if x.missing %} (still missing: {{ x.missing | join(", ") }}){% endif %}
+
+{% endfor %}{% if repairs %}
+
+Refused questions, with what to change:
+{% for x in repairs %}- {{ x }}
+{% endfor %}{% endif %}{% if style_notes %}
+
+Notes:
+{% for s in style_notes %}- {{ s }}
+{% endfor %}{% endif %}

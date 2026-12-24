@@ -23,6 +23,7 @@ from mde_compass.calls.audit_questions.schema import (
     QuestionWire,
     VerdictWire,
 )
+from mde_compass.engine.terms import own_words
 
 MOCK_TAG = "[mock]"
 
@@ -95,6 +96,7 @@ MAX_ANSWERABLE_WORDS = 40  # a longer question is not answerable in one go
 DUPLICATE_RATIO = 0.8  # SequenceMatcher ratio at which two questions count as the same
 MAX_COMPARE_CHARS = 400  # bounds the cost of one similarity check
 MAX_REPORTED = 3  # words named in one issue
+FEW_WORDS = 4  # up to so many own words, one of them in the question is enough for the swap test
 _TOKEN = re.compile(r"[\wऀ-ॿ]+")  # word characters plus the Devanagari block (marks included)
 
 
@@ -218,6 +220,23 @@ def _specific(q: QuestionWire, matches: int) -> int:
     return 3 if universal else 2
 
 
+def _swap_fits(q: QuestionWire, inp: AuditInput) -> bool:
+    """The swap test as far as words can tell: none of this app's words in the question (the person's own, or a chosen
+    feature), or fewer than two with its answers once the person has written more, means it would fit any app."""
+    own = {tuple(tokens(t)) for t in inp.project_terms if tokens(t)}
+    if not own:
+        return False
+    words = _app_words(inp)
+    in_all = matched_terms(tokens(" ".join([q.text, *q.option_labels])), words)
+    wanted = 2 if q.option_labels and len(own) > FEW_WORDS else 1
+    return matched_terms(tokens(q.text), words) < 1 or in_all < wanted
+
+
+def _app_words(inp: AuditInput) -> list[str]:
+    """The words of this app: the person's own, and those of the features they chose."""
+    return [*inp.project_terms, *sorted(own_words(inp.chosen))]
+
+
 def _maps(q: QuestionWire, listed: set[str]) -> bool:
     if not q.serves:
         return False
@@ -233,13 +252,15 @@ def verdict_for(
     mock: bool = False,
 ) -> VerdictWire:
     text_tokens = tokens(q.text)
-    specific = _specific(q, matched_terms(text_tokens, inp.project_terms))
+    specific = _specific(q, matched_terms(text_tokens, _app_words(inp)))
     lead = leading_words(text_tokens)
     tech = jargon_words(text_tokens, inp.project_terms)
     dup = duplicate_of(q, earlier, asked)
     words = len(q.text.split())
     answerable = words <= MAX_ANSWERABLE_WORDS
     maps = _maps(q, {n.need_id for n in inp.needs})
+
+    swap = inp.swap_test and _swap_fits(q, inp)
 
     issues: list[str] = []
     hints: list[str] = []
@@ -248,6 +269,9 @@ def verdict_for(
             "Uses none of the project's own words; it would read the same for an unrelated app."
         )
         hints.append("Name the project's own people, things or steps.")
+    if swap:
+        issues.append("Swap test: with another app put into it, it still fits.")
+        hints.append("Show a moment only this app has.")
     if lead:
         issues.append(f"Leading wording: {_quoted(lead)}.")
         hints.append(f"Remove {_quoted(lead)} and keep the wording neutral.")
@@ -275,6 +299,8 @@ def verdict_for(
         answerable=answerable,
         maps_to_need=maps,
         issues=issues,
+        swap_fits=swap,
+        told="",  # reading is the model's work
         fix=fix,
     )
 

@@ -51,6 +51,13 @@ class CardYouDecide(_InboundBase):
     card_id: str
 
 
+class CardOthers(_InboundBase):
+    """ "Show me others": new options for the same question (the colours of the look batch, D-285)."""
+
+    type: Literal["card_others"] = "card_others"
+    card_id: str
+
+
 class CardBack(_InboundBase):
     type: Literal["card_back"] = "card_back"
 
@@ -103,6 +110,7 @@ CommandName = Literal[
     "show_what_you_know",
     "ask_more",  # "Ask me more": the planner's deepen mode (build prompt 02)
     "prepare_questions",  # internal: plan the first batch after the playback card was shown
+    "write_package",  # internal: write the complete package after the last answer (D-285)
     "mode_answer_all",  # show each batch as one form
     "mode_one_at_a_time",  # show a batch one question at a time
     "budget_quick",  # interview depth: up to 5 questions
@@ -152,6 +160,34 @@ class StructureAction(_InboundBase):
     value: JsonValue = None  # add: the new record's fields (no id: code allocates it)
 
 
+class PackageAction(_InboundBase):
+    """One touch on the approval page of the complete package (D-285). Code applies it and everything that depends on
+    the changed line follows (``engine/package_change.py``).
+
+    * ``set_feature``: ``target`` is an F or N number, ``value`` is "first", "later" or "no"
+    * ``answer_check``: ``target`` is a C number, ``value`` the id of a ready answer, or ``text`` in own words
+    * ``assumed``: ``target`` is an A number; no ``text`` accepts it, ``text`` changes it
+    * ``answer_open``: ``target`` is an O number, ``text`` the answer
+    * ``change_line``: ``target`` is a path (``F03.does``, ``app.name``, ``R02.text``), ``text`` the new words
+    * ``change_look``: ``target`` is style, colours, main_screen or liked_app; ``text`` in own words
+    * ``set_size``: ``value`` is "small", "medium" or "large"
+    """
+
+    type: Literal["package_action"] = "package_action"
+    action: Literal[
+        "set_feature",
+        "answer_check",
+        "assumed",
+        "answer_open",
+        "change_line",
+        "change_look",
+        "set_size",
+    ]
+    target: str = Field(default="", max_length=200)
+    value: str = Field(default="", max_length=200)
+    text: str = Field(default="", max_length=4000)
+
+
 class LookupEdit(_InboundBase):
     type: Literal["lookup_edit"] = "lookup_edit"
     action: Literal["add", "remove"]
@@ -193,6 +229,7 @@ InboundEvent = Annotated[
     | CardAnswer
     | CardSkip
     | CardYouDecide
+    | CardOthers
     | CardBack
     | BatchAnswer
     | AnswerEdit
@@ -203,6 +240,7 @@ InboundEvent = Annotated[
     | BriefFeedback
     | AssumptionDecision
     | StructureAction
+    | PackageAction
     | LookupEdit
     | ContributorSwitch
     | GateDecision

@@ -32,11 +32,22 @@ def _closing(out: PlanOutput) -> list[str]:
     return errors
 
 
+def _package(out: PlanOutput) -> list[str]:
+    """The complete package: one slip in one question never costs the others. Ids and groups are given by the adapter,
+    and a question that cannot be shown is refused alone, by the engine's own checks. Only an answer in which no question
+    at all can be read goes back."""
+    if out.questions and not any(q.text.strip() for q in out.questions):
+        return ["no question has a text"]
+    return []
+
+
 def structural(inp: PlanInput, out: PlanOutput) -> list[str]:
     errors: list[str] = []
     questions = out.questions
     if inp.mode == "closing":
         return _closing(out)
+    if inp.package:
+        return _package(out)
     if not questions and inp.mode not in ("replan", "deepen", "followup"):
         errors.append("no questions in a mode that must ask something")
     if len(questions) > max(inp.want_max * 2, 6):

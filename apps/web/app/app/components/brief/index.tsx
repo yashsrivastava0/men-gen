@@ -1,5 +1,6 @@
 import { Check } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
+import { PackagePage } from "~/components/package/PackagePage";
 import { usePage } from "~/components/studio/desk";
 import { ApprovalBar } from "~/components/studio/parts";
 import { PhoneSlot } from "~/components/studio/phone";
@@ -19,14 +20,16 @@ import type { Places } from "./travel";
 
 /** Step 2: the Brief is the document on the stage; what we assumed is on the left, to say yes or no to. */
 export function Side() {
-  // on a phone they have their place in the dock
-  return usePage().narrow ? null : <Checks />;
+  const whole = useStudio((s) => s.package !== null);
+  // on a phone they have their place in the dock; a complete package asks on its own page
+  return usePage().narrow || whole ? null : <Checks />;
 }
 
 export function Dock() {
   const { narrow } = usePage();
   const approved = useStudio((s) => s.approvals.brief?.version);
-  const unchecked = useStudio((s) => (s.brief ? uncheckedText(checksOf(s.brief)) : null));
+  const whole = useStudio((s) => s.package !== null);
+  const unchecked = useStudio((s) => (s.brief && !s.package ? uncheckedText(checksOf(s.brief)) : null));
   const skips = useStudio((s) => s.skipsResearch);
   // the stamp is on the paper and in the conversation, which a phone does not show
   if (approved !== undefined)
@@ -39,6 +42,7 @@ export function Dock() {
   const after = skips ? "Next: we plan every screen." : "Next: we check on the web how apps like yours work.";
   // on every window: what nobody checked goes into the approved version as it is
   const next = unchecked ? `${unchecked} ${after}` : after;
+  if (whole) return <ApprovalBar gate="brief" next={next} />;
   if (narrow)
     return (
       <ChecksAbove>
@@ -82,10 +86,17 @@ export function Main() {
   const { narrow } = usePage();
   const wide = useWide();
   const brief = useStudio((s) => s.brief);
+  const whole = useStudio((s) => s.package);
   const scroller = useRef<HTMLElement>(null);
   const places = useRef<Places>(new Map());
   const [screen, setScreen] = useState<BriefScreen | null>(null);
   const phone = wide && !narrow;
+  if (brief && whole)
+    return (
+      <div className="flex h-full justify-center p-3 md:p-4">
+        <PackagePage view={whole} />
+      </div>
+    );
   return (
     <div className="flex h-full justify-center gap-8 p-3 md:p-4">
       <Scroll ref={scroller} label="Your Brief" className="paper sheet h-full min-w-0 max-w-[984px] flex-1">

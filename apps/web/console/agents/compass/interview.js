@@ -15,41 +15,27 @@
 
   var OTHER = "__other__";          // the "Something else" radio of a choose-one question
   var MAX_ANSWERS = 12;             // BatchAnswer.answers max_length on the server
-  var RADIO_TYPES = { choose_one: true, look_signals: true };
+  var RADIO_TYPES = { choose_one: true, look_signals: true, look: true };
   var CHECK_TYPES = { pick_many: true, priority: true };
   var FIELD_TYPES = { confirm: true, quick_form: true };
 
   /** Interview depth: the three chips and the command each one sends. */
-  var BUDGETS = [
-    { id: "quick", command: "budget_quick" },
-    { id: "standard", command: "budget_standard" },
-    { id: "thorough", command: "budget_thorough" }
-  ];
+  /** An older project chose a size with one of these commands. It asks nothing of the page any more. */
+  var OLD_SIZE = /^budget_/;
+
   var MODE_COMMANDS = { answer_all: "mode_answer_all", one_at_a_time: "mode_one_at_a_time" };
 
-  function budgetCommand(id) {
-    for (var i = 0; i < BUDGETS.length; i++) { if (BUDGETS[i].id === id) { return BUDGETS[i].command; } }
-    return null;
-  }
-  /** "budget_quick" -> "quick"; null for any other command name. */
-  function budgetOfCommand(name) {
-    for (var i = 0; i < BUDGETS.length; i++) { if (BUDGETS[i].command === name) { return BUDGETS[i].id; } }
-    return null;
-  }
+  // ---- reopening a project ------------------------------------------------------------------------------
 
-  // ---- the first choice: how many questions (the tier) ----------------------------------------------------
-
-  /** What the stored log says about where a session stands, read once when a project is reopened: the tier
-      the person already chose, the questions answered, the batches submitted and whether the idea was given. */
+  /** What the stored log says about where a session stands, read once when a project is reopened: the
+      questions answered, the batches submitted and whether the idea was given. */
   function replaySummary(items) {
-    var out = { tier: null, answered: {}, submitted: {}, started: false };
+    var out = { answered: {}, submitted: {}, started: false };
     (items || []).forEach(function (ev) {
       if (!ev || ev.direction !== "in") { return; }
       var p = ev.payload || {};
       if (ev.type === "command") {
-        var b = budgetOfCommand(p.name);
-        if (b) { out.tier = b; }
-        if (!b && p.name !== "mode_answer_all" && p.name !== "mode_one_at_a_time") { out.started = true; }
+        if (!OLD_SIZE.test(p.name) && p.name !== "mode_answer_all" && p.name !== "mode_one_at_a_time") { out.started = true; }
         return;
       }
       out.started = true;
@@ -63,8 +49,6 @@
     return out;
   }
 
-  /** The idea box and the start buttons wait for the tier while a new project has not had its first idea yet. */
-  function tierRequired(ctx) { return !!(ctx && ctx.hasSession && ctx.awaiting && !ctx.tier); }
   function modeCommand(mode) { return MODE_COMMANDS[mode] || null; }
   function otherMode(mode) { return mode === "answer_all" ? "one_at_a_time" : "answer_all"; }
 
@@ -138,13 +122,31 @@
       the count passes it (the hard cap is never shown, never even read). null when the server sent no progress. */
   function batchNumbers(batch, pendingCount) {
     var pr = batch && batch.progress;
-    if (!pr || !(pr.committed > 0)) { return null; }
+    if (!pr || !(pr.committed > 0) || isLookBatch(batch)) { return null; }
     var n = Math.max(1, pendingCount || 1);
     var last = pr.committed;
     return {
-      first: Math.max(1, last - n + 1), last: last, target: pr.target > 0 && last <= pr.target ? pr.target : 0,
+      // never promises a number above the most we ask
+      first: Math.max(1, last - n + 1), last: last,
+      target: pr.target > 0 && pr.target <= MOST_QUESTIONS && last <= pr.target ? pr.target : 0,
       closing: !!pr.closing, tier: pr.tier || ""
     };
+  }
+  var MOST_QUESTIONS = 8;
+  /** The questions about the look are a batch of their own and are not counted. */
+  function isLookBatch(batch) {
+    var cards = batch ? flatCards(batch.groups || []) : [];
+    return cards.length > 0 && cards.every(function (c) { return !!c.look_question; });
+  }
+  /** A card that came again with other options takes the old one's place in its batch. True when it differed. */
+  function replaceCard(batch, card) {
+    var changed = false;
+    ((batch && batch.groups) || []).forEach(function (g) {
+      (g.cards || []).forEach(function (c, i) {
+        if (c.id === card.id && JSON.stringify(c.options) !== JSON.stringify(card.options)) { g.cards[i] = card; changed = true; }
+      });
+    });
+    return changed;
   }
   /** "Question 4 of about 7", or "Question 8" once past the target, or "" when the count is unknown. */
   function questionLabel(nums, index, t) {
@@ -183,7 +185,7 @@
   // ---- the answer-all form: what has been collected, and the BatchAnswer it becomes -------------------------
 
   function emptyEntry() {
-    return { action: "answer", choice: null, picks: [], fields: {}, touched: false, confirmed: false, other: "", text: "", none: false, ai_suggested: false };
+    return { action: "answer", choice: null, choices: {}, picks: [], fields: {}, touched: false, confirmed: false, other: "", text: "", none: false, ai_suggested: false };
   }
 
   /** A form or confirm question with no fields to fill reads like an open question: the planner can produce a
@@ -200,8 +202,10 @@
   /** Option cards always show the typed "something else" field (the server keeps custom_input enabled on them). */
   function showsCustom(card) {
     var type = effectiveType(card);
-    return !!(RADIO_TYPES[type] || CHECK_TYPES[type]);
+    return !!(RADIO_TYPES[type] || CHECK_TYPES[type] || type === "features");
   }
+  /** What a line of the feature card says now: the person's choice, else what was chosen beforehand. */
+  function choiceOf(option, e) { return (e.choices && e.choices[option.id]) || option.choice || "no"; }
 
   /** What an entry says for its card: {value, custom}, or null while it is blank. */
   function entryValue(card, e) {
@@ -209,6 +213,10 @@
     var other = String(e.other || "").trim();
     var text = String(e.text || "").trim();
     var out = {};
+    if (type === "features") {   // always every line: the usual ones come chosen
+      (card.options || []).forEach(function (o) { out[o.id] = choiceOf(o, e); });
+      return { value: out, custom: other || null };
+    }
     if (RADIO_TYPES[type]) {
       if (e.choice === OTHER) { return other ? { value: null, custom: other } : null; }
       return e.choice ? { value: e.choice, custom: null } : null;
@@ -385,6 +393,8 @@
     n.picks = (e.picks || []).filter(function (x) { return ids.indexOf(x) >= 0; });
     n.fields = {};
     ids.forEach(function (id) { if (e.fields && e.fields[id] !== undefined) { n.fields[id] = e.fields[id]; } });
+    n.choices = {};
+    ids.forEach(function (id) { if (e.choices && e.choices[id]) { n.choices[id] = e.choices[id]; } });
     if (n.choice && n.choice !== OTHER && ids.indexOf(n.choice) < 0) { n.choice = null; }
     if (n.none && !canNone(card)) { n.none = false; }
     return n;
@@ -413,8 +423,8 @@
   /** Two copies of a batch with the same questions in the same order (nothing on screen needs to change). */
   function sameQuestions(a, b) {
     if (!a || !b || a.batch_id !== b.batch_id) { return false; }
-    return flatCards(a.groups || []).map(function (c) { return c.id; }).join("|") ===
-      flatCards(b.groups || []).map(function (c) { return c.id; }).join("|");
+    function key(c) { return c.id + ":" + JSON.stringify(c.options || []); }   // "show me others" changes the options
+    return flatCards(a.groups || []).map(key).join("|") === flatCards(b.groups || []).map(key).join("|");
   }
 
   // ---- documents ------------------------------------------------------------------------------------------------
@@ -423,6 +433,9 @@
   var UPLOAD_ACCEPT = ".pdf,.docx,.xlsx,.pptx,.csv,.txt,.md,.eml";   // what the picker offers; the server checks the type
   /** Is this file worth sending? A file over the limit or an empty one is refused before any bytes leave the page. */
   function checkUpload(file, limit) {
+    if (file && (/^image\//.test(file.type || "") || /\.(png|jpe?g|gif|webp|heic|heif|bmp|svg|tiff?)$/i.test(file.name || ""))) {
+      return { ok: false, key: "ui.pkg.pictures_later" };
+    }
     if (!file || !(file.size > 0)) { return { ok: false, key: "ui.v2.upload_empty" }; }
     if (file.size > (limit || MAX_UPLOAD_BYTES)) { return { ok: false, key: "ui.v2.upload_too_large" }; }
     return { ok: true, key: "" };
@@ -630,9 +643,9 @@
   }
 
   root.compassInterview = {
-    OTHER: OTHER, MAX_ANSWERS: MAX_ANSWERS, BUDGETS: BUDGETS,
-    budgetCommand: budgetCommand, budgetOfCommand: budgetOfCommand, replaySummary: replaySummary,
-    tierRequired: tierRequired, modeCommand: modeCommand, otherMode: otherMode,
+    OTHER: OTHER, MAX_ANSWERS: MAX_ANSWERS, MOST_QUESTIONS: MOST_QUESTIONS, choiceOf: choiceOf, replaceCard: replaceCard, isLookBatch: isLookBatch,
+    replaySummary: replaySummary,
+    modeCommand: modeCommand, otherMode: otherMode,
     locate: locate, progressLine: progressLine, examplePlaceholder: examplePlaceholder, useForm: useForm,
     pendingGroups: pendingGroups, flatCards: flatCards,
     batchNumbers: batchNumbers, questionLabel: questionLabel, isClosingCard: isClosingCard, isClosingBatch: isClosingBatch,

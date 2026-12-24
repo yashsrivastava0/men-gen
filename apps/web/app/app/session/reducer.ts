@@ -25,7 +25,7 @@ export function emptyState(): ProjectState {
     idea: "",
     title: "",
     size: null,
-    about: null,
+    package: null,
     work: null,
     failure: null,
     chat: [],
@@ -104,6 +104,9 @@ type NewEntry = ChatEntry extends infer E
     : never
   : never;
 
+const isLook = (s: ProjectState, cardId: string): boolean =>
+  s.batches.some((b) => b.groups.some((g) => g.cards.some((c) => c.id === cardId && c.lookQuestion)));
+
 function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
   const say = (entry: NewEntry, step: Step = s.step): ChatEntry[] => [
     ...s.chat,
@@ -123,14 +126,10 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
       return { ...s, idea: e.idea, title: e.title, chat: say({ kind: "idea", from: "you", text: e.idea }) };
     case "project.named":
       return { ...s, title: e.title };
-    case "size.chosen":
-      return {
-        ...s,
-        size: e.size,
-        about: e.about,
-        progress: { answered: s.progress.answered, about: e.about },
-        chat: say({ kind: "size", from: "you", size: e.size }),
-      };
+    case "size.known":
+      return { ...s, size: e.size };
+    case "package.ready":
+      return { ...s, package: e.package, size: e.package?.size ?? s.size };
 
     case "work.started":
       return {
@@ -225,7 +224,8 @@ function reduceOne(s: ProjectState, e: StudioEvent): ProjectState {
       return {
         ...s,
         answers,
-        progress: { ...s.progress, answered: Object.keys(answers).length },
+        // the questions about the look are not counted among the others
+        progress: { ...s.progress, answered: Object.keys(answers).filter((id) => !isLook(s, id)).length },
         batches: s.batches.map((b) =>
           b.id === e.batchId ? { ...b, sentAt: e.at, decidedRest: e.decidedRest } : b,
         ),

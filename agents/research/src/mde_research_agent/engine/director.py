@@ -98,7 +98,12 @@ def build_plan_in(inp: ResearchInput, catalog: Catalog) -> plan_call.PlanIn:
         geo_uncertain=inp.geography.uncertain,
         locales=list(inp.locales.codes),
         features=[
-            plan_call.FeatureIn(id=f.id, name=f.name, intent=f.intent[:160], priority=f.priority)
+            plan_call.FeatureIn(
+                id=f.id,
+                name=f.name,
+                intent=f.intent[:160],
+                priority=f"{f.priority}, only a {f.mark}" if f.mark else f.priority,
+            )
             for f in inp.features
             if f.duplicate_of is None
         ][:40],

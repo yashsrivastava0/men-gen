@@ -1,15 +1,18 @@
 # mde_compass: Compass, the first agent
 
-`agents/compass/` (import `mde_compass`, call ids `cmp.*`, API prefix `/v1/compass`, dev port 8110). The agent a person meets first: it interviews them with question cards and free text (English, Hindi, Hinglish), fills a catalog of slots and writes the **Brief**, one `brief.json` that is hashed, versioned and evidence-tiered, then waits for Gate 1. Behaviour source: [doc 11](../architecture-v3/11-discovery-agent-design.md) (section 17 for the AI-planned interview). Decisions: [ADR 0012](../adr/0012-compass-package-boundaries-and-layering.md) (boundaries), [0013](../adr/0013-brief-schema-v1-hashing-and-versioning.md) (Brief), [0014](../adr/0014-call-spec-registration-from-agent-packages.md) (calls), [0015](../adr/0015-ai-planned-interview-and-interview-memory.md) (AI-planned interview and Interview Memory), D-084 to D-099 in the [decision log](../implementation/DECISIONS.md). Companion pages: [call catalog](../prompts/compass-calls.md), [HTTP API](../api/compass.md), [runbook](../runbooks/compass.md), [package README](../../agents/compass/README.md).
+`agents/compass/` (import `mde_compass`, call ids `cmp.*`, API prefix `/v1/compass`, dev port 8110). The first agent, and the only one a person talks to. It takes a rough idea (one line, a page, a document, a link), asks a few questions and writes the **complete package**: what every later agent builds from. The package lives inside the **Brief** (`brief.package`), one `brief.json` that is hashed and versioned and waits for Gate 1.
 
-Compass sits next to the older Discover engine ([discovery](discovery.md)), which it does not replace in the running system yet and does not import. Today Compass runs as its own app; nothing in `mde_flow` calls it, and the hand-off to a Research agent is a logging stub (see Limitations). It reads documents and links (PDF, Word, Excel, PowerPoint, CSV, text, Markdown, email, web pages) as well as taps and text, and carries 17 call folders, 46 named edge-case scenarios and 10 persona scripts that run offline.
+Read next: [the talk](#the-talk), [the complete package](#the-complete-package), [call catalog](../prompts/compass-calls.md), [HTTP API](../api/compass.md), [runbook](../runbooks/compass.md), [package README](../../agents/compass/README.md). Design: [AGENT-1-DESIGN](../frontend-engine/AGENT-1-DESIGN.md) (D-282 to D-285), [doc 11](../architecture-v3/11-discovery-agent-design.md), [ADR 0012](../adr/0012-compass-package-boundaries-and-layering.md), [0013](../adr/0013-brief-schema-v1-hashing-and-versioning.md), [0014](../adr/0014-call-spec-registration-from-agent-packages.md), [0015](../adr/0015-ai-planned-interview-and-interview-memory.md).
 
-**Work in progress.** The questions used to come from a fixed catalog of frames and the model only reworded them. The **AI-planned interview** (build prompt 02, ADR 0015) replaces that: the model plans project-specific batches of questions, code validates them, and every question, answer and fact is stored. It is built and tested behind an engine flag (`InterviewPolicy.engine`): `planner` is the default (flipped in Phase 7, before the live batches have run); `legacy` (the frame engine) stays only as a rollback (`COMPASS_INTERVIEW_ENGINE=legacy`) and is deleted in Phase 8 once the live batches have been checked. Sections below say which engine a statement is about. The front end for the new features is being built separately in `apps/web/`.
+Compass runs as its own app. Nothing in `mde_flow` calls it, and the hand-off is a logging stub (see [Known limitations](#known-limitations)). It sits next to the older [discovery](discovery.md) engine and does not import it. It reads PDF, Word, Excel, PowerPoint, CSV, text, Markdown, email and web pages, as well as taps and typed words.
+
+Two switches decide which talk runs. `InterviewPolicy.package_enabled` (environment `COMPASS_PACKAGE=on|off`) turns the talk of the complete package on: it is **on in every started app**, mock or live, and off in the bare `InterviewPolicy()` that older tests use. `COMPASS_INTERVIEW_ENGINE=planner|legacy` picks the question engine; the package talk needs `planner` (the default).
 
 ```
 uv run pytest agents/compass -m "not integration and not live"   # offline, no database (just compass-test)
 just compass-test-int                                               # store tests against the private PostgreSQL
 cd agents/compass && PYTHONPATH=src python -m evals.run_personas  # the ten persona scripts, offline, prints the metrics report
+uv run python -m evals.compass.stand_in --help                      # a whole talk with answers from files (from the repo root)
 ```
 
 ## Layout
@@ -20,8 +23,8 @@ agents/compass/             everything about the agent (Global rules B); import 
   src/mde_compass/
     api/ app.py __main__.py  the HTTP layer, create_app(), the launcher (python -m mde_compass)
     engine/                  the Service and the pure engine modules (see the table below)
-    calls/<name>/            17 call folders: spec, schema, prompts, mock, fallback, validators, adapter, examples
-    catalog/                 the data: slots.yaml (the Needs Registry), frames, families, capabilities, strings
+    calls/<name>/            30 call folders: spec, schema, prompts, mock, fallback, validators, adapter, examples
+    catalog/                 the data: slots.yaml (the Needs Registry), frames, families, capabilities, strings, the package files
     domain/                  models: Brief, Card, events, interview memory, hashing
     store/                   ports, InMemoryStore, PostgresStore, Alembic migrations, the shared contract suite
     views/ intake/ safety/ scenarios/
@@ -30,7 +33,7 @@ agents/compass/             everything about the agent (Global rules B); import 
   evals/                     persona scripts, the "before" script, reports (git-ignored)
 apps/web/                    the global front end for every agent, never inside an agent folder
   console/                   what Compass serves at /ui/ (shell, shared/, agents/compass/ screens); no build step
-  app/                       reserved for a later React app
+  app/                       the React website (dev server on 5180, talks to Compass through a proxy)
   tests/                     UI smoke tests
 docs/compass/                build-prompts/ (a copy of build prompt 02) and evidence/ (the "before" questions)
 ```
@@ -56,7 +59,8 @@ Small utilities (slot rules, intent router, redaction, safe expression evaluator
 
 ```
 HTTP (api/)  ->  CompassService port  ->  Service (engine/service.py)
-                                            |  ports (engine/ports.py): 17 call ports + HandoffPort
+                                            |  ports (engine/ports.py): 30 call ports + HandoffPort
+                                            |  PackageController (engine/package_controller.py): the look, the package, its changes
                                             |  engine functions: state, slots, voi, cards, assumptions, gate, patch, validate, router,
                                             |    document_flow (claims to Brief writes), app_structure, flows/* (targeted flows)
                                             |  InterviewController (engine/interview.py): the planner engine's loop, with the pure
@@ -68,21 +72,105 @@ HTTP (api/)  ->  CompassService port  ->  Service (engine/service.py)
  calls/<name>/adapter.py  --implements--> a call port  --uses--> CallRunner --> GatewayClient --> mde_llm_gateway
 ```
 
-* **Ports and adapters.** The engine depends on Protocols over domain types (`engine/ports.py`), never on wire models. Each `calls/<name>/` folder ships an adapter (`...Adapter(runner, catalog)`) that builds the wire input, runs the call through `CallRunner`, applies code validators and returns a domain object. `calls/registry.py` (`PORT_BY_CALL`) maps folder names to `Ports` attributes and builds the `Ports`; a folder that has no adapter yet would get a deterministic placeholder (`engine/fallback_ports.py`, flagged `used_fallback`). All 17 folders have an adapter, so no placeholder is in use today. The deterministic fallbacks double as test doubles.
+* **Ports and adapters.** The engine depends on Protocols over domain types (`engine/ports.py`), never on wire models. Each `calls/<name>/` folder ships an adapter (`...Adapter(runner, catalog)`) that builds the wire input, runs the call through `CallRunner`, applies code validators and returns a domain object. `calls/registry.py` (`PORT_BY_CALL`) maps folder names to `Ports` attributes and builds the `Ports`; a folder that has no adapter yet would get a deterministic placeholder (`engine/fallback_ports.py`, flagged `used_fallback`). All 30 folders have an adapter, so no placeholder is in use today. The deterministic fallbacks double as test doubles.
 * **`Service`** (`engine/service.py`) implements the `CompassService` port the API talks to. Plain code controls the flow: the model never chooses what happens next, it fills schemas. One event at a time per session (an in-process lock queues events; the store's `try_begin_turn` is the cross-process backstop). A turn has **three phases**, because a transaction never spans a model call (ADR 0004): (1) read and claim the turn (record the inbound event idempotently by `event_id`, `try_begin_turn`); (2) think (load the session, Brief, questions, the Interview Memory and the last 6 transcript lines; run ports and pure code); (3) write everything in one unit of work (new Brief version, change set, asked and answered questions, new and changed facts, question-and-answer rows, batches, summary, session row, outbound events), then release the turn. A turn may end by asking for an **internal follow-up turn** (round 0 does, see below); `handle_event` runs it straight after, as its own turn with its own idempotent event id. Hand-off, when due, is called after the commit. The service keeps its budget object as `Service.budget_guard` (the `budget()` method serves the snapshot). A failure inside a turn becomes one `error` event with code `turn_failed` and the generic text, never a stack trace.
 * **The Brief is the single source of truth.** Slots are rebuilt from the Brief on every turn (`slots_from_brief`); a changed hash means a new version. A change to the `meta.interview` audit block alone is also saved (as a new version) although it does not move the hash.
 * **Store.** `Store.begin(tenant_id)` opens a tenant-bound unit of work with `sessions`, `events`, `briefs`, `questions`, `change_sets`, `call_log`, `sources`, `contributors` and, for the Interview Memory, `qa`, `facts`, `summaries`, `batches`. Two implementations (PostgreSQL, in-memory fake) pass one shared contract suite (`store/contract.py`, ADR 0007). Rules: a foreign tenant's id behaves as not found; one active turn per session; the Brief `save_version` must be `latest + 1` or `Conflict`; saved versions are append-only and only `mark_baseline` labels one, once; inbound events are idempotent by `event_id`; outbound events get a strictly increasing per-session `seq`.
 * **Call runner** (`calls/base.py`). `CallRunner.run`: budget guard check, `gateway.run` (render with untrusted data wrapped, reserve budget, provider with the spec's deadline, strict-schema validation, one repair at low effort, retries), then local validators, then on any `GatewayError`, timeout, empty output or validator error the spec's deterministic `fallback`, then record cost and write a call-log entry (`ok`, `repaired`, `cache_hit` or `fallback` with the reason). It never raises for a model-side failure. `LiveCallForbidden` is not a `GatewayError`, so a live-mode misconfiguration fails the turn (`turn_failed`) instead of being hidden by a fallback. **A fallback is a failure** (ADR 0015): see [Fallbacks are failures](#fallbacks-are-failures).
-* **Budget** (`budget.py`, `config.BudgetPolicy`, `ledger_spend.py`). `CompassBudget`: cap = `COMPASS_LIVE_BUDGET_USD` clamped to at most 3.00 (the owner's ceiling, D-093; a larger, unparsable or non-positive value never widens it); the aim is to finish every live batch under `target_usd` 2.00 (planned and reported against, not enforced by the guard); stop at 95% of the cap (2.85); per session 0.50; `reserve_usd` 0.30 is the amount the owner keeps for manual sessions (declared for the batch plans; the guard does not read it either); integer micro-dollars; `check` raises `BudgetExceeded` (a `GatewayError`, so the runner falls back) when total or session spend plus the estimate reaches the limit or when the estimate is negative (fails closed). In mock mode every cost is 0. **Spend survives a restart:** the counter itself is per process, so in live mode `compose.build_service` starts it from the gateway ledger: `ledger_spend.compass_spent_micros` reads `data/.budget/ledger.jsonl` (setting `LLM_BUDGET_LEDGER`) read-only, adds up the committed cost of every reservation whose spec id starts with `cmp.`, and `CompassBudget.reconcile` adopts that total if it is larger than the counter (a missing ledger is zero; a damaged line is skipped; it never writes or locks). That makes `COMPASS_LIVE_BUDGET_USD` a cap on all Compass spend in the ledger, not on one run. The gateway ledger and the global USD 6.00 cap remain authoritative ([live-llm-budget](../runbooks/live-llm-budget.md)); call contexts use the budget scope `session:<id>`.
-* **Config** (`config.py`) is the only module with numbers that logic depends on: `CALL_PROFILES` (effort, output cap, lane, route, timeout for each of the 21 calls), `QuestionPolicy` (Express at most 5 questions, Standard target 7, hard cap 10, Large 6 per module, VOI weights, 20-word questions, 8-word options, exactly 3 options, two failed validations then the fallback card; the legacy engine's budgets), `InterviewPolicy` and `ContextBudgets` (the planner engine's, see [Config of the interview](#config-of-the-interview)), `GatePolicy` (2 probe repair rounds, typed yes at confidence 0.8, required approver role `approver`, 6-turn history slice, 2 back-edge loops), `IntakeLimits`, `BudgetPolicy`. One model, `gpt-6-luna`; every call carries a `lane` (writer, critic, canary) so another vendor can be added later.
+* **Budget** (`budget.py`, `config.BudgetPolicy`, `ledger_spend.py`). `CompassBudget`: cap = `COMPASS_LIVE_BUDGET_USD` clamped to at most 3.00 (the owner's ceiling, D-093; a larger, unparsable or non-positive value never widens it); the aim is to finish every live batch under `target_usd` 2.00 (planned and reported against, not enforced by the guard); stop at 95% of the cap (2.85); per session 1.00 (D-124); `reserve_usd` 0.30 is the amount the owner keeps for manual sessions (declared for the batch plans; the guard does not read it either); integer micro-dollars; `check` raises `BudgetExceeded` (a `GatewayError`, so the runner falls back) when total or session spend plus the estimate reaches the limit or when the estimate is negative (fails closed). In mock mode every cost is 0. **Spend survives a restart:** the counter itself is per process, so in live mode `compose.build_service` starts it from the gateway ledger: `ledger_spend.compass_spent_micros` reads `data/.budget/ledger.jsonl` (setting `LLM_BUDGET_LEDGER`) read-only, adds up the committed cost of every reservation whose spec id starts with `cmp.`, and `CompassBudget.reconcile` adopts that total if it is larger than the counter (a missing ledger is zero; a damaged line is skipped; it never writes or locks). That makes `COMPASS_LIVE_BUDGET_USD` a cap on all Compass spend in the ledger, not on one run. The gateway ledger and the global USD 6.00 cap remain authoritative ([live-llm-budget](../runbooks/live-llm-budget.md)); call contexts use the budget scope `session:<id>`.
+* **Config** (`config.py`) is the only module with numbers that logic depends on: `CALL_PROFILES` (effort, output cap, lane, route, timeout for each of the 30 calls), `QuestionPolicy` (the legacy engine's budgets and word limits), `InterviewPolicy` and `ContextBudgets` (the planner engine's, see [Config of the interview](#config-of-the-interview)), `GatePolicy` (2 probe repair rounds, typed yes at confidence 0.8, required approver role `approver`, 6-turn history slice, 2 back-edge loops), `IntakeLimits`, `BudgetPolicy`. No model or vendor is named here: every call names a route (`fast`, `standard`, `deep`) and a `lane` (writer, critic, canary); the gateway picks the model.
+
+## The talk
+
+With the package on there are no tiers and nobody is asked for a size. Code decides how many questions there are; the model only proposes them.
+
+| Step | What the person sees | What happens |
+| --- | --- | --- |
+| 1 Understand | a few lines of "here is what I understood" | the message is screened, read (`cmp.understand_turn`), the situation is read (`cmp.situate`); a document is kept line by line |
+| 2 First batch | the feature card and a few questions on one page | an internal turn plans the questions (`cmp.plan_questions`, `cmp.audit_questions`) and proposes the card (`cmp.propose_features`) side by side |
+| 3 Second batch | a few more, planned from the answers | only while something is still open and there is room |
+| 4 Last question | at most one | only when two answers do not fit or something important is unclear |
+| 5 The look | its own batch of 3 or 4 picture questions | `cmp.propose_look`; code checks every colour. These never count as questions |
+| 6 Writing | "I am writing everything down now" | an internal turn writes the package, reads it once more and repairs it once |
+| 7 The page to approve | the app, "Please check these", features, what is left out, "We assumed this", the look, the number of screens | one touch or one sentence changes it; undo takes it back |
+| 8 Yes | Gate 1 | version and hash are frozen |
+
+**How many questions.** Never more than 8, the feature card and the last question included. The ceiling is set once, from how much of the checklist the person has already told (`question_checklist.question_target`): a one-line idea gets the highest number, a full document a low one, "you decide everything" 0 or 1. It is a ceiling, never a number to fill. There are at most two batches and then perhaps one last question. The thresholds are `package_*` in `config.InterviewPolicy`; the checklist of 48 things is data (`catalog/needs_checklist.yaml`). Only a line that nobody but the person can know, or a costly one we are only half sure of, may become a question. A line that was asked is closed; only when the answer to a costly line says nothing at all may it be asked about once more. Answers are not followed up one by one; what stayed unclear is kept for the last question.
+
+**The feature card** is one question of type `features`, normally the first. Every line gets first, later or no; the usual ones are chosen beforehand. The person's own features are always on it. It is left out when a document already lists the features (`package_listed`, 8); such a document gets at most three questions. When the first message says nothing about the app, the talk asks what it is about first and the card comes with the second batch. Two features a document lists stay two, also when they sound alike. Code reads the answer: every line ends as a feature or as a record of "not included" (refused, later or not picked). A line nobody touched is `usual`, never `said`. "No chat, no payments, no map" is three records, each with its sentence, and "voice later", said anywhere, is kept as a later (`feature_card.names_left_out`, `later_in`).
+
+**The look** is one batch: style, colours, main screen, an app the person likes (with "logo or fixed colours"). Each of the first three is drawn on the person's own main screen. A question the person has already answered in their words is left out. "Show me others" (`card_others`) gives four new colour sets. A tap is a wish; "it must be our green" is a rule. When the person left everything to us, no look batch is asked; code fills the look with marked guesses.
+
+**At any time** the person can say "you decide", ask something back, change an earlier answer, leave and come back, or say "no more questions" (`finish_with_defaults`). A picture that is uploaded is answered politely: Compass cannot read images yet.
+
+## The complete package
+
+`Brief.package` (`domain/package.py`) is an optional section of the Brief. It is **the one source of truth**: the older sections (`roles`, `apps`, `scope`, `modules`, `screens`, `flows`, `entities`, `assumptions`, `open_questions`, `declined`, `research_requests`) and `meta.plan.interview_budget` are printed from it by code (`engine/package_project.py`) every time the Brief is rebuilt. `interview_budget` is still written for Research: small = `quick`, medium = `standard`, large = `thorough`. An edit of a printed section becomes a change of the package. A session without a package goes on as it always did.
+
+**To see one:** [a small app](../compass/outputs/stand-in-package-small-laundry-room.md) (12 screens) and [a medium one](../compass/outputs/stand-in-package-medium-trek-partners.md) (26 screens), both STAND-IN.
+
+**Records.** Numbered records, never reused (`Package.last` counts them): `F` feature, `S` screen, `R` rule, `M` message, `T` thing the app keeps, `P` path, `W` kind of person, `G` feature group, `V` outside service, `N` not included, `A` assumed, `C` please check, `O` open point, `L` look-up, `U` the person's words. The printed document has 14 parts: the app; the niche; the people; all features; not included; main paths; rules and figures; messages; what the app remembers; outside services and offline; the look; the screens; guesses, open points and look-ups; the person's own words.
+
+**Marks.** Every line is `said`, `usual`, `guess` or `open`. The model may propose; code decides (`engine/package_marks.py`). `said` needs a `U` number whose words support the line. An amount of money, an opening time, an address, a partner or a legal claim that nobody said is taken out and becomes an open point with a marked stand-in.
+
+**The person's words** (part 14) are collected by code, word for word: messages, answers, changes, and documents **line by line** (`package_words.keep_document`, each line with its heading, up to 120,000 letters; the person is told when a document is longer), so nothing a reader did not notice is lost. A message that quotes a document keeps what it adds. The planner, the look and the writers all get these lines.
+
+**Writing** (`engine/package_write.py`): one outline call gives every number and name; then one call per feature group and a shared call write side by side; code joins them, mends the links in both directions and settles the marks; `engine/package_checks.py` checks everything by code; a second reading sees only the printed package (`engine/package_repair.py`); one repair, where each finding goes to the one call that may write the record that should change; code checks again. There is no loop of model calls. What is still wrong goes to "Please check these" (at most 5) or to `package.reading.left`. A call that fails is replaced by the floor (`engine/package_floor.py`): thin, marked as a guess, and in live mode the person is told (`package_thin`).
+
+**Size** is from the finished screen count (small up to 20, medium up to 60, then large). The person can change it on the page (`set_size`).
+
+**Changes, undo, the yes.** One touch (`package_action`) or one typed sentence (`cmp.package_text`, `engine/package_text_change.py`) is one change set. Code does what it can (the line itself, a feature leaving with its screens and rules); one call rewrites only the records that speak of the change (`engine/package_change.py`); the words become a `U` record. A sentence that is only a question changes nothing and is answered. Undo restores the same hash. A changed answer of the talk is a new version of that answer, and undo gives the old one back. A refused thing comes back only by the person's own touch. The yes is Gate 1 as before; because assumptions and open points stand on the page itself, they no longer block it. Any change after the yes, an undo too, opens the approval again.
+
+**A document that arrives when the package is written** makes the package be written once more. Records changed by hand and every line the person said stay. The numbers may be others then, so undo stops at that point and says so.
+
+**What does not fit together** and could not be repaired stands on the approval page ("Does not fit together yet"), in the document (part 13) and in `package.reading.left`.
+
+**Keys and card numbers** are taken out of every inbound text before anything is stored: messages, answers of a form, edits, touches, documents.
+
+**Hash.** An empty package is left out of the hash, so older Briefs keep theirs. `package.last` is left out too (a number stays given after an undo).
+
+### Package modules
+
+All in `engine/` unless said otherwise.
+
+| Module | What it does |
+| --- | --- |
+| `package_controller.py` | the thin layer between `Service` and the rest: the look, the writing turn, changes, undo, documents |
+| `package_base.py` | what is decided before writing: features, noes, the look, the words; keeps hand-changed records |
+| `package_plan.py` | turns the outline into the skeleton and cuts it into the pieces the calls write |
+| `package_wire.py` | the wire models of the package calls; nothing is longer than one untrusted field may be |
+| `package_write.py` | the writing run above, "Please check these" and "We assumed this" |
+| `package_join.py` | numbers, what may change, links in both directions |
+| `package_marks.py` | who said it; takes out invented business facts |
+| `package_walk.py` | one table of which field is text and which is a number |
+| `package_words.py` | part 14, documents line by line |
+| `package_text.py` | the sentences the printer and the floor use (from `catalog/package_text.yaml`) |
+| `package_checks.py` | the checks by code |
+| `package_repair.py` | the second reading and the one repair |
+| `package_floor.py` | the package without a model |
+| `package_project.py` | prints the older Brief sections |
+| `package_patch.py` | edits of the package through the ordinary patch path (`package.<number>.<field>`) |
+| `package_change.py` | one touch and everything that follows |
+| `package_text_change.py` | a typed sentence becomes touches or an answer |
+| `package_typed.py` | the same without a model |
+| `look_cards.py` | the look batch and its answers |
+| `look_contrast.py` | contrast (4.5 to 1) and difference of palettes |
+| `look_data.py`, `look_words.py` | `catalog/look.yaml` and what the person said about the look |
+| `look_fallback.py` | palettes, styles and layouts without a model |
+| `look_wire.py`, `feature_wire.py` | wire models of the two proposals |
+| `question_checklist.py` | the 48 lines, their marks and the number of questions |
+| `question_talk.py` | which questions and when, and what the card decides |
+| `feature_card.py` | makes the card and reads its answer |
+
+The page and the document are built in `views/package_view.py`, `views/package_doc.py` and `views/package_models.py`.
 
 ## The AI-planned interview
 
-The model decides **what to ask** (specific to this project) and **how to word it**. Code decides **whether a question is allowed** (validators and the auditor), **when to stop** (coverage, budget, fatigue), **what is stored** and **what is shown**. The model never controls the flow. Source: [doc 11 section 17](../architecture-v3/11-discovery-agent-design.md), [ADR 0015](../adr/0015-ai-planned-interview-and-interview-memory.md), D-090 to D-099.
+The engine under the talk above. The model decides **what to ask** and **how to word it**. Code decides **whether a question is allowed** (validators and the auditor), **when to stop**, **what is stored** and **what is shown**. The model never controls the flow. Source: [doc 11 section 17](../architecture-v3/11-discovery-agent-design.md), [ADR 0015](../adr/0015-ai-planned-interview-and-interview-memory.md), D-090 to D-099, and D-282 to D-285 for the package talk.
 
 ### The engine flag
 
-`InterviewPolicy.engine` is `"legacy"` or `"planner"`. The default is `"planner"` (flipped in Phase 7); `"legacy"` (the frame engine) is a rollback and its handlers are deleted in Phase 8. `COMPASS_INTERVIEW_ENGINE=legacy|planner` overrides it when the service is built (`compose.resolve_config`; any other value is ignored; `build_service(compass_config=...)` takes a config for tests and the variable still wins). The branch is at handler level in `Service` (`self.interview.active`); the legacy handlers are untouched. `test_the_default_engine_is_the_planner_and_legacy_is_a_rollback` pins the default. The flag is a scaffold, not a shipped alternative.
+`InterviewPolicy.engine` is `"planner"` (the default) or `"legacy"` (the older frame engine, kept as a rollback; its handlers are still in `Service`). `COMPASS_INTERVIEW_ENGINE=legacy|planner` overrides it when the service is built (`compose.resolve_config`).
 
 ### Flow of a turn (planner engine)
 
@@ -91,8 +179,8 @@ The model decides **what to ask** (specific to this project) and **how to word i
 3. **Facts.** Each extracted fact gets the next `FCT-###` id. **Code** verifies its quote against the source text (the typed words, the labels of the chosen options, or the document chunk); a quote that is not found is kept and flagged `unverified_quote`. Slot updates that no fact accounts for become facts too, so the ledger is complete whatever the interpreter returned. A fact that `corrects` an earlier one, or a `contradicts` entry, supersedes the older fact (the newest explicit statement wins; history is kept).
 4. **Slots.** `fact_projector` writes each fact's effects through `SlotStore`, the single writer of slots (see [Slots are a view over facts](#slots-are-a-view-over-facts)). The person sees an "I picked up: ..." notice with the values.
 5. **Needs status.** Code recomputes, per need, `satisfied`, `partial`, `missing` or `assumed` from the facts' aspects (`engine/needs.py`).
-6. **Decide** (`InterviewController`, `interview_policy`):
-   * **Follow-up.** For each answered question: if no flag blocks it (`off_topic`, `unsafe`, `declined_category`, `pivot`, `contradiction` have their own paths), the need is not already satisfied, the need is high-impact (catalog impact at least 4) and is `partial` or the answer was flagged `vague`, no follow-up was used for it yet, its depth is below `followup_max_depth` (2) and follow-ups so far are below `ceil(0.4 x base questions)`, the planner is called in mode `followup` with the exact pair and the missing aspects. At most two follow-ups per turn. A second thin answer is **not** chased: the need is assumed with a visible chip.
+6. **Decide** (`InterviewController`, `interview_policy`). With the package on, `question_talk.after_batch` decides instead: the second batch, then perhaps one last question, then the look (see [The talk](#the-talk)). With the package off:
+   * **Follow-up.** For each answered question: if no flag blocks it (`off_topic`, `unsafe`, `declined_category`, `pivot`, `contradiction` have their own paths), the need is not already satisfied, the need is high-impact (catalog impact at least 4) and is `partial` or the answer was flagged `vague`, no follow-up was used for it yet, its depth is below `followup_max_depth` (1) and follow-ups so far are below `ceil(0.4 x base questions)`, the planner is called in mode `followup` with the exact pair and the missing aspects. At most two follow-ups per turn. A second thin answer is **not** chased: the need is assumed with a visible chip.
    * **Next question.** Questions whose needs the facts already satisfy are dropped (the matching cards disappear). The next waiting question is shown, follow-ups first.
    * **After a batch.** When no question is waiting: refresh the rolling summary if the ledger outgrew half of the digest budget, then `stop_decision`, then either a `replan` batch or the end of the interview.
 7. **Commit** in one unit of work. The outbound events of the turn are stored in order.
@@ -110,19 +198,20 @@ The model decides **what to ask** (specific to this project) and **how to word i
 `engine/question_pipeline.py` (`plan_validated`) turns one planner call into questions that may be shown:
 
 1. `cmp.plan_questions` returns a batch (or its flagged fallback batch, which skips the rest: those cards are made by code from the Needs Registry).
-2. **Code validators** (`engine/question_validators.py`, 28 named issue codes) reject what is generic (no project term), repeated (the ledger, by intent, then by overlapping need and text similarity at least 0.8), malformed, over the word limits, in the wrong language, a technology question, a declined or tier C option, leading, with an invented number or brand, or over the batch and group size.
+2. **Code validators** (`engine/question_validators.py`, named issue codes) reject what is generic (no project term), repeated (the ledger, by intent, then by overlapping need and text similarity at least 0.8), malformed, over the word limits, in the wrong language, a technology question, a declined or tier C option, leading, with an invented number or brand, or over the batch and group size.
 3. `cmp.audit_questions` reviews the survivors; below specificity 3, or any flag, is a rejection.
 4. **One repair call** to the planner covers the rejected questions and any must-level or high-impact need that is neither asked, covered nor listed in `assumed_instead`. A repair that itself fell back never replaces a good batch. Whatever is still rejected is **dropped**. A canned question is never substituted silently.
 5. Only when nothing at all survives in a mode that must ask (`initial`, `replan`, `deepen`) while needs are open does the engine take the flagged fallback batch.
 6. The batch is cut to the wanted size; extras go to the backlog; every planner run is stored as a batch row with its inputs hash, accepted and rejected questions, verdicts, latency and flags.
 
-The model's questions become `Card`s with `frame: "planned"`: ids `Q-###` assigned by code, `group_id`, `need_ids`, `intent`, `unlocks`, `answer_spec`, `followup_hint`, `examples`, `origin` (`planner`, `followup`, `fallback`; `frame` for the legacy engine), `parent_card_id` and `depth` for follow-ups. A batch is **2 to 3 themed groups of 3 to 4 questions** with titles in the user's language. Batch sizes by budget: quick 4 to 5, standard 5 to 7, thorough 6 to 8, always clipped to what is left of the budget.
+The model's questions become `Card`s with `frame: "planned"`: ids `Q-###` assigned by code, `group_id`, `need_ids`, `intent`, `unlocks`, `answer_spec`, `followup_hint`, `examples`, `origin` (`planner`, `followup`, `fallback`, `closing`, `look`; `frame` for the legacy engine), `parent_card_id` and `depth` for follow-ups. With the package on the planner also gets the marked checklist, and the auditor applies the swap test (would the question still fit if another app were put into it?) and says whether the person already told the answer.
 
-### Presentation modes, budgets, stopping
+### Modes, "ask me more", and the package-off numbers
 
-* **UI mode.** `one_at_a_time` (default for non-technical users) or `answer_all` (default when the Situation Profile says the person is technical or product-minded). The person switches with the commands `mode_answer_all` and `mode_one_at_a_time`; the choice is kept in `meta.interview` (`ui_mode_set`). In `answer_all` mode the whole batch is marked as asked at once, only the first gets a `card` event and the form is rendered from the `question_batch` event; answers come back in one `batch_answer`.
-* **Budgets** (questions including follow-ups): `quick` 5, `standard` 12, `thorough` 25. The person chooses with the commands `budget_quick`, `budget_standard`, `budget_thorough` (stored in `meta.plan.interview_budget`). Without a choice: "just build it" (urgency `just_build`) means `quick`, a Large (enterprise) session `thorough`, anything else `standard`. **"Ask me more"** (`ask_more`) drops the waiting questions, sets the budget to `thorough`, clears the stop reason and plans in mode `deepen`; if the planner has nothing, a `nothing_more` notice says so.
-* **Stop rules** (`interview_policy.stop_decision`, in this order): the person said enough (a parameter exists, but no phrase sets it today; the nearest thing is the command `finish_with_defaults`, "finish with defaults" or "skip the questions", which is not adapted to the planner yet: see Known limitations), **fatigue** (the last 2 answers were all skips, "You decide" or typed answers of at most 2 characters; a tap is never "short"), **budget reached**, **coverage reached** (every `must` need is satisfied or assumed and the turn that finished the batch added no new fact). The reason is stored in `meta.interview.stop_reason` (`fatigue`, `budget_reached`, `coverage_reached`, or "the planner has nothing important left to ask"). On stop the waiting questions are dropped and `Service._assume_required` makes every required slot still empty a visible assumption (catalog default, then the hypothesis, then the first suggested option; listed in "We assumed", never Locked); the pipeline then continues with seeding, probes and review.
+* **UI mode.** `answer_all` (one form per batch, the default) or `one_at_a_time`; commands `mode_answer_all`, `mode_one_at_a_time`.
+* **Stop.** The person said enough, two skips or very short answers in a row (fatigue), the budget, or coverage. What is still open is never silent: it becomes a visible assumption (or, with the package on, a marked guess in the package).
+* **"Ask me more"** (`ask_more`) plans a few deeper questions. With the package on the cap of 8 still stands.
+* **Package off** (`COMPASS_PACKAGE=off`, older tests): the three tiers `quick`, `standard`, `thorough` set the targets and hard caps (`quick_max`, `quick_hard` and so on in `config.InterviewPolicy`), chosen with `budget_quick`, `budget_standard`, `budget_thorough`; a last closing priority card is asked. With the package on these commands do not change the number of questions.
 
 ### Help, edits, pivots, documents, gaps
 
@@ -139,30 +228,9 @@ If the planner fails validation after the gateway's one repair, or the call fail
 
 ### Config of the interview
 
-`config.InterviewPolicy` (all code-decided numbers; defaults shown) and `config.ContextBudgets`:
+All numbers code decides are in `config.py`: `InterviewPolicy` (budgets, batch sizes, validators, `package_*`), `PRODUCT_INTERVIEW_POLICY` (what a started app runs), `ContextBudgets` (token budgets of the working context, estimated as characters divided by 4) and `BudgetPolicy` (the Compass spend cap).
 
-| Setting | Default | Meaning |
-| --- | --- | --- |
-| `engine` | `planner` | `legacy` (a rollback) or `planner` (`COMPASS_INTERVIEW_ENGINE` overrides) |
-| `open_prompt_share`, `necessity_check` | 1/3, on | question quality rules: at most this share of a batch may be open prompts; a question must serve an open, ask-eligible need above an impact floor (the scripted scenario fixtures switch both off) |
-| `default_ui_mode` | `answer_all` | the layout of a planned batch: one form submitted once; `one_at_a_time` for clients that answer card by card (ADR 0016) |
-| `quick_max`, `standard_max`, `thorough_max` | 7, 12, 25 | the tier targets (they count the closing question) |
-| `quick_hard`, `standard_hard`, `thorough_hard` | 10, 15, 30 | the hard caps: the most questions an interview ever asks, follow-ups, gap and closing question included |
-| `quick_first_batch`, `standard_first_batch`, `thorough_batch` | (3, 3), (4, 4), (5, 5) | batch size per tier, clipped to the room that is left |
-| `groups_per_batch`, `questions_per_group` | (1, 2), (3, 4) | groups in a batch, questions in a group |
-| `followup_max_depth`, `followup_max_fraction` | 1, 0.4 | a follow-up is never followed up; follow-ups at most this share of base questions, and only in the slack above the target |
-| `fatigue_streak`, `fatigue_short_chars` | 2, 2 | consecutive skips, "You decide" or answers of at most this many characters |
-| `marginal_new_facts_min` | 1 | a finishing turn that adds fewer facts is "low marginal value" |
-| `audit_min_specificity`, `repair_attempts` | 3, 1 | auditor threshold; one repair call, then drop |
-| `duplicate_similarity_min` | 0.8 | normalized text similarity that counts as a repeat (calibrate in the live batches) |
-| `min_quote_chars` | 3 | shortest quote that can be verified |
-| `understand_concurrency` | 4 | parallel `cmp.understand_turn` calls for an answer-all form |
-| `project_term_share_min`, `cross_idea_overlap_max` | 0.9, 0.5 | targets for the evals (share of questions with a project term; pairwise overlap across ideas), not read by the engine |
-| `min_accepted_share`, `high_confidence_closes_need` | 0.5, 0.8 | declared; nothing reads them yet (need closure comes from the facts' aspects) |
-
-`ContextBudgets` (tokens are estimated as characters divided by `chars_per_token`, 4, with no tokenizer): `project_card` 1500, `fact_digest` 4500 (lowered from 6000 so a planner prompt stays under the gateway's 20,000-character cap on untrusted input, D-099), `needs_table` 2000, `asked_list` 1500, `last_qa` 1500 for the last `last_qa_count` (4) pairs; `compile_ceiling` 60,000 tokens and `compile_chunk_facts` 120 for the Brief compile. `BudgetPolicy` is described under Architecture.
-
-### What each engine module owns
+### Interview modules
 
 | Module (`engine/`) | Owns |
 | --- | --- |
@@ -172,7 +240,7 @@ If the planner fails validation after the gateway's one repair, or the call fail
 | `interview_policy.py` | pure decisions: follow-up, fatigue, stop, batch size |
 | `interview_compile.py` | the Brief compile at review: chunks, consistency pass, empty-slot rule, `domain_facts`, coverage |
 | `question_pipeline.py` | plan, validate, audit, repair once, drop, fall back |
-| `question_validators.py` | the 28 issue codes and the batch measures (`project_term_share`, `cross_idea_overlap`, `coverage_issues`) |
+| `question_validators.py` | the issue codes and the batch measures (`project_term_share`, `cross_idea_overlap`, `coverage_issues`) |
 | `needs.py` | need status from facts, the compact needs table, the must and high-impact obligations |
 | `facts.py` | fact ledger helpers: supersede, dispute, mark not used, digest, coverage report |
 | `quotes.py` | quote verification (NFKC, case and whitespace folding, zero-width and typographic characters, edge punctuation) |
@@ -210,12 +278,13 @@ Everything a person says is kept, in Postgres, so the Brief can be built from th
 
 ## The Brief
 
-`brief.json`, `schema_version` 1 (`domain/brief.py`). Content sections (`SECTION_KEYS`, the ones the hashes cover), 24 in all:
+`brief.json`, `schema_version` 1 (`domain/brief.py`). Content sections (`SECTION_KEYS`, the ones the hashes cover), 25 in all:
 
 | Kind | Sections |
 | --- | --- |
 | Dict sections (catalog field name to a `BriefItem`) | `idea`, `context`, `audience`, `experience`, `access`, `data`, `constraints` |
 | List sections (typed records) | `apps`, `roles`, `scope` (features), `modules`, `screens`, `flows`, `entities` (the structure of the app, optional, see below), `references`, `integrations`, `glossary`, `domain_facts`, `assumptions`, `open_questions`, `research_requests`, `assets`, `sources`, `declined` |
+| One object | `package` (optional, see [The complete package](#the-complete-package)) |
 
 Also on the Brief but outside the section hashes: `meta` (session id, mode, situation profile, discovery plan, domain hypothesis, locales, depth profile, `degraded`, `probes`, `probe_rounds`, `approvals`, `interview`), `search_hints`, `summary`, `pitch`, and the bookkeeping `version`, `ids`, `readiness`. Of these, `meta.approvals` (which approver approved which hash, enterprise mode) is also left out of `brief_hash`, because recording an approval must not change the hash it was recorded against. Which keys a dict section holds is data (`catalog/slots.yaml` `brief_path`), not code.
 
@@ -243,16 +312,16 @@ The base Brief rules follow.
 * **Status** (slot state): `empty`, `assumed`, `volunteered`, `confirmed`, `disputed`. An assumed write never replaces a user-given value; a correction overwrites and pushes the old value to `history`; an explicit negation clears.
 * **Ids**: `APP-`, `ROL-`, `FTR-`, `ASM-`, `SRC-`, `RR-`, `Q-`, `CHG-`, and for the structure `MOD-`, `SCR-`, `FLW-`, `ENT-` (the Spec Graph prefixes) plus three digits, from the `IdLedger` stored inside the Brief: counters only increase, deletions leave tombstones, renames add aliases. An id is never reused, also across undo.
 * **Versions**: an integer `version` that increments on every committed change; a stale writer gets `Conflict`.
-* **Hashes** (`domain/hashing.py`): `canonical_json` is sorted-key, compact, UTF-8 with volatile keys (`date`, `at`, `created_at`, `updated_at`) removed. `brief_hash` is sha256 over the whole Brief minus `version`, `ids`, `readiness`, `meta.approvals` and `meta.interview` (and minus an empty `domain_facts` and a null `meta.plan.interview_budget`); it still includes the rest of `meta`, `search_hints`, `summary` and `pitch`. `section_hashes` is one sha256 per content section (a section that is optional and empty has none). Approval binds to the whole hash and the section hashes.
+* **Hashes** (`domain/hashing.py`): `canonical_json` is sorted-key, compact, UTF-8 with volatile keys (`date`, `at`, `created_at`, `updated_at`) removed. `brief_hash` is sha256 over the whole Brief minus `version`, `ids`, `readiness`, `meta.approvals` and `meta.interview` (and minus an empty `domain_facts`, an empty `package`, `package.last` and a null `meta.plan.interview_budget`); it still includes the rest of `meta`, `search_hints`, `summary` and `pitch`. `section_hashes` is one sha256 per content section (a section that is optional and empty has none). Approval binds to the whole hash and the section hashes.
 * **Baseline**: the approved version is labelled `B-G1` once and is immutable; a later re-approval is labelled `B-G1-v<version>`. Later edits create new versions plus a "changed since approval" diff.
 
 Feature records use `scope_status` (`in`, `later`, `out`, `unsupported`, `needs-engineering`) because every item's `status` is already the slot state; `FeatureRecord.priority` is `must`, `nice` or `later`; `capability_tier` is `A`, `B` or `C`; `custom: true` marks a feature outside `families.yaml`.
 
 **Consumer views** (`views/consumers.py`): `research`, `blueprint`, `design`, `verify`, built field by field from values only (no provenance, quotes, history, confidence, turn ids or chat text; a property test checks the serialized result). Each view also carries the `domain_facts` tagged for that consumer (or `all`), only as id, type, statement, topics and entities, and only when there are some; `test_consumer_views_carry_the_facts_and_never_the_words_of_the_chat` (`tests/engine/test_interview_flow.py`) checks it end to end. **Readiness** (`views/readiness.py`) is derived from the catalog: a consumer is ready when none of its `must` slots is empty (`ask_if` value comparisons are real conditions, `filled`/`empty` checks only order questions); `should` slots are advisory. **`BriefViewModel`** (`views/build.py`) is the display-ready page: 15 sections (`idea`, `who`, `apps_roles`, `features`, `look`, `access`, `integrations_data`, `limits`, `words`, `details`, `assumed`, `unknown`, `lookup`, `sources`, `cannot_build`; `details` is "Details we captured", read-only rows from `domain_facts`), rows keyed by path, badges with text and icon (`you_said`, `from_document`, `assumed`, `typical`, `suggestion`), header with readiness chips, footer with the approve and change labels and the blockers in the session language.
 
-## The twenty-one calls (the last three are the structure of the app, ADR 0017)
+## The thirty calls
 
-Full detail: [prompts/compass-calls.md](../prompts/compass-calls.md). Profiles are from `config.CALL_PROFILES` (route and port names are in the catalog page). "Folder" means `calls/<name>/` exists with spec, schema, prompts, mock, fallback, adapter and examples. Twelve calls come from the first build; the last five rows were added by the AI-planned interview and are used by the planner engine only. `cmp.understand_turn` is version 2 and serves both engines.
+Full detail, including the nine calls of the package: [prompts/compass-calls.md](../prompts/compass-calls.md). The table below lists the first twenty-one (the last three draft the structure of the app, ADR 0017). Profiles are from `config.CALL_PROFILES` (route and port names are in the catalog page). "Folder" means `calls/<name>/` exists with spec, schema, prompts, mock, fallback, adapter and examples. Twelve calls come from the first build; the last five rows were added by the AI-planned interview and are used by the planner engine only. `cmp.understand_turn` serves both engines.
 
 | Id | Effort | Max output | Lane | Timeout | Job | Must not | Fallback | Folder |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -274,7 +343,7 @@ Full detail: [prompts/compass-calls.md](../prompts/compass-calls.md). Profiles a
 | `cmp.compile_brief` | high | 8000 | writer | 150 s | Brief values from the whole fact ledger with fact ids as evidence, placements for facts that fit no field, `not_used` with reasons | use anything outside the ledger; cite an unknown fact; fill a slot that is not empty (code refuses); Lock without a verified quote (code decides) | the floor: every fact placed in `domain_facts`, no items, summary = the first statement | yes |
 | `cmp.rephrase_question` | medium | 1500 | writer | 45 s | re-word or simplify one existing question after "I do not understand" or "I do not know" | change what the question learns, or the number, order or meaning of the options | the original question, unchanged, flagged | yes |
 
-Every spec is version 1 (`cmp.understand_turn` is 2), not cacheable, with one gateway repair, and lists its untrusted inputs (user text, document text, slot values, facts) so the gateway wraps them as data. No call has tools. All twenty-one folders exist; the call catalog [docs/prompts/compass-calls.md](../prompts/compass-calls.md) describes each.
+Each version is in its `spec.py`. Every spec is not cacheable, with one gateway repair, and lists its untrusted inputs (user text, document text, slot values, facts) so the gateway wraps them as data. No call has tools. The nine package calls (`cmp.propose_features`, `cmp.propose_look`, `cmp.package_outline`, `_slice`, `_shared`, `_read`, `_repair`, `_change`, `_text`) follow the same rules.
 
 **`cmp.write_card` and `cmp.rephrase_question`.** `write_card` writes a whole card from a frame and only the legacy engine calls it. The planner engine never does: its questions come from `cmp.plan_questions` and its last-resort cards are built by code from the Needs Registry. `rephrase_question` is what is left of `write_card`'s job there: re-wording a question that exists, with its options untouched. `write_card` stays in `CALL_PROFILES` and the registry while the legacy engine exists; its removal goes with the legacy path in Phase 8.
 
@@ -288,12 +357,14 @@ All in `catalog/`, loaded and validated by `load_catalog()` (cached; raises `Cat
 | `frames/NN_*.yaml` | 17 question frames (idea in your words, confirm kind of app, business model, who and where, which apps, roles, features, priorities, apps you like, brand and tone, login and accounts, integrations and systems, scale and launch, limits, words we use, research lookup, company setup). Each fixes purpose, card type, option source (`fixed`, `family`, `model`, `document`), option count (null = checklist or free form), word limits and guidance. Every slot is covered by exactly one frame. Each frame also has a `style_guide` and at least two `examples` (the loader refuses a frame without them): in the planner engine a frame is a **style guide and few-shot material** for the planner (`style_notes`), not a script; in the legacy engine it is still the script |
 | `families.yaml` | 16 neutral capability families (seeds, not app types): identity_access, catalog_commerce, booking_scheduling, delivery_logistics, payments_wallet, communication, content_community, workflows, dashboards_admin, finance, health_wellness, learning, travel_hospitality, marketplaces, civic_utilities, enterprise_workforce. Typical features, roles, integrations and business models; keywords in `{en, hi, hinglish}` |
 | `capabilities.yaml` | 17 entries with keyword guards: 9 `tier_b` (real push, live location, biometrics, payment SDKs, camera, offline sync, in-app purchases, bluetooth, video calls) and 8 `declined` (games, AR/VR/3D, media editors, DRM streaming, trading terminals, OS utilities, safety-critical medical, proprietary hardware) |
+| `needs_checklist.yaml` | the 48 things every app needs, who can know each and how costly a wrong guess is (package talk) |
+| `package_areas.yaml`, `feature_card.yaml`, `look.yaml`, `package_facts.yaml`, `package_text.yaml` | the ten areas; the feature card without a model; the look without a model and its cue words; words that mark business facts and typed changes; the printed sentences |
 | `no_ask.yaml` | topics never asked: stack and framework, hex colors, hosting and database, legal wording, database tables and API design, anything not tied to a consumer decision, anything inferable with high confidence and low impact |
 | `strings/en.json`, `hi.json` | 197 flat keys each (identical key sets): welcome, cards, blockers, notices, sections, badges, readiness, UI chrome. The API serves them at `GET /v1/compass/strings/{lang}` |
 
 `ask_if` is a small grammar (`filled('x')`, `empty('x')`, `value('x') == 'a'`, `!=`, `in [...]`, `and`, `or`, `not`, parentheses) evaluated by `engine/expr.py`; no `eval`. The planner engine does not apply `ask_if` when it computes need status (so a dependent must need is not hidden from the first batch).
 
-**Question selection, legacy engine** (`engine/voi.py`, pure): per open slot `score = w_impact*impact + w_risk*risk - w_inferability*5*inferability - w_effort*effort`; high impact and low inferability means `ask`, high impact and high inferability means `propose`, low impact means `assume` (listed in the assumption review), a risky slot is `ask` and `must_confirm` ("You decide" and Skip are refused). Order follows the frame order; the score only decides which items survive the budget. A confirmed or volunteered slot is never re-asked and a frame is never asked twice. **Cards** (`engine/cards.py`): the model writes wording, code validates (exactly the right option count, distinct, one recommended with a reason, honest basis labels, no invented statistics, no unnamed brands, no tier B or C capability the user did not raise, neutral wording, word limits, language); two failures in a row show the catalog's fallback card (`fallback: true`). Eight card types: `choose_one`, `pick_many`, `priority`, `confirm`, `look_signals`, `quick_form`, `upload_or_link`, `open_prompt`; "custom text", "You decide" and "Skip" are offered on every question card except where `must_confirm` (and on the welcome card).
+**Question selection, legacy engine** (`engine/voi.py`, pure): per open slot `score = w_impact*impact + w_risk*risk - w_inferability*5*inferability - w_effort*effort`; high impact and low inferability means `ask`, high impact and high inferability means `propose`, low impact means `assume` (listed in the assumption review), a risky slot is `ask` and `must_confirm` ("You decide" and Skip are refused). Order follows the frame order; the score only decides which items survive the budget. A confirmed or volunteered slot is never re-asked and a frame is never asked twice. **Cards** (`engine/cards.py`): the model writes wording, code validates (exactly the right option count, distinct, one recommended with a reason, honest basis labels, no invented statistics, no unnamed brands, no tier B or C capability the user did not raise, neutral wording, word limits, language); two failures in a row show the catalog's fallback card (`fallback: true`). Ten card types: `choose_one`, `pick_many`, `priority`, `confirm`, `look_signals`, `quick_form`, `upload_or_link`, `open_prompt`, and for the package `features` and `look`; "custom text", "You decide" and "Skip" are offered on every question card except where `must_confirm` (and on the welcome card).
 
 ## State machine
 
@@ -314,6 +385,8 @@ All in `catalog/`, loaded and validated by `load_catalog()` (cached; raises `Cat
 | `ARCHIVED` | `start_over` | none |
 
 Every state also takes `pause` (working states), `start_over` and, from `INTERVIEWING` onward, `change_requested`. The service drives a subset (see Limitations): `documents_received`, `idea_received`, `understood`, `playback_shown`, `queue_empty`, `research_seeded`, `probes_done`, `pause`, `reopen`, `gate_approved`; it sets `INTERVIEWING`, resume and `ARCHIVED` directly. A trigger that is not in the table raises `InvalidTransition` (HTTP 409).
+
+With the package on, `SEEDING` is the writing turn. The three hand-off probes are not run: they are recorded as passed, and the package checks and the second reading take their place.
 
 **A first message.** The session starts at `WELCOME` with the greeting and a card of four starts (describe, upload, like an app, just build it). The first idea runs `understand_turn`, then `situate` (profile, hypothesis, depth: `express` when the user asks to just build it, `large` for enterprise, else `standard`; question budget 5, 7 or 10), writes an assumed category from the hypothesis, shows a **Playback** event and asks the first card. After each answer the queue is recomputed. When it is empty the service seeds research (`seed_research`, `lookup_preview`), runs the three probes in parallel (`probe_result` events), compiles the text (`compile_text`) and emits `brief_ready` with `approvable` and the blockers. That is the legacy engine; under the planner engine the first message runs as two chained turns and the questions come in planned batches (see [The AI-planned interview](#the-ai-planned-interview)), while seeding, probes, review and the Gate are the same, with `cmp.compile_brief` running first at review.
 
@@ -371,6 +444,8 @@ The rules below are code (`engine/service.py`, `engine/flows/*`, `engine/voi.py`
 
 ## Gate 1
 
+With a written package the page itself carries the assumptions and open points, so the blockers `high_impact_assumption`, `blocking_question` and `must_slots_empty` are not raised (`service.SHOWN_ON_THE_PAGE`). The rest is unchanged.
+
 * A `gate_decision{approve}` (HTTP `POST /gate`, or a typed yes) is accepted only when there is **no blocker and the supplied version and hash match the current ones**; an approval without version and hash is refused. If `section_hashes` are supplied they must also match.
 * Blockers (each a catalog string, shown in the user's language): a `must` slot is still empty; a high-impact assumption (catalog impact at least 4 or risk high) has no explicit decision, **silence never approves**; a hand-off probe has not passed (unless the Brief is flagged `degraded` after 2 repair rounds); a blocking open question; version or hash mismatch; in enterprise mode a required approver role (`approver`) has not approved this hash (the approval is kept in `meta.approvals`, which `brief_hash` ignores, so approving does not move the hash; contributors `approver` and `commenter` are created with an enterprise session).
 * A typed yes (`classify_yes`) counts only in `BRIEF_REVIEW`, when the gate is open, the message is exactly an approval phrase (English, Hindi or Hinglish, fillers allowed, at most 8 words, no hedge); "ok but change the colour" is a change request; anything else is unclear.
@@ -383,9 +458,9 @@ Every content change after the first draft is a `ChangeSet` of `PatchOp`s (`set`
 
 ## API and events
 
-Endpoints: [api/compass.md](../api/compass.md). In short: `POST/GET /v1/compass/sessions`, `GET /sessions/{id}`, `POST /sessions/{id}/events`, `GET /sessions/{id}/stream` (SSE), `GET /sessions/{id}/brief`, `/brief/view`, `/brief/versions`, `/brief/diff`, `/history`, `/qa` (every question with its answer and the facts it produced), `/provenance/{item_id}`, `POST /sessions/{id}/gate`, `GET /sessions/{id}/handoff`, `/calls`, `/budget`, `/strings/{lang}`, `POST /sessions/{id}/uploads` (multipart, one file per request, answers an `EventAck`), plus `/healthz` and `/readyz`.
+Endpoints: [api/compass.md](../api/compass.md). In short: `POST/GET /v1/compass/sessions`, `GET /sessions/{id}`, `POST /sessions/{id}/events`, `GET /sessions/{id}/stream` (SSE), `GET /sessions/{id}/brief`, `/brief/view`, `/brief/versions`, `/brief/diff`, `/history`, `/qa` (every question with its answer and the facts it produced), `/provenance/{item_id}`, `POST /sessions/{id}/gate`, `GET /sessions/{id}/package` and `/package/document`, `/handoff`, `/calls`, `/budget`, `/strings/{lang}`, `POST /sessions/{id}/uploads` (multipart, one file per request, answers an `EventAck`), plus `/healthz` and `/readyz`.
 
-**Inbound events** (discriminated by `type`, each with a client-chosen idempotent `event_id`, 1 to 64 characters of `A-Za-z0-9_.:-`): `user_message` (text up to 20,000 characters, `input_mode` text or voice, optional `lang_hint`), `card_answer` (`card_id`, `value` = an option id, a list of ids, ordered ids or a form object, optional `custom_text`), `card_skip`, `card_you_decide`, `card_back`, `batch_answer` (the answers of a whole batch form, planner engine), `answer_edit` (edit an earlier answer, planner engine), `upload_added`, `link_added`, `command` (`undo`, `back`, `pause`, `resume`, `start_over`, `finish_with_defaults`, `show_what_you_know`, `ask_more`, `prepare_questions` (internal), `mode_answer_all`, `mode_one_at_a_time`, `budget_quick`, `budget_standard`, `budget_thorough`), `brief_edit` (`item_id` path, `value`), `brief_feedback` (`target`, `reason`, `text`), `assumption_decision` (`id`, `accept` or `change`, `value`), `lookup_edit` (`add` or `remove`), `contributor_switch`, `gate_decision` (`approve` or `request_changes`, `version`, `brief_hash`, `section_hashes`). A repeated `event_id` is acknowledged and ignored (`duplicate: true`).
+**Inbound events** (discriminated by `type`, each with a client-chosen idempotent `event_id`, 1 to 64 characters of `A-Za-z0-9_.:-`): `user_message` (text up to 20,000 characters, `input_mode` text or voice, optional `lang_hint`), `card_answer` (`card_id`, `value` = an option id, a list of ids, ordered ids or a form object, optional `custom_text`), `card_skip`, `card_you_decide`, `card_back`, `batch_answer` (the answers of a whole batch form, planner engine), `answer_edit` (edit an earlier answer, planner engine), `card_others`, `package_action`, `upload_added`, `link_added`, `command` (`undo`, `back`, `pause`, `resume`, `start_over`, `finish_with_defaults`, `show_what_you_know`, `ask_more`, `prepare_questions` and `write_package` (internal), `mode_answer_all`, `mode_one_at_a_time`, `budget_quick`, `budget_standard`, `budget_thorough`), `brief_edit` (`item_id` path, `value`), `brief_feedback` (`target`, `reason`, `text`), `assumption_decision` (`id`, `accept` or `change`, `value`), `lookup_edit` (`add` or `remove`), `contributor_switch`, `gate_decision` (`approve` or `request_changes`, `version`, `brief_hash`, `section_hashes`). A repeated `event_id` is acknowledged and ignored (`duplicate: true`).
 
 **Outbound events**: `assistant_message` (text, language, "I picked up" chips), `card` (the planner engine's cards also carry `batch_id`, `group_id`, `need_ids`, `intent`, `unlocks`, `origin`, `parent_card_id`, `depth`, `rephrased`), `question_batch` (a planned batch with its groups, planner engine), `playback` (editable rows plus what is unclear), `notice` (code, text, chips, severity), `progress` (stage, n, of about), `brief_patch` (change set id, versions, summary, ops, voided sections, undoable), `brief_ready` (version, hash, section hashes, `approvable`, blockers), `brief_approved` (version, hash, baseline), `lookup_preview` (research requests), `probe_result` (kind, passed, gaps, round), `budget_warning`, `error` (code, message), `assistant_delta` (reserved). `budget_warning` and `assistant_delta` are defined but never emitted today. Field by field, with the new events, see [api/compass.md](../api/compass.md).
 
@@ -397,7 +472,7 @@ The UI is not part of this package: it is the global front end in `apps/web/` ([
 
 The console is a shell (`console/index.html`: top bar with an agent switcher filled from `shared/registry.js`, a mount point) plus `shared/` (tokens, helpers) and one folder per agent. The Compass screens are `console/agents/compass/compass.{html,js,css}`, no build step. They send the dev auth headers from a Settings dialog (kept in `localStorage`, defaults `dev-token`, `demo`, `demo-user`), read the stream with `fetch` (EventSource cannot set headers), render cards and playback, a live Brief pane (sections, badges, edit in place, history drawer, provenance), a lookup tab, a sources tab, real file uploads (a card, the Sources tab and the welcome button), a language switch (English, Hindi), a theme switch, "Updated" tags on rows that changed, optional browser speech input, and a Developer drawer with the spend meter and call log. They render `BriefViewModel` and events only and have no engine logic; they talk to this agent only through `/v1/compass` (the registry's `base`). The UI smoke tests are in `apps/web/tests/`.
 
-**In progress (Phase 5, another agent).** Screens for the AI-planned interview: themed question groups with a progress indicator, the answer-all form, a "Why am I being asked this?" popover (`why_we_ask` and `unlocks`), "Ask me more", an editable Questions-and-answers list (it reads `GET .../qa` and sends `answer_edit`), a mock-mode banner and a badge on fallback questions. They are not described here until they are merged; the API they use is in [api/compass.md](../api/compass.md).
+The console also shows the feature card (first, later, no), the look cards as chips and words, and the approval page from `/package`. The React website (`apps/web/app`) draws the same, with the look as small pictures ([website connection](../api/website-connection.md)).
 
 ## Safety
 
@@ -420,6 +495,13 @@ Six plain-code repairs so what the person said reaches the Brief and the plan in
 
 ## Known limitations
 
+* **The package talk has not run against a real model.** Mock text is thin by design (it names what was chosen and marks it as a guess), so it proves the way, not the quality. The model profiles for the nine new calls are starting values.
+* **What the played talks showed (STAND-IN, 2026-12-24).** The written package is about twice as long as the hand-written example (19,000 to 20,000 words against 9,200). Nothing reads the package again after the one repair, and repairs that run side by side do not see each other, so a repair can bring a new contradiction. Findings two readers share are not merged.
+* **Word lists decide small things:** "you decide everything", a refusal against a rule, what is only a wish for later, place names (English only), the questions of the look that are already answered (mostly English and Hindi). A sentence outside the lists still reaches part 14 and the writers, word for word. Buttons and card texts exist in English and Hindi only.
+* **Writing starts after the look answers,** so the person waits for it at that point. The design had hoped to write while the look is answered.
+* **The package is written in the person's language** (`package.language`), not in English as the design says.
+* **"You decide everything" asks no look question,** though the design allows one. A guess fills the look.
+* **Nobody searches the web during the talk.** Research starts after the yes, as before.
 * **No vision and no streaming through the gateway** (`ProviderRequest` is text only). Images are accepted as sources with no text, a PDF page without a text layer is reported unreadable (never OCRed), and `assistant_delta` is never emitted.
 * **No live evidence.** The live smoke driver exists and has an offline twin test, but this page has no live measurement: call timing, token use, cost, the effect of the real model on question wording and the measured numbers above are all from mock mode. Not built or not run: the live batches (A is the smoke driver; E planner quality, F full interviews and G rich input and language are planned for the planner engine and have not run yet), cassettes for Compass, prefetch (`prefetch_enabled` is off), a `ChainedRegistry` gateway hook.
 * **The structure replay (batch H).** `python -m mde_compass.live_structure` (`live_structure.py`) drafts the structure on the Brief and ledger of a recorded session (`delhi`, `pune`, `hospital` or an export path) with the live or the mock handlers and reports wall-clock per call, fallbacks, cost, counts against the band, the checks left and the structure as text for a realism review; it is the cheap loop for calibrating prompts and the rule pack (runbook [compass.md](../runbooks/compass.md#batch-h-the-structure-drafted-on-a-recorded-ledger-adr-0017)).

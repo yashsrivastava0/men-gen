@@ -1,14 +1,7 @@
 import { ChevronDown, CircleAlert, Info, TriangleAlert } from "lucide-react";
 import { motion } from "motion/react";
 import { Fragment, memo, type ReactNode, useEffect, useMemo, useRef, useState, ViewTransition } from "react";
-import {
-  AnswerLines,
-  ChangedAnswer,
-  SizeLine,
-  ToldLine,
-  toldText,
-  Understood,
-} from "~/components/questions/entries";
+import { AnswerLines, ChangedAnswer, ToldLine, toldText, Understood } from "~/components/questions/entries";
 import { useFollowInSheet } from "~/components/questions/follow";
 import { asking, lift, useAsking } from "~/components/questions/store";
 import { inWords, sideAfter, useFolded, useSettle } from "~/components/questions/talk";
@@ -22,7 +15,7 @@ import { openBatch, stepIndex } from "~/session/reducer";
 import { useSend, useStudio } from "~/session/session";
 import type { ChatEntry, ProjectState, Step } from "~/session/types";
 import { STEPS } from "~/session/types";
-import { count, GATE_NAME, SIZES, STEP_LABEL } from "~/session/wording";
+import { count, GATE_NAME, STEP_LABEL } from "~/session/wording";
 import { usePage } from "./desk";
 import { HandoverCard } from "./parts";
 import { Bubble, Written } from "./said";
@@ -52,7 +45,7 @@ export function Conversation({ step, children }: { step: Step; children?: ReactN
 
   const box = useRef<HTMLDivElement>(null);
   const interview = step === "questions" && !narrow;
-  const asked = useStudio((s) => s.idea !== "" && (!s.size || openBatch(s) !== null));
+  const asked = useStudio((s) => openBatch(s) !== null);
   const reading = useAsking((s) => s.reading);
   const docked = interview && !readOnly && asked;
   const under = docked && !reading;
@@ -165,8 +158,7 @@ function outcome(s: ProjectState, step: Step): string {
   switch (step) {
     case "questions": {
       const n = Object.keys(s.answers).length;
-      const size = s.size ? `${SIZES[s.size].label} app` : "";
-      return [size, n > 0 ? count(n, "answer") : ""].filter(Boolean).join(", ");
+      return n > 0 ? count(n, "answer") : "";
     }
     case "brief":
       return s.approvals.brief ? `Version ${s.approvals.brief.version} approved` : "Not approved yet";
@@ -249,8 +241,6 @@ const Entry = memo(function Entry({
       ) : (
         <Written text={e.text} fresh={fresh} />
       );
-    case "size":
-      return <SizeLine size={e.size} />;
     case "answers":
       return <AnswerLines batchId={e.batchId} />;
     case "changed_answer":

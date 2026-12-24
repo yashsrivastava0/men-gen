@@ -15,6 +15,7 @@ from mde_compass.catalog import load_catalog
 from mde_compass.config import DEFAULT_CONFIG
 from mde_compass.domain.cards import Card
 from mde_compass.domain.interview import AssumedInstead, AuditVerdict, NeedStatus, PlannedBatch
+from mde_compass.engine import question_checklist as qc
 from mde_compass.engine.ports import PlanResult
 from mde_compass.engine.question_pipeline import (
     PipelineResult,
@@ -455,12 +456,7 @@ def test_audit_reasons_name_each_failure_and_pass_a_clean_verdict() -> None:
     ]  # fmt: skip
 
 
-# ------------------------------------------------------------------------------- pinned gaps (strict xfail)
-@pytest.mark.xfail(
-    strict=True,
-    reason="GAP-4: InterviewPolicy.high_confidence_closes_need is never read, so a base question about a need "
-    "that facts already satisfy is shown instead of becoming a confirmation (over-asking control, prompt 2.6)",
-)
+# --------------------------------------------------------------------------------- answered needs (GAP-4, closed)
 async def test_a_question_about_a_need_the_facts_already_satisfy_is_not_shown_as_a_question() -> (
     None
 ):
@@ -472,3 +468,51 @@ async def test_a_question_about_a_need_the_facts_already_satisfy_is_not_shown_as
     )
     result = await run(StubPlanner(ok(ask_again), ok(good(3))), statuses=satisfied)
     assert all(c.id != "Q-002" or c.type == "confirm" for c in result.batch.cards())
+
+
+# ------------------------------------------------------------------------------------------------ the complete package
+IDEA = "Our tiffin riders in Pune bring lunch to offices. The kitchen closes at ten."
+
+
+async def package_run(
+    planner: StubPlanner, auditor: StubAuditor, idea: str = IDEA
+) -> PipelineResult:
+    base = plan_request("initial", want=(1, 3))
+    marks = qc.settle({"rules": "only_user", "trouble": "only_user"}, {}, [])
+    request = qc.PackagePlanRequest(**{k: getattr(base, k) for k in type(base).model_fields}, idea_text=idea)  # fmt: skip
+    context = dataclasses.replace(vctx(batch_limit=4), package=True, marks=marks, shown_marks=marks)
+    return await plan_validated(
+        planner=planner, auditor=auditor, ctx=turn_context(), request=request, vctx=context,
+        policy=dataclasses.replace(POLICY, package_enabled=True), catalog=CATALOG, statuses={},
+        obligations=[], needs_table="", asked_list="",
+    )  # fmt: skip
+
+
+def package_card(n: int, text: str, line: str) -> Card:
+    return make_card(f"Q-{n:03d}", text, intent=text, needs=(f"domain:{line}",)).model_copy(
+        update={"unlocks": [f"{line}: who may do it"]}
+    )
+
+
+async def test_the_repair_shows_the_refused_question_and_how_to_pass() -> None:
+    weak = package_card(2, "What should happen when something goes wrong?", "trouble")
+    planner = StubPlanner(ok(weak), ok())
+    await package_run(planner, StubAuditor())
+    (note,) = planner.requests[1].repairs  # type: ignore[attr-defined]
+    assert "What should happen when something goes wrong?" in note and "own words" in note
+    assert "Q-002" not in note
+
+
+async def test_what_the_text_already_says_is_not_asked() -> None:
+    asked = package_card(
+        2, "Until when may an office cancel a tiffin with the riders in Pune?", "rules"
+    )
+    told: dict[str, object] = {"told": "The kitchen closes at ten"}
+    auditor = StubAuditor({"Q-002": told})
+    result = await package_run(StubPlanner(ok(asked), ok()), auditor)
+    assert ids(result) == [] and "already said it" in result.rejected[0].reasons[0]
+    assert auditor.requests[0].idea_text == IDEA  # type: ignore[attr-defined]
+    # words nobody wrote refuse nothing
+    made_up: dict[str, object] = {"told": "The kitchen never closes"}
+    kept = await package_run(StubPlanner(ok(asked)), StubAuditor({"Q-002": made_up}))
+    assert ids(kept) == ["Q-002"]

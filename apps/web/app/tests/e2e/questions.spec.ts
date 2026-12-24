@@ -20,7 +20,8 @@ const answer = (page: Page, text: string) => page.locator("[data-answer]").filte
 /** Opens an example at its first question. */
 async function openQuestions(page: Page, slug: string) {
   await openAt(page, slug, "questions");
-  await expect(question(page).getByText(/^Question 1 of about/)).toBeVisible();
+  // a number is promised only up to eight
+  await expect(question(page).getByText(/^Question 1( of about \d)?$/)).toBeVisible();
 }
 
 /** Sends the group on the card with what we would choose for its blank questions. */
@@ -32,22 +33,56 @@ async function sendGroup(page: Page) {
   await button(page, /^(Skip and send|Send answers)$/).click();
 }
 
-test("the size: each choice spreads out about as many screens, and picking one starts the questions", async ({
-  page,
-}) => {
+test("no size to choose: the idea is read and the first question comes", async ({ page }) => {
   const problems = pageProblems(page);
   await startWith(page, "An app for my bakery");
-  const fan = page.locator("[data-fan]");
-  for (const size of ["small", "medium", "large"]) {
-    await button(page, new RegExp(`^${size}`, "i")).hover();
-    await expect(fan).toHaveAttribute("data-fan", size);
-  }
-  await page.mouse.move(700, 5);
-  await expect(fan).toHaveAttribute("data-fan", "");
-  await page.keyboard.press("1");
-  await expect(conversation(page).getByText("Small app, 8 to 15 screens")).toBeVisible();
-  await button(page, "Skip").click();
   await expect(question(page).getByText(/^Question 1 of about/)).toBeVisible();
+  await expect(page.getByText(/How big is your app/)).toHaveCount(0);
+  expect(problems).toEqual([]);
+});
+
+/** The new talk, in the restaurant example: the feature card, the look and the page to approve. */
+async function toTheFeatures(page: Page) {
+  await openQuestions(page, "table-ordering");
+  await sendGroup(page);
+  await expect(question(page).getByText("What can guests do in the first version?")).toBeVisible();
+}
+
+test("the feature card, the look and the approval page", async ({ page }) => {
+  const problems = pageProblems(page);
+  await toTheFeatures(page);
+  await expect(question(page).getByText("5 in the first version, 2 later, 2 no")).toBeVisible();
+  const tip = question(page).getByRole("group", { name: "Leave a tip" });
+  await expect(tip.getByRole("radio", { name: "No" })).toBeChecked();
+  await tip.getByRole("radio", { name: "No" }).focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect(tip.getByRole("radio", { name: "Later" })).toBeChecked();
+  await sendGroup(page);
+  await expect(question(page).getByText("What matters most on a busy night?")).toBeVisible();
+  await sendGroup(page);
+
+  await expect(question(page).getByText("About the look, 1 of 3")).toBeVisible();
+  await answer(page, "Bistro").click();
+  await button(page, "Next").click();
+  await button(page, "Show me others").click();
+  await expect(answer(page, "Plum")).toBeVisible();
+  await answer(page, "Plum").click();
+  await sendGroup(page);
+
+  await expect(page).toHaveURL(/\/brief(\?|$)/);
+  await button(page, "Skip").click();
+  const approval = page.getByRole("region", { name: "Your app, to approve" });
+  await expect(approval.getByRole("heading", { level: 2, name: "Please check these" })).toBeVisible();
+  const second = approval.getByRole("button", { name: "Guests pay before the kitchen starts" });
+  await second.click();
+  await expect(second).toHaveAttribute("aria-pressed", "true");
+  await approval.getByRole("button", { name: "Read the full document" }).click();
+  await expect(
+    page.getByRole("dialog", { name: "The full document" }).getByRole("heading").nth(1),
+  ).toBeVisible();
+  await page.keyboard.press("Escape");
+  await button(page, "Approve the Brief").click();
+  await expect(page).toHaveURL(/\/research(\?|$)/);
   expect(problems).toEqual([]);
 });
 
@@ -334,11 +369,10 @@ test.describe("on a phone", () => {
     await expect(talk.getByText("Noted. It goes into your Brief.")).toBeInViewport({ ratio: 1 });
   });
 
-  test("the size card says the number of screens and questions in a picture and in words", async ({
-    page,
-  }) => {
-    await startWith(page, "An app for my bakery");
-    await expect(button(page, /^Small.*8 to 15 screens/)).toBeVisible();
+  test("the feature card fits the width, with all three choices", async ({ page }) => {
+    await toTheFeatures(page);
+    const split = question(page).getByRole("group", { name: "Split the bill" });
+    await expect(split.getByRole("radio")).toHaveCount(3);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   });
 });

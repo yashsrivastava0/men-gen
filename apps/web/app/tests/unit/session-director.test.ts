@@ -72,10 +72,9 @@ class Drive {
 describe("a project from the idea to the plan", () => {
   it("goes through every step, and only by the person's own commands", () => {
     const d = new Drive(table);
-    expect(d.settle().state()).toMatchObject({ step: "questions", size: null, work: null });
-    expect(turnOf(d.state())).toBe("you");
-
-    d.do({ type: "choose_size", size: "small" });
+    // the idea is read at once: nothing is chosen first
+    d.wait(100);
+    expect(d.state()).toMatchObject({ step: "questions", size: null });
     expect(d.state().work?.kind).toBe("reading_idea");
     expect(turnOf(d.state())).toBe("mobigen");
     d.settle();
@@ -103,7 +102,7 @@ describe("a project from the idea to the plan", () => {
   });
 
   it("asks each question once and never says it asked more than it did", () => {
-    const d = new Drive(table).do({ type: "choose_size", size: "small" }).answerAll();
+    const d = new Drive(table).settle().answerAll();
     const s = d.state();
     const ids = s.batches.flatMap(cardsOf).map((c) => c.id);
     expect(new Set(ids).size).toBe(ids.length);
@@ -112,7 +111,7 @@ describe("a project from the idea to the plan", () => {
   });
 
   it("a second answer to a batch already sent changes nothing", () => {
-    const d = new Drive(table).do({ type: "choose_size", size: "small" }).settle();
+    const d = new Drive(table).settle().settle();
     const batch = openBatch(d.state());
     d.do({ type: "send_answers", batchId: batch?.id ?? "", answers: {} });
     const before = d.log().length;
@@ -123,11 +122,7 @@ describe("a project from the idea to the plan", () => {
 
 describe("time", () => {
   it("a new command never changes what already happened", () => {
-    const d = new Drive(table)
-      .do({ type: "choose_size", size: "small" })
-      .answerAll()
-      .approve("brief")
-      .wait(9000);
+    const d = new Drive(table).settle().answerAll().approve("brief").wait(9000);
     const before = d.log().filter((e) => e.at <= d.now);
     const seen = JSON.stringify(before);
     d.do({ type: "stop" });
@@ -150,7 +145,7 @@ describe("time", () => {
   });
 
   it("research can be stopped, and keeps only what was checked", () => {
-    const d = new Drive(table).do({ type: "choose_size", size: "small" }).answerAll().approve("brief");
+    const d = new Drive(table).settle().answerAll().approve("brief");
     d.wait(11_000).do({ type: "stop" }).settle();
     const r = d.state().research;
     expect(r?.status).toBe("partial");
@@ -165,11 +160,7 @@ describe("time", () => {
   });
 
   it("the plan can be stopped and go on where it was", () => {
-    const d = new Drive(table)
-      .do({ type: "choose_size", size: "small" })
-      .answerAll()
-      .approve("brief")
-      .settle();
+    const d = new Drive(table).settle().answerAll().approve("brief").settle();
     d.do({ type: "write_plan" }).wait(8000).do({ type: "stop" });
     const written = d.state().plan?.written.length ?? 0;
     expect(d.state().work?.stopped).toBe(true);
@@ -181,7 +172,7 @@ describe("time", () => {
   });
 
   it("skipping shows the same result at once", () => {
-    const base = new Drive(table).do({ type: "choose_size", size: "small" }).answerAll().approve("brief");
+    const base = new Drive(table).answerAll().approve("brief");
     const slow = new Drive(table);
     slow.commands = [...base.commands];
     slow.now = base.now;
@@ -197,10 +188,10 @@ describe("time", () => {
 });
 
 describe("the Brief", () => {
-  const ready = () => new Drive(table).do({ type: "choose_size", size: "small" }).answerAll();
+  const ready = () => new Drive(table).answerAll();
 
   it("shows the person's own answers, and marks what we assumed", () => {
-    const d = new Drive(table).do({ type: "choose_size", size: "small" }).settle();
+    const d = new Drive(table).settle().settle();
     const first = openBatch(d.state());
     const [a, b] = first ? cardsOf(first) : [];
     d.do({
@@ -246,7 +237,7 @@ describe("the Brief", () => {
   });
 
   it("a correction shows everywhere, until a later answer to the same thing", () => {
-    const d = new Drive(table).do({ type: "choose_size", size: "small" }).settle();
+    const d = new Drive(table).settle().settle();
     const soFar = (id: string) => d.state().soFar.find((r) => r.id === id);
     d.do({ type: "correct", id: "name", value: "Olive & Thyme" });
     d.do({ type: "correct", id: "for", value: "Hotel guests" });
@@ -273,7 +264,7 @@ describe("the Brief", () => {
   it("its head says the same as its lines, in every example that has them", async () => {
     for (const { slug } of CARDS) {
       const recording = await loadRecording(slug);
-      const d = new Drive(recording).do({ type: "choose_size", size: recording.size }).answerAll();
+      const d = new Drive(recording).answerAll();
       const before = d.settle().state();
       const rows = before.brief?.sections.flatMap((s) => s.rows) ?? [];
       const line = rows.find((r) => r.id === "idea.1");
@@ -291,7 +282,7 @@ describe("the Brief", () => {
   });
 
   it("an answer left to us can be changed under Please check, and its line says so", () => {
-    const d = new Drive(table).do({ type: "choose_size", size: "small" }).answerAll(true);
+    const d = new Drive(table).settle().answerAll(true);
     const { brief } = d.settle().state();
     const row = brief?.sections
       .flatMap((s) => s.rows)
@@ -334,11 +325,7 @@ describe("the Brief", () => {
 
 describe("the plan", () => {
   it("leaves out what the person said no to, and keeps what they asked for", () => {
-    const d = new Drive(table)
-      .do({ type: "choose_size", size: "small" })
-      .answerAll()
-      .approve("brief")
-      .settle();
+    const d = new Drive(table).settle().answerAll().approve("brief").settle();
     const change = d.state().research?.result?.changes[0];
     expect(change).toBeDefined();
     d.do({ type: "decide_change", id: change?.id ?? "", decision: "leave" });
@@ -353,11 +340,7 @@ describe("the plan", () => {
   });
 
   it("hears what is said while it is being written, also after a stop", () => {
-    const d = new Drive(table)
-      .do({ type: "choose_size", size: "small" })
-      .answerAll()
-      .approve("brief")
-      .settle();
+    const d = new Drive(table).settle().answerAll().approve("brief").settle();
     d.do({ type: "write_plan" }).wait(6000).do({ type: "say", text: "Add a tip" });
     d.wait(1500).do({ type: "stop" }).do({ type: "say", text: "Big text on the bill" }).wait(9000);
     expect(d.state().plan?.doc).toBeNull();

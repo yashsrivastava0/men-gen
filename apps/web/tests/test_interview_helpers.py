@@ -513,76 +513,119 @@ def test_ack_notice_detection() -> None:
     assert got == [True, False, False, False, False]
 
 
-def test_budget_and_layout_commands_are_server_commands() -> None:
+def test_layout_commands_are_server_commands() -> None:
     got = run_js(
         """
         return {
-          budgets: I.BUDGETS.map((b) => [b.id, b.command]),
-          budget: ["quick", "standard", "thorough", "nope"].map((b) => I.budgetCommand(b)),
           modes: [I.modeCommand("answer_all"), I.modeCommand("one_at_a_time"), I.modeCommand("x")],
           other: [I.otherMode("answer_all"), I.otherMode("one_at_a_time"), I.otherMode(undefined)],
         };
         """
     )
-    assert got["budgets"] == [
-        ["quick", "budget_quick"],
-        ["standard", "budget_standard"],
-        ["thorough", "budget_thorough"],
-    ]
-    assert got["budget"] == ["budget_quick", "budget_standard", "budget_thorough", None]
     assert got["modes"] == ["mode_answer_all", "mode_one_at_a_time", None]
     assert got["other"] == ["one_at_a_time", "answer_all", "answer_all"]
-    sent = {c for c in got["budget"] + got["modes"] if c}
+    sent = {c for c in got["modes"] if c}
     assert sent <= set(get_args(CommandName)), "the helpers only name commands the server knows"
 
 
-# ---- Compass v2: the tier first --------------------------------------------------------------------------
-
-
-def test_a_budget_command_maps_back_to_its_tier() -> None:
-    got = run_js(
-        """
-        return ["budget_quick", "budget_standard", "budget_thorough", "ask_more", undefined].map((n) => I.budgetOfCommand(n));
-        """
-    )
-    assert got == ["quick", "standard", "thorough", None, None]
-
-
-def test_the_stored_log_says_which_tier_was_chosen_and_what_was_answered() -> None:
+def test_the_stored_log_says_what_was_answered_and_an_old_size_choice_starts_nothing() -> None:
     got = run_js(
         """
         const inn = (type, payload) => ({ direction: "in", type: type, payload: payload });
         const out = (type, payload) => ({ direction: "out", type: type, payload: payload });
         const fresh = I.replaySummary([out("assistant_message", {}), out("card", {})]);
-        const tierOnly = I.replaySummary([inn("command", { name: "budget_thorough" })]);
-        const changed = I.replaySummary([inn("command", { name: "budget_quick" }), inn("command", { name: "budget_standard" })]);
+        const oldSize = I.replaySummary([inn("command", { name: "budget_thorough" })]);
         const full = I.replaySummary([
-          inn("command", { name: "budget_quick" }), inn("user_message", { text: "idea" }),
+          inn("user_message", { text: "idea" }),
           inn("card_answer", { card_id: "Q-1" }), inn("card_skip", { card_id: "Q-2" }),
           inn("batch_answer", { batch_id: "BAT-1", answers: [{ card_id: "Q-3" }, { card_id: "Q-4" }] }),
         ]);
         const layout = I.replaySummary([inn("command", { name: "mode_answer_all" })]);
-        return { fresh: fresh, tierOnly: tierOnly, changed: changed.tier, full: full, layout: layout.started, none: I.replaySummary(null) };
+        return { fresh: fresh, oldSize: oldSize, full: full, layout: layout.started, none: I.replaySummary(null) };
         """
     )
-    assert got["fresh"] == {"tier": None, "answered": {}, "submitted": {}, "started": False}
-    assert got["tierOnly"]["tier"] == "thorough" and got["tierOnly"]["started"] is False
-    assert got["changed"] == "standard", "the last choice wins"
-    assert got["full"]["tier"] == "quick" and got["full"]["started"] is True
+    assert got["fresh"] == {"answered": {}, "submitted": {}, "started": False}
+    assert got["oldSize"]["started"] is False, "a size chosen long ago is not an idea"
+    assert got["full"]["started"] is True
     assert got["full"]["answered"] == {"Q-1": True, "Q-2": True, "Q-3": True, "Q-4": True}
     assert got["full"]["submitted"] == {"BAT-1": True}
     assert got["layout"] is False, "a layout command is not the idea"
     assert got["none"]["started"] is False
 
 
-def test_the_idea_box_waits_for_the_tier_only_in_a_new_project() -> None:
+# ---- the complete package: the feature card, the look cards --------------------------------------------------
+
+FEATURES = """
+const f = card("F", "features", { options: [
+  { id: "a", label: "A", group: "G", choice: "first" }, { id: "b", label: "B", group: "G", choice: "later" },
+  { id: "c", label: "C", group: "H" }] });
+"""
+
+
+def test_the_feature_card_always_sends_every_line_and_the_own_words() -> None:
     got = run_js(
-        """
-        const f = (hasSession, awaiting, tier) => I.tierRequired({ hasSession: hasSession, awaiting: awaiting, tier: tier });
-        return [f(true, true, null), f(true, true, "quick"), f(true, false, null), f(false, true, null), I.tierRequired(null)];
+        FEATURES
+        + """
+        const untouched = I.answerFor(f, I.emptyEntry());
+        const e = I.emptyEntry();
+        e.choices.c = "first"; e.other = " one more ";
+        const changed = I.buildBatchPayload("B1", [f], { F: e });
+        const mine = I.emptyEntry(); mine.action = "you_decide";
+        return { untouched: untouched, changed: changed.answers[0], decided: I.answerFor(f, mine),
+                 blank: I.summarizeBlanks([f], {}).blank.length };
         """
     )
-    assert got == [True, False, False, False, False]
+    assert got["untouched"]["value"] == {"a": "first", "b": "later", "c": "no"}
+    assert got["changed"] == {
+        "card_id": "F",
+        "action": "answer",
+        "value": {"a": "first", "b": "later", "c": "first"},
+        "custom_text": "one more",
+    }
+    assert got["decided"]["action"] == "you_decide" and got["decided"]["value"] is None
+    assert got["blank"] == 0, "a feature card comes filled in"
+
+
+def test_a_look_option_is_picked_like_any_and_the_look_batch_has_no_numbers() -> None:
+    got = run_js(
+        """
+        const l = card("L", "look", { look_question: "colours", options: opts("x", "y") });
+        const e = I.emptyEntry(); e.choice = "y";
+        const look = batch([{ id: "g", title: "", cards: [l] }], { progress: { committed: 3, target: 7 } });
+        const nine = { progress: { committed: 6, target: 9 }, groups: [{ cards: [card("A", "choose_one")] }] };
+        return { item: I.answerFor(l, e), nums: I.batchNumbers(look, 1), isLook: I.isLookBatch(look),
+                 high: I.batchNumbers(nine, 1) };
+        """
+    )
+    assert got["item"]["value"] == "y"
+    assert got["isLook"] is True and got["nums"] is None, "the look questions are not counted"
+    assert got["high"]["target"] == 0, "no line promises a number above 8"
+
+
+def test_other_options_take_the_old_cards_place_and_the_form_is_drawn_again() -> None:
+    got = run_js(
+        """
+        const a = card("L", "look", { options: opts("x") });
+        const b = card("L", "look", { options: opts("z") });
+        const one = batch([{ id: "g", title: "", cards: [a] }]);
+        const copy = batch([{ id: "g", title: "", cards: [a] }]);
+        const changed = I.replaceCard(one, b);
+        const again = I.replaceCard(one, b);
+        return { changed: changed, again: again, same: I.sameQuestions(one, copy),
+                 kept: I.carryDraft({ L: { choice: "x" } }, [b]).draft.L.choice };
+        """
+    )
+    assert got == {"changed": True, "again": False, "same": False, "kept": None}
+
+
+def test_pictures_are_put_off_kindly_and_documents_stay_possible() -> None:
+    got = run_js(
+        """
+        return [I.checkUpload({ name: "a.PNG", size: 5 }).key, I.checkUpload({ name: "x", type: "image/heic", size: 5 }).key,
+                I.checkUpload({ name: "menu.pdf", size: 5 }).ok];
+        """
+    )
+    assert got == ["ui.pkg.pictures_later", "ui.pkg.pictures_later", True]
 
 
 # ---- Compass v2: numbers, drafts, batches -----------------------------------------------------------------

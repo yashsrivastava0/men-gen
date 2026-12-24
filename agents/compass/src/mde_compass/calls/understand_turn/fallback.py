@@ -34,7 +34,7 @@ _WORD = r"[A-Z][\w'’-]{1,30}"
 _PLACE = rf"({_WORD}(?:\s{{1,3}}{_WORD}){{0,2}})"
 _GEO_BEFORE = re.compile(rf"(?<!\w)(?i:in|at|near|based in|from|around|across)\s{{1,4}}{_PLACE}")
 _GEO_AFTER = re.compile(rf"(?<!\w){_PLACE}\s{{1,3}}(?i:mein|me|mai)(?!\w)")
-_GEO_DEVA = re.compile(r"(?<![ऀ-ॿ])([ऀ-ॿ]{2,30})\s{1,3}(?:में|से)(?![ऀ-ॿ])")
+_GEO_DEVA = re.compile(r"(?<![ऀ-ॿ])([ऀ-ॿ]{2,30})\s{1,3}में(?![ऀ-ॿ])")  # "से" is said of times, too
 _LIKE_CUES = tuple(
     re.compile(rf"(?<!\w)(?i:{cue})\s{{1,4}}({_WORD}(?:\s{{1,3}}{_WORD}){{0,2}})")
     for cue in ("like", "similar to", "inspired by", "clone of", "same as", "just like")

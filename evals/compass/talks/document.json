@@ -1,0 +1,9 @@
+{
+ "messages": [
+  "Everything is in the document. We want an app out of it."
+ ],
+ "documents": [
+  "docs/compass/evidence/example-requirements-lift-service.md"
+ ],
+ "otherwise": "recommended"
+}

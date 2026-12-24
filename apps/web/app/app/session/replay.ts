@@ -1,4 +1,5 @@
 import { direct, type Script } from "./director";
+import { packageMarkdown } from "./package";
 import type { SendResult, StudioCommand, StudioEvent, Transport } from "./types";
 
 /**
@@ -72,6 +73,9 @@ export function replayTransport(source: ReplaySource): Transport {
         document.removeEventListener("visibilitychange", onShow);
       };
     },
+    async document() {
+      return documentOf(log);
+    },
     async send(command): Promise<SendResult> {
       source.save(command, Date.now());
       refresh();
@@ -79,6 +83,13 @@ export function replayTransport(source: ReplaySource): Transport {
       return { ok: true };
     },
   };
+}
+
+/** The long document of the approval page, as far as the example has come. */
+function documentOf(log: readonly StudioEvent[]): string | null {
+  const now = Date.now();
+  const last = log.findLast((e) => e.type === "package.ready" && e.at <= now);
+  return last?.type === "package.ready" && last.package ? packageMarkdown(last.package) : null;
 }
 
 /** A finished example to look through: everything has happened, and nothing can be changed. */
@@ -89,6 +100,9 @@ export function lookTransport(script: Script): Transport {
       sink.link("open");
       sink.event(direct(script).filter((e) => e.seq > after));
       return () => {};
+    },
+    async document() {
+      return documentOf(direct(script));
     },
     async send(): Promise<SendResult> {
       return {

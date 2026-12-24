@@ -201,7 +201,7 @@ describe("the list of projects", () => {
     save({ a: project("a"), b: project("b") });
     const list = await open();
     save({ a: project("a", { say: "Typed there" }), c: project("c") });
-    list.getState().command("a", { type: "choose_size", size: "small" }, 5);
+    list.getState().command("a", { type: "skip" }, 5);
     expect(Object.keys(inStorage())).toEqual(["a", "c"]);
     expect(inStorage().a).toMatchObject({ say: "Typed there", commands: [{ at: 5 }] });
   });

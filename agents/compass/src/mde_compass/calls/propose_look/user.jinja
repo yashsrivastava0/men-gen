@@ -1,0 +1,20 @@
+Language: {{ language }}
+Wanted: {{ wanted }}
+
+The project, in the owner's words:
+{{ project or "(nothing yet)" }}
+
+Features of the first version:
+{% for f in features %}- {{ f }}
+{% endfor %}{% if not features %}(not chosen yet)
+{% endif %}
+What the owner said about the main screen: {{ main_screen_idea or "(nothing)" }}
+
+What the owner said about the look:
+{% for s in said %}- {{ s }}
+{% endfor %}{% if not said %}(nothing)
+{% endif %}
+Palettes already shown (make the new ones look unlike all of these):
+{% for p in shown %}- {{ p }}
+{% endfor %}{% if not shown %}(none)
+{% endif %}

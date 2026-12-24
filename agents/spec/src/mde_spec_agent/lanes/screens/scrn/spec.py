@@ -13,7 +13,7 @@ from mde_spec_agent.lanes.screens.scrn.schema import ScrnIn, ScrnOut
 from mde_spec_agent.lanes.screens.scrn.validate import validate_shape
 
 CALL_ID = "spec.scrn"
-VERSION = 1
+VERSION = 2  # 2: a slot carries the decided rules and special moments of its screen
 HERE = Path(__file__).parent
 
 SPEC: SpecCallSpec[ScrnIn, ScrnOut] = SpecCallSpec(

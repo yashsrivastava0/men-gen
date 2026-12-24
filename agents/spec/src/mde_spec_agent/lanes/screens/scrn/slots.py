@@ -7,6 +7,7 @@ from __future__ import annotations
 from typing import Any
 
 from mde_spec_agent.lanes.screens.common import LaneRules
+from mde_spec_agent.lanes.screens.rules import decided_rules, screen_notes
 from mde_spec_agent.lanes.screens.scrn.build import guard_text, step_text
 from mde_spec_agent.lanes.screens.scrn.schema import (
     ActionOut,
@@ -324,6 +325,7 @@ def build_slot(
     research: Any = None,
     copy: dict[str, str],
     incoming: dict[str, list[str]],
+    spec_input: Any = None,
 ) -> SlotIn:
     profile = graph.meta.profile
     eids = _entities_of(s, graph)
@@ -382,6 +384,8 @@ def build_slot(
         flows=_moments(s, graph, rules),
         integrations=integ,
         confirm_rules=confirm,
+        decided_rules=[r.line() for r in decided_rules(graph, s, spec_input)],
+        special_moments=screen_notes(s, spec_input),
         norms=norms_for(s, graph, eids, research, rules),
         delight=delight_for(s, rules),
         library_states=[f"{t.kind}: {t.message}" for t in lib.states],

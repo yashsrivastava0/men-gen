@@ -50,6 +50,7 @@ from mde_research_agent.domain.input import (
     SearchHints,
 )
 from mde_research_agent.intake.formats import ExportRefused, Normalised, normalise
+from mde_research_agent.intake.package import SOFT_MARKS, PackageNotes, read_notes
 from mde_research_agent.intake.tolerant import m, rows, s, slot, strs, tier_of
 
 __all__ = ["ExportRefused", "read_export"]
@@ -243,6 +244,42 @@ def _requests(
     return tuple(out)
 
 
+def _declined(declined: tuple[str, ...], refused: tuple[str, ...]) -> tuple[str, ...]:
+    """The Brief's declined items and every other name of what was refused, each once."""
+    seen = {d.casefold() for d in declined}
+    return declined + tuple(r for r in refused if r.casefold() not in seen)
+
+
+def _with_look_ups(requests: tuple[Request, ...], notes: PackageNotes) -> tuple[Request, ...]:
+    """Attach to each request the package numbers it helps, and add a look-up no request carries."""
+    left = list(notes.look_ups)
+    out: list[Request] = []
+    for r in requests:
+        hit = next(
+            (x for x in left if x.ref == r.id or x.question.casefold() == r.question.casefold()),
+            None,
+        )
+        if hit is None:
+            out.append(r)
+            continue
+        left.remove(hit)
+        mark = hit.mark if hit.mark in SOFT_MARKS else ""
+        # a look-up the package asks for is never filler
+        out.append(r.model_copy(update={"helps": hit.helps, "mark": mark, "thin": False}))
+    out += [
+        Request(
+            id=x.ref or x.id,
+            topic=x.question[:80],
+            question=x.question,
+            geography=x.here,
+            origin="model",
+            helps=x.helps,
+        )
+        for x in left
+    ]
+    return tuple(out)
+
+
 def _geography(norm: Normalised) -> Geography:
     geo = norm.geo
     uncertain, why = False, None
@@ -306,7 +343,16 @@ def read_export(
     geography = _geography(norm)
     facts = _facts(brief, catalog)
     own = _own_brand_terms(brief, facts, catalog, _place_norms(geography))
-    features = _features(brief)
+    notes = read_notes(brief)
+    features = tuple(
+        f.model_copy(update={"mark": notes.soft[f.id], "tier": "default"})
+        if f.id in notes.soft
+        else f
+        for f in _features(brief)
+    )
+    facts = tuple(
+        f.model_copy(update={"tier": "default"}) if f.id in notes.soft else f for f in facts
+    )
     roles, apps = _roles_and_apps(brief)
 
     raw_hints = m(brief.get("search_hints"))
@@ -330,7 +376,7 @@ def read_export(
         for r in rows(brief.get("references"), "label")
         if s(r.get("label"))
     )
-    requests = _requests(brief, norm, catalog, hints)
+    requests = _with_look_ups(_requests(brief, norm, catalog, hints), notes)
     locales = _locales(norm, catalog)
 
     sens_value, _, _ = slot(m(brief.get("data")).get("sensitive"))
@@ -462,7 +508,10 @@ def read_export(
         glossary=norm.glossary,
         facts=facts,
         requests=requests,
-        declined=norm.declined,
+        declined=_declined(norm.declined, notes.refused),
+        refused=notes.refused,
+        package_size=notes.size,
+        package_numbers=dict(notes.numbers),
         hints=hints,
         focus=norm.focus,
         sensitive_flags=sensitive,

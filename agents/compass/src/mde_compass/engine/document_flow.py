@@ -78,9 +78,11 @@ def _join_named(write: DocumentWrite, item: JsonValue, claim_id: str, *, loose: 
 
 
 def plan_from_claims(
-    claims: list[Claim], existing: dict[str, JsonValue] | None = None
+    claims: list[Claim], existing: dict[str, JsonValue] | None = None, *, listed: bool = False
 ) -> DocumentPlan:
-    """``existing`` maps slot id to its current value so list slots are extended, not overwritten."""
+    """``existing`` maps slot id to its current value so list slots are extended, not overwritten. ``listed`` (the
+    complete package): the document's list of features is the list. Two that sound alike ("see all kinds", "add and
+    change kinds") stay two, and a requirement the reader gave no name (the languages, the look) is no feature."""
     plan = DocumentPlan()
     existing = existing or {}
     per_slot: dict[str, DocumentWrite] = {}
@@ -106,6 +108,8 @@ def plan_from_claims(
             quote=st.quote[:300],
         )
         item: JsonValue
+        if listed and shape == "named_item" and slot_id not in PEOPLE_LISTS and not st.name.strip():
+            continue
         if shape == "named_item":
             # the model's short name when the claim has one, else the statement cut at a word boundary (ADR 0016)
             item = {"name": claim_name(st), "intent": st.text.strip()[:200]}
@@ -136,7 +140,12 @@ def plan_from_claims(
             continue  # the first statement wins
         assert isinstance(write.value, list)
         if shape == "named_item":
-            _join_named(write, item, claim.id, loose=slot_id not in PEOPLE_LISTS)
+            loose = slot_id not in PEOPLE_LISTS
+            if listed and loose:  # nearly the same name joins only what the person said in the talk
+                talked = existing.get(slot_id)
+                rows = talked if isinstance(talked, list) else []
+                loose = any(_same_element(v, item, loose=True) for v in rows)
+            _join_named(write, item, claim.id, loose=loose)
             continue
         key = lambda v: str(v.get("name") or v.get("term") if isinstance(v, dict) else v).lower()  # noqa: E731
         if key(item) not in {key(v) for v in write.value}:

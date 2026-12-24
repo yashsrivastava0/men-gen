@@ -3,6 +3,7 @@ import { useRef, useState } from "react";
 import { LinkForm, linkName } from "~/components/studio/LinkForm";
 import { Busy, IconButton } from "~/components/ui/Button";
 import { cn } from "~/lib/cn";
+import { isPicture, PICTURES_LATER } from "~/lib/pictures";
 import { ownWords } from "~/session/answers";
 import { useSend, useSession } from "~/session/session";
 import type { AnswerProps } from "./Question";
@@ -23,6 +24,7 @@ export function FileAnswer({ answer, onAnswer }: AnswerProps) {
 
   const attach = async (file: File | undefined) => {
     if (!file || !session.attach) return;
+    if (isPicture(file)) return setProblem(PICTURES_LATER);
     setBusy(true);
     setProblem(null);
     const result = await session.attach(file);
@@ -76,7 +78,7 @@ export function FileAnswer({ answer, onAnswer }: AnswerProps) {
                 )}
               </span>
               <span className="t-small block text-ink-soft group-data-[density=dense]/q:hidden">
-                A logo, a menu, a price list, a brand guide
+                A menu, a price list, a brand guide
               </span>
             </span>
           </button>

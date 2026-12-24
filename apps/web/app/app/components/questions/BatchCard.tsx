@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useDesk, usePage } from "~/components/studio/desk";
 import { Button, IconButton } from "~/components/ui/Button";
 import { cn } from "~/lib/cn";
-import { cardsOf, isAnswered, leftToUs } from "~/session/answers";
+import { cardsOf, isAnswered, leftToUs, standing } from "~/session/answers";
 import { useStudio } from "~/session/session";
 import type { Answer, Batch, Card } from "~/session/types";
 import { questionCount } from "~/session/wording";
@@ -50,7 +50,8 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
   const go = (to: number) => cards[to] && goTo(cards[to].id);
 
   const value = card ? drafts[card.id] : undefined;
-  const answered = isAnswered(value);
+  // a feature card comes filled in: "Next" takes it as it is shown
+  const answered = card ? isAnswered(standing(card, value)) : false;
   const last = at === cards.length - 1;
   const next = () => (last ? void submit(false) : go(at + 1));
   const aside = all || reading;
@@ -62,7 +63,10 @@ export function BatchCard({ batch, arrives }: { batch: Batch; arrives: boolean }
   if (!card) return null;
 
   const left = leftToUs(batch, drafts, progress);
-  const count = questionCount(progress.answered + at + 1, progress.about);
+  // the look has its own small count: its questions are not among the others
+  const count = card.lookQuestion
+    ? `About the look, ${at + 1} of ${cards.length}`
+    : questionCount(progress.answered + at + 1, progress.about);
   const group = batch.groups.find((g) => g.cards.includes(card))?.title;
   // in a small column a long name needs the room of the word "Question"
   const longName = (group?.length ?? 0) > 20;

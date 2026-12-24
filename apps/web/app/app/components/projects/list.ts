@@ -82,7 +82,7 @@ export function actionOf(s: ProjectSummary): string {
   if (s.turn === "done") return "Open the project";
   switch (s.step) {
     case "questions":
-      return s.size ? "Answer the questions" : "Choose the size";
+      return "Answer the questions";
     case "brief":
       return "Read your Brief";
     case "research":
@@ -102,9 +102,7 @@ export function meaningOf(s: ProjectSummary): string {
     return s.step === "build" ? "Everything you approved is kept here." : "You can read it at any time.";
   switch (s.step) {
     case "questions":
-      return s.size
-        ? "Every answer changes the app. You can also let us decide the rest."
-        : "It sets how many questions we ask and how much we plan.";
+      return "Every answer changes the app. You can also let us decide the rest.";
     case "brief":
       return "Read it, change what is not right, then approve it. Research comes next.";
     case "research":

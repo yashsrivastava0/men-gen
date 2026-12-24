@@ -46,7 +46,30 @@ PORT_BY_CALL: dict[str, str] = {
     "draft_outline": "structure_outliner",
     "draft_module": "structure_drafter",
     "review_structure": "structure_reviewer",
+    # the complete package (D-285)
+    "propose_features": "feature_proposer",
+    "propose_look": "look_proposer",
+    "package_outline": "package_outliner",
+    "package_slice": "package_slicer",
+    "package_shared": "package_shared",
+    "package_read": "package_reader",
+    "package_repair": "package_repairer",
+    "package_change": "package_changer",
+    "package_text": "package_text_reader",
 }
+# their folders land one by one: a missing one leaves the port None until then
+LANDING: frozenset[str] = frozenset(
+    {
+        "propose_features",
+        "propose_look",
+        "package_outline",
+        "package_slice",
+        "package_shared",
+        "package_read",
+        "package_repair",
+        "package_change",
+    }
+)
 PLACEHOLDERS: dict[str, Any] = {
     "chunk_reader": NoChunkReader,
     "claim_merger": NoClaimMerger,
@@ -93,6 +116,8 @@ def build_ports(runner: CallRunner, catalog: Catalog) -> Ports:
             chosen[attr] = cls(runner, catalog)
         elif attr in PLACEHOLDERS:
             chosen[attr] = PLACEHOLDERS[attr]()
+        elif name in LANDING:
+            continue
         else:
             raise RuntimeError(f"call folder {name!r} has no adapter and no placeholder")
     return Ports(**chosen)

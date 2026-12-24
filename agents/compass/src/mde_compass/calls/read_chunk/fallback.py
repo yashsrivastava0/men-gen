@@ -103,6 +103,8 @@ def read_units(chunk_text: str, rules: Rules | None = None) -> list[WireStatemen
                 text=_clip(unit, r.max_text_chars),
                 quote=_clip(unit, r.max_quote_chars),
                 confidence=conf,  # type: ignore[arg-type]
+                # rules cannot find a short name: the line itself is the name, so that no feature is lost
+                name=_clip(unit, r.max_text_chars) if kind == "requirement" else "",
             )
         )
         if len(out) >= r.max_statements:

@@ -1,0 +1,3605 @@
+{
+ "format_version": 1,
+ "written": true,
+ "language": "en",
+ "size": "small",
+ "size_from": "features",
+ "app": {
+  "name": {
+   "text": "Toolshelf (working name)",
+   "mark": "guess",
+   "words": [],
+   "reason": "the person gave no name"
+  },
+  "sentence": {
+   "text": "Neighbours of one housing block lend each other tools and get them back",
+   "mark": "said",
+   "words": [
+    "U01"
+   ],
+   "reason": ""
+  },
+  "problem": {
+   "text": "Everybody buys a drill and uses it twice; borrowed things do not come back",
+   "mark": "said",
+   "words": [
+    "U01",
+    "U03"
+   ],
+   "reason": ""
+  },
+  "goal": {
+   "text": "Tools are lent and come back on the day. The figure to watch: loans returned on time",
+   "mark": "guess",
+   "words": [],
+   "reason": "small and easy to change"
+  },
+  "place": {
+   "text": "One housing block in Porto, Portugal. Portuguese time, 24-hour clock",
+   "mark": "said",
+   "words": [
+    "U02"
+   ],
+   "reason": ""
+  },
+  "languages": {
+   "text": "Portuguese first, English too",
+   "mark": "said",
+   "words": [
+    "U02"
+   ],
+   "reason": ""
+  },
+  "money": {
+   "text": "Free, no payment anywhere",
+   "mark": "said",
+   "words": [
+    "U06"
+   ],
+   "reason": ""
+  },
+  "devices": {
+   "text": "Phones, iPhone and Android, held upright",
+   "mark": "usual",
+   "words": [],
+   "reason": ""
+  },
+  "apps": {
+   "text": "One app. The two people who look after the block use the same app",
+   "mark": "guess",
+   "words": [],
+   "reason": "small and easy to change"
+  }
+ },
+ "niche": {
+  "who": {
+   "text": "People of one block with about 60 flats who know each other by sight",
+   "mark": "said",
+   "words": [
+    "U02"
+   ],
+   "reason": ""
+  },
+  "situation": {
+   "text": "They meet on the stairs; the tool is needed today, for an hour or a weekend",
+   "mark": "guess",
+   "words": [],
+   "reason": "small and easy to change"
+  },
+  "gap": {
+   "text": "Chat groups forget who has what. \"Three people asked me where the ladder is\"",
+   "mark": "said",
+   "words": [
+    "U03"
+   ],
+   "reason": ""
+  },
+  "consequences": [
+   {
+    "text": "Every tool shows where it is now and until when",
+    "mark": "said",
+    "words": [
+     "U03"
+    ],
+    "reason": "",
+    "points": [
+     "F03",
+     "S05"
+    ]
+   },
+   {
+    "text": "Only people with a flat in the block get in",
+    "mark": "said",
+    "words": [
+     "U04"
+    ],
+    "reason": "",
+    "points": [
+     "F02",
+     "F10",
+     "R02"
+    ]
+   },
+   {
+    "text": "Handing over and bringing back are two touches, one by each side",
+    "mark": "guess",
+    "words": [],
+    "reason": "nobody can claim it alone",
+    "points": [
+     "F06",
+     "S10"
+    ]
+   }
+  ]
+ },
+ "people": [
+  {
+   "id": "W01",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U01"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "Neighbour",
+   "who": {
+    "text": "lives in the block and is let in",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "wants": {
+    "text": "borrow a tool today, and get the own ones back",
+    "mark": "said",
+    "words": [
+     "U01",
+     "U03"
+    ],
+    "reason": ""
+   },
+   "signs_in": {
+    "text": "phone number and code (F01)",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "first_screen": "S05",
+   "may_see": {
+    "text": "all tools, own loans, the names and flats of people in a loan with them",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "may_change": {
+    "text": "own tools, own requests, own profile",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "never_sees": {
+    "text": "phone numbers of others",
+    "mark": "said",
+    "words": [
+     "U04"
+    ],
+    "reason": ""
+   }
+  },
+  {
+   "id": "W02",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "somebody must know who lives there",
+   "edited": false,
+   "name": "House team",
+   "who": {
+    "text": "two people who look after the block",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "wants": {
+    "text": "let the right people in and sort out trouble",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "signs_in": {
+    "text": "the same way; we mark the number as team by hand",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "first_screen": "S14",
+   "may_see": {
+    "text": "new people, reports, all loans",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "may_change": {
+    "text": "let somebody in, remove somebody",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "never_sees": {
+    "text": "nothing is hidden except phone numbers",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   }
+  }
+ ],
+ "groups": [
+  {
+   "id": "G01",
+   "name": "Getting in",
+   "area": "getting_in"
+  },
+  {
+   "id": "G02",
+   "name": "The shelf",
+   "area": "main_thing"
+  },
+  {
+   "id": "G03",
+   "name": "Borrowing",
+   "area": "between_people"
+  },
+  {
+   "id": "G04",
+   "name": "Safety",
+   "area": "safety"
+  },
+  {
+   "id": "G05",
+   "name": "Messages",
+   "area": "messages"
+  },
+  {
+   "id": "G06",
+   "name": "Settings and account",
+   "area": "settings"
+  },
+  {
+   "id": "G07",
+   "name": "Behind the scenes",
+   "area": "behind_the_scenes"
+  }
+ ],
+ "areas": [
+  {
+   "area": "getting_in",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "own_profile",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "main_thing",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "between_people",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "special",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "safety",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "messages",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "settings",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "behind_the_scenes",
+   "state": "in",
+   "reason": ""
+  },
+  {
+   "area": "money",
+   "state": "not_needed",
+   "reason": "free (U06)"
+  }
+ ],
+ "features": [
+  {
+   "id": "F01",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Sign in with a phone code",
+   "group": "G01",
+   "must": true,
+   "people": [
+    "W01",
+    "W02"
+   ],
+   "sentence": {
+    "text": "A number and a six-digit code bring somebody in, also on a new phone",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "why": {
+    "text": "nobody can lend without a name",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "starts": {
+    "text": "The first screen, button Start",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Types the number, then the code; the code is read from the message where the phone allows it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "A new number goes to the flat, a known one to the first screen",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "",
+    "mark": "guess",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "The code does not come: a new one after 30 seconds",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "No internet: the number stays, one line says so",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No email, no password",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "done_when": {
+    "text": "A known number is back on S05 in under a minute",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "rules": [
+    "R01"
+   ],
+   "screens": [
+    "S01",
+    "S02",
+    "S03"
+   ],
+   "remembers": [
+    "T01"
+   ],
+   "needs": [],
+   "leads_to": [
+    "F02"
+   ],
+   "not_applicable": [
+    "other_side",
+    "needs"
+   ]
+  },
+  {
+   "id": "F02",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U04"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "Say which flat I live in",
+   "group": "G01",
+   "must": true,
+   "people": [
+    "W01"
+   ],
+   "sentence": {
+    "text": "A new person says name and flat and waits until the house team lets them in",
+    "mark": "said",
+    "words": [
+     "U04"
+    ],
+    "reason": ""
+   },
+   "why": {
+    "text": "strangers must not know who owns what",
+    "mark": "said",
+    "words": [
+     "U04"
+    ],
+    "reason": ""
+   },
+   "starts": {
+    "text": "After the code, once",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Types first name and flat, sends it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "The team sees the request; until then only a waiting screen",
+    "mark": "said",
+    "words": [
+     "U04"
+    ],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "The team gets M05",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "what_if": [
+    {
+     "text": "The flat is already taken by somebody: both stay, the team sees both names",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No proof by document",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "A person let in sees the shelf, a person not let in sees nothing of it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "rules": [
+    "R02"
+   ],
+   "screens": [
+    "S04",
+    "S14"
+   ],
+   "remembers": [
+    "T01"
+   ],
+   "needs": [
+    "F01"
+   ],
+   "leads_to": [
+    "F03"
+   ],
+   "not_applicable": []
+  },
+  {
+   "id": "F03",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U03"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "See all tools and where they are",
+   "group": "G02",
+   "must": true,
+   "people": [
+    "W01"
+   ],
+   "sentence": {
+    "text": "A list of all tools with a picture, the owner's flat and whether it is free now",
+    "mark": "said",
+    "words": [
+     "U03",
+     "U07"
+    ],
+    "reason": ""
+   },
+   "why": {
+    "text": "nobody knows who has what",
+    "mark": "said",
+    "words": [
+     "U03"
+    ],
+    "reason": ""
+   },
+   "starts": {
+    "text": "The first main place",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Looks through the list, searches by name, shows only free ones, touches one for its page",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "The page of the tool, with Ask to borrow",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "Nothing",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "Nothing there yet: the page invites to add the first tool",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Nothing found: offers to ask all neighbours later",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No map",
+     "mark": "said",
+     "words": [
+      "U07"
+     ],
+     "reason": ""
+    }
+   ],
+   "done_when": {
+    "text": "Everybody can say where the ladder is without asking",
+    "mark": "said",
+    "words": [
+     "U03"
+    ],
+    "reason": ""
+   },
+   "rules": [
+    "R03"
+   ],
+   "screens": [
+    "S05",
+    "S06"
+   ],
+   "remembers": [
+    "T02"
+   ],
+   "needs": [
+    "F02"
+   ],
+   "leads_to": [
+    "F05"
+   ],
+   "not_applicable": []
+  },
+  {
+   "id": "F04",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U01"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "Put a tool on the shelf",
+   "group": "G02",
+   "must": true,
+   "people": [
+    "W01"
+   ],
+   "sentence": {
+    "text": "Adds an own tool with a picture and a line about it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "why": {
+    "text": "an empty shelf helps nobody",
+    "mark": "said",
+    "words": [
+     "U01"
+    ],
+    "reason": ""
+   },
+   "starts": {
+    "text": "My tools, button Add",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Takes a picture, types the name, says for how many days at most, saves",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "It is on the shelf at once",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "Everybody sees it in the list; no message goes out",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "No picture: a drawing of a tool stands there",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "It is lent out: it cannot be removed until it is back",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No price, no deposit",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "The tool is on S05 for a second person",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "rules": [
+    "R03",
+    "R04"
+   ],
+   "screens": [
+    "S07",
+    "S08"
+   ],
+   "remembers": [
+    "T02"
+   ],
+   "needs": [
+    "F02"
+   ],
+   "leads_to": [
+    "F03"
+   ],
+   "not_applicable": []
+  },
+  {
+   "id": "F05",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U01",
+    "U05"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "Ask to borrow",
+   "group": "G03",
+   "must": true,
+   "people": [
+    "W01"
+   ],
+   "sentence": {
+    "text": "Asks for a tool for certain days, and the owner says yes or no",
+    "mark": "said",
+    "words": [
+     "U05"
+    ],
+    "reason": ""
+   },
+   "why": {
+    "text": "the main thing",
+    "mark": "said",
+    "words": [
+     "U01"
+    ],
+    "reason": ""
+   },
+   "starts": {
+    "text": "The page of a tool",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Picks from and to, adds a line, sends",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "The owner answers; a yes makes a loan",
+    "mark": "said",
+    "words": [
+     "U05"
+    ],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "The owner gets M01 and sees name, flat, days and the line",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "Somebody else asked for the same days first: both wait, the owner picks one, the other is told",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    },
+    {
+     "text": "No answer by the evening before: the request ends by itself",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No renting for money",
+     "mark": "said",
+     "words": [
+      "U06"
+     ],
+     "reason": ""
+    }
+   ],
+   "done_when": {
+    "text": "Both see the same days and the same answer",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "rules": [
+    "R04",
+    "R05"
+   ],
+   "screens": [
+    "S06",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "remembers": [
+    "T03"
+   ],
+   "needs": [
+    "F03"
+   ],
+   "leads_to": [
+    "F06"
+   ],
+   "not_applicable": []
+  },
+  {
+   "id": "F06",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U03"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "Hand over and bring back",
+   "group": "G03",
+   "must": true,
+   "people": [
+    "W01"
+   ],
+   "sentence": {
+    "text": "Two touches say that the tool changed hands, one by each side",
+    "mark": "guess",
+    "words": [],
+    "reason": "nobody can claim it alone"
+   },
+   "why": {
+    "text": "things must come back",
+    "mark": "said",
+    "words": [
+     "U03"
+    ],
+    "reason": ""
+   },
+   "starts": {
+    "text": "The page of the loan",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "On the day the borrower touches Got it; at the end the owner touches It is back",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "follows": {
+    "text": "The tool is shown as away, then as free again",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "Each touch is seen by the other at once",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "It is late: a reminder to the borrower, M03, and the owner sees since when",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    {
+     "text": "It came back broken: the owner writes a line, both see it",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No fine, no points",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "The tool is free again for everybody",
+    "mark": "said",
+    "words": [
+     "U03"
+    ],
+    "reason": ""
+   },
+   "rules": [
+    "R05",
+    "R06"
+   ],
+   "screens": [
+    "S10",
+    "S11"
+   ],
+   "remembers": [
+    "T03"
+   ],
+   "needs": [
+    "F05"
+   ],
+   "leads_to": [],
+   "not_applicable": [
+    "leads_to"
+   ]
+  },
+  {
+   "id": "F07",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Tell the house team about somebody",
+   "group": "G04",
+   "must": true,
+   "people": [
+    "W01"
+   ],
+   "sentence": {
+    "text": "Reports a person with a reason",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "why": {
+    "text": "the app stores ask for it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "starts": {
+    "text": "The menu of a loan or a tool",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Picks a reason, writes a line, sends",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "The team decides; the person who told gets no result",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "other_side": {
+    "text": "The other person is not told who it was",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "No internet: it is kept and goes later",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No public marks for people",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "The team sees it on S14",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "rules": [
+    "R07"
+   ],
+   "screens": [
+    "S12",
+    "S14"
+   ],
+   "remembers": [
+    "T04"
+   ],
+   "needs": [
+    "F05"
+   ],
+   "leads_to": [
+    "F10"
+   ],
+   "not_applicable": []
+  },
+  {
+   "id": "F08",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U05"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "Messages to the phone",
+   "group": "G05",
+   "must": true,
+   "people": [
+    "W01",
+    "W02"
+   ],
+   "sentence": {
+    "text": "A request, an answer and the day of return reach people",
+    "mark": "said",
+    "words": [
+     "U05"
+    ],
+    "reason": ""
+   },
+   "why": {
+    "text": "people answer quickly only when they hear about it",
+    "mark": "said",
+    "words": [
+     "U05"
+    ],
+    "reason": ""
+   },
+   "starts": {
+    "text": "The phone, while the app is closed",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Touches the message",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "The right page opens",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "",
+    "mark": "guess",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "Messages are off: a line on S10 says so once",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No daily summary",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "A request is on the other phone in seconds",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "rules": [
+    "R06"
+   ],
+   "screens": [
+    "S10",
+    "S13"
+   ],
+   "remembers": [
+    "T01"
+   ],
+   "needs": [
+    "F05"
+   ],
+   "leads_to": [],
+   "not_applicable": [
+    "other_side",
+    "leads_to"
+   ]
+  },
+  {
+   "id": "F09",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Settings, help and leaving",
+   "group": "G06",
+   "must": true,
+   "people": [
+    "W01",
+    "W02"
+   ],
+   "sentence": {
+    "text": "Language, messages, help, sign out, delete my account",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "why": {
+    "text": "the app stores ask for it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "starts": {
+    "text": "Me, the wheel",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "does": {
+    "text": "Changes a switch, or deletes the account after reading what happens",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "follows": {
+    "text": "Deleted: the own tools leave the shelf",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "other_side": {
+    "text": "Others see \"no longer here\" in old loans",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "what_if": [
+    {
+     "text": "Something is still lent: it must come back first",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "not_part": [],
+   "done_when": {
+    "text": "A deleted number starts as a new person",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "rules": [
+    "R08"
+   ],
+   "screens": [
+    "S13"
+   ],
+   "remembers": [
+    "T01"
+   ],
+   "needs": [
+    "F01"
+   ],
+   "leads_to": [],
+   "not_applicable": [
+    "not_part",
+    "leads_to"
+   ]
+  },
+  {
+   "id": "F10",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "every app of this kind needs it",
+   "edited": false,
+   "name": "Look after the block",
+   "group": "G07",
+   "must": true,
+   "people": [
+    "W02"
+   ],
+   "sentence": {
+    "text": "The team lets people in and looks at what was reported",
+    "mark": "guess",
+    "words": [],
+    "reason": "somebody has to do it"
+   },
+   "why": {
+    "text": "without it strangers get in",
+    "mark": "guess",
+    "words": [],
+    "reason": "U04 asks for it"
+   },
+   "starts": {
+    "text": "The first screen of the team",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "does": {
+    "text": "Opens a new person or a report, lets in, warns or removes with a line of reason",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "follows": {
+    "text": "The person gets M05 or M06",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "other_side": {
+    "text": "The person sees the decision and the reason",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "what_if": [
+    {
+     "text": "Two of the team open the same one: the second sees who is on it",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "not_part": [
+    {
+     "text": "No separate website",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "Nobody waits longer than a day",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "rules": [
+    "R02",
+    "R07"
+   ],
+   "screens": [
+    "S14"
+   ],
+   "remembers": [
+    "T01",
+    "T04"
+   ],
+   "needs": [
+    "F02",
+    "F07"
+   ],
+   "leads_to": [],
+   "not_applicable": [
+    "leads_to"
+   ]
+  }
+ ],
+ "not_included": [
+  {
+   "id": "N01",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U06"
+   ],
+   "reason": "",
+   "edited": false,
+   "what": "Payment and deposit",
+   "kind": "refused",
+   "why": "\"No money between neighbours\"",
+   "instead": "a line about damage",
+   "falls_away": [
+    "no price on a tool"
+   ],
+   "also_called": [
+    "rent",
+    "fee",
+    "deposit"
+   ]
+  },
+  {
+   "id": "N02",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U07"
+   ],
+   "reason": "",
+   "edited": false,
+   "what": "Map of the block",
+   "kind": "refused",
+   "why": "\"No map, we know where the flats are\"",
+   "instead": "the flat number",
+   "falls_away": [],
+   "also_called": [
+    "floor plan"
+   ]
+  },
+  {
+   "id": "N03",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U04"
+   ],
+   "reason": "",
+   "edited": false,
+   "what": "Ask all neighbours for a tool that is not there",
+   "kind": "later",
+   "why": "\"Later\"",
+   "instead": "the search says nothing found",
+   "falls_away": [],
+   "also_called": []
+  },
+  {
+   "id": "N04",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "on the card, stayed unticked",
+   "edited": false,
+   "what": "Stars for neighbours",
+   "kind": "not_picked",
+   "why": "offered, not picked",
+   "instead": "the house team",
+   "falls_away": [],
+   "also_called": []
+  },
+  {
+   "id": "N05",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "what": "Real code messages in the preview",
+   "kind": "not_possible",
+   "why": "comes with the backend",
+   "instead": "the code 000000 works",
+   "falls_away": [],
+   "also_called": []
+  }
+ ],
+ "paths": [
+  {
+   "id": "P01",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "From the first opening to the shelf",
+   "people": [
+    "W01"
+   ],
+   "screens": [
+    "S01",
+    "S02",
+    "S03",
+    "S04",
+    "S05"
+   ],
+   "steps": [
+    {
+     "text": "Touches Start",
+     "screen": "S01"
+    },
+    {
+     "text": "Types the number",
+     "screen": "S02"
+    },
+    {
+     "text": "Types the code",
+     "screen": "S03"
+    },
+    {
+     "text": "Says name and flat, waits",
+     "screen": "S04"
+    },
+    {
+     "text": "Sees the shelf",
+     "screen": "S05"
+    }
+   ],
+   "what_if": [
+    {
+     "text": "Not let in: a friendly line and how to reach the team",
+     "mark": "said",
+     "words": [
+      "U04"
+     ],
+     "reason": ""
+    }
+   ],
+   "done_when": {
+    "text": "The shelf shows at least one tool",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   }
+  },
+  {
+   "id": "P02",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U01"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "Borrow a drill and bring it back",
+   "people": [
+    "W01"
+   ],
+   "screens": [
+    "S05",
+    "S06",
+    "S09",
+    "S10",
+    "S11"
+   ],
+   "steps": [
+    {
+     "text": "Finds the drill, it is free",
+     "screen": "S05"
+    },
+    {
+     "text": "Reads the line about it",
+     "screen": "S06"
+    },
+    {
+     "text": "Picks Saturday and Sunday, sends",
+     "screen": "S09"
+    },
+    {
+     "text": "Sees the yes",
+     "screen": "S10"
+    },
+    {
+     "text": "Touches Got it, later the owner touches It is back",
+     "screen": "S11"
+    }
+   ],
+   "what_if": [
+    {
+     "text": "Late: a reminder, M03",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    {
+     "text": "A no: the page offers other free tools of the same name",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "The drill is free again",
+    "mark": "said",
+    "words": [
+     "U03"
+    ],
+    "reason": ""
+   }
+  },
+  {
+   "id": "P03",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Put my tools on the shelf",
+   "people": [
+    "W01"
+   ],
+   "screens": [
+    "S05",
+    "S07",
+    "S08",
+    "S07"
+   ],
+   "steps": [
+    {
+     "text": "Goes to My tools",
+     "screen": "S07"
+    },
+    {
+     "text": "Takes a picture, types the name",
+     "screen": "S08"
+    },
+    {
+     "text": "Sees it in the own list",
+     "screen": "S07"
+    }
+   ],
+   "what_if": [
+    {
+     "text": "No permission for the camera: explains it, picks from the photos",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "done_when": {
+    "text": "A neighbour sees it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   }
+  },
+  {
+   "id": "P04",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Something is wrong",
+   "people": [
+    "W01"
+   ],
+   "screens": [
+    "S11",
+    "S12"
+   ],
+   "steps": [
+    {
+     "text": "Opens the menu of the loan",
+     "screen": "S11"
+    },
+    {
+     "text": "Picks a reason, sends",
+     "screen": "S12"
+    }
+   ],
+   "what_if": [
+    {
+     "text": "No internet: goes later",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "done_when": {
+    "text": "The team has it",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   }
+  },
+  {
+   "id": "P05",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "The team lets somebody in",
+   "people": [
+    "W02"
+   ],
+   "screens": [
+    "S14"
+   ],
+   "steps": [
+    {
+     "text": "Opens the oldest waiting person",
+     "screen": "S14"
+    },
+    {
+     "text": "Lets them in",
+     "screen": "S14"
+    }
+   ],
+   "what_if": [
+    {
+     "text": "Unknown name: writes a line back",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "Nobody waits longer than a day",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   }
+  },
+  {
+   "id": "P06",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Change the language or leave",
+   "people": [
+    "W01"
+   ],
+   "screens": [
+    "S13"
+   ],
+   "steps": [
+    {
+     "text": "Opens the settings",
+     "screen": "S13"
+    },
+    {
+     "text": "Changes the language, or deletes the account",
+     "screen": "S13"
+    }
+   ],
+   "what_if": [
+    {
+     "text": "Something is still lent: says what",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "done_when": {
+    "text": "The change is seen at once",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   }
+  }
+ ],
+ "rules": [
+  {
+   "id": "R01",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "easy to change",
+   "edited": false,
+   "text": "The code has 6 digits and is valid for 5 minutes. A new one after 30 seconds",
+   "applies_to": [],
+   "figures": [
+    {
+     "value": "6",
+     "unit": "digits",
+     "of": "code"
+    },
+    {
+     "value": "5",
+     "unit": "minutes",
+     "of": "valid"
+    },
+    {
+     "value": "30",
+     "unit": "seconds",
+     "of": "new code"
+    }
+   ],
+   "features": [
+    "F01"
+   ],
+   "screens": [
+    "S03"
+   ]
+  },
+  {
+   "id": "R02",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U04"
+   ],
+   "reason": "",
+   "edited": false,
+   "text": "Nobody sees the shelf before the house team has let them in",
+   "applies_to": [],
+   "figures": [],
+   "features": [
+    "F02",
+    "F10"
+   ],
+   "screens": [
+    "S04",
+    "S14"
+   ]
+  },
+  {
+   "id": "R03",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U04"
+   ],
+   "reason": "",
+   "edited": false,
+   "text": "A tool shows the owner's first name and flat, never the phone number",
+   "applies_to": [],
+   "figures": [],
+   "features": [
+    "F03",
+    "F04"
+   ],
+   "screens": [
+    "S05",
+    "S06",
+    "S07",
+    "S08"
+   ]
+  },
+  {
+   "id": "R04",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "easy to change",
+   "edited": false,
+   "text": "A loan lasts at most 7 days; the owner can set fewer for a tool",
+   "applies_to": [],
+   "figures": [
+    {
+     "value": "7",
+     "unit": "days",
+     "of": "longest loan"
+    }
+   ],
+   "features": [
+    "F04",
+    "F05"
+   ],
+   "screens": [
+    "S06",
+    "S08",
+    "S09"
+   ]
+  },
+  {
+   "id": "R05",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U05"
+   ],
+   "reason": "",
+   "edited": false,
+   "text": "The owner always decides; a tool is never lent by itself",
+   "applies_to": [],
+   "figures": [],
+   "features": [
+    "F05",
+    "F06"
+   ],
+   "screens": [
+    "S09",
+    "S10",
+    "S11"
+   ]
+  },
+  {
+   "id": "R06",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "easy to change",
+   "edited": false,
+   "text": "The borrower is reminded at 18:00 on the last day, and once more a day later",
+   "applies_to": [],
+   "figures": [
+    {
+     "value": "18:00",
+     "unit": "o'clock",
+     "of": "reminder"
+    },
+    {
+     "value": "1",
+     "unit": "day",
+     "of": "second reminder"
+    }
+   ],
+   "features": [
+    "F06",
+    "F08"
+   ],
+   "screens": [
+    "S11"
+   ]
+  },
+  {
+   "id": "R07",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "easy to change",
+   "edited": false,
+   "text": "A report is looked at within 24 hours",
+   "applies_to": [],
+   "figures": [
+    {
+     "value": "24",
+     "unit": "hours",
+     "of": "answer"
+    }
+   ],
+   "features": [
+    "F07",
+    "F10"
+   ],
+   "screens": [
+    "S12",
+    "S14"
+   ]
+  },
+  {
+   "id": "R08",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "easy to change",
+   "edited": false,
+   "text": "An account can be deleted when nothing is lent in either direction; it is erased after 30 days",
+   "applies_to": [],
+   "figures": [
+    {
+     "value": "30",
+     "unit": "days",
+     "of": "until erased"
+    }
+   ],
+   "features": [
+    "F09"
+   ],
+   "screens": [
+    "S13"
+   ]
+  }
+ ],
+ "messages": [
+  {
+   "id": "M01",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U05"
+   ],
+   "reason": "",
+   "edited": false,
+   "when": "somebody asks for a tool",
+   "to": "the owner",
+   "text": "Rui asks for your drill, Saturday to Sunday",
+   "opens": "S11",
+   "switch": "Requests"
+  },
+  {
+   "id": "M02",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U05"
+   ],
+   "reason": "",
+   "edited": false,
+   "when": "the owner answers",
+   "to": "the borrower",
+   "text": "Ana says yes: the drill, from Saturday",
+   "opens": "S11",
+   "switch": "Requests"
+  },
+  {
+   "id": "M03",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U03"
+   ],
+   "reason": "",
+   "edited": false,
+   "when": "the last day of a loan, 18:00",
+   "to": "the borrower",
+   "text": "The drill goes back to Ana today",
+   "opens": "S11",
+   "switch": ""
+  },
+  {
+   "id": "M04",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "when": "a tool is handed over or back",
+   "to": "the other one",
+   "text": "Ana has the drill back",
+   "opens": "S11",
+   "switch": "Requests"
+  },
+  {
+   "id": "M05",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "easy to change",
+   "edited": false,
+   "when": "somebody new asks to get in, or is let in",
+   "to": "the team; the new person",
+   "text": "You are in. Welcome to the shelf",
+   "opens": "S05",
+   "switch": ""
+  },
+  {
+   "id": "M06",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "easy to change",
+   "edited": false,
+   "when": "the team has decided about a report",
+   "to": "the reported person",
+   "text": "The house team has written to you",
+   "opens": "S13",
+   "switch": ""
+  }
+ ],
+ "things": [
+  {
+   "id": "T01",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Person",
+   "details": [
+    "first name",
+    "flat",
+    "phone (nobody sees it)",
+    "language",
+    "team yes or no",
+    "message switches"
+   ],
+   "how_many": {
+    "text": "about 90",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "states": [
+    {
+     "name": "waiting",
+     "how": "signs up",
+     "others": "nobody sees them, the team is told",
+     "message": "M05",
+     "mark": "usual"
+    },
+    {
+     "name": "in",
+     "how": "the team lets them in",
+     "others": "their tools can be seen",
+     "message": "M05",
+     "mark": "usual"
+    },
+    {
+     "name": "removed",
+     "how": "the team, after a report",
+     "others": "their tools leave the shelf; old loans say \"no longer here\"",
+     "message": "M06",
+     "mark": "usual"
+    },
+    {
+     "name": "deleted",
+     "how": "the person, in S13",
+     "others": "like removed",
+     "message": "",
+     "mark": "usual"
+    }
+   ]
+  },
+  {
+   "id": "T02",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Tool",
+   "details": [
+    "owner",
+    "name",
+    "picture",
+    "a line about it",
+    "longest loan in days"
+   ],
+   "how_many": {
+    "text": "about 150, 0 to 10 each",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "states": [
+    {
+     "name": "free",
+     "how": "saved; or it is back",
+     "others": "can be asked for",
+     "message": "",
+     "mark": "usual"
+    },
+    {
+     "name": "away",
+     "how": "the borrower touches Got it",
+     "others": "shown with the day it comes back",
+     "message": "M04",
+     "mark": "usual"
+    },
+    {
+     "name": "taken off",
+     "how": "the owner",
+     "others": "gone from the shelf; old loans keep the name",
+     "message": "",
+     "mark": "usual"
+    }
+   ]
+  },
+  {
+   "id": "T03",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Loan",
+   "details": [
+    "tool",
+    "borrower",
+    "from and to",
+    "a line",
+    "asked when",
+    "handed over when",
+    "back when",
+    "a line about damage"
+   ],
+   "how_many": {
+    "text": "a few a day",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "states": [
+    {
+     "name": "asked",
+     "how": "the borrower, S09",
+     "others": "the owner answers",
+     "message": "M01",
+     "mark": "usual"
+    },
+    {
+     "name": "agreed",
+     "how": "the owner says yes",
+     "others": "the days are taken for others",
+     "message": "M02",
+     "mark": "usual"
+    },
+    {
+     "name": "refused",
+     "how": "the owner says no, or picked somebody else",
+     "others": "nothing for others",
+     "message": "M02",
+     "mark": "usual"
+    },
+    {
+     "name": "ended by itself",
+     "how": "no answer by the evening before",
+     "others": "nothing for others",
+     "message": "",
+     "mark": "usual"
+    },
+    {
+     "name": "out",
+     "how": "the borrower touches Got it",
+     "others": "the tool is away",
+     "message": "M04",
+     "mark": "usual"
+    },
+    {
+     "name": "late",
+     "how": "the last day has passed",
+     "others": "the owner sees since when",
+     "message": "M03",
+     "mark": "usual"
+    },
+    {
+     "name": "back",
+     "how": "the owner touches It is back",
+     "others": "the tool is free",
+     "message": "M04",
+     "mark": "usual"
+    }
+   ]
+  },
+  {
+   "id": "T04",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Report",
+   "details": [
+    "who",
+    "about whom",
+    "reason",
+    "text",
+    "action",
+    "by whom"
+   ],
+   "how_many": {
+    "text": "a few a month",
+    "mark": "guess",
+    "words": [],
+    "reason": "small and easy to change"
+   },
+   "states": [
+    {
+     "name": "new",
+     "how": "sent",
+     "others": "waits for the team",
+     "message": "",
+     "mark": "usual"
+    },
+    {
+     "name": "done",
+     "how": "the team chose an action",
+     "others": "the reported person is told",
+     "message": "M06",
+     "mark": "usual"
+    }
+   ]
+  }
+ ],
+ "pretend_world": {
+  "text": "12 neighbours, 25 tools, 4 loans in all states. The person is Ana, flat 3B, already in; signing out shows S01. A number ending in 99 opens the team side",
+  "mark": "guess",
+  "words": [],
+  "reason": "small and easy to change"
+ },
+ "services": [
+  {
+   "id": "V01",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Text message with a code",
+   "used_for": "signing in",
+   "features": [
+    "F01"
+   ],
+   "in_preview": "pretended, code 000000"
+  },
+  {
+   "id": "V02",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Messages to the phone",
+   "used_for": "requests and reminders",
+   "features": [
+    "F08"
+   ],
+   "in_preview": "pretended inside the app"
+  }
+ ],
+ "offline": [
+  {
+   "text": "What was loaded stays readable with one small line Offline",
+   "mark": "usual",
+   "words": [],
+   "reason": ""
+  },
+  {
+   "text": "A report is kept and sent later; everything else says \"You are offline\"",
+   "mark": "usual",
+   "words": [],
+   "reason": ""
+  }
+ ],
+ "look": {
+  "style": {
+   "label": "Warm and handmade",
+   "own_words": "",
+   "strength": "wish",
+   "mark": "said",
+   "words": [
+    "U08"
+   ],
+   "reason": ""
+  },
+  "style_look": {
+   "round": 1,
+   "density": "balanced",
+   "letters": "friendly",
+   "dark": false
+  },
+  "colours": {
+   "label": "Tile blue and clay",
+   "own_words": "It must be the blue of our tiles",
+   "strength": "rule",
+   "mark": "said",
+   "words": [
+    "U09"
+   ],
+   "reason": ""
+  },
+  "palette": {
+   "name": "Tile blue and clay",
+   "ground": "#FBF7F0",
+   "card": "#FFFFFF",
+   "text": "#1F2A33",
+   "quiet_text": "#55626C",
+   "main": "#1D4E89",
+   "text_on_main": "#FFFFFF",
+   "second": "#A8481F",
+   "text_on_second": "#FFFFFF"
+  },
+  "main_screen": {
+   "label": "A list with pictures",
+   "own_words": "",
+   "strength": "wish",
+   "mark": "said",
+   "words": [
+    "U07"
+   ],
+   "reason": ""
+  },
+  "main_layout": "list",
+  "liked_app": {
+   "label": "",
+   "own_words": "",
+   "strength": "wish",
+   "mark": "open",
+   "words": [],
+   "reason": ""
+  },
+  "first_sight": {
+   "text": "the picture of the tool and whether it is free",
+   "mark": "guess",
+   "words": [],
+   "reason": "small and easy to change"
+  },
+  "letters": {
+   "text": "round and easy to read",
+   "mark": "guess",
+   "words": [],
+   "reason": "small and easy to change"
+  },
+  "tone": {
+   "text": "like a friendly neighbour, short",
+   "mark": "guess",
+   "words": [],
+   "reason": "small and easy to change"
+  },
+  "pictures": {
+   "text": "one of the block on S01, tools photographed by people",
+   "mark": "guess",
+   "words": [],
+   "reason": "small and easy to change"
+  },
+  "avoid": [
+   {
+    "text": "Nothing that looks like a shop",
+    "mark": "said",
+    "words": [
+     "U09"
+    ],
+    "reason": ""
+   }
+  ],
+  "sketch": {
+   "title": "Shelf",
+   "layout": "list",
+   "items": [
+    {
+     "title": "Drill",
+     "line": "Ana, 3B",
+     "badge": "free"
+    },
+    {
+     "title": "Ladder",
+     "line": "Rui, 1A",
+     "badge": "back Sunday"
+    },
+    {
+     "title": "Sander",
+     "line": "Marta, 5C",
+     "badge": "free"
+    }
+   ],
+   "main_action": "Add a tool",
+   "places": [
+    "Shelf",
+    "Loans",
+    "My tools",
+    "Me"
+   ]
+  }
+ },
+ "screens": [
+  {
+   "id": "S01",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Welcome",
+   "group": "G01",
+   "main_place": 0,
+   "people": [
+    "W01",
+    "W02"
+   ],
+   "purpose": {
+    "text": "Says in one picture what it is",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [],
+   "features": [
+    "F01"
+   ],
+   "rules": [],
+   "shows": [
+    {
+     "text": "One large picture, the name, one sentence",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Start",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Language",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Touches Start",
+     "follows": "",
+     "to": "S02"
+    }
+   ],
+   "special": []
+  },
+  {
+   "id": "S02",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Phone number",
+   "group": "G01",
+   "main_place": 0,
+   "people": [
+    "W01",
+    "W02"
+   ],
+   "purpose": {
+    "text": "Asks for the number",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S01"
+   ],
+   "features": [
+    "F01"
+   ],
+   "rules": [],
+   "shows": [
+    {
+     "text": "Field for the number",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Why we ask: only for signing in",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Sends the number",
+     "follows": "a code goes out",
+     "to": "S03"
+    }
+   ],
+   "special": [
+    {
+     "text": "Offline: the number stays",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Enter the code",
+   "group": "G01",
+   "main_place": 0,
+   "people": [
+    "W01",
+    "W02"
+   ],
+   "purpose": {
+    "text": "Checks the code",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S02"
+   ],
+   "features": [
+    "F01"
+   ],
+   "rules": [
+    "R01"
+   ],
+   "shows": [
+    {
+     "text": "Six boxes",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Time until a new code",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Types the sixth digit",
+     "follows": "goes on by itself",
+     "to": "S04"
+    },
+    {
+     "text": "Known number",
+     "follows": "goes to the shelf",
+     "to": "S05"
+    }
+   ],
+   "special": [
+    {
+     "text": "Wrong or old code: says which",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "ref": "",
+   "mark": "said",
+   "words": [
+    "U04"
+   ],
+   "reason": "",
+   "edited": false,
+   "name": "My flat",
+   "group": "G01",
+   "main_place": 0,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "Name and flat, then waiting",
+    "mark": "said",
+    "words": [
+     "U04"
+    ],
+    "reason": ""
+   },
+   "comes_from": [
+    "S03"
+   ],
+   "features": [
+    "F02"
+   ],
+   "rules": [
+    "R02"
+   ],
+   "shows": [
+    {
+     "text": "First name",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Flat",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "After sending: The house team will let you in",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Sends",
+     "follows": "waits for the team",
+     "to": "S05"
+    }
+   ],
+   "special": [
+    {
+     "text": "Not let in: how to reach the team",
+     "mark": "said",
+     "words": [
+      "U04"
+     ],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Shelf",
+   "group": "G02",
+   "main_place": 1,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "All tools and where they are",
+    "mark": "said",
+    "words": [
+     "U03"
+    ],
+    "reason": ""
+   },
+   "comes_from": [
+    "S03",
+    "S04",
+    "M05"
+   ],
+   "features": [
+    "F03"
+   ],
+   "rules": [
+    "R03"
+   ],
+   "shows": [
+    {
+     "text": "Picture and name of each tool",
+     "mark": "said",
+     "words": [
+      "U07"
+     ],
+     "reason": ""
+    },
+    {
+     "text": "Free, or back on which day",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    {
+     "text": "Owner's first name and flat",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Search",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Only free ones",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Touches a tool",
+     "follows": "",
+     "to": "S06"
+    }
+   ],
+   "special": [
+    {
+     "text": "Empty: add the first tool",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Nothing found",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Tool",
+   "group": "G02",
+   "main_place": 0,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "One tool",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S05"
+   ],
+   "features": [
+    "F03",
+    "F05"
+   ],
+   "rules": [
+    "R03",
+    "R04"
+   ],
+   "shows": [
+    {
+     "text": "Large picture",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Name and the owner's line",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Free, or until when away",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Longest loan",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Asks to borrow",
+     "follows": "",
+     "to": "S09"
+    }
+   ],
+   "special": [
+    {
+     "text": "Own tool: Change instead of Ask",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Gone meanwhile: no longer here",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "My tools",
+   "group": "G02",
+   "main_place": 3,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "What I lend",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S05",
+    "S08"
+   ],
+   "features": [
+    "F04"
+   ],
+   "rules": [
+    "R03"
+   ],
+   "shows": [
+    {
+     "text": "Own tools, away ones first with name and day",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Adds one",
+     "follows": "",
+     "to": "S08"
+    },
+    {
+     "text": "Touches one",
+     "follows": "changes it",
+     "to": "S08"
+    }
+   ],
+   "special": [
+    {
+     "text": "None yet: why it is worth it",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Add a tool",
+   "group": "G02",
+   "main_place": 0,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "Puts a tool on the shelf",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S07"
+   ],
+   "features": [
+    "F04"
+   ],
+   "rules": [
+    "R03",
+    "R04"
+   ],
+   "shows": [
+    {
+     "text": "Picture",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Name",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "A line about it",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Longest loan in days",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Saves",
+     "follows": "it is on the shelf",
+     "to": "S07"
+    },
+    {
+     "text": "Takes it off",
+     "follows": "asks once",
+     "to": "S07"
+    }
+   ],
+   "special": [
+    {
+     "text": "Away: cannot be taken off yet",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S09",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Ask to borrow",
+   "group": "G03",
+   "main_place": 0,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "Days and a line to the owner",
+    "mark": "said",
+    "words": [
+     "U05"
+    ],
+    "reason": ""
+   },
+   "comes_from": [
+    "S06"
+   ],
+   "features": [
+    "F05"
+   ],
+   "rules": [
+    "R04",
+    "R05"
+   ],
+   "shows": [
+    {
+     "text": "Calendar with the taken days",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "A line to the owner",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Send",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Sends",
+     "follows": "the owner gets M01",
+     "to": "S10"
+    }
+   ],
+   "special": [
+    {
+     "text": "Days taken meanwhile: says so, keeps the line",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Loans",
+   "group": "G03",
+   "main_place": 2,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "What I borrow and lend now",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S09"
+   ],
+   "features": [
+    "F05",
+    "F06",
+    "F08"
+   ],
+   "rules": [
+    "R05"
+   ],
+   "shows": [
+    {
+     "text": "Waiting for my answer",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Out now, with the day",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Earlier ones",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Touches one",
+     "follows": "",
+     "to": "S11"
+    }
+   ],
+   "special": [
+    {
+     "text": "Nothing yet",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Messages are off: one line",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S11",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Loan",
+   "group": "G03",
+   "main_place": 0,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "One loan from asking to back",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S10",
+    "M01",
+    "M02",
+    "M03",
+    "M04"
+   ],
+   "features": [
+    "F05",
+    "F06"
+   ],
+   "rules": [
+    "R05",
+    "R06"
+   ],
+   "shows": [
+    {
+     "text": "The tool, the other person with flat",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "From and to",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Where it stands now",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "The one next button",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Says yes or no",
+     "follows": "the borrower gets M02",
+     "to": ""
+    },
+    {
+     "text": "Got it",
+     "follows": "the tool is away",
+     "to": ""
+    },
+    {
+     "text": "It is back",
+     "follows": "the tool is free",
+     "to": ""
+    },
+    {
+     "text": "Menu, tell the house team",
+     "follows": "",
+     "to": "S12"
+    }
+   ],
+   "special": [
+    {
+     "text": "Late: since when",
+     "mark": "said",
+     "words": [
+      "U03"
+     ],
+     "reason": ""
+    },
+    {
+     "text": "The other person is gone",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Tell the house team",
+   "group": "G04",
+   "main_place": 0,
+   "people": [
+    "W01"
+   ],
+   "purpose": {
+    "text": "Reports a person",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S11"
+   ],
+   "features": [
+    "F07"
+   ],
+   "rules": [
+    "R07"
+   ],
+   "shows": [
+    {
+     "text": "Reasons",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "A line",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Send",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Sends",
+     "follows": "the team has it",
+     "to": "S11"
+    }
+   ],
+   "special": [
+    {
+     "text": "Offline: goes later",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "Me and settings",
+   "group": "G06",
+   "main_place": 4,
+   "people": [
+    "W01",
+    "W02"
+   ],
+   "purpose": {
+    "text": "Language, messages, help, leaving",
+    "mark": "usual",
+    "words": [],
+    "reason": ""
+   },
+   "comes_from": [
+    "S05",
+    "S14",
+    "M06"
+   ],
+   "features": [
+    "F08",
+    "F09"
+   ],
+   "rules": [
+    "R08"
+   ],
+   "shows": [
+    {
+     "text": "Name and flat",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Message switches",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Language",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Help and rules",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Sign out",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Delete my account",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "does": [
+    {
+     "text": "Signs out",
+     "follows": "",
+     "to": "S01"
+    },
+    {
+     "text": "Deletes the account",
+     "follows": "reads what happens, confirms",
+     "to": "S01"
+    }
+   ],
+   "special": [
+    {
+     "text": "Something is lent: says what must come back",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ]
+  },
+  {
+   "id": "S14",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "name": "House team",
+   "group": "G07",
+   "main_place": 0,
+   "people": [
+    "W02"
+   ],
+   "purpose": {
+    "text": "New people and reports",
+    "mark": "guess",
+    "words": [],
+    "reason": "somebody has to do it"
+   },
+   "comes_from": [
+    "S03"
+   ],
+   "features": [
+    "F02",
+    "F07",
+    "F10"
+   ],
+   "rules": [
+    "R02",
+    "R07"
+   ],
+   "shows": [
+    {
+     "text": "Waiting people, oldest first",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    },
+    {
+     "text": "Reports",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    },
+    {
+     "text": "Who is on it",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ],
+   "does": [
+    {
+     "text": "Lets somebody in",
+     "follows": "they get M05",
+     "to": ""
+    },
+    {
+     "text": "Warns or removes with a line",
+     "follows": "they get M06",
+     "to": ""
+    },
+    {
+     "text": "Own settings",
+     "follows": "",
+     "to": "S13"
+    }
+   ],
+   "special": [
+    {
+     "text": "Nothing to do",
+     "mark": "guess",
+     "words": [],
+     "reason": "small and easy to change"
+    }
+   ]
+  }
+ ],
+ "assumed": [
+  {
+   "id": "A01",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "a weekend and a bit",
+   "edited": false,
+   "text": "A loan lasts at most 7 days",
+   "about": [
+    "R04"
+   ],
+   "figure": true,
+   "state": "shown"
+  },
+  {
+   "id": "A02",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "people are home",
+   "edited": false,
+   "text": "The reminder comes at 18:00 on the last day",
+   "about": [
+    "R06"
+   ],
+   "figure": true,
+   "state": "shown"
+  },
+  {
+   "id": "A03",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "usual",
+   "edited": false,
+   "text": "The house team answers within 24 hours",
+   "about": [
+    "R07"
+   ],
+   "figure": true,
+   "state": "shown"
+  },
+  {
+   "id": "A04",
+   "ref": "",
+   "mark": "guess",
+   "words": [],
+   "reason": "two people do not need an own one",
+   "edited": false,
+   "text": "The house team uses the same app",
+   "about": [
+    "F10"
+   ],
+   "figure": false,
+   "state": "shown"
+  }
+ ],
+ "please_check": [
+  {
+   "id": "C01",
+   "ref": "",
+   "mark": "open",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "question": "A borrowed tool comes back broken. What happens in the app?",
+   "why": "it decides whether money comes in after all",
+   "about": [
+    "F06",
+    "N01"
+   ],
+   "answers": [
+    {
+     "id": "a",
+     "text": "Only a line that both see"
+    },
+    {
+     "id": "b",
+     "text": "The borrower must answer it"
+    },
+    {
+     "id": "c",
+     "text": "The house team decides"
+    }
+   ],
+   "proposal": "a",
+   "answer": "",
+   "own_words": ""
+  }
+ ],
+ "open_points": [
+  {
+   "id": "O01",
+   "ref": "",
+   "mark": "open",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "question": "Who are the two people of the house team?",
+   "stand_in": "[your team: two phone numbers]",
+   "about": [
+    "F10",
+    "W02"
+   ]
+  }
+ ],
+ "look_ups": [
+  {
+   "id": "L01",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "question": "Which three to five apps let neighbours lend things, what do people praise and complain about?",
+   "helps": [
+    "F03",
+    "F05",
+    "F06"
+   ],
+   "here": "Portugal"
+  },
+  {
+   "id": "L02",
+   "ref": "",
+   "mark": "usual",
+   "words": [],
+   "reason": "",
+   "edited": false,
+   "question": "What does a service for codes by text message need in Portugal, and what does a message cost?",
+   "helps": [
+    "F01"
+   ],
+   "here": "Portugal"
+  }
+ ],
+ "words": [
+  {
+   "id": "U01",
+   "asked": "",
+   "text": "An app so that the people in our block can lend each other tools. Everybody buys a drill and uses it twice.",
+   "origin": "message",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U02",
+   "asked": "Where is it, and which languages do people speak?",
+   "text": "Our block in Porto, 60 flats. Portuguese, and English for the new ones.",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U03",
+   "asked": "What goes wrong today when somebody lends something?",
+   "text": "Things do not come back. Three people asked me where the ladder is.",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U04",
+   "asked": "These parts are usual. First version, later, or no?",
+   "text": "Only people of the block may see it, and no phone numbers. Asking everybody: later.",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U05",
+   "asked": "Somebody wants the drill on Saturday. Does the owner have to say yes?",
+   "text": "Yes, always the owner. And tell me on the phone.",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U06",
+   "asked": "Does anybody pay?",
+   "text": "No money between neighbours.",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U07",
+   "asked": "How do you want to see the tools?",
+   "text": "A list with pictures. No map, we know where the flats are.",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U08",
+   "asked": "Four styles as pictures",
+   "text": "Warm and handmade",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  },
+  {
+   "id": "U09",
+   "asked": "Four sets of colours",
+   "text": "It must be the blue of our tiles. Nothing that looks like a shop.",
+   "origin": "answer",
+   "source": "",
+   "no_place": ""
+  }
+ ],
+ "reading": {
+  "found": 3,
+  "repaired": 3,
+  "left": [],
+  "by_model": true
+ },
+ "last": {
+  "W": 2,
+  "G": 7,
+  "F": 10,
+  "N": 5,
+  "P": 6,
+  "R": 8,
+  "M": 6,
+  "T": 4,
+  "V": 2,
+  "S": 14,
+  "A": 4,
+  "C": 1,
+  "O": 1,
+  "L": 2,
+  "U": 9
+ }
+}

@@ -146,6 +146,7 @@ def test_a_handler_attached_later_that_does_not_propagate_is_covered_too(
     logger = logging.getLogger("uvicorn.access.test")
     handler = logging.StreamHandler(other)
     logger.propagate = False
+    logger.setLevel(logging.WARNING)  # a test that starts uvicorn leaves "uvicorn.access" at ERROR
     logger.addHandler(handler)
     try:
         logger.warning('%s - "GET /v1/x?token=%s HTTP/1.1" 200', "127.0.0.1", GITHUB)

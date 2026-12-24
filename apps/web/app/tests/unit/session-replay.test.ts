@@ -58,7 +58,6 @@ describe("a recorded example as a connection", () => {
     const { session, told } = open();
     expect(session.state.idea).toBe(table.idea);
     expect(session.store.getState()).toMatchObject({ link: "open", mode: "example" });
-    await session.send({ type: "choose_size", size: "small" });
     vi.advanceTimersByTime(60);
     expect(session.state.work?.kind).toBe("reading_idea");
     expect(session.state.understood).toBeNull();
@@ -81,7 +80,6 @@ describe("a recorded example as a connection", () => {
   it("opening twice gives every event once; after shutting nothing arrives", async () => {
     const { session } = open();
     session.open();
-    await session.send({ type: "choose_size", size: "small" });
     vi.advanceTimersByTime(5000);
     const { seq } = session.state;
     expect(session.state.batches).toHaveLength(1);
@@ -99,16 +97,15 @@ describe("a recorded example as a connection", () => {
 
   it("follows a command given in another tab", () => {
     const { session, saved, elsewhere } = open();
-    saved.push({ at: T0 + 5, command: { type: "choose_size", size: "small" } });
+    saved.push({ at: T0 + 5, command: { type: "say", text: "Typed there" } });
     vi.advanceTimersByTime(6);
     elsewhere();
-    expect(session.state.size).toBe("small");
+    expect(session.state.chat.at(-1)).toMatchObject({ text: "Typed there" });
     session.shut();
   });
 
   it("a hidden page takes in what it missed when it shows again", async () => {
     const { session } = open();
-    await session.send({ type: "choose_size", size: "small" });
     vi.setSystemTime(T0 + 30_000);
     document.dispatchEvent(new Event("visibilitychange"));
     expect(session.state.understood).not.toBeNull();
@@ -146,7 +143,7 @@ describe("one line about where a project stands", () => {
       session.shut();
       return session.state;
     };
-    expect(summarize(emptyState())).toMatchObject({ turn: "you", line: "Choose how big your app is" });
+    expect(summarize(emptyState())).toMatchObject({ turn: "you", line: "Getting ready" });
     const questions = at("questions");
     const n = questions.batches.flatMap(cardsOf).length;
     expect(statusLine(questions)).toBe(`${n} questions are waiting for you`);

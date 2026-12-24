@@ -369,5 +369,6 @@ export function liveTransport(source: LiveSource, agents: Agents = OURS): LiveTr
     send,
     attach: (file) => compass?.attach(file) ?? Promise.resolve(no("That is not possible at this moment.")),
     file: (path) => part?.file?.(path) ?? Promise.resolve(null),
+    document: () => compass?.document() ?? Promise.resolve(null),
   };
 }

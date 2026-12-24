@@ -5,9 +5,11 @@ import type {
   BriefDoc,
   BuildFile,
   BuildTask,
+  CardOption,
   Drawing,
   Engine,
   Fact,
+  PackageView,
   PlanDoc,
   ResearchResult,
   SizeId,
@@ -26,6 +28,8 @@ export interface Recording extends RecordingCard {
   interview: RecordedInterview;
   brief: Omit<BriefDoc, "version" | "hash">;
   research: RecordedResearch;
+  /** The approval page of the complete package; without it the Brief is shown as a document. */
+  package?: PackageView;
   plan: Omit<PlanDoc, "version" | "hash">;
   /** Big apps only: what Spec asks before it plans the screens. */
   releases?: { first: { id: string; name: string }[]; later: { id: string; name: string; why?: string }[] };
@@ -74,6 +78,8 @@ export interface RecordedInterview {
   start: Sketch;
   /** The phone after each answer, by card id. Cards without one change nothing on it. */
   sketches: Record<string, Sketch>;
+  /** What "Show me others" gives, by card id (look questions). */
+  otherLooks?: Record<string, CardOption[]>;
   /** "Your app so far", in the order the page lists it. */
   soFar: RecordedSoFar[];
   /** Topics that stay open until a question closes them. */

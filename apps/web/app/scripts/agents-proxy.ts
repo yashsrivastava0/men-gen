@@ -84,8 +84,10 @@ const EVENTS = new Set([
   "brief_edit",
   "assumption_decision",
   "link_added",
+  "card_others",
+  "package_action",
 ]);
-const COMMANDS = new Set(["budget_quick", "budget_standard", "budget_thorough", "undo"]);
+const COMMANDS = new Set(["undo"]);
 
 /** Streams show a sign of life every 15 seconds. */
 const STREAM = { query: { after: NUMBER }, patience: MINUTE };
@@ -110,12 +112,18 @@ const RULES: Rule[] = [
   compass("GET", "/history", { query: { after: NUMBER, limit: NUMBER } }),
   compass("GET", "/brief", { query: { version: NUMBER } }),
   compass("GET", "/brief/view", { query: { version: NUMBER } }),
+  compass("GET", "/package"),
+  compass("GET", "/package/document"),
   compass("POST", "/uploads", { largest: 15 * MB + 64 * KB, form: true, patience: 5 * MINUTE }),
   // an approval names what it approves, or it does not leave this computer
   compass("POST", "/gate", {
-    largest: 2 * KB,
+    // a yes to a complete package names the hash of every part as well
+    largest: 8 * KB,
     patience: 5 * MINUTE,
-    says: (b) => b.type === "approve_all" && isVersion(b.version) && isHash(b.brief_hash),
+    says: (b) =>
+      (b.type === "approve_all" || (b.type === "gate_decision" && b.decision === "approve")) &&
+      isVersion(b.version) &&
+      isHash(b.brief_hash),
   }),
   spec("GET", ""),
   spec("GET", "/events", STREAM),

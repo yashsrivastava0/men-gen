@@ -1,6 +1,7 @@
 import type { Recording } from "~/demo/recordings/types";
 import { answerText, cardsOf, isAnswered, sameAnswer } from "./answers";
 import { hashOf } from "./hash";
+import { touched } from "./package";
 import { emptyState, gateTarget, openBatch, reduce } from "./reducer";
 import type {
   Answer,
@@ -12,6 +13,8 @@ import type {
   Card,
   Engine,
   Fact,
+  PackageChange,
+  PackageView,
   PlanDoc,
   ProjectState,
   SoFarRow,
@@ -22,7 +25,7 @@ import type {
   TimedCommand,
   WorkKind,
 } from "./types";
-import { count, GATE_LABEL, SIZES, spanText, USUAL } from "./wording";
+import { count, GATE_LABEL, MOST_QUESTIONS, spanText, USUAL } from "./wording";
 
 /**
  * Plays a recorded example as if our agents were answering now.
@@ -100,6 +103,8 @@ class Director {
   private history: BriefEdits[] = [];
   private briefVersion = 0;
   private planVersion = 0;
+  private touches: PackageChange[] = [];
+  private othersShown = new Set<string>();
   private later: string[] | null = null;
   private factsFound: string[] = [];
 
@@ -155,6 +160,7 @@ class Director {
         text: `Our agents are not connected to this page, so they can't work on your idea yet. Here is the closest example instead: ${this.rec.title}, ${lowerFirst(this.rec.about)}. Your idea is saved.`,
       });
     }
+    this.readIdea(startedAt);
   }
 
   // ---- commands -------------------------------------------------------------------------------
@@ -162,8 +168,10 @@ class Director {
   handle({ at, command: c }: TimedCommand) {
     this.run(at);
     switch (c.type) {
-      case "choose_size":
-        return this.chooseSize(at, c.size);
+      case "other_looks":
+        return this.otherLooks(at, c.cardId);
+      case "package_change":
+        return this.packageChange(at, c);
       case "correct":
         return this.correct(at, c.id, c.value);
       case "send_answers":
@@ -205,10 +213,9 @@ class Director {
     }
   }
 
-  private chooseSize(at: number, size: Recording["size"]) {
-    if (this.state.size) return;
+  /** Our side reads the idea at once; then the first questions come. */
+  private readIdea(at: number) {
     const { interview } = this.rec;
-    this.plan(at, { type: "size.chosen", size, about: SIZES[size].about });
     this.work(at, "reading_idea", PACE.reading);
     const ready = at + PACE.reading;
     this.plan(ready, { type: "work.finished", work: "reading_idea" });
@@ -225,8 +232,81 @@ class Director {
     this.plan(at, {
       type: "questions.asked",
       batch,
-      progress: { answered, about: this.rec.interview.about },
+      progress: { answered, about: this.about },
     });
+  }
+
+  /** A number we may promise, or none. */
+  private get about(): number | null {
+    return this.rec.interview.about <= MOST_QUESTIONS ? this.rec.interview.about : null;
+  }
+
+  /** Other options for a look question, and the first ones again the next time. */
+  private otherLooks(at: number, cardId: string) {
+    const card = this.card(cardId);
+    const others = this.rec.interview.otherLooks?.[cardId];
+    if (!card || !others) return;
+    const again = this.othersShown.delete(cardId);
+    if (!again) this.othersShown.add(cardId);
+    this.plan(at, { type: "question.reworded", card: again ? card : { ...card, options: others } });
+  }
+
+  private packageChange(at: number, change: PackageChange) {
+    if (!this.state.package || this.state.approvals.brief) return;
+    this.touches.push(change);
+    this.newBrief(at, "");
+    const done = at + PACE.smallChange;
+    const version = this.briefVersion;
+    this.planLater(done, () => this.packageNow(version));
+  }
+
+  private packageNow(version: number): StudioEventBody {
+    const own = this.rec.package;
+    const view = own ? this.touches.reduce(touched, this.answered(own)) : null;
+    return {
+      type: "package.ready",
+      package: view ? { ...view, version, briefHash: this.state.brief?.hash ?? "" } : null,
+    };
+  }
+
+  /** The example's approval page with what the person chose and said on the way. */
+  private answered(view: PackageView): PackageView {
+    let page = view;
+    let look = view.look;
+    const said: string[] = [...this.notes, ...Object.values(this.corrections).map((c) => c.value)];
+    for (const card of this.rec.interview.batches.flatMap(cardsOf)) {
+      const answer = this.answers[card.id] ?? this.rec.interview.answers[card.id];
+      const own = this.answers[card.id];
+      if ((own?.kind === "picks" || own?.kind === "choices") && own.text) said.push(own.text);
+      if (own?.kind === "text") said.push(own.text);
+      // only what the person changed themselves: the rest stands as the example has it
+      if (own?.kind === "choices")
+        for (const o of card.options) {
+          const value = own.choices[o.id];
+          if (value && value !== o.choice)
+            page = touched(page, { action: "set_feature", target: o.id, value });
+        }
+      if (card.lookQuestion && answer?.kind === "picks") {
+        const picked = [...card.options, ...(this.rec.interview.otherLooks?.[card.id] ?? [])].find(
+          (o) => o.id === answer.ids[0],
+        );
+        if (!picked) continue;
+        look = {
+          ...look,
+          ...picked.drawing,
+          choices: look.choices.map((c) =>
+            c.target === card.lookQuestion ? { ...c, label: picked.label } : c,
+          ),
+        };
+      }
+    }
+    const summary = [
+      ...page.summary,
+      ...said
+        .filter((t) => t.trim())
+        .map((text) => ({ label: "You also said", text, mark: "said" as const })),
+    ];
+    return { ...page, look, summary };
   }
 
   private correct(at: number, id: string, value: string) {
@@ -302,6 +382,9 @@ class Director {
       this.briefVersion = 1;
       return { type: "brief.ready", brief: this.briefDoc(1) };
     });
+    // the size comes from what was found out, so it is known only now
+    this.plan(ready, { type: "size.known", size: this.rec.size });
+    if (this.rec.package) this.planLater(ready, () => this.packageNow(1));
   }
 
   private changeAnswer(at: number, cardId: string, answer: Answer) {
@@ -973,7 +1056,6 @@ export type Until = Step | "end";
 
 /** What a person who agrees with everything would do next. */
 function nextCommand(s: ProjectState, recording: Recording): StudioCommand | null {
-  if (!s.size) return { type: "choose_size", size: recording.size };
   const batch = openBatch(s);
   if (batch) {
     const answers = Object.fromEntries(

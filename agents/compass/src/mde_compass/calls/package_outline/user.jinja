@@ -1,0 +1,27 @@
+Language: {{ language }}
+
+The ten areas every app has:
+{% for a in areas %}- {{ a.id }}: {{ a.means }}
+{% endfor %}
+chosen (the features of the first version and their groups):
+{% for x in chosen %}{{ x }}
+{% endfor %}
+Not included, and it stays out:
+{% for x in left_out %}{{ x }}
+{% endfor %}{% if not left_out %}(none){% endif %}
+
+What they chose about the look:
+{% for x in look %}{{ x }}
+{% endfor %}{% if not look %}(none){% endif %}
+
+What the talk settled so far:
+{% for x in known %}{{ x }}
+{% endfor %}{% if not known %}(none){% endif %}
+
+keep (records the person changed by hand):
+{% for x in keep %}{{ x }}
+{% endfor %}{% if not keep %}(none){% endif %}
+
+The person's own words (number | what was asked | what they said):
+{% for x in words %}{{ x }}
+{% endfor %}{% if not words %}(none){% endif %}

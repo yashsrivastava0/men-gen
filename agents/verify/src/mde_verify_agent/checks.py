@@ -17,11 +17,14 @@ from collections import defaultdict
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any
 
+from mde_spec_core import refused
 from mde_spec_core.graph import Entity, SpecGraph
+from mde_spec_core.handover import content_words, figures_arrived, screen_texts
 from mde_spec_core.render import bound_fields
 from mde_spec_core.validators.base import Finding, run_all
 from mde_spec_core.validators.context import make_context
-from mde_spec_core.verify_port import Defect, LockedFact, Patch
+from mde_spec_core.validators.release import screen_features
+from mde_spec_core.verify_port import BriefView, Defect, LockedFact, Patch
 
 # The validators that look at STRUCTURE (what exists and how it connects): what the Freeze can judge on the graph
 # alone. The model-free half of the structure critic runs exactly these, plus the S-checks below.
@@ -298,6 +301,146 @@ def structure_code_defects(
         *locked_fact_defects(graph, locked),
     ]
     return dedupe([*own, *validators], prefer=("S-XAPP",))
+
+
+# ------------------------------------------------------------------------------------- nothing refused, nothing lost
+
+
+def _defect(code: str, node: str, what: str, change: str, reason: str, severity: str) -> Defect:
+    return Defect(
+        id=f"{code}:{node}:{what}",
+        cls="B",
+        node=node,
+        field="",
+        change=change,
+        reason=reason,
+        severity=severity,  # type: ignore[arg-type]
+        source="code",
+        code=code,
+    )
+
+
+def _graph_texts(graph: SpecGraph) -> dict[str, str]:
+    copy = graph.locale_copy.get(graph.meta.source_language, {})
+    out: dict[str, str] = {}
+    for f in graph.features.values():
+        if f.status != "out":
+            out[f"{f.id}.feature"] = f"{f.name}. {f.intent}"
+    for op in graph.operations.values():
+        if op.status != "out":
+            out[f"{op.id}.call"] = f"{op.name}. {op.path}"
+    for t in graph.stories.values():
+        out[f"{t.id}.story"] = f"{t.want}. {t.so_that}. " + ". ".join(a.then for a in t.acceptance)
+    for flow in graph.flows.values():
+        if flow.status != "out":
+            out[f"{flow.id}.flow"] = f"{flow.name}. " + ". ".join(s.goal for s in flow.stages)
+    for s in graph.screens.values():
+        if (
+            s.status == "out" or s.system
+        ):  # the screens every store requires are not anybody's feature
+            continue
+        out |= screen_texts(s, copy)
+        out |= {f"{s.id}.action_key.{a.key}": a.key for a in s.actions}
+        out |= {f"{s.id}.could.{n}": f"{c.when}. {c.effect}" for n, c in enumerate(s.could)}
+        out |= {f"{s.id}.usually.{n}": u.note for n, u in enumerate(s.usually)}
+    return out
+
+
+def refused_defects(
+    graph: SpecGraph, names: Sequence[str], files: Mapping[str, str] | None = None
+) -> list[Defect]:
+    """A refused thing that is back, in the graph or typed into a screen file of the pack. One finding per place."""
+    texts = _graph_texts(graph)
+    system = tuple(sid for sid, s in graph.screens.items() if s.system)
+    library = {
+        st.message for s in graph.screens.values() for st in s.states if st.origin == "library"
+    } | {a.then for s in graph.screens.values() if s.system for a in s.acceptance}
+    for path, body in (files or {}).items():
+        if not path.startswith("screens/") or any(sid in path for sid in system):
+            continue
+        for n, line in enumerate(body.splitlines()):
+            if any(text and text in line for text in library):
+                continue
+            texts[f"{path}.{n}"] = line
+    out: dict[str, Defect] = {}
+    for hit in refused.find(texts, names):
+        node = hit.where.split(".")[0]
+        if node.startswith("screens/"):
+            node = next((sid for sid in graph.screens if sid in hit.where), node)
+        out.setdefault(
+            f"{node}:{hit.name}",
+            _defect(
+                "S-REFUSED",
+                node,
+                slug(hit.name),
+                f"take {hit.name!r} out: the person refused it",
+                f"{hit.name!r} was refused and is back: {hit.text.strip()[:160]}",
+                "blocker",
+            ),
+        )
+    return list(out.values())
+
+
+def lost_defects(graph: SpecGraph, brief: BriefView) -> list[Defect]:
+    """A first-version feature without a screen, and a decided rule that is not on its screen."""
+    served: set[str] = set()
+    for s in graph.screens.values():
+        if s.status == "in":
+            served |= set(screen_features(graph, s))
+    by_alias = {a: fid for fid, f in graph.features.items() for a in (fid, *f.aliases)}
+    out: list[Defect] = []
+    for f in brief.features:
+        node = graph.features.get(by_alias.get(f.id, f.id))
+        if node is not None and node.id in served:
+            continue
+        planned_later = node is not None and node.status == "later"
+        why = "moved to later" if planned_later else "no screen of the first version serves it"
+        out.append(
+            _defect(
+                "S-LOST-FEATURE",
+                node.id if node else f.id,
+                "screen",
+                f"give {f.name!r} a screen",
+                f"the first-version feature {f.id} {f.name!r} is lost: {why}",
+                "blocker" if f.must and not planned_later else "warning",
+            )
+        )
+    copy = graph.locale_copy.get(graph.meta.source_language, {})
+    for r in brief.rules:
+        live = [graph.screens[i] for i in r.screens if i in graph.screens]
+        live = [s for s in live if s.status == "in"]
+        if not live:
+            out.append(
+                _defect(
+                    "S-LOST-RULE",
+                    r.id,
+                    "screen",
+                    f"put the rule {r.id} on a screen",
+                    f"no screen of the first version carries the decided rule {r.id}: {r.text}",
+                    "warning",
+                )
+            )
+        for s in live:
+            if not figures_arrived(
+                r.figures, content_words(r.text), screen_texts(s, copy).values()
+            ):
+                out.append(
+                    _defect(
+                        "S-LOST-RULE",
+                        s.id,
+                        r.id,
+                        f"state the rule with its figures {', '.join(r.figures)}: {r.text}",
+                        f"the decided rule {r.id} is not on its screen",
+                        "blocker",
+                    )
+                )
+    return out
+
+
+def handover_defects(
+    graph: SpecGraph, brief: BriefView, files: Mapping[str, str] | None = None
+) -> list[Defect]:
+    return [*refused_defects(graph, brief.refused, files), *lost_defects(graph, brief)]
 
 
 # ------------------------------------------------------------------------------------- the confirm list

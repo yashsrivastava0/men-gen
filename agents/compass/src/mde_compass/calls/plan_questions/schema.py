@@ -16,6 +16,8 @@ Mode = Literal["initial", "followup", "replan", "deepen", "simplify", "closing"]
 QuestionType = Literal[
     "choose_one", "pick_many", "priority", "confirm", "text", "quick_form", "upload_or_link"
 ]
+LineMark = Literal["said", "follows", "usual", "look_up", "can_wait", "only_user", "half_sure"]
+Opens = Literal["", "only_user", "half_sure"]
 Basis = Literal["your_document", "your_words", "typical", "suggestion"]
 
 
@@ -57,6 +59,20 @@ class ClosingWire(Wire):
     assumptions: list[str] = Field(default_factory=list)
 
 
+class LineWire(Wire):
+    """The complete package: one line of the checklist (``catalog/needs_checklist.yaml``) with the mark code gave it."""
+
+    id: str
+    part: str  # the part of the package its answer lands in
+    what: str
+    mark: LineMark
+    can_ask: bool  # may become a question as it is marked now
+    opens: Opens = (
+        ""  # the mark that opens it: only_user, half_sure (either will do), or "" for closed
+    )
+    missing: list[str]  # the named parts an earlier answer left open
+
+
 class PlanInput(Wire):
     mode: Mode
     language: str  # "en" | "hi" | "hi-Latn"
@@ -93,6 +109,19 @@ class PlanInput(Wire):
     # ADR 0017 (v5): the answers become a screen-by-screen breakdown, so prefer questions that decide it. Set only for
     # the medium and large size bands; false renders exactly as before.
     structure_focus: bool = False
+    # D-285 (v6), the complete package: false renders exactly as before
+    package: bool = False
+    idea_text: str = ""  # what the person wrote, word for word
+    checklist: list[LineWire] = Field(default_factory=list)
+    features_card: bool = False  # the feature card stands on the same page
+    last: bool = False  # one last question, only when something does not fit or is unclear
+    unclear: list[str] = Field(default_factory=list)
+    # v7: every question so far with its answer; the chosen features by name; nobody knows yet what the app is about;
+    # what was refused and what to change
+    earlier: list[str] = Field(default_factory=list)
+    chosen: list[str] = Field(default_factory=list)
+    unknown: bool = False
+    repairs: list[str] = Field(default_factory=list)
 
 
 # ----------------------------------------------------------------------------------------------- output
@@ -124,6 +153,17 @@ class QuestionWire(Wire):
     examples: list[str]  # placeholder hints for text questions
     # a follow-up folded into this batch: the id of the earlier question (see the asked list) it refines, else ""
     refines: str = ""
+    # the complete package: the checklist lines it is about, what its answer changes in the app, and, when it comes back
+    # to an answered line, the part that is still missing
+    lines: list[str] = Field(default_factory=list)
+    changes: str = ""
+    still_missing: str = ""
+
+
+class MarkWire(Wire):
+    id: str
+    mark: LineMark
+    words: str  # said and half_sure: the person's own words, copied exactly; "" for the others
 
 
 class FeatureWire(Wire):
@@ -170,3 +210,4 @@ class PlanOutput(Wire):
     assumed_instead: list[AssumedInsteadWire]
     expert_gaps: list[str]
     backlog: list[BacklogWire]
+    marks: list[MarkWire] = Field(default_factory=list)  # the complete package: one per line

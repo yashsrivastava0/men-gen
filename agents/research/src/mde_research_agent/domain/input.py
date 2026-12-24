@@ -76,6 +76,7 @@ class Feature(Frozen):
     scope_status: str = "in"
     tier: Tier = "default"
     duplicate_of: str | None = None  # the id kept when two names mean one thing
+    mark: str = ""  # guess | open when the package says so; never a fact then
 
 
 class Role(Frozen):
@@ -164,6 +165,8 @@ class Request(Frozen):
     origin: Origin = "unknown"  # model | template (derived when Compass does not say)
     thin: bool = False
     reasons: tuple[str, ...] = ()  # why it looks like template or thin text
+    helps: tuple[str, ...] = ()  # package numbers the answer helps (from the package's look-up)
+    mark: str = ""
 
 
 class Failure(Frozen):
@@ -258,6 +261,9 @@ class ResearchInput(Frozen):
     facts: tuple[Fact, ...] = ()
     requests: tuple[Request, ...] = ()
     declined: tuple[str, ...] = ()
+    refused: tuple[str, ...] = ()  # refused names of the package: never researched, never suggested
+    package_size: str = ""  # small | medium | large, "" without a package
+    package_numbers: dict[str, str] = {}  # older record id -> package number
     hints: SearchHints = SearchHints()
     focus: tuple[FocusTopic, ...] = ()
     sensitive_flags: tuple[str, ...] = ()

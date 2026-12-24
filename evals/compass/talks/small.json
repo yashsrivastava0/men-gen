@@ -1,0 +1,48 @@
+{
+ "messages": [
+  "An app for our village's shared bread oven. People book a slot to bake."
+ ],
+ "otherwise": "you_decide",
+ "answers": [
+  {
+   "about": "type:features",
+   "no": [
+    "chat",
+    "rating",
+    "review"
+   ],
+   "later": [
+    "pay"
+   ],
+   "say": "No chat, we meet anyway. Everybody must see who bakes when."
+  },
+  {
+   "about": "look:style",
+   "say": "Simple, for old people too. Big letters, that is important."
+  },
+  {
+   "about": "look:colours",
+   "say": "Something warm, but no red please."
+  },
+  {
+   "about": "free|pay|money|cost|price|wood",
+   "say": "Two euros per baking for the wood. You put it in the box at the oven, not in the app."
+  },
+  {
+   "about": "where|language|country",
+   "say": "A village in Austria. German only."
+  },
+  {
+   "about": "miss|today|goes wrong|annoy|frustrat",
+   "say": "There is a paper list at the oven. People come and it is cold, or two families are there at the same time."
+  },
+  {
+   "about": "limit|how often|how many|slot|long|rule|cancel|late",
+   "say": "One baking is three hours. Nobody may have more than two open bookings. The first one of the day must heat it, that takes two hours more."
+  },
+  {
+   "about": "sign|join|who may|approve|let",
+   "say": "Only people from the village. Maria has the key and lets people in."
+  }
+ ]
+}

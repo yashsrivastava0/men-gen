@@ -1,0 +1,189 @@
+# Data of the look batch (D-285, prompt 14 section 3.3): the words the person reads, the plain fallback styles and
+# layouts, and the cue words with which code reads what somebody already said. Nothing here belongs to a kind of app:
+# what an app looks like comes from the idea, never from this file.
+version: 1
+
+cards:
+  style:
+    question: {en: "Which style fits your app?", hi: "आपके ऐप पर कौन सा अंदाज़ जँचेगा?"}
+    why: {en: "It sets shapes, letters and how much room there is.", hi: "इससे आकार, अक्षर और जगह तय होती है।"}
+    placeholder: {en: "Or say it in your own words", hi: "या अपने शब्दों में बताइए"}
+  colours:
+    question: {en: "Which colours should it have?", hi: "इसके रंग कौन से हों?"}
+    why: {en: "Every screen uses them.", hi: "हर स्क्रीन पर यही रंग रहेंगे।"}
+    placeholder: {en: "Your own colours, or what to leave out", hi: "अपने रंग, या क्या न हो"}
+  main_screen:
+    question: {en: "How should the main screen show things?", hi: "मुख्य स्क्रीन चीज़ें कैसे दिखाए?"}
+    why: {en: "It is the screen people see most.", hi: "लोग यही स्क्रीन सबसे ज़्यादा देखते हैं।"}
+    placeholder: {en: "Or describe how you see it", hi: "या बताइए आप कैसा सोचते हैं"}
+  liked_app:
+    question: {en: "Is there an app you like, and what about it?", hi: "कोई ऐप जो आपको पसंद है, और उसमें क्या?"}
+    with_colours:
+      en: "Is there an app you like, and what about it? Do you have a logo or fixed colours?"
+      hi: "कोई पसंदीदा ऐप और उसमें क्या पसंद है? क्या आपका लोगो या तय रंग हैं?"
+    why: {en: "We learn your taste and never copy the brand.", hi: "हम आपकी पसंद समझते हैं; किसी ब्रांड की नकल नहीं करते।"}
+    placeholder: {en: "The app and what you like about it", hi: "ऐप का नाम और उसमें क्या पसंद है"}
+
+# drawn when the model gives fewer than four usable styles
+styles:
+  - name: {en: Clean, hi: साफ़}
+    line: {en: "Straight and clear", hi: "सीधा और साफ़"}
+    look: {round: 1, density: balanced, letters: plain, dark: false}
+  - name: {en: Quiet, hi: शांत}
+    line: {en: "Much room, little noise", hi: "ज़्यादा जगह, कम शोर"}
+    look: {round: 0, density: calm, letters: classic, dark: false}
+  - name: {en: Friendly, hi: दोस्ताना}
+    line: {en: "Round and warm", hi: "गोल और अपनापन"}
+    look: {round: 2, density: balanced, letters: friendly, dark: false}
+  - name: {en: Strong, hi: दमदार}
+    line: {en: "Big letters on dark", hi: "गहरे रंग पर बड़े अक्षर"}
+    look: {round: 1, density: full, letters: strong, dark: true}
+
+layouts:
+  list: {label: {en: A list, hi: सूची}, line: {en: Many things at a glance, hi: एक नज़र में कई चीज़ें}}
+  one_large: {label: {en: One large at a time, hi: एक बार में एक बड़ी}, line: {en: Full attention on one, hi: पूरा ध्यान एक पर}}
+  cards: {label: {en: Cards, hi: कार्ड}, line: {en: Pictures with a few words, hi: तस्वीर और थोड़े शब्द}}
+  grid: {label: {en: A grid, hi: ग्रिड}, line: {en: Small tiles side by side, hi: पास-पास छोटे खाने}}
+  map: {label: {en: A map, hi: नक्शा}, line: {en: Where things are, hi: कौन सी चीज़ कहाँ है}}
+  calendar: {label: {en: A calendar, hi: कैलेंडर}, line: {en: What is on which day, hi: किस दिन क्या है}}
+  timeline: {label: {en: A timeline, hi: समय के क्रम में}, line: {en: "What happens, in order", hi: "क्या, कब, क्रम से"}}
+  board: {label: {en: A board, hi: बोर्ड}, line: {en: Columns by state, hi: हालत के हिसाब से खाने}}
+  chart: {label: {en: A chart, hi: चार्ट}, line: {en: Figures as a picture, hi: आँकड़े तस्वीर में}}
+  form: {label: {en: A form, hi: फ़ॉर्म}, line: {en: Fill in and send, hi: भरो और भेजो}}
+fallback_layouts: [list, one_large, cards]
+
+sketch:
+  title: {en: Home, hi: होम}
+  item: {en: Entry, hi: प्रविष्टि}
+  action: {en: Start, hi: शुरू करें}
+  places: {en: [Home, Search, Me], hi: [होम, खोजें, मैं]}
+
+palette_names:
+  # by hue, from red onwards in eight steps
+  hues:
+    en: [Red, Orange, Olive, Green, Teal, Blue, Violet, Berry]
+    hi: [लाल, नारंगी, जैतूनी, हरा, समुद्री, नीला, बैंगनी, जामुनी]
+  light: {en: on light, hi: हल्के पर}
+  dark: {en: on dark, hi: गहरे पर}
+  own: {en: Your colours, hi: आपके रंग}
+  line: {en: "Readable in sun and at night", hi: "धूप में भी पढ़ने लायक"}
+
+notes:
+  stand_in:
+    en: The colours drawn are a stand-in until we match your words.
+    hi: जब तक हम आपके शब्दों से मेल न कर लें, तब तक ये रंग अस्थायी हैं।
+  our_shade:
+    en: "You named the colour; the exact shade is ours until you give its code."
+    hi: "रंग आपने बताया; जब तक आप कोड न दें, सही शेड हमारा है।"
+  nobody_said:
+    en: Nobody said; chosen to fit the style.
+    hi: किसी ने नहीं बताया; अंदाज़ के हिसाब से चुना।
+
+# filled in as marked guesses when nobody said anything; chosen by the style, never by a kind of app
+complete:
+  first_sight: {en: The main thing on the screen and the one button, hi: स्क्रीन की मुख्य चीज़ और एक बटन}
+  letters:
+    plain: {en: Plain and easy to read, hi: सादे और पढ़ने में आसान}
+    friendly: {en: "Round and friendly, easy to read", hi: "गोल, दोस्ताना और पढ़ने में आसान"}
+    classic: {en: Calm letters with fine headings, hi: शांत अक्षर और सुंदर शीर्षक}
+    strong: {en: Big and strong headings, hi: बड़े और दमदार शीर्षक}
+  tone:
+    plain: {en: "Short, clear sentences", hi: "छोटे, साफ़ वाक्य"}
+    friendly: {en: "Short and warm, like a helpful friend", hi: "छोटा और अपनापन भरा, मददगार दोस्त जैसा"}
+    classic: {en: Polite and calm, hi: विनम्र और शांत}
+    strong: {en: Direct and lively, hi: सीधा और जोशीला}
+  pictures:
+    light: {en: Own photos where there are any; simple drawings otherwise, hi: अपनी तस्वीरें हों तो वही; नहीं तो सादे चित्र}
+    dark: {en: Photos that stand out on dark; simple drawings otherwise, hi: गहरे रंग पर उभरती तस्वीरें; नहीं तो सादे चित्र}
+  avoid: {en: Crowded screens and small grey text, hi: भरी हुई स्क्रीन और छोटे धूसर अक्षर}
+
+# --------------------------------------------------------------------------- reading what somebody said
+# Latin cues match whole words; Devanagari cues match as a part of the text.
+rule_cues: [must, has to, have to, needs to be, need to be, should always, always, never, mandatory, required,
+  our brand, brand colour, brand color, zaroori, zaruri, hona chahiye, hi hona, ज़रूरी, जरूरी, होना चाहिए, ही होगा,
+  हमेशा, अनिवार्य, tiene que, debe, obligatorio, siempre, doit, obligatoire, toujours, muss, immer, tem que, deve]
+negation_before: ["no", not, never, without, avoid, "don't", dont, nothing, sin, nada de, pas de, sans, kein, keine,
+  ohne, sem, बिना]
+negation_after: [nahi, nahin, mat, नहीं, मत, not allowed, bilkul nahi]
+clause_breaks: [but, however, par, lekin, लेकिन, पर, pero, mais, aber]
+text_cues: [text, texts, letters, writing, words, font, अक्षर, लिखावट, texto, letras, texte, lettres, schrift]
+on_words: ["on", over, upon, sobre, sur, auf]
+background_cues: [background, ground, पृष्ठभूमि, बैकग्राउंड, fondo, fond, hintergrund]
+colour_cues: [colour, color, colours, colors, theme, palette, brand, logo, rang, रंग, couleur, farbe, cor]
+own_words: [our, my, hamara, hamari, हमारा, हमारी, हमारे, nuestro, nuestra, notre, unser, nosso]
+look_cues: [look, looks, design, style, feel, theme, appearance, lagna, dikhna, लुक, डिज़ाइन, डिजाइन, अंदाज़, दिखे, दिखना]
+style_words:
+  minimal: {round: 0, density: calm}
+  clean: {letters: plain}
+  quiet: {density: calm}
+  calm: {density: calm}
+  simple: {density: calm}
+  modern: {letters: plain, round: 1}
+  friendly: {letters: friendly, round: 2}
+  playful: {letters: friendly, round: 2}
+  warm: {letters: friendly}
+  elegant: {letters: classic}
+  classic: {letters: classic}
+  bold: {letters: strong}
+  strong: {letters: strong}
+  dark: {dark: true}
+  सादा: {density: calm}
+  शांत: {density: calm}
+  मज़ेदार: {letters: friendly, round: 2}
+  गहरा: {dark: true}
+style_phrases: [dark mode, dark theme, light mode, light theme]
+screen_cues: [home screen, main screen, first screen, start screen, home page, main page, first page, opens on,
+  opens with, first thing, pehli screen, पहली स्क्रीन, मुख्य स्क्रीन, होम स्क्रीन, खुलते ही]
+layout_words:
+  map: map
+  नक्शा: map
+  naksha: map
+  calendar: calendar
+  कैलेंडर: calendar
+  list: list
+  सूची: list
+  grid: grid
+  tiles: grid
+  timeline: timeline
+  cards: cards
+  board: board
+  chart: chart
+  form: form
+  one at a time: one_large
+  एक बार में एक: one_large
+liked_patterns:
+  - "(?i:app (?:i|we) (?:like|love))"
+  - "(?i:\\b(?:i|we) (?:really )?(?:like|love|enjoy)(?! to\\b)[^.!?]{0,40}\\bapp\\b)"
+  - "(?i:(?:i|we) (?:like|love) the .{1,30} app)"
+  - "(?i:similar to|just like|same as) [A-Z]\\w+"
+  - "(?i:looks?|works?|make it|feel) (?i:like) [A-Z]\\w+"
+  - "[A-Z]\\w+ (?:jaisa|jaise|जैसा|जैसे)"
+  - "(?i:पसंदीदा ऐप)"
+skip_words: ["no", none, nothing, skip, "no idea", nahi, नहीं, कोई नहीं]
+
+# a colour somebody names; the shade is ours until they give its code
+colour_names:
+  "#C62828": [red, लाल, laal, lal, rojo, rouge, rot, vermelho]
+  "#1D4ED8": [blue, नीला, neela, nila, azul, bleu, blau]
+  "#1E2F5C": [navy, navy blue]
+  "#4AA3DF": [sky blue, आसमानी, aasmani]
+  "#2E7D32": [green, हरा, hara, verde, vert, grün]
+  "#1F4D36": [dark green, forest green]
+  "#7CB342": [lime, lime green]
+  "#F2C200": [yellow, पीला, peela, pila, amarillo, jaune, gelb, amarelo]
+  "#C9970C": [mustard, gold, golden, सुनहरा]
+  "#E8650A": [orange, नारंगी, narangi, naranja, laranja]
+  "#E0645A": [coral]
+  "#6A35B1": [purple, violet, बैंगनी, baingani, morado, lila]
+  "#3F3D99": [indigo]
+  "#D63384": [pink, गुलाबी, gulabi, rosa, rose]
+  "#B0006D": [magenta]
+  "#0F766E": [teal]
+  "#12A3A3": [turquoise]
+  "#7B1E2B": [maroon, crimson, burgundy]
+  "#6D4C2F": [brown, भूरा, bhura]
+  "#6B7D2A": [olive]
+  "#111111": [black, काला, kala, negro, noir, schwarz]
+  "#FFFFFF": [white, सफ़ेद, सफेद, safed, blanco, blanc, weiß]
+  "#8A8F98": [grey, gray, धूसर]
+  "#F3EAD7": [beige, cream]

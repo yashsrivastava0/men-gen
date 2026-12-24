@@ -45,6 +45,20 @@ Rules (code: meaning)
   three features: the question is then completed from the suggested features). The project-term rule applies as everywhere.
 * Batch only: ``over_batch_size``, ``over_group_size``.
 
+The complete package (D-285, ``ValidationContext.package``) asks at most 8 questions, so its rules are stricter:
+
+* ``swap_test``: put another app into the question; if it still fits it is generic and dropped. The code part counts the
+  words of this app in the question and its answers: what the person typed, and the names of the features they chose
+  (one in the question; two in all once they have written more than ``FEW_OWN_WORDS`` words of their own). What the
+  question means is judged by the auditor. While the person has written so little, a question that stands in this app's
+  situation (``stands_here``) is never dropped for being too general: nothing more special could be asked yet.
+* ``closed_line``: a question must be about a line of the checklist that is still worth asking
+  (``engine/question_checklist.py``). A line that was asked or told is closed, unless the question names what is still
+  missing from it. It takes the place of ``necessity`` and ``type_fit``.
+* ``no_effect``: the question must say what its answer changes in the package.
+* ``duplicate_text`` also looks through other words: two questions that share most of their content words are one.
+* ``choose_one`` has three to five ready answers. A card of the look batch (``origin == "look"``) is never judged here.
+
 Batch level: ``validate_batch`` also reports; ``project_term_share``, ``cross_idea_overlap`` measure specificity and
 diversity; ``coverage_issues`` checks under-asking (every must or high-impact need is covered, satisfied or assumed).
 """
@@ -60,14 +74,23 @@ from math import ceil
 from typing import Literal
 
 from mde_compass.catalog.loader import Catalog
+from mde_compass.catalog.place_names import is_language_or_place
 from mde_compass.config import CompassConfig, InterviewPolicy, QuestionPolicy
 from mde_compass.domain.cards import Card
 from mde_compass.domain.interview import AssumedInstead, NeedStatus, RejectedQuestion
 from mde_compass.engine import cards as card_rules
+from mde_compass.engine import question_checklist as checklist_mod
 from mde_compass.engine.language import normalize
 from mde_compass.engine.needs import expert_gap_obligations
 from mde_compass.engine.ports import CardDraft, CardRequest, ClosingContext
-from mde_compass.engine.terms import contains_project_term, extract_terms, jaccard, stem, tokenize
+from mde_compass.engine.terms import (
+    contains_project_term,
+    extract_terms,
+    jaccard,
+    own_words,
+    stem,
+    tokenize,
+)
 from mde_compass.safety.screen import declined_category, phrase_hits
 
 IssueCode = Literal[
@@ -105,6 +128,9 @@ IssueCode = Literal[
     "type_fit",
     "too_many_open",
     "necessity",
+    "closed_line",
+    "no_effect",
+    "swap_test",
 ]
 
 CHOICE_TYPES: frozenset[str] = frozenset({"choose_one", "look_signals", "confirm"})
@@ -128,7 +154,21 @@ changes enough to spend one of the person's few questions on it; the default is 
 NEED_OPEN_STATES: tuple[str, ...] = ("missing", "partial")
 OPEN_PROMPT_SHARE = 1 / 3
 """At most this share of a batch may be open prompts (rounded up, at least one): the product is mostly tap-to-answer."""
+_CALENDAR = (
+    "Monday Tuesday Wednesday Thursday Friday Saturday Sunday "
+    "January February March April May June July August September October November December"
+)
 OPEN_TYPES: frozenset[str] = frozenset({"open_prompt", "quick_form"})
+SWAP_OWN_WORDS = 2
+"""Different words of the person a question with its answers must use (fewer only when they gave fewer)."""
+FEW_OWN_WORDS = 4
+"""Up to so many own words the person has told us hardly more than the kind of app."""
+SAME_MEANING = 0.6
+"""Two questions that share this much of their content words ask the same thing in other words."""
+SAME_LINE_MEANING = 0.4
+"""The same for two questions about the same line of the checklist, their own words left out."""
+MAIN_LINE = "purpose"
+"""The line that says what the app is about: as long as nobody knows, a question about it can only be general."""
 
 # The reserved last question (ADR 0016): what it serves and how it is shaped.
 CLOSING_NEEDS: tuple[str, ...] = ("scope.priority", "goals.primary")
@@ -284,6 +324,24 @@ class ValidationContext:
     open_prompt_share: float = 1.0
     # the state of every need (``engine.needs.compute``): what the necessity rule judges against (empty: not judged)
     statuses: Mapping[str, NeedStatus] = field(default_factory=dict)
+    # the complete package: the marks of the checklist lines and what the ledger alone shows; ``reopened`` are the needs
+    # the one last question may come back to
+    package: bool = False
+    marks: Mapping[str, str] = field(default_factory=dict)
+    shown_marks: Mapping[str, str] = field(default_factory=dict)
+    reopened: frozenset[str] = frozenset()
+    chosen: tuple[
+        str, ...
+    ] = ()  # the names of the features chosen on the card: this app's words too
+
+    @property
+    def few_words(self) -> bool:
+        return len({stem(t) for t in self.terms}) <= FEW_OWN_WORDS
+
+    @property
+    def vocabulary(self) -> frozenset[str]:
+        """The words of this app: what the person typed, and the features they chose."""
+        return self.terms | own_words(self.chosen)
 
     @classmethod
     def build(
@@ -511,10 +569,79 @@ def _check_basics(card: Card, ctx: ValidationContext) -> list[Issue]:
     return issues
 
 
+def own_words_in(text: str, terms: Collection[str]) -> int:
+    """How many different words of the person the text uses. A word in another script counts with another ending too:
+    only English and Hinglish endings are cut by ``stem``."""
+    words = {t for t in tokenize(text) if not t.isascii()}
+    return len(
+        {
+            stem(t)
+            for t in terms
+            if contains_project_term(text, {t})
+            or (not t.isascii() and any(_same_word(t, w) for w in words))
+        }
+    )
+
+
+def passes_swap_test(card: Card, terms: Collection[str], chosen: Collection[str] = ()) -> bool:
+    """The code part of the swap test: a question that would fit any other app uses few of this app's words. ``terms``
+    are the person's own, ``chosen`` the words of the features they chose."""
+    known = {stem(t) for t in terms}
+    if not known:
+        return True  # nothing is known about the idea: the auditor alone judges
+    vocabulary = {*terms, *chosen}
+    answers = " ".join(f"{o.label} {o.description}" for o in card.options)
+    # a question without ready answers has only its own sentence to show them in
+    wanted = SWAP_OWN_WORDS if card.options and len(known) > FEW_OWN_WORDS else 1
+    return (
+        own_words_in(card.question, vocabulary) >= 1
+        and own_words_in(f"{card.question} {answers} {' '.join(card.examples)}", vocabulary)
+        >= wanted
+    )
+
+
+def stands_here(card: Card, ctx: ValidationContext) -> bool:
+    """Is this question as close to the app as it can be while the person has hardly said anything? It uses a word of
+    theirs (the kind of app is one) or of a feature they chose, or it asks what the app is about at all."""
+    if not ctx.few_words:
+        return False
+    if own_words_in(card.question, ctx.vocabulary) >= 1:
+        return True
+    lines = checklist_mod.lines_of(card.need_ids)
+    return not ctx.terms and bool(lines) and lines[0] == MAIN_LINE
+
+
 def _check_project_term(card: Card, ctx: ValidationContext) -> list[Issue]:
+    if ctx.package:
+        if passes_swap_test(card, ctx.terms, own_words(ctx.chosen)):
+            return []
+        return [
+            Issue(
+                "swap_test",
+                "it still fits when another app is put into it: ask about a situation with this person's own people, "
+                "things or steps",
+            )
+        ]
     if is_universal(card, ctx.catalog) or contains_project_term(card.question, ctx.terms):
         return []
     return [Issue("no_project_term", "a non-universal question must use a word from the project")]
+
+
+def _same_meaning(a: str, b: str, terms: Collection[str], *, same_line: bool = False) -> bool:
+    """Most content words are shared. The person's own words alone do not count: every question of the talk has them.
+    About one line of the checklist less is enough, when what is shared is more than one of the other words."""
+    own = {stem(t) for t in terms}
+    first, second = _content(a), _content(b)
+    if bool((first & second) - own) and jaccard(first, second) >= SAME_MEANING:
+        return True
+    left, right = first - own, second - own
+    return same_line and len(left & right) > 1 and jaccard(left, right) >= SAME_LINE_MEANING
+
+
+def _same_line(a: Iterable[str], b: Iterable[str]) -> bool:
+    """Are both questions, first of all, about the same line of the checklist?"""
+    first, second = checklist_mod.lines_of(a)[:1], checklist_mod.lines_of(b)[:1]
+    return bool(first) and first == second
 
 
 def _check_duplicates(card: Card, ctx: ValidationContext) -> list[Issue]:
@@ -551,6 +678,19 @@ def _check_duplicates(card: Card, ctx: ValidationContext) -> list[Issue]:
                     entry.card_id,
                 )
             ]
+        if ctx.package and _same_meaning(
+            card.question,
+            entry.text,
+            ctx.terms,
+            same_line=_same_line(card.need_ids, entry.need_ids),
+        ):
+            return [
+                Issue(
+                    "duplicate_text",
+                    f"asks the same as {entry.card_id} in other words",
+                    entry.card_id,
+                )
+            ]
     return []
 
 
@@ -559,7 +699,9 @@ def _check_lengths(card: Card, ctx: ValidationContext) -> list[Issue]:
     if ctx.language == "hi":
         rules = card_rules.load_rules()
         extra_q, extra_o = rules.hi_extra_question, rules.hi_extra_option
-    max_q = ctx.questions.max_question_words + extra_q
+    max_q = extra_q + (
+        ctx.policy.package_question_words if ctx.package else ctx.questions.max_question_words
+    )
     max_o = ctx.questions.max_option_words + extra_o
     issues: list[Issue] = []
     if _words(card.question) > max_q:
@@ -587,7 +729,17 @@ def _check_options(card: Card, ctx: ValidationContext) -> list[Issue]:
             Issue("options_not_distinct", "option ids and labels must be non-empty and distinct")
         )
     want = ctx.questions.option_count
-    if card.type == "choose_one" and len(options) != want:
+    low, high = ctx.policy.package_options
+    if card.type == "choose_one" and ctx.package:
+        if not low <= len(options) <= high:
+            issues.append(
+                Issue(
+                    "choose_one_options",
+                    f"a question needs {low} to {high} ready answers that each lead to a different app, "
+                    f"got {len(options)}",
+                )
+            )
+    elif card.type == "choose_one" and len(options) != want:
         issues.append(
             Issue(
                 "choose_one_options",
@@ -622,8 +774,8 @@ def is_multi(slot_id: str, catalog: Catalog) -> bool:
 def _check_type_fit(card: Card, ctx: ValidationContext) -> list[Issue]:
     """A single-select card for needs that all take a list is the wrong card. A ``domain:`` topic or a single-valued
     need in the mix means the question asks a mechanic with exclusive alternatives, which ``choose_one`` fits."""
-    if card.type != "choose_one" or not card.need_ids:
-        return []
+    if ctx.package or card.type != "choose_one" or not card.need_ids:
+        return []  # the package asks about one situation at a time: its answers do exclude each other
     if not all(is_multi(n, ctx.catalog) for n in card.need_ids):
         return []
     return [
@@ -648,8 +800,55 @@ def ask_eligible(need_id: str, ctx: ValidationContext) -> bool:
     return slot.ask_policy == "ask" or slot.must_confirm or status.state == "partial"
 
 
+def _closed_line(line_id: str, still: str, ctx: ValidationContext) -> bool:
+    """Is this line closed for a question that says ``still`` is missing? (CMP-15)"""
+    line = checklist_mod.by_id()[line_id]
+    if checklist_mod.can_ask(line, ctx.marks.get(line_id, checklist_mod.default_mark(line))):
+        return False
+    if line.who not in ("user", "usual") or not still:
+        return True
+    if line.slots:
+        missing = [
+            a for s in line.slots if s in ctx.statuses for a in ctx.statuses[s].missing_aspects
+        ]
+        return not checklist_mod.names_missing(still, missing)
+    # a line without named parts (an own rule, trouble between people): a costly one may be asked about again when it
+    # is about something no earlier question on it was about
+    earlier = [e.text + " " + e.intent for e in ctx.ledger if line.need_id in e.need_ids]
+    fresh = _content(still) - _content(" ".join(earlier)) - {stem(t) for t in ctx.terms}
+    return line.wrong != "high" or not fresh
+
+
+def _check_checklist(card: Card, ctx: ValidationContext) -> list[Issue]:
+    """The package's rule for what may be asked at all, and that the answer changes something."""
+    issues: list[Issue] = []
+    if not any(u.strip() and not u.startswith(checklist_mod.STILL_OPEN) for u in card.unlocks):
+        issues.append(Issue("no_effect", "it does not say what the answer changes in the app"))
+    if ctx.reopened & set(card.need_ids):
+        return issues
+    lines = checklist_mod.lines_of(card.need_ids)
+    if not lines:
+        return [*issues, Issue("closed_line", "it is about no line of the checklist")]
+    # the first line is what it asks; one more open line does not excuse asking an answered one again
+    main = checklist_mod.by_id()[lines[0]]
+    in_batch = lines[0] in checklist_mod.lines_of(n for e in ctx.planned for n in e.need_ids)
+    if in_batch and (main.slots or main.wrong != "high"):
+        issues.append(Issue("closed_line", f"{main.id}: another question of this batch asks it"))
+    elif _closed_line(main.id, checklist_mod.still_open(card), ctx):
+        issues.append(
+            Issue(
+                "closed_line",
+                f"{main.id}: answered, asked before, or something we can assume or look up. Come back to a line only "
+                "for a named part that is still missing",
+            )
+        )
+    return issues
+
+
 def _check_necessity(card: Card, ctx: ValidationContext) -> list[Issue]:
     """Only what the person alone can answer and what changes what is built is asked; the rest is assumed and shown."""
+    if ctx.package:
+        return _check_checklist(card, ctx)
     if card.origin == "closing" or not ctx.statuses:
         return []
     needs = [n for n in card.need_ids if n]
@@ -787,12 +986,22 @@ def _from_card_errors(errors: Iterable[str]) -> list[Issue]:
     return issues
 
 
+def _names_a_place(error: str) -> bool:
+    if not error.startswith("brand.name: '"):
+        return False
+    return is_language_or_place(error.split("'", 1)[1].split("' looks like")[0])
+
+
 def _check_wording_and_basis(card: Card, ctx: ValidationContext) -> list[Issue]:
     draft = _draft(card)
     wording_evidence = [*ctx.evidence, *sorted(ctx.terms)]
     errors = [
         *card_rules.check_wording(
-            draft, ctx.user_text, _request(card, ctx, wording_evidence), ctx.language
+            # "on Saturday" is part of a situation, not a brand
+            draft,
+            f"{ctx.user_text} {_CALENDAR}",
+            _request(card, ctx, wording_evidence),
+            ctx.language,
         ),
         *card_rules.check_language(draft, ctx.language, ctx.user_text),
         *card_rules.check_grounding(draft, _request(card, ctx, ctx.evidence), ctx.user_text),
@@ -804,6 +1013,12 @@ def _check_wording_and_basis(card: Card, ctx: ValidationContext) -> list[Issue]:
             errors.append(
                 f"ticked.basis: {option.id} is pre-ticked on a suggestion, not on evidence"
             )
+    if ctx.package:
+        # an answer of the planner's own is welcome here (its schema has no flag for it), and the name of a language, a
+        # country or a city is no brand
+        errors = [
+            e for e in errors if not e.startswith("families.outside") and not _names_a_place(e)
+        ]
     issues = _from_card_errors(errors)
     norm = _scan_text(card)
     for phrase in phrase_hits(norm, [normalize(p) for p in _LEADING_EXTRA]):
@@ -914,8 +1129,43 @@ def untagged(card: Card) -> Card:
     )
 
 
+_HOW_TO_PASS: dict[str, str] = {
+    "swap_test": "Show one moment that only this app has: a named person of it does something with a named thing of it. "
+    "Use the person's own words, or the name of a feature they chose, in the question itself.",
+    "closed_line": "This is answered, asked already, or nobody needs to be asked. Leave it, and take another line that "
+    "is printed as open, marked the way its line asks for.",
+    "duplicate_text": "It was asked before. Take another decision, not other words.",
+    "duplicate_intent": "It was asked before. Take another decision, not other words.",
+    "no_effect": 'Say in "changes" which screen, step, right or rule the answer changes.',
+    "choose_one_options": "Give 3 to 5 answers that each lead to a different app. For a yes or no add the way in "
+    "between that somebody would really choose.",
+    "options_count": "Give 3 to 8 answers, or 3 to 5 when only one can be true.",
+    "options_not_distinct": "Every answer needs its own words.",
+    "missing_examples": "Add two or three examples of an answer.",
+    "question_too_long": "Shorten it to one situation and one question, about 30 words.",
+    "option_too_long": "Shorten the answer to a few words; the rest belongs into its description.",
+    "wrong_language": "Write the question and all its answers in the language of the talk.",
+    "technology_question": "Ask what a person sees or does, never with which technology.",
+    "leading_wording": "Ask without praise and without pushing towards one answer.",
+    "invented_number": "Leave out numbers nobody gave.",
+    "brand_name": "Leave out the brand, say what it does instead.",
+    "multiple_questions": "Ask one thing only.",
+    "not_a_question": "End it with a question.",
+    "declined_option": "Take this answer out, it cannot be built.",
+    "recommended_without_reason": "Give the reason, from what the person said, or recommend nothing.",
+}
+
+
+def how_to_pass(reasons: Iterable[str]) -> str:
+    """One plain sentence for the planner about a question code refused ("" when there is nothing useful to say)."""
+    codes = [r.split(":", 1)[0].strip() for r in reasons]
+    return " ".join(dict.fromkeys(_HOW_TO_PASS[c] for c in codes if c in _HOW_TO_PASS))
+
+
 def validate_question(card: Card, ctx: ValidationContext) -> list[Issue]:
     """Every issue found on one question (empty means it may be shown). Does not look at batch size."""
+    if card.origin == "look":
+        return []  # colours and pictures have their own checks (``engine/look_cards.py``)
     card = untagged(card)
     issues = [
         *_check_basics(card, ctx),

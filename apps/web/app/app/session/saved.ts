@@ -8,7 +8,7 @@ import { STEPS, type TimedCommand } from "./types";
 export const START: ProjectSummary = {
   step: "questions",
   turn: "you",
-  line: "Choose how big your app is",
+  line: "Reading your idea",
   size: null,
   screens: null,
 };

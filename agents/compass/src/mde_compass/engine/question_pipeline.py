@@ -7,7 +7,8 @@ The model proposes; code decides. In order:
 2. Code validators (``question_validators``) reject what is generic, repeated, jargon-heavy, malformed, off
    language, a technology question or outside the capabilities.
 3. ``cmp.audit_questions`` reviews the survivors; a question scoring below the policy minimum, or carrying any
-   flag, is rejected.
+   flag, is rejected. In the complete package, while the person has written hardly anything, "too general" alone is no
+   reason (``question_validators.stands_here``): every other question would be worse, and so would none.
 4. Rejected questions and uncovered must/high-impact needs earn ONE repair call to the planner. Whatever is still
    rejected is dropped. A canned question is never substituted silently.
 5. Only when nothing at all survives in a mode that must ask does the engine ask the planner port for its flagged
@@ -36,6 +37,7 @@ from mde_compass.domain.interview import (
     RejectedQuestion,
     stored_mode,
 )
+from mde_compass.engine import quotes
 from mde_compass.engine.ports import (
     AuditRequest,
     PlanRequest,
@@ -43,11 +45,22 @@ from mde_compass.engine.ports import (
     QuestionPlanner,
     TurnContext,
 )
+from mde_compass.engine.question_checklist import (
+    PackageAuditRequest,
+    PackagePlanRequest,
+    PackagePlanResult,
+    lines_of,
+    merge_marks,
+    open_lines,
+    verified_marks,
+)
 from mde_compass.engine.question_validators import (
     LedgerEntry,
     ValidationContext,
+    how_to_pass,
     in_original_order,
     rank_by_priority,
+    stands_here,
     validate_batch,
 )
 
@@ -69,6 +82,9 @@ class PipelineResult:
         default_factory=list
     )  # must/high-impact needs still unaccounted for
     reason: str = ""
+    marks: dict[str, str] = field(
+        default_factory=dict
+    )  # the planner's checklist marks that code let stand (the complete package)
 
     @property
     def fallbacks(self) -> int:
@@ -76,10 +92,12 @@ class PipelineResult:
         return int(self.used_fallback) + int(self.audit_fallback)
 
 
-def audit_reasons(verdict: AuditVerdict, policy: InterviewPolicy) -> list[str]:
+def audit_reasons(
+    verdict: AuditVerdict, policy: InterviewPolicy, *, general_is_fine: bool = False
+) -> list[str]:
     """Why the auditor's verdict rejects a question (empty means it passes)."""
     reasons: list[str] = []
-    if verdict.specific < policy.audit_min_specificity:
+    if verdict.specific < policy.audit_min_specificity and not general_is_fine:
         reasons.append(f"specificity {verdict.specific} is below {policy.audit_min_specificity}")
     if verdict.leading:
         reasons.append("leading wording")
@@ -91,7 +109,77 @@ def audit_reasons(verdict: AuditVerdict, policy: InterviewPolicy) -> list[str]:
         reasons.append("this person could not answer it")
     if not verdict.maps_to_need:
         reasons.append("it serves no need")
+    if verdict.told:
+        reasons.append(f'the person already said it: "{verdict.told}"')
     return reasons
+
+
+def _heard(verdict: AuditVerdict, request: PlanRequest) -> AuditVerdict:
+    """``told`` counts only when these words really stand in what the person wrote or answered."""
+    if not verdict.told or not isinstance(request, PackagePlanRequest):
+        return verdict.model_copy(update={"told": ""})
+    answers = [e.split('": ', 1)[-1] for e in request.earlier]
+    if quotes.verify_against(verdict.told, [request.idea_text, *answers], min_chars=3):
+        return verdict
+    return verdict.model_copy(update={"told": ""})
+
+
+def _refusals(
+    rejected: list[RejectedQuestion], cards: list[Card], verdicts: list[AuditVerdict]
+) -> list[str]:
+    """For the package's repair: each refused question in its own words, and one plain hint how to pass."""
+    by_card = {c.id: c for c in cards}
+    judged = {v.card_id: v for v in verdicts}
+    out: list[str] = []
+    for r in rejected[:6]:
+        card = by_card.get(r.card_id)
+        if card is None:
+            continue
+        answers = " / ".join(o.label for o in card.options)
+        verdict = judged.get(r.card_id) if r.source == "auditor" else None
+        why = " ".join([*verdict.issues, verdict.fix]).strip() if verdict else ""
+        if verdict and verdict.told:
+            why = f'The person already said it: "{verdict.told}". Leave it.'
+        hint = why or how_to_pass(r.reasons) or "; ".join(r.reasons)
+        out.append(f'"{card.question}"{f" ({answers})" if answers else ""}. {hint}')
+    return out
+
+
+def _without_answered(
+    cards: list[Card], statuses: Mapping[str, NeedStatus], *, asking: bool
+) -> tuple[list[Card], list[RejectedQuestion]]:
+    """A base question whose needs are all answered already is not asked again (GAP-4). A confirmation, a follow-up and
+    the closing question have their own reasons to come back; the package has its own, stricter rule (``closed_line``)."""
+    if not asking:
+        return cards, []
+    kept: list[Card] = []
+    closed: list[RejectedQuestion] = []
+    for card in cards:
+        states = [statuses[n].state if n in statuses else "" for n in card.need_ids]
+        if (
+            card.origin == "planner"
+            and card.type != "confirm"
+            and states
+            and all(s == "satisfied" for s in states)
+        ):
+            closed.append(
+                RejectedQuestion(
+                    card_id=card.id,
+                    source="code",
+                    reasons=[f"necessity: {', '.join(card.need_ids)} is already answered"],
+                )
+            )
+        else:
+            kept.append(card)
+    return kept, closed
+
+
+def _open_only(batch: PlannedBatch, vctx: ValidationContext, request: PlanRequest) -> PlannedBatch:
+    """The registry cards the package may show when the planner failed: only those about a line that may be asked (the
+    features and the look have their own cards), and never more than there is room for."""
+    ask = {x.id for x in open_lines(vctx.marks)}
+    cards = [c for c in batch.cards() if ask & set(lines_of(c.need_ids))][: request.want_max]
+    return batch.model_copy(update={"groups": _regroup(batch, cards)})
 
 
 def _numbers(cards: list[Card]) -> int:
@@ -136,20 +224,27 @@ async def _screen(
     rejected = list(code.rejected)
     if not accepted:
         return [], rejected
-    audit = await auditor.audit(
-        ctx,
-        AuditRequest(
-            language=request.language,
-            cards=accepted,
-            project_terms=list(request.project_terms),
-            needs_table=needs_table,
-            asked_list=asked_list,
-        ),
+    question = AuditRequest(
+        language=request.language,
+        cards=accepted,
+        project_terms=list(request.project_terms),
+        needs_table=needs_table,
+        asked_list=asked_list,
     )
+    if isinstance(request, PackagePlanRequest):
+        question = PackageAuditRequest(
+            **{name: getattr(question, name) for name in AuditRequest.model_fields},
+            idea_text=request.idea_text,
+            earlier=list(request.earlier),
+            chosen=list(request.chosen),
+            few_words=vctx.few_words,
+        )
+    audit = await auditor.audit(ctx, question)
     if audit.used_fallback:
         result.audit_fallback = True
-    verdicts = {v.card_id: v for v in audit.verdicts}
-    result.verdicts.extend(audit.verdicts)
+    checked = [_heard(v, request) for v in audit.verdicts]
+    verdicts = {v.card_id: v for v in checked}
+    result.verdicts.extend(checked)
     kept: list[Card] = []
     for card in accepted:
         verdict = verdicts.get(card.id)
@@ -160,7 +255,12 @@ async def _screen(
         ):
             # a follow-up refines its parent; being close to it is the point, not a repeat
             verdict = verdict.model_copy(update={"duplicate_of": None})
-        reasons = audit_reasons(verdict, policy) if verdict else ["the auditor gave no verdict"]
+        general_is_fine = vctx.package and stands_here(card, vctx)
+        reasons = (
+            audit_reasons(verdict, policy, general_is_fine=general_is_fine)
+            if verdict
+            else ["the auditor gave no verdict"]
+        )
         if reasons:
             rejected.append(RejectedQuestion(card_id=card.id, source="auditor", reasons=reasons))
         else:
@@ -424,15 +524,25 @@ async def plan_validated(
     result = PipelineResult(batch=PlannedBatch(batch_id="BAT-000", mode=stored_mode(request.mode)))
     first = await planner.plan(ctx, request)
     result.planner_calls = 1
+    package = request if isinstance(request, PackagePlanRequest) else None
     if first.used_fallback:
         # code-made registry cards: trusted as they are, flagged and counted
-        result.batch = first.batch
+        result.batch = first.batch if package is None else _open_only(first.batch, vctx, request)
         result.used_fallback = True
         result.reason = first.reason
         return result
     result.repaired = first.repaired
+    if package is not None and isinstance(first, PackagePlanResult):
+        # the planner marks the checklist in the same answer; what it calls known it may not ask
+        result.marks = verified_marks(
+            first.marks, [package.idea_text, vctx.user_text, *vctx.evidence]
+        )
+        vctx = replace(vctx, marks=merge_marks(vctx.shown_marks, {**result.marks}))
+    open_cards, closed = _without_answered(
+        first.batch.cards(), statuses, asking=package is None and policy.necessity_check
+    )
     cards, rejected = await _screen(
-        cards=first.batch.cards(),
+        cards=open_cards,
         vctx=vctx,
         auditor=auditor,
         ctx=ctx,
@@ -442,6 +552,7 @@ async def plan_validated(
         policy=policy,
         result=result,
     )
+    rejected = [*closed, *rejected]
     assumed = [a.need_id for a in first.batch.assumed_instead]
     uncovered = (
         uncovered_obligations(cards, first.batch.covered_needs, assumed, obligations)
@@ -473,13 +584,31 @@ async def plan_validated(
                 ]
             )
         )
-        notes = [f"Repair: {r.card_id} was rejected ({'; '.join(r.reasons)})" for r in rejected[:6]]
+        again: dict[str, Any] = {}
+        if package is not None:
+            again["repairs"] = _refusals(rejected, first.batch.cards(), result.verdicts)
+            if cards:  # these stay: the second try must not ask them again
+                again["earlier"] = [
+                    *package.earlier,
+                    *(
+                        f'{c.id} "{c.question}": (on the same page, not answered yet)'
+                        for c in cards
+                    ),
+                ]
+        else:
+            again["style_notes"] = [
+                *request.style_notes,
+                *(
+                    f"Repair: {r.card_id} was rejected ({'; '.join(r.reasons)})"
+                    for r in rejected[:6]
+                ),
+            ]
         repair_request = request.model_copy(
             update={
                 "want_min": 1,
                 "want_max": max(1, min(request.want_max, len(rejected) + len(uncovered))),
                 "focus_needs": focus or list(request.focus_needs),
-                "style_notes": [*request.style_notes, *notes],
+                **again,
                 "next_card_n": max(request.next_card_n, _numbers(first.batch.cards()) + 1),
             }
         )
@@ -525,6 +654,8 @@ async def plan_validated(
         cards = kept
     if (
         not cards
+        and package
+        is None  # a canned question is generic by nature: the package asks nothing instead
         and request.mode in ASKING_MODES
         and any(s.state in ("missing", "partial") for s in statuses.values())
     ):

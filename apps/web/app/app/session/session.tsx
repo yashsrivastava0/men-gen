@@ -118,6 +118,9 @@ export class Session {
     return this.transport.attach?.bind(this.transport);
   }
 
+  /** The long document of the complete package. Null when there is none to be had. */
+  readonly document = async (): Promise<string | null> => (await this.transport.document?.()) ?? null;
+
   /** The text of a file of the plan. Null when there is none to be had. */
   readonly file = async (path: string): Promise<string | null> => (await this.transport.file?.(path)) ?? null;
 

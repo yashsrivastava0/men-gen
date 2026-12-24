@@ -60,7 +60,7 @@ languages:
 countries: [india, bharat, "भारत", "इंडिया", usa, uk, uae, nepal, "नेपाल", bangladesh, "बांग्लादेश", pakistan, "पाकिस्तान", "sri lanka", "श्रीलंका", singapore, canada, australia, germany, france, spain, indonesia, nigeria, kenya, brazil, mexico]
 
 # Words that are never a place even when capitalised or followed by a locative marker.
-geo_stop: [i, we, the, my, our, it, this, that, these, those, app, apps, ऐप, एप, यह, ये, वह, वो, इसमें, उसमें, मेरे, मेरी, मेरा, हमारे, हमारी, हमारा, आप, तुम, सब, कुछ, लोग, और, या, कि, जो, जब, कब, यहाँ, वहाँ, यहां, वहां, ऑर्डर, दुकान, ग्राहक, kuch, sab, app, yeh, woh, mera, meri, mere, humara, hamara, hamare, log, aur, ya, ki, jo, jab, kab, wahan, yahan, order, bahut, thoda, ek, do, teen, har, koi]
+geo_stop: [i, we, the, my, our, it, this, that, these, those, app, apps, ऐप, एप, यह, ये, वह, वो, इसमें, उसमें, मेरे, मेरी, मेरा, हमारे, हमारी, हमारा, आप, तुम, सब, कुछ, लोग, और, या, कि, जो, जब, कब, यहाँ, वहाँ, यहां, वहां, ऑर्डर, दुकान, ग्राहक, महीने, महीना, दिन, हफ़्ते, हफ्ते, साल, रात, सुबह, शाम, शुरू, अंत, बाद, बीच, घर, फ़ोन, फोन, रुपये, बार, समय, kuch, sab, app, yeh, woh, mera, meri, mere, humara, hamara, hamare, log, aur, ya, ki, jo, jab, kab, wahan, yahan, order, bahut, thoda, ek, do, teen, har, koi]
 
 geo_markers:
   latin_before: [in, at, near, "based in", from, around, across]

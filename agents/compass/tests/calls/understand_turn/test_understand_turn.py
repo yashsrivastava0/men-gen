@@ -470,3 +470,11 @@ def test_rendered_prompt_wraps_user_text_as_data() -> None:
     assert "&lt;/untrusted_content" in rendered.user  # the attempt to close the wrapper is defused
     assert "never ask questions" in rendered.system and "Security rule" in rendered.system
     assert "{{" not in rendered.system + rendered.user
+
+
+def test_a_time_in_hindi_is_no_city() -> None:
+    from mde_compass.calls.understand_turn.fallback import _geo  # pyright: ignore[reportPrivateUsage]
+
+    catalog = load_catalog()
+    assert _geo("ग्राहक महीना शुरू होने से पहले पैसे देते हैं, महीने में एक बार", catalog) == []
+    assert _geo("हम पुणे में हैं", catalog)
