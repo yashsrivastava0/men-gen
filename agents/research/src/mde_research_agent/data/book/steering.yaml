@@ -3,7 +3,8 @@ cast:
   store_words: 12             # wordings for the store search
   web_words: 6                # wordings for "app for ..." searches
   moments: 6                  # moments of the package that are searched for on their own, for the neighbours
-  candidates: 36              # shown to the choosing call
+  candidates: 45              # shown to the choosing call
+  places: {web: 0.4, moments: 0.25}  # shares of that list for what the web named and what only a moment brought
   store_results: 12
   about_chars: 320
   neighbours: {small: 1, medium: 2}

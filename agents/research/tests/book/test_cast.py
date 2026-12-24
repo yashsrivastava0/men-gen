@@ -189,3 +189,32 @@ async def test_the_same_run_again_asks_for_nothing(tmp_path: Path) -> None:
     assert out_of(world) == []
     calls = [r for r in read_trace(ctx.folder) if r.kind == "call"]
     assert [r.cached for r in calls] == [False, False, True, True]
+
+
+def _big_and_small() -> tuple[BookWorld, set[str]]:
+    """Many big apps near the topic in the store; three small services of the web that do exactly the job."""
+    world = BookWorld.made_up()
+    big = [
+        {**world.stores[0], "name": f"Tool Giant {i}", "app_id": str(900 + i), "ratings": 900_000,
+         "url": f"https://apps.apple.com/us/app/id{900 + i}", "words": "tool tools shed borrow", "site": ""}
+        for i in range(60)
+    ]  # fmt: skip
+    world.stores = [*big, *world.stores]
+    small = {"Shedly", "Lendhut", "Toolnest"}
+    for n in small:
+        world.add_page(
+            f"https://{n.casefold()}.com/",
+            "The app for people of one street who borrow tools from a shared shed.",
+            title=f"{n} | Borrow tools from the shared shed",
+        )
+    return world, small
+
+
+async def test_small_services_of_the_web_are_not_pushed_out_by_big_store_apps(
+    tmp_path: Path,
+) -> None:
+    world, small = _big_and_small()
+    _, state = await cast_of(tmp_path, world)
+    names = {c.name for c in state.candidates}
+    assert len([n for n in names if n.startswith("Tool Giant")]) > 5
+    assert small <= names

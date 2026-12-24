@@ -7,6 +7,7 @@ finished calls out of the run folder.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
@@ -459,7 +460,9 @@ class Reader:
         before = len(self.state.finds)
         for turn in range(self.rule["passes"]):
             plan = self.from_pool() if turn == 0 else {}
-            served = {w.q.id for w in open_ if turn == 0 and w.from_pool >= self.rule["pool_pages"]}
+            # Without a model nobody reads the pages of the pool for a question: then every question gets its search.
+            enough = self.rule["pool_pages"] if not self.ctx.search_only else math.inf
+            served = {w.q.id for w in open_ if turn == 0 and w.from_pool >= enough}
             await self.search([w for w in open_ if w.q.id not in served], keep=len(served))
             budget = int(self.pages * (self.rule["first_pass"] if turn == 0 else 1))
             opened = await self.open_pages(open_, budget)

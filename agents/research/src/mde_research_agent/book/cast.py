@@ -55,6 +55,7 @@ class _Found:
 
     c: Candidate
     moments: list[int] = field(default_factory=list)
+    web: bool = False  # a page of the web named it for the job, not only the store
 
 
 # --- wordings ------------------------------------------------------------------------------------------------------------
@@ -213,6 +214,7 @@ class _Collector:
             )
         if moment and moment not in row.moments:
             row.moments.append(moment)
+        row.web = row.web or (rec.family == "names" and not moment)
 
     def score(self, row: _Found) -> float:
         c = row.c
@@ -222,12 +224,21 @@ class _Collector:
         return 2 * c.seen + math.log10(c.ratings + 1) + 5 * fit + home + (100 if c.liked else 0)
 
     def ranked(self, most: int) -> list[_Found]:
-        """The best ones; a few places are kept for those that only a moment brought."""
+        """The best ones of each source: the web knows small services that do exactly this job, the store knows what many
+        people use, the moments bring apps of other fields. One list for all would show only what has many ratings."""
         rows = sorted(self.rows, key=lambda r: (-self.score(r), r.c.key))
         near = [r for r in rows if r.moments and len(r.c.searches) == len(r.moments)]
-        first = [r for r in rows if r not in near]
-        keep = min(len(near), max(most // 3, most - len(first)))
-        chosen = first[: most - keep] + near[:keep]
+        web = [r for r in rows if r.web and r not in near]
+        store = [r for r in rows if r not in near and r not in web]
+        share = knob("cast", "places")
+        chosen = [
+            r
+            for group, part in ((web, share["web"]), (near, share["moments"]), (store, 1.0))
+            for r in group[: int(most * part)]
+        ][:most]
+        chosen += [r for r in rows if r not in chosen][: most - len(chosen)]
+        liked = [r for r in rows if r.c.liked and r not in chosen]
+        chosen = [*liked, *chosen][:most]
         return sorted(chosen, key=lambda r: (-self.score(r), r.c.key))
 
 
