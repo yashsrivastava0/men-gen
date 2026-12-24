@@ -767,7 +767,8 @@ class ResearchService:
             finished_at=self.clock.now(),
             result_status=book.status,
             content_hash=digest,
-            reason=outcome.reason or ("; ".join(book.gaps)[:300] or None),
+            reason=outcome.reason
+            or (("; ".join(book.gaps)[:300] or None) if book.status == "partial" else None),
             **extra,
         )
         counts = {

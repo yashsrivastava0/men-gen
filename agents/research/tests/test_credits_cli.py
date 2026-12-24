@@ -37,7 +37,8 @@ def test_show_on_a_fresh_install_says_there_is_no_count(
     assert app_script.main(["credits", "show"]) == 0
     out = capsys.readouterr().out
     assert str(tmp_path / "data" / FILE_NAME) in out
-    assert "Tavily" in out and "Serper" in out and out.count("no count yet") == 2
+    assert "Tavily" in out and "Serper" in out and "Keenable" in out
+    assert out.count("no count yet") == 3  # one per service
     assert not (tmp_path / "data" / FILE_NAME).exists()  # reading never creates the file
 
 
