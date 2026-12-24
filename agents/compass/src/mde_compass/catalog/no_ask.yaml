@@ -1,3 +1,5 @@
+# Topics Compass never asks about. One exception (D-285): in the look batch (card type "look") the person picks
+# drawn palettes, so colours stand in those options. No question and no other card may carry a colour code.
 no_ask:
 - stack_and_framework
 - hex_colors
