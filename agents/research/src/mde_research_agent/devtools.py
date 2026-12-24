@@ -83,3 +83,11 @@ def script_service(
         as_of=as_of,
         live_budget_micros=live_budget_micros,
     )
+
+
+def book_ports_offline() -> Any:
+    """The made-up web of the book tests (``tests/support/book_world.py``) as ports, for ``book run --mock``."""
+    load_doubles()
+    from support.book_world import BookWorld  # type: ignore[import-not-found]
+
+    return BookWorld.made_up().ports()

@@ -1,0 +1,42 @@
+# The limits of a book run (D-300 point 4). Numbers, never topics. `large` takes the medium limits until a book is
+# written area by area (book/orders.py, `areas_of`).
+small:
+  apps: 5
+  searches: 120
+  extra_searches: 20        # only for a hole in a must-have, a main screen or a main path
+  store_searches: 40        # the store search is free and has its own limit
+  pages: 200
+  gap_rounds: 1
+  pictures: 40
+  book_pages_from: 50       # what is expected when every number gets a real sheet; never filled up to reach it
+medium:
+  apps: 8
+  searches: 300
+  extra_searches: 20
+  store_searches: 80
+  pages: 480
+  gap_rounds: 2
+  pictures: 90
+  book_pages_from: 110
+common:
+  chars_per_book_page: 3000
+  page_chars: 50000         # how much of one page is kept
+  read_chars: 24000         # how much of one page one reading call gets
+  side_by_side: 12          # searches, pages and model calls at the same time
+  hits_per_search: 10
+  pages_per_search: 3       # how many hits of one search are opened
+  help_links_per_app: 14    # links followed from a help index, one level, same help centre
+  questions_per_order: 5
+  searches_per_question: 3
+  orders_per_question_call: 6
+  finds_per_page: 12
+  finds_per_check: 20
+  finds_per_sheet: 40
+  builder_questions: 6
+  sheets_per_check: 4
+  short_sheets_per_call: 4
+  pictures_per_app: 10
+  picture_bytes: 5000000
+  picture_min_bytes: 6000   # smaller ones are icons
+  gap_stops_below: 0.1      # a round that brings less than this share of new finds ends the searching
+  offers: 8

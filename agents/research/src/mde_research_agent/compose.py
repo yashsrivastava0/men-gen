@@ -33,6 +33,7 @@ from mde_research_agent.config import (
     research_budget_config,
 )
 from mde_research_agent.ids import Ids, UlidIds
+from mde_research_agent.ports.bundle import BookPorts
 from mde_research_agent.ports.fetch import FetchPort
 from mde_research_agent.ports.search import SearchPort
 from mde_research_agent.service import ResearchService
@@ -124,6 +125,18 @@ def build_ports(
             closers,
         )
     return None, fetch, closers
+
+
+def build_book_ports(
+    settings: ResearchSettings,
+    *,
+    clock: Clock | None = None,
+    client: httpx.AsyncClient | None = None,
+    credits: CreditLedger | None = None,
+) -> BookPorts:
+    """The outside world of a book run: the services of ``data/providers.yaml`` that have a key, in their order, each the
+    reserve of the one before; the store search; the page reader and the picture reader. Never raises for a missing key."""
+    raise NotImplementedError("wave 1")
 
 
 def build_gateway(
