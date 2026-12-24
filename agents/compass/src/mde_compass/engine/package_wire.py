@@ -78,7 +78,10 @@ class LineRow(PartRow):
         default="",
         description="what_if and special: the moment. action: the name on the button; text says what happens then",
     )
-    to: str = Field(default="", description="action: the id of the screen it leads to")
+    to: str = Field(
+        default="",
+        description="action: the id of the screen it leads to; several ids when it depends on the moment, the usual one first",
+    )
 
 
 # --- plan ---------------------------------------------------------------------------------------------------------

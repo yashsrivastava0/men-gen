@@ -68,13 +68,20 @@ class Marked(Strict):
 
 class Line(Marked):
     """One line of a card, a sheet or a list. ``case`` is the "what if" or special moment the text answers;
-    ``to`` is the screen an action leads to; ``applies`` is False for "does not apply" (then ``text`` may be empty)."""
+    ``to`` is the screen an action leads to, ``or_to`` the others where it leads at another moment (``text`` says when);
+    ``applies`` is False for "does not apply" (then ``text`` may be empty)."""
 
     kind: str = ""
     text: str = ""
     case: str = ""
     to: str = ""  # SCR-###
+    or_to: list[str] = Field(default_factory=list)  # SCR-###
     applies: bool = True
+
+    @property
+    def leads(self) -> list[str]:
+        """Every screen it can lead to."""
+        return [x for x in dict.fromkeys([self.to, *self.or_to]) if x]
 
 
 # --- the parts ----------------------------------------------------------------------------------------------------

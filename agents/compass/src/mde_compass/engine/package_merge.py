@@ -4,7 +4,8 @@ and the edits alike, so all three follow the same rules. No model, no session.""
 
 from __future__ import annotations
 
-from collections.abc import Collection, Iterable
+import re
+from collections.abc import Collection, Iterable, Sequence
 from typing import Any
 
 from mde_compass.catalog.loader import load_catalog
@@ -54,9 +55,11 @@ from mde_compass.engine.package_wire import (
 from mde_compass.engine.package_words import alike, fold, has_number_word, numbers_in
 
 SAME_RULE = 0.75  # from here on two rules of the same feature say the same
+_BETWEEN = re.compile(r"[\s,;/]+")
+_PLACE = ("start", "people")  # what the plan decided about a screen; a repair may put it right
 _LINES_OF = {
     "FTR": FEATURE_LINES,
-    "SCR": SCREEN_LINES,
+    "SCR": (*SCREEN_LINES, *_PLACE),
     "ROL": PERSON_LINES,
     "FLW": ("what_if", "done_when"),
     APP: APP_LINES,
@@ -97,6 +100,11 @@ class Refs:
             return found
         return self.names.get((prefix, fold(text)), "")
 
+    def screens(self, text: str) -> list[str]:
+        """Where a button leads: one screen, or several when it depends on the moment ("SCR-006 SCR-003")."""
+        whole = self.one(text, "SCR")
+        return [whole] if whole else self.many(_BETWEEN.split(text), "SCR")
+
     def many(self, texts: Iterable[str], prefix: str) -> list[str]:
         return [x for x in dict.fromkeys(self.one(t, prefix) for t in texts) if x]
 
@@ -107,11 +115,13 @@ def marked(row: Row, refs: Refs) -> dict[str, Any]:
 
 
 def line_of(row: LineRow, refs: Refs) -> Line:
+    leads = refs.screens(row.to)
     return Line(
         kind=row.kind,
         text=row.text.strip(),
         case=row.case.strip(),
-        to=refs.one(row.to, "SCR"),
+        to=next(iter(leads), ""),
+        or_to=leads[1:],
         **marked(row, refs),
     )
 
@@ -162,6 +172,7 @@ class Merger:
         self.ids = ids
         self.refs = Refs(package)
         self.changed: set[str] = set()
+        self.settled: set[str] = set()  # rules written again by the writer they belong to
 
     def merge(self, out: PackageSliceOutput, allowed: Collection[str]) -> None:
         """``allowed``: the records (and ``app``, ``niche``, ``look``, ``offline``) this writer was asked for. Lines of
@@ -211,10 +222,23 @@ class Merger:
                 setattr(holder, kind, value)
                 self.changed.add(target)
                 continue
+            if target.startswith("SCR-") and kind in _PLACE:
+                self._place(holder, kind, " ".join(x.text for x in lines))
+                continue
             if lines and target.split("-")[0] in _ONE_EACH:
                 lines = [as_one(lines)]
+            carry_source(lines, lines_of_kind(holder.lines, kind))
             put_lines(holder, kind, lines)
             self.changed.add(target)
+
+    def _place(self, screen: Any, kind: str, text: str) -> None:
+        """What the plan said about a screen and a repair found wrong: how one gets there from outside, whose it is."""
+        people = self.refs.many(text.replace(",", " ").split(), "ROL")
+        if kind == "start":
+            screen.start = "" if text.strip(" -.") in ("", "none") else text
+        elif people:
+            screen.people = people
+        self.changed.add(screen.id)
 
     def _links(self, out: PackageSliceOutput, allowed: Collection[str]) -> None:
         at = records(self.package)
@@ -250,22 +274,30 @@ class Merger:
                 screens=screens,
                 **marked(row, self.refs),
             )
-            self._put_rule(rule, known)
+            self._put_rule(rule, known, allowed)
 
-    def _put_rule(self, rule: Rule, known: str) -> None:
+    def _put_rule(self, rule: Rule, known: str, allowed: Collection[str]) -> None:
+        """Several writers may close the same finding side by side: then the rule is worded by the one who writes its
+        first feature, and the others only add their places."""
         for i, old in enumerate(self.package.rules):
             if old.id == known or (
                 not known
                 and set(old.features) & set(rule.features)
                 and alike(old.text, rule.text) >= SAME_RULE
             ):
-                if known:
+                owner = bool(set(old.features[:1]) & set(allowed))
+                if known and (owner or known not in self.settled):
+                    if owner and fold(rule.text) != fold(old.text):
+                        self.settled.add(known)
                     # a writer who gives a rule again adds its own places; nobody takes a place away
                     rule.features = _join(rule.features, old.features)
                     rule.screens = _join(rule.screens, old.screens)
                     rule.people = rule.people or old.people
                     if fold(rule.text) == fold(old.text):
                         rule.mark, rule.words, rule.reason = old.mark, old.words, old.reason
+                        rule.exceptions = rule.exceptions or old.exceptions
+                        rule.figures = old.figures or rule.figures
+                    rule.reason = rule.reason or (old.reason if rule.mark == "guess" else "")
                     self.package.rules[i] = rule
                 else:
                     old.features = _join(old.features, rule.features)
@@ -307,6 +339,14 @@ class Merger:
             )
             if same is not None and known:
                 message.id = same.id
+                # an edit names what changes; whom it reaches and what it opens are not lost with it
+                message.to = message.to or same.to
+                message.to_whom = message.to_whom or same.to_whom
+                message.opens = message.opens or same.opens
+                message.switch = message.switch or same.switch
+                message.features = _join(message.features, same.features)
+                if fold(message.text) == fold(same.text) and fold(message.when) == fold(same.when):
+                    message.mark, message.words, message.reason = same.mark, same.words, same.reason
                 self.package.messages[self.package.messages.index(same)] = message
             elif same is not None:
                 same.features = _join(same.features, message.features)
@@ -353,6 +393,19 @@ class Merger:
 
 def _join(first: Iterable[str], second: Iterable[str]) -> list[str]:
     return list(dict.fromkeys([*first, *second]))
+
+
+def carry_source(new: Iterable[Line], old: Sequence[Line]) -> None:
+    """A line given again word for word keeps where it came from; a guess that was only reworded keeps its reason."""
+    by_text = {(fold(x.case), fold(x.text)): x for x in old}
+    for line in new:
+        same = by_text.get((fold(line.case), fold(line.text)))
+        if same is not None and not (line.mark == "said" and line.words):
+            line.mark, line.words, line.reason = same.mark, list(same.words), same.reason
+        elif line.mark == "guess" and not line.reason:
+            near = max(old, key=lambda x: alike(x.text, line.text), default=None)
+            if near is not None and alike(near.text, line.text) >= SAME_RULE:
+                line.reason = near.reason
 
 
 def lines_of_kind(lines: Iterable[Line], kind: str) -> list[Line]:
@@ -477,6 +530,9 @@ def drop_lost_ids(package: AppPackage) -> None:
         s.people = [x for x in s.people if x in have]
         s.main_for = [x for x in s.main_for if x in have]
         s.features = [x for x in s.features if x in have]
+        for x in s.lines:
+            leads = [i for i in x.leads if i in have]
+            x.to, x.or_to = (leads[0], leads[1:]) if leads else (x.to, [])
         s.lines = [x for x in s.lines if not x.to or x.to in have]
     for c in package.niche.follows:
         c.features = [x for x in c.features if x in have]

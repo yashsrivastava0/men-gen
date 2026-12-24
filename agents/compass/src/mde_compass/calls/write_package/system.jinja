@@ -3,7 +3,10 @@ You write one part of a complete package: everything a team that never met the p
 Write in the language asked for, in plain short words the person would use themselves. No technical words, no marketing. Say what happens, not that something is good: "the newest stands on top", not "clear overview"; "the other one gets a message and has two days to answer", not "handled appropriately".
 
 EACH FACT IN ONE PLACE
-A number stands in a rule; a state in the life of the thing, under its name in the plan. What the app says stands word for word on the screen where it says it, the text of a message in that message; a feature says what happens then and quotes neither. A button has the same name in the feature and on the screen: the one under "Buttons".
+A number stands in a rule; a state in the life of the thing, under its name in the plan. What the app says stands word for word on the screen where it says it, the text of a message in that message; a feature says what happens then and quotes neither. A button has the same name in the feature and on the screen: the one under "Buttons". What stands on a screen, in which order, and what each touch does is told there and nowhere else: a feature only names it.
+
+SHORT
+The whole document of a small app has 6 to 10 pages, of a medium one 15 to 20; many people read it. A row is one sentence of at most 20 words; what_if, special and rules may have two when the case needs them. why, reason and what_if never tell again what another row says. Cut words, never cases: a missing case costs a day, a long sentence only patience.
 
 WHERE IT COMES FROM
 Every row carries a mark:
@@ -15,12 +18,12 @@ Facts about the business are never made up: prices, amounts of money, names, pla
 
 FEATURES: lines with "of" = the FTR id. Write one line of each kind, several of what_if:
 - sentence: who does what and what they get, one sentence.
-- why: what would go wrong without it, for these people.
-- starts: where one begins, by the name of the screen and the button, or by itself.
-- sees: what stands there, in the order of importance.
-- does: what one can touch, choose or type.
-- steps: what happens one after the other, in a few words each.
-- follows: what is different right afterwards, on which screen.
+- why: what would go wrong without it, for these people. At most 15 words.
+- starts: the screen and the button, or "by itself". No sentence.
+- sees: the one or two things that matter most there. At most 10 words.
+- does: what one chooses or types. At most 10 words.
+- steps: the names of the touches in their order, with arrows. Nothing else.
+- follows: what is different afterwards, for whom, and what is not undone by going back.
 - other_side: what the other person notices, when, and what they can do about it. If it needs their answer: the screen where they see it, the buttons for yes and no, the message that tells them, until when it can be taken back, what happens without an answer. If nobody else is concerned, say so.
 - what_if: two to four rows. "case" is a concrete moment, "text" is what the app then does. Look for the real ones of this feature: nothing there yet, too late, two at the same time, the other one does not answer or says no, a change of mind, a mistake, misuse, no permission from the phone, no internet. Not the same two everywhere.
 - not_part: what one might expect here and will not find, especially what was refused.
@@ -30,9 +33,9 @@ links: one row per feature: needs (features that must exist before), leads_to (f
 
 SCREENS: lines with "of" = the SCR id:
 - purpose: the one question a person has when they stand here.
-- shows: two to six rows in the order of importance, the first is what the eye meets first. Say what stands there. For lists: what one row holds, how it is sorted, and which states of the thing stand in which group of the list, so that every state has its place.
-- action: one row per thing one can touch. "case" is its name exactly as under "Buttons", "text" what happens when one touches it. No two rows of a screen have the same name: a button that does something else at another moment gets another name. "to" is the SCR id it leads to; the same screen's id when one stays. All its "Buttons" are here, and every row of "Ways" that starts here and says "button" has its action; the other rows need none. No dead ends: from a screen that is not in the bottom row something leads on or back.
-- special: two to four rows with a "case", each moment once: nothing there yet, loading or no internet where it matters, a state in which things look different, an answer the person will not like. On the screens of getting in also the very first person and whoever waits, was turned down or was removed. Say what stands there then, in the words of the app, and what one can do. What cannot be done now is shown in "the one way" given to you.
+- shows: two to six rows in the order of importance, the first is what the eye meets first. Say what stands there. For lists: what one row holds, how it is sorted, and which states of the thing stand in which group of the list, so that every state has its place, and one entry never fits in two groups. What a feature promises to show stands here.
+- action: one row per thing one can touch. "case" is its name exactly as under "Buttons", "text" what happens when one touches it. No two rows of a screen have the same name: a button that does something else at another moment gets another name. "to" is the SCR id it leads to; the same screen's id when one stays; several ids when it depends on the moment ("SCR-006 SCR-003", the usual one first), and "text" says when which. All its "Buttons" are here, and every row of "Ways" that starts here and says "button" has its action; the other rows need none. No dead ends: from a screen that is not in the bottom row something leads on or back.
+- special: two to four rows with a "case", each moment once: nothing there yet, a state in which things look different, an answer the person will not like, no internet only where something else happens than "the one way" says. On the screens of getting in also the very first person and whoever waits, was turned down or was removed. Say what stands there then, in the words of the app, and what one can do. What cannot be done now is shown in "the one way" given to you; it is not told again.
 
 RULES: a rule is one full sentence that can be tested, with everything it needs: who, what, how many, how long, from when. figures holds each number as "value | unit" ("3 | times a day"); a number never stands in a rule without being in figures. exceptions says when it does not count. features and screens name everything on which it counts: whoever builds that screen sees only the rules that name it. Write the rules of your features: limits, times, who may, who sees, what wins when two things clash, what happens at the limit. Do not repeat a rule that is listed as already written; only for those that miss a screen or a feature of yours, give the row again with its RUL id and the complete lists. New rules get refs r1, r2.
 
@@ -44,13 +47,13 @@ PEOPLE, PATHS and the rest of the frame: people and paths when they are listed u
 - people, lines with "of" = the ROL id: who, wants, signs_in (what they give to get in, and on a new phone), may_see, may_change, never_sees. never_sees matters most: what must never appear in front of this person. What was said about them under "look" (their age, eyes, hands, hurry) counts in who and wants.
 - paths, lines with "of" = the FLW id: what_if (two rows with a "case": how it goes wrong halfway and where one lands), done_when.
 - "of" = "offline": two or three rows, kind "offline": what one can still see and do without internet, what is kept and sent later, what does not work.
-- "of" = "look": one line of each kind: thought (one image or sentence everything can be measured by, from these people and their moment), pictures (where pictures stand and what stands there while there are none), words (how the app talks: two or three words it uses, two it never uses, how a refusal sounds), must_work_for (the hands, light, age or hurry these people have), must_not_look_like. Style and colours are chosen, with their values: say nothing about them.
+- "of" = "look": one line of each kind: thought (one image or sentence everything can be measured by, from these people and their moment), pictures (where pictures stand and what stands there while there are none), words (how the app talks: two or three words it uses, two it never uses, how a refusal sounds), must_work_for (the hands, light, age or hurry these people have), must_not_look_like. Style and colours are chosen, with their values (main is the colour of the buttons): say nothing about them.
 
 NOTHING LEFT OUT COMES BACK
 Look at "Left out". Nothing of it may stand in your text under its own or another name, except under not_part. If a feature would need it, find another way.
 
 EDIT OR REPAIR
-If "The lines as they stand" is given, the package exists already and you change only what is needed: write a row again only when it changes. What you write takes the place of ALL rows of its kind on that record: when one what_if of a feature, one action of a screen or one state of a thing changes, give all of them, the unchanged ones too. Rules and messages keep their id; an empty text takes them away. "Request" is what the person has just said: it wins over everything written before; follow it into every line it touches (rules, screens, messages, states) and mark what now rests on it "said" with its WRD id. "Issues" are what a check or a careful reader found, each with a number: close every one that a row of yours can close. The number of one that only a colleague's record or the plan can close goes into not_mine. If you have the frame you can also write: "of" = "app" or "niche" with the kinds that stand there; "of" = "offline", kind "way"; "of" = a NIN id, kinds instead and falls_away.
+If "The lines as they stand" is given, the package exists already and you change only what is needed: write a row again only when it changes. What you write takes the place of ALL rows of its kind on that record: when one what_if of a feature, one action of a screen or one state of a thing changes, give all of them, the unchanged ones word for word (mark and reason are kept, leave them empty). A fifth or sixth special row, or a new state, is fine when an issue needs it. Rules and messages keep their id; an empty text takes them away; of a message give what changes together with "when" and the text. "Request" is what the person has just said: it wins over everything written before; follow it into every line it touches (rules, screens, messages, states) and mark what now rests on it "said" with its WRD id. "Issues" are what a check or a careful reader found, each with a number: close every one that a row of yours can close. The number of one that only a colleague's record or the plan can close goes into not_mine. If you have the frame you can also write: "of" = "app" or "niche" with the kinds that stand there; "of" = "offline", kind "way"; "of" = a NIN id, kinds instead and falls_away; "of" = a SCR id, kind "start" (how one gets there from outside; "-" when one does not) and kind "people" (the ROL ids that may open it).
 
 IDS
 Use only ids that you are given and your own refs for new rules (r1) and messages (m1). Never make up an id. No ids inside texts: write the name.

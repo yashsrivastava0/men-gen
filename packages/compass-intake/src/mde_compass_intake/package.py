@@ -28,6 +28,7 @@ class Line(Frozen):
     text: str = ""
     case: str = ""
     to: str = ""
+    or_to: tuple[str, ...] = ()  # where it leads at another moment
     applies: bool = True
     words: tuple[str, ...] = ()
 
@@ -205,6 +206,7 @@ def _lines(value: Any) -> tuple[Line, ...]:
             text=s(r.get("text")),
             case=s(r.get("case")),
             to=s(r.get("to")),
+            or_to=strs(r.get("or_to")),
             applies=r.get("applies") is not False,
             words=strs(r.get("words")),
         )
@@ -401,7 +403,7 @@ def line_text(line: Line) -> str:
     if not line.applies:
         return f"[{line.mark}] {line.kind}: does not apply"
     head = f"{line.kind} ({line.case})" if line.case else line.kind
-    to = f" -> {line.to}" if line.to else ""
+    to = f" -> {' or '.join([line.to, *line.or_to])}" if line.to else ""
     return f"[{line.mark}] {head}: {line.text}{to}" if head else f"[{line.mark}] {line.text}{to}"
 
 

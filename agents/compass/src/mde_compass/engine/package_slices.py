@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from itertools import pairwise
 from typing import Any
 
-from mde_compass.domain.package import AppPackage, Line, Marked, Thing
+from mde_compass.domain.package import AppPackage, Line, Marked, ScreenSheet, Thing
 from mde_compass.engine.package_links import (
     APP,
     LOOK,
@@ -173,16 +173,25 @@ def buttons_text(package: AppPackage, planned: Mapping[str, Sequence[tuple[str, 
     return table(lines)
 
 
-def ways(package: AppPackage, screens: Collection[str]) -> list[tuple[str, str, str, str]]:
+def ways(
+    package: AppPackage,
+    screens: Collection[str],
+    planned: Mapping[str, Sequence[tuple[str, str]]] | None = None,
+) -> list[tuple[str, str, str, str]]:
     """The steps of the main paths that start on one of these screens and lead to another one, with how one gets
-    there. Only what nothing else leads to needs a button. The bottom row counts where one has it in front of one:
-    on its own places, or on the way back to one."""
+    there. Only what nothing else leads to needs a button; a button of the plan is one, also before it is written. The
+    bottom row counts where one has it in front of one: on its own places, or on the way back to one."""
     links = links_of(package)
+    buttons = {(s, to): name for s, rows in (planned or {}).items() for name, to in rows}
     out: dict[tuple[str, str], tuple[str, str]] = {}
     for path in package.paths:
         places = links.row_of.get(next(iter(path.people), ""), [])
         for n, (a, b) in enumerate(pairwise(path.steps)):
             if a.screen in screens and a.screen != b.screen:
+                named = buttons.get((a.screen, b.screen))
+                if named:
+                    out.setdefault((a.screen, b.screen), (named, "button"))
+                    continue
                 by: str = way_on(links, path, n) or "button"
                 if by == "main_place":
                     been = {step.screen for step in path.steps[:n]}
@@ -192,7 +201,9 @@ def ways(package: AppPackage, screens: Collection[str]) -> list[tuple[str, str, 
 
 
 def _line_rows(target: str, lines: Iterable[Line]) -> list[str]:
-    return [row(target, x.kind, x.case, x.text, _mark(x), x.to) for x in lines if x.applies]
+    return [
+        row(target, x.kind, x.case, x.text, _mark(x), _ids(x.leads)) for x in lines if x.applies
+    ]
 
 
 def _mark(item: Marked) -> str:
@@ -225,16 +236,24 @@ def current_lines(package: AppPackage, piece: Slice) -> str:
         record: Any = at.get(i)
         if record is None:
             continue
+        if isinstance(record, ScreenSheet):
+            out.append(row(i, "start", "", record.start or "-", record.mark, ""))
+            out.append(row(i, "people", "", _ids(record.people), record.mark, ""))
         out += _life(record) if isinstance(record, Thing) else _line_rows(i, record.lines)
     mine = {*piece.features, *piece.screens}
     for r in package.rules:
         if mine & {*r.features, *r.screens}:
             places = f"{_ids(r.features)} {_ids(r.screens)}"
-            text = f"{r.text} ({r.exceptions})" if r.exceptions else r.text
-            out.append(row(r.id, "rule", places, text, _mark(r), ""))
+            figures = ", ".join(f"{f.value} {f.unit}" for f in r.figures)
+            more = [
+                f"figures: {figures}" if figures else "",
+                f"except: {r.exceptions}" * bool(r.exceptions),
+            ]
+            out.append(row(r.id, "rule", places, r.text, _mark(r), "; ".join(filter(None, more))))
     for m in package.messages:
         if mine & {*m.features, m.opens}:
-            out.append(row(m.id, "message", m.when, m.text, _mark(m), m.opens))
+            to = f"{m.opens}; to {_ids(m.to)} ({m.to_whom}); switch: {m.switch or 'none'}"
+            out.append(row(m.id, "message", m.when, m.text, _mark(m), to))
     return table(out)
 
 
@@ -264,7 +283,15 @@ def slice_input(
         not_included=table(
             row(n.what, n.kind, ", ".join(n.also_called)) for n in package.not_included
         ),
-        rules=table(row(r.id, r.text, _ids(r.features), _ids(r.screens)) for r in package.rules),
+        rules=table(
+            row(
+                r.id,
+                f"{r.text} ({r.exceptions})" if r.exceptions else r.text,
+                _ids(r.features),
+                _ids(r.screens),
+            )
+            for r in package.rules
+        ),
         switches=background.switches,
         features=table(
             row(
@@ -306,7 +333,7 @@ def slice_input(
             )
             for p in paths
         ),
-        ways=table(row(*way) for way in ways(package, piece.screens)),
+        ways=table(row(*way) for way in ways(package, piece.screens, background.buttons)),
         look=(background.look or "-") if piece.frame else "",
         current=current_lines(package, piece) if current else "",
         request=request,

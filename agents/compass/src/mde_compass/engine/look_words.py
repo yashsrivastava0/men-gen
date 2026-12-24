@@ -30,6 +30,7 @@ class SaidColours:
     refused: tuple[str, ...] = ()
     text: str | None = None  # asked for the writing
     extras: tuple[str, ...] = ()  # named beyond the main and the second colour
+    button: str | None = None  # asked for the buttons: it is the main colour, whatever they tapped
 
     @property
     def named(self) -> bool:
@@ -71,10 +72,12 @@ def _background_of(clause: str, found: Sequence[tuple[int, int, str]]) -> int | 
     return min(found, key=lambda f: max(word.start() - f[1], f[0] - word.end()))[0]
 
 
-def _written_in(clause: str, found: Sequence[tuple[int, int, str]]) -> int | None:
-    """Where the colour starts that is asked for the writing: the one right beside "text" or "letters"."""
+def _beside(
+    words: re.Pattern[str], clause: str, found: Sequence[tuple[int, int, str]]
+) -> int | None:
+    """Where the colour starts that stands right beside one of ``words`` ("black letters", "the button dark green")."""
     near: list[tuple[int, int]] = []
-    for word in look_data().colour_words.text.finditer(clause):
+    for word in words.finditer(clause):
         for start, end, _ in found:
             gap = max(word.start() - end, start - word.end())
             if gap <= 12:
@@ -98,6 +101,7 @@ def find_colours(sentences: Sequence[str]) -> SaidColours:
     ground: str | None = None
     refused: list[str] = []
     text: str | None = None
+    button: str | None = None
     exact_text = False
     for sentence in sentences:
         for clause in _CLAUSES.split(sentence):
@@ -108,7 +112,8 @@ def find_colours(sentences: Sequence[str]) -> SaidColours:
             is_main = bool(words.main.search(clause))
             keeping = bool(words.refuse_unless.search(clause))
             behind = _background_of(clause, found)
-            written = _written_in(clause, found)
+            written = _beside(words.text, clause, found)
+            pressed = _beside(words.button, clause, found)
             for start, end, value in found:
                 if not keeping and (
                     words.refuse_before.search(clause[:start])
@@ -121,7 +126,10 @@ def find_colours(sentences: Sequence[str]) -> SaidColours:
                 elif start == behind:
                     ground = ground or value
                 else:
-                    wanted.append(((0 if hexes else 2) + (0 if is_main else 1), value))
+                    if start == pressed and button is None:
+                        button = value
+                    rank = (0 if hexes else 2) + (0 if is_main or start == pressed else 1)
+                    wanted.append((rank, value))
     ordered = [v for _, v in sorted(wanted, key=lambda x: x[0])]
     # white or cream beside another colour is the background, not the main colour
     if len(ordered) > 1 and ground is None:
@@ -145,7 +153,7 @@ def find_colours(sentences: Sequence[str]) -> SaidColours:
     main = distinct[0] if distinct else None
     second = distinct[1] if len(distinct) > 1 else None
     return SaidColours(
-        main, second, ground, tuple(dict.fromkeys(refused)), text, tuple(distinct[2:])
+        main, second, ground, tuple(dict.fromkeys(refused)), text, tuple(distinct[2:]), button
     )
 
 
@@ -220,15 +228,20 @@ def demanded_colour(sentences: Sequence[str]) -> str | None:
 
 def words_over_palette(text: str, tapped: Palette) -> Palette | None:
     """Their words under a palette they tapped. The palette stays: an added colour becomes the second one, the main one
-    changes only when the words replace it, the ground only when they name it. None when nothing has to change."""
+    changes only when the words replace it, name the buttons or refuse it, the ground only when they name it. None when
+    nothing has to change."""
     said = find_colours([text])
     rules = look_data().said
     main, second, ground = tapped.main, tapped.second, tapped.ground
     exact = bool(_HEX.search(text))  # a hex value means exactly that colour, not one like it
     for value in (said.main, said.second):
-        if value is None or any(
-            colours.distance(value, c) < 6 if exact else colours.same_family(value, c)
-            for c in (tapped.main, tapped.second)
+        if (
+            value is None
+            or value == said.button
+            or any(
+                colours.distance(value, c) < 6 if exact else colours.same_family(value, c)
+                for c in (tapped.main, tapped.second)
+            )
         ):
             continue  # already there
         replaces = value == said.main and (
@@ -244,8 +257,16 @@ def words_over_palette(text: str, tapped: Palette) -> Palette | None:
             second = value
     if said.ground and colours.distance(said.ground, ground) >= 3:
         ground = said.ground
-    if any(colours.same_family(second, r) or _near(second, [r]) for r in said.refused):
-        second = _second_for(main, PaletteRow(name=tapped.name, second=main), said.refused)
+
+    def unwanted(value: str) -> bool:
+        return any(colours.same_family(value, r) or _near(value, [r]) for r in said.refused)
+
+    if said.button and colours.distance(said.button, main) >= 6:
+        main, second = said.button, main  # what was the main colour stays, beside the buttons
+    if unwanted(main):
+        main, second = (second, main) if not unwanted(second) else (main, second)
+    if unwanted(second) or colours.distance(main, second) < 20:
+        second = _second_for(main, PaletteRow(name=tapped.name, second=tapped.second), said.refused)
     wanted = said.text
     if wanted and (
         colours.contrast(wanted, ground) < colours.TEXT_MIN

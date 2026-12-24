@@ -7,6 +7,7 @@ import itertools
 
 import pytest
 
+from mde_compass.domain.package import LookPart, LookPick
 from mde_compass.engine import look_cards as lc
 from mde_compass.engine import look_colours as c
 from mde_compass.engine.look_wire import LookInput, LookOutput, MainScreenRow, PaletteRow, StyleRow
@@ -126,6 +127,32 @@ def test_the_tapped_palette_stays(words: str, main: str, second: str, ground: st
     built = words_over_palette(words, tapped) or tapped
     assert (built.main, built.second, built.ground) == (main, second, ground)
     assert c.problems(built.model_dump()) == []
+
+
+@pytest.mark.parametrize(
+    ("words", "main", "second"),
+    [
+        ("but green buttons, the orange is too loud", "#1F7A3D", None),  # the orange goes
+        ("but the button dark green, like my shop door", "#134925", "#A94A14"),  # it moves over
+        ("make the buttons #12355B", "#12355B", "#A94A14"),
+        ("no orange please", "#1F7A3D", None),
+        ("the green is too dark", "#A94A14", "#1F7A3D"),  # another shade, nothing is refused
+        ("big buttons, and the lines red", "#A94A14", "#C62828"),
+    ],
+)
+def test_the_buttons_get_the_colour_they_ask_for(words: str, main: str, second: str | None) -> None:
+    tapped = c.palette_from("Tape", _row("x", "#A94A14", "#F7F0E6", "#1F7A3D").model_dump())
+    assert tapped is not None
+    built = words_over_palette(words, tapped) or tapped
+    assert built.main == main
+    assert c.problems(built.model_dump()) == []
+    if second is None:
+        assert not c.same_family(built.second, "#E8710A")
+    else:
+        assert built.second == second
+    look = LookPart(palette=built)
+    look.colours = LookPick(mark="said", name="Tape", description=words)
+    assert lc.look_conflicts(look, [words]) == []  # nothing is left to ask
 
 
 def test_a_refused_second_colour_goes_and_a_named_ground_is_exact() -> None:

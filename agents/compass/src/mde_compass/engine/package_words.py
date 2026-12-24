@@ -77,6 +77,9 @@ def names_it(text: str, names: Iterable[str]) -> str:
     return ""
 
 
+_SAMPLE = re.compile(r"\bexample\.(com|org|net)\b", re.IGNORECASE)
+
+
 @lru_cache(maxsize=1)
 def _money() -> re.Pattern[str]:
     w = package_words()
@@ -101,10 +104,12 @@ def _place() -> re.Pattern[str]:
 
 
 def business_facts(text: str) -> Iterator[str]:
-    """Amounts of money, mail and web addresses, phone numbers, opening hours and street addresses in a text."""
+    """Amounts of money, mail and web addresses, phone numbers, opening hours and street addresses in a text. An address
+    at example.com is nobody's: it only shows what an address looks like."""
     for pattern in (_MAIL, _WEB, _money(), _place()):
         for m in pattern.finditer(text):
-            yield m.group(0).strip()
+            if not _SAMPLE.search(m.group(0)):
+                yield m.group(0).strip()
     for m in _PHONE.finditer(_DATE.sub(" ", text)):
         if sum(ch.isdigit() for ch in m.group(0)) >= 9:
             yield m.group(0).strip()

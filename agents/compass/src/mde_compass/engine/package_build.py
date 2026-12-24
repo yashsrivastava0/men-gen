@@ -197,8 +197,13 @@ def _by_code(package: AppPackage, f: _Found) -> bool:
     """What no writer owns: the mark of something nobody said, and under which kind something is left out. True when
     nothing is left for a writer."""
     row = f.row
-    if row.kind == "invented" and take_back(package, f.targets, row.text):
-        return not any(business_facts(row.text))
+    if row.kind == "invented":
+        done = take_back(package, f.targets, row.text)
+        rest = [t for t in f.targets if t not in done]
+        if done and not rest:
+            return not any(business_facts(row.text))
+        f.targets = rest or f.targets  # where the mark still claims too much, a writer has to look
+        return False
     changed = change_kind(package, f.targets, row.text, row.fix)
     rest = [t for t in f.targets if t not in changed]
     f.targets = rest or f.targets
@@ -263,9 +268,9 @@ async def build_package(
     framed = frame(inputs, plan, floor, ids)
     package = framed.package
     decided = [pair for c in inputs.checklist for pair in c.decided]
-    keep_decided(package, decided, ids)
+    taken = keep_decided(package, decided, ids)
     background = Background(
-        project_card=inputs.project_card,
+        project_card=f"Name of the app: {package.app.name}\n{inputs.project_card}".strip(),
         user_words=words_table(inputs.user_words, inputs.look_words),
         facts=inputs.facts,
         look=look_text(inputs.look),
@@ -312,7 +317,7 @@ async def build_package(
                     f.not_mine += 1
         settle(package)
     _ask_the_person(package, for_person, ids)
-    keep_decided(package, decided, ids)
+    keep_decided(package, decided, ids, taken)
     repaired = _snapshot(package)
     close_holes(
         package,

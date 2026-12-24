@@ -18,6 +18,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Any
 
 from mde_compass.catalog.loader import load_catalog
+from mde_compass.catalog.look import look_data
 from mde_compass.domain.brief import Brief, FeatureRecord
 from mde_compass.domain.changes import ChangeSource
 from mde_compass.domain.events import LookupPreview, PackageAction
@@ -48,7 +49,7 @@ from mde_compass.engine.look_cards import (
     with_palette,
 )
 from mde_compass.engine.look_wire import LookInput
-from mde_compass.engine.look_words import find_colours
+from mde_compass.engine.look_words import find_colours, words_over_palette
 from mde_compass.engine.package_build import (
     ChecklistMark,
     FeatureDecision,
@@ -433,7 +434,13 @@ class PackageController:
             look.colours = LookPick(mark="said", words=[word], name=text.strip())
             if is_rule(text):
                 look.colours.strength = "rule"
-        look = await self._coloured(turn, look, [text])
+        chosen = package.look.palette
+        if (
+            chosen is not None and find_colours([text]).button
+        ):  # one colour changes, not all of them
+            look.palette = words_over_palette(text, chosen) or chosen
+        else:
+            look = await self._coloured(turn, look, [text])
         if look.palette is None:
             return
         package.look = look
@@ -736,9 +743,11 @@ def _as_on_the_page(
 
 
 def _names_colours(text: str) -> bool:
-    """The sentence decides the colours of the app: it says so, or it names a colour value or two colours that go
-    together. "Late bookings are red" is about one line."""
+    """The sentence decides the colours of the app: it says so, or it names a colour value, the colour of the buttons or
+    two colours that go together. "Late bookings are red" is about one line."""
     said = find_colours([text])
+    if said.button and look_data().colour_words.all_buttons.search(text):
+        return True
     pair = said.main and (said.second or said.ground) and is_about_look(text, loosely=True)
     return bool(said.named and ("colours" not in parts_needed([text]) or "#" in text or pair))
 

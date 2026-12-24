@@ -397,3 +397,12 @@ async def test_a_rule_goes_to_the_feature_that_is_called_so() -> None:
     assert rule["features"] == [lending["id"]]
     notes = [p["text"] for kind, p in out if kind == "notice" and p["code"] == "package_note"]
     assert len(notes) == 1 and lending["name"] in notes[0]
+
+
+async def test_typed_buttons_change_one_colour_and_keep_the_others() -> None:
+    talk = await Talk.new()
+    before = (await talk.package())["look"]["palette"]
+    await talk.say("Please make the buttons green")
+    after = (await talk.package())["look"]["palette"]
+    assert after["main"] == "#1F7A3D" and after["ground"] == before["ground"]
+    assert after["name"] == before["name"]

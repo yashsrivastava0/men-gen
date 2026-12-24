@@ -94,6 +94,13 @@ def nav_edges(brief: Brief) -> list[tuple[str, str]]:
         for a, b in zip(flow.steps, flow.steps[1:], strict=False):
             if a.screen != b.screen:
                 seen.setdefault((a.screen, b.screen), None)
+    for screen in (
+        brief.package.screens if brief.package is not None else ()
+    ):  # every button, not only the journeys
+        for line in screen.lines:
+            for to in line.leads:
+                if to != screen.id:
+                    seen.setdefault((screen.id, to), None)
     return list(seen)
 
 

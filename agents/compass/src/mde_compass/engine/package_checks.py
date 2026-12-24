@@ -481,7 +481,7 @@ def has_button(screen: ScreenSheet, label: str, to: str) -> bool:
     """Whether something with this name can be touched on the screen, or something else that leads to the same place."""
     wanted = set(stems(label))
     for line in lines_of(screen, "action"):
-        if to and to != screen.id and line.to == to:
+        if to and to != screen.id and to in line.leads:
             return True
         for text in filter(None, (line.case, line.text)):
             have = set(stems(text))

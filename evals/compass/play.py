@@ -156,6 +156,7 @@ def row(talk: Talk) -> dict[str, Any]:
         "features": len(package.get("features") or []),
         "screens": len(package.get("screens") or []),
         "size": size.get("band", ""),
+        "characters": len(talk.document),  # the example with 28 screens has about 47,000
         "findings": len(package.get("findings") or []),
         "please_check": len((talk.page or {}).get("please_check") or []),
         "fallbacks": len(talk.fallbacks),
@@ -189,10 +190,14 @@ def transcript(talk: Talk) -> str:
             a = given.get(card.id)
             if a is not None:
                 labels = {o.id: o.label for o in card.options}
-                value = labels.get(a.value, a.value) if isinstance(a.value, str) else a.value
+                value = (
+                    labels.get(a.value, a.value) if isinstance(a.value, str) else (a.value or "")
+                )
                 if card.type == "features" and isinstance(a.value, dict):
                     value = "; ".join(f"{labels.get(k, k)}: {v}" for k, v in a.value.items())
-                lines += ["", f"Answer: {a.action}: {value} {a.custom_text or ''}".rstrip()]
+                how = "" if a.action == "answer" else f" ({a.action})"
+                said = " / ".join(str(x) for x in (value, a.custom_text) if x)
+                lines += ["", f"Answer{how}: {said}".rstrip()]
             lines.append("")
     return "\n".join(lines)
 

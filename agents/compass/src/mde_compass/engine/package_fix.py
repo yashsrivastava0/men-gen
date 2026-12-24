@@ -128,12 +128,25 @@ def fill_missing(
     return merger.changed
 
 
-def keep_decided(package: AppPackage, decided: Iterable[tuple[str, str]], ids: IdLedger) -> None:
+def keep_decided(
+    package: AppPackage,
+    decided: Iterable[tuple[str, str]],
+    ids: IdLedger,
+    known: Mapping[str, str] | None = None,
+) -> dict[str, str]:
     """What the person left to us stands in the package with what we took, and says that they left it to us. The rule
-    that says it already gets that reason; without one the question and what we took become a rule. Twice is once."""
+    that says it already gets that reason; without one the question and what we took become a rule. Twice is once:
+    ``known`` is what an earlier call returned (question -> its rule), and a rule that was written better since then
+    is still the one."""
     left = _t(package)("reason.left_to_us")
+    out: dict[str, str] = {}
     for asked, taken in decided:
         question, choice = " ".join(asked.split()), " ".join(taken.split())
+        before = next((r for r in package.rules if r.id == (known or {}).get(question)), None)
+        if before is not None:
+            out[question] = before.id
+            _left_to_us(before, left)
+            continue
         told = (r for r in package.rules if r.mark == "said" or r.reason.startswith(left))
         if not choice or any(fold(choice) in fold(r.text) for r in told):
             continue
@@ -144,10 +157,16 @@ def keep_decided(package: AppPackage, decided: Iterable[tuple[str, str]], ids: I
             on = best_features(package, full) or (home.features[:1] if home else [])
             rule = Rule(id=ids.allocate("RUL"), text=full, figures=figures_of(choice), features=on)
             package.rules.append(rule)
-        if not rule.reason.startswith(left):
-            rule.reason = f"{left}; {rule.reason}" if rule.reason else left
-            rule.mark, rule.words = "guess", []
+        out[question] = rule.id
+        _left_to_us(rule, left)
     settle(package)
+    return out
+
+
+def _left_to_us(rule: Rule, left: str) -> None:
+    if not rule.reason.startswith(left):
+        rule.reason = f"{left}; {rule.reason}" if rule.reason else left
+        rule.mark, rule.words = "guess", []
 
 
 def _rule_that_says(package: AppPackage, question: str, choice: str) -> Rule | None:
@@ -392,21 +411,22 @@ def _says(item: Marked) -> str:
     return " ".join(str(getattr(item, key, "")) for key in ("name", "what", "case", "text", "how"))
 
 
-def take_back(package: AppPackage, targets: Iterable[str], text: str) -> bool:
+def take_back(package: AppPackage, targets: Iterable[str], text: str) -> set[str]:
     """Something stands there as said that the person did not say: from now on it is ours, and says so. Meant are the
     lines that have next to nothing in common with the sentence they rest on; when the finding names the sentence, at
-    least the one that has the least. True when a mark changed."""
+    least the one that has the least. Returns the records in which a mark changed."""
     t = _t(package)
     said = {w.id: as_said(w) for w in package.user_words}
     named = {long_id(x) for x in _USER_WORD.findall(text)} & set(said)
-    found: list[tuple[int, Marked]] = []
-    for item in (x for i in dict.fromkeys(targets) for x in _items(package, i)):
+    found: list[tuple[int, str, Marked]] = []
+    for target, item in ((i, x) for i in dict.fromkeys(targets) for x in _items(package, i)):
         rests_on = [w for w in item.words if w in (named or said)]
         if item.mark == "said" and rests_on:
-            found.append((shared(_says(item), " ".join(said[w] for w in rests_on)), item))
-    limit = max(1, min((n for n, _ in found), default=0)) if named else 1
-    wrong = [item for n, item in found if n <= limit]
-    for item in wrong:
+            alike_words = shared(_says(item), " ".join(said[w] for w in rests_on))
+            found.append((alike_words, target, item))
+    limit = max(1, min((n for n, _, _ in found), default=0)) if named else 1
+    wrong = [(target, item) for n, target, item in found if n <= limit]
+    for _, item in wrong:
         item.words = [w for w in item.words if named and w not in named]
         if item.words:
             continue
@@ -414,7 +434,7 @@ def take_back(package: AppPackage, targets: Iterable[str], text: str) -> bool:
         if isinstance(item, NotIncluded):
             item.quote = ""
             item.kind = "offered" if item.kind == "refused" else item.kind
-    return bool(wrong)
+    return {target for target, _ in wrong}
 
 
 def change_kind(package: AppPackage, targets: Iterable[str], text: str, fix: str) -> list[str]:

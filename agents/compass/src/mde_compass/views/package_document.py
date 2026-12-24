@@ -351,7 +351,7 @@ class _Printer:
         colours = ""
         if look.palette is not None:
             roles = [
-                f"{name.replace('_', ' ')} {value}"
+                f"{self.t(f'palette.{name}')} {value}"
                 for name, value in look.palette.model_dump().items()
                 if name != "name"
             ]
@@ -411,7 +411,11 @@ class _Printer:
             for line in s.lines:
                 if line.kind != kind or not line.applies or not line.text:
                     continue
-                to = f" → {short_id(line.to)}" if line.to else ""
+                to = (
+                    f" → {f' {self.t("line.or")} '.join(map(short_id, line.leads))}"
+                    if line.to
+                    else ""
+                )
                 head_text = f"{self.text(line.case)}: " if line.case else ""
                 text = self.text(line.text).rstrip(".")
                 found.append(f"{head_text}{text}{to}{self.note(line, s)}")

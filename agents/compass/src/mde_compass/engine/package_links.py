@@ -104,10 +104,10 @@ def links_of(package: AppPackage) -> Links:
         if s.start:
             _put(t["ways_to"], [s.id], Way("outside", text=s.start))
         for line in s.lines:
-            if line.to:
-                _put(t["leads_to"], [s.id], line.to)
-                if line.to != s.id:
-                    _put(t["ways_to"], [line.to], Way("screen", s.id, button_name(line)))
+            for to in line.leads:
+                _put(t["leads_to"], [s.id], to)
+                if to != s.id:
+                    _put(t["ways_to"], [to], Way("screen", s.id, button_name(line)))
     for r in package.rules:
         _put(t["rules_of_feature"], r.features, r.id)
         _put(t["rules_of_screen"], r.screens, r.id)

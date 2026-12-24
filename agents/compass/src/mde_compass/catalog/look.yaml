@@ -115,14 +115,19 @@ colour_names:
 shade_darker: [dark, deep, गहरा, गहरे, गहरी]
 shade_lighter: [light, pale, soft, हल्का, हल्के, हल्की]
 # a colour after one of these is refused ("no blue"); in Hindi the refusal follows the colour
-refuse_before: '\b(no|not|never|without|avoid|don''?t (want|use|like))\b|n''t (want|use|like)\b'
-refuse_after: 'नहीं|मत '
+refuse_before: '\b(no|not(?! (all|only|just|so|everything)\b)|never|without|avoid|hate|dislike|don''?t (want|use|like))\b|n''t (want|use|like)\b'
+# "the orange is too loud" refuses it too; "too dark" asks for another shade and refuses nothing
+refuse_after: 'नहीं|मत |^\W+(\w+\W+){0,3}too (much|loud|bright|strong|harsh|shrill|flashy|garish|ugly|childish|aggressive|heavy|cold|sad|boring)\b'
 # ... unless the clause is about keeping it
 refuse_unless: '\b(change|replace|remove|lose|touch|other than)\b|बदल|हटा'
 background_words: '\b(background|backdrop|ground)\b|\bon (a |plain )?(?=white|black|cream|beige)|पृष्ठभूमि|बैकग्राउंड'
 # a colour standing right beside one of these is asked for the writing
 text_words: '\b(text|writing|letters|lettering|font)\b|अक्षर|लिखावट|टेक्स्ट'
 main_words: '\b(main|primary)\b|मुख्य'
+# a colour standing right beside one of these is asked for the buttons: that is the main colour
+button_words: '\bbuttons?\b|बटन'
+# in a sentence typed on the finished page: all of them, not "the cancel button"
+all_buttons_words: '\bbuttons\b|\bmain button\b|बटनों|(सभी|सारे) बटन'
 
 # A colour named in a sentence with one of these is demanded (a hex value always is): every offered palette keeps it.
 demand_cues: '\b(look|colou?rs?|design|theme|brand|logo|our|must|has to)\b|रंग|लुक|हमार'
