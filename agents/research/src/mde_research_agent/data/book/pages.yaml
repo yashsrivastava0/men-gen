@@ -1,0 +1,28 @@
+# What kind of page an address is, and what each kind is worth (book/page_kinds.py). The first rule that fits decides.
+# host: the host ends with it. host_starts / host_has: a label of the host. path_has: a part of the path. title_has: words
+# of the title. A rule fits when one of its lists fits (`all: true`: every list it names must fit).
+rules:
+  - {kind: reviews, path_has: [/customerreviews/, /reviews/]}
+  - {kind: store, host: [apps.apple.com, itunes.apple.com, play.google.com, apps.microsoft.com, galaxystore.samsung.com, appgallery.huawei.com, f-droid.org]}
+  - {kind: store, host_starts: [apps], path_has: [/app/], all: true}
+  - {kind: docs, host: [docs.expo.dev, expo.dev, reactnative.dev, docs.swmansion.com, reactnavigation.org, developer.android.com, developer.apple.com, m3.material.io]}
+  - {kind: agency, title_has: [how to build an app like, how to make an app like, how to create an app like, app like, app development cost, cost to build, cost to develop, app development company, development company, app development guide, clone script, clone app, white label app, white label solution, hire app developers, mvp development, ui kit, app template, website template, landing page template, free quote]}
+  - {kind: agency, path_has: [/how-to-build-, /how-to-develop-, /build-an-app-like, /app-development, /clone-script, /clone-app, /ui-kit, /app-templates]}
+  - {kind: agency, host: [themeforest.net, codecanyon.net, ui8.net, templatemonster.com, clutch.co, goodfirms.co, designrush.com]}
+  - {kind: help, host_starts: [help, support, helpcenter, helpcentre, faq, hilfe, ayuda, aide, ajuda, kb, knowledge], host: [zendesk.com, intercom.help, freshdesk.com, helpscoutdocs.com, helpjuice.com, tawk.help, crisp.help]}
+  - {kind: help, path_has: [/help/, /help-center, /help-centre, /helpcenter, /support/, /hc/, /faq, /knowledge-base, /knowledgebase, /hilfe/, /ayuda/, /aide/, /ajuda/, /how-to-use]}
+  - {kind: experience, host: [reddit.com, quora.com, stackexchange.com, tripadvisor.com, trustpilot.com, news.ycombinator.com, producthunt.com]}
+  - {kind: experience, host_starts: [community, forum, forums, discuss, discussions, boards], path_has: [/forum/, /forums/, /community/, /threads/, /discussion/]}
+  - {kind: design, host: [behance.net, dribbble.com, mobbin.com, pageflows.com, uxdesign.cc, bootcamp.uxdesign.cc, smashingmagazine.com, growth.design, nngroup.com, baymard.com, lawsofux.com]}
+  - {kind: design, host_starts: [design, ux], title_has: [case study, redesign, redesigning, design story, ux review, ux teardown, usability test, how we designed, why we moved, why we redesigned, behind the design]}
+  - {kind: agency, title_has: [top 5, top 7, top 10, top 12, top 15, top 20, best apps, best free apps, apps in 2023, apps in 2024, apps in 2025, apps in 2026, alternatives to]}
+  - {kind: list, host: [wikipedia.org, wikidata.org], title_has: [list of, names of, glossary, dictionary]}
+# What a hit is worth before its words count. The last ones are opened only when nothing else is there.
+worth: {help: 5, store: 4, maker: 4, experience: 4, docs: 4, design: 4, reviews: 3, list: 3, other: 2, agency: 0}
+wanted: 3                     # added when the search family wants this kind of page
+last: [agency]
+never_open: [youtube.com, youtu.be, facebook.com, instagram.com, tiktok.com, pinterest.com, linkedin.com, x.com, twitter.com, vimeo.com, slideshare.net, scribd.com]
+# Where a help centre starts when only one of its articles was found: the host itself, or these parts of the path.
+help_roots: [/hc, /help, /support, /faq, /help-center, /help-centre, /knowledge-base]
+title_marks: [" | ", " - ", " – ", " — ", ": ", " · ", " • "]   # what stands between a name and the rest of a title
+title_tails: [on the app store, apps on google play, app store, google play, official site, home, homepage]

@@ -1,0 +1,97 @@
+# The search families (prompt 15, section 6): what each is for, how its words are put together and which pages it wants.
+# `shape` is shown to the call that writes questions. `plans` are the searches code makes by itself: when no model answers,
+# and in a run that only searches. In a pattern:
+#   {app} {app2}  names of apps of the cast, taken in turn     {words}  up to five words of the order
+#   {name}        the name of the order                        {thing}  a thing the app keeps
+#   {part} {topic}  a special part and its technical words     {place}  the country or place, only when it matters
+families:
+  names:
+    is_for: finding other apps that solve the same moment
+    shape: app for <who> to <do what>
+    wants: [store, maker, experience]
+  help:
+    is_for: one step, one button, one state or one limit of one app, from its own help centre
+    shape: <app name> help <name of a place in that app> <one exact action>
+    wants: [help, maker]
+  rule:
+    is_for: a rule with its number and unit, as those who run such a thing write it down for their people
+    shape: <thing> <rule> policy <what is counted> <unit> before <moment>
+    wants: [help, experience, maker, list]
+  goes_wrong:
+    is_for: what fails, what people complain about, and what one can do then
+    shape: <app name or thing> <what fails> <what people see> help
+    wants: [help, experience, reviews]
+  reviews:
+    is_for: what people praise and hate after using it for a while
+    shape: <app name> reviews <one feature> complaint
+    wants: [experience, store, reviews]
+  design:
+    is_for: why a screen was built the way it is, and what changed in a redesign
+    shape: <app name> redesign <screen> why we moved <element>
+    wants: [design, maker]
+  picture:
+    is_for: a page that shows the screen or names in order what stands on it
+    shape: <first thing on the screen> <second thing> <word on the button> help
+    wants: [help, store, design]
+  content:
+    is_for: real entries, real names and usual figures of a thing the app keeps
+    shape: list of <things> names / how many <things> <unit> usual
+    wants: [list, experience, help]
+  docs:
+    is_for: what Expo or React Native offers for a special part, and its known problems
+    shape: <part> expo react native <what it must do>
+    wants: [docs]
+    sites: [docs.expo.dev, reactnative.dev, docs.swmansion.com]
+
+plans:
+  feature:
+    - {view: user, family: help, ask: "How does one do this in {app}, step by step: {name}?", search: ["{app} help {words}", "how to {words} in {app2}"]}
+    - {view: goes_wrong, family: goes_wrong, ask: "What goes wrong here, and what can one do then: {name}?", search: ["{app} {words} not working help", "{words} problem what to do help"]}
+    - {view: other_side, family: help, ask: "What do the others see or get told: {name}?", search: ["{app2} help notification {words}", "{words} who can see help"]}
+    - {view: user, family: rule, ask: "Which limits and numbers are usual here: {name}?", search: ["{words} policy how many how long before", "{app} {words} limit"]}
+    - {view: designer, family: design, ask: "Why was this built the way it is: {name}?", search: ["{app} redesign {words}", "{words} design case study"]}
+  path:
+    - {view: user, family: help, ask: "Which steps does one take in {app}: {name}?", search: ["{app} getting started {words} help", "{app2} help {words} steps"]}
+    - {view: goes_wrong, family: goes_wrong, ask: "Where do people give up or get stuck: {name}?", search: ["{words} problem complaint forum", "{app} {words} failed help"]}
+    - {view: other_side, family: rule, ask: "What does the person on the other side do meanwhile: {name}?", search: ["{app2} help {words} message sent", "running {words} experience"]}
+    - {view: designer, family: design, ask: "How was this path made shorter: {name}?", search: ["{app} onboarding {words} design story", "{words} flow case study"]}
+  screen:
+    - {view: designer, family: picture, ask: "What stands on this screen from top to bottom, and what is first: {name}?", search: ["{app} help {words}", "{words} page shows button help"]}
+    - {view: user, family: help, ask: "What can one do on this screen, and what follows: {name}?", search: ["{app2} help {words} tap", "{app} {words} how to"]}
+    - {view: goes_wrong, family: goes_wrong, ask: "What does this screen say when it is empty, fails or has no connection: {name}?", search: ["{app} {words} empty offline message help", "{words} nothing found error help"]}
+    - {view: designer, family: design, ask: "Why does this screen look the way it does in {app}: {name}?", search: ["{app} new home screen redesign {words}", "{app2} design case study {words}"]}
+  look:
+    - {view: designer, family: design, ask: "What do apps of this kind look like, and what do they all do alike?", search: ["{app} redesign case study colours typeface", "{app2} new design brand story"]}
+    - {view: designer, family: design, ask: "What is praised about the look of {app2}?", search: ["{app2} app design review", "{app} rebrand look and feel"]}
+    - {view: user, family: reviews, ask: "What do people say about how {app} looks and reads?", search: ["{app} new design reviews complaint", "{app2} hard to read small text"]}
+  content:
+    - {view: user, family: content, ask: "Which real entries does one find: {thing}?", search: ["list of {thing} names", "most common {thing}"]}
+    - {view: other_side, family: content, ask: "How many are usual, and how long are the names: {thing}?", search: ["how many {thing} usual number", "{thing} {words} example list {place}"]}
+    - {view: user, family: content, ask: "Which words do people really use for it: {thing}?", search: ["{thing} what people call it glossary", "{app} {thing} help words"]}
+  hints:
+    - {view: developer, family: docs, ask: "What does Expo or React Native offer for this part, and does it run in Expo Go: {part}?", search: ["expo {topic}", "{topic} react native known issues"]}
+  look_up:
+    - {view: other_side, family: rule, ask: "{name}", search: ["{words} {place}", "{words} how many usual", "{app} {words} help"]}
+  guess:
+    - {view: other_side, family: rule, ask: "Which figures are usual here: {guess}?", search: ["{guess_words} policy usual", "{app} help {guess_words}"]}
+  layout:
+    - {view: designer, family: picture, ask: "Which page shows this screen of an app with a picture: {name}?", search: ["{app} help {words} screen", "{app2} help {words} screen", "{words} app screenshot help article"]}
+
+# Special parts of an app and the technical words for them. A part belongs to this app when one of its words stands in the
+# cards of the package.
+parts:
+  - {part: calendar and choice of a day, topic: date time picker calendar, words: [calendar, date, dates, day, days, week, slot, slots]}
+  - {part: messages on the phone, topic: notifications push local schedule, words: [reminder, reminders, notification, notifications, message arrives, messages to the phone]}
+  - {part: map and place, topic: maps location, words: [map, maps, route, distance, nearby, gps]}
+  - {part: camera and scanning, topic: camera barcode qr code scan, words: [camera, scan, scans, scanning, qr, barcode, code on the]}
+  - {part: choosing and sending photos, topic: image picker upload compress, words: [photo, photos, picture, pictures, gallery]}
+  - {part: talking in writing, topic: keyboard avoiding view inverted list chat, words: [chat, chats, conversation]}
+  - {part: swiping, topic: gesture handler reanimated swipe, words: [swipe, swipes, swiping, drag, card stack]}
+  - {part: long lists and tiles, topic: flash list flatlist performance grid, words: [tiles, grid, list, feed]}
+  - {part: working without a connection, topic: network state offline storage sqlite, words: [offline, connection, without internet, loaded last]}
+  - {part: several languages and scripts, topic: localization fonts right to left, words: [languages, translated, script]}
+  - {part: codes one types in, topic: text input one time code autofill, words: [code, codes, digits, sign in]}
+  - {part: sound and video, topic: audio video playback recording, words: [audio, video, record, recording, sound, voice]}
+  - {part: paying, topic: in app purchase payment sheet, words: [pay, pays, payment, checkout, subscription]}
+  - {part: movement and body, topic: sensors pedometer health, words: [steps count, pedometer, heart rate, workout, sensor]}
+  - {part: files and printing, topic: document picker file system print pdf share, words: [document, documents, pdf, print, export]}

@@ -1,0 +1,191 @@
+"""Step 2: the apps to learn from. Code searches and checks, a call only chooses among numbered candidates."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+from support.book_run import open_run
+from support.book_world import BookWorld, tool_shelf_export
+
+from mde_research_agent.book.cast import choose_cast, moments_of
+from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.orders import make_orders
+from mde_research_agent.book.trace import read_trace
+from mde_research_agent.calls.base import RunResult
+from mde_research_agent.calls.book import cast as call
+from mde_research_agent.core.refused import names_refused
+from mde_research_agent.domain.book_run import BookState
+
+
+async def cast_of(
+    folder: Path, world: BookWorld | None = None, **more: Any
+) -> tuple[BookContext, BookState]:
+    ctx = open_run(folder, world=world, **more)
+    state = BookState()
+    state.orders, state.stop = make_orders(ctx)
+    await choose_cast(ctx, state)
+    return ctx, state
+
+
+def out_of(world: BookWorld) -> list[str]:
+    """Every wording that left the machine."""
+    return [r.query for r in (*world.searches, *world.store_searches)]
+
+
+def only_web(*pages: tuple[str, str, str]) -> BookWorld:
+    world = BookWorld()
+    for url, title, text in pages:
+        world.add_page(url, text, title=title)
+    return world
+
+
+async def test_rivals_and_a_neighbour_with_their_store_facts_and_help_centres(
+    tmp_path: Path,
+) -> None:
+    _, state = await cast_of(tmp_path)
+    by_name = {a.name: a for a in state.cast}
+    assert by_name["Shedshare"].kind == "rival"
+    assert by_name["Shedshare"].help == "https://help.shedshare.example/"
+    assert by_name["Shedshare"].ratings == 812 and by_name["Shedshare"].store_id == "9001"
+    assert by_name["Shedshare"].platforms == ["ios", "android"]
+    near = [a for a in state.cast if a.kind == "neighbour"]
+    assert near and near[0].moment and near[0].helps
+    assert [a.id for a in state.cast] == ["X01", "X02", "X03"]
+    assert state.no_rival == ""
+    assert "Trainpal" not in by_name
+
+
+async def test_neither_the_name_of_the_app_nor_the_users_sentences_nor_refused_things_go_out(
+    tmp_path: Path,
+) -> None:
+    world = BookWorld.made_up()
+    ctx, _ = await cast_of(tmp_path, world)
+    assert out_of(world)
+    for query in out_of(world):
+        assert ctx.pool.blocked(query) == ""
+        assert "corner" not in query.casefold()
+        assert not names_refused(query, ctx.pack.refused())
+
+
+async def test_an_app_the_user_likes_is_always_in_the_cast(tmp_path: Path) -> None:
+    export = tool_shelf_export()
+    export["brief"]["package"]["look"]["liked_app"] = {"label": "Trainpal", "mark": "said"}
+    _, state = await cast_of(tmp_path, export=export)
+    liked = next(a for a in state.cast if a.name == "Trainpal")
+    assert liked.store_id == "9004"
+    assert next(c for c in state.candidates if c.name == "Trainpal").liked
+
+
+async def test_a_liked_app_nobody_knows_changes_nothing(tmp_path: Path) -> None:
+    export = tool_shelf_export()
+    export["brief"]["package"]["look"]["liked_app"] = {"label": "Zzyzxle", "mark": "said"}
+    _, state = await cast_of(tmp_path, export=export)
+    assert "Shedshare" in [a.name for a in state.cast]
+    assert not any(c.liked for c in state.candidates)
+
+
+async def test_without_a_real_rival_the_book_says_so(tmp_path: Path) -> None:
+    world = BookWorld(
+        stores=[
+            {
+                "app_id": "1", "name": "Trainpal", "maker": "Rails", "words": "street tool one first",
+                "url": "https://apps.store.example/app/trainpal/id1", "about": "Train tickets.",
+                "site": "", "rating": "4", "ratings": 3, "platforms": "ios", "pictures": [],
+            }
+        ]
+    )  # fmt: skip
+    _, state = await cast_of(tmp_path, world)
+    assert [a.kind for a in state.cast] == ["leader"]
+    assert state.no_rival
+
+
+async def test_without_any_app_the_cast_is_empty_and_the_reason_is_given(tmp_path: Path) -> None:
+    _, state = await cast_of(tmp_path, BookWorld())
+    assert state.cast == [] and state.candidates == []
+    assert state.no_rival
+
+
+async def test_apps_that_exist_only_on_the_web(tmp_path: Path) -> None:
+    world = only_web(
+        ("https://www.streetshed.com/", "Streetshed | Borrow tools on your street",
+         "Streetshed is the app for people of one street who borrow tools from a shared shed."),
+        ("https://help.streetshed.com/hc/loans", "Loans | Streetshed Help",
+         "Streetshed help: how to borrow tools from the shared shed and bring a tool back in time."),
+    )  # fmt: skip
+    _, state = await cast_of(tmp_path, world)
+    assert [a.name for a in state.cast] == ["Streetshed"]
+    app = state.cast[0]
+    assert app.platforms == ["web"] and app.store == ""
+    assert app.site == "https://streetshed.com/"
+    assert app.help.startswith("https://help.streetshed.com/")
+
+
+async def test_a_page_about_apps_or_a_forum_is_no_app(tmp_path: Path) -> None:
+    world = only_web(
+        ("https://www.reddit.com/r/tools/comments/1", "Shared tools on our street : r/tools",
+         "Which app do you use to borrow tools from the shared shed on your street?"),
+        ("https://magazine.example.com/ten-apps", "10 best apps to borrow tools",
+         "The best apps to borrow tools from a shared shed on your street."),
+    )  # fmt: skip
+    _, state = await cast_of(tmp_path, world)
+    assert state.cast == []
+
+
+async def test_the_store_is_asked_in_the_country_of_the_app_and_everywhere(tmp_path: Path) -> None:
+    export = tool_shelf_export()
+    export["brief"]["package"]["app"]["place"] = {"text": "One street in Porto, Portugal.", "mark": "said"}  # fmt: skip
+    world = BookWorld.made_up()
+    ctx, _ = await cast_of(tmp_path, world, export=export)
+    assert ctx.country == "pt"
+    assert {r.country for r in world.store_searches} == {"pt", None}
+    assert not [q for q in out_of(world) if "porto" in q.casefold() or "portugal" in q.casefold()]
+
+
+async def test_an_open_country_is_never_filled_with_one(tmp_path: Path) -> None:
+    world = BookWorld.made_up()
+    ctx, _ = await cast_of(tmp_path, world)
+    assert ctx.country == ""
+    assert {r.country for r in (*world.searches, *world.store_searches)} == {None}
+
+
+async def test_every_main_moment_is_searched_for_on_its_own(tmp_path: Path) -> None:
+    world = BookWorld.made_up()
+    ctx, state = await cast_of(tmp_path, world)
+    moments = moments_of(ctx, state)
+    assert [m.id for m in moments] == ["P01", "P02", "S01", "S02", "S03"]
+    asked = [r for r in ctx.pool.search_records() if r.query.startswith("app ")]
+    assert len({r.query for r in asked}) >= len(moments)
+
+
+async def test_numbers_that_are_no_candidate_and_too_many_apps_are_not_taken(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ctx = open_run(tmp_path, limits={"apps": 2})
+    state = BookState()
+    state.orders, state.stop = make_orders(ctx)
+    real = ctx.call
+
+    async def answer(cs: Any, inp: Any, **more: Any) -> Any:
+        if cs.id != call.CALL_ID:
+            return await real(cs, inp, **more)
+        picks = [call.ChosenApp(candidate=n, kind="leader", why="x") for n in (99, 1, 1, 2, 3)]
+        return RunResult(output=call.CastOut(apps=picks))
+
+    monkeypatch.setattr(ctx, "call", answer)
+    await choose_cast(ctx, state)
+    assert len(state.cast) == 2
+    assert len({a.name for a in state.cast}) == 2
+    assert sum(1 for a in state.cast if a.kind == "neighbour") == 1  # one place is kept for them
+    assert state.no_rival
+
+
+async def test_the_same_run_again_asks_for_nothing(tmp_path: Path) -> None:
+    _, first = await cast_of(tmp_path)
+    world = BookWorld.made_up()
+    ctx, again = await cast_of(tmp_path, world)
+    assert again == first
+    assert out_of(world) == []
+    calls = [r for r in read_trace(ctx.folder) if r.kind == "call"]
+    assert [r.cached for r in calls] == [False, False, True, True]

@@ -1,0 +1,206 @@
+"""What kind of page an address is, and which hits of a search are worth opening. The rules are data
+(``data/book/pages.yaml``): help pages, stores, makers and people who report from use come first; agencies, lists of "the ten
+best" and template shops are opened only when nothing else is there."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Collection, Iterable, Sequence
+from dataclasses import dataclass
+from functools import lru_cache
+from urllib.parse import unquote, urlsplit
+
+import tld
+
+from mde_research_agent.book.quoting import plain
+from mde_research_agent.book.steering import load
+from mde_research_agent.core.passages import render, select_passages
+from mde_research_agent.core.refused import names_refused
+from mde_research_agent.core.sources import own_site
+from mde_research_agent.core.text import stem_set, tokens
+from mde_research_agent.core.urls import host_of, is_public_url, registrable_domain
+from mde_research_agent.domain.book import PageKind
+from mde_research_agent.domain.book_run import CastApp
+from mde_research_agent.ports.search import SearchHit
+
+_LOCALE = re.compile(r"^[a-z]{2}([-_][a-z]{2,4})?$", re.I)
+
+
+def ends_with(host: str, domains: Iterable[str]) -> bool:
+    return any(host == d or host.endswith(f".{d}") for d in domains)
+
+
+def domain_of(host: str) -> str:
+    """The domain a maker owns: ``help.name.com`` and ``www.name.com`` are both ``name.com``. A suffix the public list does not
+    know counts as one label."""
+    found = registrable_domain(host)
+    labels = host.split(".")
+    if (
+        found == host
+        and len(labels) > 2
+        and not tld.get_tld(host, fix_protocol=True, fail_silently=True)
+    ):
+        return ".".join(labels[-2:])
+    return found
+
+
+def _path(url: str) -> str:
+    return unquote(urlsplit(url).path or "/").casefold()
+
+
+def _fits(rule: dict[str, list[str]], host: str, path: str, title: str) -> bool:
+    labels = host.split(".")
+    checks = {
+        "host": lambda xs: ends_with(host, xs),
+        "host_starts": lambda xs: labels[0] in xs,
+        "path_has": lambda xs: any(x in f"{path}/" for x in xs),
+        "title_has": lambda xs: names_refused(title, xs),
+    }
+    results = [check(rule[name]) for name, check in checks.items() if name in rule]
+    return all(results) if rule.get("all") else any(results)
+
+
+def kind_of(url: str, title: str = "", app: str = "") -> PageKind:
+    """``app``: the name of an app of the cast when the search was about it; its own site is the maker's."""
+    host, path = host_of(url), _path(url)
+    for rule in load("pages")["rules"]:
+        if _fits(rule, host, path, title):
+            return rule["kind"]  # type: ignore[no-any-return]
+    return "maker" if app and own_site(app, domain_of(host)) else "other"
+
+
+def app_of(url: str, cast: Sequence[CastApp]) -> CastApp | None:
+    """The app of the cast whose own site or help centre this address belongs to."""
+    host = host_of(url)
+    domain = domain_of(host)
+    for app in cast:
+        homes = {domain_of(host_of(x)) for x in (app.site, app.help) if x}
+        if app.help and host_of(app.help) == host:
+            return app
+        if domain in homes and not is_shared_host(host):
+            return app
+    return next((a for a in cast if own_site(a.name, domain) and not is_shared_host(host)), None)
+
+
+def is_shared_host(host: str) -> bool:
+    """A host that carries the pages of many makers (a store, a help service, a forum): it says nothing about the owner."""
+    return any(
+        ends_with(host, rule["host"])
+        for rule in load("pages")["rules"]
+        if "host" in rule and rule["kind"] != "docs"
+    )
+
+
+def help_root(url: str) -> str:
+    """The start of the help centre an article belongs to: its host, or the part of its path that all articles share. Only
+    cut out of an address that a search returned, never made up."""
+    parts = urlsplit(url)
+    segments = [x for x in parts.path.split("/") if x]
+    roots = [r.strip("/") for r in load("pages")["help_roots"]]
+    at = next((i for i, seg in enumerate(segments) if seg.casefold() in roots), None)
+    if at is None and not is_shared_host(host_of(url)):
+        return f"{parts.scheme}://{parts.netloc}/"
+    keep = 1 if at is None else at + 1
+    if len(segments) > keep and _LOCALE.match(segments[keep]):
+        keep += 1
+    return f"{parts.scheme}://{parts.netloc}/" + "/".join(segments[:keep])
+
+
+# --- choosing hits -----------------------------------------------------------------------------------------------------
+@dataclass(frozen=True)
+class RankedHit:
+    hit: SearchHit
+    kind: PageKind
+    fit: float  # share of the wanted words that title, address and snippet hold
+    score: float
+    last: bool  # opened only when nothing else is there
+
+
+def rank_hits(
+    hits: Iterable[SearchHit],
+    words: frozenset[str],
+    *,
+    family: str = "",
+    cast: Sequence[CastApp] = (),
+    refused: Collection[str] = (),
+) -> list[RankedHit]:
+    """The hits worth opening, best first. The kind of page counts first, then the shared words, then the place in the list."""
+    data = load("pages")
+    wants = load("families")["families"].get(family, {}).get("wants", ())
+    out: list[RankedHit] = []
+    for i, hit in enumerate(hits):
+        host = host_of(hit.url)
+        if not is_public_url(hit.url) or ends_with(host, data["never_open"]):
+            continue
+        if refused and names_refused(hit.title, refused):
+            continue
+        owner = app_of(hit.url, cast)
+        kind = kind_of(hit.url, hit.title, owner.name if owner else "")
+        address = re.sub(r"[/._\-?=&+]+", " ", f"{host} {_path(hit.url)}")
+        have = stem_set(f"{hit.title} {address} {hit.snippet[:600]}")
+        fit = len(words & have) / max(1, len(words))
+        score = data["worth"][kind] + (data["wanted"] if kind in wants else 0) + 6 * fit - 0.2 * i
+        out.append(RankedHit(hit, kind, fit, score, kind in data["last"]))
+    return sorted(out, key=lambda r: (r.last, -r.score, r.hit.url))
+
+
+def choose(
+    ranked: Sequence[RankedHit], most: int, per_site: int, taken: Collection[str] = ()
+) -> list[RankedHit]:
+    """Up to ``most`` hits, not more than ``per_site`` of one site. A page of the last kinds only when there is no other."""
+    first = [r for r in ranked if not r.last] or list(ranked)
+    sites: dict[str, int] = {}
+    out: list[RankedHit] = []
+    for r in first:
+        site = domain_of(host_of(r.hit.url))
+        if r.hit.url in taken or sites.get(site, 0) >= per_site:
+            continue
+        sites[site] = sites.get(site, 0) + 1
+        out.append(r)
+        if len(out) >= most:
+            break
+    return out
+
+
+# --- a page as a call reads it -------------------------------------------------------------------------------------------
+_PICTURE = re.compile(r"!\[([^\]\n]*)\]\([^)\n]*\)")
+_LINK = re.compile(r"\[([^\]\n]*)\]\([^)\n]*\)")
+_ADDRESS = re.compile(r"(?:https?://|www\.)\S+")
+_BLANK = re.compile(r"\n\s*\n\s*(?:\n\s*)*")
+
+
+def readable(text: str) -> str:
+    """The page without pictures and addresses; the words of a link stay, headings and tables too."""
+    out = _ADDRESS.sub("", _LINK.sub(r"\1", _PICTURE.sub("", text)))
+    return _BLANK.sub("\n\n", out).strip()
+
+
+def cut(text: str, terms: Sequence[str], most: int) -> str:
+    """The whole page, or the passages of a long one that share most words with ``terms``, in the order of the page."""
+    body = readable(text)
+    return body if len(body) <= most else render(select_passages(body, terms, max_chars=most))
+
+
+@lru_cache(maxsize=1024)
+def _words_in(text: str) -> frozenset[str]:
+    return stem_set(plain(text))
+
+
+def share_of(words: frozenset[str], text: str) -> float:
+    """Which share of these words a text holds."""
+    return len(words & _words_in(text)) / len(words) if words else 0.0
+
+
+def name_in_title(title: str, host: str) -> str:
+    """The name of the app or service in the title of its own page, or "" when no part of the title fits the address."""
+    data = load("pages")
+    parts = [title]
+    for mark in data["title_marks"]:
+        parts = [p for x in parts for p in x.split(mark)]
+    domain = domain_of(host)
+    for part in (p.strip() for p in parts):
+        if part.casefold() in data["title_tails"] or not 0 < len(tokens(part)) <= 4:
+            continue
+        if own_site(part, domain):
+            return part
+    return ""
