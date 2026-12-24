@@ -250,6 +250,8 @@ def _moves(run: BookRun, t: str, rows: list[MoveRow], states: list[DataState], o
     known = {s.name for s in states}
     by_label = {snake(s.label): s.name for s in states}
     messages = {m.id for m in run.book.messages}
+    people = {p.id: p.name for p in run.book.people}
+    on = {b.id: " or ".join(people[p] for p in b.people if p in people) for b in run.book.briefs}
 
     def state(name: str) -> str:
         key = snake(name)
@@ -260,7 +262,7 @@ def _moves(run: BookRun, t: str, rows: list[MoveRow], states: list[DataState], o
             id="",
             frm=state(m.frm) if m.frm.strip() else "",
             to=state(m.to),
-            who=m.who.strip(),
+            who=m.who.strip() or on.get(m.by.strip()[:7], ""),  # whoever sees that button
             by=m.by.strip(),
             others_see=m.others_see.strip(),
             message=m.message.strip() if m.message.strip() in messages else "",

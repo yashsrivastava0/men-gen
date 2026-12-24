@@ -53,6 +53,8 @@ def test_names_stand_for_numbers_and_for_lists():
     assert calculate("sum(lines.price - 5)", values) == 525
     assert names_in("sum(lines.quantity * lines.price) + fee") == ["lines.quantity", "lines.price", "fee"]  # fmt: skip
     assert names_in("sum + 1") == ["sum"]  # a name without a bracket is a name
+    with pytest.raises(CannotCalculate):
+        names_in("what was paid, minus the rest")
 
 
 @pytest.mark.parametrize(

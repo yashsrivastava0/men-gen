@@ -3,9 +3,29 @@
 from __future__ import annotations
 
 import re
-import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+
+from mde_spec_core.book.spelling import alike, words_of
+
+__all__ = [
+    "SMALL_WORDS",
+    "WITH_CASE",
+    "Given",
+    "alike",
+    "camel",
+    "figures",
+    "given_lines",
+    "ids_in",
+    "kebab",
+    "params_in",
+    "pascal",
+    "route_path",
+    "server_path",
+    "snake",
+    "unique",
+    "words_of",
+]
 
 _HEAD = re.compile(r"^(?P<id>[A-Z][\w.-]*) \[(?P<mark>[a-z]+)\] (?P<rest>.*)$")
 _WHY = re.compile(r" \(guessed because .*\)$")
@@ -90,14 +110,6 @@ def figures(text: str) -> list[str]:
 
 
 # ----------------------------------------------------------------------------------------------------------------- names
-def words_of(text: str) -> list[str]:
-    """``Order for {day}``, ``orderLine``, ``order_line`` as plain words in lower case, ASCII only."""
-    flat = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
-    flat = re.sub(r"['’]s\b", "", flat).replace("'", "")
-    flat = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", flat)
-    return [w.lower() for w in re.findall(r"[A-Za-z0-9]+", flat)]
-
-
 def _short(text: str, most: int) -> list[str]:
     """A name that is written as one already stays whole; a sentence gives its first words of weight."""
     words = words_of(text)
@@ -124,14 +136,6 @@ def camel(text: str, most: int = 4) -> str:
 
 def pascal(text: str, most: int = 4) -> str:
     return "".join(w.capitalize() for w in _short(text, most))
-
-
-def alike(name: str) -> str:
-    """Two spellings of one name give the same: ``listItem``, ``list_items``, ``ListItems``."""
-    words = words_of(name)
-    if words and len(words[-1]) > 3:
-        words[-1] = re.sub(r"(?<=[^s])s$", "", words[-1])
-    return "".join(words)
 
 
 def unique(name: str, taken: Iterable[str], more: Sequence[str] = ()) -> str:

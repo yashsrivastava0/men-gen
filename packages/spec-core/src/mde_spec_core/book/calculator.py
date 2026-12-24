@@ -18,6 +18,7 @@ import re
 from collections.abc import Callable, Mapping, Sequence
 from decimal import Decimal
 from fractions import Fraction
+from itertools import pairwise
 
 from .works import RuleExample
 
@@ -59,8 +60,11 @@ def _tokens(formula: str) -> list[tuple[str, str]]:
 
 
 def names_in(formula: str) -> list[str]:
-    """The names a formula uses, functions left out. A formula that cannot be read raises :class:`CannotCalculate`."""
+    """The names a formula uses, functions left out. A formula that cannot be read raises :class:`CannotCalculate`; so does
+    a sentence: two names never stand beside each other in arithmetic."""
     tokens = _tokens(formula)
+    if any(a[0] != "sign" and b[0] != "sign" for a, b in pairwise(tokens)):
+        raise CannotCalculate("this is a sentence, not arithmetic")
     return list(
         dict.fromkeys(
             text
