@@ -28,3 +28,13 @@ def check_book(ctx: BookContext, book: Book) -> list[Problem]:
 async def finish(ctx: BookContext, state: BookState) -> Book:
     """Assemble, check, one repair of the sheets with problems, check again; a line that is still wrong is taken out."""
     raise NotImplementedError("wave 1")
+
+
+def loose_figures(book: Book, package_text: str) -> list[Problem]:
+    """Every number in running text of a sheet that stands in none of its finds and not in the package."""
+    raise NotImplementedError("wave 1")
+
+
+def loose_names(book: Book, package_text: str) -> list[Problem]:
+    """Every app name in a sheet that is in none of its finds, not in the cast and not in the package."""
+    raise NotImplementedError("wave 1")
