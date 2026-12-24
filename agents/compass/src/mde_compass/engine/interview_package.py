@@ -30,7 +30,7 @@ from mde_compass.catalog.look import PARTS
 from mde_compass.domain.brief import AssumptionRecord
 from mde_compass.domain.cards import Card
 from mde_compass.domain.common import Provenance
-from mde_compass.domain.events import CardEvent, Command, Notice
+from mde_compass.domain.events import CardEvent, Command, Notice, QuestionBatch
 from mde_compass.domain.interview import (
     BatchGroup,
     BatchRecord,
@@ -1004,7 +1004,9 @@ class PackageTalk:
         return True
 
     async def look_more(self, turn: _Turn, card_id: str) -> None:
-        """ "Show me others": four palettes unlike all shown so far take the place of the ones on the card."""
+        """ "Show me others": four palettes unlike all shown so far take the place of the ones on the card. The batch goes
+        out again under its own id, with the new options in it. On a card that is answered already the chosen option
+        stays beside the new ones, so the answer keeps its meaning."""
         ports = self.iv.svc.ports
         qa = turn.memory.qa_for(card_id)
         if ports is None or qa is None or not qa.card.more or qa.status == "superseded":
@@ -1024,15 +1026,46 @@ class PackageTalk:
             turn.notice("nothing_more", self.iv.svc._t(turn, "notice.nothing_more_to_ask"))
             return
         best = next((o.id for o in options if o.recommended), None)
+        chosen = [o for o in qa.card.options if qa.status == "answered" and o.id == qa.answer]
+        kept = [o.model_copy(update={"recommended": False}) for o in chosen]
         card = qa.card.model_copy(
             update={
-                "options": options,
+                "options": [*kept, *options],
                 "you_decide": qa.card.you_decide.model_copy(update={"assumes": best}),
             }
         )
         turn.memory.put_qa(qa.model_copy(update={"card": card}))
         self._set(turn, look_shown=[*shown, *shown_keys(options)])
-        turn.out.append(CardEvent(card=card))
+        self._send_again(turn, card)
+
+    def _send_again(self, turn: _Turn, card: Card) -> None:
+        """The batch of a card that changed, under the same id; one at a time the card itself as well."""
+        same = [
+            q
+            for q in turn.memory.qa
+            if q.batch_id == card.batch_id and q.status not in ("dropped", "superseded")
+        ]
+        shown = [q.card for q in same if q.status == "open" or q.card_id == card.id]
+        record = next((b for b in turn.memory.batches if b.id == card.batch_id), None)
+        if record is not None:
+            stored = PlannedBatch.model_validate(record.output)
+            groups = [
+                g.model_copy(update={"cards": [c for c in shown if c.group_id == g.id]})
+                for g in stored.groups
+            ]
+            turn.out.append(
+                QuestionBatch(
+                    batch_id=record.id,
+                    mode=record.mode,
+                    ui_mode=self.iv.ui_mode(turn),
+                    groups=[g for g in groups if g.cards],
+                    total=len(same),
+                    answered=sum(q.status != "open" for q in same),
+                    progress=self.iv._batch_progress(turn),
+                )
+            )
+        if record is None or self.iv.ui_mode(turn) != "answer_all":
+            turn.out.append(CardEvent(card=card))
 
     def look_answers(self, turn: _Turn) -> list[LookAnswer]:
         """The answered look cards, ready for ``look_cards.read_look`` (``words`` is for whoever numbers the sentences)."""

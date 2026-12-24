@@ -16,7 +16,9 @@ from mde_compass.domain.events import (
     BatchAnswer,
     BatchAnswerItem,
     LookMore,
+    QuestionBatch,
 )
+from mde_compass.engine.interview import AnswerItem
 from mde_compass.engine.look_cards import shown_keys
 from mde_compass.testing import Conversation
 from mde_core.clock import FakeClock
@@ -379,12 +381,16 @@ async def test_show_me_others_replaces_the_colours_and_never_repeats_them() -> N
         await _submit(conv, [_first_answer(c) for c in _cards(_batches(conv)[-1])])
     card = next(c for c in _cards(_batches(conv)[-1]) if c.look_part == "colours")
     assert card.more
+    look_ids = [c.id for c in _cards(_batches(conv)[-1])]
     seen = set(shown_keys(card.options))
     svc = conv.service
     for _ in range(2):
         event = LookMore(event_id=conv._id(), card_id=card.id)
         turn = await svc._load(conv.caller.tenant_id, conv.session_id, event)
         await svc.interview.look_more(turn, card.id)
+        (again,) = [e for e in turn.out if isinstance(e, QuestionBatch)]
+        assert again.batch_id == card.batch_id and again.progress is not None
+        assert [c.id for g in again.groups for c in g.cards] == look_ids, "the whole look batch"
         await svc._commit(turn)
         new = next(q.card for q in await _qa(conv) if q.card_id == card.id)
         keys = set(shown_keys(new.options))
@@ -479,3 +485,62 @@ async def test_another_idea_starts_again_within_the_eight() -> None:
         if q.card.origin != "look" and q.status not in ("dropped", "superseded")
     ]
     assert len(counted) <= 8
+
+
+async def _to_the_look(conv: Conversation) -> list[Card]:
+    while _cards(_batches(conv)[-1])[0].origin != "look":
+        await _submit(conv, [_first_answer(c) for c in _cards(_batches(conv)[-1])])
+    return _cards(_batches(conv)[-1])
+
+
+async def test_editing_a_look_answer_keeps_or_changes_how_firm_it_is() -> None:
+    conv = await _start(ONE_LINE)
+    cards = await _to_the_look(conv)
+    colours = next(c for c in cards if c.look_part == "colours")
+    svc = conv.service
+    turn = await _turn(conv)
+    items = [
+        AnswerItem(c, "answer", c.options[0].id) for c in cards if c.options and c is not colours
+    ]
+    items.append(AnswerItem(colours, "answer", colours.options[0].id, strength="rule"))
+    await svc.interview.on_answers(turn, items)
+
+    def now() -> Any:
+        return next(a for a in svc.interview.look_answers(turn) if a.card.id == colours.id)
+
+    assert now().strength == "rule"
+    await svc.interview.on_answer_edit(turn, colours.id, colours.options[1].id, None)
+    assert (now().value, now().strength) == (colours.options[1].id, "rule"), "nobody said: it stays"
+    await svc.interview.on_answer_edit(
+        turn, colours.id, colours.options[1].id, None, strength="wish"
+    )
+    assert now().strength == "wish"
+    await svc._commit(turn)
+    assert (
+        next(
+            a for a in svc.interview.look_answers(await _turn(conv)) if a.card.id == colours.id
+        ).strength
+        == "wish"
+    )
+
+
+async def test_others_on_an_answered_card_keep_the_chosen_one() -> None:
+    conv = await _start(ONE_LINE)
+    cards = await _to_the_look(conv)
+    colours = next(c for c in cards if c.look_part == "colours")
+    svc = conv.service
+    turn = await _turn(conv)
+    await svc.interview.on_answers(turn, [AnswerItem(colours, "answer", colours.options[0].id)])
+    await svc.interview.look_more(turn, colours.id)
+    card = next(a for a in svc.interview.look_answers(turn) if a.card.id == colours.id).card
+    assert card.options[0].id == colours.options[0].id and len(card.options) > 1
+    assert len({o.id for o in card.options}) == len(card.options)
+
+
+async def test_what_the_page_reads_from_the_batches() -> None:
+    conv = await _start(ONE_LINE)
+    assert all(b["progress"]["target"] == 7 for b in _batches(conv))
+    cards = await _to_the_look(conv)
+    assert _batches(conv)[-1]["progress"]["target"] == 7
+    assert all(c.origin == "look" and c.look_part for c in cards)
+    assert any(c.sketch for c in cards)

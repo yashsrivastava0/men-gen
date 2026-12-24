@@ -1793,7 +1793,8 @@ class InterviewController:
         strength: Literal["wish", "rule"] | None = None,
     ) -> None:
         """Edit an earlier answer: a new answer version, the old facts superseded (never deleted), the slots they
-        fed rebuilt from the facts that remain, and the questions still waiting planned afresh."""
+        fed rebuilt from the facts that remain, and the questions still waiting planned afresh. ``strength`` (look
+        cards) replaces the stored one; None keeps it."""
         mem = turn.memory
         qa = mem.qa_for(card_id)
         if qa is None or qa.status not in ("answered", "skipped", "you_decide"):
@@ -2043,6 +2044,8 @@ class InterviewController:
                 groups=groups,
                 total=len(in_batch),
                 answered=sum(1 for q in in_batch if q.status not in ("open", "dropped")),
+                # the page counts "question 3 of about 7" with it, also when the form comes back
+                progress=self._batch_progress(turn) if self.packaged(turn) else None,
             )
         )
         if mode == "answer_all":
