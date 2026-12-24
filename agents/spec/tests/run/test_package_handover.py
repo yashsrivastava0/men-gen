@@ -7,6 +7,7 @@ import asyncio
 import copy
 import json
 from pathlib import Path
+from typing import Any
 
 import pytest
 
@@ -38,11 +39,11 @@ RULE = "Cancel at least 2 hours before class starts to get the credit back"
 REFUSED = "Live video classes"
 
 
-def line(kind: str, text: str, mark: str = "said", **more: object) -> dict[str, object]:
+def line(kind: str, text: str, mark: str = "said", **more: object) -> dict[str, Any]:
     return {"kind": kind, "text": text, "mark": mark, **more}
 
 
-def planted() -> dict[str, object]:
+def planted() -> dict[str, Any]:
     """The real export with a package, a refusal, and the refused thing planted as a feature, a screen and a fact."""
     export = json.loads(YOGA.read_text(encoding="utf-8"))
     brief = export["brief"]
@@ -146,7 +147,7 @@ def test_matching_leaves_ordinary_words_and_absences_alone() -> None:
     assert m.hits("Members rate people after class") == ["Rating people"]
 
 
-def whole_package() -> dict[str, object]:
+def whole_package() -> dict[str, Any]:
     """The real export as a package that holds all its screens and features, the way Compass writes it: grouped, most of
     it not a "must", and with refusals whose other names are ordinary words of this very app."""
     export = json.loads(YOGA.read_text(encoding="utf-8"))
