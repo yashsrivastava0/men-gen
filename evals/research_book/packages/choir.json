@@ -1,0 +1,3198 @@
+{
+ "export": {
+  "format": "compass-full-output",
+  "format_version": 2,
+  "exported_at": "2026-12-01T09:00:00+00:00",
+  "session_id": "ses_mock_choir",
+  "brief_version": 1,
+  "brief_hash": "4869f6d8d195b3c3ae3f83abd705c5b925d3b59746ec60d2ad1dd83d18088d71"
+ },
+ "session": {
+  "id": "ses_mock_choir",
+  "tenant_id": "mock",
+  "user_id": "mock",
+  "state": "APPROVED"
+ },
+ "brief": {
+  "version": 1,
+  "meta": {
+   "language": "el"
+  },
+  "idea": {
+   "summary": "Μια εφαρμογή για εννέα ερασιτεχνικές χορωδίες και ορχήστρες της Θεσσαλονίκης, όπου τα μέλη βλέπουν τις πρόβες, λένε αν θα έρθουν και μελετούν τη φωνή τους με παρτιτούρα και ηχογράφηση.",
+   "problem": "Ο μαέστρος μαθαίνει στην πόρτα ποιος λείπει, και οι παρτιτούρες χάνονται σε μηνύματα και φωτοτυπίες."
+  },
+  "package": {
+   "format_version": 1,
+   "written": true,
+   "language": "el",
+   "size": "medium",
+   "size_from": "features",
+   "app": {
+    "name": {
+     "text": "Αναλόγιο",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "sentence": {
+     "text": "Μια εφαρμογή για εννέα ερασιτεχνικές χορωδίες και ορχήστρες της Θεσσαλονίκης, όπου τα μέλη βλέπουν τις πρόβες, λένε αν θα έρθουν και μελετούν τη φωνή τους με παρτιτούρα και ηχογράφηση.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "problem": {
+     "text": "Ο μαέστρος μαθαίνει στην πόρτα ποιος λείπει, και οι παρτιτούρες χάνονται σε μηνύματα και φωτοτυπίες.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "goal": {
+     "text": "Ο μαέστρος ξέρει την προηγούμενη μέρα ποιος έρχεται, για 9 στις 10 πρόβες.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "place": {
+     "text": "Θεσσαλονίκη, Ελλάδα.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "languages": {
+     "text": "Ελληνικά. Οι τίτλοι των έργων μένουν στη γλώσσα τους (λατινικά, ιταλικά, γερμανικά).",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "money": {
+     "text": "Καμία πληρωμή μέσα στην εφαρμογή.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "devices": {
+     "text": "Κινητά, Android και iPhone. Μερικοί μελετούν σε tablet.",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    "apps": {
+     "text": "",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    }
+   },
+   "niche": {
+    "who": {
+     "text": "Περίπου 400 ερασιτέχνες, από 16 έως 78 ετών, σε εννέα σύνολα, και οι μαέστροι τους.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "situation": {
+     "text": "Στο λεωφορείο με ακουστικά, ή όρθιοι στην πρόβα με το κινητό πάνω στο αναλόγιο και λίγο φως.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "gap": {
+     "text": "Τα συνηθισμένα ημερολόγια δεν ξέρουν φωνές και όργανα· οι εφαρμογές για παρτιτούρες δεν ξέρουν πρόβες.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "consequences": []
+   },
+   "people": [
+    {
+     "id": "W01",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Μέλος",
+     "who": {
+      "text": "Τραγουδά ή παίζει σε ένα ή περισσότερα σύνολα, σε μία φωνή ή ένα όργανο.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "wants": {
+      "text": "Να ξέρει πότε και πού είναι η πρόβα και να μελετά μόνο τη δική του φωνή.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S01",
+     "may_see": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "W02",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Μαέστρος",
+     "who": {
+      "text": "Διευθύνει ένα ή δύο σύνολα.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "wants": {
+      "text": "Να βλέπει ανά φωνή ποιος έρχεται, και να δίνει υλικό πριν από την πρόβα.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S01",
+     "may_see": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "W03",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Υπεύθυνος φωνής",
+     "who": {
+      "text": "Ένα μέλος που φροντίζει τη φωνή του και ειδοποιεί όσους δεν απάντησαν.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "wants": {
+      "text": "Να μη ρωτά έναν έναν.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "signs_in": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "first_screen": "S01",
+     "may_see": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "may_change": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "never_sees": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    }
+   ],
+   "groups": [
+    {
+     "id": "G01",
+     "name": "Πρόβες και παρουσίες",
+     "area": "main_thing"
+    },
+    {
+     "id": "G02",
+     "name": "Μελέτη",
+     "area": "main_thing"
+    },
+    {
+     "id": "G03",
+     "name": "Συναυλίες",
+     "area": "main_thing"
+    },
+    {
+     "id": "G04",
+     "name": "Σύνολα και μέλη",
+     "area": "account"
+    }
+   ],
+   "areas": [],
+   "features": [
+    {
+     "id": "F01",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Οι επόμενες πρόβες",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "Μια λίστα με τις επόμενες πρόβες όλων των συνόλων μου, με ώρα, αίθουσα και έργα.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Κάποιοι τραγουδούν σε δύο χορωδίες και μπερδεύουν τις μέρες.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "Είναι η πρώτη θέση κάτω αριστερά.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "Βλέπει κανείς τις πρόβες με τη σειρά, η επόμενη μεγάλη επάνω, με την απάντησή του.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Ένα άγγιγμα ανοίγει την πρόβα.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Η πρόβα ακυρώθηκε: μένει στη λίστα με γραμμή από πάνω και τον λόγο.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Δύο πρόβες την ίδια ώρα: μια προειδοποίηση.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Ένα μέλος δύο συνόλων βλέπει και τις δύο πρόβες της εβδομάδας χωρίς να αλλάξει οθόνη.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R01",
+      "R02"
+     ],
+     "screens": [
+      "S01",
+      "S02"
+     ],
+     "remembers": [
+      "T02"
+     ],
+     "needs": [],
+     "leads_to": [
+      "F02",
+      "F03"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F02",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Έρχομαι, δεν έρχομαι, θα αργήσω",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01",
+      "W03"
+     ],
+     "sentence": {
+      "text": "Με ένα άγγιγμα λέει κανείς αν θα έρθει στην πρόβα· όποιος αργεί γράφει πόσο.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Ο μαέστρος μαθαίνει στην πόρτα ποιος λείπει.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "Τρία κουμπιά σε κάθε πρόβα.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "Διαλέγει μία από τις τρεις απαντήσεις. Στο «δεν έρχομαι» μπορεί να γράψει έναν λόγο που τον βλέπει μόνο ο μαέστρος.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Η απάντηση μένει χρωματισμένη και αλλάζει όσες φορές θέλει μέχρι την έναρξη.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "Ο μαέστρος βλέπει αμέσως τον αριθμό της φωνής.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Αλλάζει γνώμη μία ώρα πριν: ο μαέστρος παίρνει μήνυμα.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Δεν απάντησε: την παραμονή έρχεται υπενθύμιση.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Η απάντηση φαίνεται στον μαέστρο σε λιγότερο από 5 δευτερόλεπτα.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R02",
+      "R03",
+      "R04"
+     ],
+     "screens": [
+      "S01",
+      "S02"
+     ],
+     "remembers": [
+      "T03"
+     ],
+     "needs": [
+      "F01"
+     ],
+     "leads_to": [
+      "F03"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F03",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Ποιος έρχεται, ανά φωνή",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W02",
+      "W03"
+     ],
+     "sentence": {
+      "text": "Ο μαέστρος βλέπει για κάθε φωνή ή όργανο πόσοι έρχονται, πόσοι λείπουν και ποιοι δεν απάντησαν.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Με δύο τενόρους δεν γίνεται πρόβα του Fauré.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "Από την πρόβα, στο κουμπί Παρουσίες.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "Μια γραμμή για κάθε φωνή με τρεις αριθμούς· ένα άγγιγμα δείχνει ονόματα.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Μπορεί να στείλει υπενθύμιση σε όσους δεν απάντησαν.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Μια φωνή έχει λιγότερους από το ελάχιστο: η γραμμή ξεχωρίζει.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Ο μαέστρος βλέπει με μια ματιά ποια φωνή λείπει.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R04",
+      "R05"
+     ],
+     "screens": [
+      "S03"
+     ],
+     "remembers": [
+      "T03",
+      "T04"
+     ],
+     "needs": [
+      "F02"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F04",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Υπενθύμιση πριν από την πρόβα",
+     "group": "G01",
+     "must": true,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "Ένα μήνυμα την παραμονή σε όποιον δεν απάντησε, και δύο ώρες πριν σε όσους έρχονται.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Οι άνθρωποι ξεχνούν.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [],
+     "not_part": [],
+     "done_when": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R03"
+     ],
+     "screens": [
+      "S02",
+      "S14"
+     ],
+     "remembers": [],
+     "needs": [
+      "F02"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F05",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Η παρτιτούρα μου",
+     "group": "G02",
+     "must": true,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "Κάθε έργο έχει την παρτιτούρα του, και το μέλος ανοίγει κατευθείαν τη δική του φωνή.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Οι φωτοτυπίες χάνονται και κανείς δεν ξέρει ποια έκδοση ισχύει.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "Από την πρόβα ή από τη θέση Μελέτη.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "Γυρίζει σελίδες με άγγιγμα δεξιά ή αριστερά, μεγεθύνει, και γράφει σημειώσεις με το δάχτυλο που τις βλέπει μόνο αυτός.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Η εφαρμογή θυμάται τη σελίδα.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Ήρθε νέα έκδοση: οι σημειώσεις μένουν στην παλιά, και μια γραμμή το λέει.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Δεν υπάρχει σύνδεση: ανοίγουν όσες έχουν κατέβει.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Στην πρόβα η παρτιτούρα ανοίγει χωρίς σύνδεση στη σωστή σελίδα.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R06",
+      "R07"
+     ],
+     "screens": [
+      "S05",
+      "S06"
+     ],
+     "remembers": [
+      "T05",
+      "T06"
+     ],
+     "needs": [],
+     "leads_to": [
+      "F06"
+     ],
+     "not_applicable": []
+    },
+    {
+     "id": "F06",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Μελέτη με ηχογράφηση της φωνής",
+     "group": "G02",
+     "must": true,
+     "people": [
+      "W01"
+     ],
+     "sentence": {
+      "text": "Για κάθε έργο ακούει κανείς τη δική του φωνή πιο δυνατά από τις άλλες, και επαναλαμβάνει ένα δύσκολο σημείο πιο αργά.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Οι περισσότεροι δεν διαβάζουν νότες.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "Από την παρτιτούρα ή από τη θέση Μελέτη.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "Παίζει, σταματά, πηγαίνει πίσω 10 δευτερόλεπτα, διαλέγει ένα κομμάτι από Α έως Β που επαναλαμβάνεται, αλλάζει ταχύτητα χωρίς να αλλάζει το ύψος.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "Ο ήχος συνεχίζει με κλειδωμένη οθόνη.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [
+      {
+       "text": "Έρχεται κλήση: σταματά και συνεχίζει μετά.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Ο μαέστρος έχει δώσει μόνο μία κοινή ηχογράφηση: δεν υπάρχουν ρυθμιστές φωνής.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "not_part": [],
+     "done_when": {
+      "text": "Ένα σημείο 10 δευτερολέπτων επαναλαμβάνεται στο 70% της ταχύτητας χωρίς κενό.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R08"
+     ],
+     "screens": [
+      "S07"
+     ],
+     "remembers": [
+      "T07"
+     ],
+     "needs": [
+      "F05"
+     ],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F07",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Το υλικό του μαέστρου",
+     "group": "G02",
+     "must": true,
+     "people": [
+      "W02"
+     ],
+     "sentence": {
+      "text": "Ο μαέστρος ανεβάζει παρτιτούρες και ηχογραφήσεις και λέει σε ποια φωνή ανήκουν.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Σήμερα τα στέλνει με μηνύματα.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [],
+     "not_part": [],
+     "done_when": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R06",
+      "R07"
+     ],
+     "screens": [
+      "S08"
+     ],
+     "remembers": [
+      "T05",
+      "T07"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F08",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Τι να μελετήσω ως την επόμενη πρόβα",
+     "group": "G02",
+     "must": false,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "Ο μαέστρος γράφει μέχρι τρία σημεία· τα μέλη τα σημειώνουν ως έτοιμα.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Έτσι η πρόβα δεν αρχίζει από την αρχή.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [],
+     "not_part": [],
+     "done_when": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R09"
+     ],
+     "screens": [
+      "S02",
+      "S05"
+     ],
+     "remembers": [],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F09",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Συναυλίες",
+     "group": "G03",
+     "must": true,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "Κάθε συναυλία έχει μέρος, ώρα άφιξης, ώρα έναρξης, σειρά έργων και τι φοράμε.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Κάθε φορά ρωτούν όλοι τα ίδια.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [],
+     "not_part": [],
+     "done_when": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R10"
+     ],
+     "screens": [
+      "S09",
+      "S10"
+     ],
+     "remembers": [
+      "T08"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F10",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Θέσεις στη σκηνή",
+     "group": "G03",
+     "must": false,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "Ένα απλό σχέδιο δείχνει σε ποια σειρά και θέση στέκεται καθένας.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Το στήσιμο κρατά μισή ώρα.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [],
+     "not_part": [],
+     "done_when": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R11"
+     ],
+     "screens": [
+      "S11"
+     ],
+     "remembers": [
+      "T08"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F11",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Τα σύνολά μου",
+     "group": "G04",
+     "must": true,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "Ένα μέλος μπορεί να είναι σε πολλά σύνολα, σε κάθε ένα με άλλη φωνή.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "why": {
+      "text": "Κάποιοι είναι σε δύο.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "starts": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [],
+     "not_part": [],
+     "done_when": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R12"
+     ],
+     "screens": [
+      "S12"
+     ],
+     "remembers": [
+      "T01",
+      "T04"
+     ],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    },
+    {
+     "id": "F12",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Είσοδος με πρόσκληση",
+     "group": "G04",
+     "must": true,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "sentence": {
+      "text": "Ο μαέστρος στέλνει έναν σύνδεσμο· το μέλος γράφει όνομα και φωνή.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "why": {
+      "text": "Ένα σύνολο δεν είναι ανοιχτό σε όλους.",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "starts": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "does": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "follows": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "other_side": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "what_if": [],
+     "not_part": [],
+     "done_when": {
+      "text": "",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     },
+     "rules": [
+      "R13"
+     ],
+     "screens": [
+      "S13"
+     ],
+     "remembers": [],
+     "needs": [],
+     "leads_to": [],
+     "not_applicable": []
+    }
+   ],
+   "not_included": [
+    {
+     "id": "N01",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Συζητήσεις μέσα στην εφαρμογή",
+     "kind": "refused",
+     "why": "Έχουμε ήδη πολλές ομάδες μηνυμάτων.",
+     "instead": "",
+     "falls_away": [],
+     "also_called": [
+      "chat",
+      "ομαδική συνομιλία",
+      "messenger"
+     ]
+    },
+    {
+     "id": "N02",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Πληρωμή συνδρομών",
+     "kind": "refused",
+     "why": "Το κάνει ο ταμίας.",
+     "instead": "",
+     "falls_away": [],
+     "also_called": [
+      "συνδρομή",
+      "membership fees",
+      "payments"
+     ]
+    },
+    {
+     "id": "N03",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Πωλήσεις εισιτηρίων",
+     "kind": "refused",
+     "why": "",
+     "instead": "",
+     "falls_away": [],
+     "also_called": [
+      "tickets",
+      "εισιτήρια"
+     ]
+    },
+    {
+     "id": "N04",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "what": "Αλλαγή τόνου στην ηχογράφηση",
+     "kind": "later",
+     "why": "",
+     "instead": "Ο μαέστρος ανεβάζει δεύτερη ηχογράφηση.",
+     "falls_away": [],
+     "also_called": []
+    }
+   ],
+   "paths": [
+    {
+     "id": "P01",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Από το μήνυμα ως την απάντηση",
+     "people": [
+      "W01"
+     ],
+     "screens": [
+      "S01",
+      "S02"
+     ],
+     "steps": [
+      {
+       "text": "Το μέλος ανοίγει την εφαρμογή στο λεωφορείο και βλέπει επάνω την πρόβα της Τρίτης.",
+       "screen": "S01"
+      },
+      {
+       "text": "Αγγίζει «Θα αργήσω» και διαλέγει 15 λεπτά.",
+       "screen": "S01"
+      },
+      {
+       "text": "Ανοίγει την πρόβα και βλέπει ποια έργα θα γίνουν και σε ποια αίθουσα.",
+       "screen": "S02"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "Η πρόβα άλλαξε αίθουσα: η νέα αίθουσα ξεχωρίζει μέχρι να ανοίξει την πρόβα.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "Η απάντηση δόθηκε με δύο αγγίγματα.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P02",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Μελέτη μιας δύσκολης σελίδας",
+     "people": [
+      "W01"
+     ],
+     "screens": [
+      "S05",
+      "S06",
+      "S07"
+     ],
+     "steps": [
+      {
+       "text": "Το μέλος διαλέγει το έργο που έχει σημειώσει ο μαέστρος.",
+       "screen": "S05"
+      },
+      {
+       "text": "Ανοίγει τη φωνή του στη σελίδα 4.",
+       "screen": "S06"
+      },
+      {
+       "text": "Βάζει αρχή και τέλος σε δύο μέτρα και τα ακούει στο 70% της ταχύτητας.",
+       "screen": "S07"
+      }
+     ],
+     "what_if": [
+      {
+       "text": "Η οθόνη κλειδώνει: ο ήχος συνεχίζει.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Τα ακουστικά βγαίνουν: ο ήχος σταματά.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "done_when": {
+      "text": "Το σημείο επαναλαμβάνεται μέχρι να το σταματήσει το μέλος.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P03",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Ο μαέστρος ετοιμάζει την πρόβα",
+     "people": [
+      "W02"
+     ],
+     "screens": [
+      "S04",
+      "S08",
+      "S03"
+     ],
+     "steps": [
+      {
+       "text": "Γράφει ώρα, αίθουσα και έργα.",
+       "screen": "S04"
+      },
+      {
+       "text": "Ανεβάζει τη νέα παρτιτούρα.",
+       "screen": "S08"
+      },
+      {
+       "text": "Την παραμονή βλέπει ότι λείπουν δύο τενόροι και στέλνει υπενθύμιση.",
+       "screen": "S03"
+      }
+     ],
+     "what_if": [],
+     "done_when": {
+      "text": "Κάθε φωνή έχει απαντήσει.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    },
+    {
+     "id": "P04",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Η μέρα της συναυλίας",
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "screens": [
+      "S09",
+      "S10",
+      "S11"
+     ],
+     "steps": [
+      {
+       "text": "Το μέλος ανοίγει τη συναυλία.",
+       "screen": "S09"
+      },
+      {
+       "text": "Βλέπει ώρα άφιξης, τι φορά και τη σειρά των έργων.",
+       "screen": "S10"
+      },
+      {
+       "text": "Βρίσκει τη θέση του στη σκηνή.",
+       "screen": "S11"
+      }
+     ],
+     "what_if": [],
+     "done_when": {
+      "text": "Κανείς δεν ρωτά τον μαέστρο πού στέκεται.",
+      "mark": "guess",
+      "words": [],
+      "reason": ""
+     }
+    }
+   ],
+   "rules": [
+    {
+     "id": "R01",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Η λίστα δείχνει τις πρόβες των επόμενων 6 εβδομάδων.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "6",
+       "unit": "εβδομάδες",
+       "of": "η λίστα"
+      }
+     ],
+     "features": [
+      "F01"
+     ],
+     "screens": [
+      "S01"
+     ]
+    },
+    {
+     "id": "R02",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "text": "Οι απαντήσεις είναι τρεις: έρχομαι, δεν έρχομαι, θα αργήσω.",
+     "applies_to": [],
+     "figures": [],
+     "features": [
+      "F01",
+      "F02"
+     ],
+     "screens": [
+      "S01",
+      "S02"
+     ]
+    },
+    {
+     "id": "R03",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Η υπενθύμιση έρχεται στις 19:00 της παραμονής σε όποιον δεν απάντησε.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "19",
+       "unit": "ώρα",
+       "of": "η υπενθύμιση"
+      }
+     ],
+     "features": [
+      "F02",
+      "F04"
+     ],
+     "screens": [
+      "S02",
+      "S14"
+     ]
+    },
+    {
+     "id": "R04",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Η απάντηση αλλάζει μέχρι την έναρξη της πρόβας.",
+     "applies_to": [],
+     "figures": [],
+     "features": [
+      "F02",
+      "F03"
+     ],
+     "screens": [
+      "S02",
+      "S03"
+     ]
+    },
+    {
+     "id": "R05",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Κάθε φωνή έχει ένα ελάχιστο· αν δεν το ορίσει ο μαέστρος, είναι 3 άτομα.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "3",
+       "unit": "άτομα",
+       "of": "μία φωνή"
+      }
+     ],
+     "features": [
+      "F03"
+     ],
+     "screens": [
+      "S03"
+     ]
+    },
+    {
+     "id": "R06",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Μια παρτιτούρα είναι αρχείο PDF έως 20 MB.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "20",
+       "unit": "MB",
+       "of": "ένα αρχείο"
+      }
+     ],
+     "features": [
+      "F05",
+      "F07"
+     ],
+     "screens": [
+      "S08",
+      "S06"
+     ]
+    },
+    {
+     "id": "R07",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "text": "Κάθε έργο έχει μία έκδοση που ισχύει· οι παλιές φαίνονται μόνο στον μαέστρο.",
+     "applies_to": [],
+     "figures": [],
+     "features": [
+      "F05",
+      "F07"
+     ],
+     "screens": [
+      "S05",
+      "S08"
+     ]
+    },
+    {
+     "id": "R08",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Η ταχύτητα πάει από 50% έως 120% σε βήματα του 5%.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "50",
+       "unit": "%",
+       "of": "η πιο αργή ταχύτητα"
+      },
+      {
+       "value": "120",
+       "unit": "%",
+       "of": "η πιο γρήγορη ταχύτητα"
+      }
+     ],
+     "features": [
+      "F06"
+     ],
+     "screens": [
+      "S07"
+     ]
+    },
+    {
+     "id": "R09",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Ο μαέστρος δίνει έως 3 σημεία για μελέτη.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "3",
+       "unit": "σημεία",
+       "of": "μία πρόβα"
+      }
+     ],
+     "features": [
+      "F08"
+     ],
+     "screens": [
+      "S02"
+     ]
+    },
+    {
+     "id": "R10",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Η ώρα άφιξης είναι 90 λεπτά πριν από την έναρξη, αν ο μαέστρος δεν γράψει άλλη.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "90",
+       "unit": "λεπτά",
+       "of": "πριν από τη συναυλία"
+      }
+     ],
+     "features": [
+      "F09"
+     ],
+     "screens": [
+      "S10"
+     ]
+    },
+    {
+     "id": "R11",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Μια σκηνή έχει έως 6 σειρές.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "6",
+       "unit": "σειρές",
+       "of": "μία σκηνή"
+      }
+     ],
+     "features": [
+      "F10"
+     ],
+     "screens": [
+      "S11"
+     ]
+    },
+    {
+     "id": "R12",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Σε κάθε σύνολο ένα μέλος έχει μία φωνή ή ένα όργανο.",
+     "applies_to": [],
+     "figures": [],
+     "features": [
+      "F11"
+     ],
+     "screens": [
+      "S12"
+     ]
+    },
+    {
+     "id": "R13",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Ο σύνδεσμος πρόσκλησης ισχύει 7 μέρες.",
+     "applies_to": [],
+     "figures": [
+      {
+       "value": "7",
+       "unit": "μέρες",
+       "of": "η πρόσκληση"
+      }
+     ],
+     "features": [
+      "F12"
+     ],
+     "screens": [
+      "S13"
+     ]
+    }
+   ],
+   "messages": [
+    {
+     "id": "M01",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "Την παραμονή στις 19:00 αν λείπει η απάντηση",
+     "to": "W01",
+     "text": "Αύριο {ώρα}, {σύνολο}: θα έρθεις;",
+     "opens": "S02",
+     "switch": "Υπενθυμίσεις"
+    },
+    {
+     "id": "M02",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "Όταν αλλάζει ώρα ή αίθουσα",
+     "to": "W01",
+     "text": "Αλλαγή στην πρόβα της {μέρα}: {τι άλλαξε}.",
+     "opens": "S02",
+     "switch": ""
+    },
+    {
+     "id": "M03",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "when": "Όταν ανεβαίνει νέα παρτιτούρα",
+     "to": "W01",
+     "text": "Νέα παρτιτούρα: {έργο}.",
+     "opens": "S06",
+     "switch": "Νέο υλικό"
+    }
+   ],
+   "things": [
+    {
+     "id": "T01",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Σύνολο",
+     "details": [
+      "όνομα",
+      "είδος (μικτή χορωδία · γυναικεία · ορχήστρα εγχόρδων)",
+      "μαέστρος",
+      "φωνές ή όργανα"
+     ],
+     "how_many": {
+      "text": "9",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T02",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Πρόβα",
+     "details": [
+      "σύνολο",
+      "μέρα και ώρα",
+      "αίθουσα",
+      "έργα",
+      "σημεία για μελέτη"
+     ],
+     "how_many": {
+      "text": "περίπου 40 τον χρόνο ανά σύνολο",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "states": [
+      {
+       "name": "Κανονική",
+       "how": "Τη γράφει ο μαέστρος",
+       "others": "",
+       "message": "",
+       "mark": "guess"
+      },
+      {
+       "name": "Άλλαξε",
+       "how": "Ο μαέστρος αλλάζει ώρα ή αίθουσα",
+       "others": "",
+       "message": "M02",
+       "mark": "guess"
+      },
+      {
+       "name": "Ακυρώθηκε",
+       "how": "Την ακυρώνει ο μαέστρος με έναν λόγο",
+       "others": "",
+       "message": "",
+       "mark": "guess"
+      }
+     ]
+    },
+    {
+     "id": "T03",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Απάντηση",
+     "details": [
+      "μέλος",
+      "πρόβα",
+      "ποια από τις τρεις",
+      "λεπτά καθυστέρησης",
+      "λόγος (τον βλέπει μόνο ο μαέστρος)"
+     ],
+     "how_many": {
+      "text": "20 έως 60 ανά πρόβα",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T04",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Φωνή",
+     "details": [
+      "όνομα (σοπράνο 1 · άλτο · τενόρος · μπάσο · βιολί 2)",
+      "ελάχιστο"
+     ],
+     "how_many": {
+      "text": "4 έως 12 ανά σύνολο",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T05",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Έργο",
+     "details": [
+      "τίτλος στη γλώσσα του",
+      "συνθέτης",
+      "έτη του συνθέτη",
+      "διάρκεια",
+      "γλώσσα του κειμένου"
+     ],
+     "how_many": {
+      "text": "8 έως 15 ανά πρόγραμμα",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T06",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Σημείωση",
+     "details": [
+      "σελίδα",
+      "σχέδιο με το δάχτυλο (δεν τη βλέπει άλλος)"
+     ],
+     "how_many": {
+      "text": "0 έως 50 ανά έργο",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T07",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Ηχογράφηση",
+     "details": [
+      "έργο",
+      "φωνή ή όλοι μαζί",
+      "διάρκεια"
+     ],
+     "how_many": {
+      "text": "1 έως 5 ανά έργο",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    },
+    {
+     "id": "T08",
+     "ref": "",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": "",
+     "edited": false,
+     "name": "Συναυλία",
+     "details": [
+      "τίτλος",
+      "μέρος",
+      "άφιξη",
+      "έναρξη",
+      "τι φοράμε",
+      "σειρά έργων",
+      "θέσεις"
+     ],
+     "how_many": {
+      "text": "3 έως 5 τον χρόνο",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "states": []
+    }
+   ],
+   "pretend_world": {
+    "text": "Τρία σύνολα, η προεπισκόπηση δείχνει την Ελένη, άλτο στη Μικτή Χορωδία Καλαμαριάς και βιολί 2 στην Ορχήστρα Εγχόρδων Τούμπας. Επόμενη πρόβα την Τρίτη στις 20:00.",
+    "mark": "guess",
+    "words": [],
+    "reason": ""
+   },
+   "services": [
+    {
+     "id": "V01",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Αποθήκη αρχείων",
+     "used_for": "Παρτιτούρες και ηχογραφήσεις που κατεβαίνουν στο κινητό.",
+     "features": [
+      "F05",
+      "F06",
+      "F07"
+     ],
+     "in_preview": "Δύο έτοιμα έργα μέσα στην εφαρμογή."
+    },
+    {
+     "id": "V02",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Μηνύματα στο κινητό",
+     "used_for": "Υπενθυμίσεις και αλλαγές.",
+     "features": [
+      "F04"
+     ],
+     "in_preview": "Μια λωρίδα στην κορυφή."
+    }
+   ],
+   "offline": [
+    {
+     "text": "Ό,τι έχει κατέβει ανοίγει χωρίς σύνδεση.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    {
+     "text": "Μια απάντηση χωρίς σύνδεση στέλνεται αργότερα και ως τότε έχει ένα μικρό ρολόι.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    }
+   ],
+   "look": {
+    "style": {
+     "label": "Πρόγραμμα συναυλίας",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "style_look": {
+     "round": 0,
+     "density": "calm",
+     "letters": "classic",
+     "dark": false
+    },
+    "colours": {
+     "label": "Δικά μας χρώματα",
+     "own_words": "βαθύ μπλε σαν νύχτα και κρεμ χαρτί, λίγο χάλκινο",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "palette": {
+     "name": "Δικά μας χρώματα",
+     "ground": "#F8F3E8",
+     "card": "#FFFDF7",
+     "text": "#1B2238",
+     "quiet_text": "#5B6072",
+     "main": "#1E2F5C",
+     "text_on_main": "#FFFFFF",
+     "second": "#A8652A",
+     "text_on_second": "#FFFFFF"
+    },
+    "main_screen": {
+     "label": "Χρονογραμμή",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "main_layout": "timeline",
+    "liked_app": {
+     "label": "",
+     "own_words": "",
+     "strength": "wish",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "first_sight": {
+     "text": "Η επόμενη πρόβα και η απάντησή μου.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "letters": {
+     "text": "Κλασικά γράμματα με πλήρη ελληνικά, και με τόνους στα κεφαλαία όπου χρειάζεται.",
+     "mark": "guess",
+     "words": [],
+     "reason": ""
+    },
+    "tone": {
+     "text": "Ζεστός και ευγενικός, στον ενικό.",
+     "mark": "said",
+     "words": [
+      "U01"
+     ],
+     "reason": ""
+    },
+    "pictures": {
+     "text": "Λίγες: ένα σχέδιο για κάθε σύνολο, όχι φωτογραφίες προσώπων.",
+     "mark": "usual",
+     "words": [],
+     "reason": ""
+    },
+    "avoid": [
+     {
+      "text": "Όχι παιδικά σχέδια με νότες.",
+      "mark": "said",
+      "words": [
+       "U01"
+      ],
+      "reason": ""
+     }
+    ],
+    "sketch": {
+     "title": "Οι πρόβες μου",
+     "layout": "timeline",
+     "items": [
+      {
+       "title": "Τρίτη 20:00",
+       "line": "Μικτή Χορωδία · Fauré, Requiem",
+       "badge": "Έρχομαι"
+      },
+      {
+       "title": "Πέμπτη 19:30",
+       "line": "Ορχήστρα Εγχόρδων · Grieg",
+       "badge": "?"
+      }
+     ],
+     "main_action": "Έρχομαι",
+     "places": [
+      "Πρόβες",
+      "Μελέτη",
+      "Συναυλίες",
+      "Σύνολα"
+     ]
+    }
+   },
+   "screens": [
+    {
+     "id": "S01",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Οι πρόβες μου",
+     "group": "G01",
+     "main_place": 1,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "purpose": {
+      "text": "Πότε είναι η επόμενη, και τι έχω απαντήσει;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F01",
+      "F02"
+     ],
+     "rules": [
+      "R01",
+      "R02"
+     ],
+     "shows": [
+      {
+       "text": "Η επόμενη πρόβα μεγάλη, με μέρα, ώρα, αίθουσα και σύνολο.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Τα τρία κουμπιά της απάντησης.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Οι επόμενες πρόβες με τη σειρά, με τη μέρα αριστερά.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Άγγιγμα σε μία απάντηση",
+       "follows": "μένει χρωματισμένη",
+       "to": ""
+      },
+      {
+       "text": "Άγγιγμα σε μια πρόβα",
+       "follows": "ανοίγει",
+       "to": "S02"
+      }
+     ],
+     "special": [
+      {
+       "text": "Καμία πρόβα: μία πρόταση και η επόμενη συναυλία.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Δύο την ίδια ώρα: προειδοποίηση.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S02",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Μια πρόβα",
+     "group": "G01",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02",
+      "W03"
+     ],
+     "purpose": {
+      "text": "Πού πάω, τι κάνουμε, τι πρέπει να έχω μελετήσει;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S01",
+      "M01",
+      "M02"
+     ],
+     "features": [
+      "F01",
+      "F02",
+      "F04",
+      "F08"
+     ],
+     "rules": [
+      "R02",
+      "R03",
+      "R04",
+      "R09"
+     ],
+     "shows": [
+      {
+       "text": "Μέρα, ώρα, αίθουσα με σύνδεσμο στον χάρτη.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Η απάντησή μου.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Τα έργα με σύνδεσμο στην παρτιτούρα.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Έως τρία σημεία για μελέτη.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Άγγιγμα στο έργο",
+       "follows": "η παρτιτούρα μου",
+       "to": "S06"
+      },
+      {
+       "text": "Μαέστρος: Παρουσίες",
+       "follows": "S03",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Ακυρώθηκε: ο λόγος επάνω.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S03",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Παρουσίες",
+     "group": "G01",
+     "main_place": 0,
+     "people": [
+      "W02",
+      "W03"
+     ],
+     "purpose": {
+      "text": "Ποια φωνή λείπει;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S02"
+     ],
+     "features": [
+      "F03"
+     ],
+     "rules": [
+      "R04",
+      "R05"
+     ],
+     "shows": [
+      {
+       "text": "Μια γραμμή ανά φωνή με έρχονται, λείπουν, δεν απάντησαν.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Το σύνολο επάνω.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Άγγιγμα σε φωνή",
+       "follows": "ονόματα",
+       "to": ""
+      },
+      {
+       "text": "Υπενθύμιση",
+       "follows": "μήνυμα σε όσους δεν απάντησαν",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Κάτω από το ελάχιστο: η γραμμή ξεχωρίζει με χρώμα και λέξη.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S04",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Νέα πρόβα",
+     "group": "G01",
+     "main_place": 0,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "Τι πρέπει να γράψω;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S01"
+     ],
+     "features": [
+      "F01"
+     ],
+     "rules": [],
+     "shows": [
+      {
+       "text": "Σύνολο, μέρα, ώρα, αίθουσα, έργα.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Αποθήκευση",
+       "follows": "τα μέλη τη βλέπουν",
+       "to": "S02"
+      }
+     ],
+     "special": []
+    },
+    {
+     "id": "S05",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Μελέτη",
+     "group": "G02",
+     "main_place": 2,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Τι μελετώ σήμερα;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F05",
+      "F08"
+     ],
+     "rules": [
+      "R07"
+     ],
+     "shows": [
+      {
+       "text": "Επάνω τα σημεία για την επόμενη πρόβα.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Τα έργα ανά σύνολο, με συνθέτη και διάρκεια.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Αν έχει κατέβει.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Άγγιγμα σε έργο",
+       "follows": "η φωνή μου",
+       "to": "S06"
+      },
+      {
+       "text": "Κατέβασμα",
+       "follows": "ανοίγει και χωρίς σύνδεση",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Δεν υπάρχει υλικό: ο μαέστρος δεν έχει ανεβάσει ακόμη.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S06",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Παρτιτούρα",
+     "group": "G02",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Πού βρισκόμαστε;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S05",
+      "S02",
+      "M03"
+     ],
+     "features": [
+      "F05"
+     ],
+     "rules": [
+      "R06"
+     ],
+     "shows": [
+      {
+       "text": "Η σελίδα σε όλη την οθόνη.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Επάνω τίτλος και αριθμός σελίδας, που κρύβονται.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Κουμπί για την ηχογράφηση.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Άγγιγμα δεξιά",
+       "follows": "επόμενη σελίδα",
+       "to": ""
+      },
+      {
+       "text": "Μολύβι",
+       "follows": "σημείωση με το δάχτυλο",
+       "to": ""
+      },
+      {
+       "text": "Ήχος",
+       "follows": "η ηχογράφηση",
+       "to": "S07"
+      }
+     ],
+     "special": [
+      {
+       "text": "Νέα έκδοση: μία γραμμή και οι παλιές σημειώσεις στην παλιά.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S07",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Ηχογράφηση",
+     "group": "G02",
+     "main_place": 0,
+     "people": [
+      "W01"
+     ],
+     "purpose": {
+      "text": "Πώς ακούγεται η φωνή μου;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S06",
+      "S05"
+     ],
+     "features": [
+      "F06"
+     ],
+     "rules": [
+      "R08"
+     ],
+     "shows": [
+      {
+       "text": "Παίξε και παύση, μεγάλο.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Η γραμμή του χρόνου με Α και Β.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Η ταχύτητα.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Ο ρυθμιστής: η φωνή μου και οι άλλοι.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Α και Β",
+       "follows": "το κομμάτι επαναλαμβάνεται",
+       "to": ""
+      },
+      {
+       "text": "Ταχύτητα",
+       "follows": "αλλάζει χωρίς να αλλάζει το ύψος",
+       "to": ""
+      }
+     ],
+     "special": [
+      {
+       "text": "Χωρίς ηχογράφηση: μία πρόταση.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Έρχεται κλήση: παύση.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S08",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Υλικό",
+     "group": "G02",
+     "main_place": 0,
+     "people": [
+      "W02"
+     ],
+     "purpose": {
+      "text": "Ποιο αρχείο για ποια φωνή;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S05"
+     ],
+     "features": [
+      "F07"
+     ],
+     "rules": [
+      "R06",
+      "R07"
+     ],
+     "shows": [
+      {
+       "text": "Τα αρχεία του έργου ανά φωνή.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Προσθήκη αρχείου",
+       "follows": "διάλεξε φωνή",
+       "to": ""
+      }
+     ],
+     "special": []
+    },
+    {
+     "id": "S09",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Συναυλίες",
+     "group": "G03",
+     "main_place": 3,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Πότε είναι η επόμενη συναυλία;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F09"
+     ],
+     "rules": [],
+     "shows": [
+      {
+       "text": "Οι συναυλίες με τη σειρά.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Άγγιγμα",
+       "follows": "ανοίγει",
+       "to": "S10"
+      }
+     ],
+     "special": [
+      {
+       "text": "Καμία συναυλία ακόμη.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S10",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Μια συναυλία",
+     "group": "G03",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Πότε φτάνω, τι φορώ, τι παίζουμε;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S09"
+     ],
+     "features": [
+      "F09"
+     ],
+     "rules": [
+      "R10"
+     ],
+     "shows": [
+      {
+       "text": "Άφιξη, έναρξη, μέρος, ρούχα, σειρά έργων.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Θέσεις",
+       "follows": "S11",
+       "to": ""
+      }
+     ],
+     "special": []
+    },
+    {
+     "id": "S11",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Θέσεις",
+     "group": "G03",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Πού στέκομαι;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S10"
+     ],
+     "features": [
+      "F10"
+     ],
+     "rules": [
+      "R11"
+     ],
+     "shows": [
+      {
+       "text": "Οι σειρές από πάνω, η θέση μου χρωματισμένη.",
+       "mark": "guess",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Μαέστρος: σέρνει ένα όνομα",
+       "follows": "αλλάζει θέση",
+       "to": ""
+      }
+     ],
+     "special": []
+    },
+    {
+     "id": "S12",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Τα σύνολά μου",
+     "group": "G04",
+     "main_place": 4,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Πού ανήκω;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F11"
+     ],
+     "rules": [
+      "R12"
+     ],
+     "shows": [
+      {
+       "text": "Κάθε σύνολο με τη φωνή μου.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Ρυθμίσεις",
+       "follows": "S14",
+       "to": ""
+      }
+     ],
+     "special": []
+    },
+    {
+     "id": "S13",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Είσοδος",
+     "group": "G04",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Πώς μπαίνω;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [],
+     "features": [
+      "F12"
+     ],
+     "rules": [
+      "R13"
+     ],
+     "shows": [
+      {
+       "text": "Το σύνολο που με καλεί, όνομα, φωνή.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Μπες",
+       "follows": "οι πρόβες",
+       "to": "S01"
+      }
+     ],
+     "special": [
+      {
+       "text": "Ο σύνδεσμος έληξε: ζήτησε νέο.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ]
+    },
+    {
+     "id": "S14",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "name": "Ρυθμίσεις",
+     "group": "G04",
+     "main_place": 0,
+     "people": [
+      "W01",
+      "W02"
+     ],
+     "purpose": {
+      "text": "Ποια μηνύματα θέλω;",
+      "mark": "usual",
+      "words": [],
+      "reason": ""
+     },
+     "comes_from": [
+      "S12"
+     ],
+     "features": [
+      "F04"
+     ],
+     "rules": [
+      "R03"
+     ],
+     "shows": [
+      {
+       "text": "Διακόπτες για μηνύματα.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      },
+      {
+       "text": "Χώρος που πιάνουν τα αρχεία.",
+       "mark": "usual",
+       "words": [],
+       "reason": ""
+      }
+     ],
+     "does": [
+      {
+       "text": "Διακόπτης",
+       "follows": "ισχύει αμέσως",
+       "to": ""
+      }
+     ],
+     "special": []
+    }
+   ],
+   "assumed": [
+    {
+     "id": "A01",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Κάθε φωνή έχει ελάχιστο 3 άτομα.",
+     "about": [
+      "R05"
+     ],
+     "figure": true,
+     "state": "shown"
+    },
+    {
+     "id": "A02",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "text": "Η ώρα άφιξης είναι 90 λεπτά πριν.",
+     "about": [
+      "R10"
+     ],
+     "figure": true,
+     "state": "shown"
+    }
+   ],
+   "please_check": [],
+   "open_points": [
+    {
+     "id": "O01",
+     "ref": "",
+     "mark": "open",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "Από πού έρχονται οι ηχογραφήσεις των φωνών;",
+     "stand_in": "[ηχογραφήσεις]",
+     "about": [
+      "F06",
+      "T07"
+     ]
+    }
+   ],
+   "look_ups": [
+    {
+     "id": "L01",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "Πώς δείχνουν οι εφαρμογές για χορωδίες ή ορχήστρες την παρουσία ανά φωνή ή όργανο;",
+     "helps": [
+      "F03",
+      "S03"
+     ],
+     "here": "οποιαδήποτε χώρα"
+    },
+    {
+     "id": "L02",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "Ποιες φωνές και ποια όργανα έχει μια ερασιτεχνική χορωδία και μια ορχήστρα εγχόρδων, με τα ελληνικά τους ονόματα;",
+     "helps": [
+      "T04",
+      "S12"
+     ],
+     "here": "Ελλάδα"
+    },
+    {
+     "id": "L03",
+     "ref": "",
+     "mark": "guess",
+     "words": [],
+     "reason": "",
+     "edited": false,
+     "question": "Πόση ώρα πριν από μια συναυλία φτάνει συνήθως ένα ερασιτεχνικό σύνολο;",
+     "helps": [
+      "R10"
+     ],
+     "here": "Ελλάδα"
+    }
+   ],
+   "words": [
+    {
+     "id": "U01",
+     "asked": "Τι πρέπει να κάνει η εφαρμογή;",
+     "text": "Είμαστε εννέα χορωδίες και ορχήστρες στη Θεσσαλονίκη. Ο μαέστρος μαθαίνει στην πόρτα ποιος λείπει. Θέλουμε πρόβες, ποιος έρχεται, παρτιτούρες και ηχογράφηση για κάθε φωνή. Όχι συζητήσεις, όχι πληρωμές, όχι εισιτήρια. Βαθύ μπλε σαν νύχτα, κρεμ χαρτί, λίγο χάλκινο, σαν πρόγραμμα συναυλίας.",
+     "origin": "answer",
+     "source": "",
+     "no_place": ""
+    }
+   ],
+   "reading": null,
+   "last": {
+    "W": 3,
+    "G": 4,
+    "F": 12,
+    "N": 4,
+    "P": 4,
+    "R": 13,
+    "M": 3,
+    "T": 8,
+    "V": 2,
+    "S": 14,
+    "A": 2,
+    "O": 1,
+    "L": 3,
+    "U": 1
+   }
+  }
+ }
+}
