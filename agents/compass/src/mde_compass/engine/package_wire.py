@@ -502,6 +502,7 @@ class TextInput(Wire):
 TouchName = Literal[
     "set_feature",
     "add_feature",
+    "refuse_new",
     "change_line",
     "answer_check",
     "answer_open",
@@ -518,7 +519,7 @@ class TouchOut(Wire):
     target: str = ""  # as in ``domain/events.PackageAction``; add_feature: the group
     value: str = ""
     text: str = ""
-    name: str = ""  # add_feature: what they would call it
+    name: str = ""  # add_feature, refuse_new: what they would call it
     ids: list[str] = Field(default_factory=list)  # other: the records to write again
 
 

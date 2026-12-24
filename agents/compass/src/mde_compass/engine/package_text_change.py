@@ -216,6 +216,8 @@ def _one(w: Work, x: TouchOut, said: str, seen: _Seen) -> str:
     )  # words that stand as theirs are theirs
     if x.action == "add_feature":
         return _add(w, x, seen)
+    if x.action == "refuse_new":
+        return _refuse_new(w, x, seen)
     if x.action == "other":
         return _again(w, x, said, seen)
     if x.action == "set_feature":
@@ -324,6 +326,34 @@ def _add(w: Work, x: TouchOut, seen: _Seen) -> str:
     w.pack.last["N"] -= 1  # it only carries the name and never stands in the package
     bring_in(w, entry, w.say("", ""), group_id=x.target.strip(), sentence=sentence)
     return ""
+
+
+def _refuse_new(w: Work, x: TouchOut, seen: _Seen) -> str:
+    """A "no" to something the package does not have. It is kept like any other refusal, so no later agent brings it."""
+    name = " ".join(x.name.split()).strip(" .\"'")
+    if not name or len(name) > 80 or fold(name) not in fold(seen.text):
+        raise Refused("error.not_said")
+    there = next((f for f in w.pack.features if _same_thing(name, f.name)), None) or next(
+        (
+            n
+            for n in w.pack.not_included
+            if any(_same_thing(name, a) for a in (n.what, *n.also_called))
+        ),
+        None,
+    )
+    if there is not None:
+        w.action = PackageAction(
+            event_id="typed", action="set_feature", target=there.id, value="no"
+        )
+        touch(w)
+        return ""
+    name = name[:1].upper() + name[1:]
+    entry = NotIncluded(
+        id=w.pack.new_id("N"), what=name, kind="refused", mark="said", words=[w.say("", "")]
+    )
+    w.pack.not_included.append(entry)
+    w.touched.append(entry.id)
+    return w.t("notice.refused", name=name)
 
 
 def _again(w: Work, x: TouchOut, said: str, seen: _Seen) -> str:

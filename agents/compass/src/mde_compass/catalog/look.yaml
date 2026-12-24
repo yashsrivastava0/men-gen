@@ -103,8 +103,19 @@ rule_cues: [must, has to, have to, needs to be, need to be, should always, alway
   our brand, brand colour, brand color, zaroori, zaruri, hona chahiye, hi hona, ज़रूरी, जरूरी, होना चाहिए, ही होगा,
   हमेशा, अनिवार्य, tiene que, debe, obligatorio, siempre, doit, obligatoire, toujours, muss, immer, tem que, deve]
 negation_before: ["no", not, never, without, avoid, "don't", dont, nothing, sin, nada de, pas de, sans, kein, keine,
-  ohne, sem, बिना]
+  ohne, sem, बिना, instead of, rather than, en vez de, au lieu de, statt, "की जगह"]
 negation_after: [nahi, nahin, mat, नहीं, मत, not allowed, bilkul nahi]
+# "the orange is too loud", "too much orange": the colour is refused, however politely it is said
+too_strong_cues: [too loud, too bright, too strong, too much, too harsh, too flashy, too garish, too aggressive, too ugly,
+  too childish, too heavy, bahut tez, zyada tez, bahut zyada, बहुत तेज़, बहुत ज़्यादा, ज़्यादा तेज़, demasiado, trop, zu grell,
+  zu laut, zu stark, demais]
+# "the blue is too dark" asks for another shade: it neither refuses the colour nor asks for this one
+other_shade_cues: [too dark, too light, too pale, too dull, too deep, bahut gehra, bahut halka, बहुत गहरा, बहुत हल्का,
+  zu dunkel, zu hell]
+# a colour beside one of these is the colour of the buttons: the main colour
+button_cues: [button, buttons, बटन, बटनों, boton, botón, botones, bouton, boutons, knopf, knöpfe, botão, botões]
+# in a sentence typed on the finished page: all of them, not "the cancel button"
+all_buttons_cues: [buttons, main button, बटनों, सभी बटन, सारे बटन, botones, boutons, knöpfe, botões]
 clause_breaks: [but, however, par, lekin, लेकिन, पर, pero, mais, aber]
 text_cues: [text, texts, letters, writing, words, font, अक्षर, लिखावट, texto, letras, texte, lettres, schrift]
 on_words: ["on", over, upon, sobre, sur, auf]
@@ -164,13 +175,13 @@ skip_words: ["no", none, nothing, skip, "no idea", nahi, नहीं, कोई
 # a colour somebody names; the shade is ours until they give its code
 colour_names:
   "#C62828": [red, लाल, laal, lal, rojo, rouge, rot, vermelho]
-  "#1D4ED8": [blue, नीला, neela, nila, azul, bleu, blau]
+  "#1D4ED8": [blue, नीला, नीले, नीली, neela, nila, azul, bleu, blau]
   "#1E2F5C": [navy, navy blue]
   "#4AA3DF": [sky blue, आसमानी, aasmani]
-  "#2E7D32": [green, हरा, hara, verde, vert, grün]
+  "#2E7D32": [green, हरा, हरे, हरी, hara, verde, vert, grün]
   "#1F4D36": [dark green, forest green]
   "#7CB342": [lime, lime green]
-  "#F2C200": [yellow, पीला, peela, pila, amarillo, jaune, gelb, amarelo]
+  "#F2C200": [yellow, पीला, पीले, पीली, peela, pila, amarillo, jaune, gelb, amarelo]
   "#C9970C": [mustard, gold, golden, सुनहरा]
   "#E8650A": [orange, नारंगी, narangi, naranja, laranja]
   "#E0645A": [coral]
