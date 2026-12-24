@@ -84,10 +84,6 @@ def is_last(kind: SourceKind) -> bool:
     return kind in book_data("page_kinds")["last"]
 
 
-def speaks_for_app(kind: SourceKind) -> bool:
-    return kind in book_data("page_kinds")["apps_own"]
-
-
 def name_in_title(title: str) -> str:
     """The name of an app out of the title of its store page or help centre ("Toolnest on the store" -> "Toolnest")."""
     tail = patterns("page_kinds", "store_title_tail_list")[0]

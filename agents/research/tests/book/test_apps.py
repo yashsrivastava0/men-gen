@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 from support.book_run import open_world, titles, with_cast
@@ -11,6 +12,7 @@ from mde_research_agent.book.apps import gather_apps
 from mde_research_agent.book.pages import picture_bytes
 from mde_research_agent.book.question_store import known_questions
 from mde_research_agent.book.tracing import read_trace
+from mde_research_agent.ports.fetch import FetchedPage
 
 
 async def test_an_app_is_collected_from_all_its_places(tmp_path: Path) -> None:
@@ -45,6 +47,26 @@ async def test_links_are_followed_one_level_and_only_inside_the_help_centre(tmp_
     assert "elsewhere.example" not in fetched, "another site"
     assert "/deep" not in fetched, "a second level"
     assert "/messenger" not in fetched, "a refused thing is not even opened"
+
+
+async def test_a_help_centre_that_moved_to_another_site_is_followed(tmp_path: Path) -> None:
+    web = BookWorld()
+    web.pages["https://help.toolnest.example/"]["links"] = [
+        {"url": "https://toolnest.desk.example/a/borrow", "text": "How do I borrow a tool?"}
+    ]
+    old = web.pages["https://help.toolnest.example/borrow"]
+    web.pages["https://toolnest.desk.example/a/borrow"] = old | {"text": old["text"] + "\nNew."}
+    world = open_world(tmp_path, web=web)
+    fetch = web.fetcher.fetch
+
+    async def moved(url: str) -> FetchedPage:
+        page = await fetch(url)
+        there = "https://toolnest.desk.example/"
+        return replace(page, final_url=there) if url == "https://help.toolnest.example/" else page
+
+    web.fetcher.fetch = moved  # type: ignore[method-assign]
+    await gather_apps(world.ctx, with_cast(world, "Toolnest"))
+    assert "https://toolnest.desk.example/a/borrow" in web.fetcher.fetched
 
 
 async def test_pictures_are_saved_at_once_help_first_and_adverts_stay_closed(

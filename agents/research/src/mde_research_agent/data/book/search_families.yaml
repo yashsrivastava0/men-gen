@@ -30,7 +30,7 @@ cast:
   liked_web: "apps like {liked}"
   liked_store: "{liked}"
 
-# Step 3: what is asked about one app. {site} searches stay on the site of the app.
+# Step 3: what is searched for one app.
 app:
   help: "{app} help center"
   story: "{app} app redesign design story why we changed"

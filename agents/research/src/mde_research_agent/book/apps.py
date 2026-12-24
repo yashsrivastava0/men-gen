@@ -8,6 +8,7 @@ and saved at once, because their addresses expire.
 from __future__ import annotations
 
 import asyncio
+from collections import Counter
 from collections.abc import Iterable, Sequence
 from urllib.parse import urlsplit
 
@@ -135,7 +136,8 @@ async def _help_centre(
     links = dict[str, str]()
     if index is not None and index.file:
         app.help_url = index.url
-        links |= {u: words for u, words in index.links if _inside(u, start)}
+        moved = _moved_to(index, start)
+        links |= {u: words for u, words in index.links if _inside(u, moved)}
     links |= {h.url: h.title for h in hits if canonical_url(h.url) != canonical_url(start)}
     most = min(room, int(step_number("apps", "help_pages")))
     chosen = _best_links(ctx, desk, links)[:most]
@@ -167,7 +169,17 @@ def _first_page(url: str) -> str:
     return url
 
 
+def _moved_to(index: PageNote, start: str) -> str:
+    """Where the help centre really stands: some send their old address on to the site of a help service. Then no link of
+    the page leads to the old address, and the one most links lead to counts."""
+    hosts = Counter(host_of(u) for u, _ in index.links)
+    if not hosts or host_of(start) in hosts:
+        return start
+    return f"https://{hosts.most_common(1)[0][0]}/"
+
+
 def _inside(url: str, start: str) -> bool:
+    """In the same help centre, below its first page, and not that page itself."""
     if host_of(url) != host_of(start) or canonical_url(url) == canonical_url(start):
         return False
     return urlsplit(url).path.startswith(urlsplit(start).path.rstrip("/"))
