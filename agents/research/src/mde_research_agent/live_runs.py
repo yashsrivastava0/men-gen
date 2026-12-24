@@ -38,8 +38,13 @@ from mde_research_agent.adapters.recording import (
     ReplayFetch,
     ReplaySearch,
 )
+from mde_research_agent.adapters.services import missing_engine_key
 from mde_research_agent.catalog import load_catalog
-from mde_research_agent.config import keys_present, load_research_settings, model_route_problems
+from mde_research_agent.config import (
+    engine_key_present,
+    load_research_settings,
+    model_route_problems,
+)
 from mde_research_agent.devtools import fake_world, script_service
 from mde_research_agent.engine.spend import research_spent_micros
 from mde_research_agent.intake import read_export
@@ -83,8 +88,8 @@ def preflight_live(environ: dict[str, str] | None = None) -> list[str]:
         problems.append("the model mode must be live in the environment")
     if env.get("MDE_FORBID_LIVE", "").strip() in ("1", "true"):
         problems.append("MDE_FORBID_LIVE is set")
-    if not any(keys_present(load_research_settings()).values()):
-        problems.append("no search key is set (TAVILY_API_KEY or SERPER_API_KEY)")
+    if not engine_key_present(load_research_settings()):
+        problems.append(f"no search key is set ({missing_engine_key()})")
     if (
         environ is None
     ):  # the real process: the routes' models must be priced and their vendor keys set

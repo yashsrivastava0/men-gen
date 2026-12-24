@@ -22,6 +22,7 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import sys
 import time
 from dataclasses import dataclass, field
@@ -31,7 +32,6 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-import yaml
 
 from mde_core.money import micros_to_usd
 from mde_core.paths import main_repo_root
@@ -521,8 +521,10 @@ async def run(args: argparse.Namespace) -> int:
     out.write_text(text, encoding="utf-8")
     sys.stdout.write(text)
     if args.write_default and chosen[0] in ("tavily", "serper") and not args.mock:
-        (DATA_DIR / "providers.yaml").write_text(
-            yaml.safe_dump({"default": chosen[0]}), encoding="utf-8"
+        path = DATA_DIR / "providers.yaml"  # only the `default:` line: the list of services stays
+        text = path.read_text(encoding="utf-8")
+        path.write_text(
+            re.sub(r"(?m)^default:.*$", f"default: {chosen[0]}", text), encoding="utf-8"
         )
         sys.stdout.write(f"wrote data/providers.yaml default: {chosen[0]}\n")
     sys.stdout.write(f"report: {out}\n")
