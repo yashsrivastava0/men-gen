@@ -99,12 +99,31 @@ def _anthropic_provider(
     )
 
 
+def _gemini_provider(
+    settings: Settings, client: object | None, needed_by: str, pricing: Pricing
+) -> Provider:
+    from mde_llm_gateway.providers.gemini_interactions import (
+        GeminiInteractionsProvider,
+        HttpClientLike,
+    )
+
+    key = require_api_key(settings, "gemini", needed_by=needed_by)
+    if client is None:
+        import httpx
+
+        client = httpx.AsyncClient(timeout=CLIENT_TIMEOUT_S)
+    return GeminiInteractionsProvider(
+        cast("HttpClientLike", client), api_key=key, settings=settings
+    )
+
+
 # One builder per vendor: (settings, injected client or None, why this vendor is needed, price list) -> provider.
 # Adding a vendor = a provider module, a builder here, its key in ``gating.VENDOR_KEYS`` and a
 # ``vendor:`` on its rows in ``pricing.yaml``. Nothing else changes.
 _VENDORS: dict[str, Callable[[Settings, object | None, str, Pricing], Provider]] = {
     "openai": _openai_provider,
     "anthropic": _anthropic_provider,
+    "gemini": _gemini_provider,
 }
 
 
