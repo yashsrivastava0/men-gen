@@ -65,7 +65,9 @@ def given_lines(text: str) -> list[Given]:
 
 def _joined(text: str) -> list[str]:
     out: list[str] = []
-    for raw in text.splitlines():
+    for line in text.splitlines():
+        # a title with a number and a mark is a line like the others: "== ENT-001 [said] Shelf"
+        raw = line.removeprefix("== ") if _HEAD.match(line.removeprefix("== ")) else line
         if _HEAD.match(raw) or not out or not raw.strip() or raw.startswith("=="):
             out.append(raw)
         elif _HEAD.match(out[-1]) and not raw.endswith(":"):

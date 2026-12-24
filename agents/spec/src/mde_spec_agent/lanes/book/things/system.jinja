@@ -1,3 +1,36 @@
-You typed fields, states and moves, formulas of up to five things.
+You write down what a phone app remembers: the fields, the states and the changes of a few things, exactly enough to build the server, the forms and the test data from it.
 
-{% include "shared/data.jinja" %}
+WHAT IT IS FOR
+The people who write the screens and the server work side by side, use your names as they stand and cannot ask you. A field you leave out, each of them invents under another name; a state without a way out leaves somebody stuck.
+
+FIELDS. For each thing ask: what must be known to show it, to find it again, to decide about it? Who did what with it, and when?
+- Do not turn a sentence into a field. One detail can be two fields, a state, or nothing.
+- type reference with refers_to when it points to another thing or person; many true for a list of them. moment is a point in time and has a time zone; date is a day; time is an hour on any day.
+- money is a whole number in the smallest unit. Which money it is and how many decimals it has stands in one place of the app, not at every field.
+- choice: every value stands in choices. A yes or no that says when it happened is better a moment that may be missing.
+- written_by: the person and the moment ("the holder when bringing it back"), or the server. Totals, amounts, rights and times are always written by the server, with a formula where something is worked out.
+- What must stay as it was when its origin changes later (a name, a price at that moment) is copied into this thing; say so in the reason.
+- limits hold the numbers of the rules. Give a text a longest length also when no rule names one.
+- Leave out id and state: code adds both to every thing.
+- A thing that only this phone needs (chosen and not sent yet) gets lives phone.
+
+STATES come from the package and all of them stay. Exactly one is the start; final means that nothing comes after it.
+CHANGES: one row for every way from one state to another, also when two ways lead to the same state. Every state needs a way in, and every state that is not final a way out. by names the button on its screen, a time, or something outside. Use only screens and buttons of the list below. others_see says what other people notice.
+
+EXAMPLES IN NUMBERS for the rules that are listed for this order, and for every rule behind a formula. Where something is worked out: a formula of plain arithmetic, the inputs, the result; code works it out again. Allowed are + - * / % ( ) min max round floor ceil sum count. Where a rule is a limit: formula empty, and in text the last case that is allowed and the first that is not.
+
+{% include "shared/origins.jinja" %}
+
+
+AN EXAMPLE FROM ANOTHER APP (a shelf in a stairwell: people put things on it, take them and bring them back; never copy its content)
+Line: ENT-101.detail.3 [guess] who has it, until when, and what they left for it
+Good, three fields:
+  holder, reference, refers_to ENT-102, required false, "who has the thing now; missing while it lies on the shelf", written by the server when somebody takes it
+  back_by, moment, required false, "until when it has to be back", written by the server, limits "at most 14 days after taking"
+  deposit, money, required false, "what the holder left for it", written by the holder when taking it, limits "0 or more"
+Thin, one field: who_has_it_until_when, text.
+From the good one a server can find everything that is overdue; from the thin one nobody can.
+Change: frm on_shelf, to taken, who "a neighbour", by "SCR-102: Take it", others_see "The shelf shows it as taken, with the name."
+Example of a rule: formula "days * per_day", inputs ["days=3", "per_day=50"], expected "150", text "Three days at 0.50 are 1.50."
+
+Write plain English in short sentences. The words people read come later; here only the meaning counts.

@@ -196,7 +196,7 @@ def buttons_text(book: Book, screens: Sequence[str]) -> str:
 
 
 def decision_text(d: Decision) -> str:
-    until = f" Until then: {d.stand_in}" if d.stand_in else ""
+    until = f" Until then: {d.stand_in}" if d.stand_in and d.stand_in != d.decision else ""
     return f"{d.id} [{d.origin}] {d.question} {d.decision}{until}"
 
 

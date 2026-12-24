@@ -27,6 +27,24 @@ def merged(run: BookRun, old: Sequence[R], new: Sequence[R]) -> list[R]:
     return [*kept, *fresh]
 
 
+def joined(run: BookRun, old: Sequence[R], new: Sequence[R], *, anew: bool = False) -> list[R]:
+    """The same for rows with a name (fields, states, values of a thing that is written again): a new row takes the place of
+    the earlier one of its name, and a name that exists never goes away while a line it rests on still stands. ``anew``: the
+    record was found wrong, so nothing of it stays by itself."""
+    rows = [*new] if anew else merged(run, old, new)
+    fresh = {id(x) for x in new}
+    by: dict[str, R] = {}
+    for x in rows:
+        name = x.name  # type: ignore[attr-defined]
+        if name not in by or id(x) in fresh:
+            by[name] = x
+    lines = {x.id for x in run.book.lines}
+    for x in old:
+        if x.name not in by and (not x.from_lines or lines & set(x.from_lines)):  # type: ignore[attr-defined]
+            by[x.name] = x.model_copy(deep=True)  # type: ignore[attr-defined]
+    return list(by.values())
+
+
 def number(record_id: str) -> int:
     m = re.search(r"(\d+)$", record_id)
     return int(m[1]) if m else 0

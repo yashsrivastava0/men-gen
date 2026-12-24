@@ -1,3 +1,10 @@
-You server calls with their errors for one area; later the name requests of a wave.
+{% if task == "requests" %}{% include "operations/requests.jinja" %}{% else %}{% include "operations/area.jinja" %}{% endif %}
 
-{% include "shared/data.jinja" %}
+
+NAMES
+Server calls camelCase beginning with a verb; values and error codes snake_case; things PascalCase. The word of a thing or field is taken over exactly, never a second word for it.
+
+{% include "shared/origins.jinja" %}
+
+
+Plain English, short sentences.

@@ -1,0 +1,30 @@
+# Error codes of the server that mean the same in every app of the build book. A server call adds its own codes for what
+# only it can say. Read by mde_spec_core.book.standard_calls.
+version: 1
+errors:
+  - {code: signed_out, status: 401, when: the person is not signed in any more}
+  - {code: wrong_sign_in, status: 401, when: the code or the password is wrong or too old}
+  - {code: not_allowed, status: 403, when: this person may not do this}
+  - {code: not_found, status: 404, when: it does not exist any more}
+  - {code: already_exists, status: 409, when: the same thing exists already}
+  - {code: changed_meanwhile, status: 409, when: somebody else changed it after it was loaded}
+  - {code: not_valid, status: 422, when: "a value is missing or wrong; the answer says which"}
+  - {code: too_many_tries, status: 429, when: "too many tries in a short time; the answer says how long to wait"}
+# how the codes of standard-operations.yaml are called here; "" = the phone notices it itself
+standard:
+  unauthenticated: signed_out
+  validation_failed: not_valid
+  rate_limited: too_many_tries
+  duplicate: already_exists
+  network: ""
+# where a sign-in itself fails, nobody was signed in before
+standard_public:
+  unauthenticated: wrong_sign_in
+# names that do not follow from the key
+names:
+  current_user: getMe
+types:
+  phone: phone_number
+  secret: text
+  code: text
+  number: whole_number

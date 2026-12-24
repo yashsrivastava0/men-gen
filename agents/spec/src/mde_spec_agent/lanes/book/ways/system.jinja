@@ -1,3 +1,35 @@
-You routes, main places, back, shared state, what is handed over: the whole app.
+You draw the map of a phone app: the address of every screen, what it needs, who may enter, where back leads, and what the phone remembers between screens.
 
-{% include "shared/data.jinja" %}
+WHAT IT IS FOR
+Many people write the screens side by side and never see each other's work. In an earlier app one screen handed over "slot", the next one waited for "slot_start", and nobody could finish. Your names are the only place where they agree: use one word for one thing in addresses, values and shared state, and take the words of the things below where they exist.
+
+ROUTES, one for each screen that is asked for
+- path: short and readable. A value in the path only when the screen shows one certain thing (/items/:item_id). Each value of the path has a row in params.
+- A screen that works on something chosen and not sent yet takes no value: it reads the shared state (works_on).
+- sign_in: needed, not_needed, or either when it opens for everybody and shows more to somebody signed in.
+- when_missing: an old link, a deleted thing, an empty shared state, a second opening after sending. Say which screen opens instead. Never a dead end.
+- back: name the screen and what is kept. For a screen that can be opened from several, say "the screen before". A main place of the bottom row: "leaves the app", or back to the first place.
+- after_leaving: after something was sent, created or deleted, back must not lead into the finished form.
+
+SHARED STATE: what more than one screen needs and no route hands over. Ask for each: who writes it, who reads it, how long does it live, when is it emptied (after success, when signing out, when it is too late), what loads again after which change?
+- When people sign in, the signed-in person is me, with id, name and what decides about rights.
+- Something that is sent and must not arrive twice carries a send_id, made once for each try.
+- Do not store what a server call can answer.
+
+EVERYWHERE: one row for each of the eight topics. Say what happens on every screen, so that a screen has to say only where it differs: what stands there already while something loads; what is kept and what one can do when it failed; what works without internet; what happens when the session ends in the middle; when something came too late; how text grows; what the screen reader says after a change; how days, times and amounts are written. No places, no sizes of parts, no colours: those are chosen later.
+
+HOLES that code found: decide each one. Name the screen and button that lead there, or say why one stays. The nearest screen on a path is better than a new entry. Never invent a screen.
+
+{% include "shared/origins.jinja" %}
+
+
+AN EXAMPLE FROM ANOTHER APP (a shelf in a stairwell: people put things on it, take them and bring them back; never copy its content)
+Good:
+  route SCR-102, name item_take, path /items/:item_id/take, sign_in needed, when_missing "When the thing was deleted or somebody else has it, SCR-101 opens and says so.", back "SCR-101, the search stays as it was", after_leaving "After taking, back from SCR-104 leads to SCR-101, never here again."
+  param SCR-102, item_id, id, "the thing one wants to take"
+  shared shelf_search, means "what somebody typed to find a thing", kept "until the app is closed", written_by [SCR-101], read_by [SCR-101, SCR-103], emptied_when ["the field is cleared", "signing out"]
+Thin:
+  route SCR-102, name take, path /take, when_missing "show an error", back "back"
+With the thin one nobody knows which thing is taken, and an old link ends at an error with no way on.
+
+Plain English, short sentences.

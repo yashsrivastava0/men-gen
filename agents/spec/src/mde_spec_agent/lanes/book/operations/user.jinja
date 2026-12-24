@@ -1,2 +1,75 @@
-{{ order }}
+{% include "shared/data.jinja" %}
+
+{% if task == "requests" %}
+THE REQUESTS
+{{ requests }}
+
+THINGS NEAR THEM
+{{ things }}
+{% else %}
+THE THINGS OF THIS ORDER
+{{ things }}
+{% endif %}
+{% if others|striptags|trim %}
+
+THE OTHER THINGS OF THE APP. A call may bring their values; calls that change them are written elsewhere, except when a screen below needs one
+{{ others }}
+{% endif %}
+{% if screens|striptags|trim %}
+
+THE SCREENS OF THIS ORDER: what must be there and possible
+{{ screens }}
+{% endif %}
+{% if buttons|striptags|trim %}
+
+THEIR BUTTONS, AND WHERE THEY LEAD
+{{ buttons }}
+{% endif %}
+{% if routes|striptags|trim %}
+
+ADDRESSES AND THEIR VALUES
+{{ routes }}
+{% endif %}
+{% if shared|striptags|trim %}
+
+SHARED STATE ON THE PHONE
+{{ shared }}
+{% endif %}
+{% if people|striptags|trim %}
+
+PEOPLE
+{{ people }}
+{% endif %}
+{% if rules|striptags|trim %}
+
+RULES
+{{ rules }}
+{% endif %}
+{% if settled|striptags|trim %}
+
+WHAT WAS DECIDED
+{{ settled }}
+{% endif %}
+{% if calls|striptags|trim %}
+
+SERVER CALLS THAT EXIST
+{{ calls }}
+{% endif %}
+{% if codes|striptags|trim %}
+
+ERROR CODES THAT EXIST
+{{ codes }}
+{% endif %}
+{% if standard|striptags|trim %}
+
+READY-MADE CALLS FOR SIGNING IN AND ACCOUNTS
+{{ standard }}
+{% endif %}
+{% if faults %}
+
+WHAT IS WRONG WITH WHAT STANDS NOW. Write every call these sentences speak about once more, complete, and add what is missing. Leave out the calls nothing is said about:
+{% for f in faults %}
+{{ f }}
+{% endfor %}
+{% endif %}
 {% include "shared/reask.jinja" %}

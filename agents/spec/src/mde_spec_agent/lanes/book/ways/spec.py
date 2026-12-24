@@ -1,10 +1,37 @@
-"""spec.book.ways: routes, main places, back, shared state, what is handed over: the whole app."""
+"""spec.book.ways: the address of every screen, shared state, and the behaviour everywhere."""
 
 from __future__ import annotations
 
+import re
+
 from mde_spec_agent.lanes.book.maker import make
+from mde_spec_agent.lanes.book.origins import sources_hold
 from mde_spec_agent.lanes.book.ways.mock import handle
-from mde_spec_agent.lanes.book.ways.schema import WaysIn, WaysOut
+from mde_spec_agent.lanes.book.ways.schema import TOPICS, WaysIn, WaysOut
+
+
+def asked_screens(given: WaysIn) -> list[str]:
+    return given.write_for or re.findall(r"^(SCR-\d+) “", given.screens, re.M)
+
+
+def every_screen(given: WaysIn, out: WaysOut) -> list[str]:
+    asked = asked_screens(given)
+    have = {r.screen for r in out.routes}
+    errors = [f"{s}: its route is missing" for s in asked if s not in have]
+    errors += [f"{s}: no route was asked for" for s in sorted(have - set(asked))]
+    errors += [f"{r.screen}: back says nothing" for r in out.routes if not r.back.strip()]
+    if not given.whole_app:
+        return errors
+    said = {e.topic for e in out.everywhere if e.text.strip()}
+    errors += [f"everywhere: the topic {t} is missing" for t in TOPICS if t not in said]
+    named = {s.name for s in out.shared}
+    if "signs in:" in given.people and "me" not in named:
+        errors.append("shared: people sign in, so the shared state me is missing")
+    lost = sorted({f.shared for f in out.shared_fields} - named)
+    if lost:
+        errors.append(f"shared_fields belong to no row in shared: {', '.join(lost)}")
+    return errors
+
 
 CALL = make(
     "ways",
@@ -13,6 +40,19 @@ CALL = make(
     answer=WaysOut,
     route="deep",
     effort="high",
-    untrusted=("order",),
+    untrusted=(
+        "screens",
+        "people",
+        "things",
+        "shared",
+        "rules",
+        "settled",
+        "messages",
+        "offline",
+        "holes",
+        "faults",
+    ),
     fallback=handle,
+    validators=(every_screen, sources_hold),
+    max_output_tokens=24000,
 )

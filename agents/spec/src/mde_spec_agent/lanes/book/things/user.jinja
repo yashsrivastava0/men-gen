@@ -1,2 +1,46 @@
-{{ order }}
+{% include "shared/data.jinja" %}
+
+THE THINGS OF THIS ORDER
+{{ things }}
+{% if others|striptags|trim %}
+
+THE OTHER THINGS OF THE APP, written elsewhere: refer to them by number, do not write them
+{{ others }}
+{% endif %}
+{% if people|striptags|trim %}
+
+PEOPLE
+{{ people }}
+{% endif %}
+{% if rules|striptags|trim %}
+
+RULES THAT TOUCH THESE THINGS
+{{ rules }}
+{% endif %}
+{% if examples_for %}
+
+Write an example in numbers for: {{ examples_for|join(", ") }}
+{% endif %}
+{% if settled|striptags|trim %}
+
+WHAT WAS DECIDED ABOUT THEM
+{{ settled }}
+{% endif %}
+{% if buttons|striptags|trim %}
+
+THE SCREENS ABOUT THEM, WITH THEIR BUTTONS
+{{ buttons }}
+{% endif %}
+{% if messages|striptags|trim %}
+
+MESSAGES THE APP SENDS
+{{ messages }}
+{% endif %}
+{% if faults %}
+
+WHAT IS WRONG WITH THESE THINGS AS THEY STAND NOW. Write them once more, complete, so that it is right:
+{% for f in faults %}
+{{ f }}
+{% endfor %}
+{% endif %}
 {% include "shared/reask.jinja" %}
