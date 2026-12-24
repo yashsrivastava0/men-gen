@@ -27,6 +27,24 @@ export const Lines = ({ lines, className }: { lines: string[]; className?: strin
   </ul>
 );
 
+const AT_ONCE = 8;
+
+/** A long list shows its beginning; the rest is one tap away, so that what waits below is not lost. */
+export function LongLines({ lines }: { lines: string[] }) {
+  if (lines.length <= AT_ONCE + 2) return <Lines lines={lines} />;
+  return (
+    <>
+      <Lines lines={lines.slice(0, AT_ONCE)} />
+      <details className="mt-2">
+        <summary className="t-mark w-fit cursor-pointer rounded-full px-2 py-2 text-tone-ink">
+          Show the other {lines.length - AT_ONCE}
+        </summary>
+        <Lines lines={lines.slice(AT_ONCE)} className="mt-1" />
+      </details>
+    </>
+  );
+}
+
 export function OfferRow({
   offer,
   taken,

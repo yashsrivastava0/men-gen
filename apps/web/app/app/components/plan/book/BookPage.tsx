@@ -4,7 +4,7 @@ import { Scroll } from "~/components/ui/Scroll";
 import { useSend, useStudio } from "~/session/session";
 import { useChoices, useOpenToChoose } from "./choice";
 import { Looks } from "./Looks";
-import { Lines, OfferRow, Part, Question } from "./Parts";
+import { Lines, LongLines, OfferRow, Part, Question } from "./Parts";
 
 /** The page of the second yes: how the app looks, what is built, and what only the person can say. */
 export function BookPage() {
@@ -49,7 +49,7 @@ export function BookPage() {
 
         {book.willBeBuilt.length > 0 && (
           <Part title="What will be built">
-            <Lines lines={book.willBeBuilt} />
+            <LongLines lines={book.willBeBuilt} />
           </Part>
         )}
         {book.differs.length > 0 && (

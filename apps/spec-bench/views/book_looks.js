@@ -6,6 +6,7 @@ import { banner, card, bullets, chip, problemBanner, problemOf, loading } from "
 
 const POLL_MS = 800;
 const HEX = /^#[0-9a-fA-F]{6}$/;
+const RELATION = { inside: "Stays inside what was chosen.", read_differently: "Reads the same wish differently.", bolder: "Goes a step further than what was chosen." };
 
 export function mountLooks(box, ctx, id, onChanged) {
   let gone = false;
@@ -93,8 +94,8 @@ export function mountLooks(box, ctx, id, onChanged) {
         h("strong", null, untrusted(l.name)),
         l.recommended ? chip("recommended", "ok") : null
       ),
-      h("p", null, untrusted(l.sentence || l.idea)),
-      l.relation ? h("p", { class: "muted" }, untrusted(l.relation)) : null,
+      h("p", null, untrusted(textOf(l.sentence || l.idea).replace(textOf(l.name) + ": ", ""))),
+      RELATION[l.relation] ? h("p", { class: "muted" }, RELATION[l.relation]) : null,
       drawing(src, "The main screen in " + textOf(l.name), "look-drawing"),
       swatches(l),
       families.length ? h("p", { class: "muted" }, "Letters: ", untrusted(families.join(", "))) : null,
