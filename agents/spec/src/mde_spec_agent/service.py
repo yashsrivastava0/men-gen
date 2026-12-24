@@ -34,6 +34,7 @@ from mde_core.errors import CircuitOpen
 from mde_core.logging import get_logger
 from mde_core.settings import Settings, load_settings
 from mde_llm_gateway.factory import route_problems, routes_share_vendor
+from mde_spec_agent import service_book
 from mde_spec_agent.bench.autoselect import SIZES, auto_select, research_matches
 from mde_spec_agent.bench.inputs import (
     CompassEntry,
@@ -874,6 +875,7 @@ class SpecService:
             "research_id": rec.get("research_id"),
             "consumer_profile": rec.get("consumer_profile"),
             "approved_hash": rec.get("approved_hash"),
+            **({"book": True, "chosen_look": rec.get("chosen_look", 0)} if rec.get("book") else {}),
         }
 
     def _last_seq(self, run_id: str) -> int:
@@ -1433,6 +1435,8 @@ class SpecService:
         self, run_id: str, content_hash: str, payload: dict[str, Any] | None = None
     ) -> dict[str, Any]:
         rec = self.get_record(run_id)
+        if rec.get("book"):
+            return service_book.approve(self, run_id, content_hash, payload or {})
         if rec["status"] == "paused_g15":
             raise GateRequired(
                 "The structure (G1.5) has not been approved yet.",
@@ -1661,7 +1665,7 @@ async def _run_to_end(
             # the terminal helper is a test harness, not a person: it approves, and when some checks failed as blockers
             # it acknowledges them OUT LOUD (recorded in the gate record and said in the gates it prints)
             failed = service.blocking_checks(rid)
-            service.approve_g2(
+            said = service.approve_g2(
                 rid,
                 str(rec.get("content_hash")),
                 {"acknowledge_blockers": bool(failed), "acknowledged_by": "headless helper"},
@@ -1669,6 +1673,8 @@ async def _run_to_end(
             gates["g2"] = "approved (headless)" + (
                 f", {len(failed)} blocker check(s) acknowledged" if failed else ""
             )
+            if said.get("look_chosen_by") == "recommended":
+                gates["g2"] += f", look {said['look']} taken as recommended"
             continue
         break
     rec = service.store.get_run(rid)
