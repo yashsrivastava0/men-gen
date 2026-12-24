@@ -223,11 +223,25 @@ def _assumed(w: _Work) -> None:
     number = w.say(text, before)
     row.text, row.state, row.mark, row.words, row.edited = text, "changed", "said", [number], True
     rule = next((r for r in w.pack.rules if r.id in row.about), None)
-    if rule is not None and fold(rule.text) == fold(before):
-        _rule_text(rule, text, number)
+    new_rule = _same_change(rule.text, before, text) if rule is not None else ""
+    if rule is not None and new_rule:
+        _rule_text(rule, new_rule, number)
         w.speak += _dependants(w.pack, rule.id)
-    w.speak += [i for i in row.about if rule is None or i != rule.id or rule.text != text]
+    w.speak += [i for i in row.about if not new_rule or rule is None or i != rule.id]
     w.asked.append(w.t("change.line", what=", ".join(row.about) or row.id, old=before, new=text))
+
+
+def _same_change(rule: str, before: str, now: str) -> str:
+    """The rule with the change that was made to the assumed line, where code can be sure of it: both said the same, or
+    only the one figure is another. "" when somebody has to write the sentence."""
+    if fold(rule) == fold(before):
+        return now
+    old, new = NUMERAL.findall(before), NUMERAL.findall(now)
+    if len(old) != 1 or len(new) != 1 or NUMERAL.findall(rule).count(old[0]) != 1:
+        return ""
+    if fold(NUMERAL.sub("#", before)) != fold(NUMERAL.sub("#", now)):
+        return ""
+    return NUMERAL.sub(lambda m: new[0] if m[0] == old[0] else m[0], rule)
 
 
 def _answer_open(w: _Work) -> None:

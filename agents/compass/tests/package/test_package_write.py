@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+from dataclasses import replace
 from typing import Any
 
 import pytest
@@ -325,3 +326,17 @@ def test_a_sentence_without_a_place_goes_to_the_repair_and_is_told(kit: Any, exa
     assert any("U10" in x for r in player.requests("repair") for x in r.findings)
     assert pack.find("U10").no_place and pack.find("U10").text == "Zebras quagga okapi"
     assert any(f.code == "words_without_place" and f.ids == ["U10"] for f in pack.reading.left)
+
+
+def test_a_sentence_about_a_screen_that_left_says_its_name(kit: Any, example: Any) -> None:
+    """The look is kept from the last writing; the screens are planned again and one of them is not there any more."""
+    example.look.first_sight.text = "The pictures on S12"
+    before = example.model_copy(deep=True)
+    inp = replace(kit.decided(example), before=before)
+    assert inp.package.look.first_sight.text == "The pictures on S12"
+    example.screens = [s for s in example.screens if s.id != "S12"]
+    card = example.find("F07")
+    card.screens = ["S14"]
+    out = kit.write(example, kit.Player(example), inp).package
+    assert out.find("S12") is None
+    assert out.look.first_sight.text == 'The pictures on "Tell the house team"'

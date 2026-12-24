@@ -18,7 +18,7 @@ from mde_compass.engine.package_checks import run_checks
 from mde_compass.engine.package_walk import numbers_in, pointed_at, text_spots
 from mde_compass.engine.patch import apply_ops
 
-from .conftest import CTX, Player
+from .conftest import CTX, Player, write
 
 NOW = datetime(2026, 12, 24, tzinfo=UTC)
 
@@ -39,7 +39,8 @@ def applied(pack: Package, plan: ChangePlan) -> Package:
     back = apply_ops(done.brief, done.inverse_ops, load_catalog(), now=NOW)
     assert back.errors == [] and back.brief.package is not None
     want, got = pack.model_dump(), back.brief.package.model_dump()
-    want.pop("last"), got.pop("last")  # a number is never given twice, also after undo
+    for data in (want, got):  # a number is never given twice, also after undo
+        data.pop("last")
     assert got == want
     out = done.brief.package
     assert out is not None
@@ -149,6 +150,23 @@ def test_an_assumed_figure_changed_by_the_person_changes_its_rule(example: Packa
     assert (row.state, row.mark, row.text) == ("changed", "said", "It comes at 9:00")
     yes = applied(example, touch(example, action="assumed", target="A02"))
     assert yes.find("A02").state == "accepted"  # type: ignore[union-attr]
+
+
+def test_another_figure_goes_into_the_rule_without_a_call(example: Package) -> None:
+    plan = touch(example, action="assumed", target="A01", text="A loan lasts at most 10 days")
+    rule: Any = applied(example, plan).find("R04")
+    assert rule.text == "A loan lasts at most 10 days; the owner can set fewer for a tool"
+    assert [f.value for f in rule.figures] == ["10"] and rule.mark == "said"
+
+
+def test_a_touch_leaves_everything_else_as_it_was(example: Package) -> None:
+    pack = write(example, Player(example)).package
+    plan = touch(pack, action="change_line", target="S13.purpose", text="Everything about me")
+    applied(pack, plan)
+    changed = {op.path for op in plan.ops}
+    assert changed == {"package.S13", "package.words", "package.last"}
+    yes = touch(pack, action="assumed", target="A03")
+    assert {op.path for op in yes.ops} == {"package.A03"}
 
 
 def test_an_answered_open_point_replaces_its_stand_in(example: Package) -> None:

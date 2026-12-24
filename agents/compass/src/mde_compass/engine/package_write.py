@@ -54,7 +54,7 @@ from mde_compass.engine.package_plan import (
 )
 from mde_compass.engine.package_repair import read_package, repair_package
 from mde_compass.engine.package_text import content_words, fold, t
-from mde_compass.engine.package_walk import text_spots
+from mde_compass.engine.package_walk import numbers_in, replace_numbers, text_spots
 from mde_compass.engine.package_wire import (
     AssumedOut,
     DoubtOut,
@@ -367,11 +367,28 @@ def _put(rows: list[Any], out: Any, build: Any, name: str) -> None:
 # ------------------------------------------------------------------------------------------------- code settles
 def settle(pack: Package, numbers: join.Numbers) -> None:
     """Links, marks and invented facts, in place. Doing it again changes nothing."""
+    _name_what_left(pack, numbers.before)
     join.mend_links(pack)
     marks.settle_marks(pack)
     marks.take_out_invented(pack, numbers.give)
     marks.open_lines(pack, numbers.give)
     join.mend_links(pack)
+
+
+def _name_what_left(pack: Package, before: Package | None) -> None:
+    """A sentence kept from the last writing may speak of a record that is not there any more ("from S05"). Its name
+    says what was meant, its number would lead nowhere."""
+    if before is None:
+        return
+    there = {r.id for r in pack.records()}
+    gone = {
+        r.id: f'"{name}"'
+        for r in before.records()
+        if r.id not in there and (name := getattr(r, "name", "") or getattr(r, "text", ""))
+    }
+    for spot in text_spots(pack):
+        if gone.keys() & set(numbers_in(spot.value)) and getattr(spot.holder, "mark", "") != "said":
+            spot.put(replace_numbers(spot.value, gone))
 
 
 def _merge(findings: Sequence[Finding]) -> list[Finding]:
