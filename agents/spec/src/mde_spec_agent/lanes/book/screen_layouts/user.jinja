@@ -1,2 +1,58 @@
+{% include "shared/data.jinja" %}
+
+
+THE CHARACTER OF THE APP
+{{ character }}
+{% if looks|striptags|trim %}
+
+THE THREE LOOKS (a layout must work in all of them)
+{{ looks }}
+{% endif %}
+
+ROLES
+{{ roles }}
+{% if patterns|striptags|trim %}
+
+PATTERNS OF THE WHOLE APP
+{{ patterns }}
+{% endif %}
+{% if components|striptags|trim %}
+
+COMPONENTS
+{{ components }}
+{% endif %}
+{% if research|striptags|trim %}
+
+HOW OTHER APPS LAY OUT SUCH SCREENS (research)
+{{ research }}
+{% endif %}
+{% if forms|striptags|trim %}
+
+WHAT THE PACKAGE SUGGESTS ABOUT THE FORM
+{{ forms }}
+{% endif %}
+{% if content|striptags|trim %}
+
+REAL CONTENT TO FILL THEM WITH
+{{ content }}
+{% endif %}
+
+THE SCREENS
 {{ order }}
+
+WHAT CAN HAPPEN THERE
+{{ moments }}
+
+EVERY PIECE THAT NEEDS A PLACE IN EVERY LAYOUT, the most important first
+{% for block in pieces %}
+{{ block }}
+{% endfor %}
+{% if asked %}
+
+THE LAYOUTS AS THEY STAND
+{{ standing }}
+
+WHAT IS WRONG WITH THEM
+{{ questions }}
+{% endif %}
 {% include "shared/reask.jinja" %}

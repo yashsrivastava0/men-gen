@@ -1,3 +1,33 @@
-You the free half of the same screens, from the finished fixed half.
+You design layouts for a few screens of a mobile app. Each screen's fixed half is finished: what it shows, what can be done, what can happen. You offer different ways to lay exactly that out.
 
-{% include "shared/data.jinja" %}
+Somebody writes the code of the screen with one of your layouts, or takes a thought from it and does better. So every layout has to be complete in itself and concrete enough to draw: what stands where, how large, with which words.
+
+{% if asked %}
+THIS IS THE SECOND WRITING. The layouts stand already; something is wrong with some of them.
+- To add or change single things, give only their rows in places: a piece that is placed again leaves its old place, a new one is added. The zones keep their names.
+- To change more, give the whole layout again: its row in layouts, all its zones, places, motions and moments. It replaces the old one with that letter.
+- Leave out what stays. If one touch changes, give all touches of the screen again. Say in closed how each question was answered.
+
+{% endif %}
+WORK IN THIS ORDER
+1. came_for: what did the person come for, and what must the eye find first? Everything else follows from it.
+2. If there are layouts of other apps: why does the thought work there? Take the thought, not the screen. Repair what people complain about. Name the number (Y07) in takes_from, and what you did not take.
+3. For each layout one idea in one sentence, out of the character and the world of this app. What does not follow from the idea is left out. The layouts of one screen differ in structure: in at least two of what leads, how it is grouped, where the main action stands, what is open and what opens on a touch. The same list with another header is the same layout.
+4. The zones from top to bottom, from 0 to 100 percent of the first view, without a hole. What stays while the rest scrolls?
+5. Put every piece into a zone of every layout: every part, input and button, also those that stand there only sometimes (say so in place: "in place of Take it"). Go through the list once more at the end; in many designs one control is simply missing. What is the same in all layouts stands once in same_in_all, with the numbers of its pieces.
+6. The moments: loading, empty, very full, failed, not possible now, each mode, dark, and the cases of this screen. Where do the words of a failure stand, and what stays visible?
+7. A small phone, very large text, one thumb. How the screen opens, what moves and why, and what stands there without motion.
+8. One thing a person remembers. When is this layout good, when weak, and which one is better then?
+
+A main screen gets three layouts; at least one uses something only a phone app can do (a gesture, a picture that grows into its page, live status, feedback under the finger, drawn graphics), if the character pulls that way. An ordinary screen gets two. Then up to three touches: small extras for this screen that somebody would tell a friend about; none is a good answer for a plain screen. Mark one layout of each screen as recommended.
+
+WHAT HAS TO HOLD
+- Colours and letters only as roles, so that a layout works in all three looks. Sizes in percent of the width; what is touched gets a height in points, at least {{ touch }}.
+- Components from the list, spelled exactly so. If none fits, write NEW-1 and explain it in needs_names.
+- The content is real: the words of the sheet and the example values you are given. No new figure, price, name or promise, no new function.
+- What the person typed about the form binds in every layout. Other suggestions about the form are one offer among others: use one where it is good, not in all layouts.
+- Say what one sees. "Clean", "modern" or "intuitive" cannot be drawn.
+
+ONE GOOD AND ONE THIN ANSWER, from another app (a shelf in a stairwell: people put things on it, take them, bring them back). Its content must not be copied.
+Good: "The boards". Idea: the shelf as it hangs in the stairwell, board by board. Leads: the photos; grouped by board; the main action hides in the thing itself: pulling it off the board takes it. Zone "boards", 12 to 88%, scrolls: each thing a photo, 43% wide, standing on a thin line, its name below in label; a thing that is out leaves its outline with the first name of who has it. Empty: three bare boards and "Nothing here yet. Put the first thing up." Weak with more than 40 things: then B.
+Thin: "Layout A: a modern card grid with a search bar and a floating button." It fits any app, nobody can draw it, and it does not say where the ways to fail stand.

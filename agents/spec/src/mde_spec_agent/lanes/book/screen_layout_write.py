@@ -1,0 +1,162 @@
+"""Writing the free half: the layouts of a wave, the names of missing components, and the judge who sends back what fits
+any app or does not fit this one."""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+
+from mde_spec_agent.lanes.book import screen_given, screen_write
+from mde_spec_agent.lanes.book.judging import Candidate, Verdict, judge
+from mde_spec_agent.lanes.book.screen_keep import find, put
+from mde_spec_agent.lanes.book.screen_layout_build import build_looks, one_recommended
+from mde_spec_agent.lanes.book.screen_layouts.schema import ScreenLayoutsIn, ScreenLayoutsOut
+from mde_spec_agent.lanes.book.screen_layouts.spec import CALL as LAYOUTS
+from mde_spec_agent.lanes.book.screen_names import ask_names, put_names
+from mde_spec_agent.lanes.book.screen_write import AGAIN, FIRST, Orders, Questions, Writer
+from mde_spec_agent.lanes.book.sorting import chunks
+from mde_spec_core.book.checks_screens import touch_height
+from mde_spec_core.book.screens import Layout, ScreenLooks, Touch
+
+CHECKS = (10, 11)  # a place for everything; different in structure
+LEAST = 2  # layouts a screen always keeps
+
+
+def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayoutsIn:
+    run, book, g = w.run, w.book, screen_given
+    rows = screen_write.numbered(screens, questions)
+    size = run.limits.looks
+    counts = [size.layouts_main if book.brief(s).main else size.layouts_ordinary for s in screens]
+    many = [f"{s}: {n} layouts" for s, n in zip(screens, counts, strict=True)]
+    sheets = [book.work(s) for s in screens]
+    looks = [x for s in screens if (x := find(book.screen_looks, s))]
+    return ScreenLayoutsIn(
+        order="\n".join([g.order_text(book, screens), *many]),
+        screens=screens,
+        counts=counts,
+        pieces=["\n".join(g.pieces(x)) for x in sheets],
+        moments="\n\n".join(g.moments_text(x) for x in sheets),
+        content=g.content_text(run, screens),
+        forms=g.forms_text(book, screens),
+        character=g.character_text(book),
+        looks=g.looks_text(book),
+        patterns=g.patterns_text(book),
+        components="\n".join(g.components_list(book)),
+        roles=g.roles_text(),
+        touch=touch_height(book, run.limits),
+        research=g.layouts_text(run, screens),
+        standing="\n\n".join(g.looks_sheet(x) for x in looks) if rows else "",
+        questions=screen_write.asked_text(rows),
+        asked=[q for q, _, _ in rows],
+    )
+
+
+async def layouts(w: Writer, orders: Orders, *, round: int, wave: str, questions: Questions | None = None) -> None:  # fmt: skip
+    """The free half of screens whose sheet stands. With ``questions`` only what is asked about changes."""
+    asked = questions or {}
+    pairs = await w.ask(LAYOUTS, orders, lambda b: _given(w, b, asked), round)
+    todo = [(w.keep.rest(got, batch), got) for batch, got in pairs]
+    rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
+    names = await ask_names(w.run, [(r.screen, "component", r.needs, r.why) for _, r in rows], wave=wave)  # fmt: skip
+    for n, (mine, got) in enumerate(todo):
+        own = {r.placeholder: name for (k, r), name in zip(rows, names, strict=True) if k == n}
+        out: ScreenLayoutsOut = put_names(got.output, own)
+        made: list[str] = []
+        for s in mine:
+            before = find(w.book.screen_looks, s)
+            after = build_looks(w.run, s, out, before if asked else None)
+            put(w.book.screen_looks, after)
+            made += _changed(before, after)
+        if made:
+            w.run.made(got, made)
+
+
+def _changed(before: ScreenLooks | None, after: ScreenLooks) -> list[str]:
+    old = {x.id: x for x in (*before.layouts, *before.touches)} if before else {}
+    return [x.id for x in (*after.layouts, *after.touches) if old.get(x.id) != x]
+
+
+# ------------------------------------------------------------------------------------------------------------ the judge
+def _head(w: Writer, screen: str) -> str:
+    b, looks = w.book.brief(screen), w.book.looks_of(screen)
+    return f"{screen} “{b.name}”. The person came for: {looks.came_for or w.book.work(screen).job}"
+
+
+def _layout_words(x: Layout) -> str:
+    """What the judge sees of a layout: the idea, the structure, what stands where."""
+    out = [f"{x.name}: {x.idea}"]
+    out.append(f"Leads: {x.leads}. Grouped: {x.grouping}. Main action: {x.action_place}. Open or folded: {x.open_or_folded}.")  # fmt: skip
+    for z in x.zones:
+        shown = "; ".join(f"{p.component} {p.place} “{p.content}”" + (f" (touch: {p.touch})" if p.touch else "") for p in z.parts)  # fmt: skip
+        out.append(f"{z.from_percent} to {z.to_percent}% {z.name}{' (stays)' if z.stays else ''}: {shown}")  # fmt: skip
+    out += [f"Moves: {m.what} ({m.why})" for m in x.moves]
+    out += [f"Opens: {x.opens}"] if x.opens else []
+    out += [f"Only a phone: {x.only_a_phone}"] if x.only_a_phone else []
+    out += [f"One remembers: {x.remembered_for}"] if x.remembered_for else []
+    return "\n".join(out)
+
+
+async def _judged(w: Writer, screens: Sequence[str], round: int) -> dict[str, list[tuple[Layout | Touch, Verdict]]]:  # fmt: skip
+    """What the judge sends back, for each screen. Several screens share a call: layouts are compared with others."""
+    out: dict[str, list[tuple[Layout | Touch, Verdict]]] = {}
+    for part in chunks(list(screens), w.run.limits.portions.critic_screens):
+        about = "+".join(part)
+        items: dict[str, tuple[str, Layout | Touch]] = {}
+        for kind in ("layouts", "touches"):
+            cards: list[Candidate] = []
+            for s in part:
+                for x in getattr(w.book.looks_of(s), kind):
+                    words = _layout_words(x) if isinstance(x, Layout) else f"{x.idea} Without it: {x.without}"  # fmt: skip
+                    cards.append(Candidate(id=x.id, text=f"{_head(w, s)}\n{words}"))
+                    items[x.id] = (s, x)
+            for v in await judge(w.run, kind, cards, about=about, round=round) if cards else []:
+                if not v.keep:
+                    screen, item = items[v.id]
+                    out.setdefault(screen, []).append((item, v))
+    return out
+
+
+def _as_question(item: Layout | Touch, v: Verdict) -> str:
+    if isinstance(item, Layout):
+        return f"{item.id} “{item.name}” does not hold: {v.reason} Write this layout anew from another idea."
+    return f"{item.id} “{item.idea}” does not hold: {v.reason} Give all touches of this screen again, with a better one in its place or without it."  # fmt: skip
+
+
+def _send_back(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verdict]]) -> None:
+    looks = w.book.looks_of(screen)
+    for item, v in back:
+        name = item.name if isinstance(item, Layout) else item.idea
+        looks.rejected.append(f"{item.id} “{name}”: {v.reason}")
+
+
+def _let_go(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verdict]]) -> None:
+    """Sent back twice: a touch goes; a layout goes too while two others stand, else it stays and is flagged."""
+    looks = w.book.looks_of(screen)
+    for item, v in sorted(back, key=lambda x: -x[1].place):
+        if not isinstance(item, Layout):
+            looks.touches = [t for t in looks.touches if t.id != item.id]
+        elif len(looks.layouts) > LEAST:
+            looks.layouts = [x for x in looks.layouts if x.id != item.id]
+        else:
+            w.run.flag("judge", item.id, f"The judge sent “{item.name}” back twice: {v.reason}", f"screen_layouts:{screen}")  # fmt: skip
+    one_recommended(looks)
+
+
+async def layouts_of_wave(w: Writer, orders: Orders, *, wave: str, careful: bool = False) -> None:
+    """First writing, judge for the main screens, and one new writing of what does not hold. ``careful`` (the anchors):
+    every hole is closed at once; elsewhere holes wait for the deepening unless a layout is written again anyway."""
+    await layouts(w, orders, round=FIRST, wave=wave)
+    screens = [s for o in orders for s in o]
+    main = [s for s in screens if w.book.brief(s).main and not w.keep.settled(s)]
+    back = await _judged(w, main, FIRST)
+    questions = {s: [_as_question(x, v) for x, v in rows] for s, rows in back.items()}
+    for s, rows in back.items():
+        _send_back(w, s, rows)
+    for s, found in w.holes("screen_layouts", CHECKS, screens).items():
+        if (careful or s in questions) and not w.keep.settled(s):
+            questions.setdefault(s, []).extend(found)
+    if not questions:
+        return
+    await layouts(w, [[s] for s in screens if s in questions], round=AGAIN, wave=f"{wave}, again", questions=questions)  # fmt: skip
+    for s, rows in (await _judged(w, [s for s in main if s in back], AGAIN)).items():
+        _send_back(w, s, rows)
+        _let_go(w, s, rows)
