@@ -435,90 +435,59 @@ def test_the_layout_toggle_is_gone_and_ask_more_lives_near_the_composer() -> Non
     assert load_catalog().strings["en"]["ui.interview.ask_more"] == "Ask me more"
 
 
-def test_depth_chips_send_the_budget_commands_before_the_first_batch() -> None:
-    chips = function_body("depthChips")
-    assert "I.BUDGETS.forEach" in chips and '"depth-chip"' in chips and '"aria-pressed"' in chips
-    assert "I.budgetCommand(id)" in function_body("chooseDepth")
-    assert "I.BUDGETS.forEach" in function_body("tierCards"), (
-        "the welcome block offers the same three tiers"
-    )
-    assert "tierCards()" in function_body("renderWelcome")
-    playback = JS.split("    playback: function (p) {", 1)[1].split("    question_batch:", 1)[0]
-    assert "depthChips()" in playback and "!state.depth" in playback, (
-        "the compact chips stay on the playback card only for an idea that came without a tier"
-    )
-    assert "state.progress.of_about" in function_body("depthKnown"), "the budget known so far"
-    for name in ("quick", "standard", "thorough"):
-        assert f'"{name}"' in HELPER
+# ---- no size question (prompt 14): the size is counted by Compass and shown on the page to approve --------------
 
 
-# ---- Compass v2: the tier first ----------------------------------------------------------------------------
-
-
-def test_the_welcome_block_asks_for_the_tier_before_the_idea() -> None:
-    cards = function_body("tierCards")
-    assert 'class: "tier-card"' in cards and '"aria-pressed"' in cards and 'type: "button"' in cards
-    for key in ("ui.v2.tier_title", "ui.v2.tier_help", "ui.v2.tier_quick_desc"):
-        assert key in JS, key
-    assert 'id: "tier-title"' in cards and 'id: "tier-help"' in cards
-    assert '"aria-labelledby": "tier-title"' in cards and '"aria-describedby": "tier-help"' in cards
-    labels = function_body("depthLabels")
-    assert "ui.v2.tier_standard_desc" in labels and "ui.v2.tier_thorough_desc" in labels
-    # the choice becomes a chip with a Change link, until the first batch arrives
-    welcome = function_body("renderWelcome")
-    assert 'class: "tier-chip"' in welcome and "ui.v2.tier_chosen" in welcome
-    assert (
-        "if (!state.batches.length && state.awaitingTier)" in welcome and "tier-change" in welcome
-    )
-    assert "ui.v2.tier_change_label" in welcome
-    assert (
-        "renderWelcome();"
-        in JS.split("    question_batch: function (p, replay) {", 1)[1].split("    notice:", 1)[0]
-    ), "the Change link goes away when the first batch arrives"
-    # the idea buttons wait for the tier too
-    assert "disabled: locked" in function_body("startButtons")
-    assert ".tier-card" in CSS and ".tier-chip" in CSS and "max-width: 520px" in CSS
-
-
-def test_the_idea_box_stays_disabled_until_a_tier_is_chosen_and_says_why() -> None:
-    gate = function_body("applyComposerGate")
-    for token in (
-        "composer-input",
-        "composer-send",
-        "composer-mic",
+def test_nothing_is_asked_about_size_before_the_idea() -> None:
+    """Changed by design: the tier cards, the depth chips and the locked idea box are gone."""
+    for gone in (
+        "tierCards",
+        "tier-card",
+        "depth-chip",
         "composer-gate",
-        "tierLocked()",
+        "budgetCommand(",
+        "ui.v2.tier_",
     ):
-        assert token in gate, token
-    assert (
-        ".disabled = locked" in gate and 'setAttribute("aria-describedby", "composer-gate")' in gate
-    )
-    assert "ui.v2.tier_needed" in gate and "ui.v2.composer_locked" in gate
-    tag = element("composer-gate")
-    assert 'role="status"' in tag and "hidden" in tag
-    assert HTML.index('id="composer-gate"') < HTML.index('id="composer"'), (
-        "the reason sits above the idea box"
-    )
-    assert "I.tierRequired(" in function_body("tierLocked")
-    submit = JS.split('$("composer").addEventListener("submit"', 1)[1].split(
-        "input.addEventListener", 1
-    )[0]
-    assert "tierLocked()" in submit, "a stray Enter cannot send an idea without a tier"
-    assert "applyComposerGate();" in function_body("applyChromeStrings"), (
-        "and the copy follows the language"
-    )
-    assert "applyComposerGate();" in function_body("chooseDepth")
-
-
-def test_choosing_a_tier_sends_the_budget_command_and_rolls_back_when_it_fails() -> None:
-    body = function_body("chooseDepth")
-    assert 'type: "command"' in body and "I.budgetCommand(id)" in body and "quiet: true" in body
-    assert "state.depth = prev" in body, "a failed save puts the page back"
-    assert '$("composer-input").focus()' in body, "the next thing to do is typing the idea"
-    # commands queue behind each other, so the tier always reaches the server before the idea
+        assert gone not in BODY and gone not in HTML and gone not in CSS, gone
+    assert "disabled" not in function_body("startButtons")
+    assert "startButtons()" in function_body("renderWelcome")
+    notice = JS.split("    notice: function (p) {", 1)[1].split("    progress:", 1)[0]
+    assert 'indexOf("budget_") !== 0' in notice, "a size is never offered as a button"
     send = function_body("sendEvent")
-    assert "enqueue(" in send and "state.awaitingTier = false" in send
-    assert "sendQueue" in function_body("enqueue")
+    assert "enqueue(" in send and "state.awaitingIdea = false" in send
+    for lang in ("en", "hi"):
+        keys = load_catalog().strings[lang]
+        assert not [k for k in keys if k.startswith(("ui.v2.tier_", "ui.interview.depth_"))], lang
+
+
+# ---- the complete package: feature card, look cards, the page to approve -----------------------------------------
+
+
+def test_the_feature_card_has_three_states_per_feature_in_groups() -> None:
+    body = function_body("featureList")
+    assert '["first", "later", "no"]' in body and 'type: "radio"' in body
+    assert "o.decision" in body and "o.from_user" in body and "o.group" in body
+    assert "features: cardFeatures" in JS and "ui.pkg.missing" in function_body("cardFeatures")
+
+
+def test_the_look_cards_show_swatches_others_and_wish_or_rule() -> None:
+    body = function_body("lookControls")
+    assert "swatches(" in body and 'type: "look_more"' in body and "card.more" in body
+    assert '["wish", "rule"]' in body and "entry.strength" in body
+    assert "css: { backgroundColor: c }" in function_body("swatches")
+    assert "ui.pkg.look_title" in function_body("buildForm")
+
+
+def test_the_page_to_approve_is_the_package_and_a_404_keeps_the_brief() -> None:
+    load = function_body("loadPackage")
+    assert "/package?version=" in load and "e.status !== 404" in load
+    page = function_body("packageEl")
+    for action in ("answer", "change", "leave_out", "bring_in", "set_size"):
+        assert f'action: "{action}"' in page, action
+    assert 'type: "package_action"' in function_body("packageAction")
+    assert "/package/document?version=" in page and "doc.textContent" in page
+    assert "packageEl(state.pkg)" in function_body("renderBrief")
+    assert "approvalEl(vm)" in function_body("renderBrief")
 
 
 def test_the_server_welcome_card_is_replaced_by_the_welcome_block() -> None:
@@ -527,22 +496,7 @@ def test_the_server_welcome_card_is_replaced_by_the_welcome_block() -> None:
     assert "WELCOME_FRAME" in handler and "return;" in handler
     replay = function_body("replayHistory")
     assert "WELCOME_FRAME" in replay and "I.replaySummary(items)" in replay
-    assert "state.depth = summary.tier" in replay, (
-        "a reopened project shows the tier it already chose"
-    )
     assert "showWelcome()" in function_body("openSession")
-
-
-def test_the_new_tier_numbers_are_in_both_languages() -> None:
-    en = load_catalog().strings["en"]
-    hi = load_catalog().strings["hi"]
-    assert en["ui.interview.depth_quick_hint"] == "About 7 questions"
-    assert en["ui.interview.depth_standard_hint"] == "About 12 questions"
-    assert en["ui.interview.depth_thorough_hint"] == "25 or more questions"
-    for key, number in (("quick", "7"), ("standard", "12"), ("thorough", "25")):
-        assert number in hi[f"ui.interview.depth_{key}_hint"], key
-    for stale in ("about 5", "about 25 questions"):
-        assert stale not in "\n".join(en.values()).lower()
 
 
 # ---- Brief ------------------------------------------------------------------------------------------------
@@ -637,7 +591,7 @@ async def test_the_interview_strings_are_served_in_both_languages(anon: httpx.As
     for lang in ("en", "hi"):
         strings = (await anon.get(f"/v1/compass/strings/{lang}")).json()["strings"]
         interview = [k for k in strings if k.startswith("ui.interview.")]
-        assert len(interview) >= 40, lang
+        assert len(interview) >= 39, lang
         assert "ui.interview.mock_banner" in interview and "ui.interview.why_button" in interview
 
 
@@ -652,11 +606,11 @@ def test_the_readme_documents_the_interview_screens() -> None:
         "history-chat",
         "why-pop",
         "batch-form",
-        "depth-chip",
         "fallback-badge",
         "row-pulse",
-        "tier-card",
-        "composer-gate",
+        "feature-row",
+        "look_more",
+        "package_action",
         "send-all",
         "decide-rest",
         "select-all",
@@ -666,7 +620,6 @@ def test_the_readme_documents_the_interview_screens() -> None:
         "WAIT",
         "fileInput",
         "tab-structure",
-        "tier-size",
         "size-bands",
         "structure_action",
         "smatrix",

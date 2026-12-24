@@ -94,8 +94,6 @@ def test_the_banner_shows_the_size_the_counts_the_verdict_and_what_is_left_to_ac
 def test_the_numbers_of_each_size_come_from_the_server_never_from_the_page() -> None:
     assert 'fetch(BASE + "/size-bands")' in function_body("loadBands")
     assert "loadBands()" in function_body("boot")
-    assert "tierSize(b.id)" in function_body("tierCards")
-    assert "bandOfTier(tierId)" in function_body("tierSize")
     for pattern in (r"\b8\s*(?:to|-)\s*15\b", r"\b20\s*(?:to|-)\s*30\b", r"\b40\s*(?:to|-)\s*60\b"):
         assert not re.search(pattern, BODY), f"the page hardcodes a screen range: {pattern}"
     strings = load_catalog().strings["en"]

@@ -37,7 +37,7 @@
     return null;
   }
 
-  // ---- the first choice: how many questions (the tier) ----------------------------------------------------
+  // ---- what the stored log says ----------------------------------------------------------------------------
 
   /** What the stored log says about where a session stands, read once when a project is reopened: the tier
       the person already chose, the questions answered, the batches submitted and whether the idea was given. */
@@ -63,8 +63,6 @@
     return out;
   }
 
-  /** The idea box and the start buttons wait for the tier while a new project has not had its first idea yet. */
-  function tierRequired(ctx) { return !!(ctx && ctx.hasSession && ctx.awaiting && !ctx.tier); }
   function modeCommand(mode) { return MODE_COMMANDS[mode] || null; }
   function otherMode(mode) { return mode === "answer_all" ? "one_at_a_time" : "answer_all"; }
 
@@ -203,12 +201,28 @@
     return !!(RADIO_TYPES[type] || CHECK_TYPES[type]);
   }
 
+  /** A question of the look batch that is drawn from options: its picture is the option's colours. */
+  function isLook(card) { return !!(card && card.look_part && (card.options || []).length); }
+  /** The questions about the look are extra and quick: they are not numbered. */
+  function isLookBatch(batch) {
+    var cards = flatCards((batch && batch.groups) || []);
+    return cards.length > 0 && cards.every(function (c) { return c.origin === "look"; });
+  }
+
   /** What an entry says for its card: {value, custom}, or null while it is blank. */
   function entryValue(card, e) {
     var type = effectiveType(card);
     var other = String(e.other || "").trim();
     var text = String(e.text || "").trim();
     var out = {};
+    if (type === "features") {   // the card stands as it is set: going on without a touch is an answer
+      (card.options || []).forEach(function (o) { out[o.id] = (e.features && e.features[o.id]) || o.decision || "first"; });
+      return { value: out, custom: other || null };
+    }
+    if (isLook(card) && RADIO_TYPES[type]) {   // a picked look and words of one's own stand side by side
+      var picked = e.choice && e.choice !== OTHER ? e.choice : null;
+      return picked || other ? { value: picked, custom: other || null } : null;
+    }
     if (RADIO_TYPES[type]) {
       if (e.choice === OTHER) { return other ? { value: null, custom: other } : null; }
       return e.choice ? { value: e.choice, custom: null } : null;
@@ -277,6 +291,7 @@
     } else {
       var v = entryValue(card, e);
       item = v ? { card_id: card.id, action: "answer", value: v.value, custom_text: v.custom } : null;
+      if (item && isLook(card) && e.strength) { item.strength = e.strength; }   // "it must be so" or a wish
     }
     if (item && e.ai_suggested) {
       item.ai_suggested = true;
@@ -413,8 +428,12 @@
   /** Two copies of a batch with the same questions in the same order (nothing on screen needs to change). */
   function sameQuestions(a, b) {
     if (!a || !b || a.batch_id !== b.batch_id) { return false; }
-    return flatCards(a.groups || []).map(function (c) { return c.id; }).join("|") ===
-      flatCards(b.groups || []).map(function (c) { return c.id; }).join("|");
+    function shape(x) {
+      return flatCards(x.groups || []).map(function (c) {
+        return c.id + ":" + (c.options || []).map(function (o) { return o.id; }).join(",");
+      }).join("|");
+    }
+    return shape(a) === shape(b);
   }
 
   // ---- documents ------------------------------------------------------------------------------------------------
@@ -631,8 +650,8 @@
 
   root.compassInterview = {
     OTHER: OTHER, MAX_ANSWERS: MAX_ANSWERS, BUDGETS: BUDGETS,
-    budgetCommand: budgetCommand, budgetOfCommand: budgetOfCommand, replaySummary: replaySummary,
-    tierRequired: tierRequired, modeCommand: modeCommand, otherMode: otherMode,
+    budgetCommand: budgetCommand, budgetOfCommand: budgetOfCommand, replaySummary: replaySummary, isLook: isLook, isLookBatch: isLookBatch,
+    modeCommand: modeCommand, otherMode: otherMode,
     locate: locate, progressLine: progressLine, examplePlaceholder: examplePlaceholder, useForm: useForm,
     pendingGroups: pendingGroups, flatCards: flatCards,
     batchNumbers: batchNumbers, questionLabel: questionLabel, isClosingCard: isClosingCard, isClosingBatch: isClosingBatch,

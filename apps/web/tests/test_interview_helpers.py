@@ -575,14 +575,28 @@ def test_the_stored_log_says_which_tier_was_chosen_and_what_was_answered() -> No
     assert got["none"]["started"] is False
 
 
-def test_the_idea_box_waits_for_the_tier_only_in_a_new_project() -> None:
+def test_a_feature_card_and_a_look_card_become_the_answers_compass_takes() -> None:
     got = run_js(
         """
-        const f = (hasSession, awaiting, tier) => I.tierRequired({ hasSession: hasSession, awaiting: awaiting, tier: tier });
-        return [f(true, true, null), f(true, true, "quick"), f(true, false, null), f(false, true, null), I.tierRequired(null)];
+        const features = { id: "Q-1", type: "features", options: [{ id: "a", decision: "later" }, { id: "b" }] };
+        const look = { id: "Q-2", type: "choose_one", look_part: "colours", origin: "look", options: [{ id: "p" }] };
+        const e = Object.assign(I.emptyEntry(), { features: { b: "no" } });
+        const l = Object.assign(I.emptyEntry(), { choice: "p", other: "our green", strength: "rule" });
+        return [I.answerFor(features, e), I.answerFor(look, l), I.isLookBatch({ groups: [{ cards: [look] }] }),
+            I.sameQuestions({ batch_id: "B", groups: [{ cards: [look] }] },
+                { batch_id: "B", groups: [{ cards: [Object.assign({}, look, { options: [{ id: "q" }] })] }] })];
         """
     )
-    assert got == [True, False, False, False, False]
+    assert got[0]["value"] == {"a": "later", "b": "no"}
+    assert got[1] == {
+        "card_id": "Q-2",
+        "action": "answer",
+        "value": "p",
+        "custom_text": "our green",
+        "strength": "rule",
+    }
+    assert got[2] is True
+    assert got[3] is False, "other options of the same batch are drawn again"
 
 
 # ---- Compass v2: numbers, drafts, batches -----------------------------------------------------------------

@@ -173,7 +173,8 @@ def test_command_names_the_ui_sends_are_server_commands() -> None:
     assert {"ask_more", "mode_answer_all"} <= set(names), (
         "the form layout is the only one the page asks for"
     )
-    assert {"budget_quick", "budget_standard", "budget_thorough"} <= set(names)
+    # changed by design: the size is counted by Compass, so the page sends no budget_* command
+    assert not [n for n in names if n.startswith("budget_")]
     for name in names:
         assert re.search(rf"""["']{name}["']""", ALL_JS.split("CONTRACT*/", 1)[1]), (
             f"the UI never sends the {name} command"
@@ -211,7 +212,7 @@ def test_card_types_cover_card_types_constant() -> None:
     assert set(contract["card_types"]) == set(CARD_TYPES)
     handled = set(
         re.findall(
-            r"\b(choose_one|pick_many|priority|confirm|look_signals|quick_form|upload_or_link|open_prompt):\s*card",
+            r"\b(choose_one|pick_many|priority|confirm|look_signals|quick_form|upload_or_link|open_prompt|features):\s*card",
             APP_JS,
         )
     )
@@ -269,7 +270,7 @@ def test_every_interview_string_exists_in_both_languages_and_the_embedded_englis
     strings = load_catalog().strings
     embedded = _fallback_strings()
     keys = {k for k in strings["en"] if k.startswith("ui.interview.")}
-    assert len(keys) >= 40
+    assert len(keys) >= 39  # changed by design: the depth chips are gone
     assert keys == {k for k in strings["hi"] if k.startswith("ui.interview.")}
     assert keys == {k for k in embedded if k.startswith("ui.interview.")}
     for key in keys:

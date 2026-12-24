@@ -21,7 +21,8 @@
     "options[].description",
     "custom_input", "custom_input.enabled", "custom_input.placeholder", "custom_input.voice",
     "you_decide", "you_decide.enabled", "skip", "skip.enabled", "progress", "progress.n",
-    "progress.of_about", "must_confirm", "fallback", "unlocks", "examples", "parent_card_id", "origin"
+    "progress.of_about", "must_confirm", "fallback", "unlocks", "examples", "parent_card_id", "origin",
+    "look_part", "more", "options[].group", "options[].decision", "options[].from_user", "options[].look"
   ],
   "batch_keys": [
     "batch_id", "ui_mode", "groups", "groups[].id", "groups[].title", "groups[].cards", "total",
@@ -93,24 +94,24 @@
     "issues[].severity",
     "issues[].text"
   ],
-  "size_band_keys": ["bands", "bands[].id", "bands[].screens", "bands[].open_upper", "tier_to_band"],
+  "size_band_keys": ["bands", "bands[].id", "bands[].screens", "bands[].open_upper"],
   "qa_item_keys": [
     "items", "card_id", "status", "origin", "depth", "parent_card_id", "type", "question", "options",
     "answer", "value", "custom_text", "fallback", "facts", "facts[].statement", "facts[].status"
   ],
   "command_names": [
-    "ask_more", "mode_answer_all", "budget_quick", "budget_standard", "budget_thorough"
+    "ask_more", "mode_answer_all"
   ],
   "stored_event_keys": ["direction", "type", "event_id", "turn_id", "seq", "payload"],
-  "card_origins": ["planner", "followup", "fallback", "frame", "closing"],
+  "card_origins": ["planner", "followup", "fallback", "frame", "closing", "features", "look"],
   "card_types": [
     "choose_one", "pick_many", "priority", "confirm", "look_signals", "quick_form", "upload_or_link",
-    "open_prompt"
+    "open_prompt", "features"
   ],
   "inbound_events": [
     "user_message", "card_answer", "card_skip", "card_you_decide", "card_back", "upload_added", "link_added",
     "command", "brief_edit", "brief_feedback", "assumption_decision", "lookup_edit", "contributor_switch",
-    "gate_decision", "batch_answer", "answer_edit", "approve_all", "structure_action"
+    "gate_decision", "batch_answer", "answer_edit", "approve_all", "structure_action", "look_more", "package_action"
   ],
   "outbound_events": [
     "assistant_message", "assistant_delta", "card", "question_batch", "playback", "notice", "progress", "brief_patch",
@@ -125,6 +126,8 @@ CONTRACT*/
    Card answer shapes (value of card_answer):
      choose_one, look_signals -> the option id;   pick_many, priority -> list of option ids (priority: in order);
      confirm, quick_form -> {option_id: text} (options are the rows / fields);   open_prompt -> the text;
+     features -> {option_id: "first"|"later"|"no"} (custom_text: what is missing);
+     a look card (look_part) -> the option id and/or custom_text, with strength "wish"|"rule";
      "Something else" on any card -> value null and custom_text = the text.
      pick_many / priority also take custom_text next to the picked ids (picks and a typed answer together).
 
@@ -191,14 +194,6 @@ CONTRACT*/
     "ui.interview.mode_note": "This applies to the next questions.",
     "ui.interview.layout_label": "How questions are shown",
     "ui.interview.ask_more": "Ask me more",
-    "ui.interview.depth_title": "How deep should I go?",
-    "ui.interview.depth_quick": "Quick",
-    "ui.interview.depth_standard": "Standard",
-    "ui.interview.depth_thorough": "Thorough",
-    "ui.interview.depth_quick_hint": "About 7 questions",
-    "ui.interview.depth_standard_hint": "About 12 questions",
-    "ui.interview.depth_thorough_hint": "25 or more questions",
-    "ui.interview.depth_now": "Planned so far: about {total} questions.",
     "ui.interview.form_label": "All the questions of this set",
     "ui.interview.form_send": "Send all answers",
     "ui.interview.form_progress": "{done} of {total} questions handled",
@@ -224,19 +219,8 @@ CONTRACT*/
     "ui.interview.fact_disputed": "disputed",
     "ui.interview.fact_not_used": "not used",
     "ui.interview.mock_banner": "MOCK MODE: questions are canned",
-    // Compass v2 (ui.v2.*): the tier first, the submit-once form, honest waiting
-    "ui.v2.tier_title": "How many questions would you like to answer?",
-    "ui.v2.tier_help": "Pick one to unlock the idea box. You can change it until the first questions arrive.",
-    "ui.v2.tier_quick_desc": "The fastest way to a first draft. We make sensible choices for the rest.",
-    "ui.v2.tier_standard_desc": "A good balance of speed and detail.",
-    "ui.v2.tier_thorough_desc": "The most detail. Best for a bigger or business app.",
-    "ui.v2.tier_chosen": "Your choice: {name} ({count})",
-    "ui.v2.tier_change": "Change",
-    "ui.v2.tier_change_label": "Change how many questions",
-    "ui.v2.tier_needed": "Choose how many questions you want above, then describe your idea here.",
-    "ui.v2.composer_locked": "Choose how many questions first",
+    // Compass v2 (ui.v2.*): the submit-once form, honest waiting
     "ui.v2.idea_placeholder": "Describe your app idea here",
-    "ui.v2.tier_failed": "We could not save that choice. Please try again.",
     "ui.v2.structure_tab": "Structure",
     "ui.v2.structure_empty": "The screens and journeys of your app appear here once your Brief is drafted.",
     "ui.v2.size_range": "{size} app: about {min} to {max} screens",
@@ -366,6 +350,36 @@ CONTRACT*/
     "x.speaking_as": "Speaking as (contributor id)", "x.stream_on": "Stream connected",
     "x.stream_off": "Stream reconnecting", "x.provenance_none": "No details recorded for this item.",
     "x.value_history": "Earlier values", "x.dev_none": "Nothing yet.", "x.brief_empty": "Your Brief will appear here as we talk.",
+    
+    "ui.pkg.first": "First version",
+    "ui.pkg.later": "Later",
+    "ui.pkg.no": "No",
+    "ui.pkg.yours": "Yours",
+    "ui.pkg.missing": "Something missing? Write it here",
+    "ui.pkg.look_title": "How should it look?",
+    "ui.pkg.look_note": "A few quick extras. They do not count as questions.",
+    "ui.pkg.others": "Show me others",
+    "ui.pkg.wish": "A wish",
+    "ui.pkg.rule": "It must be so",
+    "ui.pkg.please_check": "Please check these",
+    "ui.pkg.safe": "Until you say: {text}",
+    "ui.pkg.decided": "Decided: {text}",
+    "ui.pkg.features": "What it can do",
+    "ui.pkg.left_out": "Left out",
+    "ui.pkg.bring_in": "Bring it in",
+    "ui.pkg.you_said": "You said: {text}",
+    "ui.pkg.assumed": "We assumed this",
+    "ui.pkg.change": "Change",
+    "ui.pkg.save": "Save",
+    "ui.pkg.own_answer": "Your own answer",
+    "ui.pkg.to_later": "Later",
+    "ui.pkg.not_at_all": "Not at all",
+    "ui.pkg.look": "How it looks",
+    "ui.pkg.size": "{screens} screens, {features} features",
+    "ui.pkg.size_small": "Small",
+    "ui.pkg.size_medium": "Medium",
+    "ui.pkg.size_large": "Large",
+    "ui.pkg.document": "Open the whole document",
     "x.step_check": "Check", "x.back_to_chat": "Back to chat", "x.tier": "Tier",
     "x.diagnostics": "Diagnostics", "x.copy_claude": "Copy for Claude", "x.research_tab": "Research"
   };
@@ -380,11 +394,11 @@ CONTRACT*/
     view: null, viewJson: "", lookups: [], progress: null, tab: "brief", streamAbort: null, streamOk: false,
     activeCard: null, typingCount: 0, loadingView: false, viewTimer: null, budget: null, calls: [],
     ui: freshUi(), deltaEl: null, lastProbe: [], contributor: "", batch: null,
-    batches: [], answered: {}, depth: null,
+    batches: [], answered: {},
     qa: [], qaEdit: null, qaTimer: null, qaAnswered: 0, pulsed: {},
-    awaitingTier: false, tierEditing: false, welcomeEl: null, form: null, submitted: {}, layoutAsked: false,
+    awaitingIdea: false, welcomeEl: null, form: null, submitted: {}, layoutAsked: false,
     networkTrace: [], lastError: null,
-    bands: null, structure: null, structureJson: "", structTimer: null, structTab: false, researchTab: false
+    bands: null, pkg: null, packageKey: "", structure: null, structureJson: "", structTimer: null, structTab: false, researchTab: false
   };
   var WELCOME_FRAME = "welcome";   // the server's canned first card: the welcome block below replaces it
 
@@ -558,6 +572,9 @@ CONTRACT*/
       return String(id);
     }
     if (Array.isArray(value)) { return value.map(label).join(", "); }
+    if (card.type === "features" && value) {
+      return Object.keys(value).map(function (k) { return label(k) + ": " + t("ui.pkg." + value[k]); }).join("; ");
+    }
     if (value && typeof value === "object") {
       var keys = Object.keys(value).filter(function (k) { return String(value[k]).trim() !== ""; });
       if (card.type === "confirm") { return keys.map(function (k) { return value[k]; }).join("; "); }
@@ -677,7 +694,7 @@ CONTRACT*/
     el.appendChild(body);
     var builders = {
       choose_one: cardChooseOne, pick_many: cardPickMany, priority: cardPriority, confirm: cardConfirm,
-      look_signals: cardLook, quick_form: cardForm, upload_or_link: cardUpload, open_prompt: cardOpen
+      look_signals: cardLook, quick_form: cardForm, upload_or_link: cardUpload, open_prompt: cardOpen, features: cardFeatures
     };
     (builders[type] || cardOpen)(card, body);
     if (showCustom) {
@@ -828,6 +845,92 @@ CONTRACT*/
     body.appendChild(row);
   }
 
+  /** The feature card: every feature in its group, each first version, later or no, preset as we would build it. */
+  function featureList(card, choices, qid, onChange) {
+    var wrap = h("div", { class: "feature-list" });
+    var groups = {};
+    var order = [];
+    (card.options || []).forEach(function (o) {
+      var id = o.group || "";
+      if (!groups[id]) { groups[id] = []; order.push(id); }
+      groups[id].push(o);
+    });
+    order.forEach(function (id) {
+      var box = h("div", { class: "feature-group" }, h("h4", { text: groupTitle(id) }));
+      groups[id].forEach(function (o) {
+        var three = h("span", { class: "feature-three" });
+        ["first", "later", "no"].forEach(function (d) {
+          var input = h("input", { type: "radio", name: qid + "-" + o.id, value: d });
+          input.checked = (choices[o.id] || o.decision || "first") === d;
+          input.addEventListener("change", function () { choices[o.id] = d; onChange(); });
+          three.appendChild(h("label", null, input, h("span", { text: t("ui.pkg." + d) })));
+        });
+        box.appendChild(h("fieldset", { class: "feature-row", "aria-label": o.label },
+          h("span", { class: "feature-name" }, o.label, o.from_user ? h("span", { class: "rec", text: " " + t("ui.pkg.yours") }) : null,
+            o.description ? h("span", { class: "option-desc", text: o.description }) : null), three));
+      });
+      wrap.appendChild(box);
+    });
+    return wrap;
+  }
+  /** The group ids of catalog/package_groups.yaml as words; one the page does not know is shown as its name. */
+  function groupTitle(id) {
+    var words = String(id || "").replace(/_/g, " ").trim();
+    return words ? words.charAt(0).toUpperCase() + words.slice(1) : "";
+  }
+  function cardFeatures(card, body) {
+    var choices = {};
+    var missing = h("input", { type: "text", "aria-label": t("ui.pkg.missing"), placeholder: t("ui.pkg.missing") });
+    body.appendChild(featureList(card, choices, "f-" + card.id, function () {}));
+    body.appendChild(missing);
+    body.appendChild(h("div", { class: "row-actions" }, h("button", { class: "btn btn-primary", type: "button", text: t("ui.continue"),
+      on: { click: function () {
+        var entry = { action: "answer", features: choices };
+        answer(card, I.entryValue(card, entry).value, missing.value.trim() || null);
+      } } })));
+  }
+  /** A palette's colours as dots. Only real colour codes are painted. */
+  function swatches(palette) {
+    var row = h("span", { class: "swatches", "aria-hidden": "true" });
+    ["ground", "card", "text", "main", "second"].forEach(function (role) {
+      var c = palette && palette[role];
+      if (/^#[0-9a-f]{6}$/i.test(c || "")) { row.appendChild(h("span", { class: "swatch-dot", css: { backgroundColor: c } })); }
+    });
+    return row;
+  }
+  /** The options of a look question: the name, a short line and the colours, then "show me others". */
+  function lookControls(card, entry, qid, onChange) {
+    var group = h("div", { class: "look-options", role: "radiogroup", "aria-labelledby": qid });
+    (card.options || []).forEach(function (o) {
+      var input = checkInput("radio", qid, o.id);
+      input.checked = entry.choice === o.id;
+      input.addEventListener("change", function () { entry.choice = o.id; onChange(); });
+      group.appendChild(h("label", { class: "form-option" }, input, h("span", { class: "option-main" },
+        optionBody(o), o.look && o.look.colours ? swatches(o.look.colours) : null)));
+    });
+    var out = h("div", { class: "qitem-controls" }, group);
+    if (card.more) {
+      var more = h("button", { class: "btn btn-sm", type: "button", text: t("ui.pkg.others"), on: { click: function () {
+        more.disabled = true;
+        sendEvent({ type: "look_more", card_id: card.id }).then(function () { more.disabled = false; });
+      } } });
+      out.appendChild(more);
+    }
+    var words = h("input", { type: "text", "aria-label": t("ui.something_else"), placeholder: t("card.custom_placeholder") });
+    words.value = entry.other || "";
+    words.addEventListener("input", function () { entry.other = words.value; onChange(); });
+    out.appendChild(words);
+    var strength = h("div", { class: "strength-row", role: "radiogroup" });
+    ["wish", "rule"].forEach(function (s2) {
+      var input = checkInput("radio", qid + "-strength", s2);
+      input.checked = (entry.strength || "wish") === s2;
+      input.addEventListener("change", function () { entry.strength = s2; onChange(); });
+      strength.appendChild(h("label", null, input, h("span", { text: t("ui.pkg." + s2) })));
+    });
+    out.appendChild(strength);
+    return out;
+  }
+
   // ---- the batch form: every planned batch, even a batch of one, is ONE form that is sent once -------------------
   var formSeq = 0;
   function checkInput(type, name, value) { return h("input", { type: type, name: name, value: value }); }
@@ -863,7 +966,16 @@ CONTRACT*/
       return row;
     }
 
-    if (type === "choose_one" || type === "look_signals") {
+    if (type === "features") {
+      entry.features = entry.features || {};
+      wrap.appendChild(featureList(card, entry.features, qid, onChange));
+      var missing = h("input", { type: "text", "aria-label": t("ui.pkg.missing"), placeholder: t("ui.pkg.missing") });
+      missing.value = entry.other || "";
+      missing.addEventListener("input", function () { entry.other = missing.value; onChange(); });
+      wrap.appendChild(missing);
+    } else if (I.isLook(card)) {
+      wrap.appendChild(lookControls(card, entry, qid, onChange));
+    } else if (type === "choose_one" || type === "look_signals") {
       var group = h("div", { class: "options", role: "radiogroup", "aria-labelledby": qid });
       var others = [];
       opts.forEach(function (o) {
@@ -1129,12 +1241,13 @@ CONTRACT*/
   function buildForm(f, note) {
     var el = h("div", { class: "qcard batch-form", role: "group", "aria-label": t("ui.interview.form_label"), "aria-live": "off",
       data: { batch: f.batchId } });
-    var title = h("span", { class: "group-chip", tabindex: "-1", text: f.closing ? t("ui.v2.last_question") : t("ui.v2.form_title") });
+    var title = h("span", { class: "group-chip", tabindex: "-1", text: f.look ? t("ui.pkg.look_title") : f.closing ? t("ui.v2.last_question") : t("ui.v2.form_title") });
     var count = h("span", { class: "hint form-count", role: "status", "aria-live": "polite" });
     var suggestBtn = h("button", { class: "btn btn-outline btn-sm suggest-answers-btn", type: "button", text: t("ui.v2.suggest_answers"),
       on: { click: function () { triggerSuggestAnswers(f, suggestBtn); } } });
     el.appendChild(h("div", { class: "qcard-head" }, title, count, suggestBtn));
     if (f.closing) { el.appendChild(h("p", { class: "closing-note", text: t("ui.v2.last_question_note") })); }
+    if (f.look) { el.appendChild(h("p", { class: "closing-note", text: t("ui.pkg.look_note") })); }
     if (note) { el.appendChild(h("p", { class: "hint form-updated", role: "status", text: note })); }
     var index = 0;
     f.items = {};
@@ -1307,7 +1420,7 @@ CONTRACT*/
     }
     if (state.activeCard && !state.activeCard.form) { collapseActive(); }   // a single card is replaced by the form
     var kept = I.carryDraft(carried, cards);
-    var f = { sid: state.sessionId, batch: batch, batchId: batch.batch_id, groups: groups, cards: cards, draft: kept.draft, nums: I.batchNumbers(batch, cards.length),
+    var f = { sid: state.sessionId, batch: batch, batchId: batch.batch_id, groups: groups, cards: cards, draft: kept.draft, look: I.isLookBatch(batch), nums: I.isLookBatch(batch) ? null : I.batchNumbers(batch, cards.length),
       closing: I.isClosingBatch(batch), sending: false, confirmed: false, failed: null, answers: [], lastDecideRest: false, items: {}, ui: null, el: null };
     f.el = buildForm(f, carried && kept.kept > 0 ? t("ui.v2.updated_kept") : "");
     if (old && !old.confirmed && old.el.parentNode && old.batchId === batch.batch_id) {
@@ -1349,7 +1462,7 @@ CONTRACT*/
     }
   }
 
-  // ---- interview controls: layout toggle, "Ask me more", depth chips, mock banner ---------------------------------
+  // ---- interview controls: layout toggle, "Ask me more", mock banner ---------------------------------
   function isApproved() {
     var s = state.session && state.session.state;
     var viewStatus = state.view && state.view.header ? state.view.header.status : "";
@@ -1373,135 +1486,23 @@ CONTRACT*/
     sendEvent({ type: "command", name: "ask_more" }).then(function () { btn.disabled = false; });
   }
 
-  function depthLabels(id) {
-    if (id === "quick") {
-      return { name: t("ui.interview.depth_quick"), hint: t("ui.interview.depth_quick_hint"), desc: t("ui.v2.tier_quick_desc") };
-    }
-    if (id === "thorough") {
-      return { name: t("ui.interview.depth_thorough"), hint: t("ui.interview.depth_thorough_hint"), desc: t("ui.v2.tier_thorough_desc") };
-    }
-    return { name: t("ui.interview.depth_standard"), hint: t("ui.interview.depth_standard_hint"), desc: t("ui.v2.tier_standard_desc") };
-  }
-  /** Compact Quick / Standard / Thorough chips. Only the playback card still offers them, and only when an idea
-      arrived without a tier (the welcome block asks for the tier first). */
-  function depthChips() {
-    var row = h("div", { class: "depth-chips" });
-    I.BUDGETS.forEach(function (b) {
-      var lab = depthLabels(b.id);
-      row.appendChild(h("button", { class: "depth-chip", type: "button", "aria-pressed": state.depth === b.id ? "true" : "false",
-        data: { budget: b.id }, on: { click: function () { chooseDepth(b.id); } } },
-        h("span", { class: "depth-name", text: lab.name }), h("span", { class: "hint", text: lab.hint })));
-    });
-    return h("div", { class: "depth", role: "group", "aria-label": t("ui.interview.depth_title") },
-      h("div", { class: "depth-title", text: t("ui.interview.depth_title") }), row,
-      h("div", { class: "hint depth-note", role: "status", text: depthKnown() }));
-  }
-  function depthKnown() {
-    return state.progress && state.progress.of_about ? t("ui.interview.depth_now", { total: state.progress.of_about }) : "";
-  }
-  /** The tier: sent as the budget_* command. The choice shows at once; if the server cannot save it the page goes
-      back to the previous state and the chat says why (sendEvent shows the error). */
-  function chooseDepth(id) {
-    var prev = state.depth;
-    state.tierEditing = false;
-    if (prev === id) { renderWelcome(); return; }
-    state.depth = id;
-    refreshDepth();
-    renderWelcome();
-    applyComposerGate();
-    if (state.awaitingTier) { $("composer-input").focus(); }
-    sendEvent({ type: "command", name: I.budgetCommand(id) }, { quiet: true }).then(function (ack) {
-      if (ack) { return; }
-      state.depth = prev;
-      refreshDepth();
-      renderWelcome();
-      applyComposerGate();
-    });
-  }
-  /** Pressed state of every tier card and depth chip on screen, and the budget we know about (the planner's progress). */
-  function refreshDepth() {
-    Array.prototype.forEach.call(document.querySelectorAll(".depth-chip, .tier-card"), function (b) {
-      b.setAttribute("aria-pressed", b.dataset.budget === state.depth ? "true" : "false");
-    });
-    var known = depthKnown();
-    Array.prototype.forEach.call(document.querySelectorAll(".depth-note"), function (n) { n.textContent = known; });
-  }
-
-  // ---- the welcome block: the tier first, then the idea ---------------------------------------------------------
-  function tierLocked() {
-    return I.tierRequired({ hasSession: !!state.sessionId, awaiting: state.awaitingTier, tier: state.depth });
-  }
-  /** The idea box (and the idea buttons) wait for the tier; a visible line says why. Called whenever the tier, the
-      project or the language changes. */
-  function applyComposerGate() {
-    var locked = tierLocked();
-    var input = $("composer-input");
-    input.disabled = locked;
-    $("composer-send").disabled = locked;
-    $("composer-mic").disabled = locked;
-    var gate = $("composer-gate");
-    gate.hidden = !locked;
-    gate.textContent = locked ? t("ui.v2.tier_needed") : "";
-    input.placeholder = locked ? t("ui.v2.composer_locked") : (state.awaitingTier ? t("ui.v2.idea_placeholder") : t("ui.type_here"));
-    if (locked) { input.setAttribute("aria-describedby", "composer-gate"); } else { input.removeAttribute("aria-describedby"); }
-  }
-  /** The app size a tier plans for (its screen range), from GET /size-bands; nothing until it loads. */
-  function tierSize(tierId) {
-    var band = bandOfTier(tierId);
-    if (!band) { return null; }
-    return h("span", { class: "tier-size", text: sizeText(t("size." + band.id), band.screens, band.open_upper) });
-  }
-  /** Three large cards: what each tier means in plain words. A button each (keyboard: Tab, Enter or Space). */
-  function tierCards() {
-    var cards = h("div", { class: "tier-cards", role: "group", "aria-labelledby": "tier-title", "aria-describedby": "tier-help" });
-    I.BUDGETS.forEach(function (b) {
-      var lab = depthLabels(b.id);
-      cards.appendChild(h("button", { class: "tier-card", type: "button", "aria-pressed": state.depth === b.id ? "true" : "false",
-        data: { budget: b.id }, on: { click: function () { chooseDepth(b.id); } } },
-        h("span", { class: "tier-name", text: lab.name }), h("span", { class: "tier-count", text: lab.hint }),
-        h("span", { class: "tier-desc", text: lab.desc }),
-        tierSize(b.id)));
-    });
-    return h("div", { class: "tier" }, h("div", { class: "tier-title", id: "tier-title", text: t("ui.v2.tier_title") }), cards,
-      h("div", { class: "hint", id: "tier-help", text: t("ui.v2.tier_help") }));
-  }
-  /** The four ways to start. Disabled (with the reason in the line above the idea box) until a tier is chosen. */
+  // ---- the welcome block: the idea, and four ways to give it. Nothing is asked about size (it is counted) ------
   function startButtons() {
-    var locked = tierLocked();
     var wrap = h("div", { class: "row-actions start-buttons" });
-    function b(key, fn) {
-      wrap.appendChild(h("button", { class: "btn", type: "button", text: t(key), disabled: locked, on: { click: fn } }));
-    }
+    function b(key, fn) { wrap.appendChild(h("button", { class: "btn", type: "button", text: t(key), on: { click: fn } })); }
     b("welcome.start_describe", function () { $("composer-input").focus(); });
     b("welcome.start_upload", function () { pickFile(); });
     b("welcome.start_like_app", function () { $("composer-input").focus(); });
     b("welcome.start_just_build", function () { postUser(t("welcome.start_just_build")); });
     return wrap;
   }
-  /** Rebuild the welcome block from the state: the three tier cards, or (once chosen) a chip with a "Change" link
-      that stays until the first questions arrive. */
+  /** Rebuild the welcome block from the state and name what the idea box waits for. */
   function renderWelcome() {
+    $("composer-input").placeholder = state.awaitingIdea ? t("ui.v2.idea_placeholder") : t("ui.type_here");
     var host = state.welcomeEl;
     if (!host || !host.isConnected) { return; }
     clear(host);
-    if (state.depth && !state.tierEditing) {
-      var lab = depthLabels(state.depth);
-      var row = h("div", { class: "tier-chosen" },
-        h("span", { class: "tier-chip", text: t("ui.v2.tier_chosen", { name: lab.name, count: lab.hint }) }));
-      if (!state.batches.length && state.awaitingTier) {   // once the idea is sent the first questions are being planned: too late to change
-        row.appendChild(h("button", { class: "btn-link tier-change", type: "button", "aria-label": t("ui.v2.tier_change_label"),
-          text: t("ui.v2.tier_change"), on: { click: function () {
-            state.tierEditing = true;
-            renderWelcome();
-            var pressed = host.querySelector('.tier-card[aria-pressed="true"]');
-            if (pressed) { pressed.focus(); }
-          } } }));
-      }
-      host.appendChild(row);
-    } else {
-      host.appendChild(tierCards());
-    }
-    if (state.awaitingTier) { host.appendChild(startButtons()); }
+    if (state.awaitingIdea) { host.appendChild(startButtons()); }
   }
   function showWelcome() {
     state.welcomeEl = h("div", { class: "welcome-actions" });
@@ -1531,7 +1532,7 @@ CONTRACT*/
     },
     card: function (p, replay) {
       var card = p.card;
-      if (card.frame === WELCOME_FRAME) { return; }   // the welcome block (tier first) replaces the canned first card
+      if (card.frame === WELCOME_FRAME) { return; }   // the welcome block replaces the canned first card
       var loc = I.locate(state.batches, card);
       if (loc && !loc.followup && (state.answered[card.id] || state.submitted[loc.batch.batch_id])) { return; }   // already answered
       var pending = loc ? I.flatCards(I.pendingGroups(loc.batch, state.answered)) : [];
@@ -1558,7 +1559,6 @@ CONTRACT*/
         el.appendChild(h("label", { class: "field" }, h("span", { text: it.label }), input, basisLabel(it.basis)));
       });
       if (p.unclear && p.unclear.length) { el.appendChild(h("div", { class: "hint", text: "?" }, " ", p.unclear.join(", "))); }
-      if (!state.batches.length && !state.depth) { el.appendChild(depthChips()); }   // an idea that came without a tier
       el.appendChild(h("div", { class: "row-actions" }, h("button", { class: "btn btn-primary", type: "button", text: t("x.save"), on: { click: function () {
         Object.keys(inputs).forEach(function (k) {
           if (inputs[k].value !== inputs[k].dataset.original) {
@@ -1574,14 +1574,15 @@ CONTRACT*/
       state.batch = p;
       I.upsertBatch(state.batches, p, 40);   // a batch that is sent again replaces its earlier copy
       renderInterviewBar();
-      renderWelcome();   // the tier can no longer change once questions exist
+      renderWelcome();
       if (replay) { return; }
       showForm(p);
       ensureFormLayout(p);
     },
     notice: function (p) {
       var el = addMsg("system", p.text, p.chips || [], p.severity === "warning" ? "msg-warning" : "");
-      if (p.command && p.command_label) {   // a notice that offers one tap (the app looks bigger than the tier: switch it)
+      // a notice may offer one tap; a size is never offered (it is counted, and changed on the approval page)
+      if (p.command && p.command_label && String(p.command).indexOf("budget_") !== 0) {
         var btn = h("button", { class: "btn btn-sm notice-action", type: "button", text: p.command_label, on: { click: function () {
           btn.disabled = true;
           sendEvent({ type: "command", name: p.command });
@@ -1592,7 +1593,6 @@ CONTRACT*/
     progress: function (p) {
       followStage(p.stage);   // the wait line follows a stage the server names (the Brief, a document)
       state.progress = p;
-      refreshDepth();
       var bar = $("progressbar");
       if (p.n && p.of_about) {
         bar.hidden = false;
@@ -1657,7 +1657,7 @@ CONTRACT*/
     var sid = state.sessionId;
     var ev = Object.assign({ event_id: randomId() }, body);
     if (state.contributor && !ev.contributor_id) { ev.contributor_id = state.contributor; }
-    if (ev.type !== "command" && state.awaitingTier) { state.awaitingTier = false; applyComposerGate(); renderWelcome(); }
+    if (ev.type !== "command" && state.awaitingIdea) { state.awaitingIdea = false; renderWelcome(); }
     return enqueue(function () { return postEvent(sid, ev, o); });
   }
   /** One request of a session at a time, in the order the person made them (the job never rejects). */
@@ -1812,6 +1812,7 @@ CONTRACT*/
       state.view = vm;
       renderSessionLabel();
       if (json !== state.viewJson) { state.viewJson = json; renderBrief(); renderSources(); renderDev(); }
+      loadPackage(vm);
       var hasTab = hasStructureSection();
       var hasResearch = researchTabVisible();
       if (hasTab !== state.structTab || hasResearch !== state.researchTab) { state.structTab = hasTab; state.researchTab = hasResearch; renderTabs(); }
@@ -2233,11 +2234,130 @@ CONTRACT*/
     return box;
   }
 
+  /** The complete package of the version on screen (GET /package), or null when this project has none. */
+  function loadPackage(vm) {
+    var sid = state.sessionId;
+    var key = sid + ":" + (vm.header && vm.header.version) + ":" + vm.brief_hash;
+    if (state.packageKey === key) { return Promise.resolve(); }
+    return api("GET", "/sessions/" + sid + "/package?version=" + vm.header.version).then(function (pkg) {
+      if (sid !== state.sessionId) { return; }
+      state.packageKey = key; state.pkg = pkg; renderBrief();
+    }).catch(function (e) {
+      if (sid !== state.sessionId || !e || e.status !== 404) { return; }   // no package: the Brief page stays
+      state.packageKey = key;
+      if (state.pkg) { state.pkg = null; renderBrief(); }
+    });
+  }
+  function packageAction(body, button) {
+    if (button) { button.disabled = true; }
+    return sendEvent(Object.assign({ type: "package_action" }, body)).then(function (ack) {
+      if (button) { button.disabled = false; }
+      if (ack) { loadView(); }
+    });
+  }
+  function actionButton(label, body) {
+    var b = h("button", { class: "btn btn-sm", type: "button", text: label, on: { click: function () { packageAction(body, b); } } });
+    return b;
+  }
+  /** A box for the person's own words, sent as `make(text)`. */
+  function ownWordsRow(label, start, make) {
+    var input = h("input", { type: "text", "aria-label": label, placeholder: label, maxlength: "2000" });
+    input.value = start || "";
+    var save = h("button", { class: "btn btn-sm", type: "button", text: t("ui.pkg.save"), on: { click: function () {
+      var v = input.value.trim();
+      if (v) { packageAction(make(v), save); }
+    } } });
+    return h("div", { class: "pkg-actions" }, input, save);
+  }
+  function packageEl(p) {
+    var approved = isApproved();
+    var box = h("div", { class: "pkg" });
+    box.appendChild(h("h2", { text: p.title }));
+    (p.lines || []).forEach(function (line) { box.appendChild(h("p", { text: line })); });
+    if ((p.please_check || []).length) {
+      box.appendChild(h("h3", { text: t("ui.pkg.please_check") }));
+      p.please_check.forEach(function (c) {
+        var item = h("div", { class: "pkg-item pkg-check" }, h("strong", { text: c.question }),
+          h("span", { class: "hint", text: c.answer ? t("ui.pkg.decided", { text: c.answer }) : t("ui.pkg.safe", { text: c.safe }) }));
+        if (!approved) {
+          item.appendChild(h("div", { class: "pkg-actions" }, (c.options || []).map(function (o, i) {
+            return actionButton(o.text, { action: "answer", target: c.id, option: i });
+          })));
+          item.appendChild(ownWordsRow(t("ui.pkg.own_answer"), "", function (v) { return { action: "answer", target: c.id, text: v }; }));
+        }
+        box.appendChild(item);
+      });
+    }
+    box.appendChild(h("h3", { text: t("ui.pkg.features") }));
+    (p.groups || []).forEach(function (g) {
+      box.appendChild(h("strong", { class: "hint", text: g.title || groupTitle(g.id) }));
+      (g.features || []).forEach(function (f) {
+        var item = h("div", { class: "pkg-item" }, h("strong", { text: f.name }), h("span", { text: f.sentence }));
+        if (!approved) {
+          item.appendChild(h("details", null, h("summary", { text: t("ui.pkg.change") }),
+            h("div", { class: "pkg-actions" },
+              actionButton(t("ui.pkg.to_later"), { action: "leave_out", target: f.id, decision: "later" }),
+              actionButton(t("ui.pkg.not_at_all"), { action: "leave_out", target: f.id, decision: "no" })),
+            ownWordsRow(t("ui.pkg.change"), f.sentence, function (v) { return { action: "change", target: f.id, line: "sentence", text: v }; })));
+        }
+        box.appendChild(item);
+      });
+    });
+    if ((p.left_out || []).length) {
+      box.appendChild(h("h3", { text: t("ui.pkg.left_out") }));
+      p.left_out.forEach(function (n) {
+        box.appendChild(h("div", { class: "pkg-item" }, h("strong", { text: n.what }),
+          n.quote ? h("span", { class: "hint", text: t("ui.pkg.you_said", { text: n.quote }) }) : null,
+          !approved && n.kind !== "not_possible" ? h("div", { class: "pkg-actions" }, actionButton(t("ui.pkg.bring_in"), { action: "bring_in", target: n.id })) : null));
+      });
+    }
+    if ((p.assumed || []).length) {
+      box.appendChild(h("h3", { text: t("ui.pkg.assumed") }));
+      p.assumed.slice().sort(function (a, b) { return (b.figure ? 1 : 0) - (a.figure ? 1 : 0); }).forEach(function (a) {
+        var item = h("div", { class: "pkg-item" }, h("span", { text: a.text }), a.about ? h("span", { class: "hint", text: a.about }) : null);
+        if (!approved) {
+          item.appendChild(h("details", null, h("summary", { text: t("ui.pkg.change") }),
+            ownWordsRow(t("ui.pkg.change"), a.text, function (v) { return { action: "change", target: a.target, line: a.line, text: v }; })));
+        }
+        box.appendChild(item);
+      });
+    }
+    if (p.look) {
+      box.appendChild(h("h3", { text: t("ui.pkg.look") }));
+      box.appendChild(h("div", { class: "pkg-item" },
+        [p.look.style, p.look.colours, p.look.main_screen, p.look.liked_app].filter(Boolean).map(function (x) { return h("span", { text: x }); }),
+        p.look.palette ? swatches(p.look.palette) : null));
+    }
+    if (p.size) {
+      box.appendChild(h("h3", { text: t("ui.pkg.size", { screens: p.size.screens, features: p.size.features }) }));
+      if (!approved) {
+        box.appendChild(h("div", { class: "pkg-actions" }, ["small", "medium", "large"].map(function (band) {
+          var b = actionButton({ small: t("ui.pkg.size_small"), medium: t("ui.pkg.size_medium"), large: t("ui.pkg.size_large") }[band], { action: "set_size", band: band });
+          b.setAttribute("aria-pressed", p.size.band === band ? "true" : "false");
+          return b;
+        })));
+      }
+    }
+    var doc = h("pre", { class: "pkg-doc", hidden: true, tabindex: "0" });
+    box.appendChild(h("button", { class: "btn", type: "button", text: t("ui.pkg.document"), on: { click: function () {
+      api("GET", "/sessions/" + state.sessionId + "/package/document?version=" + state.view.header.version).then(function (d) {
+        doc.textContent = (d && d.markdown) || ""; doc.hidden = false;
+      }).catch(function (e) { doc.textContent = friendly(e); doc.hidden = false; });
+    } } }));
+    box.appendChild(doc);
+    return box;
+  }
+
   function renderBrief() {
     var host = $("tab-brief");
     clear(host);
     var vm = state.view;
     var anyRows = !!vm && vm.sections.some(function (s) { return s.rows.length > 0; });
+    if (vm && state.pkg) {   // the complete package is the page to approve; the gate below it is the same
+      host.appendChild(packageEl(state.pkg));
+      host.appendChild(approvalEl(vm));
+      return;
+    }
     if (!vm || !anyRows) {
       host.appendChild(h("div", { class: "empty", text: t("x.brief_empty") }));
       if (!vm) { return; }
@@ -2295,13 +2415,6 @@ CONTRACT*/
   var LEVEL_KEYS = { none: "ui.v2.level_none", view: "ui.v2.level_view", create: "ui.v2.level_create", edit: "ui.v2.level_edit", manage: "ui.v2.level_manage" };
   var BAND_ORDER = ["small", "medium", "large"];
 
-  function bandOfTier(tierId) {
-    var d = state.bands;
-    var id = d && d.tier_to_band ? d.tier_to_band[tierId] : null;
-    var list = d && d.bands ? d.bands : [];
-    for (var i = 0; i < list.length; i++) { if (list[i].id === id) { return list[i]; } }
-    return null;
-  }
   /** The size line of a band, a range ("about N to M screens") or an open end ("N screens or more"): numbers from the server. */
   function sizeText(label, screens, openUpper) {
     if (openUpper) { return t("ui.v2.size_open", { size: label, min: screens[0] }); }
@@ -2309,8 +2422,8 @@ CONTRACT*/
   }
   function loadBands() {
     return fetch(BASE + "/size-bands").then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
-      if (d && d.bands) { state.bands = d; renderWelcome(); }
-    }).catch(function () { /* the tier cards simply show no size */ });
+      if (d && d.bands) { state.bands = d; }
+    }).catch(function () { /* the structure tab simply shows no range */ });
   }
 
   function hasStructureSection() {
@@ -2928,7 +3041,6 @@ CONTRACT*/
     lines.push("- **Active Tab**: `" + state.tab + "`");
     lines.push("- **Layout**: `batch form (submit once)`" + (state.form ? " | **Open form**: `" + state.form.batchId + "` (" + state.form.cards.length + " questions" + (state.form.sending ? ", sending" : "") + ")" : ""));
     lines.push("- **Active Card ID**: `" + (state.activeCard && state.activeCard.card ? state.activeCard.card.id : "none") + "`");
-    lines.push("- **Tier**: `" + (state.depth || "not chosen") + "`");
 
     return lines.join("\n");
   }
@@ -3116,12 +3228,12 @@ CONTRACT*/
     leaveResearch();
     state.researchTab = false;
     state.sessionId = id; state.lastSeq = 0; state.seen = {}; state.devEvents = []; state.view = null; state.viewJson = "";
+    state.pkg = null; state.packageKey = "";
     state.lookups = []; state.activeCard = null; state.ui = freshUi(); state.calls = [];
     state.structure = null; state.structureJson = ""; state.structTab = false;
     state.batch = null; state.batches = []; state.answered = {}; state.submitted = {}; state.form = null; state.layoutAsked = false;
-    state.depth = null; state.progress = null; state.qa = []; state.qaEdit = null; state.qaAnswered = 0; state.pulsed = {};
-    state.awaitingTier = false; state.tierEditing = false; state.welcomeEl = null;
-    applyComposerGate();
+    state.progress = null; state.qa = []; state.qaEdit = null; state.qaAnswered = 0; state.pulsed = {};
+    state.awaitingIdea = false; state.welcomeEl = null;
     $("home").hidden = true;
     $("workspace").hidden = false;
     clear(log());
@@ -3136,9 +3248,8 @@ CONTRACT*/
     }).then(function () {
       startStream();
       loadView(); loadBudget(); loadQa(); renderLookup(); renderSources(); renderInterviewBar();
-      if (!state.lastSeq) { state.awaitingTier = !state.depth; }
-      applyComposerGate();
-      if (state.awaitingTier || !state.lastSeq) { showWelcome(); }
+      if (!state.lastSeq) { state.awaitingIdea = true; }
+      if (state.awaitingIdea || !state.lastSeq) { showWelcome(); }
       if (window.MobigenResearch && window.MobigenResearch.isActive(id) && state.sessionId === id) { setPane("brief"); setTab("research"); }   // a run is still going: show it
     });
   }
@@ -3163,8 +3274,7 @@ CONTRACT*/
       var answered = summary.answered;
       state.answered = answered;   // the form shows only the questions still waiting
       state.submitted = summary.submitted;
-      state.depth = summary.tier;   // the tier chosen earlier comes back as the chip
-      state.awaitingTier = !summary.started && !!state.session && state.session.state === "WELCOME";
+      state.awaitingIdea = !summary.started && !!state.session && state.session.state === "WELCOME";
       items.forEach(function (ev) {
         if (ev.direction === "in") {
           if (ev.type === "user_message") { addMsg("user", ev.payload.text || ""); }
@@ -3222,7 +3332,7 @@ CONTRACT*/
     $("typing-text").textContent = t("ui.typing");
     $("history-drawer-title").textContent = t("history.title");
     renderTabs(); renderMeter(); renderDevHead(); renderMockBanner(); renderInterviewBar(); renderQa();
-    applyComposerGate(); renderWelcome();
+    renderWelcome();
   }
   function setLang(lang) {
     state.lang = lang;
@@ -3298,7 +3408,7 @@ CONTRACT*/
     $("composer").addEventListener("submit", function (e) {
       e.preventDefault();
       var v = input.value.trim();
-      if (!v || !state.sessionId || tierLocked()) { return; }
+      if (!v || !state.sessionId) { return; }
       input.value = "";
       if (!state.activeCard || !state.activeCard.batch) {   // a typed line answers a single card, never a form
         collapseActive(state.activeCard ? state.activeCard.card.question + " — " + v : "");
