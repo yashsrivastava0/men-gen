@@ -280,7 +280,7 @@ Real payments, real orders, real messages, live maps, store release, the backend
 | # | What must be known | Responsible | Helped by | Goes to | Today (small / medium) |
 | --- | --- | --- | --- | --- | --- |
 | N01 | What the app does and for whom | **1 Compass** |  | global | good |
-| N02 | What is left out on purpose | **1 Compass** |  | global | good |
+| N02 | What is left out on purpose | **1 Compass** |  | global | good in these two; in general not kept (CMP-18, [AGENT-1-PACKAGE.md](AGENT-1-PACKAGE.md), section 5) |
 | N03 | Kinds of people, what each wants | **1 Compass** |  | global | partly: medium: every kind of person is listed for every app |
 | N04 | One app, or one per kind of person | **1 Compass** |  | global | good |
 | N05 | Country, city, money, time zone | **1 Compass** |  | global | good |

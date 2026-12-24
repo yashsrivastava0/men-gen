@@ -10,7 +10,7 @@ Eight separate audits were run at commit `b1bee73`. Their full texts are beside 
 
 | To do this | Open |
 | --- | --- |
-| Fix something, or see what is still open | [findings.md](findings.md): 106 findings, each once, with code location, change and proof |
+| Fix something, or see what is still open | [findings.md](findings.md): 109 findings, each once, with code location, change and proof |
 | Decide what an agent must hand over | [context-contract.md](context-contract.md): one real card today and as it should be, per agent and per size |
 | Check a number or a fix | [recheck.md](recheck.md): a script that measures again in seconds, with today's values |
 | See item by item what agent 5 needs, what is missing and from which agent | [CONTEXT-MAP.md](../../frontend-engine/CONTEXT-MAP.md): global, shared by a few screens, one screen, ideas; and the order of work |

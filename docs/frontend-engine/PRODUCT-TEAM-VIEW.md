@@ -58,7 +58,7 @@ Difference on purpose: they use five to eight roles, we use four agents. The rol
 | 6 | Decides the size, draws the outline | kinds of people, main paths step by step, what can go wrong, screens with one sentence, things the app keeps |
 | 7 | Shows "We assumed this" | every guess can be changed |
 
-**Hands over the product brief.** Never searches itself, never uses technical words, never asks twice.
+**Hands over the product brief,** a complete package of which the user reads a short view ([AGENT-1-PACKAGE.md](AGENT-1-PACKAGE.md)). Never searches itself, never uses technical words, never asks twice.
 
 ### Agent 2: market researcher and technical scout, two short visits
 
