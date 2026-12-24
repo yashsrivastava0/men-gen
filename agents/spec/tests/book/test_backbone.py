@@ -48,8 +48,10 @@ from mde_spec_agent.lanes.book.ways.spec import every_screen
 from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.calculator import wrong_example
 from mde_spec_core.book.checks import run_checks
+from mde_spec_core.book.contract import openapi
 from mde_spec_core.book.names import collect, doubles
 from mde_spec_core.book.works import Operation, OpError, Value
+from mde_spec_core.contract import validate_openapi
 
 OUTPUTS = Path(__file__).resolve().parents[4] / "docs" / "compass" / "outputs"
 
@@ -88,6 +90,7 @@ def every_name_holds(book) -> None:
             assert not v.ref or last in names[head], v.ref
     assert len({(o.method, o.path) for o in book.operations}) == len(book.operations)
     assert len({r.path for r in book.routes}) == len(book.routes)
+    assert validate_openapi(openapi(book)) is None
     meanings = {(e.code, e.when, e.status) for o in book.operations for e in o.errors}
     assert len(meanings) == len({m[0] for m in meanings})
 
@@ -373,6 +376,17 @@ def test_one_address_is_one_call_and_one_name_is_one_call():
     assert rows[0].screens == ["SCR-101", "SCR-102"]
     assert [v.name for v in rows[0].outs] == ["items", "more"]
     assert rows[2].reloads == ["listItems"]
+
+
+def test_one_address_has_one_name_for_its_value(small, open_book):
+    book = go(open_book(small)).book
+    book.operations = [
+        _op("getItem", "GET", "/items/{item_id}", ins=[Value(name="item_id")]),
+        _op("dropItem", "DELETE", "/items/{id}", ins=[Value(name="id"), Value(name="why")]),
+    ]
+    tidy(book)
+    assert [o.path for o in book.operations] == ["/items/{item_id}"] * 2
+    assert [v.name for v in book.operations[1].ins] == ["item_id", "why"]
 
 
 def test_one_code_means_the_same_everywhere(small, open_book):

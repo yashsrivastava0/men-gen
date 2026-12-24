@@ -3,14 +3,12 @@ code means one thing, every ``ref`` exists. All of it is bookkeeping, so code do
 
 from __future__ import annotations
 
-import re
 from collections.abc import Iterable, Sequence
 from typing import Any
 
 from mde_spec_agent.lanes.book.backbone_text import (
     alike,
     camel,
-    params_in,
     server_path,
     snake,
     unique,
@@ -19,6 +17,7 @@ from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.operations.schema import CallRow, InRow, OperationsOut
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_core.book import Book
+from mde_spec_core.book.spelling import shape_of, values_of
 from mde_spec_core.book.standard_calls import common_errors, standard_calls
 from mde_spec_core.book.works import Operation, OpError, Thing, Value
 
@@ -109,7 +108,7 @@ def _source(run: BookRun, c: CallRow, rules: Sequence[str]) -> dict[str, Any]:
 # ----------------------------------------------------------------------------------------------------------- one list
 def shape(o: Operation) -> tuple[str, str]:
     """Method and address; how a value of the address is called does not count."""
-    return o.method, re.sub(r"\{\w+\}", "{}", o.path)
+    return o.method, shape_of(o.path)
 
 
 def _both(a: Sequence[Value], b: Sequence[Value]) -> list[Value]:
@@ -165,7 +164,9 @@ def tidy(book: Book) -> None:
     """Every name a call mentions exists afterwards. Running it twice changes nothing."""
     calls = {o.name for o in book.operations}
     meanings: dict[str, OpError] = {}
+    addresses: dict[str, str] = {}
     for o in book.operations:
+        _one_address(o, addresses)
         o.reloads = [r for r in dict.fromkeys(o.reloads) if r in calls and r != o.name]
         o.screens = sorted(dict.fromkeys(o.screens))
         for v in (*o.ins, *o.outs):
@@ -180,6 +181,15 @@ def tidy(book: Book) -> None:
             same_meaning(e, meanings)
     for r in book.rules:
         r.operations = [o.name for o in book.operations if r.id in o.from_lines]
+
+
+def _one_address(o: Operation, addresses: dict[str, str]) -> None:
+    """Reading, changing and deleting one thing happen at one address, so its values have one name in all of them."""
+    path = addresses.setdefault(shape_of(o.path), o.path)
+    for mine, theirs in zip(values_of(o.path), values_of(path), strict=True):
+        for v in o.ins:
+            v.name = theirs if v.name == mine and not v.of else v.name
+    o.path = path
 
 
 def same_meaning(e: OpError, meanings: dict[str, OpError]) -> None:
@@ -209,7 +219,7 @@ def field_name(book: Book, ref: str) -> str:
 
 def _path_values(book: Book, o: Operation) -> None:
     have = {v.name for v in o.ins}
-    for n in reversed(params_in(o.path)):
+    for n in reversed(values_of(o.path)):
         if n not in have:
             thing = thing_of(book, n.removesuffix("_id")) if n.endswith("_id") else None
             o.ins.insert(0, Value(name=n, type="id", ref=f"{thing.name}.id" if thing else ""))
