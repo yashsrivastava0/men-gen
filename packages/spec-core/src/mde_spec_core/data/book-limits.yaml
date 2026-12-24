@@ -1,0 +1,52 @@
+# The numbers of the build book (prompt 16). One place: code reads them through mde_spec_core.book.limits.
+version: 1
+
+# how much one call writes (section 9); a portion that is still too long is halved, never cut
+portions:
+  loosen_screens: 6
+  settle_features: 8
+  things: 5
+  operations_things: 4
+  main_screens: 1
+  ordinary_screens: 3
+  critic_screens: 4
+  paths: 3
+  words: 300
+  pretend_things: 3
+
+screens_max: 60                 # above it a clear message; "area by area" comes later
+field_chars_max: 110000         # one input field of a call; more is a named error, never a silent cut
+examples_per_order: 3           # finished screens that go along as examples of depth
+
+looks:
+  ideas_per_call: 3
+  ideas_kept: 3
+  looks: 3
+  rounds: 2                     # all ideas rejected: one new round, then the best three, flagged
+  layouts_main: 3
+  layouts_ordinary: 2
+  touches_max: 3
+  pattern_options_min: 2
+  pattern_options_max: 3
+
+deepen:
+  questions_per_screen: 6
+  rounds: 1
+names:
+  rounds: 1                     # one call per wave answers all requests
+rewrites: 1                     # a thin sheet, a swapped-out layout: once more, then flagged
+
+page:
+  offers_max: 8
+  points_max: 5
+
+portion_tokens_max: 28000       # what one worker of the front-end engine reads
+chars_per_token: 3.0
+chars_per_page: 3000
+
+touch_points: {iphone: 44, android: 48}
+contrast: {text: 4.5, large_text: 3.0, controls: 3.0}
+layouts_differ_in: 2            # of: leads, grouping, action_place, open_or_folded
+look_distance_min: 0.30         # between two looks of one book, and to the memory (0 = the same, 1 = nothing shared)
+repeated_sentences_max: 0.03
+depth_share_min: 0.8            # answered questions of a sheet against its anchor

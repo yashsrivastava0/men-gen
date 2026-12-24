@@ -1,0 +1,41 @@
+"""The key of one saved model answer of a book (prompt 16, section 9, "Resume").
+
+The old way keys a batch by the run and the whole input file, so any change of the package repeats everything. The book
+keys an answer by **what the call itself was given**: its input, prompt, schema, route and "offline or not". So one
+mechanism serves four cases: a stopped run, an offer taken, an answer to an open point, a later change of the package. Only
+calls whose own input changed run again, also from another run (``--from-run``).
+
+``reask`` and ``already`` do not count: the first is the same order asked twice, the second tells a writer which names of an
+earlier version must stay.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Mapping
+from typing import Any
+
+from mde_spec_core.canon import sha256_json
+
+NOT_IN_KEY = ("reask", "already")
+
+
+def book_key(
+    *,
+    call: str,
+    prompt: str,
+    schema: str,
+    route: str,
+    offline: bool,
+    given: Mapping[str, Any],
+) -> str:
+    own = {k: v for k, v in given.items() if k not in NOT_IN_KEY}
+    return "book-" + sha256_json(
+        {
+            "call": call,
+            "prompt": prompt,
+            "schema": schema,
+            "route": route,
+            "offline": offline,
+            "given": own,
+        }
+    )

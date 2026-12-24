@@ -31,6 +31,7 @@ class Line(Frozen):
     or_to: tuple[str, ...] = ()  # where it leads at another moment
     applies: bool = True
     words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class Person(Frozen):
@@ -38,6 +39,9 @@ class Person(Frozen):
     name: str
     mark: str = "guess"
     lines: tuple[Line, ...] = ()
+    first_screen: str = ""  # SCR-###
+    words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class FeatureSheet(Frozen):
@@ -50,6 +54,8 @@ class FeatureSheet(Frozen):
     needs: tuple[str, ...] = ()
     leads_to: tuple[str, ...] = ()
     words: tuple[str, ...] = ()
+    remembers: tuple[str, ...] = ()  # ENT-###
+    reason: str = ""
 
 
 class ScreenSheet(Frozen):
@@ -61,6 +67,10 @@ class ScreenSheet(Frozen):
     features: tuple[str, ...] = ()
     lines: tuple[Line, ...] = ()
     words: tuple[str, ...] = ()
+    group: str = ""
+    main_place: int = 0  # 1..5: its place in the bottom row; 0 = none
+    main_for: tuple[str, ...] = ()  # the people in whose row it stands; () = all of ``people``
+    reason: str = ""
 
 
 class Rule(Frozen):
@@ -73,6 +83,7 @@ class Rule(Frozen):
     features: tuple[str, ...] = ()
     screens: tuple[str, ...] = ()
     words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class Message(Frozen):
@@ -84,6 +95,9 @@ class Message(Frozen):
     opens: str = ""
     switch: str = ""
     features: tuple[str, ...] = ()
+    to: tuple[str, ...] = ()  # ROL-###
+    words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class State(Frozen):
@@ -92,6 +106,9 @@ class State(Frozen):
     others: str = ""
     message: str = ""
     mark: str = "guess"
+    then: str = ""  # what stops, what goes on, what comes next and who does it
+    words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class Thing(Frozen):
@@ -102,6 +119,9 @@ class Thing(Frozen):
     how_many: str = ""
     features: tuple[str, ...] = ()
     states: tuple[State, ...] = ()
+    how_many_mark: str = "guess"
+    words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class NotIncluded(Frozen):
@@ -113,6 +133,10 @@ class NotIncluded(Frozen):
     instead: str = ""
     falls_away: tuple[str, ...] = ()
     also_called: tuple[str, ...] = ()
+    words: tuple[str, ...] = ()
+    reason: str = ""
+    feature: str = ""
+    group: str = ""
 
 
 class Pick(Frozen):
@@ -120,6 +144,9 @@ class Pick(Frozen):
     description: str = ""
     strength: str = "wish"
     mark: str = "guess"
+    not_chosen: tuple[str, ...] = ()
+    words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class Look(Frozen):
@@ -133,18 +160,28 @@ class Look(Frozen):
     density: str = ""
     dark: bool = False
     lines: tuple[Line, ...] = ()
+    layout: str = ""
+    round: int = 0
+    palette_name: str = ""
 
 
 class NicheFollow(Frozen):
     text: str
     mark: str = "guess"
     features: tuple[str, ...] = ()
+    words: tuple[str, ...] = ()
+    reason: str = ""
 
 
 class LookUp(Frozen):
     id: str
     question: str
     helps: tuple[str, ...] = ()
+
+
+class PointOption(Frozen):
+    text: str
+    changes: str = ""
 
 
 class OpenPoint(Frozen):
@@ -154,12 +191,16 @@ class OpenPoint(Frozen):
     answer: str = ""
     expensive: bool = False
     targets: tuple[str, ...] = ()
+    options: tuple[PointOption, ...] = ()
+    mark: str = "open"
+    reason: str = ""
 
 
 class UserWords(Frozen):
     id: str
     answer: str
     asked: str = ""
+    ref: str = ""
 
 
 class PathSheet(Frozen):
@@ -168,6 +209,30 @@ class PathSheet(Frozen):
     features: tuple[str, ...] = ()
     steps: tuple[tuple[str, str], ...] = ()  # (screen id, what is done)
     lines: tuple[Line, ...] = ()
+    people: tuple[str, ...] = ()
+    mark: str = "guess"
+    words: tuple[str, ...] = ()
+    reason: str = ""
+
+
+class ServiceSheet(Frozen):
+    """An outside service, what it is for and what the preview does instead."""
+
+    name: str
+    used_for: str = ""
+    preview: str = ""
+    features: tuple[str, ...] = ()
+    mark: str = "guess"
+    reason: str = ""
+
+
+class GroupAnswer(Frozen):
+    """What one of the ten groups every app has came to: in, not_needed (with the reason) or open."""
+
+    group: str
+    answer: str = "in"
+    mark: str = "guess"
+    reason: str = ""
 
 
 class Package(Frozen):
@@ -189,6 +254,11 @@ class Package(Frozen):
     open_points: tuple[OpenPoint, ...] = ()
     look_ups: tuple[LookUp, ...] = ()
     user_words: tuple[UserWords, ...] = ()
+    language: str = ""
+    name: str = ""  # of the app
+    name_mark: str = "guess"
+    groups: tuple[GroupAnswer, ...] = ()
+    service_sheets: tuple[ServiceSheet, ...] = ()  # ``services`` with every field
 
     def said(self, word_ids: tuple[str, ...]) -> tuple[UserWords, ...]:
         wanted = set(word_ids)
@@ -209,6 +279,7 @@ def _lines(value: Any) -> tuple[Line, ...]:
             or_to=strs(r.get("or_to")),
             applies=r.get("applies") is not False,
             words=strs(r.get("words")),
+            reason=s(r.get("reason")),
         )
         for r in rows(value)
         if s(r.get("text")) or r.get("applies") is False
@@ -222,7 +293,14 @@ def _pick(value: Any) -> Pick:
         description=s(r.get("description")),
         strength="rule" if s(r.get("strength")) == "rule" else "wish",
         mark=_mark(r.get("mark")),
+        not_chosen=strs(r.get("not_chosen")),
+        words=strs(r.get("words")),
+        reason=s(r.get("reason")),
     )
+
+
+def _whole(value: Any) -> int:
+    return value if isinstance(value, int) and not isinstance(value, bool) and value > 0 else 0
 
 
 def _figures(value: Any) -> tuple[str, ...]:
@@ -242,7 +320,11 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
         niche=_lines(m(raw.get("niche")).get("lines")),
         follows=tuple(
             NicheFollow(
-                text=s(r.get("text")), mark=_mark(r.get("mark")), features=strs(r.get("features"))
+                text=s(r.get("text")),
+                mark=_mark(r.get("mark")),
+                features=strs(r.get("features")),
+                words=strs(r.get("words")),
+                reason=s(r.get("reason")),
             )
             for r in rows(m(raw.get("niche")).get("follows"), "text")
         ),
@@ -252,6 +334,9 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                 name=s(r.get("name")),
                 mark=_mark(r.get("mark")),
                 lines=_lines(r.get("lines")),
+                first_screen=s(r.get("first_screen")),
+                words=strs(r.get("words")),
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("people"), "id")
         ),
@@ -266,6 +351,8 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                 needs=strs(r.get("needs")),
                 leads_to=strs(r.get("leads_to")),
                 words=strs(r.get("words")),
+                remembers=strs(r.get("remembers")),
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("features"), "id")
         ),
@@ -279,6 +366,10 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                 features=strs(r.get("features")),
                 lines=_lines(r.get("lines")),
                 words=strs(r.get("words")),
+                group=s(r.get("group")),
+                main_place=_whole(r.get("main_place")),
+                main_for=strs(r.get("main_for")),
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("screens"), "id")
         ),
@@ -291,6 +382,10 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                     (s(x.get("screen")), s(x.get("action"))) for x in rows(r.get("steps"), "screen")
                 ),
                 lines=_lines(r.get("lines")),
+                people=strs(r.get("people")),
+                mark=_mark(r.get("mark")),
+                words=strs(r.get("words")),
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("paths"), "id")
         ),
@@ -305,6 +400,7 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                 features=strs(r.get("features")),
                 screens=strs(r.get("screens")),
                 words=strs(r.get("words")),
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("rules"), "id", "text")
         ),
@@ -318,6 +414,9 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                 opens=s(r.get("opens")),
                 switch=s(r.get("switch")),
                 features=strs(r.get("features")),
+                to=strs(r.get("to")),
+                words=strs(r.get("words")),
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("messages"), "id")
         ),
@@ -336,9 +435,15 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                         others=s(x.get("others")),
                         message=s(x.get("message")),
                         mark=_mark(x.get("mark")),
+                        then=s(x.get("then")),
+                        words=strs(x.get("words")),
+                        reason=s(x.get("reason")),
                     )
                     for x in rows(r.get("states"), "name")
                 ),
+                how_many_mark=_mark(r.get("how_many_mark")),
+                words=strs(r.get("words")),
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("things"), "id")
         ),
@@ -357,6 +462,10 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                 instead=s(r.get("instead")),
                 falls_away=strs(r.get("falls_away")),
                 also_called=strs(r.get("also_called")),
+                words=strs(r.get("words")),
+                reason=s(r.get("reason")),
+                feature=s(r.get("feature")),
+                group=s(r.get("group")),
             )
             for r in rows(raw.get("not_included"), "what")
         ),
@@ -373,6 +482,9 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
             density=s(look.get("density")),
             dark=look.get("dark") is True,
             lines=_lines(look.get("lines")),
+            layout=s(look.get("layout")),
+            round=_whole(look.get("round")),
+            palette_name=s(m(look.get("palette")).get("name")),
         ),
         open_points=tuple(
             OpenPoint(
@@ -382,6 +494,12 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
                 answer=s(r.get("answer")),
                 expensive=r.get("expensive") is True,
                 targets=strs(r.get("targets")),
+                options=tuple(
+                    PointOption(text=s(x.get("text")), changes=s(x.get("changes")))
+                    for x in rows(r.get("options"), "text")
+                ),
+                mark=_mark(r.get("mark")) if r.get("mark") else "open",
+                reason=s(r.get("reason")),
             )
             for r in rows(raw.get("open_points"), "question")
         ),
@@ -390,8 +508,36 @@ def read_package(brief: Mapping[str, Any]) -> Package | None:
             for r in rows(raw.get("look_ups"), "question")
         ),
         user_words=tuple(
-            UserWords(id=s(r.get("id")), answer=s(r.get("answer")), asked=s(r.get("asked")))
+            UserWords(
+                id=s(r.get("id")),
+                answer=s(r.get("answer")),
+                asked=s(r.get("asked")),
+                ref=s(r.get("ref")),
+            )
             for r in rows(raw.get("user_words"), "id", "answer")
+        ),
+        language=s(raw.get("language")),
+        name=s(m(raw.get("app")).get("name")),
+        name_mark=_mark(m(raw.get("app")).get("name_mark")),
+        groups=tuple(
+            GroupAnswer(
+                group=s(r.get("group")),
+                answer=s(r.get("answer")) or "in",
+                mark=_mark(r.get("mark")),
+                reason=s(r.get("reason")),
+            )
+            for r in rows(raw.get("groups"), "group")
+        ),
+        service_sheets=tuple(
+            ServiceSheet(
+                name=s(r.get("name")),
+                used_for=s(r.get("used_for")),
+                preview=s(r.get("preview")),
+                features=strs(r.get("features")),
+                mark=_mark(r.get("mark")),
+                reason=s(r.get("reason")),
+            )
+            for r in rows(raw.get("services"), "name")
         ),
     )
 
