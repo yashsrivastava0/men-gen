@@ -13,6 +13,15 @@ const BANDS: readonly SizeBand[] = ["small", "medium", "large"];
 const one = <T extends string>(x: unknown, of: readonly T[], or: T): T =>
   of.includes(x as T) ? (x as T) : or;
 
+const bare = (line: string) =>
+  line
+    .toLowerCase()
+    .replace(/[\s.!?]+$/, "")
+    .trim();
+/** The app in two lines, and never the same sentence twice. */
+const once = (lines: string[]): string[] =>
+  lines.filter((line, i) => bare(line) !== "" && lines.findIndex((x) => bare(x) === bare(line)) === i);
+
 function lookOf(x: unknown): PageLook | null {
   if (!x) return null;
   const o: Json = object(x);
@@ -46,7 +55,7 @@ export function packagePage(x: unknown): PackagePage | null {
     hash: text(o.brief_hash),
     language: text(o.language) || "en",
     title: plain(o.title),
-    lines: texts(o.lines).map(plain),
+    lines: once(texts(o.lines).map(plain)),
     pleaseCheck: rows(o.please_check).map((c) => ({
       id: text(c.id),
       question: plain(c.question),

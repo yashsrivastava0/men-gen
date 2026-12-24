@@ -106,7 +106,8 @@ function Check({ check }: { check: PageCheck }) {
         <div className="mt-2 flex flex-wrap gap-2">
           {check.options.map((o, i) => (
             <Button
-              key={o.text}
+              // biome-ignore lint/suspicious/noArrayIndexKey: the ready answers never move, and two may read alike
+              key={i}
               size="sm"
               look="paper"
               aria-pressed={check.answer === o.text}
@@ -283,8 +284,9 @@ export function Assumed({ items }: { items: PageAssumed[] }) {
         We assumed this
       </h2>
       <ul className={cn(CARD, "divide-y divide-line")}>
-        {shown.map((a) => (
-          <Guess key={`${a.target}.${a.line}`} item={a} />
+        {shown.map((a, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the list keeps its order between two versions
+          <Guess key={`${a.target}.${a.line}.${i}`} item={a} />
         ))}
       </ul>
       {shown.length < items.length && (

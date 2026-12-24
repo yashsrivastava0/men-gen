@@ -70,11 +70,11 @@ describe("your app so far, for a live project", () => {
     answers: {},
     batch: first,
   };
-  it("puts an answer under the title of its group", () => {
-    const group = first.groups[0];
+  // changed by design: one line for each question (under its short name), not one for each group
+  it("gives each question's answer a line of its own", () => {
     const lines = soFarLines(asked, null, { pay: { kind: "picks", ids: [], text: "By card" } });
-    expect(lines.find((l) => l.label === group?.title)).toMatchObject({
-      value: ["By card"],
+    expect(lines.find((l) => l.cardId === "pay")).toMatchObject({
+      value: "By card",
       state: "picked",
     });
   });

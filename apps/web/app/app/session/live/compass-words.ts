@@ -50,12 +50,28 @@ const TOPICS: Record<string, { label: string; path?: string }> = {
 
 const topicOf = (id: string) => (Object.hasOwn(TOPICS, id) ? TOPICS[id] : undefined);
 
-/** Something Compass wants to know, in a few words. One it made up for this idea is named after itself. */
+/** A number of Compass's own lists ("N48", "Q-002"): it means nothing to a person. */
+const CODE = /^[A-Z]{1,4}[-_]?\d+$/;
+
+/**
+ * Something Compass wants to know, in a few words. One it made up for this idea is named after itself; "" when
+ * all there is is a number, and the caller says it in another way. An id is never shown.
+ */
 export function topicLabel(id: string): string {
   const known = topicOf(id);
   if (known) return known.label;
   const own = id.replace(/^domain:/, "").split(".");
-  return capital((own.at(-1) ?? id).replaceAll("_", " "));
+  const name = own.at(-1) ?? "";
+  return CODE.test(name) ? "" : capital(name.replaceAll("_", " "));
+}
+
+/** A question in a few words, to name the line of its answer: its first sentence, cut at a word. */
+export function shortQuestion(question: string, most = 42): string {
+  const first = question.replace(/^\[mock\]\s*/i, "").split(/(?<=[.?!])\s/)[0] ?? "";
+  const whole = first.replace(/[.?!:]+$/, "").trim();
+  if (whole.length <= most) return whole;
+  const cut = whole.slice(0, most + 1);
+  return `${cut.slice(0, cut.lastIndexOf(" ") > 12 ? cut.lastIndexOf(" ") : most).replace(/[,;]+$/, "")}…`;
 }
 
 /** Where Compass's Brief keeps it. */

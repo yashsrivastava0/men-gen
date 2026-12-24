@@ -11,7 +11,7 @@ import type {
   LookPartName,
 } from "../types";
 import { drawnOf, sketchOf } from "./compass-look";
-import { plain, topicLabel, valueWords } from "./compass-words";
+import { plain, shortQuestion, topicLabel, valueWords } from "./compass-words";
 import { type Json, object, rows, text, texts } from "./json";
 
 /** A question of Compass: how the page asks it, and what is needed to answer it in Compass's own way. */
@@ -45,6 +45,12 @@ const YES: CardOption[] = [
 
 const DECIDED: readonly Decision[] = ["first", "later", "no"];
 const PARTS: readonly LookPartName[] = ["style", "colours", "main_screen", "liked_app"];
+const LOOK_LABEL: Record<LookPartName, string> = {
+  style: "Style",
+  colours: "Colours",
+  main_screen: "Main screen",
+  liked_app: "An app you like",
+};
 
 const optionOf = (o: Json): CardOption => ({
   id: text(o.id),
@@ -85,6 +91,13 @@ export function askedCard(x: Json): Asked | null {
   const named = rows(x.options).filter((o) => o.id === decide.assumes);
   const taken = named.length > 0 ? named : rows(x.options).filter((o) => o.recommended === true);
   const decideAs = taken.map((o) => plain(o.label)).join(", ");
+  // what the line of its answer is called: a few words a person understands, never an id
+  const name =
+    type === "features"
+      ? "What it can do"
+      : lookPart
+        ? LOOK_LABEL[lookPart]
+        : topicLabel(texts(x.need_ids)[0] ?? slots[0] ?? "") || shortQuestion(question, 30);
   return {
     kind,
     slots,
@@ -94,10 +107,11 @@ export function askedCard(x: Json): Asked | null {
       id,
       type,
       question,
+      name,
       ...(text(x.why_we_ask) ? { why: plain(x.why_we_ask) } : {}),
       options,
       ...(texts(x.examples).length > 0 ? { examples: texts(x.examples).map(plain) } : {}),
-      ...(form ? { fields: slots.map((s) => ({ id: s, label: topicLabel(s) })) } : {}),
+      ...(form ? { fields: slots.map((s, i) => ({ id: s, label: topicLabel(s) || `Part ${i + 1}` })) } : {}),
       allowOther: object(x.custom_input).enabled !== false && given.length > 0,
       allowDecide: free && decide.enabled !== false,
       allowSkip: free && object(x.skip).enabled !== false,
@@ -117,7 +131,7 @@ export function askedGroups(batch: Json): { groups: CardGroup[]; asked: Asked[] 
     const asked = rows(g.cards).flatMap((c) => askedCard(c) ?? []);
     if (asked.length === 0) return [];
     all.push(...asked);
-    const title = plain(g.title) || topicLabel(asked[0]?.topic ?? "");
+    const title = plain(g.title) || topicLabel(asked[0]?.topic ?? "") || "A few questions";
     // Compass's own numbers come again in every batch, and even inside one
     return [{ id: `${text(batch.batch_id)}.${i + 1}`, title, cards: asked.map((a) => a.card) }];
   });

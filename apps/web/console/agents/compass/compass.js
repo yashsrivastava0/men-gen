@@ -2273,7 +2273,11 @@ CONTRACT*/
     var approved = isApproved();
     var box = h("div", { class: "pkg" });
     box.appendChild(h("h2", { text: p.title }));
-    (p.lines || []).forEach(function (line) { box.appendChild(h("p", { text: line })); });
+    var said = {};   // the app in two lines, and never the same sentence twice
+    (p.lines || []).forEach(function (line) {
+      var bare = String(line).toLowerCase().replace(/[\s.!?]+$/, "");
+      if (bare && !said[bare]) { said[bare] = true; box.appendChild(h("p", { text: line })); }
+    });
     if ((p.please_check || []).length) {
       box.appendChild(h("h3", { text: t("ui.pkg.please_check") }));
       p.please_check.forEach(function (c) {

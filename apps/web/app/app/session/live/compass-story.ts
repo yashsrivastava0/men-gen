@@ -106,6 +106,15 @@ interface Shown {
   sent: boolean;
 }
 
+/**
+ * The line of "Your app so far" an answer goes on: those about one named thing share it; every other question
+ * has a line of its own, under the name its card carries (compass-cards.ts).
+ */
+function lineOf({ topic, card }: Asked): { id: string; label: string } {
+  const shared = card.type !== "features" && !card.lookPart && topicLabel(topic) !== "";
+  return { id: shared ? topic : card.id, label: card.name ?? card.question };
+}
+
 /** These say nothing a person can use, or the page says it better in its own place. */
 const QUIET = new Set([
   "picked_up",
@@ -482,9 +491,10 @@ export class CompassStory {
     for (const { cardId, answer, text: words, assumed } of this.answers.values()) {
       const asked = this.asked.get(cardId);
       if (!asked) continue;
-      const { topic, card } = asked;
+      const { card } = asked;
+      const { id, label } = lineOf(asked);
       if (answer.kind === "skip") {
-        left.push(topicLabel(topic));
+        left.push(label);
         continue;
       }
       const picks =
@@ -494,12 +504,12 @@ export class CompassStory {
       const own = answer.kind === "picks" && answer.text ? [answer.text] : [];
       const value =
         picks.length > 0 ? [...picks, ...own] : [card.decideAs || !assumed ? words : "Ours to choose"];
-      const before = lines.get(topic);
+      const before = lines.get(id);
       // asked twice about the same thing: both answers count
       const all = [...new Set(before?.cardId ? [before.value, value].flat() : value)];
-      lines.set(topic, {
-        id: topic,
-        label: topicLabel(topic),
+      lines.set(id, {
+        id,
+        label,
         value: all.length === 1 ? (all[0] ?? "") : all,
         source: assumed ? "assumed" : "you",
         cardId,
@@ -738,7 +748,8 @@ export class CompassStory {
     this.understood = rows(payload.items).flatMap((i): UnderstoodItem[] => {
       const id = text(i.key);
       const value = capital(id === "locales" ? languages(plain(i.value)) : plain(i.value));
-      return id && value ? [{ id, label: topicLabel(id), value, source: sourceFrom(i.basis) }] : [];
+      const label = topicLabel(id) || "Also";
+      return id && value ? [{ id, label, value, source: sourceFrom(i.basis) }] : [];
     });
     this.unclear = texts(payload.unclear);
     return [{ at, type: "understood", items: this.understood, unclear: this.unclear }, this.soFar(at)];
@@ -793,7 +804,7 @@ export class CompassStory {
       for (const s of this.shown.values()) s.asked = s.asked.map((a) => (a.card.id === card.id ? asked : a));
       return [{ at, type: "question.reworded", card }];
     }
-    const groups = [{ id: "one", title: topicLabel(asked.topic), cards: [card] }];
+    const groups = [{ id: "one", title: lineOf(asked).label, cards: [card] }];
     const shown = {
       id: `card.${card.id}`,
       batch: null,

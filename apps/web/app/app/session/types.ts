@@ -137,6 +137,8 @@ export interface Card {
   question: string;
   /** One line: why we ask. */
   why?: string;
+  /** What the line of its answer is called in "Your app so far". */
+  name?: string;
   options: CardOption[];
   /** Open questions: example answers a person can tap. */
   examples?: string[];

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { askedGroups, recordOf, toCompass } from "~/session/live/compass-cards";
 import { packagePage } from "~/session/live/compass-package";
 import { CompassStory, type Item } from "~/session/live/compass-story";
+import { shortQuestion, topicLabel } from "~/session/live/compass-words";
 import type { Json } from "~/session/live/json";
 import { emptyState, openBatch, reduce } from "~/session/reducer";
 import type { StudioEvent } from "~/session/types";
@@ -215,5 +216,71 @@ describe("the approval page", () => {
   it("is not made of something else", () => {
     expect(packagePage({ error: "no" })).toBeNull();
     expect(packagePage(null)).toBeNull();
+  });
+});
+
+describe("what a person reads", () => {
+  it("never names a line by an id", () => {
+    expect(topicLabel("domain:N48")).toBe("");
+    expect(topicLabel("domain:delivery_responsibility")).toBe("Delivery responsibility");
+    expect(shortQuestion("[mock] Somebody cancels late. What then?")).toBe("Somebody cancels late");
+    expect(shortQuestion("A neighbour keeps a drill for three weeks and does not say anything")).toMatch(
+      /…$/,
+    );
+  });
+
+  it("says the sentence of the app once", () => {
+    const read = packagePage({ ...page, lines: ["We lend tools.", "we lend tools", "Nothing comes back."] });
+    expect(read?.lines).toEqual(["We lend tools.", "Nothing comes back."]);
+  });
+});
+
+describe("talks of other shapes", () => {
+  let clock = Date.parse("2026-12-24T11:00:00Z");
+  const item = (out: boolean, turn: string, payload: Json): Item => {
+    clock += 1000;
+    return { out, type: String(payload.type), turn, payload, at: clock };
+  };
+  const question = (id: string, need: string) => ({
+    id,
+    type: "choose_one",
+    question: "A neighbour keeps a drill for three weeks. What happens?",
+    need_ids: [need],
+    options: [{ id: "a", label: "A reminder" }],
+  });
+  const batch = (turn: string, id: string, cards: unknown[]) =>
+    item(true, turn, { type: "question_batch", batch_id: id, groups: [{ id: "G1", cards }] });
+
+  it("stands one card in a batch, no feature card and no look cards", () => {
+    const story = new CompassStory("Tools");
+    let state = emptyState();
+    let seq = 0;
+    const add = (items: Item[]) => {
+      for (const e of story.tell(items, null)) {
+        seq += 1;
+        state = reduce(state, [{ ...e, seq } as StudioEvent]);
+      }
+    };
+    add([item(false, "idea", { type: "user_message", text: "a long document" })]);
+    add([batch("idea", "B1", [question("Q-1", "domain:N10")])]);
+    expect(openBatch(state)?.look).toBeUndefined();
+    add([
+      item(false, "a.B1", {
+        type: "batch_answer",
+        batch_id: "B1",
+        answers: [{ card_id: "Q-1", action: "answer", value: "a" }],
+      }),
+    ]);
+    add([batch("a.B1", "B2", [question("Q-2", "domain:N11")])]);
+    add([
+      item(false, "a.B2", {
+        type: "batch_answer",
+        batch_id: "B2",
+        answers: [{ card_id: "Q-2", action: "skip" }],
+      }),
+    ]);
+    expect(state.soFar.map((r) => r.label)).toEqual(["A neighbour keeps a drill for…"]);
+    expect(state.stillOpen.join()).not.toMatch(/N1\d/);
+    expect(state.batches.every((b) => b.sentAt !== null)).toBe(true);
   });
 });

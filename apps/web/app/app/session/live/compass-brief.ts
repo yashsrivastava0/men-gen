@@ -160,7 +160,7 @@ const LISTS = new Set(["apps", "roles", "scope"]);
 
 const waiting = (topic: string): BriefRow => ({
   id: topicPath(topic),
-  label: topicLabel(topic),
+  label: topicLabel(topic) || "Something still missing",
   value: "",
   note: "Not said yet. The Brief needs this before you can approve it.",
   source: "assumed",

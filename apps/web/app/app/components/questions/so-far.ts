@@ -73,21 +73,25 @@ function recorded(s: Asked, { interview }: Recording, drafts: Drafts): SoFarLine
   return lines;
 }
 
-/** Our agents tell what is decided and what is open; an answer not sent yet stands under its group. */
+/** Our agents tell what is decided and what is open; an answer not sent yet has a line of its own. */
 function live(s: Asked, drafts: Drafts): SoFarLine[] {
   const lines = s.soFar.map(lineOf);
-  for (const g of s.batch?.groups ?? []) {
-    const picked = g.cards.flatMap((c) => {
-      const draft = drafts[c.id];
-      return draft && isAnswered(draft) ? [answerText(c, draft)] : [];
-    });
-    lines.push({
-      id: `group-${g.id}`,
-      label: g.title,
-      value: picked.length > 0 ? picked : null,
-      state: picked.length > 0 ? "picked" : "open",
-      ...(g.cards[0] ? { cardId: g.cards[0].id } : {}),
-    });
+  for (const c of s.batch ? cardsOf(s.batch) : []) {
+    const draft = drafts[c.id];
+    const picked = draft && isAnswered(draft) ? answerText(c, draft) : null;
+    const label = c.name ?? c.question;
+    const known = lines.findIndex((l) => l.label === label);
+    // already told about: only a new pick takes its place
+    if (known >= 0 && picked === null) continue;
+    const line: SoFarLine = {
+      id: `card-${c.id}`,
+      label,
+      value: picked,
+      state: picked === null ? "open" : "picked",
+      cardId: c.id,
+    };
+    if (known >= 0) lines[known] = line;
+    else lines.push(line);
   }
   const said = new Set(lines.map((l) => l.label.toLowerCase()));
   for (const text of s.stillOpen) {
