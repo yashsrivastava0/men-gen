@@ -34,7 +34,7 @@ from mde_compass.domain.package import (
     ServiceRecord,
     ThingRecord,
 )
-from mde_compass.engine.package_text import fold
+from mde_compass.engine.package_text import content_words, fold
 from mde_compass.engine.package_walk import (
     look_words,
     map_texts,
@@ -120,12 +120,31 @@ def line(out: LineOut, old: Line | None = None, **more: Any) -> Line:
 
 
 def lines(out: Sequence[LineOut], old: Sequence[Line] = ()) -> list[Line]:
-    """A list of lines written again. A line the person said stays: where the call put it, else first."""
-    said = [x for x in old if x.mark == "said" and x.filled()]
-    known = {fold(x.text): x for x in said}
-    if known.keys() <= {fold(x.text) for x in out}:
-        return [known.get(fold(x.text)) or line(x) for x in out if x.text.strip()]
-    return [*said, *(line(x) for x in out if x.text.strip() and fold(x.text) not in known)]
+    """A list of lines written again. A line the person said stays word for word, once, in the place where the call put
+    it; when the call left it out, where it stood before."""
+    rows = [line(x) for x in out if x.text.strip()]
+    kept: set[int] = set()
+    for at, own in enumerate(old):
+        if own.mark != "said" or not own.filled():
+            continue
+        free = [i for i in range(len(rows)) if i not in kept]
+        same = next((i for i in free if fold(rows[i].text) == fold(own.text)), None)
+        if same is None:  # the same sentence in slightly other words
+            same = next((i for i in free if _retold(rows[i], own)), None)
+        if same is None:
+            same = min(at, len(rows))
+            rows.insert(same, own)
+            kept = {i + 1 if i >= same else i for i in kept}
+        rows[same] = own
+        kept.add(same)
+    return rows
+
+
+def _retold(new: Line, own: Line) -> bool:
+    """The call gave a line of the person back changed: it cites the same sentences and says mostly the same."""
+    a, b = content_words(new.text), content_words(own.text)
+    cites = new.mark == "said" and bool(set(new.words) & set(own.words))
+    return cites and len(a & b) * 2 > max(len(a), len(b), 1)
 
 
 def _meta(out: Any, old: Any | None) -> dict[str, Any]:

@@ -280,6 +280,19 @@ class PlanPath(Wire):
     screens: list[str] = Field(default_factory=list)
 
 
+class LeftOutNote(Wire):
+    """What it means for this app that something is not included."""
+
+    id: str  # an N number, or newN1 for a no that stands only in their own words
+    what: str = ""  # newN1 only
+    also_called: list[str] = Field(default_factory=list)  # newN1 only
+    words: list[str] = Field(default_factory=list)  # newN1 only: the sentence that says no
+    instead: str = ""  # how people do without it
+    falls_away: list[str] = Field(
+        default_factory=list
+    )  # what usually comes with it and is not built
+
+
 class OutlineOutput(Wire):
     app: AppOut = Field(default_factory=AppOut)
     niche: NicheOut = Field(default_factory=NicheOut)
@@ -292,6 +305,7 @@ class OutlineOutput(Wire):
     messages: list[MessageOut] = Field(default_factory=list)
     things: list[PlanThing] = Field(default_factory=list)
     paths: list[PlanPath] = Field(default_factory=list)
+    left_out: list[LeftOutNote] = Field(default_factory=list)
 
 
 # ------------------------------------------------------------------------------------ one group with its screens
@@ -393,6 +407,8 @@ class ReadInput(Wire):
     of: int = 1
     document: list[str] = Field(default_factory=list)  # the printed package, or a part of it
     index: list[str] = Field(default_factory=list)  # every number with its name
+    left_out: list[str] = Field(default_factory=list)
+    words: list[str] = Field(default_factory=list)  # what the person said: every part is held to it
 
 
 FoundKind = Literal[

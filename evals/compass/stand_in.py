@@ -99,6 +99,8 @@ FROM_FILES = (
     "cmp.package_change",
     "cmp.package_text",
 )
+READS_A_DOCUMENT = ("cmp.read_chunk", "cmp.merge_claims")
+"""Added when the script brings a document: what the mock reads out of one is too poor to judge the questions by."""
 ROUTES: tuple[str, ...] = ("fast", "standard", "deep")
 QUIET_CHECKS, CHECK_S = (
     5,
@@ -372,6 +374,8 @@ async def run_talk(
         brief, talk = await _talk(service, script, asked, result)
         return brief, write_input(brief, talk)
 
+    if script.documents and calls == FROM_FILES:
+        calls = (*FROM_FILES, *READS_A_DOCUMENT)
     return await _round(work, calls, begin, script.changes)
 
 

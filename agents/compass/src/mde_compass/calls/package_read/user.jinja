@@ -9,3 +9,11 @@ The document:
 index (every number there is):
 {% for x in index %}{{ x }}
 {% endfor %}{% if not index %}(none){% endif %}
+
+Not included:
+{% for x in left_out %}{{ x }}
+{% endfor %}{% if not left_out %}(none){% endif %}
+
+Their own words (number | what was asked | what they said):
+{% for x in words %}{{ x }}
+{% endfor %}{% if not words %}(none){% endif %}

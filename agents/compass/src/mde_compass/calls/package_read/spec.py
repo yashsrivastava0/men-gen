@@ -17,7 +17,7 @@ _P = CALL_PROFILES[CALL_ID]
 SPEC: CompassCallSpec[ReadInput, ReadOutput] = CompassCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=1,
+        version=2,
         input_model=ReadInput,
         output_model=ReadOutput,
         system_template="system.jinja",
@@ -31,6 +31,8 @@ SPEC: CompassCallSpec[ReadInput, ReadOutput] = CompassCallSpec(
         untrusted_inputs=(
             "document",
             "index",
+            "left_out",
+            "words",
         ),
         cacheable=False,
         repair=True,

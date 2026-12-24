@@ -253,7 +253,7 @@ class Printer:
         things = self.p.things if rows is None else rows
         out = _table(
             ("#", *(self.t(k) for k in ("thing", "details", "how_many"))),
-            ((x.id, x.name, ", ".join(x.details), self.line(x.how_many)) for x in things),
+            ((x.id, x.name, "; ".join(x.details), self.line(x.how_many)) for x in things),
         )
         life = [(x, s) for x in things for s in x.states]
         if life:
@@ -268,6 +268,12 @@ class Printer:
                 [self.t(k) for k in ("thing", "state", "how", "others")],
                 (cells(x, s) for x, s in life),
             )
+        return out
+
+    def things_and_world(self) -> list[str]:
+        out = self.things()
+        if self.p.pretend_world.filled():
+            out += ["", f"**{self.t('pretend')}** {_stop(self.line(self.p.pretend_world))}"]
         return out
 
     def outside(self) -> list[str]:
@@ -290,7 +296,11 @@ class Printer:
 
         def choice(c: LookChoice) -> str:
             words = f'"{c.own_words}"' if c.own_words else ""
-            what = ": ".join(x for x in (c.label, words) if x)
+            own_label = c.label.rstrip(
+                "…."
+            ).strip()  # a label cut from their words says nothing new
+            label = "" if own_label and own_label in c.own_words else c.label
+            what = ": ".join(x for x in (label, words) if x)
             if not what:
                 return ""
             strength = f", {self.t('strength_' + c.strength)}" if c.mark == "said" else ""
@@ -330,7 +340,7 @@ class Printer:
         if s.does:
             acts = []
             for a in s.does:
-                then = ", ".join(x for x in (a.follows, a.to and f"→ {a.to}") if x)
+                then = ", ".join(x for x in (a.follows.rstrip(". "), a.to and f"→ {a.to}") if x)
                 acts.append(f"{a.text.rstrip('.')}{f': {then}' if then else ''}")
             out.append(f"{self.t('can_do')} {_stop('; '.join(acts))}")
         if s.special:
@@ -377,7 +387,14 @@ class Printer:
         if p.assumed:
             out += [f"**{self.t('assumed')}**", ""]
             ordered = [*(a for a in p.assumed if a.figure), *(a for a in p.assumed if not a.figure)]
-            for a in ordered:
+            # what is only a rule of part 7 once more is named here, not told a second time
+            texts = {r.id: r.text for r in p.rules}
+            rules = [a for a in ordered if len(a.about) == 1 and texts.get(a.about[0]) == a.text]
+            twice = {a.id for a in rules if a.state == "shown"}
+            if twice:
+                numbers = _join([a.about[0] for a in rules if a.id in twice])
+                out.append(f"- {self.t('assumed_rules', numbers=numbers)}")
+            for a in (a for a in ordered if a.id not in twice):
                 about = f" ({_join(a.about)})" if a.about else ""
                 state = f" *{self.t(f'assumed_{a.state}')}*" if a.state != "shown" else ""
                 out.append(f"- {a.id} {_stop(a.text)}{about}{state}")
@@ -395,6 +412,10 @@ class Printer:
                 ("#", *(self.t(k) for k in ("question", "helps", "here"))),
                 ((x.id, x.question, _join(x.helps), x.here) for x in p.look_ups),
             )
+        unsettled = [f for f in p.reading.left if f.serious] if p.reading else []
+        if unsettled:
+            out += ["", f"**{self.t('unsettled')}**", ""]
+            out += [f"- {_stop(f.text)}" for f in unsettled]
         while out and not out[-1]:
             out.pop()
         return out
@@ -447,9 +468,6 @@ def print_package(package: Package) -> str:
     paths: list[str] = []
     for p in package.paths:
         paths += ["", *pr.path(p)]
-    things = pr.things()
-    if package.pretend_world.filled():
-        things += ["", f"**{pr.t('pretend')}** {_stop(pr.line(package.pretend_world))}"]
     parts = [
         pr.app(),
         pr.niche(),
@@ -459,7 +477,7 @@ def print_package(package: Package) -> str:
         paths[1:],
         pr.rules(),
         pr.messages(),
-        things,
+        pr.things_and_world(),
         pr.outside(),
         pr.look(),
         pr.screens(),

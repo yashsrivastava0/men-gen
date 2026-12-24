@@ -5,7 +5,7 @@ version: 1
 doc:
   title: {en: "{name}: the complete package", hi: "{name}: पूरा पैकेज"}
   no_name: {en: Your app, hi: आपका ऐप}
-  intro: {en: "Every line says where it comes from: U03 = you said it (part 14), usual = apps of this kind do it, guess = we decided and you can change it, open = only you can know. F = feature, R = rule, S = screen, P = path, M = message, T = thing the app keeps, V = outside service, N = not included, L = please look up.", hi: "हर पंक्ति बताती है कि वह कहाँ से आई: U03 = आपने कहा (भाग 14), आम = ऐसे ऐप आम तौर पर यही करते हैं, अंदाज़ा = हमने तय किया, आप बदल सकते हैं, खुला = केवल आप जानते हैं। F = सुविधा, R = नियम, S = स्क्रीन, P = रास्ता, M = सूचना, T = जो ऐप याद रखता है, V = बाहरी सेवा, N = शामिल नहीं, L = कृपया पता करें।"}
+  intro: {en: "Every line says where it comes from: U03 = you said it (part 14), usual = apps of this kind do it, guess = we decided and you can change it, open = only you can know. F = feature, R = rule, S = screen, P = path, M = message, T = thing the app keeps, V = outside service, N = not included, L = please look up. Words on buttons and in messages are written here in the language of this document; the app shows them in the languages named in part 1.", hi: "हर पंक्ति बताती है कि वह कहाँ से आई: U03 = आपने कहा (भाग 14), आम = ऐसे ऐप आम तौर पर यही करते हैं, अंदाज़ा = हमने तय किया, आप बदल सकते हैं, खुला = केवल आप जानते हैं। F = सुविधा, R = नियम, S = स्क्रीन, P = रास्ता, M = सूचना, T = जो ऐप याद रखता है, V = बाहरी सेवा, N = शामिल नहीं, L = कृपया पता करें। बटन और सूचनाओं के शब्द यहाँ इस दस्तावेज़ की भाषा में हैं; ऐप उन्हें भाग 1 की भाषाओं में दिखाता है।"}
   nothing: {en: Nothing., hi: कुछ नहीं।}
   part_1: {en: The app, hi: ऐप}
   part_2: {en: The niche, hi: ख़ास लोग}
@@ -124,6 +124,8 @@ doc:
   taken: {en: your answer, hi: आपका जवाब}
   assumed: {en: "We assumed this, figures first", hi: "हमने यह मान लिया, आँकड़े पहले"}
   assumed_accepted: {en: accepted, hi: मान लिया गया}
+  assumed_rules: {en: "The rules of part 7 that are marked as a guess: {numbers}", hi: "भाग 7 के वे नियम जिन पर अंदाज़ा लिखा है: {numbers}"}
+  unsettled: {en: "Does not fit together yet", hi: "यह अभी आपस में मेल नहीं खाता"}
   assumed_changed: {en: changed by you, hi: आपने बदला}
   open: {en: "Open, you tell us", hi: "खुला, आप बताएँ"}
   look_up: {en: Please look up, hi: कृपया पता करें}

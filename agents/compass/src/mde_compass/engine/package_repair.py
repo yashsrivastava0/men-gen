@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any
@@ -32,7 +33,10 @@ from mde_compass.engine.package_wire import (
 from mde_compass.views.package_doc import Printer
 
 MAX_RECORDS = 10  # what one repair call may write again
-MAX_CALLS = 8
+MAX_CALLS = 14
+MAX_NEAR = (
+    6  # and so many records beside them that nobody else writes: a repair often needs its neighbour
+)
 NOT_REPAIRED = frozenset("GNACOLU")  # decided by the person or by code
 
 
@@ -74,8 +78,9 @@ def reading_parts(pack: Package) -> list[list[str]]:
         (6, paths),
         (7, pr.rules()),
         (8, pr.messages()),
-        (9, pr.things()),
+        (9, pr.things_and_world()),
         (10, pr.outside()),
+        (11, pr.look()),
         (13, pr.guesses()),
     ):
         if body:
@@ -108,12 +113,20 @@ def _group_text(pack: Package, pr: Printer, group: str, name: str) -> str:
 async def read_package(pack: Package, run: Any) -> tuple[ReadResult, bool]:
     """What other eyes find, and whether there were any: without a model only the checks by code ran."""
     parts = reading_parts(pack)
-    index = plan_rows(pack)
+    index, left_out, words = plan_rows(pack), left_out_rows(pack), word_rows(pack)
     jobs = [
         run.call(
             "read",
             run.ports.package_reader,
-            ReadInput(language=pack.language, part=i, of=len(parts), document=part, index=index),
+            ReadInput(
+                language=pack.language,
+                part=i,
+                of=len(parts),
+                document=part,
+                index=index,
+                left_out=left_out,
+                words=words,
+            ),
             floor.floor_read,
         )
         for i, part in enumerate(parts, 1)
@@ -126,7 +139,8 @@ async def read_package(pack: Package, run: Any) -> tuple[ReadResult, bool]:
             text = f.text.strip()
             if not text:
                 continue
-            ids = [i for i in dict.fromkeys([*f.ids, *numbers_in(text)]) if i in known]
+            named = [*f.ids, *numbers_in(text), *numbers_in(f.fix)]
+            ids = [i for i in dict.fromkeys(named) if i in known]
             choices = [a for a in f.answers if a.strip()]
             if f.only_person and f.question.strip() and len(choices) >= 2:
                 out.doubts.append(
@@ -171,11 +185,20 @@ def repair_jobs(
         ids = [i for i in f.ids if i in known]
         free = [i for i in ids if i not in claimed]
         home = next((owners.get(i, "shared") for i in ids), "shared")
-        job = next(
-            (j for j in jobs if j.home == home and len(j.writes) + len(free) <= MAX_RECORDS), None
-        )
-        if ids and not free:
-            job = claimed[ids[0]]
+        # a finding goes to the call that may already write one of its records: only then can it change all of them
+        having = Counter(id(claimed[i]) for i in ids if i in claimed)
+        near = sorted((j for j in jobs if id(j) in having), key=lambda j: -having[id(j)])
+        if near and not free:
+            job = near[0]
+        else:
+            job = next(
+                (
+                    j
+                    for j in (*near, *(j for j in jobs if j.home == home))
+                    if len(j.writes) + len(free) <= MAX_RECORDS
+                ),
+                None,
+            )
         if job is None:
             if len(jobs) >= MAX_CALLS:
                 over.append(f)
@@ -190,6 +213,11 @@ def repair_jobs(
     for job in jobs:
         near = {x for i in job.writes for x in _neighbours(known[i])}
         job.reads += sorted(x for x in near if x not in job.writes and x not in job.reads)
+        beside = [i for i in job.reads if i in known and i not in claimed][:MAX_NEAR]
+        for i in beside:
+            claimed[i] = job
+        job.writes += beside
+        job.reads = [i for i in job.reads if i not in beside]
     return jobs, over
 
 

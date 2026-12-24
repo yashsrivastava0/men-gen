@@ -22,6 +22,7 @@ from mde_compass.domain.package import (
     LifeState,
     Line,
     NichePart,
+    NotIncluded,
     Package,
     PathRecord,
     ScreenSheet,
@@ -31,6 +32,7 @@ from mde_compass.engine import package_floor as floor
 from mde_compass.engine import package_join as join
 from mde_compass.engine.package_base import WriteInput
 from mde_compass.engine.package_checks import names_it
+from mde_compass.engine.package_marks import supported
 from mde_compass.engine.package_text import areas, fold, t
 from mde_compass.engine.package_wire import (
     ROOM,
@@ -104,7 +106,7 @@ def feature_in(pack: Package, f: FeatureCard) -> FeatureIn:
         area=group.area if group else "",
         mark=f.mark,
         words=list(f.words),
-        sentence=f.sentence.text if f.sentence.filled() else "",
+        sentence=f.sentence.text if f.sentence.filled() else f.reason,
     )
 
 
@@ -173,6 +175,7 @@ def make_plan(inp: WriteInput, out: OutlineOutput, numbers: join.Numbers) -> Pla
     ]
     _paths(pack, out, numbers)
     _areas(pack, out)
+    _left_out(pack, out, numbers)
     _keep_edited(pack, inp.before)
     join.drop_dangling(pack)
     return plan
@@ -368,6 +371,36 @@ def _areas(pack: Package, out: OutlineOutput) -> None:
             pack.areas.append(AreaAnswer(area=area.id, state="not_needed", reason=reason))
 
 
+def _left_out(pack: Package, out: OutlineOutput, numbers: join.Numbers) -> None:
+    """What the no means for the app; a sentence that stands there already is the person's and stays. A no that stood
+    only in their own words becomes an entry, when the sentence it points to really speaks of it."""
+    said = {u.id: u for u in pack.words}
+    for note in out.left_out:
+        entry = next((n for n in pack.not_included if n.id == note.id), None)
+        if entry is None and join.IS_NEW.match(note.id) and note.what.strip():
+            what = note.what.strip()
+            words = [w for w in dict.fromkeys(note.words) if w in said]
+            known = [x for n in pack.not_included for x in (n.what, *n.also_called)]
+            built = any(
+                names_it(f.name, what) for f in pack.features
+            )  # they chose it: the card decides
+            if (
+                built
+                or any(names_it(what, x) or names_it(x, what) for x in known if x.strip())
+                or not supported(what, [said[w] for w in words], pack.language)
+            ):
+                continue
+            entry = NotIncluded(
+                id=numbers.give("N", what), what=what, kind="refused", mark="said", words=words
+            )
+            entry.also_called = [x.strip() for x in note.also_called if x.strip()][:3]
+            pack.not_included.append(entry)
+        if entry is None or entry.edited:
+            continue
+        entry.instead = entry.instead or note.instead.strip()
+        entry.falls_away = entry.falls_away or [x.strip() for x in note.falls_away if x.strip()]
+
+
 def _keep_edited(pack: Package, before: Package | None) -> None:
     """A record the person changed by hand comes back as it was, also when the outline forgot it."""
     for rec in _edited(before):
@@ -398,7 +431,9 @@ def plan_rows(pack: Package, to: dict[str, list[str]] | None = None) -> list[str
         for r in pack.rules
     ]
     rows += [
-        f"{m.id} | message | {m.when} | to {m.to} | opens {m.opens or '-'}" for m in pack.messages
+        f"{m.id} | message | {m.when} | to {m.to} | opens {m.opens or '-'}"
+        + (f' | "{m.text}"' if m.text else "")
+        for m in pack.messages
     ]
     rows += [
         f"{x.id} | thing | {x.name}"

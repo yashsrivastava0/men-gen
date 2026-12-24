@@ -506,6 +506,9 @@ def please_check(
         answers = list(dict.fromkeys(a.strip() for a in d.answers if a.strip()))[:3]
         if not d.question.strip() or fold(d.question) in seen or not answers:
             continue
+        asked = AssumedOut(text=d.question, about=list(d.about))
+        if any(_same_thing(asked, c) for c in pack.please_check):
+            continue  # two readers met the same open point
         seen.add(fold(d.question))
         proposal = d.proposal if 0 <= d.proposal < len(answers) else 0
         about = [i for i in dict.fromkeys(d.about) if i in known]
@@ -524,6 +527,16 @@ def please_check(
             )
         )
     return rest
+
+
+def _same_thing(a: AssumedOut, asked: PleaseCheck) -> bool:
+    """An assumption that answers a question the person is asked anyway, in nearly the same words."""
+    if not set(a.about) & set(asked.about):
+        return False
+    question = content_words(asked.question)
+    if marks.numerals(asked.question) - marks.numerals(a.text):
+        return False
+    return len(question) >= 3 and len(content_words(a.text) & question) * 3 >= len(question) * 2
 
 
 def we_assumed(
@@ -558,7 +571,8 @@ def we_assumed(
         for r in pack.rules
         if r.mark == "guess"
     ]
-    rows += more
+    # what is asked on the same page is not decided behind it
+    rows += [a for a in more if not any(_same_thing(a, c) for c in pack.please_check)]
     taken: set[str] = set()
     kept = [a.model_copy(deep=True) for a in before.assumed if a.edited] if before else []
     pack.assumed = kept

@@ -120,9 +120,9 @@ def settle_marks(pack: Package, *, keep: Iterable[str] = ()) -> None:
 
 
 def _record_text(rec: BaseModel) -> str:
-    text = str(getattr(rec, "text", "") or getattr(rec, "name", "") or getattr(rec, "question", ""))
-    sentence = getattr(rec, "sentence", None)
-    return f"{text} {sentence.text}" if isinstance(sentence, Line) else text
+    """What the mark of a whole record speaks of. For a feature that is its name: its sentence has a mark of its own, and a
+    figure we put there does not turn a feature the person chose into a guess."""
+    return str(getattr(rec, "text", "") or getattr(rec, "name", "") or getattr(rec, "question", ""))
 
 
 # --------------------------------------------------------------------------------------- facts nobody told us
