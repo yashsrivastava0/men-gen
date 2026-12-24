@@ -72,6 +72,27 @@ Every event: `{seq, type, at, run_id, step?, data{}}`; `seq` is dense and starts
 | `GET /api/runs/{a}/diff/{b}` | file-level diff of two pack versions by hash |
 | `GET /api/runs/{id}/export/preview.html` | one self-contained offline `preview.html` for the pack |
 
+## A run that writes a build book (an export with a package)
+
+An export of agent 1 that holds a `package` gets a **build book** instead of a pack (ADR 0022; `SPEC_BOOK=off` brings the old way back).
+Its record carries `book: true` and `chosen_look` (0 until the yes). There is no gate in the middle: the run goes
+`queued -> running -> awaiting_g2`. An app of more than 60 screens is refused before a run exists (400, with the reason).
+
+| Method and path | Purpose |
+| --- | --- |
+| `POST /api/runs` | also takes `only: ["SCR-001", ...]` (a partial book) and `from_run: <run id>` (saved answers whose input did not change are used again) |
+| `GET /api/runs/{id}/views/looks` | the page of the second yes: `{main_screen{id, name}, looks[{number, name, idea, sentence, recommended, relation, colours[{role, light, dark, yours}], typefaces[{name, families[]}], spoilers[], drawing}], recommended_look, chosen_look, look_chosen_by, picked_look, in_short, will_be_built[], offers[{id, title, what, why, costs, taken}], open_points[{id, question, options[{text, changes}], stand_in, expensive, answer}], answered[], differs[], holes[{where, text, count, code, details[]}], research_note, label, partial[], status, content_hash}`. At most 8 offers and 5 open points, the expensive ones first. `holes[].text` is written for a person, `details` for an engineer |
+| `GET /api/runs/{id}/drawings/{SCR}.{A}.svg?look=&dark=` | one layout drawn in one look, `image/svg+xml`, with a policy that forbids scripts and loading |
+| `POST /api/runs/{id}/changes` | `{content_hash, offers{id: bool}, answers{id: text}, look?}`. Offers or answers that change something: 202 `{status: queued, rerun: true}`, the run goes on and waits again with a **new** hash; only the orders whose input changed are written again. A look alone: `{rerun: false}`, same hash. 409 with the new `content_hash` for an old hash, 409 for an approved book (start a new run with `from_run`), 400 for a number the book does not have |
+| `POST /api/runs/{id}/g2` | the yes: `{decision: "approve", content_hash, look: 1..3}`. Without `look` the recommended one is taken and the book says so. The final book holds the chosen look only; the record keeps the approved hash and the hash of the final book |
+| `GET /api/runs/{id}/views/progress` | `{status, step, screens[{id, name, main, written, layouts}]}` while the run goes on |
+| `GET /api/runs/{id}/views/plan` | `build/plan.json`: the workers, their order, and exactly what each reads |
+
+`pack/tree`, `pack/file` and the views `graph`, `data`, `g15`, `g2`, `journey`, `screen` answer a book run in their old shapes, made from
+the records. `views/looks` and `changes` answer 409 for a run without a book. `simulate`, `probe` and `pack/tasks` know packs only.
+Files of a run: `book/` (the product), `book-checks.json` (findings and numbers of the twenty checks), `book-previous.json` and
+`changes.json` (after a change), `trace.jsonl` (what `book why` and `book trace` read).
+
 ## The mock front end's role (simulator and probe)
 | Method and path | Purpose |
 | --- | --- |
@@ -80,7 +101,8 @@ Every event: `{seq, type, at, run_id, step?, data{}}`; `seq` is dense and starts
 
 ## Headless (Claude Code)
 `uv run python -m mde_spec_agent bench auto --size deep` prints the proposed pair; `bench run --input <path> [--research <path>] [--offline]`
-runs end to end and prints the run folder, gate results and the pack hash. Both use the same auto-select function as the UI.
+runs end to end and prints the run folder, gate results and the pack hash. For a build book: `[--from-run <run>] [--only SCR-001,SCR-002]`, and
+`book show|why|trace <run> ...` reads the trail ([runbook](../runbooks/spec-agent.md)). Both use the same auto-select function as the UI.
 `bench export --run <run_id> [--out <dir>] [--label <text>] [--mode live|mock|auto] [--allow-skip] [--no-index]` copies a finished run
 (found under the Spec data folder, or given as a run folder path) into `docs/spec-agent/outputs/<mode>-<date>/<run_id>/`: the manifest-listed pack files,
 the evidence, graph and run record, `report.json`, `summary.json` and a plain-words README. Before anything is written it scans every file with the
