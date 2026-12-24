@@ -23,7 +23,6 @@ reading:
   pages_per_call: 4
   questions_per_call: 8
   block_chars: 19000          # one page in one call; longer ones are cut to their best passages
-  long_page: 0.5              # share of read_chars one page may take when it shares the call
   pool_fit: 0.6               # share of the words of a question a page must hold to be read again for it
   pool_pages: 2
   enough_pages: 2             # so many good pages end the searching for a question
@@ -37,7 +36,6 @@ reading:
 finds:
   same_fact: 0.85
   fact_words: 55
-  quote_words: 90
 gaps:
   apps_to_look_at: 2          # a main screen needs layout references from so many apps
   questions: 24               # the most questions of one gap round
@@ -60,6 +58,6 @@ texts:                        # sentences code puts into the book when no model 
   not_done:                   # a run that had to stop: what the steps it did not reach mean for the book
     builder: Nobody checked the first sheets for what is still missing.
     gaps: There was no second search for what was missing.
-    enhance: The sheets are first drafts; they were not written again with everything found.
+    enhance: Not every sheet was written again with everything found; the others are first drafts.
     look: There are no look directions.
     summary: There is no summary and there are no offers.

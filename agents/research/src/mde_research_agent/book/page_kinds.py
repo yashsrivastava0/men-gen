@@ -48,13 +48,20 @@ def _path(url: str) -> str:
     return unquote(urlsplit(url).path or "/").casefold()
 
 
+def _says(title: str, phrases: Iterable[str]) -> bool:
+    """One of the phrases stands in the title word for word, or with a plural s. Small words count here: "app like" and "top 5"
+    are not "like" and "5"."""
+    words = f" {' '.join(tokens(title))} "
+    return any(f" {p} " in words or f" {p}s " in words for p in phrases)
+
+
 def _fits(rule: dict[str, list[str]], host: str, path: str, title: str) -> bool:
     labels = host.split(".")
     checks = {
         "host": lambda xs: ends_with(host, xs),
         "host_starts": lambda xs: labels[0] in xs,
         "path_has": lambda xs: any(x in f"{path}/" for x in xs),
-        "title_has": lambda xs: names_refused(title, xs),
+        "title_has": lambda xs: _says(title, xs),
     }
     results = [check(rule[name]) for name, check in checks.items() if name in rule]
     return all(results) if rule.get("all") else any(results)

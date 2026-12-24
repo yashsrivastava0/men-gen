@@ -24,6 +24,7 @@ from mde_research_agent.book.trace import read_trace
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book import sheets_of
 from mde_research_agent.domain.book_run import BookState
+from mde_research_agent.domain.events import DETAIL_ALLOWLIST, TERMINAL_EVENTS
 from mde_research_agent.ports.search import SearchError, SearchRequest
 
 CALLING = ("cast", "apps", "must_haves", "questions", "finds", "drafts", "builder", "gaps", "enhance", "look", "summary")  # fmt: skip
@@ -109,7 +110,7 @@ async def test_a_pilot_stops_after_the_named_step_and_goes_on_later(tmp_path: Pa
     assert (await whole(tmp_path))[1].book is not None
 
 
-async def test_the_progress_is_told_step_by_step(tmp_path: Path) -> None:
+async def test_the_progress_is_told_step_by_step(tmp_path: Path, straight: dict[str, Any]) -> None:
     seen: list[tuple[str, dict[str, Any]]] = []
 
     class Sink:
@@ -117,13 +118,17 @@ async def test_the_progress_is_told_step_by_step(tmp_path: Path) -> None:
             seen.append((type_, more))
 
     ctx = open_run(tmp_path, events=Sink())
-    await run_book(ctx)
+    stop_calls(ctx, sum(straight["calls"][n] for n in NAMES[:-1]), budget)
+    out = await run_book(ctx)
     types = [t for t, _ in seen]
     assert types[0] == "plan.ready"
     assert [m["target_id"] for t, m in seen if t == "target.started"] == list(NAMES)
-    assert [m["target_id"] for t, m in seen if t == "target.covered"] == list(NAMES)
+    assert [m["target_id"] for t, m in seen if t == "target.covered"] == list(NAMES[:-1])
+    assert [m["detail"]["message"] for t, m in seen if t == "warning"] == out.state.gaps
     assert "entity.discovered" in types and "round.completed" in types
-    assert not {"run.started", "run.finished", "run.failed"} & set(types)  # the service says these
+    assert not {"run.started", *TERMINAL_EVENTS} & set(types)  # the service says these
+    for type_, more in seen:
+        assert set(more.get("detail") or {}) <= DETAIL_ALLOWLIST[type_], type_
 
 
 # --- stopped and gone on ---------------------------------------------------------------------------------------------------
@@ -243,6 +248,25 @@ async def test_after_the_first_sheets_a_stop_gives_a_partial_book_that_names_wha
     _, later = await whole(tmp_path)
     assert later.book is not None and later.reason == ""
     assert not [g for g in later.state.gaps if word in g]
+
+
+async def test_a_stop_while_sheets_are_written_keeps_those_that_are_finished(
+    tmp_path: Path, straight: dict[str, Any]
+) -> None:
+    calls = straight["calls"]
+    end = BookState.model_validate(straight["state"])
+    for step, sheets_of_run in (("enhance", end.sheets), ("drafts", end.drafts)):
+        ctx = open_run(tmp_path / step)
+        stop_calls(ctx, sum(calls[n] for n in NAMES[: NAMES.index(step)]) + 4, budget)
+        out = await run_book(ctx)
+        assert out.book is not None and out.book.status == "partial"
+        got = out.state.sheets
+        same = [s for s in got.features if s == sheets_of_run.sheet(s.number)]
+        assert same, step
+        assert {s.number for s in got.features} == {"F01", "F02", "F03", "F04"}
+        assert [g for g in out.book.gaps if "gave no answer" in g]
+        _, later = await whole(tmp_path / step)
+        assert tidy(later.state) == straight["state"]
 
 
 async def test_a_call_that_may_not_be_made_is_an_error_of_the_run(tmp_path: Path) -> None:
@@ -464,6 +488,28 @@ async def test_a_later_run_can_be_stopped_and_gone_on_with(tmp_path: Path) -> No
             break
     assert out.book == plain.book
     assert count(world) == count(straight_world)
+
+
+@pytest.mark.parametrize(("at", "drafted"), [("questions", False), ("builder_check", True)])
+async def test_a_later_run_without_money_keeps_the_old_sheets_and_names_what_is_open(
+    tmp_path: Path, at: str, drafted: bool
+) -> None:
+    await whole(tmp_path / "old")
+    ctx = open_run(tmp_path / "new", export=with_one_more(), earlier=tmp_path / "old")
+    real = ctx.call
+
+    async def call(cs: Any, inp: Any, **more: Any) -> Any:
+        if cs.id == f"rsch.book.{at}":
+            raise budget()
+        return await real(cs, inp, **more)
+
+    ctx.call = call  # type: ignore[method-assign]
+    out = await run_book(ctx)
+    assert out.book is not None and out.book.status == "partial"
+    assert StepStore(ctx.folder).done("drafts") is drafted
+    assert out.state.sheets.sheet("F01")
+    assert (out.state.sheets.sheet("F05") is not None) is drafted
+    assert bool([g for g in out.state.gaps if "F05 Wait in line" in g]) is not drafted
 
 
 async def test_a_feature_that_is_gone_takes_its_sheet_along(tmp_path: Path) -> None:

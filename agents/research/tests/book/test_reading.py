@@ -356,6 +356,12 @@ async def test_a_round_that_goes_on_makes_no_search_and_opens_no_page_again(
         ("https://apps.apple.com/us/app/thing/id1", "Thing", "store"),
         ("https://www.reddit.com/r/tools/comments/1", "Tools", "experience"),
         ("https://thing.com/", "Thing", "other"),
+        ("https://studio.com/blog/7", "How much does an app like Thing cost?", "agency"),
+        ("https://magazine.com/7", "The best apps for neighbours", "agency"),
+        ("https://magazine.com/8", "Top 10 tool apps", "agency"),
+        ("https://help.thing.com/hc/en-us/articles/2", "See who likes you", "help"),
+        ("https://help.thing.com/hc/en-us/articles/3", "5 things to do first in the app", "help"),
+        ("https://magazine.com/9", "Why I like my neighbours", "other"),
     ],
 )
 def test_kinds_of_pages(url: str, title: str, kind: str) -> None:

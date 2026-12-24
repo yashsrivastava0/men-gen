@@ -243,31 +243,54 @@ async def _finish(ctx: BookContext, state: BookState) -> Book:
         return await checks.finish(ctx, state)
     except (BudgetExceeded, CallCancelled) as exc:
         note_gap(state, f"The final checks had to do without a model ({_why(exc)}).")
-        return await checks.finish(replace(ctx, runner=cast(CallRunner, _Silent())), state)
+        return await checks.finish(_quiet(ctx), state)
 
 
 def _why(exc: BaseException) -> str:
     return "the budget is used up" if isinstance(exc, BudgetExceeded) else "the run was stopped"
 
 
+def _quiet(ctx: BookContext) -> BookContext:
+    """The same run without new calls: finished ones are still read back."""
+    return replace(ctx, runner=cast(CallRunner, _Silent()))
+
+
+async def _what_was_written(
+    ctx: BookContext, state: BookState, step: str, todo: Sequence[Order]
+) -> BookState:
+    """A step that writes sheets and was stopped in the middle: what it finished is paid for and stays."""
+    if step not in ("drafts", "enhance") or not any(
+        (ctx.folder / "calls").glob("rsch.book.write_sheet*")
+    ):
+        return state
+    work = state.model_copy(deep=True)
+    await RUN[step](_quiet(ctx), work, todo)
+    return work
+
+
 async def _partial(
-    ctx: BookContext, state: BookState, step: str, exc: BaseException
+    ctx: BookContext, state: BookState, step: str, todo: Sequence[Order], exc: BaseException
 ) -> BookOutcome:
     """What can still be handed over when a run has to stop in the middle."""
     why = _why(exc)
     reason = f"{why[:1].upper()}{why[1:]} in the step {step!r}."
+    state = await _what_was_written(ctx, state, step, todo)
     drafts = state.drafts
     if not (drafts.features or drafts.screens or drafts.journeys):
         return BookOutcome(state, reason=f"{reason} There were no sheets yet, so there is no book.")
+    before = list(state.gaps)
     note_gap(state, reason)
+    at = NAMES.index(step)
+    if at < NAMES.index("drafts"):  # only a later run has sheets here: the old ones
+        note_gap(state, f"Not written yet: {', '.join(f'{o.id} {o.name}' for o in todo)}.")
     texts = load("steering")["texts"]["not_done"]
-    for name in NAMES[NAMES.index(step) :]:
+    for name in NAMES[at:]:
         if name in texts:
             note_gap(state, texts[name])
-    if not (state.sheets.features or state.sheets.screens or state.sheets.journeys):
+    await _tell_gaps(ctx, [g for g in state.gaps if g not in before], step)
+    if at < NAMES.index("enhance"):  # the drafts are newer than the sheets of an earlier run
         state.sheets = drafts
-    quiet = replace(ctx, runner=cast(CallRunner, _Silent()))
-    book = await checks.finish(quiet, state)
+    book = await checks.finish(_quiet(ctx), state)
     ctx.pool.forget_pictures()
     return BookOutcome(state, book=book, reason=reason, notes=_notes(ctx, state))
 
@@ -301,6 +324,13 @@ async def _announce(ctx: BookContext, names: Sequence[str]) -> None:
         params={"n": len(targets)},
         detail={"targets": targets, "planned_searches": ctx.limits.searches},
     )
+
+
+async def _tell_gaps(ctx: BookContext, new: Sequence[str], step: str) -> None:
+    for text in new:
+        await ctx.events.emit(
+            "warning", phase=step, detail={"code": "gap", "message": text}, label=text
+        )
 
 
 async def run_book(ctx: BookContext, *, until: str = "") -> BookOutcome:
@@ -343,15 +373,17 @@ async def _steps(
             except CassetteMissing:
                 return BookOutcome(state, waiting=1, notes=_notes(ctx, state))
             except (BudgetExceeded, CallCancelled) as exc:
-                return await _partial(ctx, state, name, exc)
+                return await _partial(ctx, state, name, _todo(state, later), exc)
             except Stop as exc:
                 return BookOutcome(state, reason=str(exc), notes=_notes(ctx, state))
+            fresh = [g for g in work.gaps if g not in state.gaps]
             state = work
             if not ctx.search_only:
                 store.save(name, state)
             await ctx.events.emit(
                 "target.covered", target_id=name, phase=name, label=f"{texts[name]}: {out['came_out']}"
             )  # fmt: skip
+            await _tell_gaps(ctx, fresh, name)
         if name == until:
             return BookOutcome(state, reason=f"Stopped after {name!r}, as asked.", notes=_notes(ctx, state))  # fmt: skip
     if ctx.search_only:
