@@ -110,7 +110,20 @@ class Writer:
             questions=asked_text(rows),
             asked=[q for q, _, _ in rows],
             examples="" if rows else self.examples(screens),
+            already="" if rows else self._keys(screens),
         )
+
+    def _keys(self, screens: Sequence[str]) -> str:
+        """The numbers of the rows of the book before this one: a screen that is written anew keeps them, because paths,
+        tests and the code that was made from it name them."""
+        out: list[str] = []
+        for s in screens:
+            old = find(self.run.previous.works, s) if self.run.previous else None
+            if old is not None:
+                out += [f"{x.id}: {x.what}" for x in (*old.parts, *old.inputs)]
+                out += [f"{x.id}: “{x.label}”" for x in old.actions]
+                out += [f"{x.id}: {x.moment}" for x in old.moments]
+        return "\n".join(out)
 
     def examples(self, screens: Sequence[str]) -> str:
         """Two or three finished sheets of this run, the anchor of the same family first. A baseline is no example."""

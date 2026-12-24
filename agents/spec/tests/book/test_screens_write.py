@@ -294,6 +294,8 @@ def test_a_change_leaves_every_other_sheet_byte_for_byte(small, written):
     for b in now.briefs:
         same = now.work(b.id) == before.work(b.id) and now.looks_of(b.id) == before.looks_of(b.id)
         assert same == (b.id not in touched), b.id
+    first = [g for g in inputs(two) if not g.asked]
+    assert first and all(before.work(s).actions[0].id in g.already for g in first for s in g.screens if before.work(s).actions)  # fmt: skip
 
 
 # ------------------------------------------------------------------------------------------------- what is no answer

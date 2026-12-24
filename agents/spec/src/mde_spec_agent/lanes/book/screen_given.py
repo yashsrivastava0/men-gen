@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Collection, Iterable, Sequence
+from typing import Any
 
 from mde_spec_agent.lanes.book import blocks
 from mde_spec_agent.lanes.book.engine import BookRun
@@ -252,6 +253,12 @@ def roles_text() -> str:
     return f"Colour roles: {', '.join(COLOUR_ROLES)}.\nText roles: {', '.join(TEXT_ROLES)}."
 
 
+def _real(row: dict[str, Any], kind: str) -> str:
+    """The texts of one kind of real content: "longest: Flat 24, rear building"."""
+    texts = [str(x.get("text") or x.get("value") or "") if isinstance(x, dict) else str(x) for x in row.get(kind) or []]  # fmt: skip
+    return f"{kind.replace('_', ' ')}: {'; '.join(t for t in texts if t)}" if any(texts) else ""
+
+
 def content_text(run: BookRun, screens: Sequence[str]) -> str:
     """Real content to fill a layout with: the examples of the fields and rules, and what research found."""
     book = run.book
@@ -264,7 +271,8 @@ def content_text(run: BookRun, screens: Sequence[str]) -> str:
             shown = [f"{f.name} {f.example}" for f in t.fields if f.example]
             out += [f"{t.name}: {', '.join(shown)}"] if shown else []
     for c in run.research.content(screens):
-        out.append(f"{c.get('id', '')} {c.get('text') or c.get('what') or c.get('name') or ''}".strip())  # fmt: skip
+        shown = [_real(c, kind) for kind in ("entries", "figures", "longest", "hard_cases")]
+        out += [f"{c.get('id', '')} {c.get('thing', '')}: {'. '.join(x for x in shown if x)}"] if any(shown) else []  # fmt: skip
     return "\n".join(out)
 
 

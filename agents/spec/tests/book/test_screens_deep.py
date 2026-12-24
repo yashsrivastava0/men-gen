@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -82,6 +83,22 @@ def test_the_real_packages_get_layouts_that_hold_everything(written, name: str):
         wanted = 3 if book.brief(looks.id).main else 2
         assert len(looks.layouts) == wanted and sum(x.recommended for x in looks.layouts) == 1
     assert holes(run, 10, 11) == [] == holes(run, 2)
+
+
+def test_research_goes_where_it_helps_and_only_known_numbers_stay(small, written, research_file):
+    def script(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
+        out = layouts_mock.handle(given)
+        for x in out.layouts:
+            x.takes_from = [*sorted(set(re.findall(r"\bY\d+", given.research)))[:1], "Y99"]
+        return out
+
+    run = written(small, "book_anchors", "book_screens", research=research_file, answers={L: script})  # fmt: skip
+    facts = " ".join(g.research for g in inputs(run, W, 1))
+    looks = " ".join(g.research for g in inputs(run, L, 1))
+    assert "longest: Flat 24, rear building" in " ".join(g.content for g in inputs(run, L, 1))
+    assert re.search(r"\bK\d+", facts) and "LAYOUT" not in facts and re.search(r"\bY\d+", looks)
+    used = {y for x in run.book.screen_looks for z in x.layouts for y in z.takes_from}
+    assert used and "Y99" not in used
 
 
 def test_a_missing_component_gets_its_name(small, written, monkeypatch):
