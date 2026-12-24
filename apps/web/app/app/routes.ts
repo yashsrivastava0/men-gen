@@ -8,6 +8,7 @@ const dev =
         route("dev/drawings", "routes/dev/drawings.tsx"),
         route("dev/states", "routes/dev/states.tsx"),
         route("dev/questions", "routes/dev/questions.tsx"),
+        route("dev/complete", "routes/dev/complete.tsx"),
         route("dev/code", "routes/dev/code.tsx"),
         route("dev/plan/:at?/:step?", "routes/dev/plan.tsx"),
         route("dev/situations/:name?/:step?", "routes/dev/situations.tsx"),

@@ -16,6 +16,8 @@ import { Problem, useAct, useCanChange } from "./act";
 
 const HEAD = "t-head mb-2";
 const CARD = "rounded-[14px] border border-line bg-row";
+/** The one that is chosen among buttons side by side. */
+const CHOSEN = "aria-pressed:bg-tone aria-pressed:text-on-tone aria-pressed:font-[680]";
 
 /** A box for the person's own words with its button. */
 function Say({
@@ -111,7 +113,7 @@ function Check({ check }: { check: PageCheck }) {
               title={o.changes || undefined}
               busy={busy}
               onClick={() => void run({ action: "answer", target: check.id, option: i })}
-              className="h-auto min-h-9 text-left whitespace-normal"
+              className={cn("h-auto min-h-9 text-left whitespace-normal", CHOSEN)}
             >
               {o.text}
             </Button>
@@ -391,6 +393,7 @@ export function Size({ page }: { page: PackagePage }) {
               size="sm"
               look="paper"
               aria-pressed={size.band === band}
+              className={CHOSEN}
               busy={busy}
               onClick={() => size.band !== band && void run({ action: "set_size", band })}
             >

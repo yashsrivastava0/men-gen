@@ -5,6 +5,7 @@ import { type Json, object, rows, text } from "~/session/live/json";
 import { emptyState, openBatch, reduce } from "~/session/reducer";
 import type { Link, ProjectState, StudioCommand, StudioEvent } from "~/session/types";
 import { saved } from "./live-compass-saved";
+import packagePage from "./package-page.fixture.json";
 
 /*
  * The connection to Compass, against a stand-in with Compass's rules: an event with a known id is accepted and
@@ -35,6 +36,8 @@ class Compass {
   faults: Fault[] = [];
   gone = false;
   noBrief = false;
+  /** The complete package of every version; without it there is none (404). */
+  package: Json | null = null;
   asked: { method: string; path: string; body: Json }[] = [];
   private listeners = new Set<ReadableStreamDefaultController<Uint8Array>>();
 
@@ -66,6 +69,11 @@ class Compass {
     }
     if (method === "GET") {
       if (this.noBrief) return json({}, 500);
+      if (path === "/ses_1/package/document") return json({ markdown: "# Bakery" });
+      if (path === "/ses_1/package")
+        return this.package
+          ? json({ ...this.package, version: Number(search.get("version")) })
+          : json({ code: "not_found" }, 404);
       return json(path.endsWith("/view") ? view : brief);
     }
     const fault = this.faults.shift();
@@ -188,6 +196,21 @@ describe("a conversation", () => {
     expect(state).toMatchObject({ size: null, work: null });
     expect(links.at(-1)).toBe("open");
     expect(kept.unsent).toEqual([]);
+  });
+
+  it("shows the complete package when Compass has one, and the Brief page when it has none", async () => {
+    await written();
+    expect(state.brief?.package).toBeUndefined();
+    compass.package = packagePage as Json;
+    open();
+    await sees(() => state.brief?.package);
+    expect(state.brief?.package).toMatchObject({ version: 9, title: "Shed" });
+    expect(await part?.document(9)).toBe("# Bakery");
+    await send({ type: "package_action", action: { action: "bring_in", target: "NIN-001" } });
+    expect(compass.asked.findLast((a) => a.path === "/events")?.body).toMatchObject({
+      type: "package_action",
+      action: "bring_in",
+    });
   });
 
   it("is the same page after a refresh, and nothing is sent", async () => {

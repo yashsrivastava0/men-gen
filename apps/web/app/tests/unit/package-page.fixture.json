@@ -1,0 +1,274 @@
+{
+  "session_id": "ses_x",
+  "version": 3,
+  "brief_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "language": "en",
+  "title": "Shed",
+  "lines": [
+    "The people of one street lend each other tools and always know who has what",
+    "Borrowed tools never come back, and nobody remembers who has them"
+  ],
+  "please_check": [
+    {
+      "id": "CHK-001",
+      "question": "Who becomes the keeper when you move away?",
+      "options": [
+        {
+          "text": "You choose somebody",
+          "changes": "one more button in Settings"
+        },
+        {
+          "text": "The one who joined first",
+          "changes": ""
+        }
+      ],
+      "safe": "You choose somebody",
+      "answer": ""
+    }
+  ],
+  "groups": [
+    {
+      "id": "getting_in",
+      "title": "Getting in",
+      "features": [
+        {
+          "id": "FTR-001",
+          "name": "Join the street",
+          "sentence": "A person joins with the code of the street",
+          "mark": "said"
+        }
+      ]
+    },
+    {
+      "id": "main_thing",
+      "title": "The main thing",
+      "features": [
+        {
+          "id": "FTR-002",
+          "name": "Offer a tool",
+          "sentence": "A neighbour puts a tool on the list with a picture",
+          "mark": "said"
+        },
+        {
+          "id": "FTR-003",
+          "name": "See all tools",
+          "sentence": "All tools of the street, and who has each one now",
+          "mark": "said"
+        }
+      ]
+    },
+    {
+      "id": "between_people",
+      "title": "Between neighbours",
+      "features": [
+        {
+          "id": "FTR-004",
+          "name": "Ask for a tool",
+          "sentence": "A neighbour asks the owner for a tool",
+          "mark": "said"
+        },
+        {
+          "id": "FTR-005",
+          "name": "Give it back",
+          "sentence": "The owner says that the tool is back",
+          "mark": "said"
+        }
+      ]
+    },
+    {
+      "id": "niche",
+      "title": "What makes it yours",
+      "features": [
+        {
+          "id": "FTR-006",
+          "name": "One week, then ask again",
+          "sentence": "A loan lasts one week and can be asked for again",
+          "mark": "said"
+        }
+      ]
+    },
+    {
+      "id": "messages",
+      "title": "Messages",
+      "features": [
+        {
+          "id": "FTR-007",
+          "name": "Reminders",
+          "sentence": "The phone says when somebody asks and when a tool is due",
+          "mark": "usual"
+        }
+      ]
+    },
+    {
+      "id": "settings_account",
+      "title": "Settings and account",
+      "features": [
+        {
+          "id": "FTR-008",
+          "name": "My name, help and leaving",
+          "sentence": "Change the own name, get help, leave the street, and for the keeper the people and the code",
+          "mark": "usual"
+        }
+      ]
+    }
+  ],
+  "left_out": [
+    {
+      "id": "NIN-001",
+      "what": "Payments",
+      "kind": "refused",
+      "quote": "No payments, ever.",
+      "instead": ""
+    },
+    {
+      "id": "NIN-002",
+      "what": "Public ratings",
+      "kind": "refused",
+      "quote": "No public ratings, we are neighbours.",
+      "instead": "people talk to each other"
+    },
+    {
+      "id": "NIN-003",
+      "what": "Several streets",
+      "kind": "later",
+      "quote": "",
+      "instead": "one street"
+    }
+  ],
+  "assumed": [
+    {
+      "target": "RUL-004",
+      "line": "text",
+      "text": "The reminder comes 1 day before the loan ends, at 18:00",
+      "about": "A rule",
+      "figure": true,
+      "reason": "time to bring it back the next day"
+    },
+    {
+      "target": "RUL-005",
+      "line": "text",
+      "text": "A tool has 1 to 3 pictures",
+      "about": "A rule",
+      "figure": true,
+      "reason": "enough to recognise a tool"
+    },
+    {
+      "target": "RUL-006",
+      "line": "text",
+      "text": "Only the owner can say that a tool is back",
+      "about": "A rule",
+      "figure": false,
+      "reason": "only the owner knows"
+    },
+    {
+      "target": "app",
+      "line": "goal",
+      "text": "A tool that is lent comes back on time",
+      "about": "The app",
+      "figure": false,
+      "reason": "follows from what goes wrong today"
+    },
+    {
+      "target": "app",
+      "line": "measure",
+      "text": "How many tools are back within the agreed week",
+      "about": "The app",
+      "figure": false,
+      "reason": "the goal as a figure"
+    },
+    {
+      "target": "app",
+      "line": "languages",
+      "text": "English",
+      "about": "The app",
+      "figure": false,
+      "reason": "the talk was in English"
+    },
+    {
+      "target": "app",
+      "line": "how_many",
+      "text": "One app; the person who gives out the code uses the same one",
+      "about": "The app",
+      "figure": false,
+      "reason": "a second app for one person is too much"
+    },
+    {
+      "target": "FTR-001",
+      "line": "what_if",
+      "text": "the same code, name and house number bring everything back",
+      "about": "Join the street",
+      "figure": false,
+      "reason": "no password to forget"
+    },
+    {
+      "target": "FTR-004",
+      "line": "what_if",
+      "text": "the first one asked counts, the second is told when it is free",
+      "about": "Ask for a tool",
+      "figure": false,
+      "reason": "first come, first served is what neighbours expect"
+    },
+    {
+      "target": "FTR-005",
+      "line": "sentence",
+      "text": "The owner says that the tool is back",
+      "about": "Give it back",
+      "figure": false,
+      "reason": "only the owner knows"
+    },
+    {
+      "target": "FTR-006",
+      "line": "what_if",
+      "text": "it has to go back on the day it was due",
+      "about": "One week, then ask again",
+      "figure": false,
+      "reason": "the first yes was for one week"
+    },
+    {
+      "target": "FTR-008",
+      "line": "why",
+      "text": "people move; a code can get into wrong hands",
+      "about": "My name, help and leaving",
+      "figure": false,
+      "reason": "usual for a closed group"
+    }
+  ],
+  "look": {
+    "style": "Friendly and round",
+    "colours": "Street green",
+    "colours_are_a_rule": true,
+    "main_screen": "Big pictures",
+    "liked_app": "",
+    "palette": {
+      "name": "Street green",
+      "ground": "#F6F8F3",
+      "card": "#FFFFFF",
+      "text": "#1D2A20",
+      "quiet_text": "#55645A",
+      "main": "#1F6B3A",
+      "text_on_main": "#FFFFFF",
+      "second": "#8A4B12",
+      "text_on_second": "#FFFFFF"
+    },
+    "round": 2,
+    "density": "calm",
+    "dark": false,
+    "layout": "picture_cards",
+    "sketch": {
+      "title": "Tools on our street",
+      "items": ["Drill", "Ladder", "Hedge trimmer", "Pressure washer", "Wheelbarrow"],
+      "details": ["At home, house 4", "Lent to Ana", "Free today", "Back Friday", "Free today"],
+      "action": "Ask to borrow",
+      "places": ["Tools", "Requests", "Mine"],
+      "layout": "picture_cards"
+    }
+  },
+  "size": {
+    "band": "small",
+    "features": 8,
+    "screens": 9,
+    "set_by_user": false
+  },
+  "approvable": true,
+  "blockers": []
+}

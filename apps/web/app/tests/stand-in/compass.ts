@@ -62,6 +62,8 @@ export class Compass extends Played {
   private answered = 0;
   private version = 0;
   approved = false;
+  /** The complete package of every version, when a test gives one; without it there is none (404). */
+  package: Json | null = null;
   /** One thing after the other, as the real one does. */
   private line: Promise<void> = Promise.resolve();
 
@@ -85,6 +87,9 @@ export class Compass extends Played {
     }
     const wanted = BRIEFS[Number(query.get("version"))];
     if (at === "/history") return ok(this.history(Number(query.get("after")), Number(query.get("limit"))));
+    if (at === "/package" && this.package)
+      return ok({ ...this.package, version: Number(query.get("version")) });
+    if (at === "/package/document") return ok({ markdown: "# Bakery" });
     if (at === "/brief" && wanted) return ok(wanted.data);
     if (at === "/brief/view" && wanted) return ok(wanted.page);
     if (at === "/export") return ok(savedAnswer(`${FOLDER}/${this.approved ? "export" : "14-export"}`));
