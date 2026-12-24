@@ -1,0 +1,71 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "reference_number": "CR-PER-188",
+   "replaced_on": "now-69d",
+   "valid_until": "now+10d"
+  },
+  {
+   "reference_number": "CR-INS-173",
+   "replaced_on": "now-75d",
+   "valid_until": "now+30d"
+  },
+  {
+   "reference_number": "CR-DL-164",
+   "replaced_on": "now-32d",
+   "valid_until": "now+3d"
+  }
+ ],
+ "properties": {
+  "compliance_record_id": {
+   "type": "string",
+   "x-ref": "ENT-018"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "document": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "reference_number": {
+   "type": "string"
+  },
+  "replaced_on": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "valid_until": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "compliance_record_id",
+  "id",
+  "reference_number",
+  "replaced_on",
+  "valid_until"
+ ],
+ "title": "Compliance Record Version",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S14001"
+}

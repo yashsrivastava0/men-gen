@@ -6,13 +6,19 @@ Question from the owner: before real coding starts, do Compass, Research and Spe
 
 Eight separate audits were run at commit `b1bee73`. Their full texts are beside this page (section 9). No live model call was made and no code was changed.
 
-**Do not research this again. Use these three pages:**
+**Do not research this again. Use these pages** (the last four were added on 2026-12-24, for small and medium apps):
 
 | To do this | Open |
 | --- | --- |
-| Fix something, or see what is still open | [findings.md](findings.md): 78 findings, each once, with code location, change and proof |
+| Fix something, or see what is still open | [findings.md](findings.md): 111 findings, each once, with code location, change and proof |
 | Decide what an agent must hand over | [context-contract.md](context-contract.md): one real card today and as it should be, per agent and per size |
 | Check a number or a fix | [recheck.md](recheck.md): a script that measures again in seconds, with today's values |
+| See item by item what agent 5 needs, what is missing and from which agent | [CONTEXT-MAP.md](../../frontend-engine/CONTEXT-MAP.md): global, shared by a few screens, one screen, ideas; and the order of work |
+| See what happens when screens are really built from a pack | [build-test-2026-12-24.md](build-test-2026-12-24.md): nine builds, three kinds of input, two blind gradings. To repeat it: [build-test-kit](build-test-kit/README.md) |
+| See whether a complete package of agent 1 is enough for a builder, compared with today's | [agent-1-package-test](agent-1-package-test/README.md): five readers, two versions of a hand-written package and today's live one |
+| See how many questions are needed, how often an assumption is right, and which of the user's facts get lost on the way | [duties-test-2026-12-24.md](duties-test-2026-12-24.md): five small tests. To repeat them: [duties-test-kit](duties-test-kit/README.md) |
+| Cut a pack for parallel workers and count what is not said | [recut.md](recut.md): two scripts with their values |
+| Look up a count: stories, calls, routes, buttons, fields | [small-medium-functional.md](small-medium-functional.md) |
 
 ## 1. How sure this is
 

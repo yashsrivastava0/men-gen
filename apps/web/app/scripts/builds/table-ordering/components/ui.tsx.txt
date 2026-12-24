@@ -1,0 +1,219 @@
+import { Image } from "expo-image";
+import { useNetworkState } from "expo-network";
+import { type Href, router } from "expo-router";
+import { type ReactNode, useState, useTransition } from "react";
+import {
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Switch,
+  Text,
+  TextInput,
+  View,
+} from "react-native";
+import type { ViewProps } from "react-native";
+import { colour, money, text } from "../theme";
+
+type PageProps = { title: string; above?: string; children?: ReactNode };
+export function Page({ title, above, children }: PageProps) {
+  const offline = useNetworkState().isConnected === false;
+  return (
+    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+      <Text style={text.quiet}>{above}</Text>
+      <Text role="heading" style={text.title}>
+        {title}
+      </Text>
+      {offline && <Notice late words="No connection. We go on when it is back." />}
+      {children}
+    </ScrollView>
+  );
+}
+
+type CoverProps = { title: string; dish: string; children: ReactNode };
+/** A page that is mostly one picture, with what to do under it. */
+export function Cover({ title, dish, children }: CoverProps) {
+  return (
+    <View style={styles.cover}>
+      <Text role="heading" style={styles.big}>
+        {title}
+      </Text>
+      <Image source={{ uri: `/pictures/${dish}.webp` }} alt="" style={styles.photo} />
+      {children}
+    </View>
+  );
+}
+
+export function Notice({ words, late }: { words: string; late?: boolean }) {
+  return (
+    <Text aria-live="polite" style={[styles.notice, late && styles.late]}>
+      {words}
+    </Text>
+  );
+}
+
+export function Heading({ words }: { words: string }) {
+  return (
+    <Text role="heading" style={text.heading}>
+      {words}
+    </Text>
+  );
+}
+
+type RowProps = { label: string; value: string; strong?: boolean };
+export function Row({ label, value, strong }: RowProps) {
+  const style = strong ? text.strong : text.quiet;
+  return (
+    <View style={styles.row}>
+      <Text style={style}>{label}</Text>
+      <Text style={style}>{value}</Text>
+    </View>
+  );
+}
+
+/** A line that fills up, from 0 to 1. */
+export function Progress({ label, done }: { label: string; done: number }) {
+  const percent = Math.round(Math.min(1, done) * 100);
+  return (
+    <View role="progressbar" aria-valuenow={percent} style={styles.stack}>
+      <Text style={text.quiet}>{label}</Text>
+      <View style={styles.track}>
+        <View style={[styles.bar, { width: `${percent}%` }]} />
+      </View>
+    </View>
+  );
+}
+
+type PressProps = { to?: Href; onPress?: () => unknown; off?: boolean };
+/** Opens a screen or does something. Waits until that is done, and says when it failed. */
+function Press({ to, onPress, off, style, children }: PressProps & ViewProps) {
+  const [busy, start] = useTransition();
+  const [problem, setProblem] = useState("");
+  const work = async () => {
+    setProblem("");
+    await Promise.resolve(onPress?.()).catch(({ message }: Error) => setProblem(message));
+  };
+  const role = to || onPress ? "button" : undefined;
+  return (
+    <>
+      <Pressable
+        role={role}
+        disabled={off || busy || !role}
+        onPress={() => (to ? router.push(to) : start(work))}
+        style={[style, (off || busy) && styles.off]}
+      >
+        {children}
+      </Pressable>
+      {!!problem && <Notice late words={problem} />}
+    </>
+  );
+}
+
+type CardProps = PressProps & {
+  name: string;
+  note?: string;
+  price?: number;
+  badge?: string;
+  late?: boolean;
+  dish?: string;
+  start?: ReactNode;
+};
+/** One line of a list: a dish with its picture, an order or a table. */
+export function Card({ name, note, price, badge, late, dish, start, ...press }: CardProps) {
+  const picture = dish && { uri: `/pictures/${dish}.webp` };
+  return (
+    <Press {...press} style={styles.card}>
+      {picture ? <Image source={picture} alt="" style={styles.picture} /> : start}
+      <View style={styles.words}>
+        <Text style={text.strong}>{name}</Text>
+        {!!note && <Text style={text.quiet}>{note}</Text>}
+      </View>
+      {!!badge && <Text style={[styles.badge, late && styles.late]}>{badge}</Text>}
+      {price !== undefined && <Text style={text.strong}>{money(price)}</Text>}
+    </Press>
+  );
+}
+
+type ButtonProps = PressProps & { label: string; price?: number; quiet?: boolean };
+export function Button({ label, price, quiet, ...press }: ButtonProps) {
+  const words = [text.strong, { color: quiet ? colour.green : colour.card }];
+  return (
+    <Press {...press} style={[styles.button, quiet && styles.quiet]}>
+      <Text style={words}>{label}</Text>
+      {price !== undefined && <Text style={words}>{money(price)}</Text>}
+    </Press>
+  );
+}
+
+type Input<T> = { label: string; value: T; onChange: (value: T) => void };
+export function Chips({
+  label,
+  value,
+  onChange,
+  options,
+}: Input<string> & { options: string[] }) {
+  return (
+    <View role="radiogroup" aria-label={label} style={styles.chips}>
+      {options.map((option) => (
+        <Pressable
+          key={option}
+          role="radio"
+          aria-checked={option === value}
+          onPress={() => onChange(option)}
+          style={[styles.chip, option === value && styles.chosen]}
+        >
+          <Text style={option === value && { color: colour.card }}>{option}</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+}
+
+export function Toggle({ label, value, onChange }: Input<boolean>) {
+  return (
+    <View style={[styles.card, styles.row]}>
+      <Text style={text.strong}>{label}</Text>
+      <Switch aria-label={label} value={value} onValueChange={onChange} />
+    </View>
+  );
+}
+
+export function Field({ label, value, onChange }: Input<string>) {
+  const look = [styles.card, text.strong];
+  return (
+    <View style={styles.stack}>
+      <Text style={text.quiet}>{label}</Text>
+      <TextInput aria-label={label} value={value} onChangeText={onChange} style={look} />
+    </View>
+  );
+}
+
+const box = { backgroundColor: colour.card, borderRadius: 14, padding: 14 };
+const line = { flexDirection: "row", alignItems: "center", gap: 12 } as const;
+const styles = StyleSheet.create({
+  page: { backgroundColor: colour.paper },
+  content: { width: "100%", maxWidth: 600, alignSelf: "center", padding: 20, gap: 12 },
+  cover: { flex: 1, padding: 20, gap: 18, backgroundColor: colour.paper },
+  big: { fontSize: 42, fontWeight: "700", color: colour.green, textAlign: "center" },
+  photo: { flex: 1, borderRadius: 28 },
+  notice: { ...box, color: colour.green, backgroundColor: colour.tint },
+  badge: { ...box, padding: 6, color: colour.green, backgroundColor: colour.tint },
+  late: { color: colour.amber, backgroundColor: colour.sand },
+  row: { ...line, justifyContent: "space-between" },
+  card: { ...box, ...line },
+  words: { flex: 1, gap: 4 },
+  stack: { gap: 4 },
+  track: { borderRadius: 4, backgroundColor: colour.tint },
+  bar: { height: 8, borderRadius: 4, backgroundColor: colour.green },
+  picture: { width: 56, height: 56, borderRadius: 12 },
+  button: {
+    ...box,
+    ...line,
+    justifyContent: "space-between",
+    backgroundColor: colour.green,
+  },
+  quiet: { backgroundColor: colour.card },
+  off: { opacity: 0.5 },
+  chips: { ...line, flexWrap: "wrap", gap: 8 },
+  chip: { ...box, borderRadius: 99, paddingVertical: 8 },
+  chosen: { backgroundColor: colour.ink },
+});

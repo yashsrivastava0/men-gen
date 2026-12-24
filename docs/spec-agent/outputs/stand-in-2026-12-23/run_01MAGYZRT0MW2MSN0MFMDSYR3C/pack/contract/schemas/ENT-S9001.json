@@ -1,0 +1,53 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "load_quantity": "12500"
+  },
+  {
+   "load_quantity": "4300"
+  },
+  {
+   "load_quantity": "8000"
+  }
+ ],
+ "properties": {
+  "booking_id": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "load_quantity": {
+   "minimum": 0,
+   "type": "number"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking_id",
+  "id",
+  "trip_id"
+ ],
+ "title": "Trip Booking",
+ "type": "object",
+ "x-class": "join",
+ "x-entity": "ENT-S9001"
+}

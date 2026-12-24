@@ -169,3 +169,21 @@ def test_a_deep_run_stopped_before_verify_finished_never_claims_verify(
         assert manifest["checked_by"] == ["self_check"]  # Verify did not finish: it is not claimed
         assert manifest["critic_vendor"] is None
         assert snap["checked_by"] == ["self_check"]
+
+
+# ---- a banner from intake survives the G1.5 pause ------------------------------------------------------------------
+
+
+def test_the_intake_banners_survive_the_structure_gate(
+    client: TestClient, wait: Callable[..., dict[str, Any]]
+) -> None:
+    """SPC-18: the freight Brief is partly Compass's placeholder template; the banner said at intake is still in the run
+    record after the run paused at G1.5 and resumed (the resumed context used to overwrite it with nothing)."""
+    rid = client.post("/api/runs", json={"compass_id": FREIGHT, "offline": True}).json()["run_id"]
+    first = wait(client, rid, ("paused_g15", "failed", "partial"))
+    assert first["status"] == "paused_g15"
+    assert "structure_template" in {b["code"] for b in first["banners"]}
+    client.post(f"/api/runs/{rid}/g15", json={"decision": "approve"})
+    snap = wait(client, rid, ("awaiting_g2", "failed", "partial"))
+    assert snap["status"] == "awaiting_g2"
+    assert "structure_template" in {b["code"] for b in snap["banners"]}

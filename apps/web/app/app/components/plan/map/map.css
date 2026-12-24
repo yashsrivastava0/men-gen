@@ -1,0 +1,391 @@
+/*
+ * The map of all screens. What moves with the hand is written by painter.ts; this file only says how the
+ * parts look. Colours are the paper's and the project's own (styles/paper.css).
+ */
+
+.plan-map,
+.map-world,
+.map-names {
+  /* said again further in: a new cursor on the whole would be a new style for everything inside */
+  cursor: grab;
+}
+.plan-map {
+  position: absolute;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+  user-select: none;
+}
+.plan-map[hidden] {
+  display: none;
+}
+.plan-map:active {
+  cursor: grabbing;
+}
+.plan-map:focus-visible {
+  border-radius: 20px;
+  outline-offset: -3px;
+}
+
+/* ---- layers ------------------------------------------------------------------------------------- */
+/*
+ * Each of these is a picture of its own for the browser, all the time, so a move begins without a pause:
+ * nothing is drawn while the map moves. The world is drawn at the size of its sheet, which painter.ts sets
+ * when the map rests.
+ */
+.map-world,
+.map-names,
+.map-stops,
+.map-area,
+.map-app {
+  will-change: transform;
+}
+
+/* ---- the world ---------------------------------------------------------------------------------- */
+.map-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.map-sheet {
+  --tile-paper: url("#tile-paper");
+  position: relative;
+  background: none;
+  transform-origin: 0 0;
+}
+.map-land {
+  fill: var(--tone-wash);
+}
+.map-field {
+  fill: var(--tone-tint);
+}
+.map-field[data-later] {
+  fill: transparent;
+  stroke: var(--tone-rim);
+  stroke-width: calc(1.2px / var(--z, 1));
+  stroke-dasharray: calc(4px / var(--z, 1));
+}
+.map-water {
+  fill: none;
+  stroke: var(--tone-rim);
+  stroke-width: calc(1px / var(--z, 1));
+}
+
+/* The rest steps back: one sheet of thin paper over everything, what is lit lies on it. */
+.map-veil {
+  position: absolute;
+  inset: -40px;
+  z-index: 1;
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s;
+}
+.map-sheet[data-dim] .map-veil {
+  opacity: 0.74;
+}
+
+/* ---- a screen --------------------------------------------------------------------------------- */
+.map-tile {
+  position: absolute;
+  border-radius: calc(var(--lift) * 3.84px);
+  outline-offset: calc(3px / var(--z, 1));
+  -webkit-tap-highlight-color: transparent;
+}
+.map-tile[data-kind="web"] {
+  border-radius: calc(var(--lift) * 0.97px);
+}
+.map-tile[data-lit="true"] {
+  z-index: 2;
+}
+.map-tile:focus-visible {
+  outline-width: calc(3px / var(--z, 1));
+}
+.map-tile > svg {
+  /* no clip and round corners with one radius: both are what the graphics chip draws fast */
+  overflow: visible;
+  border-radius: inherit;
+  box-shadow: 0 calc(var(--lift) * 1px) calc(var(--lift) * 3px) calc(var(--lift) * -1px) rgb(4 30 52 / 0.5);
+  transition:
+    opacity 0.5s var(--ease-glide),
+    transform 0.28s var(--ease-glide);
+}
+.map-tile[data-kind="web"] > svg {
+  box-shadow:
+    0 0 0 0.6px rgb(10 30 50 / 0.26),
+    0 calc(var(--lift) * 1px) calc(var(--lift) * 3px) calc(var(--lift) * -1px) rgb(4 30 52 / 0.5);
+}
+/* not written yet: its place is there, the drawing is not */
+.map-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1.2px dashed var(--tone-rim);
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--paper-row) 55%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.5s var(--ease-glide),
+    visibility 0.5s;
+}
+.map-tile[data-state="frame"]::before {
+  opacity: 0.75;
+  visibility: visible;
+}
+.map-tile[data-state="frame"] > svg {
+  opacity: 0;
+  transform: scale(0.94);
+}
+.map-tile[data-state="later"] > svg {
+  opacity: 0.62;
+}
+
+/* ---- names, at their own size ------------------------------------------------------------------- */
+.map-names {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.22s,
+    visibility 0.22s;
+}
+.map-names[data-shown] {
+  opacity: 1;
+  visibility: visible;
+}
+.map-name {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.map-name > span {
+  display: block;
+  width: var(--name-w, 90px);
+  /* a long word stays whole: its neighbours are seldom as wide */
+  min-width: min-content;
+  max-width: calc(var(--name-w, 90px) * 1.4);
+  transform: translateX(-50%);
+  padding-top: 6px;
+  text-align: center;
+  transition: opacity 0.32s;
+}
+.map-name[data-dim] > span {
+  opacity: 0.26;
+}
+.map-name b {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--lines, 2);
+  font-size: 13px;
+  font-weight: 580;
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.map-name i {
+  display: none;
+}
+.map-names[data-near] .map-name b {
+  font-size: 15px;
+  font-weight: 620;
+}
+.map-names[data-near] .map-name i {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  margin-top: 2px;
+  font-size: 13px;
+  font-style: normal;
+  line-height: 1.32;
+  color: var(--ink-soft);
+}
+
+.map-area,
+.map-app {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+.map-area {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: max-content;
+  text-align: left;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  font-weight: 640;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+/* at the window's edge it lies on a little paper of its own */
+.map-area::before {
+  content: "";
+  position: absolute;
+  inset: -5px -10px;
+  z-index: -1;
+  border-radius: 10px;
+  background: var(--paper);
+  box-shadow: var(--paper-lift);
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.map-area[data-stuck]::before {
+  opacity: 1;
+}
+.map-app {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  padding-bottom: 6px;
+  font-weight: 680;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+}
+
+:is(.map-area, .map-app) {
+  transition: opacity 0.32s;
+}
+:is(.map-area, .map-app)[data-dim] {
+  opacity: 0.45;
+}
+
+/* the screen under the pointer, lifted a little (Pointed.tsx) */
+.map-lift {
+  --tile-paper: url("#tile-paper");
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+.map-lift .tile {
+  overflow: visible;
+  border-radius: 16% / 7.4%;
+  box-shadow: 0 10px 22px -8px rgb(4 30 52 / 0.45);
+  transform: translateY(-2.2%) scale(1.045);
+  animation: map-lift 0.24s var(--ease-glide);
+}
+.map-lift[data-kind="web"] .tile {
+  border-radius: 2.2% / 3.3%;
+}
+@keyframes map-lift {
+  from {
+    transform: none;
+  }
+}
+
+/* its name, when the map is too far away to write names */
+.map-hint {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.14s;
+}
+:is(.map-lift, .map-hint)[data-on] {
+  opacity: 1;
+}
+.plan-map:is([data-moving], [data-entered]) :is(.map-lift, .map-hint),
+.plan-map[data-named] .map-hint {
+  opacity: 0;
+}
+
+/* ---- a journey: a line from screen to screen, and its numbers --------------------------------------- */
+.map-trail {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+.map-trail g,
+.map-number {
+  animation: trail-in 0.3s var(--ease-glide) backwards;
+}
+@keyframes trail-in {
+  from {
+    opacity: 0;
+  }
+}
+.map-trail path {
+  fill: none;
+  stroke-linecap: round;
+}
+.map-trail-edge {
+  stroke: var(--paper);
+  stroke-width: calc(7px / var(--z, 1));
+}
+.map-trail-line {
+  stroke: var(--tone-fill);
+  stroke-width: calc(3px / var(--z, 1));
+}
+.map-stops {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.map-stop {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.map-number {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  padding: 0 7px;
+  border: 2px solid var(--paper);
+  border-radius: 13px;
+  background: var(--tone-fill);
+  color: var(--on-tone);
+  font-size: 13px;
+  font-weight: 680;
+  line-height: 1;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+
+/* ---- being inside a screen: the map is only a place, so it says nothing ------------------------------- */
+[data-entered] :is(.map-names, .map-area, .map-app, .map-stops, .map-controls) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.map-controls {
+  position: absolute;
+  left: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  cursor: default;
+  pointer-events: none;
+}
+.map-controls > * {
+  pointer-events: auto;
+}

@@ -11,7 +11,7 @@ Start with [../CLAUDE.md](../CLAUDE.md) (commands, hard rules) and [../README.md
 
 ### Mobigen website design references (2026-12-22)
 
-The owner shared two sets of references for future website work. **Set A shows how people start building an app. Set B shows the visual styles the owner likes.** No layout, artwork, palette, typeface or feature set has been chosen. The [tracked frontend design assets](frontend/design-assets/README.md) include the original PNGs under the IDs below, in upload order, and complete copies of the three meadow demos.
+The owner shared two sets of references for future website work. **Set A shows how people start building an app. Set B shows the visual styles the owner likes.** No layout, artwork, palette, typeface or feature set has been chosen. The [tracked frontend design assets](frontend/design-assets/README.md) include the original PNGs under the IDs below, in upload order, and ChatGPT's meadow demo, kept as one version (Living Meadow, D-240).
 
 **A · Five screenshots of four AI app builders.** The shared idea is that visitors can describe an app right on the landing page. A short headline and supporting line lead to a large multiline prompt box. Secondary controls sit around its edges. Examples help people who arrive without a fully formed idea.
 
@@ -40,6 +40,31 @@ The design opportunity is to keep the first action as easy to find as in A while
 
 **Since then (2026-12-23)** the owner chose the summer meadow homepage as the direction. Start with [frontend/CLAUDE-FRONTEND-HANDOFF.md](frontend/CLAUDE-FRONTEND-HANDOFF.md): the task (version 4), the folders, the owner's taste, what to fix and what is undecided. The stack is in ADR 0019.
 
+**Version 4 is being built in `apps/web/app/`** (branch `feat/web-app`, D-235): [frontend/WEBSITE-V4.md](frontend/WEBSITE-V4.md) is the design and build brief (ten screens, layout rules, design system, ownership, how to check).
+
+**Version 5, the rebuilt workspace** (branch `feat/combined-work`): [frontend/WEBSITE-V5.md](frontend/WEBSITE-V5.md) is the design and build brief (the journey, one event log, paper and motion, each step in detail, limits, checklist). Everything looked up and measured before it, in full, is in [frontend/research-2026-12-23/README.md](frontend/research-2026-12-23/README.md): how the four agents really behave, other builders, motion and code-view options, speed on the owner's laptop.
+
+**Going on with version 5 on another computer:** [frontend/handoff-2026-12-23/HANDOFF.md](frontend/handoff-2026-12-23/HANDOFF.md) (state, set-up on a Mac, next steps), with [the prompt to start with](frontend/handoff-2026-12-23/NEXT-SESSION-PROMPT.md), [the approved plan](frontend/handoff-2026-12-23/APPROVED-PLAN.md), [the task sheets of phase 3](frontend/handoff-2026-12-23/TASKS-PHASE-3.md) and [the rules for helpers](frontend/handoff-2026-12-23/HELPER-RULES.md).
+
+## Front-end engine: the input of agent 5 (2026-12-23)
+
+What the engine that writes the Expo / React Native app will receive, shown on three complete example apps. Nothing of that engine is designed or built here.
+
+- [frontend-engine/README.md](frontend-engine/README.md): start here: the three examples, how they were made and what is not real about them
+- [frontend-engine/AGENT-HANDOFFS.md](frontend-engine/AGENT-HANDOFFS.md): what each agent takes, does and gives to the next; every file agent 5 gets; gaps; open decisions
+- [frontend-engine/HANDOFF-2026-12-24.md](frontend-engine/HANDOFF-2026-12-24.md): **continue here on another device**: where the discussion stands, what the owner has decided, which page for what, what comes after agent 1
+- [frontend-engine/DISCUSSION-SUMMARY.md](frontend-engine/DISCUSSION-SUMMARY.md): **what was discussed with the owner so far** (2026-12-24), what is proposed for each agent, and the points still to be settled. Nothing is final (D-278)
+- [frontend-engine/AGENT-1-DESIGN.md](frontend-engine/AGENT-1-DESIGN.md): **agent 1 for the owner's approval** (2026-12-24, newest): at most 8 questions, the look apart, the package and who uses which part, order of work (D-282, proposed)
+- [frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md](frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md): a complete package of agent 1 written out by hand (invented app); [how it was tested with readers](status/context-audit-2026-12-22/agent-1-package-test/README.md)
+- [frontend-engine/AGENT-1-ROLE.md](frontend-engine/AGENT-1-ROLE.md): the role of agent 1 and how it asks (2026-12-24; its numbers of questions are replaced by D-282): 14 duties, four batches with one question about the look each, a complete example interview, how research enriches the result (D-281, proposed)
+- [frontend-engine/AGENT-1-PACKAGE.md](frontend-engine/AGENT-1-PACKAGE.md): **everything agent 1 hands over** (2026-12-24): 14 parts, the full card of one feature, the four kinds of "no", the niche, ten checks (D-280, proposed)
+- [frontend-engine/PRODUCT-TEAM-VIEW.md](frontend-engine/PRODUCT-TEAM-VIEW.md): **our agents as a product team** (2026-12-24): the phases of a real team and who does them here, each agent step by step, how to use other apps without mixing them, a test of the market search (D-279, proposed)
+- [frontend-engine/AGENT-DUTIES.md](frontend-engine/AGENT-DUTIES.md): **who does what: the four agents before the front-end engine** (2026-12-24): one list of 47 things with one responsible agent each, every agent's duties in depth, how many questions, what gets lost between them, the user's pictures, later changes, features and size, order of work (D-273 to D-277, proposed)
+- [frontend-engine/CONTEXT-MAP.md](frontend-engine/CONTEXT-MAP.md): **what agent 5 needs, item by item** (2026-12-24): global, shared by a few screens, one screen, optional ideas; what is there today, what is missing and from which agent; what to stop sending; sample data; who cuts and who checks; order of work (D-269 to D-272, proposed)
+- The same screens written in that format, by hand: [global sheet](frontend-engine/examples/target-format/GLOBAL.md), [sign in](frontend-engine/examples/target-format/SCR-001-002.md), [home](frontend-engine/examples/target-format/SCR-003.md), [choose a slot](frontend-engine/examples/target-format/SCR-007.md), [check and book](frontend-engine/examples/target-format/SCR-009.md), and an [ideas sheet for dating apps](frontend-engine/examples/target-format/IDEAS-dating.md)
+- [frontend-engine/PROJECT-STRUCTURE.md](frontend-engine/PROJECT-STRUCTURE.md): the whole project: folders, agents, data, model gateway, web pages, components, rules, known gaps
+- Examples: [small-yoga](frontend-engine/examples/small-yoga.md), [medium-home-services](frontend-engine/examples/medium-home-services.md), [enterprise-freight](frontend-engine/examples/enterprise-freight.md); reading tests by a stand-in developer: [small](frontend-engine/examples/reading-tests/small-yoga.md), [medium](frontend-engine/examples/reading-tests/medium-home-services.md), [enterprise](frontend-engine/examples/reading-tests/enterprise-freight.md)
+
 ## Architecture
 
 - [architecture/overview.md](architecture/overview.md): the one-page picture: six steps, two gates, the engines, the gateway, the data flow
@@ -58,7 +83,10 @@ The design opportunity is to keep the first action as easy to find as in A while
 - [spec-agent/README.md](spec-agent/README.md): the Spec agent in one page and where everything is
 - [packages/spec-core.md](packages/spec-core.md), [packages/compass-intake.md](packages/compass-intake.md), [packages/spec-agent.md](packages/spec-agent.md), [packages/verify-agent.md](packages/verify-agent.md): the Spec engine's package pages
 - [spec-agent/BUILD-PLAN.md](spec-agent/BUILD-PLAN.md): the Spec agent build plan (prompt 12 v4): phases, exit checks, resume point
+- [spec-agent/improvements-2026-12-23.md](spec-agent/improvements-2026-12-23.md): the Spec agent context repairs of 2026-12-23: baseline, scope, four streams, results
 - [api/research-agent.md](api/research-agent.md): the Research agent HTTP API (`/v1/research`): runs, snapshot, resumable SSE events, skip, per-topic cancel, review, reject, errors
+- [api/website-connection.md](api/website-connection.md): how the website talks to Compass, Spec and Research: every address, the dev server's proxy, the rules, and what a real server has to do in its place
+- [api/build-events.md](api/build-events.md): **proposed** events the coding engines will send to the website (tasks, files as they are written, tests, the look's approval); the site draws them already, no engine exists
 - [specs/question-cards.md](specs/question-cards.md): cards, the `ask_if` language, the slot vocabulary
 - [specs/policy-format.md](specs/policy-format.md): policies (Guided, Enterprise, regulated)
 - [specs/domain-pack-format.md](specs/domain-pack-format.md): Domain Packs, recipes, themes, the Stack Profile
@@ -96,6 +124,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [0017 The Brief carries a user-approved structure (modules, screens, flows, entities); tiers map to size bands](adr/0017-brief-structure-sections-and-size-bands.md)
 - [0018 The Research agent: orchestrator-worker, code-verified quotes, data-defined ceilings](adr/0018-research-agent-architecture.md)
 - [0019 The customer website: a static React and TypeScript app with no JavaScript server](adr/0019-customer-website-frontend-stack.md)
+- [0020 The website draws one event log; streams over SSE; code in CodeMirror; paper for reading](adr/0020-website-event-log-code-view-surfaces.md)
 
 ## Evals
 
@@ -118,6 +147,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [research-agent/outputs/claude-2026-11-13/README.md](research-agent/outputs/claude-2026-11-13/README.md): the saved outputs of those runs (`research.json`, readable report and numbers per run) and the experiment results
 - [research-agent/provider-facts.md](research-agent/provider-facts.md): Tavily and Serper parameters, checked against the official documentation, with URLs and dates
 - [research-agent/second-opinion-cost-and-yield.md](research-agent/second-opinion-cost-and-yield.md): the second opinion on the Small run's cost and yield: which findings hold, what was missed (page ceiling, page mojibake), the order of work
+- [research-agent/improvements-2026-12-23.md](research-agent/improvements-2026-12-23.md): the small, safe Research improvements of 2026-12-23 (D-206): what was in scope and why, the four work streams, what changed and what is still not proven
 - [research-agent/yield-and-cost-report-2026-11-11.md](research-agent/yield-and-cost-report-2026-11-11.md): the owner's note: what changed in yield and cost, live results before and after, the gate, the provider decision, what still needs Medium or Big
 - [runbooks/compass.md](runbooks/compass.md): run, migrate and test Compass (port 8110, private Postgres, `MDE_PG_BIN` on the Mac), live prerequisites, troubleshooting
 
@@ -129,10 +159,12 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 ## Implementation (lead-owned)
 
 - [status/project-status-2026-12-22.html](status/project-status-2026-12-22.html): **the owner's catch-up page (open it in a browser)**: what the project is, the three agents (Compass, Research, Spec) and how far each got, the `.env` and key status on this Mac, Git and folders, money, what to do next; checked 2026-12-22 at `bd2dbb9`
-- [status/context-audit-2026-12-22/README.md](status/context-audit-2026-12-22/README.md): **is the context enough for the code generator?** Audit of Compass, Research and Spec for 20, 60 and 120 screens: what is good, wrong, missing and too much in each agent, the design recommendation and the order of work. **Do not repeat this research; use** [findings](status/context-audit-2026-12-22/findings.md) (every gap once: id, place in the code, change, proof), [context-contract](status/context-audit-2026-12-22/context-contract.md) (what each agent must hand over, by app size, with one worked card) and [recheck](status/context-audit-2026-12-22/recheck.md) (a script that measures the numbers again). Evidence: the eight detailed audits ([compass](status/context-audit-2026-12-22/compass.md), [research](status/context-audit-2026-12-22/research.md), [spec-flow](status/context-audit-2026-12-22/spec-flow.md), [consumer](status/context-audit-2026-12-22/consumer.md), [backend](status/context-audit-2026-12-22/backend.md), [design](status/context-audit-2026-12-22/design.md), [scale](status/context-audit-2026-12-22/scale.md), [external](status/context-audit-2026-12-22/external.md))
+- [status/context-audit-2026-12-22/README.md](status/context-audit-2026-12-22/README.md): **is the context enough for the code generator?** Audit of Compass, Research and Spec for 20, 60 and 120 screens: what is good, wrong, missing and too much in each agent, the design recommendation and the order of work. **Do not repeat this research; use** [findings](status/context-audit-2026-12-22/findings.md) (every gap once: id, place in the code, change, proof), [context-contract](status/context-audit-2026-12-22/context-contract.md) (what each agent must hand over, by app size, with one worked card) and [recheck](status/context-audit-2026-12-22/recheck.md) (a script that measures the numbers again). Small and medium apps without design, counted per factor (stories, API, routes, screen data): [small-medium-functional](status/context-audit-2026-12-22/small-medium-functional.md). First screens really written from a pack, three kinds of input compared: [build-test](status/context-audit-2026-12-22/build-test-2026-12-24.md), repeatable with its [test kit](status/context-audit-2026-12-22/build-test-kit/README.md). Cut a pack for parallel workers and count what is not said: [recut](status/context-audit-2026-12-22/recut.md). How many questions are needed, how often an assumption is right, which of the user's facts reach the screens: [duties-test](status/context-audit-2026-12-22/duties-test-2026-12-24.md) with its [kit](status/context-audit-2026-12-22/duties-test-kit/README.md). Feature lists from knowledge against real apps: [market-look-test](status/context-audit-2026-12-22/market-look-test/README.md). Evidence: the eight detailed audits ([compass](status/context-audit-2026-12-22/compass.md), [research](status/context-audit-2026-12-22/research.md), [spec-flow](status/context-audit-2026-12-22/spec-flow.md), [consumer](status/context-audit-2026-12-22/consumer.md), [backend](status/context-audit-2026-12-22/backend.md), [design](status/context-audit-2026-12-22/design.md), [scale](status/context-audit-2026-12-22/scale.md), [external](status/context-audit-2026-12-22/external.md))
 - [implementation/CURRENT_STATE.md](implementation/CURRENT_STATE.md): **start here when resuming**: where the project is right now (active branch, what we are working on: the Research agent, branch map, what is done and not, things in older docs that are no longer true, how to run and verify it, reading order)
 - [implementation/BRIEF.md](implementation/BRIEF.md): normative for *how* to implement
-- [build-prompts/13-compass-context-fixes-prompt.md](build-prompts/13-compass-context-fixes-prompt.md): **ready, not started**: the build prompt for six plain-code fixes in Compass (no credits needed), the first of the agent-by-agent prompts that follow from the context audit
+- [status/context-fixes/README.md](status/context-fixes/README.md): **the three parallel sessions that fix the audit's findings**: branches, prompts and one status page per agent ([compass](status/context-fixes/compass.md), [research](status/context-fixes/research.md), [spec](status/context-fixes/spec.md))
+- [build-prompts/14-compass-complete-package-prompt.md](build-prompts/14-compass-complete-package-prompt.md): **the build prompt for agent 1 as designed in D-282 and D-283** (2026-12-24): what Compass must do, known traps, the division among subagents, ten proofs
+- [build-prompts/13-compass-context-fixes-prompt.md](build-prompts/13-compass-context-fixes-prompt.md): the build prompt for six plain-code fixes in Compass (no credits needed), the first of the agent-by-agent prompts that follow from the context audit; progress is on its status page
 - [implementation/AGENT_PROTOCOL.md](implementation/AGENT_PROTOCOL.md): the rules every subagent follows
 - [../apps/web/README.md](../apps/web/README.md): the global front end (console shell, registry, tokens, UI smoke tests, `MDE_WEB_DIR`)
 - [implementation/GLOBAL_RULES.md](implementation/GLOBAL_RULES.md): commit policy (checkpoint before medium or major work, new branch only after the owner's yes for a complete overhaul), tags, merges, repository layout (`agents/`, `apps/web/`) and the owner's recorded overrides
@@ -148,4 +180,4 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 
 ## Where the agent tooling lives
 
-- `.claude/agents/` (roster), `.claude/skills/` (procedures), `.claude/rules/` (path rules). No Claude Code hooks (D-241).
+- [ai/README.md](ai/README.md): the subagent roster (`ai/agents/`), procedures (`ai/skills/`), path rules (`ai/rules/`) and the shared chat history (`ai/sessions/`); plain documents since the `.claude/` folder was retired (D-258). No Claude Code settings or hooks (D-241, D-247).

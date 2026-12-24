@@ -252,6 +252,20 @@ def review(brief: Brief) -> AssumptionReview:
     )
 
 
+LEFT_BY_APPROVE_ALL: tuple[str, ...] = ("review",)
+"""Bases "Approve all" never accepts: the review's finding that two things do not fit together (or do not add up) is
+the person's to decide (CMP-05). A high-impact one keeps Gate 1 closed (``review``) until they do."""
+
+
+def approve_all_assumptions(brief: Brief) -> list[AssumptionRecord]:
+    """The assumptions "Approve all" accepts: every one still undecided, except the review's findings."""
+    return [
+        a
+        for a in brief.assumptions
+        if a.decision not in ("accepted", "rejected") and a.basis not in LEFT_BY_APPROVE_ALL
+    ]
+
+
 def _brief_value(brief: Brief, slot: SlotDef) -> JsonValue:
     section, _, key = slot.brief_path.partition(".")
     if section in DICT_SECTIONS:

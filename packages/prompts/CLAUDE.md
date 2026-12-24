@@ -8,6 +8,6 @@
 
 **Conventions**
 - `CallSpec` itself is defined in `mde_contracts`; this package only instantiates it.
-- Bump `version` on any prompt or schema change; keep fixtures beside the spec; see `.claude/rules/prompts.md` and the `add-llm-call` skill.
+- Bump `version` on any prompt or schema change; keep fixtures beside the spec; see `docs/ai/rules/prompts.md` and the `add-llm-call` skill.
 - Appendix A of the brief is the prompt-writing guide (one job per call, 2 to 3 short examples for C1 and C14 incl. Hindi and Hinglish, extraction: "copy only what the content states; null when unknown").
 - Ownership by call id: `discovery-engineer` (C1, C2, C3, C5, C11, C14), `research-engineer` (S1, C6, C7, C8), `builder-engineer` (C9a/b/c, C10, C12, C13). Stay in your own call folders; the registry file is edited by whoever adds a spec, merged by the lead.

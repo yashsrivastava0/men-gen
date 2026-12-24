@@ -1,0 +1,135 @@
+/callbacks/messaging:
+  post:
+    description: Called by the provider, never by a signed-in user, so no user login applies. Check the
+      signature first (x-signature) and apply nothing when it fails; dedupe on the event id; then make
+      the status moves in x-transitions.
+    operationId: callback_INT-S003
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components.yaml#/schemas/Event
+      required: true
+    responses:
+      '200':
+        description: Accepted, also when the event id was already applied
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Signature missing, wrong or outside the replay window: nothing is applied'
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: 'messaging: provider callback'
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    x-callback: true
+    x-events:
+    - messaging.delivered
+    - messaging.failed
+    - messaging.pending
+    x-integration: INT-S003
+    x-phase: now
+    x-public: true
+    x-roles: []
+    x-signature:
+      on_failure: 401, nothing applied
+      replay_window_seconds: 300
+      required: true
+      rule: info x-conventions callback_signature
+/callbacks/payments:
+  post:
+    description: Called by the provider, never by a signed-in user, so no user login applies. Check the
+      signature first (x-signature) and apply nothing when it fails; dedupe on the event id; then make
+      the status moves in x-transitions.
+    operationId: callback_INT-S001
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components.yaml#/schemas/Event
+      required: true
+    responses:
+      '200':
+        description: Accepted, also when the event id was already applied
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Signature missing, wrong or outside the replay window: nothing is applied'
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: 'payments: provider callback'
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    x-callback: true
+    x-events:
+    - payments.failed
+    - payments.payout-failed
+    - payments.payout-succeeded
+    - payments.pending
+    - payments.refund-failed
+    - payments.refunded
+    - payments.succeeded
+    x-integration: INT-S001
+    x-phase: now
+    x-public: true
+    x-roles: []
+    x-signature:
+      on_failure: 401, nothing applied
+      replay_window_seconds: 300
+      required: true
+      rule: info x-conventions callback_signature
+    x-transitions:
+    - entity: ENT-012
+      event: payments.failed
+      from: paid
+      to: failed
+    - entity: ENT-012
+      event: payments.failed
+      from: pending
+      same_as: OP-S9065
+      to: failed
+    - entity: ENT-012
+      event: payments.pending
+      from: due
+      same_as: OP-S9064
+      to: pending
+    - entity: ENT-012
+      event: payments.pending
+      from: failed
+      same_as: OP-S9064
+      to: pending
+    - entity: ENT-012
+      event: payments.refunded
+      from: paid
+      same_as: OP-S9069
+      to: refunded
+    - entity: ENT-012
+      event: payments.refunded
+      from: part_refunded
+      same_as: OP-S9069
+      to: refunded
+    - entity: ENT-012
+      event: payments.succeeded
+      from: due
+      same_as: OP-S9067
+      to: paid
+    - entity: ENT-012
+      event: payments.succeeded
+      from: failed
+      same_as: OP-S9067
+      to: paid
+    - entity: ENT-012
+      event: payments.succeeded
+      from: pending
+      same_as: OP-S9065
+      to: paid

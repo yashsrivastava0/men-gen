@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import cast
 
 import pytest
 
@@ -30,6 +31,7 @@ from mde_compass.engine.ports import SlotView, TurnContext
 from mde_contracts.gateway import CallSpec
 from mde_core.errors import ProviderError
 from mde_llm_gateway import to_strict_schema
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES = sorted((Path(fb.__file__).parent / "examples").glob("*.json"))
 CTX = TurnContext(session_id="ses_1", tenant_id="t1", language="en")
@@ -201,7 +203,7 @@ def test_injected_instruction_in_the_digest_is_data() -> None:
     assert all(f.text in digest_text and f.slot_id == "idea.summary" for f in out.findings)
     from mde_llm_gateway.render import PromptRenderer
 
-    assert "<untrusted_content" in PromptRenderer().render(SPEC.spec, inp).user
+    assert "<untrusted_content" in PromptRenderer().render(cast("AnySpec", SPEC.spec), inp).user
 
 
 # --- hostile input, linear time -----------------------------------------------------------------------
@@ -394,7 +396,7 @@ def test_the_v2_prompt_renders_the_details_and_the_new_kinds() -> None:
         glossary_terms=[],
         facts=[DigestLine(slot_id=None, text="FCT-001 [number] 150% of customers stay")],
     )
-    prompt = PromptRenderer().render(SPEC.spec, inp)
+    prompt = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "FCT-001 [number] 150% of customers stay" in prompt.user
     assert (
         "unrealistic" in prompt.system

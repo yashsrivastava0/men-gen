@@ -1,0 +1,168 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "booked_at": "now-35d",
+   "cancelled_at": "now-44d",
+   "credit_returned": "false",
+   "status": "attended",
+   "waitlist_position": "0"
+  },
+  {
+   "booked_at": "now-61d",
+   "cancelled_at": "now-59d",
+   "credit_returned": "false",
+   "status": "no_show",
+   "waitlist_position": "0"
+  },
+  {
+   "booked_at": "now-5d",
+   "cancelled_at": "now-37d",
+   "credit_returned": "false",
+   "status": "waitlisted",
+   "waitlist_position": "1"
+  }
+ ],
+ "properties": {
+  "booked_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "cancelled_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "class_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "credit_returned": {
+   "readOnly": true,
+   "type": "boolean",
+   "x-derived": "RUL-S004"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "member_id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "booked",
+    "waitlisted",
+    "cancelled",
+    "attended",
+    "no_show"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  },
+  "waitlist_position": {
+   "readOnly": true,
+   "type": "number",
+   "x-derived": "RUL-S3015"
+  }
+ },
+ "required": [
+  "booked_at",
+  "class_id",
+  "id",
+  "member_id",
+  "status"
+ ],
+ "title": "Booking",
+ "type": "object",
+ "x-access": {
+  "ROL-002": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ],
+  "ROL-004": [
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-002",
+ "x-lifecycle": {
+  "initial": "booked",
+  "states": [
+   "booked",
+   "waitlisted",
+   "cancelled",
+   "attended",
+   "no_show"
+  ],
+  "transitions": [
+   {
+    "from": "attended",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "no_show"
+   },
+   {
+    "from": "booked",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "waitlisted"
+   },
+   {
+    "from": "waitlisted",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "attended"
+   },
+   {
+    "from": "waitlisted",
+    "on": "",
+    "roles": [
+     "ROL-002"
+    ],
+    "to": "cancelled"
+   }
+  ]
+ }
+}

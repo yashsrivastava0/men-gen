@@ -1,0 +1,46 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "minutes_left": {
+   "type": "number"
+  },
+  "position": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  },
+  "seen_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "position",
+  "seen_at"
+ ],
+ "title": "New Live position",
+ "type": "object",
+ "x-entity": "ENT-009"
+}

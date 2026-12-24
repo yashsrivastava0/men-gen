@@ -1,0 +1,37 @@
+import { QueryClientProvider, useQueryErrorResetBoundary } from "@tanstack/react-query";
+import { type ErrorBoundaryProps, Stack } from "expo-router";
+import { Button, Notice, Page } from "../components/ui";
+import { queries } from "../lib/api";
+import { colour } from "../theme";
+
+/** What every screen shows until its data is there. */
+export function SuspenseFallback() {
+  return <Page title="One moment" />;
+}
+
+/** What a screen shows when its data does not come. */
+function Problem({ error, retry }: ErrorBoundaryProps) {
+  const { reset } = useQueryErrorResetBoundary();
+  const again = () => {
+    reset();
+    return retry();
+  };
+  return (
+    <Page title="That did not work">
+      <Notice late words={error.message} />
+      <Button label="Try again" onPress={again} />
+    </Page>
+  );
+}
+export const unstable_settings = { screenErrorBoundary: Problem };
+
+export default function Layout() {
+  const header = { title: "", headerShadowVisible: false, headerTintColor: colour.green };
+  return (
+    <QueryClientProvider client={queries}>
+      <Stack screenOptions={{ ...header, headerStyle: { backgroundColor: colour.paper } }}>
+        <Stack.Screen name="(guest)/(tabs)" options={{ headerShown: false }} />
+      </Stack>
+    </QueryClientProvider>
+  );
+}

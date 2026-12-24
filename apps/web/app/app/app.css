@@ -1,0 +1,702 @@
+@import "tailwindcss";
+@import "./styles/public.css";
+@import "./styles/paper.css";
+@import "./styles/phone.css";
+@import "./styles/code.css";
+
+/*
+ * Mobigen website design tokens (version 5: the look of ChatGPT's V3 "Living Meadow", and paper for
+ * everything people read; docs/frontend/WEBSITE-V5.md).
+ * One source of truth for colour, type, radius, glass and motion. Components use these through
+ * Tailwind utilities (bg-coral, text-ink, ...) or var(--name); they define no colours. The values
+ * are V3's own (docs/frontend/design-assets/frontend-gpt-generated/Source/work,
+ * style.css and themes.css): white type on the photograph, blue-tinted glass by day, navy at night.
+ * The light: <html data-phase="day|night">. The phone's screens keep their own light palette
+ * ("the restaurant stays light"), in components/phone.
+ */
+
+@theme {
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Inter Variable", "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Cascadia Code", Menlo, Consolas, monospace;
+
+  --color-coral: #fa4737;
+  --color-coral-strong: #f13a2b;
+  --color-coral-soft: #ffe1d8;
+  --color-navy: #0b1a33;
+  --color-meadow: #104931;
+  --color-leaf: #d9f5db;
+  --color-sky: #3f8de0;
+  --color-sun: #f9cf61;
+  --color-ok: #1f9d63;
+  --color-warn: #c98a00;
+
+  --radius-glass: 24px;
+  --radius-pill: 999px;
+  --radius-card: 18px;
+
+  --ease-glide: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-swap: cubic-bezier(0.21, 0.8, 0.21, 1);
+  /* a camera move: starts gently, arrives softly */
+  --ease-camera: cubic-bezier(0.32, 0.02, 0.12, 1);
+
+  /* V3's headline: 108 px at its 1600 × 900 design size, weight 670, letter-spacing -5.85 px. */
+  --text-display: clamp(2.75rem, 0.9rem + 5.6vw, 6.75rem);
+  --text-display--line-height: 1.05;
+  --text-display--letter-spacing: -0.054em;
+  --text-display--font-weight: 670;
+
+  --breakpoint-xs: 26rem;
+}
+
+/* Colours that follow the surface they are on (glass, a dialog, paper) and the light. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-faint: var(--ink-faint);
+  --color-line: var(--hairline);
+  --color-line-strong: var(--field-rim);
+
+  /* paper: rows lie on it, wells are sunk into it */
+  --color-paper: var(--paper);
+  --color-row: var(--paper-row);
+  --color-sunk: var(--paper-sunk);
+  --color-hover: var(--paper-hover);
+
+  /* the project's own colour (see [data-tone]) */
+  --color-tone: var(--tone-fill);
+  --color-on-tone: var(--on-tone);
+  --color-tone-ink: var(--tone-ink);
+  --color-tone-tint: var(--tone-tint);
+  --color-tone-wash: var(--tone-wash);
+  --color-tone-rim: var(--tone-rim);
+
+  --color-ok-ink: var(--ok-ink);
+  --color-ok-tint: var(--ok-tint);
+  --color-warn-ink: var(--warn-ink);
+  --color-warn-tint: var(--warn-tint);
+  --color-bad-ink: var(--bad-ink);
+  --color-bad-tint: var(--bad-tint);
+
+  /* the code view: ink navy by day and at night */
+  --color-code: var(--code-bg);
+  --color-code-raised: var(--code-raised);
+  --color-code-line: var(--code-line);
+  --color-code-ink: var(--code-ink);
+  --color-code-soft: var(--code-soft);
+  --color-code-faint: var(--code-faint);
+}
+
+/* ---- the light: day and night ------------------------------------------------------------- */
+:root,
+:root[data-phase="day"] {
+  --scenery: #0d4776;
+  --ink: #ffffff;
+  --ink-soft: rgb(236 244 252 / 0.9);
+  --ink-faint: rgb(226 238 250 / 0.68);
+  /* text on a white chip or the selected half of a switch */
+  --ink-inverse: #12232d;
+  --on-sky: #ffffff;
+  /* the headline's soft shadow; small text straight on the photograph gets a tighter, darker one */
+  --on-sky-shadow: 0 2px 20px rgb(0 45 82 / 0.16);
+  --on-sky-small-shadow: 0 1px 5px #011923, 0 2px 11px rgb(0 21 33 / 0.69);
+  --glass-text: #ffffff;
+  /* the menu and small controls */
+  --glass-tint: rgb(5 52 87 / 0.34);
+  /* switches and tags inside the glass */
+  --glass-tint-2: rgb(146 185 202 / 0.15);
+  /* the prompt box at rest */
+  --glass-strong: rgb(7 37 55 / 0.52);
+  /* tall panels of text (the plan, the conversation, sign-in): V3's planner, tint .49 + .10 + .21 */
+  --glass-sheet: rgb(7 37 55 / 0.8);
+  --glass-rim: rgb(252 254 255 / 0.67);
+  --glass-rim-low: rgb(255 255 255 / 0.27);
+  --glass-shade: rgb(8 44 73 / 0.15);
+  --glass-shadow:
+    inset 2px 2.5px 3px #fff8, inset -2px -2px 2px #fff4, inset 5px 0 9px #f3fcff28, 0 8px 30px #0c25401d,
+    0 2px 5px #002f4c16;
+  --panel-shadow:
+    0 11px 45px #082c4926, inset 3px 3px 5px #fff9, inset 2px -3px 3px #fff7, inset -2px 0 4px #fff5,
+    inset 0 2px 32px #f1fcff22;
+  --field: rgb(23 53 68 / 0.3);
+  --field-focus: rgb(28 55 76 / 0.39);
+  --field-rim: rgb(255 255 255 / 0.61);
+  /* the edge of the text box someone is writing in */
+  --field-line: #ffffff;
+  --hairline: rgb(255 255 255 / 0.21);
+  --chip-rim: rgb(255 255 255 / 0.5);
+  --switch-bg: rgb(146 185 202 / 0.15);
+  --switch-rim: rgb(255 255 255 / 0.58);
+  --switch-on: linear-gradient(#fff, #eff6f7e6);
+  --switch-on-ink: #12232d;
+  --dialog-bg: #f9fcff;
+  --dialog-ink: #142c38;
+  --dialog-soft: #314d5d;
+  --dialog-rim: #ffffff;
+  --dialog-scrim: rgb(7 42 68 / 0.36);
+  --dialog-faint: rgb(20 44 56 / 0.62);
+  --dialog-hairline: rgb(20 44 56 / 0.14);
+  --dialog-field: rgb(20 44 56 / 0.045);
+  --dialog-field-rim: rgb(20 44 56 / 0.22);
+  --dialog-focus: #1d5fa8;
+  --dialog-scheme: light;
+  --toast-bg: rgb(13 48 72 / 0.95);
+  --toast-ink: #ffffff;
+  --focus: #f9cf61;
+  color-scheme: dark;
+
+  /* paper: solid reading surfaces, a cool white by day and deep navy at night (paper.css) */
+  --paper: #fbfdff;
+  --paper-row: #ffffff;
+  --paper-sunk: #eef4f9;
+  --paper-ink: #10283a;
+  --paper-soft: #486072;
+  --paper-faint: #5b7083;
+  --paper-line: rgb(16 40 58 / 0.11);
+  --paper-line-strong: rgb(16 40 58 / 0.24);
+  --paper-hover: rgb(16 40 58 / 0.05);
+  --paper-rim: rgb(255 255 255 / 0.92);
+  --paper-shadow:
+    0 0 0 1px rgb(9 40 66 / 0.05), 0 2px 6px -2px rgb(6 40 66 / 0.14), 0 30px 72px -34px rgb(4 36 62 / 0.52);
+  --paper-lift: 0 0 0 1px rgb(9 40 66 / 0.06), 0 10px 28px -14px rgb(6 40 66 / 0.34);
+  --paper-focus: #1d5fa8;
+  --paper-scheme: light;
+  --ok-ink: #12663f;
+  --ok-tint: #e4f5ec;
+  --warn-ink: #7a4f00;
+  --warn-tint: #fff3dc;
+  --bad-ink: #a3261a;
+  --bad-tint: #ffece8;
+
+  --code-bg: #0c1b2a;
+  --code-raised: #122536;
+  --code-line: rgb(214 232 250 / 0.1);
+  --code-ink: #dce8f2;
+  --code-soft: #a9bfd1;
+  --code-faint: #7f98ad;
+  --code-keyword: #8ecbff;
+  --code-string: #a6dfae;
+  --code-number: #f3cf7a;
+  --code-name: #e6d6ff;
+  --code-type: #7fd8d0;
+  --code-tag: #ffb199;
+  --code-attribute: #cfe3a1;
+}
+
+:root[data-phase="night"] {
+  --scenery: #040e1f;
+  --ink-inverse: #081b30;
+  --on-sky-shadow: 0 2px 18px rgb(1 8 16 / 0.26);
+  --glass-tint: rgb(3 20 42 / 0.67);
+  --glass-tint-2: rgb(21 41 64 / 0.59);
+  --glass-strong: rgb(4 15 33 / 0.63);
+  --glass-sheet: rgb(4 15 33 / 0.91);
+  --glass-rim: rgb(203 222 245 / 0.47);
+  --glass-rim-low: rgb(175 201 240 / 0.2);
+  --glass-shade: rgb(1 8 24 / 0.31);
+  --glass-shadow: inset 1px 1.7px 3px #dcf2ff6b, inset -1px -1px 3px #afc9f033, 0 8px 30px #020b1b30;
+  --panel-shadow:
+    0 14px 50px #01081850, inset 2px 2px 4px #f8fdff70, inset 1px -2px 3px #d0e8ff3b,
+    inset -2px 0 4px #c7def833, inset 0 2px 32px #81ade917;
+  --switch-bg: rgb(21 41 64 / 0.59);
+  --switch-rim: rgb(166 198 237 / 0.51);
+  --switch-on: linear-gradient(#f8fcff, #dfebff);
+  --switch-on-ink: #081b30;
+  --dialog-bg: #0b2036;
+  --dialog-ink: #f4faff;
+  --dialog-soft: rgb(244 250 255 / 0.78);
+  --dialog-rim: rgb(181 206 239 / 0.38);
+  --dialog-scrim: rgb(1 8 20 / 0.5);
+  --dialog-faint: rgb(244 250 255 / 0.62);
+  --dialog-hairline: rgb(255 255 255 / 0.16);
+  --dialog-field: rgb(255 255 255 / 0.06);
+  --dialog-field-rim: rgb(181 206 239 / 0.4);
+  --dialog-focus: #f9cf61;
+  --dialog-scheme: dark;
+  --toast-bg: #f0f6ff;
+  --toast-ink: #0a1b36;
+
+  --paper: #0b2036;
+  --paper-row: #122b43;
+  --paper-sunk: #081a2c;
+  --paper-ink: #f4faff;
+  --paper-soft: #b9cbdb;
+  --paper-faint: #93abc0;
+  --paper-line: rgb(214 232 250 / 0.13);
+  --paper-line-strong: rgb(214 232 250 / 0.3);
+  --paper-hover: rgb(214 232 250 / 0.07);
+  --paper-rim: rgb(181 206 239 / 0.2);
+  --paper-shadow: 0 0 0 1px rgb(3 12 26 / 0.5), 0 30px 76px -30px rgb(0 5 14 / 0.9);
+  --paper-lift: 0 0 0 1px rgb(214 232 250 / 0.08), 0 12px 30px -12px rgb(0 5 14 / 0.8);
+  --paper-focus: #f9cf61;
+  --paper-scheme: dark;
+  --ok-ink: #8fe0b4;
+  --ok-tint: rgb(63 190 128 / 0.17);
+  --warn-ink: #f7cf7c;
+  --warn-tint: rgb(249 207 97 / 0.15);
+  --bad-ink: #ffb3a6;
+  --bad-tint: rgb(250 90 72 / 0.18);
+}
+
+/* ---- base ------------------------------------------------------------------------------ */
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    background: var(--scenery);
+    color: var(--ink);
+  }
+  body {
+    min-height: 100dvh;
+    overflow-x: clip;
+  }
+  ::selection {
+    background: rgb(249 207 97 / 0.38);
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 3px;
+    border-radius: 10px;
+  }
+  button,
+  [role="button"] {
+    cursor: pointer;
+  }
+}
+
+/* ---- the meadow (components/scene/SceneCanvas.tsx) -------------------------------------------
+ * The photograph covers the window with a hair of overscan, as in V3; the moving canvas on top is
+ * the same size and covered the same way. On tall windows the crop moves left to keep the white
+ * cosmos, the bee's flower, in view.
+ */
+:root {
+  --meadow-focus: 50% 50%;
+}
+@media (max-aspect-ratio: 4 / 5) {
+  :root {
+    --meadow-focus: 27% 50%;
+  }
+}
+.meadow {
+  background: var(--scenery);
+  overflow: hidden;
+  isolation: isolate;
+}
+.meadow-layer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100.5%;
+  height: 100.5%;
+  max-width: none;
+  transform: translate(-50%, -50%);
+  object-fit: cover;
+  object-position: var(--meadow-focus);
+  pointer-events: none;
+}
+.meadow-night {
+  background: no-repeat var(--meadow-focus) / cover;
+  opacity: 0;
+}
+:root[data-phase="night"] .meadow-night {
+  background-image: url("/meadow/night.webp");
+  opacity: 1;
+}
+/* Behind the paper of a project the meadow goes out of focus: a picture blurred once, faded in, and
+ * the moving layer stops underneath. A gust thins it for a moment, so the wind shows. */
+.meadow-soft {
+  opacity: 0;
+  transition: opacity 0.8s var(--ease-soft);
+}
+.meadow-soft-day,
+.meadow-soft-night {
+  position: absolute;
+  inset: 0;
+  background: no-repeat var(--meadow-focus) / cover;
+}
+.meadow-soft-night {
+  opacity: 0;
+  transition: opacity 1.35s;
+}
+/* the pictures are fetched when a project is opened, not on the homepage */
+[data-soft="true"] .meadow-soft-day {
+  background-image: url("/meadow/day-soft.webp");
+}
+[data-soft="true"] .meadow-soft-night {
+  background-image: url("/meadow/night-soft.webp");
+}
+:root[data-phase="night"] .meadow-soft-night {
+  opacity: 1;
+}
+[data-soft="true"] > .meadow-soft {
+  opacity: 1;
+}
+[data-soft="true"][data-gust="true"] > .meadow-soft {
+  opacity: 0.3;
+  transition-duration: 0.45s;
+}
+.meadow-light {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#001c3912, transparent 32%, transparent 65%, #061e255e 99%),
+    radial-gradient(ellipse 57% 22% at 50% 101%, #022a1da9, transparent);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    background: linear-gradient(#030e215c, transparent 32%, transparent 62%, #000916a3);
+    transition: opacity 1.35s;
+  }
+}
+:root[data-phase="night"] .meadow-light::after {
+  opacity: 1;
+}
+
+/* ---- the sun, moon and pause buttons (components/nav/SceneControls.tsx) --------------------- */
+.scene-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 0 0 0 14px;
+  min-inline-size: 0;
+  border: 0;
+  border-left: 1px solid rgb(255 255 255 / 0.32);
+}
+.scene-button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: #fff;
+  transition: background-color 0.2s;
+  &:hover,
+  &:focus-visible {
+    background: rgb(186 218 255 / 0.21);
+  }
+  &:focus-visible {
+    border-radius: 50%;
+  }
+}
+.scene-button[aria-pressed="true"]:has(.scene-pause) {
+  background: rgb(185 220 255 / 0.13);
+}
+.scene-icon {
+  position: absolute;
+  width: 25px;
+  height: 25px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    transform 0.28s var(--ease-swap),
+    opacity 0.18s;
+}
+.scene-pause {
+  width: 21px;
+  height: 21px;
+}
+.scene-play {
+  fill: currentColor;
+  stroke-width: 1.2;
+}
+.scene-button[aria-pressed="false"] .scene-on,
+.scene-button[aria-pressed="true"] .scene-off {
+  opacity: 0;
+  transform: rotate(-24deg) scale(0.45);
+}
+
+/* ---- liquid glass, as in V3 ---------------------------------------------------------------
+ * A blue-tinted (by day) or navy (at night) body, backdrop blur, bright inner rims at the top left
+ * and a fine white edge. `glass` is the menu's; add `glass-strong` for the prompt box and controls
+ * that hold text, `glass-sheet` for tall panels of reading. Colours glide when the light changes.
+ */
+@utility glass {
+  position: relative;
+  isolation: isolate;
+  color: var(--glass-text);
+  border: 1.6px solid var(--glass-rim);
+  background-color: var(--glass-tint);
+  background-image: linear-gradient(
+    115deg,
+    rgb(235 251 255 / 0.18),
+    rgb(245 253 255 / 0.04) 42%,
+    rgb(250 254 255 / 0.05) 72%,
+    rgb(247 255 255 / 0.14)
+  );
+  box-shadow: var(--glass-shadow);
+  -webkit-backdrop-filter: blur(13px) saturate(1.24);
+  backdrop-filter: blur(13px) saturate(1.24);
+  transition:
+    box-shadow 1.15s,
+    border-color 1.15s,
+    background-color 1.35s;
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 1.8px;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0.7px 0.6px 1px #fff7,
+      inset -1.2px -1.3px 1px #fff5,
+      inset 5px 2px 8px #fff1;
+  }
+}
+
+@utility glass-strong {
+  background-color: var(--glass-strong);
+  background-image: linear-gradient(125deg, #f8feff21, #f9ffff03 42%, #efffff06);
+  box-shadow: var(--panel-shadow);
+  -webkit-backdrop-filter: blur(15px) saturate(1.15);
+  backdrop-filter: blur(15px) saturate(1.15);
+}
+
+@utility glass-sheet {
+  background-color: var(--glass-sheet);
+  background-image: linear-gradient(125deg, #f8feff21, #f9ffff03 42%, #efffff06);
+  box-shadow: var(--panel-shadow);
+  -webkit-backdrop-filter: blur(15px) saturate(1.15);
+  backdrop-filter: blur(15px) saturate(1.15);
+}
+
+@utility glass-thin {
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+  backdrop-filter: blur(10px) saturate(1.15);
+}
+
+/* Large type straight on the photograph: white, with V3's soft shadow. */
+@utility on-sky {
+  color: var(--on-sky);
+  text-shadow: var(--on-sky-shadow);
+}
+
+/* Small type straight on the photograph (the approval line, captions): V3's tighter shadow. */
+@utility on-sky-small {
+  color: var(--on-sky);
+  text-shadow: var(--on-sky-small-shadow);
+}
+
+@utility display {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  line-height: 1.05;
+  letter-spacing: -0.054em;
+  font-weight: 670;
+}
+
+/* V3's segmented switch (iPhone / Android, and the like): use on the group; the pressed or
+ * checked button gets `switch-on`. */
+@utility switch-track {
+  display: flex;
+  align-items: center;
+  padding: 3px;
+  border-radius: 40px;
+  border: 1.6px solid var(--switch-rim);
+  background: var(--switch-bg);
+  box-shadow:
+    inset 0 1px 4px #fff5,
+    0 2px 4px #1232;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+@utility switch-on {
+  color: var(--switch-on-ink);
+  background: var(--switch-on);
+  box-shadow:
+    0 2px 5px #152c461f,
+    inset 0 0 1px #fff;
+}
+
+/* V3's outlined pill (Edit plan, suggestions): white edge, faint fill on hover. */
+@utility chip {
+  border: 1px solid var(--chip-rim);
+  border-radius: 24px;
+  transition: background-color 0.2s;
+  &:hover {
+    background-color: rgb(255 255 255 / 0.13);
+  }
+}
+
+/* V3's text box on glass ("Ask for a change…"). */
+@utility field-box {
+  border: 1.5px solid var(--field-rim);
+  background: var(--field);
+  transition:
+    background-color 0.2s,
+    border-color 0.2s;
+  &:focus-within {
+    background: var(--field-focus);
+    border-color: var(--field-line);
+  }
+}
+
+/* V3's dialogs: light paper by day, deep navy at night. The page's colour tokens take the
+ * dialog's values inside it, so everything in a dialog follows without colours of its own. */
+@utility dialog-surface {
+  --ink: var(--dialog-ink);
+  --ink-soft: var(--dialog-soft);
+  --ink-faint: var(--dialog-faint);
+  --glass-text: var(--dialog-ink);
+  --hairline: var(--dialog-hairline);
+  --field: var(--dialog-field);
+  --field-rim: var(--dialog-field-rim);
+  --field-line: var(--dialog-focus);
+  --focus: var(--dialog-focus);
+  color-scheme: var(--dialog-scheme);
+  color: var(--dialog-ink);
+  background: var(--dialog-bg);
+  border: 1px solid var(--dialog-rim);
+  box-shadow: 0 10px 120px #0324394d;
+  border-radius: 30px;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The coral action, V3's "Build my app": the only coral thing on a screen. */
+@utility btn-coral {
+  color: #fff;
+  font-weight: 710;
+  border: 1.4px solid #ffa592;
+  background: linear-gradient(170deg, #ff6653, #fa4737 46%, #f13a2b);
+  text-shadow: 0 1px 2px #92261542;
+  box-shadow:
+    inset 0 2px 3px #ffbdae9c,
+    0 5px 18px #a734212a;
+  transition:
+    transform 0.25s var(--ease-glide),
+    filter 0.25s var(--ease-glide);
+  &:hover {
+    background: linear-gradient(170deg, #ff624e, #f34131 45%, #de3427);
+  }
+  &:active {
+    transform: scale(0.98);
+  }
+  &:disabled {
+    filter: saturate(0.5) brightness(1.05);
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+/* V3's "Approve & build": the same action, a deeper red, for the moment of approval. */
+@utility btn-approve {
+  background: linear-gradient(170deg, #f45444, #d32f22 36%, #d02a20);
+}
+
+/* ---- page moves (React's <ViewTransition>; root.tsx, components/studio) -------------------
+ * One kind of page gives way to another with a short cross-fade and a slight lift (class "page"). The
+ * meadow is its own layer under it that does not fade, so it keeps moving. The phone (class
+ * "phone-glide") and the idea (class "idea-rise") travel from the homepage into the project. The
+ * document root is not captured: its picture is opaque and would hide the meadow meanwhile. Nothing
+ * waits for a move: clicks and typing go through to the page underneath.
+ */
+:root {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+[data-scene-live] {
+  view-transition-name: meadow;
+}
+::view-transition-group(meadow) {
+  z-index: -1;
+}
+::view-transition-old(meadow) {
+  display: none;
+}
+::view-transition-new(meadow) {
+  animation: none;
+}
+::view-transition-old(.page) {
+  animation: 0.3s var(--ease-soft) both vt-out;
+}
+::view-transition-new(.page) {
+  animation: 0.5s var(--ease-glide) 0.06s both vt-in;
+}
+::view-transition-group(.phone-glide) {
+  z-index: 2;
+  animation-duration: 0.9s;
+  animation-timing-function: var(--ease-camera);
+}
+::view-transition-old(.phone-glide),
+::view-transition-new(.phone-glide) {
+  height: 100%;
+  animation-duration: 0.5s;
+}
+::view-transition-group(.idea-rise) {
+  z-index: 3;
+  animation-duration: 0.7s;
+  animation-timing-function: var(--ease-camera);
+}
+::view-transition-old(.idea-rise) {
+  animation: 0.22s var(--ease-soft) both vt-fade;
+}
+::view-transition-new(.idea-rise) {
+  animation: 0.42s var(--ease-soft) 0.2s both vt-show;
+}
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes vt-fade {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes vt-show {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* page moves become a short fade in place */
+  ::view-transition-group(*) {
+    animation-duration: 0.001ms !important;
+  }
+  ::view-transition-old(*) {
+    animation: 0.12s linear both vt-fade !important;
+  }
+  ::view-transition-new(*) {
+    animation: 0.16s linear both vt-show !important;
+  }
+  ::view-transition-old(meadow),
+  ::view-transition-new(meadow) {
+    animation: none !important;
+  }
+}

@@ -1,0 +1,24 @@
+﻿// node profile.mjs <path> <button> <wait ms> <profile ms>: where the time goes
+import { fileURLToPath, pathToFileURL } from "node:url";
+const app = process.env.APP ?? fileURLToPath(new URL("../../../../apps/web/app", import.meta.url));
+const { chromium } = await import(pathToFileURL(`${app}/node_modules/@playwright/test/index.mjs`).href);
+const [path, button, wait = "8000", ms = "4000", size = "1200x720"] = process.argv.slice(2);
+const [width, height] = size.split("x").map(Number);
+const browser = await chromium.launch({ channel: process.env.PW_CHANNEL ?? (process.platform === "win32" ? "msedge" : "chromium") });
+const page = await browser.newPage({ viewport: { width, height } });
+page.on("pageerror", (e) => console.log("pageerror:", String(e).slice(0, 500)));
+await page.addInitScript(() => localStorage.setItem("mobigen-ui", JSON.stringify({ state: { light: "day", platform: "ios", draftIdea: "", signedIn: true, userName: "Asha Rao" }, version: 0 })));
+await page.goto(`${process.env.BASE ?? "http://127.0.0.1:5180"}${path}`, { waitUntil: "load" });
+await page.waitForTimeout(1500);
+await page.locator(`text=${button}`).first().click();
+await page.waitForTimeout(Number(wait));
+const cdp = await page.context().newCDPSession(page);
+await cdp.send("Performance.enable"); await cdp.send("Profiler.enable"); await cdp.send("Profiler.setSamplingInterval", { interval: 500 });
+const metrics = async () => Object.fromEntries((await cdp.send("Performance.getMetrics")).metrics.map((m) => [m.name, m.value]));
+const a = await metrics(); await cdp.send("Profiler.start"); await page.waitForTimeout(Number(ms));
+const { profile } = await cdp.send("Profiler.stop"); const b = await metrics();
+for (const k of ["TaskDuration", "ScriptDuration", "LayoutDuration", "RecalcStyleDuration", "LayoutCount", "RecalcStyleCount"]) console.log(k, (b[k] - a[k]).toFixed(2));
+const self = new Map(); const byId = new Map(profile.nodes.map((n) => [n.id, n]));
+profile.samples.forEach((id, i) => { const n = byId.get(id); const f = n.callFrame; const key = `${f.functionName || "(anon)"} ${f.url.split("/").pop().split("?")[0]}:${f.lineNumber}`; self.set(key, (self.get(key) ?? 0) + profile.timeDeltas[i]); });
+[...self].sort((x, y) => y[1] - x[1]).slice(0, 26).forEach(([k, v]) => console.log(`${(v / 1000).toFixed(0).padStart(6)} ms ${k}`));
+await browser.close();

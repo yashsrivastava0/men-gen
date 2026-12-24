@@ -1,0 +1,9 @@
+node_modules/
+/build/
+# the Build step's own folder (the repository ignores every other folder called build)
+!/app/components/build/
+.react-router/
+test-results/
+playwright-report/
+shots/
+*.tsbuildinfo

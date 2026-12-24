@@ -1014,6 +1014,28 @@
           "title": "Evidence",
           "type": "string"
         },
+        "evidence_basis": {
+          "anyOf": [
+            {
+              "enum": [
+                "registry",
+                "official_pattern",
+                "docs_site",
+                "vendor_self",
+                "help_page",
+                "independent_sources",
+                "one_source",
+                "none"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Evidence Basis"
+        },
         "flags": {
           "items": {
             "enum": [
@@ -1304,7 +1326,8 @@
             "strong",
             "partial",
             "thin",
-            "none"
+            "none",
+            "not_measured"
           ],
           "title": "Quality",
           "type": "string"

@@ -1,0 +1,1129 @@
+{
+ "dating": {
+  "apps": [
+   {
+    "name": "Tinder",
+    "link": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US"
+   },
+   {
+    "name": "Hinge",
+    "link": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+   },
+   {
+    "name": "Bumble",
+    "link": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+   },
+   {
+    "name": "Coffee Meets Bagel",
+    "link": "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+   }
+  ],
+  "features": [
+   {
+    "name": "Swipe and mutual match",
+    "what": "People swipe on profiles and can only match and chat when both are interested.",
+    "seen_in": [
+     "Tinder"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US"
+   },
+   {
+    "name": "Profile prompts",
+    "what": "A profile is built from photos plus short written answers to ready-made prompts.",
+    "seen_in": [
+     "Tinder",
+     "Hinge",
+     "Bumble",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Voice and video profiles",
+    "what": "A profile can show personality through video and voice as well as text and photos.",
+    "seen_in": [
+     "Hinge"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+   },
+   {
+    "name": "Like one profile part",
+    "what": "Every match begins with someone liking or commenting on a specific part of a profile.",
+    "seen_in": [
+     "Hinge"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+   },
+   {
+    "name": "Daily curated matches",
+    "what": "The app delivers one daily batch of selected people instead of an endless list.",
+    "seen_in": [
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+   },
+   {
+    "name": "Dating intentions",
+    "what": "People state what they are looking for, such as a serious relationship, and it is used or shown in matching.",
+    "seen_in": [
+     "Tinder",
+     "Hinge",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Photo or selfie verification",
+    "what": "A person can verify that they are who their photos show.",
+    "seen_in": [
+     "Tinder",
+     "Hinge",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "ID verification",
+    "what": "Members can be verified with an ID so others can trust that they are real.",
+    "seen_in": [
+     "Bumble"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+   },
+   {
+    "name": "Verified profiles only",
+    "what": "A person can choose to see only verified profiles.",
+    "seen_in": [
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+   },
+   {
+    "name": "Share date details",
+    "what": "The details of a planned meeting can be shared with someone the person trusts.",
+    "seen_in": [
+     "Tinder",
+     "Bumble"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Offensive message hiding",
+    "what": "Messages or comments that look disrespectful are blurred or hidden automatically.",
+    "seen_in": [
+     "Tinder",
+     "Hinge"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Unmatch and flag",
+    "what": "A person can end a match at any time and flag a message that bothers them.",
+    "seen_in": [
+     "Tinder"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US"
+   },
+   {
+    "name": "Incognito mode",
+    "what": "A profile is only seen by the people its owner has liked or wants to be seen by.",
+    "seen_in": [
+     "Tinder",
+     "Bumble"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Snooze mode",
+    "what": "A person can hide their profile for a break and keep all their matches.",
+    "seen_in": [
+     "Bumble"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+   },
+   {
+    "name": "Match Note",
+    "what": "A person can share private information with a date before the two match.",
+    "seen_in": [
+     "Hinge"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+   },
+   {
+    "name": "Signals badge",
+    "what": "A badge marks people who have shown care and consistency in how they use the app.",
+    "seen_in": [
+     "Hinge"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+   },
+   {
+    "name": "See who likes you",
+    "what": "Paying members can see everyone who has already liked them.",
+    "seen_in": [
+     "Hinge",
+     "Bumble",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Advanced filters",
+    "what": "Paying members can filter by goals, values or habits such as smoking.",
+    "seen_in": [
+     "Bumble",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Travel mode",
+    "what": "A person can meet people in another place before or instead of being there.",
+    "seen_in": [
+     "Tinder",
+     "Bumble"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Undo a pass",
+    "what": "Paying members can take back a swipe or a pass.",
+    "seen_in": [
+     "Tinder",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Profile boost",
+    "what": "A paid extra shows a profile to more people for a time.",
+    "seen_in": [
+     "Tinder",
+     "Bumble",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Super like or rose",
+    "what": "A stronger, limited kind of like makes the sender stand out to one person.",
+    "seen_in": [
+     "Tinder",
+     "Bumble",
+     "Hinge"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US",
+     "https://www.swipestats.io/blog/hinge-app-icons"
+    ]
+   },
+   {
+    "name": "Compliment before matching",
+    "what": "A person can send a short message to someone before the two have matched.",
+    "seen_in": [
+     "Tinder",
+     "Bumble"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+    ],
+    "note": "For Bumble this was read in a user review on the store page, not in the description."
+   },
+   {
+    "name": "Conversation starters",
+    "what": "The app suggests first messages based on the other person's profile.",
+    "seen_in": [
+     "Hinge",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Chat time limit",
+    "what": "A chat has a deadline: 72 hours to respond on Bumble and a seven-day chat window on Coffee Meets Bagel.",
+    "seen_in": [
+     "Bumble",
+     "Coffee Meets Bagel"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "name": "Video chat",
+    "what": "Matches can talk by video and share pictures inside the app.",
+    "seen_in": [
+     "Bumble"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US"
+   },
+   {
+    "name": "Date follow-up question",
+    "what": "After two people exchange phone numbers the app asks how the date went and uses the answer for later suggestions.",
+    "seen_in": [
+     "Hinge"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+   },
+   {
+    "name": "Double Date",
+    "what": "Two single friends can pair up and meet another pair.",
+    "seen_in": [
+     "Tinder"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US"
+   },
+   {
+    "name": "In-person events",
+    "what": "Events in selected cities move people from online chat to meeting other singles.",
+    "seen_in": [
+     "Tinder"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US"
+   },
+   {
+    "name": "Entry waitlist and screenshot block",
+    "what": "In India new people wait in a queue while their profile is vetted, and screenshots are blocked.",
+    "seen_in": [
+     "Hinge"
+    ],
+    "source": "https://theprint.in/opinion/the-dating-story/hinge-india-dating-apps-safety-features/3068467/",
+    "note": "Opinion column dated 11 October 2026."
+   }
+  ],
+  "look": [
+   {
+    "app": "Tinder",
+    "colours": "Red-to-pink gradient as the signature, with blue and green added in the July 2026 rebrand.",
+    "typeface": "New all-caps wordmark in a strong sans-serif; the typeface is not named.",
+    "main_screen": "not found",
+    "source": "https://www.creativereview.co.uk/porto-rocha-reveals-first-tinder-rebrand-in-a-decade/"
+   },
+   {
+    "app": "Hinge",
+    "colours": "Purple, pink, orange, yellow, peach, lavender, light grey, black and white (2019 redesign; may have changed since).",
+    "typeface": "A serif for sign-up explanations and a sans-serif for profiles and chat; names not given (2019).",
+    "main_screen": "Bottom bar with five icons, left to right: Discover (H), Standouts (star), Likes You (heart), Matches (chat bubble), own profile. A profile is one long scroll with photos between text answers.",
+    "source": "https://www.designweek.co.uk/hinge-redesigns-to-get-people-off-dating-apps/",
+    "other_sources": [
+     "https://www.swipestats.io/blog/hinge-app-icons"
+    ],
+    "note": "The bottom bar comes from a third-party guide, not from Hinge."
+   },
+   {
+    "app": "Bumble",
+    "colours": "Black and yellow (2024 rebrand).",
+    "typeface": "Described only as bolder fonts; name not found.",
+    "main_screen": "not found",
+    "source": "https://creativeboom.com/news/female-first-dating-app-bumble-unveils-bold-new-look-and-useful-new-feature"
+   }
+  ],
+  "complaints": [
+   {
+    "complaint": "Basic things sit behind a paywall, prices are high and limits are not explained in advance.",
+    "basis": "Reviews on the Hinge, Bumble, Tinder and Coffee Meets Bagel store pages.",
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "complaint": "Bots, scammers and profiles that seem fake or inactive.",
+    "basis": "One review each on the Tinder and Hinge store pages; the developer reply under the Tinder one is dated 2016.",
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+    ]
+   },
+   {
+    "complaint": "Messages do not go through and notifications do not open the conversation.",
+    "basis": "Two reviews on the Coffee Meets Bagel store page; developer replies dated 2017 and 2020.",
+    "source": "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+   },
+   {
+    "complaint": "Distance is wrong or unclear: matches from thousands of miles away, or a neighbourhood shown without its city.",
+    "basis": "One review each on the Tinder and Hinge store pages.",
+    "source": "https://play.google.com/store/apps/details?id=com.tinder&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=co.hinge.app&hl=en&gl=US"
+    ]
+   },
+   {
+    "complaint": "Chat deadlines close conversations people wanted to keep.",
+    "basis": "Reviews on the Bumble and Coffee Meets Bagel store pages.",
+    "source": "https://play.google.com/store/apps/details?id=com.bumble.app&hl=en&gl=US",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.coffeemeetsbagel&hl=en&gl=US"
+    ]
+   },
+   {
+    "complaint": "In India: low trust in the apps, and people using AI to write their profiles and jokes.",
+    "basis": "One opinion column, October 2026.",
+    "source": "https://theprint.in/opinion/the-dating-story/hinge-india-dating-apps-safety-features/3068467/"
+   }
+  ],
+  "effort": {
+   "searches": 5,
+   "pages": 10,
+   "pages_read": 9,
+   "pages_failed": [
+    "https://support.bumble.com/hc/en-us/articles/28423668110621-Using-the-Discover-tab (refused, 403)"
+   ]
+  },
+  "notes": [
+   "A 2024 article says women must send the first message on Bumble within 24 hours. The store listing updated 11 December 2026 says anyone can message first and there are 72 hours to respond.",
+   "Store pages show only three reviews each, so the complaints are examples and not counts."
+  ]
+ },
+ "yoga": {
+  "apps": [
+   {
+    "name": "Momoyoga",
+    "kind": "booking product for yoga studios",
+    "link": "https://www.momoyoga.com/en/what-your-yogis-experience"
+   },
+   {
+    "name": "Kore App",
+    "kind": "Indian booking and payment product for yoga studios and gyms",
+    "link": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Mindbody",
+    "kind": "marketplace app for booking classes at many studios",
+    "link": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "cult.fit",
+    "kind": "Bengaluru-based fitness chain's own class booking app",
+    "link": "https://play.google.com/store/apps/details?id=fit.cure.android&hl=en_IN&gl=IN"
+   }
+  ],
+  "features": [
+   {
+    "name": "Online class timetable",
+    "what": "Members see the schedule with free places and teacher information at any hour.",
+    "seen_in": [
+     "Kore App"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Book a class",
+    "what": "A member books a place in a class from the phone.",
+    "seen_in": [
+     "Momoyoga",
+     "Kore App",
+     "Mindbody"
+    ],
+    "source": "https://www.momoyoga.com/en/what-your-yogis-experience",
+    "other_sources": [
+     "https://koreapp.fit/blog/yoga-class-management-software-pune",
+     "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+    ]
+   },
+   {
+    "name": "Different class types",
+    "what": "Studio classes, online sessions, private appointments and workshops are run from one calendar.",
+    "seen_in": [
+     "Kore App"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Class limit and waitlist",
+    "what": "When a class is full people join a waitlist and are told when a place opens.",
+    "seen_in": [
+     "Kore App",
+     "Momoyoga"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune",
+    "other_sources": [
+     "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+    ]
+   },
+   {
+    "name": "Passes and memberships",
+    "what": "The studio sells drop-in passes, class packs and monthly or yearly memberships online.",
+    "seen_in": [
+     "Kore App",
+     "Momoyoga"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune",
+    "other_sources": [
+     "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+    ]
+   },
+   {
+    "name": "UPI and card payment",
+    "what": "Members pay by UPI, debit card, credit card or wallet.",
+    "seen_in": [
+     "Kore App"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Renewal reminders",
+    "what": "Members are told automatically when a membership or class pack is about to end.",
+    "seen_in": [
+     "Kore App"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Member records",
+    "what": "The studio keeps contact details, attendance history and active passes in one place.",
+    "seen_in": [
+     "Kore App"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Check-in and attendance",
+    "what": "Staff check students into class in the app and see how often they come.",
+    "seen_in": [
+     "Kore App"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Messages to groups",
+    "what": "The studio sends updates or offers to everyone or to a chosen group by email or push notification.",
+    "seen_in": [
+     "Kore App"
+    ],
+    "source": "https://koreapp.fit/blog/yoga-class-management-software-pune"
+   },
+   {
+    "name": "Book ahead weekly",
+    "what": "A member turns on weekly booking and is booked into the same class until the credits run out.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "Cancel one or all",
+    "what": "In a weekly series a member can cancel one class or that class and all later ones.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "Automatic credit return",
+    "what": "A cancellation inside the studio's allowed period puts the credit back on the pass.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "Bring a guest",
+    "what": "If the studio allows it, a member adds a guest and one extra credit is taken.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide",
+    "note": "Works on the website only, not in the Momoyoga app."
+   },
+   {
+    "name": "Promo code",
+    "what": "A member can enter a promo code before paying.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "Bookings, credits and invoices",
+    "what": "One page shows booked classes, remaining credits and invoices that can be downloaded.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "Phone calendar sync",
+    "what": "Bookings can be shown in Google Calendar, Outlook or Apple Calendar.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "One-time login code",
+    "what": "A member without a password logs in with an emailed code that is valid for 15 minutes.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "Online class link",
+    "what": "The link to an online class is sent to the person who booked it.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+   },
+   {
+    "name": "Studio's own branding",
+    "what": "The studio puts its own logo, colours and layout on the booking page.",
+    "seen_in": [
+     "Momoyoga"
+    ],
+    "source": "https://www.momoyoga.com/en/what-your-yogis-experience"
+   },
+   {
+    "name": "Confirmations and class reminders",
+    "what": "Members automatically get a confirmation and a reminder before a booked class; cult.fit lets them turn reminders on or off.",
+    "seen_in": [
+     "Momoyoga",
+     "cult.fit"
+    ],
+    "source": "https://www.momoyoga.com/en/what-your-yogis-experience",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=fit.cure.android&hl=en_IN&gl=IN"
+    ]
+   },
+   {
+    "name": "No-show penalty",
+    "what": "Each no-show takes one day off the membership.",
+    "seen_in": [
+     "cult.fit"
+    ],
+    "source": "https://support.cure.fit/support/solutions/articles/25000030016-what-is-the-no-show-policy-and-how-does-the-policy-work-",
+    "note": "The help page shows no date, so the rule may have changed."
+   },
+   {
+    "name": "Block after three no-shows",
+    "what": "Three no-shows in a month stop a member from booking for that day and the next two.",
+    "seen_in": [
+     "cult.fit"
+    ],
+    "source": "https://support.cure.fit/support/solutions/articles/25000030016-what-is-the-no-show-policy-and-how-does-the-policy-work-",
+    "note": "The help page shows no date, so the rule may have changed."
+   },
+   {
+    "name": "Late waitlist exemption",
+    "what": "Someone moved up from the waitlist less than 90 minutes before class is not charged for a no-show.",
+    "seen_in": [
+     "cult.fit"
+    ],
+    "source": "https://support.cure.fit/support/solutions/articles/25000030016-what-is-the-no-show-policy-and-how-does-the-policy-work-",
+    "note": "The help page shows no date, so the rule may have changed."
+   },
+   {
+    "name": "Home workout library",
+    "what": "Members can follow more than 1200 workouts at home, yoga included.",
+    "seen_in": [
+     "cult.fit"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=fit.cure.android&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Guided meditation",
+    "what": "The app has guided sessions for relaxation and stress.",
+    "seen_in": [
+     "cult.fit"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=fit.cure.android&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Search and filters",
+    "what": "Classes are filtered by business, class, date, time, distance or category.",
+    "seen_in": [
+     "Mindbody"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Verified reviews",
+    "what": "Members read reviews from verified users before booking.",
+    "seen_in": [
+     "Mindbody"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Teacher bios and directions",
+    "what": "A class page shows the instructor's bio and how to get to the studio.",
+    "seen_in": [
+     "Mindbody"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Intro offers and deals",
+    "what": "People see introductory offers, price drops and last-minute deals near them.",
+    "seen_in": [
+     "Mindbody"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   }
+  ],
+  "look": [
+   {
+    "app": "Mindbody",
+    "colours": "A range of greens, deep charcoal and a punchy pink.",
+    "typeface": "not found",
+    "main_screen": "Location at the top of the screen, a Search icon at the bottom, and a Book button in the right-hand corner of a class page.",
+    "source": "https://www.mindbodyonline.com/en-gb/business/education/blog/visualizing-vitality-our-brand-refresh",
+    "other_sources": [
+     "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+    ]
+   },
+   {
+    "app": "Momoyoga",
+    "colours": "not found (each studio sets its own logo and colours on the booking page)",
+    "typeface": "not found",
+    "main_screen": "not found for the app; on the website the profile menu at the top right opens My bookings and orders.",
+    "source": "https://www.momoyoga.com/en/what-your-yogis-experience",
+    "other_sources": [
+     "https://momoyoga.freshdesk.com/en/support/solutions/articles/201000124225-yogi-guide"
+    ]
+   },
+   {
+    "app": "cult.fit",
+    "colours": "not found",
+    "typeface": "not found",
+    "main_screen": "not found",
+    "source": "not found",
+    "note": "The company's design site did not load. A search excerpt, not a page that was read, links its classic theme to the black fronts of its centres."
+   }
+  ],
+  "complaints": [
+   {
+    "complaint": "No confirmed place even three days ahead, waitlists beyond 50, too many memberships sold for the capacity.",
+    "basis": "One cult.fit review marked helpful by 100 people; company reply dated 13 July 2026.",
+    "source": "https://play.google.com/store/apps/details?id=fit.cure.android&hl=en_IN&gl=IN"
+   },
+   {
+    "complaint": "The app freezes or crashes and appointments get lost.",
+    "basis": "Two reviews on the Mindbody store page.",
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "complaint": "Buttons at the top of the screen sit under the phone's status bar and cannot be tapped.",
+    "basis": "Two reviews on the Mindbody store page.",
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "complaint": "After booking, the class does not look booked.",
+    "basis": "One review on the Mindbody store page.",
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "complaint": "Pop-ups and repeated requests for five-star ratings.",
+    "basis": "One review on the Mindbody store page.",
+    "source": "https://play.google.com/store/apps/details?id=com.mindbodyonline.connect&hl=en_IN&gl=IN"
+   },
+   {
+    "complaint": "Customer support does not answer.",
+    "basis": "One review on the cult.fit store page.",
+    "source": "https://play.google.com/store/apps/details?id=fit.cure.android&hl=en_IN&gl=IN"
+   }
+  ],
+  "effort": {
+   "searches": 5,
+   "pages": 10,
+   "pages_read": 7,
+   "pages_failed": [
+    "https://momoyoga.com/en/features (page no longer exists)",
+    "https://www.getapp.com/recreation-wellness-software/a/momoyoga/reviews/ (refused, 403)",
+    "https://design.cult.fit/?p=3918 (timed out)"
+   ]
+  },
+  "notes": [
+   "Kore App's features come from its own marketing article aimed at Pune studios. No user reviews of Kore App or Momoyoga were read.",
+   "Store pages show only three reviews each, so the complaints are examples and not counts."
+  ]
+ },
+ "produce": {
+  "apps": [
+   {
+    "name": "Ninjacart (Ninja App, Ninja Mandi)",
+    "kind": "Indian marketplace for buyers and sellers of farm produce",
+    "link": "https://apps.apple.com/us/app/id1626963855",
+    "other_links": [
+     "https://ninjacart.com/?p=5512"
+    ],
+    "note": "The store page names the publisher 63IDEAS INFOLABS; the link to Ninjacart is inferred from the privacy policy address on ninjacart.in."
+   },
+   {
+    "name": "Hyperpure",
+    "kind": "Zomato's supply app for restaurants and other kitchens",
+    "link": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "name": "eNAM",
+    "kind": "Government of India app for the national electronic farm market",
+    "link": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Kisan Mandi",
+    "kind": "Government-backed web portal where farmer groups sell to shops, hotels and caterers",
+    "link": "https://www.indiafilings.com/learn/kisan-mandi",
+    "note": "A portal for the Delhi region, not a phone app. Described on a third-party page first published in 2019; whether it still runs was not checked."
+   }
+  ],
+  "features": [
+   {
+    "name": "Grading before listing",
+    "what": "Local partners grade and sort the produce before it appears for sale.",
+    "seen_in": [
+     "Kisan Mandi"
+    ],
+    "source": "https://www.indiafilings.com/learn/kisan-mandi"
+   },
+   {
+    "name": "Grade shown to buyers",
+    "what": "A buyer can check the quality and grade before finalising a purchase.",
+    "seen_in": [
+     "Kisan Mandi"
+    ],
+    "source": "https://www.indiafilings.com/learn/kisan-mandi"
+   },
+   {
+    "name": "Buyer price offer",
+    "what": "A buyer quotes a price before the trade and the farmer accepts or rejects it.",
+    "seen_in": [
+     "Kisan Mandi"
+    ],
+    "source": "https://www.indiafilings.com/learn/kisan-mandi"
+   },
+   {
+    "name": "Selling as farmer group",
+    "what": "Farmer producer organisations sell directly without commission agents.",
+    "seen_in": [
+     "Kisan Mandi"
+    ],
+    "source": "https://www.indiafilings.com/learn/kisan-mandi"
+   },
+   {
+    "name": "Cold storage and warehouses",
+    "what": "Farmer groups that offer goods get transit cold storage and warehouse space.",
+    "seen_in": [
+     "Kisan Mandi"
+    ],
+    "source": "https://www.indiafilings.com/learn/kisan-mandi"
+   },
+   {
+    "name": "Farmer registration",
+    "what": "A farmer registers from the app's home page.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://enam.gov.in/mobile-app/farmers-module"
+   },
+   {
+    "name": "My Lots",
+    "what": "A farmer sees the lots brought for sale, going back seven days.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://enam.gov.in/mobile-app/farmers-module"
+   },
+   {
+    "name": "Lot progress steps",
+    "what": "A farmer follows a lot step by step from gate entry to gate exit.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://enam.gov.in/mobile-app/farmers-module"
+   },
+   {
+    "name": "Accept or reject bid",
+    "what": "After the auction the farmer accepts or rejects the winning price.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://enam.gov.in/mobile-app/farmers-module"
+   },
+   {
+    "name": "Remote bidding",
+    "what": "Traders bid for a lot from the phone and can change their last bid.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Lowest and highest bid",
+    "what": "In an open auction traders see the lowest and highest bid so far.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Winners and bid history",
+    "what": "Traders see who won and what they have bid before.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Market price range",
+    "what": "Farmers see the lowest and highest price in any listed market.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Market arrivals",
+    "what": "Farmers see what has arrived at each market.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Market list by state",
+    "what": "Users browse the connected markets state by state.",
+    "seen_in": [
+     "eNAM"
+    ],
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "name": "Trade record",
+    "what": "Every purchase and sale across products is recorded and shown in the app.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://apps.apple.com/us/app/id1626963855"
+   },
+   {
+    "name": "Pay and collect money",
+    "what": "Users pay or collect money from buyers and sellers across India, even those who are not on the app.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://apps.apple.com/us/app/id1626963855"
+   },
+   {
+    "name": "Payments matched to orders",
+    "what": "Payments are matched against the orders they belong to.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://apps.apple.com/us/app/id1626963855"
+   },
+   {
+    "name": "Vehicle and order tracking",
+    "what": "Users follow the status of a running trade and its delivery.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://apps.apple.com/us/app/id1626963855",
+    "other_sources": [
+     "https://ninjacart.com/?p=5512"
+    ]
+   },
+   {
+    "name": "Business loans",
+    "what": "Users apply for a loan of Rs 10,000 to Rs 50 lakh from partner lenders.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://apps.apple.com/us/app/id1626963855"
+   },
+   {
+    "name": "Live price updates",
+    "what": "Prices of vegetables and other goods are updated in real time.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://ninjacart.com/?p=5512",
+    "note": "Company marketing article, August 2024."
+   },
+   {
+    "name": "Ratings and reviews",
+    "what": "Users read verified reviews and ratings before they trade.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://ninjacart.com/?p=5512",
+    "note": "Company marketing article, August 2024."
+   },
+   {
+    "name": "Farmer training",
+    "what": "Farmers get learning material and help with using the app.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://ninjacart.com/?p=5512",
+    "note": "Company marketing article, August 2024."
+   },
+   {
+    "name": "Market insight",
+    "what": "The app gives market insight and recommendations to guide decisions.",
+    "seen_in": [
+     "Ninjacart"
+    ],
+    "source": "https://ninjacart.com/?p=5512",
+    "note": "Company marketing article, August 2024."
+   },
+   {
+    "name": "One catalogue for kitchens",
+    "what": "Kitchens order fresh produce, dairy, meat, dry goods and packaging in one place.",
+    "seen_in": [
+     "Hyperpure"
+    ],
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "name": "Pre-cut vegetables",
+    "what": "Kitchens can order pre-cut vegetables and ready-to-cook items to save preparation time.",
+    "seen_in": [
+     "Hyperpure"
+    ],
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "name": "Cold-chain delivery",
+    "what": "Goods are kept cold from the farm to the kitchen.",
+    "seen_in": [
+     "Hyperpure"
+    ],
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "name": "Delivery time slot",
+    "what": "The customer picks a delivery window such as 9 to 10 in the morning.",
+    "seen_in": [
+     "Hyperpure"
+    ],
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221",
+    "note": "Read in customer reviews on the store page, not in the description."
+   },
+   {
+    "name": "Recipe and menu support",
+    "what": "A development centre helps kitchens standardise recipes and test new ideas.",
+    "seen_in": [
+     "Hyperpure"
+    ],
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   }
+  ],
+  "look": [
+   {
+    "app": "Ninjacart",
+    "colours": "Moved from a green logo to a new one the company calls vibrant; the colours are not named.",
+    "typeface": "not found",
+    "main_screen": "not found",
+    "source": "https://www.ninjacart.com/how-our-rebranding-succeeds-in-instilling-trust-in-every-agri-citizen/",
+    "note": "A search excerpt, not a page that was read, says the wordmark uses Montserrat."
+   },
+   {
+    "app": "eNAM",
+    "colours": "not found",
+    "typeface": "not found",
+    "main_screen": "Only two parts are mentioned: a Register option on the home page and a My Lots tab for farmers.",
+    "source": "https://enam.gov.in/mobile-app/farmers-module"
+   },
+   {
+    "app": "Hyperpure",
+    "colours": "not found",
+    "typeface": "not found",
+    "main_screen": "not found",
+    "source": "not found"
+   }
+  ],
+  "complaints": [
+   {
+    "complaint": "Deliveries come hours before or after the chosen time slot.",
+    "basis": "Three Hyperpure reviews, two of them with exact times.",
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "complaint": "Orders are cancelled without a proper explanation or at the last minute.",
+    "basis": "Three Hyperpure reviews.",
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "complaint": "Support is rude, sides with the driver or does not solve the problem.",
+    "basis": "Three Hyperpure reviews.",
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "complaint": "Poor quality, missing items and random price changes.",
+    "basis": "One Hyperpure review by a customer of several years.",
+    "source": "https://apps.apple.com/in/app/hyperpure/id1203646221"
+   },
+   {
+    "complaint": "Farmers register but then cannot log in with the details they were sent.",
+    "basis": "Two eNAM reviews, marked helpful by 116 and 64 people.",
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   },
+   {
+    "complaint": "Prices are wrong or no data is shown.",
+    "basis": "Two eNAM reviews.",
+    "source": "https://play.google.com/store/apps/details?id=in.gov.enam&hl=en_IN&gl=IN"
+   }
+  ],
+  "effort": {
+   "searches": 7,
+   "pages": 10,
+   "pages_read": 8,
+   "pages_failed": [
+    "https://pib.gov.in/PressReleasePage.aspx?PRID=2251543 (refused, 403)",
+    "https://theprint.in/india/payment-delays-after-onion-procurement-led-to-protests-dues-being-cleared-maharashtra-minister/2865416 (security check instead of the article)"
+   ]
+  },
+  "notes": [
+   "The two eNAM pages disagree. The farmers' help page describes My Lots, lot progress and accepting a bid in the app. The store listing (updated 9 March 2026) says lot management, quality testing and online payment are not in the mobile app and must be done on a computer.",
+   "Not found: an app made for Nashik, a farmer app's Marathi support, how fast farmers are paid, and farmers' own complaints about late payment."
+  ]
+ }
+}

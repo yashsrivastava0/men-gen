@@ -18,7 +18,9 @@ NINE = Path(__file__).resolve().parents[3] / "docs" / "compass" / "research-inpu
     [
         ("quick-yoga-studio-bengaluru", {"core": 10, "extended": 3}),
         ("standard-produce-marketplace-nashik", {"core": 23, "extended": 5}),
-        ("thorough-freight-fleet-india", {"core": 34, "extended": 98}),
+        # the person said dispatch and driver trips are needed on day one, fleet, compliance and branch dashboards can
+        # wait (CMP-04): the phases follow their words, as Compass's own rule gives them
+        ("thorough-freight-fleet-india", {"core": 52, "extended": 70, "later": 10}),
     ],
 )
 def test_phase_is_carried(name: str, expected: dict[str, int]) -> None:

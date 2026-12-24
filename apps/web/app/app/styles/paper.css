@@ -1,0 +1,181 @@
+/*
+ * Paper: the solid surfaces people read and answer on (a project's pages, examples, settings). Glass
+ * stays for small floating controls over the meadow. The colours are in app.css, one set per light.
+ *
+ *   paper      the surface; everything inside takes its ink, lines and focus colour from it
+ *   sheet      a paper with the soft edge and shadow of a sheet lying on the meadow
+ *   row-card   a white row on paper that can be picked or opened (hover, pressed, picked)
+ *   t-*        the text styles; use them instead of sizes of your own
+ */
+
+@utility paper {
+  --ink: var(--paper-ink);
+  --ink-soft: var(--paper-soft);
+  --ink-faint: var(--paper-faint);
+  --glass-text: var(--paper-ink);
+  --hairline: var(--paper-line);
+  --field: var(--paper-sunk);
+  --field-focus: var(--paper-row);
+  --field-rim: var(--paper-line-strong);
+  --field-line: var(--tone-fill, var(--paper-focus));
+  --chip-rim: var(--paper-line-strong);
+  --focus: var(--paper-focus);
+  color-scheme: var(--paper-scheme);
+  color: var(--paper-ink);
+  background-color: var(--paper);
+  transition:
+    background-color 0.6s,
+    color 0.6s;
+}
+
+@utility sheet {
+  border-radius: 20px;
+  box-shadow: var(--paper-shadow);
+}
+
+@utility row-card {
+  border: 1px solid var(--paper-line);
+  border-radius: 14px;
+  background-color: var(--paper-row);
+  transition:
+    border-color 0.16s,
+    background-color 0.16s,
+    box-shadow 0.16s,
+    transform 0.16s var(--ease-glide);
+  &:where(button, a, label):hover {
+    border-color: var(--paper-line-strong);
+  }
+  &:where(button, a, label):active {
+    transform: scale(0.994);
+  }
+  &:is([aria-pressed="true"], [aria-checked="true"], [data-picked="true"]) {
+    border-color: var(--tone-rim);
+    background-color: var(--tone-tint);
+    box-shadow: inset 0 0 0 1px var(--tone-rim);
+  }
+}
+
+/* The colour of the person's own app runs through its project: picked answers, progress, the map.
+ * Set `--tone` and `data-tone` on one element; the rest follows, readable in both lights. */
+[data-tone] {
+  --tone-fill: var(--tone);
+  --on-tone: #ffffff;
+  --tone-ink: color-mix(in oklab, var(--tone) 84%, #06141f);
+  --tone-tint: color-mix(in oklab, var(--tone) 8%, var(--paper-row));
+  --tone-wash: color-mix(in oklab, var(--tone) 16%, var(--paper-row));
+  --tone-rim: color-mix(in oklab, var(--tone) 72%, var(--paper-row));
+}
+:root[data-phase="night"] [data-tone] {
+  --tone-fill: color-mix(in oklab, var(--tone) 60%, white);
+  --on-tone: #06182a;
+  --tone-ink: color-mix(in oklab, var(--tone) 36%, #f4faff);
+  --tone-tint: color-mix(in oklab, var(--tone) 22%, var(--paper-row));
+  --tone-wash: color-mix(in oklab, var(--tone) 34%, var(--paper-row));
+  --tone-rim: color-mix(in oklab, var(--tone) 54%, white);
+}
+
+/* ---- text styles: 13, 15, 17, 20, 22, 28, 40 ------------------------------------------------- */
+@utility t-page {
+  font-size: 28px;
+  line-height: 1.14;
+  font-weight: 680;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+@utility t-head {
+  font-size: 22px;
+  line-height: 1.2;
+  font-weight: 670;
+  letter-spacing: -0.024em;
+  text-wrap: balance;
+}
+@utility t-question {
+  font-size: 20px;
+  line-height: 1.26;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+@utility t-lead {
+  font-size: 17px;
+  line-height: 1.38;
+  font-weight: 600;
+  letter-spacing: -0.014em;
+}
+@utility t-body {
+  font-size: 15px;
+  line-height: 1.5;
+  font-weight: 440;
+  letter-spacing: -0.006em;
+}
+@utility t-label {
+  font-size: 15px;
+  line-height: 1.35;
+  font-weight: 580;
+  letter-spacing: -0.01em;
+}
+@utility t-small {
+  font-size: 13px;
+  line-height: 1.42;
+  font-weight: 480;
+}
+@utility t-mark {
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.004em;
+}
+
+/* ---- small things -------------------------------------------------------------------------------- */
+/* the light switch, on a paper bar instead of the glass menu */
+.paper .scene-controls {
+  padding-left: 0;
+  border-left: 0;
+}
+.paper .scene-button {
+  width: 36px;
+  height: 36px;
+  color: var(--ink-soft);
+  &:hover,
+  &:focus-visible {
+    color: var(--ink);
+    background: var(--paper-hover);
+  }
+}
+.paper .scene-icon {
+  width: 20px;
+  height: 20px;
+}
+
+@utility scrollbar-soft {
+  scrollbar-width: thin;
+  scrollbar-color: var(--paper-line-strong) transparent;
+}
+
+/* Long content fades out under a bar instead of being cut (the bar is on the named side). */
+@utility fade-top {
+  mask-image: linear-gradient(transparent, #000 28px);
+}
+@utility fade-bottom {
+  mask-image: linear-gradient(#000 calc(100% - 28px), transparent);
+}
+
+/* A line that is being worked on now: a slow light passes over the words. Text keeps its colour. */
+@utility working-text {
+  background:
+    linear-gradient(100deg, var(--ink) 40%, var(--ink-faint) 50%, var(--ink) 60%) 100% 0 / 260% 100%;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: working-light 2.6s linear infinite;
+}
+@keyframes working-light {
+  to {
+    background-position: -160% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .working-text {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+  }
+}

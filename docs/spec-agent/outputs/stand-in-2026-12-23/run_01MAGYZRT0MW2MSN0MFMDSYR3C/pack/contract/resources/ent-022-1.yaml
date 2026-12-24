@@ -1,0 +1,447 @@
+/integrations:
+  get:
+    operationId: OP-S093
+    parameters:
+    - $ref: ../components.yaml#/parameters/Cursor
+    - $ref: ../components.yaml#/parameters/Limit
+    - description: one field; a leading minus sorts descending
+      in: query
+      name: sort
+      required: false
+      schema:
+        enum:
+        - -connection_status
+        - -created_at
+        - -display_name
+        - -last_error
+        - -last_sync_at
+        - -service_type
+        - -status
+        - connection_status
+        - created_at
+        - display_name
+        - last_error
+        - last_sync_at
+        - service_type
+        - status
+        type: string
+    - in: query
+      name: filter[connection_status]
+      required: false
+      schema:
+        enum:
+        - not_configured
+        - connected
+        - error
+        type: string
+    - in: query
+      name: filter[display_name]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[enabled]
+      required: false
+      schema:
+        type: boolean
+    - in: query
+      name: filter[last_error]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[last_sync_at]
+      required: false
+      schema:
+        format: date-time
+        type: string
+    - in: query
+      name: filter[service_type]
+      required: false
+      schema:
+        enum:
+        - gps_telematics
+        - fastag
+        - e_way_bill_portal
+        - gst_e_invoice_portal
+        - payment_gateway
+        - sms
+        - whatsapp
+        - tally
+        type: string
+    - in: query
+      name: filter[status]
+      required: false
+      schema:
+        enum:
+        - not_configured
+        - connected
+        - error
+        type: string
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                items:
+                  items:
+                    $ref: ../schemas/ENT-022.json
+                  type: array
+                next_cursor:
+                  description: null on the last page
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - items
+              - next_cursor
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: go_back
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: list_integration
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-022
+    x-phase: now
+    x-roles:
+    - ROL-005
+    - ROL-006
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+  post:
+    operationId: OP-S095
+    parameters:
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ENT-022.create.json
+      required: true
+    responses:
+      '201':
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ENT-022.json
+        description: Success
+        headers:
+          ETag:
+            schema:
+              type: string
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: retry
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: create_integration
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-022
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-016
+    - ROL-017
+/integrations/{id}:
+  delete:
+    operationId: OP-S097
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    responses:
+      '204':
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: retry
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: delete_integration
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-022
+    x-phase: now
+    x-roles:
+    - ROL-016
+    - ROL-017
+  get:
+    operationId: OP-S094
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ENT-022.json
+        description: Success
+        headers:
+          ETag:
+            schema:
+              type: string
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: go_back
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: get_integration
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-022
+    x-phase: now
+    x-roles:
+    - ROL-005
+    - ROL-006
+    - ROL-014
+    - ROL-015
+    - ROL-016
+    - ROL-017
+  patch:
+    operationId: OP-S096
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    - $ref: ../components.yaml#/parameters/IfMatch
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ENT-022.patch.json
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ENT-022.json
+        description: Success
+        headers:
+          ETag:
+            schema:
+              type: string
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: retry
+      '412':
+        $ref: ../components.yaml#/responses/VersionChanged
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: update_integration
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-concurrency: etag
+    x-derived: false
+    x-entity: ENT-022
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-016
+    - ROL-017

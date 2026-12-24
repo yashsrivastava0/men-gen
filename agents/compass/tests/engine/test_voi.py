@@ -5,6 +5,7 @@ from __future__ import annotations
 import sys
 import types
 from collections.abc import Mapping
+from typing import TypeGuard
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -22,7 +23,7 @@ def _install_expr_stub() -> None:
         import mde_compass.engine.expr  # noqa: F401
     except ImportError:
 
-        def _filled(r: SlotRecord | None) -> bool:
+        def _filled(r: SlotRecord | None) -> TypeGuard[SlotRecord]:
             return r is not None and r.status != "empty" and r.value not in (None, "", [], {})
 
         def _ev(n: tuple, s: Mapping[str, SlotRecord | None]) -> bool:  # type: ignore[type-arg]

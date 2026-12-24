@@ -12,6 +12,7 @@ import asyncio
 import sys
 from collections import defaultdict
 from datetime import UTC, datetime, timedelta
+from typing import cast
 
 from mde_compass.store.ports import CallLogEntry
 from mde_compass.store.postgres import PostgresStore, create_store_engine
@@ -90,7 +91,7 @@ def generate_report(session_id: str, entries: list[CallLogEntry]) -> str:
 
         if calls_with_time:
             turn_starts = [c.at - timedelta(milliseconds=c.latency_ms) for c in calls_with_time]  # type: ignore[operator]
-            turn_ends = [c.at for c in calls_with_time]
+            turn_ends = [cast("datetime", c.at) for c in calls_with_time]  # filtered: never None
             earliest = min(turn_starts)
             latest = max(turn_ends)
             turn_wall_ms = max(1, int((latest - earliest).total_seconds() * 1000))
@@ -107,7 +108,7 @@ def generate_report(session_id: str, entries: list[CallLogEntry]) -> str:
         for c in calls_with_time:
             c_start = c.at - timedelta(milliseconds=c.latency_ms)  # type: ignore[operator]
             events.append((c_start, 1))
-            events.append((c.at, -1))
+            events.append((cast("datetime", c.at), -1))
         events.sort(key=lambda x: (x[0], -x[1]))
 
         curr_concurrency = 0

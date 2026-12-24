@@ -5,7 +5,7 @@ Reader: the Spec lanes (Blueprint, Integrations, Design, Screens, Mock, Verify) 
 ## What Research guarantees
 
 1. **Every item has a Brief link or `NEW`.** `applies_to` is never empty (RV-28); every id in it exists in the Brief or is `NEW` (RV-16). A provider fact also names the integration need it serves (`INT:payments`). Selecting by `applies_to` therefore cannot miss an item that applies.
-2. **Every item has an evidence label**, computed by code from the sources and the check: `official`, `corroborated`, `single_source`, `unverified` (doc 13 section 9.4).
+2. **Every item has an evidence label**, computed by code from the sources and the check: `official`, `corroborated`, `single_source`, `unverified` (doc 13 section 9.4). It also has `evidence_basis`, what the label rests on (D-210, additive; absent in older files): for `official` one of `registry` (the authority registry), `official_pattern` (a public-body domain), `docs_site` (a documentation subdomain), `vendor_self` (a provider writing about itself) or `help_page`; `independent_sources`, `one_source` or `none` for the other labels. The use rules below read `evidence` only; `evidence_basis` tells a regulator from a vendor's own page when a lane wants to.
 3. **Atoms are single facts.** Provider facts, platform constraints and compliance notes each carry one fact and one quote. Everything aggregated (dossiers, platform constraints list, compliance register, lane decisions) is built by code from verified atoms, so each value points at its items and carries their label.
 4. **Unknown stays an explicit null with a reason** (R27). A dossier field that is empty says `not_stated_by_sources`, `not_researched` or `conflict`. A platform rule says `effect_on_build: null` unless the page states the effect. Nothing is filled from what is usual.
 5. **Money is a string.** A typed value is `{amount, currency, unit, period, condition}`; `amount` is a decimal string that is a figure of the quote, `currency` is shown by the quote. Code rejects a fact whose amount or currency the quote does not back.
@@ -15,7 +15,7 @@ Reader: the Spec lanes (Blueprint, Integrations, Design, Screens, Mock, Verify) 
 
 * Default only on `official` or `corroborated`. `single_source` is an Open suggestion or goes to the owner's confirm list. `unverified` is never used (it is ranked last and is the first thing the appendix takes).
 * Numbers, fees, limits and legal facts are on the confirm list. Do not default them; present them as "to confirm".
-* A thin lane (`lane_quality` thin or none) or a decision with a `gap` means: write "assumed" from the module library, never invent a source, a number or a provider.
+* A thin lane (`lane_quality` thin or none) or a decision with a `gap` means: write "assumed" from the module library, never invent a source, a number or a provider. `not_measured` (D-210) means the lane has items but no required slot to score them against: read its items, never treat it as strong.
 * Record the item ids behind every research-derived value (`claims_used`).
 * Compliance information is information, never advice; every entry of the register is on the confirm list.
 

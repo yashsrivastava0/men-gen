@@ -269,12 +269,10 @@ def test_right_to_left_and_mixed_scripts_reach_tokens_and_behaviours(tmp_path_fa
     assert ar.locales.rtl == ("ar",)
     f = cached_flow(tmp_path_factory, "in-arabic", lambda: mutated("spc-in-12", "standard"))
     assert f.status == "approved" and "right_to_left" in f.graph.meta.facts
-    tokens = json.loads(f.pack_files["global/tokens.dtcg.json"])
-    names = (
-        " ".join(next(iter(tokens.values())).get("names", []))
-        if "names" in next(iter(tokens.values()))
-        else json.dumps(tokens)
-    )
+    from mde_spec_core.tokens import token_names
+
+    # the pack ships the chosen direction's theme (DSG-04): its token paths, not a separate name map
+    names = " ".join(token_names(json.loads(f.pack_files["global/tokens.dtcg.json"])))
     assert "font.script.arabic" in names and "font.script.devanagari" in names
     assert any(
         "right-to-left" in b.text for b in f.graph.behaviors.values() if b.category == "i18n"
@@ -322,7 +320,8 @@ def test_a_very_large_export_travels_in_slices_never_whole():
     assert any(
         p.startswith("apps/") for p in pack.files
     )  # per-app and per-module files, not one blob
-    assert sum(1 for p in pack.files if p.startswith("screens/")) >= 60
+    # 57 screens since the person's deferrals and the placeholder screens wait (CMP-04, SPC-08)
+    assert sum(1 for p in pack.files if p.startswith("screens/")) >= 50
 
 
 @case("spc-in-16")
@@ -448,7 +447,10 @@ def test_a_user_deferral_and_a_capacity_deferral_keep_their_own_reasons(tmp_path
         "user",
         "capacity",
     }
-    assert fct.id not in {x for ids in t.values() for x in ids}
+    # the person's own deferrals of the thorough export are reason user, and only user
+    mine = {f.id for f in real("thorough").features if f.deferred_by_user}
+    assert mine and set(t.get("user", [])) == mine
+    assert not mine & {x for r, ids in t.items() if r != "user" for x in ids}
 
 
 @case("spc-in-22")

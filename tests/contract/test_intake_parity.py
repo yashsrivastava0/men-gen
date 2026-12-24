@@ -143,15 +143,15 @@ def test_the_readers_agree_on_geography_locales_and_the_flags_they_share(path: P
 def test_the_readers_clean_features_roles_and_apps_the_same_way(path: Path) -> None:
     data = load(path)
     r, s = research_read(data, CAT), spec_read(data)
-    # one deliberate difference: Spec's representative of merged duplicates keeps the strongest user-evidenced
-    # priority (a user-evidenced must is never lost, SPC-IN-07), so priority is compared for the others only
+    # two deliberate differences, so priority is compared for the other features only: Spec's representative of
+    # merged duplicates keeps the strongest user-evidenced priority (a user-evidenced must is never lost, SPC-IN-07),
+    # and Spec applies the person's own "day one" and "can wait" facts to the features they name (D-228)
     assert [(f.id, f.name, f.scope_status, f.duplicate_of) for f in s.features] == [
         (f.id, f.name, f.scope_status, f.duplicate_of) for f in r.features
     ]
-    assert [(f.id, f.priority) for f in s.features if not f.alias_ids] == [
-        (f.id, f.priority)
-        for f in r.features
-        if f.id in {x.id for x in s.features if not x.alias_ids}
+    same = {x.id for x in s.features if not x.alias_ids and not x.priority_from}
+    assert [(f.id, f.priority) for f in s.features if f.id in same] == [
+        (f.id, f.priority) for f in r.features if f.id in same
     ]
     assert [
         (x.id, x.name, x.goal, x.duplicate_of, x.is_app_name) for x in s.roles if not x.assumed

@@ -74,8 +74,9 @@ dev = [
 # --------------------------------------------------------------------------
 [tool.ruff]
 line-length = 100
+cache-dir = ".cache/ruff"  # every tool cache lives in .cache/ (D-259)
 target-version = "py312"
-extend-exclude = ["data", "evals/reports", ".venv", "*.md"]
+extend-exclude = ["data", "evals/reports", ".venv", ".cache", "*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "UP", "B", "ASYNC", "SIM", "RUF", "S", "PT", "C4", "T20", "DTZ", "TID"]
@@ -134,7 +135,7 @@ venv = ".venv"
 pythonVersion = "3.13"
 typeCheckingMode = "standard"
 include = ["packages", "apps", "agents", "scripts", "tests", "evals"]
-exclude = ["**/__pycache__", "**/.venv", "data", "**/migrations/versions"]
+exclude = ["**/__pycache__", "**/.venv", ".cache", "data", "**/migrations/versions"]
 reportMissingTypeStubs = false
 # strict where the brief requires it (5.3)
 strict = [
@@ -150,6 +151,7 @@ asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["packages", "apps", "agents", "tests"]
 addopts = "-ra --strict-markers --import-mode=importlib"
+cache_dir = ".cache/pytest"  # D-259
 markers = [
   "integration: needs the local PostgreSQL cluster (just db-up)",
   "e2e: end-to-end through the API in mock mode",

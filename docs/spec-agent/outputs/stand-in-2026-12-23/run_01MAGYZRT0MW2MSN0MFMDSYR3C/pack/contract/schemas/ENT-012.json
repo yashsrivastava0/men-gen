@@ -1,0 +1,159 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "amount": "₹5,000",
+   "reason": "Diesel and tolls for the Hosur to Mysore run.",
+   "requested_at": "now-17d",
+   "settled_amount": "₹0",
+   "status": "approved"
+  },
+  {
+   "amount": "₹8,000",
+   "reason": "Road expenses for a three day trip to Raurkela.",
+   "requested_at": "now-31d",
+   "settled_amount": "₹0",
+   "status": "approved"
+  },
+  {
+   "amount": "₹3,500",
+   "reason": "Food and overnight parking while waiting to load at Hospet.",
+   "requested_at": "now-27d",
+   "settled_amount": "₹0",
+   "status": "requested"
+  }
+ ],
+ "properties": {
+  "amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "reason": {
+   "type": "string"
+  },
+  "requested_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "settled_amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-writer": "server"
+  },
+  "status": {
+   "enum": [
+    "requested",
+    "approved",
+    "rejected",
+    "settled"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "amount",
+  "id",
+  "requested_at",
+  "status",
+  "trip_id"
+ ],
+ "title": "Advance",
+ "type": "object",
+ "x-access": {
+  "ROL-003": [
+   "create",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-012",
+ "x-lifecycle": {
+  "initial": "requested",
+  "states": [
+   "requested",
+   "approved",
+   "rejected",
+   "settled"
+  ],
+  "transitions": [
+   {
+    "from": "approved",
+    "on": "OP-S11113",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "rejected"
+   },
+   {
+    "from": "approved",
+    "on": "OP-S11114",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "settled"
+   },
+   {
+    "from": "requested",
+    "on": "OP-S11112",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "approved"
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 """Docs hygiene (brief 5.4, rule 11): markdown only where allowed, index links resolve.
 
-* ``.md`` files may live only in README.md, CLAUDE.md, AGENTS.md (any depth), ``.claude/**``, ``docs/**``.
+* ``.md`` files may live only in README.md, CLAUDE.md, AGENTS.md (any depth) and ``docs/**``.
 * Every relative link in docs/README.md must exist (lines containing "planned" are exempt).
 * Required docs exist.
 """
@@ -47,7 +47,7 @@ def main() -> int:
     for path in files():
         rel = path.relative_to(ROOT).as_posix()
         if path.suffix.lower() == ".md":
-            ok = path.name in ALLOWED_NAMES or rel.startswith(".claude/") or rel.startswith("docs/")
+            ok = path.name in ALLOWED_NAMES or rel.startswith("docs/")
             if not ok:
                 problems.append(f"markdown outside allowed locations: {rel}")
     for req in REQUIRED:

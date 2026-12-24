@@ -102,8 +102,8 @@ def app_map(graph: SpecGraph, derived: Any = None) -> list[dict[str, Any]]:
             {
                 "name": a.name,
                 "kind": _SURFACE.get(a.surface, a.surface),
-                "screens": sum(
-                    1 for sid, s in graph.screens.items() if s.app_id == aid and sid in rel
+                "screens": sum(  # a shared screen (sign-in, profile, settings) counts in each app that uses it
+                    1 for sid, s in graph.screens.items() if aid in s.apps() and sid in rel
                 ),
                 "modules": mods,
                 "roles": [graph.roles[r].name for r in a.role_ids if r in graph.roles],

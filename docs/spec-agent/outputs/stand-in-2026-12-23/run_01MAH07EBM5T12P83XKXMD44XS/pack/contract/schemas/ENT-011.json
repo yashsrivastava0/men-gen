@@ -1,0 +1,128 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "message": "The kitchen tap is still dripping from the base. I have kept a bowl under it.",
+   "status": "read",
+   "written_at": "now-20d",
+   "written_by": "Customer"
+  },
+  {
+   "message": "I am about 15 minutes away. Please keep the bathroom free.",
+   "status": "waiting_to_send",
+   "written_at": "now-11d",
+   "written_by": "Professional"
+  },
+  {
+   "message": "I need one new washer for the tap. I will send it for your approval in the app first.",
+   "status": "waiting_to_send",
+   "written_at": "now-31d",
+   "written_by": "Professional"
+  }
+ ],
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "message": {
+   "type": "string"
+  },
+  "picture": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "status": {
+   "enum": [
+    "waiting_to_send",
+    "sent",
+    "read"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "written_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "written_by": {
+   "enum": [
+    "Customer",
+    "Professional"
+   ],
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "id",
+  "message",
+  "status",
+  "written_at",
+  "written_by"
+ ],
+ "title": "Chat message",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "view"
+  ],
+  "ROL-003": [
+   "none"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-011",
+ "x-lifecycle": {
+  "initial": "waiting_to_send",
+  "states": [
+   "waiting_to_send",
+   "sent",
+   "read"
+  ],
+  "transitions": [
+   {
+    "from": "sent",
+    "on": "OP-S7071",
+    "roles": [
+     "ROL-001",
+     "ROL-002"
+    ],
+    "to": "read"
+   },
+   {
+    "from": "waiting_to_send",
+    "on": "",
+    "roles": [
+     "ROL-001",
+     "ROL-002"
+    ],
+    "to": "sent"
+   }
+  ]
+ }
+}

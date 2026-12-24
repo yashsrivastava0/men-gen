@@ -1,0 +1,75 @@
+/* One line over an example's page (ExampleFrame.tsx); the page itself takes the rest of the window. */
+.example-page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+}
+.example-page > [data-studio] {
+  flex: 1 1 0;
+  height: auto;
+  min-height: 0;
+}
+.example-strip {
+  display: flex;
+  align-items: center;
+  gap: 6px 18px;
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
+  color: #e6f0f8;
+  background: #0b2c42;
+  b {
+    font-weight: 660;
+    color: #fff;
+  }
+  :focus-visible {
+    outline-color: #fff;
+  }
+}
+.example-strip-link {
+  flex: none;
+  height: 32px;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: rgb(230 240 248 / 0.5);
+  text-underline-offset: 3px;
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+.example-strip-next {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  height: 32px;
+  margin-left: auto;
+  font-weight: 640;
+  color: #fff;
+  svg {
+    transition: transform 0.2s var(--ease-glide);
+  }
+  &:hover svg {
+    transform: translateX(2px);
+  }
+}
+.example-origin {
+  position: fixed;
+  inset: 48px auto auto 16px;
+  width: min(420px, calc(100vw - 32px));
+  margin: 0;
+  padding: 18px 20px 20px;
+  border: 0;
+}
+@media (max-width: 767.98px) {
+  .example-strip {
+    gap: 14px;
+    padding: 0 12px;
+  }
+  .example-strip-more {
+    display: none;
+  }
+}

@@ -1,0 +1,58 @@
+import { Image } from "expo-image";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { Button, Card, Heading, Notice, Page, Toggle } from "../../../components/ui";
+import { useBasket, useRead } from "../../../lib/api";
+
+export default function DishDetails() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const menu = useRead("/menu");
+  const dish = menu.find((one) => one.id === id);
+  const drink = menu.find((one) => one.course === "Drinks" && one.id !== id);
+  const [chosen, setChosen] = useState<string[]>([]);
+  if (!dish) return <Page title="This dish is gone" />;
+
+  const { course, name, about, contains, price, choices, available } = dish;
+  const choose = (choice: string, on: boolean) =>
+    setChosen(on ? [...chosen, choice] : chosen.filter((one) => one !== choice));
+  const add = () => {
+    const mine = { id: Date.now(), dish: id, name, price, note: chosen.join(" · ") };
+    useBasket.setState((basket) => ({ choices: [...basket.choices, mine] }));
+    router.back();
+  };
+
+  return (
+    <Page title={name} above={`Dish · ${course}`}>
+      <Image source={{ uri: `/pictures/${id}.webp` }} alt={name} style={{ height: 220 }} />
+      <Heading words={about} />
+      <Notice
+        late
+        words={`Contains: ${contains}. Any other allergy? Please ask our staff.`}
+      />
+      {choices.length > 0 && <Heading words="Make it yours" />}
+      {choices.map((choice) => (
+        <Toggle
+          key={choice}
+          label={choice}
+          value={chosen.includes(choice)}
+          onChange={(on) => choose(choice, on)}
+        />
+      ))}
+      {drink && <Heading words="Goes well with" />}
+      {drink && (
+        <Card
+          dish={drink.id}
+          name={drink.name}
+          price={drink.price}
+          to={`/dish/${drink.id}`}
+        />
+      )}
+      <Button
+        label={available ? "Add to order" : "Sold out tonight"}
+        price={price}
+        off={!available}
+        onPress={add}
+      />
+    </Page>
+  );
+}

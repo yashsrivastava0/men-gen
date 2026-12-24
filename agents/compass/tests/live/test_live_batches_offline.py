@@ -24,7 +24,7 @@ import pytest
 from mde_compass import live_batches as lb
 from mde_compass.catalog import load_catalog
 from mde_compass.compose import build_service
-from mde_compass.config import DEFAULT_CONFIG, MODEL_ID, BudgetPolicy
+from mde_compass.config import DEFAULT_CONFIG, BudgetPolicy
 from mde_compass.domain import Brief, Card, StoredEvent
 from mde_compass.domain.brief import DomainFact
 from mde_compass.domain.cards import CardOption, SkipSpec, YouDecide
@@ -35,7 +35,6 @@ from mde_compass.engine.service import Service
 from mde_core.clock import FakeClock
 from mde_core.money import usd_to_micros
 from mde_core.settings import load_settings
-from mde_llm_gateway.pricing import Pricing
 
 LIVE_ENV = {"LLM_MODE": "live"}
 CAP = 3_000_000
@@ -192,7 +191,7 @@ def test_a_script_mistake_is_refused_with_the_file_named(tmp_path: Path) -> None
 @pytest.mark.parametrize("batch", lb.BATCH_IDS)
 def test_the_plan_prices_every_planned_call_and_stays_under_the_allowance(batch: str) -> None:
     data = lb.load_batch(batch)
-    price = Pricing.load().price_for(MODEL_ID)
+    price = lb.estimate_price()
     allowance = usd_to_micros(data.allowance_usd)
     plan = lb.build_plan(
         data,
@@ -211,7 +210,7 @@ def test_the_plan_prices_every_planned_call_and_stays_under_the_allowance(batch:
 
 def test_an_unpriced_call_in_a_script_is_refused() -> None:
     costs = lb.load_costs()
-    price = Pricing.load().price_for(MODEL_ID)
+    price = lb.estimate_price()
     with pytest.raises(ValueError, match=r"cmp\.not_a_call"):
         lb.estimate_session({"cmp.not_a_call": 1}, costs, price)
 

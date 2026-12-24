@@ -73,13 +73,14 @@ def phase_split(graph: SpecGraph, derived: Any, cap: int) -> list[dict[str, Any]
     for r in deferred.values():
         by_reason[r] = by_reason.get(r, 0) + 1
     parts = []
-    for reason in ("user", "capacity", "first_release"):
+    known = ("user", "capacity", "first_release", "template")
+    for reason in known:
         n = by_reason.get(reason)
         if n:
             text = w["later_reasons"][reason].format(cap=cap)
             parts.append(f"{n} because {text}")
     for reason, n in sorted(by_reason.items()):
-        if reason not in ("user", "capacity", "first_release"):
+        if reason not in known:
             parts.append(f"{n} because {w['later_reasons']['default']}")
     two_why = (
         f"{ph['why_two_prefix']}: " + join_words(parts) + "."

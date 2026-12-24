@@ -49,10 +49,19 @@ def test_prefix_is_one_identical_bundle_for_every_task():
 
 
 def test_bodies_hold_no_volatile_data():
+    from mde_spec_core.platform_data import default_capability_sheet
+    from mde_spec_core.policy import default_policy_sheet
+
+    # the one date a body may hold is the date of a data sheet it cites (global/platform.md, PCK-04): it changes only
+    # when the sheet does, never with the clock
+    sheet_dates = {default_capability_sheet().checked_on, default_policy_sheet().checked_on}
     p = assemble(make_graph("small"))
     for path, text in p.files.items():
         if path.endswith(".md"):
             assert p.content_hash not in text and "\r" not in text and text.endswith("\n")
+            if path == "global/platform.md":
+                for d in sheet_dates:
+                    text = text.replace(d, "")
             assert "sha256" not in text and "2026-" not in text
 
 

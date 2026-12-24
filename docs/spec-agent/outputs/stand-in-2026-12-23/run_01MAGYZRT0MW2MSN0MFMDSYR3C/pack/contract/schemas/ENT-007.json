@@ -1,0 +1,147 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "expected_arrival": "now-37d",
+   "location": "Baranagar",
+   "note": "Driver accepted the trip and will report to the loading gate by early morning.",
+   "received_at": "now-41d",
+   "recorded_at": "now-41d",
+   "update_type": "accepted"
+  },
+  {
+   "expected_arrival": "now-53d",
+   "location": "देवगढ़",
+   "note": "Truck reached the shipper gate. Waiting for a free loading bay.",
+   "received_at": "now-71d",
+   "recorded_at": "now-70d",
+   "update_type": "reached"
+  },
+  {
+   "expected_arrival": "now-66d",
+   "location": "Amaravati",
+   "note": "Loading finished. Coils are strapped and the load is covered.",
+   "received_at": "now-42d",
+   "recorded_at": "now-51d",
+   "update_type": "loaded"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "expected_arrival": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "location": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  },
+  "note": {
+   "type": "string"
+  },
+  "received_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "recorded_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "update_type": {
+   "enum": [
+    "accepted",
+    "reached",
+    "loaded",
+    "in_transit",
+    "delivered",
+    "delay",
+    "breakdown",
+    "accident"
+   ],
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "id",
+  "recorded_at",
+  "trip_id",
+  "update_type"
+ ],
+ "title": "Trip Update",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "view"
+  ],
+  "ROL-007": [
+   "view"
+  ],
+  "ROL-008": [
+   "view"
+  ],
+  "ROL-010": [
+   "create",
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-007"
+}

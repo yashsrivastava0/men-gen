@@ -1,0 +1,147 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "claim_type": "damage",
+   "description": "Two cartons of washing machine parts were crushed at one corner.",
+   "resolution_note": "Waiting for review.",
+   "status": "submitted"
+  },
+  {
+   "claim_type": "delay",
+   "description": "Steel angles reached one day after the expected date.",
+   "resolution_note": "Rejected: the delay was within the time shown on the booking terms.",
+   "status": "rejected"
+  },
+  {
+   "claim_type": "damage",
+   "description": "Several cement bags burst and spilled inside the truck body.",
+   "resolution_note": "Photos are being compared with the loading record.",
+   "status": "reviewing"
+  }
+ ],
+ "properties": {
+  "booking_id": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "claim_type": {
+   "enum": [
+    "damage",
+    "delay"
+   ],
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "description": {
+   "type": "string"
+  },
+  "evidence": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "resolution_note": {
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "submitted",
+    "reviewing",
+    "resolved",
+    "rejected"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "booking_id",
+  "claim_type",
+  "customer_company_id",
+  "description",
+  "id",
+  "status"
+ ],
+ "title": "Claim",
+ "type": "object",
+ "x-access": {
+  "ROL-007": [
+   "create",
+   "view"
+  ],
+  "ROL-008": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-005",
+ "x-lifecycle": {
+  "initial": "submitted",
+  "states": [
+   "submitted",
+   "reviewing",
+   "resolved",
+   "rejected"
+  ],
+  "transitions": [
+   {
+    "from": "reviewing",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "rejected"
+   },
+   {
+    "from": "reviewing",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "resolved"
+   },
+   {
+    "from": "submitted",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "reviewing"
+   }
+  ]
+ }
+}

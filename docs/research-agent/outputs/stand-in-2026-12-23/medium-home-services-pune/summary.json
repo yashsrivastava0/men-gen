@@ -1,0 +1,59 @@
+{
+ "mode": "stand-in",
+ "note": "Real pages read by the real engine; searches and model answers came from files.",
+ "run_id": "rrn_01MAGZ8YGNV45VNJXY1WQV602F",
+ "quote_check": {
+  "quotes": 176,
+  "found_on_page": 176
+ },
+ "items": 166,
+ "by_kind": {
+  "competitor": 2,
+  "trend": 2,
+  "navigation_pattern": 1,
+  "role_pattern": 6,
+  "screen_pattern": 12,
+  "workflow": 10,
+  "compliance_note": 12,
+  "rule": 27,
+  "provider_fact": 71,
+  "service_option": 3,
+  "platform_constraint": 20
+ },
+ "evidence": {
+  "single_source": 60,
+  "official": 95,
+  "unverified": 11
+ },
+ "extraction": {
+  "extracted": 197,
+  "first_try_ok": 189,
+  "final_ok": 189,
+  "quote_pass_first_try": 0.9594,
+  "quote_pass_final": 0.9594,
+  "quote_failed_first": 0,
+  "recovered_by_retry": 0,
+  "number_not_in_quote": 8,
+  "number_rejection_rate": 0.0406,
+  "figures_dropped": 0,
+  "invalid": 0,
+  "claim_too_long": 0,
+  "forbidden_pattern": 0
+ },
+ "checker": {
+  "items_checked": 189,
+  "supported": 0.8836,
+  "partial": 0.1164,
+  "not_supported": 0.0,
+  "unchecked": 0.0,
+  "rubber_stamp_signal": true
+ },
+ "budget": {
+  "searches_used": 36,
+  "pages_read": 42,
+  "seconds": 2,
+  "usd": "0.0000",
+  "usd_micros": 0,
+  "failures": 0
+ }
+}

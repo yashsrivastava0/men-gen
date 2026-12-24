@@ -1,0 +1,128 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "area": "Hubli–Dharwad",
+   "building": "Gulmohar Residency, B Wing",
+   "flat_number": "Flat 302",
+   "label": "Home",
+   "landmark": "Opposite the Ganesh temple",
+   "map_pin": "Bhind"
+  },
+  {
+   "area": "रानीताल",
+   "building": "Sahyadri Business Court",
+   "flat_number": "Office 7",
+   "label": "Office",
+   "landmark": "Next to the Baner bus stop",
+   "map_pin": "अन्तर्गत"
+  },
+  {
+   "area": "मिरज",
+   "building": "Shivneri Heights",
+   "flat_number": "Flat 1104",
+   "label": "Family",
+   "landmark": "Behind the vegetable market",
+   "map_pin": "नवी मुंबई"
+  }
+ ],
+ "properties": {
+  "area": {
+   "type": "string"
+  },
+  "building": {
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "customer": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "flat_number": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "label": {
+   "enum": [
+    "Home",
+    "Office",
+    "Family",
+    "Other"
+   ],
+   "type": "string"
+  },
+  "landmark": {
+   "description": "Helps the professional find the door.",
+   "type": "string"
+  },
+  "map_pin": {
+   "additionalProperties": false,
+   "description": "The pin the customer drops on the home.",
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "area",
+  "building",
+  "customer",
+  "flat_number",
+  "id",
+  "label",
+  "map_pin"
+ ],
+ "title": "Saved address",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-002"
+}

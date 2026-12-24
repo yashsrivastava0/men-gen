@@ -26,6 +26,7 @@ from mde_research_agent.calls.extract import (
     JOB_KINDS,
     KIND_GUIDE,
     ExtractIn,
+    app_kind_of,
 )
 from mde_research_agent.calls.extract import (
     SPECS as EXTRACT_SPECS,
@@ -773,6 +774,15 @@ def _register_entity(
     return ent if new else None
 
 
+def retry_input(base: ExtractIn, keys: list[str]) -> ExtractIn:
+    """The second extraction try: the same input with ``retry_keys`` set, and the topic block rebuilt.
+
+    ``model_copy(update=...)`` does not run validators, so it kept the first try's topic block, whose "Retry keys:"
+    line was empty: the prompt asked the model to copy the quotes of the keys listed in the user message and listed
+    none. Validating again rebuilds the block from the fields."""
+    return ExtractIn.model_validate({**base.model_dump(exclude={"topic_text"}), "retry_keys": keys})
+
+
 async def extract_page(
     ctx: RunContext, ts: TargetState, page: PageRecord, round_no: int, cov: Coverage, via_seed: bool
 ) -> int:
@@ -801,6 +811,7 @@ async def extract_page(
         page_published=page.published.isoformat() if page.published else None,
         passages=render(passages),
         retry_keys=[],
+        app_kind=app_kind_of(ctx.plan.category_phrase, ctx.input.private),
     )
     verified = 0
     pending: list[Candidate | Rejected] = []
@@ -811,12 +822,9 @@ async def extract_page(
         inp = (
             base
             if attempt == 0
-            else base.model_copy(
-                update={
-                    "retry_keys": sorted(
-                        {c.norm_key for c in pending if isinstance(c, Rejected | Candidate)}
-                    )[:12]
-                }
+            else retry_input(
+                base,
+                sorted({c.norm_key for c in pending if isinstance(c, Rejected | Candidate)})[:12],
             )
         )
         async with ctx.llm_sem:

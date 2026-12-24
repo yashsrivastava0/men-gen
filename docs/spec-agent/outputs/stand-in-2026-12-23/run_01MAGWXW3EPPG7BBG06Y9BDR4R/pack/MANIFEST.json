@@ -1,0 +1,371 @@
+{
+ "checked_by": [
+  "self_check"
+ ],
+ "consumer": "weak-default",
+ "content_hash": "1f647ad8c3ec6b957f6c2fd88749f3acb798a4f5b316b3fd08a84daa5a8e5b3a",
+ "critic_vendor": null,
+ "files": {
+  "AGENTS.md": {
+   "sha256": "d939f0545ad55a9e20e6fef448634810fc99ab074afa16a5b7a2a763a7e31922",
+   "tokens": 566
+  },
+  "INDEX.md": {
+   "sha256": "a50f17cf7ac61e5166e09f765cfb6db322fafddb9bfb02a59f373332d3f2cce1",
+   "tokens": 552
+  },
+  "apps/APP-001/app.md": {
+   "sha256": "de2ca48a42eac1f12e0da81e883b0ab2d38c973a5042de0ead13b2b5d09b7b87",
+   "tokens": 38
+  },
+  "contract/auth-matrix.json": {
+   "sha256": "613d473acfc5bb109e489555ee66dc94b54848d0bb95a155199ec4650ff3d9a4",
+   "tokens": 610
+  },
+  "contract/components.yaml": {
+   "sha256": "696b67ad346afde9d94f58b0916d199080512f150d6913a0444a4f2c2c4a4271",
+   "tokens": 1044
+  },
+  "contract/events.json": {
+   "sha256": "30dc44da51ce6925f1402f7c2553dfa8bb514956fd5895a3f4db7628cf1c1dc2",
+   "tokens": 1008
+  },
+  "contract/openapi.yaml": {
+   "sha256": "359cb1c5e72aa46f218855da900c5a30b51b9d770a756f1f7310570cd1655d14",
+   "tokens": 1265
+  },
+  "contract/resources/callbacks.yaml": {
+   "sha256": "93ab4451fed14aa4882159d76a2d25a0392436aa6a6ac31a4e0f3d791e279d5d",
+   "tokens": 511
+  },
+  "contract/resources/ent-001-1.yaml": {
+   "sha256": "c0eafdcd6859132e1fc6c3235e9bf55b47d384d07488702df6652b126cd6c4d8",
+   "tokens": 3208
+  },
+  "contract/resources/ent-001-2.yaml": {
+   "sha256": "0f2417f884045a60241afd3b6499822b6037d6e258c5c8c7ba9f4c83848887ed",
+   "tokens": 1870
+  },
+  "contract/resources/ent-002-1.yaml": {
+   "sha256": "d2db83719ed33d649638d4618982cdea07a209854d0a621c750c777168a241b3",
+   "tokens": 3282
+  },
+  "contract/resources/ent-002-2.yaml": {
+   "sha256": "434c7a6370abed9c954bfbb0b702b8b21d3b3a3561f6d1787a25978b0ab9d2e2",
+   "tokens": 1974
+  },
+  "contract/resources/ent-003.yaml": {
+   "sha256": "7647e6301ca1438a7282345121eb7895e1ec41c332bdbf69ab3a9830bbba7fa3",
+   "tokens": 1236
+  },
+  "contract/resources/ent-004-1.yaml": {
+   "sha256": "2d710957fbfcc86b5b68206eac6301d5886b7b0b8121e8896024411425262b73",
+   "tokens": 3174
+  },
+  "contract/resources/ent-004-2.yaml": {
+   "sha256": "1843c94792639277766f8c2b5370d0543342f64a746e875879946be107c88c96",
+   "tokens": 856
+  },
+  "contract/resources/ent-005.yaml": {
+   "sha256": "f4ccdeab86adb2caa1334632f9c040bb00ae9fc336e21d8dfff754d2fb903bc3",
+   "tokens": 1223
+  },
+  "contract/resources/standard.yaml": {
+   "sha256": "d94466d278f6a9915195c8ac43653c79a24b14536d5a76c5f698e301d0eaca34",
+   "tokens": 3634
+  },
+  "contract/schemas/ENT-001.create.json": {
+   "sha256": "48cb7c11c267702100ea55355dd48225449a7be82b317a2e7714577ccbf931e0",
+   "tokens": 207
+  },
+  "contract/schemas/ENT-001.json": {
+   "sha256": "e98d277845fa8227b8e003e7b0111de36fdb8dd54b339575eb9a61ce0eaee556",
+   "tokens": 792
+  },
+  "contract/schemas/ENT-001.patch.json": {
+   "sha256": "c50321bed025742c6917716437ba62097cbf800c42ca53a57cac463ba2392fb5",
+   "tokens": 185
+  },
+  "contract/schemas/ENT-002.create.json": {
+   "sha256": "066673481a3a85a7116b39160a46a756bee94a15ecd75ffa6d8e5253bcf084b2",
+   "tokens": 93
+  },
+  "contract/schemas/ENT-002.json": {
+   "sha256": "fa55b346f880f46e04a41b95def81fc0f1a48a0e923cafe7fd1f70c8eaae414e",
+   "tokens": 926
+  },
+  "contract/schemas/ENT-002.patch.json": {
+   "sha256": "ed28107502436bc3fc83cf23f2d8667fe1f78bdc45bfbfd5e3ab4f8b44fa8844",
+   "tokens": 91
+  },
+  "contract/schemas/ENT-003.json": {
+   "sha256": "86400eb9d16c90d5e9c258b6756a07e4f19e20d84bb67d42cc33f9083154330a",
+   "tokens": 501
+  },
+  "contract/schemas/ENT-004.create.json": {
+   "sha256": "ec1981dfef0451e18ff3d30a7deb991da826a8266653ce2b4725520020b7e029",
+   "tokens": 127
+  },
+  "contract/schemas/ENT-004.json": {
+   "sha256": "9769306a3b99882ef8adb0840fdbc305e41bc8468168d7fe2bb128026c2fabe3",
+   "tokens": 623
+  },
+  "contract/schemas/ENT-005.json": {
+   "sha256": "945c34452e4c92820391200c3796e59209100f5e5177f2f3d8806f0a21012a02",
+   "tokens": 390
+  },
+  "contract/schemas/ENT-S4001.json": {
+   "sha256": "94ece6e6b7e928138b1924a9720adb0587a671aa38ebd4aa59b1eaf0bb048a98",
+   "tokens": 356
+  },
+  "data-model/MOD-002-1.md": {
+   "sha256": "99bdd7b685bce2c9d50a5ec570db833b2fc205f7d20be4933081b45bff4bdb0d",
+   "tokens": 263
+  },
+  "data-model/MOD-003-1.md": {
+   "sha256": "4ee1b6b12a3d7cfb1149edae8ac3b77ffd029b925fbac014ea77ec090352876f",
+   "tokens": 217
+  },
+  "data-model/MOD-004-1.md": {
+   "sha256": "bdb7cfabaa2468c8887095202ac7e94cd5dd3971d7f5e26a21753268b272553c",
+   "tokens": 141
+  },
+  "global/assets.json": {
+   "sha256": "34161e66eaf0ee983b12592a78378ac8662f86273ff4e2cafb20ff220a9dc53a",
+   "tokens": 1783
+  },
+  "global/behaviors.md": {
+   "sha256": "6d78711d80d184517e9adf56d49f365d5349a3c48d8381c200fa1c0add6132f4",
+   "tokens": 859
+  },
+  "global/blocks.md": {
+   "sha256": "01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b",
+   "tokens": 1
+  },
+  "global/copy/en.json": {
+   "sha256": "af8aa7661900ed10024c88e151b17911df04f094c29106d13b6c392f596dcfe8",
+   "tokens": 1377
+  },
+  "global/copy/kn.json": {
+   "sha256": "489a7841b946ee615671d26f9fa9021354c55e1d6174b3f37bc47076ca415a43",
+   "tokens": 2040
+  },
+  "global/design-direction.md": {
+   "sha256": "831809cf8d0df3c29527533bf5c361a5ec2ad825c881783a3d637e557032e0a7",
+   "tokens": 422
+  },
+  "global/glossary.md": {
+   "sha256": "4b9d1cfe2aa6557890f788cc6eeeea16882b31391c80aa97ee2d71a95d40af54",
+   "tokens": 396
+  },
+  "global/integrations.md": {
+   "sha256": "b9b883fda46e11bd45998ea84b2158a223b36966878b63333daef4412ce205b7",
+   "tokens": 392
+  },
+  "global/navigation.md": {
+   "sha256": "06ac8d9875710403091c8937e9363f41fd77221edf6b6aae2499179409b64ef1",
+   "tokens": 255
+  },
+  "global/needs.json": {
+   "sha256": "0b8a9cfda6a036b8cd0374ea1826f5edd4cfa030609790d93f05ff1430fa3771",
+   "tokens": 1641
+  },
+  "global/personas.md": {
+   "sha256": "3cfb3638ee6967e4f676bfc334b72343aa74ad54339470676efbbea0e8793d40",
+   "tokens": 111
+  },
+  "global/platform.md": {
+   "sha256": "4e1368112dd3add54c8facbd7152212950baf0341207d362b762c6d5aab6a3f9",
+   "tokens": 515
+  },
+  "global/roles-and-access.md": {
+   "sha256": "9b4fd158d44440a9ea6bc6491fc0f8997e55e3ee21885f717c63950714db0895",
+   "tokens": 97
+  },
+  "global/routes.json": {
+   "sha256": "67494588229d4617f035f418b5df2bd44fd2c2b94eb9fc86d90bb94a646d5160",
+   "tokens": 483
+  },
+  "global/rules.md": {
+   "sha256": "ef35ad2d58e2b1e2dd0d884766c0eb57ac9b554e05aae23d2d880301736fda7a",
+   "tokens": 872
+  },
+  "global/scope-ledger.json": {
+   "sha256": "c5d34929060de01069da0741f99f53988867311ba2b06eccdcdabdb4b0fcb3f4",
+   "tokens": 251
+  },
+  "global/tokens.dtcg.json": {
+   "sha256": "cb010fab2c4d593b5744f82435f824ff434739e689ac665e5172f6312d71ae64",
+   "tokens": 2752
+  },
+  "journeys/MOD-001-1.md": {
+   "sha256": "d997e4574f67c481a8d4edb52f5c6cbb56a5315939532410f54b0b02da8d0763",
+   "tokens": 468
+  },
+  "journeys/MOD-002-1.md": {
+   "sha256": "c57be0f35d518863a966e5a48550fa54a980c77dc1222a6b674337e2edf48a5d",
+   "tokens": 1108
+  },
+  "journeys/MOD-003-1.md": {
+   "sha256": "d7e1b882cdfbb2b4a4f531f21b4fdff5b173d9ddb6fd54e2fff57506566f303a",
+   "tokens": 730
+  },
+  "journeys/MOD-004-1.md": {
+   "sha256": "fae33fdd24c32d351878b46750c000c331333cd782e6cc8d461a3b256f0dc604",
+   "tokens": 1013
+  },
+  "modules/MOD-001/module.md": {
+   "sha256": "1538f1a2aa94176eea99679be4e03115f950d08841f3f8fbe010022ceb62ed70",
+   "tokens": 118
+  },
+  "modules/MOD-002/module.md": {
+   "sha256": "fccac796d847364b13e83c4da58c135d1af0c2ba9c85845a106862d485652751",
+   "tokens": 74
+  },
+  "modules/MOD-003/module.md": {
+   "sha256": "eff440526243ae0186e4dbe6f49d42e9c9a9a5e26cbce295c4866c91211da007",
+   "tokens": 67
+  },
+  "modules/MOD-004/module.md": {
+   "sha256": "9e0545972c83db956b7f6db0bcccef38ef0e21fa9bc43ccdfc46c3e418157a31",
+   "tokens": 59
+  },
+  "prefix.bundle.md": {
+   "sha256": "6b1a5a50ed2574d112f5387d275f8f312ba811c1649d53284f8aa2ccf5d2939e",
+   "tokens": 2853
+  },
+  "screens/SCR-001.md": {
+   "sha256": "74383839f0d59d7fd1110dd16967fa551e994e334e1c42bf42e0677bc1ca6cf2",
+   "tokens": 1455
+  },
+  "screens/SCR-002.md": {
+   "sha256": "f9b1506c5f22bb7ff75347526babb7bc4e0a3484a5fa01874b755db4949431e4",
+   "tokens": 1561
+  },
+  "screens/SCR-003.could.md": {
+   "sha256": "760af3fc4f6ebf3753adc277dd08e9674754906498114662eb403e795de743e7",
+   "tokens": 117
+  },
+  "screens/SCR-003.md": {
+   "sha256": "0e6febacde9581f5eee9229a35ed580442e2c40c42df006696b12cd426efebe4",
+   "tokens": 1728
+  },
+  "screens/SCR-004.md": {
+   "sha256": "eed6afef627431a279f623edf6c5e7079955d4e311601e2f22e6171de82b9593",
+   "tokens": 2430
+  },
+  "screens/SCR-005.md": {
+   "sha256": "2ca6081ffde02f3b04f02c289a800e26232d9887dd60634fe35ed3e20937f52a",
+   "tokens": 1814
+  },
+  "screens/SCR-007.could.md": {
+   "sha256": "17dc271ef7fece9afa0bc48747aa8fdae9e1c06f1fea3d5c1fb9d90299f798f6",
+   "tokens": 98
+  },
+  "screens/SCR-007.md": {
+   "sha256": "64a2ca786c663f2e4e0a6058624eb20062ca6596431c9315f5a87b8aad1ffe0b",
+   "tokens": 1626
+  },
+  "screens/SCR-008.md": {
+   "sha256": "6ced87037878a141ec11a141aca09ee3fafafd6112ac3f529dfa2358e9a8c1bb",
+   "tokens": 2236
+  },
+  "screens/SCR-009.could.md": {
+   "sha256": "7267a62523ff8a1767b1d4c27897535e6eea3807f2386cd752e9f12c2f2a2257",
+   "tokens": 130
+  },
+  "screens/SCR-009.md": {
+   "sha256": "3e5b9ccfa2ed23701672ed4b0aa196fcabe4eb41b39370219a186441234885ed",
+   "tokens": 2033
+  },
+  "screens/SCR-010.could.md": {
+   "sha256": "fc6f3f3ca385ade1b5a59ab271d6ec98937d6f54ee5d8baee3eab61e4e80fa57",
+   "tokens": 107
+  },
+  "screens/SCR-010.md": {
+   "sha256": "78cc213c18dd11331b3e754440984869644fcbf2117b33ad3413da3d4c53b16b",
+   "tokens": 1939
+  },
+  "screens/SCR-011.could.md": {
+   "sha256": "d146f302280ce06a94c796d893a61091fe4c9a243a0e8dc963beaef1d5060a56",
+   "tokens": 98
+  },
+  "screens/SCR-011.md": {
+   "sha256": "69714529547c51817ef783f4e58b6a73d1c5458e84d5cef38e775e2ebfb31fd3",
+   "tokens": 2964
+  },
+  "screens/SCR-013.md": {
+   "sha256": "e48b60f8c561b62d61776df943d57d940b368dcac2802d59e093bd33ffe33da2",
+   "tokens": 876
+  },
+  "screens/SCR-S001.md": {
+   "sha256": "f4658d42ba7bffbd36fe9fc5e5d2b9e8162a082894ae457e9a98e49bf898f798",
+   "tokens": 1081
+  },
+  "screens/SCR-S002.md": {
+   "sha256": "8e7cd394824e9933d788e0a9d9dc5965f759273601e3c0f82731e1f5fc3f4387",
+   "tokens": 1108
+  },
+  "screens/SCR-S003.md": {
+   "sha256": "0941a6e707379214d8d88315876fdc2409cce9100c813d467cdb34055ccab2e7",
+   "tokens": 1006
+  },
+  "screens/SCR-S004.md": {
+   "sha256": "8ed068d4aec96cfde7564cb0967474e4e6a256ad254941dbb5ec1aa172586cf5",
+   "tokens": 960
+  },
+  "screens/SCR-S005.md": {
+   "sha256": "47ea14ec07d16664ddb470f42c7cf17499317a7ea448784face288ddeac34fdc",
+   "tokens": 1390
+  }
+ },
+ "not_read_by_tasks": {
+  "data": [
+   "contract/openapi.yaml",
+   "contract/schemas/ENT-001.create.json",
+   "contract/schemas/ENT-001.json",
+   "contract/schemas/ENT-001.patch.json",
+   "contract/schemas/ENT-002.create.json",
+   "contract/schemas/ENT-002.json",
+   "contract/schemas/ENT-002.patch.json",
+   "contract/schemas/ENT-003.json",
+   "contract/schemas/ENT-004.create.json",
+   "contract/schemas/ENT-004.json",
+   "contract/schemas/ENT-005.json",
+   "contract/schemas/ENT-S4001.json",
+   "global/copy/en.json",
+   "global/copy/kn.json"
+  ],
+  "evidence": [
+   "contract/auth-matrix.json",
+   "contract/events.json",
+   "contract/resources/callbacks.yaml",
+   "contract/resources/ent-005.yaml",
+   "contract/resources/standard.yaml",
+   "global/blocks.md",
+   "global/needs.json",
+   "global/scope-ledger.json"
+  ]
+ },
+ "pack_form": "tree",
+ "pack_version": 1,
+ "package_hash": "d60648b6a472d875baef6f9f82096157e199a2d31c15956ba67929f654925eef",
+ "produced_with": {
+  "library_version": "70622ee32f67d5ec3d7e8784398c4135c6b9fe7e2701fc139da9489c80765a7f.678a3e09063a689e98304c72a20eaadbbad5eddde86a03590559455bd3da2468",
+  "route_fingerprint": "e504ad7731ed38029d7c3439"
+ },
+ "profile": "compact",
+ "schema": "spec.manifest.v1",
+ "stack_kit": {
+  "checked_on": "2026-11-14",
+  "expo_package": "58.0.25",
+  "expo_sdk": "58.0.0",
+  "file": "global/platform.md",
+  "react_native": "0.88",
+  "source": "platform capability sheet",
+  "verify_at_project_creation": true
+ },
+ "task_read_budget": 28000,
+ "tokenizer_chars_per_token": 3.0,
+ "whole_pack_tokens": 22500
+}

@@ -1,0 +1,256 @@
+/*
+ * The homepage's journey (Journey.tsx): four sheets, and one phone that goes past them in a lane of its own.
+ *
+ * Without a script, or for someone who asked for less motion, the scenes are ordinary parts of the page,
+ * each with its phone and everything on it done. With both, every scene stays in the window for a moment
+ * while it happens. Which of the two it is, is decided here and not by the script, so nothing moves when
+ * the script arrives.
+ */
+.journey {
+  --bar: 76px;
+  /* how high a scene is, and how much longer than that the page scrolls while it stays */
+  --high: 0px;
+  --stay: 0px;
+}
+.journey > ol {
+  max-width: 1240px;
+  margin-inline: auto;
+  padding: 24px 12px 0;
+}
+.journey-scene {
+  display: flex;
+  flex-direction: column;
+  min-height: var(--high);
+  margin-bottom: 24px;
+}
+.journey-sheet {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.journey-head {
+  padding: 22px 20px 14px;
+}
+.journey-ask {
+  padding: 0 20px 20px;
+}
+.brief-page.journey-brief {
+  max-width: none;
+  padding: 0 20px 22px;
+}
+.journey-spot {
+  /* over the sheet, which covers the lower part of the phone, with all that lies on its screen */
+  isolation: isolate;
+  order: -1;
+  align-self: center;
+  width: 148px;
+  aspect-ratio: 9 / 19.4;
+  margin-bottom: -96px;
+}
+.journey-scene[data-scene="map"] .journey-spot {
+  display: none;
+}
+.journey-corner {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 20px 12px;
+}
+.journey-map {
+  height: 440px;
+  margin: 0 12px 14px;
+}
+.journey-code {
+  height: 300px;
+  margin: 0 12px 12px;
+}
+
+/* ---- the phone's layer: from the top of the page to the end of the journey -------------------------- */
+.journey-layer {
+  position: absolute;
+  inset: 0;
+  /* over the sheets, whose words it never crosses, and under the first screen's prompt box (.hero-box, 3) */
+  z-index: 2;
+  display: none;
+  pointer-events: none;
+}
+.journey-window {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.journey-phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+/* the first screen has given its phone to the journey, and what stood under it makes way */
+.hero[data-handed] .hero-float {
+  visibility: hidden;
+}
+.hero[data-handed] .hero-note {
+  opacity: calc(1 - var(--gone, 0));
+}
+/* the prompt box is gone before it comes to the menu */
+@supports (animation-timeline: scroll()) {
+  .hero:not([data-composing]) .prompt-hero {
+    animation: prompt-leaves linear both;
+    animation-timeline: scroll(root);
+    animation-range: 30svh 54svh;
+  }
+}
+@keyframes prompt-leaves {
+  to {
+    opacity: 0;
+  }
+}
+
+@media (min-width: 1024px) {
+  .journey {
+    --high: min(calc(100svh - 124px), 660px);
+  }
+  .journey > ol {
+    padding: 24px 32px 0;
+  }
+  .journey-scene {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    column-gap: 32px;
+    align-items: center;
+  }
+  .journey-head {
+    padding: 28px 32px 16px;
+  }
+  .journey-ask {
+    padding: 0 32px 24px;
+  }
+  .brief-page.journey-brief {
+    padding: 4px 32px 28px;
+  }
+  .journey-spot {
+    order: 0;
+    justify-self: center;
+    width: auto;
+    height: min(var(--high), 580px);
+    margin: 0;
+  }
+  .journey-scene[data-scene="map"] {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    position: relative;
+    .journey-head {
+      width: 66%;
+      min-height: 132px;
+    }
+    /* its own corner of the sheet: nothing is written there until it has gone on to the map */
+    .journey-spot {
+      position: absolute;
+      z-index: 1;
+      display: block;
+      top: 18px;
+      right: 40px;
+      height: 118px;
+    }
+    .journey-corner {
+      position: absolute;
+      top: 28px;
+      right: 32px;
+      padding: 0;
+    }
+    .journey-map {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 300px;
+      margin: 0 20px 20px;
+    }
+  }
+  .journey-scene[data-scene="code"] {
+    align-items: stretch;
+    .journey-spot {
+      align-self: center;
+    }
+    .journey-code {
+      flex: 1 1 0;
+      height: auto;
+      min-height: 280px;
+      margin: 0 20px 14px;
+    }
+  }
+}
+
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) and (min-height: 560px) {
+  .journey-step {
+    height: calc(var(--high) + var(--stay));
+    margin-bottom: 24px;
+    &[data-step="ask"] {
+      --stay: 20svh;
+    }
+    &[data-step="brief"] {
+      --stay: 18svh;
+    }
+    &[data-step="map"] {
+      --stay: 54svh;
+    }
+    &[data-step="code"] {
+      --stay: 34svh;
+    }
+  }
+  .journey-scene {
+    position: sticky;
+    top: calc((100svh + var(--bar) - var(--high)) / 2);
+    height: var(--high);
+    margin-bottom: 0;
+  }
+  .journey-scene[data-scene="map"] {
+    position: sticky;
+  }
+  @media (max-width: 1023.98px) {
+    .journey {
+      --high: calc(100svh - 92px);
+    }
+    .journey-step[data-step="ask"],
+    .journey-step[data-step="brief"] {
+      --stay: 14svh;
+    }
+    .journey-step[data-step="map"] {
+      --stay: 40svh;
+    }
+    .journey-step[data-step="code"] {
+      --stay: 26svh;
+    }
+    /* what the sheet leaves free shows as much of the phone as there is room for */
+    .journey-spot {
+      flex: 1 1 0;
+      width: auto;
+      min-height: 0;
+      margin-bottom: -20px;
+      aspect-ratio: auto;
+    }
+    .journey-spot > * {
+      width: 148px !important;
+    }
+    .journey-scene[data-scene="map"] {
+      justify-content: center;
+    }
+    .journey-map {
+      height: min(52svh, 480px);
+    }
+    .journey-code {
+      height: 34svh;
+    }
+  }
+  @media (min-width: 1024px) {
+    .journey[data-live] .journey-layer {
+      display: block;
+    }
+    /* its place is kept, the travelling phone stands in it */
+    .journey[data-live] .journey-spot > * {
+      visibility: hidden;
+    }
+  }
+}

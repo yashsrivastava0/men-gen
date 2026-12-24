@@ -1,0 +1,215 @@
+{
+ "banners": [
+  {
+   "code": "research_stale",
+   "message": "The research was made for another version of the Brief, so its findings may not fit what you approved. The spec used it anyway; read every finding that came from research with care."
+  }
+ ],
+ "by_kind": {
+  "BEHAV": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 7643,
+   "tokens_out": 1240
+  },
+  "COPY-L": {
+   "calls": 4,
+   "clean": 4,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 63485,
+   "tokens_out": 14767
+  },
+  "DSGN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 2101,
+   "tokens_out": 1698
+  },
+  "G2-SUMMARY": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 1515,
+   "tokens_out": 161
+  },
+  "GLOSS-L": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 4196,
+   "tokens_out": 2911
+  },
+  "MOCK-HERO": {
+   "calls": 7,
+   "clean": 6,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_errors": [
+    "HERO-ENT-022-07.service_type: real_brand (a real brand name that the user did not give)",
+    "HERO-ENT-022-17.service_type: real_brand (a real brand name that the user did not give)"
+   ],
+   "first_try_pass": 0.857,
+   "repair_rate": 0.143,
+   "repaired": 1,
+   "tokens_in": 43900,
+   "tokens_out": 44855
+  },
+  "PROD-INTEG": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 19900,
+   "tokens_out": 1027
+  },
+  "PROD-JOURNEYS": {
+   "calls": 5,
+   "clean": 5,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 83567,
+   "tokens_out": 26094
+  },
+  "PROD-MODULE": {
+   "calls": 11,
+   "clean": 6,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_errors": [
+    "entity NEW-assignment_log: 7 new fields; add only what a feature, story or fact needs",
+    "entity NEW-incident_report: 7 new fields; add only what a feature, story or fact needs",
+    "entity NEW-settlement_entry: 7 new fields; add only what a feature, story or fact needs",
+    "entity NEW-tyre_event: 8 new fields; add only what a feature, story or fact needs",
+    "entity NEW-record_version: 7 new fields; add only what a feature, story or fact needs",
+    "rule NEW-einvoice_token: a value needs a user or Compass quote; without one leave value empty and mark the rule assumed"
+   ],
+   "first_try_pass": 0.545,
+   "repair_rate": 0.455,
+   "repaired": 5,
+   "tokens_in": 319879,
+   "tokens_out": 70976
+  },
+  "SCRN": {
+   "calls": 31,
+   "clean": 31,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 429483,
+   "tokens_out": 135321
+  },
+  "SPEC-PLAN": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 16220,
+   "tokens_out": 6349
+  },
+  "VERIFY-CANARY": {
+   "calls": 80,
+   "clean": 80,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 2023115,
+   "tokens_out": 183861
+  },
+  "VERIFY-FINAL": {
+   "calls": 1,
+   "clean": 1,
+   "cost_micros": 0,
+   "fallback": 0,
+   "first_try_pass": 1.0,
+   "repair_rate": 0.0,
+   "repaired": 0,
+   "tokens_in": 31784,
+   "tokens_out": 2791
+  }
+ },
+ "calls_total": 145,
+ "cost_micros": 0,
+ "cost_usd": 0.0,
+ "events": 265,
+ "offline": true,
+ "pack": {
+  "checked_by": [
+   "self_check",
+   "verify"
+  ],
+  "content_hash": "111249d875cf8d5b6c0bf845798cd57e05b14d4c338b5365eacdae3500884908",
+  "critic_vendor": "same",
+  "files": 420,
+  "tokens": 650521
+ },
+ "partial_reason": null,
+ "profile": "deep",
+ "rcode_counts": {
+  "downgrade_locked_to_default": 0,
+  "drop_unknown_optional": 18,
+  "exact_synonym": 0,
+  "instantiate_library_default": 7,
+  "mint_missing_id": 0,
+  "sort_bytes": 0
+ },
+ "run_id": "run_01MAGYZRT0MW2MSN0MFMDSYR3C",
+ "status": "approved",
+ "tasks": {
+  "budget": 42000,
+  "count": 86,
+  "max_read_tokens": 41895,
+  "over_budget": 0
+ },
+ "validators": {
+  "by_severity": {
+   "blocker": 26,
+   "info": 2,
+   "warning": 108
+  },
+  "by_validator": {
+   "V-04": 33,
+   "V-05": 19,
+   "V-07": 39,
+   "V-10": 2,
+   "V-28": 7,
+   "V-37": 33,
+   "V-45": 3
+  },
+  "ok": false
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "credits_remaining": "3",
+   "valid_until": "now+20d"
+  },
+  {
+   "credits_remaining": "1",
+   "valid_until": "now+13d"
+  },
+  {
+   "credits_remaining": "8",
+   "valid_until": "now+30d"
+  }
+ ],
+ "properties": {
+  "class_pack_id": {
+   "type": "string",
+   "x-ref": "ENT-003"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "credits_remaining": {
+   "minimum": 0,
+   "type": "number"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "payment_id": {
+   "type": "string",
+   "x-ref": "ENT-004"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "valid_until": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  }
+ },
+ "required": [
+  "class_pack_id",
+  "id",
+  "payment_id"
+ ],
+ "title": "Purchased Pack",
+ "type": "object",
+ "x-class": "join",
+ "x-entity": "ENT-S4001"
+}

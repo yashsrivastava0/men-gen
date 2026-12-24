@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any, cast
 
 from mde_compass.catalog import load_catalog
 from mde_compass.domain import Brief
@@ -21,7 +22,8 @@ async def _to_review(service) -> Conversation:
 
 async def test_welcome_then_idea_reaches_review_with_a_valid_brief(service) -> None:
     conv = await Conversation.start(service)
-    assert conv.last_card() is not None and conv.last_card().frame == "welcome"
+    welcome = conv.last_card()
+    assert welcome is not None and welcome.frame == "welcome"
     await conv.say(IDEA)
     assert await conv.state() in {"INTERVIEWING", "PLAYBACK", "BRIEF_REVIEW"}
     assert conv.of_type("playback")
@@ -36,7 +38,7 @@ async def test_welcome_then_idea_reaches_review_with_a_valid_brief(service) -> N
     questions = [
         e
         for e in conv.of_type("card")
-        if e.payload["card"]["frame"] not in ("welcome", "change_variants")
+        if cast("dict[str, Any]", e.payload["card"])["frame"] not in ("welcome", "change_variants")
     ]
     assert len(questions) <= 10
 
@@ -81,7 +83,11 @@ async def test_a_wording_edit_is_a_new_version_and_undo_restores_the_content_has
     before = await conv.brief()
     await conv.edit("idea.summary", "A food delivery app for Pune restaurants and their regulars")
     patches = conv.of_type("brief_patch")
-    assert patches and patches[-1].payload["to_version"] == patches[-1].payload["from_version"] + 1
+    assert (
+        patches
+        and patches[-1].payload["to_version"]
+        == cast("int", patches[-1].payload["from_version"]) + 1
+    )
     changed = await conv.brief()
     assert changed["_hash"] != before["_hash"] and changed["version"] > before["version"]
     await conv.command("undo")
@@ -105,7 +111,7 @@ async def test_a_geography_change_reseeds_research(service) -> None:
 async def test_declined_category_is_refused_early_with_an_alternative(service) -> None:
     conv = await Conversation.start(service)
     await conv.say("I want to build a 3D multiplayer racing game")
-    notices = [n.payload["text"] for n in conv.of_type("notice")]
+    notices = [cast("str", n.payload["text"]) for n in conv.of_type("notice")]
     assert any("game" in t.lower() or "3d" in t.lower() for t in notices), notices
     assert await conv.state() in {"WELCOME", "UNDERSTANDING", "INTERVIEWING", "PLAYBACK"}
 
@@ -135,5 +141,5 @@ async def test_ambiguity_findings_become_non_blocking_questions_and_change_no_va
     assert (
         len(questions) == 1 and questions[0]["blocking"] is False
     )  # de-duplicated, never blocking
-    ready = conv.of_type("brief_ready")[-1].payload
+    ready: dict[str, Any] = conv.of_type("brief_ready")[-1].payload
     assert not any("fast delivery" in b for b in ready["blockers"])  # it cannot hold up Gate 1

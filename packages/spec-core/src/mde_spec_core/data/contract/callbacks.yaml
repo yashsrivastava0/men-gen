@@ -1,0 +1,27 @@
+# Provider callbacks (SPC-12). Content, not logic: mde_spec_core.contract_rules reads it, mde_spec_core.contract writes
+# one real path per provider-side integration from it. A callback is called by the provider, never by a signed-in user:
+# it has no user login, it must carry the provider's signature, and the event it brings moves an entity's status.
+# Provider-neutral on purpose: the chosen provider's own documentation names the header and the exact algorithm.
+version: 1
+path_prefix: /callbacks
+signature:
+  required: true
+  header: "the provider's signature header, named in its documentation"
+  scheme: "the provider's documented signature of the raw body, usually HMAC-SHA256 with the signing secret"
+  secret: "the provider's signing secret, on the server only"
+  verify: "check before parsing, compare in constant time, reject any mismatch"
+  replay_window_seconds: 300
+  replay: "reject a signed time outside the window or an event id already applied"
+  on_failure: "401, nothing applied"
+# event name of an integration -> the lifecycle state words the event moves an entity to
+event_states:
+  succeeded: [paid, succeeded, success, successful, completed, captured, settled]
+  failed: [failed, declined, payment_failed, unsuccessful]
+  pending: [pending, payment_pending, processing]
+  refunded: [refunded]
+  cancelled: [cancelled, canceled, voided]
+# integration need -> the entity name words the event is about, best first: the first word that names an entity with a
+# matching transition wins
+need_entities:
+  payments: [payment, transaction, charge, invoice, order, booking, subscription]
+  payment: [payment, transaction, charge, invoice, order, booking, subscription]

@@ -214,6 +214,7 @@ def v10(ctx: Context) -> list[Finding]:
                     "B",
                 )
             )
+        out += _crud_drift(g, o)
     for e in g.entities.values():
         for f in e.fields:
             if (
@@ -232,6 +233,41 @@ def v10(ctx: Context) -> list[Finding]:
                         "A",
                     )
                 )
+    return out
+
+
+def _crud_drift(g, o) -> list[Finding]:  # type: ignore[no-untyped-def]
+    """A CRUD body that no longer matches its entity (SPC-02), or lets the client write a server field (SPC-03)."""
+    from mde_spec_core.contract import crud_fields, crud_verb
+
+    ent = g.entities.get(o.entity or "")
+    verb = crud_verb(o)
+    if o.kind != "crud" or ent is None or verb == "custom":
+        return []
+    req, res = crud_fields(ent, verb)
+    out = []
+    for side, have, want in (("request", o.request, req), ("response", o.response, res)):
+        if not have:
+            continue  # empty: the contract follows the entity schema
+        h, w = {f.key for f in have}, {f.key for f in want}
+        if h != w:
+            extra, missing = sorted(h - w), sorted(w - h)
+            out.append(
+                Finding(
+                    "V-10",
+                    "blocker",
+                    o.id,
+                    f"the {side} body differs from {ent.id}"
+                    + (
+                        f"; not the client's to send or not a field: {', '.join(extra)}"
+                        if extra
+                        else ""
+                    )
+                    + (f"; missing: {', '.join(missing)}" if missing else ""),
+                    "rebuild the CRUD bodies from the final entities (contract.sync_contract)",
+                    "A",
+                )
+            )
     return out
 
 

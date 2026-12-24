@@ -67,7 +67,10 @@ def _run(runner, pack, size):
 
 
 async def test_whole_pack_arm_runs_where_it_fits(runner, tiny) -> None:
-    assert tiny.total_tokens <= tiny.manifest["whole_pack_tokens"]
+    assert (
+        sum(packs.count(t) for t in cp.whole_reads(tiny).values())
+        <= tiny.manifest["whole_pack_tokens"]
+    )
     rep = await cp.run_consumer_probe(runner, tiny, "quick")
     assert rep.arms["B"].probes and not rep.arms["B"].skipped
     cmp_ = rep.comparisons()

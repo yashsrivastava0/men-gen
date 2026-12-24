@@ -1,0 +1,69 @@
+/* The plan's map on the homepage (MapPicture.tsx): the map's own land and screens, with names that stand
+ * still. The parts of the map itself are in components/plan/map/map.css. */
+.map-picture {
+  position: relative;
+  container-type: size;
+  overflow: clip;
+  user-select: none;
+}
+.map-picture .map-picture-sheet {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  /* a sheet larger than its room (laid out for an assumed one, or too many screens for a narrow window) is
+   * made as small as it must be; a length divided by a length is a number only through an angle */
+  --fit: min(1, tan(atan2(100cqw, var(--w))), tan(atan2(100cqh, var(--h))));
+  transform: translate(-50%, -50%) scale(var(--fit));
+  transform-origin: 50% 50%;
+}
+.map-picture :is(.map-picture-area, .map-picture-app, .map-picture-name) {
+  position: absolute;
+  color: var(--paper-ink);
+}
+.map-picture i {
+  font-style: normal;
+  font-weight: 560;
+  color: var(--paper-faint);
+}
+.map-picture-area {
+  display: flex;
+  align-items: center;
+  font-size: 13px;
+  font-weight: 640;
+  line-height: 1.2;
+  letter-spacing: -0.012em;
+}
+.map-picture-area > span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.map-picture-app {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: 15px;
+  font-weight: 680;
+  letter-spacing: -0.018em;
+  white-space: nowrap;
+}
+.map-picture-name {
+  padding-top: 5px;
+  font-size: 13px;
+  font-weight: 560;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+}
+/* names lie on the veil, except those of a part in which nothing is lit */
+.map-picture :is(.map-picture-area, .map-picture-app, .map-picture-name) {
+  z-index: 2;
+  transition: opacity 0.24s;
+}
+.map-picture [data-unnamed] > p {
+  opacity: 0;
+}
+.map-picture [data-dim]:is(p) {
+  opacity: 0.4;
+}

@@ -1,0 +1,23 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "business_address": {
+   "type": "string"
+  },
+  "company_name": {
+   "type": "string"
+  },
+  "gst_number": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "business_address",
+  "company_name",
+  "gst_number"
+ ],
+ "title": "New Customer Company",
+ "type": "object",
+ "x-entity": "ENT-001"
+}

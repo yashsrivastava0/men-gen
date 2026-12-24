@@ -1,0 +1,24 @@
+import Ionicons from "@expo/vector-icons/Ionicons";
+import { Tabs } from "expo-router/js-tabs";
+import type { ColorValue } from "react-native";
+import { useBasket } from "../../../lib/api";
+import { colour } from "../../../theme";
+
+const tab = (title: string, name: "restaurant" | "bag" | "receipt") => ({
+  title,
+  tabBarIcon: ({ color }: { color: ColorValue }) => (
+    <Ionicons name={name} size={22} style={{ color }} />
+  ),
+});
+
+export default function GuestTabs() {
+  const chosen = useBasket(({ choices }) => choices.length) || undefined;
+  const look = { tabBarActiveTintColor: colour.green, tabBarStyle: { height: 64 } };
+  return (
+    <Tabs screenOptions={{ ...look, headerShown: false }}>
+      <Tabs.Screen name="index" options={tab("Menu", "restaurant")} />
+      <Tabs.Screen name="order" options={{ ...tab("Order", "bag"), tabBarBadge: chosen }} />
+      <Tabs.Screen name="bill" options={tab("Bill", "receipt")} />
+    </Tabs>
+  );
+}

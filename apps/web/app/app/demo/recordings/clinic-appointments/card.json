@@ -1,0 +1,298 @@
+{
+  "slug": "clinic-appointments",
+  "title": "Riverside Clinic",
+  "about": "Appointments for a doctors' clinic",
+  "idea": "Let patients book appointments at our clinic and get reminders",
+  "size": "small",
+  "counts": {
+    "screens": 12,
+    "areas": 4,
+    "roles": 3
+  },
+  "keywords": [
+    "clinic",
+    "doctor",
+    "patient",
+    "appointment",
+    "dentist",
+    "dental",
+    "physio",
+    "physiotherapy",
+    "gp",
+    "medical",
+    "health",
+    "therapist",
+    "reception",
+    "receptionist",
+    "book an appointment",
+    "health centre"
+  ],
+  "origin": {
+    "by": "hand",
+    "on": "2026-12-23",
+    "note": "Written by us to show the whole journey."
+  },
+  "drawing": {
+    "preview": {
+      "appName": "Riverside Clinic",
+      "accent": "#0e7490",
+      "onAccent": "#ffffff",
+      "screens": [
+        {
+          "id": "book",
+          "name": "Book a visit",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Book a visit",
+              "subtitle": "Riverside Clinic",
+              "trailing": "avatar",
+              "initials": "NH"
+            },
+            {
+              "kind": "chips",
+              "items": ["General", "Children", "Skin"],
+              "active": 0
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "First free time",
+              "title": "Today at 4:50 pm",
+              "body": "Dr. Menon · Room 2",
+              "art": "calendar"
+            },
+            {
+              "kind": "section",
+              "title": "Doctors",
+              "action": "All 6"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Amara Okafor",
+              "meta": "General practice",
+              "badge": "Thursday",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Ravi Menon",
+              "meta": "General practice",
+              "badge": "Today",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Lena Brandt",
+              "meta": "Children's doctor",
+              "badge": "Tomorrow",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Choose a time"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Book",
+                  "icon": "home"
+                },
+                {
+                  "label": "Visits",
+                  "icon": "calendar"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "times",
+          "name": "Choose a time",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Choose a time",
+              "subtitle": "Dr. Amara Okafor"
+            },
+            {
+              "kind": "chips",
+              "items": ["Today", "Wed 9", "Thu 10", "Fri 11"],
+              "active": 2
+            },
+            {
+              "kind": "section",
+              "title": "Thursday 10"
+            },
+            {
+              "kind": "item",
+              "title": "9:20 am",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "11:40 am",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "3:40 pm",
+              "meta": "15 minutes",
+              "badge": "Chosen",
+              "badgeTone": "accent",
+              "art": "calendar"
+            },
+            {
+              "kind": "notice",
+              "text": "We'll remind you the day before and 2 hours before"
+            },
+            {
+              "kind": "button",
+              "label": "Take 3:40 pm"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Book",
+                  "icon": "home"
+                },
+                {
+                  "label": "Visits",
+                  "icon": "calendar"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "visit",
+          "name": "Your visit",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Your visit",
+              "subtitle": "Today · 3:40 pm",
+              "trailing": "bell"
+            },
+            {
+              "kind": "notice",
+              "text": "Check in from 3:25 pm, right here",
+              "tone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Amara Okafor",
+              "meta": "Room 4 · General practice",
+              "art": "person"
+            },
+            {
+              "kind": "row",
+              "label": "Reason",
+              "value": "Check-up"
+            },
+            {
+              "kind": "row",
+              "label": "Bring",
+              "value": "Insurance card"
+            },
+            {
+              "kind": "row",
+              "label": "Length",
+              "value": "15 minutes",
+              "strong": true
+            },
+            {
+              "kind": "button",
+              "label": "Change or cancel",
+              "tone": "secondary"
+            },
+            {
+              "kind": "button",
+              "label": "I'm here: check in"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Book",
+                  "icon": "home"
+                },
+                {
+                  "label": "Visits",
+                  "icon": "calendar"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "desk",
+          "name": "Today",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Today",
+              "subtitle": "Front desk · 46 visits",
+              "trailing": "bell"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Waiting",
+                  "value": "5"
+                },
+                {
+                  "label": "Running late",
+                  "value": "10 min"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "Next up"
+            },
+            {
+              "kind": "item",
+              "title": "Ana Pereira",
+              "meta": "3:20 pm · Dr. Okafor",
+              "badge": "Checked in",
+              "badgeTone": "ok",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Sam Lee",
+              "meta": "3:30 pm · Dr. Brandt",
+              "badge": "On the way",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Noor Haddad",
+              "meta": "3:40 pm · Dr. Okafor",
+              "badge": "Booked",
+              "badgeTone": "muted",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Call the next patient"
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "book"
+  }
+}

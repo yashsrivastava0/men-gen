@@ -20,6 +20,7 @@ from mde_spec_agent.run.context import RunContext
 from mde_spec_agent.run.patch import Patch
 from mde_spec_core import glossary as glossary_mod
 from mde_spec_core.canon import canonical_json
+from mde_spec_core.direction import chosen_direction
 from mde_spec_core.graph import GraphMeta, SpecGraph
 
 STEP = "gloss"
@@ -32,8 +33,7 @@ def flat_glossary(graph: SpecGraph) -> dict[str, str]:
     """The Freeze's flat glossary (key -> text); built the same way when the graph is not frozen yet."""
     if graph.meta.frozen and graph.glossary:
         return dict(sorted(graph.glossary.items()))
-    dirs = sorted(graph.directions.values(), key=lambda d: d.id)
-    gl = glossary_mod.build_glossary(graph, dirs[0] if dirs else None)
+    gl = glossary_mod.build_glossary(graph, chosen_direction(graph))
     flat: dict[str, str] = {}
     for group in ("entities", "roles", "terms"):
         for k, v in sorted(gl.get(group, {}).items()):

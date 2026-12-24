@@ -1,0 +1,466 @@
+/compliance-records/overview:
+  get:
+    operationId: OP-S14112
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                expired_count:
+                  type: number
+                expiring_count:
+                  type: number
+              required:
+              - expired_count
+              - expiring_count
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: go_back
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      '503':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Service unavailable: unavailable'
+        x-error-codes:
+        - unavailable
+        x-recovery:
+          unavailable: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Get compliance overview counts
+    tags:
+    - APP-004
+    x-derived: false
+    x-entity: ENT-018
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-004
+    - ROL-006
+    - ROL-012
+    - ROL-015
+/compliance-records/truck-status:
+  get:
+    operationId: OP-S14111
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                insurance_status:
+                  type: string
+                permit_status:
+                  type: string
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: go_back
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      '503':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Service unavailable: unavailable'
+        x-error-codes:
+        - unavailable
+        x-recovery:
+          unavailable: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Get truck compliance status
+    tags:
+    - APP-004
+    x-derived: false
+    x-entity: ENT-018
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-004
+    - ROL-006
+    - ROL-012
+    - ROL-015
+/compliance-records/{id}/renew:
+  post:
+    operationId: OP-S14110
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              document:
+                description: id of a file sent first with the upload operation (POST /uploads)
+                type: string
+                x-upload: POST /uploads
+              reference_number:
+                type: string
+              valid_from:
+                description: RFC 3339, UTC
+                format: date-time
+                type: string
+              valid_until:
+                description: RFC 3339, UTC
+                format: date-time
+                type: string
+            required:
+            - reference_number
+            - valid_until
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                status:
+                  enum:
+                  - valid
+                  - expiring
+                  - expired
+                  type: string
+                valid_until:
+                  description: RFC 3339, UTC
+                  format: date-time
+                  type: string
+              required:
+              - status
+              - valid_until
+              type: object
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: sign_in_again
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: go_back
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: go_back
+      '412':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Version changed since it was read: version_conflict'
+        x-error-codes:
+        - version_conflict
+        x-recovery:
+          version_conflict: reload
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Renew compliance record
+    tags:
+    - APP-004
+    x-derived: false
+    x-entity: ENT-018
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-004
+    - ROL-006
+    - ROL-012
+    - ROL-015
+/compliance_records:
+  get:
+    operationId: OP-S076
+    parameters:
+    - $ref: ../components.yaml#/parameters/Cursor
+    - $ref: ../components.yaml#/parameters/Limit
+    - description: one field; a leading minus sorts descending
+      in: query
+      name: sort
+      required: false
+      schema:
+        enum:
+        - -created_at
+        - -record_type
+        - -reference_number
+        - -status
+        - -valid_from
+        - -valid_until
+        - created_at
+        - record_type
+        - reference_number
+        - status
+        - valid_from
+        - valid_until
+        type: string
+    - in: query
+      name: filter[driver_id]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[record_type]
+      required: false
+      schema:
+        enum:
+        - driver_id
+        - driving_licence
+        - medical_check
+        - permit
+        - insurance
+        - e_way_bill
+        type: string
+    - in: query
+      name: filter[reference_number]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[status]
+      required: false
+      schema:
+        enum:
+        - valid
+        - expiring
+        - expired
+        type: string
+    - in: query
+      name: filter[trip_id]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[truck_id]
+      required: false
+      schema:
+        type: string
+    - in: query
+      name: filter[valid_from]
+      required: false
+      schema:
+        format: date-time
+        type: string
+    - in: query
+      name: filter[valid_until]
+      required: false
+      schema:
+        format: date-time
+        type: string
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                items:
+                  items:
+                    $ref: ../schemas/ENT-018.json
+                  type: array
+                next_cursor:
+                  description: null on the last page
+                  type:
+                  - string
+                  - 'null'
+              required:
+              - items
+              - next_cursor
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '404':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not found: not_found'
+        x-error-codes:
+        - not_found
+        x-recovery:
+          not_found: go_back
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: list_compliance_record
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-018
+    x-phase: now
+    x-roles:
+    - ROL-004
+    - ROL-006
+    - ROL-012
+    - ROL-015
+    - ROL-017
+  post:
+    operationId: OP-S078
+    parameters:
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../schemas/ENT-018.create.json
+      required: true
+    responses:
+      '201':
+        content:
+          application/json:
+            schema:
+              $ref: ../schemas/ENT-018.json
+        description: Success
+        headers:
+          ETag:
+            schema:
+              type: string
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not allowed for this role: forbidden'
+        x-error-codes:
+        - forbidden
+        x-recovery:
+          forbidden: stay
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: retry
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: create_compliance_record
+    tags:
+    - APP-001
+    - APP-002
+    - APP-003
+    - APP-004
+    - APP-005
+    - APP-006
+    x-client-errors:
+    - network
+    x-derived: false
+    x-entity: ENT-018
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-004
+    - ROL-006
+    - ROL-012
+    - ROL-015

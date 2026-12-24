@@ -1,0 +1,30 @@
+import { Button, Card, Heading, Notice, Page, Progress } from "../../components/ui";
+import { minutes, useRead } from "../../lib/api";
+
+export default function OrderSent() {
+  const order = useRead("/orders").at(-1);
+  if (!order) return <Page title="Nothing sent yet" />;
+
+  const { id, state, table_number } = order;
+  const waited = minutes(order);
+  const time =
+    waited < 15 ? `Ready in about ${15 - waited} minutes` : "Sorry, a little longer";
+  const cooking = { new: "Next", cooking: "Now", ready: "Done" }[state];
+  const serving = state === "ready" ? "Now" : "Then";
+
+  return (
+    <Page
+      title="Your order is in the kitchen"
+      above={`Order sent · ${id} · Table ${table_number}`}
+    >
+      <Progress label={state === "ready" ? "It is ready" : time} done={waited / 15} />
+      <Heading words="What happens next" />
+      <Card name="Sent" note="The kitchen has your order" badge="Done" />
+      <Card name="Cooking" note="Every dish at the same time" badge={cooking} />
+      <Card name="At your table" note="We bring everything together" badge={serving} />
+      <Notice words="Still hungry? Anything you add joins the same bill." />
+      <Button label="See the bill" to="/bill" />
+      <Button quiet label="Back to the menu" to="/" />
+    </Page>
+  );
+}

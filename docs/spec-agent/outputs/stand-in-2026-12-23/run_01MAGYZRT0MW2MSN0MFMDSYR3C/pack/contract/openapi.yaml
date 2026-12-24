@@ -1,0 +1,263 @@
+components:
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      type: http
+info:
+  summary: Contract v0 derived from the Spec graph; the backend engine builds on it.
+  title: ses_01M72T5XJ3TAQG997X48V9C95Q contract
+  version: 0.1.0
+  x-conventions:
+    auth: 'default deny: x-roles lists who may call; see auth-matrix.json; public_operations need no user
+      login (security: [])'
+    callback_signature:
+      header: the provider's signature header, named in its documentation
+      on_failure: 401, nothing applied
+      replay: reject a signed time outside the window or an event id already applied
+      replay_window_seconds: 300
+      required: true
+      scheme: the provider's documented signature of the raw body, usually HMAC-SHA256 with the signing
+        secret
+      secret: the provider's signing secret, on the server only
+      verify: check before parsing, compare in constant time, reject any mismatch
+    callbacks: provider callbacks are paths with no user login and a required signature (x-signature)
+    concurrency: ETag out and If-Match in on editable entities (version field)
+    enums: lifecycle states are the enum of an entity status
+    errors: 'one shape (spec.error.v1): code, message, request_id, retryable, details'
+    files: a file field holds the id the upload operation returns
+    filter_sort: filter[field]=value and sort=field or -field on list operations
+    fixtures: contract/fixtures/<ENT>.json (hook; absent until fixtures are written)
+    idempotency: Idempotency-Key header on operations marked x-idempotent
+    ids: opaque strings, never reused
+    pagination: 'cursor: cursor and limit in, next_cursor out'
+    phase: x-phase later marks operations that exist only for later features
+    timestamps: RFC 3339, UTC
+    writers: readOnly fields (x-writer server) are set by the server and never sent by the app
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+openapi: 3.1.0
+paths:
+  /advances:
+    $ref: resources/ent-012-1.yaml#/~1advances
+  /advances/{id}:
+    $ref: resources/ent-012-1.yaml#/~1advances~1%7Bid%7D
+  /advances/{id}/approve:
+    $ref: resources/ent-012-1.yaml#/~1advances~1%7Bid%7D~1approve
+  /advances/{id}/reject:
+    $ref: resources/ent-012-1.yaml#/~1advances~1%7Bid%7D~1reject
+  /advances/{id}/settle:
+    $ref: resources/ent-012-2.yaml#/~1advances~1%7Bid%7D~1settle
+  /audit_entries:
+    $ref: resources/ent-021.yaml#/~1audit_entries
+  /audit_entries/{id}:
+    $ref: resources/ent-021.yaml#/~1audit_entries~1%7Bid%7D
+  /auth/code:
+    $ref: resources/standard-1.yaml#/~1auth~1code
+  /auth/code/verify:
+    $ref: resources/standard-1.yaml#/~1auth~1code~1verify
+  /auth/password/reset:
+    $ref: resources/standard-1.yaml#/~1auth~1password~1reset
+  /auth/password/reset-request:
+    $ref: resources/standard-1.yaml#/~1auth~1password~1reset-request
+  /auth/refresh:
+    $ref: resources/standard-1.yaml#/~1auth~1refresh
+  /auth/sign-in:
+    $ref: resources/standard-2.yaml#/~1auth~1sign-in
+  /auth/sign-out:
+    $ref: resources/standard-2.yaml#/~1auth~1sign-out
+  /auth/sign-up:
+    $ref: resources/standard-2.yaml#/~1auth~1sign-up
+  /bookings:
+    $ref: resources/ent-004-1.yaml#/~1bookings
+  /bookings/{booking_id}/cancel:
+    $ref: resources/ent-004-1.yaml#/~1bookings~1%7Bbooking_id%7D~1cancel
+  /bookings/{id}:
+    $ref: resources/ent-004-2.yaml#/~1bookings~1%7Bid%7D
+  /branches:
+    $ref: resources/ent-019.yaml#/~1branches
+  /branches/{id}:
+    $ref: resources/ent-019.yaml#/~1branches~1%7Bid%7D
+  /callbacks/messaging:
+    $ref: resources/callbacks.yaml#/~1callbacks~1messaging
+  /callbacks/payments:
+    $ref: resources/callbacks.yaml#/~1callbacks~1payments
+  /claims:
+    $ref: resources/ent-005.yaml#/~1claims
+  /claims/{id}:
+    $ref: resources/ent-005.yaml#/~1claims~1%7Bid%7D
+  /compliance-records/overview:
+    $ref: resources/ent-018-1.yaml#/~1compliance-records~1overview
+  /compliance-records/truck-status:
+    $ref: resources/ent-018-1.yaml#/~1compliance-records~1truck-status
+  /compliance-records/{id}/renew:
+    $ref: resources/ent-018-1.yaml#/~1compliance-records~1%7Bid%7D~1renew
+  /compliance_records:
+    $ref: resources/ent-018-1.yaml#/~1compliance_records
+  /compliance_records/{id}:
+    $ref: resources/ent-018-2.yaml#/~1compliance_records~1%7Bid%7D
+  /customer-companies/register:
+    $ref: resources/ent-001-1.yaml#/~1customer-companies~1register
+  /customer-users/{user_id}/remove:
+    $ref: resources/ent-002.yaml#/~1customer-users~1%7Buser_id%7D~1remove
+  /customer_companies:
+    $ref: resources/ent-001-1.yaml#/~1customer_companies
+  /customer_companies/{id}:
+    $ref: resources/ent-001-2.yaml#/~1customer_companies~1%7Bid%7D
+  /customer_users:
+    $ref: resources/ent-002.yaml#/~1customer_users
+  /customer_users/{id}:
+    $ref: resources/ent-002.yaml#/~1customer_users~1%7Bid%7D
+  /drivers:
+    $ref: resources/ent-010.yaml#/~1drivers
+  /drivers/{id}:
+    $ref: resources/ent-010.yaml#/~1drivers~1%7Bid%7D
+  /expenses:
+    $ref: resources/ent-011.yaml#/~1expenses
+  /expenses/{id}:
+    $ref: resources/ent-011.yaml#/~1expenses~1%7Bid%7D
+  /expenses/{id}/review:
+    $ref: resources/ent-011.yaml#/~1expenses~1%7Bid%7D~1review
+  /expenses/{id}/settle:
+    $ref: resources/ent-011.yaml#/~1expenses~1%7Bid%7D~1settle
+  /finance/receivables-ageing:
+    $ref: resources/ent-015-1.yaml#/~1finance~1receivables-ageing
+  /finance/tally-export:
+    $ref: resources/ent-016-1.yaml#/~1finance~1tally-export
+  /integrations:
+    $ref: resources/ent-022-1.yaml#/~1integrations
+  /integrations/{id}:
+    $ref: resources/ent-022-1.yaml#/~1integrations~1%7Bid%7D
+  /integrations/{id}/check:
+    $ref: resources/ent-022-2.yaml#/~1integrations~1%7Bid%7D~1check
+  /invoices:
+    $ref: resources/ent-015-1.yaml#/~1invoices
+  /invoices/monthly-contract:
+    $ref: resources/ent-015-1.yaml#/~1invoices~1monthly-contract
+  /invoices/{id}:
+    $ref: resources/ent-015-2.yaml#/~1invoices~1%7Bid%7D
+  /invoices/{id}/apply-rate-card:
+    $ref: resources/ent-015-2.yaml#/~1invoices~1%7Bid%7D~1apply-rate-card
+  /invoices/{id}/file:
+    $ref: resources/ent-015-2.yaml#/~1invoices~1%7Bid%7D~1file
+  /invoices/{id}/pay:
+    $ref: resources/ent-016-1.yaml#/~1invoices~1%7Bid%7D~1pay
+  /invoices/{id}/refresh-e-invoice:
+    $ref: resources/ent-015-3.yaml#/~1invoices~1%7Bid%7D~1refresh-e-invoice
+  /invoices/{id}/submit-e-invoice:
+    $ref: resources/ent-015-3.yaml#/~1invoices~1%7Bid%7D~1submit-e-invoice
+  /maintenance-jobs/{id}/assign-mechanic:
+    $ref: resources/ent-013-1.yaml#/~1maintenance-jobs~1%7Bid%7D~1assign-mechanic
+  /maintenance-jobs/{id}/close:
+    $ref: resources/ent-013-1.yaml#/~1maintenance-jobs~1%7Bid%7D~1close
+  /maintenance-jobs/{id}/start:
+    $ref: resources/ent-013-1.yaml#/~1maintenance-jobs~1%7Bid%7D~1start
+  /maintenance-jobs/{id}/wait-for-parts:
+    $ref: resources/ent-013-1.yaml#/~1maintenance-jobs~1%7Bid%7D~1wait-for-parts
+  /maintenance_jobs:
+    $ref: resources/ent-013-2.yaml#/~1maintenance_jobs
+  /maintenance_jobs/{id}:
+    $ref: resources/ent-013-2.yaml#/~1maintenance_jobs~1%7Bid%7D
+  /me:
+    $ref: resources/standard-2.yaml#/~1me
+  /me/devices:
+    $ref: resources/standard-2.yaml#/~1me~1devices
+  /payments:
+    $ref: resources/ent-016-1.yaml#/~1payments
+  /payments/driver-advance:
+    $ref: resources/ent-016-2.yaml#/~1payments~1driver-advance
+  /payments/driver-settlement:
+    $ref: resources/ent-016-2.yaml#/~1payments~1driver-settlement
+  /payments/hired-truck:
+    $ref: resources/ent-016-2.yaml#/~1payments~1hired-truck
+  /payments/{id}:
+    $ref: resources/ent-016-3.yaml#/~1payments~1%7Bid%7D
+  /payments/{id}/check:
+    $ref: resources/ent-016-3.yaml#/~1payments~1%7Bid%7D~1check
+  /payments/{id}/reconcile:
+    $ref: resources/ent-016-3.yaml#/~1payments~1%7Bid%7D~1reconcile
+  /quote-requests/{quote_request_id}/close:
+    $ref: resources/ent-003-1.yaml#/~1quote-requests~1%7Bquote_request_id%7D~1close
+  /quote_requests:
+    $ref: resources/ent-003-1.yaml#/~1quote_requests
+  /quote_requests/{id}:
+    $ref: resources/ent-003-2.yaml#/~1quote_requests~1%7Bid%7D
+  /rate_cards:
+    $ref: resources/ent-017.yaml#/~1rate_cards
+  /rate_cards/{id}:
+    $ref: resources/ent-017.yaml#/~1rate_cards~1%7Bid%7D
+  /staff-users/me/language:
+    $ref: resources/ent-020-1.yaml#/~1staff-users~1me~1language
+  /staff-users/{id}/access:
+    $ref: resources/ent-020-1.yaml#/~1staff-users~1%7Bid%7D~1access
+  /staff-users/{id}/deactivate:
+    $ref: resources/ent-020-1.yaml#/~1staff-users~1%7Bid%7D~1deactivate
+  /staff_users:
+    $ref: resources/ent-020-2.yaml#/~1staff_users
+  /staff_users/{id}:
+    $ref: resources/ent-020-2.yaml#/~1staff_users~1%7Bid%7D
+  /trip-documents/{id}/confirm:
+    $ref: resources/ent-008-1.yaml#/~1trip-documents~1%7Bid%7D~1confirm
+  /trip-documents/{id}/send-back:
+    $ref: resources/ent-008-1.yaml#/~1trip-documents~1%7Bid%7D~1send-back
+  /trip_documents:
+    $ref: resources/ent-008-1.yaml#/~1trip_documents
+  /trip_documents/{id}:
+    $ref: resources/ent-008-2.yaml#/~1trip_documents~1%7Bid%7D
+  /trip_updates:
+    $ref: resources/ent-007-1.yaml#/~1trip_updates
+  /trip_updates/{id}:
+    $ref: resources/ent-007-1.yaml#/~1trip_updates~1%7Bid%7D
+  /trips:
+    $ref: resources/ent-006-1.yaml#/~1trips
+  /trips/assignments:
+    $ref: resources/ent-006-1.yaml#/~1trips~1assignments
+  /trips/merge-loads:
+    $ref: resources/ent-006-1.yaml#/~1trips~1merge-loads
+  /trips/split-load:
+    $ref: resources/ent-006-1.yaml#/~1trips~1split-load
+  /trips/{id}:
+    $ref: resources/ent-006-2.yaml#/~1trips~1%7Bid%7D
+  /trips/{id}/confirm-proof:
+    $ref: resources/ent-006-2.yaml#/~1trips~1%7Bid%7D~1confirm-proof
+  /trips/{id}/expected-arrival:
+    $ref: resources/ent-006-2.yaml#/~1trips~1%7Bid%7D~1expected-arrival
+  /trips/{id}/reassign:
+    $ref: resources/ent-006-2.yaml#/~1trips~1%7Bid%7D~1reassign
+  /trips/{trip_id}/accept:
+    $ref: resources/ent-007-1.yaml#/~1trips~1%7Btrip_id%7D~1accept
+  /trips/{trip_id}/status:
+    $ref: resources/ent-007-2.yaml#/~1trips~1%7Btrip_id%7D~1status
+  /trucks:
+    $ref: resources/ent-009.yaml#/~1trucks
+  /trucks/{id}:
+    $ref: resources/ent-009.yaml#/~1trucks~1%7Bid%7D
+  /uploads:
+    $ref: resources/standard-3.yaml#/~1uploads
+  /vehicle-documents/{id}/apply-renewal:
+    $ref: resources/ent-014.yaml#/~1vehicle-documents~1%7Bid%7D~1apply-renewal
+  /vehicle_documents:
+    $ref: resources/ent-014.yaml#/~1vehicle_documents
+  /vehicle_documents/{id}:
+    $ref: resources/ent-014.yaml#/~1vehicle_documents~1%7Bid%7D
+security:
+- bearerAuth: []
+servers:
+- url: /
+tags:
+- description: Driver mobile app
+  name: APP-001
+  x-surface: phone
+- description: Dispatcher app or portal
+  name: APP-002
+  x-surface: web
+- description: Manager portal
+  name: APP-003
+  x-surface: web
+- description: Finance and compliance portal
+  name: APP-004
+  x-surface: web
+- description: Customer portal
+  name: APP-005
+  x-surface: web
+- description: Fleet maintenance screens
+  name: APP-006
+  x-surface: phone

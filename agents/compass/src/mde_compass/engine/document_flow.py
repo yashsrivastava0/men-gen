@@ -3,6 +3,11 @@
 Evidence rule: a written claim carries ``document`` provenance with ``ref = "SRC-001 <pointer>"`` and the
 verbatim quote, so it may be Locked; a claim that needs confirming, conflicts, or is an open issue is NEVER
 written: it becomes a question (open issues) or part of one summary question (needs confirming).
+
+No twins (prompt 13 fix 4): a named item (a feature, a role) is compared with the list the way facts from the chat are
+(``fact_projector._same_element``; kinds of people strictly), so "dispatcher" from a document is the "dispatchers" the
+person named and "Load booking" is the feature "load booking and tracking". The element already there keeps its own
+name and takes only what it was missing (``fact_projector._update``). Other shapes still compare whole names.
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ from pydantic import JsonValue
 from mde_compass.domain.claims import Claim
 from mde_compass.domain.common import Provenance
 from mde_compass.engine.document_facts import claim_name
+from mde_compass.engine.fact_projector import PEOPLE_LISTS, _same_element, _update
 
 
 @lru_cache(maxsize=1)
@@ -54,6 +60,21 @@ def _glossary(text: str) -> dict[str, JsonValue] | None:
             if 0 < len(term.split()) <= 4:
                 return {"term": term, "synonyms": [], "avoid": []}
     return None
+
+
+def _join_named(write: DocumentWrite, item: JsonValue, claim_id: str, *, loose: bool) -> None:
+    """Add a document's feature or role to the list, unless it names one already there: that one keeps its name (the
+    person's words) and takes what it was missing; the claim is recorded only when it changed something."""
+    assert isinstance(write.value, list)
+    at = next((i for i, v in enumerate(write.value) if _same_element(v, item, loose=loose)), None)
+    if at is None:
+        write.value.append(item)
+        write.claim_ids.append(claim_id)
+        return
+    joined = _update(write.value[at], item)
+    if joined != write.value[at]:
+        write.value[at] = joined
+        write.claim_ids.append(claim_id)
 
 
 def plan_from_claims(
@@ -114,6 +135,9 @@ def plan_from_claims(
         if shape == "single_text":
             continue  # the first statement wins
         assert isinstance(write.value, list)
+        if shape == "named_item":
+            _join_named(write, item, claim.id, loose=slot_id not in PEOPLE_LISTS)
+            continue
         key = lambda v: str(v.get("name") or v.get("term") if isinstance(v, dict) else v).lower()  # noqa: E731
         if key(item) not in {key(v) for v in write.value}:
             write.value.append(item)

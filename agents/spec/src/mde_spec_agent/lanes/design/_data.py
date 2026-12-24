@@ -52,6 +52,7 @@ class AssetTemplate(_M):
 class DesignData(_M):
     version: int
     brand_colour_pattern: str
+    logo_pattern: str
     audience_class_by_surface: dict[str, str]
     delight_budget: MinMax
     deep_dark_stances: list[str]

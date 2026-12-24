@@ -10,7 +10,7 @@
 
 **Conventions**
 - Postgres 16+ only, psycopg 3 for runtime and migrations, **no SQLite**. Never use port 5432.
-- Migrations append-only (`.claude/rules/migrations.md`): add a revision, never edit an applied one. The drift test must stay green.
+- Migrations append-only (`docs/ai/rules/migrations.md`): add a revision, never edit an applied one. The drift test must stay green.
 - Tenant isolation enforced in the repository layer (every query filters by `tenant_id`, foreign ids behave as not found) and by composite foreign keys; `begin(None)` is system scope for job claim and recovery only.
 - Constraint violations must not abort the transaction: use `ON CONFLICT ... RETURNING` and raise `Conflict` yourself.
 - Money as integer micro-dollars; UTC-aware timestamps; time from the injected `Clock`.

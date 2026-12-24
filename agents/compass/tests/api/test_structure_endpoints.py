@@ -4,6 +4,7 @@ service, which holds one small valid clinic app for every session."""
 from __future__ import annotations
 
 import json
+from typing import cast
 
 import httpx
 
@@ -12,6 +13,7 @@ from mde_compass.api.settings import ApiSettings
 from mde_compass.api.testing import ScriptedService
 from mde_compass.app import create_app
 from mde_compass.catalog.size_bands import load_size_bands
+from mde_compass.engine.ports import CompassService
 
 P = "/v1/compass"
 
@@ -91,7 +93,7 @@ async def test_the_size_bands_are_public_static_data_straight_from_the_catalog(
     settings: ApiSettings,
 ) -> None:
     # no token, tenant or user header at all: like the strings, the numbers of each size are not tenant data
-    app = create_app(ScriptedService(), settings=settings)
+    app = create_app(cast("CompassService", ScriptedService()), settings=settings)
     transport = httpx.ASGITransport(app=app)
     async with httpx.AsyncClient(transport=transport, base_url="http://test") as anon:
         r = await anon.get(f"{P}/size-bands")

@@ -3,13 +3,15 @@
 from __future__ import annotations
 
 import time
+from typing import Any
 
 import pytest
+from pydantic import JsonValue
 
 from mde_compass.catalog import load_catalog
 from mde_compass.engine.flows import data, priorities
 
-FEATURES = [
+FEATURES: list[Any] = [
     {"id": f"FTR-00{i}", "name": n, "intent": f"does {n}", "_meta": {"status": "confirmed"}}
     for i, n in enumerate(["Order", "Pay", "Track", "Chat", "Reviews", "Offers"], start=1)
 ]
@@ -78,7 +80,7 @@ def test_due_once_and_only_with_something_to_rank() -> None:
 
 
 def test_features_already_later_are_not_ranked_again() -> None:
-    later = [
+    later: list[JsonValue] = [
         {**FEATURES[0], "priority": "later"},
         {**FEATURES[1], "scope_status": "later"},
         *FEATURES[2:],
@@ -140,7 +142,8 @@ def test_junk_answers_place_nothing_as_must() -> None:
     card = priorities.build_card(
         FEATURES, catalog=cat, card_id="Q-009", n=4, of_about=8, language="en"
     )
-    for junk in (None, "zzz", 7, True, ["nope"], {"must": "F1"}):
+    junk_answers: tuple[JsonValue, ...] = (None, "zzz", 7, True, ["nope"], {"must": "F1"})
+    for junk in junk_answers:
         assert priorities.place(card, junk).names("must") == []
 
 

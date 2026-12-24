@@ -1,0 +1,262 @@
+[
+ {
+  "n": "M01",
+  "screen": "Saved addresses",
+  "open": "Whether removing a saved address that an open booking uses is refused"
+ },
+ {
+  "n": "M02",
+  "screen": "Pin the home on the map",
+  "open": "Whether flat number and landmark are both compulsory (assumed yes)"
+ },
+ {
+  "n": "M03",
+  "screen": "Photos and note",
+  "open": "Whether photos and a note are optional; they are assumed optional here."
+ },
+ {
+  "n": "M04",
+  "screen": "Photos and note",
+  "open": "Whether the note typed here is kept with each photo or as the booking's problem note."
+ },
+ {
+  "n": "M05",
+  "screen": "Photos and note",
+  "open": "How a photo is linked to a booking that is not yet confirmed."
+ },
+ {
+  "n": "M06",
+  "screen": "Photos and note",
+  "open": "No operation is offered to remove an added photo."
+ },
+ {
+  "n": "M07",
+  "screen": "Check and book",
+  "open": "What price is shown for a service that needs a measuring visit."
+ },
+ {
+  "n": "M08",
+  "screen": "Booking details",
+  "open": "No live position data or operation is offered here for arrival tracking."
+ },
+ {
+  "n": "M09",
+  "screen": "Booking details",
+  "open": "Whether the customer may see the professional's mobile number; it is left out here."
+ },
+ {
+  "n": "M10",
+  "screen": "About the professional",
+  "open": "Whether customers see other customers' written words in full"
+ },
+ {
+  "n": "M11",
+  "screen": "Extra work request",
+  "open": "Where the new bill total that includes the extra work comes from"
+ },
+ {
+  "n": "M12",
+  "screen": "Move the booking",
+  "open": "Which booking statuses still allow a move, for example after the professional has started travelling."
+ },
+ {
+  "n": "M13",
+  "screen": "Cancel the booking",
+  "open": "Whether a reason must be given to cancel; it is assumed to be required."
+ },
+ {
+  "n": "M14",
+  "screen": "Rate the job",
+  "open": "Whether a rating can be changed after it is sent."
+ },
+ {
+  "n": "M15",
+  "screen": "Job offers",
+  "open": "What declining an offer records, since no operation for it is defined."
+ },
+ {
+  "n": "M16",
+  "screen": "My day",
+  "open": "Whether the area of each home can be shown in this list; only the home reference is offered here."
+ },
+ {
+  "n": "M17",
+  "screen": "Job page",
+  "open": "Whether Start travel and Arrived can be kept and sent later when there is no signal."
+ },
+ {
+  "n": "M18",
+  "screen": "Job page",
+  "open": "When in the flow of work the job is finished and from which screen."
+ },
+ {
+  "n": "M19",
+  "screen": "Enter the start code",
+  "open": "How the code is checked when there is no network."
+ },
+ {
+  "n": "M20",
+  "screen": "Before and after photos",
+  "open": "How this screen knows which booking the photos belong to."
+ },
+ {
+  "n": "M21",
+  "screen": "Before and after photos",
+  "open": "How many before and after photos are needed."
+ },
+ {
+  "n": "M22",
+  "screen": "Add extra work",
+  "open": "Whether extra work can be kept on the phone and sent later when there is no network"
+ },
+ {
+  "n": "M23",
+  "screen": "Add extra work",
+  "open": "Whether the job can be finished while extra work still waits for an answer"
+ },
+ {
+  "n": "M24",
+  "screen": "Chat with the customer",
+  "open": "How long after the job the conversation stays open"
+ },
+ {
+  "n": "M25",
+  "screen": "Waiting to be sent",
+  "open": "How waiting job steps, such as a kept start code, are listed, since only photos and messages have a waiting state"
+ },
+ {
+  "n": "M26",
+  "screen": "Working days and areas",
+  "open": "Whether a slot with an open offer can be changed or removed"
+ },
+ {
+  "n": "M27",
+  "screen": "Pay for the job",
+  "open": "How a job with no extra work is opened for payment, since the screen is addressed by an extra work record."
+ },
+ {
+  "n": "M28",
+  "screen": "Pay for the job",
+  "open": "How long a pending payment result is waited for before it is shown as unknown."
+ },
+ {
+  "n": "M29",
+  "screen": "Finish and bill",
+  "open": "How long a pending payment result is waited for before it is shown as unknown"
+ },
+ {
+  "n": "M30",
+  "screen": "Earnings",
+  "open": "How GST is treated in the payout sum"
+ },
+ {
+  "n": "M31",
+  "screen": "Payout details",
+  "open": "How GST is treated in the payout sum"
+ },
+ {
+  "n": "M32",
+  "screen": "Apply to work with us",
+  "open": "The wording of the consent for ID papers and bank details"
+ },
+ {
+  "n": "M33",
+  "screen": "Upload the papers",
+  "open": "The wording the professional agrees to before sending ID papers, and how long the papers are kept"
+ },
+ {
+  "n": "M34",
+  "screen": "Upload the papers",
+  "open": "Whether the issue date and last valid date are required for the police certificate"
+ },
+ {
+  "n": "M35",
+  "screen": "Application progress",
+  "open": "There is no field for a planned meeting date; confirm how the professional is told when the meeting is"
+ },
+ {
+  "n": "M36",
+  "screen": "Applications to check",
+  "open": "There is no field for the date of application; confirm what 'oldest first' is ordered by"
+ },
+ {
+  "n": "M37",
+  "screen": "Applications to check",
+  "open": "How many days before the last valid date a police certificate counts as running out soon"
+ },
+ {
+  "n": "M38",
+  "screen": "Application review",
+  "open": "Whether the meeting must be recorded before the professional can be let to work"
+ },
+ {
+  "n": "M39",
+  "screen": "Application review",
+  "open": "Whether an online Aadhaar check is ever needed; the app calls none until approval is confirmed"
+ },
+ {
+  "n": "M40",
+  "screen": "Check a paper",
+  "open": "Whether using an online Aadhaar check is ever allowed, which may need registration and government approval; until then the supervisor checks by eye."
+ },
+ {
+  "n": "M41",
+  "screen": "Raise a complaint",
+  "open": "Whether at least one photo is required; it is assumed to be optional."
+ },
+ {
+  "n": "M42",
+  "screen": "Raise a complaint",
+  "open": "Whether the 7 days are counted from the end of the job or from its payment."
+ },
+ {
+  "n": "M43",
+  "screen": "Complaint progress",
+  "open": "Whether the 3 days to close are counted from the time the complaint is raised."
+ },
+ {
+  "n": "M44",
+  "screen": "Complaint progress",
+  "open": "What the customer can do when a deadline has passed."
+ },
+ {
+  "n": "M45",
+  "screen": "Today's jobs",
+  "open": "How long after the booked time a job counts as late."
+ },
+ {
+  "n": "M46",
+  "screen": "Today's jobs",
+  "open": "Which data brings today's ratings under 3 stars to this screen, since no rating data is defined for it."
+ },
+ {
+  "n": "M47",
+  "screen": "Job overview",
+  "open": "How the extra work of a job reaches this screen, since no extra work data is defined for it."
+ },
+ {
+  "n": "M48",
+  "screen": "Job overview",
+  "open": "Up to which booking status a job can be given to someone else."
+ },
+ {
+  "n": "M49",
+  "screen": "Give the job to someone else",
+  "open": "How the customer and both professionals are told about the change."
+ },
+ {
+  "n": "M50",
+  "screen": "Open complaints",
+  "open": "Closing within 3 days is assumed to be counted from the time the complaint is raised"
+ },
+ {
+  "n": "M51",
+  "screen": "Decide the complaint",
+  "open": "Whether a refund is paid out by the decision itself or needs a separate step"
+ },
+ {
+  "n": "M52",
+  "screen": "Decide the complaint",
+  "open": "How a refund is given when the customer paid in cash"
+ }
+]

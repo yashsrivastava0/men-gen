@@ -18,6 +18,7 @@ from mde_compass.domain.brief import Brief
 from mde_compass.engine import structure_actions as actions
 from mde_compass.engine import structure_checks as checks
 from mde_compass.engine import structure_derive as derive
+from mde_compass.engine.structure_words import plain_claim
 from mde_compass.views.models import (
     StructureAccessView,
     StructureBandView,
@@ -197,9 +198,14 @@ def build_structure_view(
         verdict = derive.size_verdict(brief, b)
         review_blocks = b.review == "hard"
         unreviewed = actions.unreviewed_modules(brief)
+
+        def t(key: str, **values: str) -> str:
+            return catalog.t(key, language, **values)
+
         for i in checks.run_checks(brief, b, facts=brief.domain_facts, lang=language)[:MAX_ISSUES]:
+            text = plain_claim(i, brief, t, band=band_id)  # names, never ids (CMP-13)
             issues.append(
-                StructureIssueView(code=i.code, severity=i.severity, text=i.detail, ids=list(i.ids))
+                StructureIssueView(code=i.code, severity=i.severity, text=text, ids=list(i.ids))
             )
     return StructureViewModel(
         language=language,

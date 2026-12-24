@@ -1,0 +1,5931 @@
+{
+  "events": [
+    {
+      "seq": 1,
+      "ts": "2026-12-23T16:05:05.333171Z",
+      "type": "run.started",
+      "target_id": null,
+      "label": "Researching your idea (a focused look, up to about 4 minutes)",
+      "detail": {
+        "load_class": "focused",
+        "load_score": 17,
+        "minutes": 4,
+        "plan_source": "rebuilt",
+        "degraded": false,
+        "depth_word": "a focused look"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 0,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 0,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 2,
+      "ts": "2026-12-23T16:05:05.416721Z",
+      "type": "plan.ready",
+      "target_id": null,
+      "label": "Research plan ready: 15 topics",
+      "detail": {
+        "targets": [
+          {
+            "id": "T-01",
+            "label": "Comparable yoga studio apps",
+            "job": "features",
+            "lane": "blueprint",
+            "priority": 100,
+            "status": "queued",
+            "slots_required": 2
+          },
+          {
+            "id": "T-02",
+            "label": "Providers for SMS, WhatsApp and push messages",
+            "job": "services",
+            "lane": "integrations",
+            "priority": 96,
+            "status": "queued",
+            "slots_required": 2
+          },
+          {
+            "id": "T-03",
+            "label": "Rules and limits: pricing",
+            "job": "data",
+            "lane": "blueprint",
+            "priority": 93,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-04",
+            "label": "Journey: Class booking",
+            "job": "flows",
+            "lane": "blueprint",
+            "priority": 93,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-05",
+            "label": "Journey: Class management",
+            "job": "flows",
+            "lane": "blueprint",
+            "priority": 93,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-06",
+            "label": "Journey: Class packs",
+            "job": "flows",
+            "lane": "blueprint",
+            "priority": 93,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-07",
+            "label": "Journey: Weekly class timetable",
+            "job": "flows",
+            "lane": "blueprint",
+            "priority": 93,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-08",
+            "label": "Providers for online payments",
+            "job": "services",
+            "lane": "integrations",
+            "priority": 93,
+            "status": "queued",
+            "slots_required": 2
+          },
+          {
+            "id": "T-09",
+            "label": "Usual screens in yoga studio apps",
+            "job": "structure",
+            "lane": "blueprint",
+            "priority": 90,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-10",
+            "label": "Rules and limits: cancellations",
+            "job": "data",
+            "lane": "blueprint",
+            "priority": 89,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-11",
+            "label": "Providers for calendar sync",
+            "job": "services",
+            "lane": "integrations",
+            "priority": 88,
+            "status": "queued",
+            "slots_required": 2
+          },
+          {
+            "id": "T-12",
+            "label": "What a Class record holds",
+            "job": "data",
+            "lane": "blueprint",
+            "priority": 87,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-13",
+            "label": "What a Payment record holds",
+            "job": "data",
+            "lane": "blueprint",
+            "priority": 87,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-14",
+            "label": "Platform rules: push notifications",
+            "job": "platform",
+            "lane": "integrations",
+            "priority": 68,
+            "status": "queued",
+            "slots_required": 1
+          },
+          {
+            "id": "T-15",
+            "label": "Key screens of yoga studio apps",
+            "job": "screens",
+            "lane": "screens",
+            "priority": 66,
+            "status": "queued",
+            "slots_required": 1
+          }
+        ],
+        "slots_required": 19,
+        "declined": [],
+        "planned_searches": 36,
+        "plan_source": "rebuilt",
+        "country": ""
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 3,
+      "ts": "2026-12-23T16:05:05.417305Z",
+      "type": "target.started",
+      "target_id": "T-01",
+      "label": "Looking into: Comparable yoga studio apps",
+      "detail": {
+        "job": "features",
+        "lane": "blueprint",
+        "round": 1,
+        "topic": "Comparable yoga studio apps"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 4,
+      "ts": "2026-12-23T16:05:05.420433Z",
+      "type": "target.started",
+      "target_id": "T-02",
+      "label": "Looking into: Providers for SMS, WhatsApp and push messages",
+      "detail": {
+        "job": "services",
+        "lane": "integrations",
+        "round": 1,
+        "topic": "Providers for SMS, WhatsApp and push messages"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 5,
+      "ts": "2026-12-23T16:05:05.421597Z",
+      "type": "target.started",
+      "target_id": "T-03",
+      "label": "Looking into: Rules and limits: pricing",
+      "detail": { "job": "data", "lane": "blueprint", "round": 1, "topic": "Rules and limits: pricing" },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 6,
+      "ts": "2026-12-23T16:05:05.422410Z",
+      "type": "target.started",
+      "target_id": "T-04",
+      "label": "Looking into: Journey: Class booking",
+      "detail": { "job": "flows", "lane": "blueprint", "round": 1, "topic": "Journey: Class booking" },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 7,
+      "ts": "2026-12-23T16:05:05.422968Z",
+      "type": "target.started",
+      "target_id": "T-05",
+      "label": "Looking into: Journey: Class management",
+      "detail": { "job": "flows", "lane": "blueprint", "round": 1, "topic": "Journey: Class management" },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 8,
+      "ts": "2026-12-23T16:05:05.423501Z",
+      "type": "target.started",
+      "target_id": "T-06",
+      "label": "Looking into: Journey: Class packs",
+      "detail": { "job": "flows", "lane": "blueprint", "round": 1, "topic": "Journey: Class packs" },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 9,
+      "ts": "2026-12-23T16:05:05.424032Z",
+      "type": "target.started",
+      "target_id": "T-07",
+      "label": "Looking into: Journey: Weekly class timetable",
+      "detail": {
+        "job": "flows",
+        "lane": "blueprint",
+        "round": 1,
+        "topic": "Journey: Weekly class timetable"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 10,
+      "ts": "2026-12-23T16:05:05.424607Z",
+      "type": "target.started",
+      "target_id": "T-08",
+      "label": "Looking into: Providers for online payments",
+      "detail": {
+        "job": "services",
+        "lane": "integrations",
+        "round": 1,
+        "topic": "Providers for online payments"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 11,
+      "ts": "2026-12-23T16:05:05.425515Z",
+      "type": "target.started",
+      "target_id": "T-09",
+      "label": "Looking into: Usual screens in yoga studio apps",
+      "detail": {
+        "job": "structure",
+        "lane": "blueprint",
+        "round": 1,
+        "topic": "Usual screens in yoga studio apps"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 12,
+      "ts": "2026-12-23T16:05:05.426082Z",
+      "type": "target.started",
+      "target_id": "T-10",
+      "label": "Looking into: Rules and limits: cancellations",
+      "detail": {
+        "job": "data",
+        "lane": "blueprint",
+        "round": 1,
+        "topic": "Rules and limits: cancellations"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 13,
+      "ts": "2026-12-23T16:05:05.426901Z",
+      "type": "target.started",
+      "target_id": "T-11",
+      "label": "Looking into: Providers for calendar sync",
+      "detail": {
+        "job": "services",
+        "lane": "integrations",
+        "round": 1,
+        "topic": "Providers for calendar sync"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 14,
+      "ts": "2026-12-23T16:05:05.427717Z",
+      "type": "target.started",
+      "target_id": "T-12",
+      "label": "Looking into: What a Class record holds",
+      "detail": { "job": "data", "lane": "blueprint", "round": 1, "topic": "What a Class record holds" },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 15,
+      "ts": "2026-12-23T16:05:05.428297Z",
+      "type": "target.started",
+      "target_id": "T-13",
+      "label": "Looking into: What a Payment record holds",
+      "detail": { "job": "data", "lane": "blueprint", "round": 1, "topic": "What a Payment record holds" },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 16,
+      "ts": "2026-12-23T16:05:05.428858Z",
+      "type": "target.started",
+      "target_id": "T-14",
+      "label": "Looking into: Platform rules: push notifications",
+      "detail": {
+        "job": "platform",
+        "lane": "integrations",
+        "round": 1,
+        "topic": "Platform rules: push notifications"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 17,
+      "ts": "2026-12-23T16:05:05.429603Z",
+      "type": "target.started",
+      "target_id": "T-15",
+      "label": "Looking into: Key screens of yoga studio apps",
+      "detail": {
+        "job": "screens",
+        "lane": "screens",
+        "round": 1,
+        "topic": "Key screens of yoga studio apps"
+      },
+      "counters": {
+        "searches_used": 0,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 18,
+      "ts": "2026-12-23T16:05:05.430241Z",
+      "type": "query.issued",
+      "target_id": "T-01",
+      "label": "Searching: yoga studio app features pricing Bengaluru",
+      "detail": {
+        "query": "yoga studio app features pricing Bengaluru",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 1,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 19,
+      "ts": "2026-12-23T16:05:05.432092Z",
+      "type": "query.issued",
+      "target_id": "T-02",
+      "label": "Searching: best SMS WhatsApp push messages providers Bengaluru alternatives",
+      "detail": {
+        "query": "best SMS WhatsApp push messages providers Bengaluru alternatives",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 3,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 20,
+      "ts": "2026-12-23T16:05:05.432667Z",
+      "type": "query.issued",
+      "target_id": "T-03",
+      "label": "Searching: pricing yoga studio app fields statuses Bengaluru",
+      "detail": {
+        "query": "pricing yoga studio app fields statuses Bengaluru",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 5,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 21,
+      "ts": "2026-12-23T16:05:05.433360Z",
+      "type": "query.issued",
+      "target_id": "T-04",
+      "label": "Searching: Class booking yoga studio app flow steps",
+      "detail": {
+        "query": "Class booking yoga studio app flow steps",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 7,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 22,
+      "ts": "2026-12-23T16:05:05.433607Z",
+      "type": "query.issued",
+      "target_id": "T-05",
+      "label": "Searching: Class management yoga studio app flow steps",
+      "detail": {
+        "query": "Class management yoga studio app flow steps",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 9,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 23,
+      "ts": "2026-12-23T16:05:05.434022Z",
+      "type": "query.issued",
+      "target_id": "T-06",
+      "label": "Searching: Class packs yoga studio app flow steps",
+      "detail": {
+        "query": "Class packs yoga studio app flow steps",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 11,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 24,
+      "ts": "2026-12-23T16:05:05.434466Z",
+      "type": "query.issued",
+      "target_id": "T-07",
+      "label": "Searching: Weekly class timetable yoga studio app flow steps",
+      "detail": {
+        "query": "Weekly class timetable yoga studio app flow steps",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 13,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 25,
+      "ts": "2026-12-23T16:05:05.434647Z",
+      "type": "query.issued",
+      "target_id": "T-08",
+      "label": "Searching: best online payments providers Bengaluru alternatives",
+      "detail": {
+        "query": "best online payments providers Bengaluru alternatives",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 15,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 26,
+      "ts": "2026-12-23T16:05:05.435318Z",
+      "type": "query.issued",
+      "target_id": "T-09",
+      "label": "Searching: yoga studio app screens navigation",
+      "detail": {
+        "query": "yoga studio app screens navigation",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 17,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 27,
+      "ts": "2026-12-23T16:05:05.435539Z",
+      "type": "query.issued",
+      "target_id": "T-10",
+      "label": "Searching: cancellations yoga studio app fields statuses Bengaluru",
+      "detail": {
+        "query": "cancellations yoga studio app fields statuses Bengaluru",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 19,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 28,
+      "ts": "2026-12-23T16:05:05.435673Z",
+      "type": "query.issued",
+      "target_id": "T-11",
+      "label": "Searching: calendar sync yoga studio app api sandbox Bengaluru",
+      "detail": {
+        "query": "calendar sync yoga studio app api sandbox Bengaluru",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 21,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 29,
+      "ts": "2026-12-23T16:05:05.435814Z",
+      "type": "query.issued",
+      "target_id": "T-12",
+      "label": "Searching: Class yoga studio app fields statuses",
+      "detail": {
+        "query": "Class yoga studio app fields statuses",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 23,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 30,
+      "ts": "2026-12-23T16:05:05.435927Z",
+      "type": "query.issued",
+      "target_id": "T-13",
+      "label": "Searching: Payment yoga studio app fields statuses",
+      "detail": {
+        "query": "Payment yoga studio app fields statuses",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 25,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 31,
+      "ts": "2026-12-23T16:05:05.436043Z",
+      "type": "query.issued",
+      "target_id": "T-14",
+      "label": "Searching: push notifications yoga studio app permissions requirements",
+      "detail": {
+        "query": "push notifications yoga studio app permissions requirements",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 27,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 32,
+      "ts": "2026-12-23T16:05:05.436156Z",
+      "type": "query.issued",
+      "target_id": "T-15",
+      "label": "Searching: yoga studio app screen sections",
+      "detail": {
+        "query": "yoga studio app screen sections",
+        "variant": "descriptive",
+        "lang": "en",
+        "country": "",
+        "provider": "tavily",
+        "domain": ""
+      },
+      "counters": {
+        "searches_used": 29,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 33,
+      "ts": "2026-12-23T16:05:05.452790Z",
+      "type": "search.results",
+      "target_id": "T-01",
+      "label": "Found 6 results (['docs.yoga36.example', 'yoga53.example', 'help.yoga68.example', 'newsyoga52.example', 'yoga48-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.yoga36.example",
+          "yoga53.example",
+          "help.yoga68.example",
+          "newsyoga52.example",
+          "yoga48-app.example"
+        ],
+        "query": "yoga studio app features pricing Bengaluru"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 34,
+      "ts": "2026-12-23T16:05:05.454783Z",
+      "type": "search.results",
+      "target_id": "T-02",
+      "label": "Found 6 results (['docs.sms13.example', 'sms15.example', 'help.sms90.example', 'newssms63.example', 'sms24-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.sms13.example",
+          "sms15.example",
+          "help.sms90.example",
+          "newssms63.example",
+          "sms24-app.example"
+        ],
+        "query": "best SMS WhatsApp push messages providers Bengaluru alternatives"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 35,
+      "ts": "2026-12-23T16:05:05.456413Z",
+      "type": "search.results",
+      "target_id": "T-03",
+      "label": "Found 6 results (['docs.pricing97.example', 'pricing76.example', 'help.pricing63.example', 'newspricing90.example', 'pricing95-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.pricing97.example",
+          "pricing76.example",
+          "help.pricing63.example",
+          "newspricing90.example",
+          "pricing95-app.example"
+        ],
+        "query": "pricing yoga studio app fields statuses Bengaluru"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 0,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 36,
+      "ts": "2026-12-23T16:05:05.464228Z",
+      "type": "page.reading",
+      "target_id": "T-01",
+      "label": "Reading developer.yoga27.example",
+      "detail": { "domain": "developer.yoga27.example", "title": "Yoga Studio Comparison guide 5" },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 1,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 37,
+      "ts": "2026-12-23T16:05:05.464967Z",
+      "type": "page.read",
+      "target_id": "T-01",
+      "label": "Read developer.yoga27.example",
+      "detail": {
+        "domain": "developer.yoga27.example",
+        "title": "Yoga Studio Comparison guide 5",
+        "chars": 1338
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 1,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 38,
+      "ts": "2026-12-23T16:05:05.473649Z",
+      "type": "fact.found",
+      "target_id": "T-01",
+      "label": "Found something to check (Comparable yoga studio apps)",
+      "detail": {
+        "kind": "competitor",
+        "label": "Each yoga studio comparison record has",
+        "topic": "Comparable yoga studio apps",
+        "fact_id": "atm_01MAHTCAA1Q4CWTSX71006SXBH"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 1,
+        "facts_verified": 0,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 39,
+      "ts": "2026-12-23T16:05:05.479760Z",
+      "type": "fact.found",
+      "target_id": "T-01",
+      "label": "Found something to check (Comparable yoga studio apps)",
+      "detail": {
+        "kind": "competitor",
+        "label": "Most yoga studio comparison providers list",
+        "topic": "Comparable yoga studio apps",
+        "fact_id": "atm_01MAHTCAA7NQ2ZWC6A1TWX4T44"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 1,
+        "facts_verified": 1,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 40,
+      "ts": "2026-12-23T16:05:05.480350Z",
+      "type": "fact.found",
+      "target_id": "T-01",
+      "label": "Found something to check (Comparable yoga studio apps)",
+      "detail": {
+        "kind": "competitor",
+        "label": "Customers rate comparison and studio as",
+        "topic": "Comparable yoga studio apps",
+        "fact_id": "atm_01MAHTCAA84BP8YE3RFEHCCSMD"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 1,
+        "facts_verified": 2,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 41,
+      "ts": "2026-12-23T16:05:05.495636Z",
+      "type": "page.reading",
+      "target_id": "T-02",
+      "label": "Reading help.sms90.example",
+      "detail": { "domain": "help.sms90.example", "title": "Sms Whatsapp Push guide 2" },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 5,
+        "facts_verified": 16,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 42,
+      "ts": "2026-12-23T16:05:05.496008Z",
+      "type": "page.read",
+      "target_id": "T-02",
+      "label": "Read help.sms90.example",
+      "detail": { "domain": "help.sms90.example", "title": "Sms Whatsapp Push guide 2", "chars": 1260 },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 5,
+        "facts_verified": 16,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 43,
+      "ts": "2026-12-23T16:05:05.500042Z",
+      "type": "fact.found",
+      "target_id": "T-02",
+      "label": "Found something to check (Providers for SMS, WhatsApp and push messages)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "The sandbox for sms whatsapp push",
+        "topic": "Providers for SMS, WhatsApp and push messages",
+        "fact_id": "atm_01MAHTCAAW4AC4JDJNSY9ZP21P"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 5,
+        "facts_verified": 16,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 44,
+      "ts": "2026-12-23T16:05:05.501147Z",
+      "type": "fact.found",
+      "target_id": "T-02",
+      "label": "Found something to check (Providers for SMS, WhatsApp and push messages)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Fees for sms whatsapp push start",
+        "topic": "Providers for SMS, WhatsApp and push messages",
+        "fact_id": "atm_01MAHTCAAXXQ10RX4E3QRKWRWX"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 5,
+        "facts_verified": 17,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 45,
+      "ts": "2026-12-23T16:05:05.503213Z",
+      "type": "fact.found",
+      "target_id": "T-02",
+      "label": "Found something to check (Providers for SMS, WhatsApp and push messages)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Most sms whatsapp push providers list",
+        "topic": "Providers for SMS, WhatsApp and push messages",
+        "fact_id": "atm_01MAHTCAAZQKFMN4SFQ4K99MAV"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 5,
+        "facts_verified": 18,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 46,
+      "ts": "2026-12-23T16:05:05.518787Z",
+      "type": "page.read",
+      "target_id": "T-03",
+      "label": "Read docs.pricing97.example",
+      "detail": { "domain": "docs.pricing97.example", "title": "Pricing Yoga Studio guide 0", "chars": 1261 },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 9,
+        "facts_verified": 32,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 47,
+      "ts": "2026-12-23T16:05:05.522419Z",
+      "type": "fact.found",
+      "target_id": "T-03",
+      "label": "Found something to check (Rules and limits: pricing)",
+      "detail": {
+        "kind": "rule",
+        "label": "Fees for pricing yoga studio start",
+        "topic": "Rules and limits: pricing",
+        "fact_id": "atm_01MAHTCABJ08R54P56GDKWZYZ2"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 9,
+        "facts_verified": 32,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 48,
+      "ts": "2026-12-23T16:05:05.523362Z",
+      "type": "fact.found",
+      "target_id": "T-03",
+      "label": "Found something to check (Rules and limits: pricing)",
+      "detail": {
+        "kind": "rule",
+        "label": "The sandbox for pricing yoga studio",
+        "topic": "Rules and limits: pricing",
+        "fact_id": "atm_01MAHTCABKT3P3TQK86H7EGVW4"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 9,
+        "facts_verified": 33,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 49,
+      "ts": "2026-12-23T16:05:05.523947Z",
+      "type": "fact.found",
+      "target_id": "T-03",
+      "label": "Found something to check (Rules and limits: pricing)",
+      "detail": {
+        "kind": "rule",
+        "label": "Customers rate studio and yoga as",
+        "topic": "Rules and limits: pricing",
+        "fact_id": "atm_01MAHTCABKT3P3TQK86H7EGVW6"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 9,
+        "facts_verified": 34,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 50,
+      "ts": "2026-12-23T16:05:05.525240Z",
+      "type": "page.reading",
+      "target_id": "T-03",
+      "label": "Reading developer.official97.example",
+      "detail": { "domain": "developer.official97.example", "title": "Official Pricing Features guide 5" },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 10,
+        "facts_verified": 36,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 51,
+      "ts": "2026-12-23T16:05:05.543109Z",
+      "type": "search.results",
+      "target_id": "T-04",
+      "label": "Found 6 results (['docs.class27.example', 'class81.example', 'help.class30.example', 'newsclass38.example', 'class12-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.class27.example",
+          "class81.example",
+          "help.class30.example",
+          "newsclass38.example",
+          "class12-app.example"
+        ],
+        "query": "Class booking yoga studio app flow steps"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 12,
+        "facts_verified": 48,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 52,
+      "ts": "2026-12-23T16:05:05.543923Z",
+      "type": "search.results",
+      "target_id": "T-05",
+      "label": "Found 6 results (['docs.class83.example', 'class28.example', 'help.class70.example', 'newsclass25.example', 'class45-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.class83.example",
+          "class28.example",
+          "help.class70.example",
+          "newsclass25.example",
+          "class45-app.example"
+        ],
+        "query": "Class management yoga studio app flow steps"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 12,
+        "facts_verified": 48,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 53,
+      "ts": "2026-12-23T16:05:05.546019Z",
+      "type": "search.results",
+      "target_id": "T-06",
+      "label": "Found 6 results (['docs.class52.example', 'class59.example', 'help.class85.example', 'newsclass17.example', 'class97-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.class52.example",
+          "class59.example",
+          "help.class85.example",
+          "newsclass17.example",
+          "class97-app.example"
+        ],
+        "query": "Class packs yoga studio app flow steps"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 12,
+        "facts_verified": 48,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 54,
+      "ts": "2026-12-23T16:05:05.587312Z",
+      "type": "search.results",
+      "target_id": "T-07",
+      "label": "Found 6 results (['docs.weekly73.example', 'weekly29.example', 'help.weekly45.example', 'newsweekly46.example', 'weekly17-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.weekly73.example",
+          "weekly29.example",
+          "help.weekly45.example",
+          "newsweekly46.example",
+          "weekly17-app.example"
+        ],
+        "query": "Weekly class timetable yoga studio app flow steps"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 12,
+        "facts_verified": 48,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 55,
+      "ts": "2026-12-23T16:05:05.587580Z",
+      "type": "page.reading",
+      "target_id": "T-04",
+      "label": "Reading developer.class61.example",
+      "detail": { "domain": "developer.class61.example", "title": "Class Booking Yoga guide 5" },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 13,
+        "facts_verified": 48,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 56,
+      "ts": "2026-12-23T16:05:05.587913Z",
+      "type": "page.read",
+      "target_id": "T-04",
+      "label": "Read developer.class61.example",
+      "detail": {
+        "domain": "developer.class61.example",
+        "title": "Class Booking Yoga guide 5",
+        "chars": 1259
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 13,
+        "facts_verified": 48,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 57,
+      "ts": "2026-12-23T16:05:05.590025Z",
+      "type": "fact.found",
+      "target_id": "T-04",
+      "label": "Found something to check (Journey: Class booking)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each class booking yoga record has",
+        "topic": "Journey: Class booking",
+        "fact_id": "atm_01MAHTCADP7K0XZFBSBBWDMCHG"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 13,
+        "facts_verified": 48,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 58,
+      "ts": "2026-12-23T16:05:05.591090Z",
+      "type": "fact.found",
+      "target_id": "T-04",
+      "label": "Found something to check (Journey: Class booking)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical class booking yoga screen",
+        "topic": "Journey: Class booking",
+        "fact_id": "atm_01MAHTCADQE837YXS7KE7443ZA"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 13,
+        "facts_verified": 49,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 59,
+      "ts": "2026-12-23T16:05:05.591726Z",
+      "type": "fact.found",
+      "target_id": "T-04",
+      "label": "Found something to check (Journey: Class booking)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Fees for class booking yoga start",
+        "topic": "Journey: Class booking",
+        "fact_id": "atm_01MAHTCADQE837YXS7KE7443ZC"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 13,
+        "facts_verified": 50,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 60,
+      "ts": "2026-12-23T16:05:05.605578Z",
+      "type": "page.read",
+      "target_id": "T-05",
+      "label": "Read developer.class55.example",
+      "detail": {
+        "domain": "developer.class55.example",
+        "title": "Class Management Process guide 5",
+        "chars": 1370
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 17,
+        "facts_verified": 64,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 61,
+      "ts": "2026-12-23T16:05:05.607110Z",
+      "type": "fact.found",
+      "target_id": "T-05",
+      "label": "Found something to check (Journey: Class management)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each class management process record has",
+        "topic": "Journey: Class management",
+        "fact_id": "atm_01MAHTCAE7WFM5A5QD0E63WG5F"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 17,
+        "facts_verified": 64,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 62,
+      "ts": "2026-12-23T16:05:05.608093Z",
+      "type": "fact.found",
+      "target_id": "T-05",
+      "label": "Found something to check (Journey: Class management)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical class management process screen",
+        "topic": "Journey: Class management",
+        "fact_id": "atm_01MAHTCAE8N03PJ5YGNC815315"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 17,
+        "facts_verified": 65,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 63,
+      "ts": "2026-12-23T16:05:05.608655Z",
+      "type": "fact.found",
+      "target_id": "T-05",
+      "label": "Found something to check (Journey: Class management)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Fees for class management process start",
+        "topic": "Journey: Class management",
+        "fact_id": "atm_01MAHTCAE8N03PJ5YGNC815317"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 17,
+        "facts_verified": 66,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 64,
+      "ts": "2026-12-23T16:05:05.625108Z",
+      "type": "page.read",
+      "target_id": "T-06",
+      "label": "Read docs.class94.example",
+      "detail": { "domain": "docs.class94.example", "title": "Class Packs Process guide 0", "chars": 1278 },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 21,
+        "facts_verified": 80,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 65,
+      "ts": "2026-12-23T16:05:05.626881Z",
+      "type": "fact.found",
+      "target_id": "T-06",
+      "label": "Found something to check (Journey: Class packs)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical class packs process screen",
+        "topic": "Journey: Class packs",
+        "fact_id": "atm_01MAHTCAET01AT0XWZ7A70VS94"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 21,
+        "facts_verified": 80,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 66,
+      "ts": "2026-12-23T16:05:05.628095Z",
+      "type": "fact.found",
+      "target_id": "T-06",
+      "label": "Found something to check (Journey: Class packs)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each class packs process record has",
+        "topic": "Journey: Class packs",
+        "fact_id": "atm_01MAHTCAEWYMQ19PG06BP9M6HY"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 21,
+        "facts_verified": 81,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 67,
+      "ts": "2026-12-23T16:05:05.628719Z",
+      "type": "fact.found",
+      "target_id": "T-06",
+      "label": "Found something to check (Journey: Class packs)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Class packs process apps let members",
+        "topic": "Journey: Class packs",
+        "fact_id": "atm_01MAHTCAEWYMQ19PG06BP9M6J0"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 21,
+        "facts_verified": 82,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 68,
+      "ts": "2026-12-23T16:05:05.645905Z",
+      "type": "search.results",
+      "target_id": "T-08",
+      "label": "Found 6 results (['docs.online20.example', 'online47.example', 'help.online99.example', 'newsonline86.example', 'online46-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.online20.example",
+          "online47.example",
+          "help.online99.example",
+          "newsonline86.example",
+          "online46-app.example"
+        ],
+        "query": "best online payments providers Bengaluru alternatives"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 69,
+      "ts": "2026-12-23T16:05:05.647433Z",
+      "type": "search.results",
+      "target_id": "T-09",
+      "label": "Found 6 results (['docs.yoga27.example', 'yoga72.example', 'help.yoga13.example', 'newsyoga77.example', 'yoga91-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.yoga27.example",
+          "yoga72.example",
+          "help.yoga13.example",
+          "newsyoga77.example",
+          "yoga91-app.example"
+        ],
+        "query": "yoga studio app screens navigation"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 70,
+      "ts": "2026-12-23T16:05:05.647545Z",
+      "type": "fact.verified",
+      "target_id": "T-01",
+      "label": "Checked against the source (developer.yoga27.example)",
+      "detail": {
+        "kind": "competitor",
+        "label": "Customers rate comparison and studio as",
+        "domain": "developer.yoga27.example",
+        "level": "supported",
+        "topic": "Comparable yoga studio apps",
+        "fact_id": "atm_01MAHTCAA84BP8YE3RFEHCCSMD"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 71,
+      "ts": "2026-12-23T16:05:05.647815Z",
+      "type": "fact.verified",
+      "target_id": "T-01",
+      "label": "Checked against the source (developer.yoga27.example)",
+      "detail": {
+        "kind": "competitor",
+        "label": "Each yoga studio comparison record has",
+        "domain": "developer.yoga27.example",
+        "level": "supported",
+        "topic": "Comparable yoga studio apps",
+        "fact_id": "atm_01MAHTCAA1Q4CWTSX71006SXBH"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 72,
+      "ts": "2026-12-23T16:05:05.648120Z",
+      "type": "fact.verified",
+      "target_id": "T-01",
+      "label": "Checked against the source (developer.yoga27.example)",
+      "detail": {
+        "kind": "competitor",
+        "label": "Most yoga studio comparison providers list",
+        "domain": "developer.yoga27.example",
+        "level": "supported",
+        "topic": "Comparable yoga studio apps",
+        "fact_id": "atm_01MAHTCAA7NQ2ZWC6A1TWX4T44"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 73,
+      "ts": "2026-12-23T16:05:05.649646Z",
+      "type": "fact.verified",
+      "target_id": "T-02",
+      "label": "Checked against the source (help.sms90.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Fees for sms whatsapp push start",
+        "domain": "help.sms90.example",
+        "level": "supported",
+        "topic": "Providers for SMS, WhatsApp and push messages",
+        "fact_id": "atm_01MAHTCAAXXQ10RX4E3QRKWRWX"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 74,
+      "ts": "2026-12-23T16:05:05.649958Z",
+      "type": "fact.verified",
+      "target_id": "T-02",
+      "label": "Checked against the source (help.sms90.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Most sms whatsapp push providers list",
+        "domain": "help.sms90.example",
+        "level": "supported",
+        "topic": "Providers for SMS, WhatsApp and push messages",
+        "fact_id": "atm_01MAHTCAAZQKFMN4SFQ4K99MAV"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 75,
+      "ts": "2026-12-23T16:05:05.650432Z",
+      "type": "fact.verified",
+      "target_id": "T-02",
+      "label": "Checked against the source (help.sms90.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "The sandbox for sms whatsapp push",
+        "domain": "help.sms90.example",
+        "level": "supported",
+        "topic": "Providers for SMS, WhatsApp and push messages",
+        "fact_id": "atm_01MAHTCAAW4AC4JDJNSY9ZP21P"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 76,
+      "ts": "2026-12-23T16:05:05.651327Z",
+      "type": "fact.verified",
+      "target_id": "T-03",
+      "label": "Checked against the source (docs.pricing97.example)",
+      "detail": {
+        "kind": "rule",
+        "label": "Customers rate studio and yoga as",
+        "domain": "docs.pricing97.example",
+        "level": "supported",
+        "topic": "Rules and limits: pricing",
+        "fact_id": "atm_01MAHTCABKT3P3TQK86H7EGVW6"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 77,
+      "ts": "2026-12-23T16:05:05.652125Z",
+      "type": "fact.verified",
+      "target_id": "T-03",
+      "label": "Checked against the source (docs.pricing97.example)",
+      "detail": {
+        "kind": "rule",
+        "label": "Fees for pricing yoga studio start",
+        "domain": "docs.pricing97.example",
+        "level": "supported",
+        "topic": "Rules and limits: pricing",
+        "fact_id": "atm_01MAHTCABJ08R54P56GDKWZYZ2"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 78,
+      "ts": "2026-12-23T16:05:05.652422Z",
+      "type": "fact.verified",
+      "target_id": "T-03",
+      "label": "Checked against the source (docs.pricing97.example)",
+      "detail": {
+        "kind": "rule",
+        "label": "The sandbox for pricing yoga studio",
+        "domain": "docs.pricing97.example",
+        "level": "supported",
+        "topic": "Rules and limits: pricing",
+        "fact_id": "atm_01MAHTCABKT3P3TQK86H7EGVW4"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 24,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 79,
+      "ts": "2026-12-23T16:05:05.666590Z",
+      "type": "page.read",
+      "target_id": "T-07",
+      "label": "Read developer.weekly56.example",
+      "detail": {
+        "domain": "developer.weekly56.example",
+        "title": "Weekly Class Timetable guide 5",
+        "chars": 1321
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 25,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 80,
+      "ts": "2026-12-23T16:05:05.668036Z",
+      "type": "fact.found",
+      "target_id": "T-07",
+      "label": "Found something to check (Journey: Weekly class timetable)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical weekly class timetable screen",
+        "topic": "Journey: Weekly class timetable",
+        "fact_id": "atm_01MAHTCAG45C96YW16V590JANZ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 25,
+        "facts_verified": 96,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 81,
+      "ts": "2026-12-23T16:05:05.669025Z",
+      "type": "fact.found",
+      "target_id": "T-07",
+      "label": "Found something to check (Journey: Weekly class timetable)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each weekly class timetable record has",
+        "topic": "Journey: Weekly class timetable",
+        "fact_id": "atm_01MAHTCAG5F478HJ5B13JWHY3V"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 25,
+        "facts_verified": 97,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 82,
+      "ts": "2026-12-23T16:05:05.669576Z",
+      "type": "fact.found",
+      "target_id": "T-07",
+      "label": "Found something to check (Journey: Weekly class timetable)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Support is available by chat and",
+        "topic": "Journey: Weekly class timetable",
+        "fact_id": "atm_01MAHTCAG5F478HJ5B13JWHY3X"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 25,
+        "facts_verified": 98,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 83,
+      "ts": "2026-12-23T16:05:05.687900Z",
+      "type": "page.read",
+      "target_id": "T-08",
+      "label": "Read developer.online22.example",
+      "detail": {
+        "domain": "developer.online22.example",
+        "title": "Online Payments Providers guide 5",
+        "chars": 1378
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 29,
+        "facts_verified": 112,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 84,
+      "ts": "2026-12-23T16:05:05.689640Z",
+      "type": "fact.found",
+      "target_id": "T-08",
+      "label": "Found something to check (Providers for online payments)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "The sandbox for online payments providers",
+        "topic": "Providers for online payments",
+        "fact_id": "atm_01MAHTCAGSVEQN4VB451A11DHR"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 29,
+        "facts_verified": 112,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 85,
+      "ts": "2026-12-23T16:05:05.690786Z",
+      "type": "fact.found",
+      "target_id": "T-08",
+      "label": "Found something to check (Providers for online payments)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Fees for online payments providers start",
+        "topic": "Providers for online payments",
+        "fact_id": "atm_01MAHTCAGTKNW6PQKBA257E15S"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 29,
+        "facts_verified": 113,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 86,
+      "ts": "2026-12-23T16:05:05.691430Z",
+      "type": "fact.found",
+      "target_id": "T-08",
+      "label": "Found something to check (Providers for online payments)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Customers rate providers and payments as",
+        "topic": "Providers for online payments",
+        "fact_id": "atm_01MAHTCAGVX73SDN3B14Y2ZETM"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 29,
+        "facts_verified": 114,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 87,
+      "ts": "2026-12-23T16:05:05.706928Z",
+      "type": "page.read",
+      "target_id": "T-09",
+      "label": "Read docs.yoga18.example",
+      "detail": { "domain": "docs.yoga18.example", "title": "Yoga Studio Roles guide 0", "chars": 1251 },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 33,
+        "facts_verified": 128,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 88,
+      "ts": "2026-12-23T16:05:05.710606Z",
+      "type": "fact.found",
+      "target_id": "T-09",
+      "label": "Found something to check (Usual screens in yoga studio apps)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "A typical yoga studio roles screen",
+        "topic": "Usual screens in yoga studio apps",
+        "fact_id": "atm_01MAHTCAHENSA6504A8MHC97AP"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 33,
+        "facts_verified": 128,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 89,
+      "ts": "2026-12-23T16:05:05.711509Z",
+      "type": "fact.found",
+      "target_id": "T-09",
+      "label": "Found something to check (Usual screens in yoga studio apps)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Each yoga studio roles record has",
+        "topic": "Usual screens in yoga studio apps",
+        "fact_id": "atm_01MAHTCAHFE8QNJZFG0BHDWMCS"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 33,
+        "facts_verified": 129,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 90,
+      "ts": "2026-12-23T16:05:05.711972Z",
+      "type": "fact.found",
+      "target_id": "T-09",
+      "label": "Found something to check (Usual screens in yoga studio apps)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Recent updates added studio and improved",
+        "topic": "Usual screens in yoga studio apps",
+        "fact_id": "atm_01MAHTCAHFE8QNJZFG0BHDWMCV"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 33,
+        "facts_verified": 130,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 91,
+      "ts": "2026-12-23T16:05:05.726761Z",
+      "type": "search.results",
+      "target_id": "T-10",
+      "label": "Found 6 results (['docs.cancellations76.example', 'cancellations84.example', 'help.cancellations72.example', 'newscancellations34.example', 'cancellations55-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.cancellations76.example",
+          "cancellations84.example",
+          "help.cancellations72.example",
+          "newscancellations34.example",
+          "cancellations55-app.example"
+        ],
+        "query": "cancellations yoga studio app fields statuses Bengaluru"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 92,
+      "ts": "2026-12-23T16:05:05.729010Z",
+      "type": "search.results",
+      "target_id": "T-11",
+      "label": "Found 6 results (['docs.calendar92.example', 'calendar98.example', 'help.calendar67.example', 'newscalendar89.example', 'calendar87-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.calendar92.example",
+          "calendar98.example",
+          "help.calendar67.example",
+          "newscalendar89.example",
+          "calendar87-app.example"
+        ],
+        "query": "calendar sync yoga studio app api sandbox Bengaluru"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 93,
+      "ts": "2026-12-23T16:05:05.731023Z",
+      "type": "search.results",
+      "target_id": "T-12",
+      "label": "Found 6 results (['docs.class15.example', 'class22.example', 'help.class39.example', 'newsclass58.example', 'class83-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.class15.example",
+          "class22.example",
+          "help.class39.example",
+          "newsclass58.example",
+          "class83-app.example"
+        ],
+        "query": "Class yoga studio app fields statuses"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 94,
+      "ts": "2026-12-23T16:05:05.731992Z",
+      "type": "fact.verified",
+      "target_id": "T-04",
+      "label": "Checked against the source (developer.class61.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each class booking yoga record has",
+        "domain": "developer.class61.example",
+        "level": "supported",
+        "topic": "Journey: Class booking",
+        "fact_id": "atm_01MAHTCADP7K0XZFBSBBWDMCHG"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 95,
+      "ts": "2026-12-23T16:05:05.732248Z",
+      "type": "fact.verified",
+      "target_id": "T-04",
+      "label": "Checked against the source (developer.class61.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Fees for class booking yoga start",
+        "domain": "developer.class61.example",
+        "level": "supported",
+        "topic": "Journey: Class booking",
+        "fact_id": "atm_01MAHTCADQE837YXS7KE7443ZC"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 96,
+      "ts": "2026-12-23T16:05:05.732646Z",
+      "type": "fact.verified",
+      "target_id": "T-04",
+      "label": "Checked against the source (developer.class61.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical class booking yoga screen",
+        "domain": "developer.class61.example",
+        "level": "supported",
+        "topic": "Journey: Class booking",
+        "fact_id": "atm_01MAHTCADQE837YXS7KE7443ZA"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 97,
+      "ts": "2026-12-23T16:05:05.733258Z",
+      "type": "fact.verified",
+      "target_id": "T-05",
+      "label": "Checked against the source (developer.class55.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each class management process record has",
+        "domain": "developer.class55.example",
+        "level": "supported",
+        "topic": "Journey: Class management",
+        "fact_id": "atm_01MAHTCAE7WFM5A5QD0E63WG5F"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 98,
+      "ts": "2026-12-23T16:05:05.733494Z",
+      "type": "fact.verified",
+      "target_id": "T-05",
+      "label": "Checked against the source (developer.class55.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Fees for class management process start",
+        "domain": "developer.class55.example",
+        "level": "supported",
+        "topic": "Journey: Class management",
+        "fact_id": "atm_01MAHTCAE8N03PJ5YGNC815317"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 99,
+      "ts": "2026-12-23T16:05:05.733822Z",
+      "type": "fact.verified",
+      "target_id": "T-05",
+      "label": "Checked against the source (developer.class55.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical class management process screen",
+        "domain": "developer.class55.example",
+        "level": "supported",
+        "topic": "Journey: Class management",
+        "fact_id": "atm_01MAHTCAE8N03PJ5YGNC815315"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 100,
+      "ts": "2026-12-23T16:05:05.734345Z",
+      "type": "fact.verified",
+      "target_id": "T-06",
+      "label": "Checked against the source (docs.class94.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Class packs process apps let members",
+        "domain": "docs.class94.example",
+        "level": "supported",
+        "topic": "Journey: Class packs",
+        "fact_id": "atm_01MAHTCAEWYMQ19PG06BP9M6J0"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 101,
+      "ts": "2026-12-23T16:05:05.734491Z",
+      "type": "fact.verified",
+      "target_id": "T-06",
+      "label": "Checked against the source (docs.class94.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each class packs process record has",
+        "domain": "docs.class94.example",
+        "level": "supported",
+        "topic": "Journey: Class packs",
+        "fact_id": "atm_01MAHTCAEWYMQ19PG06BP9M6HY"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 102,
+      "ts": "2026-12-23T16:05:05.735131Z",
+      "type": "fact.verified",
+      "target_id": "T-06",
+      "label": "Checked against the source (docs.class94.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical class packs process screen",
+        "domain": "docs.class94.example",
+        "level": "supported",
+        "topic": "Journey: Class packs",
+        "fact_id": "atm_01MAHTCAET01AT0XWZ7A70VS94"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 36,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 103,
+      "ts": "2026-12-23T16:05:05.759233Z",
+      "type": "page.read",
+      "target_id": "T-10",
+      "label": "Read cancellations55-app.example",
+      "detail": {
+        "domain": "cancellations55-app.example",
+        "title": "Cancellations Yoga Studio guide 4",
+        "chars": 1319
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 37,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 104,
+      "ts": "2026-12-23T16:05:05.762429Z",
+      "type": "fact.found",
+      "target_id": "T-10",
+      "label": "Found something to check (Rules and limits: cancellations)",
+      "detail": {
+        "kind": "rule",
+        "label": "Fees for cancellations yoga studio start",
+        "topic": "Rules and limits: cancellations",
+        "fact_id": "atm_01MAHTCAK2NDV6EVDFQXTRDSEJ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 37,
+        "facts_verified": 144,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 105,
+      "ts": "2026-12-23T16:05:05.763597Z",
+      "type": "fact.found",
+      "target_id": "T-10",
+      "label": "Found something to check (Rules and limits: cancellations)",
+      "detail": {
+        "kind": "rule",
+        "label": "The sandbox for cancellations yoga studio",
+        "topic": "Rules and limits: cancellations",
+        "fact_id": "atm_01MAHTCAK3TT0SFE369HYNRAE4"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 37,
+        "facts_verified": 145,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 106,
+      "ts": "2026-12-23T16:05:05.764292Z",
+      "type": "fact.found",
+      "target_id": "T-10",
+      "label": "Found something to check (Rules and limits: cancellations)",
+      "detail": {
+        "kind": "rule",
+        "label": "Customers rate studio and yoga as",
+        "topic": "Rules and limits: cancellations",
+        "fact_id": "atm_01MAHTCAK4B5B2FPH4ADS4ED8H"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 37,
+        "facts_verified": 146,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 107,
+      "ts": "2026-12-23T16:05:05.790952Z",
+      "type": "search.results",
+      "target_id": "T-13",
+      "label": "Found 6 results (['docs.payment32.example', 'payment47.example', 'help.payment32.example', 'newspayment41.example', 'payment76-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.payment32.example",
+          "payment47.example",
+          "help.payment32.example",
+          "newspayment41.example",
+          "payment76-app.example"
+        ],
+        "query": "Payment yoga studio app fields statuses"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 40,
+        "facts_verified": 160,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 108,
+      "ts": "2026-12-23T16:05:05.794084Z",
+      "type": "page.read",
+      "target_id": "T-11",
+      "label": "Read developer.calendar12.example",
+      "detail": {
+        "domain": "developer.calendar12.example",
+        "title": "Calendar Sync Yoga guide 5",
+        "chars": 1232
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 41,
+        "facts_verified": 160,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 109,
+      "ts": "2026-12-23T16:05:05.796046Z",
+      "type": "fact.found",
+      "target_id": "T-11",
+      "label": "Found something to check (Providers for calendar sync)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "The sandbox for calendar sync yoga",
+        "topic": "Providers for calendar sync",
+        "fact_id": "atm_01MAHTCAM42ANZ1KAAXTX9JX7F"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 41,
+        "facts_verified": 160,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 110,
+      "ts": "2026-12-23T16:05:05.797216Z",
+      "type": "fact.found",
+      "target_id": "T-11",
+      "label": "Found something to check (Providers for calendar sync)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Fees for calendar sync yoga start",
+        "topic": "Providers for calendar sync",
+        "fact_id": "atm_01MAHTCAM5E7FFMD8ACZF8FV82"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 41,
+        "facts_verified": 161,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 111,
+      "ts": "2026-12-23T16:05:05.798047Z",
+      "type": "fact.found",
+      "target_id": "T-11",
+      "label": "Found something to check (Providers for calendar sync)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Most calendar sync yoga providers list",
+        "topic": "Providers for calendar sync",
+        "fact_id": "atm_01MAHTCAM6RQZRS1Y2TNBSZHBY"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 41,
+        "facts_verified": 162,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 112,
+      "ts": "2026-12-23T16:05:05.815693Z",
+      "type": "search.results",
+      "target_id": "T-14",
+      "label": "Found 6 results (['docs.push84.example', 'push46.example', 'help.push62.example', 'newspush27.example', 'push17-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.push84.example",
+          "push46.example",
+          "help.push62.example",
+          "newspush27.example",
+          "push17-app.example"
+        ],
+        "query": "push notifications yoga studio app permissions requirements"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 44,
+        "facts_verified": 176,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 113,
+      "ts": "2026-12-23T16:05:05.817199Z",
+      "type": "page.read",
+      "target_id": "T-12",
+      "label": "Read docs.class86.example",
+      "detail": {
+        "domain": "docs.class86.example",
+        "title": "Class Rules Validation guide 0",
+        "chars": 1332
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 45,
+        "facts_verified": 176,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 114,
+      "ts": "2026-12-23T16:05:05.821383Z",
+      "type": "fact.found",
+      "target_id": "T-12",
+      "label": "Found something to check (What a Class record holds)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Each class rules validation record has",
+        "topic": "What a Class record holds",
+        "fact_id": "atm_01MAHTCAMXE67CJHKSVV0K2H0C"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 45,
+        "facts_verified": 176,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 115,
+      "ts": "2026-12-23T16:05:05.823530Z",
+      "type": "fact.found",
+      "target_id": "T-12",
+      "label": "Found something to check (What a Class record holds)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "The sandbox for class rules validation",
+        "topic": "What a Class record holds",
+        "fact_id": "atm_01MAHTCAMZQJGQ2TSGGCAWN0VZ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 45,
+        "facts_verified": 177,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 116,
+      "ts": "2026-12-23T16:05:05.824327Z",
+      "type": "fact.found",
+      "target_id": "T-12",
+      "label": "Found something to check (What a Class record holds)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Customers rate validation and rules as",
+        "topic": "What a Class record holds",
+        "fact_id": "atm_01MAHTCAN09GVVF6B69KCJJ6BB"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 45,
+        "facts_verified": 178,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 117,
+      "ts": "2026-12-23T16:05:05.848831Z",
+      "type": "search.results",
+      "target_id": "T-15",
+      "label": "Found 6 results (['docs.yoga39.example', 'yoga34.example', 'help.yoga52.example', 'newsyoga75.example', 'yoga56-app.example'])",
+      "detail": {
+        "count": 6,
+        "domains": [
+          "docs.yoga39.example",
+          "yoga34.example",
+          "help.yoga52.example",
+          "newsyoga75.example",
+          "yoga56-app.example"
+        ],
+        "query": "yoga studio app screen sections"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 118,
+      "ts": "2026-12-23T16:05:05.849164Z",
+      "type": "fact.verified",
+      "target_id": "T-07",
+      "label": "Checked against the source (developer.weekly56.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Each weekly class timetable record has",
+        "domain": "developer.weekly56.example",
+        "level": "supported",
+        "topic": "Journey: Weekly class timetable",
+        "fact_id": "atm_01MAHTCAG5F478HJ5B13JWHY3V"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 119,
+      "ts": "2026-12-23T16:05:05.850778Z",
+      "type": "fact.verified",
+      "target_id": "T-07",
+      "label": "Checked against the source (developer.weekly56.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "Support is available by chat and",
+        "domain": "developer.weekly56.example",
+        "level": "supported",
+        "topic": "Journey: Weekly class timetable",
+        "fact_id": "atm_01MAHTCAG5F478HJ5B13JWHY3X"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 120,
+      "ts": "2026-12-23T16:05:05.851071Z",
+      "type": "fact.verified",
+      "target_id": "T-07",
+      "label": "Checked against the source (developer.weekly56.example)",
+      "detail": {
+        "kind": "workflow",
+        "label": "A typical weekly class timetable screen",
+        "domain": "developer.weekly56.example",
+        "level": "supported",
+        "topic": "Journey: Weekly class timetable",
+        "fact_id": "atm_01MAHTCAG45C96YW16V590JANZ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 121,
+      "ts": "2026-12-23T16:05:05.852841Z",
+      "type": "fact.verified",
+      "target_id": "T-08",
+      "label": "Checked against the source (developer.online22.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Customers rate providers and payments as",
+        "domain": "developer.online22.example",
+        "level": "supported",
+        "topic": "Providers for online payments",
+        "fact_id": "atm_01MAHTCAGVX73SDN3B14Y2ZETM"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 122,
+      "ts": "2026-12-23T16:05:05.853779Z",
+      "type": "fact.verified",
+      "target_id": "T-08",
+      "label": "Checked against the source (developer.online22.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Fees for online payments providers start",
+        "domain": "developer.online22.example",
+        "level": "supported",
+        "topic": "Providers for online payments",
+        "fact_id": "atm_01MAHTCAGTKNW6PQKBA257E15S"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 123,
+      "ts": "2026-12-23T16:05:05.854676Z",
+      "type": "fact.verified",
+      "target_id": "T-08",
+      "label": "Checked against the source (developer.online22.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "The sandbox for online payments providers",
+        "domain": "developer.online22.example",
+        "level": "supported",
+        "topic": "Providers for online payments",
+        "fact_id": "atm_01MAHTCAGSVEQN4VB451A11DHR"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 124,
+      "ts": "2026-12-23T16:05:05.856038Z",
+      "type": "fact.verified",
+      "target_id": "T-09",
+      "label": "Checked against the source (docs.yoga18.example)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Each yoga studio roles record has",
+        "domain": "docs.yoga18.example",
+        "level": "supported",
+        "topic": "Usual screens in yoga studio apps",
+        "fact_id": "atm_01MAHTCAHFE8QNJZFG0BHDWMCS"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 125,
+      "ts": "2026-12-23T16:05:05.856416Z",
+      "type": "fact.verified",
+      "target_id": "T-09",
+      "label": "Checked against the source (docs.yoga18.example)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Recent updates added studio and improved",
+        "domain": "docs.yoga18.example",
+        "level": "supported",
+        "topic": "Usual screens in yoga studio apps",
+        "fact_id": "atm_01MAHTCAHFE8QNJZFG0BHDWMCV"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 126,
+      "ts": "2026-12-23T16:05:05.856750Z",
+      "type": "fact.verified",
+      "target_id": "T-09",
+      "label": "Checked against the source (docs.yoga18.example)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "A typical yoga studio roles screen",
+        "domain": "docs.yoga18.example",
+        "level": "supported",
+        "topic": "Usual screens in yoga studio apps",
+        "fact_id": "atm_01MAHTCAHENSA6504A8MHC97AP"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 48,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 127,
+      "ts": "2026-12-23T16:05:05.862454Z",
+      "type": "page.read",
+      "target_id": "T-13",
+      "label": "Read docs.payment18.example",
+      "detail": {
+        "domain": "docs.payment18.example",
+        "title": "Payment Rules Validation guide 0",
+        "chars": 1352
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 49,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 128,
+      "ts": "2026-12-23T16:05:05.866027Z",
+      "type": "fact.found",
+      "target_id": "T-13",
+      "label": "Found something to check (What a Payment record holds)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Each payment rules validation record has",
+        "topic": "What a Payment record holds",
+        "fact_id": "atm_01MAHTCAP9P6S0T047249YSY40"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 49,
+        "facts_verified": 192,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 129,
+      "ts": "2026-12-23T16:05:05.868060Z",
+      "type": "fact.found",
+      "target_id": "T-13",
+      "label": "Found something to check (What a Payment record holds)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "A typical payment rules validation screen",
+        "topic": "What a Payment record holds",
+        "fact_id": "atm_01MAHTCAPCSAAH1GWDDN22WFE3"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 49,
+        "facts_verified": 193,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 130,
+      "ts": "2026-12-23T16:05:05.868931Z",
+      "type": "fact.found",
+      "target_id": "T-13",
+      "label": "Found something to check (What a Payment record holds)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Fees for payment rules validation start",
+        "topic": "What a Payment record holds",
+        "fact_id": "atm_01MAHTCAPCSAAH1GWDDN22WFE5"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 49,
+        "facts_verified": 194,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 131,
+      "ts": "2026-12-23T16:05:05.900757Z",
+      "type": "page.read",
+      "target_id": "T-14",
+      "label": "Read docs.official91.example",
+      "detail": {
+        "domain": "docs.official91.example",
+        "title": "Official Push Notifications guide 0",
+        "chars": 1397
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 53,
+        "facts_verified": 208,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 132,
+      "ts": "2026-12-23T16:05:05.903018Z",
+      "type": "fact.found",
+      "target_id": "T-14",
+      "label": "Found something to check (Platform rules: push notifications)",
+      "detail": {
+        "kind": "platform_constraint",
+        "label": "Setting up push takes 2 steps:",
+        "topic": "Platform rules: push notifications",
+        "fact_id": "atm_01MAHTCAQFX4VCYC632NTMFVH5"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 53,
+        "facts_verified": 208,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 133,
+      "ts": "2026-12-23T16:05:05.904131Z",
+      "type": "fact.found",
+      "target_id": "T-14",
+      "label": "Found something to check (Platform rules: push notifications)",
+      "detail": {
+        "kind": "platform_constraint",
+        "label": "Fees for official push notifications start",
+        "topic": "Platform rules: push notifications",
+        "fact_id": "atm_01MAHTCAQGCDA6JQBJTFQW95NG"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 53,
+        "facts_verified": 209,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 134,
+      "ts": "2026-12-23T16:05:05.904630Z",
+      "type": "fact.found",
+      "target_id": "T-14",
+      "label": "Found something to check (Platform rules: push notifications)",
+      "detail": {
+        "kind": "platform_constraint",
+        "label": "The sandbox for official push notifications",
+        "topic": "Platform rules: push notifications",
+        "fact_id": "atm_01MAHTCAQGCDA6JQBJTFQW95NJ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 53,
+        "facts_verified": 210,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 135,
+      "ts": "2026-12-23T16:05:05.925645Z",
+      "type": "page.read",
+      "target_id": "T-15",
+      "label": "Read docs.yoga39.example",
+      "detail": { "domain": "docs.yoga39.example", "title": "Yoga Studio Screen guide 0", "chars": 1269 },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 57,
+        "facts_verified": 224,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 136,
+      "ts": "2026-12-23T16:05:05.928579Z",
+      "type": "fact.found",
+      "target_id": "T-15",
+      "label": "Found something to check (Key screens of yoga studio apps)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Customers rate screen and studio as",
+        "topic": "Key screens of yoga studio apps",
+        "fact_id": "atm_01MAHTCAR8K2RAWWEZMGV0D561"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 57,
+        "facts_verified": 224,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 137,
+      "ts": "2026-12-23T16:05:05.929598Z",
+      "type": "fact.found",
+      "target_id": "T-15",
+      "label": "Found something to check (Key screens of yoga studio apps)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Each yoga studio screen record has",
+        "topic": "Key screens of yoga studio apps",
+        "fact_id": "atm_01MAHTCAR97D4BQXW06S8SG8RJ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 57,
+        "facts_verified": 225,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 138,
+      "ts": "2026-12-23T16:05:05.930141Z",
+      "type": "fact.found",
+      "target_id": "T-15",
+      "label": "Found something to check (Key screens of yoga studio apps)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Most yoga studio screen providers list",
+        "topic": "Key screens of yoga studio apps",
+        "fact_id": "atm_01MAHTCARABC0TPJJCC8MMQEPY"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 57,
+        "facts_verified": 226,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 139,
+      "ts": "2026-12-23T16:05:05.946636Z",
+      "type": "fact.verified",
+      "target_id": "T-10",
+      "label": "Checked against the source (cancellations55-app.example)",
+      "detail": {
+        "kind": "rule",
+        "label": "Customers rate studio and yoga as",
+        "domain": "cancellations55-app.example",
+        "level": "supported",
+        "topic": "Rules and limits: cancellations",
+        "fact_id": "atm_01MAHTCAK4B5B2FPH4ADS4ED8H"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 140,
+      "ts": "2026-12-23T16:05:05.947032Z",
+      "type": "fact.verified",
+      "target_id": "T-10",
+      "label": "Checked against the source (cancellations55-app.example)",
+      "detail": {
+        "kind": "rule",
+        "label": "Fees for cancellations yoga studio start",
+        "domain": "cancellations55-app.example",
+        "level": "supported",
+        "topic": "Rules and limits: cancellations",
+        "fact_id": "atm_01MAHTCAK2NDV6EVDFQXTRDSEJ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 141,
+      "ts": "2026-12-23T16:05:05.947383Z",
+      "type": "fact.verified",
+      "target_id": "T-10",
+      "label": "Checked against the source (cancellations55-app.example)",
+      "detail": {
+        "kind": "rule",
+        "label": "The sandbox for cancellations yoga studio",
+        "domain": "cancellations55-app.example",
+        "level": "supported",
+        "topic": "Rules and limits: cancellations",
+        "fact_id": "atm_01MAHTCAK3TT0SFE369HYNRAE4"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 142,
+      "ts": "2026-12-23T16:05:05.949057Z",
+      "type": "fact.verified",
+      "target_id": "T-11",
+      "label": "Checked against the source (developer.calendar12.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Fees for calendar sync yoga start",
+        "domain": "developer.calendar12.example",
+        "level": "supported",
+        "topic": "Providers for calendar sync",
+        "fact_id": "atm_01MAHTCAM5E7FFMD8ACZF8FV82"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 143,
+      "ts": "2026-12-23T16:05:05.949388Z",
+      "type": "fact.verified",
+      "target_id": "T-11",
+      "label": "Checked against the source (developer.calendar12.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "Most calendar sync yoga providers list",
+        "domain": "developer.calendar12.example",
+        "level": "supported",
+        "topic": "Providers for calendar sync",
+        "fact_id": "atm_01MAHTCAM6RQZRS1Y2TNBSZHBY"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 144,
+      "ts": "2026-12-23T16:05:05.949771Z",
+      "type": "fact.verified",
+      "target_id": "T-11",
+      "label": "Checked against the source (developer.calendar12.example)",
+      "detail": {
+        "kind": "provider_fact",
+        "label": "The sandbox for calendar sync yoga",
+        "domain": "developer.calendar12.example",
+        "level": "supported",
+        "topic": "Providers for calendar sync",
+        "fact_id": "atm_01MAHTCAM42ANZ1KAAXTX9JX7F"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 145,
+      "ts": "2026-12-23T16:05:05.954660Z",
+      "type": "fact.verified",
+      "target_id": "T-12",
+      "label": "Checked against the source (docs.class86.example)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Customers rate validation and rules as",
+        "domain": "docs.class86.example",
+        "level": "supported",
+        "topic": "What a Class record holds",
+        "fact_id": "atm_01MAHTCAN09GVVF6B69KCJJ6BB"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 146,
+      "ts": "2026-12-23T16:05:05.954791Z",
+      "type": "fact.verified",
+      "target_id": "T-12",
+      "label": "Checked against the source (docs.class86.example)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Each class rules validation record has",
+        "domain": "docs.class86.example",
+        "level": "supported",
+        "topic": "What a Class record holds",
+        "fact_id": "atm_01MAHTCAMXE67CJHKSVV0K2H0C"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 147,
+      "ts": "2026-12-23T16:05:05.956876Z",
+      "type": "fact.verified",
+      "target_id": "T-12",
+      "label": "Checked against the source (docs.class86.example)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "The sandbox for class rules validation",
+        "domain": "docs.class86.example",
+        "level": "supported",
+        "topic": "What a Class record holds",
+        "fact_id": "atm_01MAHTCAMZQJGQ2TSGGCAWN0VZ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 148,
+      "ts": "2026-12-23T16:05:05.965285Z",
+      "type": "fact.verified",
+      "target_id": "T-13",
+      "label": "Checked against the source (docs.payment18.example)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Each payment rules validation record has",
+        "domain": "docs.payment18.example",
+        "level": "supported",
+        "topic": "What a Payment record holds",
+        "fact_id": "atm_01MAHTCAP9P6S0T047249YSY40"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 149,
+      "ts": "2026-12-23T16:05:05.965780Z",
+      "type": "fact.verified",
+      "target_id": "T-13",
+      "label": "Checked against the source (docs.payment18.example)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "Fees for payment rules validation start",
+        "domain": "docs.payment18.example",
+        "level": "supported",
+        "topic": "What a Payment record holds",
+        "fact_id": "atm_01MAHTCAPCSAAH1GWDDN22WFE5"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 150,
+      "ts": "2026-12-23T16:05:05.966636Z",
+      "type": "fact.verified",
+      "target_id": "T-13",
+      "label": "Checked against the source (docs.payment18.example)",
+      "detail": {
+        "kind": "entity_pattern",
+        "label": "A typical payment rules validation screen",
+        "domain": "docs.payment18.example",
+        "level": "supported",
+        "topic": "What a Payment record holds",
+        "fact_id": "atm_01MAHTCAPCSAAH1GWDDN22WFE3"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 151,
+      "ts": "2026-12-23T16:05:05.967630Z",
+      "type": "fact.verified",
+      "target_id": "T-14",
+      "label": "Checked against the source (docs.official91.example)",
+      "detail": {
+        "kind": "platform_constraint",
+        "label": "Fees for official push notifications start",
+        "domain": "docs.official91.example",
+        "level": "supported",
+        "topic": "Platform rules: push notifications",
+        "fact_id": "atm_01MAHTCAQGCDA6JQBJTFQW95NG"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 152,
+      "ts": "2026-12-23T16:05:05.968314Z",
+      "type": "fact.verified",
+      "target_id": "T-14",
+      "label": "Checked against the source (docs.official91.example)",
+      "detail": {
+        "kind": "platform_constraint",
+        "label": "The sandbox for official push notifications",
+        "domain": "docs.official91.example",
+        "level": "supported",
+        "topic": "Platform rules: push notifications",
+        "fact_id": "atm_01MAHTCAQGCDA6JQBJTFQW95NJ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 153,
+      "ts": "2026-12-23T16:05:05.968797Z",
+      "type": "fact.verified",
+      "target_id": "T-14",
+      "label": "Checked against the source (docs.official91.example)",
+      "detail": {
+        "kind": "platform_constraint",
+        "label": "Setting up push takes 2 steps:",
+        "domain": "docs.official91.example",
+        "level": "supported",
+        "topic": "Platform rules: push notifications",
+        "fact_id": "atm_01MAHTCAQFX4VCYC632NTMFVH5"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 154,
+      "ts": "2026-12-23T16:05:05.969275Z",
+      "type": "fact.verified",
+      "target_id": "T-15",
+      "label": "Checked against the source (docs.yoga39.example)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Customers rate screen and studio as",
+        "domain": "docs.yoga39.example",
+        "level": "supported",
+        "topic": "Key screens of yoga studio apps",
+        "fact_id": "atm_01MAHTCAR8K2RAWWEZMGV0D561"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 155,
+      "ts": "2026-12-23T16:05:05.969442Z",
+      "type": "fact.verified",
+      "target_id": "T-15",
+      "label": "Checked against the source (docs.yoga39.example)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Each yoga studio screen record has",
+        "domain": "docs.yoga39.example",
+        "level": "supported",
+        "topic": "Key screens of yoga studio apps",
+        "fact_id": "atm_01MAHTCAR97D4BQXW06S8SG8RJ"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 156,
+      "ts": "2026-12-23T16:05:05.969721Z",
+      "type": "fact.verified",
+      "target_id": "T-15",
+      "label": "Checked against the source (docs.yoga39.example)",
+      "detail": {
+        "kind": "screen_pattern",
+        "label": "Most yoga studio screen providers list",
+        "domain": "docs.yoga39.example",
+        "level": "supported",
+        "topic": "Key screens of yoga studio apps",
+        "fact_id": "atm_01MAHTCARABC0TPJJCC8MMQEPY"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 0,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 157,
+      "ts": "2026-12-23T16:05:05.987071Z",
+      "type": "target.covered",
+      "target_id": "T-02",
+      "label": "Covered: Providers for SMS, WhatsApp and push messages",
+      "detail": {
+        "job": "services",
+        "slots_filled": 2,
+        "slots_required": 2,
+        "topic": "Providers for SMS, WhatsApp and push messages"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 1,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 158,
+      "ts": "2026-12-23T16:05:05.987388Z",
+      "type": "target.covered",
+      "target_id": "T-03",
+      "label": "Covered: Rules and limits: pricing",
+      "detail": {
+        "job": "data",
+        "slots_filled": 1,
+        "slots_required": 1,
+        "topic": "Rules and limits: pricing"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 2,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 159,
+      "ts": "2026-12-23T16:05:05.987724Z",
+      "type": "target.covered",
+      "target_id": "T-04",
+      "label": "Covered: Journey: Class booking",
+      "detail": { "job": "flows", "slots_filled": 1, "slots_required": 1, "topic": "Journey: Class booking" },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 3,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 160,
+      "ts": "2026-12-23T16:05:05.988042Z",
+      "type": "target.covered",
+      "target_id": "T-05",
+      "label": "Covered: Journey: Class management",
+      "detail": {
+        "job": "flows",
+        "slots_filled": 1,
+        "slots_required": 1,
+        "topic": "Journey: Class management"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 4,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 161,
+      "ts": "2026-12-23T16:05:05.988337Z",
+      "type": "target.covered",
+      "target_id": "T-06",
+      "label": "Covered: Journey: Class packs",
+      "detail": { "job": "flows", "slots_filled": 1, "slots_required": 1, "topic": "Journey: Class packs" },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 5,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 162,
+      "ts": "2026-12-23T16:05:05.988637Z",
+      "type": "target.covered",
+      "target_id": "T-07",
+      "label": "Covered: Journey: Weekly class timetable",
+      "detail": {
+        "job": "flows",
+        "slots_filled": 1,
+        "slots_required": 1,
+        "topic": "Journey: Weekly class timetable"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 6,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 163,
+      "ts": "2026-12-23T16:05:05.988856Z",
+      "type": "target.covered",
+      "target_id": "T-08",
+      "label": "Covered: Providers for online payments",
+      "detail": {
+        "job": "services",
+        "slots_filled": 2,
+        "slots_required": 2,
+        "topic": "Providers for online payments"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 7,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 164,
+      "ts": "2026-12-23T16:05:05.989004Z",
+      "type": "target.covered",
+      "target_id": "T-10",
+      "label": "Covered: Rules and limits: cancellations",
+      "detail": {
+        "job": "data",
+        "slots_filled": 1,
+        "slots_required": 1,
+        "topic": "Rules and limits: cancellations"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 8,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 165,
+      "ts": "2026-12-23T16:05:05.989180Z",
+      "type": "target.covered",
+      "target_id": "T-11",
+      "label": "Covered: Providers for calendar sync",
+      "detail": {
+        "job": "services",
+        "slots_filled": 2,
+        "slots_required": 2,
+        "topic": "Providers for calendar sync"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 9,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 166,
+      "ts": "2026-12-23T16:05:05.989421Z",
+      "type": "target.covered",
+      "target_id": "T-14",
+      "label": "Covered: Platform rules: push notifications",
+      "detail": {
+        "job": "platform",
+        "slots_filled": 1,
+        "slots_required": 1,
+        "topic": "Platform rules: push notifications"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 10,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 167,
+      "ts": "2026-12-23T16:05:05.989644Z",
+      "type": "target.covered",
+      "target_id": "T-15",
+      "label": "Covered: Key screens of yoga studio apps",
+      "detail": {
+        "job": "screens",
+        "slots_filled": 1,
+        "slots_required": 1,
+        "topic": "Key screens of yoga studio apps"
+      },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 11,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 168,
+      "ts": "2026-12-23T16:05:05.989745Z",
+      "type": "round.completed",
+      "target_id": null,
+      "label": "Round 1 done: 14 of 19 needed details found",
+      "detail": { "round": 1, "slots_filled": 14, "slots_required": 19, "new_slots": 14 },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 11,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 169,
+      "ts": "2026-12-23T16:05:06.006076Z",
+      "type": "gap.detected",
+      "target_id": null,
+      "label": "Taking a second look at 4 topics",
+      "detail": { "targets": ["T-01", "T-09", "T-12", "T-13"], "count": 4 },
+      "counters": {
+        "searches_used": 30,
+        "searches_planned": 30,
+        "searches_ceiling": 52,
+        "pages_read": 60,
+        "facts_verified": 240,
+        "targets_done": 11,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 170,
+      "ts": "2026-12-23T16:05:06.114229Z",
+      "type": "target.covered",
+      "target_id": "T-09",
+      "label": "Covered: Usual screens in yoga studio apps",
+      "detail": {
+        "job": "structure",
+        "slots_filled": 1,
+        "slots_required": 1,
+        "topic": "Usual screens in yoga studio apps"
+      },
+      "counters": {
+        "searches_used": 38,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 70,
+        "facts_verified": 288,
+        "targets_done": 12,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 171,
+      "ts": "2026-12-23T16:05:06.114744Z",
+      "type": "round.completed",
+      "target_id": null,
+      "label": "Round 2 done: 16 of 19 needed details found",
+      "detail": { "round": 2, "slots_filled": 16, "slots_required": 19, "new_slots": 2 },
+      "counters": {
+        "searches_used": 38,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 70,
+        "facts_verified": 288,
+        "targets_done": 12,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 172,
+      "ts": "2026-12-23T16:05:06.114870Z",
+      "type": "warning",
+      "target_id": null,
+      "label": "Taking a bit longer than planned because new details are still turning up.",
+      "detail": {
+        "code": "taking_longer",
+        "message": "Taking a bit longer than planned because new details are still turning up."
+      },
+      "counters": {
+        "searches_used": 38,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 70,
+        "facts_verified": 288,
+        "targets_done": 12,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 173,
+      "ts": "2026-12-23T16:05:06.139125Z",
+      "type": "target.not_found",
+      "target_id": "T-12",
+      "label": "Could not find reliable information on: What a Class record holds",
+      "detail": {
+        "job": "data",
+        "slots_filled": 0,
+        "slots_required": 1,
+        "queries": [
+          "Class yoga studio app fields statuses",
+          "Class rules validation",
+          "Class fields status type",
+          "Class statuses rules required validation"
+        ],
+        "topic": "What a Class record holds"
+      },
+      "counters": {
+        "searches_used": 38,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 70,
+        "facts_verified": 288,
+        "targets_done": 13,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 174,
+      "ts": "2026-12-23T16:05:06.139333Z",
+      "type": "target.not_found",
+      "target_id": "T-13",
+      "label": "Could not find reliable information on: What a Payment record holds",
+      "detail": {
+        "job": "data",
+        "slots_filled": 0,
+        "slots_required": 1,
+        "queries": [
+          "Payment yoga studio app fields statuses",
+          "Payment rules validation",
+          "Payment fields status type",
+          "Payment statuses rules required validation"
+        ],
+        "topic": "What a Payment record holds"
+      },
+      "counters": {
+        "searches_used": 38,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 70,
+        "facts_verified": 288,
+        "targets_done": 14,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 175,
+      "ts": "2026-12-23T16:05:06.139433Z",
+      "type": "gap.detected",
+      "target_id": null,
+      "label": "Taking a second look at 1 topics",
+      "detail": { "targets": ["T-01"], "count": 1 },
+      "counters": {
+        "searches_used": 38,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 70,
+        "facts_verified": 288,
+        "targets_done": 14,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 176,
+      "ts": "2026-12-23T16:05:06.169657Z",
+      "type": "round.completed",
+      "target_id": null,
+      "label": "Round 3 done: 16 of 19 needed details found",
+      "detail": { "round": 3, "slots_filled": 16, "slots_required": 19, "new_slots": 0 },
+      "counters": {
+        "searches_used": 40,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 73,
+        "facts_verified": 300,
+        "targets_done": 14,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 177,
+      "ts": "2026-12-23T16:05:06.169760Z",
+      "type": "target.not_found",
+      "target_id": "T-01",
+      "label": "Could not find reliable information on: Comparable yoga studio apps",
+      "detail": {
+        "job": "features",
+        "slots_filled": 1,
+        "slots_required": 2,
+        "queries": [
+          "yoga studio app features pricing Bengaluru",
+          "yoga studio app comparison Bengaluru",
+          "customers rate comparison studio features pricing plans features",
+          "customers rate features studio features pricing plans features",
+          "customers rate comparison most features pricing plans features",
+          "yoga studio app features pricing plans Bengaluru"
+        ],
+        "topic": "Comparable yoga studio apps"
+      },
+      "counters": {
+        "searches_used": 40,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 73,
+        "facts_verified": 300,
+        "targets_done": 15,
+        "targets_total": 15,
+        "elapsed_s": 0,
+        "eta_s": null
+      }
+    },
+    {
+      "seq": 178,
+      "ts": "2026-12-23T16:05:08.172310Z",
+      "type": "run.finished",
+      "target_id": null,
+      "label": "Research finished: 300 checked findings from 73 pages",
+      "detail": {
+        "status": "complete",
+        "facts": 300,
+        "pages": 73,
+        "searches": 40,
+        "usd": "0.3200",
+        "elapsed_s": 2,
+        "stages": {
+          "assemble": 0,
+          "check": 0,
+          "extract": 0,
+          "plan": 0,
+          "queries": 0,
+          "read": 0,
+          "search": 2
+        },
+        "cost_by_step": { "search.fake": "0.3200" },
+        "fallbacks": {}
+      },
+      "counters": {
+        "searches_used": 40,
+        "searches_planned": 36,
+        "searches_ceiling": 52,
+        "pages_read": 73,
+        "facts_verified": 300,
+        "targets_done": 15,
+        "targets_total": 15,
+        "elapsed_s": 2,
+        "eta_s": 0
+      }
+    }
+  ],
+  "result": {
+    "schema": "research.v5",
+    "status": "complete",
+    "brief_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "budget": {
+      "searches_used": 40,
+      "pages_read": 73,
+      "seconds": 1,
+      "usd": "0.3200",
+      "usd_micros": 320000,
+      "failures": 0
+    },
+    "coverage": { "targets": 15, "covered": 12, "not_found": 3, "slots_required": 19, "slots_filled": 16 },
+    "items": [
+      {
+        "id": "RI-002",
+        "target_id": "T-01",
+        "label": "Customers rate comparison and studio as",
+        "claim": "Customers rate comparison and studio as the most used parts of yoga studio comparison products in the region.",
+        "sources": [
+          {
+            "id": "S-025",
+            "domain": "developer.yoga27.example",
+            "source_class": "official",
+            "url": "https://developer.yoga27.example/yoga-studio-comparison/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-053",
+            "domain": "docs.yoga12.example",
+            "source_class": "official",
+            "url": "https://docs.yoga12.example/yoga-studio-comparison/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": [],
+        "rank": 126
+      },
+      {
+        "id": "RI-007",
+        "target_id": "T-01",
+        "label": "Each yoga studio comparison record has",
+        "claim": "Each yoga studio comparison record has a status, a created date, an owner and a reference number used in comparison.",
+        "sources": [
+          {
+            "id": "S-025",
+            "domain": "developer.yoga27.example",
+            "source_class": "official",
+            "url": "https://developer.yoga27.example/yoga-studio-comparison/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-053",
+            "domain": "docs.yoga12.example",
+            "source_class": "official",
+            "url": "https://docs.yoga12.example/yoga-studio-comparison/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": [],
+        "rank": 131
+      },
+      {
+        "id": "RI-013",
+        "target_id": "T-01",
+        "label": "Most yoga studio comparison providers list",
+        "claim": "Most yoga studio comparison providers list studio and comparison as core features on their pricing page.",
+        "sources": [
+          {
+            "id": "S-025",
+            "domain": "developer.yoga27.example",
+            "source_class": "official",
+            "url": "https://developer.yoga27.example/yoga-studio-comparison/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-053",
+            "domain": "docs.yoga12.example",
+            "source_class": "official",
+            "url": "https://docs.yoga12.example/yoga-studio-comparison/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source"],
+        "rank": 137
+      },
+      {
+        "id": "RI-027",
+        "target_id": "T-09",
+        "label": "Recent updates added studio and improved",
+        "claim": "Recent updates added studio and improved navigation for yoga studio navigation users on Android and iOS.",
+        "sources": [
+          {
+            "id": "S-024",
+            "domain": "developer.yoga18.example",
+            "source_class": "official",
+            "url": "https://developer.yoga18.example/yoga-studio-screen/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-026",
+            "domain": "developer.yoga44.example",
+            "source_class": "official",
+            "url": "https://developer.yoga44.example/yoga-studio-roles/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-028",
+            "domain": "developer.yoga82.example",
+            "source_class": "official",
+            "url": "https://developer.yoga82.example/yoga-studio-screens/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-054",
+            "domain": "docs.yoga18.example",
+            "source_class": "official",
+            "url": "https://docs.yoga18.example/yoga-studio-roles/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-055",
+            "domain": "docs.yoga27.example",
+            "source_class": "official",
+            "url": "https://docs.yoga27.example/yoga-studio-screens/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-057",
+            "domain": "docs.yoga39.example",
+            "source_class": "official",
+            "url": "https://docs.yoga39.example/yoga-studio-screen/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-059",
+            "domain": "docs.yoga81.example",
+            "source_class": "official",
+            "url": "https://docs.yoga81.example/yoga-studio-navigation/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 151
+      },
+      {
+        "id": "RI-034",
+        "target_id": "T-06",
+        "label": "Class packs process apps let members",
+        "claim": "Class packs process apps let members packs and manage process directly from the mobile app.",
+        "sources": [
+          {
+            "id": "S-037",
+            "domain": "docs.class94.example",
+            "source_class": "official",
+            "url": "https://docs.class94.example/class-packs-process/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["limited_evidence"],
+        "rank": 30
+      },
+      {
+        "id": "RI-037",
+        "target_id": "T-04",
+        "label": "Each class booking yoga record has",
+        "claim": "Each class booking yoga record has a status, a created date, an owner and a reference number used in yoga.",
+        "sources": [
+          {
+            "id": "S-005",
+            "domain": "developer.class17.example",
+            "source_class": "official",
+            "url": "https://developer.class17.example/class-booking-process/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-009",
+            "domain": "developer.class61.example",
+            "source_class": "official",
+            "url": "https://developer.class61.example/class-booking-yoga/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-032",
+            "domain": "docs.class27.example",
+            "source_class": "official",
+            "url": "https://docs.class27.example/class-booking-yoga/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-035",
+            "domain": "docs.class78.example",
+            "source_class": "official",
+            "url": "https://docs.class78.example/class-booking-process/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 32
+      },
+      {
+        "id": "RI-039",
+        "target_id": "T-06",
+        "label": "Each class packs process record has",
+        "claim": "Each class packs process record has a status, a created date, an owner and a reference number used in process.",
+        "sources": [
+          {
+            "id": "S-007",
+            "domain": "developer.class53.example",
+            "source_class": "official",
+            "url": "https://developer.class53.example/class-packs-yoga/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-011",
+            "domain": "developer.class90.example",
+            "source_class": "official",
+            "url": "https://developer.class90.example/class-packs-process/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-033",
+            "domain": "docs.class52.example",
+            "source_class": "official",
+            "url": "https://docs.class52.example/class-packs-yoga/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-037",
+            "domain": "docs.class94.example",
+            "source_class": "official",
+            "url": "https://docs.class94.example/class-packs-process/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 34
+      },
+      {
+        "id": "RI-040",
+        "target_id": "T-07",
+        "label": "Each weekly class timetable record has",
+        "claim": "Each weekly class timetable record has a status, a created date, an owner and a reference number used in timetable.",
+        "sources": [
+          {
+            "id": "S-022",
+            "domain": "developer.weekly56.example",
+            "source_class": "official",
+            "url": "https://developer.weekly56.example/weekly-class-timetable/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-052",
+            "domain": "docs.weekly73.example",
+            "source_class": "official",
+            "url": "https://docs.weekly73.example/weekly-class-timetable/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-066",
+            "domain": "help.weekly45.example",
+            "source_class": "help",
+            "url": "https://help.weekly45.example/weekly-class-timetable/2",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-11-01"
+          },
+          {
+            "id": "S-073",
+            "domain": "weekly17-app.example",
+            "source_class": "blog",
+            "url": "https://weekly17-app.example/weekly-class-timetable/4",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-01-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 35
+      },
+      {
+        "id": "RI-042",
+        "target_id": "T-05",
+        "label": "Fees for class management process start",
+        "claim": "Fees for class management process start at 4 percent and funds settle in 3 business days after capture.",
+        "sources": [
+          {
+            "id": "S-008",
+            "domain": "developer.class55.example",
+            "source_class": "official",
+            "url": "https://developer.class55.example/class-management-process/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["limited_evidence", "stale"],
+        "rank": 37
+      },
+      {
+        "id": "RI-056",
+        "target_id": "T-04",
+        "label": "A typical class booking yoga screen",
+        "claim": "A typical class booking yoga screen shows booking first, then yoga, with an empty state when nothing is available.",
+        "sources": [
+          {
+            "id": "S-005",
+            "domain": "developer.class17.example",
+            "source_class": "official",
+            "url": "https://developer.class17.example/class-booking-process/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-009",
+            "domain": "developer.class61.example",
+            "source_class": "official",
+            "url": "https://developer.class61.example/class-booking-yoga/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-032",
+            "domain": "docs.class27.example",
+            "source_class": "official",
+            "url": "https://docs.class27.example/class-booking-yoga/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-035",
+            "domain": "docs.class78.example",
+            "source_class": "official",
+            "url": "https://docs.class78.example/class-booking-process/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 50
+      },
+      {
+        "id": "RI-057",
+        "target_id": "T-05",
+        "label": "A typical class management process screen",
+        "claim": "A typical class management process screen shows management first, then process, with an empty state when nothing is available.",
+        "sources": [
+          {
+            "id": "S-008",
+            "domain": "developer.class55.example",
+            "source_class": "official",
+            "url": "https://developer.class55.example/class-management-process/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-012",
+            "domain": "developer.class94.example",
+            "source_class": "official",
+            "url": "https://developer.class94.example/class-management-yoga/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-034",
+            "domain": "docs.class75.example",
+            "source_class": "official",
+            "url": "https://docs.class75.example/class-management-process/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-060",
+            "domain": "help.class87.example",
+            "source_class": "help",
+            "url": "https://help.class87.example/class-management-process/2",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-11-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 51
+      },
+      {
+        "id": "RI-058",
+        "target_id": "T-06",
+        "label": "A typical class packs process screen",
+        "claim": "A typical class packs process screen shows packs first, then process, with an empty state when nothing is available.",
+        "sources": [
+          {
+            "id": "S-007",
+            "domain": "developer.class53.example",
+            "source_class": "official",
+            "url": "https://developer.class53.example/class-packs-yoga/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-011",
+            "domain": "developer.class90.example",
+            "source_class": "official",
+            "url": "https://developer.class90.example/class-packs-process/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-033",
+            "domain": "docs.class52.example",
+            "source_class": "official",
+            "url": "https://docs.class52.example/class-packs-yoga/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-037",
+            "domain": "docs.class94.example",
+            "source_class": "official",
+            "url": "https://docs.class94.example/class-packs-process/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 52
+      },
+      {
+        "id": "RI-059",
+        "target_id": "T-07",
+        "label": "A typical weekly class timetable screen",
+        "claim": "A typical weekly class timetable screen shows class first, then timetable, with an empty state when nothing is available.",
+        "sources": [
+          {
+            "id": "S-022",
+            "domain": "developer.weekly56.example",
+            "source_class": "official",
+            "url": "https://developer.weekly56.example/weekly-class-timetable/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-052",
+            "domain": "docs.weekly73.example",
+            "source_class": "official",
+            "url": "https://docs.weekly73.example/weekly-class-timetable/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-066",
+            "domain": "help.weekly45.example",
+            "source_class": "help",
+            "url": "https://help.weekly45.example/weekly-class-timetable/2",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-11-01"
+          },
+          {
+            "id": "S-073",
+            "domain": "weekly17-app.example",
+            "source_class": "blog",
+            "url": "https://weekly17-app.example/weekly-class-timetable/4",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-01-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 53
+      },
+      {
+        "id": "RI-064",
+        "target_id": "T-12",
+        "label": "Each class rules validation record has",
+        "claim": "Each class rules validation record has a status, a created date, an owner and a reference number used in validation.",
+        "sources": [
+          {
+            "id": "S-002",
+            "domain": "class42.example",
+            "source_class": "official_inferred",
+            "url": "https://class42.example/class-rules-validation/1",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-04-01"
+          },
+          {
+            "id": "S-010",
+            "domain": "developer.class66.example",
+            "source_class": "official",
+            "url": "https://developer.class66.example/class-rules-validation/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-036",
+            "domain": "docs.class86.example",
+            "source_class": "official",
+            "url": "https://docs.class86.example/class-rules-validation/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-069",
+            "domain": "newsclass10.example",
+            "source_class": "official_inferred",
+            "url": "https://newsclass10.example/class-rules-validation/3",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-06-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 58
+      },
+      {
+        "id": "RI-067",
+        "target_id": "T-13",
+        "label": "Each payment rules validation record has",
+        "claim": "Each payment rules validation record has a status, a created date, an owner and a reference number used in validation.",
+        "sources": [
+          {
+            "id": "S-019",
+            "domain": "developer.payment11.example",
+            "source_class": "official",
+            "url": "https://developer.payment11.example/payment-rules-validation/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-046",
+            "domain": "docs.payment18.example",
+            "source_class": "official",
+            "url": "https://docs.payment18.example/payment-rules-validation/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-071",
+            "domain": "payment16.example",
+            "source_class": "official_inferred",
+            "url": "https://payment16.example/payment-rules-validation/1",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-04-01"
+          },
+          {
+            "id": "S-072",
+            "domain": "payment31-app.example",
+            "source_class": "official_inferred",
+            "url": "https://payment31-app.example/payment-rules-validation/4",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-01-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 61
+      },
+      {
+        "id": "RI-072",
+        "target_id": "T-13",
+        "label": "Fees for payment rules validation start",
+        "claim": "Fees for payment rules validation start at 3 percent and funds settle in 2 business days after capture.",
+        "sources": [
+          {
+            "id": "S-046",
+            "domain": "docs.payment18.example",
+            "source_class": "official",
+            "url": "https://docs.payment18.example/payment-rules-validation/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["limited_evidence"],
+        "rank": 66
+      },
+      {
+        "id": "RI-081",
+        "target_id": "T-12",
+        "label": "The sandbox for class rules validation",
+        "claim": "The sandbox for class rules validation supports test keys, webhook events for rules and rate limits of 3 requests per second.",
+        "sources": [
+          {
+            "id": "S-002",
+            "domain": "class42.example",
+            "source_class": "official_inferred",
+            "url": "https://class42.example/class-rules-validation/1",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-04-01"
+          },
+          {
+            "id": "S-036",
+            "domain": "docs.class86.example",
+            "source_class": "official",
+            "url": "https://docs.class86.example/class-rules-validation/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 75
+      },
+      {
+        "id": "RI-088",
+        "target_id": "T-13",
+        "label": "A typical payment rules validation screen",
+        "claim": "A typical payment rules validation screen shows rules first, then validation, with an empty state when nothing is available.",
+        "sources": [
+          {
+            "id": "S-046",
+            "domain": "docs.payment18.example",
+            "source_class": "official",
+            "url": "https://docs.payment18.example/payment-rules-validation/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-071",
+            "domain": "payment16.example",
+            "source_class": "official_inferred",
+            "url": "https://payment16.example/payment-rules-validation/1",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-04-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["limited_evidence"],
+        "rank": 82
+      },
+      {
+        "id": "RI-093",
+        "target_id": "T-10",
+        "label": "Customers rate studio and yoga as",
+        "claim": "Customers rate studio and yoga as the most used parts of cancellations yoga studio products in the region.",
+        "sources": [
+          {
+            "id": "S-001",
+            "domain": "cancellations55-app.example",
+            "source_class": "official_inferred",
+            "url": "https://cancellations55-app.example/cancellations-yoga-studio/4",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-01-01"
+          },
+          {
+            "id": "S-049",
+            "domain": "docs.pricing97.example",
+            "source_class": "official",
+            "url": "https://docs.pricing97.example/pricing-yoga-studio/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-068",
+            "domain": "newscancellations34.example",
+            "source_class": "official_inferred",
+            "url": "https://newscancellations34.example/cancellations-yoga-studio/3",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-06-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "duplicate_source", "legal-adjacent", "needs-confirm"],
+        "rank": 105
+      },
+      {
+        "id": "RI-098",
+        "target_id": "T-10",
+        "label": "Fees for cancellations yoga studio start",
+        "claim": "Fees for cancellations yoga studio start at 3 percent and funds settle in 2 business days after capture.",
+        "sources": [
+          {
+            "id": "S-001",
+            "domain": "cancellations55-app.example",
+            "source_class": "official_inferred",
+            "url": "https://cancellations55-app.example/cancellations-yoga-studio/4",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-01-01"
+          },
+          {
+            "id": "S-030",
+            "domain": "docs.cancellations76.example",
+            "source_class": "official",
+            "url": "https://docs.cancellations76.example/cancellations-yoga-studio/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-068",
+            "domain": "newscancellations34.example",
+            "source_class": "official_inferred",
+            "url": "https://newscancellations34.example/cancellations-yoga-studio/3",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-06-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "duplicate_source", "legal-adjacent", "needs-confirm"],
+        "rank": 110
+      },
+      {
+        "id": "RI-101",
+        "target_id": "T-03",
+        "label": "Fees for pricing yoga studio start",
+        "claim": "Fees for pricing yoga studio start at 2 percent and funds settle in 2 business days after capture.",
+        "sources": [
+          {
+            "id": "S-049",
+            "domain": "docs.pricing97.example",
+            "source_class": "official",
+            "url": "https://docs.pricing97.example/pricing-yoga-studio/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "legal-adjacent", "needs-confirm", "single-source"],
+        "rank": 113
+      },
+      {
+        "id": "RI-103",
+        "target_id": "T-10",
+        "label": "The sandbox for cancellations yoga studio",
+        "claim": "The sandbox for cancellations yoga studio supports test keys, webhook events for yoga and rate limits of 4 requests per second.",
+        "sources": [
+          {
+            "id": "S-001",
+            "domain": "cancellations55-app.example",
+            "source_class": "official_inferred",
+            "url": "https://cancellations55-app.example/cancellations-yoga-studio/4",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-01-01"
+          },
+          {
+            "id": "S-030",
+            "domain": "docs.cancellations76.example",
+            "source_class": "official",
+            "url": "https://docs.cancellations76.example/cancellations-yoga-studio/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-068",
+            "domain": "newscancellations34.example",
+            "source_class": "official_inferred",
+            "url": "https://newscancellations34.example/cancellations-yoga-studio/3",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-06-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": [
+          "checker_same_vendor",
+          "duplicate_source",
+          "legal-adjacent",
+          "needs-confirm",
+          "single-source"
+        ],
+        "rank": 115
+      },
+      {
+        "id": "RI-106",
+        "target_id": "T-03",
+        "label": "The sandbox for pricing yoga studio",
+        "claim": "The sandbox for pricing yoga studio supports test keys, webhook events for yoga and rate limits of 3 requests per second.",
+        "sources": [
+          {
+            "id": "S-049",
+            "domain": "docs.pricing97.example",
+            "source_class": "official",
+            "url": "https://docs.pricing97.example/pricing-yoga-studio/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "legal-adjacent", "needs-confirm", "single-source"],
+        "rank": 118
+      },
+      {
+        "id": "RI-108",
+        "target_id": "T-08",
+        "label": "Customers rate providers and payments as",
+        "claim": "Customers rate providers and payments as the most used parts of online payments providers products in the region.",
+        "sources": [
+          {
+            "id": "S-018",
+            "domain": "developer.online22.example",
+            "source_class": "official",
+            "url": "https://developer.online22.example/online-payments-providers/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["stale"],
+        "rank": 22
+      },
+      {
+        "id": "RI-111",
+        "target_id": "T-11",
+        "label": "Fees for calendar sync yoga start",
+        "claim": "Fees for calendar sync yoga start at 3 percent and funds settle in 2 business days after capture. Updated September 2026 for calendar sync yoga teams. Calendar guide number 0.",
+        "sources": [
+          {
+            "id": "S-029",
+            "domain": "docs.calendar92.example",
+            "source_class": "official",
+            "url": "https://docs.calendar92.example/calendar-sync-yoga/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "unverified",
+        "flags": ["checker_same_vendor", "needs-confirm", "number_widened", "single-source"],
+        "rank": 167
+      },
+      {
+        "id": "RI-118",
+        "target_id": "T-08",
+        "label": "Fees for online payments providers start",
+        "claim": "Fees for online payments providers start at 3 percent and funds settle in 2 business days after capture.",
+        "sources": [
+          {
+            "id": "S-045",
+            "domain": "docs.online20.example",
+            "source_class": "official",
+            "url": "https://docs.online20.example/online-payments-providers/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "needs-confirm", "single-source"],
+        "rank": 6
+      },
+      {
+        "id": "RI-120",
+        "target_id": "T-02",
+        "label": "Fees for sms whatsapp push start",
+        "claim": "Fees for sms whatsapp push start at 2 percent and funds settle in 2 business days after capture.",
+        "sources": [
+          {
+            "id": "S-051",
+            "domain": "docs.sms13.example",
+            "source_class": "official",
+            "url": "https://docs.sms13.example/sms-whatsapp-push/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "limited_evidence", "needs-confirm", "single-source"],
+        "rank": 18
+      },
+      {
+        "id": "RI-123",
+        "target_id": "T-11",
+        "label": "Most calendar sync yoga providers list",
+        "claim": "Most calendar sync yoga providers list sync and yoga as core features on their pricing page.",
+        "sources": [
+          {
+            "id": "S-029",
+            "domain": "docs.calendar92.example",
+            "source_class": "official",
+            "url": "https://docs.calendar92.example/calendar-sync-yoga/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["limited_evidence"],
+        "rank": 156
+      },
+      {
+        "id": "RI-129",
+        "target_id": "T-02",
+        "label": "Most sms whatsapp push providers list",
+        "claim": "Most sms whatsapp push providers list whatsapp and push as core features on their pricing page. Updated November 2025 for sms whatsapp push teams. Sms guide number 2.",
+        "sources": [
+          {
+            "id": "S-065",
+            "domain": "help.sms90.example",
+            "source_class": "help",
+            "url": "https://help.sms90.example/sms-whatsapp-push/2",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2025-11-01"
+          }
+        ],
+        "evidence": "unverified",
+        "flags": [
+          "checker_same_vendor",
+          "limited_evidence",
+          "needs-confirm",
+          "number_widened",
+          "single-source"
+        ],
+        "rank": 168
+      },
+      {
+        "id": "RI-135",
+        "target_id": "T-11",
+        "label": "The sandbox for calendar sync yoga",
+        "claim": "The sandbox for calendar sync yoga supports test keys, webhook events for sync and rate limits of 2 requests per second.",
+        "sources": [
+          {
+            "id": "S-029",
+            "domain": "docs.calendar92.example",
+            "source_class": "official",
+            "url": "https://docs.calendar92.example/calendar-sync-yoga/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "limited_evidence", "needs-confirm", "single-source"],
+        "rank": 120
+      },
+      {
+        "id": "RI-142",
+        "target_id": "T-08",
+        "label": "The sandbox for online payments providers",
+        "claim": "The sandbox for online payments providers supports test keys, webhook events for payments and rate limits of 2 requests per second.",
+        "sources": [
+          {
+            "id": "S-045",
+            "domain": "docs.online20.example",
+            "source_class": "official",
+            "url": "https://docs.online20.example/online-payments-providers/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "needs-confirm", "single-source"],
+        "rank": 13
+      },
+      {
+        "id": "RI-144",
+        "target_id": "T-02",
+        "label": "The sandbox for sms whatsapp push",
+        "claim": "The sandbox for sms whatsapp push supports test keys, webhook events for whatsapp and rate limits of 3 requests per second.",
+        "sources": [
+          {
+            "id": "S-051",
+            "domain": "docs.sms13.example",
+            "source_class": "official",
+            "url": "https://docs.sms13.example/sms-whatsapp-push/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["checker_same_vendor", "needs-confirm", "single-source"],
+        "rank": 8
+      },
+      {
+        "id": "RI-153",
+        "target_id": "T-15",
+        "label": "Customers rate screen and studio as",
+        "claim": "Customers rate screen and studio as the most used parts of yoga studio screen products in the region.",
+        "sources": [
+          {
+            "id": "S-024",
+            "domain": "developer.yoga18.example",
+            "source_class": "official",
+            "url": "https://developer.yoga18.example/yoga-studio-screen/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-057",
+            "domain": "docs.yoga39.example",
+            "source_class": "official",
+            "url": "https://docs.yoga39.example/yoga-studio-screen/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["limited_evidence"],
+        "rank": 161
+      },
+      {
+        "id": "RI-154",
+        "target_id": "T-15",
+        "label": "Each yoga studio screen record has",
+        "claim": "Each yoga studio screen record has a status, a created date, an owner and a reference number used in screen.",
+        "sources": [
+          {
+            "id": "S-024",
+            "domain": "developer.yoga18.example",
+            "source_class": "official",
+            "url": "https://developer.yoga18.example/yoga-studio-screen/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-027",
+            "domain": "developer.yoga50.example",
+            "source_class": "official",
+            "url": "https://developer.yoga50.example/yoga-studio-components/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-057",
+            "domain": "docs.yoga39.example",
+            "source_class": "official",
+            "url": "https://docs.yoga39.example/yoga-studio-screen/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-058",
+            "domain": "docs.yoga50.example",
+            "source_class": "official",
+            "url": "https://docs.yoga50.example/yoga-studio-components/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 162
+      },
+      {
+        "id": "RI-155",
+        "target_id": "T-15",
+        "label": "Most yoga studio screen providers list",
+        "claim": "Most yoga studio screen providers list studio and screen as core features on their pricing page.",
+        "sources": [
+          {
+            "id": "S-024",
+            "domain": "developer.yoga18.example",
+            "source_class": "official",
+            "url": "https://developer.yoga18.example/yoga-studio-screen/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-027",
+            "domain": "developer.yoga50.example",
+            "source_class": "official",
+            "url": "https://developer.yoga50.example/yoga-studio-components/5",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2024-08-01"
+          },
+          {
+            "id": "S-057",
+            "domain": "docs.yoga39.example",
+            "source_class": "official",
+            "url": "https://docs.yoga39.example/yoga-studio-screen/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          },
+          {
+            "id": "S-058",
+            "domain": "docs.yoga50.example",
+            "source_class": "official",
+            "url": "https://docs.yoga50.example/yoga-studio-components/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": ["duplicate_source", "limited_evidence"],
+        "rank": 163
+      },
+      {
+        "id": "RI-162",
+        "target_id": "T-14",
+        "label": "Fees for official push notifications start",
+        "claim": "Fees for official push notifications start at 2 percent and funds settle in 2 business days after capture.",
+        "sources": [
+          {
+            "id": "S-044",
+            "domain": "docs.official91.example",
+            "source_class": "official",
+            "url": "https://docs.official91.example/official-push-notifications/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": [],
+        "rank": 92
+      },
+      {
+        "id": "RI-165",
+        "target_id": "T-14",
+        "label": "The sandbox for official push notifications",
+        "claim": "The sandbox for official push notifications supports test keys, webhook events for push and rate limits of 3 requests per second.",
+        "sources": [
+          {
+            "id": "S-044",
+            "domain": "docs.official91.example",
+            "source_class": "official",
+            "url": "https://docs.official91.example/official-push-notifications/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": [],
+        "rank": 95
+      },
+      {
+        "id": "RI-168",
+        "target_id": "T-14",
+        "label": "Setting up push takes 2 steps:",
+        "claim": "Setting up push takes 2 steps: choose the option, confirm the details and review notifications. Teams can export push reports and filter notifications by date, status and owner.",
+        "sources": [
+          {
+            "id": "S-044",
+            "domain": "docs.official91.example",
+            "source_class": "official",
+            "url": "https://docs.official91.example/official-push-notifications/0",
+            "retrieved_on": "2026-11-11",
+            "published_on": "2026-09-01"
+          }
+        ],
+        "evidence": "official",
+        "flags": [],
+        "rank": 98
+      }
+    ],
+    "suggestions": {
+      "features": [
+        {
+          "label": "customers",
+          "item_ids": ["RI-001", "RI-002", "RI-003", "RI-004", "RI-005", "RI-006"],
+          "prevalence": { "seen_in": 11, "of": 23, "level": "common" },
+          "state": "undecided"
+        },
+        {
+          "label": "rate",
+          "item_ids": ["RI-001", "RI-002", "RI-003", "RI-004", "RI-005", "RI-006"],
+          "prevalence": { "seen_in": 11, "of": 23, "level": "common" },
+          "state": "undecided"
+        },
+        {
+          "label": "studio",
+          "item_ids": ["RI-007", "RI-008", "RI-010", "RI-013", "RI-014", "RI-021"],
+          "prevalence": { "seen_in": 8, "of": 23, "level": "common" },
+          "state": "undecided"
+        },
+        {
+          "label": "yoga",
+          "item_ids": ["RI-007", "RI-008", "RI-010", "RI-013", "RI-014", "RI-021"],
+          "prevalence": { "seen_in": 8, "of": 23, "level": "common" },
+          "state": "undecided"
+        }
+      ],
+      "screens": [],
+      "fields": [
+        {
+          "label": "fees payment fields status: fees (fees payment fields status)",
+          "item_ids": ["RI-071"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "fees payment fields status: fields (fees payment fields status)",
+          "item_ids": ["RI-071"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "fees payment fields status: payment (fees payment fields status)",
+          "item_ids": ["RI-071"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical class rules validation: class (typical class rules validation)",
+          "item_ids": ["RI-085"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical class rules validation: rules (typical class rules validation)",
+          "item_ids": ["RI-085"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical class rules validation: typical (typical class rules validation)",
+          "item_ids": ["RI-085"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical payment fields status: fields (typical payment fields status)",
+          "item_ids": ["RI-087"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical payment fields status: payment (typical payment fields status)",
+          "item_ids": ["RI-087"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical payment fields status: typical (typical payment fields status)",
+          "item_ids": ["RI-087"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical payment rules validation: payment (typical payment rules validation)",
+          "item_ids": ["RI-088"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical payment rules validation: rules (typical payment rules validation)",
+          "item_ids": ["RI-088"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical payment rules validation: typical (typical payment rules validation)",
+          "item_ids": ["RI-088"],
+          "prevalence": null,
+          "state": "undecided"
+        }
+      ],
+      "states": [
+        {
+          "label": "accessibility options include larger: loading",
+          "item_ids": ["RI-024"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "customers rate screen studio: loading",
+          "item_ids": ["RI-153"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "sandbox yoga studio screens: loading",
+          "item_ids": ["RI-028"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "typical yoga studio navigation: loading",
+          "item_ids": ["RI-029"],
+          "prevalence": null,
+          "state": "undecided"
+        },
+        {
+          "label": "yoga studio screen let: loading",
+          "item_ids": ["RI-030"],
+          "prevalence": null,
+          "state": "undecided"
+        }
+      ],
+      "validations": [
+        { "label": "accessibility", "item_ids": ["RI-024"], "prevalence": null, "state": "undecided" },
+        { "label": "first", "item_ids": ["RI-029"], "prevalence": null, "state": "undecided" },
+        { "label": "high", "item_ids": ["RI-024"], "prevalence": null, "state": "undecided" },
+        { "label": "include", "item_ids": ["RI-024"], "prevalence": null, "state": "undecided" },
+        { "label": "larger", "item_ids": ["RI-024"], "prevalence": null, "state": "undecided" },
+        { "label": "let", "item_ids": ["RI-030"], "prevalence": null, "state": "undecided" },
+        { "label": "manage", "item_ids": ["RI-030"], "prevalence": null, "state": "undecided" },
+        { "label": "members", "item_ids": ["RI-030"], "prevalence": null, "state": "undecided" },
+        { "label": "options", "item_ids": ["RI-024"], "prevalence": null, "state": "undecided" },
+        { "label": "sandbox", "item_ids": ["RI-028", "RI-157"], "prevalence": null, "state": "undecided" },
+        { "label": "supports", "item_ids": ["RI-028", "RI-157"], "prevalence": null, "state": "undecided" },
+        { "label": "test", "item_ids": ["RI-028", "RI-157"], "prevalence": null, "state": "undecided" },
+        { "label": "text", "item_ids": ["RI-024"], "prevalence": null, "state": "undecided" }
+      ]
+    },
+    "gaps": [
+      {
+        "target_id": "T-01",
+        "reason": "not_found",
+        "label": "Comparable yoga studio apps",
+        "queries": [
+          "yoga studio app features pricing Bengaluru",
+          "yoga studio app comparison Bengaluru",
+          "customers rate comparison studio features pricing plans features",
+          "customers rate features studio features pricing plans features",
+          "customers rate comparison most features pricing plans features",
+          "yoga studio app features pricing plans Bengaluru"
+        ]
+      },
+      {
+        "target_id": "T-12",
+        "reason": "not_found",
+        "label": "What a Class record holds",
+        "queries": [
+          "Class yoga studio app fields statuses",
+          "Class rules validation",
+          "Class fields status type",
+          "Class statuses rules required validation"
+        ]
+      },
+      {
+        "target_id": "T-13",
+        "reason": "not_found",
+        "label": "What a Payment record holds",
+        "queries": [
+          "Payment yoga studio app fields statuses",
+          "Payment rules validation",
+          "Payment fields status type",
+          "Payment statuses rules required validation"
+        ]
+      },
+      { "target_id": "U-01", "reason": "not_run", "label": "What a Booking record holds", "queries": [] },
+      { "target_id": "U-02", "reason": "not_run", "label": "What a Class Pack record holds", "queries": [] },
+      { "target_id": "U-03", "reason": "not_run", "label": "What a Reminder record holds", "queries": [] },
+      { "target_id": "U-04", "reason": "not_run", "label": "Rules and limits: booking", "queries": [] },
+      { "target_id": "U-05", "reason": "not_run", "label": "Rules and limits: waitlist", "queries": [] },
+      { "target_id": "U-06", "reason": "not_run", "label": "Journey: Attendance list", "queries": [] },
+      { "target_id": "U-07", "reason": "not_run", "label": "Journey: Reminders", "queries": [] },
+      {
+        "target_id": "U-08",
+        "reason": "not_run",
+        "label": "How yoga studio apps are navigated",
+        "queries": []
+      },
+      { "target_id": "U-09", "reason": "not_run", "label": "What Instructors users do", "queries": [] },
+      { "target_id": "U-10", "reason": "not_run", "label": "What Members users do", "queries": [] },
+      { "target_id": "U-11", "reason": "not_run", "label": "What Studio owner users do", "queries": [] },
+      { "target_id": "U-12", "reason": "not_run", "label": "What Studio staff users do", "queries": [] },
+      { "target_id": "U-13", "reason": "not_run", "label": "Screens in Class Packs", "queries": [] },
+      { "target_id": "U-14", "reason": "not_run", "label": "Screens in Classes", "queries": [] },
+      { "target_id": "U-15", "reason": "not_run", "label": "Screens in Studio Schedule", "queries": [] },
+      {
+        "target_id": "U-16",
+        "reason": "not_run",
+        "label": "Look and feel of yoga studio apps",
+        "queries": []
+      },
+      { "target_id": "U-17", "reason": "not_run", "label": "Fonts and text for Kannada", "queries": [] },
+      { "target_id": "U-18", "reason": "not_run", "label": "Sign-up and first use", "queries": [] },
+      { "target_id": "U-19", "reason": "not_run", "label": "Realistic Booking data", "queries": [] },
+      { "target_id": "U-20", "reason": "not_run", "label": "Realistic Class Pack data", "queries": [] },
+      { "target_id": "U-21", "reason": "not_run", "label": "Realistic Class data", "queries": [] },
+      {
+        "target_id": "U-22",
+        "reason": "not_run",
+        "label": "What changed recently in yoga studio apps",
+        "queries": []
+      },
+      {
+        "target_id": "U-23",
+        "reason": "not_run",
+        "label": "Accessibility guidance for mobile apps",
+        "queries": []
+      },
+      {
+        "target_id": "U-24",
+        "reason": "not_run",
+        "label": "Platform guidelines: Apple Human Interface Guidelines",
+        "queries": []
+      },
+      {
+        "target_id": "U-25",
+        "reason": "not_run",
+        "label": "Platform guidelines: Material Design",
+        "queries": []
+      },
+      { "target_id": "U-26", "reason": "not_run", "label": "Screens in Account", "queries": [] },
+      { "target_id": "U-27", "reason": "not_run", "label": "Empty, error and offline states", "queries": [] },
+      {
+        "target_id": "U-28",
+        "reason": "not_run",
+        "label": "Recent design trends in yoga studio apps",
+        "queries": []
+      }
+    ],
+    "conflicts": []
+  }
+}

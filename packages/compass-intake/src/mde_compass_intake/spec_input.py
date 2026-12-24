@@ -21,6 +21,9 @@ from typing import Literal
 from mde_compass_intake.models import Country, Failure, Frozen, Idea, InputBinding, Tier
 
 Reason = Literal["user", "capacity", "unknown"]
+# Who a structure record comes from: the person's own words (``user``), a model's draft (``model``), or Compass's failure
+# template after a drafting call failed (``template``, the "floor"; ``data/structure_marks.yaml`` says how it is recognised)
+Origin = Literal["user", "model", "template"]
 
 
 class Trust(Frozen):
@@ -90,6 +93,15 @@ class Setting(Frozen):
     trust: Trust = Trust()
 
 
+class LikedApp(Frozen):
+    """An app or product the person likes or knows (the Brief's ``references``): what to borrow from it, what to avoid."""
+
+    label: str
+    borrow: tuple[str, ...] = ()
+    avoid: tuple[str, ...] = ()
+    trust: Trust = Trust()
+
+
 class Feature(Frozen):
     id: str
     name: str
@@ -104,6 +116,9 @@ class Feature(Frozen):
     )
     quote_ids: tuple[str, ...] = ()
     priority_trust: Trust = Trust()  # default unless the user ranked it
+    priority_from: str | None = (
+        None  # the fact whose words (a scope.priority aspect) set the priority
+    )
     deferred_by_user: bool = (
         False  # a user-evidenced ``later`` (never relabelled, doc 15 SPC-IN-21)
     )
@@ -167,6 +182,7 @@ class Screen(Frozen):
     entities: tuple[ScreenUse, ...] = ()
     pattern: str = ""
     phase: str = ""
+    origin: Origin = "model"
 
 
 class FlowStep(Frozen):
@@ -183,6 +199,7 @@ class Flow(Frozen):
     features: tuple[str, ...] = ()
     alternates: tuple[str, ...] = ()
     acceptance: tuple[str, ...] = ()
+    origin: Origin = "model"
 
 
 class EntityField(Frozen):
@@ -203,6 +220,7 @@ class Entity(Frozen):
     fields: tuple[EntityField, ...] = ()
     states: tuple[str, ...] = ()
     access: dict[str, str] = {}
+    origin: Origin = "model"
 
 
 class StructureIssue(Frozen):
@@ -304,6 +322,13 @@ class SpecInput(Frozen):
     auth_methods: Setting = Setting()
     account_model: Setting = Setting()
     brand: Setting = Setting()
+    # what the person said about the look and the use, each graded like the settings above (SPC-17, DSG-01): the brand
+    # sentence (colour words, logo), who the users are, where the app is used, how success is measured, liked apps
+    brand_assets: Setting = Setting()
+    traits: Setting = Setting()
+    usage_context: Setting = Setting()
+    success_measures: Setting = Setting()
+    liked_apps: tuple[LikedApp, ...] = ()
 
     features: tuple[Feature, ...] = ()
     roles: tuple[Role, ...] = ()

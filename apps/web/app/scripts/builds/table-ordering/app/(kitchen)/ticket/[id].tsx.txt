@@ -1,0 +1,42 @@
+import { router, useLocalSearchParams } from "expo-router";
+import { Fragment } from "react";
+import { Button, Card, Notice, Page, Progress, Row } from "../../../components/ui";
+import { minutes, send, useRead } from "../../../lib/api";
+
+export default function OrderDetails() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const order = useRead("/orders").find((one) => one.id === Number(id));
+  if (!order) return <Page title="This order is gone" />;
+
+  const waited = minutes(order);
+  const state = order.state === "new" ? "cooking" : "ready";
+  const move = async () => {
+    await send("/orders/step", { id: order.id, state });
+    router.back();
+  };
+
+  return (
+    <Page title={`Table ${order.table_number}`} above={`Order details · ${id}`}>
+      <Progress label={`${waited} of 15 minutes`} done={waited / 15} />
+      {order.lines.map((line) => (
+        <Fragment key={line.id}>
+          <Card
+            dish={line.dish}
+            name={line.name}
+            note={line.note}
+            badge="Sold out?"
+            onPress={() => send("/menu/dish", { id: line.dish, available: false })}
+          />
+          <Row label="Contains" value={line.contains} />
+        </Fragment>
+      ))}
+      <Notice words="Tap a dish when it is sold out. It leaves the menu at every table." />
+      <Button
+        label={state === "cooking" ? "Start cooking" : "Mark ready"}
+        off={order.state === "ready"}
+        onPress={move}
+      />
+      <Button quiet label="All orders" to="/queue" />
+    </Page>
+  );
+}

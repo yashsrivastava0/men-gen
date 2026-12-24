@@ -5,6 +5,8 @@ trusted, and the owner must hear it at G1.5 and G2 in plain words, never discove
 
 * weak inputs and an approval that cannot be verified (SPC-IN-04, SPC-IN-05): the reader sets ``trust.weak_inputs`` and
   ``input_binding``, and here they become a banner, a risk line and a flag;
+* a structure that is partly Compass's placeholder template (SPC-18): records the reader marked ``origin: template``
+  become a banner with their count;
 * research that was written for another Brief (SPC-RS-06);
 * payments that the Brief implies but Compass's own list of outside services lacks, or lists for later (SPC-IN-09);
 * sign-in that differs by kind of user (SPC-IN-10): one rule in the graph, marked for confirmation when it contradicts
@@ -154,6 +156,27 @@ def _stale_research(spec_input: SpecInput, research: ResearchView | None) -> lis
     return [
         Note("research_stale", text, d["fix"], "warning", banner=True, risk=True),
     ]
+
+
+# ---------------------------------------------------------------- a structure that is partly a placeholder template
+
+
+def _template_notes(spec_input: SpecInput) -> list[Note]:
+    """SPC-18: the reader marks the records Compass's failure template wrote (``origin: template``); the owner hears how
+    many at the top of the gate pages, never discovers them later."""
+    st = spec_input.structure
+    screens = sum(1 for s in st.screens if s.origin == "template")
+    entities = sum(1 for e in st.entities if e.origin == "template")
+    d = honesty_data().structure_template
+    if not (screens or entities) or not d:
+        return []
+    text = d["banner"].format(
+        screens=screens,
+        screens_total=len(st.screens),
+        entities=entities,
+        entities_total=len(st.entities),
+    )
+    return [Note("structure_template", text, d["fix"], "warning", banner=True, risk=True)]
 
 
 # ---------------------------------------------------------------- payments implied but missing
@@ -455,6 +478,7 @@ def apply_and_note(
     notes: list[Note] = []
     diffs: list[str] = []
     notes += _weak_notes(spec_input)
+    notes += _template_notes(spec_input)
     notes += _stale_research(spec_input, research)
     pay, pay_diff = _payment_notes(spec_input, facts)
     notes += pay

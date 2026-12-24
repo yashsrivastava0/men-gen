@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from mde_spec_core.graph import NODE_TYPES, Screen, SpecGraph
 from mde_spec_core.ids import is_valid_key, parse_id
 
@@ -25,6 +27,15 @@ _KIND_BY_TABLE = {
     "assets": "ASSET",
 }
 _TERMINAL_TYPES = {"confirmation", "legal", "status", "permission"}
+
+
+_PARAM = re.compile(r"/:[A-Za-z_][A-Za-z0-9_]*\??")
+
+
+def route_key(path: str) -> str:
+    """What makes two route paths the same route: case, a trailing slash and parameter names do not count."""
+    p = _PARAM.sub("/:", path.strip().lower()).rstrip("/")
+    return p or "/"
 
 
 def _all_ids(g: SpecGraph) -> set[str]:
@@ -323,6 +334,22 @@ def v07(ctx: Context) -> list[Finding]:
                             "B",
                         )
                     )
+                elif (
+                    st.verb == "call"
+                    and "{" in g.operations[st.target or ""].path
+                    and not s.route.params
+                ):
+                    out.append(
+                        Finding(
+                            "V-07",
+                            "warning",
+                            f"{s.id}.{a.key}",
+                            f"calls {st.target} on {g.operations[st.target or ''].path}, "
+                            "but the screen's route carries no record id",
+                            "add the record id as a route parameter (SPC-10)",
+                            "B",
+                        )
+                    )
                 elif st.verb == "external_flow" and st.target not in flows:
                     out.append(
                         Finding(
@@ -340,6 +367,25 @@ def v07(ctx: Context) -> list[Finding]:
 @validator("V-31", "Region and action keys unique per screen (they become testIDs)", gate=1)
 def v31(ctx: Context) -> list[Finding]:
     out = []
+    routes: dict[tuple[str, str], str] = {}
+    for sid in sorted(ctx.graph.screens):  # two screens of one app on the same route (SPC-20)
+        s = ctx.graph.screens[sid]
+        if not s.route.path or s.status == "out":
+            continue
+        k = (s.app_id, route_key(s.route.path))
+        if k in routes:
+            out.append(
+                Finding(
+                    "V-31",
+                    "blocker",
+                    sid,
+                    f"route {s.route.path} is also the route of {routes[k]} in {s.app_id}",
+                    "give the screen its own route (code adds the screen id as a suffix)",
+                    "A",
+                )
+            )
+        else:
+            routes[k] = sid
     for s in ctx.graph.screens.values():
         for what, keys in (
             ("region", [r.key for r in s.regions]),

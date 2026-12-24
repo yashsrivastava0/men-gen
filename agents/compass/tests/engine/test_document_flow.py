@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from mde_compass.domain.claims import Claim, Statement
+from typing import cast
+
+from mde_compass.domain.claims import Claim, Statement, StatementType
 from mde_compass.engine.document_flow import plan_from_claims
 
 
@@ -9,8 +11,12 @@ def _c(i: int, type_: str, text: str, status: str = "used", quote: str | None = 
         id=f"CLM-{i:03d}",
         source_id="SRC-001",
         statement=Statement(
-            type=type_, text=text, quote=quote or text, pointer="page 2", confidence=0.8
-        ),  # type: ignore[arg-type]
+            type=cast("StatementType", type_),
+            text=text,
+            quote=quote or text,
+            pointer="page 2",
+            confidence=0.8,
+        ),
         status=status,  # type: ignore[arg-type]
     )
 

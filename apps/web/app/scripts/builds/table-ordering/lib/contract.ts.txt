@@ -1,0 +1,47 @@
+import { z } from "zod";
+
+// What the phones and the server agree on: what they send, and how a bill adds up.
+export const newOrder = z.object({
+  lines: z.array(z.object({ dish: z.string(), note: z.string() })).min(1),
+});
+export const nextStep = z.object({ id: z.int(), state: z.enum(["cooking", "ready"]) });
+export const dishChange = z.object({
+  id: z.string(),
+  price: z.int().positive().optional(),
+  contains: z.string().min(1).optional(),
+  pick: z.boolean().optional(),
+  available: z.boolean().optional(),
+});
+export const part = z.object({
+  id: z.uuid(),
+  people: z.int().min(1).max(12),
+  lines: z.array(z.int()),
+});
+
+export type Line = {
+  id: number;
+  dish: string;
+  name: string;
+  note: string;
+  contains: string;
+  price: number;
+  payment: string | null;
+};
+
+/** The bill of a table in whole cents: dishes, 10% service, what is still to pay. */
+export function addUp(lines: Line[], paid: number) {
+  const dishes = lines.reduce((sum, line) => sum + line.price, 0);
+  const service = Math.round(dishes / 10);
+  return { lines, service, total: dishes + service, left: dishes + service - paid };
+}
+export type Bill = ReturnType<typeof addUp>;
+/** The service inside an amount: 1540 holds 140. */
+export const serviceIn = (amount: number) => Math.round(amount / 11);
+
+/** What one guest pays. Never more than what is left, so the parts fit to the cent. */
+export function share({ lines, total, left }: Bill, people: number, picked: number[]) {
+  if (picked.length === 0) return Math.min(left, Math.ceil(total / people));
+  const open = lines.filter((line) => !line.payment);
+  const mine = open.filter((line) => picked.includes(line.id));
+  return mine.length === open.length ? left : Math.min(left, addUp(mine, 0).total);
+}

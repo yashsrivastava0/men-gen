@@ -1,0 +1,134 @@
+[
+ {
+  "id": "FCT-001",
+  "statement": "I run a neighbourhood yoga studio called Sunrise Yoga."
+ },
+ {
+  "id": "FCT-002",
+  "statement": "The studio is in Bengaluru."
+ },
+ {
+  "id": "FCT-003",
+  "statement": "Members can see the weekly class timetable."
+ },
+ {
+  "id": "FCT-004",
+  "statement": "Members can book a spot in a class."
+ },
+ {
+  "id": "FCT-005",
+  "statement": "Members can buy class packs."
+ },
+ {
+  "id": "FCT-006",
+  "statement": "Members get reminders."
+ },
+ {
+  "id": "FCT-007",
+  "statement": "The studio needs to manage classes."
+ },
+ {
+  "id": "FCT-008",
+  "statement": "The studio needs to see who is coming."
+ },
+ {
+  "id": "FCT-009",
+  "statement": "The app is for yoga studio members."
+ },
+ {
+  "id": "FCT-010",
+  "statement": "Your idea in one line: An app for Sunrise Yoga members to view the weekly class timetable, book classes, buy class packs, and get reminders, while the studio manages classes and attendance."
+ },
+ {
+  "id": "FCT-011",
+  "statement": "Kind of app: yoga studio app"
+ },
+ {
+  "id": "FCT-012",
+  "statement": "Kind of app, in detail: An app for a yoga studio where members book classes and buy class packs, and the studio manages classes and attendance."
+ },
+ {
+  "id": "FCT-013",
+  "statement": "There is a monthly unlimited pass for regulars."
+ },
+ {
+  "id": "FCT-014",
+  "statement": "Buy a pack of classes"
+ },
+ {
+  "id": "FCT-015",
+  "statement": "A single studio in Indiranagar, Bengaluru."
+ },
+ {
+  "id": "FCT-016",
+  "statement": "Members speak English and Kannada."
+ },
+ {
+  "id": "FCT-017",
+  "statement": "The app should be in both languages."
+ },
+ {
+  "id": "FCT-018",
+  "statement": "A member can cancel up to 4 hours before the class and the credit goes back to their pack."
+ },
+ {
+  "id": "FCT-019",
+  "statement": "A later cancellation or a no-show loses the credit."
+ },
+ {
+  "id": "FCT-020",
+  "statement": "If the class was full, the first person on the waiting list gets the spot."
+ },
+ {
+  "id": "FCT-021",
+  "statement": "The first person on the waiting list gets a notification."
+ },
+ {
+  "id": "FCT-022",
+  "statement": "Only the Indiranagar studio for now"
+ },
+ {
+  "id": "FCT-023",
+  "statement": "A second studio may come later"
+ },
+ {
+  "id": "FCT-024",
+  "statement": "Each member pays the studio directly inside the app by UPI or card"
+ },
+ {
+  "id": "FCT-025",
+  "statement": "The app itself is free for members"
+ },
+ {
+  "id": "FCT-026",
+  "statement": "Members need to use the app."
+ },
+ {
+  "id": "FCT-027",
+  "statement": "The studio owner needs to use the app."
+ },
+ {
+  "id": "FCT-028",
+  "statement": "Studio staff need to use the app."
+ },
+ {
+  "id": "FCT-029",
+  "statement": "There are 6 instructors."
+ },
+ {
+  "id": "FCT-030",
+  "statement": "The instructors only need to see who has booked for their class."
+ },
+ {
+  "id": "FCT-031",
+  "statement": "Where will members and studio staff usually use the Sunrise Yoga app?: Members at home / Members on the go / Members at the studio / Staff at the studio"
+ },
+ {
+  "id": "FCT-032",
+  "statement": "Class booking, the weekly class timetable, class packs, and class management matter for the first version."
+ },
+ {
+  "id": "FCT-033",
+  "statement": "Reminders and the attendance list can come in the second version."
+ }
+]

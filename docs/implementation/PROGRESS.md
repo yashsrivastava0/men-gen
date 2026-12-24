@@ -309,6 +309,153 @@ Folder: `docs/status/context-audit-2026-12-22/`. Each step below waits for the o
 - [ ] Type check: only the 11 changed files were checked; the 5 errors there are on older lines. The whole-repo state (486 errors on 2026-11-11) was not measured again
 - [ ] `credits.py` has no cross-process lock on Windows (D-203)
 
+## Compass context fixes (build prompt 13, then a second wave; owner 2026-12-23: no credits, no drastic changes, "test it, make it work without the API and when it is recharged"; branch `feat/compass-context-fixes`, safe point `pre/compass-context-fixes-20261223-0212`; decisions D-215 to D-224; not merged into `main`)
+
+- [x] Fix 1, CMP-01: records a failed structure call left are marked `structure:floor`, drafted again, and skipped by "Approve all" (5018ca8)
+- [x] Fix 2, CMP-02: parts of one answer join; language names become codes; a refused stated value becomes an open question (1b2198f)
+- [x] Fix 3, CMP-04: "day one" and "later" set feature priority; freight 34/98/0 -> 52/70/10 core/extended/later screens (307360a, 1c4b057)
+- [x] Fix 4, CMP-14: a document makes no twin roles or features (2e3f6b4)
+- [x] Fix 5, CMP-08 and CMP-09: the outline call gets every fact (freight 72 -> 152), every module call the cross-cutting ones (3e14e9c, ee5d0d1)
+- [x] Fix 6, CMP-05: "Approve all" leaves contradictions to the person (d24b662)
+- [x] Live entry points follow `MODEL_ROUTES` for any vendor; every output schema checked against Claude's limits; the first live checks written in the runbook (8eb92d3, 7ffa300, 7cdd431)
+- [x] BUG-21 and BUG-23, the repairable halves; both scenarios stay strict xfails for the rest (fb442bc, 936dddd)
+- [x] Structure problems in plain words, CMP-13 in part (00b9309)
+- [x] Compass type check green: tests 473 -> 0 errors; src, evals and `scripts/compass_latency_report.py` 0 (0c294de to 551100b, f5675da)
+- [x] Verified offline on the final head: Compass 3,523 passed, 3 skipped, 8 xfailed (3,277 at 8fc4e6e; 246 new tests; existing tests changed only at type level, plus two batch-plan tests that now take their price from the routes and one emptiness check written as a list instead of a set); `compass-intake`, web console, security, contract and Research intake tests 695 passed; ruff, pyright, layers (11 kept) and docs check clean. Batch H in mock mode on yoga, marketplace, freight and hospital and the ten-persona eval give the same numbers as 8fc4e6e. Compass's Postgres integration tests passed (77) on the wave 1 code; wave 2 does not touch the store
+- [ ] When credits return: the three live checks in `docs/runbooks/compass.md`, "First live checks after prompt 13" (owner or lead)
+- [ ] Merge into `main`: the owner's yes. Research and Spec work on their own branches at the same time; decision numbers were split between the sessions (Research D-206 to D-214, Compass D-215 to D-224, Spec D-225 to D-234)
+
+## Research improvements, small and safe (owner request 2026-12-23; branch `feat/research-improve`; safe-point tag `pre/research-improve-20261223-0209`; decisions D-206 to D-211)
+
+Page: `docs/research-agent/improvements-2026-12-23.md`. Offline only (no key); four subagents in worktrees, merged by the lead.
+
+- [x] Plan: scope, four work streams, what is left out and why (8e3f882)
+- [x] robots.txt by our own RFC 9309 matcher; the three D-200 tests pass (8e1e314, D-207)
+- [x] Store purchase rules only for digital goods and paid in-app content: 9 of 9 saved inputs to 0 of 9 (ac4e320, D-208)
+- [x] The extractor is told the app kind, `rsch.extract.*` v3 (00d9737); a Brief conflict needs a fact about this app: 3 noise conflicts in the saved runs to 0 (a9f4c19, D-209)
+- [x] `not_measured` lane score (6b27fb0) and `evidence_basis` on every item (35e0c12, D-210)
+- [x] The second extraction try receives its retry keys; re-extraction sends the app line (424c04c, D-211)
+- [ ] A live run to measure D-208 and D-209 (Small yoga Brief: the cancellation topic should hold class-cancellation facts); re-record extraction cassettes. Owner or lead, `LLM_MODE=live`
+- [x] RES-01 to RES-04 in Spec's reader: done on `feat/spec-improve` (195d71a), outside this branch's scope
+- [ ] Merge `feat/research-improve` into `main` (with the owner's yes)
+
+## Spec agent context repairs (owner request 2026-12-23, overnight; branch `feat/spec-improve`; safe-point tag `pre/spec-improve-20261223-0220`; decisions D-225 to D-230; page `docs/spec-agent/improvements-2026-12-23.md`)
+
+- [x] Plan and baseline re-measured on fresh offline packs (e6f6d85)
+- [x] B: Research reaches Spec: typed data, partial runs, every pack within the share, gap objects, `evidence_basis`, providers per fact, brand words to the design call (1107f86, ffd4329, 4682d2e, 86fc182, 000b86f; merged 195d71a)
+- [x] A: API contract: lists, bodies from final entities, who writes a field, standard operations, callbacks, route ids, duplicate routes, rule units (d413797, c3f19fd, 5528678, 3671455, aef4984; merged 6af0f17)
+- [x] D: pack delivery: personas and journeys, reading lists, claimed equals real, platform versions, `build/` kept in git, deny and ask, one chosen direction, small theme (a3284d1 .. b1f0f1d; merged e27554c)
+- [x] C: template origin and the person's priorities in the intake, real screens first, shared screens in every app, G1.5 banners, waiting screens and cut journeys, consent, everything in one release (2a180c5 .. 160d66a; merged 410e483)
+- [x] Fixes found only on the merged branch: fixture marker (908515c), priority parity difference recorded (9379a62), auth matrix back to its size (b8542e7), research paging test (6c09e2b), one-file form decided on the one file (8840ee0)
+- [x] Re-check on the four packs, `spec check` 0 blockers, ruff, format, layers (11 kept), docs check, pyright (no new errors)
+- [x] Final combined offline suite on 8840ee0 (spec-core, compass-intake, Spec, Verify, Bench, edge, evals/spec, intake parity, security): 2,345 passed, 0 failed, 2 skipped, 39 xfailed (one strict xfail fewer: GAP-BG-1 is closed). The Bench server on this branch ran an offline freight run through G1.5 and G2 to an approved pack
+- [ ] Not done here: a live run (owner or lead, rule 13); SPC-04, SPC-05, SPC-09, SPC-13, SCL-03, the rest listed on the page; merging into `main` (owner)
+
+## Website version 4 in `apps/web/app/` (owner goal 2026-12-23; branch `feat/web-app`; safe-point tag `pre/web-app-20261223-0229`; decision D-235; brief `docs/frontend/WEBSITE-V4.md`)
+
+- [x] Stack installed and scaffolded (ADR 0019 versions), tokens for four lights, liquid glass, logo, top menu, phone, prompt box, demo data contract, screenshot tool (e52191f, be9b52b)
+- [x] Playwright against the static build, smoke and accessibility checks, unit tests (d2601ed)
+- [x] Living meadow in Three.js (sky, clouds, wind, flowers, four lights, quality tiers, poster stills) (79d92e3)
+- [x] Homepage: hero at every size, the composing transition, the scroll journey; section menu on phones (e88f6f5, 2199960)
+- [x] Workspace: questions, Brief (Gate 1), research, Plan (Gate 2), handed off; three more example scenarios (dd0a2a7)
+- [x] Sign in, projects, not found; phone polish (3dad87c); reload no longer signs out (f122982)
+- [x] Integrated on `feat/web-app` and pushed: 128 unit tests, 34 e2e (79d92e3)
+- [x] Review wave over the live meadow (public pages, signed-in area, motion and speed) against the quality bar (WEBSITE-V4.md section 8); page transitions fade the page layer (818ea3d, 62c83ea, 8579278, D-236)
+- [x] Final check: 149 unit tests, 46 of 46 e2e, lint, typecheck, build, docs check; screens shot across the five sizes and four lights (b4c840f)
+- [x] Path for ChatGPT's own pictures: `scripts/import-reference.mjs` and the "Reference picture" background (709ba43), rehearsed with a stand-in
+- [x] ChatGPT's pictures came on `main` (afadda1); the background is V3's own photographs and motion, ported exactly, with day/night, pause and V3's tokens; the importer is removed (5ff3f12, ba56de6, D-238). Checked against V3's page: night pixel-identical, day 0.3/255 mean difference
+- [x] The pages in V3's look: the first screen on V3's own geometry (its 1600 x 900 layout scaled by one CSS unit), V3's logo, font file (byte-identical), restaurant phone, composer with the iPhone/Android switch, the typing glide mirrored to ours (1980de1); the workspace at V3's real panel tint (.80 day, .91 night), V3's bubbles, reply box and switches (cc2b4ab); sign-in as V3's light-paper dialog by day, plain section labels, opaque words in the entrance (this commit). 47/47 e2e, 111 unit, axe clean by day and at night
+- [x] Checked at 390 x 844, 820 x 1180, 1366 x 650, 1440 x 900, 1600 x 900 and 2560 x 1440 (V3's masters are 1672 px wide, so the photograph is soft on very large screens)
+- [x] V3's microphone, as V3 has it: a notice that the demo takes typed ideas and that keyboard dictation works. Safari's engine (WebKit 27.2): the meadow draws at the display rate with the shadow-blur feather (no canvas `filter` there), the night blend, the typing glide and the workspace render, no page errors
+- [x] Phones emulated in full (WebKit as an iPhone 15, Chrome as a Pixel 7: size, 3x pixels, touch, mobile browser): the meadow at 59-60 frames a second, no sideways scroll, typing by touch, the sign-in dialog fits, the workspace switches panes; the first screen fits an iPhone 15 in Safari (393 x 659) and a Pixel 7; an iPhone SE (320 x 568) scrolls a little for the approval line
+- [ ] A check on a physical phone (owner)
+- [ ] Owner looks at it and decides on merging `feat/web-app` into `main`
+
 ## Frontend assets on GitHub main
 
-- [x] Added the complete V1–V3 references and V4 starting assets under [frontend design assets](../frontend/design-assets/README.md) (D-206).
+- [x] Added the complete V1–V3 references and V4 starting assets under [frontend design assets](../frontend/design-assets/README.md) (afadda1, D-237).
+- [x] ChatGPT's frontend reduced to one version, Living Meadow; V1 and V2 removed, their useful notes merged into its guide (D-240)
+
+## Combined branch `feat/combined-work` (owner 2026-12-23: all the work in one branch, not `main`; safe point `pre/combine-branches-20261223-1003`; D-239)
+
+- [x] Merged with `--no-ff`: `feat/compass-context` (2a56d29), `feat/compass-context-fixes` (6885cfc), `feat/research-improve` (1af274b), `feat/spec-improve` (da93d86), `feat/web-app` (ca5413e, and again 6f37055 by the website session), and `main` at `afadda1` (bbb2a76); conflicts only in the shared pages, both sides kept
+- [x] Decision numbers made unique: the website's D-207 and D-208 are D-235 and D-236, `main`'s D-206 is D-237 (the website session's later D-209 became its D-238 the same way)
+- [x] The console layout test still expected `apps/web/app/.gitkeep`, which `feat/web-app` replaced with the website (e52191f); it now checks for the website (ad30fae)
+- [x] Offline checks on the combined tree: Compass 3,523 passed after its merge, Research 2,267 passed after its merge; full offline suite on the final merge: 13,093 passed, 1 failed, 8 skipped, 47 xfailed (the one failure was a stale check for `apps/web/app/.gitkeep`, fixed in ad30fae; the web console tests then pass, 199 of 199); ruff, format, import layers (11 kept) and docs check pass
+- [ ] Not run here: integration, end-to-end, pyright, the website's own tests (its files are identical to `feat/web-app`), anything live
+- [ ] Merge `feat/combined-work` into `main`: the owner's yes
+
+## Input of the front-end engine, three example apps (owner request 2026-12-23: only gather what agent 5 receives, do not build or design it; branch `feat/frontend-engine-inputs`; safe-point tag `pre/frontend-inputs-20261223-1244`; decisions D-242 to D-246; start at `docs/frontend-engine/README.md`)
+
+- [x] Stand-in drivers: the real Spec and Research engines with answers from files, export label STAND-IN (4dac6a6, 2f8708f)
+- [x] Small example, yoga: 16 screens, 5 tasks (dd427b9)
+- [x] Compass and Research inputs of the medium and the enterprise example (5247b09)
+- [x] Enterprise example, freight: 134 screens, 86 tasks, reading limit 42,000 (be9d2a4)
+- [x] Medium example, home services: 58 screens, 36 tasks, reading limit 33,000 (9672591)
+- [x] Guides, three reading tests (3 of 19 screens buildable without inventing a fact), `AGENT-HANDOFFS.md`, `PROJECT-STRUCTURE.md` (9c2568d)
+- [x] Checks: `evals/spec`, the exporter tests and `tests/security` pass; docs check 0 problems. Not run: the 5 to 7 security tests that need PostgreSQL (it was not running), the full suite
+- [ ] Not done: anything live; the engine defects of D-246 are open; the design of agent 5 is the owner's; merging into `main` (owner)
+
+## Website version 5: from the idea to the code (owner request 2026-12-23, plan approved; branch `feat/web-studio`; safe-point tag `pre/web-studio-20261223-1304`; decisions D-250 to D-255; brief `docs/frontend/WEBSITE-V5.md`)
+
+- [x] Phase 0, safety: tag and branch, Node 24 kept in `data/tools/`, all research saved in `docs/frontend/research-2026-12-23/` (tag `web-studio/safety-p0`)
+- [x] Phase 1, base: paper, motion values, resting meadow and gust, step addresses, event log and replay, the project's frame with the phone that stays (tag `web-studio/base-p1`, 51 browser tests)
+- [x] Phase 2, the five steps: questions and conversation (`bd8a287`), Brief and research (`d305234`), the plan's map (`a492dad`), the build with the code view (`23c2eb2`, `bcb71f0`); real recordings for three examples. The points left open at the hand-over are closed: the lost message (`f15fc29`), the plan's finder on a phone (`6887b8d`), the drawings' titles (see the open list)
+- [x] Phase 3, around it, finished on the MacBook on 2026-12-23 (safe point `pre/web-studio-finish-20261223-2109`): homepage below the first screen and the example pages (`c4cad0f`, `c58e340`), projects and settings (`1edb83d`), every situation (`51d286d`, page `/dev/situations`), the connection to Compass, Spec and Research through the dev server's proxy (`d626acc`, `ef45320`, contract `docs/api/website-connection.md`). Walked with the real Compass and Spec in practice mode (`LLM_MODE=mock`): an own idea to "Plan version 1 approved", small and medium, with refreshes and a refused old version (`26fd2a2`, `scripts/live-walk.mjs`)
+- [x] Phase 4, review, shortened by the owner at 23:06 (D-260): design, and keyboard, screen reader and phone. All three defects that break something and the ones that hurt most are fixed (rename, pause button on phones, 200 and 400 per cent zoom, focus after a step, wording before an approval). No separate speed review
+- [x] Phase 5, finish: at `4974af8` all 196 browser tests in one run, 785 unit tests, types and lint clean, `tests/security` 131 passed (the comparison with real keys is skipped without a `.env`), documents; pictures of the main screens instead of every screen in six sizes (D-260); tag `web-studio/finish-p5`
+
+Open, for later (dropped or found on 2026-12-23, none of it stops anybody from using the site):
+
+- [ ] Weight (gzip, scripts): homepage 226.7 KB until loaded (goal 200); an open project 398 to 543 KB depending on the step (goal 350 before the code view). Known cuts: the drawn app screens of the homepage only when somebody types (about 15 KB), Research fetches the plan ahead (about 63 KB), Base UI's drawer and pop-up parts in every step (about 25 KB)
+- [ ] Review of speed: frames per second, long tasks, layout shift and memory of the finished site (single measurements only: meadow 60 a second, plan map about 60)
+- [ ] Keyboard and screen reader: a "Skip to the content" link, focus after a page change and after buttons that go away ("Take all", "Keep them all", "Close" of notes), Escape in the very moment the plan's finder closes, targets under 44 px on phones. White on the coral button measures 3.5:1; the homepage button's look is the owner's decision
+- [ ] Never looked at: a real screen reader, a real iPhone, the Build step's code view by keyboard, WebKit for the whole journey, all six sizes in both lights
+- [ ] Plan: ten small drawings in four examples show a title that is not the screen's name (`components/phone/ScreenTile.tsx`); names on the small map sit close to the phone below them
+- [ ] Questions: "You decide" cuts its text before all answers are named (`components/questions/rows.tsx`). Brief: the text box still offers changes after the approval, in examples
+- [ ] Live projects: not tried are two windows at once, stop and resume of the plan, a large idea, real Research. Gaps in the agents: Compass approves a Brief with an empty first version, Spec takes no changes to a plan, a failed Research run cannot be resumed (`docs/api/website-connection.md`)
+- [ ] Not part of this round: going online (sign-in provider, domain, a server in place of the dev server's proxy), live models, the coding engine
+
+## Two branches only, no branch per task (owner request 2026-12-23; D-256, D-257; safe point `pre/combine-all-20261223-1441`)
+
+- [x] Merged into `feat/combined-work` with `--no-ff`: `origin/feat/frontend-engine-inputs` (5f6dcea), `origin/feat/web-studio` (3d0d75a), `origin/main` 17d42bf (dc9d1e6); every other branch had no commit outside it
+- [x] Branch rule: work on the checked-out branch, a new branch only for a complete overhaul with the owner's yes, no branch or worktree per subagent (`CLAUDE.md`, `AGENTS.md`, `GLOBAL_RULES.md`, `AGENT_PROTOCOL.md`, `BRIEF.md`)
+- [x] Checks on the combined tree (Mac): offline suite 13,093 passed, 0 failed, 8 skipped, 47 xfailed; ruff and format clean; import layers 11 kept; docs check 0 problems; website lint, typecheck, 436 of 436 unit tests and build pass. Not run: pyright, integration, end-to-end, the website's browser tests, anything live
+- [x] Every other branch tip checked with `git merge-base --is-ancestor`, then the branches (local and GitHub) and the three worktrees deleted; all tags kept (D-256)
+- [ ] Merge `feat/combined-work` into `main`: the owner's yes
+
+## Clean-up: `.claude/` retired, caches in one place (owner request 2026-12-23; D-258, D-259; safe point `pre/cleanup-20261223-1539`)
+
+- [x] `.claude/{agents,rules,skills,sessions}` moved to `docs/ai/` with `git mv`; current documents, nested `CLAUDE.md` files, `docs_check.py` and `.gitignore` updated; `docs/ai/README.md` added
+- [x] One ignored `.cache/` for ruff, pytest, Hypothesis, import-linter and bytecode; `scripts/clean.py` and `just clean`, pinned by `tests/security/test_clean_script.py`
+- [x] Removed 253 cache paths (121.5 MB) and the 102 MB `data/worktree-leftovers-20261223/`; `CLAUDE.md` has a folder-structure section and `just clean`
+
+## Context map for agent 5, small and medium apps (owner request 2026-12-24; docs only, no code changed, no live call; safe-point tag `pre/context-map-20261224`; decisions D-269 to D-272)
+
+- [x] Every item agent 5 needs, by layer, with today's state and the agent that must supply it: `docs/frontend-engine/CONTEXT-MAP.md`
+- [x] Four screens, the global sheet and one ideas sheet written by hand in the proposed format: `docs/frontend-engine/examples/target-format/`
+- [x] Build test, nine builds, two blind gradings: `docs/status/context-audit-2026-12-22/build-test-2026-12-24.md`; the cut as a script: `recut.md` beside it
+- [x] 18 new findings in the register (SPC-22 to 29, PCK-14 to 17, RES-13, DSG-12, VER-01 to 04)
+- [x] Test kit (24 points, briefs, tested sheet, nine builds, gradings) and the owner's wishes saved: `docs/status/context-audit-2026-12-22/build-test-kit/`, `CONTEXT-MAP.md` section 16
+- [ ] Build it, in the order of `CONTEXT-MAP.md` section 14: the owner's go
+
+## Division of work between the four agents (owner request 2026-12-24; docs only, no code changed, no live call; safe-point tag `pre/agent-duties-20261224-1530`; decisions D-273 to D-276)
+
+- [x] One list of 47 things, one responsible agent each, and each agent's duties in depth: `docs/frontend-engine/AGENT-DUTIES.md`
+- [x] Five tests: who can fill what and how many questions are left, the 51 real questions judged, how often an assumption is right, which facts reach the screens, who closes the open points: `docs/status/context-audit-2026-12-22/duties-test-2026-12-24.md` and `duties-test-kit/`
+- [x] Five new findings (CMP-15, CMP-16, SPC-30, PCK-18, VER-05); corrections in `CONTEXT-MAP.md` (who divides, the rules row) and `AGENT-HANDOFFS.md` section 2
+- [x] Features and size, after the owner's dating example: section 16, D-277, CMP-17, SPC-31
+- [x] The whole discussion on one page, marked as not final: `docs/frontend-engine/DISCUSSION-SUMMARY.md` (D-278)
+- [x] The agents seen as a product team, with a test of the market search: `docs/frontend-engine/PRODUCT-TEAM-VIEW.md` (D-279), `docs/status/context-audit-2026-12-22/market-look-test/`
+- [x] Everything agent 1 hands over: `docs/frontend-engine/AGENT-1-PACKAGE.md` (D-280), findings CMP-18, SPC-32, VER-06; the whole discussion retold in `DISCUSSION-SUMMARY.md`
+- [x] The whole role of agent 1 and how it asks: `docs/frontend-engine/AGENT-1-ROLE.md` (D-281), findings CMP-19 and CMP-20
+- [x] Agent 1 for the owner's approval, with the new limits (at most 8 questions, the look apart), a complete package written out and a test with five readers: `docs/frontend-engine/AGENT-1-DESIGN.md` (D-282), `docs/frontend-engine/examples/agent-1/`, `docs/status/context-audit-2026-12-22/agent-1-package-test/`
+- [x] The build prompt for agent 1, to be run in another session: `docs/build-prompts/14-compass-complete-package-prompt.md` (D-283)
+- [ ] Agent 1 is built with prompt 14 (the session that runs it ticks this and adds its own section)
+- [ ] The owner settles the open points of section 8 of the summary
+- [ ] Build it, in the order of `AGENT-DUTIES.md` section 15: the owner's go
+
+## Everything merged into `main` (2026-12-24, D-284)
+
+- [x] `feat/combined-work` merged into `main` on the owner's order, with the knowledge of the session (`docs/frontend-engine/HANDOFF-2026-12-24.md`, chat log `634bc798`); safe point `pre/main-sync-20261224-2135`
+- [ ] The offline suite had not finished when the owner asked to push: more than 10,000 of 13,153 tests had run with no failure; the rest, integration, end-to-end and pyright were not checked

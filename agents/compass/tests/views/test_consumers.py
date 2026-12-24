@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from typing import Any
 
 from hypothesis import given, settings
 from hypothesis import strategies as st
@@ -149,8 +150,8 @@ def test_each_consumer_gets_only_the_facts_tagged_for_it_and_never_the_quote() -
     brief = rich_brief()
     views = build_handoff(brief)
 
-    def ids(view: dict[str, object]) -> list[str]:
-        return [f["id"] for f in view.get("domain_facts", [])]  # type: ignore[union-attr,index]
+    def ids(view: dict[str, Any]) -> list[str]:
+        return [f["id"] for f in view.get("domain_facts", [])]
 
     assert ids(views["blueprint"]) == ["FCT-001"]
     assert ids(views["verify"]) == ["FCT-001"]

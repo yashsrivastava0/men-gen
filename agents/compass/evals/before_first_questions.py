@@ -127,7 +127,7 @@ def summary(data: dict) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     os.environ["LLM_MODE"] = "mock"  # never live from here
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("--cards", type=int, default=6)
     parser.add_argument("--no-write", action="store_true")
     args = parser.parse_args(argv)

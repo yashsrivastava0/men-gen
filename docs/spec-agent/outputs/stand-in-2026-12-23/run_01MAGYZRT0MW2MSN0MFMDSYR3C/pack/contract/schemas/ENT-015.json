@@ -1,0 +1,370 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "amount_paid": "₹0",
+   "billing_period": "Single load, Hospet to Hosur",
+   "billing_type": "per_load",
+   "due_date": "now+4d",
+   "e_invoice_reference": "AWAIT-01",
+   "e_invoice_rejection_reason": "Not rejected; registration is still awaited for load batch 1.",
+   "freight_charge": "₹28,400",
+   "gst_amount": "₹1,450",
+   "invoice_date": "now-77d",
+   "invoice_number": "TS-INV-1041",
+   "status": "e_invoice_pending",
+   "surcharges": "₹600",
+   "tally_exported_at": "now-80d",
+   "total": "₹30,450"
+  },
+  {
+   "amount_paid": "₹0",
+   "billing_period": "Single load, Mysore to Karawal Nagar",
+   "billing_type": "per_load",
+   "due_date": "now+19d",
+   "e_invoice_reference": "REJ-HELD-02",
+   "e_invoice_rejection_reason": "Buyer tax registration details did not match the company record. Correct them and send again.",
+   "freight_charge": "₹41,200",
+   "gst_amount": "₹2,105",
+   "invoice_date": "now-32d",
+   "invoice_number": "TS-INV-1042",
+   "status": "e_invoice_rejected",
+   "surcharges": "₹900",
+   "tally_exported_at": "now-13d",
+   "total": "₹44,205"
+  },
+  {
+   "amount_paid": "₹0",
+   "billing_period": "Single load, Hosur to Raurkela",
+   "billing_type": "per_load",
+   "due_date": "now+16d",
+   "e_invoice_reference": "AWAIT-03",
+   "e_invoice_rejection_reason": "Not sent to the portal yet; draft 3 is under review.",
+   "freight_charge": "₹17,600",
+   "gst_amount": "₹880",
+   "invoice_date": "now-67d",
+   "invoice_number": "TS-INV-1043",
+   "status": "draft",
+   "surcharges": "₹0",
+   "tally_exported_at": "now-7d",
+   "total": "₹18,480"
+  }
+ ],
+ "properties": {
+  "amount_paid": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-writer": "server"
+  },
+  "billing_period": {
+   "type": "string"
+  },
+  "billing_type": {
+   "enum": [
+    "per_load",
+    "monthly_contract"
+   ],
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "due_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "e_invoice_reference": {
+   "type": "string"
+  },
+  "e_invoice_rejection_reason": {
+   "type": "string"
+  },
+  "freight_charge": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "gst_amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "invoice_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "invoice_file": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "invoice_number": {
+   "description": "unique across invoices",
+   "type": "string"
+  },
+  "rate_card_id": {
+   "type": "string",
+   "x-ref": "ENT-017"
+  },
+  "status": {
+   "enum": [
+    "draft",
+    "e_invoice_pending",
+    "issued",
+    "part_paid",
+    "paid",
+    "e_invoice_rejected"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "surcharges": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "tally_exported_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "total": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-writer": "server"
+  },
+  "trips": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "billing_type",
+  "customer_company_id",
+  "freight_charge",
+  "gst_amount",
+  "id",
+  "invoice_date",
+  "invoice_number",
+  "status",
+  "total",
+  "trips"
+ ],
+ "title": "Invoice",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-005": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-007": [
+   "view"
+  ],
+  "ROL-008": [
+   "view"
+  ],
+  "ROL-010": [
+   "view"
+  ],
+  "ROL-014": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-015",
+ "x-lifecycle": {
+  "initial": "draft",
+  "states": [
+   "draft",
+   "e_invoice_pending",
+   "issued",
+   "part_paid",
+   "paid",
+   "e_invoice_rejected"
+  ],
+  "transitions": [
+   {
+    "from": "draft",
+    "on": "OP-S13112",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "e_invoice_pending"
+   },
+   {
+    "from": "e_invoice_pending",
+    "on": "OP-S13113",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "e_invoice_rejected"
+   },
+   {
+    "from": "e_invoice_pending",
+    "on": "OP-S13113",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "issued"
+   },
+   {
+    "from": "e_invoice_rejected",
+    "on": "OP-S13112",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "e_invoice_pending"
+   },
+   {
+    "from": "issued",
+    "on": "OP-S13117",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "paid"
+   },
+   {
+    "from": "issued",
+    "on": "OP-S13117",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "part_paid"
+   },
+   {
+    "from": "part_paid",
+    "on": "OP-S13117",
+    "roles": [
+     "ROL-005",
+     "ROL-014"
+    ],
+    "to": "paid"
+   }
+  ]
+ }
+}

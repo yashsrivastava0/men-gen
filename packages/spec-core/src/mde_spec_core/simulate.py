@@ -60,14 +60,7 @@ def task_tokens(
     files: dict[str, str] = pack.files
     allowance = task.get("read_tokens", {}).get("front_end", cfg.budgets.front_end_allowance)
     prefix = c.count(files["prefix.bundle.md"])
-    if task.get("wave") == "W0":
-        parts = {"prefix": prefix, "front_end": allowance}
-        return {
-            **parts,
-            "total": sum(parts.values()),
-            "budget": int(pack.manifest["task_read_budget"]),
-        }
-    reads = task["reads"]
+    reads = task["reads"]  # every wave counts every file it lists (a foundation card too: PCK-03)
     shards = sum(c.count(files[p]) for p in sorted(set(reads.get("global", []))) if p in files)
     mod = reads.get("module")
     module = c.count(files[mod]) if mod and mod in files else 0

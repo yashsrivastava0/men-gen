@@ -1,0 +1,227 @@
+/*
+ * The Brief as a document (components/brief). What Tailwind's classes say badly: the grid every line
+ * shares, the list of sections that is a few marks where there is no room, and lines that travel.
+ * The document is laid out by the width of its own sheet (`doc`), not of the window.
+ */
+
+.brief-doc {
+  container: doc / inline-size;
+}
+.brief-page {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  margin-inline: auto;
+  padding: 28px 24px 40px;
+}
+
+/* ---- one grid for every line: what it is, what it says, where it came from ---------------------- */
+.brief-line {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: 12px;
+  padding-block: 9px;
+  border-radius: 12px;
+  scroll-margin-block: 14px;
+}
+.brief-line > * {
+  position: relative;
+}
+/* the light behind a line reaches a little past the words, so the words keep the page's edges */
+.brief-line::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  border-radius: inherit;
+  background: var(--paper-hover);
+  opacity: 0;
+  transition: opacity 0.16s;
+  pointer-events: none;
+}
+.brief-line[data-open]::before {
+  opacity: 0.75;
+}
+.brief-label,
+.brief-value {
+  grid-column: 1;
+}
+.brief-margin {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  justify-content: flex-end;
+  gap: 4px;
+  height: 28px;
+  margin-block: -3px;
+}
+/* the pencil comes with the pointer; with a finger or the keyboard it is a button in the opened line */
+.brief-pencil {
+  opacity: 0;
+  transition: opacity 0.16s;
+}
+@media (hover: hover) {
+  .brief-line:hover::before {
+    opacity: 0.75;
+  }
+  .brief-line:hover .brief-pencil {
+    opacity: 1;
+  }
+}
+@media (hover: none) {
+  .brief-pencil {
+    display: none;
+  }
+}
+
+@container doc (min-width: 560px) {
+  .brief-page {
+    padding: 36px 40px 56px;
+  }
+  .brief-line {
+    grid-template-columns: 152px minmax(0, 1fr) 64px;
+    column-gap: 20px;
+  }
+  .brief-value {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .brief-margin {
+    grid-column: 3;
+  }
+}
+
+/* ---- the sections --------------------------------------------------------------------------------- */
+.brief-sections {
+  position: sticky;
+  top: 50%;
+  z-index: 20;
+  height: 0;
+}
+.brief-ticks {
+  position: absolute;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 6px 14px 7px;
+  transform: translateY(-50%);
+  transition: opacity 0.2s;
+}
+.brief-ticks > span {
+  width: 7px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--paper-line-strong);
+  transition:
+    transform 0.3s var(--ease-glide),
+    background-color 0.3s;
+  transform-origin: left;
+}
+.brief-ticks > span[data-here] {
+  background: var(--tone-fill);
+  transform: scaleX(1.7);
+}
+.brief-sections > ul {
+  position: absolute;
+  left: 8px;
+  width: 216px;
+  padding: 6px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--paper-lift);
+  opacity: 0;
+  transform: translate(-6px, -50%);
+  pointer-events: none;
+  transition:
+    opacity 0.18s,
+    transform 0.24s var(--ease-glide);
+}
+.brief-sections:is([data-open], :focus-within) {
+  > .brief-ticks {
+    opacity: 0;
+  }
+  > ul {
+    opacity: 1;
+    transform: translate(0, -50%);
+    pointer-events: auto;
+  }
+}
+
+@container doc (min-width: 560px) {
+  .brief-ticks {
+    padding-left: 12px;
+  }
+  .brief-ticks > span {
+    width: 9px;
+  }
+}
+@container doc (min-width: 880px) {
+  .brief-frame {
+    display: grid;
+    grid-template-columns: 184px minmax(0, 1fr);
+  }
+  .brief-sections {
+    top: 0;
+    height: auto;
+    align-self: start;
+    padding: 40px 0 0 24px;
+  }
+  .brief-ticks {
+    display: none;
+  }
+  .brief-sections > ul,
+  .brief-sections:is([data-open], :focus-within) > ul {
+    position: static;
+    width: auto;
+    padding: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
+
+/* ---- a line on its way to its place (travel.ts) ----------------------------------------------------- */
+[data-travelling] {
+  z-index: 5;
+}
+[data-travelling]::before {
+  background: var(--paper-row);
+  box-shadow: var(--paper-lift);
+  opacity: 1;
+}
+
+/* ---- the dock on a very low window: one line instead of three (NarrowDock.tsx) ------------------------ */
+.dock-low {
+  display: flex;
+  align-items: center;
+}
+.dock-low > div {
+  flex: 1;
+  border: 0;
+  padding: 8px 16px 8px 0;
+}
+/* a page at 400 per cent has no room for both beside each other; there it scrolls (Studio.tsx) */
+@media (max-width: 479.98px) and (max-height: 499.98px) {
+  .dock-low {
+    display: block;
+  }
+  .dock-low > button {
+    width: 100%;
+  }
+  .dock-low > div {
+    padding: 0 16px 12px;
+  }
+}
+/* what comes next is said again by the step that comes next */
+.dock-low > div > p:last-child {
+  display: none;
+}
+@media (max-height: 520px) {
+  .brief-ticks {
+    display: none;
+  }
+}

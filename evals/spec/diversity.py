@@ -86,6 +86,16 @@ def signature(pack: ProofPack) -> Signature:
         toks = json.loads(pack.files.get("global/tokens.dtcg.json", "{}"))
     except ValueError:
         toks = {}
+    if (
+        isinstance(toks, dict) and "$extensions" in toks
+    ):  # the shipped theme: one direction, DTCG form
+        from mde_spec_core.tokens import token_names
+
+        names |= set(token_names(toks))
+        h = ((toks["$extensions"].get("spec") or {}).get("seed") or {}).get("hue")
+        if h is not None:
+            hues.append(float(h))
+        toks = {}
     for t in toks.values() if isinstance(toks, dict) else []:
         if isinstance(t, dict):
             names |= set(t.get("names", []))

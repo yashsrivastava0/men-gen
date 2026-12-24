@@ -318,7 +318,7 @@ def _judge(g: SpecGraph, pack: Any) -> dict[str, tuple[NeedStatus, str, int]]:
     out["BN-11"] = (
         ("present", f"{_plural(len(capable), 'feature')} with a capability tier", 0)
         if capable
-        else ("default", "the standard stack applies (library)", 0)
+        else ("default", f"the standard stack applies (library): {_stack_words()}", 0)
     )
 
     # BN-12
@@ -400,6 +400,17 @@ def _judge(g: SpecGraph, pack: Any) -> dict[str, tuple[NeedStatus, str, int]]:
             0,
         )
     return out
+
+
+def _stack_words() -> str:
+    """The stack the pack pins, from the dated platform sheet (global/platform.md)."""
+    from .platform_data import default_capability_sheet
+
+    sheet = default_capability_sheet()
+    return (
+        f"Expo SDK {sheet.stack.expo_sdk_read}, React Native {sheet.stack.react_native_read}, "
+        f"from the platform sheet checked {sheet.checked_on}"
+    )
 
 
 def _match(files: Iterable[str], patterns: Iterable[str]) -> list[str]:

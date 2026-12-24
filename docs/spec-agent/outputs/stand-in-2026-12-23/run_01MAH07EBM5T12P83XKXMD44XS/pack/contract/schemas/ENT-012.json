@@ -1,0 +1,341 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "cash_confirmed": "false",
+   "company_share": "₹118",
+   "gst_amount": "₹107",
+   "paid_at": "now-88d",
+   "paid_by": "UPI",
+   "pending_since": "now-61d",
+   "receipt_number": "GS-R-0412",
+   "refunded_amount": "₹699",
+   "status": "refunded",
+   "total_amount": "₹699",
+   "visit_fee_taken_off": "₹0"
+  },
+  {
+   "cash_confirmed": "false",
+   "company_share": "₹195",
+   "gst_amount": "₹175",
+   "paid_at": "now-81d",
+   "paid_by": "Card",
+   "pending_since": "now-90d",
+   "receipt_number": "Not issued yet",
+   "refunded_amount": "₹0",
+   "status": "pending",
+   "total_amount": "₹1,150",
+   "visit_fee_taken_off": "₹199"
+  },
+  {
+   "cash_confirmed": "false",
+   "company_share": "₹407",
+   "gst_amount": "₹366",
+   "paid_at": "now-8d",
+   "paid_by": "UPI",
+   "pending_since": "now-7d",
+   "receipt_number": "GS-R-0587",
+   "refunded_amount": "₹600",
+   "status": "part_refunded",
+   "total_amount": "₹2,400",
+   "visit_fee_taken_off": "₹249"
+  }
+ ],
+ "properties": {
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "cash_confirmed": {
+   "description": "Used only when paid_by is Cash; set by the customer of the booking",
+   "type": "boolean"
+  },
+  "company_share": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-derived": "RUL-S005"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "gst_amount": {
+   "additionalProperties": false,
+   "description": "The GST already inside total_amount, never added on top",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "paid_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "paid_by": {
+   "enum": [
+    "UPI",
+    "Card",
+    "Cash"
+   ],
+   "type": "string"
+  },
+  "payout": {
+   "description": "The weekly payout this payment is counted in",
+   "type": "string",
+   "x-ref": "ENT-015"
+  },
+  "pending_since": {
+   "description": "RFC 3339, UTC Set while the payment is pending",
+   "format": "date-time",
+   "type": "string"
+  },
+  "receipt_number": {
+   "description": "Given once the payment is paid; no two payments share one",
+   "type": "string"
+  },
+  "refunded_amount": {
+   "additionalProperties": false,
+   "description": "Not more than total_amount",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-writer": "server"
+  },
+  "status": {
+   "enum": [
+    "due",
+    "pending",
+    "paid",
+    "failed",
+    "part_refunded",
+    "refunded"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "total_amount": {
+   "additionalProperties": false,
+   "description": "The amount the customer pays for the finished job, GST included",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  },
+  "visit_fee_taken_off": {
+   "additionalProperties": false,
+   "description": "Filled only for jobs that started with a visit fee",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-derived": "RUL-S9035"
+  }
+ },
+ "required": [
+  "booking",
+  "gst_amount",
+  "id",
+  "paid_by",
+  "total_amount"
+ ],
+ "title": "Payment",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "view"
+  ],
+  "ROL-003": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-012",
+ "x-lifecycle": {
+  "initial": "due",
+  "states": [
+   "due",
+   "pending",
+   "paid",
+   "failed",
+   "part_refunded",
+   "refunded"
+  ],
+  "transitions": [
+   {
+    "from": "due",
+    "on": "OP-S9067",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "paid"
+   },
+   {
+    "from": "due",
+    "on": "OP-S9064",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "pending"
+   },
+   {
+    "from": "failed",
+    "on": "OP-S9067",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "paid"
+   },
+   {
+    "from": "failed",
+    "on": "OP-S9064",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "pending"
+   },
+   {
+    "from": "paid",
+    "on": "",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "failed"
+   },
+   {
+    "from": "paid",
+    "on": "OP-S9069",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "part_refunded"
+   },
+   {
+    "from": "paid",
+    "on": "OP-S9069",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "refunded"
+   },
+   {
+    "from": "part_refunded",
+    "on": "OP-S9069",
+    "roles": [
+     "ROL-003"
+    ],
+    "to": "refunded"
+   },
+   {
+    "from": "pending",
+    "on": "OP-S9065",
+    "roles": [
+     "ROL-001",
+     "ROL-002",
+     "ROL-003"
+    ],
+    "to": "failed"
+   },
+   {
+    "from": "pending",
+    "on": "OP-S9065",
+    "roles": [
+     "ROL-001",
+     "ROL-002",
+     "ROL-003"
+    ],
+    "to": "paid"
+   }
+  ]
+ }
+}

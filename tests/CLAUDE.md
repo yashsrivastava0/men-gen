@@ -13,6 +13,6 @@
 
 **Test:** `uv run pytest tests/scenarios tests/e2e tests/security -q` (offline); one row: `-k SIT-004`; PostgreSQL variants: `uv run python scripts/dev_db.py up`, then `-m integration`.
 
-**Conventions:** see `.claude/rules/tests.md`. Offline unless `live`; no SQLite; never read `.env`; missing cassette fails, never goes live. Secret-looking fixtures carry `# secret-scan: allow` on the SAME line (run the formatter, then check the marker did not move; assign the fixture to a variable first if it did). A test that finds a product bug is a strict `xfail` with `BUG-n` or `GAP-n` in its reason; the package is never patched from here. Never print or assert on a secret value: compare, report the label.
+**Conventions:** see `docs/ai/rules/tests.md`. Offline unless `live`; no SQLite; never read `.env`; missing cassette fails, never goes live. Secret-looking fixtures carry `# secret-scan: allow` on the SAME line (run the formatter, then check the marker did not move; assign the fixture to a variable first if it did). A test that finds a product bug is a strict `xfail` with `BUG-n` or `GAP-n` in its reason; the package is never patched from here. Never print or assert on a secret value: compare, report the label.
 
 **Owner:** `test-engineer`.

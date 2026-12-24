@@ -1,0 +1,3563 @@
+{
+  "interview": {
+    "about": 7,
+    "understood": {
+      "items": [
+        {
+          "id": "what",
+          "label": "What it does",
+          "value": "Members see the weekly timetable, book classes and buy class packs",
+          "source": "you"
+        },
+        {
+          "id": "for",
+          "label": "Who it is for",
+          "value": "Members of the studio, and you",
+          "source": "you"
+        },
+        {
+          "id": "where",
+          "label": "Where",
+          "value": "Bengaluru",
+          "source": "you"
+        },
+        {
+          "id": "name",
+          "label": "Working name",
+          "value": "Sunrise Yoga",
+          "source": "you"
+        }
+      ],
+      "unclear": ["How members pay", "What happens when someone cancels", "Who else needs the app"]
+    },
+    "batches": [
+      {
+        "id": "b1",
+        "groups": [
+          {
+            "id": "b1-g1",
+            "title": "Paying for yoga classes",
+            "cards": [
+              {
+                "id": "pay",
+                "type": "choose_one",
+                "question": "How will members mainly pay for your yoga classes?",
+                "why": "This clarifies what a member needs before they can book a spot.",
+                "options": [
+                  {
+                    "id": "buy-a-pack-of-classes",
+                    "label": "Buy a pack of classes",
+                    "description": "Members use the pack for individual class bookings"
+                  },
+                  {
+                    "id": "join-a-weekly-or-monthly-plan",
+                    "label": "Join a weekly or monthly plan",
+                    "description": "Members pay for access over a set period"
+                  },
+                  {
+                    "id": "pay-for-each-class",
+                    "label": "Pay for each class",
+                    "description": "Members pay separately when booking a class"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Buy a pack of classes, Also a monthly unlimited pass for regulars",
+                "language": "en"
+              }
+            ]
+          },
+          {
+            "id": "b1-g2",
+            "title": "Your studio",
+            "cards": [
+              {
+                "id": "place",
+                "type": "open",
+                "question": "Where will Sunrise Yoga run, and which languages should members be able to use?",
+                "why": "It sets where you launch and which languages members see in the app.",
+                "options": [],
+                "examples": [
+                  "A single studio in Indiranagar, Bengaluru. Members speak English and Kannada, so the app should be in both languages.",
+                  "Bengaluru first, other cities later, in English and Hindi",
+                  "One studio, and English is enough"
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "A single studio in Indiranagar, Bengaluru. Members speak English and Kannada, so the app should be in both languages.",
+                "language": "en"
+              },
+              {
+                "id": "cancel",
+                "type": "open",
+                "question": "When a member books a yoga class with a pack, what should happen if they cancel or do not come?",
+                "why": "It decides what members read before they book, and how the studio counts attendance.",
+                "options": [],
+                "examples": [
+                  "A member can cancel up to 4 hours before and the credit goes back. Later, or a no-show, loses it. If the class was full, the first person waiting gets the spot.",
+                  "A class is only used up when the person really comes",
+                  "Members can cancel until the class starts"
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "A member can cancel up to 4 hours before and the credit goes back. Later, or a no-show, loses it. If the class was full, the first person waiting gets the spot.",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "groups": [
+          {
+            "id": "b2-g1",
+            "title": "Members and studio",
+            "cards": [
+              {
+                "id": "launch",
+                "type": "open",
+                "question": "Besides your Indiranagar studio, where else might Sunrise Yoga members use the app, and who pays for it?",
+                "why": "It separates the people who use the app from the people who pay for it.",
+                "options": [],
+                "examples": [
+                  "Only Indiranagar for now; a second studio may come later. Members pay the studio in the app by UPI or card, and the app itself is free.",
+                  "Two studios in Bengaluru; members pay at the desk and only book in the app",
+                  "Several cities; members book, and the studio pays for the app"
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Only Indiranagar for now; a second studio may come later. Members pay the studio in the app by UPI or card, and the app itself is free.",
+                "language": "en"
+              },
+              {
+                "id": "team",
+                "type": "pick_many",
+                "question": "Who needs to use the Sunrise Yoga app, and what would each person use it for?",
+                "why": "It tells us whether the studio team needs its own screens.",
+                "options": [
+                  {
+                    "id": "members",
+                    "label": "Members",
+                    "description": "See the timetable, book classes and use class packs"
+                  },
+                  {
+                    "id": "studio-owner",
+                    "label": "Studio owner",
+                    "description": "Manage classes and check attendance"
+                  },
+                  {
+                    "id": "studio-staff",
+                    "label": "Studio staff",
+                    "description": "Help manage classes or attendance"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Members, Studio owner, Studio staff, Our 6 instructors, who only need to see who has booked for their class",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "groups": [
+          {
+            "id": "b3-g1",
+            "title": "First version",
+            "cards": [
+              {
+                "id": "used",
+                "type": "pick_many",
+                "question": "Where will members and studio staff usually use the Sunrise Yoga app?",
+                "why": "It shapes the app around the places where people open it.",
+                "options": [
+                  {
+                    "id": "members-at-home",
+                    "label": "Members at home",
+                    "description": "Check the timetable or book before coming to class"
+                  },
+                  {
+                    "id": "members-on-the-go",
+                    "label": "Members on the go",
+                    "description": "Check or book while away from home"
+                  },
+                  {
+                    "id": "members-at-the-studio",
+                    "label": "Members at the studio",
+                    "description": "Check bookings or class details while at Sunrise Yoga"
+                  },
+                  {
+                    "id": "staff-at-the-studio",
+                    "label": "Staff at the studio",
+                    "description": "Manage classes or attendance at Sunrise Yoga"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Members at home, Members on the go, Members at the studio, Staff at the studio",
+                "language": "en"
+              },
+              {
+                "id": "first",
+                "type": "rank",
+                "question": "For the first version of the Sunrise Yoga app, which of these matters most?",
+                "why": "When two good choices compete, the plan favours what you put first.",
+                "options": [
+                  {
+                    "id": "class-booking",
+                    "label": "Class booking",
+                    "description": "Members can book a spot in a class"
+                  },
+                  {
+                    "id": "weekly-class-timetable",
+                    "label": "Weekly class timetable",
+                    "description": "Members can view the week's classes"
+                  },
+                  {
+                    "id": "class-packs",
+                    "label": "Class packs",
+                    "description": "Members can buy packs of classes"
+                  },
+                  {
+                    "id": "class-management",
+                    "label": "Class management",
+                    "description": "The studio manages its classes"
+                  },
+                  {
+                    "id": "attendance-list",
+                    "label": "Attendance list",
+                    "description": "The studio can see who is coming"
+                  },
+                  {
+                    "id": "reminders",
+                    "label": "Reminders",
+                    "description": "Members get reminders about classes"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Class booking first, then the timetable, class packs and class management",
+                "language": "en"
+              }
+            ]
+          }
+        ],
+        "closing": true
+      }
+    ],
+    "answers": {
+      "pay": {
+        "kind": "picks",
+        "ids": ["buy-a-pack-of-classes"],
+        "text": "Also a monthly unlimited pass for regulars"
+      },
+      "place": {
+        "kind": "text",
+        "text": "A single studio in Indiranagar, Bengaluru. Members speak English and Kannada, so the app should be in both languages."
+      },
+      "cancel": {
+        "kind": "text",
+        "text": "A member can cancel up to 4 hours before and the credit goes back. Later, or a no-show, loses it. If the class was full, the first person waiting gets the spot."
+      },
+      "launch": {
+        "kind": "text",
+        "text": "Only Indiranagar for now; a second studio may come later. Members pay the studio in the app by UPI or card, and the app itself is free."
+      },
+      "team": {
+        "kind": "picks",
+        "ids": ["members", "studio-owner", "studio-staff"],
+        "text": "Our 6 instructors, who only need to see who has booked for their class"
+      },
+      "used": {
+        "kind": "picks",
+        "ids": ["members-at-home", "members-on-the-go", "members-at-the-studio", "staff-at-the-studio"]
+      },
+      "first": {
+        "kind": "picks",
+        "ids": ["class-booking", "weekly-class-timetable", "class-packs", "class-management"],
+        "text": "Reminders and the attendance list can come in the second version"
+      }
+    },
+    "start": {
+      "screenId": "timetable",
+      "reveal": 2
+    },
+    "sketches": {
+      "pay": {
+        "screenId": "packs",
+        "reveal": 8,
+        "touched": 7
+      },
+      "place": {
+        "screenId": "language",
+        "reveal": 3,
+        "touched": 2
+      },
+      "cancel": {
+        "screenId": "class",
+        "reveal": 7,
+        "touched": 6
+      },
+      "launch": {
+        "screenId": "packs",
+        "reveal": 9,
+        "touched": 8
+      },
+      "team": {
+        "screenId": "schedule",
+        "reveal": 10,
+        "touched": 2
+      },
+      "first": {
+        "screenId": "timetable",
+        "reveal": 11,
+        "touched": 3
+      }
+    },
+    "soFar": [
+      {
+        "id": "name",
+        "label": "Working name",
+        "value": "Sunrise Yoga",
+        "source": "you",
+        "after": "idea"
+      },
+      {
+        "id": "what",
+        "label": "Members can",
+        "value": ["See the timetable", "Book a spot", "Buy class packs"],
+        "source": "you",
+        "after": "idea"
+      },
+      {
+        "id": "pay",
+        "label": "Members buy",
+        "value": "Class packs, or a monthly unlimited pass",
+        "source": "you",
+        "after": "pay"
+      },
+      {
+        "id": "where",
+        "label": "Where",
+        "value": "Indiranagar, in English and Kannada",
+        "source": "you",
+        "after": "place"
+      },
+      {
+        "id": "cancel",
+        "label": "Cancelling",
+        "value": "Free up to 4 hours before",
+        "source": "you",
+        "after": "cancel"
+      },
+      {
+        "id": "launch",
+        "label": "They pay by",
+        "value": "UPI or card, straight to the studio",
+        "source": "you",
+        "after": "launch"
+      },
+      {
+        "id": "for",
+        "label": "Who uses it",
+        "value": ["Members", "Owner", "Staff", "6 instructors"],
+        "source": "you",
+        "after": "team"
+      },
+      {
+        "id": "used",
+        "label": "Used",
+        "value": "At home, on the go and at the studio",
+        "source": "you",
+        "after": "used"
+      },
+      {
+        "id": "first",
+        "label": "First version",
+        "value": "Booking, timetable, packs, managing classes",
+        "source": "you",
+        "after": "first"
+      }
+    ],
+    "open": [
+      {
+        "text": "Members buy",
+        "until": "pay"
+      },
+      {
+        "text": "Where",
+        "until": "place"
+      },
+      {
+        "text": "Cancelling",
+        "until": "cancel"
+      },
+      {
+        "text": "They pay by",
+        "until": "launch"
+      },
+      {
+        "text": "Who uses it",
+        "until": "team"
+      },
+      {
+        "text": "Used",
+        "until": "used"
+      },
+      {
+        "text": "First version",
+        "until": "first"
+      }
+    ]
+  },
+  "brief": {
+    "title": "Sunrise Yoga",
+    "oneLine": "Sunrise Yoga members see the week's classes, book a spot and buy class packs, while the studio manages its timetable.",
+    "sections": [
+      {
+        "id": "idea",
+        "title": "The idea",
+        "rows": [
+          {
+            "id": "idea.1",
+            "label": "In one line",
+            "value": "Members see the weekly timetable, book classes and buy class packs; the studio manages them",
+            "source": "you",
+            "understoodId": "what",
+            "editable": true
+          },
+          {
+            "id": "idea.2",
+            "label": "Name",
+            "value": "Sunrise Yoga",
+            "source": "you",
+            "understoodId": "name",
+            "editable": true
+          },
+          {
+            "id": "idea.3",
+            "label": "Where it starts",
+            "value": "One studio in Indiranagar, Bengaluru",
+            "note": "A second studio may come later.",
+            "source": "you",
+            "quote": "Only the Indiranagar studio for now",
+            "cardId": "launch",
+            "editable": true
+          },
+          {
+            "id": "idea.4",
+            "label": "How the studio earns",
+            "value": "Packs of classes, and a monthly unlimited pass for regulars",
+            "source": "you",
+            "quote": "a monthly unlimited pass for regulars",
+            "cardId": "pay",
+            "editable": true
+          },
+          {
+            "id": "idea.5",
+            "label": "At launch",
+            "value": "A small start with a few dozen people",
+            "source": "typical",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "title": "Who uses it",
+        "rows": [
+          {
+            "id": "people.1",
+            "label": "People",
+            "value": ["Members", "The studio owner", "Studio staff", "6 instructors"],
+            "source": "you",
+            "cardId": "team",
+            "editable": true
+          },
+          {
+            "id": "people.2",
+            "label": "Members",
+            "value": "Book a spot in a class and buy class packs",
+            "source": "you",
+            "editable": true
+          },
+          {
+            "id": "people.3",
+            "label": "Owner and staff",
+            "value": "Manage classes and see who is coming",
+            "source": "you",
+            "editable": true
+          },
+          {
+            "id": "people.4",
+            "label": "Instructors",
+            "value": "See who has booked for their class, and nothing else",
+            "source": "you",
+            "quote": "only need to see who has booked for their class",
+            "editable": true
+          },
+          {
+            "id": "people.5",
+            "label": "Where they use it",
+            "value": ["Members: at home, on the go, at the studio", "Staff: at the studio"],
+            "source": "you",
+            "cardId": "used",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "does",
+        "title": "What it does",
+        "rows": [
+          {
+            "id": "does.1",
+            "label": "Matters most",
+            "value": "Class booking first, then the timetable, class packs and class management",
+            "source": "you",
+            "cardId": "first",
+            "editable": true
+          },
+          {
+            "id": "does.2",
+            "label": "Weekly timetable",
+            "value": "The week's classes by day and time",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.3",
+            "label": "Class booking",
+            "value": "Members book a spot in a class",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.4",
+            "label": "Class packs",
+            "value": "Members buy packs of classes in the app",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.5",
+            "label": "Class management",
+            "value": "The studio adds and changes classes",
+            "source": "you",
+            "tag": "First version",
+            "editable": true
+          },
+          {
+            "id": "does.6",
+            "label": "Reminders",
+            "value": "Members are reminded of booked classes",
+            "source": "you",
+            "quote": "Reminders and the attendance list can come in the second version",
+            "tag": "Later",
+            "editable": true
+          },
+          {
+            "id": "does.7",
+            "label": "Attendance list",
+            "value": "The studio sees who is coming",
+            "source": "you",
+            "tag": "Later",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "rules",
+        "title": "Your rules",
+        "rows": [
+          {
+            "id": "rules.1",
+            "label": "Cancelling in time",
+            "value": "Up to 4 hours before the class, the credit goes back to the pack",
+            "source": "you",
+            "quote": "A member can cancel up to 4 hours before the class and the credit goes back to their pack.",
+            "cardId": "cancel",
+            "editable": true
+          },
+          {
+            "id": "rules.2",
+            "label": "Late, or not coming",
+            "value": "The credit is lost",
+            "source": "you",
+            "quote": "A later cancellation or a no-show loses the credit.",
+            "editable": true
+          },
+          {
+            "id": "rules.3",
+            "label": "When a class is full",
+            "value": "The first person on the waiting list gets the spot and a notification",
+            "source": "you",
+            "editable": true
+          },
+          {
+            "id": "rules.4",
+            "label": "Paying",
+            "value": "In the app, straight to the studio, by UPI or card; the app is free for members",
+            "source": "you",
+            "quote": "Each member pays the studio directly inside the app by UPI or card",
+            "editable": true
+          },
+          {
+            "id": "rules.5",
+            "label": "Payments at first",
+            "value": "Test payments while we build, the real payment service before launch",
+            "source": "typical",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "look",
+        "title": "Look and language",
+        "rows": [
+          {
+            "id": "look.1",
+            "label": "Languages",
+            "value": "English and Kannada",
+            "source": "you",
+            "quote": "Members speak English and Kannada, so the app should be in both languages.",
+            "cardId": "place",
+            "editable": true
+          },
+          {
+            "id": "look.2",
+            "label": "Tone",
+            "value": "Calm and simple",
+            "source": "typical",
+            "editable": true
+          },
+          {
+            "id": "look.3",
+            "label": "Screens",
+            "value": "Neither empty nor crowded, made for phones",
+            "source": "typical",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "access",
+        "title": "Signing in",
+        "rows": [
+          {
+            "id": "access.1",
+            "label": "How",
+            "value": "Mobile number and a one-time code",
+            "source": "typical",
+            "editable": true
+          },
+          {
+            "id": "access.2",
+            "label": "Accounts",
+            "value": "Everyone has their own",
+            "source": "typical",
+            "editable": true
+          },
+          {
+            "id": "access.3",
+            "label": "Who may join",
+            "value": "Anyone, straight away",
+            "source": "typical",
+            "editable": true
+          }
+        ]
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "a1",
+        "text": "One app for everyone: members, staff and instructors",
+        "why": "Everyone only sees their own part, so a small studio does not need a second app.",
+        "effect": "Two apps would mean two designs and two entries in the app stores.",
+        "important": true
+      },
+      {
+        "id": "a2",
+        "text": "People sign in with their mobile number and a one-time code",
+        "why": "It is the usual way in India, and there is no password to forget.",
+        "effect": "With email, members would need a password or a link by mail.",
+        "important": true
+      },
+      {
+        "id": "a3",
+        "text": "Everyone has their own account; families do not share one",
+        "why": "A pack and its bookings then belong to one person.",
+        "effect": "Shared accounts would need a way to say who is coming.",
+        "important": true
+      },
+      {
+        "id": "a4",
+        "text": "The app feels calm and simple",
+        "why": "You did not mention a tone, and this is the usual one for a yoga studio.",
+        "effect": "Another tone changes the colours, the words and the spacing.",
+        "important": true
+      },
+      {
+        "id": "a5",
+        "text": "You start small, with a few dozen members",
+        "why": "You did not give a number, and this is a usual start for one studio.",
+        "important": false
+      },
+      {
+        "id": "a6",
+        "text": "Anyone can join; nobody has to approve new members",
+        "why": "Approving people by hand would be work for the studio.",
+        "important": false
+      },
+      {
+        "id": "a7",
+        "text": "The app always says whether a booking went through",
+        "why": "Members should never wonder if they have a spot.",
+        "important": false
+      },
+      {
+        "id": "a8",
+        "text": "Payments are only tested at first; real money comes before launch",
+        "why": "Usual while an app is being built.",
+        "important": false
+      },
+      {
+        "id": "a9",
+        "text": "Members get a receipt, and there is a way to give money back",
+        "why": "We noticed it while checking the screens: nobody had mentioned it.",
+        "important": false
+      }
+    ],
+    "open": [],
+    "lookup": [
+      {
+        "id": "l1",
+        "text": "What similar yoga studio apps offer"
+      },
+      {
+        "id": "l2",
+        "text": "Which studio apps people in Bengaluru already use"
+      },
+      {
+        "id": "l3",
+        "text": "How members pay for packs in India"
+      },
+      {
+        "id": "l4",
+        "text": "How people sign in and get messages"
+      },
+      {
+        "id": "l5",
+        "text": "Rules about payments and personal data"
+      }
+    ],
+    "screens": [
+      {
+        "id": "sign-in",
+        "name": "Sign in",
+        "purpose": "Enter a mobile number and get a code",
+        "pattern": "auth",
+        "areaId": "account",
+        "previewId": "sign-in"
+      },
+      {
+        "id": "code",
+        "name": "Enter your code",
+        "purpose": "Type the code from the message",
+        "pattern": "auth",
+        "areaId": "account"
+      },
+      {
+        "id": "language",
+        "name": "Language",
+        "purpose": "Use the app in English or Kannada",
+        "pattern": "settings",
+        "areaId": "account",
+        "previewId": "language"
+      },
+      {
+        "id": "timetable",
+        "name": "Weekly timetable",
+        "purpose": "This week's classes by day and time",
+        "pattern": "calendar",
+        "areaId": "classes",
+        "previewId": "timetable"
+      },
+      {
+        "id": "class",
+        "name": "Class details",
+        "purpose": "Book a place, or join the waiting list when it is full",
+        "pattern": "detail",
+        "areaId": "classes",
+        "previewId": "class"
+      },
+      {
+        "id": "bookings",
+        "name": "My bookings",
+        "purpose": "See your bookings and cancel in time",
+        "pattern": "list",
+        "areaId": "classes",
+        "previewId": "bookings"
+      },
+      {
+        "id": "reminders",
+        "name": "Class reminders",
+        "purpose": "Reminders for booked classes and waiting lists",
+        "pattern": "notifications",
+        "areaId": "classes"
+      },
+      {
+        "id": "packs",
+        "name": "Class packs",
+        "purpose": "Compare packs and the monthly unlimited pass",
+        "pattern": "list",
+        "areaId": "packs",
+        "previewId": "packs"
+      },
+      {
+        "id": "pay",
+        "name": "Pay for a pack",
+        "purpose": "Pay the studio by UPI or card",
+        "pattern": "checkout",
+        "areaId": "packs",
+        "previewId": "pay"
+      },
+      {
+        "id": "purchase",
+        "name": "Your purchase",
+        "purpose": "See whether the payment went through",
+        "pattern": "confirmation",
+        "areaId": "packs",
+        "previewId": "purchase"
+      },
+      {
+        "id": "schedule",
+        "name": "Studio schedule",
+        "purpose": "All classes; open one to manage it",
+        "pattern": "list",
+        "areaId": "studio",
+        "previewId": "schedule"
+      },
+      {
+        "id": "editor",
+        "name": "Class editor",
+        "purpose": "Add a class or change its details",
+        "pattern": "form",
+        "areaId": "studio",
+        "previewId": "editor"
+      },
+      {
+        "id": "attendance",
+        "name": "Class attendance",
+        "purpose": "The members booked for a class",
+        "pattern": "list",
+        "areaId": "studio"
+      }
+    ],
+    "counts": {
+      "screens": 13,
+      "areas": 4,
+      "roles": 4,
+      "journeys": 4
+    },
+    "blockers": []
+  },
+  "research": {
+    "topics": [
+      {
+        "id": "t01",
+        "label": "Similar yoga studio apps",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t04",
+        "label": "How booking a class works",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t07",
+        "label": "What a timetable shows",
+        "helps": "Screens",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t05",
+        "label": "Waiting lists and changes",
+        "helps": "Rules",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t06",
+        "label": "How studios handle class packs",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t03",
+        "label": "What classes cost",
+        "helps": "Features",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t08",
+        "label": "Taking UPI and cards",
+        "helps": "Payments",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t02",
+        "label": "Sending codes and messages",
+        "helps": "Services",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t13",
+        "label": "Personal data rules in India",
+        "helps": "Rules",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t09",
+        "label": "Usual screens in yoga apps",
+        "helps": "Screens",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t11",
+        "label": "Adding a class to a calendar",
+        "helps": "Services",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "id": "t15",
+        "label": "Booking and payment screens",
+        "helps": "Screens",
+        "state": "covered",
+        "filled": 1,
+        "needed": 1
+      }
+    ],
+    "facts": [
+      {
+        "id": "f004",
+        "topicId": "t01",
+        "label": "One system runs classes, payments and the member app",
+        "claim": "Glofox sells gyms and studios a single system: class schedule, memberships, billing, and an app for members under the studio's own name.",
+        "site": "glofox.com",
+        "url": "https://glofox.com/",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f005",
+        "topicId": "t01",
+        "label": "An Indian tool gives members and instructors their own apps",
+        "claim": "Gymatrix, made for India, covers class schedules, members and fees, with one app for students and another for trainers.",
+        "site": "gymatrix.com",
+        "url": "https://gymatrix.com/yoga-studio-software",
+        "published": "2026-10-06",
+        "evidence": "unchecked",
+        "state": "checked"
+      },
+      {
+        "id": "f049",
+        "topicId": "t04",
+        "label": "Members want to book, cancel and queue without calling",
+        "claim": "In the busy evening and weekend hours, people should manage a booking themselves and get a confirmation without anyone at the desk.",
+        "site": "mindbodyonline.com",
+        "url": "https://mindbodyonline.com/business/education/blog/booking-scheduling-software-yoga-studios",
+        "published": "2026-07-23",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f058",
+        "topicId": "t04",
+        "label": "The next person claims a freed spot",
+        "claim": "After a cancellation, studio software tells the next person on the list, who takes the spot without a round of phone calls.",
+        "site": "fitvizpro.com",
+        "url": "https://fitvizpro.com/blog/yoga-studio-booking-software",
+        "published": "2026-09-06",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f054",
+        "topicId": "t07",
+        "label": "What people look for in a timetable",
+        "claim": "Name, level, start time and instructor should be readable at a glance, with the length and the way to book close by.",
+        "site": "studiobookings.com",
+        "url": "https://studiobookings.com/blog/simple-yoga-class-scheduling-build-a-timetable-that-works",
+        "published": "2026-10-15",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f061",
+        "topicId": "t07",
+        "label": "A freed spot is offered for a limited time",
+        "claim": "In Gymflow a studio sets a time window per class: everyone waiting hears about the spot, and the first to take it has it.",
+        "site": "gymflow.io",
+        "url": "https://gymflow.io/use-cases/yoga-studio-software",
+        "published": "2026-11-12",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f059",
+        "topicId": "t05",
+        "label": "Waiting lists keep people informed at each step",
+        "claim": "Studios write when someone joins the list, moves up, is offered a spot, and when that offer runs out.",
+        "site": "bsport.io",
+        "url": "https://pro.bsport.io/blog/fitness-studio-waitlist-management",
+        "published": "2026-08-31",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f034",
+        "topicId": "t06",
+        "label": "Staff can add or correct a pack by hand",
+        "claim": "In Momoyoga the studio opens a member's profile, adds a pass, and can change its credits and its end date.",
+        "site": "momoyoga.com",
+        "url": "https://support.momoyoga.com/en/support/solutions/articles/201000109995-getting-started-7-steps-to-setup-success-",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f075",
+        "topicId": "t03",
+        "label": "What a class really costs depends on use",
+        "claim": "A Bengaluru price guide divides the price of a pass by the classes someone really expects to take, to compare offers fairly.",
+        "site": "absoluteyoga.in",
+        "url": "https://absoluteyoga.in/blog/yoga-class-fees-bangalore-compare-memberships",
+        "published": "2026-10-09",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f164",
+        "topicId": "t08",
+        "label": "One payment service covers UPI and cards",
+        "claim": "Razorpay takes UPI, cards, net banking and wallets, so both ways your members want to pay come together.",
+        "site": "phonepe.com",
+        "url": "https://business.phonepe.com/articles/list-of-top-payment-gateway-providers-in-india",
+        "published": "2025-09-09",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f090",
+        "topicId": "t08",
+        "label": "Payments in India need a second check",
+        "claim": "The central bank asks banks for an extra confirmation, and for alerts by SMS and email, on every payment.",
+        "site": "rbi.org.in",
+        "url": "https://rbi.org.in/Scripts/NotificationUser.aspx?Id=13624&Mode=0",
+        "published": "2026-07-31",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f130",
+        "topicId": "t02",
+        "label": "Sign-in codes can go out by SMS",
+        "claim": "Infobip sends one-time codes by text message for other companies' apps, which is what your sign-in needs.",
+        "site": "infobip.com",
+        "url": "https://infobip.com/sms/api",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f193",
+        "topicId": "t13",
+        "label": "Under 18, a parent has to agree",
+        "claim": "India's data law treats everyone under 18 as a child and wants a parent's or guardian's consent before their data is used.",
+        "site": "iclg.com",
+        "url": "https://iclg.com/practice-areas/data-protection-laws-and-regulations/india",
+        "published": "2026-07-20",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f195",
+        "topicId": "t13",
+        "label": "The privacy notice can be read in Kannada",
+        "claim": "Members must be able to read the notice in English or in any of the 22 languages the constitution lists.",
+        "site": "ey.com",
+        "url": "https://ey.com/en_in/insights/cybersecurity/decoding-the-digital-personal-data-protection-act-2023",
+        "published": "2024-06-18",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f020",
+        "topicId": "t09",
+        "label": "Booked classes can go into the phone's calendar",
+        "claim": "The Yoga Studio app lets people plan one class or a repeating one, and copies it to the calendar on their phone.",
+        "site": "yogastudioapp.com",
+        "url": "https://yogastudioapp.com/",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f173",
+        "topicId": "t11",
+        "label": "Google's calendar is open to other apps",
+        "claim": "Google documents how an app can work with someone's calendar. The page does not say anything special about India.",
+        "site": "google.com",
+        "url": "https://developers.google.com/workspace/calendar/api/guides/overview",
+        "published": "2026-09-11",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f181",
+        "topicId": "t15",
+        "label": "Look at the last payment before paying again",
+        "claim": "When paying stalls, people should first see whether the booking came through and whether the money is still on its way.",
+        "site": "studiobookings.com",
+        "url": "https://studiobookings.com/blog/yoga-studio-mobile-app-for-client-booking-and-reminders",
+        "published": "2026-10-28",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f189",
+        "topicId": "t15",
+        "label": "Show the cancellation rule before the booking",
+        "claim": "The rule belongs next to the booking details, so members know it before they confirm.",
+        "site": "studiobookings.com",
+        "url": "https://studiobookings.com/blog/yoga-studio-mobile-app-for-client-booking-and-reminders",
+        "published": "2026-10-28",
+        "evidence": "unchecked",
+        "state": "checked"
+      }
+    ],
+    "activities": [
+      {
+        "kind": "search",
+        "text": "Which apps do yoga studios in India use, and what do they cost?",
+        "topicId": "t01"
+      },
+      {
+        "kind": "read",
+        "text": "What Glofox offers gyms and studios",
+        "site": "glofox.com",
+        "topicId": "t01"
+      },
+      {
+        "kind": "read",
+        "text": "Yoga studio software made for India",
+        "site": "gymatrix.com",
+        "topicId": "t01"
+      },
+      {
+        "kind": "search",
+        "text": "How does booking a yoga class work, step by step?",
+        "topicId": "t04"
+      },
+      {
+        "kind": "read",
+        "text": "A guide to booking software for yoga studios",
+        "site": "mindbodyonline.com",
+        "topicId": "t04"
+      },
+      {
+        "kind": "read",
+        "text": "How a studio fills a spot after a cancellation",
+        "site": "fitvizpro.com",
+        "topicId": "t04"
+      },
+      {
+        "kind": "search",
+        "text": "What does a good weekly class timetable show?",
+        "topicId": "t07"
+      },
+      {
+        "kind": "read",
+        "text": "How to build a class timetable that works",
+        "site": "studiobookings.com",
+        "topicId": "t07"
+      },
+      {
+        "kind": "read",
+        "text": "Waiting lists and late cancellations in studio software",
+        "site": "gymflow.io",
+        "topicId": "t07"
+      },
+      {
+        "kind": "search",
+        "text": "How do studios run a waiting list?",
+        "topicId": "t05"
+      },
+      {
+        "kind": "read",
+        "text": "Running a waiting list at a fitness studio",
+        "site": "bsport.io",
+        "topicId": "t05"
+      },
+      {
+        "kind": "search",
+        "text": "How do studios sell and correct class packs?",
+        "topicId": "t06"
+      },
+      {
+        "kind": "read",
+        "text": "Setting up passes and credits, step by step",
+        "site": "momoyoga.com",
+        "topicId": "t06"
+      },
+      {
+        "kind": "search",
+        "text": "What do yoga memberships cost in Bengaluru?",
+        "topicId": "t03"
+      },
+      {
+        "kind": "read",
+        "text": "Yoga class fees in Bengaluru, compared",
+        "site": "absoluteyoga.in",
+        "topicId": "t03"
+      },
+      {
+        "kind": "search",
+        "text": "Which payment services in India take UPI and cards?",
+        "topicId": "t08"
+      },
+      {
+        "kind": "read",
+        "text": "A list of payment services in India",
+        "site": "phonepe.com",
+        "topicId": "t08"
+      },
+      {
+        "kind": "read",
+        "text": "The central bank's rules for digital payments",
+        "site": "rbi.org.in",
+        "topicId": "t08"
+      },
+      {
+        "kind": "search",
+        "text": "Which services send sign-in codes by SMS in India?",
+        "topicId": "t02"
+      },
+      {
+        "kind": "read",
+        "text": "A message service's page about sign-in codes",
+        "site": "infobip.com",
+        "topicId": "t02"
+      },
+      {
+        "kind": "search",
+        "text": "Which personal data rules apply to a studio's members?",
+        "topicId": "t13"
+      },
+      {
+        "kind": "read",
+        "text": "A legal guide to data protection in India",
+        "site": "iclg.com",
+        "topicId": "t13"
+      },
+      {
+        "kind": "read",
+        "text": "An explainer of India's data protection act",
+        "site": "ey.com",
+        "topicId": "t13"
+      },
+      {
+        "kind": "search",
+        "text": "Which screens do yoga apps usually have?",
+        "topicId": "t09"
+      },
+      {
+        "kind": "read",
+        "text": "A yoga app's page about planning classes",
+        "site": "yogastudioapp.com",
+        "topicId": "t09"
+      },
+      {
+        "kind": "search",
+        "text": "How does an app add a class to someone's calendar?",
+        "topicId": "t11"
+      },
+      {
+        "kind": "read",
+        "text": "Google's guide to working with its calendar",
+        "site": "google.com",
+        "topicId": "t11"
+      },
+      {
+        "kind": "search",
+        "text": "What belongs on the booking and payment screens?",
+        "topicId": "t15"
+      },
+      {
+        "kind": "read",
+        "text": "What a yoga studio's app should tell its members",
+        "site": "studiobookings.com",
+        "topicId": "t15"
+      }
+    ],
+    "counts": {
+      "searches": 45,
+      "pages": 73,
+      "facts": 209
+    },
+    "result": {
+      "changes": [
+        {
+          "id": "claim-time",
+          "kind": "rule",
+          "text": "Give the next person on the waiting list a time limit to say yes",
+          "why": "Without a limit, a freed spot can stay empty because one person has not seen the message.",
+          "factIds": ["f058", "f061", "f059"],
+          "suggested": "add"
+        },
+        {
+          "id": "show-rule",
+          "kind": "screen",
+          "text": "Show your 4-hour rule on the class page, before someone books",
+          "why": "Members then know what a late cancellation costs, and the studio has fewer arguments.",
+          "factIds": ["f189"],
+          "suggested": "add"
+        },
+        {
+          "id": "price-per-class",
+          "kind": "field",
+          "text": "Show the price per class on every pack",
+          "why": "It makes packs easy to compare, also with the monthly unlimited pass.",
+          "factIds": ["f075"],
+          "suggested": "add"
+        },
+        {
+          "id": "phone-calendar",
+          "kind": "feature",
+          "text": "Put booked classes into the phone's own calendar",
+          "why": "Handy, but your reminders already wait for the second version. This can come with them.",
+          "factIds": ["f020", "f173"],
+          "suggested": "leave"
+        }
+      ],
+      "conflicts": [],
+      "gaps": [
+        {
+          "id": "g1",
+          "text": "Rules for cancelling: we only found trains and airlines, so your own 4-hour rule stands."
+        },
+        {
+          "id": "g2",
+          "text": "How a monthly unlimited pass is usually limited: nothing we could use, so please decide it yourself."
+        },
+        {
+          "id": "g3",
+          "text": "How Kannada text changes a screen: nothing found, so the plan leaves extra room for longer words."
+        }
+      ],
+      "seconds": 334
+    }
+  },
+  "plan": {
+    "summary": "One phone app with 16 screens in 4 areas. Members see the week, book a spot and buy packs; the studio adds and changes classes. Reminders and the attendance list follow in the second version.",
+    "apps": [
+      {
+        "id": "app",
+        "name": "Sunrise Yoga",
+        "kind": "phone"
+      }
+    ],
+    "roles": [
+      {
+        "id": "members",
+        "name": "Members",
+        "goal": "Book a spot in a class and buy class packs"
+      },
+      {
+        "id": "owner",
+        "name": "Studio owner",
+        "goal": "Manage classes and see who is coming"
+      },
+      {
+        "id": "staff",
+        "name": "Studio staff",
+        "goal": "Keep the timetable right from day to day"
+      },
+      {
+        "id": "instructors",
+        "name": "Instructors",
+        "goal": "See how many people have booked their class"
+      }
+    ],
+    "areas": [
+      {
+        "id": "classes",
+        "appId": "app",
+        "name": "Classes",
+        "purpose": "See the week, book a spot and keep track of it",
+        "roleIds": ["members"]
+      },
+      {
+        "id": "packs",
+        "appId": "app",
+        "name": "Class packs",
+        "purpose": "Compare packs, pay the studio and see the result",
+        "roleIds": ["members"]
+      },
+      {
+        "id": "studio",
+        "appId": "app",
+        "name": "Studio schedule",
+        "purpose": "The studio adds classes and sees how full they are",
+        "roleIds": ["owner", "staff", "instructors"]
+      },
+      {
+        "id": "account",
+        "appId": "app",
+        "name": "Account",
+        "purpose": "Signing in, language, messages and your own details",
+        "roleIds": ["members", "owner", "staff", "instructors"]
+      }
+    ],
+    "screens": [
+      {
+        "id": "timetable",
+        "areaId": "classes",
+        "name": "Weekly timetable",
+        "purpose": "This week's classes by day and time",
+        "pattern": "calendar",
+        "roleIds": ["members"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The week",
+            "text": "Days to choose from, with the classes of the chosen day",
+            "importance": "must"
+          },
+          {
+            "name": "Classes",
+            "text": "Time, name and instructor, and whether the class is on or cancelled",
+            "importance": "must"
+          },
+          {
+            "name": "Your own",
+            "text": "Classes you booked, or wait for, are marked",
+            "importance": "could"
+          }
+        ],
+        "states": [
+          {
+            "name": "No classes that day",
+            "text": "Says so and offers the next day that has some."
+          },
+          {
+            "name": "Class cancelled",
+            "text": "Stays in the list, marked as cancelled, and cannot be booked."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows the last timetable and says that it may be out of date."
+          }
+        ],
+        "actions": ["Choose a day", "Open a class"],
+        "fromResearch": ["Level and length are shown for every class"],
+        "previewId": "timetable"
+      },
+      {
+        "id": "class",
+        "areaId": "classes",
+        "name": "Class details",
+        "purpose": "Everything about one class, and the way to book it",
+        "pattern": "detail",
+        "roleIds": ["members"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The class",
+            "text": "Day, time, instructor, places left, and whether it is still on",
+            "importance": "must"
+          },
+          {
+            "name": "Your booking",
+            "text": "Booked or waiting, your place in the line, and whether a credit came back",
+            "importance": "must"
+          },
+          {
+            "name": "What it costs",
+            "text": "One class from your pack; nothing with the unlimited pass",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Class is full",
+            "text": "The button changes to joining the waiting list."
+          },
+          {
+            "name": "No classes left",
+            "text": "Offers the class packs and comes back here afterwards."
+          },
+          {
+            "name": "Class removed",
+            "text": "Says that it no longer exists and leads back to the timetable."
+          },
+          {
+            "name": "No connection",
+            "text": "The class can be read, but not booked or cancelled."
+          }
+        ],
+        "actions": ["Book my spot", "Join the waiting list", "Cancel my booking", "See my bookings"],
+        "previewId": "class"
+      },
+      {
+        "id": "bookings",
+        "areaId": "classes",
+        "name": "My bookings",
+        "purpose": "Booked classes, waiting lists and cancellations",
+        "pattern": "list",
+        "roleIds": ["members"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Your classes",
+            "text": "Class, time and status; for waiting lists also your place in the line",
+            "importance": "must"
+          },
+          {
+            "name": "After cancelling",
+            "text": "Whether the class went back to your pack",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nothing booked",
+            "text": "Leads to the weekly timetable."
+          },
+          {
+            "name": "Only part arrived",
+            "text": "Says what is missing and offers to try again."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows what was loaded last, and says that it may be out of date."
+          }
+        ],
+        "actions": ["Cancel a booking", "Open the class"],
+        "previewId": "bookings"
+      },
+      {
+        "id": "reminders",
+        "areaId": "classes",
+        "name": "Class reminders",
+        "purpose": "Reminders for booked classes and waiting lists",
+        "pattern": "notifications",
+        "roleIds": ["members"],
+        "release": "later"
+      },
+      {
+        "id": "packs",
+        "areaId": "packs",
+        "name": "Class packs",
+        "purpose": "Compare packs and the monthly unlimited pass",
+        "pattern": "list",
+        "roleIds": ["members"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Packs",
+            "text": "Name, price, number of classes or unlimited, and how long they are valid",
+            "importance": "must"
+          },
+          {
+            "name": "Price per class",
+            "text": "So a pack is easy to compare with the unlimited pass",
+            "importance": "could"
+          }
+        ],
+        "states": [
+          {
+            "name": "No packs yet",
+            "text": "Says that the studio has not added any."
+          },
+          {
+            "name": "No connection",
+            "text": "Packs can be read, but not bought."
+          }
+        ],
+        "actions": ["Choose a pack"],
+        "previewId": "packs"
+      },
+      {
+        "id": "pay",
+        "areaId": "packs",
+        "name": "Pay for a pack",
+        "purpose": "Check the amount and pay by UPI or card",
+        "pattern": "checkout",
+        "roleIds": ["members"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The pack",
+            "text": "What you buy and the amount",
+            "importance": "must"
+          },
+          {
+            "name": "Ways to pay",
+            "text": "UPI and card",
+            "importance": "must"
+          },
+          {
+            "name": "Your payment",
+            "text": "Whether it is on its way or did not go through",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Price changed",
+            "text": "Shows the new price; you agree before you pay."
+          },
+          {
+            "name": "Payment declined",
+            "text": "Nothing is charged, and you can try another way."
+          },
+          {
+            "name": "Payment on its way",
+            "text": "You cannot pay a second time while the first is open."
+          },
+          {
+            "name": "No connection",
+            "text": "Paying waits until you are online again."
+          }
+        ],
+        "actions": ["Pay the studio", "Check my payment"],
+        "fromResearch": ["The last payment is checked before a new one starts"],
+        "previewId": "pay"
+      },
+      {
+        "id": "purchase",
+        "areaId": "packs",
+        "name": "Your purchase",
+        "purpose": "Whether the payment went through, and what comes next",
+        "pattern": "confirmation",
+        "roleIds": ["members"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The result",
+            "text": "Paid, still on its way or not paid, and what happens next",
+            "importance": "must"
+          },
+          {
+            "name": "What you bought",
+            "text": "Pack, amount and how you paid",
+            "importance": "should"
+          },
+          {
+            "name": "Your classes",
+            "text": "How many you have now, and until when",
+            "importance": "could"
+          }
+        ],
+        "states": [
+          {
+            "name": "Still on its way",
+            "text": "The pack is not ready yet; you can check again."
+          },
+          {
+            "name": "Not paid",
+            "text": "Offers to try again or to ask for help."
+          }
+        ],
+        "actions": ["Book a class", "Check again", "Try again", "Get help"],
+        "previewId": "purchase"
+      },
+      {
+        "id": "schedule",
+        "areaId": "studio",
+        "name": "Studio schedule",
+        "purpose": "All classes with their instructor, places and status",
+        "pattern": "list",
+        "roleIds": ["owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Classes",
+            "text": "Title, time, instructor, places, and scheduled, cancelled or completed",
+            "importance": "must"
+          },
+          {
+            "name": "Fullness",
+            "text": "Full classes and waiting lists stand out without opening them",
+            "importance": "could"
+          }
+        ],
+        "states": [
+          {
+            "name": "No classes yet",
+            "text": "Offers to add the first one."
+          },
+          {
+            "name": "Instructors",
+            "text": "Can look, but not change anything."
+          },
+          {
+            "name": "No connection",
+            "text": "Shows what was loaded last, and says that it may be out of date."
+          }
+        ],
+        "actions": ["Add a class", "Change a class", "See who is coming"],
+        "previewId": "schedule"
+      },
+      {
+        "id": "editor",
+        "areaId": "studio",
+        "name": "Class editor",
+        "purpose": "Add a class or change its time, instructor and places",
+        "pattern": "form",
+        "roleIds": ["owner", "staff"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The class",
+            "text": "Title, start, end, instructor and number of places",
+            "importance": "must"
+          },
+          {
+            "name": "Status",
+            "text": "Scheduled, cancelled or completed",
+            "importance": "should"
+          },
+          {
+            "name": "Start from an earlier class",
+            "text": "Only the day and the time are left to change",
+            "importance": "could"
+          }
+        ],
+        "states": [
+          {
+            "name": "Something does not fit",
+            "text": "Named next to the field, for example an end before the start."
+          },
+          {
+            "name": "Too few places",
+            "text": "You cannot go below the number of people already booked."
+          },
+          {
+            "name": "Changed by someone else",
+            "text": "Shows both versions and lets you choose."
+          }
+        ],
+        "actions": ["Add class", "Save changes", "Cancel this class", "Mark as completed"],
+        "previewId": "editor"
+      },
+      {
+        "id": "attendance",
+        "areaId": "studio",
+        "name": "Class attendance",
+        "purpose": "Who booked, who came and who did not",
+        "pattern": "list",
+        "roleIds": ["owner", "staff", "instructors"],
+        "release": "later"
+      },
+      {
+        "id": "sign-in",
+        "areaId": "account",
+        "name": "Sign in",
+        "purpose": "Enter a mobile number and get a code",
+        "pattern": "auth",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Mobile number",
+            "text": "The only thing to fill in",
+            "importance": "must"
+          },
+          {
+            "name": "How it works",
+            "text": "A code by text message, no password",
+            "importance": "should"
+          },
+          {
+            "name": "A problem",
+            "text": "What went wrong, in plain words",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Code sent",
+            "text": "Says where it went and when you can ask for another."
+          },
+          {
+            "name": "Too many tries",
+            "text": "Says when you can try again."
+          }
+        ],
+        "actions": ["Send me a code"],
+        "previewId": "sign-in"
+      },
+      {
+        "id": "code",
+        "areaId": "account",
+        "name": "Enter your code",
+        "purpose": "Type the code from the message to get in",
+        "pattern": "auth",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "The code",
+            "text": "Six digits",
+            "importance": "must"
+          },
+          {
+            "name": "No code yet?",
+            "text": "Where it was sent, and when you can ask for another",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Code too old",
+            "text": "Offers a new one."
+          },
+          {
+            "name": "Wrong code",
+            "text": "Says that it does not fit, without saying more."
+          }
+        ],
+        "actions": ["Continue", "Send a new code", "Change the number"]
+      },
+      {
+        "id": "profile",
+        "areaId": "account",
+        "name": "Profile",
+        "purpose": "Your name and number, and the way to everything else",
+        "pattern": "profile",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "You",
+            "text": "Name, picture and mobile number",
+            "importance": "must"
+          },
+          {
+            "name": "More",
+            "text": "Settings, help and your account",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Not saved",
+            "text": "Keeps what you typed and offers to try again."
+          }
+        ],
+        "actions": ["Change my details", "Sign out"],
+        "previewId": "profile"
+      },
+      {
+        "id": "settings",
+        "areaId": "account",
+        "name": "Settings",
+        "purpose": "Language, messages and your account in one place",
+        "pattern": "settings",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Your choices",
+            "text": "Language and notifications",
+            "importance": "must"
+          },
+          {
+            "name": "Account",
+            "text": "Sign out or delete it",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Not saved",
+            "text": "The old choice comes back, with the reason."
+          }
+        ],
+        "actions": ["Change a setting", "Open account"]
+      },
+      {
+        "id": "language",
+        "areaId": "account",
+        "name": "Language",
+        "purpose": "Use the app in English or Kannada",
+        "pattern": "settings",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Languages",
+            "text": "English and Kannada, each written in its own letters",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Not saved",
+            "text": "The old language comes back, with the reason."
+          }
+        ],
+        "actions": ["Choose a language"],
+        "previewId": "language"
+      },
+      {
+        "id": "notifications",
+        "areaId": "account",
+        "name": "Notification settings",
+        "purpose": "Choose which messages the app may send",
+        "pattern": "settings",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Messages",
+            "text": "Each kind, and whether it is on",
+            "importance": "must"
+          },
+          {
+            "name": "This phone",
+            "text": "Whether it allows messages from the app at all",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Turned off on the phone",
+            "text": "Explains it and opens the phone's settings."
+          }
+        ],
+        "actions": ["Turn a message on or off", "Open phone settings"],
+        "previewId": "notifications"
+      },
+      {
+        "id": "help",
+        "areaId": "account",
+        "name": "Help and support",
+        "purpose": "Common questions, and how to reach the studio",
+        "pattern": "detail",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Questions",
+            "text": "Short answers about booking, packs and paying",
+            "importance": "must"
+          },
+          {
+            "name": "The studio",
+            "text": "How to call or write",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "No connection",
+            "text": "The answers can still be read."
+          }
+        ],
+        "actions": ["Contact the studio"]
+      },
+      {
+        "id": "delete",
+        "areaId": "account",
+        "name": "Delete account",
+        "purpose": "See what is removed, then confirm",
+        "pattern": "form",
+        "roleIds": ["members", "owner", "staff", "instructors"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "What goes",
+            "text": "What is deleted, what the law makes us keep, and until when",
+            "importance": "must"
+          },
+          {
+            "name": "Are you sure?",
+            "text": "A last confirmation",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Classes left in a pack",
+            "text": "Says that they are lost, before you confirm."
+          }
+        ],
+        "actions": ["Delete my account", "Keep my account"]
+      }
+    ],
+    "journeys": [
+      {
+        "id": "book",
+        "name": "Book a class",
+        "goal": "Have a spot in a class, without calling the studio",
+        "roleIds": ["members"],
+        "steps": [
+          {
+            "text": "Find a class in the week",
+            "screenId": "timetable"
+          },
+          {
+            "text": "Check time, instructor and places",
+            "screenId": "class"
+          },
+          {
+            "text": "Book the spot",
+            "screenId": "class"
+          },
+          {
+            "text": "See it under my bookings",
+            "screenId": "bookings"
+          }
+        ],
+        "exceptions": [
+          "The class is full: join the waiting list.",
+          "No classes left in the pack: buy one first.",
+          "Cancelled less than 4 hours before: the credit is lost.",
+          "The connection drops: it only counts as booked once the studio has confirmed it."
+        ]
+      },
+      {
+        "id": "buy",
+        "name": "Buy a class pack",
+        "goal": "Have classes to book with",
+        "roleIds": ["members"],
+        "steps": [
+          {
+            "text": "Compare the packs",
+            "screenId": "packs"
+          },
+          {
+            "text": "Pay by UPI or card",
+            "screenId": "pay"
+          },
+          {
+            "text": "See that the pack is ready",
+            "screenId": "purchase"
+          }
+        ],
+        "exceptions": [
+          "The payment fails: try again, or pay another way.",
+          "The app closes while paying: the last payment is checked before a new one.",
+          "The payment takes a while: the pack can be used as soon as the money has arrived."
+        ]
+      },
+      {
+        "id": "run",
+        "name": "Run the timetable",
+        "goal": "Keep the week right for everyone",
+        "roleIds": ["owner", "staff"],
+        "steps": [
+          {
+            "text": "Look at the week",
+            "screenId": "schedule"
+          },
+          {
+            "text": "Add a class or open one",
+            "screenId": "editor"
+          },
+          {
+            "text": "Save; members see it at once",
+            "screenId": "schedule"
+          }
+        ],
+        "exceptions": [
+          "Fewer places than people already booked: not possible, and the app says why.",
+          "A class is cancelled: it stays visible, marked as cancelled."
+        ]
+      },
+      {
+        "id": "check",
+        "name": "Check who has booked",
+        "goal": "Know how many people to expect",
+        "roleIds": ["owner", "staff", "instructors"],
+        "steps": [
+          {
+            "text": "Open the studio schedule",
+            "screenId": "schedule"
+          },
+          {
+            "text": "See places, booked and waiting",
+            "screenId": "schedule"
+          }
+        ],
+        "exceptions": ["The list of names comes with the second version."]
+      }
+    ],
+    "data": [
+      {
+        "id": "class",
+        "name": "Class",
+        "plain": "One class on the timetable",
+        "fields": ["Title", "Starts", "Ends", "Instructor", "Places"],
+        "states": ["Scheduled", "Cancelled", "Completed"]
+      },
+      {
+        "id": "booking",
+        "name": "Booking",
+        "plain": "One member's spot in a class, or place on its waiting list",
+        "fields": ["Class", "Booked at", "Place in the line", "Cancelled at", "Credit returned"],
+        "states": ["Booked", "Waiting", "Cancelled", "Came", "Did not come"]
+      },
+      {
+        "id": "pack",
+        "name": "Class pack",
+        "plain": "What the studio sells",
+        "fields": ["Name", "Number of classes", "Unlimited", "Price", "Months valid"],
+        "states": []
+      },
+      {
+        "id": "payment",
+        "name": "Payment",
+        "plain": "One try to pay for a pack",
+        "fields": ["Pack", "Amount", "UPI or card"],
+        "states": ["On its way", "Paid", "Failed"]
+      },
+      {
+        "id": "bought",
+        "name": "Member's pack",
+        "plain": "A pack that belongs to a member",
+        "fields": ["Pack", "Payment", "Classes left", "Valid until"],
+        "states": []
+      }
+    ],
+    "access": [
+      {
+        "areaId": "classes",
+        "levels": ["full", "none", "none", "none"]
+      },
+      {
+        "areaId": "packs",
+        "levels": ["full", "none", "none", "none"]
+      },
+      {
+        "areaId": "studio",
+        "levels": ["none", "full", "full", "some"]
+      },
+      {
+        "areaId": "account",
+        "levels": ["full", "full", "full", "full"]
+      }
+    ],
+    "differences": [
+      "Settings, help and a way to delete the account are in it because the app stores expect them.",
+      "Reminders wait for the second version, as you said.",
+      "The attendance list waits too. Until then the schedule shows how many people booked, not who.",
+      "Instructors can look at the studio schedule, but not change it."
+    ],
+    "confirm": [
+      {
+        "id": "c1",
+        "about": "Payment service",
+        "text": "Which payment service should take UPI and cards for the studio?"
+      },
+      {
+        "id": "c2",
+        "about": "Paying",
+        "text": "A pack can be used only once the money has arrived. Is that right?"
+      },
+      {
+        "id": "c3",
+        "about": "Prices",
+        "text": "Which packs do you sell, at what price, and how long are they valid?"
+      },
+      {
+        "id": "c4",
+        "about": "Unlimited pass",
+        "text": "May a member book as many classes a day as they like with the monthly pass?"
+      },
+      {
+        "id": "c5",
+        "about": "Instructors",
+        "text": "At first they see how many people booked, not the names. Is that enough until the second version?"
+      },
+      {
+        "id": "c6",
+        "about": "Waiting list",
+        "text": "How long does the next person have to take a freed spot?"
+      },
+      {
+        "id": "c7",
+        "about": "Slow payments",
+        "text": "How long should the app wait before a payment counts as failed?"
+      },
+      {
+        "id": "c8",
+        "about": "Bookings",
+        "text": "One booking per member and class: may someone also book for a friend?"
+      }
+    ],
+    "risks": [
+      {
+        "text": "Payments are only tested in the first build. Nobody can pay for real until a payment service is connected.",
+        "level": "warning"
+      },
+      {
+        "text": "The Kannada words need a check by someone who speaks it every day.",
+        "level": "warning"
+      },
+      {
+        "text": "Research found little about unlimited passes, so that part follows only what you said.",
+        "level": "note"
+      },
+      {
+        "text": "Messages on the phone need an extra step with Apple and Google before launch.",
+        "level": "note"
+      }
+    ],
+    "storeRules": [
+      {
+        "store": "Apple",
+        "text": "People can delete their account inside the app.",
+        "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app/"
+      },
+      {
+        "store": "Google",
+        "text": "People can also ask on a web page to have their account deleted.",
+        "url": "https://support.google.com/googleplay/android-developer/answer/13327111"
+      },
+      {
+        "store": "Apple",
+        "text": "The app has a privacy policy, and the review team gets an account to try it with.",
+        "url": "https://developer.apple.com/app-store/review/guidelines/"
+      },
+      {
+        "store": "Google",
+        "text": "The store page says which data the app collects and why.",
+        "url": "https://support.google.com/googleplay/android-developer/answer/10787469"
+      },
+      {
+        "store": "Google",
+        "text": "The app asks before it sends notifications.",
+        "url": "https://developer.android.com/develop/ui/views/notifications/notification-permission"
+      }
+    ],
+    "later": [
+      {
+        "name": "Class reminders",
+        "why": "You said they can come in the second version."
+      },
+      {
+        "name": "Class attendance",
+        "why": "Until then, the studio schedule shows how many people booked."
+      }
+    ],
+    "added": [
+      {
+        "id": "claim-time",
+        "text": "The next person on the waiting list has a set time to take a freed spot; then it goes to the one after."
+      },
+      {
+        "id": "show-rule",
+        "text": "Class details says until when a member can cancel, right above the booking button."
+      },
+      {
+        "id": "price-per-class",
+        "text": "Every pack shows what one class costs in it."
+      },
+      {
+        "id": "phone-calendar",
+        "text": "Members can add a booked class to the calendar on their phone."
+      }
+    ],
+    "notes": [],
+    "look": {
+      "words": ["Calm", "Simple", "Kind"],
+      "accent": "#33566b",
+      "note": "Quiet slate blue, round corners and plenty of air. The app speaks like the person at the studio desk, and never hurries anyone."
+    },
+    "check": {
+      "state": "not_run",
+      "items": []
+    },
+    "files": [
+      {
+        "path": "AGENTS.md",
+        "size": 566
+      },
+      {
+        "path": "INDEX.md",
+        "size": 552
+      },
+      {
+        "path": "apps/APP-001/app.md",
+        "size": 38
+      },
+      {
+        "path": "contract/auth-matrix.json",
+        "size": 610
+      },
+      {
+        "path": "contract/components.yaml",
+        "size": 1044
+      },
+      {
+        "path": "contract/events.json",
+        "size": 1008
+      },
+      {
+        "path": "contract/openapi.yaml",
+        "size": 1265
+      },
+      {
+        "path": "contract/resources/callbacks.yaml",
+        "size": 511
+      },
+      {
+        "path": "contract/resources/ent-001-1.yaml",
+        "size": 3208
+      },
+      {
+        "path": "contract/resources/ent-001-2.yaml",
+        "size": 1870
+      },
+      {
+        "path": "contract/resources/ent-002-1.yaml",
+        "size": 3282
+      },
+      {
+        "path": "contract/resources/ent-002-2.yaml",
+        "size": 1974
+      },
+      {
+        "path": "contract/resources/ent-003.yaml",
+        "size": 1236
+      },
+      {
+        "path": "contract/resources/ent-004-1.yaml",
+        "size": 3174
+      },
+      {
+        "path": "contract/resources/ent-004-2.yaml",
+        "size": 856
+      },
+      {
+        "path": "contract/resources/ent-005.yaml",
+        "size": 1223
+      },
+      {
+        "path": "contract/resources/standard.yaml",
+        "size": 3634
+      },
+      {
+        "path": "contract/schemas/ENT-001.create.json",
+        "size": 207
+      },
+      {
+        "path": "contract/schemas/ENT-001.json",
+        "size": 792
+      },
+      {
+        "path": "contract/schemas/ENT-001.patch.json",
+        "size": 185
+      },
+      {
+        "path": "contract/schemas/ENT-002.create.json",
+        "size": 93
+      },
+      {
+        "path": "contract/schemas/ENT-002.json",
+        "size": 926
+      },
+      {
+        "path": "contract/schemas/ENT-002.patch.json",
+        "size": 91
+      },
+      {
+        "path": "contract/schemas/ENT-003.json",
+        "size": 501
+      },
+      {
+        "path": "contract/schemas/ENT-004.create.json",
+        "size": 127
+      },
+      {
+        "path": "contract/schemas/ENT-004.json",
+        "size": 623
+      },
+      {
+        "path": "contract/schemas/ENT-005.json",
+        "size": 390
+      },
+      {
+        "path": "contract/schemas/ENT-S4001.json",
+        "size": 356
+      },
+      {
+        "path": "data-model/MOD-002-1.md",
+        "size": 263
+      },
+      {
+        "path": "data-model/MOD-003-1.md",
+        "size": 217
+      },
+      {
+        "path": "data-model/MOD-004-1.md",
+        "size": 141
+      },
+      {
+        "path": "global/assets.json",
+        "size": 1783
+      },
+      {
+        "path": "global/behaviors.md",
+        "size": 859
+      },
+      {
+        "path": "global/blocks.md",
+        "size": 1
+      },
+      {
+        "path": "global/copy/en.json",
+        "size": 1377
+      },
+      {
+        "path": "global/copy/kn.json",
+        "size": 2040
+      },
+      {
+        "path": "global/design-direction.md",
+        "size": 422
+      },
+      {
+        "path": "global/glossary.md",
+        "size": 396
+      },
+      {
+        "path": "global/integrations.md",
+        "size": 392
+      },
+      {
+        "path": "global/navigation.md",
+        "size": 255
+      },
+      {
+        "path": "global/needs.json",
+        "size": 1641
+      },
+      {
+        "path": "global/personas.md",
+        "size": 111
+      },
+      {
+        "path": "global/platform.md",
+        "size": 515
+      },
+      {
+        "path": "global/roles-and-access.md",
+        "size": 97
+      },
+      {
+        "path": "global/routes.json",
+        "size": 483
+      },
+      {
+        "path": "global/rules.md",
+        "size": 872
+      },
+      {
+        "path": "global/scope-ledger.json",
+        "size": 251
+      },
+      {
+        "path": "global/tokens.dtcg.json",
+        "size": 2752
+      },
+      {
+        "path": "journeys/MOD-001-1.md",
+        "size": 468
+      },
+      {
+        "path": "journeys/MOD-002-1.md",
+        "size": 1108
+      },
+      {
+        "path": "journeys/MOD-003-1.md",
+        "size": 730
+      },
+      {
+        "path": "journeys/MOD-004-1.md",
+        "size": 1013
+      },
+      {
+        "path": "modules/MOD-001/module.md",
+        "size": 118
+      },
+      {
+        "path": "modules/MOD-002/module.md",
+        "size": 74
+      },
+      {
+        "path": "modules/MOD-003/module.md",
+        "size": 67
+      },
+      {
+        "path": "modules/MOD-004/module.md",
+        "size": 59
+      },
+      {
+        "path": "prefix.bundle.md",
+        "size": 2853
+      },
+      {
+        "path": "screens/SCR-001.md",
+        "size": 1455
+      },
+      {
+        "path": "screens/SCR-002.md",
+        "size": 1561
+      },
+      {
+        "path": "screens/SCR-003.could.md",
+        "size": 117
+      },
+      {
+        "path": "screens/SCR-003.md",
+        "size": 1728
+      },
+      {
+        "path": "screens/SCR-004.md",
+        "size": 2430
+      },
+      {
+        "path": "screens/SCR-005.md",
+        "size": 1814
+      },
+      {
+        "path": "screens/SCR-007.could.md",
+        "size": 98
+      },
+      {
+        "path": "screens/SCR-007.md",
+        "size": 1626
+      },
+      {
+        "path": "screens/SCR-008.md",
+        "size": 2236
+      },
+      {
+        "path": "screens/SCR-009.could.md",
+        "size": 130
+      },
+      {
+        "path": "screens/SCR-009.md",
+        "size": 2033
+      },
+      {
+        "path": "screens/SCR-010.could.md",
+        "size": 107
+      },
+      {
+        "path": "screens/SCR-010.md",
+        "size": 1939
+      },
+      {
+        "path": "screens/SCR-011.could.md",
+        "size": 98
+      },
+      {
+        "path": "screens/SCR-011.md",
+        "size": 2964
+      },
+      {
+        "path": "screens/SCR-013.md",
+        "size": 876
+      },
+      {
+        "path": "screens/SCR-S001.md",
+        "size": 1081
+      },
+      {
+        "path": "screens/SCR-S002.md",
+        "size": 1108
+      },
+      {
+        "path": "screens/SCR-S003.md",
+        "size": 1006
+      },
+      {
+        "path": "screens/SCR-S004.md",
+        "size": 960
+      },
+      {
+        "path": "screens/SCR-S005.md",
+        "size": 1390
+      }
+    ]
+  },
+  "build": null,
+  "took": {
+    "idea": 39,
+    "next": 23,
+    "research": 334
+  },
+  "drawing": {
+    "preview": {
+      "appName": "Sunrise Yoga",
+      "accent": "#33566b",
+      "onAccent": "#ffffff",
+      "look": {
+        "round": 2
+      },
+      "screens": [
+        {
+          "id": "timetable",
+          "name": "Weekly timetable",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Weekly timetable",
+              "subtitle": "Sunrise Yoga · Indiranagar",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["Mon 16", "Tue 17", "Wed 18", "Thu 19", "Fri 20"],
+              "active": 1
+            },
+            {
+              "kind": "section",
+              "title": "Morning"
+            },
+            {
+              "kind": "item",
+              "title": "Sunrise Flow",
+              "meta": "6:30 am · 60 min · Kavya",
+              "art": "yoga",
+              "badge": "Booked",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "Gentle Hatha",
+              "meta": "8:00 am · 45 min · Arjun",
+              "art": "plant",
+              "badge": "5 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Prenatal Yoga",
+              "meta": "10:00 am · 45 min · Nisha",
+              "art": "heart",
+              "badge": "4 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Evening"
+            },
+            {
+              "kind": "item",
+              "title": "Core and Balance",
+              "meta": "5:45 pm · 45 min · Arjun",
+              "art": "dumbbell",
+              "badge": "Cancelled"
+            },
+            {
+              "kind": "item",
+              "title": "Slow Vinyasa",
+              "meta": "6:30 pm · 60 min · Kavya",
+              "art": "yoga",
+              "badge": "3 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Yin and Breathing",
+              "meta": "7:45 pm · 60 min · Nisha",
+              "art": "plant",
+              "badge": "Full",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Timetable",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Bookings",
+                  "icon": "check"
+                },
+                {
+                  "label": "Packs",
+                  "icon": "star"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "class",
+          "name": "Class details",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Slow Vinyasa",
+              "subtitle": "Class details · Tue 17 Nov"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "This evening",
+              "title": "6:30 to 7:30 pm",
+              "body": "Indiranagar, for every level",
+              "art": "yoga"
+            },
+            {
+              "kind": "progress",
+              "label": "13 of 16 places taken",
+              "value": 0.81
+            },
+            {
+              "kind": "item",
+              "title": "Kavya",
+              "meta": "Also teaches Sunrise Flow",
+              "art": "person"
+            },
+            {
+              "kind": "section",
+              "title": "If you book"
+            },
+            {
+              "kind": "item",
+              "title": "1 class from your pack",
+              "meta": "Then 4 of 8 are left",
+              "art": "ticket"
+            },
+            {
+              "kind": "notice",
+              "text": "Cancel by 2:30 pm and the class goes back to your pack."
+            },
+            {
+              "kind": "section",
+              "title": "Good to know"
+            },
+            {
+              "kind": "row",
+              "label": "Doors open",
+              "value": "6:15 pm"
+            },
+            {
+              "kind": "row",
+              "label": "Mats and blocks",
+              "value": "At the studio"
+            },
+            {
+              "kind": "row",
+              "label": "Water",
+              "value": "Bring your own"
+            },
+            {
+              "kind": "button",
+              "label": "Book my spot",
+              "trailing": "1 class"
+            }
+          ]
+        },
+        {
+          "id": "packs",
+          "name": "Class packs",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Class packs",
+              "subtitle": "Sunrise Yoga · Indiranagar"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Your pack",
+              "title": "5 classes left",
+              "body": "Use them until 12 January",
+              "art": "ticket"
+            },
+            {
+              "kind": "section",
+              "title": "Buy more classes"
+            },
+            {
+              "kind": "item",
+              "title": "4 classes",
+              "meta": "1 month · ₹400 a class",
+              "price": "₹1,600",
+              "art": "plant"
+            },
+            {
+              "kind": "item",
+              "title": "8 classes",
+              "meta": "2 months · ₹363 a class",
+              "price": "₹2,900",
+              "art": "yoga"
+            },
+            {
+              "kind": "item",
+              "title": "12 classes",
+              "meta": "3 months · ₹325 a class",
+              "price": "₹3,900",
+              "art": "calendar"
+            },
+            {
+              "kind": "section",
+              "title": "For regulars"
+            },
+            {
+              "kind": "item",
+              "title": "Monthly unlimited",
+              "meta": "Every class for 30 days",
+              "price": "₹4,500",
+              "art": "pass"
+            },
+            {
+              "kind": "notice",
+              "text": "You pay the studio by UPI or card. The app itself is free."
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Timetable",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Bookings",
+                  "icon": "check"
+                },
+                {
+                  "label": "Packs",
+                  "icon": "star"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 2
+            }
+          ]
+        },
+        {
+          "id": "schedule",
+          "name": "Studio schedule",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Studio schedule",
+              "subtitle": "Tuesday 17 November",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["Today", "Tomorrow", "This week"],
+              "active": 0
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Classes today",
+                  "value": "5"
+                },
+                {
+                  "label": "Places booked",
+                  "value": "49 of 64"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "Today",
+              "action": "Add a class"
+            },
+            {
+              "kind": "item",
+              "title": "Sunrise Flow",
+              "meta": "6:30 am · Kavya",
+              "badge": "11 of 14",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Gentle Hatha",
+              "meta": "8:00 am · Arjun",
+              "badge": "7 of 12",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Prenatal Yoga",
+              "meta": "10:00 am · Nisha",
+              "badge": "6 of 10",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Core and Balance",
+              "meta": "5:45 pm · Arjun",
+              "badge": "Cancelled"
+            },
+            {
+              "kind": "item",
+              "title": "Slow Vinyasa",
+              "meta": "6:30 pm · Kavya",
+              "badge": "13 of 16",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Yin and Breathing",
+              "meta": "7:45 pm · Nisha · 2 waiting",
+              "badge": "Full",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Schedule",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Add class",
+                  "icon": "plus"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "bookings",
+          "name": "My bookings",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "My bookings",
+              "subtitle": "3 booked, 1 waiting",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["Coming up", "Past"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "This week"
+            },
+            {
+              "kind": "item",
+              "title": "Sunrise Flow",
+              "meta": "Tue 17 Nov · 6:30 am",
+              "art": "yoga",
+              "badge": "Booked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Yin and Breathing",
+              "meta": "Tue 17 Nov · 7:45 pm",
+              "art": "plant",
+              "badge": "1st in line",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "item",
+              "title": "Prenatal Yoga",
+              "meta": "Thu 19 Nov · 10:00 am",
+              "art": "heart",
+              "badge": "Booked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Slow Vinyasa",
+              "meta": "Fri 20 Nov · 6:30 pm",
+              "art": "yoga",
+              "badge": "Booked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Cancelled"
+            },
+            {
+              "kind": "item",
+              "title": "Gentle Hatha",
+              "meta": "Mon 16 Nov · 8:00 am",
+              "art": "plant",
+              "badge": "Credit returned"
+            },
+            {
+              "kind": "notice",
+              "text": "Cancel up to 4 hours before and the class goes back to your pack."
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Timetable",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Bookings",
+                  "icon": "check"
+                },
+                {
+                  "label": "Packs",
+                  "icon": "star"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "pay",
+          "name": "Pay for a pack",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Pay for a pack",
+              "subtitle": "You pay Sunrise Yoga"
+            },
+            {
+              "kind": "item",
+              "title": "8 classes",
+              "meta": "Use them within 2 months",
+              "price": "₹2,900",
+              "art": "yoga"
+            },
+            {
+              "kind": "section",
+              "title": "Pay with"
+            },
+            {
+              "kind": "chips",
+              "items": ["UPI", "Card"],
+              "active": 0
+            },
+            {
+              "kind": "field",
+              "label": "Your UPI ID",
+              "value": "yourname@bank"
+            },
+            {
+              "kind": "section",
+              "title": "To pay"
+            },
+            {
+              "kind": "row",
+              "label": "8 classes",
+              "value": "₹2,900"
+            },
+            {
+              "kind": "row",
+              "label": "Valid until",
+              "value": "17 January"
+            },
+            {
+              "kind": "row",
+              "label": "App fee",
+              "value": "None"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "₹2,900",
+              "strong": true
+            },
+            {
+              "kind": "notice",
+              "text": "Your pack is ready as soon as the studio has the money."
+            },
+            {
+              "kind": "button",
+              "label": "Pay the studio",
+              "trailing": "₹2,900"
+            },
+            {
+              "kind": "button",
+              "label": "Choose another pack",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "purchase",
+          "name": "Your purchase",
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Your purchase",
+              "title": "Your pack is ready",
+              "body": "8 classes, until 17 January",
+              "art": "ticket"
+            },
+            {
+              "kind": "notice",
+              "text": "Sunrise Yoga has received your payment.",
+              "tone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Receipt",
+              "action": "Send by email"
+            },
+            {
+              "kind": "row",
+              "label": "Pack",
+              "value": "8 classes"
+            },
+            {
+              "kind": "row",
+              "label": "Price per class",
+              "value": "₹363"
+            },
+            {
+              "kind": "row",
+              "label": "Paid with",
+              "value": "UPI"
+            },
+            {
+              "kind": "row",
+              "label": "Total",
+              "value": "₹2,900",
+              "strong": true
+            },
+            {
+              "kind": "section",
+              "title": "Next classes with places",
+              "action": "See the week"
+            },
+            {
+              "kind": "item",
+              "title": "Slow Vinyasa",
+              "meta": "Tue 17 Nov · 6:30 pm",
+              "art": "yoga",
+              "badge": "3 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Gentle Hatha",
+              "meta": "Wed 18 Nov · 8:00 am",
+              "art": "plant",
+              "badge": "7 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Prenatal Yoga",
+              "meta": "Thu 19 Nov · 10:00 am",
+              "art": "heart",
+              "badge": "5 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "button",
+              "label": "Book a class"
+            }
+          ]
+        },
+        {
+          "id": "sign-in",
+          "name": "Sign in",
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Sign in",
+              "title": "Good morning",
+              "body": "Classes and packs at Sunrise Yoga",
+              "art": "yoga"
+            },
+            {
+              "kind": "chips",
+              "items": ["English", "ಕನ್ನಡ"],
+              "active": 0
+            },
+            {
+              "kind": "section",
+              "title": "Sign in with your mobile"
+            },
+            {
+              "kind": "field",
+              "label": "Mobile number",
+              "value": "+91 98••• •••45"
+            },
+            {
+              "kind": "button",
+              "label": "Send me a code"
+            },
+            {
+              "kind": "notice",
+              "text": "We text you a 6-digit code. There is no password to remember."
+            },
+            {
+              "kind": "section",
+              "title": "Your studio"
+            },
+            {
+              "kind": "item",
+              "title": "Indiranagar, Bengaluru",
+              "meta": "Show the way",
+              "art": "map"
+            },
+            {
+              "kind": "item",
+              "title": "Call the studio",
+              "meta": "Every day from 6 am to 9 pm",
+              "art": "chat"
+            },
+            {
+              "kind": "row",
+              "label": "Privacy notice",
+              "value": "English · ಕನ್ನಡ"
+            }
+          ]
+        },
+        {
+          "id": "editor",
+          "name": "Class editor",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Class editor",
+              "subtitle": "Tuesday 17 November"
+            },
+            {
+              "kind": "field",
+              "label": "Class",
+              "value": "Slow Vinyasa"
+            },
+            {
+              "kind": "field",
+              "label": "Starts",
+              "value": "6:30 pm"
+            },
+            {
+              "kind": "field",
+              "label": "Ends",
+              "value": "7:30 pm"
+            },
+            {
+              "kind": "field",
+              "label": "Instructor",
+              "value": "Kavya"
+            },
+            {
+              "kind": "field",
+              "label": "Places",
+              "value": "16"
+            },
+            {
+              "kind": "toggle",
+              "label": "Open for booking",
+              "on": true
+            },
+            {
+              "kind": "notice",
+              "text": "13 people have booked. They hear about every change."
+            },
+            {
+              "kind": "button",
+              "label": "Save changes"
+            },
+            {
+              "kind": "button",
+              "label": "Cancel this class",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "profile",
+          "name": "Profile",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Profile",
+              "subtitle": "Member since 2024",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "progress",
+              "label": "5 of 8 classes left, until 12 January",
+              "value": 0.63
+            },
+            {
+              "kind": "section",
+              "title": "Next class"
+            },
+            {
+              "kind": "item",
+              "title": "Sunrise Flow",
+              "meta": "Tue 17 Nov · 6:30 am",
+              "art": "yoga",
+              "badge": "Booked",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Account",
+              "action": "Sign out"
+            },
+            {
+              "kind": "item",
+              "title": "Name and number",
+              "meta": "+91 98••• •••45",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Language",
+              "meta": "English",
+              "art": "chat"
+            },
+            {
+              "kind": "item",
+              "title": "Notifications",
+              "meta": "Waiting list, changed classes",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "Help and support",
+              "meta": "Questions, or call the studio",
+              "art": "book"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Timetable",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Bookings",
+                  "icon": "check"
+                },
+                {
+                  "label": "Packs",
+                  "icon": "star"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 3
+            }
+          ]
+        },
+        {
+          "id": "language",
+          "name": "Language",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "ಭಾಷೆ",
+              "subtitle": "Language"
+            },
+            {
+              "kind": "item",
+              "title": "English",
+              "meta": "This week, bookings, packs",
+              "art": "chat"
+            },
+            {
+              "kind": "item",
+              "title": "ಕನ್ನಡ",
+              "meta": "ಈ ವಾರ, ಬುಕಿಂಗ್, ಪ್ಯಾಕ್",
+              "art": "chat",
+              "badge": "ಆಯ್ಕೆಯಾಗಿದೆ",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "notice",
+              "text": "ನೀವು ಇದನ್ನು ಯಾವಾಗ ಬೇಕಾದರೂ ಬದಲಾಯಿಸಬಹುದು."
+            },
+            {
+              "kind": "section",
+              "title": "ಈ ವಾರ"
+            },
+            {
+              "kind": "chips",
+              "items": ["ಸೋಮ 16", "ಮಂಗಳ 17", "ಬುಧ 18", "ಗುರು 19"],
+              "active": 1
+            },
+            {
+              "kind": "item",
+              "title": "Sunrise Flow",
+              "meta": "6:30 · 60 ನಿಮಿಷ",
+              "art": "yoga",
+              "badge": "3 ಸ್ಥಳ",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Gentle Hatha",
+              "meta": "8:00 · 45 ನಿಮಿಷ",
+              "art": "plant",
+              "badge": "5 ಸ್ಥಳ",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Prenatal Yoga",
+              "meta": "10:00 · 45 ನಿಮಿಷ",
+              "art": "heart",
+              "badge": "4 ಸ್ಥಳ",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "ವೇಳಾಪಟ್ಟಿ",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "ಬುಕಿಂಗ್",
+                  "icon": "check"
+                },
+                {
+                  "label": "ಪ್ಯಾಕ್",
+                  "icon": "star"
+                },
+                {
+                  "label": "ಪ್ರೊಫೈಲ್",
+                  "icon": "user"
+                }
+              ],
+              "active": 3
+            }
+          ]
+        },
+        {
+          "id": "notifications",
+          "name": "Notification settings",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Notification settings",
+              "subtitle": "What we may send you"
+            },
+            {
+              "kind": "notice",
+              "text": "This phone allows messages from Sunrise Yoga.",
+              "tone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Your classes"
+            },
+            {
+              "kind": "toggle",
+              "label": "A spot on the waiting list is yours",
+              "on": true
+            },
+            {
+              "kind": "toggle",
+              "label": "A class is cancelled or moved",
+              "on": true
+            },
+            {
+              "kind": "toggle",
+              "label": "Another instructor takes over",
+              "on": false
+            },
+            {
+              "kind": "section",
+              "title": "Your packs"
+            },
+            {
+              "kind": "toggle",
+              "label": "A payment has arrived",
+              "on": true
+            },
+            {
+              "kind": "toggle",
+              "label": "A pack ends in a week",
+              "on": true
+            },
+            {
+              "kind": "section",
+              "title": "From the studio"
+            },
+            {
+              "kind": "toggle",
+              "label": "New classes on the timetable",
+              "on": false
+            },
+            {
+              "kind": "button",
+              "label": "Open phone settings",
+              "tone": "secondary"
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "timetable"
+  }
+}

@@ -147,8 +147,12 @@ def test_priority_is_default_unless_the_user_ranked_it_and_structure_is_a_propos
     name: str,
 ) -> None:
     si = spec_input(name)
+    facts = {x.id for x in si.domain_facts if x.trust.verified_quote}
     for f in si.features:
-        assert f.priority_trust.grade == ("locked" if f.deferred_by_user else "default"), f.id
+        # the person ranked it: their own deferral, or "ready on day one" in a fact with a verified quote (marks.py)
+        said_must = f.priority == "must" and bool(set(f.priority_trust.quote_ids) & facts)
+        ranked = f.deferred_by_user or said_must
+        assert f.priority_trust.grade == ("locked" if ranked else "default"), f.id
         assert f.deferred_by_user is (f.priority == "later" or f.scope_status == "later")
     assert si.structure.grade == "default"
 

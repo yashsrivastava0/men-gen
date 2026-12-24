@@ -1,0 +1,143 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "details": "Flatbed trailer for coils and pipes; based at the Hosur yard.",
+   "name": "Warda Kapur",
+   "off_road": "false",
+   "ownership": "own",
+   "registration_number": "KA •• •• ••14"
+  },
+  {
+   "details": "Closed body light truck for bagged food and cartons.",
+   "name": "िनशा सरीन",
+   "off_road": "false",
+   "ownership": "own",
+   "registration_number": "KA •• •• ••62"
+  },
+  {
+   "details": "Hired open body truck for cement loads; currently in the workshop.",
+   "name": "Atharv Sarma",
+   "off_road": "true",
+   "ownership": "hired",
+   "registration_number": "OD •• •• ••37"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "details": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "off_road": {
+   "type": "boolean"
+  },
+  "ownership": {
+   "enum": [
+    "own",
+    "hired"
+   ],
+   "type": "string"
+  },
+  "registration_number": {
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "id",
+  "name",
+  "ownership",
+  "registration_number"
+ ],
+ "title": "Truck",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ],
+  "ROL-004": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-007": [
+   "view"
+  ],
+  "ROL-008": [
+   "view"
+  ],
+  "ROL-010": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-012": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-013": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-016": [
+   "view"
+  ],
+  "ROL-017": [
+   "view"
+  ],
+  "ROL-018": [
+   "create",
+   "edit",
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-009",
+ "x-volumes": {
+  "max": null,
+  "typical": 400
+ }
+}

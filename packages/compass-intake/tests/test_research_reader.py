@@ -143,3 +143,87 @@ def test_a_lane_with_no_items_or_a_decision_with_a_gap_is_a_thin_lane() -> None:
 def test_pack_is_re_exported_and_works_on_the_raw_file(research: dict[str, Any]) -> None:
     out = pack(research, {"brief_ids": ["FTR-001"]})
     assert out["schema"] == "research.pack.v1" and out["brief_hash"] == research["brief_hash"]
+
+
+# --- RES-01, RES-02, RES-04, RES-06: what the calls need is carried, partial runs are usable, reading stays tolerant ---
+
+OUTPUTS = RESEARCH_OUTPUT.parents[1]
+RUNS = (
+    "small-yoga-bengaluru-2-with-effort-floor",
+    "small-bike-repair-porto",
+    "medium-produce-marketplace-nashik",
+    "big-freight-fleet-india",
+)
+
+
+def _run(name: str) -> dict[str, Any]:
+    path = OUTPUTS / name / "research.json"
+    if not path.exists():
+        pytest.skip(f"the recorded research output {name} is not in this checkout")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("name", RUNS)
+def test_every_item_keeps_its_typed_data_use_note_and_sources(name: str) -> None:
+    raw = _run(name)
+    view = read_research(raw)
+    by_id = {i.id: i for i in view.items}
+    for r in raw["items"]:
+        item = by_id[r["id"]]
+        assert item.data == (r.get("data") or {}), r["id"]  # the payload, not only the id (RES-01)
+        assert item.use_note == (r.get("use_note") or "").strip()
+        assert [(x.id, x.source_class, x.url) for x in item.sources] == [
+            (x["id"], x.get("source_class"), x.get("url")) for x in r.get("sources", [])
+        ]
+    assert any(i.data.get("steps") for i in view.items if i.kind == "workflow")
+
+
+@pytest.mark.parametrize(("name", "gaps"), list(zip(RUNS, (6, 7, 5, 3), strict=True)))
+def test_every_lane_decision_gap_in_the_file_is_seen(name: str, gaps: int) -> None:
+    raw = _run(name)
+    view = read_research(raw)
+    in_file = [d for d in raw["lane_decisions"] if d.get("gap")]
+    assert len(in_file) == len(view.gaps()) == gaps  # the gap is an object in research.v5 (RES-04)
+    for d, seen in zip(in_file, view.gaps(), strict=True):
+        assert seen.id == d["id"] and seen.gap and seen.gap_detail == d["gap"]
+    assert {d.lane for d in view.gaps()} <= set(view.thin_lanes)
+
+
+def test_a_partial_run_is_thin_but_usable_and_a_failed_one_is_not() -> None:
+    raw = _run("big-freight-fleet-india")
+    view = read_research(raw)
+    assert raw["status"] == "partial" and view.thin and view.partial and view.usable()
+    failed = read_research({**raw, "status": "failed"})
+    assert failed.thin and not failed.partial and not failed.usable()
+    assert read_research({**raw, "status": "partial", "items": []}).usable() is False
+    assert ResearchView(thin=False).usable()  # a view built by hand as complete stays usable
+
+
+def test_newer_values_are_carried_and_unknown_ones_never_fail(research: dict[str, Any]) -> None:
+    data = copy.deepcopy(research)
+    first = data["items"][0]
+    first["evidence_basis"] = "vendor_about_itself"  # optional on newer files (RES-06)
+    first["evidence"] = "a_label_from_the_future"
+    first["a_key_from_the_future"] = {"x": 1}
+    first["sources"][0]["source_kind_v6"] = "new"
+    data["lane_quality"] = {"verify": {"quality": "not_measured", "slots_required": 0}}
+    data["lane_decisions"][0]["gap"] = {"reason": "a_new_reason", "note": "", "extra": 3}
+    view = read_research(data)
+    item = view.items[0]
+    assert (
+        item.evidence_basis == "vendor_about_itself" and item.evidence == "a_label_from_the_future"
+    )
+    assert view.lane_decisions[0].gap == "a_new_reason"
+    assert view.lane_decisions[0].gap_detail == {"reason": "a_new_reason"}  # text parts only
+    assert all(i.evidence_basis is None for i in read_research(research).items)
+
+
+def test_a_plain_text_gap_is_still_read() -> None:
+    view = read_research(
+        {
+            "status": "complete",
+            "items": [{"id": "RI-1"}],
+            "lane_decisions": [{"id": "D", "lane": "x", "gap": "none found"}],
+        }
+    )
+    assert view.gaps()[0].gap == "none found" and view.gaps()[0].gap_detail == {}

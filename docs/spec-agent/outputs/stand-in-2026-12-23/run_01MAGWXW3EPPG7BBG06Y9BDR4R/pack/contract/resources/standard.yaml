@@ -1,0 +1,416 @@
+/auth/code:
+  post:
+    operationId: OP-S018
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              phone:
+                description: E.164
+                pattern: ^\+[1-9][0-9]{6,14}$
+                type: string
+            required:
+            - phone
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                resend_after_seconds:
+                  description: seconds before another code may be asked for
+                  type: number
+              required:
+              - resend_after_seconds
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Too many requests: rate_limited'
+        x-error-codes:
+        - rate_limited
+        x-recovery:
+          rate_limited: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Send a sign-in code
+    tags:
+    - APP-001
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    x-standard: request_code
+/auth/code/verify:
+  post:
+    operationId: OP-S019
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              code:
+                type: string
+              phone:
+                description: E.164
+                pattern: ^\+[1-9][0-9]{6,14}$
+                type: string
+            required:
+            - code
+            - phone
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                access_token:
+                  description: opaque; sent as the bearer token; kept in the device's secure storage
+                  type: string
+                expires_in_seconds:
+                  type: number
+                refresh_token:
+                  description: opaque; only for the refresh operation; kept in the device's secure storage
+                  type: string
+                user_id:
+                  type: string
+              required:
+              - access_token
+              - expires_in_seconds
+              - refresh_token
+              - user_id
+              type: object
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: stay
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Too many requests: rate_limited'
+        x-error-codes:
+        - rate_limited
+        x-recovery:
+          rate_limited: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Check a sign-in code and start a session
+    tags:
+    - APP-001
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    x-standard: verify_code
+/auth/refresh:
+  post:
+    operationId: OP-S020
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              refresh_token:
+                type: string
+                writeOnly: true
+            required:
+            - refresh_token
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                access_token:
+                  description: opaque; sent as the bearer token; kept in the device's secure storage
+                  type: string
+                expires_in_seconds:
+                  type: number
+                refresh_token:
+                  description: opaque; only for the refresh operation; kept in the device's secure storage
+                  type: string
+                user_id:
+                  type: string
+              required:
+              - access_token
+              - expires_in_seconds
+              - refresh_token
+              - user_id
+              type: object
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: go_back
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security: []
+    summary: Renew a session
+    tags:
+    - APP-001
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-public: true
+    x-roles:
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    x-standard: refresh_session
+/auth/sign-out:
+  post:
+    operationId: OP-S021
+    responses:
+      '204':
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: End the session on this device
+    tags:
+    - APP-001
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-roles:
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    x-standard: sign_out
+/me:
+  delete:
+    operationId: OP-S023
+    responses:
+      '204':
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: go_back
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Delete the signed-in user's account
+    tags:
+    - APP-001
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-roles:
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    x-standard: delete_account
+  get:
+    operationId: OP-S022
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                display_name:
+                  type: string
+                email:
+                  format: email
+                  type: string
+                id:
+                  type: string
+                phone:
+                  description: E.164
+                  pattern: ^\+[1-9][0-9]{6,14}$
+                  type: string
+                role_ids:
+                  description: the role ids of roles-and-access the user holds
+                  items:
+                    type: string
+                  type: array
+              required:
+              - display_name
+              - id
+              - role_ids
+              type: object
+        description: Success
+      '401':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Not signed in: unauthenticated'
+        x-error-codes:
+        - unauthenticated
+        x-recovery:
+          unauthenticated: go_back
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Read the signed-in user
+    tags:
+    - APP-001
+    x-client-errors:
+    - network
+    x-derived: false
+    x-phase: now
+    x-roles:
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    x-standard: current_user
+/me/devices:
+  post:
+    operationId: OP-S024
+    parameters:
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              device_token:
+                description: the push token the device's notification service gave
+                type: string
+              platform:
+                enum:
+                - ios
+                - android
+                - web
+                type: string
+            required:
+            - device_token
+            - platform
+            type: object
+      required: true
+    responses:
+      '204':
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Register this device for push notifications
+    tags:
+    - APP-001
+    x-client-errors:
+    - network
+    x-derived: false
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-002
+    - ROL-003
+    - ROL-004
+    - ROL-005
+    x-standard: register_device

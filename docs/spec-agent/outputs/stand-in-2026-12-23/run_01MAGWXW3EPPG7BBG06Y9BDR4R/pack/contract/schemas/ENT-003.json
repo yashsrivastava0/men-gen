@@ -1,0 +1,90 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "credits": "4",
+   "name": "Udyati Dayal",
+   "price": "₹1,600",
+   "unlimited": "false",
+   "valid_for_months": "1"
+  },
+  {
+   "credits": "8",
+   "name": "ಸುಮಾ ಶೆಟ್ಟಿ",
+   "price": "₹2,900",
+   "unlimited": "false",
+   "valid_for_months": "2"
+  },
+  {
+   "credits": "12",
+   "name": "Quincy Deol",
+   "price": "₹3,900",
+   "unlimited": "false",
+   "valid_for_months": "3"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "credits": {
+   "type": "number"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "price": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "unlimited": {
+   "type": "boolean"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "valid_for_months": {
+   "minimum": 0,
+   "type": "number"
+  }
+ },
+ "required": [
+  "id",
+  "name",
+  "price",
+  "unlimited"
+ ],
+ "title": "Class Pack",
+ "type": "object",
+ "x-access": {
+  "ROL-002": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-003"
+}

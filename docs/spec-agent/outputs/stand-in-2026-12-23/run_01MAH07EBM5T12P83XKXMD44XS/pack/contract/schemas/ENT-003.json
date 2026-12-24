@@ -1,0 +1,217 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "fixed_price": "₹699",
+   "name": "Udyati Dayal",
+   "price_kind": "Fixed price",
+   "service_group": "Cleaning",
+   "status": "offered",
+   "usual_minutes": "60",
+   "usual_price_from": "₹699",
+   "usual_price_to": "₹699",
+   "visit_fee": "₹0"
+  },
+  {
+   "fixed_price": "₹0",
+   "name": "कुमार झा",
+   "price_kind": "Visit fee first",
+   "service_group": "Plumbing",
+   "status": "paused",
+   "usual_minutes": "45",
+   "usual_price_from": "₹250",
+   "usual_price_to": "₹900",
+   "visit_fee": "₹199"
+  },
+  {
+   "fixed_price": "₹299",
+   "name": "उमेश भोसले",
+   "price_kind": "Fixed price",
+   "service_group": "Electrical",
+   "status": "paused",
+   "usual_minutes": "30",
+   "usual_price_from": "₹299",
+   "usual_price_to": "₹299",
+   "visit_fee": "₹0"
+  }
+ ],
+ "properties": {
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "fixed_price": {
+   "additionalProperties": false,
+   "description": "Filled when price_kind is Fixed price; includes GST.",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "name": {
+   "type": "string"
+  },
+  "picture": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "price_kind": {
+   "enum": [
+    "Fixed price",
+    "Visit fee first",
+    "Measuring visit"
+   ],
+   "type": "string"
+  },
+  "service_group": {
+   "enum": [
+    "Cleaning",
+    "Plumbing",
+    "Electrical",
+    "Appliance repair",
+    "Painting"
+   ],
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "offered",
+    "paused"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "usual_minutes": {
+   "type": "number"
+  },
+  "usual_price_from": {
+   "additionalProperties": false,
+   "description": "Filled for a service without a fixed price; includes GST.",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "usual_price_to": {
+   "additionalProperties": false,
+   "description": "Filled for a service without a fixed price; not below usual_price_from.",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "visit_fee": {
+   "additionalProperties": false,
+   "description": "Filled when price_kind is Visit fee first; Rs 149, GST included.",
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "readOnly": true,
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object",
+   "x-writer": "server"
+  },
+  "whats_included": {
+   "items": {
+    "type": "string"
+   },
+   "type": "array"
+  }
+ },
+ "required": [
+  "id",
+  "name",
+  "price_kind",
+  "service_group",
+  "status"
+ ],
+ "title": "Service",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-003",
+ "x-lifecycle": {
+  "initial": "offered",
+  "states": [
+   "offered",
+   "paused"
+  ],
+  "transitions": [
+   {
+    "from": "offered",
+    "on": "",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "paused"
+   }
+  ]
+ }
+}

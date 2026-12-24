@@ -4,7 +4,8 @@ Spec and Verify read these instead of re-deriving trust:
 
 * ``lane_quality`` per lane: ``strong`` (80% or more of the lane's required slots filled AND 60% or more of its items
   official or corroborated), ``partial`` (50% or more of the slots filled), ``thin`` (some items, under 50% of the slots)
-  or ``none`` (no item). Thresholds live in ``data/quality.yaml``.
+  or ``none`` (no item). A lane with items but NO required slot is ``not_measured``: 0 of 0 slots is not a full share,
+  so such a lane is never ``strong`` (RES-11). Thresholds live in ``data/quality.yaml``.
 * ``bn_coverage`` per builder need: ``researched`` (an official or corroborated item maps to the need),
   ``single_source_only``, ``defaulted_only`` (no item and nothing was tried: Spec proposes the module default) or
   ``gap`` (the need had topics and every one was not found or not run).
@@ -62,7 +63,9 @@ def _quality(required: int, filled: int, items: int, strong: int) -> LaneQuality
     th = thresholds()
     if items == 0:
         return "none"
-    share_slots = filled / required if required else (1.0 if items else 0.0)
+    if required == 0:
+        return "not_measured"  # nothing required: no share of slots to score (RES-11)
+    share_slots = filled / required
     share_strong = strong / items
     if share_slots >= th["strong_slots"] and share_strong >= th["strong_items"]:
         return "strong"

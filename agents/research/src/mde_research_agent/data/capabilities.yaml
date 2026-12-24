@@ -8,18 +8,24 @@
 #   * one of its `signals` is active (data/signals.yaml, computed by plan/signals.py), or
 #   * one of its `strong` words is in a feature, fact, role, app, integration or glossary entry of the Brief, or
 #   * its `weak` words are in at least `weak_units` different entries.
-# A phrase matches when all its words are in one entry (stems: plural and singular are one word). The Brief's own words and
-# signals only DECIDE whether to research; what a rule says always comes from an official page.
+# A phrase matches when all its words are in one entry (stems: plural and singular are one word). Stop words such as "in"
+# and "app" are dropped first (core/text.py), so "in-app purchase" would be the one word "purchase". The Brief's own words
+# and signals only DECIDE whether to research; what a rule says always comes from an official page.
 #
 # `bonus` raises the topic's priority a little for capabilities where a store rejection costs most. `terms` steer which
 # passages of a page are read. How many capabilities a run researches depends on the size class (data/depth.yaml).
 weak_units: 2
 capabilities:
+  # The store purchase rules bite only on digital goods and paid content or features used IN the app. Physical goods and
+  # services used outside the app (a class pack, a repair, a produce order, a membership) are paid by normal means, so the
+  # `payments` signal and plain money words (payment, checkout, purchase, subscription, premium) do not imply it; a
+  # subscription counts only when it unlocks something. The payments signal still drives the payments need and the
+  # payment-security rules (data/signals.yaml, data/jobs/trust.yaml).
   - id: store_payments
     label: "in-app payments and store purchase rules"
-    signals: [payments]
-    strong: ["in-app purchase", "digital content", "digital goods", "premium plan", "paid plan", "paid subscription", "unlock paid"]
-    weak: [subscription, premium, purchase, payment, checkout]
+    signals: []
+    strong: ["digital content", "digital goods", "premium plan", "paid plan", "premium content", "paid content", "premium feature", "paid feature", "unlock paid", "unlock premium", "subscription unlock"]
+    weak: []
     bonus: 6
     terms: [payments, purchase, subscription, digital, physical, goods, billing, review, guideline, external]
   - id: push_notifications

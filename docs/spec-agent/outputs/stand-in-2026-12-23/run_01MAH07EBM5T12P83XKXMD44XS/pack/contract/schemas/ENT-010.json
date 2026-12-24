@@ -1,0 +1,151 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "answered_at": "now-87d",
+   "extra_price": "₹850",
+   "status": "refused",
+   "what_is_needed": "Replace the whole tap instead of the washer."
+  },
+  {
+   "answered_at": "now-5d",
+   "extra_price": "₹299",
+   "status": "refused",
+   "what_is_needed": "Clean the balcony floor along with the bathroom."
+  },
+  {
+   "answered_at": "now-17d",
+   "extra_price": "₹1,200",
+   "status": "waiting",
+   "what_is_needed": "New drain pump for the washing machine."
+  }
+ ],
+ "properties": {
+  "answered_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "booking": {
+   "type": "string",
+   "x-ref": "ENT-007"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "extra_price": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "picture": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "status": {
+   "enum": [
+    "waiting",
+    "approved",
+    "refused"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  },
+  "what_is_needed": {
+   "type": "string"
+  }
+ },
+ "required": [
+  "booking",
+  "extra_price",
+  "id",
+  "status",
+  "what_is_needed"
+ ],
+ "title": "Extra work",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "create",
+   "edit",
+   "view"
+  ],
+  "ROL-002": [
+   "create",
+   "view"
+  ],
+  "ROL-003": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-010",
+ "x-lifecycle": {
+  "initial": "waiting",
+  "states": [
+   "waiting",
+   "approved",
+   "refused"
+  ],
+  "transitions": [
+   {
+    "from": "approved",
+    "on": "",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "refused"
+   },
+   {
+    "from": "waiting",
+    "on": "OP-S8066",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "approved"
+   },
+   {
+    "from": "waiting",
+    "on": "OP-S8066",
+    "roles": [
+     "ROL-001"
+    ],
+    "to": "refused"
+   }
+  ]
+ }
+}

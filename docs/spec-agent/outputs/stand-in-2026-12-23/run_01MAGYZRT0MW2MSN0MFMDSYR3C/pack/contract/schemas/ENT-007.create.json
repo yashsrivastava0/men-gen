@@ -1,0 +1,68 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "driver_id": {
+   "type": "string",
+   "x-ref": "ENT-010"
+  },
+  "expected_arrival": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "location": {
+   "additionalProperties": false,
+   "properties": {
+    "lat": {
+     "maximum": 90,
+     "minimum": -90,
+     "type": "number"
+    },
+    "lng": {
+     "maximum": 180,
+     "minimum": -180,
+     "type": "number"
+    }
+   },
+   "required": [
+    "lat",
+    "lng"
+   ],
+   "type": "object"
+  },
+  "note": {
+   "type": "string"
+  },
+  "recorded_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  },
+  "update_type": {
+   "enum": [
+    "accepted",
+    "reached",
+    "loaded",
+    "in_transit",
+    "delivered",
+    "delay",
+    "breakdown",
+    "accident"
+   ],
+   "type": "string"
+  }
+ },
+ "required": [
+  "recorded_at",
+  "trip_id",
+  "update_type"
+ ],
+ "title": "New Trip Update",
+ "type": "object",
+ "x-entity": "ENT-007"
+}

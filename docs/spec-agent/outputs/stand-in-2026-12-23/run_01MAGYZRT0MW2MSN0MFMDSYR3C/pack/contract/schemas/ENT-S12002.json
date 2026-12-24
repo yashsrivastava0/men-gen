@@ -1,0 +1,75 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "changed_on": "now-80d",
+   "kind": "removed",
+   "position": "Rear left outer",
+   "tyre_number": "TY-HSR-041"
+  },
+  {
+   "changed_on": "now-60d",
+   "kind": "fitted",
+   "position": "Rear left outer",
+   "tyre_number": "TY-HSR-058"
+  },
+  {
+   "changed_on": "now-66d",
+   "kind": "fitted",
+   "position": "Front right",
+   "tyre_number": "TY-MYS-017"
+  }
+ ],
+ "properties": {
+  "changed_on": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "job_id": {
+   "type": "string",
+   "x-ref": "ENT-013"
+  },
+  "kind": {
+   "enum": [
+    "fitted",
+    "removed"
+   ],
+   "type": "string"
+  },
+  "position": {
+   "type": "string"
+  },
+  "tyre_number": {
+   "type": "string"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  }
+ },
+ "required": [
+  "changed_on",
+  "id",
+  "job_id",
+  "kind",
+  "position",
+  "tyre_number"
+ ],
+ "title": "Tyre Event",
+ "type": "object",
+ "x-class": "log",
+ "x-entity": "ENT-S12002"
+}

@@ -1,0 +1,307 @@
+/bookings/{id}/move:
+  post:
+    operationId: OP-S7070
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              accepted_fee:
+                additionalProperties: false
+                properties:
+                  amount:
+                    description: minor units, never a float
+                    type: integer
+                  currency:
+                    pattern: ^[A-Z]{3}$
+                    type: string
+                required:
+                - amount
+                - currency
+                type: object
+              slot_end:
+                description: RFC 3339, UTC
+                format: date-time
+                type: string
+              slot_start:
+                description: RFC 3339, UTC
+                format: date-time
+                type: string
+            required:
+            - accepted_fee
+            - slot_end
+            - slot_start
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                cancellation_fee:
+                  additionalProperties: false
+                  properties:
+                    amount:
+                      description: minor units, never a float
+                      type: integer
+                    currency:
+                      pattern: ^[A-Z]{3}$
+                      type: string
+                  required:
+                  - amount
+                  - currency
+                  type: object
+                slot_end:
+                  description: RFC 3339, UTC
+                  format: date-time
+                  type: string
+                slot_start:
+                  description: RFC 3339, UTC
+                  format: date-time
+                  type: string
+              required:
+              - cancellation_fee
+              - slot_end
+              - slot_start
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: stay
+      '412':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Version changed since it was read: version_conflict'
+        x-error-codes:
+        - version_conflict
+        x-recovery:
+          version_conflict: reload
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Move booking to another slot
+    tags:
+    - APP-001
+    x-derived: false
+    x-entity: ENT-007
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-001
+    - ROL-003
+/bookings/{id}/start:
+  post:
+    operationId: OP-S7066
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    requestBody:
+      content:
+        application/json:
+          schema:
+            additionalProperties: false
+            properties:
+              before_photos:
+                description: id of a file sent first with the upload operation (POST /uploads)
+                type: string
+                x-upload: POST /uploads
+              start_code:
+                type: string
+            required:
+            - before_photos
+            - start_code
+            type: object
+      required: true
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                started_at:
+                  description: RFC 3339, UTC
+                  format: date-time
+                  type: string
+                status:
+                  enum:
+                  - looking_for_professional
+                  - accepted
+                  - travelling
+                  - arrived
+                  - started
+                  - finished
+                  - paid
+                  - cancelled
+                  type: string
+              required:
+              - started_at
+              - status
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: reload
+      '422':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'The request cannot be applied: validation_failed'
+        x-error-codes:
+        - validation_failed
+        x-recovery:
+          validation_failed: stay
+      '429':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Too many requests: rate_limited'
+        x-error-codes:
+        - rate_limited
+        x-recovery:
+          rate_limited: contact_support
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Start job with the customer's code
+    tags:
+    - APP-001
+    x-derived: false
+    x-entity: ENT-007
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-002
+/bookings/{id}/start-travel:
+  post:
+    operationId: OP-S7064
+    parameters:
+    - in: path
+      name: id
+      required: true
+      schema:
+        type: string
+    - $ref: ../components.yaml#/parameters/IdempotencyKey
+    responses:
+      '200':
+        content:
+          application/json:
+            schema:
+              additionalProperties: false
+              properties:
+                status:
+                  enum:
+                  - looking_for_professional
+                  - accepted
+                  - travelling
+                  - arrived
+                  - started
+                  - finished
+                  - paid
+                  - cancelled
+                  type: string
+              required:
+              - status
+              type: object
+        description: Success
+      '401':
+        $ref: ../components.yaml#/responses/Unauthenticated
+      '403':
+        $ref: ../components.yaml#/responses/Forbidden
+      '404':
+        $ref: ../components.yaml#/responses/NotFound
+      '409':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Conflict: conflict'
+        x-error-codes:
+        - conflict
+        x-recovery:
+          conflict: reload
+      '422':
+        $ref: ../components.yaml#/responses/Unprocessable
+      '429':
+        $ref: ../components.yaml#/responses/RateLimited
+      '503':
+        content:
+          application/json:
+            schema:
+              $ref: ../components.yaml#/schemas/Error
+        description: 'Service unavailable: unavailable'
+        x-error-codes:
+        - unavailable
+        x-recovery:
+          unavailable: retry
+      default:
+        $ref: ../components.yaml#/responses/Default
+    security:
+    - bearerAuth: []
+    summary: Start travel
+    tags:
+    - APP-001
+    x-derived: false
+    x-entity: ENT-007
+    x-idempotent: true
+    x-phase: now
+    x-roles:
+    - ROL-002

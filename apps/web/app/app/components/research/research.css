@@ -1,0 +1,192 @@
+/*
+ * The research step (components/research): the board of topics while it runs, and the report it becomes.
+ * Both are laid out by the width of their own sheet (`board`), not of the window.
+ */
+
+.research-doc {
+  container: board / inline-size;
+}
+.research-page {
+  padding: 28px 24px 40px;
+}
+
+/* the state of everything stays in view while the page moves under it */
+.research-strip {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 14px -24px 0;
+  padding: 6px 24px 8px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--paper-line);
+}
+
+/* ---- while it runs --------------------------------------------------------------------------------- */
+.research-now {
+  display: flex;
+  align-items: center;
+  height: 76px;
+  margin-top: 16px;
+  padding-inline: 16px;
+  border-radius: 18px;
+  background: var(--tone-tint);
+}
+.research-swap {
+  animation: research-swap 0.26s var(--ease-glide);
+}
+@keyframes research-swap {
+  from {
+    opacity: 0.25;
+    transform: translateY(6px);
+  }
+}
+.research-cells {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 216px), 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.research-cell > * {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+  width: 100%;
+  height: 80px;
+  padding: 12px 14px;
+  border: 1px solid var(--paper-line);
+  border-radius: 14px;
+  text-align: left;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s;
+}
+.research-cell > button:hover {
+  background: var(--paper-hover);
+}
+.research-cell[data-now] > * {
+  border-color: var(--tone-rim);
+  background: var(--tone-tint);
+}
+.research-latest {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 480;
+  line-height: 1.4;
+  color: var(--paper-soft);
+}
+@container board (min-width: 480px) {
+  .research-cell > * {
+    height: 106px;
+  }
+}
+/* many topics: a cell has room for its name and its state */
+.research-cells[data-many] .research-cell > * {
+  height: 64px;
+}
+.research-cells[data-many] .research-latest {
+  display: none;
+}
+
+/* a finding that is still moving is a slip of paper of its own */
+.research-slip {
+  position: relative;
+}
+.research-slip[data-travelling]::before,
+.finding [data-travelling]::before {
+  content: "";
+  position: absolute;
+  inset: -6px -10px;
+  z-index: -1;
+  border-radius: 10px;
+}
+
+/* ---- the report ------------------------------------------------------------------------------------- */
+.research-topic {
+  padding-top: 22px;
+}
+.research-topic + .research-topic {
+  margin-top: 14px;
+  border-top: 1px solid var(--paper-line);
+}
+.finding {
+  position: relative;
+  display: grid;
+  gap: 6px 28px;
+  padding-block: 9px;
+  border-radius: 12px;
+}
+.finding > div {
+  position: relative;
+}
+/* the light behind a finding reaches a little past the words, so the words keep the page's edges */
+.finding::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px;
+  border-radius: inherit;
+  background: var(--tone-tint);
+  box-shadow: inset 0 0 0 1px var(--tone-rim);
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+}
+.finding[data-picked]::before {
+  opacity: 1;
+}
+/* the site and how sure it is: one line under the words, or a column beside them */
+.finding-source {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+/* a long address is cut short before the words about it are */
+.finding-source > :last-child {
+  flex-shrink: 0;
+}
+.research-end {
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid var(--paper-line);
+}
+/* right under the strip, which has a line of its own */
+.research-end:first-child {
+  margin-top: 0;
+  border-top: 0;
+}
+
+@container board (min-width: 560px) {
+  .research-page {
+    padding: 36px 40px 56px;
+  }
+  .research-strip {
+    margin-inline: -40px;
+    padding-inline: 40px;
+  }
+  .finding {
+    grid-template-columns: minmax(0, 1fr) 184px;
+  }
+  .finding-source {
+    display: block;
+  }
+}
+@container board (min-width: 800px) {
+  .research-topic {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 32px;
+  }
+  .research-topic-name {
+    position: sticky;
+    top: 92px;
+    align-self: start;
+    padding-block: 10px 12px;
+  }
+  .research-end {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 32px;
+  }
+}

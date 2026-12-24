@@ -64,7 +64,7 @@ async def run(only: list[str] | None = None, engine: str = "legacy") -> dict:
 
 def main(argv: list[str] | None = None) -> int:
     os.environ["LLM_MODE"] = "mock"  # never live from here
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser = argparse.ArgumentParser(description=(__doc__ or "").partition("\n")[0])
     parser.add_argument("--only", default="", help="comma separated persona names")
     parser.add_argument("--no-write", action="store_true", help="print only, write no report file")
     parser.add_argument(

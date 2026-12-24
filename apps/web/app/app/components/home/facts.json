@@ -1,0 +1,1139 @@
+{
+  "examples": [
+    {
+      "slug": "yoga-studio",
+      "questions": 7,
+      "screens": 16,
+      "later": 2,
+      "areas": 4,
+      "roles": 4,
+      "pages": 73,
+      "apps": [
+        {
+          "id": "app",
+          "name": "Sunrise Yoga",
+          "kind": "phone",
+          "screens": 16,
+          "screen": {
+            "id": "timetable",
+            "name": "Weekly timetable",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Weekly timetable",
+                "subtitle": "Sunrise Yoga · Indiranagar",
+                "trailing": "avatar"
+              },
+              {
+                "kind": "chips",
+                "items": ["Mon 16", "Tue 17", "Wed 18", "Thu 19", "Fri 20"],
+                "active": 1
+              },
+              {
+                "kind": "section",
+                "title": "Morning"
+              },
+              {
+                "kind": "item",
+                "title": "Sunrise Flow",
+                "meta": "6:30 am · 60 min · Kavya",
+                "art": "yoga",
+                "badge": "Booked",
+                "badgeTone": "accent"
+              },
+              {
+                "kind": "item",
+                "title": "Gentle Hatha",
+                "meta": "8:00 am · 45 min · Arjun",
+                "art": "plant",
+                "badge": "5 places",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Prenatal Yoga",
+                "meta": "10:00 am · 45 min · Nisha",
+                "art": "heart",
+                "badge": "4 places",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "section",
+                "title": "Evening"
+              },
+              {
+                "kind": "item",
+                "title": "Core and Balance",
+                "meta": "5:45 pm · 45 min · Arjun",
+                "art": "dumbbell",
+                "badge": "Cancelled"
+              },
+              {
+                "kind": "item",
+                "title": "Slow Vinyasa",
+                "meta": "6:30 pm · 60 min · Kavya",
+                "art": "yoga",
+                "badge": "3 places",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Yin and Breathing",
+                "meta": "7:45 pm · 60 min · Nisha",
+                "art": "plant",
+                "badge": "Full",
+                "badgeTone": "warn"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Timetable",
+                    "icon": "calendar"
+                  },
+                  {
+                    "label": "Bookings",
+                    "icon": "check"
+                  },
+                  {
+                    "label": "Packs",
+                    "icon": "star"
+                  },
+                  {
+                    "label": "Profile",
+                    "icon": "user"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "produce-market",
+      "questions": 11,
+      "screens": 37,
+      "later": 0,
+      "areas": 9,
+      "roles": 7,
+      "pages": 163,
+      "apps": [
+        {
+          "id": "farmer",
+          "name": "Farmer or FPO app",
+          "kind": "phone",
+          "screens": 16,
+          "screen": {
+            "id": "my-listings",
+            "name": "My listings",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "My listings",
+                "subtitle": "Farmer group, Niphad",
+                "trailing": "avatar"
+              },
+              {
+                "kind": "stat",
+                "items": [
+                  {
+                    "label": "On sale",
+                    "value": "3 kinds"
+                  },
+                  {
+                    "label": "Sold this week",
+                    "value": "1,240 kg"
+                  }
+                ]
+              },
+              {
+                "kind": "chips",
+                "items": ["This week", "Next week", "Sold out"],
+                "active": 0
+              },
+              {
+                "kind": "section",
+                "title": "On sale",
+                "action": "Add produce"
+              },
+              {
+                "kind": "item",
+                "title": "Red onion",
+                "meta": "1,800 kg left",
+                "price": "₹22/kg",
+                "badge": "On sale",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Spinach",
+                "meta": "90 kg left",
+                "price": "₹28/kg",
+                "badge": "On sale",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Carrot",
+                "meta": "310 kg left",
+                "price": "₹24/kg",
+                "badge": "On sale",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "section",
+                "title": "Not on sale"
+              },
+              {
+                "kind": "item",
+                "title": "Green peas",
+                "meta": "260 kg",
+                "price": "₹45/kg",
+                "badge": "Being checked",
+                "badgeTone": "warn"
+              },
+              {
+                "kind": "item",
+                "title": "Cabbage",
+                "meta": "All 400 kg sold",
+                "price": "₹12/kg",
+                "badge": "Sold out"
+              },
+              {
+                "kind": "notice",
+                "text": "Listing is free. The market keeps 4% of what you sell."
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Listings",
+                    "icon": "list"
+                  },
+                  {
+                    "label": "Orders",
+                    "icon": "receipt"
+                  },
+                  {
+                    "label": "Profile",
+                    "icon": "user"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "buyer",
+          "name": "Buyer app",
+          "kind": "phone",
+          "screens": 9,
+          "screen": {
+            "id": "weekly",
+            "name": "Weekly produce",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Weekly produce",
+                "subtitle": "For Kothrud Kitchen, Pune",
+                "trailing": "bag"
+              },
+              {
+                "kind": "hero",
+                "eyebrow": "Next delivery",
+                "title": "Wednesday, 3 Feb",
+                "body": "To Pune and Nashik city",
+                "art": "crops"
+              },
+              {
+                "kind": "chips",
+                "items": ["All", "Vegetables", "Grapes", "Leafy greens"],
+                "active": 0
+              },
+              {
+                "kind": "section",
+                "title": "Grapes"
+              },
+              {
+                "kind": "item",
+                "title": "Thompson seedless",
+                "meta": "Dindori · from 10 kg",
+                "price": "₹72/kg",
+                "badge": "640 kg",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Black seedless",
+                "meta": "Dindori · from 10 kg",
+                "price": "₹95/kg",
+                "badge": "180 kg",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "section",
+                "title": "Vegetables"
+              },
+              {
+                "kind": "item",
+                "title": "Red onion",
+                "meta": "Niphad · from 50 kg",
+                "price": "₹22/kg",
+                "badge": "1,800 kg",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Tomato",
+                "meta": "Sinnar · from 20 kg",
+                "price": "₹18/kg",
+                "badge": "900 kg",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Capsicum",
+                "meta": "Dindori · from 10 kg",
+                "price": "₹38/kg",
+                "badge": "60 kg left",
+                "badgeTone": "warn"
+              },
+              {
+                "kind": "item",
+                "title": "Cabbage",
+                "meta": "Niphad · from 20 kg",
+                "price": "₹12/kg",
+                "badge": "Sold out"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "This week",
+                    "icon": "calendar"
+                  },
+                  {
+                    "label": "Orders",
+                    "icon": "receipt"
+                  },
+                  {
+                    "label": "Business",
+                    "icon": "users"
+                  },
+                  {
+                    "label": "Profile",
+                    "icon": "user"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "driver",
+          "name": "Transport partner app",
+          "kind": "phone",
+          "screens": 3,
+          "screen": {
+            "id": "deliveries",
+            "name": "Delivery assignments",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Delivery assignments",
+                "subtitle": "Wednesday 3 February",
+                "trailing": "avatar"
+              },
+              {
+                "kind": "progress",
+                "label": "4 of 6 stops done",
+                "value": 0.66
+              },
+              {
+                "kind": "section",
+                "title": "Picked up"
+              },
+              {
+                "kind": "item",
+                "title": "Farmer group, Niphad",
+                "meta": "280 kg onion and spinach",
+                "badge": "5:30 am",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Grape farm, Dindori",
+                "meta": "60 kg grapes",
+                "badge": "6:10 am",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Vegetable farm, Sinnar",
+                "meta": "100 kg tomato",
+                "badge": "6:50 am",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "section",
+                "title": "To deliver"
+              },
+              {
+                "kind": "item",
+                "title": "Corner Grocery, Nashik",
+                "meta": "110 kg",
+                "art": "crops",
+                "badge": "Delivered",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Kothrud Kitchen, Pune",
+                "meta": "110 kg · by 1 pm",
+                "art": "crops",
+                "badge": "Next",
+                "badgeTone": "accent"
+              },
+              {
+                "kind": "item",
+                "title": "Lakeside Hotel, Pune",
+                "meta": "220 kg · by 2 pm",
+                "art": "crops",
+                "badge": "On board"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Deliveries",
+                    "icon": "truck"
+                  },
+                  {
+                    "label": "Done",
+                    "icon": "check"
+                  },
+                  {
+                    "label": "Profile",
+                    "icon": "user"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "manager",
+          "name": "Manager side",
+          "kind": "phone",
+          "screens": 9,
+          "screen": {
+            "id": "overview",
+            "name": "Marketplace overview",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Marketplace overview",
+                "subtitle": "Week of 1 February",
+                "trailing": "avatar"
+              },
+              {
+                "kind": "stat",
+                "items": [
+                  {
+                    "label": "Orders",
+                    "value": "38"
+                  },
+                  {
+                    "label": "Commission",
+                    "value": "₹6,848"
+                  }
+                ]
+              },
+              {
+                "kind": "chart",
+                "label": "Sold this week",
+                "value": "₹1,71,200",
+                "values": [0.3, 0.45, 0.82, 0.38, 0.9, 0.66, 0.54]
+              },
+              {
+                "kind": "row",
+                "label": "Paid to farmers",
+                "value": "₹1,64,352"
+              },
+              {
+                "kind": "row",
+                "label": "Delivery fees",
+                "value": "₹13,300"
+              },
+              {
+                "kind": "section",
+                "title": "Needs you"
+              },
+              {
+                "kind": "item",
+                "title": "3 sellers are waiting",
+                "meta": "Check them before they list",
+                "art": "person",
+                "badge": "New",
+                "badgeTone": "accent"
+              },
+              {
+                "kind": "item",
+                "title": "Friday has no driver yet",
+                "meta": "4 orders to Pune",
+                "art": "truck",
+                "badge": "Today",
+                "badgeTone": "warn"
+              },
+              {
+                "kind": "item",
+                "title": "A payment failed twice",
+                "meta": "Order 1039, Nashik",
+                "art": "receipt"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Overview",
+                    "icon": "chart"
+                  },
+                  {
+                    "label": "Sellers",
+                    "icon": "users"
+                  },
+                  {
+                    "label": "Orders",
+                    "icon": "receipt"
+                  },
+                  {
+                    "label": "Delivery",
+                    "icon": "truck"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "freight-fleet",
+      "questions": 20,
+      "screens": 107,
+      "later": 34,
+      "areas": 14,
+      "roles": 11,
+      "pages": 283,
+      "apps": [
+        {
+          "id": "driver",
+          "name": "Driver app",
+          "kind": "phone",
+          "screens": 37,
+          "screen": {
+            "id": "status",
+            "name": "Trip status",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Trip status",
+                "subtitle": "Trip 4127 · on the way to Chennai",
+                "trailing": "bell"
+              },
+              {
+                "kind": "chips",
+                "items": ["Loaded", "On the way", "Delivered"],
+                "active": 1
+              },
+              {
+                "kind": "map",
+                "pins": 3,
+                "route": true
+              },
+              {
+                "kind": "progress",
+                "label": "640 of 1,170 km",
+                "value": 0.55
+              },
+              {
+                "kind": "row",
+                "label": "Now",
+                "value": "Near Chitradurga"
+              },
+              {
+                "kind": "row",
+                "label": "Arrives",
+                "value": "Sat 14 Nov, about 8:00 am",
+                "strong": true
+              },
+              {
+                "kind": "notice",
+                "text": "On time. Deliver by 10:00 am.",
+                "tone": "ok"
+              },
+              {
+                "kind": "button",
+                "label": "Add an update"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Trips",
+                    "icon": "map"
+                  },
+                  {
+                    "label": "Costs",
+                    "icon": "receipt"
+                  },
+                  {
+                    "label": "Notices",
+                    "icon": "bell"
+                  },
+                  {
+                    "label": "Profile",
+                    "icon": "user"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "customer",
+          "name": "Customer portal",
+          "kind": "web",
+          "screens": 18,
+          "screen": {
+            "id": "track",
+            "name": "Trip map",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Trip map",
+                "subtitle": "Booking 2291 · to Sriperumbudur",
+                "trailing": "avatar",
+                "initials": "TC"
+              },
+              {
+                "kind": "map",
+                "pins": 3,
+                "route": true
+              },
+              {
+                "kind": "progress",
+                "label": "640 of 1,170 km",
+                "value": 0.55
+              },
+              {
+                "kind": "row",
+                "label": "Now",
+                "value": "Near Chitradurga"
+              },
+              {
+                "kind": "row",
+                "label": "Arrives",
+                "value": "Sat 14 Nov, 8:00 am",
+                "strong": true
+              },
+              {
+                "kind": "section",
+                "title": "What happened"
+              },
+              {
+                "kind": "item",
+                "title": "Back on the road",
+                "meta": "Thu 12 Nov, 6:05 am"
+              },
+              {
+                "kind": "item",
+                "title": "Night stop, Hubballi",
+                "meta": "Wed 11 Nov, 8:20 pm"
+              },
+              {
+                "kind": "item",
+                "title": "Loaded, 16 pallets",
+                "meta": "Tue 10 Nov, 3:34 pm",
+                "badge": "2 photos",
+                "badgeTone": "accent"
+              },
+              {
+                "kind": "item",
+                "title": "Truck reached Chakan",
+                "meta": "Tue 10 Nov, 1:52 pm"
+              },
+              {
+                "kind": "item",
+                "title": "Driver accepted",
+                "meta": "Tue 10 Nov, 10:12 am"
+              },
+              {
+                "kind": "section",
+                "title": "Trip and papers"
+              },
+              {
+                "kind": "row",
+                "label": "Truck",
+                "value": "3206 · 32 ft"
+              },
+              {
+                "kind": "row",
+                "label": "LR copy",
+                "value": "88214"
+              },
+              {
+                "kind": "row",
+                "label": "E-way bill",
+                "value": "Valid until 16 Nov"
+              },
+              {
+                "kind": "row",
+                "label": "Deliver by",
+                "value": "Sat 14 Nov, 10:00 am"
+              },
+              {
+                "kind": "button",
+                "label": "Download LR copy"
+              },
+              {
+                "kind": "button",
+                "label": "Report a problem",
+                "tone": "secondary"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Bookings",
+                    "icon": "list"
+                  },
+                  {
+                    "label": "Tracking",
+                    "icon": "map"
+                  },
+                  {
+                    "label": "Invoices",
+                    "icon": "receipt"
+                  },
+                  {
+                    "label": "Company",
+                    "icon": "users"
+                  }
+                ],
+                "active": 1
+              }
+            ]
+          }
+        },
+        {
+          "id": "dispatch",
+          "name": "Dispatch portal",
+          "kind": "web",
+          "screens": 19,
+          "screen": {
+            "id": "assign",
+            "name": "Assign truck and driver",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Assign truck and driver",
+                "subtitle": "Booking 2291 · Chakan to Chennai",
+                "trailing": "avatar",
+                "initials": "PN"
+              },
+              {
+                "kind": "map",
+                "pins": 3
+              },
+              {
+                "kind": "section",
+                "title": "Trucks free near Chakan"
+              },
+              {
+                "kind": "item",
+                "title": "Truck 3206",
+                "meta": "32 ft container · 6 km away",
+                "badge": "Papers valid",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Truck 1187",
+                "meta": "32 ft container · 14 km away",
+                "badge": "Permit ends Fri",
+                "badgeTone": "warn"
+              },
+              {
+                "kind": "item",
+                "title": "Hired truck",
+                "meta": "32 ft container · 9 km away",
+                "price": "₹61,000",
+                "badge": "Owner agreed",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "section",
+                "title": "Drivers free today"
+              },
+              {
+                "kind": "item",
+                "title": "Santosh",
+                "meta": "Knows the road · rested 14 hours",
+                "badge": "Free",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Gurpreet",
+                "meta": "Was in Chennai in October",
+                "badge": "Free",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Imran",
+                "meta": "On the way back from Nashik",
+                "badge": "Free at 1:00 pm",
+                "badgeTone": "muted"
+              },
+              {
+                "kind": "section",
+                "title": "The load"
+              },
+              {
+                "kind": "row",
+                "label": "Goods",
+                "value": "Auto parts, 16 pallets"
+              },
+              {
+                "kind": "row",
+                "label": "Weight",
+                "value": "14 tonnes"
+              },
+              {
+                "kind": "row",
+                "label": "Loading",
+                "value": "Today, 2:00 pm"
+              },
+              {
+                "kind": "row",
+                "label": "Extra stop",
+                "value": "Hosur"
+              },
+              {
+                "kind": "row",
+                "label": "Deliver by",
+                "value": "Sat 14 Nov"
+              },
+              {
+                "kind": "row",
+                "label": "Customer pays",
+                "value": "₹68,500",
+                "strong": true
+              },
+              {
+                "kind": "notice",
+                "text": "Truck 1187: its national permit ends before this trip does.",
+                "tone": "warn"
+              },
+              {
+                "kind": "button",
+                "label": "Send to driver"
+              },
+              {
+                "kind": "button",
+                "label": "Look for a hired truck",
+                "tone": "secondary"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Bookings",
+                    "icon": "list"
+                  },
+                  {
+                    "label": "Waiting",
+                    "icon": "clock"
+                  },
+                  {
+                    "label": "Notices",
+                    "icon": "bell"
+                  },
+                  {
+                    "label": "Settings",
+                    "icon": "settings"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "finance",
+          "name": "Finance and compliance portal",
+          "kind": "web",
+          "screens": 12,
+          "screen": {
+            "id": "invoices",
+            "name": "Invoice register",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Invoice register",
+                "subtitle": "November · all branches",
+                "trailing": "avatar",
+                "initials": "FN"
+              },
+              {
+                "kind": "stat",
+                "items": [
+                  {
+                    "label": "Ready to send",
+                    "value": "3"
+                  },
+                  {
+                    "label": "Not paid yet",
+                    "value": "₹38.4 lakh"
+                  },
+                  {
+                    "label": "Late",
+                    "value": "₹6.2 lakh"
+                  },
+                  {
+                    "label": "Paid this month",
+                    "value": "₹61.7 lakh"
+                  }
+                ]
+              },
+              {
+                "kind": "chips",
+                "items": ["All", "Ready to send", "Not paid", "Late"],
+                "active": 0
+              },
+              {
+                "kind": "item",
+                "title": "Tamhini Components",
+                "meta": "Invoice 5521 · trip 4098",
+                "price": "₹14,500",
+                "badge": "Ready to send"
+              },
+              {
+                "kind": "item",
+                "title": "Kumbharli Paper",
+                "meta": "Invoice 5520 · trip 4093",
+                "price": "₹58,200",
+                "badge": "Ready to send"
+              },
+              {
+                "kind": "item",
+                "title": "Ambenali Foods",
+                "meta": "Invoice 5519 · trip 4090",
+                "price": "₹27,400",
+                "badge": "Ready to send"
+              },
+              {
+                "kind": "item",
+                "title": "Varandha Appliances",
+                "meta": "Invoice 5517 · trip 4084",
+                "price": "₹81,000",
+                "badge": "Due 24 Nov",
+                "badgeTone": "muted"
+              },
+              {
+                "kind": "item",
+                "title": "Malshej Dairy",
+                "meta": "Invoice 5516 · trip 4079",
+                "price": "₹22,600",
+                "badge": "Due 22 Nov",
+                "badgeTone": "muted"
+              },
+              {
+                "kind": "item",
+                "title": "Ambenali Foods",
+                "meta": "Invoice 5512 · October",
+                "price": "₹2,14,000",
+                "badge": "Paid",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Varandha Appliances",
+                "meta": "Invoice 5498 · trip 4012",
+                "price": "₹81,000",
+                "badge": "Paid",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "item",
+                "title": "Kumbharli Paper",
+                "meta": "Invoice 5483 · trip 3962",
+                "price": "₹58,200",
+                "badge": "12 days late",
+                "badgeTone": "warn"
+              },
+              {
+                "kind": "item",
+                "title": "Tamhini Components",
+                "meta": "Invoice 5478 · trip 3951",
+                "price": "₹68,500",
+                "badge": "Paid",
+                "badgeTone": "ok"
+              },
+              {
+                "kind": "section",
+                "title": "Due this week"
+              },
+              {
+                "kind": "row",
+                "label": "Wed 11 Nov",
+                "value": "₹4.1 lakh"
+              },
+              {
+                "kind": "row",
+                "label": "Thu 12 Nov",
+                "value": "₹7.8 lakh"
+              },
+              {
+                "kind": "row",
+                "label": "Fri 13 Nov",
+                "value": "₹2.6 lakh"
+              },
+              {
+                "kind": "row",
+                "label": "Together",
+                "value": "₹14.5 lakh",
+                "strong": true
+              },
+              {
+                "kind": "notice",
+                "text": "3 invoices wait for you. Their PODs are checked."
+              },
+              {
+                "kind": "button",
+                "label": "Create invoice"
+              },
+              {
+                "kind": "tabs",
+                "items": [
+                  {
+                    "label": "Invoices",
+                    "icon": "receipt"
+                  },
+                  {
+                    "label": "Payments",
+                    "icon": "chart"
+                  },
+                  {
+                    "label": "Papers",
+                    "icon": "shield"
+                  },
+                  {
+                    "label": "Expiring",
+                    "icon": "clock"
+                  }
+                ],
+                "active": 0
+              }
+            ]
+          }
+        },
+        {
+          "id": "manager",
+          "name": "Manager portal",
+          "kind": "web",
+          "screens": 21,
+          "screen": {
+            "id": "register-list",
+            "name": "Truck register",
+            "blocks": [
+              {
+                "kind": "appbar",
+                "title": "Truck register"
+              },
+              {
+                "kind": "section",
+                "title": ""
+              },
+              {
+                "kind": "item",
+                "title": "",
+                "meta": ""
+              },
+              {
+                "kind": "item",
+                "title": "",
+                "meta": ""
+              },
+              {
+                "kind": "item",
+                "title": "",
+                "meta": ""
+              },
+              {
+                "kind": "item",
+                "title": "",
+                "meta": ""
+              },
+              {
+                "kind": "item",
+                "title": "",
+                "meta": ""
+              },
+              {
+                "kind": "item",
+                "title": "",
+                "meta": ""
+              },
+              {
+                "kind": "item",
+                "title": "",
+                "meta": ""
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "company": {
+    "decision": {
+      "text": "Warn the office when an e-way bill ends before the truck arrives",
+      "why": "The bill lasts one day for every 200 km, so a breakdown can use it up.",
+      "sources": [
+        {
+          "site": "zaftys.com",
+          "url": "https://zaftys.com/blog/truck-freight-rates-india-cost-rate-benchmarking-guide",
+          "label": "An e-way bill lasts one day for every 200 km"
+        },
+        {
+          "site": "sandbox.co.in",
+          "url": "https://developer.sandbox.co.in/api-reference/gst/overview",
+          "label": "Goods worth more than ₹50,000 need an e-way bill"
+        }
+      ]
+    },
+    "approvals": [
+      {
+        "gate": "brief",
+        "version": 1,
+        "hash": "63b9cc3e6374648e6e7f2b169653fad16f5289ea7107211da45e9e234c9b3ff4"
+      },
+      {
+        "gate": "plan",
+        "version": 1,
+        "hash": "e13b919ddc1715460c8d34393d7f5a29eb1d30526c573e8ae3d35d5972c7d79c"
+      }
+    ],
+    "open": "GPS, FASTag, the government portals and payments are tried with sample data first. Each one needs an account or a contract of yours before it works for real."
+  }
+}

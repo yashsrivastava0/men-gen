@@ -7,6 +7,7 @@ import random
 import zipfile
 from collections.abc import Callable
 from email.message import EmailMessage
+from typing import Any
 
 import pytest
 
@@ -111,7 +112,8 @@ def make_pptx() -> bytes:
     prs = Presentation()
     first = prs.slides.add_slide(prs.slide_layouts[1])
     first.shapes.title.text = "Vision"  # type: ignore[union-attr]
-    first.placeholders[1].text = "Help clinics book visits"
+    body: Any = first.placeholders[1]  # the body placeholder; its stub type has no text attribute
+    body.text = "Help clinics book visits"
     box = first.shapes.add_textbox(Inches(1), Inches(1), Inches(3), Inches(1))
     box.text_frame.text = "HIDDEN-SHAPE-TEXT"
     box._element.xpath("./*[1]/p:cNvPr")[0].set("hidden", "1")

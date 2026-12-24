@@ -1,0 +1,188 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "discount_approval_limit": "₹5,000",
+   "email": "jairaj.garg@example.com",
+   "full_name": "Rajata Dara",
+   "language": "hindi",
+   "refund_approval_limit": "₹10,000",
+   "status": "active"
+  },
+  {
+   "discount_approval_limit": "₹2,500",
+   "email": "yutika.tak@example.com",
+   "full_name": "रवि दास",
+   "language": "english",
+   "refund_approval_limit": "₹4,000",
+   "status": "active"
+  },
+  {
+   "discount_approval_limit": "₹0",
+   "email": "harrison.purohit@example.com",
+   "full_name": "Nilima Iyengar",
+   "language": "marathi",
+   "refund_approval_limit": "₹0",
+   "status": "deactivated"
+  }
+ ],
+ "properties": {
+  "branch_id": {
+   "type": "string",
+   "x-ref": "ENT-019"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "discount_approval_limit": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "email": {
+   "type": "string"
+  },
+  "full_name": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "language": {
+   "enum": [
+    "english",
+    "hindi",
+    "marathi"
+   ],
+   "type": "string"
+  },
+  "refund_approval_limit": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "roles": {
+   "items": {
+    "type": "string"
+   },
+   "readOnly": true,
+   "type": "array",
+   "x-writer": "server"
+  },
+  "status": {
+   "enum": [
+    "active",
+    "deactivated"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  }
+ },
+ "required": [
+  "email",
+  "full_name",
+  "id",
+  "language",
+  "roles",
+  "status"
+ ],
+ "title": "Staff User",
+ "type": "object",
+ "x-access": {
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-005": [
+   "view"
+  ],
+  "ROL-006": [
+   "view"
+  ],
+  "ROL-010": [
+   "view"
+  ],
+  "ROL-014": [
+   "view"
+  ],
+  "ROL-015": [
+   "view"
+  ],
+  "ROL-016": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-017": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ]
+ },
+ "x-class": "secondary",
+ "x-entity": "ENT-020",
+ "x-lifecycle": {
+  "initial": "active",
+  "states": [
+   "active",
+   "deactivated"
+  ],
+  "transitions": [
+   {
+    "from": "active",
+    "on": "OP-S16111",
+    "roles": [
+     "ROL-016",
+     "ROL-017"
+    ],
+    "to": "deactivated"
+   }
+  ]
+ }
+}

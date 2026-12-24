@@ -242,6 +242,140 @@ def test_rules_past_the_size_cap_are_ignored_not_fatal() -> None:
     assert rules.allows("https://x.com/late") is True
 
 
+# ------------------------------------------------------- RFC 9309 matching (our own, not stdlib)
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "User-agent: *\nDisallow: /page\nAllow: /page\n",
+        "User-agent: *\nAllow: /page\nDisallow: /page\n",
+        "User-agent: *\nDisallow: /p*e\nAllow: /p*e\n",
+    ],
+)
+def test_allow_wins_a_tie_whatever_the_order(body: str) -> None:
+    assert allows(body, "https://x.com/page") is True
+    assert allows(body, "https://x.com/other") is True
+
+
+def test_the_longest_pattern_wins_not_the_first() -> None:
+    body = "User-agent: *\nAllow: /\nDisallow: /docs/\nAllow: /docs/public\nDisallow: /docs/public/drafts\n"
+    assert allows(body, "https://x.com/") is True
+    assert allows(body, "https://x.com/docs/internal") is False
+    assert allows(body, "https://x.com/docs/public/guide") is True
+    assert allows(body, "https://x.com/docs/public/drafts/1") is False
+
+
+def test_dollar_anchors_only_at_the_end() -> None:
+    body = "User-agent: *\nDisallow: /exact$\nDisallow: /price$list\n"
+    assert allows(body, "https://x.com/exact") is False
+    assert allows(body, "https://x.com/exact/more") is True
+    assert allows(body, "https://x.com/exact?x=1") is True  # the query is part of what is matched
+    assert allows(body, "https://x.com/exactly") is True
+    assert allows(body, "https://x.com/price$list/2024") is False  # a $ inside is a plain character
+    assert allows(body, "https://x.com/pricelist") is True
+
+
+def test_star_in_the_middle_and_at_the_end() -> None:
+    body = "User-agent: *\nDisallow: /shop/*/checkout\nDisallow: /tmp*\nAllow: /tmp*/keep$\n"
+    assert allows(body, "https://x.com/shop/a/b/checkout") is False
+    assert allows(body, "https://x.com/shop/a/checkout/step-2") is False
+    assert allows(body, "https://x.com/shop/checkout") is True  # the * sits between two slashes
+    assert allows(body, "https://x.com/shop/a/basket") is True
+    assert allows(body, "https://x.com/tmp") is False  # * also matches nothing
+    assert allows(body, "https://x.com/tmp/x/keep") is True  # longer Allow wins
+    assert allows(body, "https://x.com/tmp/x/keep/no") is False
+
+
+def test_query_strings_are_matched() -> None:
+    body = (
+        "User-agent: *\nDisallow: /*?session=\nDisallow: /*&session=\n"
+        "Disallow: /search\nAllow: /search?q=\n"
+    )
+    assert allows(body, "https://x.com/a?session=1") is False
+    assert allows(body, "https://x.com/a?x=1&session=1") is False
+    assert allows(body, "https://x.com/a?x=1") is True
+    assert allows(body, "https://x.com/search?q=tea") is True
+    assert allows(body, "https://x.com/search?page=2") is False
+    assert allows(body, "https://x.com/search") is False
+    assert allows(body, "https://x.com/a#session=1") is True  # a fragment is never sent
+
+
+def test_group_choice_is_by_exact_product_token_and_groups_merge() -> None:
+    body = """
+    User-agent: *
+    Disallow: /
+
+    User-agent: Mobigen
+    Disallow: /short-name
+
+    User-agent: OtherBot
+    User-agent: MOBIGENRESEARCHBOT/2.0
+    Disallow: /a
+
+    User-agent: mobigenresearchbot
+    Crawl-delay: 2
+    Disallow: /b
+    """
+    rules = parse_robots(200, body.encode(), user_agent=UA)
+    assert rules.allows("https://x.com/a/1") is False  # first group naming us
+    assert rules.allows("https://x.com/b/1") is False  # second group naming us, merged
+    assert rules.allows("https://x.com/short-name") is True  # "Mobigen" is not our token
+    assert rules.allows("https://x.com/story") is True  # the * group is not used: ours exists
+    assert rules.crawl_delay() == 2.0
+    assert allows(body, "https://x.com/story", ua="UnknownBot/1") is False  # falls back to *
+
+
+def test_every_star_group_applies_when_none_names_us() -> None:
+    body = "User-agent: *\nDisallow: /one\n\nUser-agent: Googlebot\nDisallow: /\n\nUser-agent: *\nDisallow: /two\n"
+    assert allows(body, "https://x.com/one") is False
+    assert allows(body, "https://x.com/two") is False
+    assert allows(body, "https://x.com/three") is True
+
+
+def test_percent_encoding_is_compared_normalised() -> None:
+    body = "User-agent: *\nDisallow: /%7Euser\nDisallow: /café\nDisallow: /a%2Fb\n"
+    assert allows(body, "https://x.com/~user/page") is False  # %7E is the unreserved ~
+    assert allows(body, "https://x.com/caf%C3%A9/menu") is False
+    assert allows(body, "https://x.com/caf%c3%a9/menu") is False  # hex case does not matter
+    assert allows(body, "https://x.com/café/menu") is False
+    assert allows(body, "https://x.com/a%2fb") is False
+    assert allows(body, "https://x.com/a/b") is True  # an encoded slash is not a slash
+    assert allows("User-agent: *\nDisallow: /a%2A\n", "https://x.com/abc") is True  # %2A is not *
+
+
+def test_line_endings_field_case_and_stray_lines() -> None:
+    body = (
+        "Disallow: /before-any-group\r\n"
+        "USER-AGENT: *\r\n"
+        "Sitemap: https://x.com/sitemap.xml\r\n"
+        "Host: x.com\r\n"
+        "Unknown-field: whatever\r\n"
+        "DisAllow : /x\r\n"
+        "no colon here\r\n"
+    )
+    assert allows(body, "https://x.com/x/1") is False
+    assert allows(body, "https://x.com/before-any-group") is True
+    assert allows("User-agent: *\rDisallow: /cr\r", "https://x.com/cr") is False  # old Mac ends
+
+
+def test_a_line_cut_by_the_size_cap_is_not_a_rule() -> None:
+    head = b"User-agent: *\nDisallow: /early\n"
+    filler = b"# " + b"x" * (ROBOTS_MAX_BYTES - len(head) - 3 - len(b"Disallow: /")) + b"\n"
+    body = head + filler + b"Disallow: /private-area\n"  # the cap falls just after "Disallow: /"
+    assert len(head + filler + b"Disallow: /") == ROBOTS_MAX_BYTES
+    rules = parse_robots(200, body, user_agent=UA)
+    assert rules.allows("https://x.com/early") is False
+    assert rules.allows("https://x.com/public") is True  # not cut down to "Disallow: /"
+
+
+def test_hostile_patterns_stay_fast() -> None:
+    body = "User-agent: *\nDisallow: /" + "*a" * 2000 + "b\nDisallow: /(.*)+$\n"
+    url = "https://x.com/" + "a" * 20_000
+    assert allows(body, url) is True  # a regex would backtrack for ages here
+    assert allows(body, "https://x.com/(.*)+") is False  # regex characters are plain text
+
+
 # ----------------------------------------------------------------------- RobotsCache (unit)
 
 

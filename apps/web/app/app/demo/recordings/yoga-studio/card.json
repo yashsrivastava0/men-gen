@@ -1,0 +1,387 @@
+{
+  "slug": "yoga-studio",
+  "title": "Sunrise Yoga",
+  "about": "Booking app for a yoga studio",
+  "idea": "I run a neighbourhood yoga studio in Bengaluru called Sunrise Yoga. I want an app where members can see the weekly class timetable, book a spot in a class, buy class packs and get reminders. I also need to manage classes and see who is coming.",
+  "size": "small",
+  "counts": {
+    "screens": 16,
+    "areas": 4,
+    "roles": 4
+  },
+  "keywords": [
+    "yoga",
+    "yoga studio",
+    "studio",
+    "pilates",
+    "class",
+    "class pack",
+    "class timetable",
+    "timetable",
+    "book a class",
+    "book a spot",
+    "instructor",
+    "teacher",
+    "member",
+    "membership",
+    "fitness",
+    "gym",
+    "workout",
+    "dance",
+    "meditation",
+    "waiting list"
+  ],
+  "origin": {
+    "by": "agents",
+    "on": "2026-11-10",
+    "note": "The questions, the Brief and the research are a saved run of our agents, shortened and tidied. The plan is from a test of our planner, with stand-in answers instead of a live model."
+  },
+  "drawing": {
+    "preview": {
+      "appName": "Sunrise Yoga",
+      "accent": "#33566b",
+      "onAccent": "#ffffff",
+      "look": {
+        "round": 2
+      },
+      "screens": [
+        {
+          "id": "timetable",
+          "name": "Weekly timetable",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Weekly timetable",
+              "subtitle": "Sunrise Yoga · Indiranagar",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["Mon 16", "Tue 17", "Wed 18", "Thu 19", "Fri 20"],
+              "active": 1
+            },
+            {
+              "kind": "section",
+              "title": "Morning"
+            },
+            {
+              "kind": "item",
+              "title": "Sunrise Flow",
+              "meta": "6:30 am · 60 min · Kavya",
+              "art": "yoga",
+              "badge": "Booked",
+              "badgeTone": "accent"
+            },
+            {
+              "kind": "item",
+              "title": "Gentle Hatha",
+              "meta": "8:00 am · 45 min · Arjun",
+              "art": "plant",
+              "badge": "5 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Prenatal Yoga",
+              "meta": "10:00 am · 45 min · Nisha",
+              "art": "heart",
+              "badge": "4 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Evening"
+            },
+            {
+              "kind": "item",
+              "title": "Core and Balance",
+              "meta": "5:45 pm · 45 min · Arjun",
+              "art": "dumbbell",
+              "badge": "Cancelled"
+            },
+            {
+              "kind": "item",
+              "title": "Slow Vinyasa",
+              "meta": "6:30 pm · 60 min · Kavya",
+              "art": "yoga",
+              "badge": "3 places",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Yin and Breathing",
+              "meta": "7:45 pm · 60 min · Nisha",
+              "art": "plant",
+              "badge": "Full",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Timetable",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Bookings",
+                  "icon": "check"
+                },
+                {
+                  "label": "Packs",
+                  "icon": "star"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "class",
+          "name": "Class details",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Slow Vinyasa",
+              "subtitle": "Class details · Tue 17 Nov"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "This evening",
+              "title": "6:30 to 7:30 pm",
+              "body": "Indiranagar, for every level",
+              "art": "yoga"
+            },
+            {
+              "kind": "progress",
+              "label": "13 of 16 places taken",
+              "value": 0.81
+            },
+            {
+              "kind": "item",
+              "title": "Kavya",
+              "meta": "Also teaches Sunrise Flow",
+              "art": "person"
+            },
+            {
+              "kind": "section",
+              "title": "If you book"
+            },
+            {
+              "kind": "item",
+              "title": "1 class from your pack",
+              "meta": "Then 4 of 8 are left",
+              "art": "ticket"
+            },
+            {
+              "kind": "notice",
+              "text": "Cancel by 2:30 pm and the class goes back to your pack."
+            },
+            {
+              "kind": "section",
+              "title": "Good to know"
+            },
+            {
+              "kind": "row",
+              "label": "Doors open",
+              "value": "6:15 pm"
+            },
+            {
+              "kind": "row",
+              "label": "Mats and blocks",
+              "value": "At the studio"
+            },
+            {
+              "kind": "row",
+              "label": "Water",
+              "value": "Bring your own"
+            },
+            {
+              "kind": "button",
+              "label": "Book my spot",
+              "trailing": "1 class"
+            }
+          ]
+        },
+        {
+          "id": "packs",
+          "name": "Class packs",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Class packs",
+              "subtitle": "Sunrise Yoga · Indiranagar"
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "Your pack",
+              "title": "5 classes left",
+              "body": "Use them until 12 January",
+              "art": "ticket"
+            },
+            {
+              "kind": "section",
+              "title": "Buy more classes"
+            },
+            {
+              "kind": "item",
+              "title": "4 classes",
+              "meta": "1 month · ₹400 a class",
+              "price": "₹1,600",
+              "art": "plant"
+            },
+            {
+              "kind": "item",
+              "title": "8 classes",
+              "meta": "2 months · ₹363 a class",
+              "price": "₹2,900",
+              "art": "yoga"
+            },
+            {
+              "kind": "item",
+              "title": "12 classes",
+              "meta": "3 months · ₹325 a class",
+              "price": "₹3,900",
+              "art": "calendar"
+            },
+            {
+              "kind": "section",
+              "title": "For regulars"
+            },
+            {
+              "kind": "item",
+              "title": "Monthly unlimited",
+              "meta": "Every class for 30 days",
+              "price": "₹4,500",
+              "art": "pass"
+            },
+            {
+              "kind": "notice",
+              "text": "You pay the studio by UPI or card. The app itself is free."
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Timetable",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Bookings",
+                  "icon": "check"
+                },
+                {
+                  "label": "Packs",
+                  "icon": "star"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 2
+            }
+          ]
+        },
+        {
+          "id": "schedule",
+          "name": "Studio schedule",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Studio schedule",
+              "subtitle": "Tuesday 17 November",
+              "trailing": "avatar"
+            },
+            {
+              "kind": "chips",
+              "items": ["Today", "Tomorrow", "This week"],
+              "active": 0
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Classes today",
+                  "value": "5"
+                },
+                {
+                  "label": "Places booked",
+                  "value": "49 of 64"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "Today",
+              "action": "Add a class"
+            },
+            {
+              "kind": "item",
+              "title": "Sunrise Flow",
+              "meta": "6:30 am · Kavya",
+              "badge": "11 of 14",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Gentle Hatha",
+              "meta": "8:00 am · Arjun",
+              "badge": "7 of 12",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Prenatal Yoga",
+              "meta": "10:00 am · Nisha",
+              "badge": "6 of 10",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Core and Balance",
+              "meta": "5:45 pm · Arjun",
+              "badge": "Cancelled"
+            },
+            {
+              "kind": "item",
+              "title": "Slow Vinyasa",
+              "meta": "6:30 pm · Kavya",
+              "badge": "13 of 16",
+              "badgeTone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Yin and Breathing",
+              "meta": "7:45 pm · Nisha · 2 waiting",
+              "badge": "Full",
+              "badgeTone": "warn"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Schedule",
+                  "icon": "calendar"
+                },
+                {
+                  "label": "Add class",
+                  "icon": "plus"
+                },
+                {
+                  "label": "Profile",
+                  "icon": "user"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "timetable"
+  }
+}

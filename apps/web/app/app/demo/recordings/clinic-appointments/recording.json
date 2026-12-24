@@ -1,0 +1,2239 @@
+{
+  "drawing": {
+    "preview": {
+      "appName": "Riverside Clinic",
+      "accent": "#0e7490",
+      "onAccent": "#ffffff",
+      "screens": [
+        {
+          "id": "book",
+          "name": "Book a visit",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Book a visit",
+              "subtitle": "Riverside Clinic",
+              "trailing": "avatar",
+              "initials": "NH"
+            },
+            {
+              "kind": "chips",
+              "items": ["General", "Children", "Skin"],
+              "active": 0
+            },
+            {
+              "kind": "hero",
+              "eyebrow": "First free time",
+              "title": "Today at 4:50 pm",
+              "body": "Dr. Menon · Room 2",
+              "art": "calendar"
+            },
+            {
+              "kind": "section",
+              "title": "Doctors",
+              "action": "All 6"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Amara Okafor",
+              "meta": "General practice",
+              "badge": "Thursday",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Ravi Menon",
+              "meta": "General practice",
+              "badge": "Today",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Lena Brandt",
+              "meta": "Children's doctor",
+              "badge": "Tomorrow",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Choose a time"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Book",
+                  "icon": "home"
+                },
+                {
+                  "label": "Visits",
+                  "icon": "calendar"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "times",
+          "name": "Choose a time",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Choose a time",
+              "subtitle": "Dr. Amara Okafor"
+            },
+            {
+              "kind": "chips",
+              "items": ["Today", "Wed 9", "Thu 10", "Fri 11"],
+              "active": 2
+            },
+            {
+              "kind": "section",
+              "title": "Thursday 10"
+            },
+            {
+              "kind": "item",
+              "title": "9:20 am",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "11:40 am",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "3:40 pm",
+              "meta": "15 minutes",
+              "badge": "Chosen",
+              "badgeTone": "accent",
+              "art": "calendar"
+            },
+            {
+              "kind": "notice",
+              "text": "We'll remind you the day before and 2 hours before"
+            },
+            {
+              "kind": "button",
+              "label": "Take 3:40 pm"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Book",
+                  "icon": "home"
+                },
+                {
+                  "label": "Visits",
+                  "icon": "calendar"
+                }
+              ],
+              "active": 0
+            }
+          ]
+        },
+        {
+          "id": "visit",
+          "name": "Your visit",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Your visit",
+              "subtitle": "Today · 3:40 pm",
+              "trailing": "bell"
+            },
+            {
+              "kind": "notice",
+              "text": "Check in from 3:25 pm, right here",
+              "tone": "ok"
+            },
+            {
+              "kind": "item",
+              "title": "Dr. Amara Okafor",
+              "meta": "Room 4 · General practice",
+              "art": "person"
+            },
+            {
+              "kind": "row",
+              "label": "Reason",
+              "value": "Check-up"
+            },
+            {
+              "kind": "row",
+              "label": "Bring",
+              "value": "Insurance card"
+            },
+            {
+              "kind": "row",
+              "label": "Length",
+              "value": "15 minutes",
+              "strong": true
+            },
+            {
+              "kind": "button",
+              "label": "Change or cancel",
+              "tone": "secondary"
+            },
+            {
+              "kind": "button",
+              "label": "I'm here: check in"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Book",
+                  "icon": "home"
+                },
+                {
+                  "label": "Visits",
+                  "icon": "calendar"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "desk",
+          "name": "Today",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Today",
+              "subtitle": "Front desk · 46 visits",
+              "trailing": "bell"
+            },
+            {
+              "kind": "stat",
+              "items": [
+                {
+                  "label": "Waiting",
+                  "value": "5"
+                },
+                {
+                  "label": "Running late",
+                  "value": "10 min"
+                }
+              ]
+            },
+            {
+              "kind": "section",
+              "title": "Next up"
+            },
+            {
+              "kind": "item",
+              "title": "Ana Pereira",
+              "meta": "3:20 pm · Dr. Okafor",
+              "badge": "Checked in",
+              "badgeTone": "ok",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Sam Lee",
+              "meta": "3:30 pm · Dr. Brandt",
+              "badge": "On the way",
+              "art": "person"
+            },
+            {
+              "kind": "item",
+              "title": "Noor Haddad",
+              "meta": "3:40 pm · Dr. Okafor",
+              "badge": "Booked",
+              "badgeTone": "muted",
+              "art": "person"
+            },
+            {
+              "kind": "button",
+              "label": "Call the next patient"
+            }
+          ]
+        },
+        {
+          "id": "sign-in",
+          "name": "Sign in",
+          "blocks": [
+            {
+              "kind": "hero",
+              "eyebrow": "Riverside Clinic",
+              "title": "Sign in with your phone",
+              "art": "pass"
+            },
+            {
+              "kind": "field",
+              "label": "Phone number",
+              "value": "(555) 010-0142"
+            },
+            {
+              "kind": "button",
+              "label": "Send me a code",
+              "tone": "secondary"
+            },
+            {
+              "kind": "field",
+              "label": "Code from the text",
+              "value": "481 206"
+            },
+            {
+              "kind": "notice",
+              "text": "The code works for 10 minutes. We never ask for it by phone."
+            },
+            {
+              "kind": "button",
+              "label": "Sign in"
+            }
+          ]
+        },
+        {
+          "id": "confirm",
+          "name": "Confirm your visit",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Confirm your visit",
+              "subtitle": "Almost done"
+            },
+            {
+              "kind": "item",
+              "title": "Thursday 10, 3:40 pm",
+              "meta": "Dr. Okafor · Room 4",
+              "art": "calendar"
+            },
+            {
+              "kind": "section",
+              "title": "What is it about?"
+            },
+            {
+              "kind": "chips",
+              "items": ["Check-up", "Pain", "Results", "Other"],
+              "active": 0
+            },
+            {
+              "kind": "notice",
+              "text": "Only the clinic sees this. It is never in a text."
+            },
+            {
+              "kind": "section",
+              "title": "Reminders by text"
+            },
+            {
+              "kind": "toggle",
+              "label": "The day before",
+              "on": true
+            },
+            {
+              "kind": "toggle",
+              "label": "2 hours before",
+              "on": true
+            },
+            {
+              "kind": "button",
+              "label": "Book this visit"
+            }
+          ]
+        },
+        {
+          "id": "list",
+          "name": "Visits",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Visits",
+              "subtitle": "Noor Haddad",
+              "trailing": "avatar",
+              "initials": "NH"
+            },
+            {
+              "kind": "section",
+              "title": "Coming up"
+            },
+            {
+              "kind": "item",
+              "title": "Thursday 10, 3:40 pm",
+              "meta": "Dr. Okafor · Room 4",
+              "badge": "Booked",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "section",
+              "title": "Past"
+            },
+            {
+              "kind": "item",
+              "title": "Monday, 7 September",
+              "meta": "Dr. Okafor",
+              "badge": "Done",
+              "badgeTone": "muted",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "Tuesday, 12 May",
+              "meta": "Dr. Menon",
+              "badge": "Done",
+              "badgeTone": "muted",
+              "art": "calendar"
+            },
+            {
+              "kind": "button",
+              "label": "Book another visit"
+            },
+            {
+              "kind": "button",
+              "label": "Delete my account",
+              "tone": "secondary"
+            },
+            {
+              "kind": "tabs",
+              "items": [
+                {
+                  "label": "Book",
+                  "icon": "home"
+                },
+                {
+                  "label": "Visits",
+                  "icon": "calendar"
+                }
+              ],
+              "active": 1
+            }
+          ]
+        },
+        {
+          "id": "change",
+          "name": "Change or cancel",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Change or cancel",
+              "subtitle": "Thursday 10 · 3:40 pm"
+            },
+            {
+              "kind": "section",
+              "title": "Free with Dr. Okafor"
+            },
+            {
+              "kind": "item",
+              "title": "Friday 11, 10:00 am",
+              "meta": "15 minutes",
+              "badge": "Chosen",
+              "badgeTone": "accent",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "Friday 11, 2:20 pm",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "item",
+              "title": "Monday 14, 9:00 am",
+              "meta": "15 minutes",
+              "badge": "Free",
+              "badgeTone": "ok",
+              "art": "calendar"
+            },
+            {
+              "kind": "notice",
+              "text": "Your old time is then free for someone else"
+            },
+            {
+              "kind": "button",
+              "label": "Move to Friday, 10:00 am"
+            },
+            {
+              "kind": "button",
+              "label": "Cancel this visit",
+              "tone": "secondary"
+            }
+          ]
+        },
+        {
+          "id": "missed",
+          "name": "Missed visits",
+          "blocks": [
+            {
+              "kind": "appbar",
+              "title": "Missed visits",
+              "subtitle": "Manager · November"
+            },
+            {
+              "kind": "chart",
+              "label": "Missed, last six months",
+              "value": "7%",
+              "values": [1, 0.95, 0.82, 0.75, 0.68, 0.6]
+            },
+            {
+              "kind": "section",
+              "title": "In November"
+            },
+            {
+              "kind": "row",
+              "label": "Visits booked",
+              "value": "900"
+            },
+            {
+              "kind": "row",
+              "label": "Missed without a word",
+              "value": "63",
+              "strong": true
+            },
+            {
+              "kind": "row",
+              "label": "Moved or cancelled in time",
+              "value": "108"
+            },
+            {
+              "kind": "notice",
+              "text": "Every visit moved in time was free for someone else",
+              "tone": "ok"
+            },
+            {
+              "kind": "section",
+              "title": "Missed most"
+            },
+            {
+              "kind": "item",
+              "title": "Monday mornings",
+              "meta": "19 of 63 missed visits",
+              "art": "calendar"
+            }
+          ]
+        }
+      ]
+    },
+    "heroScreen": "book"
+  },
+  "interview": {
+    "about": 6,
+    "understood": {
+      "items": [
+        {
+          "id": "what",
+          "label": "What it does",
+          "value": "Patients book visits and get reminders",
+          "source": "you"
+        },
+        {
+          "id": "for",
+          "label": "Who it is for",
+          "value": "Patients of one clinic",
+          "source": "assumed"
+        },
+        {
+          "id": "name",
+          "label": "Working name",
+          "value": "Riverside Clinic",
+          "source": "suggested"
+        }
+      ],
+      "unclear": ["Who else uses it", "When reminders go out", "Whether it shows health records"]
+    },
+    "batches": [
+      {
+        "id": "b1",
+        "groups": [
+          {
+            "id": "b1-g1",
+            "title": "Who uses it",
+            "cards": [
+              {
+                "id": "who",
+                "type": "choose_one",
+                "question": "Who will use the app?",
+                "why": "It decides which screens we plan: patients only, or a screen for the front desk too.",
+                "options": [
+                  {
+                    "id": "patients",
+                    "label": "Patients only",
+                    "description": "Reception keeps working as it does now"
+                  },
+                  {
+                    "id": "patients-desk",
+                    "label": "Patients and the front desk",
+                    "description": "Adds a check-in list for reception",
+                    "suggested": true
+                  },
+                  {
+                    "id": "everyone",
+                    "label": "Patients, front desk and doctors",
+                    "description": "Doctors see their own day too"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Patients and the front desk",
+                "language": "en"
+              },
+              {
+                "id": "signin",
+                "type": "choose_one",
+                "question": "How do patients sign in?",
+                "why": "Health apps need a safe sign-in; some countries have a national health login.",
+                "options": [
+                  {
+                    "id": "phone",
+                    "label": "Phone number and a text code",
+                    "description": "Nothing to remember, works on any phone",
+                    "suggested": true
+                  },
+                  {
+                    "id": "email",
+                    "label": "Email and a password",
+                    "description": "Familiar, but passwords get forgotten"
+                  },
+                  {
+                    "id": "national",
+                    "label": "The national health login",
+                    "description": "Very safe, but not in every country"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Phone number and a text code",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b2",
+        "groups": [
+          {
+            "id": "b2-g1",
+            "title": "Booking visits",
+            "cards": [
+              {
+                "id": "can",
+                "type": "pick_many",
+                "question": "What can patients do?",
+                "why": "Each choice becomes one or more screens in the plan.",
+                "options": [
+                  {
+                    "id": "book",
+                    "label": "Book a visit",
+                    "description": "See free times and take one",
+                    "suggested": true
+                  },
+                  {
+                    "id": "change",
+                    "label": "Change or cancel a visit",
+                    "description": "Without calling reception",
+                    "suggested": true
+                  },
+                  {
+                    "id": "video",
+                    "label": "Video visits",
+                    "description": "Needs a video service and a private room"
+                  },
+                  {
+                    "id": "waitlist",
+                    "label": "Wait for an earlier time",
+                    "description": "A text when someone cancels"
+                  },
+                  {
+                    "id": "message",
+                    "label": "Message the clinic",
+                    "description": "Somebody has to answer them every day"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Book a visit, and change or cancel it",
+                "language": "en"
+              },
+              {
+                "id": "reminders",
+                "type": "choose_one",
+                "question": "When should reminders go out?",
+                "why": "A reminder helps people remember, and gives them time to cancel.",
+                "options": [
+                  {
+                    "id": "both",
+                    "label": "The day before and 2 hours before",
+                    "description": "One to plan, one to leave on time",
+                    "suggested": true,
+                    "reason": "The first leaves time to give the visit to someone else"
+                  },
+                  {
+                    "id": "day",
+                    "label": "The day before only",
+                    "description": "Still time to cancel"
+                  },
+                  {
+                    "id": "none",
+                    "label": "No reminders",
+                    "description": "Patients remember by themselves"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "The day before and 2 hours before",
+                "language": "en"
+              }
+            ]
+          },
+          {
+            "id": "b2-g2",
+            "title": "Health information",
+            "cards": [
+              {
+                "id": "records",
+                "type": "choose_one",
+                "question": "Should patients see health records in the app?",
+                "why": "Health records bring strict privacy rules; leaving them out keeps the first version simple.",
+                "options": [
+                  {
+                    "id": "none",
+                    "label": "No, bookings only for now",
+                    "description": "Keeps health data out of the first version",
+                    "suggested": true
+                  },
+                  {
+                    "id": "summaries",
+                    "label": "Visit summaries only",
+                    "description": "What the doctor wrote after a visit"
+                  },
+                  {
+                    "id": "full",
+                    "label": "Full records and test results",
+                    "description": "Needs strict rules and a link to your records"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "No, only bookings for now",
+                "language": "en"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "b3",
+        "groups": [
+          {
+            "id": "b3-g1",
+            "title": "Last question",
+            "cards": [
+              {
+                "id": "priority",
+                "type": "choose_one",
+                "question": "What matters most in the first version?",
+                "why": "When two good choices compete, the plan favours this one.",
+                "options": [
+                  {
+                    "id": "missed",
+                    "label": "Fewer missed visits",
+                    "description": "Reminders and easy changes come first",
+                    "suggested": true
+                  },
+                  {
+                    "id": "calls",
+                    "label": "Fewer phone calls for reception",
+                    "description": "Everything patients call about is in the app"
+                  },
+                  {
+                    "id": "fast",
+                    "label": "Booking in under a minute",
+                    "description": "The fewest possible steps"
+                  }
+                ],
+                "allowOther": true,
+                "allowDecide": true,
+                "allowSkip": true,
+                "decideAs": "Fewer missed visits",
+                "language": "en"
+              }
+            ]
+          }
+        ],
+        "closing": true
+      }
+    ],
+    "answers": {
+      "who": {
+        "kind": "picks",
+        "ids": ["patients-desk"]
+      },
+      "signin": {
+        "kind": "picks",
+        "ids": ["phone"]
+      },
+      "can": {
+        "kind": "picks",
+        "ids": ["book", "change"]
+      },
+      "reminders": {
+        "kind": "picks",
+        "ids": ["both"]
+      },
+      "records": {
+        "kind": "picks",
+        "ids": ["none"]
+      },
+      "priority": {
+        "kind": "picks",
+        "ids": ["missed"]
+      }
+    },
+    "start": {
+      "screenId": "book",
+      "reveal": 2
+    },
+    "sketches": {
+      "who": {
+        "screenId": "book",
+        "reveal": 3,
+        "touched": 2
+      },
+      "signin": {
+        "screenId": "sign-in",
+        "reveal": 2,
+        "touched": 1
+      },
+      "can": {
+        "screenId": "book",
+        "reveal": 8,
+        "touched": 7
+      },
+      "reminders": {
+        "screenId": "confirm",
+        "reveal": 8,
+        "touched": 6
+      },
+      "records": {
+        "screenId": "visit",
+        "reveal": 5,
+        "touched": 3
+      },
+      "priority": {
+        "screenId": "missed",
+        "reveal": 6,
+        "touched": 1
+      }
+    },
+    "soFar": [
+      {
+        "id": "name",
+        "label": "Working name",
+        "value": "Riverside Clinic",
+        "source": "assumed",
+        "after": "idea"
+      },
+      {
+        "id": "for",
+        "label": "For",
+        "value": "Patients and the front desk",
+        "source": "you",
+        "after": "who"
+      },
+      {
+        "id": "signin",
+        "label": "Signing in",
+        "value": "Phone number and a text code",
+        "source": "you",
+        "after": "signin"
+      },
+      {
+        "id": "does",
+        "label": "Patients can",
+        "value": ["Book a visit", "Change or cancel a visit"],
+        "source": "you",
+        "after": "can"
+      },
+      {
+        "id": "reminders",
+        "label": "Reminders",
+        "value": "The day before and 2 hours before",
+        "source": "you",
+        "after": "reminders"
+      },
+      {
+        "id": "records",
+        "label": "Health records",
+        "value": "No, bookings only for now",
+        "source": "you",
+        "after": "records"
+      },
+      {
+        "id": "first",
+        "label": "Matters most",
+        "value": "Fewer missed visits",
+        "source": "you",
+        "after": "priority"
+      }
+    ],
+    "open": [
+      {
+        "text": "Who it is for",
+        "until": "who"
+      },
+      {
+        "text": "How patients sign in",
+        "until": "signin"
+      },
+      {
+        "text": "What patients can do",
+        "until": "can"
+      },
+      {
+        "text": "When reminders go out",
+        "until": "reminders"
+      },
+      {
+        "text": "Whether it shows health records",
+        "until": "records"
+      },
+      {
+        "text": "What matters most",
+        "until": "priority"
+      }
+    ]
+  },
+  "brief": {
+    "title": "Riverside Clinic",
+    "oneLine": "Patients book, change and cancel visits on their phone and get reminders, so fewer visits are missed.",
+    "sections": [
+      {
+        "id": "idea",
+        "title": "The idea",
+        "rows": [
+          {
+            "id": "idea.1",
+            "label": "In one line",
+            "value": "Patients book, change and cancel visits on their phone and get reminders, so fewer visits are missed.",
+            "source": "suggested",
+            "quote": "Let patients book appointments at our clinic and get reminders",
+            "editable": true
+          },
+          {
+            "id": "idea.2",
+            "label": "For",
+            "value": "One clinic with 6 doctors",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "people",
+        "title": "Who uses it",
+        "rows": [
+          {
+            "id": "people.1",
+            "label": "Users",
+            "value": "Patients, with a check-in list for the front desk",
+            "source": "you",
+            "cardId": "who",
+            "editable": true
+          },
+          {
+            "id": "people.2",
+            "label": "Patients",
+            "value": "Sign in with their phone number and a text code",
+            "source": "you",
+            "cardId": "signin",
+            "editable": true
+          },
+          {
+            "id": "people.3",
+            "label": "Front desk",
+            "value": "Sees today's visits, checks people in, calls the next patient",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "people.4",
+            "label": "Clinic manager",
+            "value": "Sets doctors' hours and visit types",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "does",
+        "title": "What it does",
+        "rows": [
+          {
+            "id": "does.1",
+            "label": "Patients can",
+            "value": "Book a visit, and change or cancel it",
+            "source": "you",
+            "cardId": "can",
+            "editable": true
+          },
+          {
+            "id": "does.2",
+            "label": "Reminders",
+            "value": "A text the day before and 2 hours before",
+            "source": "you",
+            "cardId": "reminders",
+            "editable": true
+          },
+          {
+            "id": "does.3",
+            "label": "Health records",
+            "value": "Not in the app: bookings only for now",
+            "source": "you",
+            "cardId": "records",
+            "editable": true
+          },
+          {
+            "id": "does.4",
+            "label": "Visit types",
+            "value": "In person, 15 or 30 minutes",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "limits",
+        "title": "Limits",
+        "rows": [
+          {
+            "id": "limits.1",
+            "label": "Private details",
+            "value": "A text names the clinic and the time, never the reason",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "limits.2",
+            "label": "Booking ahead",
+            "value": "Up to four weeks",
+            "source": "assumed",
+            "editable": true
+          },
+          {
+            "id": "limits.3",
+            "label": "Emergencies",
+            "value": "The app is not for them; it says which number to call",
+            "source": "suggested",
+            "editable": true
+          }
+        ]
+      },
+      {
+        "id": "size",
+        "title": "Size and first version",
+        "rows": [
+          {
+            "id": "size.1",
+            "label": "App size",
+            "value": "Small app: 12 screens",
+            "source": "suggested",
+            "editable": true
+          },
+          {
+            "id": "size.2",
+            "label": "Matters most",
+            "value": "Fewer missed visits",
+            "source": "you",
+            "cardId": "priority",
+            "editable": true
+          },
+          {
+            "id": "size.3",
+            "label": "Not in the first version",
+            "value": ["Payments", "Prescriptions", "Test results"],
+            "source": "suggested",
+            "tag": "Later",
+            "editable": true
+          },
+          {
+            "id": "size.4",
+            "label": "Language",
+            "value": "English",
+            "source": "assumed",
+            "editable": true
+          }
+        ]
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "asm-1",
+        "text": "It is for one clinic with 6 doctors",
+        "why": "You wrote \"our clinic\", and did not say how many doctors work there.",
+        "effect": "With more than one clinic, patients first choose a place.",
+        "important": true
+      },
+      {
+        "id": "asm-2",
+        "text": "Patients book up to four weeks ahead",
+        "why": "A long wait before a visit makes it easier to forget.",
+        "effect": "A longer time means more bookings, and more of them moved or missed.",
+        "important": true
+      },
+      {
+        "id": "asm-3",
+        "text": "A manager sets doctors' hours and visit types",
+        "why": "Free times can only be shown when somebody keeps the hours right.",
+        "effect": "Without a manager, three of the 12 screens go to the front desk.",
+        "important": false
+      },
+      {
+        "id": "asm-4",
+        "text": "Visits are in person and take 15 or 30 minutes",
+        "why": "You left out video visits.",
+        "effect": "Other lengths change which times are free.",
+        "important": false
+      },
+      {
+        "id": "asm-5",
+        "text": "The app is in English only",
+        "why": "You wrote to us in English.",
+        "effect": "Another language also changes the reminder texts.",
+        "important": false
+      }
+    ],
+    "open": [
+      {
+        "id": "open-1",
+        "text": "Which country the clinic is in"
+      }
+    ],
+    "lookup": [
+      {
+        "id": "look-1",
+        "text": "Which reminders work"
+      },
+      {
+        "id": "look-2",
+        "text": "Why people miss visits"
+      },
+      {
+        "id": "look-3",
+        "text": "What a text to a patient may say"
+      },
+      {
+        "id": "look-4",
+        "text": "Safe ways to sign in"
+      },
+      {
+        "id": "look-5",
+        "text": "What app stores ask of health apps"
+      }
+    ],
+    "screens": [
+      {
+        "id": "book",
+        "name": "Book a visit",
+        "purpose": "Doctors and their first free times",
+        "pattern": "search",
+        "areaId": "booking",
+        "previewId": "book"
+      },
+      {
+        "id": "times",
+        "name": "Choose a time",
+        "purpose": "Free times by day",
+        "pattern": "calendar",
+        "areaId": "booking",
+        "previewId": "times"
+      },
+      {
+        "id": "confirm",
+        "name": "Confirm your visit",
+        "purpose": "Say what it is about, then book",
+        "pattern": "form",
+        "areaId": "booking",
+        "previewId": "confirm"
+      },
+      {
+        "id": "sign-in",
+        "name": "Sign in",
+        "purpose": "Your phone number and a code by text",
+        "pattern": "auth",
+        "areaId": "booking",
+        "previewId": "sign-in"
+      },
+      {
+        "id": "visit",
+        "name": "Your visit",
+        "purpose": "Time, room, what to bring and check-in",
+        "pattern": "detail",
+        "areaId": "visits",
+        "previewId": "visit"
+      },
+      {
+        "id": "list",
+        "name": "Visits",
+        "purpose": "Coming up and past",
+        "pattern": "list",
+        "areaId": "visits",
+        "previewId": "list"
+      },
+      {
+        "id": "change",
+        "name": "Change or cancel",
+        "purpose": "Pick a new time, or cancel",
+        "pattern": "form",
+        "areaId": "visits",
+        "previewId": "change"
+      },
+      {
+        "id": "today",
+        "name": "Today",
+        "purpose": "Visits in order, and who has arrived",
+        "pattern": "status",
+        "areaId": "desk",
+        "previewId": "desk"
+      },
+      {
+        "id": "patient",
+        "name": "Patient",
+        "purpose": "Contact details and visits",
+        "pattern": "profile",
+        "areaId": "desk"
+      },
+      {
+        "id": "hours",
+        "name": "Doctors' hours",
+        "purpose": "Who works when",
+        "pattern": "calendar",
+        "areaId": "managing"
+      },
+      {
+        "id": "types",
+        "name": "Visit types",
+        "purpose": "Name and length of each visit",
+        "pattern": "list",
+        "areaId": "managing"
+      },
+      {
+        "id": "missed",
+        "name": "Missed visits",
+        "purpose": "This month, and how it changes",
+        "pattern": "report",
+        "areaId": "managing",
+        "previewId": "missed"
+      }
+    ],
+    "counts": {
+      "screens": 12,
+      "areas": 4,
+      "roles": 3,
+      "journeys": 3
+    },
+    "blockers": []
+  },
+  "research": {
+    "topics": [
+      {
+        "state": "covered",
+        "id": "t1",
+        "label": "Reminders",
+        "helps": "What we send, and when",
+        "filled": 2,
+        "needed": 2
+      },
+      {
+        "state": "covered",
+        "id": "t2",
+        "label": "Missed visits",
+        "helps": "What matters most to you",
+        "filled": 2,
+        "needed": 2
+      },
+      {
+        "state": "partly",
+        "id": "t3",
+        "label": "What a text may say",
+        "helps": "The words of a reminder",
+        "filled": 2,
+        "needed": 3
+      },
+      {
+        "state": "covered",
+        "id": "t4",
+        "label": "Signing in",
+        "helps": "The sign-in screen",
+        "filled": 1,
+        "needed": 1
+      },
+      {
+        "state": "covered",
+        "id": "t5",
+        "label": "Rules for health apps",
+        "helps": "What the app must offer",
+        "filled": 3,
+        "needed": 3
+      }
+    ],
+    "facts": [
+      {
+        "id": "f1",
+        "topicId": "t1",
+        "label": "Text reminders bring more people to their visits",
+        "claim": "In a review of studies, about 77 of 100 people came after a text and about 68 without one. Phone calls worked about as well as texts.",
+        "site": "cochrane.org",
+        "url": "https://www.cochrane.org/evidence/CD007458_mobile-phone-messaging-reminders-attendance-healthcare-appointments",
+        "published": "2013-12-05",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f2",
+        "topicId": "t1",
+        "label": "Naming the cost of a missed visit helps",
+        "claim": "In a British hospital trial, a text that said what a missed visit costs brought missed visits down from 11.1 to 8.4 percent.",
+        "site": "gov.uk",
+        "url": "https://www.gov.uk/government/publications/reducing-missed-hospital-appointments-using-text-messages/a-zero-cost-way-to-reduce-missed-hospital-appointments",
+        "published": "2016-01-04",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f3",
+        "topicId": "t2",
+        "label": "Around one in four or five visits is missed",
+        "claim": "A review of 105 studies found 23 percent on average. A long wait between booking and visit was one of the strongest signs.",
+        "site": "econpapers.repec.org",
+        "url": "https://econpapers.repec.org/RePEc:eee:hepoli:v:122:y:2018:i:4:p:412-421",
+        "evidence": "one",
+        "state": "checked"
+      },
+      {
+        "id": "f4",
+        "topicId": "t2",
+        "label": "People miss visits when changing them is hard",
+        "claim": "England's health service names trouble with cancelling or moving a visit as one of the reasons why people do not come.",
+        "site": "england.nhs.uk",
+        "url": "https://www.england.nhs.uk/long-read/reducing-did-not-attends-dnas-in-outpatient-services/",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f5",
+        "topicId": "t3",
+        "label": "Reminder texts should say only what is needed",
+        "claim": "US health privacy guidance allows reminders, and asks clinics to keep the details in a message as few as they can.",
+        "site": "hhs.gov",
+        "url": "https://www.hhs.gov/hipaa/for-professionals/faq/198/may-health-care-providers-leave-messages/index.html",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f6",
+        "topicId": "t3",
+        "label": "US rules limit how many texts a clinic sends",
+        "claim": "To count as health care texts there: at most one a day and three a week, short, without advertising, and with a way to stop them.",
+        "site": "law.cornell.edu",
+        "url": "https://www.law.cornell.edu/cfr/text/47/64.1200",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f7",
+        "topicId": "t4",
+        "label": "A code by text is allowed, but not the safest way in",
+        "claim": "The US standards body asks for extra care with codes sent by text. They must stop working after 10 minutes at the latest.",
+        "site": "pages.nist.gov",
+        "url": "https://pages.nist.gov/800-63-4/sp800-63b/authenticators",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f8",
+        "topicId": "t5",
+        "label": "Apps with accounts must let people delete them",
+        "claim": "Apple asks for a way to delete the account inside the app. Only switching it off is not enough.",
+        "site": "developer.apple.com",
+        "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f9",
+        "topicId": "t5",
+        "label": "Google wants to know about health features",
+        "claim": "Every app on Google Play fills in a form about health features, and booking visits with reminders is on its list.",
+        "site": "support.google.com",
+        "url": "https://support.google.com/googleplay/android-developer/answer/14738291?hl=en",
+        "evidence": "official",
+        "state": "checked"
+      },
+      {
+        "id": "f10",
+        "topicId": "t5",
+        "label": "Many US clinics must make apps usable for everyone",
+        "claim": "Clinics there that receive federal money must meet a set accessibility standard from May 2027, the smallest ones a year later.",
+        "site": "govinfo.gov",
+        "url": "https://www.govinfo.gov/content/pkg/FR-2026-05-11/html/2026-09266.htm",
+        "published": "2026-05-11",
+        "evidence": "official",
+        "state": "checked"
+      }
+    ],
+    "activities": [
+      {
+        "kind": "search",
+        "text": "Do text reminders really cut missed visits?",
+        "topicId": "t1"
+      },
+      {
+        "kind": "read",
+        "text": "A review of reminder studies",
+        "site": "cochrane.org",
+        "topicId": "t1"
+      },
+      {
+        "kind": "read",
+        "text": "A hospital trial with different reminder texts",
+        "site": "gov.uk",
+        "topicId": "t1"
+      },
+      {
+        "kind": "search",
+        "text": "Why do people miss their appointments?",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "105 studies on missed visits, compared",
+        "site": "econpapers.repec.org",
+        "topicId": "t2"
+      },
+      {
+        "kind": "read",
+        "text": "Advice for clinics in England",
+        "site": "england.nhs.uk",
+        "topicId": "t2"
+      },
+      {
+        "kind": "search",
+        "text": "What may a clinic write in a text to a patient?",
+        "topicId": "t3"
+      },
+      {
+        "kind": "read",
+        "text": "Privacy questions and answers for clinics",
+        "site": "hhs.gov",
+        "topicId": "t3"
+      },
+      {
+        "kind": "read",
+        "text": "The US rule about texts from clinics",
+        "site": "law.cornell.edu",
+        "topicId": "t3"
+      },
+      {
+        "kind": "search",
+        "text": "Is a code by text safe enough to sign in?",
+        "topicId": "t4"
+      },
+      {
+        "kind": "read",
+        "text": "The US standard for signing in",
+        "site": "pages.nist.gov",
+        "topicId": "t4"
+      },
+      {
+        "kind": "search",
+        "text": "What do the app stores ask of a booking app for a clinic?",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "Apple on deleting accounts",
+        "site": "developer.apple.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "read",
+        "text": "Google Play on health apps",
+        "site": "support.google.com",
+        "topicId": "t5"
+      },
+      {
+        "kind": "check",
+        "text": "From when clinics must meet the accessibility standard",
+        "topicId": "t5"
+      }
+    ],
+    "counts": {
+      "searches": 5,
+      "pages": 9,
+      "facts": 10
+    },
+    "result": {
+      "changes": [
+        {
+          "id": "c1",
+          "kind": "feature",
+          "text": "Put a link to move or cancel the visit in every reminder",
+          "why": "People miss visits when changing them is hard, and fewer missed visits matter most to you.",
+          "factIds": ["f1", "f4"],
+          "suggested": "add"
+        },
+        {
+          "id": "c2",
+          "kind": "rule",
+          "text": "Say in the reminder what a missed visit costs the clinic",
+          "why": "One sentence brought missed visits down in a hospital trial. You give us the amount.",
+          "factIds": ["f2"],
+          "suggested": "add"
+        },
+        {
+          "id": "c3",
+          "kind": "feature",
+          "text": "Let patients delete their account in the app",
+          "why": "Apple asks for it as soon as an app has accounts.",
+          "factIds": ["f8"],
+          "suggested": "add"
+        }
+      ],
+      "conflicts": [
+        {
+          "id": "x1",
+          "text": "A code by text is not the safest way to sign in. You chose it, and the app holds no health records, so it stays. Each code ends after 10 minutes."
+        }
+      ],
+      "gaps": [
+        {
+          "id": "g1",
+          "text": "We do not know the country, so the exact rules for texts and privacy stay open. The plan asks you about it."
+        }
+      ],
+      "seconds": 0
+    }
+  },
+  "plan": {
+    "summary": "Patients book, move and cancel visits themselves and get two reminders by text. The front desk checks people in, and the manager keeps the hours. 12 screens in 4 areas.",
+    "apps": [
+      {
+        "id": "app",
+        "name": "Riverside Clinic",
+        "kind": "phone"
+      }
+    ],
+    "roles": [
+      {
+        "id": "patients",
+        "name": "Patients",
+        "goal": "Book a visit without calling"
+      },
+      {
+        "id": "desk",
+        "name": "Front desk",
+        "goal": "See who is coming and check them in"
+      },
+      {
+        "id": "manager",
+        "name": "Clinic manager",
+        "goal": "Set hours and visit types"
+      }
+    ],
+    "areas": [
+      {
+        "id": "booking",
+        "appId": "app",
+        "name": "Booking",
+        "roleIds": ["patients"]
+      },
+      {
+        "id": "visits",
+        "appId": "app",
+        "name": "My visits",
+        "roleIds": ["patients"]
+      },
+      {
+        "id": "desk",
+        "appId": "app",
+        "name": "Front desk",
+        "roleIds": ["desk"]
+      },
+      {
+        "id": "managing",
+        "appId": "app",
+        "name": "Managing",
+        "roleIds": ["manager"]
+      }
+    ],
+    "screens": [
+      {
+        "id": "book",
+        "areaId": "booking",
+        "name": "Book a visit",
+        "purpose": "Doctors and their first free times",
+        "pattern": "search",
+        "roleIds": ["patients"],
+        "release": "first",
+        "previewId": "book",
+        "parts": [
+          {
+            "name": "First free time",
+            "text": "The soonest visit with any doctor",
+            "importance": "must"
+          },
+          {
+            "name": "Doctors",
+            "text": "Name, field and next free day",
+            "importance": "must"
+          },
+          {
+            "name": "Field",
+            "text": "General, children or skin",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Nothing free",
+            "text": "Says when the next times open"
+          },
+          {
+            "name": "Offline",
+            "text": "Keeps the list and says that it may be old"
+          }
+        ],
+        "actions": ["Choose a field", "Open a doctor", "Take the first free time"]
+      },
+      {
+        "id": "times",
+        "areaId": "booking",
+        "name": "Choose a time",
+        "purpose": "Free times by day",
+        "pattern": "calendar",
+        "roleIds": ["patients"],
+        "release": "first",
+        "previewId": "times",
+        "parts": [
+          {
+            "name": "Days",
+            "text": "The next four weeks",
+            "importance": "must"
+          },
+          {
+            "name": "Times",
+            "text": "Start and length, only the free ones",
+            "importance": "must"
+          },
+          {
+            "name": "Reminder line",
+            "text": "Says when we will remind you",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Day is full",
+            "text": "Shows the next day with a free time"
+          },
+          {
+            "name": "Just taken",
+            "text": "Says so and shows the times that are left"
+          }
+        ],
+        "actions": ["Choose a day", "Take a time"]
+      },
+      {
+        "id": "confirm",
+        "areaId": "booking",
+        "name": "Confirm your visit",
+        "purpose": "Say what it is about, then book",
+        "pattern": "form",
+        "roleIds": ["patients"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Your visit",
+            "text": "Doctor, day, time and room",
+            "importance": "must"
+          },
+          {
+            "name": "Reason",
+            "text": "One tap, only for the clinic",
+            "importance": "must"
+          },
+          {
+            "name": "Reminders",
+            "text": "The day before and 2 hours before",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Booked",
+            "text": "Opens your visit"
+          },
+          {
+            "name": "Just taken",
+            "text": "Nothing is booked; other times are shown"
+          }
+        ],
+        "actions": ["Choose a reason", "Switch a reminder", "Book this visit"],
+        "fromResearch": ["The reason never appears in a text."],
+        "previewId": "confirm"
+      },
+      {
+        "id": "sign-in",
+        "areaId": "booking",
+        "name": "Sign in",
+        "purpose": "Your phone number and a code by text",
+        "pattern": "auth",
+        "roleIds": ["patients"],
+        "release": "first",
+        "previewId": "sign-in"
+      },
+      {
+        "id": "visit",
+        "areaId": "visits",
+        "name": "Your visit",
+        "purpose": "Time, room, what to bring and check-in",
+        "pattern": "detail",
+        "roleIds": ["patients"],
+        "release": "first",
+        "previewId": "visit",
+        "parts": [
+          {
+            "name": "When and where",
+            "text": "Doctor, room and time",
+            "importance": "must"
+          },
+          {
+            "name": "Check in",
+            "text": "Opens 15 minutes before",
+            "importance": "must"
+          },
+          {
+            "name": "Bring",
+            "text": "What you need at the desk",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Too early",
+            "text": "Says from when you can check in"
+          },
+          {
+            "name": "Checked in",
+            "text": "Asks you to take a seat"
+          },
+          {
+            "name": "Cancelled",
+            "text": "Offers to book again"
+          }
+        ],
+        "actions": ["Check in", "Change or cancel"]
+      },
+      {
+        "id": "list",
+        "areaId": "visits",
+        "name": "Visits",
+        "purpose": "Coming up and past",
+        "pattern": "list",
+        "roleIds": ["patients"],
+        "release": "first",
+        "previewId": "list"
+      },
+      {
+        "id": "change",
+        "areaId": "visits",
+        "name": "Change or cancel",
+        "purpose": "Pick a new time, or cancel",
+        "pattern": "form",
+        "roleIds": ["patients"],
+        "release": "first",
+        "parts": [
+          {
+            "name": "Free times",
+            "text": "The next three with the same doctor",
+            "importance": "must"
+          },
+          {
+            "name": "Cancel",
+            "text": "One tap, with one question to be sure",
+            "importance": "must"
+          }
+        ],
+        "states": [
+          {
+            "name": "Moved",
+            "text": "Shows the new time and sends a new text"
+          },
+          {
+            "name": "Too late",
+            "text": "Under 2 hours before, it asks you to call"
+          }
+        ],
+        "actions": ["Move the visit", "Cancel the visit"],
+        "fromResearch": ["Every reminder opens this screen, without searching."],
+        "previewId": "change"
+      },
+      {
+        "id": "today",
+        "areaId": "desk",
+        "name": "Today",
+        "purpose": "Visits in order, and who has arrived",
+        "pattern": "status",
+        "roleIds": ["desk"],
+        "release": "first",
+        "previewId": "desk",
+        "parts": [
+          {
+            "name": "Next up",
+            "text": "Patient, time and doctor",
+            "importance": "must"
+          },
+          {
+            "name": "Status",
+            "text": "Booked, on the way or checked in",
+            "importance": "must"
+          },
+          {
+            "name": "Waiting",
+            "text": "How many people wait, and how long",
+            "importance": "should"
+          }
+        ],
+        "states": [
+          {
+            "name": "Running late",
+            "text": "Shows by how many minutes"
+          },
+          {
+            "name": "Nobody left",
+            "text": "Says that the day is done"
+          }
+        ],
+        "actions": ["Check someone in", "Call the next patient", "Open a patient"]
+      },
+      {
+        "id": "patient",
+        "areaId": "desk",
+        "name": "Patient",
+        "purpose": "Contact details and visits",
+        "pattern": "profile",
+        "roleIds": ["desk"],
+        "release": "first"
+      },
+      {
+        "id": "hours",
+        "areaId": "managing",
+        "name": "Doctors' hours",
+        "purpose": "Who works when",
+        "pattern": "calendar",
+        "roleIds": ["manager"],
+        "release": "first"
+      },
+      {
+        "id": "types",
+        "areaId": "managing",
+        "name": "Visit types",
+        "purpose": "Name and length of each visit",
+        "pattern": "list",
+        "roleIds": ["manager"],
+        "release": "first"
+      },
+      {
+        "id": "missed",
+        "areaId": "managing",
+        "name": "Missed visits",
+        "purpose": "This month, and how it changes",
+        "pattern": "report",
+        "roleIds": ["manager"],
+        "release": "first",
+        "previewId": "missed"
+      }
+    ],
+    "journeys": [
+      {
+        "id": "j1",
+        "name": "Book a visit",
+        "goal": "Get a time in a minute, without calling",
+        "roleIds": ["patients"],
+        "steps": [
+          {
+            "text": "Sign in with a code",
+            "screenId": "sign-in"
+          },
+          {
+            "text": "Find a doctor",
+            "screenId": "book"
+          },
+          {
+            "text": "Take a free time",
+            "screenId": "times"
+          },
+          {
+            "text": "Say what it is about and book",
+            "screenId": "confirm"
+          },
+          {
+            "text": "Get a text the day before"
+          },
+          {
+            "text": "Check in at the clinic",
+            "screenId": "visit"
+          }
+        ],
+        "exceptions": [
+          "Someone else takes the time first: nothing is booked, and the free times are shown again."
+        ]
+      },
+      {
+        "id": "j2",
+        "name": "Change a visit",
+        "goal": "Give the time back early enough for someone else",
+        "roleIds": ["patients"],
+        "steps": [
+          {
+            "text": "Tap the link in the reminder"
+          },
+          {
+            "text": "Or find the visit in the list",
+            "screenId": "list"
+          },
+          {
+            "text": "Open the visit",
+            "screenId": "visit"
+          },
+          {
+            "text": "Pick a new time or cancel",
+            "screenId": "change"
+          }
+        ],
+        "exceptions": ["Less than 2 hours before the visit, the app asks the patient to call."]
+      },
+      {
+        "id": "j3",
+        "name": "Run the day",
+        "goal": "Know who is here and who is next",
+        "roleIds": ["desk"],
+        "steps": [
+          {
+            "text": "See who comes next",
+            "screenId": "today"
+          },
+          {
+            "text": "Check a patient in",
+            "screenId": "today"
+          },
+          {
+            "text": "Look up a phone number",
+            "screenId": "patient"
+          },
+          {
+            "text": "Call the next patient",
+            "screenId": "today"
+          }
+        ],
+        "exceptions": ["A patient has no phone with them: the front desk checks them in."]
+      }
+    ],
+    "data": [
+      {
+        "id": "patient",
+        "name": "Patient",
+        "plain": "Someone who books visits",
+        "fields": ["name", "phone", "date of birth"],
+        "states": ["signed in", "deleted"]
+      },
+      {
+        "id": "doctor",
+        "name": "Doctor",
+        "plain": "Someone patients can book",
+        "fields": ["name", "field", "hours"],
+        "states": ["working", "away"]
+      },
+      {
+        "id": "visit",
+        "name": "Visit",
+        "plain": "One time with one doctor",
+        "fields": ["patient", "doctor", "time", "type", "reason"],
+        "states": ["booked", "checked in", "done", "missed", "cancelled"]
+      },
+      {
+        "id": "reminder",
+        "name": "Reminder",
+        "plain": "A text before a visit",
+        "fields": ["visit", "when", "sent"],
+        "states": ["waiting", "sent", "stopped"]
+      }
+    ],
+    "access": [
+      {
+        "areaId": "booking",
+        "levels": ["full", "none", "none"]
+      },
+      {
+        "areaId": "visits",
+        "levels": ["full", "some", "none"]
+      },
+      {
+        "areaId": "desk",
+        "levels": ["none", "full", "none"]
+      },
+      {
+        "areaId": "managing",
+        "levels": ["none", "none", "full"]
+      }
+    ],
+    "differences": [
+      "The first free time stands on top of the first screen, so many patients never need the list of doctors.",
+      "Reminders go out as texts, not as notifications, so they arrive even without the app."
+    ],
+    "confirm": [
+      {
+        "id": "confirm-1",
+        "about": "Country",
+        "text": "Which country is the clinic in? Rules for texts and privacy depend on it."
+      },
+      {
+        "id": "confirm-2",
+        "about": "Cost",
+        "text": "What does a missed visit cost the clinic? The reminder can name the amount."
+      },
+      {
+        "id": "confirm-3",
+        "about": "Booking ahead",
+        "text": "Are four weeks right, and should some times stay free for the same day?"
+      }
+    ],
+    "risks": [
+      {
+        "text": "Phone numbers change. A patient with an old number gets no reminder, so the desk should ask at every visit.",
+        "level": "warning"
+      },
+      {
+        "text": "Free times are only right when the doctors' hours are. One person should look after them.",
+        "level": "warning"
+      }
+    ],
+    "storeRules": [
+      {
+        "store": "App Store",
+        "text": "An app with accounts must let people delete their account in the app.",
+        "url": "https://developer.apple.com/support/offering-account-deletion-in-your-app"
+      },
+      {
+        "store": "Google Play",
+        "text": "The form about health features must be filled in; booking visits is on its list.",
+        "url": "https://support.google.com/googleplay/android-developer/answer/14738291?hl=en"
+      }
+    ],
+    "later": [
+      {
+        "name": "Payments",
+        "why": "The front desk takes them today"
+      },
+      {
+        "name": "Prescriptions",
+        "why": "They need a link to the clinic's records"
+      },
+      {
+        "name": "Test results",
+        "why": "Health data brings strict rules"
+      },
+      {
+        "name": "Video visits",
+        "why": "You left them out for now"
+      }
+    ],
+    "added": [
+      {
+        "id": "c1",
+        "text": "Every reminder has a link to move or cancel the visit"
+      },
+      {
+        "id": "c2",
+        "text": "The reminder says what a missed visit costs the clinic"
+      },
+      {
+        "id": "c3",
+        "text": "Patients can delete their account on the Visits screen"
+      }
+    ],
+    "notes": [],
+    "look": {
+      "words": ["Calm", "Clear", "Friendly"],
+      "accent": "#0e7490",
+      "note": "Large times, few words, and one blue-green button for the next step."
+    },
+    "check": {
+      "state": "passed",
+      "items": [
+        {
+          "id": "check-1",
+          "text": "Every journey starts and ends on a screen that exists or a text that is sent.",
+          "blocking": false
+        },
+        {
+          "id": "check-2",
+          "text": "No screen and no text shows health records.",
+          "blocking": false
+        },
+        {
+          "id": "check-3",
+          "text": "Patients see their own visits and nobody else's.",
+          "blocking": false
+        }
+      ]
+    },
+    "files": [
+      {
+        "path": "README.md",
+        "size": 3562
+      },
+      {
+        "path": "screens/01-book-a-visit.md",
+        "size": 2277
+      },
+      {
+        "path": "screens/02-choose-a-time.md",
+        "size": 2543
+      },
+      {
+        "path": "screens/03-confirm.md",
+        "size": 2505
+      },
+      {
+        "path": "screens/04-sign-in.md",
+        "size": 2891
+      },
+      {
+        "path": "screens/05-your-visit.md",
+        "size": 2910
+      },
+      {
+        "path": "screens/06-visits.md",
+        "size": 2210
+      },
+      {
+        "path": "screens/07-change-or-cancel.md",
+        "size": 2996
+      },
+      {
+        "path": "screens/08-today.md",
+        "size": 2423
+      },
+      {
+        "path": "screens/09-patient.md",
+        "size": 2013
+      },
+      {
+        "path": "screens/10-doctors-hours.md",
+        "size": 2472
+      },
+      {
+        "path": "screens/11-visit-types.md",
+        "size": 2380
+      },
+      {
+        "path": "screens/12-missed-visits.md",
+        "size": 2876
+      },
+      {
+        "path": "journeys/book-a-visit.md",
+        "size": 1759
+      },
+      {
+        "path": "journeys/change-a-visit.md",
+        "size": 1430
+      },
+      {
+        "path": "journeys/run-the-day.md",
+        "size": 1825
+      },
+      {
+        "path": "data/patient.md",
+        "size": 1873
+      },
+      {
+        "path": "data/doctor.md",
+        "size": 1026
+      },
+      {
+        "path": "data/visit.md",
+        "size": 1584
+      },
+      {
+        "path": "data/reminder.md",
+        "size": 1207
+      },
+      {
+        "path": "rules/texts-and-reminders.md",
+        "size": 1086
+      },
+      {
+        "path": "rules/privacy.md",
+        "size": 1987
+      },
+      {
+        "path": "rules/who-sees-what.md",
+        "size": 1360
+      },
+      {
+        "path": "rules/app-stores.md",
+        "size": 1738
+      },
+      {
+        "path": "design/tokens.json",
+        "size": 1830
+      },
+      {
+        "path": "design/words.md",
+        "size": 1940
+      },
+      {
+        "path": "api/openapi.yaml",
+        "size": 8712
+      },
+      {
+        "path": "tasks/01-base.md",
+        "size": 1300
+      },
+      {
+        "path": "tasks/02-booking.md",
+        "size": 1102
+      },
+      {
+        "path": "tasks/03-my-visits.md",
+        "size": 1250
+      },
+      {
+        "path": "tasks/04-front-desk.md",
+        "size": 1901
+      },
+      {
+        "path": "tasks/05-managing.md",
+        "size": 1331
+      },
+      {
+        "path": "tasks/06-server.md",
+        "size": 1383
+      },
+      {
+        "path": "tasks/07-tests.md",
+        "size": 1296
+      }
+    ]
+  },
+  "build": null,
+  "took": {}
+}

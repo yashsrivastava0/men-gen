@@ -1,0 +1,211 @@
+# The standard operations every app with accounts or files needs (SPC-06). Content, not logic:
+# mde_spec_core.contract_rules reads it, Spec's seed adds the operations to the graph, and the contract derives the
+# same set for a graph that does not hold them yet (an older graph or a synthetic one).
+#
+# An operation is added when its `when` predicate holds over the graph's facts (vocab/predicates.yaml syntax:
+# "name" | {all: [...]} | {any: [...]} | {not: p}) and, with `needs_file_field`, when an entity in scope has a field of
+# type `file`. `public: true` means no user login: the auth matrix lists it in `public_operations` and the OpenAPI
+# operation has `security: []`. Field types are the graph's own (text number secret code phone email id list choice).
+# Error recovery words are the graph's own (stay, retry, offline, go_back).
+# Nothing here names a provider, a company or an app type.
+version: 1
+operations:
+  - key: request_code
+    name: Send a sign-in code
+    method: POST
+    path: /auth/code
+    when: {all: [accounts, phone_code_login]}
+    public: true
+    request:
+      - {key: phone, type: phone, required: true}
+    response:
+      - {key: resend_after_seconds, type: number, required: true, constraint: "seconds before another code may be asked for"}
+    errors:
+      - {code: validation_failed, recovery: stay}
+      - {code: rate_limited, recovery: retry}
+      - {code: network, recovery: offline}
+  - key: verify_code
+    name: Check a sign-in code and start a session
+    method: POST
+    path: /auth/code/verify
+    when: {all: [accounts, phone_code_login]}
+    public: true
+    request:
+      - {key: phone, type: phone, required: true}
+      - {key: code, type: code, required: true}
+    response: session
+    errors:
+      - {code: unauthenticated, recovery: stay}
+      - {code: rate_limited, recovery: retry}
+      - {code: network, recovery: offline}
+  - key: sign_in_password
+    name: Sign in with email and password
+    method: POST
+    path: /auth/sign-in
+    when: {all: [accounts, email_password_login]}
+    public: true
+    request:
+      - {key: email, type: email, required: true}
+      - {key: password, type: secret, required: true}
+    response: session
+    errors:
+      - {code: unauthenticated, recovery: stay}
+      - {code: rate_limited, recovery: retry}
+      - {code: network, recovery: offline}
+  - key: sign_up_password
+    name: Create an account with email and password
+    method: POST
+    path: /auth/sign-up
+    when: {all: [accounts, email_password_login, accounts_creatable_in_app]}
+    public: true
+    request:
+      - {key: email, type: email, required: true}
+      - {key: password, type: secret, required: true}
+      - {key: display_name, type: text, required: true}
+    response: session
+    errors:
+      - {code: duplicate, recovery: stay}
+      - {code: validation_failed, recovery: stay}
+      - {code: network, recovery: offline}
+  - key: request_password_reset
+    name: Send a password recovery message
+    method: POST
+    path: /auth/password/reset-request
+    when: {all: [accounts, email_password_login]}
+    public: true
+    request:
+      - {key: email, type: email, required: true}
+    response: []
+    errors:
+      - {code: rate_limited, recovery: retry}
+      - {code: network, recovery: offline}
+  - key: reset_password
+    name: Set a new password from a recovery message
+    method: POST
+    path: /auth/password/reset
+    when: {all: [accounts, email_password_login]}
+    public: true
+    request:
+      - {key: reset_token, type: secret, required: true}
+      - {key: new_password, type: secret, required: true}
+    response: []
+    errors:
+      - {code: unauthenticated, recovery: stay}
+      - {code: validation_failed, recovery: stay}
+      - {code: network, recovery: offline}
+  - key: sign_in_social
+    name: Sign in with another account
+    method: POST
+    path: /auth/social
+    when: {all: [accounts, social_login]}
+    public: true
+    request:
+      - {key: provider, type: text, required: true, constraint: "which account provider the token comes from"}
+      - {key: provider_token, type: secret, required: true}
+    response: session
+    errors:
+      - {code: unauthenticated, recovery: stay}
+      - {code: network, recovery: offline}
+  - key: refresh_session
+    name: Renew a session
+    method: POST
+    path: /auth/refresh
+    when: accounts
+    public: true
+    request:
+      - {key: refresh_token, type: secret, required: true}
+    response: session
+    errors:
+      - {code: unauthenticated, recovery: go_back}
+      - {code: network, recovery: offline}
+  - key: sign_out
+    name: End the session on this device
+    method: POST
+    path: /auth/sign-out
+    when: accounts
+    request: []
+    response: []
+    errors:
+      - {code: network, recovery: offline}
+  - key: current_user
+    name: Read the signed-in user
+    method: GET
+    path: /me
+    when: accounts
+    request: []
+    response:
+      - {key: id, type: id, required: true}
+      - {key: display_name, type: text, required: true}
+      - {key: role_ids, type: list, required: true, constraint: "the role ids of roles-and-access the user holds"}
+      - {key: phone, type: phone}
+      - {key: email, type: email}
+    errors:
+      - {code: unauthenticated, recovery: go_back}
+      - {code: network, recovery: offline}
+  - key: delete_account
+    name: Delete the signed-in user's account
+    method: DELETE
+    path: /me
+    when: {all: [accounts, accounts_creatable_in_app]}
+    request: []
+    response: []
+    errors:
+      - {code: unauthenticated, recovery: go_back}
+      - {code: network, recovery: offline}
+  - key: register_device
+    name: Register this device for push notifications
+    method: POST
+    path: /me/devices
+    when: {all: [accounts, push_notifications]}
+    idempotent: true
+    request:
+      - {key: device_token, type: text, required: true, constraint: "the push token the device's notification service gave"}
+      - {key: platform, type: choice, required: true, enum_values: [ios, android, web]}
+    response: []
+    errors:
+      - {code: validation_failed, recovery: stay}
+      - {code: network, recovery: offline}
+  - key: upload_file
+    name: Upload a file and get its id
+    method: POST
+    path: /uploads
+    when: always
+    needs_file_field: true
+    multipart: true
+    idempotent: true
+    request:
+      - {key: file, type: file, required: true, constraint: "the file's bytes"}
+    response:
+      - {key: file_id, type: id, required: true, constraint: "put this id in the file field of the record"}
+      - {key: content_type, type: text, required: true}
+      - {key: size_bytes, type: number, required: true}
+    errors:
+      - {code: validation_failed, recovery: stay}
+      - {code: network, recovery: offline}
+# What a session answer holds (`response: session` above).
+session:
+  - {key: access_token, type: text, required: true, constraint: "opaque; sent as the bearer token; kept in the device's secure storage"}
+  - {key: refresh_token, type: text, required: true, constraint: "opaque; only for the refresh operation; kept in the device's secure storage"}
+  - {key: expires_in_seconds, type: number, required: true}
+  - {key: user_id, type: id, required: true}
+# Which standard operation a system screen's action calls (system screen id.action key -> candidates, first present
+# wins; `go` names the system screen to open next instead of the action's usual target).
+screen_calls:
+  sign_in.submit_credentials:
+    - {op: sign_in_password}
+    - {op: request_code, go: verify_code}
+    - {op: sign_in_social}
+  verify_code.submit_code:
+    - {op: verify_code}
+  verify_code.resend_code:
+    - {op: request_code}
+  forgot_password.request_reset:
+    - {op: request_password_reset}
+  reset_password.save_secret:
+    - {op: reset_password}
+  role_chooser.choose_account:
+    - {op: current_user}
+  profile.sign_out:
+    - {op: sign_out}
+  account_deletion.delete_account:
+    - {op: delete_account}

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import time
 from pathlib import Path
+from typing import cast
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -33,6 +34,7 @@ from mde_compass.domain.research import ResearchRequest
 from mde_compass.engine.ports import SlotView, TurnContext
 from mde_core.errors import ProviderError
 from mde_llm_gateway import to_strict_schema
+from mde_llm_gateway.registry import AnySpec
 
 EXAMPLES = sorted(
     (Path(__file__).parents[3] / "src/mde_compass/calls/seed_research/examples").glob("*.json")
@@ -484,7 +486,7 @@ def test_the_seed_prompt_shows_the_details_as_data() -> None:
     inp = _inp().model_copy(
         update={"details": [DetailIn(kind="rule", text="Orders close at 9 pm")]}
     )
-    prompt = PromptRenderer().render(SPEC.spec, inp)
+    prompt = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "Orders close at 9 pm" in prompt.user and "named system" in prompt.system
     assert "details" in SPEC.spec.untrusted_inputs
 
@@ -525,7 +527,7 @@ def test_the_prompt_names_the_depth_and_the_cap_and_the_input_comes_from_the_bri
     from mde_llm_gateway.render import PromptRenderer
 
     inp = _inp(size_band="large", research_depth="deep", max_requests=20)
-    rendered = PromptRenderer().render(SPEC.spec, inp)
+    rendered = PromptRenderer().render(cast("AnySpec", SPEC.spec), inp)
     assert "Research depth for this app is deep (large app)" in rendered.system
     assert "At most 20 requests" in rendered.system
     assert SPEC.spec.version == 3

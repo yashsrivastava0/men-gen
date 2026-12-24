@@ -1,0 +1,185 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "examples": [
+  {
+   "cancellation_reason": "Not cancelled; waiting for confirmation.",
+   "drop_address": "Rourkela",
+   "material": "Steel coils",
+   "pickup_address": "Buxar",
+   "requested_date": "now-38d",
+   "status": "submitted",
+   "weight": "17200"
+  },
+  {
+   "cancellation_reason": "Not cancelled; load was delivered.",
+   "drop_address": "अहमदाबाद",
+   "material": "Bagged chilli",
+   "pickup_address": "चित्रदुर्ग",
+   "requested_date": "now-27d",
+   "status": "delivered",
+   "weight": "6400"
+  },
+  {
+   "cancellation_reason": "The site asked to stop the load because the unloading area was flooded.",
+   "drop_address": "Dharmavaram",
+   "material": "Bagged cement",
+   "pickup_address": "Kishanganj",
+   "requested_date": "now-65d",
+   "status": "cancelled",
+   "weight": "15000"
+  }
+ ],
+ "properties": {
+  "cancellation_reason": {
+   "type": "string"
+  },
+  "created_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "customer_company_id": {
+   "type": "string",
+   "x-ref": "ENT-001"
+  },
+  "drop_address": {
+   "type": "string"
+  },
+  "id": {
+   "description": "stable opaque id",
+   "readOnly": true,
+   "type": "string"
+  },
+  "material": {
+   "type": "string"
+  },
+  "pickup_address": {
+   "type": "string"
+  },
+  "requested_date": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "status": {
+   "enum": [
+    "submitted",
+    "confirmed",
+    "in_transit",
+    "delivered",
+    "cancelled"
+   ],
+   "readOnly": true,
+   "type": "string",
+   "x-writer": "server"
+  },
+  "updated_at": {
+   "format": "date-time",
+   "readOnly": true,
+   "type": "string"
+  },
+  "version": {
+   "description": "optimistic concurrency",
+   "minimum": 1,
+   "readOnly": true,
+   "type": "integer"
+  },
+  "weight": {
+   "type": "number"
+  }
+ },
+ "required": [
+  "customer_company_id",
+  "drop_address",
+  "id",
+  "material",
+  "pickup_address",
+  "requested_date",
+  "status",
+  "weight"
+ ],
+ "title": "Booking",
+ "type": "object",
+ "x-access": {
+  "ROL-001": [
+   "view"
+  ],
+  "ROL-002": [
+   "view"
+  ],
+  "ROL-007": [
+   "create",
+   "view"
+  ],
+  "ROL-008": [
+   "create",
+   "delete",
+   "edit",
+   "manage",
+   "view"
+  ],
+  "ROL-010": [
+   "view"
+  ]
+ },
+ "x-class": "primary",
+ "x-entity": "ENT-004",
+ "x-lifecycle": {
+  "initial": "submitted",
+  "states": [
+   "submitted",
+   "confirmed",
+   "in_transit",
+   "delivered",
+   "cancelled"
+  ],
+  "transitions": [
+   {
+    "from": "confirmed",
+    "on": "OP-S7112",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "cancelled"
+   },
+   {
+    "from": "confirmed",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "in_transit"
+   },
+   {
+    "from": "in_transit",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "delivered"
+   },
+   {
+    "from": "submitted",
+    "on": "OP-S7112",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "cancelled"
+   },
+   {
+    "from": "submitted",
+    "on": "",
+    "roles": [
+     "ROL-007",
+     "ROL-008"
+    ],
+    "to": "confirmed"
+   }
+  ]
+ }
+}

@@ -1,0 +1,236 @@
+{
+ "approved_hash": "71ed247e828b98f521cc5f8c733a3864c8fbe7e68b71cc5f9a2a548b4114335b",
+ "banners": [],
+ "checked_by": [
+  "self_check"
+ ],
+ "compass_id": "stand-in-medium-home-services-pune",
+ "compass_path": "docs\\compass\\outputs\\stand-in-medium-home-services-pune.json",
+ "consumer_profile": "weak-default",
+ "content_hash": "71ed247e828b98f521cc5f8c733a3864c8fbe7e68b71cc5f9a2a548b4114335b",
+ "created_at": "2026-12-23T08:28:02.805015+00:00",
+ "critic_vendor": null,
+ "done_steps": [
+  "intake",
+  "plan",
+  "product+design",
+  "join",
+  "freeze",
+  "g15",
+  "gloss",
+  "screens+hero+behav",
+  "copyl",
+  "assemble",
+  "g2summary"
+ ],
+ "estimate": {
+  "high_micros": 363340,
+  "low_micros": 206800,
+  "minutes_high": 19,
+  "minutes_low": 9,
+  "priced": true
+ },
+ "flags": [
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S002",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S003",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S004",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "code": "V-36",
+   "fix": "record the item ids",
+   "kind": "gate2_blocker",
+   "repair": "B",
+   "severity": "blocker",
+   "where": "SCR-S005",
+   "why": "research-derived but claims_used is empty"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-003",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-S001",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-S002",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "degraded",
+   "node": "SCR-S004",
+   "reason": "V-36 SCR-S002: research-derived but claims_used is empty; record the item ids; V-36 SCR-S004: research-derived but claims_used is empty; record the item ids",
+   "step": "screens"
+  },
+  {
+   "kind": "needs_decision",
+   "node": "SCR-008.remove_photo",
+   "owner": "product",
+   "step": "screens",
+   "why": "take back a photo that was added by mistake: the card needs an operation Product never wrote; the action is kept marked unspecified"
+  },
+  {
+   "kind": "needs_decision",
+   "node": "SCR-019.decline_offer",
+   "owner": "product",
+   "step": "screens",
+   "why": "say no to the offer: the card needs an operation Product never wrote; the action is kept marked unspecified"
+  }
+ ],
+ "gates": {
+  "g15": null,
+  "g2": {
+   "acknowledged_blockers": [
+    {
+     "code": "V-05",
+     "where": "FLW-002"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-005"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-006"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-006"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-007"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-007"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-010"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-012"
+    },
+    {
+     "code": "V-05",
+     "where": "FLW-015"
+    },
+    {
+     "code": "V-19",
+     "where": "SCR-S002"
+    },
+    {
+     "code": "V-36",
+     "where": "SCR-S002"
+    },
+    {
+     "code": "V-36",
+     "where": "SCR-S003"
+    },
+    {
+     "code": "V-36",
+     "where": "SCR-S004"
+    },
+    {
+     "code": "V-36",
+     "where": "SCR-S005"
+    }
+   ],
+   "acknowledged_by": "headless helper",
+   "at": "2026-12-23T08:28:25.056136+00:00",
+   "content_hash": "71ed247e828b98f521cc5f8c733a3864c8fbe7e68b71cc5f9a2a548b4114335b",
+   "decision": "approved"
+  }
+ },
+ "id": "run_01MAH07EBM5T12P83XKXMD44XS",
+ "input_hash": "2ba21b53810ce815238d410070856ca5fca22bdce8ccd286f1423fa8c7da3dce",
+ "offline": true,
+ "package_hash": "691c82da514b2238e18a0764cd9c1db0455e50bb98d400bf7263e6dabac255c4",
+ "partial_reason": null,
+ "preview": {
+  "calls_by_step": {
+   "behav": 1,
+   "design": 1,
+   "g2_summary": 1,
+   "gloss": 1,
+   "hero": 3,
+   "integrations": 1,
+   "journeys": 4,
+   "locales": 6,
+   "modules": 7,
+   "plan": 1,
+   "reasks": 3,
+   "screens": 15
+  },
+  "consent_required": false,
+  "consents": [],
+  "estimate": {
+   "high_micros": 363340,
+   "low_micros": 206800,
+   "minutes_high": 19,
+   "minutes_low": 9,
+   "priced": true
+  },
+  "inventory_count": 58,
+  "phases": [
+   {
+    "name": "Phase 1 (first release)",
+    "note": "What the first release needs: the screens Compass marked core, the parts the first release cannot work without, and the sign-in and settings screens the app stores require.",
+    "screens": 58
+   },
+   {
+    "name": "Phase 2 (later)",
+    "note": "Nothing waits for a later release.",
+    "screens": 0
+   }
+  ],
+  "profile": {
+   "id": "standard",
+   "label": "Standard: a medium app",
+   "why": "The tier you chose sets the floor at standard. It was raised because it has several apps, it holds sensitive data, it connects to several outside services and it speaks several languages. Several parts, three design directions, every screen checked."
+  },
+  "refused": false,
+  "release_screens": 58,
+  "research": true,
+  "thin_input": false
+ },
+ "profile": "standard",
+ "program_id": "ses_01MAH1Y9E04FANXNZ10S8RG1EW",
+ "research_id": null,
+ "research_path": "docs\\research-agent\\outputs\\stand-in-2026-12-23\\medium-home-services-pune\\research.json",
+ "spend_micros": 0,
+ "status": "approved",
+ "step": "done",
+ "updated_at": "2026-12-23T08:28:25.090148+00:00"
+}

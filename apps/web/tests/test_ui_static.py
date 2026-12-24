@@ -59,7 +59,10 @@ def test_the_console_has_the_documented_layout() -> None:
         "agents/research/research.css",
     }
     assert {rel(p) for p in FILES} == expected
-    assert (CONSOLE.parent / "app" / ".gitkeep").is_file(), "apps/web/app is reserved for React"
+    # apps/web/app was reserved for React (.gitkeep); it now holds the version 4 website (ADR 0019, D-235)
+    assert (CONSOLE.parent / "app" / "package.json").is_file(), (
+        "apps/web/app holds the React website"
+    )
 
 
 async def test_every_console_file_is_served_without_auth_with_csp(anon: httpx.AsyncClient) -> None:

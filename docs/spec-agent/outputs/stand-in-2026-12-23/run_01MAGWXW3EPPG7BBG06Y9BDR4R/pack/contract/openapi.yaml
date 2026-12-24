@@ -1,0 +1,92 @@
+components:
+  securitySchemes:
+    bearerAuth:
+      scheme: bearer
+      type: http
+info:
+  summary: Contract v0 derived from the Spec graph; the backend engine builds on it.
+  title: ses_01M72PT1S3G61C9WFTXJPWKC3N contract
+  version: 0.1.0
+  x-conventions:
+    auth: 'default deny: x-roles lists who may call; see auth-matrix.json; public_operations need no user
+      login (security: [])'
+    callback_signature:
+      header: the provider's signature header, named in its documentation
+      on_failure: 401, nothing applied
+      replay: reject a signed time outside the window or an event id already applied
+      replay_window_seconds: 300
+      required: true
+      scheme: the provider's documented signature of the raw body, usually HMAC-SHA256 with the signing
+        secret
+      secret: the provider's signing secret, on the server only
+      verify: check before parsing, compare in constant time, reject any mismatch
+    callbacks: provider callbacks are paths with no user login and a required signature (x-signature)
+    concurrency: ETag out and If-Match in on editable entities (version field)
+    enums: lifecycle states are the enum of an entity status
+    errors: 'one shape (spec.error.v1): code, message, request_id, retryable, details'
+    files: a file field holds the id the upload operation returns
+    filter_sort: filter[field]=value and sort=field or -field on list operations
+    fixtures: contract/fixtures/<ENT>.json (hook; absent until fixtures are written)
+    idempotency: Idempotency-Key header on operations marked x-idempotent
+    ids: opaque strings, never reused
+    pagination: 'cursor: cursor and limit in, next_cursor out'
+    phase: x-phase later marks operations that exist only for later features
+    timestamps: RFC 3339, UTC
+    writers: readOnly fields (x-writer server) are set by the server and never sent by the app
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+openapi: 3.1.0
+paths:
+  /auth/code:
+    $ref: resources/standard.yaml#/~1auth~1code
+  /auth/code/verify:
+    $ref: resources/standard.yaml#/~1auth~1code~1verify
+  /auth/refresh:
+    $ref: resources/standard.yaml#/~1auth~1refresh
+  /auth/sign-out:
+    $ref: resources/standard.yaml#/~1auth~1sign-out
+  /bookings:
+    $ref: resources/ent-002-1.yaml#/~1bookings
+  /bookings/{id}:
+    $ref: resources/ent-002-1.yaml#/~1bookings~1%7Bid%7D
+  /bookings/{id}/cancel:
+    $ref: resources/ent-002-2.yaml#/~1bookings~1%7Bid%7D~1cancel
+  /callbacks/payments:
+    $ref: resources/callbacks.yaml#/~1callbacks~1payments
+  /class-packs/{class_pack_id}/pay:
+    $ref: resources/ent-004-1.yaml#/~1class-packs~1%7Bclass_pack_id%7D~1pay
+  /class_packs:
+    $ref: resources/ent-003.yaml#/~1class_packs
+  /class_packs/{id}:
+    $ref: resources/ent-003.yaml#/~1class_packs~1%7Bid%7D
+  /classes:
+    $ref: resources/ent-001-1.yaml#/~1classes
+  /classes/{class_id}/book:
+    $ref: resources/ent-002-2.yaml#/~1classes~1%7Bclass_id%7D~1book
+  /classes/{id}:
+    $ref: resources/ent-001-1.yaml#/~1classes~1%7Bid%7D
+  /classes/{id}/cancel:
+    $ref: resources/ent-001-2.yaml#/~1classes~1%7Bid%7D~1cancel
+  /classes/{id}/complete:
+    $ref: resources/ent-001-2.yaml#/~1classes~1%7Bid%7D~1complete
+  /me:
+    $ref: resources/standard.yaml#/~1me
+  /me/devices:
+    $ref: resources/standard.yaml#/~1me~1devices
+  /payments:
+    $ref: resources/ent-004-1.yaml#/~1payments
+  /payments/{id}:
+    $ref: resources/ent-004-1.yaml#/~1payments~1%7Bid%7D
+  /payments/{id}/check:
+    $ref: resources/ent-004-2.yaml#/~1payments~1%7Bid%7D~1check
+  /reminders:
+    $ref: resources/ent-005.yaml#/~1reminders
+  /reminders/{id}:
+    $ref: resources/ent-005.yaml#/~1reminders~1%7Bid%7D
+security:
+- bearerAuth: []
+servers:
+- url: /
+tags:
+- description: One app for everybody
+  name: APP-001
+  x-surface: phone

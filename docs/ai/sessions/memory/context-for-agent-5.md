@@ -1,0 +1,15 @@
+---
+name: context-for-agent-5
+description: "What agents 1 to 4 must hand to the front-end engine, and which agent is responsible for what, is worked out as a PROPOSAL (2026-12-24, user: nothing finalized yet) and saved in the repo; read it, do not research it again"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: dcd12379-3d43-407e-af6c-d75ba3037663
+  modified: 2026-12-24T09:59:33.146Z
+---
+
+The user asked several times, each time deeper, whether agents 1 to 4 give agent 5 (the Expo engine) enough context, and on 2026-12-24 asked to divide the work between the four agents. On 2026-12-24 the user also said "We haven't finalized anything": all of it is a proposal. Start with `docs/frontend-engine/HANDOFF-2026-12-24.md`. Agent 1 is designed in `AGENT-1-DESIGN.md` (D-282, D-283) and is to be built by another session with `docs/build-prompts/14-compass-complete-package-prompt.md`; the user sending that prompt is the approval, so check git for its progress before starting anything. Then `docs/frontend-engine/DISCUSSION-SUMMARY.md` (section 8: points to settle; section 9: how the discussion went), then `AGENT-1-PACKAGE.md` (agent 1 hands over a complete package: all features in depth, refused ones, the niche), then `PRODUCT-TEAM-VIEW.md` (agents as a product team; the user asked for own thinking, not their ideas repeated). Details on `feat/combined-work`: `docs/frontend-engine/AGENT-DUTIES.md` (who does what, questions, hand-overs, changes, pictures; section 15: order of work) and `docs/frontend-engine/CONTEXT-MAP.md` (what agent 5 needs, item by item; section 16: what the user wants).
+
+**Why:** the user does not want this explained or researched from zero again. Their wishes: the engine must stay free and creative; looks of competitors are options, never decisions; no sample rows; global plus per-screen context; Verify mainly checks and also divides; few questions, never hard-coded: since the evening of 2026-12-24 at most 8, normally 6 or 7, in batches of 3 or 4 with one optional last one, plus a separate batch of 3 or 4 about the look; agent 1's result detailed, about 20 pages, only necessary things; no pictures from the user for now; no privacy and security chapters; guessing is not the normal way, the user decides; the first agent proposes the usual features of the kind of app and decides the size (medium up to 60 screens if needed); real payments and orders later; do not overcomplicate.
+
+**How to apply:** do not call these points decided and do not build them before the user says so; when they settle one, record it in the summary page. Order of work: section 15 of `AGENT-DUTIES.md`. No fix was built at that time: step 1 (Spec's screen-writing step must see the rules the user decided, SPC-30) was offered and not started, so check `CURRENT_STATE.md` first. Answer this user in simple words, with numbers. See [[save-research-in-repo]].

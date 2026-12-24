@@ -1,0 +1,58 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "additionalProperties": false,
+ "properties": {
+  "amount": {
+   "additionalProperties": false,
+   "properties": {
+    "amount": {
+     "description": "minor units, never a float",
+     "type": "integer"
+    },
+    "currency": {
+     "pattern": "^[A-Z]{3}$",
+     "type": "string"
+    }
+   },
+   "required": [
+    "amount",
+    "currency"
+   ],
+   "type": "object"
+  },
+  "category": {
+   "enum": [
+    "fuel",
+    "toll",
+    "other"
+   ],
+   "type": "string"
+  },
+  "note": {
+   "type": "string"
+  },
+  "occurred_at": {
+   "description": "RFC 3339, UTC",
+   "format": "date-time",
+   "type": "string"
+  },
+  "receipt": {
+   "description": "id of a file sent first with the upload operation (POST /uploads)",
+   "type": "string",
+   "x-upload": "POST /uploads"
+  },
+  "trip_id": {
+   "type": "string",
+   "x-ref": "ENT-006"
+  }
+ },
+ "required": [
+  "amount",
+  "category",
+  "occurred_at",
+  "trip_id"
+ ],
+ "title": "New Expense",
+ "type": "object",
+ "x-entity": "ENT-011"
+}

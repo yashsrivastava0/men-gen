@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 DATA_DIR = Path(__file__).parent / "data"
 
@@ -166,6 +166,7 @@ class SeedData(_M):
     web_form_inputs: int
     max_key_fields: int
     max_entities_per_screen: int
+    rule_units: list[str] = Field(default_factory=list)
 
 
 @cache
@@ -187,6 +188,9 @@ class HonestyData(_M):
     policy_sheet: dict[str, Any]
     structure_issues: dict[str, Any]
     capability_words: dict[str, list[str]]
+    structure_template: dict[
+        str, str
+    ] = {}  # a Brief that is partly Compass's placeholder template (SPC-18)
 
 
 @cache

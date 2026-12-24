@@ -119,14 +119,18 @@ def test_only_known_blockers_remain() -> None:
 
 def test_counts_against_doc_15_section_14() -> None:
     q, s, t = row("quick"), row("standard"), row("thorough")
-    # Quick: the doc says 16; the real export gives 18 (notification settings and the settings screen are in the system set)
-    assert 14 <= q["release"] <= 20 and q["later_by_reason"] == {}
+    # Quick: the doc says 16; the real export gives 18 (notification settings and the settings screen are in the system set).
+    # The person said reminders and the attendance list can come in the second version (FCT-033): their own deferral
+    assert 14 <= q["release"] <= 20 and q["later_by_reason"] == {"user": 2}
     # Standard: the doc says 31; nothing deferred by capacity, FCT-030 (here FTR-008) live tracking is a user later
     assert 28 <= s["release"] <= 40 and "capacity" not in s["later_by_reason"]
     assert s["later_by_reason"] == {"user": 1}
-    # Thorough: Dispatch is in Phase 1; the release is over several apps, each far below the cap; a backlog exists
-    assert 60 <= t["release"] <= 80 and len(t["per_app"]) >= 4 and max(t["per_app"].values()) < 60
+    # Thorough: Dispatch is in Phase 1; the release is over several apps, each far below the cap; a backlog exists. The
+    # person deferred fleet, compliance and branch dashboards (FCT-124, FCT-125), and the template placeholders of a
+    # feature with real screens wait: 65 screens became 57
+    assert 45 <= t["release"] <= 80 and len(t["per_app"]) >= 4 and max(t["per_app"].values()) < 60
     assert t["later_by_reason"].get("first_release") and "capacity" not in t["later_by_reason"]
+    assert t["later_by_reason"].get("user") == 3
 
 
 def test_report(capsys) -> None:
