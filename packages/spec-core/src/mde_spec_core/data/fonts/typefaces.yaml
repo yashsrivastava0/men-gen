@@ -1,0 +1,648 @@
+# Free typefaces an app can use: 100 to 150 families of very different character, some for every script the languages need.
+# scripts/build_typefaces.py reads licence, scripts and weights from the Google Fonts repository (METADATA.pb) and checks
+# that the package @expo-google-fonts/<name> exists on npm. `character` and `used_very_often` are written by hand and stay.
+# `used_very_often`: people have seen it in a great many apps, so it gives an app no face of its own.
+# There is no column that says for which kind of app a typeface is good: the look decides that, never this list.
+# Kinds and names of scripts are those of the typeface list of agent 2; `codes` ties them to ISO 15924 (data/languages.yaml).
+version: 1
+checked_on: "2026-12-24"
+
+# name of the script: the subset of Google Fonts it comes from, and its codes
+scripts:
+  "Latin": {subset: latin, codes: [Latn]}
+  "Latin extended": {subset: latin-ext, codes: [Latn]}
+  "Vietnamese": {subset: vietnamese, codes: [Latn]}
+  "Cyrillic": {subset: cyrillic, codes: [Cyrl]}
+  "Greek": {subset: greek, codes: [Grek]}
+  "Arabic": {subset: arabic, codes: [Arab]}
+  "Hebrew": {subset: hebrew, codes: [Hebr]}
+  "Devanagari": {subset: devanagari, codes: [Deva]}
+  "Bengali": {subset: bengali, codes: [Beng]}
+  "Gujarati": {subset: gujarati, codes: [Gujr]}
+  "Gurmukhi": {subset: gurmukhi, codes: [Guru]}
+  "Kannada": {subset: kannada, codes: [Knda]}
+  "Malayalam": {subset: malayalam, codes: [Mlym]}
+  "Odia": {subset: oriya, codes: [Orya]}
+  "Sinhala": {subset: sinhala, codes: [Sinh]}
+  "Tamil": {subset: tamil, codes: [Taml]}
+  "Telugu": {subset: telugu, codes: [Telu]}
+  "Thai": {subset: thai, codes: [Thai]}
+  "Lao": {subset: lao, codes: [Laoo]}
+  "Khmer": {subset: khmer, codes: [Khmr]}
+  "Myanmar": {subset: myanmar, codes: [Mymr]}
+  "Han simplified": {subset: chinese-simplified, codes: [Hans]}
+  "Han traditional": {subset: chinese-traditional, codes: [Hant]}
+  "Japanese": {subset: japanese, codes: [Jpan]}
+  "Hangul": {subset: korean, codes: [Kore]}
+  "Georgian": {subset: georgian, codes: [Geor]}
+  "Armenian": {subset: armenian, codes: [Armn]}
+  "Ethiopic": {subset: ethiopic, codes: [Ethi]}
+  "Thaana": {subset: thaana, codes: [Thaa]}
+  "Tibetan": {subset: tibetan, codes: [Tibt]}
+  "Canadian syllabics": {subset: canadian-aboriginal, codes: [Cans]}
+  "Yi": {subset: yi, codes: [Yiii]}
+
+# languages in Latin letters whose signs are all in the plain Latin set; all others need Latin extended
+plain_latin: ["af", "br", "ca", "co", "da", "de", "en", "es", "eu", "fi", "fo", "fr", "fy", "ga", "gd", "gl", "id", "is", "it", "jv", "lb", "ms", "nb", "nl", "nn", "no", "oc", "pt", "rm", "rw", "sc", "so", "sq", "su", "sv", "sw", "tl", "wa", "xh", "zu"]
+
+typefaces:  # 150
+  "Abhaya Libre":
+    {kind: serif, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Sinhala],
+     character: "traditional Sinhala with thick and thin strokes, up to very bold"}
+  "Abril Fatface":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "very fat strokes beside hairlines, like the head of an old poster"}
+  "Alegreya Sans":
+    {kind: sans, weights: [100, 300, 400, 500, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "written with a pen: uneven, warm strokes, small and lively"}
+  "Alfa Slab One":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "one massive weight with block feet, shouts from a wall"}
+  "Amatic SC":
+    {kind: handwriting, weights: [400, 700], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Hebrew],
+     character: "thin, tall, crooked capitals drawn with a fine pen"}
+  "Amiri":
+    {kind: serif, weights: [400, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Arabic],
+     character: "the Naskh of the old Bulaq press, bookish, full vowel signs, fine strokes"}
+  "Andika":
+    {kind: sans, weights: [400, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "made for people who learn to read: large plain shapes, wide spacing"}
+  "Anton":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "one very heavy, narrow weight, letters stand like a wall"}
+  "Archivo":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "broad range of widths and weights, compact grotesque with force"}
+  "Archivo Narrow":
+    {kind: sans, weights: [400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "narrow and firm, fits long words into tables without shrinking"}
+  "Aref Ruqaa":
+    {kind: serif, weights: [400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Arabic],
+     character: "Ruqaa handwriting with thick ink, slanting words, personal"}
+  "Atkinson Hyperlegible Next":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "drawn for people who see badly: no two signs can be mistaken, open and friendly"}
+  "B612":
+    {kind: sans, weights: [400, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin],
+     character: "made for the screens in a cockpit, clear at a glance, a little technical"}
+  "Baloo 2":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Devanagari],
+     character: "fat, round, cheerful letters without corners"}
+  "Baloo Bhai 2":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Gujarati],
+     character: "fat round letters with soft ends, playful"}
+  "Baloo Chettan 2":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Malayalam],
+     character: "fat curves without corners, playful and heavy"}
+  "Baloo Da 2":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Bengali],
+     character: "fat round letters, cheerful and heavy"}
+  "Baloo Paaji 2":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Gurmukhi],
+     character: "fat round letters, loud and friendly"}
+  "Baloo Tamma 2":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Kannada],
+     character: "fat round loops, cheerful"}
+  "Baloo Thambi 2":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Tamil],
+     character: "fat round letters, friendly and loud"}
+  "Barlow Condensed":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "slim letters of number plates and road signs, many on one line"}
+  "Big Shoulders":
+    {kind: display, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "high condensed letters with square shoulders, steel and smoke"}
+  "Bitter":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "thick even feet, built for reading on poor screens, solid and dry"}
+  "Black Han Sans":
+    {kind: sans, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, Hangul],
+     character: "one very heavy weight that fills the square, headline"}
+  "Black Ops One":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "heavy stencil blocks without feet, painted on metal"}
+  "Bodoni Moda":
+    {kind: serif, weights: [400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "hairlines against black stems, strict, cold and elegant in large sizes"}
+  "Bricolage Grotesque":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "uneven, hand-cut joints and deep notches, tight and lively when large"}
+  "Bungee":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "made for signs that hang upright, broad blocks, city noise"}
+  "Cairo":
+    {kind: display, weights: [200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Arabic],
+     character: "wide and modern Kufi feeling with a matching geometric Latin"}
+  "Catamaran":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Tamil],
+     character: "sharp, modern single-line letters in nine weights"}
+  "Caveat":
+    {kind: handwriting, weights: [400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Cyrillic],
+     character: "quick pen on a note, joined and slanted, for a word or two"}
+  "Chonburi":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Thai],
+     character: "one fat weight with hairlines, old shop signs"}
+  "Comfortaa":
+    {kind: display, weights: [300, 400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "round tubes without corners, light, toy-like"}
+  "Commissioner":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "sober letters that can grow flared ends, half office, half chisel"}
+  "Cormorant Garamond":
+    {kind: serif, weights: [300, 400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "very fine and pointed, long tails, breaks up when small"}
+  "Courier Prime":
+    {kind: mono, weights: [400, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "the old typewriter, darker and cleaner, same width"}
+  "Dela Gothic One":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek, Japanese],
+     character: "very thick flat strokes from old signboards, one weight"}
+  "DM Sans":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended"],
+     character: "low, round and geometric, friendly and smooth"}
+  "DM Serif Display":
+    {kind: serif, weights: [400], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended"],
+     character: "strong difference of thick and thin, sharp and formal, only for large sizes"}
+  "EB Garamond":
+    {kind: serif, weights: [400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "light bookish letters after a print of 1592, small eyes, quiet and learned"}
+  "Eczar":
+    {kind: serif, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Greek, Devanagari],
+     character: "strong angular feet, vigorous, grows louder with weight"}
+  "El Messiri":
+    {kind: sans, weights: [400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Cyrillic, Arabic],
+     character: "curved ends as if drawn with a brush, lively titles"}
+  "Familjen Grotesk":
+    {kind: sans, weights: [400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "wide open shapes with a small smile in the corners, sober and human"}
+  "Fira Sans":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "open and wide, clear at small sizes, cheerful in a plain way"}
+  "Frank Ruhl Libre":
+    {kind: serif, weights: [300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Hebrew],
+     character: "the classic Hebrew of books and newspapers, dark thick strokes"}
+  "Fraunces":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "soft, wobbly old-style letters with fat curves, jolly when large, calm when small"}
+  "Gaegu":
+    {kind: handwriting, weights: [300, 400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, Hangul],
+     character: "pencil handwriting of a child, uneven lines"}
+  "Golos Text":
+    {kind: sans, weights: [400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Cyrillic],
+     character: "calm and official, very readable in small sizes, no jokes"}
+  "Google Sans":
+    {kind: sans, weights: [400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek, Arabic, Hebrew, Devanagari, Bengali, Gujarati, Gurmukhi, Kannada, Malayalam, Odia, Sinhala, Tamil, Telugu, Thai, Lao, Khmer, Georgian, Armenian, Ethiopic, "Canadian syllabics"],
+     character: "round, open and tidy geometric letters, covers a great many scripts in one voice"}
+  "Gowun Batang":
+    {kind: serif, weights: [400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Hangul],
+     character: "soft Batang with thin strokes, like a letter on good paper"}
+  "Grenze Gotisch":
+    {kind: display, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "broken black letters made readable, medieval and sharp"}
+  "Heebo":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Hebrew],
+     character: "neutral and even Hebrew beside Roboto, all weights"}
+  "Hind Siliguri":
+    {kind: sans, weights: [300, 400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Bengali],
+     character: "rational and open, made for the small texts of a screen"}
+  "IBM Plex Mono":
+    {kind: mono, weights: [100, 200, 300, 400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "typewriter made exact: same width, small feet, friendly slant"}
+  "IBM Plex Sans":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "engineered curves with straight cuts, exact and a little dry"}
+  "Instrument Serif":
+    {kind: serif, weights: [400], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended"],
+     character: "narrow, thin and tall, fine feet, whispers in large sizes"}
+  "Inter":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "tight, even and invisible, the default of a thousand screens"}
+  "Itim":
+    {kind: handwriting, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Thai],
+     character: "round pen handwriting with loops, friendly and slow"}
+  "JetBrains Mono":
+    {kind: mono, weights: [100, 200, 300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "tall small letters, every sign the same width, made for reading columns"}
+  "Jost":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Cyrillic],
+     character: "strict geometry of the 1920s: sharp tips, true circles"}
+  "Kalam":
+    {kind: handwriting, weights: [300, 400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Devanagari],
+     character: "handwriting of a fountain pen in both scripts, casual"}
+  "Kanit":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Thai],
+     character: "loopless with flat cut ends, square and fast"}
+  "Karla":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended"],
+     character: "narrow quirks in a simple grotesque, a bit clumsy and honest"}
+  "Koulen":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, Khmer],
+     character: "one heavy slab-like weight for headlines"}
+  "Lalezar":
+    {kind: sans, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Arabic],
+     character: "one fat weight from film posters of the 1960s and 70s"}
+  "Lexend":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "extra wide and spaced so that the eye runs easily, plain"}
+  "Literata":
+    {kind: serif, weights: [200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "sturdy book letters with a lively slant in the curves, easy for hours"}
+  "Lora":
+    {kind: serif, weights: [400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "brushed curves on a calm frame, friendly in paragraphs"}
+  "LXGW WenKai TC":
+    {kind: handwriting, weights: [300, 400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek, "Han traditional"],
+     character: "brush-written Kai strokes, soft and literary"}
+  "Manjari":
+    {kind: sans, weights: [100, 400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Malayalam],
+     character: "smooth circular curves with round ends, light and flowing"}
+  "Manrope":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "half geometric, half grotesque, clean numbers, cool"}
+  "Marcellus":
+    {kind: serif, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "carved in stone: flared ends, wide capitals, very still"}
+  "Martian Mono":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Cyrillic],
+     character: "very wide and dark, same width, stands like printed machine labels"}
+  "Montserrat":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "wide round capitals from old street signs, confident, takes much room"}
+  "Mukta":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Devanagari],
+     character: "clean and compact, monoline, many weights"}
+  "Newsreader":
+    {kind: serif, weights: [200, 300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "steady text letters made for long reading on a screen, a little narrow"}
+  "Noto Kufi Arabic":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Arabic],
+     character: "straight, angular Kufi, wide and firm, best for titles"}
+  "Noto Naskh Arabic":
+    {kind: serif, weights: [400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Arabic],
+     character: "classic Naskh with fine rhythm, for longer texts, room for vowel signs"}
+  "Noto Sans":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek, Devanagari],
+     character: "neutral and even, made so that no script falls out of line"}
+  "Noto Sans Arabic":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Arabic],
+     character: "even Naskh frame without show, clear in small sizes"}
+  "Noto Sans Armenian":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Armenian],
+     character: "upright letters with even strokes"}
+  "Noto Sans Bengali":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Bengali],
+     character: "even strokes, open counters, quiet"}
+  "Noto Sans Devanagari":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Devanagari],
+     character: "open, even letters below a calm head line"}
+  "Noto Sans Ethiopic":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Ethiopic],
+     character: "even strokes, open, clear in small sizes"}
+  "Noto Sans Georgian":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Georgian],
+     character: "round open letters with even strokes, all weights"}
+  "Noto Sans Gujarati":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Gujarati],
+     character: "even and round, no show"}
+  "Noto Sans Gurmukhi":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Gurmukhi],
+     character: "plain letters on a steady head line"}
+  "Noto Sans Hebrew":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Hebrew],
+     character: "sober letters with even strokes, clear in small sizes"}
+  "Noto Sans JP":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Japanese],
+     character: "even gothic strokes, neutral, seen everywhere"}
+  "Noto Sans Kannada":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Kannada],
+     character: "round loops with even strokes, quiet"}
+  "Noto Sans Khmer":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Khmer],
+     character: "simple upright strokes, clear"}
+  "Noto Sans KR":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Hangul],
+     character: "even gothic Hangul, neutral"}
+  "Noto Sans Lao":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Lao],
+     character: "loopless, even and round"}
+  "Noto Sans Malayalam":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Malayalam],
+     character: "wide even curves, clear in small sizes"}
+  "Noto Sans Myanmar":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Myanmar],
+     character: "perfect circles with even strokes"}
+  "Noto Sans Oriya":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Odia],
+     character: "large even arches, quiet"}
+  "Noto Sans SC":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, "Han simplified"],
+     character: "even black strokes, every sign in its square, neutral"}
+  "Noto Sans Sinhala":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Sinhala],
+     character: "even round letters, neutral"}
+  "Noto Sans Tamil":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Tamil],
+     character: "square frames with even strokes, quiet"}
+  "Noto Sans TC":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, "Han traditional"],
+     character: "even black strokes in the traditional forms, neutral"}
+  "Noto Sans Telugu":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Telugu],
+     character: "round letters with even strokes, clear"}
+  "Noto Sans Thaana":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Thaana],
+     character: "slanting letters with even strokes, clear"}
+  "Noto Sans Thai":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Thai],
+     character: "loopless and even, plain on a screen"}
+  "Noto Serif Armenian":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Armenian],
+     character: "upright letters with thick and thin strokes, bookish"}
+  "Noto Serif Bengali":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Bengali],
+     character: "thick and thin strokes as in a printed book"}
+  "Noto Serif Ethiopic":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Ethiopic],
+     character: "wedge-shaped strokes of the reed pen, dark"}
+  "Noto Serif Georgian":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Georgian],
+     character: "round letters with thick and thin strokes, like print, all weights"}
+  "Noto Serif Gurmukhi":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Gurmukhi],
+     character: "thick and thin strokes, more formal, like print"}
+  "Noto Serif Kannada":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Kannada],
+     character: "thick and thin loops, like a printed novel"}
+  "Noto Serif SC":
+    {kind: serif, weights: [200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, "Han simplified"],
+     character: "Song style: thin lines, thick stems, small triangles, printed book"}
+  "Noto Serif Tamil":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Tamil],
+     character: "thick and thin strokes, bookish"}
+  "Noto Serif TC":
+    {kind: serif, weights: [200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, "Han traditional"],
+     character: "Ming style with thin lines and thick stems, bookish"}
+  "Noto Serif Telugu":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Telugu],
+     character: "thick and thin round letters, like print"}
+  "Noto Serif Tibetan":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Tibetan],
+     character: "book letters with a strong head and fine tails"}
+  "Nunito":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "round ends on a balanced frame, soft without being childish"}
+  "Oswald":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "tall, narrow, dark, stacks like headlines in a newspaper"}
+  "Padauk":
+    {kind: sans, weights: [400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Myanmar],
+     character: "round and a little uneven, like careful handwriting"}
+  "Patrick Hand":
+    {kind: handwriting, weights: [400], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "neat printed handwriting, upright and even, easy to read"}
+  "Permanent Marker":
+    {kind: handwriting, weights: [400], italic: false, licence: Apache-2.0, used_very_often: true,
+     scripts: [Latin],
+     character: "thick felt pen, capitals, rough, one weight"}
+  "Playfair Display":
+    {kind: serif, weights: [400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "high contrast with round drops at the ends, dressed up for an evening"}
+  "Poppins":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Devanagari],
+     character: "perfect circles in both scripts, smooth, seen everywhere"}
+  "Radio Canada":
+    {kind: sans, weights: [300, 400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, "Canadian syllabics"],
+     character: "wide, open and soft-cornered, speaks clearly like a presenter"}
+  "Ramabhadra":
+    {kind: sans, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, Telugu],
+     character: "one heavy compact weight for titles, dense"}
+  "Rasa":
+    {kind: serif, weights: [300, 400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Gujarati],
+     character: "light text letters with feet, calm in paragraphs"}
+  "Roboto":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "mechanical frame with open curves, at home on Android, says nothing"}
+  "Roboto Slab":
+    {kind: serif, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: Apache-2.0, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "geometric body with flat square feet, neutral and firm"}
+  "Rozha One":
+    {kind: serif, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Devanagari],
+     character: "extreme fat and thin in both scripts, one weight, for large words"}
+  "Rubik":
+    {kind: sans, weights: [300, 400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Cyrillic, Arabic, Hebrew],
+     character: "squarish letters with slightly rounded corners, stout"}
+  "Rubik Mono One":
+    {kind: sans, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Cyrillic, Hebrew],
+     character: "every letter fills the same fat block, very loud, a few words at most"}
+  "Sarabun":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese, Thai],
+     character: "loops as in official letters, light and correct"}
+  "Schibsted Grotesk":
+    {kind: sans, weights: [400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "newspaper letters: compact, matter-of-fact, sharp cuts"}
+  "Secular One":
+    {kind: sans, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Hebrew],
+     character: "one bold weight with humanist curves, plain and strong"}
+  "Shantell Sans":
+    {kind: display, weights: [300, 400, 500, 600, 700, 800], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "marker letters with a bounce, readable in small sizes too"}
+  "Shippori Mincho":
+    {kind: serif, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Japanese],
+     character: "Mincho from old novels, fine lines, small kana, quiet"}
+  "Shrikhand":
+    {kind: display, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Gujarati],
+     character: "fat slanted brush letters from hand-painted signs, full of swing"}
+  "Silkscreen":
+    {kind: display, weights: [400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "built of square dots, capitals only, tiny and crisp"}
+  "Space Grotesk":
+    {kind: sans, weights: [300, 400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Vietnamese],
+     character: "odd details from a typewriter on a straight frame, technical and quirky"}
+  "Special Elite":
+    {kind: display, weights: [400], italic: false, licence: Apache-2.0, used_very_often: false,
+     scripts: [Latin],
+     character: "worn typewriter with ink blots, rough edges, one weight"}
+  "Stardos Stencil":
+    {kind: display, weights: [400, 700], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin],
+     character: "cut from a stencil and sprayed, old feet, broken strokes"}
+  "Suez One":
+    {kind: serif, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Hebrew],
+     character: "one heavy weight with short feet, compact titles, warm"}
+  "Syne":
+    {kind: display, weights: [400, 500, 600, 700, 800], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Greek],
+     character: "gets wider as it gets bolder, extra wide and strange when heavy"}
+  "Teko":
+    {kind: sans, weights: [300, 400, 500, 600, 700], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Devanagari],
+     character: "tall, narrow and square, low head line, for numbers and short titles"}
+  "Tiro Devanagari Hindi":
+    {kind: serif, weights: [400], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Devanagari],
+     character: "traditional book letters with fine contrast, literary"}
+  "Unbounded":
+    {kind: sans, weights: [200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic],
+     character: "very wide, rounded blocks, loud even when quiet, needs few words"}
+  "Vazirmatn":
+    {kind: sans, weights: [100, 200, 300, 400, 500, 600, 700, 800, 900], italic: false, licence: OFL-1.1, used_very_often: true,
+     scripts: [Latin, "Latin extended", Arabic],
+     character: "simple rounded letters for screens, low and even"}
+  "Vollkorn":
+    {kind: serif, weights: [400, 500, 600, 700, 800, 900], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Vietnamese, Cyrillic, Greek],
+     character: "dark, sturdy and full-grained, meant for everyday reading"}
+  "Young Serif":
+    {kind: serif, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "one heavy, warm weight with short thick feet, like a painted shop sign from long ago"}
+  "ZCOOL KuaiLe":
+    {kind: sans, weights: [400], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Han simplified"],
+     character: "bouncing cartoon strokes, one weight, happy"}
+  "Zen Maru Gothic":
+    {kind: sans, weights: [300, 400, 500, 700, 900], italic: false, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended", Cyrillic, Greek, Japanese],
+     character: "round ends on every stroke, soft and calm"}
+  "Zilla Slab":
+    {kind: serif, weights: [300, 400, 500, 600, 700], italic: true, licence: OFL-1.1, used_very_often: false,
+     scripts: [Latin, "Latin extended"],
+     character: "square feet and round shoulders, half typewriter, half engineer"}
