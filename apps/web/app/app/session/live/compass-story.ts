@@ -3,13 +3,12 @@ import type {
   Approval,
   BriefDoc,
   CardGroup,
-  SizeId,
   SoFarRow,
   StudioCommand,
   UnderstoodItem,
   WorkKind,
 } from "../types";
-import { SIZES, spanText, USUAL } from "../wording";
+import { MOST_QUESTIONS, spanText, USUAL } from "../wording";
 import type { LiveEvent } from "./agent";
 import { newValue } from "./compass-brief";
 import { type Asked, askedCard, askedGroups, decided, recordOf, toCompass } from "./compass-cards";
@@ -54,16 +53,7 @@ export function itemOf(x: unknown): Item {
   };
 }
 
-const COMMANDS: Record<SizeId, string> = {
-  small: "budget_quick",
-  medium: "budget_standard",
-  large: "budget_thorough",
-};
-const sizeOf = (command: unknown): SizeId | undefined =>
-  (Object.keys(COMMANDS) as SizeId[]).find((size) => COMMANDS[size] === command);
-
 type Kind =
-  | "size"
   | "idea"
   | "message"
   /** A correction of what we understood from the idea. */
@@ -73,6 +63,8 @@ type Kind =
   | "edit_row"
   | "keep"
   | "change"
+  /** One touch on the approval page. */
+  | "touch"
   | "undo"
   | "source"
   | "approval"
@@ -154,7 +146,6 @@ export class CompassStory {
   /** The last thing the person did that has no answer yet, in Compass's log. */
   private unanswered: string | null = null;
 
-  private size: SizeId | null = null;
   private understood: UnderstoodItem[] = [];
   private unclear: string[] = [];
   private shown = new Map<string, Shown>();
@@ -164,6 +155,10 @@ export class CompassStory {
   /** Changes of the Brief that can be taken back. */
   private changes = 0;
   private title: string;
+  /** The fingerprints of the Brief's parts, which the approval of a complete package names. */
+  sectionHashes: Record<string, string> = {};
+  /** The approval page is shown, so the yes goes out as Compass's gate decision. */
+  packaged = false;
 
   constructor(
     title: string,
@@ -206,9 +201,9 @@ export class CompassStory {
     );
   }
 
-  /** What Compass has of the beginning. */
-  get begun(): { size: boolean; idea: boolean } {
-    return { size: this.size !== null, idea: [...this.turns.values()].some((t) => t.kind === "idea") };
+  /** Compass has the idea, or it is on its way. */
+  get begun(): boolean {
+    return [...this.turns.values()].some((t) => t.kind === "idea");
   }
 
   /** Compass still has something to do, or its next questions are on their way. */
@@ -222,11 +217,12 @@ export class CompassStory {
   eventOf(command: StudioCommand, raw: unknown): { id?: string; event: Json } | string | null {
     if (this.approved) return null;
     switch (command.type) {
-      case "choose_size":
-        return {
-          ...(this.size ? {} : { id: "size" }),
-          event: { type: "command", name: COMMANDS[command.size] },
-        };
+      case "other_looks":
+        return { event: { type: "card_others", card_id: command.cardId } };
+      case "package_change": {
+        const { action, target = "", value = "", text: words = "" } = command;
+        return { event: { type: "package_action", action, target, value, text: words.trim() } };
+      }
       case "correct": {
         const value = command.value.trim();
         // a list of kinds of users or features is not replaced by a few words; Compass reads them as a remark
@@ -328,14 +324,12 @@ export class CompassStory {
     };
     const change = this.version > 0 ? "updating_brief" : null;
     switch (type) {
-      case "command": {
-        const size = sizeOf(payload.name);
+      case "command":
+        // older conversations chose a size here; it asks nothing of the page any more
         if (payload.name === "undo") return know("undo", "updating_brief");
-        know(size ? "size" : "other", null);
-        if (!size || size === this.size) return [];
-        this.size = size;
-        return [{ at, type: "size.chosen", size, about: SIZES[size].about }];
-      }
+        return know("other", null);
+      case "package_action":
+        return know("touch", change);
       case "user_message":
         return this.message(text(payload.text), at, know);
       case "batch_answer":
@@ -386,6 +380,8 @@ export class CompassStory {
       }
       case "approve_all":
         return know("approval", null);
+      case "gate_decision":
+        return know(payload.decision === "approve" ? "approval" : "other", null);
       default:
         return know("other", null);
     }
@@ -473,7 +469,8 @@ export class CompassStory {
     const left: string[] = [];
     for (const { cardId, answer, text: words, assumed } of this.answers.values()) {
       const asked = this.asked.get(cardId);
-      if (!asked) continue;
+      // the look is shown drawn on the approval page, not as words here
+      if (!asked || asked.card.lookQuestion) continue;
       const { topic, card } = asked;
       if (answer.kind === "skip") {
         left.push(topicLabel(topic));
@@ -484,8 +481,14 @@ export class CompassStory {
           ? answer.ids.flatMap((id) => card.options.find((o) => o.id === id)?.label ?? [])
           : [];
       const own = answer.kind === "picks" && answer.text ? [answer.text] : [];
-      const value =
-        picks.length > 0 ? [...picks, ...own] : [card.decideAs || !assumed ? words : "Ours to choose"];
+      const chosen =
+        answer.kind === "choices"
+          ? [
+              ...card.options.filter((o) => answer.choices[o.id] === "first").map((o) => o.label),
+              ...(answer.text ? [answer.text] : []),
+            ]
+          : [...picks, ...own];
+      const value = chosen.length > 0 ? chosen : [card.decideAs || !assumed ? words : "Ours to choose"];
       const before = lines.get(topic);
       // asked twice about the same thing: both answers count
       const all = [...new Set(before?.cardId ? [before.value, value].flat() : value)];
@@ -685,6 +688,7 @@ export class CompassStory {
         case "brief_ready":
           version = number(payload.version) ?? version;
           hash = text(payload.brief_hash);
+          this.sectionHashes = object(payload.section_hashes) as Record<string, string>;
           break;
       }
     }
@@ -757,7 +761,8 @@ export class CompassStory {
     const { card } = asked;
     const known = this.asked.get(card.id);
     if (known) {
-      if (known.card.question === card.question) return [];
+      // the same card in other words, or with new options ("show me others")
+      if (JSON.stringify(known.card) === JSON.stringify(card)) return [];
       this.asked.set(card.id, asked);
       for (const s of this.shown.values()) s.asked = s.asked.map((a) => (a.card.id === card.id ? asked : a));
       return [{ at, type: "question.reworded", card }];
@@ -771,7 +776,9 @@ export class CompassStory {
     this.shown.set(shown.id, shown);
     for (const a of shown.asked) this.asked.set(a.card.id, a);
     if (same) return [];
-    const target = this.size ? SIZES[this.size].about : 0;
+    // the look has its own small count; no line ever promises more than the most we ask
+    const look = shown.asked.every((a) => a.card.lookQuestion);
+    const target = look ? 0 : (number(progress.of_about) ?? 0);
     const answered = Math.max(0, (number(progress.n) ?? this.answers.size + 1) - 1);
     return [
       {
@@ -779,7 +786,7 @@ export class CompassStory {
         type: "questions.asked",
         batch: { id: shown.id, groups: shown.groups, ...(shown.closing ? { closing: true } : {}) },
         // past the usual number nobody can say how many are left
-        progress: { answered, about: answered < target ? target : null },
+        progress: { answered, about: answered < target && target <= MOST_QUESTIONS ? target : null },
       },
     ];
   }
@@ -794,22 +801,9 @@ export class CompassStory {
         : [];
     }
     const words = plain(payload.text);
-    if (!words || QUIET.has(code)) return [];
-    const size = sizeOf(payload.command);
-    return [
-      {
-        at,
-        type: "notice",
-        tone: TONE[text(payload.severity)] ?? "info",
-        text: words,
-        ...(size
-          ? {
-              command: { type: "choose_size", size },
-              label: plain(payload.command_label) || `Switch to ${SIZES[size].label}`,
-            }
-          : {}),
-      },
-    ];
+    // notices that offer another size have nothing to say: the size comes from the feature list
+    if (!words || QUIET.has(code) || text(payload.command).startsWith("budget_")) return [];
+    return [{ at, type: "notice", tone: TONE[text(payload.severity)] ?? "info", text: words }];
   }
 
   private source(at: number, id: string, sent: Json, state: "read" | "failed"): LiveEvent {
@@ -895,7 +889,9 @@ export class CompassStory {
       return refused("blocked", "It cannot be approved yet, because something is still missing.");
     return refused(
       "not_ready",
-      `Keeping what we assumed changed something else too. Please look at version ${this.version} and approve it once more.`,
+      this.packaged
+        ? `Something changed while you approved. Please look at version ${this.version} and approve it once more.`
+        : `Keeping what we assumed changed something else too. Please look at version ${this.version} and approve it once more.`,
     );
   }
 }

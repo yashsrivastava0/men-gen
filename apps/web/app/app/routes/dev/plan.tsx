@@ -106,7 +106,7 @@ function freightTransport(at: PlacePlan): Transport {
         (
           [
             { type: "project.started", idea: "An app for our freight company", title: "Freight" },
-            { type: "size.chosen", size: "large", about: 25 },
+            { type: "size.known", size: "large" },
             phase("reading"),
           ] satisfies StudioEventBody[]
         ).map((b) => event(start, b)),

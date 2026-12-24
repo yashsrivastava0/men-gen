@@ -1,4 +1,15 @@
-import type { Engine, Evidence, Gate, PlanPhase, SizeId, Source, Step, TopicState, WorkKind } from "./types";
+import type {
+  Engine,
+  Evidence,
+  FeatureChoice,
+  Gate,
+  PlanPhase,
+  SizeId,
+  Source,
+  Step,
+  TopicState,
+  WorkKind,
+} from "./types";
 
 /**
  * Every word the site says about its own progress, in one place. Rules (WEBSITE-V5.md, "Words"):
@@ -18,31 +29,17 @@ export const GATE_LABEL: Record<Gate, string> = { brief: "Brief", plan: "Plan", 
 /** In a sentence: "Approve the Brief", "You approved the plan". */
 export const GATE_NAME: Record<Gate, string> = { brief: "the Brief", plan: "the plan", look: "the look" };
 
-export const SIZES: Record<
-  SizeId,
-  { label: string; screens: string; questions: string; about: number; for: string }
-> = {
-  small: {
-    label: "Small",
-    screens: "8 to 15 screens",
-    questions: "About 7 questions",
-    about: 7,
-    for: "One kind of user, a few things to do",
-  },
-  medium: {
-    label: "Medium",
-    screens: "20 to 30 screens",
-    questions: "About 12 questions",
-    about: 12,
-    for: "Customers and staff, several areas",
-  },
-  large: {
-    label: "Large",
-    screens: "40 screens or more",
-    questions: "About 25 questions",
-    about: 25,
-    for: "Many roles, several apps, approvals",
-  },
+export const SIZES: Record<SizeId, { label: string; screens: string }> = {
+  small: { label: "Small", screens: "up to about 20 screens" },
+  medium: { label: "Medium", screens: "about 20 to 60 screens" },
+  large: { label: "Large", screens: "60 screens or more" },
+};
+
+/** The three choices for a feature. */
+export const CHOICE_LABEL: Record<FeatureChoice, string> = {
+  first: "First version",
+  later: "Later",
+  no: "No",
 };
 
 /** What is happening now. */
@@ -135,8 +132,13 @@ export function lengthText(seconds: number): string {
 }
 
 /** "Question 3 of about 12"; without a number we can stand by, "Question 13". */
+/** The most we ever ask; a line about progress never promises more. */
+export const MOST_QUESTIONS = 8;
+
 export const questionCount = (n: number, about: number | null): string =>
-  about !== null && n <= about ? `Question ${n} of about ${about}` : `Question ${n}`;
+  about !== null && about <= MOST_QUESTIONS && n <= about
+    ? `Question ${n} of about ${about}`
+    : `Question ${n}`;
 
 export const count = (n: number, one: string, many = `${one}s`): string =>
   `${n.toLocaleString("en-GB")} ${n === 1 ? one : many}`;

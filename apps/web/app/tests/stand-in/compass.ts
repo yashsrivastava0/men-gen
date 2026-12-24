@@ -85,6 +85,8 @@ export class Compass extends Played {
     }
     const wanted = BRIEFS[Number(query.get("version"))];
     if (at === "/history") return ok(this.history(Number(query.get("after")), Number(query.get("limit"))));
+    // the saved conversation is from before the complete package
+    if (at === "/package") return ok({ ready: false });
     if (at === "/brief" && wanted) return ok(wanted.data);
     if (at === "/brief/view" && wanted) return ok(wanted.page);
     if (at === "/export") return ok(savedAnswer(`${FOLDER}/${this.approved ? "export" : "14-export"}`));

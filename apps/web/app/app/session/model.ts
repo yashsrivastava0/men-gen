@@ -1,9 +1,10 @@
+import { asLook, drawn } from "~/components/look/drawing";
 import type { PreviewModel, PreviewScreen } from "~/components/phone/types";
 import { fitScore } from "~/demo/recordings";
 import type { RecordingCard } from "~/demo/recordings/types";
 import { accentFor, firstModel, sketchScreen } from "~/lib/screenSketch";
 import { cardsOf, pickedIds } from "./answers";
-import type { Answer, BriefScreen, Look, PlanScreen, ProjectState } from "./types";
+import type { Answer, BriefScreen, Look, LookDrawing, PlanScreen, ProjectState } from "./types";
 
 /**
  * How the person's app is drawn, at every step. A recorded example has drawn screens; a live project has
@@ -67,12 +68,16 @@ export function pickedLook(
   drafts: Record<string, Answer> = {},
 ): Look | undefined {
   let look: Look | undefined;
+  let parts: LookDrawing = {};
   for (const card of s.batches.flatMap(cardsOf)) {
-    if (!card.options.some((o) => o.look)) continue;
+    if (!card.options.some((o) => o.look || o.drawing)) continue;
     const id = pickedIds(card, drafts[card.id] ?? s.answers[card.id]?.answer)[0];
-    look = card.options.find((o) => o.id === id)?.look ?? look;
+    const picked = card.options.find((o) => o.id === id);
+    look = picked?.look ?? look;
+    parts = { ...parts, ...picked?.drawing };
   }
-  return look;
+  // without colours of their own the app keeps its own: a corner alone changes nothing
+  return parts.palette ? asLook(drawn(undefined, parts)) : look;
 }
 
 /** The screens we know by now: the plan's once there is one, the Brief's before. */

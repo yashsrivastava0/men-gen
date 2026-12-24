@@ -52,7 +52,9 @@ export type CardType =
   /** A few short fields at once. */
   | "form"
   /** Add a file or a link. */
-  | "file";
+  | "file"
+  /** Every feature gets "first version", "later" or "no". */
+  | "features";
 
 export interface CardOption {
   id: string;
@@ -64,6 +66,62 @@ export interface CardOption {
   reason?: string;
   /** For `look` cards: how the person's own app is drawn in this style. */
   look?: Look;
+  /** For `features` cards: the heading the line stands under, and what is chosen beforehand. */
+  group?: string;
+  choice?: FeatureChoice;
+  /** Compass's look options: the parts this one decides; the rest come from other answers. */
+  drawing?: LookDrawing;
+}
+
+export type FeatureChoice = "first" | "later" | "no";
+
+/** The eight named colours of a look, each "#RRGGBB". */
+export interface Palette {
+  name?: string;
+  ground: string;
+  card: string;
+  text: string;
+  quiet_text: string;
+  main: string;
+  text_on_main: string;
+  second: string;
+  text_on_second: string;
+}
+
+export interface StyleLook {
+  round: 0 | 1 | 2;
+  density: "calm" | "balanced" | "full";
+  letters: "plain" | "friendly" | "classic" | "strong";
+  dark: boolean;
+}
+
+export const MAIN_LAYOUTS = [
+  "one_large",
+  "list",
+  "cards",
+  "grid",
+  "map",
+  "calendar",
+  "timeline",
+  "board",
+  "chart",
+  "form",
+] as const;
+export type MainLayout = (typeof MAIN_LAYOUTS)[number];
+
+/** The person's own main screen with believable content, to draw small in any look. */
+export interface MainSketch {
+  title: string;
+  layout: MainLayout;
+  items: { title: string; line?: string; badge?: string }[];
+  mainAction: string;
+  places: string[];
+}
+
+export interface LookDrawing {
+  style?: StyleLook;
+  palette?: Palette;
+  layout?: MainLayout;
 }
 
 /** A visual direction, enough to draw the person's own app in it. */
@@ -102,6 +160,12 @@ export interface Card {
   decideAs?: string;
   /** Language of the question ("en", "hi"), for the page's `lang` attribute. */
   language?: string;
+  /** One of the questions about the look; they are not counted among the others. */
+  lookQuestion?: "style" | "colours" | "main_screen" | "liked_app";
+  /** What the options of a look question are drawn on. */
+  sketch?: MainSketch;
+  /** "Show me others" gives new options. */
+  canShowOthers?: boolean;
 }
 
 export interface CardGroup {
@@ -130,6 +194,8 @@ export type Answer =
   | { kind: "picks"; ids: string[]; text?: string }
   | { kind: "text"; text: string }
   | { kind: "fields"; values: Record<string, string> }
+  /** A `features` card: a choice for every line. */
+  | { kind: "choices"; choices: Record<string, FeatureChoice>; text?: string }
   /** "You decide". */
   | { kind: "decide" }
   | { kind: "skip" };
@@ -246,6 +312,99 @@ export interface BriefDoc {
   counts: { screens: number; areas: number; roles: number; journeys: number };
   /** Reasons it cannot be approved yet; empty when it can. */
   blockers: string[];
+}
+
+// ---- the approval page of the complete package (views/package_models.py) --------------------------
+
+export type Mark = "said" | "usual" | "guess" | "open";
+
+export interface PackageLine {
+  label?: string;
+  text: string;
+  mark: Mark;
+  reason?: string;
+  /** What goes back with a change; with `action` empty the line cannot be changed. */
+  target?: string;
+  action?: "" | "change_line" | "assumed" | "answer_open";
+}
+
+export interface PackageCheck {
+  target: string;
+  question: string;
+  why?: string;
+  answers: { id: string; text: string }[];
+  /** The ready answer that counts until the person takes another. */
+  proposal?: string;
+  answer?: string;
+  ownWords?: string;
+}
+
+export interface PackageFeature {
+  target: string;
+  name: string;
+  sentence?: string;
+  mark: Mark;
+  choice: FeatureChoice;
+  screens: number;
+}
+
+export interface PackageLeftOut {
+  target: string;
+  what: string;
+  kind: "refused" | "later" | "not_picked" | "not_possible";
+  why?: string;
+  instead?: string;
+}
+
+export type LookPartId = "style" | "colours" | "main_screen" | "liked_app";
+
+export interface PackageLookChoice {
+  target: LookPartId;
+  label: string;
+  ownWords?: string;
+  strength: "rule" | "wish";
+  mark: Mark;
+}
+
+export interface PackageLook {
+  choices: PackageLookChoice[];
+  style?: StyleLook;
+  palette?: Palette;
+  layout?: MainLayout;
+  sketch?: MainSketch;
+}
+
+export interface PackageView {
+  version: number;
+  briefHash: string;
+  language: string;
+  title: string;
+  summary: PackageLine[];
+  pleaseCheck: PackageCheck[];
+  groups: { name: string; features: PackageFeature[] }[];
+  leftOut: PackageLeftOut[];
+  assumed: PackageLine[];
+  youTellUs: PackageLine[];
+  look: PackageLook;
+  screens: number;
+  features: number;
+  size: SizeId;
+  sizeFrom: "features" | "user";
+}
+
+/** One touch on the approval page (domain/events.py, `PackageAction`). */
+export interface PackageChange {
+  action:
+    | "set_feature"
+    | "answer_check"
+    | "assumed"
+    | "answer_open"
+    | "change_line"
+    | "change_look"
+    | "set_size";
+  target?: string;
+  value?: string;
+  text?: string;
 }
 
 // ---- research -------------------------------------------------------------------------------------
@@ -568,7 +727,6 @@ export type ChatEntry = {
 } & (
   | { kind: "idea"; text: string }
   | { kind: "text"; text: string; about?: string }
-  | { kind: "size"; size: SizeId }
   | { kind: "answers"; batchId: string; decidedRest: boolean }
   | { kind: "changed_answer"; cardId: string; text: string }
   | { kind: "understood" }
@@ -582,7 +740,10 @@ export type ChatEntry = {
 export type StudioEventBody =
   | { type: "project.started"; idea: string; title: string }
   | { type: "project.named"; title: string }
-  | { type: "size.chosen"; size: SizeId; about: number }
+  /** The size comes from the finished feature list, on the approval page. */
+  | { type: "size.known"; size: SizeId }
+  /** The approval page of the complete package; null: there is none, the Brief is shown as before. */
+  | { type: "package.ready"; package: PackageView | null }
   | {
       type: "work.started";
       work: WorkKind;
@@ -664,7 +825,9 @@ export type StudioEvent = { seq: number; at: number } & StudioEventBody;
 // ---- commands: everything a person can do ----------------------------------------------------------
 
 export type StudioCommand =
-  | { type: "choose_size"; size: SizeId }
+  /** New options for a look question. */
+  | { type: "other_looks"; cardId: string }
+  | ({ type: "package_change" } & PackageChange)
   | { type: "correct"; id: string; value: string }
   /** One batch, sent once. `decideRest`: we answer everything still open and write the Brief. */
   | { type: "send_answers"; batchId: string; answers: Record<string, Answer>; decideRest?: boolean }
@@ -771,9 +934,10 @@ export interface ProjectState {
   step: Step;
   idea: string;
   title: string;
+  /** From the approval page; null until there is one. */
   size: SizeId | null;
-  /** Target number of questions for the size. */
-  about: number | null;
+  /** The approval page, when the Brief carries a complete package. */
+  package: PackageView | null;
   work: Work | null;
   failure: { work: WorkKind; code: string; text: string; retry: boolean } | null;
   chat: ChatEntry[];
@@ -821,6 +985,8 @@ export interface Transport {
   attach?(file: File): Promise<SendResult>;
   /** The text of one file of the plan, asked for when someone opens it. */
   file?(path: string): Promise<string | null>;
+  /** The long document of the complete package (markdown), asked for when someone opens it. */
+  document?(): Promise<string | null>;
 }
 
 /** What the phone and the map need to draw this project, whatever step it is in. */

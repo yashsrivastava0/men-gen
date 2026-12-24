@@ -37,6 +37,7 @@ class Agent {
       },
       attach: async () => ({ ok: true }) as const,
       file: async (path: string) => `${run}/${path}`,
+      document: async () => null,
       close: () => {
         this.closed += 1;
       },
@@ -140,12 +141,12 @@ beforeEach(() => {
 describe("one project", () => {
   it("begins with the idea, and numbers everything in one row", () => {
     open();
-    compass.tell({ at: T + 500, type: "size.chosen", size: "small", about: 7 });
+    compass.tell({ at: T + 500, type: "size.known", size: "small" });
     // the clock of a computer can go back; the project does not
     compass.tell({ at: T + 200, type: "said", from: "you", text: "Hello" });
     expect(events.map((e) => [e.seq, e.at - T, e.type])).toEqual([
       [1, 0, "project.started"],
-      [2, 500, "size.chosen"],
+      [2, 500, "size.known"],
       [3, 500, "said"],
     ]);
     expect(state).toMatchObject({ idea: "A bakery app", title: "Bakery", size: "small" });
@@ -170,7 +171,7 @@ describe("one project", () => {
     seen = { seq: 40, at: T + 600 };
     open();
     compass.tell(
-      { at: T + 500, type: "size.chosen", size: "small", about: 7 },
+      { at: T + 500, type: "size.known", size: "small" },
       { at: T + 700, type: "said", from: "mobigen", text: "New" },
     );
     expect(events.map((e) => e.seq)).toEqual([1, 2, 41]);

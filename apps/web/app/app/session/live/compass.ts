@@ -1,6 +1,7 @@
 import type { SendResult, StudioCommand } from "../types";
 import type { AgentPart, AgentSink, LiveEvent } from "./agent";
 import { briefDoc } from "./compass-brief";
+import { packageView } from "./compass-package";
 import { CompassStory, type Item, itemOf } from "./compass-story";
 import { ask, type Reply, read } from "./http";
 import { codeIn, type Json, number, object, rows, text } from "./json";
@@ -47,6 +48,8 @@ export interface Conversation {
 
 export interface CompassPart extends AgentPart {
   attach: (file: File) => Promise<SendResult>;
+  /** The long document of the complete package, as markdown. */
+  document: () => Promise<string | null>;
 }
 
 /** A new conversation. It costs nothing until somebody says something. */
@@ -76,6 +79,8 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
   let closed = false;
   /** The project is gone at Compass. */
   let gone = false;
+  /** The approval page as it was told last, to say only what is new. */
+  let told = "null";
   /** The Brief is there and could not be loaded: what comes after it waits. */
   let stuck = false;
   let unsent: Unsent[] = [...about.unsent];
@@ -114,6 +119,16 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
     return doc?.version === version ? { doc, raw: data.data } : null;
   }
 
+  /**
+   * The approval page of the complete package. An older conversation has none (404, or not ready).
+   * Undefined: it could not be asked for.
+   */
+  async function loadPackage() {
+    const reply = await read(`${path}/package`);
+    if (reply.ok) return packageView(reply.data);
+    return reply.status === 404 ? null : undefined;
+  }
+
   async function catchUp(): Promise<Refused | null> {
     const got = await news();
     if ("ok" in got) {
@@ -127,7 +142,10 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
     }
     const version = story.wants(got.items);
     const loaded = version === null ? null : await load(version);
-    if (version !== null && !loaded) {
+    // every change of the Brief, and every touch on the page, can change the approval page
+    const has = got.items.length > 0 && (version !== null || story.version > 0);
+    const found = has ? await loadPackage() : undefined;
+    if (version !== null && (!loaded || found === undefined)) {
       if (!stuck) {
         stuck = true;
         const why = {
@@ -142,7 +160,14 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
     if (loaded) raw = loaded.raw;
     last = got.last;
     heard = got.heard;
-    say(story.tell(got.items, loaded?.doc ?? null));
+    if (found !== undefined) story.packaged = found !== null;
+    const events = story.tell(got.items, loaded?.doc ?? null);
+    const now = found === undefined ? told : JSON.stringify(found);
+    if (found !== undefined && now !== told) {
+      told = now;
+      events.push({ at: Date.now(), type: "package.ready", package: found });
+    }
+    say(events);
     return null;
   }
 
@@ -258,12 +283,6 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
     if (typeof what === "string") return Promise.resolve({ ok: false, code: "refused", text: what });
     const { id = newId(), event } = what;
     switch (command.type) {
-      case "choose_size": {
-        const first = !story.begun.idea;
-        const result = doNow(id, event);
-        if (first) sendIdea();
-        return Promise.resolve(result);
-      }
       case "send_answers":
       case "say":
       case "undo":
@@ -277,7 +296,7 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
 
   /** Compass is busy with one thing at a time; a known event is answered when it is free, and does nothing. */
   async function untilFree(): Promise<Refused | null> {
-    const event = { type: "command", name: "budget_quick", event_id: "size" };
+    const event = { type: "user_message", text: about.idea, event_id: "idea" };
     const reply = await ask("POST", `${path}/events`, { body: event, timeoutMs: TURN_MS });
     return reply.ok ? null : reply;
   }
@@ -310,7 +329,16 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
   /** Sent once. Whatever happens on the way, the answer is what Compass's log says. */
   async function approve(version: number, hash: string): Promise<SendResult> {
     const id = newId();
-    const event = { type: "approve_all", version, brief_hash: hash };
+    // with a complete package the yes names every part; an older Brief is approved as before
+    const event = story.packaged
+      ? {
+          type: "gate_decision",
+          decision: "approve",
+          version,
+          brief_hash: hash,
+          section_hashes: story.sectionHashes,
+        }
+      : { type: "approve_all", version, brief_hash: hash };
     story.begin({ out: false, type: event.type, turn: id, payload: event, at: Date.now() });
     const reply = await ask("POST", `${path}/gate`, { body: { ...event, event_id: id }, timeoutMs: TURN_MS });
     if (!reply.ok && reply.unsure) await untilFree();
@@ -394,7 +422,7 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
         void inLine(() => bring(what));
       }
     }
-    if (story.begun.size && !story.begun.idea) sendIdea();
+    if (!story.begun) sendIdea();
     // Compass may still be at it, or it was started again and has forgotten: when it is free we know
     if (waiting)
       void inLine(async () => {
@@ -408,6 +436,10 @@ export function talk(about: Conversation, sink: AgentSink): CompassPart {
   return {
     send,
     attach,
+    async document() {
+      const reply = await read(`${path}/package/document`);
+      return reply.ok ? text(object(reply.data).markdown) || null : null;
+    },
     close() {
       closed = true;
       stream?.close();

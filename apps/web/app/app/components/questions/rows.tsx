@@ -234,6 +234,7 @@ function marked(card: Card): string {
 /** What "You decide" comes to, in words. */
 function usually(card: Card): string {
   if (card.type === "file") return "We go on without one.";
+  if (card.type === "features") return "We take the ones chosen above.";
   const text = usualText(card);
   if (!text) return "We take what usually works.";
   const example = card.examples?.indexOf(text) ?? -1;

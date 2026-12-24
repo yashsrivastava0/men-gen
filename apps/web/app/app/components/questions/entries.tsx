@@ -8,20 +8,13 @@ import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
 import { BETWEEN, cardsOf, heldTogether, isAnswered } from "~/session/answers";
 import { useSend, useSession, useStudio } from "~/session/session";
-import type { Answer, AnswerRecord, Card, ProjectState, SizeId, UnderstoodItem } from "~/session/types";
-import { SIZES } from "~/session/wording";
+import type { Answer, AnswerRecord, Card, ProjectState, UnderstoodItem } from "~/session/types";
 import { Question } from "./Question";
 import { DENSITY } from "./rows";
 import { namesOf } from "./so-far";
 import { asking, useAsking } from "./store";
 
 /** How the interview looks once it is said: short lines in the conversation. */
-
-export const SizeLine = ({ size }: { size: SizeId }) => (
-  <Chosen>
-    {SIZES[size].label} app, {SIZES[size].screens}
-  </Chosen>
-);
 
 /**
  * The short name a question has in "Your app so far" ("They pay by"), where it has one. A recording knows

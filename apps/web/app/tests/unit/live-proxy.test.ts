@@ -305,6 +305,15 @@ describe("what may be asked", () => {
     expect(seen).toHaveLength(0);
     expect((await post(`${SES}/gate`, gate)).status).toBe(200);
   });
+
+  it("takes the yes to a complete package, and the touches and looks before it", async () => {
+    const section_hashes = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`part${i}`, HASH]));
+    const yes = { type: "gate_decision", event_id: "e", decision: "approve", version: 9, brief_hash: HASH };
+    expect((await post(`${SES}/gate`, { ...yes, section_hashes })).status).toBe(200);
+    expect((await post(`${SES}/gate`, { ...yes, decision: "request_changes" })).status).toBe(400);
+    for (const type of ["card_others", "package_action"])
+      expect((await post(`${SES}/events`, { type, event_id: "e" })).status).toBe(200);
+  });
 });
 
 describe("what goes along", () => {

@@ -62,7 +62,6 @@ afterEach(async () => {
 });
 
 async function answerEverything() {
-  await send({ type: "choose_size", size: "small" });
   while (!state.brief) {
     await until(() => openBatch(state) || state.brief);
     const batch = openBatch(state);

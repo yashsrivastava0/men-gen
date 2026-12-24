@@ -64,16 +64,16 @@ const sent = (page: Page, command: StudioCommand, turn = "me", raw: unknown = {}
 };
 
 describe("the interview", () => {
-  it("begins with the size, reads the idea, and waits for its questions", () => {
+  it("reads the idea and waits for its questions, with no size to choose", () => {
     const page = new Page();
     const items = small();
     page.tell(until(items, items.find((i) => i.type === "question_batch")?.turn ?? ""));
-    expect(page.state).toMatchObject({ size: "small", about: 7, work: { kind: "reading_idea" } });
+    expect(page.state).toMatchObject({ size: null, work: { kind: "reading_idea" } });
     expect(page.state.understood?.unclear).toEqual(["Kind of app", "Who it is for", "Languages"]);
     expect(page.state.stillOpen).toEqual(["Kind of app", "Who it is for", "Languages"]);
     expect(openBatch(page.state)).toBeNull();
     // Compass's welcome and its remarks for its own page are not here, and the idea is not said twice
-    expect(page.chat).toEqual(["size", "understood"]);
+    expect(page.chat).toEqual(["understood"]);
   });
 
   it("asks in groups, and never says '8 of about 7'", () => {
@@ -86,7 +86,7 @@ describe("the interview", () => {
       ["BAT-001", false, 0, 7],
       ["BAT-002", false, 3, 7],
       ["BAT-003", false, 6, 7],
-      ["BAT-004", false, 7, null],
+      ["BAT-004", false, 7, 8],
       ["BAT-006", true, 8, null],
     ]);
     expect(page.state.soFar.map((r) => r.label)).toEqual([
@@ -157,19 +157,14 @@ describe("the interview", () => {
   it("answers a message, also when there is nothing to say", () => {
     const page = new Page();
     page.tell(until(busy(), "x-5-1798028988747"));
+    // the older offer of another size is not passed on: the size comes from the features
     expect(page.chat).toEqual([
-      "size",
-      "mobigen: This sounds like a bigger app than the Small plan is meant for. Medium asks a few more questions and drafts a fuller plan of screens.",
       "understood",
       "you: Please also support Marathi",
       "mobigen: Noted. Languages: Marathi.",
       "you: What does this app cost?",
       expect.stringContaining("mobigen: We do not quote price or time here."),
     ]);
-    expect(page.state.chat[1]).toMatchObject({
-      command: { type: "choose_size", size: "medium" },
-      label: "Switch to Medium",
-    });
     // the batch that was open is still the same one
     expect(page.told.filter((e) => e.type === "questions.asked")).toHaveLength(1);
     const { event } = sent(page, { type: "say", text: "Make it warm", about: "Kind of app" }, "m1");

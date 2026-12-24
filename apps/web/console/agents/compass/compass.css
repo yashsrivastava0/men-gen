@@ -263,16 +263,6 @@ table.calls th, table.calls td { text-align: left; padding: 4px 8px; border-bott
 .why-pop { background: var(--surface-2); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: var(--radius-sm); padding: var(--s1) var(--s2); font-size: 13px; color: var(--text); display: grid; gap: 4px; max-width: 100%; overflow-wrap: anywhere; }
 .why-feeds { color: var(--muted); }
 
-/* Interview depth chips */
-.welcome-actions { align-self: stretch; display: grid; gap: var(--s2); }
-.depth { display: grid; gap: var(--s1); }
-.depth-title { font-size: 13px; font-weight: 650; color: var(--muted); }
-.depth-chips { display: flex; flex-wrap: wrap; gap: var(--s1); }
-.depth-chip { display: grid; gap: 0; text-align: left; font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: var(--s1) var(--s2); cursor: pointer; min-height: 40px; }
-.depth-chip:hover { background: var(--surface-2); }
-.depth-chip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-.depth-name { font-weight: 650; }
-
 /* Answer-all form */
 .batch-form { gap: var(--s2); }
 .qgroup { border: 0; margin: 0; padding: 0; min-width: 0; display: grid; gap: var(--s2); }
@@ -339,31 +329,6 @@ table.calls th, table.calls td { text-align: left; padding: 4px 8px; border-bott
 .status-warn { background: var(--warn-soft); color: var(--warn); }
 
 
-/* Welcome: the tier first (three large cards), then the idea */
-.tier { display: grid; gap: var(--s1); }
-.tier-title { font-size: 17px; font-weight: 650; }
-.tier-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--s1); }
-.tier-card {
-  display: grid; gap: 4px; align-content: start; text-align: left; font: inherit; color: var(--text);
-  background: var(--surface); border: 2px solid var(--border); border-radius: var(--radius); padding: var(--s2);
-  cursor: pointer; min-height: 120px; box-shadow: var(--shadow);
-}
-.tier-card:hover { background: var(--surface-2); }
-.tier-card[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); }
-.tier-name { font-size: 18px; font-weight: 700; }
-.tier-count { font-size: 14px; font-weight: 650; color: var(--accent); }
-.tier-desc { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
-.tier-chosen { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
-.tier-chip { font-size: 14px; font-weight: 650; padding: 4px 16px; border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text); overflow-wrap: anywhere; }
-.start-buttons .btn:disabled { cursor: not-allowed; }
-.composer-gate { padding: var(--s1) var(--s2) 0; font-size: 13px; color: var(--warn); }
-.composer textarea:disabled { opacity: 0.6; cursor: not-allowed; }
-
-@media (max-width: 520px) {
-  .tier-cards { grid-template-columns: minmax(0, 1fr); }
-  .tier-card { min-height: 0; }
-}
-
 /* The batch form (Compass v2): numbered questions, one send at the end, a sticky action bar */
 .qnum { font-size: 12px; font-weight: 700; color: var(--muted); flex-basis: 100%; }
 .qitem-head .q { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -409,7 +374,6 @@ table.calls th, table.calls td { text-align: left; padding: 4px 8px; border-bott
 
 /* Structure tab and the app size (ADR 0017): areas as cards, the role by area matrix scrolls inside its own box so a
    60-screen app never makes the page scroll sideways. */
-.tier-size { font-size: 13px; font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
 .btn-sm { font-size: 13px; min-height: 32px; padding: 4px 12px; }
 .btn-danger { background: var(--danger); color: var(--accent-text); border-color: var(--danger); }
 .btn-danger:hover { background: var(--danger); filter: brightness(1.08); }
@@ -439,3 +403,26 @@ table.calls th, table.calls td { text-align: left; padding: 4px 8px; border-bott
 .sissue { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: baseline; overflow-wrap: anywhere; }
 .sissue-error .chip { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
 @media (max-width: 520px) { .sscreens, .ssteps { padding-left: var(--s2); } }
+
+/* The feature card, the look options and the approval page of the complete package */
+.features, .pack, .pack-section, .pack-check { display: grid; gap: var(--s1); }
+.feature-group { font-size: 13px; font-weight: 650; color: var(--muted); }
+.feature { display: flex; flex-wrap: wrap; gap: var(--s1); justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: var(--s1); }
+.feature .option-main { flex: 1 1 180px; }
+.option-desc { font-size: 13px; color: var(--muted); }
+.three { display: inline-flex; gap: 2px; background: var(--surface-2); border-radius: 999px; padding: 2px; }
+.three-one, .three-btn { display: inline-flex; gap: 4px; align-items: center; min-height: 32px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.three-one:has(input:checked), .three-btn[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); }
+.look-words { display: grid; gap: 2px; }
+.swatches { display: inline-flex; gap: 2px; }
+.chip-colour { width: 24px; height: 24px; border-radius: 4px; border: 1px solid var(--border); }
+.pack { padding: var(--s2); }
+.pack-section { border-top: 1px solid var(--border); padding-top: var(--s2); margin-top: var(--s1); }
+.pack-line { display: grid; gap: 4px; }
+.pack-mark { font-size: 12px; color: var(--muted); }
+.pack-doc { white-space: pre-wrap; overflow-wrap: anywhere; font: 13px/1.5 var(--font); background: var(--surface-2); border-radius: var(--radius-sm); padding: var(--s2); max-height: 60vh; overflow: auto; }
+/* the yes stands at the end of the page and covers nothing; a look option's words stand under its name */
+.pack .approval { position: static; }
+.form-option:has(.look-words) { flex-wrap: wrap; }
+.form-option .look-words { flex: 1 1 100%; grid-column: 1 / -1; padding-left: var(--s3); }
+.form-option .look-words .option-reason { overflow-wrap: anywhere; }

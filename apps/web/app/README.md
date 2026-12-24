@@ -15,6 +15,10 @@ pnpm shoot --out shots/home --sizes 1440x900,390x844 --light both home=/   # pic
 
 Address parameters for demos and screenshots: `?tod=day|night`, `?freeze=<seconds>` (hold the meadow's clock), `?still=1` (the still photographs), `?scene-debug=1` (`window.__meadow.stats()`). With `pnpm dev`, `/dev/states` opens every example at every step and `/dev/drawings` shows their screens; the built site does not have these two pages.
 
+## The talk and the approval page
+
+No size is asked: the first message starts the talk, and no line promises more than 8 questions (the look questions are counted apart). `components/questions/Features.tsx` is the feature card, `SketchedLooks.tsx` with `components/look/MainScreen.tsx` draws each look option as the person's own main screen (ten layouts), and `components/package/` is the approval page of the complete package (`session/live/compass-package.ts` reads `/package`). A Brief without a package is shown as before. The table-ordering example plays all of it.
+
 ## ChatGPT's V3 meadow
 
 The background, the look and the first screen follow ChatGPT's V3 "Living Meadow" exactly (D-238). Its files are in `docs/frontend/design-assets/frontend-gpt-generated/`; `public/meadow/` holds byte-identical copies of its pictures, and `app/scene/living/` is its motion ported line by line (wind springs, the cut-out flowers, grass and cloud, the bee, petals, ladybird, moth and fireflies, the day and night blend). Keep the numbers in step with V3 when changing either side; `docs/frontend/WEBSITE-V4.md` sections 9 and 10 say how it was checked.

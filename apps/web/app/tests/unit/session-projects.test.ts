@@ -76,7 +76,7 @@ describe("saving", () => {
     const id = m.startProject("A yoga studio app");
     const { command } = m.useProjects.getState();
     const at = Date.now() + 1000;
-    const a = command(id, { type: "choose_size", size: "small" }, at);
+    const a = command(id, { type: "skip" }, at);
     const b = command(id, { type: "say", text: "Hello" }, at);
     const c = command(id, { type: "say", text: "Clock went back" }, at - 60_000);
     expect(b).toBeGreaterThan(a);
@@ -169,8 +169,8 @@ describe("where a project stands while nobody looks", () => {
     m.useProjects.getState().update(id, { name: "Teeth" });
     const now = () => m.useProjects.getState().projects[id];
     const session = await m.openProject(id);
-    await session?.send({ type: "choose_size", size: "small" });
-    await vi.waitFor(() => expect(now()?.summary.size).toBe("small"));
+    await session?.send({ type: "say", text: "Hello" });
+    await vi.waitFor(() => expect(now()?.commands).toHaveLength(1));
     session?.shut();
     expect(m.nameOf(now() ?? { title: "" })).toBe("Teeth");
     expect(m.nameOf({ title: "Dental clinic" })).toBe("Dental clinic");
@@ -185,11 +185,11 @@ describe("opening", () => {
     const id = m.startProject(m.HOME_CARD.idea);
     const session = await m.openProject(id);
     expect(session?.state.idea).toBe(m.HOME_CARD.idea);
-    await session?.send({ type: "choose_size", size: "small" });
-    await vi.waitFor(() => expect(session?.state.size).toBe("small"));
+    await session?.send({ type: "say", text: "Hello" });
+    await vi.waitFor(() => expect(session?.state.chat.at(-1)).toMatchObject({ text: "Hello" }));
     expect(m.useProjects.getState().projects[id]?.commands).toHaveLength(1);
     expect(m.useProjects.getState().projects[id]?.summary).toMatchObject({
-      size: "small",
+      size: null,
       turn: "mobigen",
       line: "Reading your idea",
     });

@@ -103,7 +103,9 @@ describe("words about time and numbers", () => {
     expect(lengthText(41)).toBe("41 s");
   });
   it("drops the total once it is passed", () => {
-    expect(questionCount(3, 12)).toBe("Question 3 of about 12");
+    expect(questionCount(3, 7)).toBe("Question 3 of about 7");
+    // no line ever promises more than the most we ask
+    expect(questionCount(3, 12)).toBe("Question 3");
     expect(questionCount(13, 12)).toBe("Question 13");
     expect(questionCount(2, null)).toBe("Question 2");
     expect(count(1, "topic")).toBe("1 topic");

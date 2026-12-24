@@ -1,4 +1,4 @@
-import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { useDeferredValue, useEffect, useMemo, useRef } from "react";
 import { usePage } from "~/components/studio/desk";
 import { PhoneSlot, type PhoneView } from "~/components/studio/phone";
 import { cn } from "~/lib/cn";
@@ -9,8 +9,6 @@ import { useSession, useStudio } from "~/session/session";
 import { AllAtOnce } from "./AllAtOnce";
 import { useDrafts } from "./answering";
 import { BatchCard } from "./BatchCard";
-import { Fan } from "./Fan";
-import { SizeCard } from "./SizeCard";
 import { SoFar } from "./SoFar";
 import { draftSketch } from "./so-far";
 import { asking, useAsking } from "./store";
@@ -19,7 +17,6 @@ import { asking, useAsking } from "./store";
 export function Dock() {
   const { readOnly } = usePage();
   const started = useStudio((s) => s.idea !== "");
-  const size = useStudio((s) => s.size);
   const batch = useStudio(openBatch);
   // what is there when the page opens is simply there; what comes later glides in
   const opened = useRef(false);
@@ -28,19 +25,16 @@ export function Dock() {
     return asking.clear;
   }, []);
   if (readOnly || !started) return null;
-  if (!size) return <SizeCard arrives={opened.current} />;
   return batch ? <BatchCard key={batch.id} batch={batch} arrives={opened.current} /> : null;
 }
 
 export function Main() {
-  const { narrow, readOnly } = usePage();
+  const { narrow } = usePage();
   const wide = useWide();
   const batch = useStudio(openBatch);
-  const choosing = useStudio((s) => s.idea !== "" && !s.size) && !readOnly;
   const all = useAsking((s) => s.all) && batch !== null;
   // drawing the whole app again takes a moment: the pick on the left is there before it
   const view = useDeferredValue(usePreview());
-  const fan = useStays(choosing, 700);
 
   if (narrow)
     return (
@@ -64,7 +58,6 @@ export function Main() {
         "[@media(max-width:1023px)_and_(min-height:980px)]:flex-col",
       )}
     >
-      {fan && <Fan chosen={!choosing} />}
       <PhoneSlot
         {...view}
         className={cn(
@@ -107,15 +100,4 @@ function usePreview(): Partial<PhoneView> {
       ...(look ? { model: withLook(model, look) } : {}),
     };
   }, [batch, recording, drafts, cardId, look, model, unread]);
-}
-
-/** True while `on`, and a little longer, so that what it shows can put itself away. */
-function useStays(on: boolean, ms: number): boolean {
-  const [stays, setStays] = useState(on);
-  useEffect(() => {
-    if (on) return setStays(true);
-    const id = window.setTimeout(() => setStays(false), ms);
-    return () => window.clearTimeout(id);
-  }, [on, ms]);
-  return on || stays;
 }

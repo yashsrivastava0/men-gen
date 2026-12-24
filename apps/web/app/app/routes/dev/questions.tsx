@@ -81,11 +81,14 @@ function played(set: QuestionSet, at: number, files: boolean): Transport {
 
   add(
     { type: "project.started", idea: set.idea, title: set.understood.at(-1)?.value ?? "" },
-    { type: "size.chosen", size: set.size, about: set.about },
     { type: "understood", items: set.understood, unclear: set.unclear },
     { type: "sofar", rows: rows([]), open: [] },
     { type: "sketch", sketch: { screenId: "week", reveal: 2 } },
-    { type: "questions.asked", batch, progress: { answered: set.answered + at, about: set.about } },
+    {
+      type: "questions.asked",
+      batch,
+      progress: { answered: set.answered + at, about: set.about <= 8 ? set.about : null },
+    },
   );
   for (const e of log) e.at -= 60_000;
 

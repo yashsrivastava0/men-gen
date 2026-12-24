@@ -48,7 +48,6 @@ export function statusLine(s: ProjectState): string {
     }
     return WORK_TEXT[work.kind];
   }
-  if (!s.size) return "Choose how big your app is";
   const batch = openBatch(s);
   if (batch) {
     const n = cardsOf(batch).length;

@@ -3,7 +3,7 @@ import { usePage } from "~/components/studio/desk";
 import { Button } from "~/components/ui/Button";
 import { Sheet } from "~/components/ui/Modal";
 import { Scroll } from "~/components/ui/Scroll";
-import { cardsOf, isAnswered } from "~/session/answers";
+import { cardsOf, isAnswered, standing } from "~/session/answers";
 import type { Batch } from "~/session/types";
 import { useAnswering } from "./answering";
 import { Question } from "./Question";
@@ -17,7 +17,7 @@ export function AllAtOnce({ batch }: { batch: Batch }) {
   const { narrow } = usePage();
   const { drafts, answer, busy, problem, submit } = useAnswering(batch);
   const cards = cardsOf(batch);
-  const done = cards.filter((c) => isAnswered(drafts[c.id])).length;
+  const done = cards.filter((c) => isAnswered(standing(c, drafts[c.id]))).length;
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => heading.current?.focus({ preventScroll: true }), []);
   const title = `${cards.length} questions, in any order`;

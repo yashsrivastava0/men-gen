@@ -5,6 +5,7 @@ import { type Json, object, rows, text } from "~/session/live/json";
 import { emptyState, openBatch, reduce } from "~/session/reducer";
 import type { Link, ProjectState, StudioCommand, StudioEvent } from "~/session/types";
 import { saved } from "./live-compass-saved";
+import packageSaved from "./package-view.json";
 
 /*
  * The connection to Compass, against a stand-in with Compass's rules: an event with a known id is accepted and
@@ -35,6 +36,9 @@ class Compass {
   faults: Fault[] = [];
   gone = false;
   noBrief = false;
+  /** The approval page of the complete package; without one the address is unknown, as for an old session. */
+  package: Json | null = null;
+  document = "";
   asked: { method: string; path: string; body: Json }[] = [];
   private listeners = new Set<ReadableStreamDefaultController<Uint8Array>>();
 
@@ -64,6 +68,9 @@ class Compass {
       const items = this.log.filter((i) => Number(i.idx) > Number(search.get("after")));
       return json({ items, next_after_idx: null });
     }
+    if (path === "/ses_1/package/document") return json({ markdown: this.document });
+    if (path === "/ses_1/package")
+      return this.package ? json(this.package) : json({ code: "not_found" }, 404);
     if (method === "GET") {
       if (this.noBrief) return json({}, 500);
       return json(path.endsWith("/view") ? view : brief);
@@ -140,10 +147,9 @@ const open = () => {
 const send = (command: StudioCommand) => part?.send(command) ?? null;
 const sees = (what: () => unknown) => vi.waitFor(() => expect(what()).toBeTruthy(), 30_000);
 const answer = (batchId: string): StudioCommand => ({ type: "send_answers", batchId, answers: {} });
-/** The page after the size and the first questions. */
+/** The page once the first questions are there: the idea goes out by itself. */
 const interview = async () => {
   open();
-  await send({ type: "choose_size", size: "small" });
   await sees(() => openBatch(state));
 };
 const written = async () => {
@@ -182,11 +188,11 @@ describe("a conversation", () => {
     expect(await newConversation()).toMatchObject({ ok: false, code: "agent_down" });
   });
 
-  it("sends the size first, then the idea, each under its own name", async () => {
+  it("sends the idea as soon as it opens, under its own name, and asks for no size", async () => {
     await interview();
-    expect(compass.events).toEqual(["size", "idea"]);
+    expect(compass.events).toEqual(["idea"]);
     expect(compass.asked.find((a) => a.body.event_id === "idea")?.body.text).toBe("An app for my bakery");
-    expect(state).toMatchObject({ size: "small", work: null });
+    expect(state).toMatchObject({ size: null, work: null });
     expect(links.at(-1)).toBe("open");
     expect(kept.unsent).toEqual([]);
   });
@@ -211,7 +217,7 @@ describe("a conversation", () => {
     await sees(() => openBatch(state)?.id === "BAT-002");
   });
 
-  it("sends the idea when the page was closed right after the size", async () => {
+  it("asks for nothing more of an older conversation that chose a size", async () => {
     compass.put({ type: "command", name: "budget_quick", event_id: "size" }, []);
     open();
     await sees(() => openBatch(state));
@@ -268,7 +274,7 @@ describe("a connection that fails", () => {
     expect(await send({ type: "retry" })).toEqual({ ok: true });
     expect(state).toMatchObject({ failure: null, work: { kind: "planning_questions" } });
     await sees(() => state.brief);
-    expect(new Set(compass.events).size).toBe(4);
+    expect(new Set(compass.events).size).toBe(3);
   });
 
   it("keeps what was not sent, and sends it when the project is opened again", async () => {
@@ -387,5 +393,53 @@ describe("the approval", () => {
     await sees(() => state.approvals.brief);
     await vi.advanceTimersByTimeAsync(10_000);
     expect(compass.gates).toHaveLength(2);
+  });
+});
+
+describe("the approval page", () => {
+  const whole = { ...packageSaved, version: 9, brief_hash: HASH };
+  const hashes = object(said("p1-a5").findLast((p) => p.type === "brief_ready")).section_hashes;
+
+  it("is not there for an older conversation, which is approved as before", async () => {
+    await written();
+    expect(state.package).toBeNull();
+    expect(state.brief?.version).toBe(9);
+    compass.says.approve_all = [{ type: "brief_approved", version: 9, brief_hash: HASH }];
+    await send(approve());
+    expect(compass.gates).toMatchObject([{ type: "approve_all", version: 9, brief_hash: HASH }]);
+  });
+
+  it("comes with the Brief, and the yes names the version, the hash and every part", async () => {
+    compass.package = whole;
+    await written();
+    await sees(() => state.package);
+    expect(state.package?.title).toBe(whole.title);
+    expect(state.size).toBe(whole.size);
+    compass.says.gate_decision = [{ type: "brief_approved", version: 9, brief_hash: HASH }];
+    await send(approve());
+    expect(compass.gates).toMatchObject([
+      { type: "gate_decision", decision: "approve", version: 9, brief_hash: HASH, section_hashes: hashes },
+    ]);
+    await sees(() => state.approvals.brief);
+  });
+
+  it("sends one touch, then loads the page again", async () => {
+    compass.package = whole;
+    await written();
+    await sees(() => state.package);
+    compass.says.package_action = [];
+    compass.package = { ...whole, size: "medium", size_from: "user" };
+    await send({ type: "package_change", action: "set_size", value: "medium" });
+    const touch = compass.asked.find((a) => a.body.type === "package_action");
+    expect(touch?.body).toMatchObject({ action: "set_size", value: "medium", target: "", text: "" });
+    expect(state.package).toMatchObject({ size: "medium", sizeFrom: "user" });
+  });
+
+  it("asks for the long document only when it is opened", async () => {
+    compass.package = whole;
+    compass.document = "# The app";
+    await written();
+    expect(compass.asked.some((a) => a.path.endsWith("/document"))).toBe(false);
+    expect(await part?.document()).toBe("# The app");
   });
 });

@@ -435,90 +435,31 @@ def test_the_layout_toggle_is_gone_and_ask_more_lives_near_the_composer() -> Non
     assert load_catalog().strings["en"]["ui.interview.ask_more"] == "Ask me more"
 
 
-def test_depth_chips_send_the_budget_commands_before_the_first_batch() -> None:
-    chips = function_body("depthChips")
-    assert "I.BUDGETS.forEach" in chips and '"depth-chip"' in chips and '"aria-pressed"' in chips
-    assert "I.budgetCommand(id)" in function_body("chooseDepth")
-    assert "I.BUDGETS.forEach" in function_body("tierCards"), (
-        "the welcome block offers the same three tiers"
-    )
-    assert "tierCards()" in function_body("renderWelcome")
-    playback = JS.split("    playback: function (p) {", 1)[1].split("    question_batch:", 1)[0]
-    assert "depthChips()" in playback and "!state.depth" in playback, (
-        "the compact chips stay on the playback card only for an idea that came without a tier"
-    )
-    assert "state.progress.of_about" in function_body("depthKnown"), "the budget known so far"
-    for name in ("quick", "standard", "thorough"):
-        assert f'"{name}"' in HELPER
+# ---- no size question: the talk starts with the first message ---------------------------------------------
 
 
-# ---- Compass v2: the tier first ----------------------------------------------------------------------------
-
-
-def test_the_welcome_block_asks_for_the_tier_before_the_idea() -> None:
-    cards = function_body("tierCards")
-    assert 'class: "tier-card"' in cards and '"aria-pressed"' in cards and 'type: "button"' in cards
-    for key in ("ui.v2.tier_title", "ui.v2.tier_help", "ui.v2.tier_quick_desc"):
-        assert key in JS, key
-    assert 'id: "tier-title"' in cards and 'id: "tier-help"' in cards
-    assert '"aria-labelledby": "tier-title"' in cards and '"aria-describedby": "tier-help"' in cards
-    labels = function_body("depthLabels")
-    assert "ui.v2.tier_standard_desc" in labels and "ui.v2.tier_thorough_desc" in labels
-    # the choice becomes a chip with a Change link, until the first batch arrives
-    welcome = function_body("renderWelcome")
-    assert 'class: "tier-chip"' in welcome and "ui.v2.tier_chosen" in welcome
-    assert (
-        "if (!state.batches.length && state.awaitingTier)" in welcome and "tier-change" in welcome
-    )
-    assert "ui.v2.tier_change_label" in welcome
-    assert (
-        "renderWelcome();"
-        in JS.split("    question_batch: function (p, replay) {", 1)[1].split("    notice:", 1)[0]
-    ), "the Change link goes away when the first batch arrives"
-    # the idea buttons wait for the tier too
-    assert "disabled: locked" in function_body("startButtons")
-    assert ".tier-card" in CSS and ".tier-chip" in CSS and "max-width: 520px" in CSS
-
-
-def test_the_idea_box_stays_disabled_until_a_tier_is_chosen_and_says_why() -> None:
-    gate = function_body("applyComposerGate")
-    for token in (
-        "composer-input",
-        "composer-send",
-        "composer-mic",
+def test_no_size_is_asked_anywhere_on_the_page() -> None:
+    for gone in (
+        "tier-card",
+        "depth-chip",
         "composer-gate",
-        "tierLocked()",
+        "budget_quick",
+        "budget_standard",
+        "budget_thorough",
     ):
-        assert token in gate, token
-    assert (
-        ".disabled = locked" in gate and 'setAttribute("aria-describedby", "composer-gate")' in gate
-    )
-    assert "ui.v2.tier_needed" in gate and "ui.v2.composer_locked" in gate
-    tag = element("composer-gate")
-    assert 'role="status"' in tag and "hidden" in tag
-    assert HTML.index('id="composer-gate"') < HTML.index('id="composer"'), (
-        "the reason sits above the idea box"
-    )
-    assert "I.tierRequired(" in function_body("tierLocked")
+        assert gone not in JS + HTML + CSS, gone
+    assert "budget_" in function_body_of_notice(), "an older offer of another size is not passed on"
+    welcome = function_body("renderWelcome")
+    assert "startButtons()" in welcome and "state.awaitingIdea" in welcome
+    assert "disabled" not in function_body("startButtons"), "nothing is locked before the idea"
     submit = JS.split('$("composer").addEventListener("submit"', 1)[1].split(
         "input.addEventListener", 1
     )[0]
-    assert "tierLocked()" in submit, "a stray Enter cannot send an idea without a tier"
-    assert "applyComposerGate();" in function_body("applyChromeStrings"), (
-        "and the copy follows the language"
-    )
-    assert "applyComposerGate();" in function_body("chooseDepth")
+    assert "tierLocked" not in submit
 
 
-def test_choosing_a_tier_sends_the_budget_command_and_rolls_back_when_it_fails() -> None:
-    body = function_body("chooseDepth")
-    assert 'type: "command"' in body and "I.budgetCommand(id)" in body and "quiet: true" in body
-    assert "state.depth = prev" in body, "a failed save puts the page back"
-    assert '$("composer-input").focus()' in body, "the next thing to do is typing the idea"
-    # commands queue behind each other, so the tier always reaches the server before the idea
-    send = function_body("sendEvent")
-    assert "enqueue(" in send and "state.awaitingTier = false" in send
-    assert "sendQueue" in function_body("enqueue")
+def function_body_of_notice() -> str:
+    return JS.split("    notice: function (p) {", 1)[1].split("    progress:", 1)[0]
 
 
 def test_the_server_welcome_card_is_replaced_by_the_welcome_block() -> None:
@@ -527,22 +468,54 @@ def test_the_server_welcome_card_is_replaced_by_the_welcome_block() -> None:
     assert "WELCOME_FRAME" in handler and "return;" in handler
     replay = function_body("replayHistory")
     assert "WELCOME_FRAME" in replay and "I.replaySummary(items)" in replay
-    assert "state.depth = summary.tier" in replay, (
-        "a reopened project shows the tier it already chose"
-    )
     assert "showWelcome()" in function_body("openSession")
 
 
-def test_the_new_tier_numbers_are_in_both_languages() -> None:
-    en = load_catalog().strings["en"]
-    hi = load_catalog().strings["hi"]
-    assert en["ui.interview.depth_quick_hint"] == "About 7 questions"
-    assert en["ui.interview.depth_standard_hint"] == "About 12 questions"
-    assert en["ui.interview.depth_thorough_hint"] == "25 or more questions"
-    for key, number in (("quick", "7"), ("standard", "12"), ("thorough", "25")):
-        assert number in hi[f"ui.interview.depth_{key}_hint"], key
-    for stale in ("about 5", "about 25 questions"):
-        assert stale not in "\n".join(en.values()).lower()
+# ---- the complete package ----------------------------------------------------------------------------------
+
+
+def test_the_feature_card_has_three_choices_per_line_and_a_box_for_own_words() -> None:
+    body = function_body("featureLines")
+    for token in (
+        '"first", "later", "no"',
+        'role: "radiogroup"',
+        "I.choiceOf(o, entry)",
+        "o.group",
+        "entry.other",
+    ):
+        assert token in body, token
+    assert "featureLines(card, entry, qid, onChange)" in function_body("formControls")
+
+
+def test_look_options_are_colour_chips_and_words_with_others_on_request() -> None:
+    words = function_body("lookWords")
+    assert "chip-colour" in words and "css: { background:" in words
+    assert "innerHTML" not in words
+    controls = function_body("formControls")
+    assert "lookWords(o)" in controls and '"card_others"' in controls
+
+
+def test_the_approval_page_has_its_parts_in_the_order_of_the_design() -> None:
+    body = function_body("renderPackage")
+    order = [
+        "pv.summary",
+        "ui.pkg.please_check",
+        "ui.pkg.features",
+        "ui.pkg.left_out",
+        "ui.pkg.assumed",
+        "ui.pkg.you_tell",
+        "ui.pkg.look",
+        "ui.pkg.about_screens",
+    ]
+    places = [body.index(token) for token in order]
+    assert places == sorted(places), "the page is read in this order"
+    assert 'type: "package_action"' in function_body("touchPackage")
+    assert "section_hashes: vm.section_hashes" in function_body("approvePackage")
+    assert "if (vm && state.pack)" in function_body("renderBrief"), (
+        "an older project keeps today's page"
+    )
+    assert "pv.ready" in function_body("loadPackage")
+    assert 'h("pre"' in body, "the long document is shown as text, never as markup"
 
 
 # ---- Brief ------------------------------------------------------------------------------------------------
@@ -652,11 +625,8 @@ def test_the_readme_documents_the_interview_screens() -> None:
         "history-chat",
         "why-pop",
         "batch-form",
-        "depth-chip",
         "fallback-badge",
         "row-pulse",
-        "tier-card",
-        "composer-gate",
         "send-all",
         "decide-rest",
         "select-all",
@@ -666,7 +636,6 @@ def test_the_readme_documents_the_interview_screens() -> None:
         "WAIT",
         "fileInput",
         "tab-structure",
-        "tier-size",
         "size-bands",
         "structure_action",
         "smatrix",

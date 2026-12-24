@@ -4,6 +4,7 @@ import { Busy, IconButton } from "~/components/ui/Button";
 import { MENU_ITEM, Pop } from "~/components/ui/Tip";
 import { cn } from "~/lib/cn";
 import { useGrow } from "~/lib/grow";
+import { isPicture, PICTURES_LATER } from "~/lib/pictures";
 import { useTyped } from "~/lib/typed";
 import { useProjects } from "~/session/projects";
 import { useCanSay, useSend, useSession, useStudio } from "~/session/session";
@@ -135,7 +136,10 @@ function Box({ step, className }: { step: Step; className?: string }) {
                 onChange={(e) => {
                   const picked = e.target.files?.[0];
                   e.target.value = "";
-                  if (picked)
+                  if (picked && isPicture(picked)) {
+                    setAdding(false);
+                    setProblem(PICTURES_LATER);
+                  } else if (picked)
                     void give(picked.name, () => session.attach?.(picked) ?? Promise.resolve({ ok: true }));
                 }}
               />

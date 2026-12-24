@@ -1,6 +1,6 @@
 import { motionValue } from "motion/react";
 import { create } from "zustand";
-import type { Look, SizeId } from "~/session/types";
+import type { Look } from "~/session/types";
 import type { TalkNeeds } from "./fit";
 
 /**
@@ -8,8 +8,6 @@ import type { TalkNeeds } from "./fit";
  * Nothing here is saved: a refresh starts at the first blank question.
  */
 interface Asking {
-  /** The size the pointer or the focus is on; its screens spread out behind the phone. */
-  size: SizeId | null;
   /** A look the person points at; the big phone wears it meanwhile. */
   look: Look | null;
   /** The question on the card. */
@@ -32,7 +30,6 @@ interface Asking {
 export const LINE = 32;
 
 const START: Asking = {
-  size: null,
   look: null,
   cardId: null,
   turn: { way: 1, count: 0 },

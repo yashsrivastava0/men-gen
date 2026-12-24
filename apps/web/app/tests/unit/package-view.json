@@ -1,0 +1,314 @@
+{
+  "ready": true,
+  "version": 9,
+  "brief_hash": "h9",
+  "language": "en",
+  "title": "Toolshelf (working name)",
+  "summary": [
+    {
+      "text": "Neighbours of one housing block lend each other tools and get them back",
+      "mark": "said",
+      "target": "app.sentence",
+      "action": "change_line"
+    },
+    {
+      "text": "Everybody buys a drill and uses it twice; borrowed things do not come back",
+      "mark": "said",
+      "target": "app.problem",
+      "action": "change_line"
+    },
+    {
+      "label": "For",
+      "text": "People of one block with about 60 flats who know each other by sight",
+      "mark": "said",
+      "target": "niche.who",
+      "action": "change_line"
+    }
+  ],
+  "please_check": [
+    {
+      "target": "C01",
+      "question": "A borrowed tool comes back broken. What happens in the app?",
+      "why": "it decides whether money comes in after all",
+      "answers": [
+        {
+          "id": "a",
+          "text": "Only a line that both see"
+        },
+        {
+          "id": "b",
+          "text": "The borrower must answer it"
+        },
+        {
+          "id": "c",
+          "text": "The house team decides"
+        }
+      ],
+      "proposal": "a",
+      "answer": "",
+      "own_words": ""
+    }
+  ],
+  "groups": [
+    {
+      "name": "Getting in",
+      "features": [
+        {
+          "target": "F01",
+          "name": "Sign in with a phone code",
+          "sentence": "A number and a six-digit code bring somebody in, also on a new phone",
+          "mark": "usual",
+          "choice": "first",
+          "screens": 3
+        },
+        {
+          "target": "F02",
+          "name": "Say which flat I live in",
+          "sentence": "A new person says name and flat and waits until the house team lets them in",
+          "mark": "said",
+          "choice": "first",
+          "screens": 2
+        }
+      ]
+    },
+    {
+      "name": "The shelf",
+      "features": [
+        {
+          "target": "F03",
+          "name": "See all tools and where they are",
+          "sentence": "A list of all tools with a picture, the owner's flat and whether it is free now",
+          "mark": "said",
+          "choice": "first",
+          "screens": 2
+        },
+        {
+          "target": "F04",
+          "name": "Put a tool on the shelf",
+          "sentence": "Adds an own tool with a picture and a line about it",
+          "mark": "said",
+          "choice": "first",
+          "screens": 2
+        }
+      ]
+    },
+    {
+      "name": "Borrowing",
+      "features": [
+        {
+          "target": "F05",
+          "name": "Ask to borrow",
+          "sentence": "Asks for a tool for certain days, and the owner says yes or no",
+          "mark": "said",
+          "choice": "first",
+          "screens": 4
+        },
+        {
+          "target": "F06",
+          "name": "Hand over and bring back",
+          "sentence": "Two touches say that the tool changed hands, one by each side",
+          "mark": "said",
+          "choice": "first",
+          "screens": 2
+        }
+      ]
+    },
+    {
+      "name": "Safety",
+      "features": [
+        {
+          "target": "F07",
+          "name": "Tell the house team about somebody",
+          "sentence": "Reports a person with a reason",
+          "mark": "usual",
+          "choice": "first",
+          "screens": 2
+        }
+      ]
+    },
+    {
+      "name": "Messages",
+      "features": [
+        {
+          "target": "F08",
+          "name": "Messages to the phone",
+          "sentence": "A request, an answer and the day of return reach people",
+          "mark": "said",
+          "choice": "first",
+          "screens": 2
+        }
+      ]
+    },
+    {
+      "name": "Settings and account",
+      "features": [
+        {
+          "target": "F09",
+          "name": "Settings, help and leaving",
+          "sentence": "Language, messages, help, sign out, delete my account",
+          "mark": "usual",
+          "choice": "first",
+          "screens": 1
+        }
+      ]
+    },
+    {
+      "name": "Behind the scenes",
+      "features": [
+        {
+          "target": "F10",
+          "name": "Look after the block",
+          "sentence": "The team lets people in and looks at what was reported",
+          "mark": "guess",
+          "choice": "first",
+          "screens": 1
+        }
+      ]
+    }
+  ],
+  "left_out": [
+    {
+      "target": "N01",
+      "what": "Payment and deposit",
+      "kind": "refused",
+      "why": "\"No money between neighbours\"",
+      "instead": "a line about damage"
+    },
+    {
+      "target": "N02",
+      "what": "Map of the block",
+      "kind": "refused",
+      "why": "\"No map, we know where the flats are\"",
+      "instead": "the flat number"
+    },
+    {
+      "target": "N03",
+      "what": "Ask all neighbours for a tool that is not there",
+      "kind": "later",
+      "why": "\"Later\"",
+      "instead": "the search says nothing found"
+    },
+    {
+      "target": "N04",
+      "what": "Stars for neighbours",
+      "kind": "not_picked",
+      "why": "offered, not picked",
+      "instead": "the house team"
+    },
+    {
+      "target": "N05",
+      "what": "Real code messages in the preview",
+      "kind": "not_possible",
+      "why": "comes with the backend",
+      "instead": "the code 000000 works"
+    }
+  ],
+  "assumed": [
+    {
+      "text": "A loan lasts at most 7 days",
+      "mark": "guess",
+      "reason": "a weekend and a bit",
+      "target": "A01",
+      "action": "assumed"
+    },
+    {
+      "text": "The reminder comes at 18:00 on the last day",
+      "mark": "guess",
+      "reason": "people are home",
+      "target": "A02",
+      "action": "assumed"
+    },
+    {
+      "text": "The house team answers within 24 hours",
+      "mark": "guess",
+      "reason": "usual",
+      "target": "A03",
+      "action": "assumed"
+    },
+    {
+      "text": "The house team uses the same app",
+      "mark": "guess",
+      "reason": "two people do not need an own one",
+      "target": "A04",
+      "action": "assumed"
+    }
+  ],
+  "you_tell_us": [
+    {
+      "text": "Who are the two people of the house team? Until then: [your team: two phone numbers]",
+      "mark": "open",
+      "target": "O01",
+      "action": "answer_open"
+    }
+  ],
+  "look": {
+    "choices": [
+      {
+        "target": "style",
+        "label": "Warm and handmade",
+        "own_words": "",
+        "strength": "wish",
+        "mark": "said"
+      },
+      {
+        "target": "colours",
+        "label": "Tile blue and clay",
+        "own_words": "It must be the blue of our tiles",
+        "strength": "rule",
+        "mark": "said"
+      },
+      {
+        "target": "main_screen",
+        "label": "A list with pictures",
+        "own_words": "",
+        "strength": "wish",
+        "mark": "said"
+      }
+    ],
+    "style": {
+      "round": 1,
+      "density": "balanced",
+      "letters": "friendly",
+      "dark": false
+    },
+    "palette": {
+      "name": "Tile blue and clay",
+      "ground": "#FBF7F0",
+      "card": "#FFFFFF",
+      "text": "#1F2A33",
+      "quiet_text": "#55626C",
+      "main": "#1D4E89",
+      "text_on_main": "#FFFFFF",
+      "second": "#A8481F",
+      "text_on_second": "#FFFFFF"
+    },
+    "layout": "list",
+    "sketch": {
+      "title": "Shelf",
+      "layout": "list",
+      "items": [
+        {
+          "title": "Drill",
+          "line": "Ana, 3B",
+          "badge": "free"
+        },
+        {
+          "title": "Ladder",
+          "line": "Rui, 1A",
+          "badge": "back Sunday"
+        },
+        {
+          "title": "Sander",
+          "line": "Marta, 5C",
+          "badge": "free"
+        }
+      ],
+      "main_action": "Add a tool",
+      "places": ["Shelf", "Loans", "My tools", "Me"]
+    }
+  },
+  "screens": 14,
+  "features": 10,
+  "size": "small",
+  "size_from": "features"
+}
