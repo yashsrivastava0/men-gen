@@ -1,0 +1,11 @@
+Language: {{ language }}
+
+This is part {{ part }} of {{ of }} of the document.
+
+The document:
+{% for x in document %}{{ x }}
+{% endfor %}{% if not document %}(none){% endif %}
+
+index (every number there is):
+{% for x in index %}{{ x }}
+{% endfor %}{% if not index %}(none){% endif %}

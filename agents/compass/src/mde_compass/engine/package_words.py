@@ -1,0 +1,132 @@
+"""Part 14 of the package: the person's own words, collected by code (D-285).
+
+Every message, every answer with what was asked, every quote out of a document and every change on the approval page, word
+for word. The numbers are stable: a sentence that was there before keeps its number, a new one gets the next one, a number
+is never given twice. No model writes or shortens anything here.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+
+from mde_compass.domain.claims import Claim
+from mde_compass.domain.interview import QaRecord
+from mde_compass.domain.package import PACKAGE_ID_RE, Package, UserWords, package_id
+from mde_compass.engine.context_pack import answer_text
+from mde_compass.engine.package_text import fact_words, fold, t
+
+CHOICES = ("first", "later", "no")
+
+
+@dataclass(frozen=True)
+class Talk:
+    """What was said, as the session keeps it."""
+
+    messages: Sequence[tuple[str, str]] = ()  # (turn id, what the person typed), in order
+    qa: Sequence[QaRecord] = ()
+    claims: Sequence[Claim] = ()  # statements read from a document
+    changes: Sequence[UserWords] = field(default=())  # said on the approval page, kept as they are
+    language: str = "en"
+
+
+def choices_line(qa: QaRecord, lang: str) -> str:
+    """The answer to the feature card as one readable line: what comes first, what later, what not."""
+    if not isinstance(qa.answer, dict):
+        return ""
+    label = {o.id: o.label for o in qa.card.options}
+    rows: list[str] = []
+    for choice in CHOICES:
+        names = [label.get(k, k) for k, v in qa.answer.items() if v == choice]
+        if names:
+            rows.append(t(lang, f"words.{choice}", names=", ".join(names)))
+    return " ".join(rows)
+
+
+def said_text(qa: QaRecord, lang: str) -> str:
+    """An answer in the person's words, or the words on the button they touched."""
+    if qa.status != "answered":
+        return ""
+    if qa.card.type == "features" and isinstance(qa.answer, dict):
+        own = (qa.custom_text or "").strip()
+        return " ".join(x for x in (choices_line(qa, lang), own) if x)
+    return answer_text(qa).strip()
+
+
+def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords]:
+    """Part 14, in the order it was said."""
+    rows: list[UserWords] = []
+    lang = talk.language
+    typed: set[str] = set()
+    answers: list[UserWords] = []
+    for qa in talk.qa:
+        text = said_text(qa, lang)
+        if not text:
+            continue
+        typed |= {fold(text), fold(qa.custom_text or "")}
+        if isinstance(qa.answer, str):
+            typed.add(fold(qa.answer))
+        answers.append(
+            UserWords(
+                id="U00",
+                asked=qa.card.question.strip(),
+                text=text,
+                origin="answer",
+                source=qa.card_id,
+            )
+        )
+    messages: list[UserWords] = []
+    for source, raw in talk.messages:
+        text = raw.strip()
+        # an answer that was typed into the talk stands once, with its question
+        if not text or fold(text) in typed:
+            continue
+        empty = " ".join(text.casefold().split()).strip(" .!") in fact_words().empty_answers
+        messages.append(
+            UserWords(
+                id="U00",
+                text=text,
+                origin="message",
+                source=source,
+                no_place=t(lang, "words.nothing_in_it") if empty else "",
+            )
+        )
+    documents = [
+        UserWords(
+            id="U00",
+            asked=c.statement.pointer,
+            text=(c.statement.quote or c.statement.text).strip(),
+            origin="document",
+            source=c.source_id,
+        )
+        for c in talk.claims
+        if c.status not in ("duplicate", "ignored")
+        and (c.statement.quote or c.statement.text).strip()
+    ]
+    rows = [*messages[:1], *documents, *answers, *messages[1:]]
+    old = list(previous.words) if previous else []
+    rows += [*talk.changes, *(u for u in old if u.origin == "change")]
+    return _number(rows, old, (previous.last.get("U", 0) if previous else 0))
+
+
+def _key(u: UserWords) -> tuple[str, str, str]:
+    return (u.origin, fold(u.asked), fold(u.text) or u.text.strip())
+
+
+def _number(rows: Sequence[UserWords], old: Sequence[UserWords], last: int) -> list[UserWords]:
+    known = {_key(u): u for u in reversed(old)}
+    top = max([last, *(int(m["n"]) for u in old if (m := PACKAGE_ID_RE.match(u.id)))], default=0)
+    out: dict[tuple[str, str, str], UserWords] = {}
+    for u in rows:
+        key = _key(u)
+        if key in out:
+            continue
+        before = known.get(key)
+        if before is None:
+            top += 1
+        # a reason why it has no place is found again at every writing, unless code gave it
+        out[key] = u.model_copy(update={"id": before.id if before else package_id("U", top)})
+    return sorted(out.values(), key=lambda u: int(u.id[1:]))
+
+
+__all__ = ["Talk", "choices_line", "collect_words", "said_text"]

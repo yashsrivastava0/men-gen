@@ -1,0 +1,24 @@
+Language: {{ language }}
+
+todo (write exactly these features and screens):
+{{ todo }}
+
+The app and its niche:
+{% for x in app %}{{ x }}
+{% endfor %}{% if not app %}(none){% endif %}
+
+plan (every number of the package):
+{% for x in plan %}{{ x }}
+{% endfor %}{% if not plan %}(none){% endif %}
+
+Not included, and it stays out:
+{% for x in left_out %}{{ x }}
+{% endfor %}{% if not left_out %}(none){% endif %}
+
+What the talk settled so far:
+{% for x in known %}{{ x }}
+{% endfor %}{% if not known %}(none){% endif %}
+
+The person's own words (number | what was asked | what they said):
+{% for x in words %}{{ x }}
+{% endfor %}{% if not words %}(none){% endif %}

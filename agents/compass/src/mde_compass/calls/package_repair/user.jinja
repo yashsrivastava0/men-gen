@@ -1,0 +1,25 @@
+Language: {{ language }}
+
+findings:
+{% for x in findings %}{{ x }}
+{% endfor %}{% if not findings %}(none){% endif %}
+
+change (you may write these again):
+{% for x in change %}{{ x }}
+{% endfor %}{% if not change %}(none){% endif %}
+
+around (for reading only):
+{% for x in around %}{{ x }}
+{% endfor %}{% if not around %}(none){% endif %}
+
+plan (every number of the package):
+{% for x in plan %}{{ x }}
+{% endfor %}{% if not plan %}(none){% endif %}
+
+Not included, and it stays out:
+{% for x in left_out %}{{ x }}
+{% endfor %}{% if not left_out %}(none){% endif %}
+
+The person's own words (number | what was asked | what they said):
+{% for x in words %}{{ x }}
+{% endfor %}{% if not words %}(none){% endif %}

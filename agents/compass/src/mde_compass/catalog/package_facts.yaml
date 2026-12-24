@@ -1,0 +1,49 @@
+# Words the code checks of the package look for (D-285). Data, not logic; nothing here belongs to one kind of app.
+# A fact about the person's business that nobody said is taken out and asked ("you tell us"), never invented.
+version: 1
+
+# an amount of money is a number beside one of these
+money:
+  signs: ["₹", "$", "€", "£", "¥", "₦", "₱", "₫", "₩", "₺", "R$"]
+  words:
+    en: [inr, usd, eur, gbp, rs, rupee, rupees, dollar, dollars, euro, euros, pound, pounds, cents, paise]
+    hi: [रुपये, रुपए, रुपया, रु, डॉलर, यूरो, पैसे]
+
+# a time of day in a sentence with one of these is an opening time
+opening:
+  en: [opening hours, opening times, business hours, office hours, working hours, open from, opens at, opens from, closes at, closed on, open until, open every]
+  hi: [खुलने का समय, बंद होने का समय, खुला रहता, खुलता है, बंद होता है, काम के घंटे]
+
+# a claim that only the business can make
+legal:
+  en: [licensed by, fully licensed, certified by, is certified, accredited, fully insured, is insured, registered with, approved by the, complies with, compliant with, guaranteed by]
+  hi: [लाइसेंस प्राप्त, प्रमाणित, बीमाकृत, मान्यता प्राप्त, सरकार द्वारा स्वीकृत]
+
+# a name after one of these is a partner
+partner:
+  en: [partner with, partnered with, in partnership with, partnership with, together with our partner, powered by, sponsored by]
+  hi: [के साथ साझेदारी, प्रायोजित]
+
+# a sentence with one of these says that something is NOT there, so a refused thing may be named in it
+negation:
+  en: ["no", not, never, nobody, nothing, without, none, neither, nor, cannot, instead of, "don't", "doesn't", "isn't", "can't", "won't"]
+  hi: [नहीं, बिना, कभी नहीं, कोई नहीं, मत, ना]
+
+# "the others are told" needs a message
+told:
+  en: [is told, are told, gets a message, get a message, is notified, are notified, receives a message, gets a notice, get a notice]
+  hi: [सूचना मिलती है, संदेश मिलता है, बताया जाता है]
+
+numbers:
+  en: {two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, fifteen: 15, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, hundred: 100, thousand: 1000}
+  hi: {दो: 2, तीन: 3, चार: 4, पाँच: 5, पांच: 5, छह: 6, सात: 7, आठ: 8, नौ: 9, दस: 10, बीस: 20, तीस: 30, पचास: 50, सौ: 100, हज़ार: 1000}
+
+# answers that carry nothing: they are kept, and they need no place in the package
+empty_answers:
+  en: ["ok", "okay", "yes", "no", "hi", "hello", "hey", "thanks", "thank you", "you decide", "next", "go on", "continue", "sure", "fine", "skip", "done"]
+  hi: ["हाँ", "हां", "नहीं", "ठीक है", "नमस्ते", "धन्यवाद", "आप तय करें", "आगे", "haan", "theek hai", "namaste"]
+
+# small words that carry no meaning of their own; a sentence without a single one of them is in another language
+common:
+  en: [the, a, an, and, or, of, to, in, "on", at, is, are, was, be, for, it, its, i, we, you, he, she, my, our, one, who, how, can, do, does, not, "no", "yes", if, by, as, so, but, all, any, has, had, get, app, apps, person, people, user, users, somebody, everybody, screen, first, version, want, need, please]
+  hi: [का, की, के, को, में, से, पर, है, हैं, और, या, एक, यह, वह, हम, आप, मैं, तो, भी, ही, कर, करें, लिए, ऐप, लोग]
