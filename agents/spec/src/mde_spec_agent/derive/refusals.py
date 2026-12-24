@@ -21,6 +21,8 @@ from mde_spec_core.refused import Matcher, Refusal, unambiguous
 _ID = re.compile(r"^[A-Z]{2,4}-[A-Z0-9]+")
 # fields that name or cite, never say what the app does
 _SKIP = frozenset({"provenance", "id", "aliases", "input_hash", "ref", "quote_id"})
+# lines about the world of today: what goes wrong there is often the very thing that is refused in the app
+_TODAY = frozenset({"problem", "situation", "wrong_today"})
 # a node is dropped whole when one of these names a refused thing
 _NAMING = ("name", "subject", "title", "want", "statement", "what")
 _DROP = object()
@@ -45,11 +47,12 @@ _GOES_WHOLE = frozenset(
 
 
 def approved_texts(spec_input: SpecInput | None) -> list[str]:
-    """Everything the approved package says about the first version, except the lines that say what is not part of it."""
+    """Everything the approved package says about the first version, except the lines that say what is not part of it
+    and those about how people manage today."""
     p = getattr(spec_input, "package", None)
     if p is None:
         return []
-    out = [x.text for x in (*p.app_lines, *p.niche, *p.offline)]
+    out = [x.text for x in (*p.app_lines, *p.niche, *p.offline) if x.kind not in _TODAY]
     for card in (*p.people, *p.features, *p.screens, *p.paths):
         out.append(card.name)
         out += [y for x in card.lines if x.kind != "not_part" for y in (x.text, x.case)]

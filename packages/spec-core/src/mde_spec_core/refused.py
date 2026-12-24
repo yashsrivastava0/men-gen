@@ -13,7 +13,10 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 
-NEGATIONS = frozenset({"no", "not", "never", "without", "nor", "neither", "nobody", "none", "nahi"})
+NEGATIONS = frozenset(
+    {"no", "not", "never", "without", "nor", "neither", "nobody", "none", "nahi", "bina", "बिना"}
+)
+NEGATIONS_AFTER = frozenset({"नहीं", "नही", "nahi", "nahin"})  # Hindi says it behind the thing
 ABSENT_HEADS = ("not included", "left out", "refused", "excluded", "out of scope", "never include")
 FILLERS = frozenset({"a", "an", "the", "to", "of", "in", "on", "for", "with", "their", "your"})
 _JOINING = frozenset(
@@ -69,9 +72,11 @@ PACK_GENERAL_FILES = (
     "global/needs.json",
 )
 
-_WORD = re.compile(r"[^\W_]+", re.UNICODE)
+# letters and digits, and the vowel signs of the Indian scripts, which are part of the word ("भुगतान")
+_LETTERS = r"(?:[^\W_]|[\u0300-\u036f\u0900-\u0963\u0966-\u0dff])+"
+_WORD = re.compile(_LETTERS)
 _TOKEN = re.compile(
-    r"[^\W_]+|[,:()\[\]{}|/\"]", re.UNICODE
+    rf"{_LETTERS}|[,:()\[\]{{}}|/\"]"
 )  # a name never runs across one of these marks
 _OPENS = re.compile(
     r"\bopen_(?=[^\W_])"
@@ -128,6 +133,8 @@ def _absent(words: Sequence[str], start: int, end: int, clause: str) -> bool:
     if NEGATIONS & set([w for w in words[:start] if _WORD.fullmatch(w)][-4:]):
         return True
     after = [w for w in words[end:] if _WORD.fullmatch(w)][:4]
+    if NEGATIONS_AFTER & set(after[:3]):
+        return True
     return any(a in ("is", "are", "was") and b in ("not", "never") for a, b in pairwise(after))
 
 

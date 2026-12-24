@@ -17,6 +17,8 @@ from mde_spec_core.refused import Matcher, Refusal, unambiguous
         ("open question", "leads_to: [SCR-1.open_questions_waiting]"),  # the way to a screen
         ("message before", "fields: code, message, before"),  # two fields, not one name
         ("payments", "There are no payments, ever"),
+        ("भुगतान", "ऐप में कोई भुगतान नहीं है"),  # Hindi says "not" behind the thing
+        ("भुगतान", "बिना भुगतान के चलता है"),
     ],
 )
 def test_ordinary_text_is_no_finding(name: str, text: str) -> None:
@@ -30,6 +32,7 @@ def test_ordinary_text_is_no_finding(name: str, text: str) -> None:
         ("rating people", "Members rate the people they met"),
         ("live video", "scr_004.watch_live_video"),
         ("ratings", "Show the rating"),
+        ("भुगतान", "पड़ोसी ऐप में भुगतान करते हैं"),
     ],
 )
 def test_the_thing_itself_is_found(name: str, text: str) -> None:

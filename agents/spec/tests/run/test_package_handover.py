@@ -242,6 +242,22 @@ def test_a_name_the_approved_package_uses_is_not_searched_for() -> None:
     assert Matcher(rows.values()).hits("Send gift cards") == ["Gift cards"]
 
 
+def test_what_goes_wrong_today_does_not_bring_a_refused_thing_back() -> None:
+    """ "Today everything is asked in a group chat": the sentence about today says nothing about the first version."""
+    export = whole_package()
+    package = export["brief"]["package"]
+    package["not_included"].append(
+        {"id": "NIN-009", "what": "Group chat", "kind": "refused", "also_called": ["chat"]}
+    )
+    today = {"kind": "wrong_today", "text": "Everything is asked in a group chat and gets lost"}
+    package.setdefault("niche", {}).setdefault("lines", []).append(today)
+    package.setdefault("app", {}).setdefault("lines", []).append(
+        {"kind": "problem", "text": "The chat is full by noon"}
+    )
+    rows = {r.label: r for _, r in searched(read_export(export))}
+    assert (rows["Group chat"].what, rows["Group chat"].also_called) == ("Group chat", ("chat",))
+
+
 def test_a_refused_node_goes_and_nothing_points_at_it_anymore() -> None:
     si = read_export(whole_package())
     graph = derive_graph(si).graph
