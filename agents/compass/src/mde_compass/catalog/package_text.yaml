@@ -91,6 +91,7 @@ doc:
   features_col: {en: Features, hi: सुविधाएँ}
   in_preview: {en: In the preview, hi: नमूने में}
   offline: {en: "**Without internet:**", hi: "**बिना इंटरनेट:**"}
+  look: {en: The look, hi: रूप}
   look_style: {en: Style, hi: शैली}
   look_colours: {en: Colours, hi: रंग}
   look_main_screen: {en: Main screen, hi: मुख्य स्क्रीन}

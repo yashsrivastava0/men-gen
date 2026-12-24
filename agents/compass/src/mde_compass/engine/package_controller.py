@@ -35,7 +35,7 @@ from mde_compass.domain.events import (
     QuestionBatch,
 )
 from mde_compass.domain.interview import BatchGroup, BatchRecord, PlannedBatch, QaRecord
-from mde_compass.domain.package import Package
+from mde_compass.domain.package import PACKAGE_ID_RE, Package
 from mde_compass.engine import look_cards, package_change, package_text_change, package_write
 from mde_compass.engine.context_pack import answer_text
 from mde_compass.engine.package_base import write_input
@@ -53,6 +53,9 @@ log = get_logger(__name__)
 
 LOOK_GROUP = "LOOK"
 WRITE = "write_package"
+WRITTEN_AGAIN = (
+    "written_again"  # the reason of the change set of a second writing: undo stops there
+)
 PROBES = ("research", "blueprint", "design")
 # the older sections that are printed from the package: an edit there is a change of the package
 PRINTED = frozenset(
@@ -61,6 +64,7 @@ PRINTED = frozenset(
         "declined", "research_requests",
     }
 )  # fmt: skip
+ANSWER_EDIT = "answer:"  # the reason of a change that came from an answer changed later
 # a field of a record of an older section, and the line of the package it was printed from
 FIELD_OF = {"name": "name", "intent": "sentence", "goal": "purpose"}
 
@@ -200,7 +204,9 @@ class PackageController:
     # ----------------------------------------------------------------------------------------------- a document
     def on_document(self, turn: _Turn, res: IngestResult) -> None:
         """Keep the document word for word, line by line, before anybody reads it."""
-        keep_document(self.svc.interview.talk.package(turn), res.chunks, res.headings)
+        package = self.svc.interview.talk.package(turn)
+        if keep_document(package, res.chunks, res.headings):
+            turn.notice("document_cut", self.svc._t(turn, "package.document_cut"), warn=True)
 
     def write_again(self, turn: _Turn) -> None:
         """A document that arrives when the package is written: what it names joins the features, and the package is
@@ -230,6 +236,7 @@ class PackageController:
     async def write(self, turn: _Turn) -> None:
         svc = self.svc
         assert svc.ports is not None
+        again = self.written(turn.brief)
         await svc.interview.compile(turn)
         package = svc.interview.talk.package(turn)
         package.language = turn.lang
@@ -241,6 +248,17 @@ class PackageController:
             svc.ports.seeder.seed(ctx, turn.brief),  # the words research may search with
         )
         turn.brief.package = result.package
+        if again:  # the lines have other numbers now: what was changed before cannot be taken back one by one
+            turn.change_set = ChangeSet(
+                id=f"CHG-{len(await svc._change_sets(turn)) + 1:03d}",
+                base_version=turn.rec.version,
+                new_version=turn.rec.version + 1,
+                ops=[],
+                source="package",
+                reason=WRITTEN_AGAIN,
+                summary=svc._t(turn, "package.written_again"),
+                turn_id=turn.turn_id,
+            )
         turn.brief.search_hints = seed.hints
         self._lead(turn)
         turn.brief.meta.probes = dict.fromkeys(PROBES, True)
@@ -342,6 +360,16 @@ class PackageController:
             return
         async with self.svc.store.begin(turn.tenant) as uow:
             was = (await uow.briefs.get(turn.session.id, undone.base_version)).brief
+            answers = await uow.qa.list(turn.session.id, latest_only=False)
+        now = turn.memory.qa_for(undone.reason.removeprefix(ANSWER_EDIT))
+        if undone.reason.startswith(ANSWER_EDIT) and now is not None:
+            old = max(
+                (q for q in answers if q.card_id == now.card_id and q.version < now.version),
+                key=lambda q: q.version,
+                default=None,
+            )
+            if old is not None:
+                self._new_answer(turn, now, old.answer, old.custom_text)
         for name in (*sorted(PRINTED), "pitch", "summary"):
             setattr(turn.brief, name, copy.deepcopy(getattr(was, name)))
         turn.brief.meta.plan = copy.deepcopy(was.meta.plan)
@@ -357,6 +385,8 @@ class PackageController:
             value = getattr(rec, name, "")
             if isinstance(value, str) and value:
                 return value
+        if PACKAGE_ID_RE.match(target.split(".")[0]):
+            return ""  # the line is gone: a second click, or a second window
         return words(pack.language if pack else "en", "doc.look") if target else ""
 
     # ----------------------------------------------------------- the older ways to change a line of the Brief
@@ -401,8 +431,26 @@ class PackageController:
         said = answer_text(
             qa.model_copy(update={"answer": ev.value, "custom_text": ev.custom_text})
         )
-        if said.strip():
-            await self.on_text(turn, f"{qa.card.question} {said}")
+        if not said.strip():
+            return
+        before = turn.change_set
+        await self.on_text(turn, f"{qa.card.question} {said}")
+        if turn.change_set is not None and turn.change_set is not before:
+            turn.change_set = turn.change_set.model_copy(
+                update={"reason": f"{ANSWER_EDIT}{qa.card_id}"}
+            )
+            self._new_answer(turn, qa, ev.value, ev.custom_text)
+
+    def _new_answer(self, turn: _Turn, qa: QaRecord, value: Any, typed: str | None) -> None:
+        """The list of questions and answers says what counts now, and a later writing reads the same."""
+        update = {
+            "version": qa.version + 1,
+            "status": "answered",
+            "answer": value,
+            "custom_text": typed,
+            "answered_at": self.svc.clock.now(),
+        }
+        turn.memory.supersede_qa(qa, qa.model_copy(update=update))
 
     async def on_assumption(self, turn: _Turn, ev: AssumptionDecision) -> bool:
         """An assumption that stands for a line of "We assumed this". False: it belongs to a field of the Brief."""

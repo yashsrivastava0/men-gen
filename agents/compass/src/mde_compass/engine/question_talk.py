@@ -398,7 +398,7 @@ class PackageTalk:
                 word = fc.word_for(
                     package, fact.quote, source=source, origin="document", asked=pointer
                 )
-            fc.take_in(package, [{"name": name}], word=lambda w=word: w)
+            fc.take_in(package, [{"name": name}], word=lambda w=word: w, listed=fact is not None)
         fc.take_in(package, [], refused=refused)
         self._write_slot(turn)
 

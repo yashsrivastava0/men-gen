@@ -68,6 +68,9 @@ from mde_compass.engine.package_walk import (
 from mde_compass.engine.package_wire import ChangeInput, ChangeOutput, LineOut, Todo, blocks
 from mde_compass.engine.package_write import Run, close_cards, size_of, strip_refused
 from mde_compass.engine.ports import Ports, TurnContext
+from mde_compass.views.package_view import plain
+
+MAX_REPLY = 500  # letters
 
 MAX_RECORDS = 10  # what one call may write again
 MAX_CALLS = 3
@@ -695,7 +698,7 @@ async def _follow(w: Work, run: Run) -> None:
             _give_way(w, written)
         w.changed |= join.apply_records(pack, written, numbers, allowed={*ids, *new})
         put_part_lines(pack, written.lines)
-        w.notices += [n.strip() for n in written.notices[:3] if n.strip()]
+        w.notices += [short for n in written.notices[:3] if (short := short_plain(pack, n))]
         if not by_model:
             silent += ids
     for rec in by_hand:
@@ -703,6 +706,16 @@ async def _follow(w: Work, run: Run) -> None:
             now.edited = True
     if silent and not w.write.features and (names := _names(pack, silent)):
         w.notices.append(w.t("notice.not_rewritten", names=names))
+
+
+def short_plain(pack: Package, text: str) -> str:
+    """A sentence of a model for the person: without our numbers, and not longer than a short answer is."""
+    text = " ".join(plain(pack, text).split())
+    if len(text) <= MAX_REPLY:
+        return text
+    cut = text[:MAX_REPLY]
+    end = max(cut.rfind(x) for x in ".!?।")
+    return cut[: end + 1] if end > 0 else cut.rsplit(" ", 1)[0] + " ..."
 
 
 def _around(pack: Package, ids: Sequence[str], w: Work) -> list[str]:

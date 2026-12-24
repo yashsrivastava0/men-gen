@@ -58,6 +58,7 @@ from mde_compass.domain.events import (
     AssistantMessage,
     AssumptionDecision,
     BatchAnswer,
+    BatchAnswerItem,
     BriefApproved,
     BriefEdit,
     BriefFeedback,
@@ -114,7 +115,7 @@ from mde_compass.engine.interview import (
 )
 from mde_compass.engine.interview_state import InterviewMemory
 from mde_compass.engine.language import detect_language
-from mde_compass.engine.package_controller import PackageController
+from mde_compass.engine.package_controller import WRITTEN_AGAIN, PackageController
 from mde_compass.engine.package_words import document_text
 from mde_compass.engine.ports import (
     Caller,
@@ -360,6 +361,25 @@ class _Turn:
         return [q.card for q in self.questions] + [c for c, _ in self.asked]
 
 
+def _screen_value(value: Any) -> Any:
+    """Every text in a value of an event, also inside a form or a list, without secrets."""
+    if isinstance(value, str):
+        return screen(value).text
+    if isinstance(value, list):
+        return [_screen_value(v) for v in cast("list[Any]", value)]
+    if isinstance(value, dict):
+        return {k: _screen_value(v) for k, v in cast("dict[str, Any]", value).items()}
+    return value
+
+
+def _screened(event: CardAnswer | AnswerEdit | BatchAnswerItem) -> dict[str, Any]:
+    typed = event.custom_text
+    return {
+        "value": _screen_value(event.value),
+        "custom_text": screen(typed).text if typed else typed,
+    }
+
+
 class Service(FlowHooks):
     """Implements ``mde_compass.engine.ports.CompassService``."""
 
@@ -547,8 +567,17 @@ class Service(FlowHooks):
             return event.model_copy(update={"text": screen(event.text).text})
         if isinstance(event, LookupEdit):
             return event.model_copy(update={"text": screen(event.text).text})
-        if isinstance(event, CardAnswer) and event.custom_text:
-            return event.model_copy(update={"custom_text": screen(event.custom_text).text})
+        if isinstance(event, CardAnswer | AnswerEdit):
+            return event.model_copy(update=_screened(event))
+        if isinstance(event, BatchAnswer):
+            rows = [a.model_copy(update=_screened(a)) for a in event.answers]
+            return event.model_copy(update={"answers": rows})
+        if isinstance(event, BriefEdit | AssumptionDecision):
+            return event.model_copy(update={"value": _screen_value(event.value)})
+        if isinstance(event, StructureAction):
+            return event.model_copy(
+                update={"text": screen(event.text).text, "value": _screen_value(event.value)}
+            )
         return event
 
     async def _emit_error(self, tenant: str, session_id: str, turn_id: str, exc: Exception) -> None:
@@ -2077,6 +2106,9 @@ class Service(FlowHooks):
             if turn.state == "PAUSED":
                 back = turn.session.resume_state or "INTERVIEWING"
                 turn.state = back
+            if turn.state == "SEEDING" and self.package.enabled:  # it stopped while it was writing
+                await self._advance(turn)
+                return
             await self._recap(turn)
         elif name == "start_over":
             turn.say(self._t(turn, "notice.started_over"))
@@ -2248,6 +2280,12 @@ class Service(FlowHooks):
             )
         )
         turn.say(summary)
+        self._after_change(turn, cs.new_version, voided)
+        _ = n
+        return True
+
+    def _after_change(self, turn: _Turn, version: int, voided: Sequence[str]) -> None:
+        """A changed Brief is a new version: an earlier yes does not count for it, and the page gets its hash."""
         if turn.state in ("APPROVED",):
             turn.notice(
                 "changed_since_approval",
@@ -2259,15 +2297,13 @@ class Service(FlowHooks):
             h = brief_hash(turn.brief)
             turn.out.append(
                 BriefReady(
-                    version=cs.new_version,
+                    version=version,
                     brief_hash=h,
                     section_hashes=section_hashes(turn.brief),
                     approvable=not blockers,
                     blockers=self._blocker_lines(turn, blockers),
                 )
             )
-        _ = n
-        return True
 
     async def _change_sets(self, turn: _Turn) -> list[ChangeSet]:
         async with self.store.begin(turn.tenant) as uow:
@@ -2279,6 +2315,9 @@ class Service(FlowHooks):
         target = next((c for c in reversed(sets) if c.id not in undone and c.undoes is None), None)
         if target is None:
             await self._on_back(turn)
+            return
+        if target.reason == WRITTEN_AGAIN:
+            turn.notice("undo_failed", self._t(turn, "package.no_undo"), warn=True)
             return
         res = patch_mod.apply_ops(
             turn.brief, target.inverse_ops, self.catalog, now=self.clock.now(), turn_id=turn.turn_id
@@ -2321,6 +2360,7 @@ class Service(FlowHooks):
             )
         )
         turn.say(cs.summary)
+        self._after_change(turn, cs.new_version, cs.voided_sections)
 
     async def _on_brief_edit(self, turn: _Turn, ev: BriefEdit) -> None:
         if self.package.printed(turn.brief, ev.item_id):
@@ -2729,7 +2769,7 @@ class Service(FlowHooks):
                     text=self._t(turn, "intake.needs_confirming", count=plan.needs_confirming),
                 )
             )  # fmt: skip
-        if self.package.written(turn.brief):
+        if self.package.enabled and self.package.written(turn.brief):
             self.package.write_again(turn)
             return
         if turn.state == "WELCOME":

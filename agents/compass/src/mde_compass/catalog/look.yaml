@@ -151,6 +151,7 @@ layout_words:
   एक बार में एक: one_large
 liked_patterns:
   - "(?i:app (?:i|we) (?:like|love))"
+  - "(?i:\\b(?:i|we) (?:really )?(?:like|love|enjoy)(?! to\\b)[^.!?]{0,40}\\bapp\\b)"
   - "(?i:(?:i|we) (?:like|love) the .{1,30} app)"
   - "(?i:similar to|just like|same as) [A-Z]\\w+"
   - "(?i:looks?|works?|make it|feel) (?i:like) [A-Z]\\w+"

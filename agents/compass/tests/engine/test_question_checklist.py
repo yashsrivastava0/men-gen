@@ -212,3 +212,26 @@ def test_the_prompt_says_exactly_what_code_lets_through() -> None:
                 if shown in ("only_user",):
                     continue  # the ledger never says this
                 assert asked == (opens == "half_sure" or opens == mark), (line.id, shown, mark)
+
+
+def test_an_answer_without_content_leaves_the_purpose_open_for_one_more_question() -> None:
+    def summary(covered: list[str], missing: list[str]) -> dict[str, NeedStatus]:
+        status = NeedStatus(
+            need_id="idea.summary",
+            state="partial",
+            impact=5,
+            covered_aspects=covered,
+            missing_aspects=missing,
+        )
+        return {"idea.summary": status}
+
+    nothing = summary([], ["what_it_does", "for_whom"])
+    line = qc.by_id()["purpose"]
+    once = [_qa(1, ["idea.summary"])]
+    first = qc.lines_of(once[0].card.need_ids)
+    assert first and first[0] == "purpose"
+    assert qc.said_lines(nothing, [], once)["purpose"] == "half_sure"
+    assert qc.can_ask(line, "half_sure")
+    assert qc.said_lines(nothing, [], [*once, _qa(2, ["idea.summary"])])["purpose"] == "said"
+    told = summary(["what_it_does"], ["for_whom"])
+    assert qc.said_lines(told, [], once)["purpose"] == "said"

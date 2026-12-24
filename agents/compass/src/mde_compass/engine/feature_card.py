@@ -582,18 +582,27 @@ def take_in(
     *,
     word: Callable[[], str] = lambda: "",
     refused: Sequence[str] = (),
+    listed: bool = False,
 ) -> list[str]:
     """Features and refusals that came up outside the card (typed beside it, in a later answer, in a document): they go
     into the package too. ``word`` gives the U number of what was said; it is asked for only when something is new.
-    Returns the new names."""
+    ``listed``: a document lists them, so two that sound alike ("see the kinds", "manage the kinds") are two, and only a
+    refusal of that very name takes one away. Returns the new names."""
     noes = [*refused, *(n.what for n in package.not_included if n.kind == "refused")]
     fresh: list[tuple[str, str, str]] = []
     for row in value if isinstance(value, list) else []:
         name = str(row.get("name") or "").strip() if isinstance(row, dict) else str(row).strip()
         status = str(row.get("status") or "in") if isinstance(row, dict) else "in"
-        if not name or _known(package, name) or any(same_feature(name, f[0]) for f in fresh):
-            continue
-        if status == "in" and is_refused(name, noes):
+        if listed:
+            have = [*(f.name for f in package.features), *(f[0] for f in fresh), *noes]
+            if not name or key(name) in {key(h) for h in have}:
+                continue
+        elif (
+            not name
+            or _known(package, name)
+            or any(same_feature(name, f[0]) for f in fresh)
+            or (status == "in" and is_refused(name, noes))
+        ):
             continue
         fresh.append((name, {"in": "in", "later": "later"}.get(status, "refused"), ""))
     for what in (r.strip() for r in refused):

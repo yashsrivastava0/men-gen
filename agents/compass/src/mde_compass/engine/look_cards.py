@@ -160,7 +160,7 @@ def build_input(
     said = lw.read(texts)
     mine = [sentence for sentence, _ in said.found.values()]
     # a line about the look counts whole: what stands beside the colours belongs to it ("no drawings of animals")
-    mine += [t for t, _ in texts if len(t) <= 400 and lw.has_cue(t, lw.data()["look_cues"])]
+    mine += [t for t, _ in texts if len(t) <= 400 and lw.has_cue(t, data()["look_cues"])]
     mine += [c for t, _ in texts for c, _ in lw.refusals(t, about_look=False)]
     return LookInput(
         language=language,

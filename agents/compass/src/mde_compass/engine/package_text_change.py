@@ -30,6 +30,7 @@ from mde_compass.engine.package_change import (
     bring_in,
     finish,
     line_at,
+    short_plain,
     touch,
 )
 from mde_compass.engine.package_marks import invented_facts, numerals
@@ -41,11 +42,9 @@ from mde_compass.engine.package_walk import text_spots
 from mde_compass.engine.package_wire import TextInput, TextOutput, TouchOut, blocks
 from mde_compass.engine.package_write import Run
 from mde_compass.engine.ports import Ports, TurnContext
-from mde_compass.views.package_view import plain
 
 MAX_TOUCHES = 6
 MAX_NEAR = 12
-MAX_REPLY = 500  # letters
 SHOWN = 160  # letters of the person's text that a notice repeats
 PARTS = ("app", "niche", "pretend_world", "offline")
 # the lines every request shows; other lines of a record can only be touched when the whole record was shown
@@ -107,7 +106,7 @@ async def plan_text(
         names = [_called(work.pack.find(i)) for i in work.again if i in work.changed]
         if names:
             told.append(work.t("notice.rewritten", names=", ".join(f'"{n}"' for n in names if n)))
-    plan.reply = _reply(old, out.reply)
+    plan.reply = short_plain(old, out.reply)
     if not (plan.ops or plan.reply or told or plan.notices):
         told.append(work.t("notice.not_understood", text=_short(text)))
     plan.notices = list(dict.fromkeys([*told, *plan.notices]))
@@ -160,16 +159,6 @@ def _called(rec: object) -> str:
 def _short(text: str) -> str:
     text = " ".join(text.split())
     return text if len(text) <= SHOWN else text[:SHOWN].rsplit(" ", 1)[0] + " ..."
-
-
-def _reply(pack: Package, text: str) -> str:
-    """The answer without our numbers, and not longer than a short answer is."""
-    text = " ".join(plain(pack, text).split())
-    if len(text) <= MAX_REPLY:
-        return text
-    cut = text[:MAX_REPLY]
-    end = max(cut.rfind(x) for x in ".!?।")
-    return cut[: end + 1] if end > 0 else cut.rsplit(" ", 1)[0] + " ..."
 
 
 # ------------------------------------------------------------------------------------------------ the touches

@@ -1133,7 +1133,7 @@ _HOW_TO_PASS: dict[str, str] = {
     "swap_test": "Show one moment that only this app has: a named person of it does something with a named thing of it. "
     "Use the person's own words, or the name of a feature they chose, in the question itself.",
     "closed_line": "This is answered, asked already, or nobody needs to be asked. Leave it, and take another line that "
-    "is printed as open.",
+    "is printed as open, marked the way its line asks for.",
     "duplicate_text": "It was asked before. Take another decision, not other words.",
     "duplicate_intent": "It was asked before. Take another decision, not other words.",
     "no_effect": 'Say in "changes" which screen, step, right or rule the answer changes.',

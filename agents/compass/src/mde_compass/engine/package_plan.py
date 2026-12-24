@@ -163,6 +163,7 @@ def make_plan(inp: WriteInput, out: OutlineOutput, numbers: join.Numbers) -> Pla
             if c.text.strip()
         ],
     )
+    keep_said(pack, inp.before)
     pack.people = [join.person(w, w.id) for w in _once(out.people)]
     _screens(out, plan, numbers)
     pack.rules = [join.rule(r, r.id) for r in _once(out.rules) if r.text.strip()]
@@ -399,6 +400,28 @@ def _left_out(pack: Package, out: OutlineOutput, numbers: join.Numbers) -> None:
             continue
         entry.instead = entry.instead or note.instead.strip()
         entry.falls_away = entry.falls_away or [x.strip() for x in note.falls_away if x.strip()]
+
+
+def keep_said(pack: Package, before: Package | None) -> None:
+    """The parts without numbers have no "changed by hand": what the person said there stands when all is written again."""
+    if before is None or not before.written:
+        return
+    for name in ("app", "niche"):
+        old, new = getattr(before, name), getattr(pack, name)
+        for key in type(old).model_fields:
+            row = getattr(old, key)
+            if isinstance(row, Line) and _said(row):
+                setattr(new, key, row.model_copy(deep=True))
+    have = {fold(x.text) for x in pack.offline}
+    pack.offline += [
+        x.model_copy(deep=True) for x in before.offline if _said(x) and fold(x.text) not in have
+    ]
+    if _said(before.pretend_world):
+        pack.pretend_world = before.pretend_world.model_copy(deep=True)
+
+
+def _said(row: Line) -> bool:
+    return row.mark == "said" and row.filled()
 
 
 def _keep_edited(pack: Package, before: Package | None) -> None:

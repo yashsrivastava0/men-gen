@@ -25,7 +25,7 @@ def _pack() -> Package:
     pack = Package()
     text = "\n".join(["What we want", LINES[0], LINES[1], "Not wanted", LINES[2], "Look", LINES[3]])
     chunk = Chunk(id="CHK-1", source_id="SRC-001", index=0, text=text)
-    assert keep_document(pack, [chunk], ["What we want", "Not wanted", "Look"]) == 4
+    assert keep_document(pack, [chunk], ["What we want", "Not wanted", "Look"]) == 0
     return pack
 
 
@@ -35,6 +35,7 @@ def test_every_line_is_kept_with_its_heading_and_never_twice() -> None:
     assert [u.asked for u in pack.words] == ["What we want", "What we want", "Not wanted", "Look"]
     chunk = Chunk(id="CHK-2", source_id="SRC-001", index=1, text=f"Look\n{LINES[3]}")
     assert keep_document(pack, [chunk], ["Look"]) == 0
+    assert len(pack.words) == 4
     assert document_text(pack).startswith("[What we want]\nMembers reserve")
 
 
@@ -108,3 +109,25 @@ async def test_a_document_on_the_approval_page_is_written_into_the_package() -> 
     for w in after["package"]["words"]:
         assert w["id"] in used or w["no_place"], w["text"]
     assert before["package"]["words"][0] in after["package"]["words"]
+
+
+def test_two_features_a_document_lists_are_two_also_when_they_sound_alike() -> None:
+    from mde_compass.engine.feature_card import take_in
+
+    pack = _pack()
+    names = ["See all seed kinds", "Manage seed kinds", "Sign in"]
+    for name in names:
+        take_in(pack, [{"name": name}], word=lambda: "U01", listed=True, refused=[])
+        take_in(pack, [{"name": name}], word=lambda: "U01", listed=True, refused=[])
+    take_in(pack, [], refused=["nobody can sign up alone", "Group chat"])
+    take_in(pack, [{"name": "Group chat"}], word=lambda: "U01", listed=True)
+    assert [f.name for f in pack.features] == names
+
+
+def test_the_app_they_like_is_read_out_of_a_sentence() -> None:
+    from mde_compass.engine.look_words import read
+
+    said = read([("We like how the app of the Kew garden shows plants.", "a")])
+    assert "liked_app" in said.found
+    assert "liked_app" not in read([("We like to have an app for our club.", "a")]).found
+    assert "liked_app" not in read([("We would like an app for our club.", "a")]).found

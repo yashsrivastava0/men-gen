@@ -324,8 +324,11 @@ def _take_shared(
             run.gaps.append(_gap("gap", f"{x.id} {x.name} was not written", [x.id]))
             told = floor.floor_thing(pack.language, x)
         _put(pack.things, told, join.thing, x.name)
-    pack.offline += [join.line(x) for x in out.offline if x.text.strip()]
-    if out.pretend_world.text.strip():
+    have = {fold(x.text) for x in pack.offline}
+    pack.offline += [
+        join.line(x) for x in out.offline if x.text.strip() and fold(x.text) not in have
+    ]
+    if out.pretend_world.text.strip() and pack.pretend_world.mark != "said":
         pack.pretend_world = join.line(out.pretend_world)
     for name in ("first_sight", "letters", "tone", "pictures"):
         if getattr(out, name).text.strip():
@@ -438,7 +441,10 @@ def strip_refused(pack: Package, run: Run) -> None:
                 rows = getattr(rec, name, None)
                 if not isinstance(rows, list):
                     continue
-                kept = [r for r in rows if sentence not in r.text]
+                # what the person said stays, whatever word is in it: the reading reports it
+                kept = [
+                    r for r in rows if sentence not in r.text or getattr(r, "mark", "") == "said"
+                ]
                 if len(kept) < len(rows):
                     setattr(rec, name, kept)
                     run.notes.append(f"taken out of {owner}: {sentence}")

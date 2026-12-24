@@ -72,10 +72,10 @@ def _in_lines(paragraph: str) -> list[str]:
 
 def keep_document(pack: Package, chunks: Sequence[Chunk], headings: Sequence[str]) -> int:
     """Every line of a document becomes one of the person's sentences, with the heading it stands under. So nothing is
-    lost that the reader of the document did not notice. Returns how many were added."""
+    lost that the reader of the document did not notice. Returns how many letters did not fit."""
     titles = {h.strip() for h in headings}
     room = DOCUMENT_CHARS - sum(len(u.text) for u in pack.words if u.origin == "document")
-    heading, added = "", 0
+    heading, over = "", 0
     seen = {(u.asked, u.text) for u in pack.words if u.origin == "document"}
     for chunk in chunks:
         for raw in chunk.text.split("\n"):
@@ -84,11 +84,12 @@ def keep_document(pack: Package, chunks: Sequence[Chunk], headings: Sequence[str
                 heading = raw.strip()
                 continue
             for text in _in_lines(line) if line else []:
-                room -= len(text)
-                if room < 0:
-                    return added
                 if (heading, text) in seen:  # the head of a table is repeated in every part
                     continue
+                if room < len(text):
+                    room, over = 0, over + len(text)
+                    continue
+                room -= len(text)
                 seen.add((heading, text))
                 pack.words.append(
                     UserWords(
@@ -99,8 +100,7 @@ def keep_document(pack: Package, chunks: Sequence[Chunk], headings: Sequence[str
                         source=chunk.source_id,
                     )
                 )
-                added += 1
-    return added
+    return over
 
 
 def document_text(pack: Package | None) -> str:
@@ -148,7 +148,9 @@ def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords
             continue
         # a long text that was typed or pasted is read as a document: its lines stand there already
         if kept and 2 * sum(len(u.text) for u in kept if u.text in text) > len(text):
-            continue
+            text = _beside(text, kept)
+            if not text:
+                continue
         empty = " ".join(text.casefold().split()).strip(" .!") in fact_words().empty_answers
         messages.append(
             UserWords(
@@ -179,6 +181,27 @@ def collect_words(talk: Talk, previous: Package | None = None) -> list[UserWords
     return _number(rows, old, (previous.last.get("U", 0) if previous else 0))
 
 
+def _beside(text: str, kept: Sequence[UserWords]) -> str:
+    """What a message says beside the lines of the document it repeats."""
+    known = {fold(x) for u in kept for x in (u.text, u.asked) if x}
+    quoted = sorted((u.text for u in kept if len(u.text) > 20), key=len, reverse=True)
+    rows: list[str] = []
+    for raw in text.split("\n"):
+        line = _BULLET.sub("", raw).replace("**", "").strip()
+        own: list[str] = []
+        for piece in _in_lines(line) if line else []:
+            if fold(piece) in known:
+                continue
+            for q in quoted:
+                piece = piece.replace(q, " ")
+            piece = " ".join(piece.split()).strip(" \"'“”„«»")
+            if len(piece.split()) > 1:
+                own.append(piece)
+        if own:
+            rows.append(" ".join(own))
+    return "\n".join(rows)
+
+
 def _same(quote: str, line: str) -> bool:
     """Whether a statement the reader found is (a part of) a line we have, or the line a part of it."""
     a, b = fold(quote), fold(line)
@@ -194,10 +217,11 @@ def _cited(pack: Package) -> set[str]:
 
 def _key(u: UserWords) -> tuple[str, str, str]:
     """An answer is recognised by its question: given again, it keeps its number (as ``feature_card.word_for`` does).
-    Everything else is recognised by its text."""
+    A line of a document is recognised with its heading, everything else by its text."""
     if u.origin == "answer" and u.source:
         return (u.origin, u.source, "")
-    return (u.origin, fold(u.asked) if u.origin == "change" else "", fold(u.text) or u.text.strip())
+    under = fold(u.asked) if u.origin in ("change", "document") else ""
+    return (u.origin, under, fold(u.text) or u.text.strip())
 
 
 def _number(rows: Sequence[UserWords], old: Sequence[UserWords], last: int) -> list[UserWords]:

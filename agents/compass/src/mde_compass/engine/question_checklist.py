@@ -260,19 +260,36 @@ def asked_lines(qa: Iterable[QaRecord]) -> dict[str, bool]:
     return out
 
 
+def _said_nothing(
+    line: ChecklistLine, statuses: Mapping[str, NeedStatus], qa: Sequence[QaRecord]
+) -> bool:
+    """A costly line was asked about once, was answered, and still not one of its named parts is known."""
+    if line.wrong != "high" or not line.slots or line.slots[0] not in statuses:
+        return False
+    first = statuses[line.slots[0]]
+    if first.state == "satisfied" or first.covered_aspects or not first.missing_aspects:
+        return False
+    return sum(1 for q in qa if line.id in lines_of(q.card.need_ids)) == 1
+
+
 def said_lines(
     statuses: Mapping[str, NeedStatus], facts: Iterable[Fact], qa: Iterable[QaRecord] = ()
 ) -> dict[str, LineMark]:
     """What the ledger shows without any model: ``said`` when a line is told, ``half_sure`` when it is told in part."""
     told = [f for f in facts if f.status == "active" and f.origin in ("stated", "document")]
-    asked = asked_lines(qa)
+    rows = list(qa)
+    asked = asked_lines(rows)
     out: dict[str, LineMark] = {}
     for line in checklist():
         states = [statuses[s] for s in line.slots if s in statuses]
         of_type = sum(1 for f in told if f.type in line.facts) if line.facts else 0
         told_in_part = any(s.state == "satisfied" for s in states)
         whole = all(s in statuses and statuses[s].state == "satisfied" for s in line.also)
-        if asked.get(line.id) or (told_in_part and whole) or of_type >= SETTLED_BY_FACTS:
+        if asked.get(line.id) and _said_nothing(line, statuses, rows):
+            out[line.id] = (
+                "half_sure"  # an answer without content: the line may be asked about once more
+            )
+        elif asked.get(line.id) or (told_in_part and whole) or of_type >= SETTLED_BY_FACTS:
             out[line.id] = "said"
         elif line.id in asked:
             out[line.id] = "usual"  # skipped or "you decide": assumed and shown, never asked again
