@@ -36,7 +36,7 @@ def test_the_prompt_names_every_field_of_the_answer_and_no_vendor() -> None:
         assert word in system
     for vendor in ("claude", "openai", "gpt", "gemini"):
         assert vendor not in system.lower()
-    jinja2.Environment().parse((FOLDER / "user.jinja").read_text(encoding="utf-8"))
+    jinja2.Environment(autoescape=True).parse((FOLDER / "user.jinja").read_text(encoding="utf-8"))
 
 
 def test_the_floor_is_honest_and_passes_the_validator() -> None:

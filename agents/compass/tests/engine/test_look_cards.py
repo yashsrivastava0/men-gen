@@ -157,7 +157,7 @@ async def test_a_bad_answer_is_repaired_and_filled() -> None:
     styles = _card(batch, "style").options
     assert len(styles) == 4 and len({o.label for o in styles}) == 4
     main = _card(batch, "main_screen").options
-    assert [o.look.layout for o in main][0] == "list" and len(main) == 2  # type: ignore[union-attr]
+    assert next(o.look.layout for o in main) == "list" and len(main) == 2  # type: ignore[union-attr]
     sketch = _card(batch, "style").sketch
     assert sketch is not None and sketch.title and len(sketch.items) >= 3
 
