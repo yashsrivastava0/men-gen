@@ -72,12 +72,23 @@ from mde_compass.engine.package_merge import (
     settle,
 )
 from mde_compass.engine.package_slices import MAX_ROWS, Background, Slice, cut, slice_input
-from mde_compass.engine.package_words import fold, names_it, shared
+from mde_compass.engine.package_text import (
+    app_name_in,
+    best_matches,
+    is_about_look,
+    refusals_in,
+    stands_for,
+    terms,
+    wish_in,
+)
+from mde_compass.engine.package_words import fold, has_number_word, names_it, numbers_in, shared
 from mde_compass.engine.ports import Ports, TurnContext
+from mde_compass.engine.question_lines import is_refused
 from mde_core.logging import get_logger
 
 log = get_logger(__name__)
 _FRAME = (APP, NICHE, LOOK, OFFLINE)
+_COVERS = ("sentence", "does", "sees")  # the lines that say what a feature can do
 
 
 @dataclass(frozen=True)
@@ -171,11 +182,11 @@ class _Edit:
             return EditResult(package=self.old)
         touched = self._after_change(place, text)
         word = self.said(self.t("page.from_page", line=old), verbatim)
+        if place.kind == "name" and (place.target != APP or self._own_name()):
+            self._rename(old, text)
         place.write(text, [word])
         if isinstance(place.item, Rule):
             place.item.figures = figures_of(text)
-        if place.kind == "name" and place.target != APP:
-            self._rename(old, text)
         about = f"{place.about}: " if place.about and place.about != old else ""
         kept = Kept(target, line or place.line, text, word)
         return self.done(touched, f"{about}“{old}” → “{text}” ({word})", kept)
@@ -288,19 +299,25 @@ class _Edit:
             return self.fail("unknown_target")
         if len(self.p.features) == 1:
             return self.fail("last_feature")
+        answer = text or self.t("page.no" if decision == "no" else "page.later")
+        own = word or self.said(self.t("page.from_page", line=card.name), answer)
+        touched = self._leave(card, decision, own, quote="" if word else text)
+        return self.done(touched, f"{card.name}: “{answer}” ({own})")
+
+    def _leave(self, card: FeatureCard, decision: str, own: str, quote: str) -> list[str]:
+        """Take the feature out and write down why. Returns what stood next to it."""
+        target = card.id
         at = links_of(self.p)
         needed = [f for f in self.p.features if target in f.needs]
         touched = [*at.screens_of_feature.get(target, []), *at.paths_of_feature.get(target, [])]
         before = used_words(self.p)
         self._take_away(target)
-        lost = [w for w in before - used_words(self.p) if w != word]
-        answer = text or self.t("page.no" if decision == "no" else "page.later")
-        own = word or self.said(self.t("page.from_page", line=card.name), answer)
+        lost = before - used_words(self.p)
         entry = NotIncluded(
             id=self.ids.allocate("NIN"),
             what=card.name,
             kind="refused" if decision == "no" else "later",
-            quote=text if not word else "",
+            quote=quote,
             mark="said",
             words=[own, *sorted({*card.words, *lost} - {own})],
             feature=card.id,
@@ -330,7 +347,7 @@ class _Edit:
             touched += self._wipe(card.name)
         set_places(self.p)
         self._first_screens()
-        return self.done(touched, f"{card.name}: “{answer}” ({own})")
+        return touched
 
     def _take_away(self, target: str) -> None:
         """The feature and everything that was there only for it."""
@@ -411,22 +428,28 @@ class _Edit:
             return self.fail("unknown_target")
         answer = " ".join(text.split()) or self.t("page.bring_in")
         word = self.said(self.t("page.from_page", line=entry.what), answer)
-        words = [*entry.words, word]
+        return self.done(self._back(entry, word), f"{entry.what}: “{answer}” ({word})")
+
+    def _back(self, entry: NotIncluded, word: str) -> list[str]:
+        self.p.not_included = [n for n in self.p.not_included if n.id != entry.id]
         fid = entry.feature or self.ids.allocate("FTR")
+        return self._put_in(fid, entry.what, entry.group, word, [*entry.words, word])
+
+    def _put_in(self, fid: str, what: str, group_id: str, word: str, words: list[str]) -> list[str]:
+        """A new feature with a screen, a way to it and a path; the writer makes real texts of it. Returns them."""
         people = [person.id for person in self.p.people]
-        self.p.not_included = [n for n in self.p.not_included if n.id != target]
         card = FeatureCard(
             id=fid,
-            name=entry.what,
-            group=entry.group or "main_thing",
+            name=what,
+            group=group_id or "main_thing",
             people=people,
             mark="said",
             words=words,
-            lines=[Line(kind="sentence", text=entry.what, mark="said", words=words)],
+            lines=[Line(kind="sentence", text=what, mark="said", words=words)],
         )
         self.p.features.append(card)
         names = {fold(s.name) for s in self.p.screens}
-        name = entry.what if fold(entry.what) not in names else f"{entry.what} 2"
+        name = what if fold(what) not in names else f"{what} 2"
         screen = ScreenSheet(
             id=self.ids.allocate("SCR"),
             name=name,
@@ -443,8 +466,211 @@ class _Edit:
                 group.words, group.reason = [word], ""
         cover_features(self.p, self.ids)
         close_holes(self.p, self.ids, things=_things(self.p))
-        paths = links_of(self.p).paths_of_feature.get(fid, [])
-        return self.done([fid, screen.id, *paths], f"{entry.what}: “{answer}” ({word})")
+        return [fid, screen.id, *links_of(self.p).paths_of_feature.get(fid, [])]
+
+    # ----------------------------------------------------------------------------------- a sentence, typed
+    def text(self, text: str, asked: str) -> EditResult:
+        verbatim, text = text.strip(), " ".join(text.split())
+        asked = " ".join(asked.split())
+        if not text:
+            return self.fail("empty_text")
+        same = [o for o in self.p.open_points if asked and fold(o.question) == fold(asked)]
+        if same and not same[0].answer:
+            return self.answer(same[0].id, None, verbatim)
+        earlier = [w for w in self.p.user_words if asked and fold(w.asked) == fold(asked)]
+        old = earlier[-1] if earlier else None
+        if old is not None and fold(old.answer) == fold(text):
+            return EditResult(package=self.old)
+        word = self.said(asked, verbatim)
+        request = f"{asked} “{text}” ({word})".strip()
+        name = app_name_in(text)
+        if not name and old is not None and old.id in self.p.app.name_words:
+            name = text
+        touched = self._answer_instead(old, text, word) if old is not None else []
+        if name:
+            self._call_it(name, word)
+            return self.done(touched, request)
+        refused, rest = refusals_in(text)
+        for thing in refused:
+            gone = self._refuse(thing, text, word)
+            if gone is None:
+                return self.fail("last_feature")
+            touched += gone
+        kept: Kept | None = None
+        stands = any(word in x.words and text in x.text for x in places(self.p))
+        if rest and not stands:  # another answer may already stand where the earlier one stood
+            more, kept = self._more(asked, text, rest, word)
+            touched += more
+        if word not in used_words(self.p):
+            if not (asked or touched):
+                return self.fail("unknown_target")
+            kept = self._place_sentence(asked, text, word, [])
+        return self.done(touched, request, kept)
+
+    def _more(self, asked: str, text: str, rest: str, word: str) -> tuple[list[str], Kept | None]:
+        """What a sentence asks for besides what it refuses: something new, the look, or something that is there."""
+        if is_about_look(rest):
+            self.p.look.lines.append(Line(kind="words", text=text, mark="said", words=[word]))
+            return [LOOK], None
+        wish = wish_in(rest)
+        if wish:
+            back = self._left_out_named(wish)
+            if back is not None:
+                return self._back(back, word), None
+            if not numbers_in(wish) and not self._covered(wish):
+                return self._wish(wish, word), None
+        found = self._about(f"{asked} {rest}" if is_short(rest) else rest)
+        if found:
+            kept = self._place_sentence(asked, text, word, found)
+            return [*found, *self._owners([kept.target])], kept
+        return (self._wish(wish, word) if wish else []), None
+
+    def _own_name(self) -> bool:
+        """The app is not called like one of its parts, so its name can be replaced wherever it stands."""
+        return fold(self.p.app.name) not in {fold(name_of(r)) for r in records(self.p).values()}
+
+    def _call_it(self, name: str, word: str) -> None:
+        app = self.p.app
+        if self._own_name():
+            self._rename(app.name, name)
+        app.name, app.name_mark, app.name_words = name, "said", [word]
+
+    def _answer_instead(self, old: UserWords, text: str, word: str) -> list[str]:
+        """An earlier answer is a different one now. The old sentence goes; a line that repeats it says the new one, a
+        line that took a number from it goes (the new answer stands as a rule), the rest is written again."""
+        counts = bool(numbers_in(old.answer)) or has_number_word(old.answer)
+        answer = " ".join(old.answer.split())
+        cited = [x for x in places(self.p) if old.id in x.words]
+        owners = self._owners([x.target for x in cited])
+        stale: list[Any] = []
+        for place in cited:
+            new = re.sub(re.escape(answer), lambda _: text, place.text, flags=re.IGNORECASE)
+            if new != place.text:
+                place.write(new, [word])
+                if isinstance(place.item, Rule):
+                    place.item.figures = figures_of(new)
+            elif (
+                counts
+                and isinstance(place.item, (Rule, Line))
+                and (numbers_in(place.text) or has_number_word(place.text))
+            ):
+                stale.append(place.item)
+
+        def fresh[T](items: list[T]) -> list[T]:
+            return [x for x in items if not any(x is y for y in stale)]
+
+        p = self.p
+        p.rules, p.offline = fresh(p.rules), fresh(p.offline)
+        for holder in (p.app, p.niche, p.look, *p.people, *p.features, *p.screens, *p.paths):
+            holder.lines = fresh(holder.lines)
+        p.user_words = [w for w in p.user_words if w.id != old.id]
+        _repoint(p, old.id, word)
+        return [*(x.target for x in cited), *owners]
+
+    def _owners(self, ids: Sequence[str]) -> list[str]:
+        """A rule or a message is written again with the features and screens it belongs to."""
+        have = records(self.p)
+        out: list[str] = []
+        for i in ids:
+            if i.startswith(("RUL-", "MSG-")) and i in have:
+                out += [*have[i].features, *getattr(have[i], "screens", [])]
+        return out
+
+    def _refuse(self, thing: str, text: str, word: str) -> list[str] | None:
+        """Something the person does not want: the features of that name go, one that is called differently but may
+        bring it in becomes a question, and it is written down as refused. None: it was all there is."""
+        cards = [f for f in self.p.features if stands_for(f.name, thing)]
+        others = [f for f in self.p.features if f not in cards and is_refused(f.name, [thing])]
+        if len(cards) == len(self.p.features):
+            return None
+        touched: list[str] = []
+        for card in cards:
+            touched += self._leave(card, "no", word, quote=text)
+        known = [n for n in self.p.not_included if stands_for(n.what, thing)]
+        for entry in known:
+            entry.kind, entry.quote, entry.mark = "refused", entry.quote or text, "said"
+            entry.words = list(dict.fromkeys([*entry.words, word]))
+        if not known:
+            self.p.not_included.append(
+                NotIncluded(
+                    id=self.ids.allocate("NIN"),
+                    what=thing[:1].upper() + thing[1:],
+                    kind="refused",
+                    quote=text,
+                    mark="said",
+                    words=[word],
+                )
+            )
+        take_out_refused(self.p, self.ids)
+        touched += self._wipe(thing)
+        for f in others:
+            add_point(
+                self.p,
+                self.ids,
+                self.t("ask.refused", what=thing, where=f.name),
+                [(self.t("ask.take_out"), ""), (self.t("ask.keep_there"), "")],
+                targets=[f.id],
+                safe=self.t("ask.take_out"),
+                expensive=True,
+            )
+        return touched
+
+    def _left_out_named(self, wish: str) -> NotIncluded | None:
+        for n in self.p.not_included:
+            if n.kind != "not_possible" and (stands_for(wish, n.what) or stands_for(n.what, wish)):
+                return n
+        return None
+
+    def _covered(self, wish: str) -> bool:
+        """One feature already says all of it."""
+        wanted = terms(wish)
+        return any(
+            wanted <= terms(" ".join([f.name, *(x.text for x in f.lines if x.kind in _COVERS)]))
+            for f in self.p.features
+        )
+
+    def _wish(self, wish: str, word: str) -> list[str]:
+        near = best_features(self.p, wish)
+        group = next((f.group for f in self.p.features if f.id in near), "")
+        return self._put_in(self.ids.allocate("FTR"), wish, group, word, [word])
+
+    def _about(self, text: str) -> list[str]:
+        """The records a sentence speaks about, the best first."""
+        names = {i: name_of(r) for i, r in records(self.p).items()}
+        texts: dict[str, list[str]] = {}
+        for place in places(self.p):
+            if place.target.startswith(("NIN-", "FLW-")) or place.target in (GROUPS, LOOK):
+                continue
+            texts.setdefault(place.target, [names.get(place.target, "")]).append(place.text)
+        found = best_matches(text, texts, names)
+        return list(dict.fromkeys(x for i in found for x in (i, *self._owners([i]))))
+
+    def _place_sentence(self, asked: str, text: str, word: str, found: Sequence[str]) -> Kept:
+        """The sentence as a rule, word for word: in the place of our own rule about the same figure, or a new one."""
+        full = f"{asked} {text}" if asked and is_short(text) else text
+        counts = bool(numbers_in(full)) or has_number_word(full)
+        for rule in self.p.rules if counts else []:
+            figure = bool(numbers_in(rule.text)) or has_number_word(rule.text)
+            if rule.mark != "said" and figure and len(terms(rule.text) & terms(full)) >= 2:
+                rule.text, rule.figures, rule.exceptions = full, figures_of(full), ""
+                rule.mark, rule.words, rule.reason = "said", [word], ""
+                return Kept(rule.id, "text", full, word)
+        features = [i for i in found if i.startswith("FTR-")]
+        screens = [i for i in found if i.startswith("SCR-")]
+        if not features and not screens:
+            home = home_screen(self.p)
+            features = best_features(self.p, full) or (home.features[:1] if home else [])
+        rule = Rule(
+            id=self.ids.allocate("RUL"),
+            text=full,
+            figures=figures_of(full),
+            features=features,
+            screens=screens,
+            mark="said",
+            words=[word],
+        )
+        self.p.rules.append(rule)
+        return Kept(rule.id, "text", full, word)
 
     # -------------------------------------------------------------------------------------------- the size
     def set_size(self, band: str | None) -> EditResult:
@@ -453,6 +679,20 @@ class _Edit:
         else:
             self.p.size = self.p.size.model_copy(update={"band": band, "set_by": "user"})
         return self.done()
+
+
+def _repoint(value: Any, old: str, new: str) -> None:
+    """Every line that rests on the old sentence rests on the new one."""
+    if isinstance(value, BaseModel):
+        for name in type(value).model_fields:
+            child = getattr(value, name)
+            if name in ("words", "name_words") and old in child:
+                setattr(value, name, list(dict.fromkeys(new if x == old else x for x in child)))
+            else:
+                _repoint(child, old, new)
+    elif isinstance(value, list):
+        for child in value:
+            _repoint(child, old, new)
 
 
 def _replace(value: Any, pattern: re.Pattern[str], new: str) -> None:
@@ -510,6 +750,22 @@ def apply_action(
     if action.action == "bring_in":
         return edit.bring_in(action.target, action.text)
     return edit.set_size(action.band)
+
+
+def apply_text(
+    package: AppPackage,
+    text: str,
+    *,
+    ids: IdLedger,
+    strings: Mapping[str, str],
+    ref: str = "",
+    asked: str = "",
+) -> EditResult:
+    """A sentence typed on the approval page, or another answer to an earlier question (``asked``). By code: the name
+    of the app is set, what the person refuses goes out, a wish nothing covers comes in as a new feature, and anything
+    else becomes a rule in their words where it belongs, with ``touched`` for the writer. ``unknown_target`` when
+    nothing in the package is meant."""
+    return _Edit(package, ids, strings, ref).text(text, asked)
 
 
 # ----------------------------------------------------------------------------------------------- the follow-up
@@ -618,4 +874,4 @@ async def follow_up(
     return replace(edit, package=package, touched=[], request="", used_fallback=failed)
 
 
-__all__ = ["EditResult", "Kept", "apply_action", "follow_up", "package_op"]
+__all__ = ["EditResult", "Kept", "apply_action", "apply_text", "follow_up", "package_op"]

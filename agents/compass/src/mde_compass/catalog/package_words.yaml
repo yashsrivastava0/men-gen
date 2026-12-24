@@ -80,3 +80,19 @@ patterns:
   behind_the_scenes: {first: list, rest: detail}
 # The groups every app has whatever it is about: their modules are small by nature.
 standard_groups: [getting_in, own_profile, safety, messages, settings_account, behind_the_scenes]
+
+# What somebody types on the approval page (engine/package_text.py). ``{name}`` is what they call it.
+app_names:
+  en: ["call it {name}", "call the app {name}", "call this app {name}", "name it {name}", "name the app {name}", "rename it to {name}", "the name is {name}", "the app is called {name}", "it is called {name}", "it should be called {name}", "the name should be {name}", "the app's name is {name}"]
+  hi: ["इसका नाम {name} रखो", "इसका नाम {name} रखें", "इसका नाम {name} है", "इसका नाम {name} होगा", "ऐप का नाम {name} रखो", "ऐप का नाम {name} रखें", "ऐप का नाम {name} है", "नाम {name} रखो", "नाम {name} रखें"]
+  hinglish: ["iska naam {name} rakho", "iska naam {name} hai", "app ka naam {name} rakho", "app ka naam {name} hai", "naam {name} rakho"]
+# Somebody asks for something more. What stands after the words is the wish; when nothing does, what stands before them.
+wishes:
+  en: [also let people, also let them, also let us, also let me, also let, let people also, let them also, please also add, please add, can you add, could you add, also add, also include, please include, we also want, we also need, i also want, i also need, also want, also need, it should also, it must also, people should also be able to, people can also, there should also be, add, include, plus]
+  hi: [भी चाहिए, भी चाहिये, भी हो, भी होना चाहिए, भी रखो, भी रखें, भी जोड़ो, भी जोड़ें, भी डालो, जोड़ दो, जोड़ दीजिए, जोड़ें, जोड़ो]
+  hinglish: [bhi chahiye, bhi ho, bhi hona chahiye, bhi rakho, bhi jodo, bhi add karo, add karo, add kar do, jod do]
+# Behind one of these, inside a sentence, "no X" is a condition of something else and refuses nothing.
+conditions:
+  en: [without, with no]
+  hi: [बिना]
+  hinglish: [bina]

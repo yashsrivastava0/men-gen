@@ -13,14 +13,19 @@ from mde_compass.domain.common import BriefItem, Provenance
 from mde_compass.domain.hashing import brief_hash
 from mde_compass.domain.package import AppPackage
 from mde_compass.engine import structure_checks
+from mde_compass.engine.assumptions import sync_assumptions
+from mde_compass.engine.brief_builder import apply_slots
 from mde_compass.engine.package_edit import package_op
+from mde_compass.engine.package_links import place_at
 from mde_compass.engine.package_project import project
 from mde_compass.engine.package_testing import build_mock, example, larger_talk, small_talk
 from mde_compass.engine.patch import apply_ops
+from mde_compass.engine.slots import SlotStore
 from mde_compass.engine.validate import validate_brief
 from mde_compass.views.consumers import build_handoff
 from mde_compass.views.diff import diff_briefs
 from mde_compass.views.testing import rich_brief
+from mde_core.clock import FakeClock
 
 NOW = datetime(2026, 12, 24, tzinfo=UTC)
 
@@ -114,6 +119,74 @@ def test_the_tier_of_the_size_is_what_the_older_agents_read() -> None:
 def test_the_views_of_the_other_agents_can_be_built() -> None:
     views = build_handoff(project(example(), Brief()))
     assert all(views[k] for k in ("research", "blueprint", "design"))
+
+
+def _guessed_slots() -> SlotStore:
+    """What the interview fills in on its own, next to one thing the person said."""
+    slots = SlotStore(load_catalog(), clock=FakeClock())
+    guess = Provenance(type="pattern", ref="")
+    for slot_id, value in (
+        ("idea.category", "commerce"),
+        ("idea.business_model", "per_transaction_fee"),
+        ("data.sensitive", ["financial"]),
+        ("apps.list", [{"name": "Shop owner app"}]),
+        ("scope.features", [{"name": "Discount codes"}]),
+    ):
+        assert slot_id in load_catalog().slots
+        slots.write(slot_id, value, state="assumed", provenance=guess, confidence=0.5)
+    said = Provenance(type="user_text", ref="evt_1", quote="nothing in red")
+    slots.write("constraints.must_not", ["Nothing in red"], state="confirmed", provenance=said)
+    return slots
+
+
+def _rebuilt(brief: Brief, slots: SlotStore) -> Brief:
+    """What the service does after almost every turn."""
+    return sync_assumptions(apply_slots(brief, slots, load_catalog()), slots.all(), load_catalog())
+
+
+def test_the_guesses_of_the_interview_do_not_survive_the_package() -> None:
+    before = _rebuilt(Brief(), _guessed_slots())
+    text = before.model_dump_json()
+    assert "commerce" in text and "per_transaction_fee" in text and before.assumptions
+    after = project(example(), before)
+    text = after.model_dump_json()
+    for guess in ("commerce", "per_transaction_fee", "Shop owner app", "Discount codes"):
+        assert guess not in text
+    assert "sensitive" not in after.data
+    assert after.constraints["must_not"].value == ["Nothing in red"]
+    assert _problems(after) == []
+
+
+def test_projecting_after_every_rebuild_gives_the_same_brief() -> None:
+    slots = _guessed_slots()
+    once = project(example(), _rebuilt(Brief(), slots))
+    again = once
+    for _ in range(3):
+        again = project(example(), _rebuilt(again, slots))
+        assert brief_hash(again) == brief_hash(once)
+        assert [a.id for a in again.assumptions] == [a.id for a in once.assumptions]
+        assert not set(again.ids.tombstones) & {f.id for f in again.scope}
+
+
+def test_what_the_person_decided_about_an_assumption_stays_until_it_says_something_else() -> None:
+    package = example()
+    brief = project(package, Brief())
+    first, second = brief.assumptions[0], brief.assumptions[1]
+    first.decision, second.decision = "accepted", "rejected"
+    after = {a.id: a for a in project(package, brief).assumptions}
+    assert after[first.id].decision == "accepted" and after[second.id].decision == "rejected"
+    target, line = first.provenance[-1].ref.removeprefix("package:").split(":")
+    place = place_at(package, target, line)
+    assert place is not None
+    setattr(place.item, place.attr, "Something else altogether")
+    changed = {a.id: a for a in project(package, brief).assumptions}
+    assert changed[first.id].decision == "proposed"
+
+
+def test_look_ups_are_the_research_requests_with_the_same_ids() -> None:
+    package = example()
+    requests = project(package, Brief()).research_requests
+    assert [(r.id, r.question) for r in requests] == [(q.id, q.question) for q in package.look_ups]
 
 
 # ------------------------------------------------------------------------------------------- storing and undo

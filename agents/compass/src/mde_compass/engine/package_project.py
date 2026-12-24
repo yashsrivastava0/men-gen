@@ -1,7 +1,10 @@
 """The package written into the sections of the Brief that agents 2, 3 and 4 already read (prompt 14, section 4): scope,
 roles, modules, screens, flows, entities, declined, assumptions, open questions, research requests and the look, with
 the same ids. The package stays the source; these sections are a copy of it in the older shape, written again after
-every change. Pure: the same package on the same Brief gives the same Brief, and doing it twice changes nothing."""
+every change. What the interview had guessed on its own (a kind of app, a way to earn money, a sensitive kind of data) is
+no longer in the Brief once there is a package: only what rests on the person's words, and the package, remain. Pure: the
+same package on the same Brief gives the same Brief, and doing it twice, or after the Brief was rebuilt from its slots,
+changes nothing."""
 
 from __future__ import annotations
 
@@ -15,12 +18,14 @@ from mde_compass.catalog.package_groups import package_groups
 from mde_compass.catalog.package_words import package_words
 from mde_compass.catalog.structure_patterns import load_structure_patterns, words_of
 from mde_compass.domain.brief import (
+    DICT_SECTIONS,
     ID_FIELD_BY_SECTION,
     AppRecord,
     AssumptionRecord,
     Brief,
     DeclinedRecord,
     FeatureRecord,
+    IntegrationRecord,
     OpenQuestion,
     RoleRecord,
     Theme,
@@ -39,6 +44,7 @@ from mde_compass.domain.structure import (
     ScreenEntityUse,
     ScreenRecord,
 )
+from mde_compass.engine.brief_builder import locales_of
 from mde_compass.engine.package_links import (
     APP,
     LOOK,
@@ -54,7 +60,12 @@ from mde_compass.engine.structure_checks import slug_key
 OWNED = "package:"  # the ref of a provenance entry that says: this item is a copy of the package
 PROJECTED_SECTIONS: tuple[str, ...] = (
     "idea",
+    "context",
     "audience",
+    "access",
+    "data",
+    "constraints",
+    "integrations",
     "apps",
     "roles",
     "scope",
@@ -68,6 +79,7 @@ PROJECTED_SECTIONS: tuple[str, ...] = (
     "research_requests",
     "declined",
 )
+FIRST_APP = "APP-001"
 _DENSITY = {"calm": "roomy", "balanced": "balanced", "full": "compact"}
 _SCOPE: dict[str, Literal["later", "out", "unsupported"]] = {
     "refused": "out",
@@ -88,6 +100,10 @@ _THEMES: dict[str, Theme] = {
     LOOK: "Look",
     "services": "Integrations",
 }
+
+
+def _from_person(item: ItemMeta) -> bool:
+    return item.tier == "Locked"
 
 
 def _owned(item: ItemMeta | None) -> bool:
@@ -135,6 +151,7 @@ class _Project:
         }
 
     def run(self) -> Brief:
+        self._drop_defaults()
         self._apps_and_roles()
         self._scope()
         self._modules()
@@ -145,11 +162,25 @@ class _Project:
         self._assumptions()
         self._questions()
         self._look_ups()
+        self._services()
         self._items()
         self._size()
         self.b.package = self.p.model_copy(deep=True)
         self._ledger()
         return self.b
+
+    def _drop_defaults(self) -> None:
+        """The guesses the interview filled its slots with. Our own copies stay until they are written again."""
+        for section in DICT_SECTIONS:
+            items: dict[str, BriefItem] = getattr(self.b, section)
+            for key in [k for k, item in items.items() if not _from_person(item)]:
+                if not _owned(items[key]):
+                    del items[key]
+        for section in ("integrations", "declined", "open_questions"):
+            setattr(self.b, section, [r for r in getattr(self.b, section) if _from_person(r)])
+        self.b.assumptions = [
+            a for a in self.b.assumptions if _owned(a) or a.decision != "proposed"
+        ]
 
     # ------------------------------------------------------------------------------------------- the lists
     def _apps_and_roles(self) -> None:
@@ -170,17 +201,18 @@ class _Project:
             )
         self.b.roles = roles
         ids = [r.id for r in roles]
-        if not self.b.apps:
-            name = self.p.app.name or self.t("package.no_name", self.p.language)
-            own = Marked(mark="usual")
-            self.b.apps = [
-                AppRecord(id=self.b.ids.allocate("APP"), name=name, **self.meta(own, APP))
-            ]
+        apps = [a for a in self.b.apps if _from_person(a) and not _owned(a)]
+        if (
+            not apps
+        ):  # always the same number, also when the slots come back with a guessed app of their own
+            name = Marked(mark=self.p.app.name_mark, words=self.p.app.name_words)
+            title = self.p.app.name or self.t("package.no_name", self.p.language)
+            apps = [AppRecord(id=FIRST_APP, name=title, **self.meta(name, APP))]
+            self.b.ids.note_existing(FIRST_APP)
+        self.b.apps = apps
         for n, app in enumerate(self.b.apps):
             app.roles = list(ids) if n == 0 else [r for r in app.roles if r in ids]
         first = self.b.apps[0]
-        if self.p.app.name and _owned(first):
-            first.name = self.p.app.name
         self.app = first.id
 
     def _scope(self) -> None:
@@ -231,7 +263,7 @@ class _Project:
             )
         # what the talk had already ruled out stays on record; everything else is what the package says
         ruled_out = [f for f in self.b.scope if f.id not in have and f.scope_status != "in"]
-        self.b.scope = [*out, *(f for f in ruled_out if not _owned(f))]
+        self.b.scope = [*out, *(f for f in ruled_out if _from_person(f) and not _owned(f))]
 
     def _modules(self) -> None:
         """One module per group that has screens; a feature of a group without screens goes where its screen is."""
@@ -488,6 +520,23 @@ class _Project:
         place = next((x for x in lines_of(self.p.app, "place") if x.mark != "open"), None)
         return place.text if place else "global"
 
+    def _services(self) -> None:
+        old = {fold(i.name): i for i in self.old.integrations}
+        names = {fold(x.name) for x in self.p.services}
+        kept = [i for i in self.b.integrations if not _owned(i) and fold(i.name) not in names]
+        self.b.integrations = kept
+        for x in self.p.services:
+            before = old.get(fold(x.name))
+            theirs = before is not None and _from_person(before) and not _owned(before)
+            self.b.integrations.append(
+                IntegrationRecord(
+                    name=x.name,
+                    preference=before.preference if before and theirs else "undecided",
+                    notes=" ".join(t for t in (x.used_for, x.preview) if t),
+                    **self.meta(x, f"service.{fold(x.name)}", before),
+                )
+            )
+
     # ------------------------------------------------------------------------------------ the single items
     def _item(self, section: str, key: str, value: JsonValue, mark: Marked) -> None:
         items: dict[str, BriefItem] = getattr(self.b, section)
@@ -496,13 +545,14 @@ class _Project:
             if _owned(before):
                 del items[key]
             return
-        if before is not None and before.has_value() and not _owned(before) and mark.mark != "said":
-            return  # the person's own answer, or somebody else's: a guess of ours never replaces it
+        theirs = before is not None and _from_person(before) and not _owned(before)
+        if theirs and mark.mark != "said":
+            return  # the person's own answer: a guess of ours never replaces it
         meta = self.meta(mark, f"{section}.{key}", before if _owned(before) else None)
-        if before is not None and before.has_value() and before.value != value:
+        if before is not None and theirs and before.value != value:
             entry = HistoryEntry(value=before.value, status=before.status, reason="package")
             meta["history"] = [*before.history, entry]
-        elif before is not None:
+        elif before is not None and _owned(before):
             meta["history"] = list(before.history)
         items[key] = BriefItem(value=value, **meta)
 
@@ -539,8 +589,11 @@ class _Project:
                 if role != "name"
             ]
         self._item("experience", "brand.assets", colours, look.colours)
-        if not self.b.summary and "sentence" in app:
+        self._item("experience", "locales", [self.p.language], Marked(mark="usual"))
+        self.b.meta.locales = locales_of(self.b.experience["locales"].value)
+        if "sentence" in app:
             self.b.summary = app["sentence"].text
+            self.b.pitch = " ".join(app[k].text for k in ("sentence", "problem") if k in app)
 
     def _size(self) -> None:
         """The older agents read how big the app is from the interview tier."""

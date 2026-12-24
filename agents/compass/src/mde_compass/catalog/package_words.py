@@ -29,6 +29,9 @@ class PackageWords:
     state_words: frozenset[str]
     patterns: dict[str, tuple[str, str]]  # group -> pattern of its first screen, of the others
     standard_groups: frozenset[str]
+    app_names: tuple[str, ...]  # "call it {name}"
+    wishes: tuple[str, ...]
+    conditions: tuple[str, ...]
 
 
 def _words(raw: Any, where: str) -> tuple[str, ...]:
@@ -52,6 +55,12 @@ def _patterns(raw: Any) -> dict[str, tuple[str, str]]:
     return out
 
 
+def _names(templates: tuple[str, ...]) -> tuple[str, ...]:
+    if any(t.count("{name}") != 1 for t in templates):
+        raise CatalogError("package_words.yaml app_names: each needs {name} once")
+    return templates
+
+
 def parse(raw: Any) -> PackageWords:
     if not isinstance(raw, dict) or not isinstance(raw.get("severity"), dict):
         raise CatalogError("package_words.yaml: must be a map with severity")
@@ -72,6 +81,9 @@ def parse(raw: Any) -> PackageWords:
         state_words=frozenset(_words(raw.get("state_words"), "state_words")),
         patterns=_patterns(raw.get("patterns")),
         standard_groups=frozenset(_words(raw.get("standard_groups"), "standard_groups")),
+        app_names=_names(_words(raw.get("app_names"), "app_names")),
+        wishes=_words(raw.get("wishes"), "wishes"),
+        conditions=_words(raw.get("conditions"), "conditions"),
     )
 
 

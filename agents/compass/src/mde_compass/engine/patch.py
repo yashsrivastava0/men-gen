@@ -470,13 +470,13 @@ def _edit_meta(
 # ----------------------------------------------------------------------------------- the complete package
 
 _RESTORE = "restore"
-_WITH_PACKAGE: tuple[str, ...] = (*PROJECTED_SECTIONS, "summary")
+_WITH_PACKAGE: tuple[str, ...] = (*PROJECTED_SECTIONS, "summary", "pitch")
 
 
 def _package_sections(brief: Brief) -> dict[str, Any]:
     dump = brief.model_dump(mode="json")
     out = {key: dump.get(key) for key in _WITH_PACKAGE if dump.get(key)}
-    return {**out, "plan": dump["meta"]["plan"]}
+    return {**out, "plan": dump["meta"]["plan"], "locales": brief.meta.locales}
 
 
 def _apply_package(ctx: _Ctx, op: PatchOp) -> tuple[PatchOp, PatchOp]:
@@ -502,8 +502,13 @@ def _apply_package(ctx: _Ctx, op: PatchOp) -> tuple[PatchOp, PatchOp]:
     if isinstance(saved, dict):
         plan = saved.get("plan")
         sections = {k: v for k, v in saved.items() if k in _WITH_PACKAGE}
-        source = _validated(Brief, {**sections, "meta": {"plan": plan}}, "package")
+        source = _validated(
+            Brief,
+            {**sections, "meta": {"plan": plan, "locales": saved.get("locales", [])}},
+            "package",
+        )
         work.meta.plan = source.meta.plan
+        work.meta.locales = source.meta.locales
     elif package is not None:
         source = project(package, work)
         work.meta = source.meta

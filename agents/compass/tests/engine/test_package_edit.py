@@ -16,7 +16,13 @@ from mde_compass.domain.hashing import brief_hash
 from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.package import AppPackage, CheckOption, OpenPoint
 from mde_compass.engine.package_checks import errors
-from mde_compass.engine.package_edit import EditResult, apply_action, follow_up, package_op
+from mde_compass.engine.package_edit import (
+    EditResult,
+    apply_action,
+    apply_text,
+    follow_up,
+    package_op,
+)
 from mde_compass.engine.package_fix import open_invented
 from mde_compass.engine.package_links import links_of, place_at, records
 from mde_compass.engine.package_project import project
@@ -234,6 +240,133 @@ def test_an_edit_is_undone_completely() -> None:
     back = apply_ops(stored.brief, stored.inverse_ops, load_catalog(), now=NOW, turn_id="evt_2")
     assert back.errors == [] and back.brief.package == package
     assert brief_hash(back.brief) == brief_hash(before)
+
+
+# ------------------------------------------------------------------------------------- a sentence, typed
+
+
+def say(package: AppPackage, text: str, asked: str = "") -> EditResult:
+    strings = STRINGS[package.language]
+    return apply_text(package, text, ids=IdLedger(), strings=strings, ref="evt_1", asked=asked)
+
+
+def _named(package: AppPackage, name: str) -> AppPackage:
+    package.features[1].name = name
+    return package
+
+
+@pytest.mark.parametrize(
+    ("name", "text"),
+    [
+        ("Chat", "no chat please"),
+        ("Chat with neighbours", "We dont want chat."),
+        ("चैट", "चैट नहीं चाहिए"),
+        ("Chat", "chat nahi chahiye"),
+        ("Checkout", "no payments"),
+    ],
+)
+def test_a_typed_refusal_takes_the_feature_out(name: str, text: str) -> None:
+    old = _named(example(), name)
+    done = say(old, text)
+    gone = old.features[1]
+    entry = next(n for n in done.package.not_included if n.feature == gone.id)
+    assert entry.kind == "refused" and entry.quote == text and entry.what == name
+    assert gone.id not in records(done.package)
+    word = done.package.user_words[-1]
+    assert word.answer == text and word.ref == "evt_1" and word.id in entry.words
+    assert errors(done.package.findings) == []
+
+
+def test_a_feature_that_only_might_bring_it_in_becomes_a_question() -> None:
+    old = _named(example(), "Messages when somebody asks")
+    done = say(old, "no chat please")
+    assert old.features[1].id in records(done.package)
+    assert "Messages when somebody asks" in done.package.open_points[-1].question
+    assert done.package.not_included[-1].kind == "refused"
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("also let people export a list", "Export a list"),
+        ("Please add a calendar", "Calendar"),
+        ("पुराने मौसम की जानकारी भी चाहिए", "पुराने मौसम की जानकारी"),
+    ],
+)
+def test_a_wish_nothing_covers_comes_in_whole(text: str, name: str) -> None:
+    done = say(example(), text)
+    card = next(f for f in done.package.features if f.name == name)
+    assert card.mark == "said" and done.package.user_words[-1].id in card.words
+    at = links_of(done.package)
+    assert at.screens_of_feature[card.id] and at.paths_of_feature[card.id]
+    assert card.id in done.touched and text in done.request
+    assert errors(done.package.findings) == []
+
+
+def test_a_wish_for_something_left_out_brings_it_back() -> None:
+    old = example()
+    card = old.features[2]
+    out = act(old, action="leave_out", target=card.id, decision="later").package
+    back = say(out, f"please add {card.name}").package
+    assert card.id in {f.id for f in back.features}
+    assert card.id not in {n.feature for n in back.not_included}
+
+
+def test_a_rule_that_is_typed_goes_where_it_belongs() -> None:
+    old = _named(example(), "Bookings")
+    text = "bookings must be free until 24 hours before"
+    done = say(old, text)
+    rule = next(r for r in done.package.rules if r.text == text)
+    assert rule.mark == "said" and old.features[1].id in rule.features and rule.screens
+    assert old.features[1].id in done.touched and text in done.request
+    assert done.kept is not None and done.kept.target == rule.id
+    assert errors(done.package.findings) == []
+
+
+@pytest.mark.parametrize(
+    ("text", "name"),
+    [
+        ("call it Shed", "Shed"),
+        ("इसका नाम शेड रखो", "शेड"),
+        ("Please call it “Our Shed”.", "Our Shed"),
+    ],
+)
+def test_the_name_of_the_app_is_set_directly(text: str, name: str) -> None:
+    done = say(example(), text)
+    assert done.package.app.name == name and done.package.app.name_mark == "said"
+    assert done.touched == [] and errors(done.package.findings) == []
+
+
+def test_a_wish_about_the_look_stays_in_the_look() -> None:
+    done = say(example(), "make the colours darker")
+    assert done.package.look.lines[-1].text == "make the colours darker"
+    assert done.touched == ["look"] and done.package.rules == example().rules
+
+
+@pytest.mark.parametrize("text", ["zxcv qwerty", "hm"])
+def test_what_means_nothing_here_changes_nothing(text: str) -> None:
+    old = example()
+    done = say(old, text)
+    assert done.error == "unknown_target" and done.package is old and old == example()
+    assert say(old, " ").error == "empty_text"
+
+
+async def test_another_answer_takes_the_place_of_the_earlier_one() -> None:
+    old = (await build_mock(small_talk())).package
+    asked = "How long is something kept for somebody?"
+    done = say(old, "Five days", asked)
+    p = done.package
+    assert "Three days" not in p.model_dump_json(exclude={"findings"})
+    mine = [r for r in p.rules if r.words and r.words[0] == p.user_words[-1].id]
+    assert any("Five days" in r.text for r in mine) and done.touched
+    assert errors(p.findings) == []
+    assert not say(p, "five days", asked).changed  # the same answer again
+
+
+def test_an_answer_to_an_open_question_decides_it() -> None:
+    done = say(_with_point(), "Only for one street", "May everybody see who asked?")
+    point = next(o for o in done.package.open_points if o.id == "CHK-090")
+    assert point.answer == "Only for one street"
 
 
 # ----------------------------------------------------------------------------------------------- the follow-up
