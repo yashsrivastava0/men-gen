@@ -20,7 +20,7 @@ from mde_compass.domain.package import Decision
 from mde_compass.engine.feature_wire import FeatureRow, FeaturesInput, FeaturesOutput
 from mde_compass.engine.ports import FeatureProposer, TurnContext
 from mde_compass.engine.question_lines import is_refused, need_of
-from mde_compass.engine.quotes import verify_quote
+from mde_compass.engine.quotes import normalize, verify_quote
 from mde_compass.engine.terms import stem, tokenize
 
 LINE = "N48"
@@ -112,15 +112,48 @@ def same_feature(a: str, b: str) -> bool:
     return bool(ka) and ka == kb
 
 
-def _names(row: FeatureRow, thing: str) -> bool:
-    """Does this row stand for a thing the person named?"""
-    want = _key(thing)
+def same_or_part(a: str, b: str) -> bool:
+    """One name says the other ("Class packs" and "Class packs and credits"). "All repairs" and "earlier repairs" are
+    two things: each has a word of its own."""
+    ka, kb = _key(a), _key(b)
+    return ka <= kb or kb <= ka
+
+
+@dataclass(frozen=True)
+class Named:
+    """A feature the person named. ``name`` is OUR label for it (the understanding step wrote it), ``quote`` their own
+    words when these name nothing else."""
+
+    name: str
+    quote: str = ""
+
+
+def _named(things: Sequence[Named | str]) -> list[Named]:
+    return [t if isinstance(t, Named) else Named(t) for t in things]
+
+
+def _within(a: str, b: str) -> bool:
+    short, long = sorted((normalize(a), normalize(b)), key=len)
+    return short == long or (len(short.split()) >= 2 and short in long)
+
+
+def _names(row: FeatureRow, thing: Named) -> bool:
+    """Does this row stand for a thing the person named? Their own words decide (a row in their words is there, whatever
+    our label for it is), then the words of the label. A row that says something else of the same thing ("earlier
+    repairs", "all repairs") is another feature."""
+    if row.quote.strip() and thing.quote.strip() and _within(row.quote, thing.quote):
+        return True
+    want, short = _key(thing.name), _key(row.name)
     have = _key(f"{row.name} {row.sentence} {row.quote}")
-    return bool(want) and (want <= have or len(want & _key(row.name)) * 2 > len(want))
+    return bool(want) and (want <= have or (short <= want and len(short) * 2 > len(want)))
 
 
 def check_rows(
-    rows: Sequence[FeatureRow], *, said: str, named: Sequence[str], refused: Sequence[str]
+    rows: Sequence[FeatureRow],
+    *,
+    said: str,
+    named: Sequence[Named | str],
+    refused: Sequence[str],
 ) -> tuple[list[FeatureRow], list[str]]:
     """``(rows that may be shown, what was wrong)``. A row with a fault that can be put right is put right; the reasons
     go back to the model for one repair."""
@@ -154,9 +187,9 @@ def check_rows(
                 update={"name": name, "from_user": own, "quote": row.quote if own else ""}
             )
         )
-    for thing in named:
-        if not is_refused(thing, refused) and not any(_names(r, thing) for r in kept):
-            issues.append(f"the person named “{thing}” and it is missing")
+    for thing in _named(named):
+        if not is_refused(thing.name, refused) and not any(_names(r, thing) for r in kept):
+            issues.append(f"the person named “{thing.quote or thing.name}” and it is missing")
     if kept and not any(r.group in ("main_thing", "niche") for r in kept):
         issues.append("nothing says what people open the app for")
     if len(kept) < MIN_FEATURES:
@@ -166,18 +199,31 @@ def check_rows(
     return kept, issues
 
 
+def usual_rows(request: FeaturesInput) -> list[str]:
+    """The rows most feature cards end up with, made without a model: what the planner is told while the card itself is
+    still being written, so that no question asks what a row will say."""
+    return [
+        f"{r.name}: {r.sentence}".rstrip(": ")
+        for r in floor(request).features
+        if not r.from_user and r.decision != "no"
+    ]
+
+
 def _finish(
-    kept: list[FeatureRow], *, request: FeaturesInput, named: Sequence[str]
+    kept: list[FeatureRow], *, request: FeaturesInput, named: Sequence[Named | str]
 ) -> list[FeatureRow]:
     """What code guarantees whatever the model wrote: everything named is there, enough to choose from, not too much."""
     rows = list(kept)
-    for thing in named:
-        if is_refused(thing, request.refused) or any(_names(r, thing) for r in rows):
+    for thing in _named(named):
+        if is_refused(thing.name, request.refused) or any(_names(r, thing) for r in rows):
             continue
-        name = " ".join(thing.split()[:MAX_OWN_WORDS])
+        name = " ".join(thing.name.split()[:MAX_OWN_WORDS])
         rows.append(
             FeatureRow(
-                group="main_thing", name=name[:1].upper() + name[1:], from_user=True, quote=thing
+                group="main_thing",
+                name=name[:1].upper() + name[1:],
+                from_user=True,
+                quote=thing.quote or thing.name,
             )
         )
     if len(rows) < MIN_FEATURES:
@@ -235,7 +281,7 @@ async def build_feature_card(
     request: FeaturesInput,
     *,
     card_id: str,
-    named: Sequence[str] = (),
+    named: Sequence[Named | str] = (),
 ) -> FeatureCard:
     """The card for this idea. ``named`` are features the person already named (from the Brief's slots): they must be on
     it. One repair, then code puts right what is left; nothing usable at all means the floor, flagged."""
@@ -309,8 +355,11 @@ __all__ = [
     "ChosenFeature",
     "FeatureCard",
     "FeatureDecisions",
+    "Named",
     "build_feature_card",
     "check_rows",
     "read_feature_card",
     "same_feature",
+    "same_or_part",
+    "usual_rows",
 ]

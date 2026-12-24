@@ -5,7 +5,14 @@ from __future__ import annotations
 from mde_compass.calls.propose_features.fallback import floor
 from mde_compass.catalog.package_groups import package_groups
 from mde_compass.domain.interview import QaRecord
-from mde_compass.engine.feature_card import MAX_FEATURES, build_feature_card, read_feature_card
+from mde_compass.engine.feature_card import (
+    MAX_FEATURES,
+    Named,
+    build_feature_card,
+    read_feature_card,
+    same_or_part,
+    usual_rows,
+)
 from mde_compass.engine.feature_wire import FeatureRow, FeaturesInput, FeaturesOutput
 from mde_compass.engine.ports import CallResult, TurnContext
 
@@ -79,6 +86,35 @@ async def test_faults_go_back_once_and_code_puts_right_the_rest() -> None:
     assert not any("chat" in x for x in labels)
     assert len(labels) == len(set(labels)) and "lend tool" not in labels and "fly" not in labels
     assert "photo of each tool" in labels, "what the person named is always there"
+
+
+async def test_a_row_in_their_own_words_is_what_they_named_whatever_we_call_it() -> None:
+    """Our label for a thing is not theirs: no repair and no second row when the row stands on the same words."""
+    proposer = _Proposer(_out(GOOD))
+    named = [
+        Named("Item custody overview", "Everybody can see who has the ladder"),
+        Named("Lend a tool"),
+    ]
+    built = await build_feature_card(proposer, CTX, _request(), card_id="Q-002", named=named)
+    assert len(proposer.asked) == 1 and len(built.card.options) == len(GOOD)
+
+
+async def test_two_things_with_a_word_of_their_own_are_two_rows() -> None:
+    rows = [*GOOD, _row("See earlier loans")]
+    named = ["See earlier loans", "See all loans"]
+    built = await build_feature_card(
+        _Proposer(_out(rows)), CTX, _request(), card_id="Q-002", named=named
+    )
+    labels = [o.label for o in built.card.options]
+    assert "See earlier loans" in labels and "See all loans" in labels
+    assert same_or_part("Class packs", "Class packs and credits")
+    assert not same_or_part("See all loans", "See earlier loans")
+
+
+def test_the_usual_rows_are_told_to_the_planner_without_what_was_refused() -> None:
+    rows = usual_rows(_request())
+    assert rows and all(": " in r for r in rows)
+    assert not any("write to each other" in r.casefold() for r in rows)
 
 
 async def test_an_invented_quote_is_not_the_persons_feature() -> None:

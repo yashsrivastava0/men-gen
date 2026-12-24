@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import re
 
-from mde_compass.calls.plan_questions.schema import PlanInput, PlanOutput
+from mde_compass.calls.plan_questions.schema import PlanInput, PlanOutput, QuestionWire
 from mde_compass.engine.question_validators import CLOSING_MIN_OPTIONS
 
 _CHOICE = {"choose_one", "pick_many", "priority"}
@@ -32,12 +32,28 @@ def _closing(out: PlanOutput) -> list[str]:
     return errors
 
 
+def _package(inp: PlanInput, out: PlanOutput) -> list[str]:
+    """The package talk: ids, numbers, groups and their titles are put right by code, and a bad question falls alone
+    (``question_validators``). Only an answer without any question where one is needed is no answer."""
+    if inp.want_min == 0 or any(readable(q) for q in out.questions):
+        return []
+    return ["no question that can be read in a step that must ask something"]
+
+
+def readable(q: QuestionWire) -> bool:
+    """Is there a question to ask at all: a text, and answers when it is one to choose from?"""
+    answers = sum(1 for o in q.options if o.label.strip())
+    return bool(q.text.strip()) and (q.type not in _CHOICE or answers >= 2)
+
+
 def structural(inp: PlanInput, out: PlanOutput) -> list[str]:
     errors: list[str] = []
     questions = out.questions
+    if inp.part:
+        return _package(inp, out)
     if inp.mode == "closing":
         return _closing(out)
-    may_be_empty = inp.mode in ("replan", "deepen", "followup") or (inp.part and inp.want_min == 0)
+    may_be_empty = inp.mode in ("replan", "deepen", "followup")
     if not questions and not may_be_empty:
         errors.append("no questions in a mode that must ask something")
     if len(questions) > max(inp.want_max * 2, 6):

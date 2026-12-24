@@ -67,6 +67,8 @@ class VerdictWire(Wire):
     # plain short English; at least one when the score is below 3 or any flag is set
     issues: list[str]
     fix: str  # a SHORT hint on how to repair it, never a rewritten question; "" when nothing to fix
+    # v5, the package talk: the swap test, the one judgement of how special a question is ("specific" is not used there)
+    fits_any_app: bool = False
 
 
 class AuditOutput(Wire):

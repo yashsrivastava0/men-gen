@@ -260,23 +260,70 @@ def _content(text: str) -> set[str]:
     return {stem(w) for w in tokenize(text) if w not in _LOOSE_END}
 
 
+_APP_ITSELF = frozenset({"app", "application", "ऐप", "एप"})  # "no fees in the app" refuses fees
+
+
+def _under_another_name(word: str, label: str, mine: Collection[str], data: Checklist) -> bool:
+    """Does the label hold another word for this one? ("payments": "checkout"; "online": "in the app")"""
+    for group in data.also_called:
+        if word not in {stem(normalize(w)) for w in group}:
+            continue
+        for other in group:
+            name = normalize(other)
+            if stem(name) in mine or (" " in name and contains_phrase(label, name)):
+                return True
+    return False
+
+
 def is_refused(label: str, refused: Iterable[str], data: Checklist | None = None) -> str:
-    """The refused thing this label brings back, under its own or another name, or ""."""
+    """The refused thing this label brings back, under its own or another name, or "". Every word of the thing must be
+    there in one way or the other: "online payment" comes back as "pay in the app", not as "the sum to pay"."""
     rules = data or checklist()
-    mine = _content(label)
+    mine, norm = _content(label), normalize(label)
     for thing in refused:
         theirs = _content(thing)
+        theirs = theirs - _APP_ITSELF or theirs
         if not theirs or not mine:
             continue
         if theirs <= mine:
             return thing
         # a refused capability in one or two words: the other words for it count too ("payments" and "checkout")
-        if len(theirs) <= 2:
-            for group in rules.also_called:
-                names = {stem(normalize(w)) for w in group}
-                if theirs & names and mine & names:
-                    return thing
+        if len(theirs) <= 2 and all(
+            w in mine or _under_another_name(w, norm, mine, rules) for w in theirs
+        ):
+            return thing
     return ""
+
+
+# --------------------------------------------------------------------------------- the same matter
+MATCH_MIN_PREFIX = 4
+SAME_MATTER = 0.6  # that share of the words of the shorter text
+
+
+def same_word(a: str, b: str) -> bool:
+    """The same word allowing an ending (``pause`` / ``pausing``, ``work`` / ``works``, a Hindi inflection): one
+    shared prefix of at least four letters that covers all but two letters of the shorter word."""
+    if a == b:
+        return True
+    shared = 0
+    for x, y in zip(a, b, strict=False):
+        if x != y:
+            break
+        shared += 1
+    return shared >= max(MATCH_MIN_PREFIX, min(len(a), len(b)) - 2)
+
+
+def share_found(words: Collection[str], other: Collection[str]) -> float:
+    """How much of ``words`` stands in ``other``, endings aside (0.0 for no words)."""
+    return sum(any(same_word(w, o) for o in other) for w in words) / len(words) if words else 0.0
+
+
+def same_matter(a: str, b: str) -> bool:
+    """Do two questions speak about the same thing? Most words of the shorter one stand in the other. Code sees only
+    the words; what is the same in other words is the auditor's to find."""
+    mine, theirs = ({stem(t) for t in extract_terms(x)} for x in (a, b))
+    short, long = sorted((mine, theirs), key=len)
+    return len(short) >= 2 and share_found(short, long) >= SAME_MATTER
 
 
 # --------------------------------------------------------------------------------------------------- marks
@@ -369,6 +416,9 @@ __all__ = [
     "need_of",
     "open_lines",
     "refused_things",
+    "same_matter",
+    "same_word",
+    "share_found",
     "short_idea",
     "wants_us_to_decide",
     "with_others",

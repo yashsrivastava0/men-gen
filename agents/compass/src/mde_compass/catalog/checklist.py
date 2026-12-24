@@ -27,7 +27,7 @@ class PlainOption:
 
 @dataclass(frozen=True)
 class PlainQuestion:
-    """The question asked when no model is available. ``{idea}`` stands for a few of the person's own words."""
+    """The question asked when no model is available. It fits any app, so it quotes nothing and pretends nothing."""
 
     question: Text
     why: Text
@@ -70,6 +70,7 @@ class Checklist:
     refusals: Refusals
     also_called: tuple[tuple[str, ...], ...]
     never_ask: dict[str, tuple[str, ...]]
+    general_words: tuple[str, ...]  # words that do not say which app it is
 
     def line(self, line_id: str) -> Line | None:
         return next((x for x in self.lines if x.id == line_id), None)
@@ -156,6 +157,9 @@ def parse(raw: Any) -> Checklist:
     never = raw.get("never_ask") or {}
     if set(never) != {"look", "files", "size", "topic"}:
         raise _fail("never_ask", "must be look, files, size and topic")
+    general = _words(raw.get("general_words"), "general_words")
+    if not general:
+        raise _fail("general_words", "is missing")
     unclear = _plain(raw.get("unclear"), "unclear")
     if unclear is None:
         raise _fail("unclear", "is missing")
@@ -173,6 +177,7 @@ def parse(raw: Any) -> Checklist:
         ),
         also_called=tuple(_words(g, "also_called") for g in raw.get("also_called") or []),
         never_ask={k: _words(v, f"never_ask.{k}") for k, v in never.items()},
+        general_words=general,
     )
 
 

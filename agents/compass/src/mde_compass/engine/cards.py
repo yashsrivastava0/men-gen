@@ -324,7 +324,7 @@ def check_wording(
                 errors.append(f"wording.leading: '{phrase}' leads the user")
         if any(p.search(text) for p in rules.statistics):
             errors.append("wording.statistic: no invented statistics")
-        for brand in _brand_tokens(text):
+        for brand in brand_tokens(text):
             if brand.casefold() not in rules.allowlist and brand.casefold() not in allowed_ctx:
                 errors.append(f"brand.name: '{brand}' looks like a brand name the user did not use")
     if draft.question.count("?") + draft.question.count("？") > 1:
@@ -339,7 +339,7 @@ def _is_acronym(token: str) -> bool:
     return core.isupper() and core.isalpha() and len(core) <= MAX_ACRONYM_LETTERS
 
 
-def _brand_tokens(text: str) -> list[str]:
+def brand_tokens(text: str) -> list[str]:
     """Capitalised words that are not the first word of a sentence and not short acronyms."""
     out: list[str] = []
     for sentence in re.split(r"(?<=[.!?])\s+", text[:2_000]):

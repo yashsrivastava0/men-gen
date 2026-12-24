@@ -33,6 +33,10 @@ def structural(inp: AuditInput, out: AuditOutput) -> list[str]:
         errors.append("a card id has more than one verdict")
     missing = [i for i in wanted if i not in got]
     extra = [i for i in dict.fromkeys(got) if i not in wanted]
+    if inp.part:
+        # the package talk: one slip in a verdict must not throw away the honest judgement of the other questions. A verdict
+        # for a question we did not ask about is ignored, one that is missing is made by code (``adapter``)
+        return ["no verdict for any of the questions"] if missing == wanted and wanted else []
     if missing:
         errors.append(f"no verdict for {', '.join(missing)}")
     if extra:

@@ -99,6 +99,9 @@ class PlanInput(Wire):
     lines: list[str] = Field(default_factory=list)  # open lines of the checklist, our own words
     settled: str = ""
     chosen_features: str = ""
+    card_first: bool = (
+        False  # a card about the features stands before these questions, on the same page
+    )
     refused: str = ""
     unclear: str = ""
 

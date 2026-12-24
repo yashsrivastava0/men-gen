@@ -22,6 +22,7 @@ from mde_compass.engine.ports import (
     PlanRequest,
     TurnContext,
 )
+from mde_compass.engine.question_package import is_plain
 from mde_core.errors import ProviderError
 
 CATALOG = load_catalog()
@@ -91,7 +92,7 @@ async def test_without_a_model_the_plain_questions_stand_in_flagged() -> None:
     down = ScriptedGateway(*[ProviderError("down")] * 6)
     result = await _adapter(down).plan(CTX, _request())
     assert result.used_fallback and result.batch.cards()
-    assert all("neighbours lend tools" in c.question for c in result.batch.cards())
+    assert all(is_plain(c.question) for c in result.batch.cards())
 
 
 async def test_the_auditor_reads_the_persons_words_too() -> None:

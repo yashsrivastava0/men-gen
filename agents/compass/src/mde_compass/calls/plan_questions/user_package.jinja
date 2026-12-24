@@ -11,13 +11,14 @@ Project card (what we understood):
 Their document, in facts:
 {{ fact_digest or "(none)" }}
 
-The features they chose:
-{{ chosen_features or "(not chosen yet)" }}
+{% if card_first %}Rows the card about the features will most likely show on the same page (what such a row says is decided there):{% else %}The features they chose or named:{% endif %}
+
+{{ chosen_features or "(none yet)" }}
 
 refused (never bring these back):
 {{ refused or "(nothing)" }}
 
-Settled (never ask about these again):
+Settled (never ask the same thing again):
 {{ settled or "(nothing)" }}
 
 Questions already asked:
@@ -33,6 +34,6 @@ Open lines, the most expensive first:
 {% for line in lines %}- {{ line }}
 {% endfor %}{% if not lines %}(none)
 {% endif %}
-{% if style_notes %}Thrown away before, with the reasons:
+{% if style_notes %}Thrown away in this step, with the reasons:
 {% for s in style_notes %}- {{ s }}
 {% endfor %}{% endif %}

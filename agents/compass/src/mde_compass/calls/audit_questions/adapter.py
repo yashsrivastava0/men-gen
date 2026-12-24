@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 
+from mde_compass.calls.audit_questions.fallback import heuristic
 from mde_compass.calls.audit_questions.schema import (
     AuditInput,
     AuditOutput,
@@ -154,6 +155,30 @@ def to_verdicts(cards: list[Card], out: AuditOutput) -> list[AuditVerdict]:
     ]
 
 
+GENERIC, PASSES = (
+    2,
+    3,
+)  # how the one swap-test answer is written into the 1 to 5 mark the ledger keeps
+
+
+def package_verdicts(cards: list[Card], wire: AuditInput, out: AuditOutput) -> list[AuditVerdict]:
+    """The verdicts of the package talk: the auditor's swap test decides alone how special a question is, so its mark is
+    written from that flag. A question the model skipped is judged by code instead of being lost."""
+    given = {v.card_id for v in out.verdicts}
+    spare = [v for v in heuristic(wire).verdicts if v.card_id not in given]
+    judged = AuditOutput(verdicts=[*out.verdicts, *spare])
+    generic = {v.card_id for v in judged.verdicts if v.fits_any_app}
+    return [
+        v.model_copy(
+            update={
+                "specific": GENERIC if v.card_id in generic else max(v.specific, PASSES),
+                "issues": v.issues or ([v.fix] if v.fix else []),
+            }
+        )
+        for v in to_verdicts(cards, judged)
+    ]
+
+
 class AuditAdapter:
     """Implements ``mde_compass.engine.ports.QuestionAuditor``."""
 
@@ -170,11 +195,22 @@ class AuditAdapter:
         )
         # on a fallback the runner's output IS the deterministic heuristic, so the verdicts are still real
         # (strict, never an approval by default); the flag tells the engine and the developer drawer
+        verdicts = (
+            package_verdicts(request.cards, wire, result.output)
+            if wire.part
+            else to_verdicts(request.cards, result.output)
+        )
         return AuditResult(
-            verdicts=to_verdicts(request.cards, result.output),
+            verdicts=verdicts,
             used_fallback=result.used_fallback,
             reason=result.reason if result.used_fallback else "",
         )
 
 
-__all__ = ["AuditAdapter", "build_input", "parse_needs_table", "to_verdicts"]
+__all__ = [
+    "AuditAdapter",
+    "build_input",
+    "package_verdicts",
+    "parse_needs_table",
+    "to_verdicts",
+]

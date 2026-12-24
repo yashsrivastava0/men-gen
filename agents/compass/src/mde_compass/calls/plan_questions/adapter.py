@@ -35,6 +35,7 @@ from mde_compass.engine.ports import (
     TurnContext,
 )
 from mde_compass.engine.question_lines import need_of
+from mde_compass.engine.question_package import USUAL
 from mde_compass.engine.question_validators import (
     CLOSING_MAX_OPTIONS,
     CLOSING_MAX_SUGGESTIONS,
@@ -200,6 +201,7 @@ def _package_input(wire: PlanInput, ask: PackageAsk) -> PlanInput:
             "user_words": redact_text("\n\n".join(ask.user_words))[0][:_USER_WORDS],
             "lines": [_line_text(x) for x in ask.lines],
             "settled": text(ask.settled),
+            "card_first": any(f.startswith(USUAL) for f in ask.features),
             "chosen_features": text(ask.features),
             "refused": text(ask.refused),
             "unclear": text(ask.unclear),
@@ -262,7 +264,7 @@ def _card(
             description=o.description,
         )
         for i, o in enumerate(q.options[:MAX_OPTIONS])
-        if q.type not in _FREE_TYPES
+        if q.type not in _FREE_TYPES and o.label.strip()
     ]
     recommended = next((o for o in options if o.recommended), None)
     parent, depth = _parent(q, request)
@@ -380,11 +382,13 @@ def to_batch(
     titles: dict[str, str] = {}
     by_group: dict[str, list[Card]] = {}
     for q in out.questions:
-        key = q.group_id or "G1"
+        # the package talk has one group: two spellings of its title are one title (the first)
+        key = "G1" if request.package is not None else q.group_id or "G1"
         if key not in by_group:
             order.append(key)
             titles[key] = q.group_title
             by_group[key] = []
+        titles[key] = titles[key] or q.group_title
         gid = f"G{order.index(key) + 1}"
         by_group[key].append(_card(catalog, q, number=number, group_id=gid, request=request))
         number += 1

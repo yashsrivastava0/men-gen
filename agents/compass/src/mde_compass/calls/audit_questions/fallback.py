@@ -23,6 +23,7 @@ from mde_compass.calls.audit_questions.schema import (
     QuestionWire,
     VerdictWire,
 )
+from mde_compass.engine.question_package import is_plain, names_this_app
 
 MOCK_TAG = "[mock]"
 
@@ -235,15 +236,22 @@ def verdict_for(
     text_tokens = tokens(q.text)
     matches = matched_terms(text_tokens, inp.project_terms)
     lead = leading_words(text_tokens)
-    if (
-        inp.part
-    ):  # the package talk: the answers belong to the question, and a quoted word is no push
+    if inp.part:  # the package talk: the answers belong to the question, and code read the question for a push already
         matches = matched_terms(tokens(" ".join([q.text, *q.option_labels])), inp.project_terms)
-        said = tokens(f"{inp.user_words} {inp.settled}")
-        lead = [w for w in lead if not _has_phrase(said, tuple(tokens(w)))]
+        lead = []
     specific = _specific(q, matches)
-    if inp.part == "idea" or q.refines:  # nothing is known yet, or it says back their own answer
-        specific = max(specific, 3)
+    generic = False
+    if inp.part:
+        # words cannot do the swap test: only what is general in every word fails it here. Nothing is known yet in the
+        # step "idea", and a question that refines an answer says back their own words
+        words_of_q = [q.text, *q.option_labels, *q.option_lines]
+        generic = not (
+            inp.part == "idea"
+            or q.refines
+            or is_plain(q.text)
+            or any(names_this_app(t, inp.project_terms) for t in words_of_q)
+        )
+        specific = 2 if generic else max(specific, 3)
     tech = jargon_words(text_tokens, inp.project_terms)
     dup = duplicate_of(q, earlier, asked)
     words = len(q.text.split())
@@ -285,6 +293,7 @@ def verdict_for(
         maps_to_need=maps,
         issues=issues,
         fix=fix,
+        fits_any_app=generic,
     )
 
 

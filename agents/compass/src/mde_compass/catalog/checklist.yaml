@@ -11,7 +11,7 @@
 # slots     Brief slots that hold the answer: filled by the person means the line is said
 # cues      words that mean the person already touched it: the line is then half sure, never "nothing said"
 # look_for  for the model: which situation to look for in the person's own words
-# alone     the plain question used when no model is available; {idea} is a few of the person's own words
+# alone     the plain question used when no model is available; it speaks of nobody's app in particular and quotes nothing
 lines:
   - id: N01
     what: What the app does and for whom
@@ -44,7 +44,7 @@ lines:
     look_for: a second or third kind of person hidden in what they said (who gives, who takes, who looks after it) and what that person must be able to do
     changes: { en: who gets which screens, hi: किसे कौन सी स्क्रीन मिलेगी }
     alone:
-      question: { en: "Who uses “{idea}” besides the person it is made for?", hi: "“{idea}” को मुख्य व्यक्ति के अलावा और कौन इस्तेमाल करता है?" }
+      question: { en: "Does anybody else need the app, beside the person it is made for?", hi: "जिसके लिए ऐप बन रहा है, उसके अलावा और किसे इसकी ज़रूरत है?" }
       why: { en: Every kind of person needs their own first screen., hi: हर तरह के व्यक्ति को अपनी पहली स्क्रीन चाहिए। }
       safe: 2
       reason: { en: somebody has to look after it from the first day, hi: पहले दिन से किसी को इसकी देखभाल करनी होगी }
@@ -69,7 +69,7 @@ lines:
     look_for: ask it only when the place changes what is built (distance, currency, language, law)
     changes: { en: "place, money and language", hi: "जगह, पैसा और भाषा" }
     alone:
-      question: { en: "Where is “{idea}” used first?", hi: "“{idea}” सबसे पहले कहाँ इस्तेमाल होगा?" }
+      question: { en: "Where will the app be used first?", hi: "ऐप सबसे पहले कहाँ इस्तेमाल होगा?" }
       why: { en: "It sets the language, the money and the rules.", hi: "इससे भाषा, पैसा और नियम तय होते हैं।" }
       safe: 1
       reason: { en: it is easier to start where people know each other, hi: वहाँ शुरू करना आसान है जहाँ लोग एक-दूसरे को जानते हैं }
@@ -107,7 +107,7 @@ lines:
     look_for: the moment money changes hands, and what happens to it when the thing it was paid for does not happen; never ask for an amount
     changes: { en: "payment, refunds and who is paid", hi: "भुगतान, वापसी और किसे पैसा मिलता है" }
     alone:
-      question: { en: "Somebody starts to use “{idea}”. When do they pay something?", hi: "कोई “{idea}” इस्तेमाल करना शुरू करता है। वह कब कुछ देता है?" }
+      question: { en: "Does somebody pay for something in the app, and when?", hi: "क्या ऐप में किसी चीज़ के लिए पैसे देने होते हैं, और कब?" }
       why: { en: Paying needs its own screens and rules., hi: भुगतान के लिए अलग स्क्रीन और नियम चाहिए। }
       safe: 0
       reason: { en: nothing was said about paying, hi: भुगतान के बारे में कुछ नहीं कहा गया }
@@ -133,7 +133,7 @@ lines:
     look_for: "a limit nobody named yet: how late, how long, how many at once, what happens at the limit; ask it as a case that happens to a person"
     changes: { en: the rules and what is shown when they apply, hi: नियम और उनके लागू होने पर क्या दिखता है }
     alone:
-      question: { en: "Somebody changes their mind at the last minute in “{idea}”. What is allowed?", hi: "“{idea}” में कोई आख़िरी समय पर मन बदल लेता है। क्या करने की अनुमति है?" }
+      question: { en: "Somebody has said yes to another person and changes their mind at the last minute. What is allowed?", hi: "किसी ने दूसरे व्यक्ति को हाँ कह दी और आख़िरी समय पर मन बदल लिया। क्या करने की अनुमति है?" }
       why: { en: "One case gives the rule, the limit and the message.", hi: "एक मामले से नियम, सीमा और संदेश तय होते हैं।" }
       safe: 1
       reason: { en: a clear limit is fair to both sides, hi: साफ़ सीमा दोनों के लिए सही है }
@@ -152,7 +152,7 @@ lines:
     look_for: somebody does not turn up, does not answer, is late, breaks something, behaves badly; what does the OTHER person see and what can they do
     changes: { en: messages and what the other side can do, hi: संदेश और दूसरा पक्ष क्या कर सकता है }
     alone:
-      question: { en: "In “{idea}”, two people agree on something and one of them does not keep to it. What happens?", hi: "“{idea}” में दो लोग कुछ तय करते हैं और एक उसे नहीं निभाता। क्या होता है?" }
+      question: { en: "Two people agree on something in the app and one of them does not keep to it. What happens?", hi: "दो लोग ऐप में कुछ तय करते हैं और एक उसे नहीं निभाता। फिर क्या होता है?" }
       why: { en: It happens in the first week and nobody likes to be left alone with it., hi: यह पहले ही हफ़्ते में होता है और कोई इसमें अकेला नहीं रहना चाहता। }
       safe: 1
       reason: { en: "the other person can plan again, and nobody is judged", hi: "दूसरा व्यक्ति फिर से योजना बना सकता है और किसी को दोष नहीं दिया जाता" }
@@ -185,7 +185,7 @@ lines:
     look_for: one person looks at something of another person (a name, a place, a price, a past); what do they see, and from when on
     changes: { en: what others can see, hi: दूसरे क्या देख सकते हैं }
     alone:
-      question: { en: "A stranger opens “{idea}”. What do they see about the others in it?", hi: "एक अनजान व्यक्ति “{idea}” खोलता है। उसे दूसरों के बारे में क्या दिखता है?" }
+      question: { en: "A stranger opens the app for the first time. What do they see about the others in it?", hi: "एक अनजान व्यक्ति पहली बार ऐप खोलता है। उसे दूसरे लोगों के बारे में क्या दिखता है?" }
       why: { en: "Nobody uses it twice if too much was shown.", hi: "अगर बहुत ज़्यादा दिख गया तो कोई दोबारा इस्तेमाल नहीं करता।" }
       safe: 1
       reason: { en: every person decides for themselves, hi: हर व्यक्ति अपने लिए खुद तय करता है }
@@ -209,7 +209,7 @@ lines:
     look_for: the most important thing somebody does with it, at the one point where two good ways would give two different apps
     changes: { en: the first screen and the main path, hi: पहली स्क्रीन और मुख्य रास्ता }
     alone:
-      question: { en: "What does somebody do first in “{idea}” on a normal day?", hi: "एक सामान्य दिन “{idea}” में कोई सबसे पहले क्या करता है?" }
+      question: { en: "Somebody opens the app on a normal day. What do they want to do first?", hi: "एक सामान्य दिन कोई ऐप खोलता है। वह सबसे पहले क्या करना चाहता है?" }
       why: { en: That belongs on the first screen., hi: वही पहली स्क्रीन पर होना चाहिए। }
       safe: 0
       reason: { en: "it shows at once why they came back", hi: "इससे तुरंत दिखता है कि वे क्यों लौटे" }
@@ -238,7 +238,7 @@ lines:
     look_for: only when ten or ten thousand would make a different screen (a list, a map, a search)
     changes: { en: lists or search, hi: सूची या खोज }
     alone:
-      question: { en: "How many people are in “{idea}” after the first months?", hi: "पहले कुछ महीनों बाद “{idea}” में कितने लोग होंगे?" }
+      question: { en: "After the first months, how many people use it?", hi: "पहले कुछ महीनों बाद इसे कितने लोग इस्तेमाल करते होंगे?" }
       why: { en: A short list needs no search., hi: छोटी सूची को खोज की ज़रूरत नहीं होती। }
       safe: 1
       reason: { en: "it also works for a small group", hi: "यह छोटे समूह के लिए भी चलता है" }
@@ -257,7 +257,7 @@ lines:
     look_for: how it is done today and what must not be lost when they change to the app
     changes: { en: what is there on the first day, hi: पहले दिन क्या मौजूद है }
     alone:
-      question: { en: "Before “{idea}” exists: how is it done today?", hi: "“{idea}” बनने से पहले: आज यह कैसे होता है?" }
+      question: { en: "How do people do this today, without the app?", hi: "आज लोग यह काम ऐप के बिना कैसे करते हैं?" }
       why: { en: What exists already should not be typed again., hi: जो पहले से है उसे दोबारा न लिखना पड़े। }
       safe: 0
       reason: { en: nothing was said about existing data, hi: मौजूदा जानकारी के बारे में कुछ नहीं कहा गया }
@@ -322,8 +322,9 @@ refusals:
 
 # Other words for the same capability, so that a refused thing does not come back under another name.
 also_called:
+  - [online, "in the app", "by card", internet, digital, checkout, wallet, ऑनलाइन, "ऐप में"]
   - [payment, pay, paid, checkout, wallet, purchase, buy, fee, subscription, tip, भुगतान, पैसे]
-  - [chat, message, messaging, conversation, inbox, write, चैट, संदेश]
+  - [chat, message, messaging, conversation, inbox, "write to", चैट, संदेश]
   - [location, gps, map, distance, nearby, tracking, जगह, स्थान, नक्शा]
   - [advert, advertising, ad, ads, banner, विज्ञापन]
   - [sign, signin, login, account, password, registration, लॉगिन, खाता]
@@ -335,7 +336,15 @@ also_called:
 
 # What a counted question never asks in this talk.
 never_ask:
-  look: [colour, colours, color, colors, logo, font, typeface, look and feel, look like, style of the app, design style, dark mode, रंग, लोगो, डिज़ाइन]
+  look: [colour, colours, color, colors, logo, font, typeface, look and feel, look like, style of the app, design style, dark mode, रंग, "ऐप का लोगो", डिज़ाइन]
   files: [upload, attach, send us a picture, send a photo of, screenshot, share a file, अपलोड, स्क्रीनशॉट]
   size: [how big, how large should the app, how many screens, small or large, simple or complex, small medium or large, size of the app, कितना बड़ा, कितनी स्क्रीन]
   topic: [what features, which features, what functions, who will use, who is your target, target audience, what is your budget, what are your rules, what problem does, what is the goal of, कौन सी सुविधाएँ, लक्षित दर्शक]
+
+# Words that say nothing about WHICH app it is. A question made only of these, in its text and in all its answers, fits any
+# app, and code refuses it; every other question goes to the auditor, who does the real swap test. In doubt a word is left
+# out: a good question must not be lost over it. Endings (-s, -ing, -ed) are covered. Every language with letters of its own
+# that is not listed here is left to the auditor.
+general_words:
+  en: [accept, access, action, active, activity, add, admin, agree, alert, allow, allowed, alone, already, amount, answer, appear, approve, ask, automatic, automatically, available, begin, block, book, break, button, call, cancel, card, case, change, charge, chat, check, choice, choose, close, cloud, code, come, comment, complete, confirm, contact, contain, content, continue, control, cost, count, daily, data, date, day, decide, default, delete, detail, device, different, disappear, download, edit, email, end, enter, error, event, everyday, everywhere, exist, expect, extra, fail, fast, fee, file, fill, find, finish, fixed, follow, free, full, fully, general, group, handle, happen, hidden, hide, hour, immediately, important, include, individual, information, inform, instant, invite, item, join, kind, last, late, leave, left, less, let, level, limit, limited, link, list, load, lose, lost, main, manual, manually, mark, matter, member, menu, message, method, minute, miss, mobile, mode, moment, money, month, monthly, move, name, newest, normal, note, notice, notification, notify, number, offer, offline, open, optional, organise, organize, organizer, others, part, partner, pass, owner, password, past, pay, paid, payment, percent, period, permission, personal, pick, place, plan, point, popular, possible, post, price, privacy, private, problem, process, profile, public, question, quick, quickly, reach, read, ready, reason, receive, recent, refund, register, registration, regular, regularly, reject, remember, remind, reminder, remove, repeat, reply, report, request, require, reset, respond, response, restrict, return, review, role, rule, save, search, section, security, select, send, sent, separate, set, setting, share, short, show, shown, sign, single, size, somewhere, sort, special, specific, spend, start, state, status, stay, step, stop, store, stranger, submit, subscription, success, successful, suggest, support, switch, tap, task, tell, told, term, text, time, today, tomorrow, total, "true", try, turn, type, undo, unlimited, update, upgrade, urgent, view, visible, wait, week, weekly, word, work, write, wrong, year, yearly, yesterday]
+  hi: [अनुमति, अनुरोध, आज, उत्तर, कल, काम, कारण, कीमत, खाता, खोज, खोलता, खोलना, गलत, घर, चीज़, चुनना, चुनाव, जगह, जवाब, जानकारी, जोड़ना, ज़रूरी, तारीख, तुरंत, दिखता, दिखाना, दिन, देखना, देता, देना, देर, नाम, नियम, पता, पैसा, पैसे, प्रोफ़ाइल, फ़ैसला, बदलना, बाद, बार, भुगतान, भेजना, महीना, महीने, मिलता, मुफ़्त, रद्द, रोकना, लेना, व्यक्ति, शुरू, संदेश, संदेशों, सदस्य, समय, समूह, समस्या, सूची, सूचना, स्क्रीन, हटाना, हफ़्ते, होता, होती, होते]

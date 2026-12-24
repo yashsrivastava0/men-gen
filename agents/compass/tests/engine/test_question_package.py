@@ -8,6 +8,7 @@ from mde_compass.catalog.checklist import checklist
 from mde_compass.domain.cards import Card, CardOption, CustomInput, YouDecide
 from mde_compass.engine.question_package import (
     PackageRules,
+    is_plain,
     package_issues,
     plain_cards,
     unclear_card,
@@ -79,7 +80,7 @@ def test_the_shape() -> None:
 
 
 @pytest.mark.parametrize("language", ["en", "hi"])
-def test_plain_questions_are_built_from_the_persons_words_and_pass_the_checks(
+def test_plain_questions_read_well_without_the_idea_and_pass_the_checks(
     language: str,
 ) -> None:
     ids = [x.id for x in checklist().lines if x.asked_in == "questions" and x.id != "N01"]
@@ -87,7 +88,11 @@ def test_plain_questions_are_built_from_the_persons_words_and_pass_the_checks(
     assert len(cards) >= 6
     for card in cards:
         assert _codes(card) == set(), card.question
-        assert "neighbours lend tools" in card.question
+        assert (
+            is_plain(card.question)
+            and "neighbours" not in card.question
+            and "“" not in card.question
+        )
         assert sum(o.recommended for o in card.options) == 1
         assert not card.slots
 

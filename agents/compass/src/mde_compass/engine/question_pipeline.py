@@ -14,6 +14,10 @@ The model proposes; code decides. In order:
    fallback batch (counted: a fallback is a failure).
 6. The batch is cut to the wanted size, keeping the planner's most important questions (its priority, 1 to 5,
    ties in the planner's own order) in the planner's reading order; extras go to the backlog.
+
+In the package talk (prompt 14) every question first goes through ``question_mend``: what code can put right is put
+right, and an answer that is wrong is left out before the question is. The swap test is the auditor's alone, its one
+sentence is the reason that is logged, and nothing a planner wrote disappears without a ``RejectedQuestion``.
 """
 
 from __future__ import annotations
@@ -43,6 +47,8 @@ from mde_compass.engine.ports import (
     QuestionPlanner,
     TurnContext,
 )
+from mde_compass.engine.question_mend import mend
+from mde_compass.engine.question_package import hypothesis_words
 from mde_compass.engine.question_validators import (
     LedgerEntry,
     ValidationContext,
@@ -69,6 +75,7 @@ class PipelineResult:
         default_factory=list
     )  # must/high-impact needs still unaccounted for
     reason: str = ""
+    wording: dict[str, str] = field(default_factory=dict)  # card id -> its question, as planned
 
     @property
     def fallbacks(self) -> int:
@@ -92,6 +99,16 @@ def audit_reasons(verdict: AuditVerdict, policy: InterviewPolicy) -> list[str]:
     if not verdict.maps_to_need:
         reasons.append("it serves no need")
     return reasons
+
+
+def package_reasons(verdict: AuditVerdict, policy: InterviewPolicy) -> list[str]:
+    """The same for the package talk: a low mark means that the auditor's swap test failed (``audit_questions``), and
+    its own words say why."""
+    marks = verdict.model_copy(update={"specific": policy.audit_min_specificity})
+    reasons = audit_reasons(marks, policy)
+    if verdict.specific < policy.audit_min_specificity:
+        reasons.insert(0, "it would fit any other app unchanged")
+    return [*reasons, *(i for i in verdict.issues if i.strip())] if reasons else []
 
 
 def _numbers(cards: list[Card]) -> int:
@@ -130,6 +147,9 @@ async def _screen(
     """Code validators, then the auditor, on one set of cards."""
     if not cards:
         return [], []
+    if request.package is not None:
+        cards = [mend(card, vctx) for card in cards]
+        result.wording.update({card.id: card.question for card in cards})
     # the most important questions are judged first, so a batch that is too big loses the least important ones
     code = validate_batch(rank_by_priority(cards), vctx)
     accepted = in_original_order(code.accepted, cards)  # the person still reads the planner's order
@@ -161,7 +181,8 @@ async def _screen(
         ):
             # a follow-up refines its parent; being close to it is the point, not a repeat
             verdict = verdict.model_copy(update={"duplicate_of": None})
-        reasons = audit_reasons(verdict, policy) if verdict else ["the auditor gave no verdict"]
+        judge = package_reasons if request.package is not None else audit_reasons
+        reasons = judge(verdict, policy) if verdict else ["the auditor gave no verdict"]
         if reasons:
             rejected.append(RejectedQuestion(card_id=card.id, source="auditor", reasons=reasons))
         else:
@@ -432,6 +453,11 @@ async def plan_validated(
         result.reason = first.reason
         return result
     result.repaired = first.repaired
+    if (
+        vctx.package is not None
+    ):  # what the model calls things in this app counts as a word of this app
+        words = vctx.package.own_words | hypothesis_words(first.batch.domain_hypothesis)
+        vctx = replace(vctx, package=replace(vctx.package, own_words=words))
     cards, rejected = await _screen(
         cards=first.batch.cards(),
         vctx=vctx,
@@ -475,13 +501,21 @@ async def plan_validated(
             )
         )
         notes = [f"Repair: {r.card_id} was rejected ({'; '.join(r.reasons)})" for r in rejected[:6]]
+        context, want_min = request.context, 1
+        want_max = max(1, min(request.want_max, len(rejected) + len(uncovered)))
         if request.package is not None:  # the wording that failed teaches more than its number
             asked = {c.id: c.question for c in first.batch.cards()}
             notes = [f"“{asked.get(r.card_id, '')}”: {'; '.join(r.reasons)}" for r in rejected[:6]]
+            kept_lines = [f"(kept, asked in this step) {c.question}" for c in cards]
+            earlier = [context.asked_list] if context.asked_list else []
+            context = context.model_copy(update={"asked_list": "\n".join([*earlier, *kept_lines])})
+            want_min = min(1, request.want_min)  # a step that may ask nothing still may
+            want_max = max(1, request.want_max - len(cards))
         repair_request = request.model_copy(
             update={
-                "want_min": 1,
-                "want_max": max(1, min(request.want_max, len(rejected) + len(uncovered))),
+                "context": context,
+                "want_min": want_min,
+                "want_max": want_max,
                 "focus_needs": focus or list(request.focus_needs),
                 "style_notes": [*request.style_notes, *notes],
                 "next_card_n": max(request.next_card_n, _numbers(first.batch.cards()) + 1),
@@ -501,7 +535,7 @@ async def plan_validated(
                 ctx=ctx,
                 request=repair_request,
                 needs_table=needs_table,
-                asked_list=asked_list,
+                asked_list=asked_list if request.package is None else context.asked_list,
                 policy=policy,
                 result=result,
             )
@@ -526,9 +560,18 @@ async def plan_validated(
                     serves=list(extra.need_ids),
                 )
             )
+            if request.package is not None:
+                result.rejected.append(
+                    RejectedQuestion(
+                        card_id=extra.id,
+                        source="code",
+                        reasons=[f"over_batch_size: only {request.want_max} may be asked now"],
+                    )
+                )
         cards = kept
     if (
         not cards
+        and request.package is None  # that talk fills up by itself, and only its first step
         and request.mode in ASKING_MODES
         and any(s.state in ("missing", "partial") for s in statuses.values())
     ):

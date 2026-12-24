@@ -44,8 +44,9 @@ Rules (code: meaning)
   ``closing_suggestion_cap`` options are suggestions (two, or ``max(2, 8 - stated)`` when the person named fewer than
   three features: the question is then completed from the suggested features). The project-term rule applies as everywhere.
 * The package talk (``ValidationContext.package``, prompt 14) has its own rules on top, in ``engine.question_package``:
-  three to five answers, the swap test instead of the project-term rule, no answered line, nothing refused, and what the
-  answer changes must be named. The necessity rule is replaced by the checklist marks there.
+  three to five answers, nothing settled asked again, nothing refused, and what the answer changes must be named. What an
+  answer may rest on (``option_basis``) is not judged there, only the question itself must not lead, and what is wrong
+  with one answer (``option_faults``) costs that answer, not the question (``engine.question_mend``).
 * Batch only: ``over_batch_size``, ``over_group_size``.
 
 Batch level: ``validate_batch`` also reports; ``project_term_share``, ``cross_idea_overlap`` measure specificity and
@@ -64,17 +65,19 @@ from typing import Literal, cast
 
 from mde_compass.catalog.loader import Catalog
 from mde_compass.config import CompassConfig, InterviewPolicy, QuestionPolicy
-from mde_compass.domain.cards import Card
+from mde_compass.domain.cards import Card, CardOption
 from mde_compass.domain.interview import AssumedInstead, NeedStatus, RejectedQuestion
 from mde_compass.engine import cards as card_rules
 from mde_compass.engine.language import normalize
 from mde_compass.engine.needs import expert_gap_obligations
 from mde_compass.engine.ports import CardDraft, CardRequest, ClosingContext
+from mde_compass.engine.question_lines import same_word
 from mde_compass.engine.question_package import (
     CHOICES,
     EXTRA_OPTION_WORDS,
     EXTRA_QUESTION_WORDS,
     PackageRules,
+    brings_back,
     package_issues,
 )
 from mde_compass.engine.terms import contains_project_term, extract_terms, jaccard, stem, tokenize
@@ -466,25 +469,11 @@ def _content(text: str) -> frozenset[str]:
     return frozenset(stem(t) for t in extract_terms(text))
 
 
-MATCH_MIN_PREFIX = 4
 MATCH_DICE = 0.7
 
 
-def _same_word(a: str, b: str) -> bool:
-    """The same word allowing an ending (``pause`` / ``pausing``, ``work`` / ``works``, a Hindi inflection): one
-    shared prefix of at least four letters that covers all but two letters of the shorter word."""
-    if a == b:
-        return True
-    shared = 0
-    for x, y in zip(a, b, strict=False):
-        if x != y:
-            break
-        shared += 1
-    return shared >= max(MATCH_MIN_PREFIX, min(len(a), len(b)) - 2)
-
-
 def _covered(words: frozenset[str], other: frozenset[str]) -> int:
-    return sum(1 for w in words if any(_same_word(w, o) for o in other))
+    return sum(1 for w in words if any(same_word(w, o) for o in other))
 
 
 def candidate_match(label: str, candidates: Iterable[str]) -> bool:
@@ -816,7 +805,76 @@ def _from_card_errors(errors: Iterable[str]) -> list[Issue]:
     return issues
 
 
+# "you must", "best": a push in the sentence that asks, a plain fact in the sentence that tells the situation
+_ONLY_WHERE_IT_ASKS = frozenset({"best", "you must", "you should"})
+_SENTENCES = re.compile(r"(?<=[.!?।？؟])\s+")
+_CLAUSES = re.compile(r"[,;:.!?।？؟]")
+
+
+def _leads(question: str, user_text: str) -> str:
+    """The words with which the question itself pushes to one side, or ""."""
+    phrases = [*card_rules.load_rules().leading, *(normalize(p) for p in _LEADING_EXTRA)]
+    said = normalize(user_text)
+    for sentence in _SENTENCES.split(question):
+        asks = any(m in sentence for m in _QUESTION_MARKS)
+        for clause in _CLAUSES.split(
+            sentence
+        ):  # "before others see you, must they ..." has no "you must"
+            for phrase in phrase_hits(normalize(clause), phrases):
+                if (asks or phrase not in _ONLY_WHERE_IT_ASKS) and not phrase_hits(said, [phrase]):
+                    return phrase
+    return ""
+
+
+def option_faults(option: CardOption, card: Card, ctx: ValidationContext) -> list[Issue]:
+    """What is wrong with ONE answer of a question of the package talk. ``question_mend`` takes such an answer away while
+    enough others are left."""
+    rules = ctx.package
+    if rules is None:
+        return []
+    card_text = " ".join(
+        [card.question, card.why_we_ask, *(o.label for o in card.options if o is not option)]
+    )
+    known = normalize(
+        " ".join([ctx.user_text, *ctx.evidence, *ctx.terms, *rules.own_words, card_text])
+    ).split()
+    data, label = card_rules.load_rules(), option.label
+    issues: list[Issue] = []
+    for name in card_rules.brand_tokens(label):
+        if name.casefold() not in data.allowlist and normalize(name) not in known:
+            issues.append(Issue("brand_name", f"'{name}' in “{label}” looks like a brand name"))
+    if any(p.search(label) for p in data.statistics):
+        issues.append(Issue("invented_number", f"“{label}”: no invented statistics"))
+    if thing := brings_back(label, rules.refused):
+        issues.append(
+            Issue("refused", f"“{label}” brings back “{thing}”, which the person does not want")
+        )
+    issues += _check_technology(card.model_copy(update={"question": "", "options": [option]}), ctx)
+    issues += _check_declined(card.model_copy(update={"options": [option]}), ctx)
+    return issues
+
+
+def _check_package_wording(card: Card, ctx: ValidationContext) -> list[Issue]:
+    """The wording rules of the package talk: the question is judged as a question, each answer by itself."""
+    draft, rules = _draft(card), card_rules.load_rules()
+    issues = _from_card_errors(card_rules.check_language(draft, ctx.language, ctx.user_text))
+    if phrase := _leads(card.question, ctx.user_text):
+        issues.append(Issue("leading_wording", f"'{phrase}' leads the user"))
+    if any(p.search(card.question) for p in rules.statistics):
+        issues.append(Issue("invented_number", "no invented statistics"))
+    if sum(card.question.count(m) for m in ("?", "？")) > 1:
+        issues.append(Issue("multiple_questions", "more than one question in the question text"))
+    if card.type in QUESTION_MARK_TYPES and not any(m in card.question for m in _QUESTION_MARKS):
+        issues.append(Issue("not_a_question", "a choice question must be phrased as a question"))
+    # the other faults of an answer are found by the rules every question has; a capitalised word is only a guess at a
+    # brand, so when that answer could not be spared (``question_mend``) it stays
+    numbers = (i for o in card.options for i in option_faults(o, card, ctx))
+    return _dedupe([*issues, *(i for i in numbers if i.code == "invented_number")])
+
+
 def _check_wording_and_basis(card: Card, ctx: ValidationContext) -> list[Issue]:
+    if ctx.package is not None:
+        return _check_package_wording(card, ctx)
     draft = _draft(card)
     wording_evidence = [*ctx.evidence, *sorted(ctx.terms)]
     errors = [
