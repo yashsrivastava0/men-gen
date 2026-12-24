@@ -1100,6 +1100,15 @@ class Service(FlowHooks):
                     basis="suggestion",
                 )
             )
+        if self.package.active(turn):
+            # what they said and what they refused; what we would guess comes with the feature card, as ours
+            items += [
+                PlaybackItem(key=k, label=self._label(turn, k), value=v, basis="your_words")
+                for k, v in self.package.said_so_far(turn)
+            ]
+            turn.out.append(Playback(title=self._t(turn, "playback.title"), items=items))
+            self._go(turn, "playback_shown", "PLAYBACK")
+            return
         if hyp.likely_roles:
             items.append(PlaybackItem(key="roles.list", label=self._label(turn, "roles.list"), value=", ".join(hyp.likely_roles[:5]), basis="suggestion"))  # fmt: skip
         if hyp.likely_features:
@@ -2639,7 +2648,9 @@ class Service(FlowHooks):
             limits=self.config.intake, session_files=files, session_bytes=size,
         )  # fmt: skip
         if res.source is not None and res.source.kind == "image" and self.package.active(turn):
-            turn.brief.ids.tombstone(sid)  # a picture cannot be read yet: say so instead of keeping it unread
+            turn.brief.ids.tombstone(
+                sid
+            )  # a picture cannot be read yet: say so instead of keeping it unread
             turn.say(self._t(turn, "talk.no_pictures"))
             return
         await self._apply_ingest(turn, res, sid)

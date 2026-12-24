@@ -311,3 +311,13 @@ async def test_what_the_talk_hands_to_the_package() -> None:
     assert refused[gone.casefold()]["quote"] == "" and refused[gone.casefold()]["words"]
     assert not [w for w in package["user_words"] if w["answer"].startswith("You decide")]
     assert not [r for r in package["rules"] if "You decide" in r["text"]]
+
+
+async def test_we_say_back_only_what_they_said() -> None:
+    conv = await Conversation.start(build_service(memory=True))
+    await conv.say(IDEA)
+    said = next(cast(Any, e.payload) for e in conv.events if e.type == "playback")
+    rows = {i["key"]: i for i in said["items"]}
+    assert "chat" in rows["scope.must_not"]["value"].casefold()
+    assert set(rows) <= {"idea.summary", "idea.category", "scope.must_not"}
+    assert rows["idea.category"]["basis"] == "suggestion"

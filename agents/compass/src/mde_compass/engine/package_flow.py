@@ -112,6 +112,23 @@ class PackageController:
             self.svc.ports is not None and self.svc.interview.packaged(turn)
         )
 
+    def said_so_far(self, turn: _Turn) -> list[tuple[str, str]]:
+        """What the first message says beside the idea itself: people and features they named, and what they refuse."""
+        out: list[tuple[str, str]] = []
+        for slot in ("roles.list", "scope.features"):
+            rec = turn.slots.get(slot)
+            if rec is not None and rec.status in USER_GIVEN and isinstance(rec.value, list):
+                names = [
+                    str(x.get("name_in_user_words") or x.get("name") or "")
+                    if isinstance(x, dict)
+                    else str(x)
+                    for x in rec.value
+                ]
+                if any(names):
+                    out.append((slot, ", ".join(n for n in names if n)))
+        refused = self.svc.interview.package.refused(turn)
+        return [*out, ("scope.must_not", ", ".join(refused))] if refused else out
+
     # ------------------------------------------------------------------------------------------ building
     async def build(self, turn: _Turn) -> None:
         ports = self.svc.ports
