@@ -1,3 +1,5 @@
+# The package talk (InterviewPolicy.talk = "package") does not ask this frame: the look batch does (engine/look_cards,
+# catalog/look.yaml replaced_slots). The rule against colours below holds for the older talks.
 id: brand_and_tone
 purpose: Learn the mood, density and brand signals without designing anything.
 slots:
