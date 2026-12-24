@@ -35,13 +35,11 @@ def example() -> Package:
 @pytest.mark.parametrize("path", EXPORTS, ids=lambda p: f"{p.parent.name}/{p.stem}")
 def test_old_exports_keep_their_hash(path: Path) -> None:
     raw = json.loads(path.read_text(encoding="utf-8"))["brief"]
-    if "package" in raw:
-        pytest.skip("written with the package")
     stored, sections = raw.pop("_hash"), raw.pop("_section_hashes")
     brief = Brief.model_validate(raw)
     assert brief_hash(brief) == stored
     assert section_hashes(brief) == sections
-    assert "package" not in brief.model_dump(mode="json")
+    assert ("package" in brief.model_dump(mode="json")) == ("package" in raw)
 
 
 def test_the_example_is_a_whole_package_and_joins_the_hash() -> None:
