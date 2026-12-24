@@ -117,6 +117,7 @@ export function packageView(x: unknown): PackageView | null {
     ),
     assumed: rows(o.assumed).flatMap(lineOf),
     youTellUs: rows(o.you_tell_us).flatMap(lineOf),
+    unsettled: (Array.isArray(o.unsettled) ? o.unsettled : []).map(plain).filter(Boolean),
     look: lookOf(object(o.look)),
     screens: number(o.screens) ?? 0,
     features: number(o.features) ?? 0,

@@ -101,6 +101,9 @@ class PackageView(Strict):
     left_out: list[ViewLeftOut] = Field(default_factory=list)
     assumed: list[ViewLine] = Field(default_factory=list)  # figures first
     you_tell_us: list[ViewLine] = Field(default_factory=list)  # open points with their stand-in
+    unsettled: list[str] = Field(
+        default_factory=list
+    )  # what the second reading found and the repair could not solve
     look: ViewLook = Field(default_factory=ViewLook)
     screens: int = 0
     features: int = 0

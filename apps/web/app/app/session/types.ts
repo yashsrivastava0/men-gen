@@ -385,6 +385,8 @@ export interface PackageView {
   leftOut: PackageLeftOut[];
   assumed: PackageLine[];
   youTellUs: PackageLine[];
+  /** Places that still say different things after the repair. */
+  unsettled?: string[];
   look: PackageLook;
   screens: number;
   features: number;

@@ -117,6 +117,19 @@ export function PackagePage({
             </Part>
           )}
 
+          {(view.unsettled ?? []).length > 0 && (
+            <Part
+              title="Does not fit together yet"
+              note="We read the document again and could not solve these. Write how it should be, or leave them to the builder."
+            >
+              <ul className="t-small list-disc space-y-1.5 pl-5">
+                {(view.unsettled ?? []).map((line) => (
+                  <li key={line}>{line}</li>
+                ))}
+              </ul>
+            </Part>
+          )}
+
           <Look look={view.look} />
           <Size view={view} />
           <p role="status" className="sr-only">

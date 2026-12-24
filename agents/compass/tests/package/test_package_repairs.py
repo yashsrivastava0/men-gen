@@ -3,6 +3,7 @@ that was only in the person's words, a chosen feature marked as a guess, faults 
 
 from __future__ import annotations
 
+from mde_compass.domain.brief import Brief
 from mde_compass.domain.package import (
     Assumed,
     CheckAnswer,
@@ -30,6 +31,7 @@ from mde_compass.engine.package_wire import (
 )
 from mde_compass.engine.package_write import _same_thing, please_check
 from mde_compass.views.package_doc import print_package
+from mde_compass.views.package_view import approval_view
 
 
 def said(text: str, *words: str) -> Line:
@@ -149,3 +151,13 @@ def test_the_document_says_what_does_not_fit_and_tells_a_rule_once() -> None:
     text = print_package(pack)
     assert text.count("Three days at most") == 1 and "marked as a guess: R01" in text
     assert "S01 shows 0, F01 says fewer than 10" in text and "a detail" not in text
+
+
+def test_the_approval_page_says_it_too_in_plain_words() -> None:
+    pack = _pack()
+    pack.written = True
+    left = [Finding(code="contradiction", text="S01 says 0 -> S01: write 10", ids=["S01"])]
+    pack.reading = ReadingResult(found=1, left=left)
+    view = approval_view(Brief(package=pack))
+    assert len(view.unsettled) == 1
+    assert "Screen 1" in view.unsettled[0] and "->" not in view.unsettled[0]

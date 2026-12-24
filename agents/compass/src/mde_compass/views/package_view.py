@@ -145,6 +145,11 @@ def approval_view(brief: Brief) -> PackageView:
             )
             for o in pack.open_points
         ],
+        unsettled=[
+            plain(pack, f.text.split(" -> ")[0])
+            for f in (pack.reading.left if pack.reading else [])
+            if f.serious
+        ],
         look=ViewLook(
             choices=[
                 ViewLookChoice.model_validate(

@@ -103,7 +103,7 @@
     "groups[].features[].target", "groups[].features[].name", "groups[].features[].sentence",
     "groups[].features[].choice", "groups[].features[].screens", "groups[].features[].mark", "left_out",
     "left_out[].target", "left_out[].what", "left_out[].kind", "left_out[].why", "left_out[].instead", "assumed",
-    "you_tell_us", "look", "look.choices", "look.choices[].target", "look.choices[].label", "look.choices[].own_words",
+    "you_tell_us", "unsettled", "look", "look.choices", "look.choices[].target", "look.choices[].label", "look.choices[].own_words",
     "look.choices[].strength", "look.palette", "look.style", "look.layout", "screens", "size", "size_from"
   ],
   "qa_item_keys": [
@@ -2397,6 +2397,9 @@ CONTRACT*/
     }
     if ((pv.you_tell_us || []).length) {
       page.appendChild(packSection(t("ui.pkg.you_tell"), pv.you_tell_us.map(function (l) { return packLine(l, fixed); })));
+    }
+    if ((pv.unsettled || []).length) {
+      page.appendChild(packSection(t("ui.pkg.unsettled"), pv.unsettled.map(function (x) { return h("p", { class: "option-desc", text: x }); })));
     }
     var look = pv.look || {};
     if ((look.choices || []).length || look.palette) {
