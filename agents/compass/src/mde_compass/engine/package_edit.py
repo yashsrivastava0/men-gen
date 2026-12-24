@@ -11,14 +11,16 @@ from __future__ import annotations
 
 import asyncio
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Collection, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from itertools import chain, count
 from typing import Any
 
 from pydantic import BaseModel
 
 from mde_compass.calls.plan_package.fallback import templates
 from mde_compass.calls.write_package.fallback import wire_fallback as write_floor
+from mde_compass.catalog.package_groups import package_groups
 from mde_compass.catalog.package_words import package_words
 from mde_compass.domain.changes import PatchOp
 from mde_compass.domain.events import PackageAction
@@ -26,6 +28,7 @@ from mde_compass.domain.ids import IdLedger
 from mde_compass.domain.package import (
     AppPackage,
     FeatureCard,
+    GroupAnswer,
     Line,
     NotIncluded,
     OpenPoint,
@@ -34,7 +37,7 @@ from mde_compass.domain.package import (
     ScreenSheet,
     UserWords,
 )
-from mde_compass.engine.package_answers import already_answered, is_none
+from mde_compass.engine.package_answers import already_answered, as_said, from_page, is_none
 from mde_compass.engine.package_checks import run_checks
 from mde_compass.engine.package_fix import (
     add_point,
@@ -51,6 +54,7 @@ from mde_compass.engine.package_frame import (
     set_places,
     words_table,
 )
+from mde_compass.engine.package_keep import keep_said
 from mde_compass.engine.package_links import (
     APP,
     GROUPS,
@@ -78,12 +82,18 @@ from mde_compass.engine.package_merge import (
 )
 from mde_compass.engine.package_slices import MAX_ROWS, Background, Slice, cut, slice_input
 from mde_compass.engine.package_text import (
+    MAX_NAME,
     app_name_in,
     best_matches,
     is_about_look,
+    is_rule,
+    no_to,
     refusals_in,
+    says_nothing,
+    short_name,
     stands_for,
     terms,
+    wants_back,
     wish_in,
 )
 from mde_compass.engine.package_words import fold, has_number_word, names_it, numbers_in, shared
@@ -94,6 +104,8 @@ from mde_core.logging import get_logger
 log = get_logger(__name__)
 _FRAME = (APP, NICHE, LOOK, OFFLINE)
 _COVERS = ("sentence", "does", "sees")  # the lines that say what a feature can do
+_NEW_WORDS = re.compile(r"\((WRD-\d+)\)")  # as a request names the sentence that asked for the edit
+SHORT_NAME = 3  # a shorter name is not looked for in other texts
 
 
 @dataclass(frozen=True)
@@ -110,8 +122,10 @@ class Kept:
 class EditResult:
     """``package`` is a new one (the old one is never changed); with ``error`` it is the old one.
 
-    ``error`` is a code: unknown_line, unknown_target, empty_text, no_such_option, last_feature. ``touched`` are the
-    records that should be written again and ``request`` says why; both empty means that code has done everything."""
+    ``error`` is a code: unknown_line, line_changed, unknown_target, empty_text, no_such_option, last_feature,
+    name_taken, name_too_long. ``note`` says in the language of the package what was done with a typed sentence, or
+    why nothing was done; it can be empty. ``touched`` are the records that should be written again and ``request``
+    says why; both empty means that code has done everything. ``about`` are older sentences the edit is about."""
 
     package: AppPackage
     changed: bool = False
@@ -120,6 +134,8 @@ class EditResult:
     request: str = ""
     kept: Kept | None = None
     used_fallback: bool = False
+    about: list[str] = field(default_factory=list)
+    note: str = ""
 
     @property
     def needs_follow_up(self) -> bool:
@@ -138,6 +154,8 @@ class _Edit:
         self.old = package
         self.p = package.model_copy(deep=True)
         self.ids, self.strings, self.ref = ids, strings, ref
+        self.about: list[str] = []
+        self.notes: list[str] = []
         for record_id in records(self.p):
             ids.note_existing(record_id)
 
@@ -148,7 +166,17 @@ class _Edit:
         return text
 
     def fail(self, error: str) -> EditResult:
-        return EditResult(package=self.old, error=error)
+        return EditResult(
+            package=self.old, error=error, note=self.strings.get(f"package.note.{error}", "")
+        )
+
+    def note(self, key: str, name: str = "") -> None:
+        self.notes.append(self.t(f"note.{key}", name=name))
+
+    def forget(self, words: Collection[str]) -> None:
+        """Sentences that something later has replaced leave part 14 when nothing rests on them any more."""
+        unused = set(words) - used_words(self.p)
+        self.p.user_words = [w for w in self.p.user_words if w.id not in unused]
 
     def said(self, asked: str, answer: str) -> str:
         """The person's own text as a new sentence of part 14, word for word."""
@@ -171,7 +199,13 @@ class _Edit:
         have = {*records(self.p), *_FRAME}
         ids = [t for t in dict.fromkeys([*touched, *sorted(filled)]) if t in have]
         return EditResult(
-            package=self.p, changed=True, touched=ids, request=request if ids else "", kept=kept
+            package=self.p,
+            changed=True,
+            touched=ids,
+            request=request if ids else "",
+            kept=kept,
+            about=self.about,
+            note=" ".join(dict.fromkeys(self.notes)),
         )
 
     # ------------------------------------------------------------------------------------------- change a line
@@ -185,11 +219,18 @@ class _Edit:
         old = place.text
         if text == old:
             return EditResult(package=self.old)
+        if place.kind == "name":
+            if len(text) > MAX_NAME:
+                return self.fail("name_too_long")
+            if place.target != APP and self._taken(target, old, text):
+                return self.fail("name_taken")
         touched = self._after_change(place, text)
+        self.about = place.words
         word = self.said(self.t("page.from_page", line=old), verbatim)
         if place.kind == "name" and (place.target != APP or self._own_name()):
             self._rename(old, text)
         place.write(text, [word])
+        self._instead_of([w for w in self._cited(self.about) if self._is_that(w, old)], word)
         if isinstance(place.item, Rule):
             place.item.figures = figures_of(text)
         about = f"{place.about}: " if place.about and place.about != old else ""
@@ -213,11 +254,35 @@ class _Edit:
             return [target]
         return [target, *touches(self.p, target, at)] if target in records(self.p) else []
 
+    def _cited(self, words: Collection[str]) -> list[UserWords]:
+        return [w for w in self.p.user_words if w.id in words]
+
+    @staticmethod
+    def _is_that(w: UserWords, text: str) -> bool:
+        """What they wrote over this line before: only the newest version counts."""
+        return from_page(w) and fold(w.answer) == fold(text)
+
+    def _instead_of(self, old: Sequence[UserWords], word: str) -> None:
+        """The new sentence stands wherever the old one stood; the old one goes."""
+        for w in old:
+            _repoint(self.p, w.id, word)
+        self.forget([w.id for w in old])
+
+    def _taken(self, target: str, old: str, new: str) -> bool:
+        """Two features, screens, things or people would have the same name afterwards (the name is replaced in the
+        other records too)."""
+        for part in ("features", "screens", "people", "things", "paths"):
+            have = [(r.id, r.name) for r in getattr(self.p, part)]
+            now = [new if i == target else _in_words(old, new, name) for i, name in have]
+            if len({fold(x) for x in now}) < len({fold(name) for _, name in have}):
+                return True
+        return False
+
     def _rename(self, old: str, new: str) -> None:
         """The new name in every text that uses the old one; what the person said stays as it was."""
-        if len(old) < 3:
+        if len(old) < SHORT_NAME:
             return
-        pattern = re.compile(rf"(?<!\w){re.escape(old)}(?!\w)")
+        pattern = _whole(old)
         for part in type(self.p).model_fields:
             if part not in ("user_words", "findings", "not_included"):
                 _replace(getattr(self.p, part), pattern, new)
@@ -234,11 +299,14 @@ class _Edit:
             if option >= len(point.options):
                 return self.fail("no_such_option")
             verbatim = text = point.options[option].text
+        if point.answer and fold(point.answer) == fold(text):
+            return EditResult(package=self.old)
         changes = next((o.changes for o in point.options if o.text == text), "")
         word = self.said(point.question, verbatim)
+        undone, at = self._answered_before(point, text, word)
         point.answer, point.mark = text, "said"
-        point.words = [*point.words, word]
-        special = self._own_question(point, text, word)
+        point.words = list(dict.fromkeys([*point.words, word]))
+        special = self._other_decision(undone, text, word) or self._own_question(point, text, word)
         if special is not None:
             return special
         features = [t for t in point.targets if t.startswith("FTR-")]
@@ -247,7 +315,7 @@ class _Edit:
             home = home_screen(self.p)
             features = best_features(self.p, point.question) or (home.features[:1] if home else [])
         rule = Rule(
-            id=self.ids.allocate("RUL"),
+            id=undone.rule or self.ids.allocate("RUL"),
             text=f"{point.question} {text}" if is_short(text) else text,
             figures=figures_of(text),
             features=features,
@@ -255,13 +323,43 @@ class _Edit:
             mark="said",
             words=[word],
         )
-        self.p.rules.append(rule)
+        self.p.rules.insert(at, rule)
         self._settle_open_lines(point, text, word)
         touched = [*point.targets, *self._decide(point.question, text, word), *features, *screens]
         touched += [x for t in features for x in links_of(self.p).screens_of_feature.get(t, [])]
         what = f" ({changes})" if changes else ""
         request = f"{point.question} “{text}”{what} ({word})"
         return self.done(touched, request, Kept(rule.id, "text", rule.text, word))
+
+    def _answered_before(self, point: OpenPoint, text: str, word: str) -> tuple[_Before, int]:
+        """A point that is answered again: its rule makes room for the new one, what else says the first answer says
+        the new one, and what that answer took out is named so that it can come back."""
+        old = [w for w in self._cited(point.words) if fold(w.asked) == fold(point.question)]
+        ids = {w.id for w in old if w.id != word}
+        if not point.answer or not ids:
+            return _Before(), len(self.p.rules)
+        gone = [i for i, r in enumerate(self.p.rules) if r.words and set(r.words) <= ids]
+        out = next((n for n in self.p.not_included if n.feature and ids & set(n.words)), None)
+        before = _Before(rule=self.p.rules[gone[0]].id if gone else "", out=out)
+        self.p.rules = [r for i, r in enumerate(self.p.rules) if i not in gone]
+        for place in places(self.p):
+            if ids & set(place.words) and fold(place.text) == fold(point.answer):
+                place.write(text, [word])
+        self._instead_of([w for w in old if w.id in ids], word)
+        return before, gone[0] if gone else len(self.p.rules)
+
+    def _other_decision(self, before: _Before, text: str, word: str) -> EditResult | None:
+        """The first answer took a feature out. The new one says how, or brings it back."""
+        entry = before.out
+        if entry is None:
+            return None
+        if text == self.t("ask.take_out"):
+            entry.kind = "refused"
+        elif text == self.t("ask.leave_both", feature=entry.what):
+            entry.kind = "later"
+        else:
+            return self.done(self._back(entry, word), f"{entry.what}: “{text}” ({word})")
+        return self.done()
 
     def _own_question(self, point: OpenPoint, text: str, word: str) -> EditResult | None:
         """The questions code asked itself have answers code can follow alone."""
@@ -308,9 +406,9 @@ class _Edit:
             for line in self.p.app.lines:
                 if line.kind == place.kind and word not in line.words:
                     line.text, line.mark, line.words, line.reason = text, "said", [word], ""
-            group = next((g for g in self.p.groups if g.group == place.group), None)
-            if group is None:
+            if not place.group:
                 continue
+            group = self._group(place.group)
             mine = [f for f in self.p.features if f.group == place.group]
             if is_none(line_id, text):
                 if len(mine) < len(self.p.features):
@@ -322,6 +420,16 @@ class _Edit:
                 name = str(t["features"][place.group]["name"])
                 touched += self._put_in(self.ids.allocate("FTR"), name, place.group, word, [word])
         return touched
+
+    def _group(self, name: str) -> GroupAnswer:
+        """What is said about a group; one that had no feature and no word is said again."""
+        group = next((g for g in self.p.groups if g.group == name), None)
+        if group is None:
+            group = GroupAnswer(group=name, answer="open", mark="open")
+            self.p.groups.append(group)
+            order = package_groups().ids
+            self.p.groups.sort(key=lambda g: order.index(g.group) if g.group in order else 99)
+        return group
 
     def _open_places(self, point: OpenPoint) -> list[Place]:
         return [x for x in places(self.p) if x.target in point.targets and x.mark == "open"]
@@ -450,10 +558,10 @@ class _Edit:
         return lost
 
     def _first_screens(self) -> None:
-        home = home_screen(self.p)
+        home, rows = home_screen(self.p), links_of(self.p).row_of
         for person in self.p.people:
             if not person.first_screen and home is not None:
-                mine = [s.id for s in self.p.screens if person.id in s.people and s.main_place]
+                mine = rows.get(person.id, [])
                 person.first_screen = next(iter(mine), home.id)
                 screen = next(s for s in self.p.screens if s.id == person.first_screen)
                 if person.id not in screen.people:
@@ -469,12 +577,44 @@ class _Edit:
         return self.done(self._back(entry, word), f"{entry.what}: “{answer}” ({word})")
 
     def _back(self, entry: NotIncluded, word: str) -> list[str]:
+        """The later statement wins: what they said against it is no source of the feature that comes back."""
         self.p.not_included = [n for n in self.p.not_included if n.id != entry.id]
+        against = {w.id for w in self._cited(entry.words) if self._refuses(w, entry)}
+        self._forget_the_no(entry.what, against)
+        self.forget(against)
         fid = entry.feature or self.ids.allocate("FTR")
-        return self._put_in(fid, entry.what, entry.group, word, [*entry.words, word])
+        self.note("back", entry.what)
+        return self._put_in(
+            fid,
+            entry.what,
+            entry.group,
+            word,
+            [*(w for w in entry.words if w not in against), word],
+        )
 
-    def _put_in(self, fid: str, what: str, group_id: str, word: str, words: list[str]) -> list[str]:
+    @staticmethod
+    def _refuses(w: UserWords, entry: NotIncluded) -> bool:
+        """The sentence that took it out, not one they said about it before."""
+        if from_page(w) or (entry.quote and fold(entry.quote) == fold(w.answer)):
+            return True
+        return any(stands_for(x, entry.what) or stands_for(entry.what, x) for x in no_to(w.answer))
+
+    def _forget_the_no(self, what: str, against: Collection[str]) -> None:
+        """Rules and "not part of it" lines that say nothing but the no they have taken back."""
+
+        def stands(x: Rule | Line) -> bool:
+            only = bool(x.words) and set(x.words) <= set(against)
+            return not (only and names_it(x.text, (what,)))
+
+        self.p.rules = [r for r in self.p.rules if stands(r)]
+        for card in self.p.features:
+            card.lines = [x for x in card.lines if x.kind != "not_part" or stands(x)]
+
+    def _put_in(
+        self, fid: str, what: str, group_id: str, word: str, words: list[str], sentence: str = ""
+    ) -> list[str]:
         """A new feature with a screen, a way to it and a path; the writer makes real texts of it. Returns them."""
+        what = _free(what, [f.name for f in self.p.features])
         people = [person.id for person in self.p.people]
         card = FeatureCard(
             id=fid,
@@ -483,14 +623,12 @@ class _Edit:
             people=people,
             mark="said",
             words=words,
-            lines=[Line(kind="sentence", text=what, mark="said", words=words)],
+            lines=[Line(kind="sentence", text=sentence or what, mark="said", words=words)],
         )
         self.p.features.append(card)
-        names = {fold(s.name) for s in self.p.screens}
-        name = what if fold(what) not in names else f"{what} 2"
         screen = ScreenSheet(
             id=self.ids.allocate("SCR"),
-            name=name,
+            name=_free(what, [s.name for s in self.p.screens]),
             group=card.group,
             people=people,
             features=[fid],
@@ -498,10 +636,10 @@ class _Edit:
             words=[word],
         )
         self.p.screens.append(screen)
-        for group in self.p.groups:
-            if group.group == card.group and group.answer != "in":
-                group.answer, group.mark = "in", "said"
-                group.words, group.reason = [word], ""
+        group = self._group(card.group)
+        if group.answer != "in":
+            group.answer, group.mark = "in", "said"
+            group.words, group.reason = [word], ""
         cover_features(self.p, self.ids)
         close_holes(self.p, self.ids, things=_things(self.p))
         return [fid, screen.id, *links_of(self.p).paths_of_feature.get(fid, [])]
@@ -512,6 +650,8 @@ class _Edit:
         asked = " ".join(asked.split())
         if not text:
             return self.fail("empty_text")
+        if not asked and says_nothing(text):
+            return self.fail("unknown_target")
         same = [o for o in self.p.open_points if asked and fold(o.question) == fold(asked)]
         if same and not same[0].answer:
             return self.answer(same[0].id, None, verbatim)
@@ -554,7 +694,12 @@ class _Edit:
         return self.done(touched, request, kept)
 
     def _more(self, asked: str, text: str, rest: str, word: str) -> tuple[list[str], Kept | None]:
-        """What a sentence asks for besides what it refuses: something new, the look, or something that is there."""
+        """What a sentence asks for besides what it refuses: something that was left out, something new, the look, or
+        something that is there. "Add ..." and "also ..." bring in something new, unless one feature says it already or
+        the wish is a border for something that is there."""
+        wanted = next((n for n in self._left_out() if wants_back(rest, n.what)), None)
+        if wanted is not None:
+            return self._back(wanted, word), None
         if is_about_look(rest):
             return self._look_line(text, word), None
         wish = wish_in(rest)
@@ -562,9 +707,9 @@ class _Edit:
             back = self._left_out_named(wish)
             if back is not None:
                 return self._back(back, word), None
-            if not numbers_in(wish) and not self._covered(wish):
-                return self._wish(wish, word), None
         found = self._about(f"{asked} {rest}" if is_short(rest) else rest)
+        if wish and not self._covered(wish) and not (found and is_rule(wish)):
+            return self._wish(wish, word), None
         if found:
             kept = self._place_sentence(asked, text, word, found)
             return [*found, *self._owners([kept.target])], kept
@@ -574,6 +719,7 @@ class _Edit:
 
     def _look_line(self, text: str, word: str) -> list[str]:
         say_in_look(self.p, text, word)
+        self.note("look")
         return [LOOK]
 
     def _own_name(self) -> bool:
@@ -584,10 +730,10 @@ class _Edit:
         app = self.p.app
         if self._own_name():
             self._rename(app.name, name)
-        earlier = set(app.name_words)
+        earlier = app.name_words
         app.name, app.name_mark, app.name_words = name, "said", [word]
-        unused = earlier - used_words(self.p)
-        self.p.user_words = [w for w in self.p.user_words if w.id not in unused]
+        self.forget(earlier)
+        self.note("name", name)
 
     def _answer_instead(self, old: UserWords, text: str, word: str) -> list[str]:
         """An earlier answer is a different one now. The old sentence goes; a line that repeats it says the new one, a
@@ -642,6 +788,7 @@ class _Edit:
         touched: list[str] = []
         for card in cards:
             touched += self._leave(card, "no", word, quote=text)
+        self.note("out", ", ".join(f.name for f in cards) or thing[:1].upper() + thing[1:])
         known = [n for n in self.p.not_included if stands_for(n.what, thing)]
         for entry in known:
             entry.kind, entry.quote, entry.mark = "refused", entry.quote or text, "said"
@@ -672,44 +819,54 @@ class _Edit:
         return touched
 
     def _left_out_named(self, wish: str) -> NotIncluded | None:
-        for n in self.p.not_included:
-            if n.kind != "not_possible" and (stands_for(wish, n.what) or stands_for(n.what, wish)):
+        for n in self._left_out():
+            if stands_for(wish, n.what) or stands_for(n.what, wish):
                 return n
         return None
 
+    def _left_out(self) -> list[NotIncluded]:
+        return [n for n in self.p.not_included if n.kind != "not_possible"]
+
     def _covered(self, wish: str) -> bool:
         """One feature already says all of it."""
-        wanted = terms(wish)
-        return any(
-            wanted <= terms(" ".join([f.name, *(x.text for x in f.lines if x.kind in _COVERS)]))
-            for f in self.p.features
-        )
+        wanted, figures = terms(wish), set(numbers_in(wish))
+        for f in self.p.features:
+            says = " ".join([f.name, *(x.text for x in f.lines if x.kind in _COVERS)])
+            if wanted <= terms(says) and figures <= set(numbers_in(says)):
+                return True
+        return False
 
     def _wish(self, wish: str, word: str) -> list[str]:
         near = best_features(self.p, wish)
         group = next((f.group for f in self.p.features if f.id in near), "")
-        return self._put_in(self.ids.allocate("FTR"), wish, group, word, [word])
+        name = short_name(wish)
+        self.note("feature", name)
+        return self._put_in(self.ids.allocate("FTR"), name, group, word, [word], sentence=wish)
 
     def _about(self, text: str) -> list[str]:
         """The records a sentence speaks about, the best first."""
         names = {i: name_of(r) for i, r in records(self.p).items()}
         texts: dict[str, list[str]] = {}
+        said: dict[str, list[str]] = {}
         for place in places(self.p):
             if place.target.startswith(("NIN-", "FLW-")) or place.target in (GROUPS, LOOK):
                 continue
             texts.setdefault(place.target, [names.get(place.target, "")]).append(place.text)
-        found = best_matches(text, texts, names)
+            if place.mark == "said":
+                said.setdefault(place.target, []).append(place.text)
+        found = best_matches(text, texts, names, said)
         return list(dict.fromkeys(x for i in found for x in (i, *self._owners([i]))))
 
     def _place_sentence(self, asked: str, text: str, word: str, found: Sequence[str]) -> Kept:
         """The sentence as a rule, word for word: in the place of our own rule about the same figure, or a new one."""
-        full = f"{asked} {text}" if asked and is_short(text) else text
+        full = as_said(UserWords(id=word, asked=asked, answer=text)) if is_short(text) else text
         counts = bool(numbers_in(full)) or has_number_word(full)
         for rule in self.p.rules if counts else []:
             figure = bool(numbers_in(rule.text)) or has_number_word(rule.text)
             if rule.mark != "said" and figure and len(terms(rule.text) & terms(full)) >= 2:
                 rule.text, rule.figures, rule.exceptions = full, figures_of(full), ""
                 rule.mark, rule.words, rule.reason = "said", [word], ""
+                self._note_rule(rule)
                 return Kept(rule.id, "text", full, word)
         features = [i for i in found if i.startswith("FTR-")]
         screens = [i for i in found if i.startswith("SCR-")]
@@ -726,7 +883,13 @@ class _Edit:
             words=[word],
         )
         self.p.rules.append(rule)
+        self._note_rule(rule)
         return Kept(rule.id, "text", full, word)
+
+    def _note_rule(self, rule: Rule) -> None:
+        have = records(self.p)
+        name = next((name_of(have[i]) for i in (*rule.features, *rule.screens) if i in have), "")
+        self.note("rule" if name else "noted", name)
 
     # -------------------------------------------------------------------------------------------- the size
     def set_size(self, band: str | None) -> EditResult:
@@ -735,6 +898,29 @@ class _Edit:
         else:
             self.p.size = self.p.size.model_copy(update={"band": band, "set_by": "user"})
         return self.done()
+
+
+@dataclass(frozen=True)
+class _Before:
+    """What the first answer to a point had done."""
+
+    rule: str = ""
+    out: NotIncluded | None = None
+
+
+def _whole(name: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<!\w){re.escape(name)}(?!\w)")
+
+
+def _in_words(old: str, new: str, text: str) -> str:
+    """The text with the new name, as ``_rename`` leaves it."""
+    return _whole(old).sub(lambda _: new, text) if len(old) >= SHORT_NAME else text
+
+
+def _free(name: str, taken: Iterable[str]) -> str:
+    """The name, with a number behind it when it is taken."""
+    names = {fold(x) for x in taken}
+    return next(x for x in chain([name], (f"{name} {n}" for n in count(2))) if fold(x) not in names)
 
 
 def _repoint(value: Any, old: str, new: str) -> None:
@@ -922,6 +1108,7 @@ async def follow_up(
     merger = Merger(package, ids)
     for piece, out in zip(pieces, outs, strict=True):
         merger.merge(out, piece.allowed)
+    keep_said(package, edit.package, edit.about, _NEW_WORDS.findall(edit.request))
     if edit.kept is not None:
         _keep(package, edit.package, edit.kept)
     settle(package)

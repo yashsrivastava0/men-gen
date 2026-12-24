@@ -342,6 +342,8 @@ class ScreenSheet(Marked):
     people: list[str] = Field(default_factory=list)
     features: list[str] = Field(default_factory=list)
     main_place: int = Field(default=0, ge=0, le=5)  # 1..5: its place in the bottom row; 0 = none
+    # Every kind of person has a bottom row of their own: the people in whose row it stands; [] = all of ``people``.
+    main_for: list[str] = Field(default_factory=list)
     start: str = ""  # how one gets here from outside the app ("first opening", "a shared link"); "" = from a screen
     lines: list[Line] = Field(default_factory=list)
 

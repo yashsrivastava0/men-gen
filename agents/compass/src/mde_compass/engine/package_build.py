@@ -24,7 +24,13 @@ from mde_compass.engine.package_checks import (
     owed_checks,
     run_checks,
 )
-from mde_compass.engine.package_fix import add_point, change_kind, close_holes, take_back
+from mde_compass.engine.package_fix import (
+    add_point,
+    change_kind,
+    close_holes,
+    keep_decided,
+    take_back,
+)
 from mde_compass.engine.package_frame import (
     ChecklistMark,
     KnownPerson,
@@ -136,13 +142,7 @@ class _Builder:
         """The second reading. It gets the printed document and nothing else."""
         t = load_catalog().t
         parts = document_parts(package)
-        request = PackageReviewInput(
-            language=package.language,
-            part_a=parts[0],
-            part_b=parts[1] if len(parts) > 1 else "",
-            part_c=parts[2] if len(parts) > 2 else "",
-            part_d=parts[3] if len(parts) > 3 else "",
-        )
+        request = PackageReviewInput.of(package.language, parts)
         before = len(self.fallbacks)
         out: PackageReviewOutput = await self.ask(
             "review_package",
@@ -262,6 +262,8 @@ async def build_package(
     )
     framed = frame(inputs, plan, floor, ids)
     package = framed.package
+    decided = [pair for c in inputs.checklist for pair in c.decided]
+    keep_decided(package, decided, ids)
     background = Background(
         project_card=inputs.project_card,
         user_words=words_table(inputs.user_words, inputs.look_words),
@@ -310,6 +312,7 @@ async def build_package(
                     f.not_mine += 1
         settle(package)
     _ask_the_person(package, for_person, ids)
+    keep_decided(package, decided, ids)
     repaired = _snapshot(package)
     close_holes(
         package,

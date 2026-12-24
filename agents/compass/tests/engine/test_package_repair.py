@@ -384,7 +384,7 @@ def test_one_ordinary_word_counts_only_for_what_was_refused() -> None:
     for kind, code in (("later", "left_out_in_package"), ("refused", "refused_in_package")):
         p = example()
         _left_out(p, what="Zorble qwerty", kind=kind, also_called=["zorbles"])
-        p.features[0].lines[0].text = "Your phone zorbles messages"
+        p.features[0].lines[0].text = "Your phone zorbles messages"  # a word of the refused name
         assert (code in {f.code for f in run_checks(p)}) == (kind == "refused")
 
 
@@ -450,7 +450,7 @@ def test_the_writers_get_the_planned_names_of_the_states() -> None:
 
 def _path(p: AppPackage, *screens: str) -> PathRecord:
     steps = [PathStep(screen=s, action=f"touch {n}") for n, s in enumerate(screens)]
-    path = PathRecord(id="FLW-090", name="Round", steps=steps)
+    path = PathRecord(id="FLW-090", name="Round", people=[p.people[0].id], steps=steps)
     p.paths = [path]
     return path
 
@@ -544,11 +544,11 @@ async def test_a_planned_button_nobody_wrote_is_asked_for_and_then_added() -> No
     writer = _Repairs()
     built = await build([], writer, Planner())
     assert any("Ring the brass bell" in r.issues for r in writer.asked)
-    lines = [x for x in built.package.screens[0].lines if x.text == "Ring the brass bell"]
+    lines = [x for x in built.package.screens[0].lines if x.case == "Ring the brass bell"]
     assert [(x.kind, x.to, x.mark) for x in lines] == [
         ("action", built.package.screens[0].id, "guess")
     ]
-    assert lines[0].reason
+    assert lines[0].reason and lines[0].text == "does this, and one stays here"
     assert "planned_button_missing" not in {f.code for f in built.package.findings}
 
 

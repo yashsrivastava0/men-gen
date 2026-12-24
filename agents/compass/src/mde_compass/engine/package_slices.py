@@ -20,6 +20,7 @@ from mde_compass.engine.package_links import (
     OFFLINE,
     WAY,
     WRITTEN_PARTS,
+    button_name,
     lines_of,
     links_of,
     records,
@@ -131,12 +132,26 @@ def _ids(ids: Iterable[str]) -> str:
     return " ".join(ids)
 
 
-def plan_text(package: AppPackage, states: Mapping[str, Sequence[str]] | None = None) -> str:
+def _bottom(package: AppPackage) -> dict[str, str]:
+    """Screen -> its place in the bottom row of each person who has it there: ``1 ROL-001, 2 ROL-002``."""
+    out: dict[str, list[str]] = {}
+    for person, screens in links_of(package).row_of.items():
+        for n, screen in enumerate(screens, 1):
+            out.setdefault(screen, []).append(f"{n} {person}")
+    return {screen: ", ".join(where) for screen, where in out.items()}
+
+
+def plan_text(
+    package: AppPackage,
+    states: Mapping[str, Sequence[str]] | None = None,
+    bottom: Mapping[str, str] | None = None,
+) -> str:
     """The names of everything with their ids: ``id | name | group | place``; a thing with the names of its states."""
     planned = states or {}
     lines = [row(p.id, p.name, "", "") for p in package.people]
     lines += [row(f.id, f.name, f.group, "") for f in package.features]
-    lines += [row(s.id, s.name, s.group, s.main_place or "") for s in package.screens]
+    at = _bottom(package) if bottom is None else bottom
+    lines += [row(s.id, s.name, s.group, at.get(s.id, "")) for s in package.screens]
     for t in package.things:
         names = [s.name for s in t.states] or planned.get(t.id, ())
         lines.append(row(t.id, t.name, "", "", f"states: {', '.join(names)}" if names else ""))
@@ -150,7 +165,7 @@ def buttons_text(package: AppPackage, planned: Mapping[str, Sequence[tuple[str, 
     before the first writing as it is planned."""
     lines: list[str] = []
     for s in package.screens:
-        names = [x.text for x in lines_of(s, "action")] or [
+        names = [button_name(x) for x in lines_of(s, "action")] or [
             name for name, _ in planned.get(s.id, ())
         ]
         if names:
@@ -163,9 +178,9 @@ def ways(package: AppPackage, screens: Collection[str]) -> list[tuple[str, str, 
     there. Only what nothing else leads to needs a button. The bottom row counts where one has it in front of one:
     on its own places, or on the way back to one."""
     links = links_of(package)
-    places = {s.id for s in package.screens if s.main_place}
     out: dict[tuple[str, str], tuple[str, str]] = {}
     for path in package.paths:
+        places = links.row_of.get(next(iter(path.people), ""), [])
         for n, (a, b) in enumerate(pairwise(path.steps)):
             if a.screen in screens and a.screen != b.screen:
                 by: str = way_on(links, path, n) or "button"
@@ -234,6 +249,7 @@ def slice_input(
 ) -> PackageSliceInput:
     at = records(package)
     links = links_of(package)
+    bottom = _bottom(package)
     features = [at[i] for i in piece.features if i in at]
     screens = [at[i] for i in piece.screens if i in at]
     paths = [at[i] for i in piece.paths if i in at]
@@ -242,7 +258,7 @@ def slice_input(
         project_card=background.project_card,
         user_words=background.user_words,
         facts=background.facts,
-        plan=plan_text(package, background.states),
+        plan=plan_text(package, background.states, bottom),
         buttons=buttons_text(package, background.buttons),
         one_way=next((x.text for x in package.offline if x.kind == WAY), ""),
         not_included=table(
@@ -270,7 +286,7 @@ def slice_input(
                 s.name,
                 _ids(s.people),
                 _ids(s.features),
-                s.main_place or "",
+                bottom.get(s.id, ""),
                 s.start,
             )
             for s in screens

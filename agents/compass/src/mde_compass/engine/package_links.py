@@ -84,6 +84,9 @@ class Links:
     ways_to: Mapping[str, list[Way]] = field(default_factory=dict)
     leads_to: Mapping[str, list[str]] = field(default_factory=dict)
     states_of_message: Mapping[str, list[str]] = field(default_factory=dict)  # message -> things
+    row_of: Mapping[str, list[str]] = field(
+        default_factory=dict
+    )  # person -> their bottom row, in order
 
 
 def _put(table: dict[str, list[Any]], keys: Iterable[str], value: Any) -> None:
@@ -104,7 +107,7 @@ def links_of(package: AppPackage) -> Links:
             if line.to:
                 _put(t["leads_to"], [s.id], line.to)
                 if line.to != s.id:
-                    _put(t["ways_to"], [line.to], Way("screen", s.id, line.text))
+                    _put(t["ways_to"], [line.to], Way("screen", s.id, button_name(line)))
     for r in package.rules:
         _put(t["rules_of_feature"], r.features, r.id)
         _put(t["rules_of_screen"], r.screens, r.id)
@@ -123,6 +126,8 @@ def links_of(package: AppPackage) -> Links:
         for thing_id in f.remembers:
             _put(t["things_of_feature"], [f.id], thing_id)
         _put(t["needed_by"], f.needs, f.id)
+    for s in main_screens(package):
+        _put(t["row_of"], in_row_of(s), s.id)
     for person in package.people:
         _put(t["ways_to"], [person.first_screen], Way("first_screen", person.id, person.name))
     return Links(**t)
@@ -133,14 +138,17 @@ Step = Literal["stays", "button", "main_place", "message", "outside", "back", ""
 
 def way_on(links: Links, path: PathRecord, n: int) -> Step:
     """How one gets from step ``n`` of a path to the next one: by a button on the screen, or without one (the bottom
-    row, a message, from outside, by going back). "" when nothing leads there: then a button is missing."""
+    row of who walks it, a message, from outside, by going back). "" when nothing leads there: then a button is
+    missing."""
     here, there = path.steps[n].screen, path.steps[n + 1].screen
     if here == there:
         return "stays"
     if there in links.leads_to.get(here, []):
         return "button"
+    if there in links.row_of.get(next(iter(path.people), ""), []):
+        return "main_place"
     kinds = {w.kind for w in links.ways_to.get(there, [])}
-    for kind in ("main_place", "message", "outside"):
+    for kind in ("message", "outside"):
         if kind in kinds:
             return kind
     been = {step.screen for step in path.steps[:n]}
@@ -296,6 +304,11 @@ def _first_name(package: AppPackage, ids: list[str]) -> str:
     return ""
 
 
+def plain(text: str, names: Mapping[str, str]) -> str:
+    """The text as the page shows it: an id of ours inside it is the name of what it means."""
+    return ID_IN_TEXT.sub(lambda m: names.get(m.group(0), ""), text).strip()
+
+
 def place_at(package: AppPackage, target: str, line: str) -> Place | None:
     """The text an address of the approval page means. A record without a line means its main text."""
     first: Place | None = None
@@ -336,7 +349,15 @@ def used_words(package: AppPackage) -> set[str]:
     return used
 
 
+def in_row_of(screen: ScreenSheet) -> list[str]:
+    """The people who have this screen at the bottom of theirs."""
+    if not screen.main_place:
+        return []
+    return [p for p in screen.main_for if p in screen.people] or screen.people
+
+
 def main_screens(package: AppPackage) -> list[ScreenSheet]:
+    """Every screen of a bottom row, by its place. Whose row it is says ``Links.row_of``."""
     return sorted((s for s in package.screens if s.main_place), key=lambda s: s.main_place)
 
 
@@ -354,6 +375,12 @@ def lines_of(record: FeatureCard | ScreenSheet | Any, kind: str) -> list[Line]:
     return [line for line in record.lines if line.kind == kind and line.applies]
 
 
+def button_name(line: Line) -> str:
+    """What stands on the thing one can touch: ``case`` holds the name and ``text`` what happens then; when there is
+    nothing more to say than the name, it stands alone in ``text``."""
+    return line.case or line.text
+
+
 __all__ = [
     "APP",
     "GROUPS",
@@ -368,7 +395,9 @@ __all__ = [
     "Links",
     "Place",
     "Way",
+    "button_name",
     "home_screen",
+    "in_row_of",
     "lines_of",
     "links_of",
     "long_id",
@@ -376,6 +405,7 @@ __all__ = [
     "name_of",
     "place_at",
     "places",
+    "plain",
     "records",
     "touches",
     "used_words",

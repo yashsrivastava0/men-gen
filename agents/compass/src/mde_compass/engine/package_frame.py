@@ -11,6 +11,7 @@ from itertools import pairwise
 from typing import Any
 
 from mde_compass.calls.plan_package.fallback import templates
+from mde_compass.catalog.checklist import checklist
 from mde_compass.catalog.package_groups import package_groups
 from mde_compass.catalog.package_words import package_words
 from mde_compass.domain.ids import IdLedger
@@ -44,11 +45,13 @@ from mde_compass.engine.package_answers import (
     already_answered,
     answer_to,
     line_id,
+    speaks_about,
 )
 from mde_compass.engine.package_checks import (
     MAX_MAIN_PLACES,
     MIN_CONSEQUENCES,
     FeatureDecision,
+    forbidden,
 )
 from mde_compass.engine.package_links import (
     APP,
@@ -56,6 +59,7 @@ from mde_compass.engine.package_links import (
     OFFLINE,
     WAY,
     home_screen,
+    in_row_of,
     links_of,
     main_screens,
     records,
@@ -94,6 +98,7 @@ class ChecklistMark:
     state: str
     text: str = ""
     words: tuple[str, ...] = ()  # the WRD ids of the answers; "" = found by their text
+    decided: tuple[tuple[str, str], ...] = ()  # left to us: (what was asked, what we took)
 
 
 @dataclass(frozen=True)
@@ -174,13 +179,56 @@ def prepare(inputs: PackageInputs, ids: IdLedger) -> PackageInputs:
         ids.note_existing(item.id)
     return replace(
         inputs,
+        checklist=tuple(_settled_or_not(c, inputs.user_words) for c in inputs.checklist),
+        refused=tuple(one_row_each(inputs.refused, inputs.user_words)),
         features=tuple(replace(f, id=f.id or ids.allocate("FTR")) for f in features.values()),
         people=tuple(replace(p, id=p.id or ids.allocate("ROL")) for p in people.values()),
     )
 
 
+def _settled_or_not(c: ChecklistMark, user_words: tuple[UserWords, ...]) -> ChecklistMark:
+    """A line of the first two parts whose answer speaks about something else is not answered: whoever writes the
+    plan reads the sentence among the others and writes the line."""
+    of, about = line_id(c.line), checklist().line(line_id(c.line))
+    if c.state != SAID or about is None or of not in package_words().answers:
+        return c
+    found = answer_to(of, c.text, user_words, c.words)
+    said = [w for w in user_words if found is not None and w.id in found.words]
+    if not said or speaks_about(of, said):
+        return c
+    return replace(c, state=about.unsaid, text="", words=())
+
+
+def one_row_each(
+    entries: Iterable[NotIncluded], user_words: Iterable[UserWords]
+) -> list[NotIncluded]:
+    """The same refusal can arrive twice, once cut off. The shorter one goes when their sentences name it only as the
+    beginning of the longer one ("no chat, no chat groups" are two); its other names stay."""
+    said = {w.id: f" {fold(w.answer)} " for w in user_words}
+    out = [n for n in entries if n.what.strip()]
+    for cut in sorted(out, key=lambda n: len(fold(n.what))):
+        begin = f" {fold(cut.what)} "
+        text = "".join(said.get(w, "") for w in cut.words)
+        for whole in out:
+            full = f" {fold(whole.what)} "
+            same = whole is not cut and whole.kind == cut.kind and set(whole.words) & set(cut.words)
+            if not same or len(full) <= len(begin) or not full.startswith(begin):
+                continue
+            if text.count(begin) > text.count(full):
+                continue
+            whole.also_called = list(dict.fromkeys([*whole.also_called, *cut.also_called]))
+            whole.falls_away = whole.falls_away or cut.falls_away
+            whole.instead = whole.instead or cut.instead
+            out = [n for n in out if n is not cut]
+            break
+    return out
+
+
 def _checklist_row(c: ChecklistMark, user_words: tuple[UserWords, ...]) -> str:
     """The line with the sentences that answer it, so nobody has to look for them."""
+    if c.decided and c.state != SAID:
+        taken = " ".join(f"{asked} We took: {choice}." for asked, choice in c.decided)
+        return row(c.line, c.state, f"they left it to us. {taken}")
     said = answer_to(line_id(c.line), c.text, user_words, c.words) if c.state == SAID else None
     if said is None:
         return row(c.line, c.state, c.text)
@@ -325,13 +373,14 @@ class _Frame:
                 known.falls_away = known.falls_away or r.falls_away
                 names = [*known.also_called, *([] if fold(known.what) == key else [r.what.strip()])]
                 known.also_called = list(dict.fromkeys([*names, *r.also_called]))
-        for n in by_name.values():
+        entries = one_row_each(by_name.values(), self.inputs.user_words)
+        for n in entries:
             if n.id:
                 self.ids.note_existing(n.id)
             n.id = n.id or self.ids.allocate("NIN")
             # another name that is the name of something in the first version would forbid the thing itself
             n.also_called = [x for x in n.also_called if fold(x) and fold(x) not in first]
-        self.p.not_included = list(by_name.values())
+        self.p.not_included = entries
 
     def _same_left_out(self, r: NoRow, entries: list[NotIncluded]) -> NotIncluded | None:
         """The entry that a row of the plan means under another name: the row says so itself, or both are of one kind,
@@ -502,12 +551,7 @@ class _Frame:
 
     def _buttons(self) -> None:
         """The planned buttons with their screens. One that leads to a screen that went, or to something refused, goes."""
-        refused = [
-            name
-            for n in self.p.not_included
-            if n.kind == "refused"
-            for name in (n.what, *n.also_called)
-        ]
+        refused = [name for x in forbidden(self.p) for name in x.names]
         for sid, rows in self.planned.items():
             found: dict[str, tuple[str, str]] = {}
             for label, ref in (cells(x, 2)[:2] for x in rows):
@@ -586,10 +630,10 @@ class _Frame:
             self.refs.one(r.ref, "ROL"): self.refs.one(r.first_screen, "SCR")
             for r in [*self.floor.people, *self.plan.people]
         }
-        home = home_screen(self.p)
+        home, rows = home_screen(self.p), links_of(self.p).row_of
         for person in self.p.people:
             first = wanted.get(person.id, "")
-            mine = [s.id for s in main_screens(self.p) if person.id in s.people]
+            mine = rows.get(person.id, [])
             person.first_screen = first or next(iter(mine), home.id if home else "")
             if person.first_screen and person.id not in screens[person.first_screen].people:
                 screens[person.first_screen].people.append(person.id)
@@ -755,8 +799,9 @@ class _Frame:
 
 
 def set_places(package: AppPackage, wanted: Iterable[str] = ()) -> None:
-    """The bottom row: at most five, numbered without holes, and the app always has somewhere to stand. ``wanted``:
-    where people should land when no screen has a place."""
+    """Every kind of person has a bottom row of their own, with at most five screens. A screen keeps the place it has
+    when that is free in the row of everybody who has it there, else it gets the next one; who has five already does
+    not get a sixth. The app always has somewhere to stand. ``wanted``: where people land when no screen has a place."""
     if not package.screens:
         return
     main = main_screens(package)
@@ -766,15 +811,20 @@ def set_places(package: AppPackage, wanted: Iterable[str] = ()) -> None:
         groups = ("main_thing", "between_people", "niche")
         own = [s for g in groups for s in package.screens if s.group == g]
         main = [landing or next(iter(own), package.screens[0])]
-    row_of: dict[str, set[int]] = {}
-    for n, s in enumerate(main):
-        taken = {place for p in s.people for place in row_of.get(p, set())}
+        main[0].main_place = 1
+    row_of: dict[str, list[int]] = {}
+    for s in main:
+        theirs = [p for p in in_row_of(s) if len(row_of.get(p, [])) < MAX_MAIN_PLACES]
+        if not theirs:
+            s.main_place, s.main_for = (0, []) if s.people else (s.main_place, [])
+            continue
+        taken = {place for p in theirs for place in row_of.get(p, [])}
         free = [x for x in range(1, MAX_MAIN_PLACES + 1) if x not in taken]
-        # one row per kind of person is fine, more than five screens is not
-        s.main_place = free[0] if free and n < MAX_MAIN_PLACES else 0
-        if s.main_place:
-            for p in s.people:
-                row_of.setdefault(p, set()).add(s.main_place)
+        after = [x for x in free if x >= s.main_place]
+        # two rows can need the same number twice; then the order of the screens decides
+        s.main_place, s.main_for = next(iter([*after, *free]), s.main_place), theirs
+        for p in theirs:
+            row_of.setdefault(p, []).append(s.main_place)
     if not any(s.start for s in package.screens):
         entry = next((s for s in package.screens if s.group == "getting_in"), None)
         landing = entry or home_screen(package) or package.screens[0]

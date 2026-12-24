@@ -8,7 +8,6 @@ severity:
   feature_without_screen: error
   feature_without_path: error
   group_unanswered: error
-  group_without_feature: warning
   refused_in_package: error
   left_out_in_package: warning
   needs_left_out: error
@@ -36,6 +35,7 @@ severity:
   state_without_next: warning
   planned_button_missing: error
   same_name: error
+  same_button: warning
   message_incomplete: error
   app_line_missing: error
   main_places: warning
@@ -94,6 +94,36 @@ wishes:
   en: [also let people, also let them, also let us, also let me, also let, let people also, let them also, please also add, please add, can you add, could you add, also add, also include, please include, we also want, we also need, i also want, i also need, also want, also need, it should also, it must also, people should also be able to, people can also, there should also be, add, include, plus]
   hi: [भी चाहिए, भी चाहिये, भी हो, भी होना चाहिए, भी रखो, भी रखें, भी जोड़ो, भी जोड़ें, भी डालो, जोड़ दो, जोड़ दीजिए, जोड़ें, जोड़ो]
   hinglish: [bhi chahiye, bhi ho, bhi hona chahiye, bhi rakho, bhi jodo, bhi add karo, add karo, add kar do, jod do]
+# The same, but only at the beginning of a sentence: "The keeper can also see it" wishes for nothing new.
+wish_starts:
+  en: [also, and also]
+  hi: [और भी]
+  hinglish: [aur bhi]
+# A wish with one of these about something that is there is a rule for it ("add a limit of three for each person").
+rule_words:
+  en: [must, must not, only, at most, at least, no more than, not more than, never, always, limit, maximum, minimum, not allowed, may not, rule]
+  hi: [सिर्फ़, सिर्फ, केवल, ज़्यादा से ज़्यादा, कम से कम, कभी नहीं, हमेशा, सीमा, नियम]
+  hinglish: [sirf, zyada se zyada, kam se kam, kabhi nahi, hamesha, niyam]
+# They want something after all that was left out before. Counts only when nothing but that thing stands behind it and
+# the sentence does not say no.
+wants_back:
+  en: [do want, want, wants, do need, need, needs, would like]
+  hi: [चाहिए, चाहिये, चाहता, चाहती, चाहते]
+  hinglish: [chahiye, chahta, chahti, chahte]
+# The same, said so clearly that one more word may stand there.
+back_again:
+  en: [after all, bring back, put back, back in, back again, changed my mind, changed our mind]
+  hi: [वापस, फिर से]
+  hinglish: [wapas, phir se]
+# Where the name of a wish that is too long may end: "a page where everybody sees who has what and until when".
+name_ends:
+  en: [where, that, so, which, when, who, whose, because, if, while, and then]
+  hi: [जहाँ, जहां, जिसमें, ताकि, जो, जब, क्योंकि, अगर]
+  hinglish: [jahan, jisme, taaki, jab, kyunki, agar]
+# A title from somebody's list is no sentence of theirs that needs a place of its own.
+headings:
+  en: [wanted, wanted in the first version, in the first version, the first version, first version, for the first version, must have, must haves, nice to have, not wanted, not in the first version, later, for later, who, who uses it, people, users, features, screens, rules, languages, money, look, design, success, requirements, notes, other]
+  hi: [पहले संस्करण में, पहला संस्करण, ज़रूरी, नहीं चाहिए, बाद में, कौन, लोग, सुविधाएँ, नियम, भाषाएँ, पैसा, रूप]
 # Behind one of these, inside a sentence, "no X" is a condition of something else and refuses nothing.
 conditions:
   en: [without, with no]

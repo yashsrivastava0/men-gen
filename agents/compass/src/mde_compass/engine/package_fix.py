@@ -27,16 +27,18 @@ from mde_compass.domain.package import (
     Rule,
     UserWords,
 )
-from mde_compass.engine.package_answers import already_answered
+from mde_compass.engine.package_answers import already_answered, as_said, is_heading
 from mde_compass.engine.package_checks import (
     NEEDED_FEATURE_LINES,
     Buttons,
+    forbidden,
     has_button,
     run_checks,
 )
 from mde_compass.engine.package_frame import MAX_EXPENSIVE
 from mde_compass.engine.package_links import (
     OFFLINE,
+    button_name,
     home_screen,
     links_of,
     long_id,
@@ -55,15 +57,17 @@ from mde_compass.engine.package_merge import (
     settle,
 )
 from mde_compass.engine.package_slices import Background, cut, slice_input
+from mde_compass.engine.package_text import terms
 from mde_compass.engine.package_words import (
     business_facts,
     fold,
-    names_it,
     numbers_in,
     shared,
+    telling,
     was_said,
 )
 
+SAME_MATTER = 3  # so many telling words in common: a rule speaks about what was asked
 OWN_WORDS = "own_words"  # the line of the look that holds the person's own sentences
 _USER_WORD = re.compile(r"\bU\d{1,3}\b")
 _KEEP_LINES = ("sentence", "why", "starts", "sees", "does", "done_when", "purpose")
@@ -124,26 +128,64 @@ def fill_missing(
     return merger.changed
 
 
+def keep_decided(package: AppPackage, decided: Iterable[tuple[str, str]], ids: IdLedger) -> None:
+    """What the person left to us stands in the package with what we took, and says that they left it to us. The rule
+    that says it already gets that reason; without one the question and what we took become a rule. Twice is once."""
+    left = _t(package)("reason.left_to_us")
+    for asked, taken in decided:
+        question, choice = " ".join(asked.split()), " ".join(taken.split())
+        told = (r for r in package.rules if r.mark == "said" or r.reason.startswith(left))
+        if not choice or any(fold(choice) in fold(r.text) for r in told):
+            continue
+        rule = _rule_that_says(package, question, choice)
+        if rule is None:
+            full = f"{question} {choice}".strip()
+            home = home_screen(package)
+            on = best_features(package, full) or (home.features[:1] if home else [])
+            rule = Rule(id=ids.allocate("RUL"), text=full, figures=figures_of(choice), features=on)
+            package.rules.append(rule)
+        if not rule.reason.startswith(left):
+            rule.reason = f"{left}; {rule.reason}" if rule.reason else left
+            rule.mark, rule.words = "guess", []
+    settle(package)
+
+
+def _rule_that_says(package: AppPackage, question: str, choice: str) -> Rule | None:
+    """Our rule about the same matter that says what we took: it has the numbers and at least half the telling words
+    of the choice, and three of the choice and the question together. A rule in their words is about something else:
+    this they have left to us."""
+    wanted, both = terms(choice), terms(f"{question} {choice}")
+    best: tuple[int, Rule | None] = (0, None)
+    for rule in [r for r in package.rules if r.mark != "said"]:
+        have = terms(f"{rule.text} {rule.exceptions}")
+        same = len(have & both)
+        half = 2 * len(have & wanted) >= len(wanted)
+        if half and same >= SAME_MATTER and numbers_in(choice) <= numbers_in(rule.text):
+            best = max(best, (same, rule), key=lambda x: x[0])
+    return best[1]
+
+
 def take_out_refused(package: AppPackage, ids: IdLedger) -> None:
     """A line, a rule or a message that brings back something refused goes; where it is the thing itself, we ask."""
     t = _t(package)
-    for entry in [n for n in package.not_included if n.kind == "refused"]:
-        names = (entry.what, *entry.also_called)
-        package.rules = [
-            r for r in package.rules if r.mark == "said" or not names_it(r.text, names)
-        ]
-        package.messages = [m for m in package.messages if not names_it(m.text, names)]
+    for gone in forbidden(package):
+        entry = gone.entry
+        package.rules = [r for r in package.rules if r.mark == "said" or not gone.is_in(r.text)]
+        package.messages = [m for m in package.messages if not gone.is_in(m.text)]
         for record in [*package.features, *package.screens, *package.paths]:
             for line in list(record.lines):
-                if line.kind == "not_part" or line.mark == "said" or not names_it(line.text, names):
+                named = line.kind == "action" and gone.is_in(button_name(line), name=True)
+                if line.kind == "not_part" or line.mark == "said":
+                    continue
+                if not named and not gone.is_in(line.text):
                     continue
                 others = [x for x in record.lines if x.kind == line.kind and x is not line]
                 if others or line.kind not in _KEEP_LINES:
                     record.lines.remove(line)
         for thing in package.things:
-            thing.details = [d for d in thing.details if not names_it(d, names)] or thing.details
+            thing.details = [d for d in thing.details if not gone.is_in(d)] or thing.details
         for f in package.features:
-            if names_it(f.name, names):
+            if gone.is_in(f.name, name=True):
                 add_point(
                     package,
                     ids,
@@ -181,7 +223,7 @@ def ask_needs(package: AppPackage, ids: IdLedger) -> None:
 def open_invented(package: AppPackage, ids: IdLedger) -> None:
     """A business fact the person never said: it stays only as a stand-in, marked open, and we ask."""
     t = _t(package)
-    sentences = [f"{w.asked} {w.answer}" for w in package.user_words]
+    sentences = [as_said(w) for w in package.user_words]
     for place in list(places(package)):
         if place.mark == "open" or place.target.startswith("NIN-"):
             continue
@@ -202,11 +244,16 @@ def open_invented(package: AppPackage, ids: IdLedger) -> None:
 
 
 def best_features(package: AppPackage, text: str) -> list[str]:
-    """The features a sentence speaks about, by the words they share; none when nothing fits."""
+    """The features a sentence speaks about, by the words they share; none when nothing fits. A word of the name says
+    the most; a line that rests on the person's words says more than a usual one of ours."""
+    wanted = telling(text)
     scores: list[tuple[int, str]] = []
     for f in package.features:
-        about = " ".join([f.name, *(x.text for x in f.lines if x.kind in ("sentence", "does"))])
-        scores.append((shared(text, about), f.id))
+        name = telling(f.name)
+        lines = [x for x in f.lines if x.kind in ("sentence", "does")]
+        said = {w for x in lines if x.mark == "said" for w in telling(x.text)}
+        ours = {w for x in lines for w in telling(x.text)}
+        scores.append((sum(3 * (w in name) or 2 * (w in said) or w in ours for w in wanted), f.id))
     top = max((n for n, _ in scores), default=0)
     return [i for n, i in scores if n == top][:2] if top else []
 
@@ -225,7 +272,7 @@ def _on_the_card(package: AppPackage, w: UserWords) -> list[FeatureCard | NotInc
 def placed_words(package: AppPackage) -> set[str]:
     """The sentences that some line really repeats: it rests on them and shares a word or a number with them. A feature
     that only carries the number of a sentence in its heading does not say what the sentence says."""
-    said = {w.id: f"{w.asked} {w.answer}" for w in package.user_words}
+    said = {w.id: as_said(w) for w in package.user_words}
     look = package.look
     picks = (look.style, look.colours, look.main_screen, look.liked_app)
     out = {w for x in (*package.not_included, *picks, *package.people) for w in x.words}
@@ -236,7 +283,10 @@ def placed_words(package: AppPackage) -> set[str]:
             continue
         for w in place.words:
             words = said.get(w, "")
-            if shared(place.text, words) or numbers_in(place.text) & numbers_in(words):
+            repeated = (
+                f" {fold(place.text)} " in f" {fold(words)} "
+            )  # also a word as short as "map"
+            if repeated or shared(place.text, words) or numbers_in(place.text) & numbers_in(words):
                 out.add(w)
     return out
 
@@ -250,17 +300,17 @@ def place_words(package: AppPackage, look_words: frozenset[str], ids: IdLedger) 
             item.words.append(w.id)
     used = placed_words(package)
     for w in package.user_words:
-        if w.id in used:
+        if w.id in used or is_heading(w.answer):
             continue
         if w.id in look_words:
             say_in_look(package, " ".join(w.answer.split()), w.id)
             continue
         features = [f.id for f in package.features if w.id in f.words]
-        features = features or best_features(package, f"{w.asked} {w.answer}")
+        features = features or best_features(package, as_said(w))
         if not features:
             home = home_screen(package)
             features = list(home.features[:1]) if home else []
-        text = _as_said(w)
+        text = as_said(w)
         package.rules.append(
             Rule(
                 id=ids.allocate("RUL"),
@@ -280,11 +330,6 @@ def say_in_look(package: AppPackage, text: str, word: str) -> None:
     put_lines(package.look, OWN_WORDS, [as_one([*have, line])])
 
 
-def _as_said(w: UserWords) -> str:
-    """The sentence as it is; an answer only makes sense behind its question."""
-    return " ".join(f"{w.asked} {w.answer}".split())
-
-
 def add_ways(package: AppPackage) -> None:
     """A step of a path without a button gets one; a screen nobody reaches gets a way from the first screen."""
     t = _t(package)
@@ -302,21 +347,21 @@ def add_ways(package: AppPackage) -> None:
     at = links_of(package)
     for s in package.screens:
         if home is not None and s.id != home.id and not at.ways_to.get(s.id):
-            reason = t("reason.not_given")
-            home.lines.append(
-                Line(kind="action", text=s.name, to=s.id, mark="guess", reason=reason)
-            )
+            home.lines.append(_button(package, s.name, s.id))
 
 
 def add_buttons(package: AppPackage, buttons: Buttons) -> None:
     """A button the plan put on a screen and nobody wrote there: a feature written elsewhere names it."""
-    t = _t(package)
     for s in package.screens:
         for label, to in buttons.get(s.id, ()):
             if not has_button(s, label, to):
-                reason = t("reason.not_given")
-                line = Line(kind="action", text=label, to=to, mark="guess", reason=reason)
-                s.lines.append(line)
+                s.lines.append(_button(package, label, to, stays=to == s.id))
+
+
+def _button(package: AppPackage, name: str, to: str, *, stays: bool = False) -> Line:
+    t = _t(package)
+    text = t("fill.stays" if stays else "fill.opens")
+    return Line(kind="action", case=name, text=text, to=to, mark="guess", reason=t("reason.button"))
 
 
 # ------------------------------------------------------------------------------- what the second reading found
@@ -352,7 +397,7 @@ def take_back(package: AppPackage, targets: Iterable[str], text: str) -> bool:
     lines that have next to nothing in common with the sentence they rest on; when the finding names the sentence, at
     least the one that has the least. True when a mark changed."""
     t = _t(package)
-    said = {w.id: f"{w.asked} {w.answer}" for w in package.user_words}
+    said = {w.id: as_said(w) for w in package.user_words}
     named = {long_id(x) for x in _USER_WORD.findall(text)} & set(said)
     found: list[tuple[int, Marked]] = []
     for item in (x for i in dict.fromkeys(targets) for x in _items(package, i)):
@@ -433,6 +478,7 @@ __all__ = [
     "change_kind",
     "close_holes",
     "fill_missing",
+    "keep_decided",
     "open_invented",
     "place_words",
     "say_in_look",

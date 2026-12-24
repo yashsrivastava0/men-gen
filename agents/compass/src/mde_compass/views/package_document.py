@@ -1,8 +1,8 @@
 """The complete package as one readable document (prompt 14, 3.6; the form of docs/frontend-engine/examples/agent-1).
 
 ``render_package`` prints the fourteen parts with short numbers (F04, S09, R07) and says on every line where it comes
-from. Each fact stands in one place; everywhere else only its number. ``document_parts`` cuts the document into at most
-four pieces for the second reading, whose fields hold 20,000 characters each. Texts come from the string files, in the
+from. Each fact stands in one place; everywhere else only its number. ``document_parts`` cuts the document into
+pieces for the second reading, whose fields hold 20,000 characters each. Texts come from the string files, in the
 language of the package. Pure functions."""
 
 from __future__ import annotations
@@ -25,9 +25,10 @@ from mde_compass.domain.package import (
     ScreenSheet,
     short_id,
 )
-from mde_compass.engine.package_links import ID_IN_TEXT, Links, links_of, main_screens
+from mde_compass.engine.package_links import ID_IN_TEXT, Links, links_of
+from mde_compass.engine.package_wire import REVIEW_PARTS
 
-MAX_PARTS = 4
+MAX_PARTS = len(REVIEW_PARTS)
 MAX_PART_CHARS = 19_000
 
 
@@ -177,9 +178,9 @@ class _Printer:
                 continue
             title = self.t(f"group.{group}") if group in groups else self.t("group.other")
             self.out += [f"### {title}", ""]
-            if answer is not None and not (answer.answer == "in" and cards):
+            why = self.text(answer.reason) if answer is not None else ""
+            if answer is not None and (answer.answer != "in" or (why and not cards)):
                 state = "" if answer.answer == "in" else self.t(f"answer.{answer.answer}")
-                why = self.text(answer.reason)
                 source = self.ids(answer.words) if answer.mark == "said" else answer.mark
                 self.out += [": ".join(x for x in (state, why) if x) + f" ({source})", ""]
             for card in cards:
@@ -195,12 +196,12 @@ class _Printer:
             return [x for x in f.lines if x.kind == kind and x.applies and x.text]
 
         for line in of("sentence"):
-            said.append(f"{self.text(line.text).rstrip('.')}{self.note(line, f)}.")
+            said.append(_stop(f"{self.text(line.text).rstrip('.')}{self.note(line, f)}"))
         for kind in ("why", "starts", "sees", "does", "steps", "follows", "other_side"):
             found = of(kind)
             if found:
                 body = "; ".join(self.case(x, f) for x in found)
-                said.append(f"{self.t(f'line.{kind}')}: {body}.")
+                said.append(_stop(f"{self.t(f'line.{kind}')}: {body}"))
         for kind, ids in (
             ("rules", self.at.rules_of_feature.get(f.id, [])),
             ("messages", self.at.messages_of_feature.get(f.id, [])),
@@ -214,7 +215,7 @@ class _Printer:
             found = of(kind)
             if found:
                 body = "; ".join(self.case(x, f) for x in found)
-                said.append(f"{self.t(f'line.{kind}')}: {body}.")
+                said.append(_stop(f"{self.t(f'line.{kind}')}: {body}"))
         self.out += [" ".join(said), ""]
 
     def not_included(self) -> None:
@@ -223,7 +224,7 @@ class _Printer:
         for n in self.p.not_included:
             why = f"“{self.text(n.quote)}”" if n.quote else self.text(n.reason)
             if not why and n.mark == "said":
-                why = self.t("kind.ticked")
+                why = self.t("kind.put_off" if n.kind == "later" else "kind.ticked")
             source = f" ({self.ids(n.words)})" if n.words else ""
             falls = "; ".join(self.text(x) for x in n.falls_away)
             rows.append(
@@ -252,7 +253,7 @@ class _Printer:
                 found = [x for x in path.lines if x.kind == kind and x.applies and x.text]
                 if found:
                     body = "; ".join(self.case(x, path) for x in found)
-                    self.out += ["", f"{self.t(f'line.{kind}')}: {body}."]
+                    self.out += ["", _stop(f"{self.t(f'line.{kind}')}: {body}")]
             self.out.append("")
 
     def rules(self) -> None:
@@ -330,7 +331,7 @@ class _Printer:
         )
         if self.p.offline:
             body = "; ".join(self.case(x) for x in self.p.offline if x.applies and x.text)
-            self.out += [f"**{self.t('line.offline')}:** {body}.", ""]
+            self.out += [_stop(f"**{self.t('line.offline')}:** {body}"), ""]
 
     def pick(self, label: str, pick: LookPick, more: str = "") -> None:
         if not (pick.name or pick.description):
@@ -363,9 +364,7 @@ class _Printer:
 
     def screens(self) -> None:
         self.heading(12)
-        main = [f"{short_id(s.id)} {self.text(s.name)}" for s in main_screens(self.p)]
-        if main:
-            self.out += [f"{self.t('line.main_places')}: {', '.join(main)}.", ""]
+        self.bottom_rows()
         groups = package_groups().ids
         for group in [*groups, *sorted({s.group for s in self.p.screens} - set(groups))]:
             sheets = [s for s in self.p.screens if s.group == group]
@@ -375,10 +374,29 @@ class _Printer:
             for sheet in sheets:
                 self.screen(sheet)
 
+    def bottom_rows(self) -> None:
+        """The bottom row once when everybody has the same, else one line for each kind of person."""
+        same: dict[tuple[str, ...], list[str]] = {}
+        for person in self.p.people:
+            same.setdefault(tuple(self.at.row_of.get(person.id, [])), []).append(person.id)
+        for row, people in same.items():
+            head = self.t("line.main_places")
+            if len(same) > 1:
+                head = self.t("line.main_places_for", people=self.people(people))
+            if row:
+                body = ", ".join(f"{short_id(i)} {self.text(self.names[i])}" for i in row)
+                self.out += [f"{head}: {body}.", ""]
+
+    def main_place(self, s: ScreenSheet) -> list[str]:
+        """Its place at the bottom, for each kind of person who has it there when it is not the same for all."""
+        at = {p: row.index(s.id) + 1 for p, row in self.at.row_of.items() if s.id in row}
+        if set(at) == set(s.people) and len(set(at.values())) == 1:
+            return [self.t("line.main_place", n=next(iter(at.values())))]
+        who = {n: [p for p in at if at[p] == n] for n in sorted(set(at.values()))}
+        return [self.t("line.main_place_for", n=n, people=self.people(p)) for n, p in who.items()]
+
     def screen(self, s: ScreenSheet) -> None:
-        ways: list[str] = []
-        if s.main_place:
-            ways.append(self.t("line.main_place", n=s.main_place))
+        ways = self.main_place(s)
         if s.start:
             ways.append(f"{self.t('line.start')} {self.text(s.start)}")
         came = [w.id for w in self.at.ways_to.get(s.id, []) if w.kind in ("screen", "message")]
@@ -398,7 +416,7 @@ class _Printer:
                 text = self.text(line.text).rstrip(".")
                 found.append(f"{head_text}{text}{to}{self.note(line, s)}")
             if found:
-                said.append(f"{self.t(f'line.{kind}')}: {'; '.join(found)}.")
+                said.append(_stop(f"{self.t(f'line.{kind}')}: {'; '.join(found)}"))
         self.out += [" ".join(said), ""]
 
     def open_points(self) -> None:
@@ -432,6 +450,11 @@ class _Printer:
             for w in self.p.user_words
         ]
         self.table(("", "asked", "answer"), rows)
+
+
+def _stop(text: str) -> str:
+    """The end of a sentence, unless it has one: "What do I bake?" gets no full stop."""
+    return text if text.rstrip()[-1:] in "?!।.…" else f"{text}."
 
 
 def render_package(package: AppPackage, *, short: int = 0) -> str:
@@ -469,8 +492,9 @@ def _pieces(blocks: Iterable[str], limit: int) -> list[str]:
 
 
 def document_parts(package: AppPackage) -> list[str]:
-    """The printed document for the second reading: at most four pieces of at most 19,000 characters. A long one is
-    printed shorter first; if that is not enough, the last screens go and a sentence says so (``was_cut``)."""
+    """The printed document for the second reading, whole, in pieces of at most 19,000 characters. Only one that is
+    longer than all fields together (far more than sixty screens) is printed shorter first; if that is not enough, the
+    last screens go and a sentence says so (``was_cut``)."""
     pieces: list[str] = []
     text = ""
     for short in (0, 1, 2):

@@ -31,7 +31,7 @@ def requests(*, current: bool = False, issues: tuple[str, ...] = ()) -> list[Pac
 
 def test_the_spec_has_no_tools_and_treats_everything_written_as_data() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.write_package" and s.version == 1 and not s.tools
+    assert s.id == "cmp.write_package" and s.version == 2 and not s.tools
     assert set(s.untrusted_inputs) == set(PackageSliceInput.model_fields) - {"language"}
     assert to_strict_schema(PackageSliceOutput)
 

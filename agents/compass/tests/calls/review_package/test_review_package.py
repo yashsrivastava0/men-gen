@@ -15,23 +15,20 @@ from mde_compass.catalog.loader import load_catalog
 from mde_compass.engine.package_links import WRITTEN_PARTS
 from mde_compass.engine.package_testing import CTX, example
 from mde_compass.engine.package_wire import ReviewRow
-from mde_compass.views.package_document import document_parts
+from mde_compass.views.package_document import MAX_PARTS, document_parts
 from mde_core.errors import ProviderError
 from mde_llm_gateway.strict_schema import to_strict_schema
 
 
 def request() -> PackageReviewInput:
-    parts = [*document_parts(example()), "", "", ""][:4]
-    return PackageReviewInput(
-        language="en", part_a=parts[0], part_b=parts[1], part_c=parts[2], part_d=parts[3]
-    )
+    return PackageReviewInput.of("en", document_parts(example()))
 
 
 def test_the_spec_takes_the_document_and_nothing_else() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.review_package" and s.version == 1 and not s.tools
+    assert s.id == "cmp.review_package" and s.version == 2 and not s.tools
     assert set(PackageReviewInput.model_fields) == {"language", *s.untrusted_inputs}
-    assert set(s.untrusted_inputs) == {"part_a", "part_b", "part_c", "part_d"}
+    assert len(s.untrusted_inputs) == MAX_PARTS and s.untrusted_inputs[0] == "part_a"
     assert to_strict_schema(PackageReviewOutput)
 
 

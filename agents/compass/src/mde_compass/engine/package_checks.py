@@ -8,6 +8,7 @@ the work of the second reading."""
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
@@ -22,15 +23,18 @@ from mde_compass.domain.package import (
     PERSON_LINES,
     AppPackage,
     Decision,
+    NotIncluded,
     PackageFinding,
     ScreenSheet,
 )
+from mde_compass.engine.package_answers import as_said, is_heading
 from mde_compass.engine.package_links import (
     APP,
     ID_IN_TEXT,
     OFFLINE,
     RECORD_LISTS,
     Links,
+    button_name,
     lines_of,
     links_of,
     places,
@@ -39,6 +43,7 @@ from mde_compass.engine.package_links import (
     walk,
     way_on,
 )
+from mde_compass.engine.package_text import stands_for
 from mde_compass.engine.package_words import (
     alike,
     business_facts,
@@ -97,6 +102,47 @@ def _missing(have: Iterable[str], wanted: Sequence[str]) -> list[str]:
 # ------------------------------------------------------------------------------------------------- the ten checks
 
 
+@dataclass(frozen=True)
+class Forbidden:
+    """Something left out with the names under which it may not come back."""
+
+    entry: NotIncluded
+    anywhere: tuple[str, ...]
+    as_name: tuple[
+        str, ...
+    ] = ()  # one ordinary word: only as the name of something, not inside a sentence
+
+    @property
+    def names(self) -> tuple[str, ...]:
+        return (*self.anywhere, *self.as_name)
+
+    def is_in(self, text: str, *, name: bool = False) -> bool:
+        return bool(names_it(text, self.names if name else self.anywhere))
+
+
+def _used(word: str, texts: Iterable[str]) -> bool:
+    return any(names_it(text, (word,)) for text in texts)
+
+
+def forbidden(p: AppPackage) -> list[Forbidden]:
+    """Everything refused. Its own name counts everywhere, and so does another name of several words. A single word as
+    another name is none at all when the person's other sentences or a feature they decided use it for something else.
+    Otherwise it counts everywhere when it is a word of the own name or one of the known other words for it ("chat").
+    Any other single word ("face" for photos of people) stands in many harmless sentences: it counts only as the name
+    of a feature, a screen, a button or a thing."""
+    out: list[Forbidden] = []
+    for n in [n for n in p.not_included if n.kind == "refused"]:
+        clear = clear_names(n.also_called)
+        own = [w.answer for w in p.user_words if w.id not in n.words]
+        own += [f.name for f in p.features if f.mark == "said"]
+        told = [x.text for f in p.features if f.mark == "said" for x in lines_of(f, "sentence")]
+        single = [x for x in n.also_called if x not in clear and not _used(x, own)]
+        sure = [x for x in single if stands_for(n.what, x)]
+        names = [x for x in single if x not in sure and not _used(x, told)]
+        out.append(Forbidden(n, (n.what, *clear, *sure), tuple(names)))
+    return out
+
+
 def _features(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
     """1 and 2: every feature has its lines, a screen and a path."""
     for f in p.features:
@@ -116,25 +162,18 @@ def _features(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
 
 
 def _groups(p: AppPackage) -> Iterable[PackageFinding]:
-    """3: all ten groups are answered."""
+    """3: what is said about a group is true. A group that is in and has no feature is left out (``settle``)."""
     answers = {g.group: g for g in p.groups}
     filled = {f.group for f in p.features}
     for group in package_groups().ids:
         answer = answers.get(group)
-        if answer is None:
-            yield finding("group_unanswered", f"nothing is said about the group {group}")
-        elif answer.answer == "in" and group not in filled and not answer.reason:
-            text = f"the group {group} is in, but no feature stands in it and no reason is given"
-            yield finding("group_without_feature", text)
-        elif answer.answer != "in" and group in filled:
+        if answer is not None and answer.answer != "in" and group in filled:
             text = f"the group {group} is said to be out, but features stand in it"
             yield finding("group_unanswered", text)
 
 
 def _left_out(p: AppPackage) -> Iterable[PackageFinding]:
     """4 and 5: nothing refused comes back, under its own or another name; nothing needs what is left out."""
-    refused = [n for n in p.not_included if n.kind == "refused"]
-    later = [n for n in p.not_included if n.kind in ("later", "offered")]
     texts: list[tuple[str, str, bool]] = []  # target, text, is it the name of something
     for place in places(p):
         if place.target[:3] in ("FTR", "SCR", "FLW", "RUL", "MSG") and place.kind != "not_part":
@@ -142,22 +181,27 @@ def _left_out(p: AppPackage) -> Iterable[PackageFinding]:
     for path in p.paths:
         texts += [(path.id, step.action, False) for step in path.steps]
     for thing in p.things:
-        texts += [(thing.id, text, False) for text in (thing.name, *thing.details)]
+        texts += [(thing.id, thing.name, True), *((thing.id, x, False) for x in thing.details)]
+    texts += [(s.id, button_name(x), True) for s in p.screens for x in lines_of(s, "action")]
     have = records(p)
-    for code, entries in (("refused_in_package", refused), ("left_out_in_package", later)):
+    later = [
+        Forbidden(n, (n.what, *clear_names(n.also_called)))
+        for n in p.not_included
+        if n.kind in ("later", "offered")
+    ]
+    for code, entries in (("refused_in_package", forbidden(p)), ("left_out_in_package", later)):
         for entry in entries:
-            others = entry.also_called
-            names = (entry.what, *(others if entry.kind == "refused" else clear_names(others)))
-            fine = _allowed_there(p, names)
+            fine = _allowed_there(p, entry.names)
             hits = [
                 target
-                for target, text, _ in texts
-                if names_it(text, names)
+                for target, text, name in texts
+                if entry.is_in(text, name=name)
                 and not fine & {target, *getattr(have[target], "features", [])}
             ]
             if hits:
                 kind = "refused" if code == "refused_in_package" else "not in the first version"
-                text = f"{entry.what!r} is {kind} but stands in {', '.join(dict.fromkeys(hits))}"
+                where = ", ".join(dict.fromkeys(hits))
+                text = f"{entry.entry.what!r} is {kind} but stands in {where}"
                 yield finding(code, text, hits)
     out = {n.feature: n.what for n in p.not_included if n.feature}
     for f in p.features:
@@ -187,7 +231,7 @@ def _words(p: AppPackage) -> Iterable[PackageFinding]:
     """7: every sentence of the person has a place."""
     used = used_words(p)
     for w in p.user_words:
-        if w.id not in used:
+        if w.id not in used and not is_heading(w.answer):
             text = f"no line rests on what the person said: {w.answer[:160]!r}"
             yield finding("words_without_place", text, [w.id])
 
@@ -197,7 +241,7 @@ def _figures(p: AppPackage) -> Iterable[PackageFinding]:
     for r in p.rules:
         if any(not f.unit.strip() for f in r.figures) or (numbers_in(r.text) and not r.figures):
             yield finding("figure_without_unit", f"a number without a unit: {r.text!r}", [r.id])
-    said = {w.id: f"{w.asked} {w.answer}" for w in p.user_words}
+    said = {w.id: as_said(w) for w in p.user_words}
     for place in places(p):
         if place.mark != "said" or place.kind == "name" or place.target.startswith("NIN-"):
             continue
@@ -274,6 +318,11 @@ def _rules(p: AppPackage) -> Iterable[PackageFinding]:
             yield finding("rule_without_feature", text, [r.id, *r.screens])
 
 
+def _twice(names: Iterable[str]) -> list[str]:
+    count = Counter(fold(name) for name in names)
+    return [name for name, n in count.items() if name and n > 1]
+
+
 def _screens(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
     on_path = {step.screen for path in p.paths for step in path.steps}
     for s in p.screens:
@@ -282,6 +331,10 @@ def _screens(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
             yield finding("screen_without_feature", text, [s.id])
         if not at.ways_to.get(s.id) and s.id not in on_path:
             yield finding("screen_unreachable", f"nothing leads to the screen {s.name!r}", [s.id])
+        twice = _twice(button_name(x) for x in lines_of(s, "action"))
+        if twice:
+            text = f"two things one can touch on the screen {s.name!r} have the same name: {', '.join(twice)}"
+            yield finding("same_button", text, [s.id])
         missing = [
             kind for kind in ("purpose", "shows", "action", "special") if not lines_of(s, kind)
         ]
@@ -290,20 +343,11 @@ def _screens(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
         if missing:
             text = f"the screen {s.name!r} does not say: {', '.join(missing)}"
             yield finding("screen_line_missing", text, [s.id])
-    main = [s for s in p.screens if s.main_place]
-    clash = {
-        (s.main_place, person)
-        for i, s in enumerate(main)
-        for other in main[:i]
-        if other.main_place == s.main_place
-        for person in set(s.people) & set(other.people)
-    }
-    if clash or len(main) > MAX_MAIN_PLACES:
-        yield finding(
-            "main_places",
-            "the bottom row holds at most five screens, one at each place",
-            [s.id for s in main],
-        )
+    for person in p.people:
+        row = at.row_of.get(person.id, [])
+        if len(row) > MAX_MAIN_PLACES:
+            text = f"the bottom row of {person.name!r} holds {len(row)} screens, at most five fit"
+            yield finding("main_places", text, row)
 
 
 def _paths(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
@@ -333,7 +377,7 @@ def _paths(p: AppPackage, at: Links) -> Iterable[PackageFinding]:
 
 def _marks(p: AppPackage) -> Iterable[PackageFinding]:
     known = {w.id for w in p.user_words}
-    sentences = [f"{w.asked} {w.answer}" for w in p.user_words]
+    sentences = [as_said(w) for w in p.user_words]
     for place in places(p):
         where = f"{place.target} {place.line}"
         if place.mark == "said" and not set(place.words) & known:
@@ -439,9 +483,13 @@ def has_button(screen: ScreenSheet, label: str, to: str) -> bool:
     for line in lines_of(screen, "action"):
         if to and to != screen.id and line.to == to:
             return True
-        have = set(stems(line.text))
-        if have and (wanted <= have or have <= wanted or alike(line.text, label) >= SAME_BUTTON):
-            return True
+        for text in filter(None, (line.case, line.text)):
+            have = set(stems(text))
+            if have <= wanted or alike(text, label) >= SAME_BUTTON:
+                return True
+            # behind a name stands what happens then: that it uses the word of the button proves nothing
+            if wanted <= have and (text == line.case or not line.case):
+                return True
     return False
 
 

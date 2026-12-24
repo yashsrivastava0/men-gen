@@ -18,7 +18,7 @@ _HOME = re.compile(r"^(?:\*\*|\| )([FSRPMTWLCN]\d{1,3})(?= )", re.MULTILINE)
 
 
 def wire_fallback(inp: PackageReviewInput) -> PackageReviewOutput:
-    text = "\n".join((inp.part_a, inp.part_b, inp.part_c, inp.part_d))
+    text = "\n".join(inp.parts)
     if load_catalog().t("package.cut", inp.language) in text:
         return PackageReviewOutput()  # a number may well stand in the part that was left out
     # the person's own words may hold anything that looks like a number of ours

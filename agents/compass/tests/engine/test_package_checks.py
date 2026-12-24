@@ -17,6 +17,7 @@ from mde_compass.engine.package_links import (
     records,
     touches,
 )
+from mde_compass.engine.package_merge import settle
 from mde_compass.engine.package_testing import example
 
 Plant = Callable[[AppPackage], object]
@@ -120,7 +121,12 @@ PLANTS: dict[str, Plant] = {
     "same_name": lambda p: setattr(p.screens[1], "name", p.screens[0].name),
     "message_incomplete": lambda p: setattr(p.messages[0], "opens", ""),
     "app_line_missing": lambda p: p.offline.clear(),
-    "main_places": lambda p: [setattr(s, "main_place", 1) for s in p.screens],
+    "main_places": lambda p: [
+        (setattr(s, "main_place", 1), setattr(s, "people", [p.people[0].id])) for s in p.screens
+    ],
+    "same_button": lambda p: p.screens[0].lines.extend(
+        Line(kind="action", case="Hush", text=text, to=p.screens[0].id) for text in ("One", "Two")
+    ),
     "left_out_in_package": lambda p: _refuse(p, p.features[0].name, kind="later"),
 }
 
@@ -133,17 +139,19 @@ def test_a_planted_fault_is_found(code: str) -> None:
 
 
 def test_every_code_of_the_data_file_is_planted_or_comes_from_elsewhere() -> None:
-    elsewhere = {"group_without_feature", "option_without_end", "reading_missing"}
-    # the first two have their own test, the others come from the build (test_package_repair.py has the last two)
+    elsewhere = {"option_without_end", "reading_missing"}
+    # the first one has its own test, the others come from the build (test_package_repair.py has the last two)
     elsewhere |= {"not_all_was_read", "planned_button_missing", "state_without_next"}
     assert set(package_words().severity) == set(PLANTS) | elsewhere
 
 
-def test_a_group_that_is_in_without_a_feature_needs_a_reason() -> None:
+def test_a_group_that_is_in_without_a_feature_is_left_out_without_a_word() -> None:
     package = example()
     empty = next(g for g in package.groups if g.group not in {f.group for f in package.features})
     empty.answer, empty.reason = "in", ""
-    assert "group_without_feature" in codes(package)
+    settle(package)
+    assert empty.group not in {g.group for g in package.groups}
+    assert codes(package) == set()
 
 
 def test_every_offered_option_has_an_end() -> None:
@@ -154,10 +162,31 @@ def test_every_offered_option_has_an_end() -> None:
 
 def test_a_refused_thing_is_found_under_its_other_name_but_not_where_it_is_denied() -> None:
     package = example()
-    _refuse(package, "Qwertys", also_called=["zorbles"])
-    package.features[0].lines[0].text = "People collect zorbles"
+    _refuse(package, "Qwertys", also_called=["pink zorbles"])
+    package.features[0].lines[0].text = "People collect pink zorbles"
     assert "refused_in_package" in codes(package)
-    package.features[0].lines[0].text = "There are no zorbles here"
+    package.features[0].lines[0].text = "There are no pink zorbles here"
+    assert "refused_in_package" not in codes(package)
+
+
+def test_one_word_as_another_name_counts_as_the_name_of_something_only() -> None:
+    package = example()
+    _refuse(package, "Qwertys of members", also_called=["zorble"])
+    package.features[0].lines[1].text = "Compare the zorble with the list"
+    assert "refused_in_package" not in codes(package)
+    screen = package.screens[0]
+    screen.lines.append(Line(kind="action", case="Zorble", text="opens it", mark="guess"))
+    assert "refused_in_package" in codes(package)
+    screen.lines[-1].case = "Qwertys of members"
+    assert "refused_in_package" in codes(package)
+
+
+def test_a_word_of_the_refused_name_counts_everywhere_unless_they_use_it_themselves() -> None:
+    package = example()
+    _refuse(package, "zorble between members", also_called=["zorble"])
+    package.features[0].lines[0].text = "Opens the zorble"
+    assert "refused_in_package" in codes(package)
+    package.user_words[0].answer += " The zorble of the caretaker stands on the first page."
     assert "refused_in_package" not in codes(package)
 
 

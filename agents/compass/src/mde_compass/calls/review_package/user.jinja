@@ -1,16 +1,7 @@
 Language: {{ language }}
 
 The document:
-{{ part_a }}
-{% if part_b %}
+{% for part in [part_a, part_b, part_c, part_d, part_e, part_f, part_g, part_h, part_i, part_j, part_k, part_l, part_m, part_n] if part %}
+{{ part }}
 
-{{ part_b }}
-{% endif %}
-{% if part_c %}
-
-{{ part_c }}
-{% endif %}
-{% if part_d %}
-
-{{ part_d }}
-{% endif %}
+{% endfor %}

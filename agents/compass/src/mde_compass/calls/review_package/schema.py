@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 from mde_compass.engine.package_wire import (
+    REVIEW_PARTS,
     PackageReviewInput,
     PackageReviewOutput,
     ReviewRow,
 )
 
 __all__ = [
+    "REVIEW_PARTS",
     "PackageReviewInput",
     "PackageReviewOutput",
     "ReviewRow",

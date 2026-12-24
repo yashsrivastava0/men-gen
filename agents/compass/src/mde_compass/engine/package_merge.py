@@ -28,6 +28,7 @@ from mde_compass.domain.package import (
     Rule,
     ThingState,
 )
+from mde_compass.engine.package_answers import as_said
 from mde_compass.engine.package_links import (
     APP,
     LOOK,
@@ -384,6 +385,10 @@ def settle(package: AppPackage) -> None:
                     item.reason = item.reason or t("package.reason.no_sentence", lang)
                 if item.mark == "guess" and not item.reason:
                     item.reason = t("package.reason.not_given", lang)
+    for record in (*package.screens, *package.features, *package.paths):
+        record.lines = _each_moment_once(record.lines)
+    filled = {f.group for f in package.features}
+    package.groups = [g for g in package.groups if g.answer != "in" or g.group in filled]
     app = package.app
     app.name_words = [w for w in app.name_words if w in said]
     if app.name_mark == "said" and not app.name_words:
@@ -391,12 +396,28 @@ def settle(package: AppPackage) -> None:
     for place in places(package):
         if place.mark != "said" or place.kind == "name" or place.target.startswith("NIN-"):
             continue
-        cited = " ".join(f"{said[w].asked} {said[w].answer}" for w in place.words if w in said)
+        cited = " ".join(as_said(said[w]) for w in place.words if w in said)
         if numbers_in(place.text) - numbers_in(cited) and not has_number_word(cited):
             setattr(place.item, place.mark_attr, "guess")
             if hasattr(place.item, "reason"):
                 place.item.reason = t("package.reason.number_is_ours", lang)
     _settle_links(package, said)
+
+
+def _each_moment_once(lines: list[Line]) -> list[Line]:
+    """Two lines about the same moment are one that says both."""
+    out: list[Line] = []
+    at: dict[tuple[str, str], int] = {}
+    for line in lines:
+        key = (line.kind, fold(line.case))
+        if line.kind not in ("special", "what_if") or not key[1] or not line.applies:
+            out.append(line)
+        elif key in at:
+            out[at[key]] = as_one([out[at[key]], line])
+        else:
+            at[key] = len(out)
+            out.append(line)
+    return out
 
 
 def _settle_links(package: AppPackage, said: dict[str, Any]) -> None:
@@ -429,7 +450,7 @@ def _settle_links(package: AppPackage, said: dict[str, Any]) -> None:
         for state in thing.states:
             if state.message not in message_ids:
                 state.message = ""
-        cited = " ".join(f"{said[w].asked} {said[w].answer}" for w in thing.words if w in said)
+        cited = " ".join(as_said(said[w]) for w in thing.words if w in said)
         if thing.how_many:
             from_user = bool(numbers_in(thing.how_many)) and numbers_in(
                 thing.how_many
@@ -454,6 +475,7 @@ def drop_lost_ids(package: AppPackage) -> None:
         f.remembers = [x for x in f.remembers if x in have]
     for s in package.screens:
         s.people = [x for x in s.people if x in have]
+        s.main_for = [x for x in s.main_for if x in have]
         s.features = [x for x in s.features if x in have]
         s.lines = [x for x in s.lines if not x.to or x.to in have]
     for c in package.niche.follows:

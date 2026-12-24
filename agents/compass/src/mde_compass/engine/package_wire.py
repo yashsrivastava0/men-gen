@@ -15,7 +15,7 @@ field is wrapped once, so forty features do not cost forty wrappers. A field hol
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from typing import Literal
 
 from pydantic import Field
@@ -74,8 +74,11 @@ class PartRow(Row):
 class LineRow(PartRow):
     """``of`` may also be the ref or id of a record."""
 
-    case: str = ""
-    to: str = ""  # a screen ref
+    case: str = Field(
+        default="",
+        description="what_if and special: the moment. action: the name on the button; text says what happens then",
+    )
+    to: str = Field(default="", description="action: the id of the screen it leads to")
 
 
 # --- plan ---------------------------------------------------------------------------------------------------------
@@ -293,13 +296,37 @@ class PackageSliceOutput(Strict):
 
 
 class PackageReviewInput(Strict):
-    """Only the printed package, in at most four pieces (one untrusted field holds 20,000 characters)."""
+    """Only the printed package, whole: one untrusted field holds 20,000 characters, so a long document goes into
+    several. Fourteen of them hold an app of sixty screens with every reason printed."""
 
     language: str = "en"
     part_a: str
     part_b: str = ""
     part_c: str = ""
     part_d: str = ""
+    part_e: str = ""
+    part_f: str = ""
+    part_g: str = ""
+    part_h: str = ""
+    part_i: str = ""
+    part_j: str = ""
+    part_k: str = ""
+    part_l: str = ""
+    part_m: str = ""
+    part_n: str = ""
+
+    @classmethod
+    def of(cls, language: str, parts: Sequence[str]) -> PackageReviewInput:
+        return cls.model_validate(
+            {"language": language, **dict(zip(REVIEW_PARTS, parts, strict=False))}
+        )
+
+    @property
+    def parts(self) -> list[str]:
+        return [text for name in REVIEW_PARTS if (text := getattr(self, name))]
+
+
+REVIEW_PARTS = tuple(n for n in PackageReviewInput.model_fields if n.startswith("part_"))
 
 
 class ReviewRow(Strict):

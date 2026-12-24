@@ -6,7 +6,11 @@ from pathlib import Path
 
 from mde_compass.calls.base import CompassCallSpec
 from mde_compass.calls.review_package.fallback import wire_fallback
-from mde_compass.calls.review_package.schema import PackageReviewInput, PackageReviewOutput
+from mde_compass.calls.review_package.schema import (
+    REVIEW_PARTS,
+    PackageReviewInput,
+    PackageReviewOutput,
+)
 from mde_compass.calls.review_package.validate import structural
 from mde_compass.config import CALL_PROFILES, CallProfile
 from mde_contracts.gateway import CallSpec
@@ -17,7 +21,7 @@ _P = CALL_PROFILES.get(CALL_ID) or CallProfile(CALL_ID, "medium", 8000, "critic"
 SPEC: CompassCallSpec[PackageReviewInput, PackageReviewOutput] = CompassCallSpec(
     spec=CallSpec(
         id=CALL_ID,
-        version=1,
+        version=2,
         input_model=PackageReviewInput,
         output_model=PackageReviewOutput,
         system_template="system.jinja",
@@ -28,12 +32,7 @@ SPEC: CompassCallSpec[PackageReviewInput, PackageReviewOutput] = CompassCallSpec
         max_output_tokens=_P.max_output_tokens,
         mock_handler="mde_compass.calls.review_package.mock:handle",
         # the document quotes the person: data, no tools
-        untrusted_inputs=(
-            "part_a",
-            "part_b",
-            "part_c",
-            "part_d",
-        ),
+        untrusted_inputs=REVIEW_PARTS,
         cacheable=False,
         repair=True,
         fallback="compass.review_package",

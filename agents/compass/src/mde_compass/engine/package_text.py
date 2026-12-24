@@ -10,8 +10,10 @@ from collections.abc import Iterable, Mapping, Sequence
 
 from mde_compass.catalog.checklist import checklist
 from mde_compass.catalog.package_words import package_words
-from mde_compass.engine.package_words import fold
+from mde_compass.engine.language import normalize
+from mde_compass.engine.package_words import fold, has_number_word, numbers_in
 from mde_compass.engine.question_lines import refused_things
+from mde_compass.engine.router import is_exact, load_phrases
 from mde_compass.engine.terms import STOPWORDS, extract_terms, stem, tokenize
 
 _CLAUSE = re.compile(r"[.;:,!?\n।]+|\s[-–—]\s")
@@ -19,9 +21,73 @@ _SENTENCE = re.compile(r"[.!?।\n]+")
 _THING = "thing"  # stands for a name while the words before it are read
 _QUOTES = "“”\"'‘’«» "
 _POLITE = re.compile(r"\s*\b(?:please|pls)\b\s*$", re.IGNORECASE)
+_PLEASE = re.compile(r"^\s*(?:(?:and|oh|ok|okay|so|then|please|pls)\b[\s,]*)+", re.IGNORECASE)
+_FILLERS = frozenset(  # beside what is wished for, these say nothing
+    [
+        "a",
+        "an",
+        "the",
+        "to",
+        "of",
+        "in",
+        "it",
+        "its",
+        "we",
+        "i",
+        "you",
+        "us",
+        "me",
+        "our",
+        "my",
+        "your",
+        "have",
+        "be",
+        "able",
+        "get",
+        "do",
+        "some",
+        "also",
+        "and",
+        "but",
+        "so",
+        "then",
+        "too",
+        "as",
+        "well",
+        "actually",
+        "really",
+        "still",
+        "now",
+        "please",
+        "app",
+        "yes",
+        "again",
+        "मुझे",
+        "हमें",
+        "हमको",
+        "भी",
+        "में",
+        "ऐप",
+        "को",
+        "का",
+        "की",
+        "के",
+        "mujhe",
+        "hume",
+        "bhi",
+        "mein",
+        "ko",
+        "ka",
+        "ki",
+        "ke",
+    ]
+)
 _ARTICLE = re.compile(r"^(?:an?|the|to|have|be able to)\s+", re.IGNORECASE)
 MAX_NAME_WORDS = 6
-MAX_WISH_WORDS = 10
+MAX_WISH_WORDS = (
+    10  # a longer one is a wish only when the sentence begins with "add ..." or "also ..."
+)
+MAX_NAME = 60  # characters
 MAX_FOUND = 4
 COMMON = (
     0.4  # a word that stands in more than this share of the records says nothing about one of them
@@ -102,19 +168,133 @@ def refusals_in(text: str, names: Iterable[str] = ()) -> tuple[list[str], str]:
     return list(dict.fromkeys(refused)), ", ".join(rest) if refused else text
 
 
+def no_to(text: str) -> list[str]:
+    """What a sentence says no to, without looking at the names of the records."""
+    return refusals_in(text)[0]
+
+
+def _cue(cues: Iterable[str], clause: str) -> re.Match[str] | None:
+    """The longest of the cues that stands in the clause as whole words."""
+    for cue in sorted(cues, key=len, reverse=True):
+        m = re.search(rf"(?<!\w){re.escape(cue)}(?!\w)", clause, re.IGNORECASE)
+        if m is not None:
+            return m
+    return None
+
+
+def _joined(text: str) -> str:
+    """ "Also, a calendar" and "Add: a map" are one part, not two."""
+    cues = {fold(x) for x in (*package_words().wishes, *package_words().wish_starts)}
+    parts = re.split(r"(?<=\w)\s*[:,]\s+", text, maxsplit=1)
+    whole = len(parts) == 2 and fold(_PLEASE.sub("", parts[0])) in cues
+    return " ".join(parts) if whole else text
+
+
 def wish_in(text: str) -> str:
-    """What somebody wants as well, as a name for a feature in their own words, or ""."""
-    for clause in _clauses(text):
-        for cue in sorted(package_words().wishes, key=len, reverse=True):
-            m = re.search(rf"(?<!\w){re.escape(cue)}(?!\w)", clause, re.IGNORECASE)
-            if m is None:
-                continue
-            sides = (clause[m.end() :], clause[: m.start()])
-            wish = next((x for x in sides if set(tokenize(x)) - STOPWORDS), "")
-            wish = _ARTICLE.sub("", _POLITE.sub("", wish).strip(_QUOTES))
-            if wish and len(wish.split()) <= MAX_WISH_WORDS:
-                return wish[:1].upper() + wish[1:]
+    """What somebody wants as well, in their own words, or "". "Add that nobody sees it" says something about what is
+    there and wishes for nothing new."""
+    known = package_words()
+    ends = {fold(x) for x in known.name_ends}
+    for clause in _clauses(_joined(text)):
+        plain = _PLEASE.sub("", clause)
+        first = _cue(known.wish_starts, plain)
+        m = _cue(known.wishes, plain) or (
+            first if first is not None and not first.start() else None
+        )
+        if m is None:
+            continue
+        sides = (plain[m.end() :], plain[: m.start()])
+        wish = next((x for x in sides if set(tokenize(x)) - STOPWORDS), "")
+        wish = _ARTICLE.sub("", _POLITE.sub("", wish).strip(_QUOTES))
+        words = wish.split()
+        if not words or fold(words[0]) in ends:
+            continue
+        if len(words) <= MAX_WISH_WORDS or not m.start():
+            return wish[:1].upper() + wish[1:]
     return ""
+
+
+def says_nothing(text: str) -> bool:
+    """ "You decide", or only the beginning of a wish: nothing in it is about the app."""
+    cues = {fold(x) for x in (*package_words().wishes, *package_words().wish_starts)}
+    plain = fold(_PLEASE.sub("", text))
+    if not plain or plain in cues or plain in {fold(x) for x in checklist().decide_all}:
+        return True
+    return is_exact(normalize(text), load_phrases().intents["you_decide"]) is not None
+
+
+def short_name(wish: str) -> str:
+    """A name for a feature out of a wish: all of it, or its beginning as far as it means something by itself."""
+    words = wish.split()
+    if len(wish) <= MAX_NAME and len(words) <= MAX_WISH_WORDS:
+        return wish
+    ends = {fold(x) for x in package_words().name_ends}
+    whole = [
+        " ".join(words[:n])
+        for n in range(1, len(words) + 1)
+        if len(" ".join(words[:n])) <= MAX_NAME and n <= MAX_WISH_WORDS
+    ] or [wish[:MAX_NAME].strip()]
+    cut = [x for n, x in enumerate(whole, 1) if n < len(words) and fold(words[n]) in ends]
+    return next((x for x in cut if len(terms(x)) >= 2), cut[-1] if cut else whole[-1])
+
+
+def is_rule(wish: str) -> bool:
+    """ "Add a limit of three for each person", "also 3 days for the big ones": a figure or a border, no new thing. Only
+    the beginning counts: "a page where they see what must come back" is a page."""
+    known = package_words()
+    ends = {fold(x) for x in known.name_ends}
+    words = wish.split()
+    head = " ".join(words[: next((n for n, w in enumerate(words) if fold(w) in ends), len(words))])
+    first = next(iter(tokenize(head)), "")
+    return (
+        bool(numbers_in(first))
+        or has_number_word(first)
+        or any(f" {fold(w)} " in f" {fold(head)} " for w in known.rule_words)
+    )
+
+
+def wants_back(text: str, thing: str) -> bool:
+    """ "We want chat after all": the sentence asks for exactly this thing, and does not say no to anything."""
+    known = package_words()
+    for clause in _clauses(text):
+        words = f" {fold(clause)} "
+        if any(f" {fold(n)} " in words for n in known.negations):
+            continue
+        sure = [c for c in map(fold, known.back_again) if f" {c} " in words]
+        for cue in sure:
+            words = words.replace(f" {cue} ", " ")
+        cues = [c for c in map(fold, known.wants_back) if f" {c} " in words]
+        if not (sure or cues):
+            continue
+        asked = words
+        if cues:
+            before, _, after = words.partition(f" {max(cues, key=len)} ")
+            asked = after if set(tokenize(after)) - _FILLERS else before
+        mine = {stem(t) for t in tokenize(asked) if t not in _FILLERS}
+        theirs = terms(thing)
+        named = theirs if theirs <= mine else _also_called(mine, thing)
+        if named and len(mine - named) <= (1 if sure else 0):
+            return True
+    return False
+
+
+def _also_called(words: set[str], thing: str) -> set[str]:
+    """The words that are another name of the thing."""
+    theirs = terms(thing)
+    for group in checklist().also_called:
+        names = [{stem(x) for x in tokenize(w)} for w in group]
+        if not any(theirs <= n for n in names):
+            continue
+        for name in names:
+            mine = {
+                w
+                for w in words
+                for n in name
+                if w == n or (w[: len(n)] == n and len(w) < len(n) + 4)
+            }
+            if name and len(mine) == len(name):
+                return mine
+    return set()
 
 
 def stands_for(name: str, thing: str) -> bool:
@@ -139,10 +319,14 @@ def is_about_look(text: str, loosely: bool = False) -> bool:
 
 
 def best_matches(
-    text: str, texts: Mapping[str, Sequence[str]], names: Mapping[str, str]
+    text: str,
+    texts: Mapping[str, Sequence[str]],
+    names: Mapping[str, str],
+    said: Mapping[str, Sequence[str]],
 ) -> list[str]:
     """The records that share telling words with the sentence, the best first. A word that stands in many records tells
-    little, a word of the name tells more."""
+    little; a word of the name tells the most, and one of a line that rests on the person's words (``said``) more than
+    one of a usual line of ours."""
     wanted = terms(text)
     have = {i: terms(" ".join(lines)) for i, lines in texts.items()}
     often = Counter(w for words in have.values() for w in words & wanted)
@@ -152,8 +336,9 @@ def best_matches(
     for i, words in have.items():
         hits = words & telling
         if hits:
-            in_name = terms(names.get(i, ""))
-            scores[i] = len(hits) * sum((2.0 if w in in_name else 1.0) / often[w] for w in hits)
+            in_name, theirs = terms(names.get(i, "")), terms(" ".join(said.get(i, ())))
+            weight = {w: 3.0 if w in in_name else 1.0 if w in theirs else 0.5 for w in hits}
+            scores[i] = len(hits) * sum(weight[w] / often[w] for w in hits)
     top = max(scores.values(), default=0.0)
     good = [i for i, score in scores.items() if score >= top / 2]
     return sorted(good, key=lambda i: -scores[i])[:MAX_FOUND]
@@ -163,8 +348,13 @@ __all__ = [
     "app_name_in",
     "best_matches",
     "is_about_look",
+    "is_rule",
+    "no_to",
     "refusals_in",
+    "says_nothing",
+    "short_name",
     "stands_for",
     "terms",
+    "wants_back",
     "wish_in",
 ]

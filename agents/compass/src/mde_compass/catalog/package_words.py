@@ -44,6 +44,12 @@ class PackageWords:
     answers: dict[str, Place]  # line of the checklist -> where its answer stands
     amounts: tuple[str, ...]
     look_words: tuple[str, ...]
+    wish_starts: tuple[str, ...]  # "also ...": only at the beginning of a sentence
+    rule_words: tuple[str, ...]
+    wants_back: tuple[str, ...]
+    back_again: tuple[str, ...]
+    name_ends: tuple[str, ...]
+    headings: tuple[str, ...]
 
 
 def _words(raw: Any, where: str) -> tuple[str, ...]:
@@ -120,6 +126,12 @@ def parse(raw: Any) -> PackageWords:
         answers=_answers(raw.get("answers")),
         amounts=_words(raw.get("amounts"), "amounts"),
         look_words=_words(raw.get("look_words"), "look_words"),
+        wish_starts=_words(raw.get("wish_starts"), "wish_starts"),
+        rule_words=_words(raw.get("rule_words"), "rule_words"),
+        wants_back=_words(raw.get("wants_back"), "wants_back"),
+        back_again=_words(raw.get("back_again"), "back_again"),
+        name_ends=_words(raw.get("name_ends"), "name_ends"),
+        headings=_words(raw.get("headings"), "headings"),
     )
 
 

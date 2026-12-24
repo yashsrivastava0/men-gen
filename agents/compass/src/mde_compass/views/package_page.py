@@ -6,20 +6,23 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 
+from mde_compass.catalog.loader import load_catalog
 from mde_compass.catalog.package_groups import package_groups
 from mde_compass.domain.cards import ScreenSketch
 from mde_compass.domain.package import AppPackage, FeatureCard, LookPick
 from mde_compass.engine.package_links import (
-    ID_IN_TEXT,
     Place,
+    button_name,
     home_screen,
     lines_of,
-    main_screens,
+    links_of,
     places,
+    plain,
     records,
 )
 from mde_compass.engine.package_links import name_of as record_name
-from mde_compass.engine.package_words import numbers_in
+from mde_compass.engine.package_merge import figures_of
+from mde_compass.engine.package_words import alike, fold, numbers_in, stem
 from mde_compass.views.package_models import (
     PackagePage,
     PageAssumed,
@@ -34,18 +37,18 @@ from mde_compass.views.package_models import (
 
 MAX_CHECKS = 5
 MAX_ASSUMED = 20
+SAME_TEXT, SAME_FIGURES = (
+    0.6,
+    0.4,
+)  # how alike two guesses are that are one, and when two figures agree
 SKETCH_ITEMS = 4
 _NOT_SHOWN = (
     "not_part",
     "special",
+    "action",
     "name",
 )  # guesses too small for a page one reads in two minutes
 _WEIGHT = {"rule": 1, "how_many": 5}
-
-
-def _plain(text: str, names: Mapping[str, str]) -> str:
-    """The page never prints a number of ours: an id inside a text becomes the name of what it means."""
-    return ID_IN_TEXT.sub(lambda m: names.get(m.group(0), ""), text).strip()
 
 
 def _sentence(feature: FeatureCard) -> str:
@@ -61,12 +64,12 @@ def please_check(package: AppPackage) -> list[PageCheck]:
     return [
         PageCheck(
             id=o.id,
-            question=_plain(o.question, names),
+            question=plain(o.question, names),
             options=[
-                PageOption(text=_plain(x.text, names), changes=_plain(x.changes, names))
+                PageOption(text=plain(x.text, names), changes=plain(x.changes, names))
                 for x in o.options
             ],
-            safe=_plain(o.safe, names),
+            safe=plain(o.safe, names),
             answer=o.answer,
         )
         for o in points[:MAX_CHECKS]
@@ -77,9 +80,32 @@ def _figure(place: Place) -> bool:
     return bool(numbers_in(place.text)) or bool(getattr(place.item, "figures", None))
 
 
+def _belongs_to(place: Place) -> set[str]:
+    return {place.target, *getattr(place.item, "features", []), *getattr(place.item, "screens", [])}
+
+
+def _figures(text: str) -> set[tuple[str, str]]:
+    """Every number with the word behind it: "2 minutes", "5 wrong"."""
+    return {(f.value, stem(fold(f.unit).split(" ")[0])) for f in figures_of(text)}
+
+
+def _same_guess(a: Place, b: Place) -> bool:
+    """Whether two lines are one assumption: nearly the same words, or a rule and a line of the feature it counts on
+    with the same figures."""
+    figures = _figures(a.text)
+    if figures != _figures(b.text):
+        return alike(a.text, b.text) >= SAME_TEXT
+    if alike(a.text, b.text) >= (SAME_TEXT if len(figures) < 2 else SAME_FIGURES):
+        return True
+    together = bool(_belongs_to(a) & _belongs_to(b))
+    return bool(figures) and together and (a.kind == "rule") != (b.kind == "rule")
+
+
 def assumed(package: AppPackage) -> list[PageAssumed]:
-    """Our guesses, the ones with a figure first, then rules, then the rest in the order of the package."""
+    """Our guesses: first what the person left to us, then the ones with a figure, then rules, then the rest in the
+    order of the package. The same assumption in two places is one row."""
     names = {i: record_name(r) for i, r in records(package).items()}
+    left = load_catalog().t("package.reason.left_to_us", package.language)
     found = [
         p
         for p in places(package)
@@ -88,26 +114,29 @@ def assumed(package: AppPackage) -> list[PageAssumed]:
         and p.kind not in _NOT_SHOWN
         and not p.target.startswith("NIN-")  # shown as left out
     ]
-    found.sort(key=lambda p: (not _figure(p), _WEIGHT.get(p.kind, 3)))
+    found.sort(
+        key=lambda p: (not p.reason.startswith(left), not _figure(p), _WEIGHT.get(p.kind, 3))
+    )
     out: list[PageAssumed] = []
-    seen: set[str] = set()
+    shown: list[Place] = []
     for p in found:
-        text = _plain(p.text, names)
-        if text in seen:
+        if len(out) == MAX_ASSUMED:
+            break
+        if any(p.text == x.text or _same_guess(p, x) for x in shown):
             continue
-        seen.add(text)
+        shown.append(p)
         about = ": ".join(x for x in (p.about, getattr(p.item, "case", "")) if x)
         out.append(
             PageAssumed(
                 target=p.target,
                 line=p.line,
-                text=text,
-                about=_plain(about, names),
+                text=plain(p.text, names),
+                about=plain(about, names),
                 figure=_figure(p),
-                reason=_plain(p.reason, names),
+                reason=plain(p.reason, names),
             )
         )
-    return out[:MAX_ASSUMED]
+    return out
 
 
 def _pick(pick: LookPick) -> str:
@@ -123,12 +152,14 @@ def sketch_of(package: AppPackage) -> ScreenSketch | None:
     if len(shows) < SKETCH_ITEMS:
         own = [f.name for f in package.features if f.id in home.features]
         shows += [n for n in own if n not in shows]
-    action = next((line.text for line in lines_of(home, "action")), "")
+    action = next((button_name(line) for line in lines_of(home, "action")), "")
+    rows, screens = links_of(package).row_of, {s.id: s for s in package.screens}
+    who = next((p.id for p in package.people if home.id in rows.get(p.id, [])), "")
     return ScreenSketch(
         title=home.name,
         items=shows[:SKETCH_ITEMS],
         action=action,
-        places=[s.name for s in main_screens(package)],
+        places=[screens[i].name for i in rows.get(who, [])],
         layout=package.look.layout,
     )
 

@@ -7,8 +7,10 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 
 from mde_compass.catalog.checklist import Line, checklist
+from mde_compass.catalog.loader import load_catalog
 from mde_compass.catalog.package_words import package_words
 from mde_compass.catalog.structure_patterns import words_of
 from mde_compass.domain.package import UserWords
@@ -94,6 +96,39 @@ def answer_to(
     return Answered(text=answers, words=tuple(w.id for w in found))
 
 
+@lru_cache(maxsize=1)
+def _page_headings() -> tuple[str, ...]:
+    """What stands in front of a line that was changed on the page, in every language."""
+    texts = (t.get("package.page.from_page", "") for t in load_catalog().strings.values())
+    return tuple(head for t in texts if (head := t.partition("{line}")[0].strip()))
+
+
+def from_page(w: UserWords) -> bool:
+    """Whether they wrote it over a line of the page: then ``asked`` holds our heading with the old line."""
+    return w.asked.strip().startswith(_page_headings())
+
+
+def as_said(w: UserWords) -> str:
+    """The sentence as it is; an answer only makes sense behind its question. What they wrote over a line of the page
+    stands alone: the old line is not theirs."""
+    return " ".join((w.answer if from_page(w) else f"{w.asked} {w.answer}").split())
+
+
+def is_heading(text: str) -> bool:
+    """A title from a list ("Wanted in the first version.") asks for nothing by itself."""
+    return fold(text) in {fold(x) for x in package_words().headings}
+
+
+def speaks_about(line: str, words: Sequence[UserWords]) -> bool:
+    """Whether these sentences, with what was asked, say something about a line of the checklist. One question can serve
+    several lines, and an answer about a broken thing says nothing about who pays whom."""
+    about = checklist().line(line)
+    if about is None or not about.cues:
+        return True
+    text = " ".join(as_said(w) for w in words)
+    return _hit(text, about.cues) or _outright(about, text)
+
+
 def asks_amount(question: str) -> bool:
     return _hit(question, package_words().amounts)
 
@@ -136,8 +171,12 @@ __all__ = [
     "Answered",
     "already_answered",
     "answer_to",
+    "as_said",
     "asks_amount",
+    "from_page",
+    "is_heading",
     "is_none",
     "line_id",
     "says_none",
+    "speaks_about",
 ]

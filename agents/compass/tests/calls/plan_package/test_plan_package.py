@@ -26,7 +26,7 @@ def request(large: bool = False) -> PackagePlanInput:
 
 def test_the_spec_has_no_tools_and_treats_the_talk_as_data() -> None:
     s = SPEC.spec
-    assert s.id == "cmp.plan_package" and s.version == 1 and not s.tools
+    assert s.id == "cmp.plan_package" and s.version == 2 and not s.tools
     ours = {"language", "groups", "feature_questions"}
     assert set(s.untrusted_inputs) == set(PackagePlanInput.model_fields) - ours
     assert s.fallback == "compass.plan_package" and s.mock_handler.endswith("mock:handle")

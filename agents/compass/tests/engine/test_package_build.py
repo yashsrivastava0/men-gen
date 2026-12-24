@@ -254,18 +254,23 @@ def test_an_invented_price_becomes_open_and_a_question() -> None:
 def test_a_refused_thing_leaves_the_lines_that_brought_it_back() -> None:
     p = example()
     entry = next(n for n in p.not_included if n.kind == "refused")
-    entry.what, entry.also_called = "Zorbles", ["qwertys"]
+    entry.what, entry.also_called = "Zorbles", ["pink qwertys"]
     line = (
         p.features[0]
         .lines[-1]
         .model_copy(
-            update={"kind": "special", "text": "Show the qwertys", "mark": "usual", "words": []}
+            update={
+                "kind": "special",
+                "text": "Show the pink qwertys",
+                "mark": "usual",
+                "words": [],
+            }
         )
     )
     p.features[0].lines.append(line)
     p.features[1].name = "Zorbles"
     take_out_refused(p, _ids_of(p))
-    assert all(x.text != "Show the qwertys" for x in p.features[0].lines)
+    assert all(x.text != "Show the pink qwertys" for x in p.features[0].lines)
     asked = [
         o for o in p.open_points if o.targets == [p.features[1].id] and "Zorbles" in o.question
     ]

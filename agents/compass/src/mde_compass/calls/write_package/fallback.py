@@ -109,10 +109,12 @@ class _Floor:
     def run(self) -> PackageSliceOutput:
         inp, t = self.inp, self.t
         ways = [cells(line, 3)[:3] for line in rows(inp.ways)]
-        home = next((c[0] for c in map(_plan_row, rows(inp.plan)) if c[2] == "1"), "")
+        homes = _homes(inp.plan)
         for line in rows(inp.features):
             self.feature(line)
         for line in rows(inp.screens):
+            who = _ids(cells(line, 7)[3])
+            home = next((homes[p] for p in who if p in homes), next(iter(homes.values()), ""))
             self.screen(line, ways, home)
         for ref, name, *_ in (cells(x, 3) for x in rows(inp.people)):
             for kind, text in t["person"].items():
@@ -180,6 +182,17 @@ def _plan_row(line: str) -> tuple[str, str, str]:
     """``id, name, place`` of a row ``id | name | group | place ...`` of the plan; only a screen has a place."""
     c = cells(line, 4)
     return c[0], c[1], c[3] if c[0].startswith("SCR-") else ""
+
+
+def _homes(plan: str) -> dict[str, str]:
+    """Person -> the first screen of their bottom row; the plan says ``1 ROL-001, 2 ROL-002`` behind a screen."""
+    out: dict[str, str] = {}
+    for screen, _, places in map(_plan_row, rows(plan)):
+        for place in places.split(", "):
+            number, _, person = place.partition(" ")
+            if number == "1":
+                out.setdefault(person, screen)
+    return out
 
 
 def _fill(text: str, names: dict[str, str]) -> str:
