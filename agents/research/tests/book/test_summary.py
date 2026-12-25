@@ -197,7 +197,8 @@ async def test_an_offer_can_tell_who_has_it_and_how_it_is_there(tmp_path: Path) 
     """The apps are named with their numbers, and the finds behind a missing feature are shown, not only their numbers."""
     ev = evidence(example())
     ctx, gateway = context(tmp_path, work_list(IN_EXAMPLE))
-    await write_summary(ctx, ev, Sheets())
+    book = example()
+    await write_summary(ctx, ev, Sheets(features=book.features, screens=book.screens))
     asked: Any = next(i for c, i in gateway.calls if c == "rsch.book.summary")
     missing = [r for r in ev.must_have if r.ours in ("missing", "later")]
     assert missing and len(asked.missing) == len(missing)
@@ -205,3 +206,6 @@ async def test_an_offer_can_tell_who_has_it_and_how_it_is_there(tmp_path: Path) 
         for x in row.seen_in:
             assert f"{x} {ev.app_name(x)}" in asked.text
         assert set(row.finds) <= {f.id for f in asked.finds}
+    known = {n.find.id for n in ev.finds}
+    told = {k for x in asked.said for k in x.rests_on} & known
+    assert told and told <= {f.id for f in asked.finds}, "what a line rests on can be read here"

@@ -87,7 +87,9 @@ export function render(value, address, book) {
   }
   if (value !== null && typeof value === "object") {
     if (isLine(value)) return line(value, address, book);
-    return h("div", null, Object.keys(value).filter((k) => HIDDEN.indexOf(k) === -1 || (k === "name" && !value.id)).map((k) => field(k, value[k], address + "." + k, book)));
+    const keys = Object.keys(value).filter((k) => HIDDEN.indexOf(k) === -1 || (k === "name" && !value.id));
+    keys.sort((a, b) => (a === "open_points") - (b === "open_points")); // what is still open comes last, as in the printed book
+    return h("div", null, keys.map((k) => field(k, value[k], address + "." + k, book)));
   }
   return number(String(value), book);
 }

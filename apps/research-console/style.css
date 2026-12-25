@@ -225,6 +225,7 @@ main:focus { outline: none; }
 .empty h3 { margin-bottom: 8px; }
 .plain-list { list-style: none; padding: 0; }
 .plain-list li { padding: 3px 0; }
+.plain-list li.card { padding: var(--gap); }
 .nolink { text-decoration: underline dotted; }
 .fname { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
 

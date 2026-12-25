@@ -80,9 +80,8 @@ def _input(ctx: BookContext, ev: Evidence, sheets: Sheets) -> SummaryIn:
     said = [row for i, s in by_id(sheets).items() for row in _said(s, main=i in main)]
     checks = [_guess(c) for c in sheets.figure_checks if c.verdict in ("differs", "mixed")]
     missing = _missing(ev, ev.must_have)
-    behind = {
-        k for row in missing for k in row.rests_on
-    }  # an offer tells who has it, and how it is there
+    # an offer tells who has it, and how it is there; a line of this page may rest on what a line of a sheet rests on
+    behind = {k for row in [*missing, *said, *checks] for k in row.rests_on}
     finds: dict[str, Find] = {
         n.find.id: n.find for n in ev.finds if set(n.find.about) & main or n.find.id in behind
     }
