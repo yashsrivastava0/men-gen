@@ -47,9 +47,9 @@ from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.config import default_config
 
 _BESIDE = re.compile(
-    rf'<untrusted_content source="[\w.]+\.(?:{"|".join(set(NOT_IN_KEY) - {"reask"})})".*?</untrusted_content>',
-    re.S,
-)
+    rf'(?:^[^\n<]+\n)?<untrusted_content source="[\w.]+\.(?:{"|".join(set(NOT_IN_KEY) - {"reask"})})".*?</untrusted_content>',
+    re.S | re.M,
+)  # with the heading above it
 LAST = "last-run.txt"
 OPEN = "pending.txt"  # the requests the last round could not answer
 
@@ -122,7 +122,7 @@ def _material(request: Path) -> str:
     calls have said meanwhile)."""
     text = request.read_text(encoding="utf-8")
     text = text.partition("\n# USER\n")[2].partition("\n# OUTPUT JSON SCHEMA\n")[0]
-    return _BESIDE.sub("", text)
+    return re.sub(r"\n{2,}", "\n", _BESIDE.sub("", text))
 
 
 def _question(request: Path) -> tuple[str, str]:
