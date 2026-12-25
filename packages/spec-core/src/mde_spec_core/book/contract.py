@@ -42,8 +42,14 @@ _PLAIN: dict[str, Schema] = {
     "moment": {"type": "string", "format": "date-time", "description": "with its time zone"},
     "phone_number": {"type": "string", "pattern": r"^\+[1-9]\d{6,14}$"},
     "email": {"type": "string", "format": "email"},
-    "picture": {"type": "string", "description": "number of a picture that was sent before"},
-    "file": {"type": "string", "description": "number of a file that was sent before"},
+    "picture": {
+        "type": "string",
+        "description": "sent: the id its upload gave; in an answer: the address to load it from",
+    },
+    "file": {
+        "type": "string",
+        "description": "sent: the id its upload gave; in an answer: the address to load it from",
+    },
     "place": {
         "type": "object",
         "required": ["latitude", "longitude"],

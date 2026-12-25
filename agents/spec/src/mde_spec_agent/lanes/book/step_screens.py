@@ -186,6 +186,9 @@ def _to_mend(run: BookRun, where: str, screen: str) -> str:
         return f"ways:{head}"
     if any(head in (o.id, o.name) for o in run.book.operations):
         return f"operations:{head}"
+    route = next((r.id for r in run.book.routes if r.name and r.name == head), "")
+    if route:
+        return f"ways:{route}"
     d = find(run.book.decisions, head)
     if d is not None and d.decided_in == "screens" and d.about and find(run.book.works, d.about[0]):
         return f"screen_works:{d.about[0]}"
@@ -196,9 +199,9 @@ def in_name_book(run: BookRun, findings: Sequence[Finding]) -> dict[str, str]:
     """The rows of the name book that these findings are about, as they stand."""
     heads = {_head(f.where) for f in findings if f.order.startswith(("ways:", "operations:"))}  # fmt: skip
     rows = [*run.book.shared, *run.book.operations, *run.book.everywhere]
-    return {
-        n: x.model_dump_json() for x in rows for n in (x.id, getattr(x, "name", "")) if n in heads
-    }
+    out = {n: x.model_dump_json() for x in rows for n in (x.id, getattr(x, "name", "")) if n in heads}  # fmt: skip
+    # the number of a route is that of its screen, and most questions are about the sheet of a screen
+    return {r.name: r.model_dump_json() for r in run.book.routes if r.name in heads} | out
 
 
 def mended_names(run: BookRun, before: dict[str, str]) -> None:

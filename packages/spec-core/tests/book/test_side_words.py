@@ -19,7 +19,16 @@ from mde_spec_core.book.texts import (
     with_words,
     words_json,
 )
-from mde_spec_core.book.works import DataField, OpenPoint, PretendRow, Thing, Word
+from mde_spec_core.book.works import (
+    Branch,
+    DataField,
+    OpenPoint,
+    PathSheet,
+    PathStep,
+    PretendRow,
+    Thing,
+    Word,
+)
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "book" / "appendix-a.json"
 
@@ -284,3 +293,41 @@ def test_two_texts_that_change_places_are_not_put_into_each_other(book):
         w.text = turned.get(w.text, w.text)
     shown = next(x for x in with_words(book).work("SCR-003").actions if x.id == a.id)
     assert shown.danger == "“Is it so?” or “Is that all?”"
+
+
+def test_a_wording_reaches_its_examples_in_layouts_paths_and_tests(book):
+    """Builders found two sentences for one thing: the sheet in its final words, the layout with the example of the draft."""
+    works, looks = book.work("SCR-003"), book.looks_of("SCR-003")
+    part, piece = works.parts[0], next(p for x in looks.layouts for z in x.zones for p in z.parts if p.part)  # fmt: skip
+    part.says = "{count} are in your order."
+    piece.content = "Rye loaf; 2 are in your order.; 2.40"
+    works.tests[0].then = "It says “2 are in your order.”, not “2 are in your bag.”"
+    book.paths = [PathSheet(id="FLW-1", name="x", origin="usual", steps=[PathStep(screen="SCR-003", does="Reads “2 are in your order.”")])]  # fmt: skip
+    _worded(book)
+    word = next(w for w in book.words if w.draft == part.says)
+    word.text = "In your order: {count}"
+    shown = with_words(book)
+    first = next(p for x in shown.looks_of("SCR-003").layouts for z in x.zones for p in z.parts if p.part)  # fmt: skip
+    assert first.content == "Rye loaf; In your order: 2; 2.40"
+    assert shown.work("SCR-003").tests[0].then == "It says “In your order: 2”, not “2 are in your bag.”"  # fmt: skip
+    assert shown.paths[0].steps[0].does == "Reads “In your order: 2”"
+    assert with_words(shown) == shown
+
+
+def test_a_path_quotes_only_what_a_screen_says(book):
+    says = next(a for a in book.work("SCR-003").actions if a.id == "SCR-003.send_order").works_when[0].says_otherwise  # fmt: skip
+    book.paths = [
+        PathSheet(
+            id="FLW-1",
+            name="x",
+            origin="usual",
+            steps=[PathStep(screen="SCR-003", does=f"Sees “{says}”")],
+            branches=[
+                Branch(id="FLW-1.b1", at=1, case="closed", way_out="It says “Ordering for Saturday has closed.”", origin="usual"),
+                Branch(id="FLW-1.b2", case="x", way_out="“Nobody wrote this one.”", leads_to="SCR-999", origin="usual"),
+            ],
+        )
+    ]  # fmt: skip
+    holes = [f for f in found(book, 14) if f.order == "paths:FLW-1"]
+    assert [f.where for f in holes] == ["FLW-1.b1"]  # SCR-999 is not written: nobody can know
+    assert "SCR-003 says “Ordering for {day} has just closed." in holes[0].fix

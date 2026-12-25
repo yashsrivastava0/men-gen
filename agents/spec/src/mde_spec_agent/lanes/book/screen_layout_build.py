@@ -3,7 +3,8 @@ repaired here; everything else is found by check 10 and written once more."""
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import re
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from mde_spec_agent.lanes.book.engine import BookRun
@@ -23,6 +24,10 @@ SMALL_GAP = 3  # percent: a slip of the pen, no hole
 _PLAIN = ("name", "idea", "recommended", "not_taken", "leads", "grouping", "action_place", "open_or_folded", "bar", "thumb", "opens", "small_phone", "large_text", "good_when", "weak_when", "remembered_for", "only_a_phone")  # fmt: skip
 
 
+_IN_BRACKETS = re.compile(r"\[([^\[\]]+)\]")
+_SCREEN = re.compile(r"SCR-\d+")
+
+
 def _role(text: str, known: Sequence[str]) -> str:
     name = text.strip().lower().replace(" ", "_").replace("-", "_")
     return name if name in known else ""
@@ -32,7 +37,17 @@ def _percent(n: int) -> int:
     return max(0, min(100, n))
 
 
-def _placed(row: Any) -> Placed:
+def _named(content: str, names: Mapping[str, str]) -> str:
+    """The name of a screen is known: “[name of SCR-010]” and “[My orders]” both read My orders."""
+
+    def name(m: re.Match[str]) -> str:
+        number = _SCREEN.search(m[1])
+        return names.get(number[0], m[0]) if number else m[1] if m[1] in names.values() else m[0]
+
+    return _IN_BRACKETS.sub(name, content)
+
+
+def _placed(row: Any, names: Mapping[str, str]) -> Placed:
     return Placed(
         part=row.piece.strip(),
         component=row.component.strip(),
@@ -41,7 +56,7 @@ def _placed(row: Any) -> Placed:
         height_points=max(0, row.height_points),
         text_role=_role(row.text_role, TEXT_ROLES),
         colour_role=_role(row.colour_role, COLOUR_ROLES),
-        content=row.content,
+        content=_named(row.content, names),
         touch=row.touch,
         drawn_as=row.drawn_as,
         only_when=row.only_when.strip(),
@@ -127,6 +142,7 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
         if r.screen == screen and r.came_for.strip():
             looks.came_for = r.came_for.strip()
     by_letter = {x.id.rpartition(".")[2]: x for x in looks.layouts}
+    names = {b.id: b.name for b in run.book.briefs}
 
     def rows(table: Sequence[Any], letter: str) -> list[Any]:
         return [r for r in table if r.screen == screen and r.layout.strip().upper() == letter]
@@ -142,7 +158,9 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
         elif row is not None:
             layout = layout.model_copy(update=_fields(run, row))
         by_name = {z.name: z for z in layout.zones}
-        placed = [(z, _placed(p)) for p in rows(out.places, letter) if (z := by_name.get(p.zone))]
+        placed = [
+            (z, _placed(p, names)) for p in rows(out.places, letter) if (z := by_name.get(p.zone))
+        ]
         if zones:
             for zone, p in placed:
                 zone.parts.append(p)

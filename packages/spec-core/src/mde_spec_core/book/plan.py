@@ -143,7 +143,8 @@ class _Cutter:
     def _split(
         self, path: str, only: list[str] | None, entry: dict[str, Any], findings: list[str]
     ) -> list[dict[str, Any]]:
-        room = self.limits.portion_tokens_max - 1500  # what START.md and the headings take
+        room = self.limits.portion_tokens_max - self.counter.count(self.files.get("START.md", ""))
+        room -= 200  # the lines that name the files
         if entry["tokens"] <= room:
             return [entry]
         keys = only if only is not None else keys_of(self.book, path)
@@ -180,7 +181,7 @@ class _Cutter:
         used = [o for w in works for o in screen_operations(book, w)]
         refs = {v.ref.partition(".")[0] for o in used for v in [*o.ins, *o.outs]}
         things = [t.name for t in book.things if t.name in refs or t.name in words]
-        wanted: list[tuple[str, list[str] | None]] = [("START.md", None)]
+        wanted: list[tuple[str, list[str] | None]] = []
         wanted.append(("works/global/behaviour.md", None))
         wanted += [(p, [SHOWS] if step == "shows" else None) for p in sheets]
         if "paths" not in left_out and step != "shows":
@@ -194,7 +195,7 @@ class _Cutter:
             wanted.append((path, best))
         # the theme, the client, the shared state and the routes exist when a screen is built, and the sheet says what it
         # uses of them: the foundation reads contract.yaml, shared-state.md, data.md, navigation.md and the look in full
-        brief = [
+        brief: list[tuple[str, list[str]]] = [
             ("works/global/navigation.md", [r.id for r in book.routes if r.id in linked]),
             ("works/global/data.md", things),
         ]
@@ -205,6 +206,7 @@ class _Cutter:
         if "patterns" not in left_out and step != "does":
             brief.append(("looks/patterns.md", list(look.patterns) if look else []))
         got = [
+            self.read("START.md", None, short=True),
             *(self.read(path, only) for path, only in wanted if only is None or only),
             *(self.read(path, only, short=True) for path, only in brief),
         ]

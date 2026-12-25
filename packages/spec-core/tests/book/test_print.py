@@ -304,3 +304,20 @@ def test_what_the_package_says_about_the_app_reads_as_a_list() -> None:
     )  # not the same sentence twice
     assert "- **Follows:**\n  - Nobody pays. (S)\n  - Things come back. (S)" in app
     assert "- **Never sees:** Phone numbers. (S)" in app
+
+
+def test_whoever_builds_a_screen_reads_the_conventions_and_not_the_order_of_building() -> None:
+    files, plan = printed(appendix())
+    whole = files["START.md"]
+    of_a_screen = portion(plan, files, next(w["id"] for w in plan["workers"] if w["job"] == "screens"))  # fmt: skip
+    assert "`openedFrom()`" in whole and "`openedFrom()`" in of_a_screen
+    assert "## Order of building" in whole and "## Order of building" not in of_a_screen
+
+
+def test_a_sheet_describes_a_state_it_names_only_in_a_sentence() -> None:
+    book = appendix()
+    state = book.shared[0].model_copy(update={"name": "arrival_note", "means": "why one is here"})
+    book.shared.append(state)
+    assert "`arrival_note`" not in print_book(book)["works/screens/SCR-003.md"]
+    book.work("SCR-003").actions[0].answer_lost = "The sentence goes into arrival_note."
+    assert "- `arrival_note`: why one is here." in print_book(book)["works/screens/SCR-003.md"]

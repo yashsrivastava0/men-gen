@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
+from difflib import get_close_matches
 from functools import cache
 from pathlib import Path
 from typing import Any
@@ -15,7 +16,7 @@ from .book import Book, walk
 from .checking import Check, CheckInput, Finding
 from .checks_base import name_of, order_for, order_of
 from .pretend import row_problems
-from .texts import figures, placeholders, texts_of
+from .texts import figures, placeholders, speaks, spoken, texts_of, told
 from .works import Word
 
 DATA = Path(__file__).parents[1] / "data"
@@ -89,6 +90,7 @@ def every_text(ci: CheckInput) -> list[Finding]:
     def add(key: str, what: str, fix: str) -> None:
         out.append(Finding(check=14, where=where.get(key) or key, what=what, fix=fix, order=f"words:{key}"))  # fmt: skip
 
+    out += _said_by_paths(book)
     if not book.words:  # not written yet: the drafts are the first language
         for lang in others:
             if keys:
@@ -114,6 +116,36 @@ def every_text(ci: CheckInput) -> list[Finding]:
                 add(key, f"The text {key} has other placeholders in {lang}: {placeholders(other.text)} instead of {placeholders(mine.text)}.", "Keep the same {placeholders}.")  # fmt: skip
             if figures(other.text) != figures(mine.text):
                 add(key, f"The text {key} has other figures in {lang} than in {first}.", "Keep the figures.")  # fmt: skip
+    return out
+
+
+def _in_paths(book: Book) -> Iterator[tuple[str, str, str, str]]:
+    """``(path, record, screen, text)``: what a path tells of a screen."""
+    for p in book.paths:
+        for n, s in enumerate(p.steps, 1):
+            for text in (s.does, s.hands_over, s.worries):
+                yield p.id, f"{p.id}, step {n}", s.screen, text
+        for b in p.branches:
+            left = p.steps[b.at - 1].screen if 0 < b.at <= len(p.steps) else ""
+            for text in (b.case, b.way_out):
+                yield p.id, b.id, b.leads_to or left, text
+
+
+def _said_by_paths(book: Book) -> list[Finding]:
+    """A path is written beside the screens. A sentence it quotes and no screen says would be built a second time."""
+    texts: dict[str, list[str]] = {}
+    for w in [*texts_of(book), *(w for w in book.words if w.language == book.meta.language)]:
+        texts.setdefault(w.where[:7], []).append(w.text)
+    known = [spoken(x) for rows in texts.values() for x in rows if speaks(x)]
+    written = {w.id for w in book.works}
+    out: list[Finding] = []
+    for path, where, screen, text in _in_paths(book):
+        for said in told(text) if screen in written else ():
+            if any(k.fullmatch(said) for k in known):
+                continue
+            near = get_close_matches(said, texts.get(screen, []), 1, 0.3)
+            fix = f"{screen} says “{near[0]}”: say that, if it is the same case." if near else "Say what happens, without a sentence of your own."  # fmt: skip
+            out.append(Finding(check=14, where=where, what=f"{where} says “{said}”, and no screen says that.", fix=fix, order=f"paths:{path}"))  # fmt: skip
     return out
 
 

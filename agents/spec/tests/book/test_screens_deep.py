@@ -377,7 +377,7 @@ def test_a_decision_for_two_screens_and_a_contradiction_reach_the_other_sheet_in
     def critic(given: bc.BuilderCheckIn) -> bc.BuilderCheckOut:
         if given.asked:
             row = bc.QuestionRow(screen=there, about=f"{there}.y", question="Here it is left, there it is kept. Which?", breaks="It is lost.", kind="make_up")  # fmt: skip
-            return bc.BuilderCheckOut(still=[bc.StillRow(question=q, answered=True) for q in given.asked], questions=[row] * 3)  # fmt: skip
+            return bc.BuilderCheckOut(still=[bc.StillRow(question=q, answered=True) for q in given.asked], questions=[row] * 5)  # fmt: skip
         return bc.BuilderCheckOut(questions=[bc.QuestionRow(screen=s, about=f"{s}.x", question="What waits?", breaks="Two ways.", kind="make_up") for s in given.screens])  # fmt: skip
 
     def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
@@ -395,8 +395,8 @@ def test_a_decision_for_two_screens_and_a_contradiction_reach_the_other_sheet_in
     (made,) = [d for d in run.book.decisions if d.question == "Which words?"]
     assert made.holds_on == [there] and made.about[:2] == [here, there]
     assert (
-        len([q for q in run.book.work(there).still_open if "Here it is left" in q]) == 2
-    )  # no more than two
+        len([q for q in run.book.work(there).still_open if "Here it is left" in q]) == 4
+    )  # no more than four
     asyncio.run(step_screens.repair_works(run, step_screens.told_by_others(run)))
     assert len(seen) == 1 and "Nothing was lost today." in seen[0] and "Here it is left" in seen[0]
     assert not [q for q in run.book.work(there).still_open if "Here it is left" in q]
@@ -414,23 +414,33 @@ def test_what_the_critic_calls_wrong_goes_to_whoever_wrote_it(small, written):
         Decision(id="DEC-901", question="Where does it wait?", decision="Here.", about=[here], holds_on=[there], decided_in="screens", reason="x"),
         Decision(id="DEC-902", question="Which one?", decision="This one.", about=["SCR-003"], decided_in="settle", reason="x"),
     ]  # fmt: skip
-    for about in (state.name, call.name, "EVW.no_internet", "DEC-901", "DEC-902", f"{there}.y"):
+    route = next(r for r in book.routes if r.id == here)
+    for about in (
+        state.name,
+        call.name,
+        route.name,
+        "EVW.no_internet",
+        "DEC-901",
+        "DEC-902",
+        f"{there}.y",
+    ):
         run.flag(step_screens.CRITIC, there, f"{step_screens.STILL}{about}: Which holds?", f"screen_works:{there}")  # fmt: skip
     told = [f for f in step_screens.told_by_others(run) if f.what == "Which holds?"]
     assert [f.order for f in told] == [
         f"ways:{state.name}",
         f"operations:{call.name}",
+        f"ways:{here}",
         "ways:EVW.no_internet",
         f"screen_works:{here}",
         f"screen_works:{there}",
         f"screen_works:{there}",
     ]
     stood = step_screens.in_name_book(run, told)
-    assert set(stood) == {state.name, call.name, "EVW.no_internet"}
+    assert set(stood) == {state.name, call.name, route.name, "EVW.no_internet"}
     state.kept = "on this phone, also when the app is closed"
     step_screens.mended_names(run, stood)
     left = [f.text for f in book.flags if f.code == step_screens.CRITIC]
-    assert len(left) == 5 and not any(state.name in x for x in left)
+    assert len(left) == 6 and not any(f"{state.name}: " in x for x in left)
 
     def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
         out = handle(given)
@@ -630,6 +640,12 @@ def test_a_piece_that_stands_in_several_places_keeps_those_it_is_given_again(sma
         return sum(p.component == "Paper" for y in x.layouts for z in y.zones for p in z.parts)
 
     assert (papers(after), papers(more), papers(gone)) == (0, 1, 0)
+
+    name = run.book.briefs[0].name
+    known = row(zone.name, "left").model_copy(update={"content": f"[name of {run.book.briefs[0].id}]; [{name}]; [price]"})  # fmt: skip
+    named = build_looks(run, looks.id, out.model_copy(update={"places": [known]}), after)
+    shown = {p.content for x in named.layouts for z in x.zones for p in z.parts}
+    assert f"{name}; {name}; [price]" in shown  # the name of a screen is known, a price is not
 
 
 def test_a_useful_touch_that_is_nothing_special_is_built_as_a_matter_of_course(small, written):

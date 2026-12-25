@@ -10,10 +10,12 @@ import json
 import re
 import unicodedata
 from collections.abc import Iterable
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, TypeVar
+
+from pydantic import BaseModel
 
 from .book import Book
-from .screens import Input, ScreenWorks
+from .screens import Input
 from .works import OpenPoint, Word
 
 _PLACEHOLDER = re.compile(r"\{([^{}\s]+)\}")
@@ -103,19 +105,19 @@ def told(text: str, field: str = "") -> list[str]:
     for _, said in quotes(text):
         whole = said[-1:] in _END or field in _SHORT
         example = field == "format" and figures(said)
-        if (
-            whole
-            and not example
-            and "…" not in said
-            and any(c.isalpha() for c in _PLACEHOLDER.sub("", said))
-        ):
+        if whole and not example and "…" not in said and speaks(said):
             out.append(said)
     return out
 
 
-def _filled(text: str) -> re.Pattern[str]:
+def spoken(text: str) -> re.Pattern[str]:
     """What "Ordered for {day} morning" looks like with a value in it."""
     return re.compile(".+?".join(map(re.escape, _PLACEHOLDER.sub("\0", text).split("\0"))))
+
+
+def speaks(text: str) -> bool:
+    """Has words of its own, not only values."""
+    return any(c.isalpha() for c in _PLACEHOLDER.sub("", text))
 
 
 def label_of(i: Input) -> str:
@@ -183,7 +185,7 @@ def places(book: Book, worded: Iterable[Word] = ()) -> list[Place]:
 
     def add_told(key: str, text: str, where: str) -> None:
         here = [p.text for p in out if p.where[:7] == where[:7]]
-        if text in here or text in buttons or any(_filled(x).fullmatch(text) for x in here if "{" in x and _PLACEHOLDER.sub("", x).strip()):  # fmt: skip
+        if text in here or text in buttons or any(spoken(x).fullmatch(text) for x in here if "{" in x and _PLACEHOLDER.sub("", x).strip()):  # fmt: skip
             return  # it is said there already, names a button, or is an example of a text
         out.append(Place(key, text, where, None, "", first=2))
 
@@ -253,36 +255,87 @@ def texts_of(book: Book, worded: Iterable[Word] = ()) -> list[Word]:
 
 
 def with_words(book: Book) -> Book:
-    """The book as it is printed: every text in its final wording, so a sheet and ``words/<language>.json`` say the same.
-    The name of a screen stays: it is also how the package and the paths call it."""
+    """The book as it is printed: every text in its final wording, so a sheet and ``words/<language>.json`` say the same,
+    and so does what a path, a decision, a layout or another sheet quotes of it, also with an example in place of a
+    placeholder. The name of a screen stays: it is also how the package and the paths call it."""
     final = {w.key: w for w in book.words if w.language == book.meta.language}
     if not final:
         return book
     out = book.model_copy(deep=True)
     changed: dict[str, dict[str, str]] = {}
+    said: dict[str, set[str]] = {}
     for p in places(out):
-        text = final[p.key].text if p.key in final and final[p.key].draft in ("", p.text) else ""
-        if text and p.field != "name" and text != p.text:
+        ready = final.get(p.key)
+        text = ready.text if ready and ready.draft in ("", p.text) else ""
+        if not text or p.field == "name":
+            continue
+        said.setdefault(p.text, set()).add(text)
+        if text != p.text:
             if p.field:
                 setattr(p.record, p.field, text)
-            changed.setdefault(p.where[:7], {}).setdefault(f"“{p.text}”", f"“{text}”")
-    out.works = [_echo(w, changed[w.id]) if w.id in changed else w for w in out.works]
+            changed.setdefault(p.where[:7], {}).setdefault(p.text, text)
+    # what two screens word differently is only changed on the screen it belongs to
+    everywhere = {old: new for old, (new, *more) in said.items() if not more and new != old}
+    if not everywhere and not changed:
+        return book
+    whole = _Echo(everywhere)
+    own = {screen: _Echo(everywhere | pairs) for screen, pairs in changed.items()}
+    for part in ("works", "paths", "everywhere", "decisions", "patterns", "screen_looks"):
+        rows = [own.get(getattr(x, "id", ""), whole).record(x) for x in getattr(out, part)]
+        setattr(out, part, rows)
     return out
 
 
-def _echo(works: ScreenWorks, changed: dict[str, str]) -> ScreenWorks:
-    """What a note, a check or a test quotes reads as it reads on the screen. All at once: a new wording may be what
-    another text said before."""
-    old = re.compile("|".join(map(re.escape, sorted(changed, key=len, reverse=True))))
+R = TypeVar("R", bound=BaseModel)
+_INNER = "“[^“”]+”"
+_PIECES = re.compile(r"(; |\n|(?<=[.!?…]) )")
 
-    def again(x: Any) -> Any:
+
+class _Echo:
+    """What a note, a test or a layout says of a text reads as it reads on the screen. All at once: a new wording may be
+    what another text said before."""
+
+    def __init__(self, changed: dict[str, str]) -> None:
+        self.changed = changed
+        nested = sorted((f"“{x}”" for x in changed if "“" in x), key=len, reverse=True)
+        self.quoted = re.compile("|".join([*map(re.escape, nested), _INNER]))
+        self.forms = [
+            (_form(x), _PLACEHOLDER.findall(x), new) for x, new in changed.items() if _telling(x)
+        ]
+
+    def said(self, text: str) -> str:
+        if text in self.changed:
+            return self.changed[text]
+        for form, names, new in self.forms:
+            m = form.fullmatch(text)
+            values = dict(zip(names, m.groups(), strict=True)) if m else {}
+            if m and set(placeholders(new)) <= set(values):
+                return _PLACEHOLDER.sub(lambda x, v=values: v[x[1]], new)
+        return text
+
+    def record(self, x: R) -> R:
+        return type(x).model_validate(self._again(x.model_dump(mode="json")))
+
+    def _again(self, x: Any, field: str = "") -> Any:
         if isinstance(x, str):
-            return old.sub(lambda m: changed[m[0]], x) if "“" in x else x
+            if field == "content":  # a layout shows the words themselves, one after the other
+                return "".join(self.said(y) for y in _PIECES.split(x))
+            return self.quoted.sub(lambda m: f"“{self.said(m[0][1:-1])}”", x) if "“" in x else x
         if isinstance(x, list):
-            return [again(y) for y in x]
-        return {k: again(v) for k, v in x.items()} if isinstance(x, dict) else x
+            return [self._again(y, field) for y in x]
+        return {k: self._again(v, k) for k, v in x.items()} if isinstance(x, dict) else x
 
-    return ScreenWorks.model_validate(again(works.model_dump(mode="json")))
+
+def _telling(text: str) -> bool:
+    """Has placeholders, and enough words of its own to be known again with values in it."""
+    own = _PLACEHOLDER.sub("", text)
+    return own != text and sum(c.isalpha() for c in own) >= 4
+
+
+def _form(text: str) -> re.Pattern[str]:
+    """What a text looks like with an example in place of each placeholder; no example goes over the end of a sentence."""
+    own = map(re.escape, _PLACEHOLDER.sub("\0", text).split("\0"))
+    return re.compile(r"((?:(?![.!?…] ).){1,60}?)".join(own))
 
 
 def words_json(book: Book, language: str) -> str:

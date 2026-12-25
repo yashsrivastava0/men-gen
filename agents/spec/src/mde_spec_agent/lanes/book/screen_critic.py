@@ -18,9 +18,8 @@ from mde_spec_agent.lanes.book.builder_check.spec import CALL as CRITIC
 from mde_spec_agent.lanes.book.screen_write import AGAIN, FIRST, Questions, Writer
 from mde_spec_agent.lanes.book.sorting import chunks
 
-AGAINST_EACH_OTHER = (
-    2  # so many contradictions between finished sheets the second look may name for each screen
-)
+# so many contradictions between finished sheets the second look may name for each screen (its prompt says the same)
+AGAINST_EACH_OTHER = 4
 
 
 def _given(w: Writer, screens: list[str], found: Questions, asked: Questions) -> BuilderCheckIn:

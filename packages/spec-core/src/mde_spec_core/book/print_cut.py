@@ -19,6 +19,7 @@ from .print_looks import (
     patterns_use_md,
 )
 from .print_screens import shows_sheet
+from .print_start import start_md
 from .printer import GLOBAL, _tests
 
 SHOWS = "what stands there"  # the first of the two steps a very big screen is built in
@@ -113,6 +114,7 @@ def _cut(book: Book, path: str, only: set[str]) -> Book:
 
 # what a worker of screens needs of a file the foundation was built from
 SHORT = {
+    "START.md": lambda book: start_md(book, short=True),
     "works/global/navigation.md": ways_md,
     "works/global/data.md": states_md,
     "looks/patterns.md": patterns_use_md,

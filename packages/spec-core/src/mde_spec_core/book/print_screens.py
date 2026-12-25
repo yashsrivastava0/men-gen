@@ -128,6 +128,8 @@ def _shared(book: Book, w: ScreenWorks, said: str) -> list[str]:
     r = _route(book, w.id)
     wanted = dict.fromkeys([*(r.works_on if r else []), *uses(w)["shared"]])
     named = set(re.findall(r"\w+", said))
+    # a state named in a sentence only ("the sentence goes into arrival_note"); a name of one word may be a plain word
+    wanted |= dict.fromkeys(s.name for s in book.shared if "_" in s.name and s.name in named)
     out: list[str] = []
     for s in book.shared:
         if s.name not in wanted:

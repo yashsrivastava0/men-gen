@@ -31,6 +31,22 @@ do not mix loose parts of two options.
 Write your choices into `build/chosen.json` before the first screen:
 `{"look": 1, "patterns": {"bar": "PAT.bar.1"}, "layouts": {"SCR-001": "A"}}`
 
+## What holds in every call and on every screen
+- In calls and in shared state alike: a moment is text in UTC (`2027-01-05T18:40:00Z`), a date `2027-01-05`, a clock time
+  `18:40`, money a whole number in the smallest unit, with the three-letter code of its currency beside it. A list kept on
+  the phone has the rows and field names of the call it came from. A picture or a file is sent as the id its upload gave
+  and comes back as the address to load it from.
+- A server call ends in one of three ways: its answer, an error with its code, or no answer (too late, or the connection
+  broke). A code the sheet does not name is treated as **failed** in `works/global/behaviour.md`.
+- The foundation gives every screen these, under these names: `openedFrom()`, the name of the screen that opened this one,
+  or `message`, `link`, `start`; `awaySince(moment)`, the longest time in seconds the app was out of sight since then,
+  without end when it was closed; `onMessage(handler)`, a message that arrives while the app is open, with its number and
+  values; `atNextStart(job)`, what failed and is done again when the app opens; `signInEnded()`, what `signed_out` does.
+- Where two places differ, the sheet counts, and on it the row counts before a test. A look, a pattern or a layout says
+  where something stands and how it looks and moves, never what the app checks, does or says.
+"""
+
+FOR_THE_LEAD = """
 ## Order of building
 `build/plan.json` says who builds what and exactly which files and parts each worker reads. The text of each worker lies
 ready in `build/portions/`: nobody has to read more than that one file. `short` in the plan means that a file is printed
@@ -45,7 +61,8 @@ the choice of outside companies. There is no server yet: the app first runs on t
 """
 
 
-def start_md(book: Book) -> str:
+def start_md(book: Book, short: bool = False) -> str:
+    """``short`` is what somebody reads who builds screens: without the order of building."""
     m = book.meta
     head = [f"# Build book: {clean(m.name)}", ""]
     if m.label:
@@ -68,6 +85,12 @@ def start_md(book: Book) -> str:
     else:
         head += ["**The look is not chosen yet:** all looks are here until the user's yes.", ""]
     return (
-        "\n".join([*head, BODY, f"Letters behind a line say where it comes from: {ORIGIN_KEY}."])
+        "\n".join(
+            [
+                *head,
+                BODY + ("" if short else FOR_THE_LEAD),
+                f"Letters behind a line say where it comes from: {ORIGIN_KEY}.",
+            ]
+        )
         + "\n"
     )
