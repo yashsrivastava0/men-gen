@@ -66,6 +66,7 @@ class Part(Sourced):
 
 class Input(Sourced):
     id: str  # SCR-006.name
+    label: str = ""  # its words on the screen: "My name"
     what: str
     type: str = "text"
     required: bool = True

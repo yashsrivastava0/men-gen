@@ -173,6 +173,7 @@ def _inputs(w: ScreenWorks) -> list[str]:
     rows = [
         (
             f"`{i.id.rpartition('.')[2]}`",
+            f"“{i.label}”" if i.label else "",
             i.what,
             i.type,
             "yes" if i.required else "no",
@@ -186,7 +187,7 @@ def _inputs(w: ScreenWorks) -> list[str]:
         for i in w.inputs
     ]
     return table(
-        ("Input", "What", "Type", "Required", "Limits", "Starts as", "When wrong",
+        ("Input", "Words", "What", "Type", "Required", "Limits", "Starts as", "When wrong",
          "When one leaves", "Writes", "Origin"),
         rows,
     )  # fmt: skip

@@ -10,7 +10,15 @@ import pytest
 from mde_spec_core.book import Book, CheckInput, Finding, loads, testlist
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.pretend import pretend_json, row_problems, worked_out
-from mde_spec_core.book.texts import figures, page_points, placeholders, texts_of, words_json
+from mde_spec_core.book.screens import Input
+from mde_spec_core.book.texts import (
+    figures,
+    page_points,
+    placeholders,
+    texts_of,
+    with_words,
+    words_json,
+)
 from mde_spec_core.book.works import DataField, OpenPoint, PretendRow, Thing, Word
 
 FIXTURE = Path(__file__).parents[1] / "fixtures" / "book" / "appendix-a.json"
@@ -187,3 +195,31 @@ def test_the_page_asks_expensive_points_first(book):
     ]
     assert [p.id for p in page_points(book, 5)] == ["CHK-002", "CHK-001"]
     assert [p.id for p in page_points(book, 1)] == ["CHK-002"]
+
+
+def test_a_sentence_inside_a_note_has_a_key_and_gets_its_wording(book):
+    """A question before something is lost, or "we do not know yet", stood only in notes: no other language had them."""
+    works = book.work("SCR-003")
+    a = next(x for x in works.actions if x.id == "SCR-003.send_order")
+    a.danger = "“Send it now? It cannot be taken back.” “Yes, send it” / “No”. The label “Send order” stays."
+    a.answer_lost = "The row stays: “We do not know yet. Please touch “Look again”.” Then as before … “half a …”"
+    works.inputs.append(
+        Input(id="SCR-003.note", what="A free text, called “My note”, such as “14 June”.", when_wrong="While typing: “100 letters at most.”", origin="usual", reason="x")
+    )  # fmt: skip
+    works.parts[0].says, works.parts[0].format = "Order for {day}", "“Order for Friday”; later “Too late now.”; “It costs 4.80.”"  # fmt: skip
+    keys = {w.key: w.text for w in texts_of(book)}
+    assert keys["order_check.send_order.asks"] == "Send it now? It cannot be taken back."
+    assert [keys[f"order_check.send_order.asks_{n}"] for n in (2, 3)] == ["Yes, send it", "No"]
+    assert "Send order" not in [t for k, t in keys.items() if ".asks" in k]
+    assert (
+        keys["order_check.send_order.answer_lost"]
+        == "We do not know yet. Please touch “Look again”."
+    )
+    assert keys["order_check.note.label"] == "My note"
+    assert keys["order_check.note.wrong"] == "100 letters at most."
+    part = works.parts[0].id.partition(".")[2]
+    assert [t for k, t in keys.items() if k.startswith(f"order_check.{part}.reads")] == ["Too late now."]  # fmt: skip
+
+    book.words = [w.model_copy(update={"text": "Send now? There is no way back."}) if w.key == "order_check.send_order.asks" else w for w in texts_of(book)]  # fmt: skip
+    shown = next(x for x in with_words(book).work("SCR-003").actions if x.id == a.id)
+    assert shown.danger.startswith("“Send now? There is no way back.” “Yes, send it”")

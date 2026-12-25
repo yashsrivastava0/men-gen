@@ -13,6 +13,7 @@ from collections.abc import Iterable
 from typing import Any, NamedTuple
 
 from .book import Book
+from .screens import Input, ScreenWorks
 from .works import OpenPoint, Word
 
 _PLACEHOLDER = re.compile(r"\{([^{}\s]+)\}")
@@ -62,12 +63,76 @@ def _route(book: Book, screen: str) -> str:
     return r.name if r and r.name else snake(screen.replace("-", "_"))
 
 
+# ----------------------------------------------------------------------------------------- words inside a note
+_END = ".!?…。！？؟۔।"
+_NAMED = re.compile(r"(?:\b(?:named|called|label|words?|asked as|read as)\b[:\s]*|^)$", re.I)
+# what a person reads can stand inside a note: "The row stays: “We do not know yet whether this was saved.”"
+_NOTES: dict[str, tuple[tuple[str, str], ...]] = {
+    "parts": (("missing", "missing"), ("format", "reads")),
+    "actions": (
+        ("danger", "asks"),
+        ("second_press", "again"),
+        ("locked", "waiting"),
+        ("changes", "after"),
+        ("no_internet", "no_internet"),
+        ("answer_lost", "answer_lost"),
+    ),
+    "failures": (("kept", "then"), ("next", "then")),
+    "moments": (("happens", "also"), ("can_do", "also")),
+}
+_SHORT = ("danger", "locked")  # "Yes, cancel it" and "Your order is being sent" have no full stop
+
+
+def quotes(text: str) -> list[tuple[int, str]]:
+    """Every “…” of a note with its place; one inside another belongs to the outer one."""
+    out: list[tuple[int, str]] = []
+    depth = start = 0
+    for n, c in enumerate(text):
+        if c == "“":
+            start, depth = (n if depth == 0 else start), depth + 1
+        elif c == "”" and depth:
+            depth -= 1
+            if depth == 0:
+                out.append((start, text[start + 1 : n].strip()))
+    return out
+
+
+def told(text: str, field: str = "") -> list[str]:
+    """The sentences a person reads among the “…” of a note. A format shows examples: what holds a figure there is one."""
+    out: list[str] = []
+    for _, said in quotes(text):
+        whole = said[-1:] in _END or field in _SHORT
+        example = field == "format" and figures(said)
+        if (
+            whole
+            and not example
+            and "…" not in said
+            and any(c.isalpha() for c in _PLACEHOLDER.sub("", said))
+        ):
+            out.append(said)
+    return out
+
+
+def _filled(text: str) -> re.Pattern[str]:
+    """What "Ordered for {day} morning" looks like with a value in it."""
+    return re.compile(".+?".join(map(re.escape, _PLACEHOLDER.sub("\0", text).split("\0"))))
+
+
+def label_of(i: Input) -> str:
+    """The words of an input: its label, else what the note calls it (“My name”)."""
+    if i.label.strip():
+        return i.label.strip()
+    first = next(iter(quotes(i.what)), None)
+    return first[1] if first and _NAMED.search(i.what[: first[0]].rstrip(" :,")) else ""
+
+
 def _last(number: str) -> str:
     return number.rsplit(".", 1)[-1]
 
 
 class Place(NamedTuple):
-    """Where one text of the app stands in the records: ``setattr(record, field, text)`` puts another wording there."""
+    """Where one text of the app stands in the records: ``setattr(record, field, text)`` puts another wording there. Without
+    a ``field`` it stands in “…” inside a note."""
 
     key: str
     text: str
@@ -91,15 +156,25 @@ def places(book: Book) -> list[Place]:
         used.add(unique)
         out.append(Place(unique, text, where, record, field))
 
+    def add_told(key: str, text: str, where: str) -> None:
+        here = [p.text for p in out if p.where[:7] == where[:7]]
+        if text in here or text in buttons or any(_filled(x).fullmatch(text) for x in here if "{" in x and _PLACEHOLDER.sub("", x).strip()):  # fmt: skip
+            return  # it is said there already, names a button, or is an example of a text
+        unique, n = key, 2
+        while unique in used:
+            unique, n = f"{key}_{n}", n + 1
+        used.add(unique)
+        out.append(Place(unique, text, where, None, ""))
+
     briefs = {b.id: b for b in book.briefs}
+    buttons = {a.label for w in book.works for a in w.actions}
     for w in book.works:
         screen = _route(book, w.id)
         add(f"{screen}.title", briefs.get(w.id), "name", w.id)
         for p in w.parts:
             add(f"{screen}.{_last(p.id)}", p, "says", p.id)
         for i in w.inputs:
-            add(f"{screen}.{_last(i.id)}.label", i, "what", i.id)
-            add(f"{screen}.{_last(i.id)}.wrong", i, "when_wrong", i.id)
+            add(f"{screen}.{_last(i.id)}.label", i, "label", i.id)
         for a in w.actions:
             key = f"{screen}.{_last(a.id)}"
             add(key, a, "label", a.id)
@@ -110,6 +185,31 @@ def places(book: Book) -> list[Place]:
                 add(f"{key}.{_last(f.id)}", f, "says", f.id)
         for m in w.moments:
             add(f"{screen}.moment.{_last(m.id)}", m, "says", m.id)
+        for i in w.inputs:
+            if label := label_of(i):
+                add_told(f"{screen}.{_last(i.id)}.label", label, i.id)
+            for text in told(i.when_wrong):
+                add_told(f"{screen}.{_last(i.id)}.wrong", text, i.id)
+        for table, record in [
+            *(("parts", p) for p in w.parts),
+            *(("actions", a) for a in w.actions),
+            *(("failures", f) for a in w.actions for f in a.failures),
+            *(("moments", m) for m in w.moments),
+        ]:
+            middle = "moment." if table == "moments" else ""
+            name = record.id.partition(".")[2] if table == "failures" else _last(record.id)
+            for field, ending in _NOTES[table]:
+                if (
+                    field == "format"
+                    and not _PLACEHOLDER.sub("", record.says).strip(" .:,")
+                    and record.says
+                ):
+                    continue  # the whole text is a value: the format shows what somebody may have typed
+                for text in told(getattr(record, field), field):
+                    add_told(f"{screen}.{middle}{name}.{ending}", text, record.id)
+        for line in w.handover:  # the sentence the next screen says
+            for text in told(line.text):
+                add_told(f"{screen}.hands_over", text, line.id)
     for r in book.routes:
         if r.main_place and book.in_scope(r.id):
             add(f"main_place.{r.name}", briefs.get(r.id), "name", r.id)
@@ -137,11 +237,31 @@ def with_words(book: Book) -> Book:
     if not final:
         return book
     out = book.model_copy(deep=True)
+    changed: dict[str, dict[str, str]] = {}
     for p in places(out):
         text = final.get(p.key)
-        if text and p.field != "name":
-            setattr(p.record, p.field, text)
+        if text and p.field != "name" and text != p.text:
+            if p.field:
+                setattr(p.record, p.field, text)
+            changed.setdefault(p.where[:7], {})[f"“{p.text}”"] = f"“{text}”"
+    out.works = [_echo(w, changed[w.id]) if w.id in changed else w for w in out.works]
     return out
+
+
+def _echo(works: ScreenWorks, changed: dict[str, str]) -> ScreenWorks:
+    """What a note, a check or a test quotes reads as it reads on the screen."""
+    old = sorted(changed, key=len, reverse=True)
+
+    def again(x: Any) -> Any:
+        if isinstance(x, str):
+            for text in old if "“" in x else ():
+                x = x.replace(text, changed[text])
+            return x
+        if isinstance(x, list):
+            return [again(y) for y in x]
+        return {k: again(v) for k, v in x.items()} if isinstance(x, dict) else x
+
+    return ScreenWorks.model_validate(again(works.model_dump(mode="json")))
 
 
 def words_json(book: Book, language: str) -> str:

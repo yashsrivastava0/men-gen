@@ -269,6 +269,8 @@ def _type_of_field(book: Book, v: Value) -> None:
     head, _, last = v.ref.partition(".")
     if not last or v.type in HOLDS:
         return
+    if v.type == "yes_no":  # is_starter says something about Move.starter and is no person
+        return
     thing = book.thing(head)
     field = next((f for f in thing.fields if f.name == last), None) if thing else None
     if field is not None:

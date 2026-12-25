@@ -107,6 +107,7 @@ def build(run: BookRun, brief: ScreenBrief, out: ScreenWorksOut, base: ScreenWor
         old = _find(works.inputs, number)
         new = Input(
             id=number,
+            label=r.label,
             what=r.what,
             type=r.type,
             required=r.required,
@@ -117,7 +118,7 @@ def build(run: BookRun, brief: ScreenBrief, out: ScreenWorksOut, base: ScreenWor
             writes=r.writes,
             **_source(run, r, old),
         )
-        fields = ("what", "limits", "starts_as", "when_wrong", "kept", "writes")
+        fields = ("label", "what", "limits", "starts_as", "when_wrong", "kept", "writes")
         _put(works.inputs, _over(old, new, fields), lambda i: i.id)
     _actions(run, works, out, mine)
     for r in mine(out.moments):

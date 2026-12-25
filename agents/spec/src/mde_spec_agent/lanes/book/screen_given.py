@@ -226,7 +226,7 @@ def pieces(works: ScreenWorks) -> list[str]:
             f"only in mode {', '.join(p.modes)}" if p.modes else "",
         )
     for i in works.inputs:
-        row(i.id, "input", i.what, i.type, i.limits, f"starts as {i.starts_as}" if i.starts_as else "", f"when wrong: {i.when_wrong}" if i.when_wrong else "")  # fmt: skip
+        row(i.id, "input", f"“{i.label}”" if i.label else "", i.what, i.type, i.limits, f"starts as {i.starts_as}" if i.starts_as else "", f"when wrong: {i.when_wrong}" if i.when_wrong else "")  # fmt: skip
     for a in works.actions:
         row(a.id, "button", a.label, a.does, f"stands {a.stands}" if a.stands else "")
     return out

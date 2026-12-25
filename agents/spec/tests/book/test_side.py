@@ -24,8 +24,9 @@ from mde_spec_agent.lanes.book.messages.schema import MessagesOut
 from mde_spec_agent.lanes.book.paths.schema import PathsIn, PathsOut
 from mde_spec_agent.lanes.book.paths.spec import CALL as PATHS
 from mde_spec_agent.lanes.book.pretend_data.schema import PretendDataOut
-from mde_spec_agent.lanes.book.words.schema import WordsIn, WordsOut
+from mde_spec_agent.lanes.book.words.schema import WordRow, WordsIn, WordsOut
 from mde_spec_agent.lanes.book.words.spec import CALL as WORDS
+from mde_spec_agent.lanes.book.words.spec import whole
 from mde_spec_core.book import CheckInput, dumps
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.screens import Action, ScreenWorks
@@ -295,3 +296,23 @@ def test_the_real_package_runs_through_the_side_step(open_book):
     assert {m.channel for m in run.book.messages} == {"push", "text message"}
     assert run_checks(CheckInput(book=run.book), [14, 15, 16]) == []
     assert run.book.phone[0].link
+
+
+def test_a_placeholder_may_take_the_place_of_an_example_and_nothing_else():
+    rows = [
+        {"key": "a.b", "kind": "text", "where": "SCR-001.b", "text": "Ordering for {day} is closed."},
+        {"key": "a.c", "kind": "text", "where": "SCR-001.c", "text": "Your order for Friday stays."},
+    ]  # fmt: skip
+    given = WordsIn(texts="\n".join(map(json.dumps, rows)), keys=["a.b", "a.c"], codes=["en", "de"])
+
+    def said(b: str, c: str, c_de: str) -> list[str]:
+        words = [("a.b", "en", b), ("a.b", "de", "Bestellen für {day} ist zu."), ("a.c", "en", c), ("a.c", "de", c_de)]  # fmt: skip
+        return whole(given, WordsOut(words=[WordRow(key=k, language=x, text=t) for k, x, t in words]))  # fmt: skip
+
+    good = "Your order for {day} stays."
+    assert said(rows[0]["text"], good, "Ihre Bestellung für {day} bleibt.") == []
+    assert "a.c [de]" in said(rows[0]["text"], good, "Ihre Bestellung bleibt.")[0]
+    assert (
+        "a.c [en]" in said(rows[0]["text"], "Your order for {when} stays.", "Ihre für {when}.")[0]
+    )
+    assert "a.b [en]" in said("Ordering is closed.", rows[1]["text"], "Sie bleibt.")[0]

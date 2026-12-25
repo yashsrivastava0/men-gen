@@ -84,12 +84,13 @@ class PartRow(BookOut):
 class InputRow(BookOut):
     screen: str
     key: Key
-    what: str
+    label: str = Field(default="", description="its words on the screen, in the app's language: My name; empty only when a part asks the question")  # fmt: skip
+    what: str = Field(description="what one gives here")
     type: FieldType = "text"
     required: bool = True
     limits: str = Field(description="1 to 200 characters")
     starts_as: str = Field(description="what stands in it at the start")
-    when_wrong: str = Field(description="when it is checked, by whom, and what is said")
+    when_wrong: str = Field(description="when it is checked, by whom, and what is said, in “…”")
     kept: str = Field(description="what happens to it when one leaves")
     writes: str = Field(default="", description="shared state it writes at once: me.name")
     from_lines: From

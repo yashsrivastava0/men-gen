@@ -15,6 +15,8 @@ Every screen, button, state, failure, route, field, server call, rule and name. 
   shared state, rules, behaviour everywhere, phone, messages, pretend data, decisions and open points.
 - `words/<language>.json`: every text of the app by key; the sheets quote the same wording. A key is
   `<route name>.<part or button>`, then `.done` (after success), `.not_1` (why it cannot be pressed), `.<error>`.
+  A sentence in “…” inside a note has a key too: `.asks` (the question before something is lost, then its answers),
+  `.waiting`, `.again`, `.answer_lost`, `.wrong`, `.missing`, `.then`; for a special case `<route name>.moment.<case>.also`.
 - `tests.md`: given, when, then.
 
 ## Free: `looks/` (offers, the engine may do better)

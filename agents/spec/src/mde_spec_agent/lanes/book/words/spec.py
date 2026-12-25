@@ -16,6 +16,7 @@ def whole(given: WordsIn, out: WordsOut) -> list[str]:
     errors: list[str] = []
     drafts = {r["key"]: r for r in (json.loads(x) for x in given.texts.splitlines() if x.startswith("{"))}  # fmt: skip
     codes = given.codes
+    known = {p for r in drafts.values() for p in placeholders(str(r["text"]))}
     have: dict[tuple[str, str], str] = {}
     for w in out.words:
         if w.key not in drafts or w.language not in codes:
@@ -31,8 +32,17 @@ def whole(given: WordsIn, out: WordsOut) -> list[str]:
         if draft is None:
             continue
         source = str(have.get((key, codes[0])) or draft["text"])
-        if placeholders(text) != placeholders(draft["text"]):
-            errors.append(f"{key} [{code}]: keep exactly these placeholders: {placeholders(draft['text'])}")  # fmt: skip
+        if code == codes[0] or not have.get((key, codes[0])):
+            wanted, new = placeholders(draft["text"]), placeholders(text)
+            more = [
+                p for p in dict.fromkeys(new) if p not in wanted
+            ]  # in place of an example value
+            same = [p for p in new if p not in more] == wanted and set(more) <= known
+        else:
+            wanted = placeholders(source)
+            same = placeholders(text) == wanted
+        if not same:
+            errors.append(f"{key} [{code}]: keep exactly these placeholders: {wanted}")
         if figures(text) != figures(source):
             errors.append(f"{key} [{code}]: keep the figures of the first language ({figures(source)})")  # fmt: skip
         if draft["kind"] == "button" and len(draft["text"]) <= BUTTON_MAX < len(text):
