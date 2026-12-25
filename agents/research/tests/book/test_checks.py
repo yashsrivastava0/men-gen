@@ -205,7 +205,7 @@ async def test_one_planted_mistake_is_one_problem(
 
 
 async def test_a_private_word_is_found_and_not_repeated_in_the_problem(tmp_path: Path) -> None:
-    from mde_research_agent.core.privacy import PrivateTerm, PrivateTerms
+    from mde_research_agent.domain.input import PrivateTerm, PrivateTerms
 
     ctx, _, book = await _book(tmp_path)
     name = "Aunt Berta"  # stands in the user's own sentences only, not in a record of the package
@@ -517,7 +517,7 @@ def test_a_colour_and_the_day_of_an_example_are_no_figures() -> None:
 
 
 async def test_a_word_of_the_package_is_not_private_in_the_book(tmp_path: Path) -> None:
-    from mde_research_agent.core.privacy import PrivateTerm, PrivateTerms
+    from mde_research_agent.domain.input import PrivateTerm, PrivateTerms
 
     ctx, _, book = await _book(tmp_path)
     ours = ctx.pack.features[0].name

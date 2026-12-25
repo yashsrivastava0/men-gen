@@ -67,6 +67,8 @@ class SummaryIn(W):
 
 class ReasonRow(Row):
     offer: str
+    # code compares names; whether one of our sheets does the same thing under another name only a reader sees
+    already_ours: bool = False
 
 
 class SummaryOut(W):

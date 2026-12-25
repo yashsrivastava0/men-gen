@@ -103,7 +103,7 @@ async def write_summary(ctx: BookContext, state: BookState) -> tuple[list[Line],
 def _problems(out: call.SummaryOut, shown: Shown, package: str) -> list[str]:
     bad = [] if len(shown.lines(out.lines)) >= 3 else ["fewer than three lines"]
     rows: list[tuple[str, Line]] = [("lines", x) for x in shown.lines(out.lines)]
-    rows += [(r.offer, x) for r in out.offers if (x := shown.line(r))]
+    rows += [(r.offer, x) for r in out.offers if not r.already_ours and (x := shown.line(r))]
     for where, line in rows:
         if line.mark == "found" and not line.finds:
             bad.append(f'{where}: "{line.text}" is marked found but names no find')
@@ -119,7 +119,10 @@ def _offers(
     state: BookState, table: Sequence[tuple[str, MustHave]], out: call.SummaryOut, shown: Shown
 ) -> list[Offer]:
     done = []
+    ours = {r.offer for r in out.offers if r.already_ours}
     for e, m in table:
+        if e in ours:
+            continue
         rows = (shown.line(r) for r in out.offers if r.offer == e)
         why = next((x for x in rows if x and x.finds), None)
         if why is None:

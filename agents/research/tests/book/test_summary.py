@@ -84,3 +84,15 @@ async def test_the_summary_sees_the_finds_the_sheets_rest_on(tmp_path: Path) -> 
     [inp] = runner.inputs("summary")
     assert inp.finds and inp.sheets and inp.look
     assert ctx.pack.app.name.text not in "\n".join(inp.text)
+
+
+async def test_what_our_app_does_under_another_name_is_no_offer(tmp_path: Path) -> None:
+    def answer(inp: SummaryIn) -> SummaryOut:
+        out = mock_summary(inp)
+        out.offers[0].already_ours = True
+        return out
+
+    ctx, state = await run_with(tmp_path, Scripted(summary=answer))
+    state.must_haves = [_have("Queue", "X01", "X02"), _have("Extend a loan", "X01", "X02")]
+    _, offers = await write_summary(ctx, state)
+    assert [(o.id, o.name) for o in offers] == [("E01", "Extend a loan")]
