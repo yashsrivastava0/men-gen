@@ -12,6 +12,7 @@ from typing import Any
 import yaml
 
 from mde_research_agent.book import checks
+from mde_research_agent.book.loose import quoted_as_one_word
 from mde_research_agent.book.page_kinds import kind_of
 from mde_research_agent.book.printer import print_book
 from mde_research_agent.book.quoting import quote_on_page
@@ -122,14 +123,16 @@ def searches(src: Sources) -> dict[str, Any]:
 
 
 def sheet_sentences(book: b.Book, *, messages: bool = True) -> list[str]:
-    """The sentences of the sheets: marked lines, in the order of the book. ``messages``: also the proposed wording of the
-    messages of the app, which has to be the same on every page."""
+    """The sentences of the sheets: marked lines, in the order of the book. ``messages=False``: the
+    book's own sentences only. What the app itself says has to be the same on every page, so its messages are left out and a
+    text of the app in quotation marks is one word, not two or three sentences."""
     out = []
     for sheet in b.sheets_of(book):
         for _, line in b.lines_of(sheet):
             if isinstance(line, b.MessageNote) and not messages:
                 continue
-            out += [x.strip() for x in _SENTENCE.split(line.text) if x.strip()]
+            text = line.text if messages else quoted_as_one_word(line.text)
+            out += [x.strip() for x in _SENTENCE.split(text) if x.strip()]
     return out
 
 

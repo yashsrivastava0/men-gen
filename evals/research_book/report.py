@@ -30,7 +30,7 @@ def rows(data: dict[str, Any]) -> list[tuple[str, str]]:
         *((f"  family {k}", f"{v['useful_pages_per_search']} over {v['searches']}") for k, v in s["per_family"].items()),
         ("hits / pages from agencies", f"{s['agency_hits']} of {s['hits']} / {s['agency_pages']}"),
         ("repeated sentences", f"{w['repeated_share']:.1%} of {w['sentences']}"),
-        ("  without the app's messages", f"{w['own_repeated_share']:.1%} of {w['own_sentences']}"),
+        ("  without what the app says", f"{w['own_repeated_share']:.1%} of {w['own_sentences']}"),
         ("sentences fitting any app", f"{w['generic_share']:.1%}"),
         ("loose figures / names", " / ".join("not checked" if loose[k] is None else str(len(loose[k])) for k in ("figures", "names"))),
         ("answerable builder questions", f"{bq['answerable_before']} before, {bq['answerable_after']} after"),
