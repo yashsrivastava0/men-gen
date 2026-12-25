@@ -8,10 +8,17 @@ from dataclasses import dataclass, field
 
 from mde_research_agent.book.context import BookContext, Evidence
 from mde_research_agent.book.data_files import book_data, step_number
-from mde_research_agent.book.page_kind import app_of, is_last, kind_of, rank_of, site_of
+from mde_research_agent.book.page_kind import (
+    app_of,
+    is_last,
+    kind_of,
+    page_key,
+    rank_of,
+    site_of,
+)
 from mde_research_agent.book.query_guard import Guard
 from mde_research_agent.book.searching import Hit, SavedSearch, SearchDesk
-from mde_research_agent.core.urls import canonical_url, is_public_url
+from mde_research_agent.core.urls import is_public_url
 from mde_research_agent.domain.book import SourceKind
 from mde_research_agent.domain.book_work import Question
 
@@ -104,7 +111,7 @@ def _ranked(
             rank = rank_of(kind, wanted) - (1 if app else 0)
             out.append(
                 _Ranked(
-                    canonical_url(hit.url),
+                    page_key(hit.url),
                     hit,
                     kind,
                     app.id if app else "",

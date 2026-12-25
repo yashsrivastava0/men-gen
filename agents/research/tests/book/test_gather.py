@@ -12,7 +12,7 @@ from support.book_world import BookWorld, WorldSearch
 from mde_core.errors import BudgetExceeded
 from mde_research_agent.book.context import BookPorts, Evidence
 from mde_research_agent.book.gather import DOWN, search_and_read
-from mde_research_agent.book.page_kind import app_of, kind_of
+from mde_research_agent.book.page_kind import app_of, kind_of, page_key
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.reading import passages
 from mde_research_agent.book.searching import desk_of
@@ -137,6 +137,15 @@ async def test_the_limits_hold_and_main_questions_go_first(tmp_path: Path) -> No
     assert "6 wanted, 3 left for this round" in said
 
 
+async def test_pages_are_kept_for_the_gap_rounds(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Shelfwise")
+    limits = world.ctx.limits
+    limits.pages, limits.gap_rounds = 40, 2
+    assert Pool(world.ctx, ev).left() == 40, "outside the rounds the whole limit counts"
+    assert [Pool(world.ctx, ev, round=n).left() for n in (1, 2, 3)] == [34, 37, 40]
+
+
 async def test_the_reserve_answers_when_the_first_service_is_out_of_credits(tmp_path: Path) -> None:
     web = BookWorld()
     reserve_web = BookWorld()
@@ -257,3 +266,16 @@ def test_whose_page_it_is_also_on_the_site_of_a_help_service() -> None:
     ):
         assert app_of([app], url) is app, url
     assert app_of([app], "https://desk.example/other/en/a", "A review of Tool Nest") is None
+
+
+def test_a_store_page_is_one_page_in_every_country_and_on_every_device() -> None:
+    first = "https://apps.shop.example/us/app/shelf-wise/id6814963900?uo=4"
+    assert page_key(first) == page_key("https://apps.shop.example/ye/app/shelf-wise/id6814963900")
+    assert page_key("https://play.shop.example/store/apps/details?hl=en&id=com.shelf.wise") == (
+        page_key("https://play.shop.example/store/apps/details?id=com.shelf.wise&gl=US")
+    )
+    reviews = "https://apps.shop.example/us/app/6814963900?platform=iphone&see-all=reviews"
+    assert page_key(reviews) != page_key(first)
+    assert page_key("https://help.shelfwise.example/a?id=1") != page_key(
+        "https://help.shelfwise.example/a?id=2"
+    )

@@ -40,7 +40,8 @@ async def search_and_read(ctx: BookContext, ev: Evidence, questions: list[Questi
     if not questions or ctx.ask.stopped:  # new pages nobody can read any more would only cost
         return 0
     remember(ctx, questions)
-    desk, pool, before = desk_of(ctx), Pool(ctx, ev), len(ev.finds)
+    desk, before = desk_of(ctx), len(ev.finds)
+    pool = Pool(ctx, ev, round=questions[0].round)
     dropped: list[DroppedFind] = []
     await _keep_good(ctx, ev, await read_pages(ctx, ev, _from_pool(ctx, ev, questions)), dropped)
     await _round(ctx, ev, desk, pool, questions, dropped)

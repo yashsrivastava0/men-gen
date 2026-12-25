@@ -16,11 +16,11 @@ from pydantic import Field
 
 from mde_research_agent.book.context import BookContext, Evidence
 from mde_research_agent.book.data_files import known_languages, step_number
-from mde_research_agent.book.page_kind import app_of, kind_of, site_of
+from mde_research_agent.book.page_kind import app_of, kind_of, page_key, site_of
 from mde_research_agent.book.pages import page_text, save_page_text
 from mde_research_agent.book.run_folder import RunFolder, key_of
 from mde_research_agent.core.language import guess_language
-from mde_research_agent.core.urls import canonical_url, host_of, is_public_url
+from mde_research_agent.core.urls import host_of, is_public_url
 from mde_research_agent.domain.book import SourceKind
 from mde_research_agent.domain.book_work import PageNote, W
 from mde_research_agent.ports.fetch import FetchedPage, PageImage
@@ -45,9 +45,11 @@ class SavedPage(W):
 class Pool:
     """Reads pages into ``ev.pages``."""
 
-    def __init__(self, ctx: BookContext, ev: Evidence) -> None:
+    def __init__(self, ctx: BookContext, ev: Evidence, *, round: int | None = None) -> None:
+        """``round``: the round of questions these pages are for. A part of the limit is kept for the rounds after it."""
         self._ctx = ctx
         self._ev = ev
+        self._keep = _kept(ctx, round) if round is not None else 0
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self._gate = asyncio.Semaphore(max(1, ctx.limits.side_by_side))
         self._running = 0
@@ -56,8 +58,8 @@ class Pool:
 
     # ---------------------------------------------------------------------------------------------------- the pool
     def find(self, url: str) -> PageNote | None:
-        want = canonical_url(url)
-        return next((p for p in self._ev.pages if canonical_url(p.url) == want), None)
+        want = page_key(url)
+        return next((p for p in self._ev.pages if page_key(p.url) == want), None)
 
     def text(self, page: PageNote) -> str:
         return page_text(self._ctx.folder, page)
@@ -68,7 +70,7 @@ class Pool:
         return sum(bool(p.file or p.problem) for p in self._ev.pages)
 
     def left(self) -> int:
-        return max(0, self._ctx.limits.pages - self.read_so_far - self._running)
+        return max(0, self._ctx.limits.pages - self._keep - self.read_so_far - self._running)
 
     # ------------------------------------------------------------------------------------------------------ reading
     async def read(
@@ -85,7 +87,7 @@ class Pool:
         public. A page without text comes back with its ``problem``."""
         if not is_public_url(url):
             return None
-        key = key_of("page", canonical_url(url))
+        key = key_of("page", page_key(url))
         async with self._locks[key]:
             known = self.find(url)
             if known is not None and (known.file or known.problem):
@@ -191,7 +193,7 @@ class Pool:
             return _more(known, found_by)
         if len(text.strip()) < int(step_number("read", "shortest_page")):
             return None
-        key = key_of("page", canonical_url(url))
+        key = key_of("page", page_key(url))
         saved = self._from_folder(key)
         if saved is None:
             note = PageNote(
@@ -208,6 +210,14 @@ class Pool:
             saved = SavedPage(note=note)
             self._ctx.folder.write_json(saved, FOLDER, f"{key}.json")
         return _more(self._add(saved, None), found_by)
+
+
+def _kept(ctx: BookContext, round: int) -> int:
+    """Pages that wait for the gap rounds after this one: without them a gap would be searched and nothing read."""
+    limits = ctx.limits
+    coming = max(0, limits.gap_rounds + 1 - max(1, round)) if ctx.ask.has_model else 0
+    share = int(step_number("read", "gap_share"))
+    return limits.pages * share * coming // (100 * max(1, limits.gap_rounds))
 
 
 def _more(note: PageNote, found_by: Sequence[str]) -> PageNote:

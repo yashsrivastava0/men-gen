@@ -19,7 +19,7 @@ from urllib.parse import urlsplit
 from mde_core.errors import NotFound
 from mde_core.hashing import hash_json
 from mde_core.money import micros_to_usd
-from mde_research_agent.book.compose import BookRun, has_package, finish_book, open_run
+from mde_research_agent.book.compose import BookRun, finish_book, has_package, open_run
 from mde_research_agent.book.context import BookPorts
 from mde_research_agent.calls.base import CallRunner
 from mde_research_agent.domain.book import SCHEMA, ResearchBook

@@ -45,6 +45,7 @@ read:
   finds: 14              # from one page
   pool_pages: 16         # pages of the pool that are asked again in one round
   pool_score: 3          # so many shared words make a page of the pool worth a question
+  gap_share: 15          # per cent of the pages kept for the gap rounds
   shortest_page: 80      # characters; less is no page
 check:
   finds_in_call: 24

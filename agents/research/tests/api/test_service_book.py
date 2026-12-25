@@ -6,13 +6,13 @@ from typing import Any
 
 import httpx
 import pytest
+from support.book_world import PACKAGE, TODAY, BookWorld
+from support.compose import build_app_test_service
 
 from mde_core.errors import BudgetExceeded, NotFound
 from mde_research_agent.api.app import create_app
 from mde_research_agent.config import ResearchSettings
 from mde_research_agent.service import ResearchService
-from support.book_world import PACKAGE, TODAY, BookWorld
-from support.compose import build_app_test_service
 
 H = {"Authorization": "Bearer dev-token", "X-Tenant-Id": "t1", "X-User-Id": "u1"}
 OLD = (

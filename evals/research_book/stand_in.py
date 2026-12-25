@@ -1,13 +1,14 @@
 """Whole runs of the research agent where somebody else plays the model: answers come from files.
 
-    uv run python -m evals.research_book.stand_in run   --package <export.json> --out <folder> [--only F01,P01,S01]
+    uv run python -m evals.research_book.stand_in run   --package <export.json> --out <folder> [--only F01,P01,S01] [--pages 80]
     uv run python -m evals.research_book.stand_in check --out <folder>
 
 Everything but the model is real: the web, the pages, the pictures, the checks, the printing. One ``run`` is one round: it
 goes as far as the answers allow, writes each missing request to ``<folder>/requests/<name>.md`` and stops with exit code 10;
 write ``<folder>/answers/<name>.json`` and give the same command again. ``check`` reads every answer against the schema and
 the validators of its call; a run with a broken answer does not start, so no step is saved from a fallback. ``--only`` takes
-a slice of the package (features, paths and screens by number) before the run; the cast and the look stay.
+a slice of the package (features, paths and screens by number) before the run; the cast and the look stay. ``--pages`` lowers
+the page limit, because every page is an answer somebody has to write; give the same number every round.
 
 The book is labelled STAND-IN: it shows what the agent does, not how well a live model writes. No key, no cost, and the
 environment's ``LLM_MODE`` is not used.
@@ -187,6 +188,7 @@ async def run_round(
     only: Collection[str] = (),
     ports: BookPorts | None = None,
     make: Maker = make_book,
+    pages: int = 0,
 ) -> dict[str, Any]:
     """One round. ``pending`` lists the requests that wait; empty with ``status`` "done" means the book is written."""
     export = read_export_file(package, only)
@@ -207,6 +209,8 @@ async def run_round(
             label="stand-in",
             clock=clock,
         )
+        if pages:
+            run.ctx.limits = run.ctx.limits.model_copy(update={"pages": pages})
         try:
             await make(run)
         except CassetteMissing:
@@ -241,6 +245,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--package", type=Path, required=True)
     r.add_argument("--out", type=Path, required=True)
     r.add_argument("--only", default="", help="numbers of features, paths, screens, with commas")
+    r.add_argument("--pages", type=int, default=0, help="read at most so many pages")
     c = sub.add_parser("check", help="check the answer files")
     c.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
@@ -250,7 +255,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write("\n".join(problems or ["all answers fit their calls"]) + "\n")
             return 1 if problems else 0
         only = [x.strip() for x in args.only.split(",") if x.strip()]
-        result = asyncio.run(run_round(args.package, args.out, only=only))
+        result = asyncio.run(run_round(args.package, args.out, only=only, pages=args.pages))
     except BudgetExceeded as exc:
         sys.stderr.write(f"stopped by the budget: {exc}\n")
         return 3

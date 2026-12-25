@@ -9,13 +9,13 @@ from __future__ import annotations
 import re
 from collections.abc import Iterable, Sequence
 from typing import cast
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import tld
 
 from mde_research_agent.book.data_files import book_data, patterns
 from mde_research_agent.core.text import tokens
-from mde_research_agent.core.urls import host_of, registrable_domain
+from mde_research_agent.core.urls import canonical_url, host_of, registrable_domain
 from mde_research_agent.domain.book import SourceKind
 from mde_research_agent.domain.book_work import CastApp
 
@@ -42,6 +42,22 @@ def site_of(url: str) -> str:
 def label_of(url: str) -> str:
     """The name part of a site: ``https://help.toolnest.example/x`` -> ``toolnest``."""
     return site_of(url).split(".")[0].replace("-", "")
+
+
+_STORE_ID = re.compile(r"/id(\d{6,})(?:/|$)")
+
+
+def page_key(url: str) -> str:
+    """What makes two addresses the same page. A store shows one app under an address for every country, language and
+    device; those are one page, and the page with all its reviews is another one."""
+    if kind_of(url) == "store":
+        parts = urlsplit(url)
+        found = _STORE_ID.search(parts.path)
+        query = parse_qs(parts.query)
+        number = found.group(1) if found else next(iter(query.get("id", [])), "")
+        if number:
+            return f"{host_of(url)}/{number}{'/reviews' if 'reviews' in parts.query else ''}"
+    return canonical_url(url)
 
 
 def kind_of(url: str, title: str = "", *, own_site: bool = False) -> SourceKind:
