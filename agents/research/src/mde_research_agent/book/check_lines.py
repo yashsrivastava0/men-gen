@@ -14,6 +14,7 @@ from mde_research_agent.book.check_known import Known, Problem, strings
 from mde_research_agent.book.check_numbers import HEX, RECORD, bare, other_units, stated
 from mde_research_agent.book.sheet_data import writing
 from mde_research_agent.core.numbers import figures, missing_figures
+from mde_research_agent.core.refused import same_word
 from mde_research_agent.core.text import STOP_WORDS, stem, stems, tokens
 from mde_research_agent.domain.book import (
     MUST_STATES,
@@ -174,12 +175,12 @@ def strange_names(known: Known, text: str) -> list[str]:
 def refused_in(known: Known, text: str) -> str:
     """The refused thing a text speaks of; "" when there is none, or when the text says that it is left out."""
     words = tokens(text)
-    kept = [(n, stem(t)) for n, t in enumerate(words) if t not in STOP_WORDS]
+    kept = [(n, t) for n, t in enumerate(words) if t not in STOP_WORDS]
     negations = writing().negations
     for name in known.stop:
-        want = stems(name)
-        for i in range(len(kept) - len(want) + 1):
-            if tuple(s for _, s in kept[i : i + len(want)]) != want:
+        want = [t for t in tokens(name) if t not in STOP_WORDS]
+        for i in range(len(kept) - len(want) + 1 if want else 0):
+            if not all(same_word(t, w) for (_, t), w in zip(kept[i:], want, strict=False)):
                 continue
             start = kept[i][0]
             if not negations & set(words[max(0, start - 4) : start]):

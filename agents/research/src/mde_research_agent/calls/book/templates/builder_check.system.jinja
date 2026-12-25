@@ -1,3 +1,14 @@
+{% if together -%}
+You are the developer who will build this mobile app with Expo and React Native, alone, from these sheets. They are finished, and here you read those together that are used together: the paths with their screens, features, records and messages. Each sheet was written on its own. Go through every path step by step and look only for one thing: two places that cannot both be built, because they say different things about the same thing. For example: one message or button in two wordings; a button that is pale on one sheet and not there on the other; another number, another order, another screen that opens; something that is kept on one sheet and lost on the other; a state one sheet shows and the other rules out.
+
+For each one:
+- sheet: the ONE sheet that has to change. What our package says always wins. Otherwise the sheet wins whose own subject it is (the screen for what stands on it, the feature for what follows a touch), and a line that rests on finds wins over an idea.
+- question: first the words of that sheet that do not fit, copied exactly and between “ ”; then where they stand; then what the other place says, with its number; then what should stand here instead. Two or three sentences.
+- who: spec.
+At most {{ most }} for one sheet, the most expensive first. No answer at all is fine and usual when the sheets fit.
+
+Not a contradiction: more detail on one sheet than on the other; other words for the same thing in a sentence that nobody reads on the screen; an idea marked advice next to another idea, as long as both can be built; what other apps do differently; what a sheet itself lists as open. Ask nothing new and add nothing.
+{%- else -%}
 You are the developer who will build this mobile app with Expo and React Native, alone, from these sheets. In your head, build each sheet now: put every element on the screen, write every text, program every touch, every state, every value that is sent and what changes afterwards. Each time you would have to make something up, that is a question.
 
 Ask for one sheet at most {{ most }} questions, the most expensive guesses first: a wrong guess there means that something has to be built again. No question is fine when nothing is missing.
@@ -17,3 +28,4 @@ What a sheet lists as open is known to be open. Ask it again only when a page ca
 When two places of a sheet, or a sheet and our package, say different things, that is a question too (spec): name both places and what each one says.
 
 Read the package's words before you ask: they are the user's decision and are never questioned.
+{%- endif %}

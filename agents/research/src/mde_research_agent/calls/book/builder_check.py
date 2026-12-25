@@ -34,6 +34,7 @@ class BuilderIn(R):
     about: str
     most: int  # questions for one sheet
     sheets: list[BuildSheet]
+    together: bool = False  # finished sheets that are used together: name only what does not fit
     text: str = ""
 
     @model_validator(mode="after")
@@ -85,7 +86,7 @@ HOLES: dict[str, tuple[str, FindKind]] = {
 def handle(inp: BuilderIn) -> BuilderOut:
     """Offline: ask for the first empty parts, and one thing only the user can say."""
     out = BuilderOut()
-    for s in inp.sheets:
+    for s in inp.sheets if not inp.together else ():
         made = [
             BuilderRec(
                 sheet=s.id,

@@ -13,6 +13,7 @@ from mde_research_agent.book.check_known import Known, Problem
 from mde_research_agent.book.check_lines import line_problems, record_problems, sheet_problems
 from mde_research_agent.book.check_remove import take_out, write_holes
 from mde_research_agent.book.context import BookContext, Evidence
+from mde_research_agent.book.contradictions import RULE, still_open
 from mde_research_agent.book.sheets import PLACES, write_again
 from mde_research_agent.domain.book import ResearchBook, Sheet
 
@@ -94,6 +95,9 @@ async def _written_again(
     if not sheets or not ctx.ask.has_model:
         return book
     made = await write_again(ctx, ev, sheets, wrong=wrong)
+    for i, sheet in made.items():
+        notes = [p.note for p in problems if p.rule == RULE and p.address == i]
+        made[i] = still_open(sheet, sheets[i], notes)
     return book.model_copy(
         update={
             place: [made.get(s.id, s) for s in getattr(book, place)] for place in PLACES.values()

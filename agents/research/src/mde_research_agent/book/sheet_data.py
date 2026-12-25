@@ -30,6 +30,8 @@ class Writing(BaseModel):
     review_chars: int
     group: dict[str, int]
     builder_chars: int
+    together_chars: int
+    contradictions: int
     least_of_draft: float
     least_layouts: int
     most_layouts: int

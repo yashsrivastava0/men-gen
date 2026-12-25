@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -12,6 +13,7 @@ from support.testing import OverrideGateway
 
 from mde_research_agent.book.builder import builder_check
 from mde_research_agent.book.check_known import Known
+from mde_research_agent.book.check_lines import refused_in
 from mde_research_agent.book.check_parts import repeats, sentences, zone_faults
 from mde_research_agent.book.checks import Problem, check_book, repair_book
 from mde_research_agent.book.context import BookContext, Evidence
@@ -342,3 +344,12 @@ async def test_the_whole_writing_half_without_a_model_is_thin_but_true(tmp_path:
         line.mark == "advice" and not isinstance(line, Offer) for _, line in all_lines(fixed)
     )
     assert fixed.not_found, "it says itself what is missing"
+
+
+def test_a_line_speaks_of_a_refused_thing_only_with_the_same_word(tmp_path: Path) -> None:
+    ctx, _, book = _world(tmp_path)
+    known = replace(Known.of_book(ctx, book), stop=("Comments", "Payment"))
+    assert refused_in(known, "The reminder comes 30 minutes before the slot.") == ""
+    assert refused_in(known, "Neighbours comment on a booking.") == "Comments"
+    assert refused_in(known, "The person pays with a card.") == "Payment"
+    assert refused_in(known, "There is no payment in this app.") == ""

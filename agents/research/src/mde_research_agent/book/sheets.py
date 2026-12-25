@@ -256,8 +256,9 @@ async def write_again(
     wrong: Mapping[str, list[str]],
     gaps: Iterable[GapQuestion] = (),
 ) -> dict[str, Sheet]:
-    """The second writing of the sheets that have something to gain from it. A sheet with nothing new, nothing wrong and no
-    question that a find could answer stays as it is, without a call; its open questions stand on it all the same."""
+    """The second writing of the sheets that have something to gain from it: new finds, a wrong line, or a question that a
+    find answers or that we can propose an answer to. A sheet with nothing but questions to the user stays as it is, without
+    a call; its open questions stand on it all the same."""
     asked: dict[str, list[GapQuestion]] = {}
     for g in gaps:
         asked.setdefault(g.sheet, []).append(g)
@@ -279,7 +280,7 @@ async def write_again(
             wrong=list(wrong.get(i, [])),
         )
         job = make_job(ctx, ev, order, near=near, second=second)
-        if any(f.new for f in job.finds) or second.wrong or any(a.who == "research" for a in rows):
+        if any(f.new for f in job.finds) or second.wrong or any(a.who != "user" for a in rows):
             orders.append(order)
             jobs[i] = job
         elif rows:

@@ -21,6 +21,8 @@ group:                     # how many ordinary sheets of one kind share a call; 
   figure: 8
   builder: 5
 builder_chars: 40000       # sheets shown to the builder in one call
+together_chars: 90000      # finished sheets read together to find what does not fit between them
+contradictions: 6          # at most so many for one sheet
 
 # A second writing that has fewer lines than this share of the draft is a loss: the draft stays and gets the new finds.
 least_of_draft: 0.6

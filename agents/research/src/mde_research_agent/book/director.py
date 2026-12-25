@@ -11,6 +11,7 @@ from mde_research_agent.book import (
     builder,
     cast,
     checks,
+    contradictions,
     gather,
     late_guests,
     layouts,
@@ -244,7 +245,11 @@ async def _finish(run: Run, rounds: int) -> None:
 
 async def checked(run: Run, book: ResearchBook) -> ResearchBook:
     """The final checks and one repair."""
-    problems = checks.check_book(run.ctx, run.ev, book)
+    written = {s.id: s for place in sheets.PLACES.values() for s in getattr(book, place)}
+    problems = [
+        *checks.check_book(run.ctx, run.ev, book),
+        *await contradictions.contradictions(run.ctx, written),
+    ]
     if problems:
         run.ctx.trace.note(
             "problems", f"{len(problems)}: " + ", ".join(sorted({p.rule for p in problems}))

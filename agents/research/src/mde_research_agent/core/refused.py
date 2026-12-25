@@ -13,7 +13,7 @@ def names_refused(label: str, refused: Iterable[str]) -> bool:
     for name in refused:
         want = _words(name)
         if want and any(
-            all(map(_same, words[i : i + len(want)], want))
+            all(map(same_word, words[i : i + len(want)], want))
             for i in range(len(words) - len(want) + 1)
         ):
             return True
@@ -24,7 +24,7 @@ def _words(text: str) -> list[str]:
     return [t for t in tokens(text) if t not in STOP_WORDS]
 
 
-def _same(a: str, b: str) -> bool:
+def same_word(a: str, b: str) -> bool:
     """The same stem. A stem of three letters is weak: "comes", "coming" and "comments" share one and mean nothing
     alike, while "pay" and "payments" do."""
     if stem(a) != stem(b):

@@ -187,16 +187,28 @@ async def test_new_finds_come_in_and_the_open_questions_stay_on_the_sheet(tmp_pa
     gaps = [
         GapQuestion(sheet="F02", question="How many tools at a time?", who="research", round=1),
         GapQuestion(sheet="F02", question="Who may borrow?", who="user", round=1),
-        GapQuestion(sheet="P02", question="What does the keeper decide?", who="spec", round=1),
+        GapQuestion(sheet="P02", question="What does the keeper decide?", who="user", round=1),
     ]
     final = by_id(await enhance_sheets(ctx, ev, draft, gaps))
     used = {i for _, line in lines_of(final["F02"], "F02") for i in line.rests_on}
     assert "K022" in used
     assert [q.question for q in final["F02"].open_points] == ["Who may borrow?"]
-    assert [q.who for q in final["P02"].open_points] == ["spec"]
+    assert [q.who for q in final["P02"].open_points] == ["user"]
     asked = {j.id for i in _inputs(gateway, "rsch.book.enhance_sheet.") for j in i.jobs}
-    assert "P02" not in asked, "nothing new and nothing a find could answer: no call"
+    assert "P02" not in asked, "nothing new, and only the user can answer: no call"
     assert "F02" in asked
+
+
+async def test_a_question_we_decide_ourselves_gets_a_second_writing_and_stays_open(
+    tmp_path: Path,
+) -> None:
+    ctx, ev, gateway = await _world(tmp_path)
+    draft = await draft_sheets(ctx, ev)
+    ours = GapQuestion(sheet="P02", question="What does the keeper decide?", who="spec", round=1)
+    final = by_id(await enhance_sheets(ctx, ev, draft, [ours]))
+    jobs = [j for i in _inputs(gateway, "rsch.book.enhance_sheet.") for j in i.jobs]
+    assert "P02" in {j.id for j in jobs}, "the writer may propose an answer as advice"
+    assert [q.who for q in final["P02"].open_points] == ["spec"]
 
 
 async def test_the_second_call_sees_the_draft_and_which_finds_are_new(tmp_path: Path) -> None:
