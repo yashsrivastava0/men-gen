@@ -21,7 +21,8 @@ _ORDER_OF = {
     "LOOK": "character",
 }
 # parts of the book that quote the package or the refusals as they are
-_QUOTES = {"lines", "refused", "not_needed", "open_points", "research", "flags", "schema_", "meta"}
+# they quote, or nobody builds them: of an idea the look that is made from it is searched
+_QUOTES = {"lines", "refused", "not_needed", "open_points", "research", "flags", "schema_", "meta", "ideas"}  # fmt: skip
 
 
 # ------------------------------------------------------------------------------------------------ 1 every line is used
@@ -86,17 +87,23 @@ def matcher(book: Book) -> Matcher:
     own = {x.id for x in refused}
     approved = [f"{x.case} {x.text} {x.reason}".strip() for x in book.lines if _approved(x, own)]
     asked = [Refusal(r.what, tuple(r.also_called)) for r in refused]
-    return Matcher(unambiguous(asked, approved))
+    return Matcher(unambiguous(asked, approved, close=True), close=True)
 
 
 def _approved(x: PackageLine, own: set[str]) -> bool:
     return x.record not in own and x.kind not in ("words", "open_point", "look_up", "group")
 
 
+# words out of our own tables: a screen of the kind "checkout" sells nothing
+_WORDS_OF_CODE = frozenset({"kind", "family", "type", "origin"})
+
+
 def _texts(rec: BaseModel, owner: str = "") -> Iterator[tuple[str, str]]:
     """``(number of the record, text)`` for every text below ``rec``."""
     owner = str(getattr(rec, "id", "") or owner)
     for name in type(rec).model_fields:
+        if name in _WORDS_OF_CODE:
+            continue
         value = getattr(rec, name)
         for item in value if isinstance(value, list) else [value]:
             if isinstance(item, BaseModel):

@@ -9,7 +9,7 @@ are not included") is not a finding, and a single ordinary word ("user", "list")
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
 
@@ -130,6 +130,19 @@ class Refusal:
             out.append(tuple(stem(w) for w in words))
         return out
 
+    def joints(self) -> dict[tuple[str, ...], set[tuple[int, str]]]:
+        """The small words that join a name together, by the word they stand before: "order for a friend" -> (1, "for")."""
+        out: dict[tuple[str, ...], set[tuple[int, str]]] = {}
+        for name in (self.what, *self.also_called):
+            words, joined = [], set[tuple[int, str]]()
+            for w in _WORD.findall(name.casefold()):
+                if w in _JOINING:
+                    joined.add((len(words), w))
+                elif w not in FILLERS:
+                    words.append(stem(w))
+            out.setdefault(tuple(words), set()).update(joined)
+        return out
+
 
 def _absent(words: Sequence[str], start: int, end: int, clause: str) -> bool:
     if any(head in clause for head in ABSENT_HEADS):
@@ -142,7 +155,8 @@ def _absent(words: Sequence[str], start: int, end: int, clause: str) -> bool:
     return any(a in ("is", "are", "was") and b in ("not", "never") for a, b in pairwise(after))
 
 
-def _find(term: Sequence[str], stems: Sequence[str]) -> Iterable[tuple[int, int]]:
+def _find(term: Sequence[str], stems: Sequence[str], joints: Collection[tuple[int, str]] | None = None) -> Iterable[tuple[int, int]]:  # fmt: skip
+    """``joints``: only these small words may stand between; None: any of them."""
     for i, first in enumerate(stems):
         if first != term[0]:
             continue
@@ -150,7 +164,9 @@ def _find(term: Sequence[str], stems: Sequence[str]) -> Iterable[tuple[int, int]
         while k < len(term) and j < len(stems):
             if stems[j] == term[k]:
                 j, k = j + 1, k + 1
-            elif stems[j] in FILLERS:
+            elif stems[j] in FILLERS and (
+                joints is None or stems[j] not in _JOINING or (k, stems[j]) in joints
+            ):
                 j += 1
             else:
                 break
@@ -158,7 +174,7 @@ def _find(term: Sequence[str], stems: Sequence[str]) -> Iterable[tuple[int, int]
             yield i, j
 
 
-def unambiguous(refusals: Iterable[Refusal], approved: Iterable[str]) -> list[Refusal]:
+def unambiguous(refusals: Iterable[Refusal], approved: Iterable[str], *, close: bool = False) -> list[Refusal]:  # fmt: skip
     """The refusals with only the names that can be searched for in this app. ``approved`` are the texts of the first
     version the person said yes to: a name that stands there means something else here ("block" days in a calendar), and
     searching for it would take out what was approved. A refusal without a name left stays, with an empty name."""
@@ -167,7 +183,7 @@ def unambiguous(refusals: Iterable[Refusal], approved: Iterable[str]) -> list[Re
     for r in refusals:
 
         def clear(name: str) -> bool:
-            m = Matcher([Refusal(name)])
+            m = Matcher([Refusal(name)], close=close)
             return not any(m.hits(x) for x in texts)
 
         out.append(
@@ -179,10 +195,16 @@ def unambiguous(refusals: Iterable[Refusal], approved: Iterable[str]) -> list[Re
 
 
 class Matcher:
-    """The refusals of one run, ready to search texts."""
+    """The refusals of one run, ready to search texts. ``close``: a small word between two words of a name counts, so that
+    "as it stands in the order" is no "standing order", and "an order of somebody else" no "order for somebody else"."""
 
-    def __init__(self, refusals: Iterable[Refusal]) -> None:
-        self._terms = [(r.label or r.what, t) for r in refusals for t in r.terms()]
+    def __init__(self, refusals: Iterable[Refusal], *, close: bool = False) -> None:
+        rows = list(refusals)
+        self._terms = [
+            (r.label or r.what, t, r.joints().get(t, set()) if close else None)
+            for r in rows
+            for t in r.terms()
+        ]
 
     def __bool__(self) -> bool:
         return bool(self._terms)
@@ -195,10 +217,10 @@ class Matcher:
         for clause in _CLAUSE.split(_PACK_NAMES.sub(", ", text.casefold())):
             words = _TOKEN.findall(_OPENS.sub(", ", clause))
             stems = [stem(w) for w in words]
-            for what, term in self._terms:
+            for what, term, joints in self._terms:
                 if what in found:
                     continue
-                if any(not _absent(words, a, b, clause) for a, b in _find(term, stems)):
+                if any(not _absent(words, a, b, clause) for a, b in _find(term, stems, joints)):
                     found.append(what)
         return found
 
