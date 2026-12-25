@@ -55,7 +55,7 @@ Every call has a version, a schema, a mock for the tests and a fallback that lea
 | `questions` | standard | What to ask for each order, from five points of view, and what to type | Questions from the package's own words |
 | `read_page` | fast | Which sentences of a page answer an open question, with the quote | No finds from this page |
 | `see_screen` | standard | What a picture or a passage shows, as a layout | No reference; the sheet says so |
-| `check_finds` | standard | Whether the quote really says the fact, and which order it helps | Everything unchecked is dropped |
+| `check_finds` | standard | Whether the quote really says the fact, and which order it helps | A find nobody checked stays with its proven quote, but thin: it answers no question, and the gaps count it (D-312) |
 | `write_sheet` | deep | The first draft of a sheet | The finds, printed under their order |
 | `builder_check` | standard | What somebody who builds it would have to make up | No questions, no gap round for them |
 | `enhance_sheet` | deep | The final sheet, after the gap round | The draft stays |
@@ -70,8 +70,9 @@ All limits are numbers in `data/book/limits.yaml`; `--set` changes one for a run
 
 - **Every search, page and picture is stored once,** under its address, before anything reads it. **Every finished call is stored** under the hash of its request. **Every step is stored** when it is complete.
 - The same command on the same folder goes on where it stopped: nothing is searched or paid for twice.
+- What failed for a reason that passes by itself (no answer in time, too many requests) is asked for once more, at a later step or when the run goes on. A page that is gone or closed to readers is not.
 - The day of the run is fixed at its start, so that a stored answer still fits its request on the next day.
-- **One thing changed in the package:** `--from-run` keeps every sheet whose order has the same stamp and runs only the new and changed ones.
+- **One thing changed in the package:** `--from-run` keeps every sheet whose order has the same stamp and runs only the new and changed ones. The stamp also holds the languages of the app and, where the answer depends on it, its place.
 - **A service is down:** the next one takes over. When none is left, the run writes the book from what it has and names each question that no search went out for.
 - **No model key:** the run stops with a clear message; what was searched and read stays.
 
@@ -97,6 +98,7 @@ All limits are numbers in `data/book/limits.yaml`; `--set` changes one for a run
 | Which look counts | The first direction, until the owner has chosen; where a look and the sheet of a screen differ in place, order or words, the sheet wins | Agent 5 stood before four looks and none chosen |
 | House rules | `data/book/house.yaml`: what is usual on every page of any app (how long it waits, what it says when no answer comes, when a button is grey). They hold where the package is silent; every writer gets them, and they stand in the book and with every screen a later agent reads | The sheets are written side by side. Without the list four writers settled the same thing in four ways or left it open |
 | Samples | Next to real entries the book has complete sample rows made by us and marked so (a booking, a code, a closed day) | No web page shows what the app itself makes, and a developer needs something to fill the first version with |
+| Manuals | An address of an old version is read in its current one (`pages.yaml`, `current`) | A search finds the page for v43 as easily as today's; 14 pages of runs A and B went to old versions |
 | Links | A page that its own site no longer has is not used, also when the reader still holds a copy. At the end every link is opened once and a dead one is named | 2 of 20 random links of the first book were dead |
 
 ## 8. What the runs showed
