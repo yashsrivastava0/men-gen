@@ -3,14 +3,15 @@ orders is read once and a run that was stopped repeats no search.
 
 The pool is also the last gate before anything leaves the machine: a query that holds a private term, a refused name or a
 run of the user's own words is not sent (``blocked``), whoever proposed it. The limits of the run are counted here.
+
+What failed for a reason that passes by itself (a timeout) is asked for once more, when a later step needs it or the run goes
+on (``steering.yaml``, ``again``). What succeeded, and a page that is gone, is never asked for again.
 """
 
 from __future__ import annotations
 
 import asyncio
-import gzip
 import hashlib
-import json
 import re
 import time
 from collections.abc import Iterable, Sequence
@@ -21,6 +22,7 @@ from typing import Any
 
 from mde_research_agent.adapters.recording import search_key
 from mde_research_agent.book.limits import Limits
+from mde_research_agent.book.pool_files import hit_of, looked_at, read_file, write_file
 from mde_research_agent.book.steering import load
 from mde_research_agent.book.trace import Trace
 from mde_research_agent.core.privacy import find_private
@@ -42,29 +44,9 @@ OWN_WORDS_RUN = 6  # so many words in the same order as the user wrote them are 
 _EXT = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp", "image/gif": "gif"}
 
 
-def _save(path: Path, data: dict[str, Any]) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_bytes(gzip.compress(json.dumps(data, ensure_ascii=False, default=str).encode(), 5))
-    tmp.replace(path)
-
-
-def _load(path: Path) -> dict[str, Any] | None:
-    try:
-        return json.loads(gzip.decompress(path.read_bytes()).decode())  # type: ignore[no-any-return]
-    except (OSError, ValueError, EOFError):
-        return None
-
-
-def _hit(d: dict[str, Any]) -> SearchHit:
-    when = d.get("published")
-    return SearchHit(
-        **{
-            **d,
-            "published": date.fromisoformat(when) if when else None,
-            "images": tuple(d.get("images") or ()),
-        }
-    )
+def passes(reason: str) -> bool:
+    """Does a failure for this reason pass by itself?"""
+    return reason in load("steering")["again"]["passing"]
 
 
 class OwnWords:
@@ -108,6 +90,9 @@ class Pool:
         self._searches: dict[str, tuple[SearchRecord, tuple[SearchHit, ...]]] = {}
         self._pages: dict[str, tuple[PageRecord, str, str]] = {}  # url key -> record, text, reason
         self._pictures: dict[str, tuple[PictureRecord | None, str]] = {}
+        self._picture_ids: dict[str, str] = {}  # its number in the trace
+        self._tries: dict[tuple[str, str], int] = {}  # (folder, key) -> how often it was asked for
+        self._now: set[tuple[str, str]] = set()  # what was asked for in this step
         self._pages_open = (
             0  # being read right now: counted, so that reading side by side cannot pass the limit
         )
@@ -117,28 +102,47 @@ class Pool:
     # --- what an earlier part of the run left behind ----------------------------------------------------------------
     def _reload(self) -> None:
         for f in sorted((self.dir / "searches").glob("*.gz")):
-            d = _load(f)
+            d = read_file(f)
             if d:
                 self._searches[f.name.removesuffix(".gz")] = (
                     SearchRecord.model_validate(d["record"]),
-                    tuple(_hit(h) for h in d["hits"]),
+                    tuple(hit_of(h) for h in d["hits"]),
                 )
         for f in sorted((self.dir / "pages").glob("*.gz")):
-            d = _load(f)
+            d = read_file(f)
             if d:
                 self._pages[f.name.removesuffix(".gz")] = (
                     PageRecord.model_validate(d["record"]),
                     d["text"],
                     d["reason"],
                 )
+                self._tries["pages", f.name.removesuffix(".gz")] = d.get("tries", 1)
         for f in sorted((self.dir / "pictures").glob("*.gz")):
-            d = _load(f)
+            d = read_file(f)
             if d:
                 rec = PictureRecord.model_validate(d["record"]) if d["record"] else None
-                self._pictures[f.name.removesuffix(".gz")] = (rec, d["reason"])
+                key = f.name.removesuffix(".gz")
+                self._pictures[key] = (rec, d["reason"])
+                self._picture_ids[key] = d.get("id", "")
+                self._tries["pictures", key] = d.get("tries", 1)
 
     def _lock(self, key: str) -> asyncio.Lock:
         return self._busy.setdefault(key, asyncio.Lock())
+
+    # --- asking once more --------------------------------------------------------------------------------------------
+    def next_step(self) -> None:
+        """A new step of the run begins: what failed in the ones before may be asked for once more."""
+        self._now.clear()
+
+    def _once_more(self, what: str, key: str, reason: str, *, now: bool = False) -> bool:
+        """May this failure be tried again? Within one step only when the caller says so (``now``)."""
+        name = (what, key)
+        left = self._tries.get(name, 0) < load("steering")["again"]["tries"]
+        return left and passes(reason) and (now or name not in self._now)
+
+    def _asking(self, what: str, key: str) -> None:
+        self._tries[what, key] = self._tries.get((what, key), 0) + 1
+        self._now.add((what, key))
 
     # --- counting ----------------------------------------------------------------------------------------------------
     @property
@@ -182,16 +186,19 @@ class Pool:
         orders: Sequence[str] = (),
         parent: str = "",
         hole: bool = False,
+        again: bool = False,
     ) -> tuple[SearchRecord, tuple[SearchHit, ...]]:
-        """One search. It never raises: ``record.error`` says why there is nothing."""
+        """One search. It never raises: ``record.error`` says why there is nothing. ``again``: it failed a moment ago and is
+        wanted once more in the same step."""
         store = family == "store"
         port: SearchPort | None = self.ports.store if store else self.ports.search
         if request.objective and self.blocked(request.objective):
             request = replace(request, objective="")
         key = hashlib.sha256(f"{family == 'store'}|{search_key(request)}".encode()).hexdigest()[:24]
         async with self._lock(key):
-            if key in self._searches:
-                rec, hits = self._searches[key]
+            before = self._searches.get(key)
+            if before and not self._once_more("searches", key, before[0].error, now=again):
+                rec, hits = before
                 self.trace.line(
                     "search",
                     family,
@@ -214,10 +221,9 @@ class Pool:
             why = self.blocked(request.query)
             if not why and port is None:
                 why = "no_service"
-            if not why and not store and self.searches_left(hole=hole) <= 0:
-                why = "limit"
-            if not why and store and self.store_searches_used >= self.limits.store_searches:
-                why = "limit"
+            if before is None and not why:  # one that failed was counted when it was first asked
+                full = self.store_searches_used >= self.limits.store_searches
+                why = "limit" if (full if store else self.searches_left(hole=hole) <= 0) else ""
             if why or port is None:
                 shown = request.query if why not in ("private_term", "own_words") else "(kept back)"
                 self.trace.line(
@@ -230,7 +236,9 @@ class Pool:
                     error=why,
                 )
                 return rec.model_copy(update={"error": why}), ()
-            rec = rec.model_copy(update={"id": self.trace.next_id("s"), "provider": port.name})
+            sid = before[0].id if before else self.trace.next_id("s")
+            rec = rec.model_copy(update={"id": sid, "provider": port.name})
+            self._asking("searches", key)
             self._searches[key] = (
                 rec,
                 (),
@@ -248,7 +256,7 @@ class Pool:
             rec = rec.model_copy(update={"urls": [h.url for h in hits], "error": error})
             self._searches[key] = (rec, hits)
             if not error:  # a failed search may be tried again when the run goes on
-                _save(
+                write_file(
                     self.dir / "searches" / f"{key}.gz",
                     {"record": rec.model_dump(mode="json"), "hits": [asdict(h) for h in hits]},
                 )
@@ -290,13 +298,15 @@ class Pool:
         parent: str = "",
         language: str = "",
     ) -> PageRecord | None:
-        """Read one page, once. ``None`` when it is empty, blocked or gone, or when the limit of pages is reached."""
+        """Read one page, once. ``None`` when it is empty, blocked or gone, or when the limit of pages is reached. A page that is
+        tried once more keeps its number."""
         if not is_public_url(url):
             return None
         key = self._url_key(url)
         async with self._lock(key):
-            if key in self._pages:
-                rec, text, reason = self._pages[key]
+            before = self._pages.get(key)
+            if before and not self._once_more("pages", key, before[2]):
+                rec, text, reason = before
                 fresh = [o for o in orders if o not in rec.orders]
                 if fresh:
                     rec = rec.model_copy(update={"orders": [*rec.orders, *fresh]})
@@ -325,6 +335,7 @@ class Pool:
                     error="limit",
                 )
                 return None
+            self._asking("pages", key)
             started = time.monotonic()
             self._pages_open += 1
             try:
@@ -336,8 +347,10 @@ class Pool:
             if self._gone.search(page.title or ""):
                 text = ""  # the site answered, but what stood here is gone
             reason = "" if text else (page.reason or "no_content")
+            if reason == "blocked" and page.status == 429:
+                reason = "rate_limited"
             rec = PageRecord(
-                id=f"Q{len(self._pages) + 1:02d}",
+                id=before[0].id if before else f"Q{len(self._pages) + 1:02d}",
                 url=page.final_url or url,
                 title=page.title,
                 site=host_of(page.final_url or url),
@@ -349,7 +362,7 @@ class Pool:
                 words=len(text.split()),
                 search=search.id if search else parent,
                 query=search.query if search else "",
-                orders=list(orders),
+                orders=list(dict.fromkeys([*(before[0].orders if before else ()), *orders])),
                 pictures=[PicturePlace(url=i.url, alt=i.alt, near=i.near) for i in page.images],
                 links=[(ln.url, ln.text) for ln in page.links],
             )
@@ -372,10 +385,9 @@ class Pool:
 
     def _save_page(self, key: str) -> None:
         rec, text, reason = self._pages[key]
-        _save(
-            self.dir / "pages" / f"{key}.gz",
-            {"record": rec.model_dump(mode="json"), "text": text, "reason": reason},
-        )
+        data = {"record": rec.model_dump(mode="json"), "text": text, "reason": reason}
+        tries = self._tries.get(("pages", key), 1)
+        write_file(self.dir / "pages" / f"{key}.gz", {**data, "tries": tries})
 
     def change_page(self, page_id: str, **fields: Any) -> PageRecord | None:
         """Correct what is known about a page (its app, its kind, its language) after it was looked at."""
@@ -398,7 +410,8 @@ class Pool:
     async def picture(
         self, url: str, *, page: str = "", parent: str = "", orders: Sequence[str] = ()
     ) -> PictureRecord | None:
-        """Load one picture into the run folder. ``None``: too small (an icon), too large, gone, no picture reader."""
+        """Load one picture into the run folder. ``None``: too small (an icon), too large, gone, no picture reader. When a run
+        was stopped, its files were deleted: one that nobody has looked at is loaded again."""
         port = self.ports.pictures
         if port is None or not is_public_url(url):
             return None
@@ -406,10 +419,13 @@ class Pool:
             re.sub(r"[?&](?:expires|signature|token)=[^&]*", "", url, flags=re.I).encode()
         ).hexdigest()[:24]
         async with self._lock(key):
-            if key in self._pictures:
-                return self._pictures[key][0]
-            if self.pictures_read + self._pictures_open >= self.limits.pictures:
+            old, reason = self._pictures.get(key, (None, ""))
+            lost = old is not None and self._is_lost(old)
+            if key in self._pictures and not (lost or self._once_more("pictures", key, reason)):
+                return old
+            if not lost and self.pictures_read + self._pictures_open >= self.limits.pictures:
                 return None
+            self._asking("pictures", key)
             started = time.monotonic()
             self._pictures_open += 1
             try:
@@ -439,15 +455,16 @@ class Pool:
                     height=got.height,
                     file=str(file.relative_to(self.dir.parent)),
                 )
-            self._pictures[key] = (rec, reason)
-            _save(
-                self.dir / "pictures" / f"{key}.gz",
-                {"record": rec.model_dump(mode="json") if rec else None, "reason": reason},
-            )
+                self._tries["pictures", key] = 0  # only failures in a row count
+            pid = self._picture_ids.get(key) or self.trace.next_id("p")
+            self._pictures[key], self._picture_ids[key] = (rec, reason), pid
+            data = {"record": rec.model_dump(mode="json") if rec else None, "reason": reason}
+            tries = self._tries["pictures", key]
+            write_file(self.dir / "pictures" / f"{key}.gz", {**data, "id": pid, "tries": tries})
             self.trace.line(
                 "picture",
                 host_of(url),
-                id=self.trace.next_id("p"),
+                id=pid,
                 parent=page or parent,
                 orders=orders,
                 ms=int((time.monotonic() - started) * 1000),
@@ -456,6 +473,11 @@ class Pool:
                 error=reason,
             )
             return rec
+
+    def _is_lost(self, rec: PictureRecord) -> bool:
+        """Loaded, deleted at a stop, and never looked at."""
+        folder = self.dir.parent
+        return not (folder / rec.file).is_file() and rec.sha256 not in looked_at(folder)
 
     def picture_bytes(self, rec: PictureRecord) -> bytes:
         try:

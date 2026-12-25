@@ -25,6 +25,7 @@ from mde_research_agent.book.page_kinds import (
     rank_hits,
     readable,
 )
+from mde_research_agent.book.pool import passes
 from mde_research_agent.book.questions import searches_before
 from mde_research_agent.book.steering import load
 from mde_research_agent.book.wording import content_words, language_of
@@ -185,6 +186,7 @@ class Work:
     words: frozenset[str]
     tried: list[str] = field(default_factory=list)  # searches that really went out
     next: int = 0  # the search to make next
+    again: bool = False  # that one failed in the wave before and is tried once more
     ranked: list[RankedHit] = field(default_factory=list)
     found: dict[str, SearchRecord] = field(default_factory=dict)  # address -> the search
     pages: list[str] = field(default_factory=list)  # addresses it was read on
@@ -242,6 +244,7 @@ class Reader:
         self.asked: set[tuple[str, str]] = set()  # (address, question)
         self.dead: set[str] = set()
         self.outcome = Outcome(asked=len(self.questions))
+        self.lost = 0  # so many waves in a row failed as a whole
         self.touched: set[str] = set()
 
     def _text(self, page: PageRecord) -> str:
@@ -310,18 +313,18 @@ class Reader:
         return self.extra if self.hole and w.q.must else self.searches
 
     async def _wave(self, rows: Sequence[Work], keep: int) -> int:
-        """The next search of each of these questions, side by side. ``keep`` searches stay for others. Returns how many went
-        out."""
-        plan: list[tuple[Work, PlannedSearch]] = []
+        """The next search of each of these questions, side by side. ``keep`` searches stay for others. What failed for a reason
+        that passes by itself goes into the next wave once. Returns how many went out."""
+        plan: list[tuple[Work, PlannedSearch, bool]] = []
         for w in sorted(rows, key=lambda w: bool(w.tried)):
             if w.next >= len(w.q.searches) or self.outcome.down:
                 continue
             made = sum(len(x.tried) for x in self.work.values()) + len(plan)
-            if made >= self._budget(w) - keep:
+            if made >= self._budget(w) - (0 if w.again else keep):
                 w.unsearched = "limit"
                 continue
-            plan.append((w, w.q.searches[w.next]))
-            w.next += 1
+            plan.append((w, w.q.searches[w.next], w.again))
+            w.next, w.again = w.next + 1, False
         got = await self.ctx.together(
             self.ctx.pool.search(
                 self._request(s, w.q.orders),
@@ -329,15 +332,18 @@ class Reader:
                 question=w.q.id,
                 orders=w.q.orders,
                 hole=self.hole and w.q.must,
+                again=again,
             )
-            for w, s in plan
+            for w, s, again in plan
         )
         failed: list[str] = []
         refused = self.ctx.pack.refused()
-        for (w, s), (rec, hits) in zip(plan, got, strict=True):
+        for (w, s, again), (rec, hits) in zip(plan, got, strict=True):
             if rec.error:
                 failed.append(rec.error)
                 w.unsearched = rec.error
+                if passes(rec.error) and not again:
+                    w.next, w.again = w.next - 1, True
                 continue
             w.unsearched = ""
             w.tried.append(s.query)
@@ -352,10 +358,17 @@ class Reader:
                 [*w.ranked, *rank_hits(fresh, words, family=s.family, query=s.query, cast=self.state.cast, refused=refused)],
                 key=lambda r: (r.last, -r.score, r.hit.url),
             )  # fmt: skip
-        down = [e for e in failed if e in DOWN]
-        if plan and len(down) * 2 >= len(plan):
-            self.outcome.down = max(set(down), key=down.count)
+        if plan:
+            self._judge(len(plan), [e for e in failed if e in DOWN])
         return len(plan)
+
+    def _judge(self, asked: int, failed: Sequence[str]) -> None:
+        """Is the service down? One search that fails says nothing; most of a wave does, and so do whole waves in a row."""
+        rule = self.rule["down"]
+        self.lost = self.lost + 1 if len(failed) == asked else 0
+        most = len(failed) >= rule["failed"] and len(failed) > rule["share"] * asked
+        if most or self.lost >= rule["waves"]:
+            self.outcome.down = max(sorted(set(failed)), key=failed.count)
 
     def _enough(self, w: Work) -> bool:
         good = [

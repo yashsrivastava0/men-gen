@@ -369,6 +369,7 @@ async def _steps(
             state = store.load(name, state)
         else:
             work = state.model_copy(deep=True)
+            ctx.pool.next_step()
             await ctx.events.emit("target.started", target_id=name, phase=name, label=texts[name])
             try:
                 with ctx.trace.step(name) as out:
