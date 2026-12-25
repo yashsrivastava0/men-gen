@@ -18,7 +18,7 @@ from mde_research_agent.book.layouts import (
     read_layouts,
 )
 from mde_research_agent.calls.book import see_screen as s
-from mde_research_agent.domain.book import LayoutRef
+from mde_research_agent.domain.book import Find, LayoutRef
 from mde_research_agent.domain.book_run import BookState, CastApp, Order
 from mde_research_agent.ports.fetch import FetchedPicture
 
@@ -340,3 +340,37 @@ async def test_a_picture_without_a_word_about_a_screen_waits_behind_the_store(
     assert await ctx.pool.page(f"{SHED}about", app="X01", kind="maker")
     await read_layouts(ctx, _state())
     assert world.loaded[-1] == people
+
+
+async def test_the_help_of_an_app_outside_the_cast_gives_a_missing_second_app(
+    tmp_path: Path,
+) -> None:
+    ctx, world = await _open(tmp_path)
+    help_, other = "https://help.toolio.example/shelf", "https://help.lendit.example/billing"
+    shelf, bill = "https://img.toolio.example/shelf.png", "https://img.lendit.example/bill.png"
+    said = "The shelf with every tool that is free, open one tool"
+    world.add_page(help_, "# The shelf\n\nEvery tool.", images=[(shelf, said, "")])
+    world.add_page(other, "# Billing", images=[(bill, "The invoice", "")])
+    world.pictures |= {shelf: "screen", bill: "screen"}
+    pages = [await ctx.pool.page(u, app="", kind="help") for u in (help_, other)]
+    alone = _state(cast=_cast()[:1])  # one app: every main screen lacks a second one
+    for n, (page, name) in enumerate(zip(pages, ("Toolio", "Lendit"), strict=True), 1):
+        assert page
+        alone.finds.append(
+            Find(
+                id=f"K0{n}",
+                fact="It shows tools.",
+                kind="how",
+                app_name=name,
+                page=page.id,
+                quote="tool",
+            )
+        )
+    got = await read_layouts(ctx, alone)
+    assert shelf in world.loaded
+    assert bill not in world.loaded  # nothing about one of our screens
+    [ref] = [y for y in got if y.app_name == "Toolio"]
+    assert (ref.app, ref.mark) == ("", "seen")
+    before = len(world.loaded)
+    await read_layouts(ctx, alone)
+    assert len(world.loaded) == before

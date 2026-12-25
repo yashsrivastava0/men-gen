@@ -46,7 +46,7 @@ def ours_of(pack: Pack, group: GroupOut, names: list[str]) -> tuple[str, list[st
 def _says(state: BookState, app: str, feature: AppFeature) -> str:
     """The first find of a feature in few words, without the name of the app that already stands beside it."""
     fact = next((f.fact for f in state.finds if f.id in feature.finds), "")
-    return cut(fact.removeprefix(f"In {app}, ").removeprefix(f"{app} "), 110)
+    return cut(fact.removeprefix(f"In {app}, ").removeprefix(f"{app} "), 170)
 
 
 async def count_must_haves(ctx: BookContext, state: BookState) -> None:

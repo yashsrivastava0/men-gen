@@ -23,4 +23,5 @@ photo_endings: [.jpg, .jpeg]   # outside the store such a picture is mostly a ph
 first_share: 0.6    # of all pictures, for the step that takes the apps apart; the rest waits for the pages of the questions
 min_side: 100       # a picture whose longer side is smaller than this is decoration
 words_chars: 600    # how much of the text beside a picture a call gets
+pictures_met: 4     # pictures of one app outside the cast, met in a search, where a main screen lacks a second app
 apps_wanted: 2      # a main screen should have references from so many apps

@@ -90,8 +90,31 @@ def _photo(url: str, source: Source) -> bool:
     return source != "store_page" and name.endswith(tuple(_rules()["photo_endings"]))
 
 
+def _key(app: CastApp) -> str:
+    return app.id or app.name
+
+
+def _met(ctx: BookContext, state: BookState) -> list[tuple[CastApp, PageRecord]]:
+    """Help pages of apps outside the cast, which the search for an answer brought: the finds say whose page it is."""
+    names: dict[str, set[str]] = {}
+    for f in state.finds:
+        names.setdefault(f.page, set()).add(f.app or f.app_name)
+    out: list[tuple[CastApp, PageRecord]] = []
+    for page in ctx.pool.pages():
+        whose = names.get(page.id, set()) - {""}
+        if page.app or page.kind != "help" or not page.pictures or len(whose) != 1:
+            continue
+        name = whose.pop()
+        app = next((a for a in state.cast if a.id == name), None)
+        out.append(
+            (app or CastApp(id="", name=name, kind="neighbour", why="met in a search"), page)
+        )
+    return out
+
+
 def _candidates(ctx: BookContext, state: BookState, mains: Sequence[PScreen]) -> list[Candidate]:
-    """Every picture of every app of the cast, once, the best of each app first."""
+    """Every picture of every app of the cast, once, the best of each app first; then what help pages of other apps show of
+    our main screens."""
     wanted = {s.id: stem_set(" ".join(_terms(ctx, s))) for s in mains}
     out: list[Candidate] = []
     seen: set[str] = set()
@@ -124,6 +147,10 @@ def _candidates(ctx: BookContext, state: BookState, mains: Sequence[PScreen]) ->
         shown = next((p.id for p in pages if store and canonical_url(p.url) == store), "")
         for url in app.pictures:
             add(app, url, shown, "store_page", "", "")
+    for app, page in _met(ctx, state):
+        for pic in page.pictures:
+            said = " ".join(dict.fromkeys(x for x in (pic.alt, pic.near) if x))
+            add(app, pic.url, page.id, "help_page", said, page.title)
     return out
 
 
@@ -135,7 +162,11 @@ def _ordered(
     lacking = {s for c in candidates for s in c.screens if len(_covered(layouts, s)) < wanted}
 
     def need(c: Candidate) -> bool:
-        return any(s in lacking and c.app.id not in _covered(layouts, s) for s in c.screens)
+        return any(s in lacking and _key(c.app) not in _covered(layouts, s) for s in c.screens)
+
+    # an app outside the cast is only looked at where a main screen lacks a second app
+    least = _rules()["picture_score"]
+    candidates = [c for c in candidates if c.app.id or (need(c) and c.score >= least)]
 
     rank = {"help_page": 0, "other_page": 1, "store_page": 2}
     turn: dict[str, int] = {}
@@ -152,10 +183,10 @@ def _ordered(
     for c in sorted(
         candidates, key=lambda c: (late(c), not need(c), rank[c.source], -c.score, c.at)
     ):
-        nth[c.at] = turn.get(c.app.id, 0)
-        turn[c.app.id] = nth[c.at] + 1
+        nth[c.at] = turn.get(_key(c.app), 0)
+        turn[_key(c.app)] = nth[c.at] + 1
     return sorted(
-        candidates, key=lambda c: (late(c), not need(c), nth[c.at], rank[c.source], c.app.id)
+        candidates, key=lambda c: (late(c), not need(c), nth[c.at], rank[c.source], _key(c.app))
     )
 
 
@@ -177,10 +208,11 @@ async def _load(
         planned = dict(per_app)
         for c in queue:
             full = len(batch) >= slots - len(taken)
-            if full or planned.get(c.app.id, 0) >= ctx.limits.pictures_per_app:
+            each = ctx.limits.pictures_per_app if c.app.id else _rules()["pictures_met"]
+            if full or planned.get(_key(c.app), 0) >= each:
                 rest.append(c)
                 continue
-            planned[c.app.id] = planned.get(c.app.id, 0) + 1
+            planned[_key(c.app)] = planned.get(_key(c.app), 0) + 1
             batch.append(c)
         if not batch:
             break
@@ -189,16 +221,16 @@ async def _load(
         )
         for c, rec in zip(batch, records, strict=True):
             if rec is None:
-                _note(ctx, f"{c.app.id}: a picture could not be used")
+                _note(ctx, f"{_key(c.app)}: a picture could not be used")
             elif rec.sha256 in hashes:
-                _note(ctx, f"{c.app.id}: the same picture twice")
+                _note(ctx, f"{_key(c.app)}: the same picture twice")
             elif 0 < max(rec.width, rec.height) < _rules()["min_side"]:
-                _note(ctx, f"{c.app.id}: a picture too small to be a screen")
+                _note(ctx, f"{_key(c.app)}: a picture too small to be a screen")
             elif rec.height and rec.width / rec.height >= _rules()["strip"]:
-                _note(ctx, f"{c.app.id}: a flat strip of a page, not a screen")
+                _note(ctx, f"{_key(c.app)}: a flat strip of a page, not a screen")
             else:
                 hashes.add(rec.sha256)
-                per_app[c.app.id] = per_app.get(c.app.id, 0) + 1
+                per_app[_key(c.app)] = per_app.get(_key(c.app), 0) + 1
                 taken.append((c, rec))
         queue = rest
     return taken
@@ -312,14 +344,14 @@ class _Book:
     def take(self, out: ScreenOut, *, app: CastApp, page: str, mark: LayoutMark, what: str) -> str:
         """The number of the reference made from ``out``, or "" when there is none (noted in the trace)."""
         if out.kind not in ("full_screen", "part"):
-            _note(self.ctx, f"{app.id}: {what} skipped, it is not a screen ({out.kind})")
+            _note(self.ctx, f"{_key(app)}: {what} skipped, it is not a screen ({out.kind})")
             return ""
         ref = _clean(
             self.ctx, out, ref_id=number("Y", self.last + 1), app=app, page=page, mark=mark
         )
         parts = sum(len(z.parts) for z in ref.zones)
         if parts < _rules()["min_parts"]:
-            _note(self.ctx, f"{app.id}: {what} skipped, too thin ({parts} parts)")
+            _note(self.ctx, f"{_key(app)}: {what} skipped, too thin ({parts} parts)")
             return ""
         if mark == "described" and page:
             finds = [f.id for f in self.finds if f.page == page]
@@ -365,17 +397,17 @@ async def _see_pictures(
                 ),
                 orders=sorted(c.screens),
                 parent=c.page,
-                note=f"a picture of {c.app.id}",
+                note=f"a picture of {_key(c.app)}",
             )
             for c, rec in chosen
         ]
     )
     for (c, rec), res in zip(chosen, answers, strict=True):
         if res.used_fallback:
-            _note(ctx, f"{c.app.id}: no answer about a picture ({res.reason})")
+            _note(ctx, f"{_key(c.app)}: no answer about a picture ({res.reason})")
             continue
         ref = book.take(res.output, app=c.app, page=c.page, mark="seen", what="a picture")
-        book.pictures[rec.sha256] = {"id": ref, "app": c.app.id, "url": c.url}
+        book.pictures[rec.sha256] = {"id": ref, "app": _key(c.app), "url": c.url}
 
 
 # ----------------------------------------------------------------------------------------------------------------- text
