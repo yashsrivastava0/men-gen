@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 
 from .base import Sourced
@@ -39,11 +40,20 @@ def cell(text: object) -> str:
     return clean(text).replace("|", "\\|")
 
 
+_SETTLED = re.compile(r"^settled in ((?:[A-Z]{3}[-.][\w.]+(?:, )?)+)$")
+
+
+def settled_in(reason: str) -> str:
+    """ "settled in DEC-016, DEC-017" says no more than the two numbers."""
+    found = _SETTLED.match(reason.strip())
+    return found[1] if found else reason
+
+
 def tag(rec: Sourced) -> str:
     """The origin in one letter, in brackets; a decided or open line says why or what stands in."""
     letter = LETTERS[rec.origin]
     if rec.origin == "decided" and rec.reason:
-        return f"({letter}: {clean(rec.reason)})"
+        return f"({letter}: {clean(settled_in(rec.reason))})"
     if rec.origin == "open" and rec.stand_in:
         return f"({letter}: until answered, {clean(rec.stand_in)})"
     if rec.origin == "found":

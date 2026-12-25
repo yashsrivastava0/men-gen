@@ -21,6 +21,7 @@ from .print_common import (
     listed,
     pairs,
     section,
+    settled_in,
     table,
     tag,
 )
@@ -209,9 +210,29 @@ def _values(values: Sequence[Value]) -> str:
     )
 
 
+def _asked_for(o: Operation, values: Sequence[Value], said: str) -> tuple[list[Value], list[Value]]:
+    """The values of an answer this sheet speaks of, and the others: ``getOrder.lines.name`` names a value and the list
+    it stands in, ``getOrder.lines`` the list with all that is in it; a name of two words needs no call before it."""
+    paths = {m.rstrip(".") for m in re.findall(rf"\b{re.escape(o.name)}\.([\w.]+)", said)}
+    words = set(re.findall(r"[a-z]+(?:_[a-z0-9]+)+", said))
+    whole = {p for p in paths if "." not in p and not any(q.startswith(f"{p}.") for q in paths)}
+
+    def used(v: Value) -> bool:
+        if v.name in words or v.of in whole:
+            return True
+        return f"{v.of}.{v.name}" in paths if v.of else any(p.partition(".")[0] == v.name for p in paths)  # fmt: skip
+
+    inside = {v.of for v in values if v.of and used(v)}
+    mine = [v for v in values if used(v) or v.name in inside]
+    return mine, [v for v in values if v not in mine]
+
+
 def _calls(book: Book, w: ScreenWorks) -> list[str]:
-    """Each server call this screen makes: enough to use it, because the client exists already. What an error means here
-    stands at the button; only errors no button speaks of are explained."""
+    """Each server call this screen makes: enough to use it, because the client exists already. A value the sheet does not
+    speak of stands there by its name. What an error means here stands at the button; only errors no button speaks of are
+    explained."""
+    said = w.model_dump_json()
+    before: dict[str, str] = {}
     told = {f.code for a in w.actions for f in a.failures}
     pressed = {a.operation for a in w.actions}
     out: list[str] = []
@@ -221,14 +242,24 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
         for v in o.outs:
             if v.with_error:
                 with_error.setdefault(v.with_error, []).append(v)
+        mine, others = _asked_for(o, back, said)
+        failed: list[tuple[str, str]] = []
+        for code, vs in with_error.items():  # two calls often refuse in the same words
+            text = _values(vs)
+            failed.append((f"Back with `{code}`", before.get(code + text, text)))
+            before.setdefault(code + text, f"as with `{o.name}`")
         out.append(
             f"- `{o.name}` {o.method} {o.path}{'' if o.sign_in else ', also without sign-in'} {tag(o)}: "
             f"{ended(o.does)}"
         )
         more = [
             ("In", _values(o.ins)),
-            ("Back", _values(back)),
-            *((f"Back with `{code}`", _values(vs)) for code, vs in with_error.items()),
+            ("Back", _values(mine)),
+            (
+                "Also back, not needed here",
+                joined(f"{v.of}.{v.name}" if v.of else v.name for v in others),
+            ),
+            *failed,
             (
                 "Errors",
                 joined(
@@ -386,10 +417,11 @@ def _open_here(book: Book, w: ScreenWorks, mentioned: set[str]) -> list[str]:
 
 
 def _carried(w: ScreenWorks) -> set[str]:
-    """Every number a row of the sheet gives as its source."""
+    """Every number a row of the sheet gives as its source, or as what settled it."""
     rows = [*w.parts, *w.inputs, *w.actions, *w.moments, *w.for_everybody, *w.handover]
     rows += [f for a in w.actions for f in a.failures]
-    return {x for r in rows for x in r.from_lines}
+    settled = {x for r in rows for x in settled_in(r.reason).split(", ") if x != r.reason}
+    return settled | {x for r in rows for x in r.from_lines}
 
 
 def _messages(book: Book, screen: str) -> list[str]:
@@ -418,7 +450,10 @@ def screen_sheet(book: Book, screen: str) -> str:
 def _named(value: object) -> set[str]:
     """The numbers sentences name; a list of sources is no sentence."""
     if isinstance(value, dict):
-        return {x for k, v in value.items() if k not in ("from_lines", "rules") for x in _named(v)}
+        rest = {k: v for k, v in value.items() if k not in ("from_lines", "rules")}
+        if settled_in(str(rest.get("reason", ""))) != rest.get("reason", ""):
+            del rest["reason"]
+        return {x for v in rest.values() for x in _named(v)}
     if isinstance(value, list):
         return {x for v in value for x in _named(v)}
     return set(re.findall(r"\b(?:RUL|DEC|CHK)-\d+\b", value)) if isinstance(value, str) else set()
@@ -432,9 +467,9 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
     said = [
         f"- {clean(f.text)} {tag(f)}" for f in (brief.forms if brief else []) if f.origin == "said"
     ]
-    holes = [
+    holes = list(dict.fromkeys(
         f"- {clean(f.text)}" for f in book.flags if screen in re.split(r"[.+]", f.where)
-    ]  # one order may be about several screens
+    ))  # fmt: skip  # one order may be about several screens
     if w is None:
         if brief is None:
             return ""
@@ -458,7 +493,6 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
     ]
     everybody = [f"- {clean(x.text)} {tag(x)}" for x in w.for_everybody]
     handover = [f"- {clean(x.text)} {tag(x)}" for x in w.handover]
-    order = [f"{n}. {clean(x)}" for n, x in enumerate(w.reader_order, 1)]
     phone = [
         f"- **{p.id}** {clean(p.ability)}: asked when {clean(p.asked_when or 'never')}; "
         f"if refused {clean(p.if_refused or 'nothing changes')} {tag(p)}"
@@ -489,7 +523,7 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
         section("Buttons", [x for a in w.actions for x in _button(a, _errors(book, a))]),
         section("States and special cases", _moments(w)),
         section("For everybody", everybody),
-        section("Read aloud in this order", order),
+        section("Read aloud in this order", _reader_order(w)),
         section("Hands over", handover),
         section("Phone", phone),
         section("Messages", _messages(book, screen)),
@@ -505,6 +539,40 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
         section("Still open (nobody could close it)", bullets(map(clean, w.still_open))),
         section("Holes", holes),
     )  # fmt: skip
+
+
+def shows_sheet(book: Book, screen: str) -> str:
+    """The first step of a screen that is too big for one worker: what stands there, in full. The second step reads the
+    whole sheet."""
+    w = next(x for x in book.works if x.id == screen)
+    brief = next((b for b in book.briefs if b.id == screen), None)
+    rows = [*w.parts, *w.inputs]
+    cited = {r for p in w.parts for r in p.rules} | _named([x.model_dump() for x in rows])
+    buttons = [
+        f"- `{a.id.partition('.')[2]}` “{clean(a.label)}”"
+        + (f" {ended(clean(a.stands))}" if a.stands else "")
+        for a in w.actions
+    ]
+    return doc(
+        f"{screen} {brief.name if brief else ''}: what stands there".replace(" :", ":"),
+        [f"Letters: {ORIGIN_KEY}. This screen is built in two steps. This is the first: build all that stands there, in "
+         "every mode, with a place for each button. What a touch does, the server calls and the special cases follow in "
+         "the second step, with the whole sheet.", ""],
+        [*_head(book, w, brief), ""],
+        section("Modes", [f"- `{m.name}`: {clean(m.when)}" for m in w.modes]),
+        section("Shared state used here", _shared(book, w, w.model_dump_json())),
+        section("What it shows, most important first", _parts(w)),
+        section("What the person gives", _inputs(w)),
+        section("Buttons, by name", buttons),
+        section("For everybody", [f"- {clean(x.text)} {tag(x)}" for x in w.for_everybody]),
+        section("Read aloud in this order", _reader_order(w)),
+        section("Rules these rows rest on", _rules([r for r in book.rules if r.id in cited])),
+    )  # fmt: skip
+
+
+def _reader_order(w: ScreenWorks) -> list[str]:
+    said = [clean(x.removeprefix(f"{w.id}.")) for x in w.reader_order]
+    return [", ".join(said)] if said else []
 
 
 def path_sheet(book: Book, path: PathSheet) -> str:

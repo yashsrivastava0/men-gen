@@ -74,7 +74,9 @@ def room(run: BookRun, screens: Sequence[str], half: str, standing: Sequence[Any
         + ("" if told(x) < most[x.id] * 0.9 else ": what you add must be shortened elsewhere")
         for x in standing
     ]
-    return "\n".join(lines), round(sum(most.values()) * size.again_share)
+    here = round(sum(most.values()) * getattr(size, f"again_{half}"))
+    lines.append(f"This answer, with only what is new or changed: at most {here} characters.")
+    return "\n".join(lines), here
 
 
 class Writer:

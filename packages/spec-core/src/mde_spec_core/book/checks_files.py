@@ -31,7 +31,7 @@ def _explained(book: Book, screen: str) -> dict[str, str]:
     for s in book.screen_looks:
         if s.id == screen:
             placed = {p.component for x in s.layouts for z in x.zones for p in z.parts}
-            out |= {n: f"| `{n}` |" for n in placed & components}
+            out |= {n: f"- `{n}`: " for n in placed & components}
     return out
 
 
@@ -44,7 +44,10 @@ def portions(ci: CheckInput) -> list[Finding]:
     book = with_words(loads(files[RECORDS_FILE]) if RECORDS_FILE in files else ci.book)
     counter = TokenCounter(lim.chars_per_token)
     read: set[str] = set()
-    built: set[str] = set()
+    built: dict[
+        str, str
+    ] = {}  # what is read for each screen: two portions when it is built in two steps
+    by: dict[str, str] = {}
     for worker in workers:
         texts = [
             (r, render(book, files, r["file"], r.get("only"), r.get("short", False)))
@@ -58,13 +61,15 @@ def portions(ci: CheckInput) -> list[Finding]:
         out += [_hole(worker["id"], f"Reads {r['file']}, which is not in the book.")
                 for r, _ in texts if r["file"] not in files]  # fmt: skip
         for screen in worker["screens"]:
-            built.add(screen)
-            lost = sorted(n for n, line in _explained(book, screen).items() if line not in text)
-            if lost:
-                out.append(
-                    _hole(worker["id"], f"{screen} uses names the portion does not explain: "
-                          f"{', '.join(lost[:8])}.")
-                )  # fmt: skip
+            built[screen] = built.get(screen, "") + text
+            by[screen] = worker["id"]
+    for screen, text in built.items():
+        lost = sorted(n for n, line in _explained(book, screen).items() if line not in text)
+        if lost:
+            out.append(
+                _hole(by[screen], f"{screen} uses names the portion does not explain: "
+                      f"{', '.join(lost[:8])}.")
+            )  # fmt: skip
     background = {x["file"] for x in plan.get("background", [])}
     out += [
         _hole(path, "No worker reads this file and it is not marked as background.")

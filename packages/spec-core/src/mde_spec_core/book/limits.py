@@ -67,7 +67,8 @@ class TextLimits(Rec):
     sheet_ordinary: int
     layouts_main: int
     layouts_ordinary: int
-    again_share: float
+    again_sheet: float
+    again_layouts: float
     slack: float
 
 

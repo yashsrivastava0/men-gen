@@ -3,7 +3,9 @@
 First the foundation (theme, routes, client, shared state, patterns, components), split into as many workers as it needs,
 then groups of screens that belong together (a path, a family), as many as fit. A worker reads whole files or parts of them
 (``only``: record keys); the part is printed from the records, never cut out of a text. Tokens are counted on the exact
-text ``portion`` gives. A screen that does not fit alone loses its background parts, and a finding says so."""
+text ``portion`` gives. A screen that does not fit alone is built in two steps, by two portions: first what stands there
+and how it looks, then what happens, with the whole sheet. Only a step that is still too big loses its background parts,
+and a finding says so."""
 
 from __future__ import annotations
 
@@ -15,7 +17,7 @@ from mde_spec_core.render import TokenCounter
 
 from .book import RECORDS_FILE, Book, loads
 from .limits import BookLimits, limits
-from .print_cut import keys_of, render
+from .print_cut import SHOWS, keys_of, render
 from .print_looks import chosen_number
 from .print_screens import screen_operations
 from .texts import with_words
@@ -157,7 +159,9 @@ class _Cutter:
         return out
 
     # ---- a group of screens ----------------------------------------------------------------------------------
-    def group(self, screens: Sequence[str], left_out: Sequence[str] = ()) -> list[dict[str, Any]]:
+    def group(
+        self, screens: Sequence[str], left_out: Sequence[str] = (), step: str = ""
+    ) -> list[dict[str, Any]]:
         book, n = self.book, chosen_number(self.book)
         works = [w for w in book.works if w.id in screens]
         sheets = [f"works/screens/{s}.md" for s in screens]
@@ -178,26 +182,27 @@ class _Cutter:
         things = [t.name for t in book.things if t.name in refs or t.name in words]
         wanted: list[tuple[str, list[str] | None]] = [("START.md", None)]
         wanted.append(("works/global/behaviour.md", None))
-        wanted += [(p, None) for p in sheets]
-        if "paths" not in left_out:
+        wanted += [(p, [SHOWS] if step == "shows" else None) for p in sheets]
+        if "paths" not in left_out and step != "shows":
             wanted += [(f"works/paths/{p}.md", None) for p in paths]
-        for s, path in zip(screens, layouts, strict=True):
+        for s, path in zip(screens, layouts, strict=True) if step != "does" else ():
             best = None
             if "other layouts" in left_out:
                 own = next((x for x in looks_of if x.id == s), None)
                 top = [x for x in own.layouts if x.recommended] or own.layouts[:1] if own else []
                 best = [x.id.rpartition(".")[2] for x in top]
             wanted.append((path, best))
-        wanted.append(("looks/components.md", sorted(components - {""})))
         # the theme, the client, the shared state and the routes exist when a screen is built, and the sheet says what it
         # uses of them: the foundation reads contract.yaml, shared-state.md, data.md, navigation.md and the look in full
         brief = [
             ("works/global/navigation.md", [r.id for r in book.routes if r.id in linked]),
             ("works/global/data.md", things),
         ]
-        if "look" not in left_out:
+        if components - {""} and step != "does":
+            brief.insert(0, ("looks/components.md", sorted(components - {""})))
+        if "look" not in left_out and step != "does":
             brief.append((f"looks/look-{n}.md", sorted(components)))
-        if "patterns" not in left_out:
+        if "patterns" not in left_out and step != "does":
             brief.append(("looks/patterns.md", list(look.patterns) if look else []))
         got = [
             *(self.read(path, only) for path, only in wanted if only is None or only),
@@ -221,7 +226,13 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
     workers: list[dict[str, Any]] = []
     findings: list[str] = []
 
-    def add(job: str, screens: Sequence[str], reads: list[dict[str, Any]], left: Sequence[str] = ()) -> None:  # fmt: skip
+    def add(
+        job: str,
+        screens: Sequence[str],
+        reads: list[dict[str, Any]],
+        left: Sequence[str] = (),
+        step: str = "",
+    ) -> None:
         worker: dict[str, Any] = {
             "id": f"W{len(workers):02d}",
             "job": job,
@@ -230,9 +241,27 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
             "text": f"{PORTIONS}W{len(workers):02d}.md",
             "read": reads,
         }
+        if step:
+            worker["step"] = step
         if left:
             worker["left_out"] = list(left)
         workers.append(worker)
+
+    def alone(screen: str) -> None:
+        """Two steps, one after the other; the second gets the code of the first."""
+        for step, spare in (("shows", ("other layouts", "patterns", "look")), ("does", ("paths",))):
+            left: list[str] = []
+            reads = cut.group([screen], step=step)
+            for drop in spare:
+                if cut.whole(reads) <= top:
+                    break
+                left.append(drop)
+                reads = cut.group([screen], left, step)
+            if left:
+                findings.append(f"{screen} is too big for one portion: left out {', '.join(left)}.")
+            if cut.whole(reads) > top:
+                findings.append(f"{screen} alone does not fit into one portion.")
+            add("screens", [screen], reads, left, step)
 
     parts, findings = cut.foundation()
     for reads in parts:
@@ -240,30 +269,19 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
     built = [s for s in (b.id for b in book.briefs) if f"works/screens/{s}.md" in files]
     group: list[str] = []
     reads: list[dict[str, Any]] = []
-    left: list[str] = []
     for screen in screen_order(book, built):
         more = cut.group([*group, screen])
         if group and cut.whole(more) > top:
-            add("screens", group, reads, left)
-            group, left = [], []
+            add("screens", group, reads)
+            group = []
             more = cut.group([screen])
-        if not group:
-            for drop in ("paths", "patterns", "other layouts", "look"):
-                if cut.whole(more) <= top:
-                    break
-                left.append(drop)
-                more = cut.group([screen], left)
-            if left:
-                findings.append(f"{screen} is too big for one portion: left out {', '.join(left)}.")
-            if cut.whole(more) > top:
-                findings.append(f"{screen} alone does not fit into one portion.")
+        if not group and cut.whole(more) > top:
+            alone(screen)
+            continue
         group.append(screen)
         reads = more
-        if left:  # a screen that had to lose parts stands alone
-            add("screens", group, reads, left)
-            group, left = [], []
     if group:
-        add("screens", group, reads, left)
+        add("screens", group, reads)
 
     read = {r["file"] for w in workers for r in w["read"]}
     background = [

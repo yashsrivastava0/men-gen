@@ -12,7 +12,7 @@ from .book import Book
 from .checks_base import strings
 from .drawing import draw_layout
 from .looks import Look
-from .print_common import bullets, clean, doc, joined, pairs, section, table, tag
+from .print_common import bullets, clean, doc, ended, joined, pairs, section, table, tag
 from .screens import Layout, ScreenLooks
 
 LEVELS = (
@@ -303,6 +303,15 @@ def _begun(content: str, said: str) -> str:
         known = len(inner) > LONG_WORDS and inner.casefold() in said
         out.append(f" “{' '.join(inner.split()[:4])} …”" if known else words)
     return ";".join(out).strip()
+
+
+def components_use_md(book: Book) -> str:
+    """The components for whoever builds one screen: they exist already, and what each holds here stands in the layouts."""
+    return doc(
+        "Components of this screen",
+        [f"- `{c.name}`: {clean(c.job)}" + (f" States: {ended(joined(c.states))}" if c.states else "")
+         + (f" A screen reader says: {ended(c.reader)}" if c.reader else "") for c in book.components],
+    )  # fmt: skip
 
 
 def _layout(book: Book, screen: str, x: Layout) -> list[str]:

@@ -163,15 +163,46 @@ def test_check_19_finds_the_faults() -> None:
     assert any("No worker builds" in f.what for f in check(book, files, missing))
 
 
-def test_a_screen_too_big_alone_is_said_and_never_cut() -> None:
+def test_a_screen_too_big_alone_is_built_in_two_steps_and_loses_nothing() -> None:
+    """First what stands there and how it looks, then what happens, with the whole sheet."""
+    book = appendix()
+    files = print_book(book)
+    most = limits().portion_tokens_max
+
+    def of_screen(top: int) -> tuple[dict, list[dict]]:
+        plan = build_plan(book, files, limits().model_copy(update={"portion_tokens_max": top}))
+        return plan, [w for w in plan["workers"] if "SCR-003" in w["screens"]]
+
+    while (alone := of_screen(most)[1])[0]["screens"] != ["SCR-003"]:
+        most = alone[0]["tokens"] - 1
+    assert len(alone) == 1 and "step" not in alone[0]
+    plan, (shows, does) = of_screen(alone[0]["tokens"] - 1)
+    assert (shows["step"], does["step"]) == ("shows", "does") and not plan["findings"]
+    assert "left_out" not in shows and "left_out" not in does
+    assert {r["file"] for r in alone[0]["read"]} == {r["file"] for w in (shows, does) for r in w["read"]}  # fmt: skip
+    looks = [r["file"] for r in does["read"] if r["file"].startswith("looks/")]
+    assert not looks and "looks/screens/SCR-003.md" in [r["file"] for r in shows["read"]]
+    sheet = {r["file"]: r for r in does["read"]}["works/screens/SCR-003.md"]
+    assert "only" not in sheet  # the second step reads the whole sheet
+    first = portion(plan, files, shows["id"])
+    w = next(w for w in book.works if w.id == "SCR-003")
+    for p in w.parts:
+        assert f"| `{p.id.partition('.')[2]}` |" in first
+    for a in w.actions:
+        assert f"- `{a.id.partition('.')[2]}` “" in first
+    assert "## Server calls" not in first and "## Done when" not in first
+    assert not [f for f in check(book, files, plan) if "explain" in f.what]
+
+
+def test_a_step_that_is_still_too_big_says_what_it_leaves_out() -> None:
     book = appendix()
     files = print_book(book)
     small = limits().model_copy(update={"portion_tokens_max": 6000})
     plan = build_plan(book, files, small)
     assert any("SCR-003" in x for x in plan["findings"])
-    alone = next(w for w in plan["workers"] if w["screens"] == ["SCR-003"])
-    assert alone["left_out"]
-    sheet = {r["file"]: r for r in alone["read"]}["works/screens/SCR-003.md"]
+    shows, does = (w for w in plan["workers"] if w["screens"] == ["SCR-003"])
+    assert shows["left_out"]
+    sheet = {r["file"]: r for r in does["read"]}["works/screens/SCR-003.md"]
     assert "only" not in sheet
 
 

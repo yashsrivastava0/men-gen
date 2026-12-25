@@ -10,9 +10,19 @@ from collections.abc import Mapping, Sequence
 
 from .book import Book
 from .print_global import states_md, ways_md
-from .print_looks import layouts_md, look_of, look_use_md, patterns_md, patterns_use_md
+from .print_looks import (
+    components_use_md,
+    layouts_md,
+    look_of,
+    look_use_md,
+    patterns_md,
+    patterns_use_md,
+)
+from .print_screens import shows_sheet
 from .printer import GLOBAL, _tests
 
+SHOWS = "what stands there"  # the first of the two steps a very big screen is built in
+_WORKS = re.compile(r"^works/screens/(SCR-\d+)\.md$")
 _SHEET = re.compile(r"^looks/screens/(SCR-\d+)\.md$")
 _LOOK = re.compile(r"^looks/look-(\d+)\.md$")
 
@@ -106,6 +116,7 @@ SHORT = {
     "works/global/navigation.md": ways_md,
     "works/global/data.md": states_md,
     "looks/patterns.md": patterns_use_md,
+    "looks/components.md": components_use_md,
 }
 
 
@@ -124,6 +135,9 @@ def render(
         return SHORT[path](_cut(book, path, set(only or ())))
     if only is None:
         return files.get(path, "")
+    works = _WORKS.match(path)
+    if works:
+        return shows_sheet(book, works[1])
     sheet = _SHEET.match(path)
     if sheet:  # a layout sheet is cut to its recommended layout
         looks = book.looks_of(sheet[1])

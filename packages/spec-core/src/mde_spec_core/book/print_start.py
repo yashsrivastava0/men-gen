@@ -33,7 +33,9 @@ Write your choices into `build/chosen.json` before the first screen:
 `build/plan.json` says who builds what and exactly which files and parts each worker reads. The text of each worker lies
 ready in `build/portions/`: nobody has to read more than that one file. `short` in the plan means that a file is printed
 there in the short form a screen needs.
-First the foundation (theme, routes, client, shared state, patterns, components), then groups of screens.
+First the foundation (theme, routes, client, shared state, patterns, components), then groups of screens. A screen that is
+too big for one worker is built in two steps, one after the other: `shows` builds all that stands there and how it looks,
+`does` gets that code and the whole sheet, and adds what every touch, answer and special case does.
 
 ## Not in this book
 Finished code, a forced layout, library versions, features nobody asked for, chapters about law or privacy,
