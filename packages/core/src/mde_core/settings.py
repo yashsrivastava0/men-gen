@@ -37,6 +37,7 @@ class Settings(BaseSettings):
     # route uses one of its models (rule 14). The gateway, not an engine, decides which is which.
     openai_api_key: SecretStr | None = None
     anthropic_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
     openai_model: str = DEFAULT_MODEL
     llm_mode: LlmMode = "mock"
     llm_budget_usd: Decimal = Decimal("6.00")
@@ -134,6 +135,7 @@ class Settings(BaseSettings):
         for s in (
             self.openai_api_key,
             self.anthropic_api_key,
+            self.gemini_api_key,
             self.gateway_service_token,
             self.api_dev_token,
         ):
@@ -164,7 +166,12 @@ def load_settings(**overrides: object) -> Settings:
 def describe_presence(settings: Settings) -> dict[str, str]:
     """Safe report: whether each setting is present/overridden. Never includes values."""
     report: dict[str, str] = {}
-    for name in ("openai_api_key", "anthropic_api_key", "gateway_service_token"):
+    for name in (
+        "openai_api_key",
+        "anthropic_api_key",
+        "gemini_api_key",
+        "gateway_service_token",
+    ):
         report[name.upper()] = "present" if getattr(settings, name) is not None else "absent"
     report["OPENAI_MODEL"] = "default" if settings.openai_model == DEFAULT_MODEL else "custom"
     report["MODEL_ROUTES"] = ", ".join(f"{r}={settings.model_for_route(r)}" for r in ROUTES)

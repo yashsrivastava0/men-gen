@@ -62,9 +62,15 @@ just budget               # live spend by scope from the ledger
 
 ## Settings it reads
 
-`LLM_MODE`, `MDE_FORBID_LIVE`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENAI_MODEL`, `MODEL_ROUTES` (JSON, `route=model,...` or one model id; see "Model vendors" in the architecture page), `LLM_BUDGET_USD`, `LLM_BUDGET_LEDGER`, `LOG_PROMPTS`, `GATEWAY_SERVICE_TOKEN`, `CASSETTE_DIR` (`Settings.cassette_dir`, default `tests/cassettes` in the main repository, anchored like the ledger) and `MDE_RECORD_CASSETTES=1` (`Settings.record_cassettes`: record cassettes in live mode). The factory reads the two cassette switches from `Settings` (D-034), not from the environment; the `cassette_dir` and `record_cassettes` arguments of `create_gateway` override them.
+`LLM_MODE`, `MDE_FORBID_LIVE`, `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `OPENAI_MODEL`, `MODEL_ROUTES` (JSON, `route=model,...` or one model id; see "Model vendors" in the architecture page), `LLM_BUDGET_USD`, `LLM_BUDGET_LEDGER`, `LOG_PROMPTS`, `GATEWAY_SERVICE_TOKEN`, `CASSETTE_DIR` (`Settings.cassette_dir`, default `tests/cassettes` in the main repository, anchored like the ledger) and `MDE_RECORD_CASSETTES=1` (`Settings.record_cassettes`: record cassettes in live mode). The factory reads the two cassette switches from `Settings` (D-034), not from the environment; the `cassette_dir` and `record_cassettes` arguments of `create_gateway` override them.
 
 `GatewayConfig` knobs worth knowing: `breaker_failures` / `breaker_open_seconds` (circuit breakers are keyed by route and tool class: `breaker(route, tool_kinds)`), `concurrency` / `rpm` (per route), and `max_escalated_output_tokens` (ceiling of the one retry of a response that ran out of output tokens; see "Reasoning tokens and the output cap" in the architecture page).
+
+## The third vendor: Gemini
+
+`providers/gemini_interactions.py` calls Google's Interactions API with plain `httpx` (no SDK) and always sends `store: false`. It serves structured and free text calls and pictures; a call with tools (web search) is refused. Models and prices: the `vendor: gemini` rows of `pricing.yaml`. Built by the other build of agent 2 and brought over (D-434); one live research run used it there, not one in this repository.
+
+**Limits of requests.** A 429 never counts for the circuit breaker. With `RetryPolicy.wait_out_limits` (the policy of a research book) it uses up no attempt either, and only `max_total_seconds` ends the waiting.
 
 ## HTTP API
 
