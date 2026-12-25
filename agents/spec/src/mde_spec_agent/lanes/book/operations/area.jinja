@@ -11,7 +11,7 @@ GO THROUGH THE SCREENS of this order one by one. For each:
 FOR EACH CALL
 - path values go in like all others. ref names the field, so that nobody has to guess what a value is. For a list: one row with many true, then a row with of for every value inside it.
 - errors: go through the rules, and through what can happen between looking and touching: gone, changed by somebody else, too late, full, already done, not allowed any more. Each its own code when the person can do something else about it. Use the codes below for what they say, and write only codes that need their own words. Leave out signed_out where no sign-in is needed.
-- second_call: a second identical call must never do the thing twice. Say how the server notices (a send_id made for each try, or the state it is already in).
+- second_call: a second identical call must never do the thing twice. Say how the server notices: by the mark made for each try, under the name the shared state or the thing already has for it (else send_id), or by the state it is already in.
 - whose: who gets whose records, and that the server checks it, not the app.
 - live: how a change by others arrives while the screen is open, and how soon.
 - reloads: which answers are old now.
