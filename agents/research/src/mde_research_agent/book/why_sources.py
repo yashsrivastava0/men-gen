@@ -11,7 +11,7 @@ from typing import Any
 
 from mde_research_agent.book.steps import StepStore
 from mde_research_agent.book.trace import TRACE_FILE, read_trace
-from mde_research_agent.core.urls import canonical_url
+from mde_research_agent.core.urls import canonical_url, host_of
 from mde_research_agent.domain import book as b
 from mde_research_agent.domain import book_run as r
 
@@ -106,6 +106,13 @@ def load(folder: Path) -> Sources:
 
 def url_key(url: str) -> str:
     return canonical_url(url)
+
+
+def search_with(src: Sources, url: str, *, same_site: bool = False) -> str:
+    """The first search that brought this address, or any address of the same site."""
+    key = (lambda u: host_of(u)) if same_site else url_key
+    want = key(url)
+    return next((s.id for s in src.searches.values() if any(key(u) == want for u in s.urls)), "")
 
 
 def pages_of_search(src: Sources, search: r.SearchRecord) -> list[str]:

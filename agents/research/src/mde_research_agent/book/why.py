@@ -11,7 +11,7 @@ from pydantic import BaseModel
 
 from mde_research_agent.book.printer import print_book
 from mde_research_agent.book.printer_base import unesc, words
-from mde_research_agent.book.why_sources import Sources, load, pages_of_search
+from mde_research_agent.book.why_sources import Sources, load, pages_of_search, search_with
 from mde_research_agent.domain import book as b
 from mde_research_agent.domain import book_run as r
 
@@ -232,6 +232,35 @@ def _search_lines(src: Sources, search_id: str, pad: str) -> list[str]:
     return out
 
 
+def _way_lines(src: Sources, page: b.SourcePage | r.PageRecord, pad: str) -> list[str]:
+    """From a page back to a search: its own, or over the pages whose links led to it to the search that brought their site."""
+    out: list[str] = []
+    seen = {page.id}
+    while page.search not in src.searches:
+        direct = search_with(src, page.url)
+        if direct:
+            return [*out, *_search_lines(src, direct, pad)]
+        before = src.page(page.search)
+        if before is None or before.id in seen:
+            break
+        seen.add(before.id)
+        out += [
+            f"{pad}reached by a link on page {before.id} {before.title}",
+            f"{pad}  {before.url}",
+        ]
+        page = before
+    if page.search in src.searches:
+        return [*out, *_search_lines(src, page.search, pad)]
+    site = search_with(src, page.url, same_site=True)
+    if site:
+        return [
+            *out,
+            f"{pad}the start of a site that came up in this search:",
+            *_search_lines(src, site, pad),
+        ]
+    return [*out, *_search_lines(src, page.search, pad)]
+
+
 def _page_lines(src: Sources, page_id: str, pad: str) -> list[str]:
     q = src.page(page_id)
     if q is None:
@@ -239,7 +268,7 @@ def _page_lines(src: Sources, page_id: str, pad: str) -> list[str]:
     return [
         f"{pad}page {q.id} {q.title} ({q.kind}), read {q.read}",
         f"{pad}  {q.url}",
-        *_search_lines(src, q.search, pad + "  "),
+        *_way_lines(src, q, pad + "  "),
     ]
 
 

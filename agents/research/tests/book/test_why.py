@@ -115,3 +115,32 @@ async def test_why_and_trace_stay_helpful_when_parts_are_missing(tmp_path: Path)
 def test_an_empty_folder(tmp_path: Path) -> None:
     assert "note:" in show_trace(tmp_path)
     assert "nothing found" in why(tmp_path, "S02")
+
+
+def test_a_page_that_a_link_led_to_goes_back_to_a_search() -> None:
+    from mde_research_agent.book.why import _page_lines
+    from mde_research_agent.book.why_sources import Sources
+
+    def page(id_: str, url: str, search: str = "") -> r.PageRecord:
+        return r.PageRecord.model_validate(
+            {"id": id_, "url": url, "title": f"title {id_}", "search": search, "read": "2026-12-25"}
+        )
+
+    search = r.SearchRecord(
+        id="s0004", query="Shelfie help", urls=["https://help.shelfie.example/en/a"]
+    )
+    shelf = page("Q02", "https://help.shelfie.example/en/shelf", "Q01")
+    pages = {
+        "Q01": page("Q01", "https://help.shelfie.example/", "Q02"),  # a circle must end
+        "Q02": shelf,
+        "Q03": page("Q03", "https://help.shelfie.example/en/b", "Q02"),
+        "Q04": page("Q04", "https://help.shelfie.example/en/a", "Q01"),
+        "Q05": page("Q05", "https://nobody.example/", ""),
+    }
+    src = Sources(pages=pages, searches={"s0004": search})
+    way = "\n".join(_page_lines(src, "Q03", ""))
+    assert "link on page Q02" in way and "link on page Q01" in way
+    assert 'found by search s0004 "Shelfie help"' in way
+    straight = "\n".join(_page_lines(src, "Q04", ""))
+    assert "s0004" in straight and "by a link" not in straight
+    assert "no search is saved" in "\n".join(_page_lines(src, "Q05", ""))
