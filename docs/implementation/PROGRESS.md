@@ -530,5 +530,6 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 ## Agent 5, the build harness: research (2026-12-26, D-435)
 
 - [x] Architecture proposal written from the build book, seven open-source code bases and current Expo pages: `docs/frontend-engine/AGENT-5-HARNESS.md`
+- [x] Owner: we build our own harness from open-source references (D-437)
 - [ ] Owner's answers to section 19 of that page
 - [ ] First experiment (section 18): not started
