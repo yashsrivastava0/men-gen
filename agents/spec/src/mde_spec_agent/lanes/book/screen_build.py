@@ -47,10 +47,16 @@ def _source(run: BookRun, row: Any, old: Any | None = None) -> dict[str, Any]:
 
 
 def _over(old: R | None, new: R, fields: Iterable[str]) -> R:
-    """The new row over the old one: what the new row leaves empty stays as it was."""
+    """The new row over the old one: what the new row leaves empty stays as it was, a single hyphen empties it."""
     if old is None:
         return new
-    keep = {f: getattr(old, f) for f in fields if getattr(new, f) in ("", [])}
+    keep: dict[str, Any] = {}
+    for f in fields:
+        given = getattr(new, f)
+        if given in ("", []):
+            keep[f] = getattr(old, f)
+        elif given in ("-", ["-"]):
+            keep[f] = type(given)()
     return new.model_copy(update=keep)
 
 

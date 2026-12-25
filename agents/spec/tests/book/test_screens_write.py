@@ -192,10 +192,20 @@ def test_the_second_writing_changes_its_rows_and_leaves_every_other_byte(small, 
 
     def second(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
         assert given.asked == ["Q1", "Q2"] and button in given.questions and button in given.sheet
+        size = run.limits.texts  # answers come on top of a sheet that may be full
+        most = size.sheet_main if run.book.brief(old.id).main else size.sheet_ordinary
+        assert (
+            f"{old.id}: at most {round(most * size.grown)} characters of text in all" in given.order
+        )
         return ws.ScreenWorksOut(
             actions=[
                 ws.ActionRow(
-                    screen=old.id, key=key, label="", does="", locked="everything", from_lines=[]
+                    screen=old.id,
+                    key=key,
+                    label="",
+                    does="-",
+                    locked="everything",
+                    from_lines=[],
                 )
             ],  # fmt: skip
             checks=[
@@ -212,6 +222,7 @@ def test_the_second_writing_changes_its_rows_and_leaves_every_other_byte(small, 
     asyncio.run(step_screens.repair_works(run, found))
     new = run.book.work(old.id)
     assert new.actions[0].locked == "everything" and new.actions[0].label == old.actions[0].label
+    assert old.actions[0].does and new.actions[0].does == ""  # a hyphen empties a field
     assert new.actions[0].from_lines == old.actions[0].from_lines
     assert [c.says_otherwise for c in new.actions[0].works_when] == ["It is taken."]
     assert gone not in {m.id for m in new.moments} and new.parts == old.parts

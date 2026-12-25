@@ -54,6 +54,7 @@ texts:
   layouts_ordinary: 8000        # two together
   again_sheet: 0.4              # a second writing brings only rows that are new or changed: so much of the whole
   again_layouts: 0.7            # a judge may ask for two of three layouts anew
+  grown: 1.15                   # a sheet that is written once more to answer questions may be so much longer in all
   slack: 0.1                    # so much more is let through before the answer goes back
 
 portion_tokens_max: 28000       # what one worker of the front-end engine reads

@@ -69,9 +69,11 @@ def room(run: BookRun, screens: Sequence[str], half: str, standing: Sequence[Any
         free = "names, numbers and content" if half == "layouts" else "names and numbers"
         lines = [f"{s}: at most {n} characters of text, {free} not counted" for s, n in most.items()]  # fmt: skip
         return "\n".join(lines), sum(most.values())
+    # answers to questions come on top of a sheet that was full: a test is not to be dropped to make room for them
+    whole = {s: round(n * size.grown) if half == "sheet" else n for s, n in most.items()}
     lines = [
-        f"{x.id}: at most {most[x.id]} characters of text in all, it has {told(x)} now"
-        + ("" if told(x) < most[x.id] * 0.9 else ": what you add must be shortened elsewhere")
+        f"{x.id}: at most {whole[x.id]} characters of text in all, it has {told(x)} now"
+        + ("" if told(x) < whole[x.id] * 0.9 else ": what you add must be shortened elsewhere")
         for x in standing
     ]
     here = round(sum(most.values()) * getattr(size, f"again_{half}"))
