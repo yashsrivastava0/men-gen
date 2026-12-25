@@ -31,6 +31,11 @@ WHAT THE USER DOES NOT WANT
 
 THE NAME BOOK, as far as these screens need it
 {{ names }}
+{% if other_calls|striptags|trim %}
+
+SERVER CALLS OF OTHER SCREENS (use one if it fits, before you ask for a new one)
+{{ other_calls }}
+{% endif %}
 {% if neighbours|striptags|trim %}
 
 THE SCREENS BEFORE AND AFTER

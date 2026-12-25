@@ -7,10 +7,9 @@ from pathlib import Path
 
 import pytest
 
-from mde_spec_core.book import Book, CheckInput, Finding, loads
+from mde_spec_core.book import Book, CheckInput, Finding, loads, testlist
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.pretend import pretend_json, row_problems, worked_out
-from mde_spec_core.book import testlist
 from mde_spec_core.book.texts import figures, page_points, placeholders, texts_of, words_json
 from mde_spec_core.book.works import DataField, OpenPoint, PretendRow, Thing, Word
 
@@ -115,11 +114,21 @@ THING = Thing(
     screens=["SCR-003"],
     fields=[
         DataField(id="ENT-009.id", name="id", type="id", means="number"),
-        DataField(id="ENT-009.title", name="title", type="text", means="name", limits="1 to 20 characters"),  # fmt: skip
+        DataField(
+            id="ENT-009.title", name="title", type="text", means="name", limits="1 to 20 characters"
+        ),  # fmt: skip
         DataField(id="ENT-009.photo", name="photo", type="picture", means="a picture"),
         DataField(id="ENT-009.lines", name="lines", type="list", many=True, means="parts"),
-        DataField(id="ENT-009.total", name="total", type="money", means="sum", formula="sum(lines.quantity * lines.price)"),  # fmt: skip
-        DataField(id="ENT-009.owner", name="owner", type="reference", refers_to="Person", means="who"),  # fmt: skip
+        DataField(
+            id="ENT-009.total",
+            name="total",
+            type="money",
+            means="sum",
+            formula="sum(lines.quantity * lines.price)",
+        ),  # fmt: skip
+        DataField(
+            id="ENT-009.owner", name="owner", type="reference", refers_to="Person", means="who"
+        ),  # fmt: skip
     ],
 )
 

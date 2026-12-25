@@ -105,6 +105,7 @@ class Writer:
             refused=blocks.refused_text(book),
             research=g.research_text(run, screens),
             names=g.names_text(book, screens, links=not later),
+            other_calls=blocks.other_calls_text(book, screens),
             neighbours=blocks.neighbours_text(book, screens),
             sheet=g.sheets_text(book, screens, sources=True) if rows else "",
             questions=asked_text(rows),

@@ -117,7 +117,9 @@ FAULTS = (
     Fault("a refused feature in a look", refused_in_a_look, 8),
     Fault("a button without a place", button_without_a_place, 10),
     Fault("a wrong contrast", wrong_contrast, 12),
-    Fault("a name outside the name book", name_outside_the_name_book, 7),
+    Fault(
+        "a name outside the name book", name_outside_the_name_book, 2
+    ),  # a button's call is check 2, the rest 7
     Fault("a dead end", dead_end, 4),
     Fault("an invented price", invented_price, 15),
     Fault("a thin sheet", thin_sheet, 17),

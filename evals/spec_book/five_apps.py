@@ -52,24 +52,107 @@ def build(
     ftrs = [f"FTR-{i:03d}" for i in range(1, len(features) + 1)]
     package = {
         "language": language,
-        "size": {"band": "small", "features": len(features), "screens": len(screens), "set_by": "counted"},  # fmt: skip
+        "size": {
+            "band": "small",
+            "features": len(features),
+            "screens": len(screens),
+            "set_by": "counted",
+        },  # fmt: skip
         "app": {"name": name, "name_mark": "said", "name_words": ["WRD-001"], "lines": app},
         "niche": {"lines": who, "follows": []},
-        "people": [{**usual, "id": roles[i], "name": n, "first_screen": MAIN_SCREEN if i == 0 else "", "lines": ls} for i, (n, ls) in enumerate(people)],  # fmt: skip
+        "people": [
+            {
+                **usual,
+                "id": roles[i],
+                "name": n,
+                "first_screen": MAIN_SCREEN if i == 0 else "",
+                "lines": ls,
+            }
+            for i, (n, ls) in enumerate(people)
+        ],  # fmt: skip
         "groups": [],
-        "features": [{**usual, "id": ftrs[i], "name": n, "group": "main_thing", "people": roles, "lines": [line("sentence", t)], "needs": [], "leads_to": [], "remembers": ["ENT-001"]} for i, (n, t) in enumerate(features)],  # fmt: skip
-        "not_included": [{"mark": "said", "words": [], "reason": "", "id": f"NIN-{i:03d}", "what": w, "kind": "refused", "quote": q, "instead": "", "falls_away": [], "also_called": also, "feature": "", "group": ""} for i, (w, q, also) in enumerate(refused, 1)],  # fmt: skip
-        "paths": [{**usual, "id": "FLW-001", "name": features[0][0], "people": roles[:1], "features": ftrs[:1], "steps": [{"screen": s, "action": a} for s, a in path], "lines": []}],  # fmt: skip
-        "rules": [{**usual, "id": f"RUL-{i:03d}", "text": t, "exceptions": "", "figures": [], "people": [], "features": ftrs[:1], "screens": [s["id"] for s in screens] if where == "all" else where.split()} for i, (t, where) in enumerate(rules, 1)],  # fmt: skip
+        "features": [
+            {
+                **usual,
+                "id": ftrs[i],
+                "name": n,
+                "group": "main_thing",
+                "people": roles,
+                "lines": [line("sentence", t)],
+                "needs": [],
+                "leads_to": [],
+                "remembers": ["ENT-001"],
+            }
+            for i, (n, t) in enumerate(features)
+        ],  # fmt: skip
+        "not_included": [
+            {
+                "mark": "said",
+                "words": [],
+                "reason": "",
+                "id": f"NIN-{i:03d}",
+                "what": w,
+                "kind": "refused",
+                "quote": q,
+                "instead": "",
+                "falls_away": [],
+                "also_called": also,
+                "feature": "",
+                "group": "",
+            }
+            for i, (w, q, also) in enumerate(refused, 1)
+        ],  # fmt: skip
+        "paths": [
+            {
+                **usual,
+                "id": "FLW-001",
+                "name": features[0][0],
+                "people": roles[:1],
+                "features": ftrs[:1],
+                "steps": [{"screen": s, "action": a} for s, a in path],
+                "lines": [],
+            }
+        ],  # fmt: skip
+        "rules": [
+            {
+                **usual,
+                "id": f"RUL-{i:03d}",
+                "text": t,
+                "exceptions": "",
+                "figures": [],
+                "people": [],
+                "features": ftrs[:1],
+                "screens": [s["id"] for s in screens] if where == "all" else where.split(),
+            }
+            for i, (t, where) in enumerate(rules, 1)
+        ],  # fmt: skip
         "messages": [],
-        "things": [{**usual, "id": f"ENT-{i:03d}", "name": n, "details": d, "how_many": "", "how_many_mark": "guess", "features": ftrs, "states": [{**usual, "name": s, "how": h, "others": "", "then": "", "message": ""} for s, h in states]} for i, (n, d, states) in enumerate(things, 1)],  # fmt: skip
+        "things": [
+            {
+                **usual,
+                "id": f"ENT-{i:03d}",
+                "name": n,
+                "details": d,
+                "how_many": "",
+                "how_many_mark": "guess",
+                "features": ftrs,
+                "states": [
+                    {**usual, "name": s, "how": h, "others": "", "then": "", "message": ""}
+                    for s, h in states
+                ],
+            }
+            for i, (n, d, states) in enumerate(things, 1)
+        ],  # fmt: skip
         "services": [],
         "offline": [guess("way", "What was loaded last stays readable, with its time.")],
         "look": look,
         "screens": screens,
         "open_points": [],
         "look_ups": [],
-        "user_words": [{"id": f"WRD-{i:03d}", "asked": a, "answer": b, "ref": f"Q-{i:03d}"} for i, (a, b) in enumerate(words, 1)],  # fmt: skip
+        "user_words": [
+            {"id": f"WRD-{i:03d}", "asked": a, "answer": b, "ref": f"Q-{i:03d}"}
+            for i, (a, b) in enumerate(words, 1)
+        ],  # fmt: skip
         "findings": [],
     }
     return export_with(package, name=name.lower().replace(" ", "-"))

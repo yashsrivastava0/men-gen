@@ -65,9 +65,15 @@ def test_put_replaces_and_keeps_the_order():
 
 def test_the_key_of_an_answer_is_its_own_input():
     base = {"call": "c", "prompt": "1", "schema": "s", "route": "deep", "offline": True}
-    given = {"lines": ["a"], "reask": [], "already": "", "examples": ""}
+    given = {"lines": ["a"], "reask": [], "already": "", "examples": "", "other_calls": ""}
     key = book_key(**base, given=given)
-    same = {"lines": ["a"], "reask": ["fix"], "already": "names", "examples": "a sheet"}
+    same = {
+        "lines": ["a"],
+        "reask": ["fix"],
+        "already": "names",
+        "examples": "a sheet",
+        "other_calls": "x",
+    }
     assert book_key(**base, given=same) == key
     assert book_key(**base, given={**given, "lines": ["b"]}) != key
     assert book_key(**{**base, "offline": False}, given=given) != key

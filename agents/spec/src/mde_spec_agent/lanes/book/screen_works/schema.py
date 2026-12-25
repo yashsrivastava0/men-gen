@@ -35,6 +35,7 @@ class ScreenWorksIn(BookIn):
     refused: str = ""
     research: str = ""
     names: str = ""  # the part of the name book
+    other_calls: str = ""  # calls of other screens, one line each; not part of the key
     neighbours: str = ""
     sheet: str = ""  # second writing: the sheets as they stand
     questions: str = ""  # second writing: what is still open, one line each: "Q1 SCR-003 ..."

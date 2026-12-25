@@ -83,6 +83,7 @@ CALL = make(
         "refused",
         "research",
         "names",
+        "other_calls",
         "neighbours",
         "sheet",
         "questions",
