@@ -25,6 +25,8 @@ from mde_research_agent.book.page_kinds import (
     is_shared_host,
     kind_of,
     name_in_title,
+    same_home,
+    same_name,
 )
 from mde_research_agent.book.steering import knob, load
 from mde_research_agent.book.wording import (
@@ -44,6 +46,7 @@ from mde_research_agent.calls.book.cast import (
     ChosenApp,
     MomentWords,
 )
+from mde_research_agent.core.privacy import bare_name
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import stem_set, tokens
 from mde_research_agent.core.urls import host_of
@@ -197,19 +200,20 @@ def _core(c: Candidate) -> list[str]:
 
 
 def _twin(rows: Sequence[_Found], new: Candidate) -> _Found | None:
-    """The same app under another address: the same store number, the same site, or the same name."""
-    domain = domain_of(host_of(new.site)) if new.site else ""
+    """The same app under another address: the same store number, the same name, or the site that its store page names. Two
+    store pages are never one app because of their site: a maker has several apps on it."""
     for row in rows:
         c = row.c
         if new.store_id and new.store_id == c.store_id:
             return row
-        same_site = domain and c.site and domain == domain_of(host_of(c.site))
-        if new.key == c.key or (same_site and not is_shared_host(host_of(new.site))):
+        two = bool(new.store_id and c.store_id and new.maker and c.maker)
+        if two and new.maker != c.maker:
+            continue  # two makers can use one name
+        if same_name(new.name, c.name, also=tokens(f"{new.maker} {c.maker}")):
             return row
         if new.maker and new.maker == c.maker and _core(new) == _core(c):
             return row  # the old and the new version of one app
-        longer = f"{new.key} ".startswith(f"{c.key} ") or f"{c.key} ".startswith(f"{new.key} ")
-        if longer and new.key and c.key and not (new.store and c.store):
+        if not (new.store and c.store) and same_home(new.site, c.site):
             return row
     return None
 
@@ -267,7 +271,7 @@ class _Collector:
 
 def find_own(ctx: BookContext, name: str) -> bool:
     """The user's own app is no candidate."""
-    own = tokens(ctx.pack.app.name.text)
+    own = tokens(bare_name(ctx.pack.app.name.text))
     return bool(own) and own == tokens(name)
 
 
@@ -421,7 +425,7 @@ def _own_help(app: CastApp, hits: Sequence[SearchHit]) -> tuple[str, str]:
         if kind == "help" and not help_:
             help_ = help_root(hit.url)
         elif kind == "maker" and not site:
-            site = f"https://{host}/"
+            site = hit.url.split("?")[0].split("#")[0] if shared else f"https://{host}/"
     return help_, site
 
 
@@ -440,8 +444,7 @@ async def _find_help(ctx: BookContext, cast: list[CastApp]) -> tuple[list[CastAp
     for app, (_, hits) in zip(cast, results, strict=True):
         help_, site = _own_help(app, hits)
         new = app.model_copy(update={"help": help_, "site": app.site or site})
-        home = domain_of(host_of(new.site)) if new.site else ""
-        own = sum(1 for h in hits if home and domain_of(host_of(h.url)) == home)
+        own = sum(1 for h in hits if same_home(new.site, h.url))
         known[app.id] = 2 if help_ else 1 if own >= knob("cast", "own_pages") else 0
         out.append(new)
     return out, known

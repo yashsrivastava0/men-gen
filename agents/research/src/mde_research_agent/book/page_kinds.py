@@ -10,16 +10,17 @@ from collections import Counter
 from collections.abc import Collection, Iterable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
-from urllib.parse import unquote, urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 import tld
 
 from mde_research_agent.book.quoting import plain
 from mde_research_agent.book.steering import load
 from mde_research_agent.core.passages import render, select_passages, windows
+from mde_research_agent.core.privacy import app_words, bare_name, fold
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import jaccard, stem_set, tokens
-from mde_research_agent.core.urls import host_of, is_public_url, registrable_domain
+from mde_research_agent.core.urls import canonical_url, host_of, is_public_url, registrable_domain
 from mde_research_agent.domain.book import PageKind
 from mde_research_agent.domain.book_run import CastApp
 from mde_research_agent.ports.search import SearchHit
@@ -37,8 +38,10 @@ def ends_with(host: str, domains: Iterable[str]) -> bool:
 
 
 def domain_of(host: str) -> str:
-    """The domain a maker owns: ``help.name.com`` and ``www.name.com`` are both ``name.com``. A suffix the public list does not
-    know counts as one label."""
+    """The domain a maker owns: ``help.name.com`` and ``www.name.com`` are both ``name.com``. On a host where everybody can
+    have a page it is no more than that host. A suffix the public list does not know counts as one label."""
+    if is_shared_host(host):
+        return host
     found = registrable_domain(host)
     labels = host.split(".")
     if (
@@ -82,18 +85,40 @@ def kind_of(url: str, title: str = "", app: str = "") -> PageKind:
     return "maker" if app and is_home(app, domain_of(host)) else "other"
 
 
+def same_home(home: str, url: str) -> bool:
+    """Does ``url`` belong to the maker of the page ``home``? On his own domain everything does. On a host where everybody can
+    have a page only that very page does, with what lies below it, never the whole host and never its sister hosts."""
+    host, there = host_of(home), host_of(url)
+    if not host or not there:
+        return False
+    if not is_shared_host(host):
+        return domain_of(there) == domain_of(host)
+    if there != host:
+        return False
+    mine, other = urlsplit(canonical_url(home)), urlsplit(canonical_url(url))
+    root, path = mine.path.rstrip("/").casefold(), other.path.rstrip("/").casefold()
+    if mine.query:  # the page is named behind the question mark: "profile.php?id=7"
+        return path == root and set(parse_qsl(mine.query)) <= set(parse_qsl(other.query))
+    if not root:
+        return not path or _is_rented(host)
+    return path == root or path.startswith(f"{root}/")
+
+
 def app_of(url: str, cast: Sequence[CastApp]) -> CastApp | None:
     """The app of the cast whose own site or help centre this address belongs to."""
     host = host_of(url)
-    domain = domain_of(host)
     for app in cast:
-        homes = {domain_of(host_of(x)) for x in (app.site, app.help) if x}
-        if app.help and host_of(app.help) == host:
-            return app
-        if domain in homes and not is_shared_host(host):
+        if (
+            app.help
+            and host_of(app.help) == host
+            and (not is_shared_host(host) or _is_rented(host))
+        ):
+            return app  # "name.zendesk.com" holds one help centre, in all its languages
+        if any(same_home(x, url) for x in (app.site, app.help) if x):
             return app
     if is_shared_host(host):
         return None
+    domain = domain_of(host)
     return next((a for a in cast if is_home(a.name, domain, a.site)), None)
 
 
@@ -119,26 +144,76 @@ def is_home(name: str, domain: str, site: str = "") -> bool:
     return is_name(name, label)
 
 
-def is_name(name: str, label: str) -> bool:
-    """Is a part of an address (a label of the host, a folder of the path) this name?"""
+def is_name(name: str, label: str, *, begins: bool = False) -> bool:
+    """Is a part of an address (a label of the host, a folder of the path) this name? The first words of a longer name are, when
+    the rest of it says nothing. ``begins``: they always are, for a page that gives itself this name."""
     words = tokens(name)
     whole = "".join(words)
     written = {re.sub(r"[^a-z0-9]", "", label.casefold()), _bare(label)}
-    starts = {"".join(words[:i]) for i in range(1, len(words))}
     if len(whole) < 4:
         return False
-    return bool(written & {whole, _bare(whole)}) or any(
-        len(x) >= 5 and x in starts for x in written
-    )
+    short = "".join(name_words(name))
+    if written & {whole, _bare(whole), short if len(short) >= 4 else whole}:
+        return True
+    starts = {
+        "".join(words[:i])
+        for i in range(1, len(words))
+        if begins or says_nothing(words[i:]) or words[i] in load("words")["made_by"]
+    }
+    return any(len(x) >= 5 and x in starts for x in written)
 
 
+# --- names of apps -----------------------------------------------------------------------------------------------------
+@lru_cache(maxsize=4096)
+def name_words(name: str) -> tuple[str, ...]:
+    """What an app is called: small letters without accents, without "app", without a legal form, and without what stands in
+    brackets or after a dash or a colon."""
+    data = load("words")
+    text = bare_name(name)
+    head = re.split(r"[:|]", text, maxsplit=1)[0]
+    words = tuple(tokens(fold(head if tokens(head) else text)))
+    left = tuple(w for w in words if w not in app_words())
+    forms = set(data["legal_forms"])
+    while n := next((n for n in (4, 3, 2, 1) if len(left) > n and "".join(left[-n:]) in forms), 0):
+        left = left[:-n]
+    return left or words
+
+
+def says_nothing(words: Iterable[str]) -> bool:
+    """Only words that tell the versions of one app apart, or that stand behind any name."""
+    data = load("words")
+    lists = (data["versions"], data["legal_forms"], data["page_words"])
+    return set(words) <= {fold(w) for rows in lists for w in rows} | app_words()
+
+
+def same_name(a: str, b: str, also: Collection[str] = ()) -> bool:
+    """Do two names mean one app? A longer name that only begins like a shorter one is another app, unless the rest says
+    nothing. ``also``: more words that say nothing here, those of the maker."""
+    short, long = sorted((name_words(a), name_words(b)), key=len)
+    if not short or "".join(short) == "".join(long):
+        return bool(short)
+    rest = [w for w in long[len(short) :] if w not in also]
+    return long[: len(short)] == short and says_nothing(rest)
+
+
+# --- hosts that many share ---------------------------------------------------------------------------------------------
+@lru_cache(maxsize=1)
+def _shared_hosts() -> frozenset[str]:
+    data = load("pages")
+    ruled = (h for r in data["rules"] if r["kind"] != "docs" for h in r.get("host", ()))
+    return frozenset([*ruled, *(h for hosts in data["shared_hosts"].values() for h in hosts)])
+
+
+@lru_cache(maxsize=4096)
 def is_shared_host(host: str) -> bool:
-    """A host that carries the pages of many makers (a store, a help service, a forum): it says nothing about the owner."""
-    return any(
-        ends_with(host, rule["host"])
-        for rule in load("pages")["rules"]
-        if "host" in rule and rule["kind"] != "docs"
-    )
+    """A host on which everybody can have a page (a site builder, a store, a help service, a forum): it says nothing about the
+    owner."""
+    return ends_with(host, _shared_hosts())
+
+
+def _is_rented(host: str) -> bool:
+    """``name.builder.com``: a shared host with a part in front that belongs to one maker."""
+    return is_shared_host(host) and host not in _shared_hosts()
 
 
 def help_root(url: str) -> str:
@@ -309,7 +384,7 @@ def name_in_title(title: str, host: str) -> str:
         for part in (p.strip() for p in parts)
         if part.casefold() not in data["title_tails"]
         and 0 < len(tokens(part)) <= 4
-        and is_home(part, domain)
+        and is_name(part, domain.split(".")[0], begins=True)
     ]
     # "Table booking system | Tablebook": the part that is the address beats one that only shares words with it
     return min(fits, key=lambda x: ("".join(tokens(x)) != label, len(tokens(x))), default="")

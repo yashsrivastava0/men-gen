@@ -16,10 +16,12 @@ from mde_research_agent.book.cast import (
     _twin,
     _with_reserves,
     choose_cast,
+    find_own,
     moments_of,
 )
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.orders import make_orders
+from mde_research_agent.book.page_kinds import app_of
 from mde_research_agent.book.trace import read_trace
 from mde_research_agent.calls.base import RunResult
 from mde_research_agent.calls.book import cast as call
@@ -261,6 +263,66 @@ def test_two_versions_of_one_app_are_one_but_two_apps_of_a_maker_are_two() -> No
     assert _twin([row], new("Tubwash NEW", "Somebody else", "3")) is None
     docs = _Found(new("Tub Docs", "Tub Ltd", "4"))
     assert _twin([docs], new("Tub Maps", "Tub Ltd", "5")) is None
+
+
+def _store(name: str, n: str = "1", *, site: str = "", maker: str = "") -> Candidate:
+    link = f"https://apps.store.example/id{n}"
+    return Candidate(name=name, key=name.casefold(), maker=maker, store=link, store_id=n, site=site)
+
+
+def _web(name: str, site: str) -> Candidate:
+    return Candidate(name=name, key=name.casefold(), site=site)
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "one"),
+    [
+        # a name that only begins alike is another app, and must not bring its site along
+        (_store("Shelf Life Tracker"), _web("Shelf", "https://shelf.example/"), False),
+        (_web("WASH", "https://wash.example/"), _store("Wash Flow"), False),
+        (_store("Booking Buddy"), _web("Booking", "https://booking.example/"), False),
+        # the site that the store page names
+        (_store("WASH-Connect", site="https://www.wash.example/connect"), _web("WASH", "https://wash.example/"), True),
+        (_store("Lendly", site="https://sites.google.com/view/lendly"), _web("Forms", "https://docs.google.com/"), False),
+        # the same name, folded; the rest says nothing
+        (_store("Tubwash: wash in turns"), _web("Tubwash", "https://tubwash.example/"), True),
+        (_store("Tubwash by Tub", maker="Tub Ltd"), _web("Tubwash", "https://tubwash.example/"), True),
+        # two store pages: a maker has several apps on one site, two makers can use one name
+        (_store("Tub Maps", "1", site="https://tub.example/maps"), _store("Tub Docs", "2", site="https://tub.example/docs"), False),
+        (_store("Calendar", "1", maker="Tub Ltd"), _store("Calendar", "2", maker="Bucket Inc"), False),
+        (_store("Calendar", "1", maker="Tub Ltd"), _store("Calendar", "2", maker="Tub Ltd"), True),
+    ],
+)  # fmt: skip
+def test_one_app_or_two(first: Candidate, second: Candidate, one: bool) -> None:
+    assert (_twin([_Found(first)], second) is not None) is one
+    assert (_twin([_Found(second)], first) is not None) is one
+
+
+def test_the_users_own_app_is_no_candidate_whatever_stands_in_brackets(tmp_path: Path) -> None:
+    export = tool_shelf_export()
+    export["brief"]["package"]["app"]["name"] = {"text": "Shedshare (working name)", "mark": "guess"}  # fmt: skip
+    ctx = open_run(tmp_path, export=export)
+    assert find_own(ctx, "Shedshare") and not find_own(ctx, "Shelfmark")
+
+
+async def test_a_maker_with_one_page_at_a_free_host_gets_no_page_of_a_stranger(
+    tmp_path: Path,
+) -> None:
+    """The site of Borrowbee stands at a site builder; the help of the firm that owns the builder is not its help."""
+    world = BookWorld.made_up()
+    page = "https://sites.google.com/view/borrowbee"
+    for store in world.stores:
+        if store["name"] == "Borrowbee":
+            store["site"] = page
+    for url in [u for u in world.pages if "borrowbee" in u]:
+        del world.pages[url]
+    world.add_page(page, "Borrowbee is a lending shelf for clubs and houses.", title="Borrowbee")
+    stranger = "https://support.google.com/families/answer/71"
+    world.add_page(stranger, "Borrowbee help: lend a tool to 9 people.", title="Lend tools - Help")
+    _, state = await cast_of(tmp_path, world)
+    app = next(a for a in state.cast if a.name == "Borrowbee")
+    assert (app.site, app.help) == (page, "")
+    assert app_of(stranger, state.cast) is None and app_of(page, state.cast) is app
 
 
 def test_an_app_met_on_a_store_page_of_another_country_is_the_same_app() -> None:
