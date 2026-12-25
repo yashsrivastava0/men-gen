@@ -154,13 +154,13 @@ def _ordered(
 
 
 async def _load(
-    ctx: BookContext, queue: list[Candidate], done: dict[str, dict[str, str]]
+    ctx: BookContext, queue: list[Candidate], done: dict[str, dict[str, str]], most: int
 ) -> list[tuple[Candidate, PictureRecord]]:
     """The first pictures of ``queue`` that can be loaded and are new, within the limits per app and over all."""
     per_app: dict[str, int] = {}
     for entry in done.values():
         per_app[entry["app"]] = per_app.get(entry["app"], 0) + 1
-    slots = ctx.limits.pictures - len(done)
+    slots = most - len(done)
     taken: list[tuple[Candidate, PictureRecord]] = []
     hashes = set(done)
     urls = {entry["url"] for entry in done.values()}
@@ -332,13 +332,13 @@ class _Book:
 
 # ------------------------------------------------------------------------------------------------------------- pictures
 async def _see_pictures(
-    ctx: BookContext, state: BookState, book: _Book, mains: Sequence[PScreen]
+    ctx: BookContext, state: BookState, book: _Book, mains: Sequence[PScreen], most: int
 ) -> None:
     if ctx.pool.ports.pictures is None:
         _note(ctx, "no picture reader: layouts from text only")
         return
     queue = _ordered(_candidates(ctx, state, mains), book.layouts, _rules()["apps_wanted"])
-    chosen = await _load(ctx, queue, book.pictures)
+    chosen = await _load(ctx, queue, book.pictures, most)
     screens = _screen_list(ctx)
     answers = await ctx.together(
         [
@@ -451,11 +451,15 @@ async def _read_text(
 
 
 # ---------------------------------------------------------------------------------------------------------------- entry
-async def read_layouts(ctx: BookContext, state: BookState) -> list[LayoutRef]:
-    """``state.layouts`` and new ones from the pages and store pictures that were not looked at yet."""
+async def read_layouts(
+    ctx: BookContext, state: BookState, *, first: bool = False
+) -> list[LayoutRef]:
+    """``state.layouts`` and new ones from the pages and store pictures that were not looked at yet. ``first``: only a share
+    of the pictures, because the questions of the next steps bring pages about exactly our screens."""
+    most = int(ctx.limits.pictures * (_rules()["first_share"] if first else 1))
     book = _Book(ctx, state)
     mains = _main_screens(ctx, state)
-    await _see_pictures(ctx, state, book, mains)
+    await _see_pictures(ctx, state, book, mains, most)
     await _read_text(ctx, state, book, mains)
     book.save()
     return book.layouts

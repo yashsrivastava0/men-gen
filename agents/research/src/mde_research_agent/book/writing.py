@@ -27,7 +27,7 @@ from mde_research_agent.calls.book.writing import (
     OrderIn,
     WriteIn,
 )
-from mde_research_agent.domain.book import Find, LayoutRef
+from mde_research_agent.domain.book import Find, LayoutRef, ScreenSheet
 from mde_research_agent.domain.book_run import BookState, CastApp, Order, PageRecord, SheetSet
 from mde_research_agent.intake.pack import PFeature, PPath, PScreen
 from mde_research_agent.intake.pack_cards import (
@@ -218,24 +218,26 @@ def _around(ctx: BookContext, order: Order) -> list[str]:
 
 _FIND = re.compile(r"\bK\d+\b")
 _SAID = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
-_WITH_WORDS = ("buttons", "states", "content")  # the parts of a screen's sheet that fix words
 
 
-def _screen_words(sheets: SheetSet, rec: Any, card: str) -> list[str]:
-    """What the sheets of its screens let the app say, each text once, with the line it stands in cut short."""
+def _screen_facts(sheets: SheetSet, rec: Any, card: str) -> list[str]:
+    """What the finished sheets of its screens decided: every state and every button with what follows, and the words that
+    stand in the content, each text once. The screens share the room evenly, and a screen's states come first."""
+    done = [s for n in getattr(rec, "screens", ()) if isinstance(s := sheets.sheet(n), ScreenSheet)]
+    share = most("screen_facts") // max(1, len(done))
     out: list[str] = []
-    seen: set[str] = set()
-    for n in getattr(rec, "screens", ()):
-        sheet = sheets.sheet(n)
-        for line in sheet_text(sheet).splitlines() if sheet is not None else ():
-            if not line.startswith(_WITH_WORDS):
-                continue
-            new = [w for w in _SAID.findall(line) if w not in seen and w not in card]
-            seen.update(new)
+    for s in done:
+        n, lines = s.number, list[str]()
+        lines += [f"{n}, {x.state}: {x.text} {x.way_out}" for x in s.states]
+        lines += [f"{n}, button {x.button}: {x.text} {x.follows}" for x in s.buttons]
+        told = f"{card}\n" + "\n".join(lines)
+        for c in s.content:
+            new = [w for w in dict.fromkeys(_SAID.findall(c.text)) if w not in told]
+            told += "\n".join(new)
             if new:
-                where = line.split("] ", 1)[-1].split(":", 1)[0]
-                out.append(f"{n}, {cut(where, 80)}: " + ", ".join(f'"{w}"' for w in new))
-    return out[: most("screen_words")]
+                lines.append(f"{n}, {c.part}: " + ", ".join(f'"{w}"' for w in new))
+        out += [cut(x, most("screen_fact_chars")) for x in lines[:share]]
+    return out
 
 
 def cast_line(a: CastApp) -> str:
@@ -304,7 +306,7 @@ def order_in(
         if more := rules_named(pack, asked, known=out.card):
             out.card += "\nRules named in the questions:\n" + "\n".join(f"- {x}" for x in more)
         if order.kind in ("feature", "path"):
-            out.screen_words = _screen_words(sheets, rec, out.card)
+            out.screen_facts = _screen_facts(sheets, rec, out.card)
     return OrderIn.model_validate(out.model_dump())
 
 

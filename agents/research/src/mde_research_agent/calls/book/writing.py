@@ -108,7 +108,7 @@ class OrderIn(W):
     layouts: list[LayoutIn] = Field(default_factory=list)
     neighbours: list[str] = Field(default_factory=list)
     words: list[str] = Field(default_factory=list)  # texts that the records around it fix
-    screen_words: list[str] = Field(
+    screen_facts: list[str] = Field(
         default_factory=list
     )  # texts in the final sheets of its screens
     guesses: list[GuessIn] = Field(default_factory=list)
@@ -133,7 +133,7 @@ class OrderIn(W):
             f"{n}: words that other records fix; where you need them, take them letter by letter",
             self.words,
         )
-        out += blocks_of(f"{n}: what its screens say, word for word", self.screen_words)
+        out += blocks_of(f"{n}: what its screens do and say", self.screen_facts)
         out += blocks_of(f"{n}: finds", [f.text() for f in self.finds])
         out += blocks_of(
             f"{n}: layout references",

@@ -10,7 +10,13 @@ from support.book_run import open_run
 from support.book_world import BookWorld, WorldReader, png
 
 from mde_research_agent.book.context import BookContext
-from mde_research_agent.book.layouts import SEEN_FILE, _passage, read_layouts
+from mde_research_agent.book.layouts import (
+    SEEN_FILE,
+    _candidates,
+    _main_screens,
+    _passage,
+    read_layouts,
+)
 from mde_research_agent.calls.book import see_screen as s
 from mde_research_agent.domain.book import LayoutRef
 from mde_research_agent.domain.book_run import BookState, CastApp, Order
@@ -308,3 +314,17 @@ async def test_the_picture_files_stay_in_the_pool_only(tmp_path: Path) -> None:
     pictures = list(tmp_path.rglob("*.png"))  # noqa: ASYNC240
     assert pictures and {p.parent for p in pictures} == {tmp_path / "pool" / "pictures"}
     assert ctx.pool.forget_pictures() == len(pictures)
+
+
+async def test_the_first_step_leaves_pictures_for_the_pages_of_the_questions(
+    tmp_path: Path,
+) -> None:
+    ctx, _ = await _open(tmp_path)
+    everything = len({c.url for c in _candidates(ctx, _state(), _main_screens(ctx, _state()))})
+    ctx.limits = ctx.limits.model_copy(update={"pictures": 5})
+    assert everything > 5
+    state = _state()
+    state.layouts = await read_layouts(ctx, state, first=True)
+    assert ctx.pool.pictures_read == 3
+    await read_layouts(ctx, state)
+    assert ctx.pool.pictures_read == 5

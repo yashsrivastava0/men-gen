@@ -315,7 +315,9 @@ async def _describe(ctx: BookContext, state: BookState) -> None:
         made.extend(got or [])
 
     async def references() -> None:
-        got = await guarded(ctx, state, "the layout references", layouts.read_layouts(ctx, state))
+        got = await guarded(
+            ctx, state, "the layout references", layouts.read_layouts(ctx, state, first=True)
+        )
         if got is not None:
             seen[:] = got
 

@@ -339,14 +339,14 @@ async def test_paths_and_features_take_the_words_of_the_final_screens(tmp_path: 
     state.drafts.sheet(where).states[0].text = 'The line says "Nobody has it."'  # type: ignore[union-attr]
     path = next(o for o in orders if o.id == "P01")
     first, last = (order_in(ctx, state, path, sheets=state.drafts, final=f) for f in (False, True))
-    assert first.screen_words == []  # beside a first draft no screen is written yet
-    assert any(w.startswith(f"{where}, ") and '"Nobody has it."' in w for w in last.screen_words)
+    assert first.screen_facts == []  # beside a first draft no screen is written yet
+    assert any(w.startswith(f"{where}, ") and "Nobody has it." in w for w in last.screen_facts)
     await enhance(ctx, state, orders)
     [sent] = runner.inputs("enhance_sheet.journey")
     final = state.drafts.merged(SheetSet())  # the drafts are untouched
     assert final.sheet(where).states[0].text == 'The line says "Nobody has it."'  # type: ignore[union-attr]
     assert "Nobody has it." not in "\n".join(
-        sent.orders[0].screen_words
+        sent.orders[0].screen_facts
     )  # it got the final screen, not the draft
 
 
