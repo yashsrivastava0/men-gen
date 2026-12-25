@@ -242,6 +242,20 @@ def test_check_10_finds_a_missing_place_a_hole_and_a_small_target(book: Book):
     assert "no place for" not in told
 
 
+def test_the_name_above_a_field_is_not_what_one_touches(book: Book):
+    """Three layouts went back because "My name" stood 24 points high above a field of 56."""
+    layout = book.looks_of(S).layouts[1]
+    zone = layout.zones[1]
+    field = next(p for p in zone.parts if p.part and p.height_points >= 48)
+    before = [f.what for f in holes(book, 10)]
+    zone.parts.insert(
+        0, field.model_copy(update={"height_points": 24, "place": "its name, above it"})
+    )
+    assert [f.what for f in holes(book, 10)] == before
+    field.height_points = 40
+    assert len([f for f in holes(book, 10) if "40 points high" in f.what or "24 points high" in f.what]) == 1  # fmt: skip
+
+
 def test_the_package_can_ask_for_larger_targets(book: Book):
     assert touch_height(book, limits()) == 48
     book.rules.append(

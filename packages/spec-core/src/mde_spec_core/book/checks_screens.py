@@ -224,11 +224,17 @@ def places_of(book: Book, works: ScreenWorks, looks: ScreenLooks, limits: BookLi
             out.append(_hole(10, x.id, what, "Give it a place in a zone, or say in which moment it stands where.", order))  # fmt: skip
         out += [_hole(10, x.id, f"Layout “{x.name}”: {w}", "Zones fill 0 to 100 percent from top to bottom, each begins where the last one ends.", order) for w in _zone_faults(x)]  # fmt: skip
         placed: list[Placed] = [p for z in x.zones for p in z.parts]
+        # the name of a field may have a row of its own above it: only the tallest row of a piece is what one touches
+        tallest = {
+            n: max(p.height_points for p in placed if p.part == n) for n in {p.part for p in placed}
+        }
+        told: set[str] = set()
         for p in placed:
             if p.part and p.part not in known:
                 what = f"Layout “{x.name}” places {p.part}, which this screen does not have."
                 out.append(_hole(10, x.id, what, "Use the numbers of the finished sheet.", order))
-            elif p.part in touched and p.height_points < least:
+            elif p.part in touched - told and tallest[p.part] < least:
+                told.add(p.part)
                 high = f"{p.height_points} points high" if p.height_points else "without a height"
                 what = f"Layout “{x.name}” shows {p.part} {high}; what is touched needs at least {least} points."
                 out.append(_hole(10, x.id, what, f"Make it {least} points or more.", order))
