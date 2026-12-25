@@ -210,13 +210,18 @@ def _points(run: BookRun, ids: Sequence[str]) -> str:
 
 
 def _research(run: BookRun, features: Sequence[str], near: set[str]) -> str:
-    """The sheets of these features, and what speaks against the package here."""
+    """The sheets of these features, what speaks against the package here, and where pages disagree."""
     parts = [t for f in features if (t := run.research.sheet(f))]
     short = {short_number(n) for n in near} | near
     against = [
         f"against {x['number']}: {x['text']} [{x['finds']}]"
         for x in run.research.against()
         if x["number"] in short
+    ]
+    against += [
+        f"pages disagree, {x['text']}. The newer page counts, unless the user or the package says it"
+        for x in run.research.disagree()
+        if short & set(x["numbers"])
     ]
     if run.research.mode == "facts":
         parts += [f"{x['from']} {x['question']} {x['answer']}" for x in run.research.look_ups()]

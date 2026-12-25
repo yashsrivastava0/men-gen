@@ -113,6 +113,23 @@ class ResearchIn:
                     )
         return out
 
+    def disagree(self) -> list[dict[str, Any]]:
+        """Where two pages say different things: ``numbers`` it is about, ``text`` with both sides, their finds and dates."""
+        out: list[dict[str, Any]] = []
+        for x in self.data.get("contradictions") or [] if self.mode == "book" else []:
+            sides = [
+                f"{s(side.get('text'))} [{', '.join(t for t in (s(side.get('find')), s(side.get('when'))) if t)}]"
+                for side in rows(m(x).get("sides"), "text")
+            ]
+            if len(sides) > 1:
+                out.append(
+                    {
+                        "numbers": list(strs(m(x).get("about"))),
+                        "text": f"{s(m(x).get('topic'))}: {' or '.join(sides)}",
+                    }
+                )
+        return out
+
     def look_ups(self) -> list[dict[str, str]]:
         """Answers to the package's look-ups: ``question``, ``answer``, ``from`` (find or item numbers)."""
         if self.mode == "book":

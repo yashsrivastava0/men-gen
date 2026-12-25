@@ -174,3 +174,21 @@ def test_the_languages_of_the_app_come_from_its_own_line(small, text: str, want:
 )
 def test_a_figure_whose_unit_was_cut_off_keeps_only_its_number(given: str, kept: str) -> None:
     assert whole_figure(given) == kept
+
+
+def test_a_book_written_by_the_code_of_agent_2_is_read_whole() -> None:
+    """The example book of agent 2, printed by its own code on its branch (2026-12-25): the shape both sides agreed on."""
+    path = Path(__file__).parents[1] / "fixtures" / "book" / "research-book-by-agent-2.json"
+    r = ResearchIn.load(path)
+    assert r.mode == "book"
+    assert "first question: Is the tool there" in r.sheet("SCR-001")
+    assert r.in_short("SCR-001").startswith("S01 Shelf")
+    assert len(r.layouts("SCR-001")) == 2 and len(r.layouts("SCR-002")) == 1
+    assert r.look()["directions"][0]["name"] == "Shadow board"
+    assert r.content(["SCR-001"])[0]["entries"] and r.offers()[0]["id"] == "E01"
+    assert r.hints(["FTR-003"])[0]["id"] == "H01"
+    assert "7 days" in r.look_ups()[0]["answer"]
+    [two] = r.disagree()
+    assert two["numbers"] == ["R02"] and "7 days [K10, 2026-06-12] or 14 days [K14" in two["text"]
+    for number in ("K01", "Y01", "J01", "H01", "E01"):
+        assert r.source_of(number).startswith(number)
