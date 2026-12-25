@@ -35,7 +35,7 @@ from mde_spec_agent.lanes.book.settle.schema import SettleIn, SettleOut
 from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
 from mde_spec_core.book import Finding, NotNeeded, PackageLine, Sourced
 from mde_spec_core.book.screens import Fact, Form, ScreenBrief
-from mde_spec_core.book.works import Decision, Rule
+from mde_spec_core.book.works import Decision, Rule, RuleExample
 from mde_spec_core.vocab import screen_types
 
 REPAIR_ROUND = 2
@@ -284,7 +284,7 @@ async def settle(run: BookRun) -> None:
     _write(
         run,
         merged(run, before.decisions if before else [], decisions),
-        merged(run, _spec_rules(before.rules if before else []), rules),
+        merged(run, _without_examples(before.rules if before else []), rules),
         merged(run, old_facts, facts),
     )
     for got, d, r, f in made:
@@ -296,6 +296,12 @@ async def settle(run: BookRun) -> None:
 
 def _spec_rules(rules: Sequence[Rule]) -> list[Rule]:
     return [r for r in rules if number(r.id) >= SPEC_RULES]
+
+
+def _without_examples(rules: Sequence[Rule]) -> list[Rule]:
+    """The examples are written later, together with the things. If they stood here already, the calls in between would read
+    something else than the first time and would be asked again although nothing changed."""
+    return [r.model_copy(update={"example": RuleExample()}, deep=True) for r in _spec_rules(rules)]
 
 
 def _as_it_stands(run: BookRun, point: str, question: str, answer: str) -> Decision:

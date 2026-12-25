@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -13,6 +14,7 @@ from evals.spec_book import mock_inputs
 from mde_spec_agent.lanes.book import backbone_brief as brief
 from mde_spec_agent.lanes.book import backbone_operations, backbone_things, backbone_ways, blocks
 from mde_spec_agent.lanes.book.backbone_join import one_list, tidy
+from mde_spec_agent.lanes.book.backbone_links import Links
 from mde_spec_agent.lanes.book.operations.mock import handle as calls_baseline
 from mde_spec_agent.lanes.book.operations.schema import (  # fmt: skip
     CallRow,
@@ -23,6 +25,9 @@ from mde_spec_agent.lanes.book.operations.schema import (  # fmt: skip
 )
 from mde_spec_agent.lanes.book.operations.spec import CALL as OPERATIONS
 from mde_spec_agent.lanes.book.operations.spec import calls_hold, every_change
+from mde_spec_agent.lanes.book.settle.mock import handle as settle_baseline
+from mde_spec_agent.lanes.book.settle.schema import NewRuleRow
+from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
 from mde_spec_agent.lanes.book.step_backbone import REPAIRS
 from mde_spec_agent.lanes.book.things.mock import handle as things_baseline
 from mde_spec_agent.lanes.book.things.schema import (  # fmt: skip
@@ -49,6 +54,7 @@ from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.calculator import wrong_example
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.contract import openapi
+from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.book.names import collect, doubles
 from mde_spec_core.book.works import Operation, OpError, Value
 from mde_spec_core.contract import validate_openapi
@@ -434,6 +440,53 @@ def test_a_change_keeps_every_name_and_every_record_it_does_not_touch(small, ope
     assert now.states == was.states and now.moves == was.moves
     assert [o.id for o in book.operations] == [o.id for o in first.operations]
     assert book.shared == first.shared and book.everywhere == first.everywhere
+
+
+def test_the_same_package_again_gives_every_call_the_same_to_read(small, open_book):
+    """A later step writes into records of an earlier one (the examples of the rules). A call that then read something else
+    than the first time would be paid twice, although nothing changed."""
+
+    def spying(into):
+        def things(given):
+            into.append(given.model_dump(exclude=set(NOT_IN_KEY)))
+            out = good_things(given)
+            for r in re.findall(r"RUL-9\d+", given.rules):
+                out.examples.append(
+                    ExampleRow(rule=r, text="At 19:59 it is taken, at 20:00 no longer.")
+                )
+            return out
+
+        return {**GOOD, SETTLE.id: with_a_rule, THINGS.id: things}
+
+    def with_a_rule(given):
+        out = settle_baseline(given)
+        line = re.findall(r"SCR-\d+\.shows\.\d+", given.screens)[0]
+        out.rules.append(NewRuleRow(text="A time that is taken cannot be booked again.", screens=[line[:7]], from_lines=[line], origin="decided", reason="Two would come."))  # fmt: skip
+        return out
+
+    one, two = [], []
+    first = go(open_book(small, answers=spying(one))).book
+    own = [r for r in first.rules if int(r.id[4:]) >= 900]
+    assert own and any(r.example.text for r in own)
+    second = go(open_book(small, answers=spying(two), previous=dumps(first))).book
+    assert one == two
+    assert [r.example for r in second.rules] == [r.example for r in first.rules]
+
+
+@pytest.mark.parametrize("line", ["RUL-001", "ENT-001.state.1", "SCR-001.shows.1", "OFFLINE.way.1"])
+def test_a_rule_spec_wrote_reaches_the_data_sheet_whatever_it_rests_on(small, open_book, line):
+    """The rule "the server checks every change again" rested on rules and screens only, and neither the things nor the
+    server calls ever saw it."""
+
+    def with_a_rule(given):
+        out = settle_baseline(given)
+        out.rules.append(NewRuleRow(text="The server looks again when a change arrives.", from_lines=[line], origin="decided", reason="Two would come."))  # fmt: skip
+        return out
+
+    book = go(open_book(small, answers={**GOOD, SETTLE.id: with_a_rule}), brief.both)
+    own = [r.id for r in book.book.rules if int(r.id[4:]) >= 900]
+    links = Links(book)
+    assert own and set(own) <= set(links.rules_of_things(links.things))
 
 
 # ------------------------------------------------------------------------------------------------------------- repairs

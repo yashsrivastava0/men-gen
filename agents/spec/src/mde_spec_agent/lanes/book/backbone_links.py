@@ -53,18 +53,27 @@ class Links:
             for f in features:
                 _add(self.feature_screens, f, s)
         self.rule_features = {r.id: list(r.features) for r in run.package.rules}
-        # a rule Spec wrote from the lines of a feature belongs to that feature
         for r in run.book.rules:
             if r.id not in self.rule_features:
-                self.rule_features[r.id] = self._features_of_lines(r.from_lines)
+                self.rule_features[r.id] = self._features_of(r)
 
     @cached_property
     def _line(self) -> dict[str, PackageLine]:
         return {x.id: x for x in self.book.lines}
 
-    def _features_of_lines(self, numbers: Iterable[str]) -> list[str]:
-        heads = (n.partition(".")[0] for n in numbers)
-        return list(dict.fromkeys(h for h in heads if h.startswith("FTR-")))
+    def _features_of(self, rule: Rule) -> list[str]:
+        """A rule Spec wrote belongs to the features, rules and things whose lines it rests on. One that rests on nothing but
+        lines of screens, or on what works without internet, belongs to every feature of its screens, else to all: without a feature
+        neither the things nor the server calls would ever hear of it."""
+        heads = list(dict.fromkeys(n.partition(".")[0] for n in rule.from_lines))
+        near = [h for h in heads if h in self.feature_things]
+        for h in heads:
+            near += self.rule_features.get(h, []) if h != rule.id else []
+            near += self.thing_features.get(h, [])
+        if not near:
+            screens = [*(h for h in heads if h in self.screen_features), *rule.screens]
+            near = [f for x in screens for f in self.screen_features.get(x, [])]
+        return list(dict.fromkeys(near)) or list(self.features)
 
     # ---- things ----------------------------------------------------------------------------------------------
     def screens_of_thing(self, thing: str) -> list[str]:
