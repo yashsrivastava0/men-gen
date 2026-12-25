@@ -28,7 +28,7 @@ Each book is `research_book.json` (what other agents read) and `research_book.md
 | All questions of the developer, before and after | | 140, then 68, each with a safe answer | 51, then 44, each with a safe answer | |
 | Repeated sentences, everything counted | under 2% | 4.1% | 3.7% | |
 | Repeated sentences without what the app itself says | under 2% | 1.1% | 1.6% | |
-| Length, pages of 3,000 characters | from 50 / 110, open upwards | 449 | 244 | |
+| Length, pages of 3,000 characters | from 50 / 110, open upwards | 452 | 246 | |
 | Links that opened, of 20 random ones | | 17 (2 refuse programs, 1 gone) | 15 (3 refuse programs, 1 was busy, 1 gone) | |
 | Cost of the search services | | USD 0.00 | USD 0.00 | USD 0.00 |
 

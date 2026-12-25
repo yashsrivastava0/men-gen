@@ -63,7 +63,11 @@ def _searches(folder: Path, trace: list[r.TraceLine]) -> dict[str, r.SearchRecor
     for line in trace:  # the trace knows the words of a search also when the pool is gone
         if line.kind == "search" and line.id not in out:
             out[line.id] = r.SearchRecord(
-                id=line.id, query=line.went_in, family=line.name, orders=line.orders
+                id=line.id,
+                query=line.went_in,
+                family=line.name,
+                orders=line.orders,
+                error=line.error,
             )
     for f in sorted((folder / "pool" / "searches").glob("*.gz")):
         d = _gz(f)

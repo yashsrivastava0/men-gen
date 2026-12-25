@@ -54,6 +54,16 @@ async def test_the_numbers_of_a_run(tmp_path: Path) -> None:
 
 
 @pytest.mark.asyncio
+async def test_a_search_that_never_went_out_is_not_counted(tmp_path: Path) -> None:
+    await make_run(tmp_path)
+    ctx, _ = await example_run(tmp_path)
+    ctx.pool.limits = ctx.pool.limits.model_copy(update={"searches": 0, "extra_searches": 0})
+    rec, _ = await ctx.pool.search(SearchRequest(query="sheds with tools nearby"), family="names")
+    assert rec.error == "limit"
+    assert metrics.measure(tmp_path)["searches"]["searches"] == 1
+
+
+@pytest.mark.asyncio
 async def test_the_report_prints_and_writes_them(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
