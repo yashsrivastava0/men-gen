@@ -326,6 +326,8 @@
     "X02",
     "X04"
    ],
+   "maybe_in": [],
+   "maybe_finds": [],
    "of": 4,
    "ours": "there",
    "ours_ids": [
@@ -347,6 +349,8 @@
     "X03",
     "X04"
    ],
+   "maybe_in": [],
+   "maybe_finds": [],
    "of": 4,
    "ours": "missing",
    "ours_ids": [],
@@ -365,6 +369,8 @@
    "not_seen_in": [
     "X03"
    ],
+   "maybe_in": [],
+   "maybe_finds": [],
    "of": 4,
    "ours": "there",
    "ours_ids": [
@@ -387,6 +393,8 @@
     "X02",
     "X04"
    ],
+   "maybe_in": [],
+   "maybe_finds": [],
    "of": 4,
    "ours": "missing",
    "ours_ids": [],
