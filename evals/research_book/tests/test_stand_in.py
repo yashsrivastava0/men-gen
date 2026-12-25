@@ -73,7 +73,8 @@ async def test_the_builder_reads_the_finished_sheets_once_more(tmp_path: Path) -
         await stand_in.run_round(PACKAGE, out, **args)
     book = json.loads(EXAMPLE_BOOK.read_text(encoding="utf-8"))
     parts = ("features", "paths", "screens", "content", "build_hints", "answers", "figure_checks")
-    sheets = {p: book[p] for p in parts} | {"look": book["look"]}
+    # the sheets of the step are those from before the last repair: only the book counts
+    sheets = {p: [] for p in parts} | {"look": book["look"]}
     (out / "steps").mkdir(parents=True, exist_ok=True)
     finished = json.dumps({"book": book, "sheets": sheets})
     (out / "steps" / stand_in.FINISHED).write_text(finished, encoding="utf-8")

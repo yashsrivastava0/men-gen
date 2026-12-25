@@ -19,7 +19,13 @@ from mde_research_agent.calls.base import ResearchCallSpec
 
 TEMPLATES = Path(__file__).parent / "templates"
 Verdict = Literal[
-    "keep", "wrong_kind_of_app", "wrong_question", "contradicts_page", "left_out_topic", "refused"
+    "keep",
+    "wrong_kind_of_app",
+    "wrong_question",
+    "known_already",
+    "contradicts_page",
+    "left_out_topic",
+    "refused",
 ]
 
 

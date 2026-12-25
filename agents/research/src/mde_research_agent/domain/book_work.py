@@ -276,6 +276,7 @@ DropReason = Literal[
     "refused",
     "wrong_kind_of_app",
     "wrong_question",
+    "known_already",  # what every builder knows, or a page of none of the apps that only says what the package decided
     "left_out_topic",
     "instruction",  # the "fact" is an order to the reader
     "repeated",

@@ -207,6 +207,8 @@ def _keeps(
     if judged is None:
         return True
     helps = [i for i in dict.fromkeys(judged.helps) if ctx.work.order(i)]
+    if judged.verdict == "known_already" and note.find.app:
+        return True  # how an app we look at does it is what the book is for, also when it does it as we do
     if judged.verdict not in ("keep", "wrong_question"):
         dropped.append(drop(note, judged.verdict))
         return False

@@ -46,7 +46,7 @@ def _said(sheet: Sheet, *, main: bool) -> list[SaidRow]:
     ]
 
 
-def _missing(rows: Iterable[MustHaveRow]) -> list[MissingRow]:
+def _missing(ev: Evidence, rows: Iterable[MustHaveRow]) -> list[MissingRow]:
     """What others have and we have not, the most common first. Refused things are not even shown."""
     ranked = sorted(rows, key=lambda r: (LEVELS[r.level], -len(r.seen_in)))
     return [
@@ -54,6 +54,7 @@ def _missing(rows: Iterable[MustHaveRow]) -> list[MissingRow]:
             feature=r.feature,
             level=r.level,
             seen=f"{len(r.seen_in)} of {r.of}",
+            by=", ".join(f"{x} {ev.app_name(x)}".strip() for x in r.seen_in),
             ours=r.ours,
             rests_on=r.finds or r.seen_in,
         )
@@ -78,16 +79,24 @@ def _input(ctx: BookContext, ev: Evidence, sheets: Sheets) -> SummaryIn:
     main = {o.id for o in ctx.work.orders if o.main}
     said = [row for i, s in by_id(sheets).items() for row in _said(s, main=i in main)]
     checks = [_guess(c) for c in sheets.figure_checks if c.verdict in ("differs", "mixed")]
-    finds: dict[str, Find] = {n.find.id: n.find for n in ev.finds if set(n.find.about) & main}
+    missing = _missing(ev, ev.must_have)
+    behind = {
+        k for row in missing for k in row.rests_on
+    }  # an offer tells who has it, and how it is there
+    finds: dict[str, Find] = {
+        n.find.id: n.find for n in ev.finds if set(n.find.about) & main or n.find.id in behind
+    }
     w = writing()
     return SummaryIn(
         about=about_app(ctx),
         lines=w.summary_lines,
         offers=ctx.limits.offers,
         said=said,
-        missing=_missing(ev.must_have),
+        missing=missing,
         checks=checks,
-        finds=fit([find_row(ev, f) for f in finds.values()], FIRST_KINDS, w.sheet_chars // 2),
+        finds=fit(
+            [find_row(ev, f) for f in finds.values()], FIRST_KINDS, w.sheet_chars // 2, behind
+        ),
     )
 
 

@@ -36,6 +36,7 @@ _DROPS = {
     "refused",
     "wrong_kind_of_app",
     "wrong_question",
+    "known_already",
     "left_out_topic",
     "instruction",
     "repeated",

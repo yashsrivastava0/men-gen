@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from support.book_writing import context, evidence, example, fill_pages
+from support.book_writing import IN_EXAMPLE, context, evidence, example, fill_pages, work_list
 
 from mde_research_agent.book.context import BookContext, Evidence, Sheets
 from mde_research_agent.book.sheets import draft_sheets
@@ -191,3 +191,17 @@ async def test_without_a_model_the_first_page_repeats_only_what_the_sheets_say(
     facts = [n.find.fact for n in evidence(example()).finds]
     assert lines and all(any(x.text.endswith(f) for f in facts) for x in lines)
     assert all(o.kind != "contradiction" for o in offers)
+
+
+async def test_an_offer_can_tell_who_has_it_and_how_it_is_there(tmp_path: Path) -> None:
+    """The apps are named with their numbers, and the finds behind a missing feature are shown, not only their numbers."""
+    ev = evidence(example())
+    ctx, gateway = context(tmp_path, work_list(IN_EXAMPLE))
+    await write_summary(ctx, ev, Sheets())
+    asked: Any = next(i for c, i in gateway.calls if c == "rsch.book.summary")
+    missing = [r for r in ev.must_have if r.ours in ("missing", "later")]
+    assert missing and len(asked.missing) == len(missing)
+    for row in missing:
+        for x in row.seen_in:
+            assert f"{x} {ev.app_name(x)}" in asked.text
+        assert set(row.finds) <= {f.id for f in asked.finds}

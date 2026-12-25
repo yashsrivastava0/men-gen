@@ -35,6 +35,7 @@ class MissingRow(R):
     feature: str
     level: str
     seen: str  # "3 of 5"
+    by: str = ""  # who has it: "X01 Name, X03 Name"
     ours: Literal["missing", "later"]
     rests_on: list[str] = Field(
         default_factory=list
@@ -71,7 +72,7 @@ class SummaryIn(R):
         ]
         out += ["", "SEEN IN OTHER APPS AND NOT IN OUR PACKAGE"]
         out += [
-            f"{m.feature}: seen in {m.seen} apps, {m.level}; ours: {m.ours}; rests on {' '.join(m.rests_on)}"
+            f"{m.feature}: seen in {m.seen} apps{f' ({m.by})' if m.by else ''}, {m.level}; ours: {m.ours}; rests on {' '.join(m.rests_on)}"
             for m in self.missing
         ] or ["(nothing)"]
         out += ["", "GUESSES OF OUR PACKAGE AGAINST WHAT WAS FOUND"]

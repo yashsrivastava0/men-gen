@@ -27,10 +27,11 @@ import json
 import sys
 from collections import Counter
 from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
+from dataclasses import fields
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, TypeAdapter, ValidationError
+from pydantic import BaseModel, ValidationError
 
 from evals.research_book import judge
 from evals.research_book.measure import AFTER
@@ -240,14 +241,12 @@ async def run_round(
 
 
 async def builder_again(run: BookRun) -> ResearchBook:
-    """The builder's questions on the sheets of the finished book, kept beside it."""
+    """The builder's questions on the sheets as they stand in the finished book, after its last repair, kept beside it."""
     raw = run.ctx.folder.read_json("steps", FINISHED)
-    if not isinstance(raw, dict) or not raw.get("sheets"):
+    if not isinstance(raw, dict) or not raw.get("book"):
         raise ValueError(f"{run.ctx.folder.root}: no finished book here (steps/{FINISHED})")
-    book, sheets = (
-        ResearchBook.model_validate(raw["book"]),
-        TypeAdapter(Sheets).validate_python(raw["sheets"]),
-    )
+    book = ResearchBook.model_validate(raw["book"])
+    sheets = Sheets(**{f.name: getattr(book, f.name) for f in fields(Sheets)})
     asked = await builder_check(run.ctx, Evidence(), sheets, round=1)
     run.ctx.folder.write_json([g.model_dump(mode="json") for g in asked], AFTER)
     return book

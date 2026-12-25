@@ -225,6 +225,24 @@ async def test_the_model_drops_and_puts_numbers_right(tmp_path: Path) -> None:
     assert good[0].find.about == ["S02"], "an unknown number is thrown away"
 
 
+async def test_what_everybody_knows_is_dropped_but_never_how_an_app_of_the_cast_does_it(
+    tmp_path: Path,
+) -> None:
+    def judge(inp: CheckFindsIn) -> CheckFindsOut:
+        return CheckFindsOut(
+            finds=[Judged(n=f.n, verdict="known_already", helps=[]) for f in inp.finds]
+        )
+
+    world = open_world(tmp_path, overrides={"rsch.book.check_finds": judge})
+    ev = with_cast(world, "Toolnest")
+    page = await page_of(world, ev, BORROW)
+    drafts = [draft(page, "You see the next 14 days in one row"), draft(page, LIMIT)]
+    drafts[1].find = drafts[1].find.model_copy(update={"app": ""})
+    good, dropped = await check_finds(world.ctx, ev, drafts)
+    assert [n.find.app for n in good] == ["X01"]
+    assert [d.reason for d in dropped] == ["known_already"]
+
+
 async def test_many_finds_go_in_groups_and_a_call_that_fails_keeps_proved_finds(
     tmp_path: Path,
 ) -> None:
