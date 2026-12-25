@@ -32,8 +32,19 @@ Each book is `research_book.json` (what other agents read) and `research_book.md
 | Links that opened, of 20 random ones | | 17 (2 refuse programs, 1 gone) | 15 (3 refuse programs, 1 was busy, 1 gone) | |
 | Cost of the search services | | USD 0.00 | USD 0.00 | USD 0.00 |
 
-Known weak points of these two books, all mended in the agent afterwards but not in the books:
+Known weak points of these two books. The agent was changed for each of them; the books were not:
 
 - Content and build hints were written before the final screens and contradict them in a few places. Where they differ, the sheet of the screen counts.
 - The sheets of A and B were written with a shorter list of house rules than the agent has now.
 - 11 of the 101 sources of B and 1 of the 61 of A no longer open; the list of pages says which. The agent now leaves such pages out when it reads.
+
+## A small round with the last prompts
+
+Three screens of run A (S02, S03, S06), the content and the hints were written once more with the final prompts, by writers who had not seen book A. It is a check of the prompts, not a third book, and is not kept here.
+
+| Measure | Book A | Last prompts |
+| --- | --- | --- |
+| Places where content or hints contradict these three screens (an outsider counted) | 16, of them 5 big | 5, of them 2 big |
+| Questions the developer still asks about the three screens (a different reader each time) | 4 | 10, 7 of them two places that differ |
+
+The first line is what the change was made for. The second is no gain: sheets that are written side by side still name one moment in two ways, and this reader was stricter. Each question stands in the sheet with a safe answer.
