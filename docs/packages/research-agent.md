@@ -2,6 +2,17 @@
 
 Package `mde_research_agent` (`agents/research/`, distribution `mde-research-agent`). The second agent of the Context Engine: after Gate 1 it turns the approved Brief into `research.json` (`research.v5`), a quote-verified, id-indexed playbook for the Spec lanes. Not the older `mde_research` (`packages/research`, see [research](research.md)), which is untouched (D-126). Design: [architecture-v3/13](../architecture-v3/13-research-agent-design.md). Contract: [api/research-agent](../api/research-agent.md). Run it: [runbooks/research-agent](../runbooks/research-agent.md). Decision: [ADR 0018](../adr/0018-research-agent-architecture.md).
 
+## The research book (D-300, [ADR 0021](../adr/0021-research-book-and-pictures.md))
+
+An export with a complete package gets a **research book** instead: `research_book.json` (`research.book.v1`) and `research_book.md`. It says for each feature, path and screen how the best apps solve it, with a quote for every find. Everything lives in the subpackage `book/`; the older engine below is untouched and comes back with `RESEARCH_BOOK=off`. Design: [AGENT-2-DESIGN](../frontend-engine/AGENT-2-DESIGN.md).
+
+- **Calls:** twelve, `rsch.book.*`: `cast`, `profile`, `features`, `questions`, `read_page`, `see_screen`, `check_finds`, `write_sheet`, `builder_check`, `enhance_sheet`, `look`, `summary`. Some have one spec for each kind of sheet. Reading uses `fast`, sorting and checking `standard`, writing `deep`.
+- **Pictures** go through the gateway (`ImagePart`); only `see_screen` sends any. They are read once and never leave the run folder.
+- **Search:** Keenable first, Tavily and Serper as reserve, the Apple store search without a key. Order and key names are data (`data/providers.yaml`).
+- **Readers:** `mde_compass_intake.sheet_for` and `ideas_for`; Spec's `kit/research.py` uses `sheet_for`.
+- **Commands:** `python -m mde_research_agent.book run | trace | why | print`.
+- **Measures and STAND-IN:** `evals/research_book/` (`report`, `stand_in`, `queries`).
+
 ## Boundaries
 
 Imports only `mde_core`, `mde_contracts`, `mde_llm_gateway` and third-party libraries (`httpx`, `trafilatura`, `pypdf`, `lxml`, `jsonschema`, `regex`, FastAPI, SQLAlchemy). Never another agent, an app, or the older research package; enforced by `just layers` (contract `research-agent-isolated`) and by a scan in `tests/test_generality.py`. Only the gateway imports `openai`. It is the only part of the repository that fetches web pages, through its own `FetchPort` (SSRF checks on every hop, robots.txt read by our own RFC 9309 matcher since D-207, size caps).
@@ -20,7 +31,7 @@ from mde_research_agent.run import run_export          # headless: export in, re
 
 Research also reads `brief.package` (`intake/package.py`; a broken record is left out). Refused, not picked and not possible things are never planned and a find that names one is left out (`core/refused.py`); a look-up carries the numbers it "helps"; a guess or open line is never Locked; the preview shows the package's size. The result then has `by_package` (package number to item ids). Without a package the output is unchanged. See [compass-contract](../research-agent/compass-contract.md).
 
-## Model calls (14 specs, all with mock handler, fallback and must-not tests)
+## Model calls of the older engine (14 specs, all with mock handler, fallback and must-not tests)
 
 `rsch.plan`, `rsch.write_queries`, `rsch.gap_analyst`, `rsch.extract.<job>` for each job (version 3 since D-209: the topic block names the kind of app, and a fact about another kind of business is noise), `rsch.assemble`, `rsch.check`, `rsch.bakeoff_judge` (the live bake-off only). Routes: writers use `fast` and `deep`; the **`standard` route is reserved for the checker** (D-127), flagged `checker_vendor: same`. Untrusted page text travels as one `text` field with no tools and no URL, action or tool fields in any output schema. Spend is booked in the shared ledger under `rsch.` ids; search cost is booked through the guard as `rsch.search.<provider>`.
 
