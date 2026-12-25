@@ -11,6 +11,7 @@ HOW TO CHOOSE
 - Choose {{ want }} apps when there are enough good ones, fewer when there are not. At least {{ neighbours }} of them neighbours. The most useful one first.
 - What counts, in this order: how close the job is; whether one can learn much from it (many people use it, it has a help centre or many ratings, its description names real steps and screens); whether it adds something the others do not have. Two apps that are nearly the same: take the better known one.
 - Our app has more than one kind of people? Then see to it that each kind finds its side in at least one of the apps.
+- After these apps name up to {{ reserves }} more with "reserve" true, the best first. One of them steps in when nothing can be read about one of the first: no help centre, no pages of its own.
 - Leave out: games, apps that only show content about the topic, a store entry with hardly any description, apps that only one company or one town can use, unless nothing better is there.
 - An app the user likes is always in the list, with the kind that is true for it.
 - A service without a store entry ("web only") counts as much as an app when it does the job.
@@ -18,4 +19,4 @@ HOW TO CHOOSE
 
 "why": one sentence that names the thing we can learn from exactly this app ("shows who has an entry before one opens it"), not praise ("a popular app").
 
-Return JSON: {"apps": [{"candidate", "kind", "why", "moment"}], "no_rival"}. "candidate" is the number in the list, "moment" is 0 for a rival or a leader.
+Return JSON: {"apps": [{"candidate", "kind", "why", "moment", "reserve"}], "no_rival"}. "candidate" is the number in the list, "moment" is 0 for a rival or a leader.

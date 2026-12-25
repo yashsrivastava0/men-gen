@@ -67,6 +67,13 @@ def moments_of(ctx: BookContext, state: BookState) -> list[Order]:
     return rows[: knob("cast", "moments")]
 
 
+def _moment(ctx: BookContext, order: Order) -> str:
+    """The moment in full: its first steps say where it starts, its end says what it is good for."""
+    done = getattr(ctx.pack.find(order.id), "done_when", None)
+    parts = [order.in_short, f"Done when: {done.text}" if done and done.text else ""]
+    return f"{order.name}: {' '.join(p for p in parts if p)}".rstrip(": ")
+
+
 def own_wordings(ctx: BookContext, most: int = 24) -> list[str]:
     """Short wordings cut out of the package: neighbouring words of the app's one sentence, then names of its things."""
     pack, language = ctx.pack, ctx.pack.language or "en"
@@ -88,7 +95,7 @@ async def _wordings(ctx: BookContext, moments: Sequence[Order]) -> CastWordsOut:
     rule = load("steering")["cast"]
     inp = CastWordsIn(
         app=our_app(ctx),
-        moments=[f"{o.name}: {o.in_short}" if o.in_short else o.name for o in moments],
+        moments=[_moment(ctx, o) for o in moments],
         made=own_wordings(ctx),
         refused=list(ctx.pack.refused()),
         languages=list(ctx.languages),
@@ -175,6 +182,13 @@ def _from_web(hit: SearchHit) -> Candidate | None:
     return Candidate(key=" ".join(tokens(name)), name=name, about=about, seen=0, site=site)
 
 
+def _core(c: Candidate) -> list[str]:
+    """The name without the maker and without the words that only tell versions apart."""
+    maker, plain = set(tokens(c.maker)), set(load("words")["versions"])
+    rest = [w for w in tokens(c.name) if w not in plain and w not in maker]
+    return rest or tokens(c.name)
+
+
 def _twin(rows: Sequence[_Found], new: Candidate) -> _Found | None:
     """The same app under another address: the same store number, the same site, or the same name."""
     domain = domain_of(host_of(new.site)) if new.site else ""
@@ -185,6 +199,8 @@ def _twin(rows: Sequence[_Found], new: Candidate) -> _Found | None:
         same_site = domain and c.site and domain == domain_of(host_of(c.site))
         if new.key == c.key or (same_site and not is_shared_host(host_of(new.site))):
             return row
+        if new.maker and new.maker == c.maker and _core(new) == _core(c):
+            return row  # the old and the new version of one app
         longer = f"{new.key} ".startswith(f"{c.key} ") or f"{c.key} ".startswith(f"{new.key} ")
         if longer and new.key and c.key and not (new.store and c.store):
             return row
@@ -304,11 +320,12 @@ async def _collect(ctx: BookContext, words: CastWordsOut, liked: str) -> _Collec
 async def _choose(
     ctx: BookContext, rows: Sequence[_Found], moments: Sequence[Order]
 ) -> tuple[list[tuple[_Found, ChosenApp]], str]:
+    """The apps of the cast, then the reserves (``reserve`` is set)."""
     size = "small" if ctx.pack.size == "small" else "medium"
     neighbours = knob("cast", "neighbours")[size]
     inp = CastIn(
         app=our_app(ctx),
-        moments=[f"{o.name}: {o.in_short}" if o.in_short else o.name for o in moments],
+        moments=[_moment(ctx, o) for o in moments],
         candidates=[
             CandidateIn(
                 n=i,
@@ -321,21 +338,26 @@ async def _choose(
                 seen=r.c.seen,
                 moments=r.moments,
                 liked=r.c.liked,
+                site=bool(r.c.site),
             )
             for i, r in enumerate(rows, 1)
         ],
         want=ctx.limits.apps,
         neighbours=neighbours,
+        reserves=knob("cast", "reserves"),
     )
     out = (await ctx.call(SPEC, inp, note=f"{len(rows)} candidates")).output
     by_n = dict(enumerate(rows, 1))
-    picked: list[tuple[int, ChosenApp]] = []
-    for a in out.apps:
-        if a.candidate in by_n and a.candidate not in {n for n, _ in picked}:
-            picked.append((a.candidate, a))
+    once = {a.candidate: a for a in reversed(out.apps) if a.candidate in by_n}
+    every = [(a.candidate, a) for a in out.apps if once.get(a.candidate) is a]
+    picked = [x for x in every if not x[1].reserve]
     picked = _with_the_liked(picked, by_n)[: ctx.limits.apps]
     picked = _with_neighbours(picked, by_n, neighbours, ctx.limits.apps)
-    return [(by_n[n], a) for n, a in picked], out.no_rival
+    have = {n for n, _ in picked}
+    spare = [
+        (n, a.model_copy(update={"reserve": True})) for n, a in every if n not in have
+    ]  # what was one too many is a reserve as well
+    return [(by_n[n], a) for n, a in (*picked, *spare[: inp.reserves])], out.no_rival
 
 
 def _with_the_liked(
@@ -397,7 +419,9 @@ def _own_help(app: CastApp, hits: Sequence[SearchHit]) -> tuple[str, str]:
     return help_, site
 
 
-async def _find_help(ctx: BookContext, cast: list[CastApp]) -> list[CastApp]:
+async def _find_help(ctx: BookContext, cast: list[CastApp]) -> tuple[list[CastApp], dict[str, int]]:
+    """The apps with their help centre and site, and how much can be read about each: 2 a help centre, 1 enough pages of
+    its own, 0 hardly anything."""
     results = await ctx.together(
         ctx.pool.search(
             SearchRequest(query=f"{a.name} help", max_results=ctx.limits.hits_per_search),
@@ -405,10 +429,31 @@ async def _find_help(ctx: BookContext, cast: list[CastApp]) -> list[CastApp]:
         )
         for a in cast
     )
-    out = []
+    out: list[CastApp] = []
+    known: dict[str, int] = {}
     for app, (_, hits) in zip(cast, results, strict=True):
         help_, site = _own_help(app, hits)
-        out.append(app.model_copy(update={"help": help_, "site": app.site or site}))
+        new = app.model_copy(update={"help": help_, "site": app.site or site})
+        home = domain_of(host_of(new.site)) if new.site else ""
+        own = sum(1 for h in hits if home and domain_of(host_of(h.url)) == home)
+        known[app.id] = 2 if help_ else 1 if own >= knob("cast", "own_pages") else 0
+        out.append(new)
+    return out, known
+
+
+def _with_reserves(
+    cast: Sequence[CastApp], spare: Sequence[CastApp], known: dict[str, int], liked: set[str]
+) -> list[CastApp]:
+    """An app about which hardly anything can be read teaches nothing: a reserve takes its place, unless the user named it.
+    A reserve must be readable itself, and one of the same kind goes first."""
+    out = list(cast)
+    left = [a for a in spare if known[a.id]]
+    for i, app in enumerate(out):
+        if known[app.id] or app.name in liked or not left:
+            continue
+        same = next((a for a in left if a.kind == app.kind), left[0])
+        left.remove(same)
+        out[i] = same
     return out
 
 
@@ -427,7 +472,6 @@ async def choose_cast(ctx: BookContext, state: BookState) -> None:
         return
     chosen, no_rival = await _choose(ctx, rows, moments)
     order = {"rival": 0, "leader": 1, "neighbour": 2}
-    chosen = sorted(chosen, key=lambda x: order[x[1].kind])
     cast: list[CastApp] = []
     for i, (row, a) in enumerate(chosen, 1):
         moment = moments[a.moment - 1] if 1 <= a.moment <= len(moments) else None
@@ -453,7 +497,12 @@ async def choose_cast(ctx: BookContext, state: BookState) -> None:
                 pictures=c.pictures,
             )
         )
-    state.cast = await _find_help(ctx, cast)
+    cast, known = await _find_help(ctx, cast)
+    reserve = {number("X", i) for i, (_, a) in enumerate(chosen, 1) if a.reserve}
+    first, spare = [a for a in cast if a.id not in reserve], [a for a in cast if a.id in reserve]
+    named = {r.c.name for r, _ in chosen if r.c.liked}
+    cast = sorted(_with_reserves(first, spare, known, named), key=lambda a: order[a.kind])
+    state.cast = [a.model_copy(update={"id": number("X", i)}) for i, a in enumerate(cast, 1)]
     rival = any(a.kind == "rival" for a in cast)
     state.no_rival = "" if rival else no_rival or load("steering")["texts"]["no_rival"]
     for app in state.cast:

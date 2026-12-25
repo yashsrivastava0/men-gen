@@ -24,3 +24,6 @@ small:
   ro: [și, de, în, la, a, cu, pe, nu, un, o, care, că, din, este, pentru, mai, să, sau, se, sunt, dar, fi, prin, au, ce, poate, după, le, dacă, ca, îți, cum]
   hu: [a, az, és, hogy, nem, is, egy, van, meg, ez, de, csak, vagy, ha, már, el, mint, még, ki, be, lehet, minden, után, kell, volt, azt, így, akkor, nincs, amely]
   id: [yang, dan, di, ini, itu, dengan, untuk, dari, dalam, tidak, akan, ke, pada, adalah, juga, saya, anda, bisa, ada, atau, oleh, sudah, karena, lebih, dapat, saat, seperti, setelah, jika, semua]
+
+# Words in the name of an app that only tell its versions apart.
+versions: [new, old, app, the, by, beta, pro, lite, plus, premium, classic, mobile, "2", "3"]

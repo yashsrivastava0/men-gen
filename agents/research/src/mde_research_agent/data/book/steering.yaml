@@ -6,7 +6,9 @@ cast:
   candidates: 45              # shown to the choosing call
   places: {web: 0.4, moments: 0.25}  # shares of that list for what the web named and what only a moment brought
   store_results: 12
-  about_chars: 320
+  about_chars: 700
+  reserves: 3                 # chosen beside the cast, for an app about which nothing can be read
+  own_pages: 3                # so many pages of its own site in a search for its help: one can learn from it
   neighbours: {small: 1, medium: 2}
 apps:
   share_of_pages: 0.45        # the most of all pages that go into taking the apps apart

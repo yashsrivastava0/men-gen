@@ -74,9 +74,11 @@ class CandidateIn(W):
     seen: int = 1  # how many searches named it
     moments: list[int] = Field(default_factory=list)  # found when searching for these moments
     liked: bool = False
+    site: bool = False  # it has a site of its own
 
     def line(self) -> str:
         facts = [self.maker, ", ".join(self.platforms) or "web only"]
+        facts.append("own site" if self.site else "no site seen")
         if self.ratings:
             facts.append(f"{self.rating} from {self.ratings} ratings")
         facts.append(f"named by {self.seen} searches")
@@ -93,6 +95,7 @@ class CastIn(W):
     candidates: list[CandidateIn]
     want: int
     neighbours: int = 1
+    reserves: int = 3
     text: list[str] = Field(default_factory=list)
 
     @model_validator(mode="after")
@@ -110,6 +113,7 @@ class ChosenApp(W):
     kind: Kind
     why: str
     moment: int = 0  # the moment a neighbour solves, 0 for a rival or a leader
+    reserve: bool = False  # only when nothing can be read about one of the others
 
 
 class CastOut(W):
@@ -131,7 +135,8 @@ def choose_plainly(inp: CastIn) -> CastOut:
     taken = {c.n for c in near}
     first = [c for c in inp.candidates if c.liked or c.n not in taken]
     first = sorted(first, key=lambda c: (not c.liked, -min(_fits(c, inp.app), 4), c.n))
-    first = first[: max(1, inp.want - len(near))]
+    most = max(1, inp.want - len(near))
+    first, rest = first[:most], first[most:]
     apps = [
         ChosenApp(
             candidate=c.n,
@@ -148,6 +153,15 @@ def choose_plainly(inp: CastIn) -> CastOut:
             why="It turned up when one of our moments was searched for on its own.",
         )
         for c in near
+    ]
+    apps += [
+        ChosenApp(
+            candidate=c.n,
+            kind="rival" if _fits(c, inp.app) >= 2 else "leader",
+            why=f"It turned up in {c.seen} searches for what our app does.",
+            reserve=True,
+        )
+        for c in rest[: inp.reserves]
     ]
     rival = any(a.kind == "rival" for a in apps)
     return CastOut(

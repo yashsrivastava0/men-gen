@@ -9,14 +9,20 @@ import pytest
 from support.book_run import open_run
 from support.book_world import BookWorld, tool_shelf_export
 
-from mde_research_agent.book.cast import choose_cast, moments_of
+from mde_research_agent.book.cast import (
+    _Found,
+    _twin,
+    _with_reserves,
+    choose_cast,
+    moments_of,
+)
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.orders import make_orders
 from mde_research_agent.book.trace import read_trace
 from mde_research_agent.calls.base import RunResult
 from mde_research_agent.calls.book import cast as call
 from mde_research_agent.core.refused import names_refused
-from mde_research_agent.domain.book_run import BookState
+from mde_research_agent.domain.book_run import BookState, Candidate, CastApp
 
 
 async def cast_of(
@@ -218,3 +224,37 @@ async def test_small_services_of_the_web_are_not_pushed_out_by_big_store_apps(
     names = {c.name for c in state.candidates}
     assert len([n for n in names if n.startswith("Tool Giant")]) > 5
     assert small <= names
+
+
+def _app(n: int, name: str, kind: str = "rival") -> CastApp:
+    return CastApp(id=f"X0{n}", name=name, kind=kind, why="")  # type: ignore[arg-type]
+
+
+def test_an_app_nobody_can_read_about_gives_its_place_to_a_reserve() -> None:
+    cast = [_app(1, "Silent"), _app(2, "Open"), _app(3, "Loved")]
+    spare = [_app(4, "Mute"), _app(5, "Help desk", "neighbour"), _app(6, "Told")]
+    known = {"X01": 0, "X02": 1, "X03": 0, "X04": 0, "X05": 2, "X06": 1}
+    got = _with_reserves(cast, spare, known, liked={"Loved"})
+    assert [a.name for a in got] == [
+        "Told",
+        "Open",
+        "Loved",
+    ]  # the same kind goes first, the user's app stays
+    assert [a.name for a in _with_reserves(cast, [], known, set())] == ["Silent", "Open", "Loved"]
+
+
+def test_two_versions_of_one_app_are_one_but_two_apps_of_a_maker_are_two() -> None:
+    def new(name: str, maker: str, n: str) -> Candidate:
+        return Candidate(
+            name=name,
+            key=name.casefold(),
+            maker=maker,
+            store=f"https://store.example/{n}",
+            store_id=n,
+        )
+
+    row = _Found(new("Tubwash by Tub", "Tub Ltd", "1"))
+    assert _twin([row], new("Tubwash NEW", "Tub Ltd", "2")) is row
+    assert _twin([row], new("Tubwash NEW", "Somebody else", "3")) is None
+    docs = _Found(new("Tub Docs", "Tub Ltd", "4"))
+    assert _twin([docs], new("Tub Maps", "Tub Ltd", "5")) is None
