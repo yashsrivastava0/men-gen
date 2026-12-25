@@ -27,6 +27,8 @@ from mde_research_agent.domain.book_lines import lines_of
 
 S = TypeVar("S", bound=Sheet)
 _SPACES = re.compile(" {2,}")
+_BETWEEN = "; "
+"""How ``sheet_text`` prints the entries of a list in a line."""
 NO_WORDS = frozenset({"mark", "rests_on", "id", "app", "state", "kind", "language", "screen"})
 """Fields of a line that hold no sentence: a change of words never touches them."""
 
@@ -169,8 +171,8 @@ def _changed(above: Any, line: dict[str, Any], change: ChangeRec) -> str:
             return "a sheet cannot be without this line"
         above.remove(line)
         return ""
-    if old:
-        if not _replace(line, old, new):
+    if old:  # a space at the edge of the words belongs to them: "day" -> "day when" must not become "daywhen"
+        if not (_replace(line, change.old, change.new) or _replace(line, old, new)):
             return "these words do not stand in this line"
     elif new:
         line["text"] = new
@@ -184,6 +186,13 @@ def _changed(above: Any, line: dict[str, Any], change: ChangeRec) -> str:
 def _replace(node: Any, old: str, new: str) -> bool:
     """Exchange the words everywhere in a line: in its text, the words on its button, its zones and touches."""
     hit = False
+    if isinstance(node, list) and node and all(isinstance(x, str) for x in node):
+        whole = _BETWEEN.join(
+            node
+        )  # printed like this, so the words may go over the border of two entries
+        if old in whole and not any(old in x for x in node):
+            node[:] = [x.strip() for x in whole.replace(old, new).split(_BETWEEN) if x.strip()]
+            return True
     for key, value in list(node.items() if isinstance(node, dict) else enumerate(node)):
         if key in NO_WORDS:
             continue

@@ -144,6 +144,11 @@ def _apps(known: Known, line: Line, within: str) -> Iterator[tuple[str, str]]:
     for i in {m for m in RECORD.findall(text) if m in known.apps} - allowed:
         yield "app_name", f"{i} is named, but none of its finds is about {i}"
     strange = sorted({n for t in [*said(line), *designed(line)] for n in strange_names(known, t)})
+    if isinstance(
+        line, DirectionBody
+    ):  # "The headlines in Literata": the direction itself names its letters
+        letters = {w for t in line.typefaces for w in tokens(t.family)}
+        strange = [n for n in strange if not set(tokens(n)) <= letters]
     if strange:
         yield "app_name", f"{', '.join(strange)} stands in no find and not in our package"
 

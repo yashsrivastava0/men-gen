@@ -17,6 +17,7 @@ from mde_research_agent.book.sheet_text import sheet_text
 from mde_research_agent.book.sheets import PLACES
 from mde_research_agent.book.tracing import read_trace
 from mde_research_agent.calls.book.builder_check import BuilderIn, BuilderOut, BuilderRec
+from mde_research_agent.calls.book.mend import ChangeRec, MendOut
 from mde_research_agent.domain.book import ResearchBook, Sheet
 
 
@@ -91,14 +92,27 @@ async def test_only_words_that_stand_on_the_sheet_count(tmp_path: Path) -> None:
 
 
 async def test_what_the_repair_does_not_solve_stays_as_an_open_point(tmp_path: Path) -> None:
-    ctx, ev, book, _ = _world(tmp_path)
-    way = ctx.work.of("path")[0].id
-    before = _sheets(book)[way]
-    note = _says(way, _a_line(before)).question
-    fixed = await repair_book(ctx, ev, book, [Problem(way, RULE, note)])
-    after = _sheets(fixed)[way]
-    stands = first_words(note) in " ".join(sheet_text(after).split()).casefold()
-    assert (note in [p.question for p in after.open_points]) is stands
+    """Solved is a contradiction when its line is another one now, also when the words quoted first still stand in it."""
+
+    def mended(change: ChangeRec) -> Any:
+        return {"rsch.book.mend": lambda _: MendOut(changes=[change])}
+
+    book = example()
+    way = context(tmp_path / "x", work_list(IN_EXAMPLE))[0].work.of("path")[0].id
+    sheet = _sheets(book)[way]
+    address, _, text = next(
+        x for x in sheet_text(sheet).splitlines() if ".steps." in x and not x.startswith(" ")
+    ).partition(" ")
+    words = " ".join(text.partition("] ")[2].split()[:4])
+    note = _says(way, words).question
+    more = ChangeRec(line=address, old=words, new=f"{words} today")
+    for n, (change, solved) in enumerate(
+        ((more, True), (more.model_copy(update={"old": "not there"}), False))
+    ):
+        ctx, _ = context(tmp_path / str(n), work_list(IN_EXAMPLE), overrides=mended(change))
+        fixed = await repair_book(ctx, evidence(book), book, [Problem(way, RULE, note)])
+        after = _sheets(fixed)[way]
+        assert (note not in [p.question for p in after.open_points]) is solved
 
 
 async def test_what_our_package_itself_says_twice_is_for_the_user(tmp_path: Path) -> None:

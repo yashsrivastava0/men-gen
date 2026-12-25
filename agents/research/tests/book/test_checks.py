@@ -433,3 +433,23 @@ def test_titles_name_no_app(tmp_path: Path) -> None:
     assert strange_names(known, "Folding groups with a count") == []
     assert strange_names(known, "Tonight's page") == []
     assert strange_names(known, "Hammerhive groups the tools by shed.") == ["Hammerhive"]
+
+
+def test_a_direction_may_name_its_own_typeface_in_its_words(tmp_path: Path) -> None:
+    ctx, ev, book = _world(tmp_path)
+    d = book.look.directions[0]
+    letters = d.typefaces[0].model_copy(update={"family": "Zorbello Serif"})
+    named = d.model_copy(
+        update={
+            "typefaces": [letters, *d.typefaces[1:]],
+            "motion": "Headlines in Zorbello slide in.",
+        }
+    )
+    strange = d.model_copy(update={"motion": "Headlines in Zorbello slide in."})
+
+    def rules(direction: Any) -> set[str]:
+        look = book.look.model_copy(update={"directions": [direction, *book.look.directions[1:]]})
+        return _rules(check_book(ctx, ev, book.model_copy(update={"look": look})))
+
+    assert rules(named) == set()
+    assert rules(strange) == {"app_name"}

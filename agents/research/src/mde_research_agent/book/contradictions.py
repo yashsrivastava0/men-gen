@@ -79,15 +79,18 @@ async def contradictions(ctx: BookContext, sheets: dict[str, Sheet]) -> list[Pro
 
 
 def still_open(sheet: Sheet, before: Sheet, problems: Iterable[Problem]) -> Sheet:
-    """The sheet with what a repair has not solved, as open points: contradictions whose words still stand on it, and those
-    of our own package, which only the user can decide."""
-    text, same = _flat(sheet_text(sheet)), sheet_text(sheet) == sheet_text(before)
+    """The sheet with what a repair has not solved, as open points: contradictions whose line stands on it as before, and
+    those of our own package, which only the user can decide."""
+    now = {_line(x) for x in sheet_text(sheet).splitlines()}
+    old = [_line(x) for x in sheet_text(before).splitlines()]
     mine = [p for p in problems if p.address == sheet.id]
-    left = [
-        p.note
-        for p in mine
-        if p.rule == RULE and (words in text if (words := first_words(p.note)) else same)
-    ]
+
+    def stands(note: str) -> bool:
+        words = first_words(note)
+        lines = [x for x in old if words in x]
+        return any(x in now for x in lines) if words and lines else now == set(old)
+
+    left = [p.note for p in mine if p.rule == RULE and stands(p.note)]
     points = [OpenPoint(question=n, who="spec") for n in left]
     points += [OpenPoint(question=p.note, who="user") for p in mine if p.rule == FOR_THE_USER]
     return (
@@ -99,6 +102,11 @@ def first_words(note: str) -> str:
     """The first words between quotation marks: those of the sheet that has to change."""
     found = _QUOTED.search(note)
     return _flat(found.group(1)).strip(" .,;:") if found else ""
+
+
+def _line(row: str) -> str:
+    """The words of a printed line without its address, which moves when a line before it goes away."""
+    return _flat(row.partition("] ")[2] or row)
 
 
 def _flat(text: str) -> str:

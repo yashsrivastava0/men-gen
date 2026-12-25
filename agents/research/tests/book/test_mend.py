@@ -98,6 +98,26 @@ def test_words_on_a_button_and_in_a_state_change_too_but_never_the_marks(tmp_pat
     assert (new.buttons[0].mark, new.buttons[0].rests_on) == (button.mark, button.rests_on)
 
 
+def test_words_may_go_over_the_border_of_two_entries_of_a_list(tmp_path: Path) -> None:
+    _, _, book, known, _ = _world(tmp_path)
+    screen = next(s for s in book.screens if any(len(b.states) > 1 for b in s.buttons))
+    n, button = next((n, b) for n, b in enumerate(screen.buttons, 1) if len(b.states) > 1)
+    both = f"{button.states[0]}; {button.states[1]}"
+    change = ChangeRec(line=f"{screen.id}.buttons.{n}", old=both, new="ready: a full circle")
+    new, said = apply(known, screen, change)
+    assert not said
+    assert new.buttons[n - 1].states == ["ready: a full circle", *button.states[2:]]
+
+
+def test_a_space_at_the_edge_of_the_words_stays(tmp_path: Path) -> None:
+    _, _, book, known, _ = _world(tmp_path)
+    sheet = book.features[0]
+    first, second, rest = sheet.steps[0].text.split(" ", 2)
+    change = ChangeRec(line="F01.steps.1", old=f" {second} ", new=" really ")
+    new, said = apply(known, sheet, change)
+    assert not said and new.steps[0].text == f"{first} really {rest}"
+
+
 async def test_lines_that_go_do_not_move_the_others_away_under_a_change(tmp_path: Path) -> None:
     sheet = example().features[0]
     n = len(sheet.steps)

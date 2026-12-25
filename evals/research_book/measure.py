@@ -151,11 +151,16 @@ def repeated(book: ResearchBook) -> dict[str, Any]:
     return {"sentences": len(all_of), "repeated": again, "share": share(again, len(all_of))}
 
 
-def generic(book: ResearchBook, notes: Notes) -> dict[str, Any]:
-    """Sentences with no number, no app name and no word for a thing of this app: they would fit any other app."""
+def generic(book: ResearchBook, notes: Notes, *, foreign: bool = False) -> dict[str, Any]:
+    """Sentences with no number, no app name and no word for a thing of this app: they would fit any other app.
+
+    ``foreign``: the package is in another language than the sheets, so its things are known by the lines that tell them in
+    the language of the sheets (marked "package")."""
     names = [a.name.lower() for a in book.apps]
     own = [s.name for part in SHEET_PARTS for s in getattr(book, part)]
     own += [r.feature for r in book.must_have] + [o.name for o in notes.orders.values()]
+    if foreign:
+        own += [x.text for _, x in all_lines(book) if x.mark == "package"]
     words = _stems(" ".join([*own, book.about.app]))
     found = []
     total = 0
@@ -289,6 +294,8 @@ def gaps(run: Path, notes: Notes) -> dict[str, Any]:
 def measure(run: Path, *, order_ids: Sequence[str] = (), work: Any = None) -> dict[str, Any]:
     book, notes = load_book(run), load_notes(run)
     text = print_book(book)
+    languages = getattr(getattr(work or notes.work, "app", None), "languages", [])
+    foreign = any(x != "en" for x in languages)
     dropped = Counter(d.reason for d in notes.dropped.values())
     return {
         "run": book.about.run_id,
@@ -301,7 +308,7 @@ def measure(run: Path, *, order_ids: Sequence[str] = (), work: Any = None) -> di
         "quotes": quotes(run, book, notes),
         "searching": searches(book, notes),
         "repeated": repeated(book),
-        "generic": generic(book, notes),
+        "generic": generic(book, notes, foreign=foreign),
         "unfounded": unfounded(book, notes),
         "engine_check": engine_check(run, book, notes, work),
         "builder_questions": gaps(run, notes),
@@ -357,18 +364,25 @@ def table(m: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def order_ids_of(package: Path) -> list[str]:
+def export_of(package: Path, only: Sequence[str] = ()) -> dict[str, Any]:
+    """The export, or the part of it a trial run was made for."""
+    from evals.research_book.stand_in import read_export_file
+
+    return dict(read_export_file(package, only))
+
+
+def order_ids_of(package: Path, only: Sequence[str] = ()) -> list[str]:
     """The numbers the package asks for: features, paths and screens."""
-    export = json.loads(package.read_text(encoding="utf-8"))
+    export = export_of(package, only)
     pack = export.get("brief", export).get("package", {})
     return [r["id"] for part in ("features", "paths", "screens") for r in pack.get(part, [])]
 
 
-def work_of(package: Path) -> Any:
+def work_of(package: Path, only: Sequence[str] = ()) -> Any:
     """The work list the engine makes of the package: its rules and numbers are what a line may rest on."""
     from mde_research_agent.book.orders import read_work
 
-    export = json.loads(package.read_text(encoding="utf-8"))
+    export = export_of(package, only)
     return read_work(export.get("brief", export))
 
 
@@ -376,10 +390,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Measure a research book run by code")
     ap.add_argument("run", type=Path)
     ap.add_argument("--package", type=Path, default=None, help="to count features, paths, screens")
+    ap.add_argument("--only", default="", help="the numbers a trial run was made for, as F01,S02")
     args = ap.parse_args(argv)
+    only = [x for x in args.only.split(",") if x]
     try:
-        ids = order_ids_of(args.package) if args.package else []
-        work = work_of(args.package) if args.package else None
+        ids = order_ids_of(args.package, only) if args.package else []
+        work = work_of(args.package, only) if args.package else None
         result = measure(args.run, order_ids=ids, work=work)
     except (OSError, ValueError, KeyError) as exc:
         sys.stderr.write(f"{exc}\n")
