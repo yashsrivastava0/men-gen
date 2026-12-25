@@ -18,7 +18,7 @@ A GOOD QUESTION asks for one thing that one page can answer with a fact: a numbe
 - Too wide: "Which rules are usual?" Right: "Until how long before the start can one cancel, and what happens after that?"
 - Do not ask what we know already, and not whether our package decided well. Ask for what the card leaves open: the package decides "one can cancel until the start", and open is what stands on the button, what is asked back, what the others are told, and what others learned from a different limit.
 {% if missing %}
-- A guessed figure is settled only when it stands among the missing lines; name its number in "settles" then, else leave "settles" empty.
+- "settles": when a missing line is about one of the "Figures that are only guessed", the number that stands before that figure there (R..); else empty.
 {% else %}
 - Every figure under "Figures that are only guessed" and every piece that says "please look up" must be settled by a question: name its number in "settles". What a card marks "(our guess)" is not confirmed either; ask about it when the answer could change what is built, and leave the rest. One question may settle two figures of the same matter. "settles" is empty for all others.
 {% endif %}
@@ -38,7 +38,7 @@ A GOOD SEARCH is written in the words that stand on the page you want to find, n
 {% for f in families %}
   {{ f }}
 {% endfor %}
-- "only_in": the X number of an app whose help centre is known, when the answer can only stand there; else empty. Use it for one search of a question at most.
+- "only_in": the X number of one of the apps we learn from, when only its own help pages can hold the answer; else empty. Use it for one search of a question at most.
 - Nothing from the list "never in a question or a search", in no other words either. No question about {{ left_out | join(", ") }}, unless a piece that says "please look up" asks for exactly that.
 
 Return JSON: {"questions": [{"orders", "view", "text", "settles", "searches": [{"query", "family", "only_in"}]}]}. The most important question of each piece first.

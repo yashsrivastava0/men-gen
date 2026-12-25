@@ -222,11 +222,12 @@ class ShortOut(W):
 
 
 class EntryRow(Row):
-    """``text`` is one real entry, word for word as a person would read it on the screen."""
+    """``text`` is one entry, word for word as a person would read it on the screen: real for "entry", made by us from the
+    rules of the package for "sample"."""
 
     thing: str  # the number of the thing
     language: str  # a code that was shown
-    part: Literal["entry", "longest", "hard_case", "word"]
+    part: Literal["entry", "sample", "longest", "hard_case", "word"]
 
 
 class FigureRow(Row):

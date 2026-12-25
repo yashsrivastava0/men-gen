@@ -28,6 +28,7 @@ parts:
   summary: 1. Summary
   apps: 2. App profiles
   must_haves: 3. Must-haves
+  everywhere: The same on every page, wherever the package says nothing else
   features: 4. Feature sheets
   journeys: 5. Journey sheets
   screens: 6. Screen sheets
@@ -218,6 +219,7 @@ words:
   about: About
   language: language
   entries: Real entries
+  samples: Samples to fill the app with, made up by us from the package
   figures: Usual figures
   sources_n: sources
   longest: Longest texts

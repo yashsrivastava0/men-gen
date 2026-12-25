@@ -33,7 +33,13 @@ def content(
     package and of the language in our list, so it stays the same when it is written again."""
     pack, languages = ctx.pack, ctx.languages or ("",)
     every = [t.id for t in pack.things]
-    fields = {"entry": "entries", "longest": "longest", "hard_case": "hard_cases", "word": "words"}
+    fields = {
+        "entry": "entries",
+        "sample": "samples",
+        "longest": "longest",
+        "hard_case": "hard_cases",
+        "word": "words",
+    }
     done = []
     for thing in things:
         rec = pack.find(thing)
@@ -45,8 +51,9 @@ def content(
                 r for r in out.rows if r.thing == thing and (r.language or languages[0]) == code
             ]
             lists = {f: shown.lines(r for r in rows if r.part == p) for p, f in fields.items()}
-            for f in ("entries", "longest"):
+            for f in ("entries", "samples", "longest"):
                 lists[f] = [_entry(x) for x in lists[f]]
+            lists["samples"] = [x.model_copy(update={"mark": "advice"}) for x in lists["samples"]]
             figures = _figures(thing, out.figures, shown) if at == 0 else []
             if any(lists.values()) or figures:
                 number = every.index(thing) * len(languages) + at + 1

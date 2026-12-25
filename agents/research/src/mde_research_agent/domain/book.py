@@ -445,6 +445,9 @@ class ContentRecord(Rec):
     thing: str
     language: str = ""
     entries: list[Line] = Field(default_factory=list)  # real names and list entries
+    samples: list[Line] = Field(
+        default_factory=list
+    )  # rows nobody could find: made by us from the package
     figures: list[FigureNote] = Field(default_factory=list)
     longest: list[Line] = Field(default_factory=list)
     hard_cases: list[Line] = Field(default_factory=list)
@@ -540,6 +543,9 @@ class Book(Rec):
     apps: list[AppProfile] = Field(default_factory=list)
     no_rival: str = ""  # said when no direct rival exists
     must_haves: list[MustHave] = Field(default_factory=list)
+    everywhere: list[Line] = Field(
+        default_factory=list
+    )  # what holds on every page where the package is silent
     features: list[FeatureSheet] = Field(default_factory=list)
     journeys: list[JourneySheet] = Field(default_factory=list)
     screens: list[ScreenSheet] = Field(default_factory=list)

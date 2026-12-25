@@ -4,8 +4,9 @@ model. No judgement here."""
 from __future__ import annotations
 
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.house import house_rules
 from mde_research_agent.book.trace import read_trace
-from mde_research_agent.domain.book import Book, BookCounts, OrderStamp, SourcePage
+from mde_research_agent.domain.book import Book, BookCounts, Line, OrderStamp, SourcePage
 from mde_research_agent.domain.book_run import BookState, TraceLine
 
 SEARCH_ONLY = "SEARCH-ONLY"
@@ -81,6 +82,7 @@ def assemble(ctx: BookContext, state: BookState) -> Book:
         apps=state.profiles,
         no_rival=state.no_rival,
         must_haves=state.must_haves,
+        everywhere=[Line(text=x, mark="usual") for x in house_rules()] if sheets.screens else [],
         features=sheets.features,
         journeys=sheets.journeys,
         screens=sheets.screens,

@@ -55,6 +55,7 @@ What the engine that writes the Expo / React Native app will receive, shown on t
 - [frontend-engine/HANDOFF-2026-12-24.md](frontend-engine/HANDOFF-2026-12-24.md): **continue here on another device**: where the discussion stands, what the owner has decided, which page for what, what comes after agent 1
 - [frontend-engine/DISCUSSION-SUMMARY.md](frontend-engine/DISCUSSION-SUMMARY.md): **what was discussed with the owner so far** (2026-12-24), what is proposed for each agent, and the points still to be settled. Nothing is final (D-278)
 - [frontend-engine/AGENT-1-DESIGN.md](frontend-engine/AGENT-1-DESIGN.md): **agent 1 as designed; built with prompt 14** (2026-12-24, D-285): at most 8 questions, the look apart, the package and who uses which part, order of work (D-282)
+- [frontend-engine/AGENT-2-DESIGN.md](frontend-engine/AGENT-2-DESIGN.md): **agent 2, Market Research, as built** (D-300, D-302): the twelve steps, the calls, limits, what was taken from others, where the build left prompt 15, what the runs showed
 - [frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md](frontend-engine/examples/agent-1/PACKAGE-trekking-dating.md): a complete package of agent 1 written out by hand (invented app); [how it was tested with readers](status/context-audit-2026-12-22/agent-1-package-test/README.md)
 - [frontend-engine/AGENT-1-ROLE.md](frontend-engine/AGENT-1-ROLE.md): the role of agent 1 and how it asks (2026-12-24; its numbers of questions are replaced by D-282): 14 duties, four batches with one question about the look each, a complete example interview, how research enriches the result (D-281, proposed)
 - [frontend-engine/AGENT-1-PACKAGE.md](frontend-engine/AGENT-1-PACKAGE.md): **everything agent 1 hands over** (2026-12-24): 14 parts, the full card of one feature, the four kinds of "no", the niche, ten checks (D-280, proposed)
@@ -125,6 +126,7 @@ Apps: [context-api](packages/context-api.md), [llm-gateway-api](packages/llm-gat
 - [0018 The Research agent: orchestrator-worker, code-verified quotes, data-defined ceilings](adr/0018-research-agent-architecture.md)
 - [0019 The customer website: a static React and TypeScript app with no JavaScript server](adr/0019-customer-website-frontend-stack.md)
 - [0020 The website draws one event log; streams over SSE; code in CodeMirror; paper for reading](adr/0020-website-event-log-code-view-surfaces.md)
+- [0021 The research book, and pictures as an input of the gateway](adr/0021-research-book-and-pictures.md)
 
 ## Evals
 

@@ -12,6 +12,7 @@ from itertools import batched
 from mde_research_agent.book import answers, record_answers
 from mde_research_agent.book.answers import Shown
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.house import whole_app
 from mde_research_agent.book.profiles import write_profiles
 from mde_research_agent.book.sheet_text import sheet_text
 from mde_research_agent.book.writing import (
@@ -27,7 +28,7 @@ from mde_research_agent.calls.book.writing import GuessIn, OrderIn
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book import FeatureSheet, Find, JourneySheet, ScreenSheet
 from mde_research_agent.domain.book_run import BookState, BuilderQuestion, Order, SheetSet
-from mde_research_agent.intake.pack_cards import app_card, card
+from mde_research_agent.intake.pack_cards import card
 
 __all__ = ["ask_builder", "draft", "enhance", "write_profiles", "write_sheets"]
 
@@ -279,7 +280,7 @@ async def _ask(
 ) -> list[BuilderQuestion]:
     limit = ctx.limits.builder_questions
     inp = builder_check.BuilderIn(
-        app=app_card(ctx.pack, offline=True),
+        app=whole_app(ctx.pack),
         sheets=[
             builder_check.SheetIn(
                 number=o.id,

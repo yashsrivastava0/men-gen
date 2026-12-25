@@ -161,7 +161,7 @@ def content_text(records: Iterable[ContentRecord]) -> str:
     out: list[str] = []
     for j in records:
         out.append(f"{j.id} {j.thing} ({j.language})")
-        for name in ("entries", "longest", "hard_cases", "words"):
+        for name in ("entries", "samples", "longest", "hard_cases", "words"):
             out += _rows(name, getattr(j, name))
         out += _rows("figures", j.figures)
     return "\n".join(out)

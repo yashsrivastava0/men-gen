@@ -7,6 +7,7 @@ from typing import Any
 
 import pytest
 from book.test_sheets_doubles import Scripted, run_with
+from support.book_example import example_book
 from support.book_run import open_run
 
 from mde_research_agent.book.sheets import _groups, draft, enhance
@@ -465,3 +466,31 @@ def test_a_text_is_never_cut_inside_the_words_of_the_app() -> None:
     assert cut(text, 500) == text
     assert cut("It says “never closed. The rest goes on here.", 30) == "It says “never closed."
     assert cut("One long sentence without any end at all", 20) == "One long ..."
+
+
+async def test_samples_are_ours_and_may_have_made_up_dates(tmp_path: Path) -> None:
+    from mde_research_agent.book.checks import check_book
+    from mde_research_agent.book.sheet_text import content_text
+
+    def answer(inp: WriteIn) -> a.ContentOut:
+        rows = [
+            ("sample", "“Ladder, lent to Ines until Thursday 17 July 2031”"),
+            ("word", "a loan for 4711 days"),
+        ]
+        return a.ContentOut(
+            rows=[a.EntryRow(thing="T02", language="en", part=p, text=x, mark="usual") for p, x in rows]
+        )  # fmt: skip
+
+    ctx, state = await run_with(tmp_path, Scripted(write_sheet__content=answer))
+    out = await draft(ctx, _clean(state), _orders(state, "content"))
+    [record] = out.content
+    [sample] = record.samples
+    assert (sample.text, sample.mark) == (
+        "Ladder, lent to Ines until Thursday 17 July 2031",
+        "advice",
+    )
+    assert "samples" in content_text(out.content)
+    book = example_book()
+    book.content = out.content
+    [loose] = [p.where for p in check_book(ctx, book) if p.code == "loose_figure"]
+    assert loose == "J02 words[0]"  # a made-up date is allowed in a sample only

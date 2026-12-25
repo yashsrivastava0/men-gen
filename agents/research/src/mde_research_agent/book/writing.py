@@ -15,6 +15,7 @@ import yaml
 from mde_research_agent.book.choosing import in_order_of_use
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.facts import decision
+from mde_research_agent.book.house import whole_app
 from mde_research_agent.book.limits import DATA
 from mde_research_agent.book.places import known_languages
 from mde_research_agent.book.sheet_text import cut, in_short, layout_text, sheet_text
@@ -31,7 +32,6 @@ from mde_research_agent.domain.book import Find, LayoutRef, ScreenSheet
 from mde_research_agent.domain.book_run import BookState, CastApp, Order, PageRecord, SheetSet
 from mde_research_agent.intake.pack import PFeature, PPath, PScreen
 from mde_research_agent.intake.pack_cards import (
-    app_card,
     card,
     fixed_words,
     look_card,
@@ -319,7 +319,7 @@ def write_in(
     return WriteIn(
         kind=kind,
         stage="final" if final else "draft",
-        app=app_card(ctx.pack, offline=True),
+        app=whole_app(ctx.pack),
         look=look_card(ctx.pack) if with_look else "",
         cast=[cast_line(a) for a in state.cast],
         languages=language_names(ctx.languages),

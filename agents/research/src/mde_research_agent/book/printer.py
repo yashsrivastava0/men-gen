@@ -37,6 +37,10 @@ def print_book(book: b.Book) -> Printed:
     _apps(out, book)
     _must_haves(out, book)
     w = words()["parts"]
+    if book.everywhere:
+        out.heading(3, w["everywhere"])
+        for i, line in enumerate(book.everywhere):
+            out.item(f"{esc(line.text)} {mark_of(line)}", f"everywhere[{i}]")
     if book.features:
         out.heading(2, w["features"])
         for f in book.features:
@@ -247,6 +251,7 @@ def _content(out: Writer, book: b.Book) -> None:
         out.field(w["language"], esc(c.language), at)
         for key, title in (
             ("entries", w["entries"]),
+            ("samples", w["samples"]),
             ("longest", w["longest"]),
             ("hard_cases", w["hard_cases"]),
             ("words", w["words_people"]),

@@ -432,6 +432,7 @@
    ]
   }
  ],
+ "everywhere": [],
  "features": [
   {
    "number": "F01",
@@ -2879,6 +2880,7 @@
      ]
     }
    ],
+   "samples": [],
    "figures": [
     {
      "text": "days of one loan",

@@ -214,6 +214,9 @@ def fixed_words(pack: Pack, number: str, others: Iterable[str]) -> list[str]:
     return out
 
 
+ASSUMED = 25  # so many assumptions go into the card of the app
+
+
 def app_card(pack: Pack, *, offline: bool = False) -> str:
     """The app as a whole: for every call that needs to know what kind of app this is. Without its name. ``offline``: also what
     holds on every screen without a connection, for those who write or judge a sheet."""
@@ -244,6 +247,11 @@ def app_card(pack: Pack, *, offline: bool = False) -> str:
     )
     if offline:
         _list(out, "Without a connection, everywhere in the app", pack.offline)
+        _list(
+            out,
+            "We assume, for the whole app",
+            [f"{x.id} {x.text}" for x in pack.assumed[:ASSUMED]],
+        )
     return "\n".join(out)
 
 

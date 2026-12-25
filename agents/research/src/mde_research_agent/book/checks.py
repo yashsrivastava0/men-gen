@@ -14,6 +14,7 @@ from pydantic import BaseModel
 from mde_research_agent.book import colour
 from mde_research_agent.book.assemble import assemble
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.house import house_rules
 from mde_research_agent.book.loose import (
     checks,
     figures_missing,
@@ -189,6 +190,8 @@ def loose_figures(
         for t in texts(root, rec):
             if t.layout and t.field in _FREE_IN_LAYOUT:
                 continue
+            if isinstance(rec, b.ContentRecord) and t.path.startswith("samples["):
+                continue  # a made-up booking has a made-up date, and says that it is made up
             free = t.layout or t.line is None or t.line.mark == "advice"
             words = [*behind, *backing.of(t, rec)]
             if missing := figures_missing(t.text, words, numbers=numbers, design=free):
@@ -387,7 +390,7 @@ def review_words(ctx: BookContext, book: Book) -> dict[str, str]:
 
 def check_book(ctx: BookContext, book: Book) -> list[Problem]:
     """Everything that is wrong with the book, in the order of the book for each kind of check."""
-    package = package_text(ctx.pack)
+    package = "\n".join([package_text(ctx.pack), *house_rules()])
     return [
         *_quotes(ctx, book),
         *_lines(book),
