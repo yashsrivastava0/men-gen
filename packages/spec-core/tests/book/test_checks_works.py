@@ -12,11 +12,13 @@ from mde_spec_core.book import Book, CheckInput, Finding, PackageLine, load
 from mde_spec_core.book.base import Line
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.looks import Component
+from mde_spec_core.book.print_screens import _button
 from mde_spec_core.book.screens import (
     Action,
     Input,
     Layout,
     Moment,
+    OtherWay,
     Placed,
     ScreenBrief,
     ScreenLooks,
@@ -223,6 +225,23 @@ def test_a_number_without_an_example_is_only_noted() -> None:
     book.rules[0].example = RuleExample()
     rows = run_checks(CheckInput(book=book), [6])
     assert [(f.severity, f.order) for f in rows] == [("note", "things:RUL-101")]
+
+
+def test_a_button_that_leads_to_several_screens_says_when() -> None:
+    """"Come in" leads a new person and a returning one to different screens. One of them was lost without a word."""
+    book = shelf()
+    book.lines[0].to.append("SCR-101")
+    (one,) = found(book, 4)
+    assert one.order == "screen_works:SCR-102" and "SCR-101 “Shelf”" in one.what
+    button = book.works[1].actions[0]
+    button.other_ways = [OtherWay(leads_to="SCR-101", when="somebody was faster", hands_over=["words=search.words"])]  # fmt: skip
+    assert found(book, 4) == []
+    (wrong,) = found(book, 7)  # SCR-101 takes no such value
+    assert "hands words over to SCR-101" in wrong.what
+    button.other_ways[0].hands_over = []
+    assert found(book, 7) == []
+    assert button.targets == ["SCR-103", "SCR-101"]
+    assert "Leads elsewhere: to SCR-101 when somebody was faster" in "\n".join(_button(button)).replace("**", "")  # fmt: skip
 
 
 def test_other_ways_from_one_screen_to_the_next() -> None:

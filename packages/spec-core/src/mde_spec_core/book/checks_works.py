@@ -50,6 +50,7 @@ def every_way(ci: CheckInput) -> list[Finding]:
             what = f"{p.name} has {len(p.main_places)} main places; a bottom row holds {limits().main_places_max}."  # fmt: skip
             out.append(_hole(4, p.id, what, "Keep the most used ones.", "ways:"))
     out += _targets(book)
+    out += _promised(book)
     for path in book.paths:
         out += _walk(book, path)
     return out
@@ -103,10 +104,29 @@ def _targets(book: Book) -> list[Finding]:
     out: list[Finding] = []
     for w in book.works:
         for a in w.actions:
-            for where, to in ((a.id, a.leads_to), *((f.id, f.leads_to) for f in a.failures)):
+            ways = [(a.id, a.leads_to), *((a.id, x.leads_to) for x in a.other_ways)]
+            for where, to in (*ways, *((f.id, f.leads_to) for f in a.failures)):
                 if to and to not in screens:
                     what = f"“{a.label}” leads to {to}, which is no screen of this app."
                     out.append(_hole(4, where, what, "Name a screen that exists, or stay.", f"screen_works:{w.id}"))  # fmt: skip
+    return out
+
+
+def _promised(book: Book) -> list[Finding]:
+    """A button of the package may lead to several screens ("Come in" of a new person and of a returning one). The sheet
+    has to say when it leads where, or the person ends on the wrong screen."""
+    out: list[Finding] = []
+    names = {b.id: b.name for b in book.briefs}
+    for w in book.works:
+        told = "\n".join(f"{m.happens} {m.can_do}" for m in w.moments)
+        reached = {to for a in w.actions for to in a.targets}
+        for x in book.lines:
+            if x.record != w.id or len(x.to) < 2 or x.id in {n.what for n in book.not_needed}:
+                continue
+            for to in x.to:
+                if to != w.id and to in names and to not in reached and to not in told:
+                    what = f"{x.id} says that one can also get from {w.id} to {to} “{names[to]}”. No button of the sheet leads there."  # fmt: skip
+                    out.append(_hole(4, w.id, what, "Say in other_ways of the button when it leads there, or in decisions why it does not.", f"screen_works:{w.id}"))  # fmt: skip
     return out
 
 
@@ -143,7 +163,7 @@ def _walk(book: Book, path: PathSheet) -> list[Finding]:
 def _leads(book: Book, here: ScreenWorks, to: str, path: PathSheet) -> bool:
     """Can one get from this screen to that one? By a button, by back, by the bottom row, by a message, or because another
     person goes on."""
-    if any(to in (a.leads_to, *(f.leads_to for f in a.failures)) for a in here.actions):
+    if any(to in a.targets for a in here.actions):
         return True
     if any(to in f"{m.happens} {m.can_do}" for m in here.moments):
         return True

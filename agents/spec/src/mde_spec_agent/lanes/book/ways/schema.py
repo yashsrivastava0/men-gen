@@ -128,4 +128,4 @@ class WaysOut(BookOut):
     shared_fields: list[SharedFieldRow] = []
     everywhere: list[EverywhereRow] = []
     holes: list[HoleRow] = []
-    not_needed: list[DropRow] = []
+    not_needed: list[DropRow] = Field(default=[], description="rules and decisions of this order that need no address and no shared state")

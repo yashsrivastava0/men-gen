@@ -11,6 +11,7 @@ from mde_spec_agent.lanes.book.screen_works.schema import (
     ActionRow,
     ClosedRow,
     MomentRow,
+    OtherWayRow,
     PartRow,
     ScreenRow,
     ScreenWorksIn,
@@ -95,6 +96,10 @@ def handle(given: ScreenWorksIn) -> ScreenWorksOut:
                         from_lines=numbers,
                     )
                 )
+                for other in x.to[1:]:
+                    if other not in (screen, to):
+                        key = out.actions[-1].key
+                        out.other_ways.append(OtherWayRow(screen=screen, action=key, leads_to=other, when=text))  # fmt: skip
             elif x.kind == "special":
                 out.moments.append(
                     MomentRow(

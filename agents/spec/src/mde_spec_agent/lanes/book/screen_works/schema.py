@@ -109,7 +109,7 @@ class ActionRow(BookOut):
     danger: str = Field(default="", description="how nothing is lost by accident")
     changes: str = Field(default="", description="success: what is different now")
     says: str = Field(default="", description="success: what is said")
-    leads_to: str = Field(default="", description="SCR-###; empty = one stays here")
+    leads_to: str = Field(default="", description="SCR-###, the usual case; other cases stand in other_ways; empty = one stays here")
     hands_over: list[str] = Field(default=[], description="route or shared value = source: item_id=listItems.id")  # fmt: skip
     back_from_there: str = ""
     reloads: list[str] = Field(default=[], description="server calls whose data is old now")
@@ -121,6 +121,16 @@ class ActionRow(BookOut):
     origin: Orig = ""
     reason: Why = ""
     stand_in: Safe = ""
+
+
+class OtherWayRow(BookOut):
+    """A button that leads somewhere else when something else holds: one row for each other screen."""
+
+    screen: str
+    action: str = Field(description="key of the button")
+    leads_to: str = Field(description="SCR-###")
+    when: str
+    hands_over: list[str] = Field(default=[], description="route or shared value = source")
 
 
 class CheckRow(BookOut):
@@ -243,6 +253,7 @@ class ScreenWorksOut(BookOut):
     checks: list[CheckRow] = []
     sends: list[SendRow] = []
     failures: list[FailureRow] = []
+    other_ways: list[OtherWayRow] = []
     moments: list[MomentRow] = []
     lines: list[LineRow] = []
     tests: list[TestRow] = []

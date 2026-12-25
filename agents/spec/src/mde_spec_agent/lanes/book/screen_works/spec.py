@@ -37,7 +37,7 @@ def rows_fit(given: ScreenWorksIn, out: ScreenWorksOut) -> list[str]:
     moments = Counter((r.screen, key_of(r.key).removeprefix("m.")) for r in out.moments)
     errors += [f"{s}: the moment {k} stands {n} times" for (s, k), n in moments.items() if n > 1]
     known = {(r.screen, key_of(r.key)) for r in out.actions}
-    for table in (out.checks, out.sends, out.failures):
+    for table in (out.checks, out.sends, out.failures, out.other_ways):
         for row in table:
             key = key_of(row.action)
             if (row.screen, key) not in known and not _stands(given, row.screen, key):

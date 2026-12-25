@@ -65,7 +65,7 @@ def _routes(book: Book) -> None:
     opened: dict[str, list[str]] = {}
     for w in book.works:
         for a in w.actions:
-            for to in (a.leads_to, *(f.leads_to for f in a.failures)):
+            for to in a.targets:
                 if to and to != w.id and a.id not in opened.setdefault(to, []):
                     opened[to].append(a.id)
     written = {w.id for w in book.works}

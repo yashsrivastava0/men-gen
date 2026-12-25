@@ -42,7 +42,7 @@ def exits(book: Book, screen: str) -> list[dict[str, str]]:
     out: dict[str, str] = {}
     w = _works(book, screen)
     for a in w.actions if w else []:
-        for to in (a.leads_to, *(f.leads_to for f in a.failures)):
+        for to in a.targets:
             if to and to != screen:
                 out.setdefault(to, a.label)
     for r in book.routes:

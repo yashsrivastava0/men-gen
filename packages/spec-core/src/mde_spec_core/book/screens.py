@@ -98,6 +98,14 @@ class Failure(Sourced):
     leads_to: str = ""  # SCR-###
 
 
+class OtherWay(Rec):
+    """Where a button leads instead of ``Action.leads_to`` when something else holds."""
+
+    leads_to: str  # SCR-###
+    when: str
+    hands_over: list[str] = Field(default_factory=list)
+
+
 class Action(Sourced):
     """A button (or whatever the engine makes of it): every answer of prompt 16, section 7, or why it is not needed."""
 
@@ -124,6 +132,21 @@ class Action(Sourced):
     answer_lost: str = ""  # the app does not know whether it worked
     others_see: str = ""
     not_needed: list[NotNeeded] = Field(default_factory=list)  # keys of the button questions
+    other_ways: list[OtherWay] = Field(default_factory=list)
+
+    @property
+    def targets(self) -> list[str]:
+        """Every screen one can come to by this button, also when it fails."""
+        rows = (
+            self.leads_to,
+            *(x.leads_to for x in self.other_ways),
+            *(f.leads_to for f in self.failures),
+        )
+        return list(dict.fromkeys(x for x in rows if x))
+
+    @property
+    def handed_over(self) -> list[str]:
+        return [*self.hands_over, *(h for x in self.other_ways for h in x.hands_over)]
 
 
 class Moment(Sourced):

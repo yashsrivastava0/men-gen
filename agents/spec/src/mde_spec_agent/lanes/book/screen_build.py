@@ -24,6 +24,7 @@ from mde_spec_core.book.screens import (
     Input,
     Mode,
     Moment,
+    OtherWay,
     Part,
     ScreenBrief,
     ScreenWorks,
@@ -159,7 +160,7 @@ def _actions(run: BookRun, works: ScreenWorks, out: ScreenWorksOut, mine: Callab
         new = Action(id=number, **{f: getattr(r, f) for f in _ACTION if f != "leads_to"}, leads_to=lead, **_source(run, r, old))  # fmt: skip
         new = _over(old, new, _ACTION)
         if old is not None:
-            children = ("works_when", "sends", "failures", "not_needed")
+            children = ("works_when", "sends", "failures", "not_needed", "other_ways")
             new = new.model_copy(update={f: getattr(old, f) for f in children})
         _put(works.actions, new, lambda a: a.id)
     by_id = {a.id: a for a in works.actions}
@@ -173,6 +174,9 @@ def _actions(run: BookRun, works: ScreenWorks, out: ScreenWorksOut, mine: Callab
     for r in mine(out.sends):
         if a := button(r):
             _put(a.sends, Send(name=r.name, comes_from=r.comes_from), lambda x: x.name)
+    for r in mine(out.other_ways):
+        if a := button(r):
+            _put(a.other_ways, OtherWay(leads_to=r.leads_to, when=r.when, hands_over=r.hands_over), lambda x: x.leads_to)  # fmt: skip
     for r in mine(out.failures):
         if a := button(r):
             mode = snake(r.mode)

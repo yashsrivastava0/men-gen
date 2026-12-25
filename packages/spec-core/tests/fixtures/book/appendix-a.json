@@ -6401,7 +6401,8 @@
      "no_internet": "“There is no internet. Nothing has been sent.” The breads stay; nothing is sent later by itself.",
      "answer_lost": "The app does not know whether the order arrived. It asks getMyOrder and compares send_id: arrived, then success; not arrived, then “Your order did not arrive. Nothing is ordered yet.”; still no answer: “We cannot see yet whether your order has arrived. Please look under My orders when you have internet.”",
      "others_see": "My breads counts it at once; both lists show it.",
-     "not_needed": []
+     "not_needed": [],
+     "other_ways": []
     },
     {
      "origin": "approved",
@@ -6434,7 +6435,8 @@
      "no_internet": "",
      "answer_lost": "",
      "others_see": "",
-     "not_needed": []
+     "not_needed": [],
+     "other_ways": []
     },
     {
      "origin": "approved",
@@ -6468,7 +6470,8 @@
      "no_internet": "works",
      "answer_lost": "",
      "others_see": "",
-     "not_needed": []
+     "not_needed": [],
+     "other_ways": []
     },
     {
      "origin": "decided",
@@ -6498,7 +6501,8 @@
      "no_internet": "",
      "answer_lost": "",
      "others_see": "",
-     "not_needed": []
+     "not_needed": [],
+     "other_ways": []
     }
    ],
    "moments": [

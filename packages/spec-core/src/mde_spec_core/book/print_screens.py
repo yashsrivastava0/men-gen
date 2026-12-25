@@ -21,12 +21,12 @@ def uses(w: ScreenWorks) -> dict[str, list[str]]:
     for a in w.actions:
         calls += [a.operation, *a.reloads]
         refs += [s.comes_from for s in a.sends]
-        refs += [*a.hands_over, *a.empties]
+        refs += [*a.handed_over, *a.empties]
     calls += [r.partition(".")[0] for r in refs]
     states += [r.partition(".")[0].rpartition("=")[2] for r in refs]
     states += [i.writes.partition(".")[0] for i in w.inputs]
     for a in w.actions:
-        states += [h.partition("=")[2].partition(".")[0] for h in a.hands_over]
+        states += [h.partition("=")[2].partition(".")[0] for h in a.handed_over]
     return {"calls": calls, "shared": states}
 
 
@@ -219,6 +219,14 @@ def _button(a: Action) -> list[str]:
         ("Success says", a.says),
         ("Leads to", a.leads_to),
         ("Hands over", joined(a.hands_over)),
+        *(
+            (
+                "Leads elsewhere",
+                f"to {x.leads_to} when {clean(x.when)}"
+                + (f"; hands over {joined(x.hands_over)}" if x.hands_over else ""),
+            )
+            for x in a.other_ways
+        ),
         ("Back from there goes to", a.back_from_there),
         ("Loads again", joined(a.reloads)),
         ("Empties", joined(a.empties)),
