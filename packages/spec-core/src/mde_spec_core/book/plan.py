@@ -21,6 +21,7 @@ from .print_screens import screen_operations
 from .texts import with_words
 
 PLAN_FILE = "build/plan.json"
+PORTIONS = "build/portions/"  # the text of each worker, ready to read: W00.md ...
 FOUNDATION = (
     "START.md",
     "works/global/behaviour.md",
@@ -226,6 +227,7 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
             "job": job,
             "screens": list(screens),
             "tokens": cut.whole(reads),
+            "text": f"{PORTIONS}W{len(workers):02d}.md",
             "read": reads,
         }
         if left:
@@ -279,10 +281,20 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
     }
 
 
+def portion_files(book: Book, plan: Mapping[str, Any], files: Mapping[str, str]) -> dict[str, str]:
+    """The text of every worker as a file: whoever builds the app has the folder and not this code, and a part of a file
+    is printed from the records."""
+    book = with_words(book)
+    return {w["text"]: _text(book, files, w["read"]) for w in plan["workers"]}
+
+
 def portion(plan: Mapping[str, Any], files: Mapping[str, str], worker: str) -> str:
     """The exact text one worker reads, in order: what the 28,000 tokens are counted on."""
-    book = with_words(loads(files[RECORDS_FILE]))
     reads = next(w["read"] for w in plan["workers"] if w["id"] == worker)
+    return _text(with_words(loads(files[RECORDS_FILE])), files, reads)
+
+
+def _text(book: Book, files: Mapping[str, str], reads: Sequence[Mapping[str, Any]]) -> str:
     return join(
         (r, render(book, files, r["file"], r.get("only"), r.get("short", False))) for r in reads
     )

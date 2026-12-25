@@ -7,7 +7,7 @@ from mde_spec_core.render import TokenCounter
 
 from .book import RECORDS_FILE, Book, loads
 from .checking import Check, CheckInput, Finding
-from .plan import PLAN_FILE, join
+from .plan import PLAN_FILE, PORTIONS, join
 from .print_cut import render
 from .print_screens import uses
 from .texts import with_words
@@ -69,7 +69,10 @@ def portions(ci: CheckInput) -> list[Finding]:
     out += [
         _hole(path, "No worker reads this file and it is not marked as background.")
         for path in sorted(files)
-        if path not in read and path not in background and path != PLAN_FILE
+        if path not in read
+        and path not in background
+        and path != PLAN_FILE
+        and not path.startswith(PORTIONS)
     ]
     out += [
         _hole(b.id, "No worker builds this screen.")

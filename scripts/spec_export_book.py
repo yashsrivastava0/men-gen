@@ -142,7 +142,8 @@ def readme_of(summary: dict[str, Any]) -> str:
             "1. `book/START.md`: how to read the book, what is fixed and what is free.",
             "2. `book/works/screens/`: one complete sheet per screen.",
             "3. `book/looks/`: the looks, the patterns and the layouts with their drawings.",
-            "4. `book/build/plan.json`: who builds what and exactly which files and parts each worker reads.",
+            "4. `book/build/plan.json`: who builds what and exactly which files and parts each worker reads. The text of "
+            "each worker lies ready in `book/build/portions/`.",
             "5. `book-checks.json`: every finding of the checks.",
             "",
             "Left out on purpose: the run's saved answers, its event log, its trail and its input file.",

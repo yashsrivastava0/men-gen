@@ -7,7 +7,7 @@ from pathlib import Path
 
 from mde_spec_core.book import Book, CheckInput, PackageLine, dumps, limits, load
 from mde_spec_core.book.checks import run_checks
-from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion
+from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion, portion_files
 from mde_spec_core.book.print_common import cell, clean
 from mde_spec_core.book.printer import print_book
 from mde_spec_core.book.texts import texts_of, with_words
@@ -239,3 +239,5 @@ def test_a_worker_of_screens_does_not_read_what_the_foundation_built() -> None:
     text = portion(plan, files, builder["id"])
     assert "# Where one can go from here" in text and "(for one screen;" in text
     assert "#134925" not in text  # the theme holds the colour values
+    ready = portion_files(appendix(), plan, files)
+    assert ready[builder["text"]] == text and len(ready) == len(plan["workers"])

@@ -32,10 +32,14 @@ def _round(x: float) -> float:
 
 
 def _pages(folder: Path) -> float:
+    """What the book says once: the portions of the workers are the same text again."""
     printed = [
         p
         for p in sorted((folder / "book").rglob("*"))
-        if p.is_file() and p.suffix in (".md", ".json", ".yaml") and p.name != "records.json"
+        if p.is_file()
+        and p.suffix in (".md", ".json", ".yaml")
+        and p.name != "records.json"
+        and p.parent.name != "portions"
     ]
     return sum(len(p.read_text(encoding="utf-8")) for p in printed) / limits().chars_per_page
 

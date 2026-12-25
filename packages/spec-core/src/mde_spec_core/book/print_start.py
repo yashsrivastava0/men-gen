@@ -30,7 +30,9 @@ Write your choices into `build/chosen.json` before the first screen:
 `{"look": 1, "patterns": {"bar": "PAT.bar.1"}, "layouts": {"SCR-001": "A"}}`
 
 ## Order of building
-`build/plan.json` says who builds what and exactly which files and parts each worker reads.
+`build/plan.json` says who builds what and exactly which files and parts each worker reads. The text of each worker lies
+ready in `build/portions/`: nobody has to read more than that one file. `short` in the plan means that a file is printed
+there in the short form a screen needs.
 First the foundation (theme, routes, client, shared state, patterns, components), then groups of screens.
 
 ## Not in this book

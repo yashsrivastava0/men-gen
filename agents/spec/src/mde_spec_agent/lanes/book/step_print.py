@@ -13,7 +13,7 @@ from mde_spec_agent.lanes.book.step_connect import checked, flag_holes
 from mde_spec_agent.run.store import RunStore
 from mde_spec_core.book import Book, Finding
 from mde_spec_core.book.book import ResearchSheet
-from mde_spec_core.book.plan import PLAN_FILE, build_plan
+from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion_files
 from mde_spec_core.book.printer import print_book
 from mde_spec_core.canon import sha256_json
 
@@ -44,6 +44,7 @@ def render_book(book: Book) -> tuple[dict[str, str], dict[str, Any]]:
     """Every file of the book with its plan, and the plan."""
     files = print_book(book)
     plan = build_plan(book, files)
+    files |= portion_files(book, plan, files)
     files[PLAN_FILE] = json.dumps(plan, ensure_ascii=False, indent=1) + "\n"
     return files, plan
 
