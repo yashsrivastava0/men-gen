@@ -76,6 +76,7 @@ class SourcePage(Rec):
     words: int = 0
     search: str = ""  # the trace id of the search or step that found it
     query: str = ""  # the words of that search, "" when a link or the store led here
+    gone: bool = False  # at the end of the run the site had no such page any more; the words stand in its stored copy
 
 
 class Find(Rec):

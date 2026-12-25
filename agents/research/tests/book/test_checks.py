@@ -576,3 +576,30 @@ async def test_what_one_builds_with_is_no_app(tmp_path: Path) -> None:
     book.finds[0].app_name = "Expo Go"
     _sheet(book, "S01").advice += [advice("This map does not run in Expo Go.")]
     assert "loose_name" not in {p.code for p in check_book(ctx, book)}
+
+
+async def test_every_link_is_opened_once_at_the_end_and_a_dead_one_is_named(tmp_path: Path) -> None:
+    from mde_research_agent.book.printer import print_book
+    from mde_research_agent.ports.fetch import FetchedPage
+
+    ctx, state, book = await _book(tmp_path)
+    dead, asked = book.sources[0].url, list[str]()
+
+    class Site:
+        async def fetch(self, url: str) -> FetchedPage:
+            asked.append(url)
+            if url == book.sources[1].url:
+                raise RuntimeError("the network is away")
+            gone = url == dead
+            return FetchedPage(
+                url=url,
+                final_url=url,
+                text="" if gone else "x",
+                reason="not_found" if gone else None,
+            )
+
+    ctx.pool.ports.site = Site()
+    done = await finish(ctx, state)
+    assert sorted(asked) == sorted(q.url for q in done.sources)
+    assert [q.url for q in done.sources if q.gone] == [dead]
+    assert "no longer opens" in print_book(done).text

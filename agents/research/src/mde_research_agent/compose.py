@@ -196,6 +196,7 @@ def build_book_ports(
         search=search,
         fetch=fetch,
         store=AppStoreSearch(store),
+        site=fetch_own,
         pictures=PictureFetcher(
             free,
             resolve_names=not proxy,

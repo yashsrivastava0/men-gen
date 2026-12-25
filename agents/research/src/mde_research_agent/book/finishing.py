@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterable, Sequence
 
 from mde_research_agent.book.assemble import assemble, sources
@@ -37,7 +38,19 @@ async def finish(ctx: BookContext, state: BookState) -> Book:
     book.counts.finds_kept = len(book.finds)
     used = state.model_copy(update={"finds": book.finds, "layouts": book.layouts})
     book.sources = sources(ctx, used)
+    await _open_links(ctx, book)
     return Book.model_validate(book.model_dump())
+
+
+async def _open_links(ctx: BookContext, book: Book) -> None:
+    """Every link of the book is opened once. A page can go between its reading and today, above all under a sheet that was
+    carried over from an older run."""
+    site = ctx.pool.ports.site
+    if site is None:
+        return
+    pages = await asyncio.gather(*(site.fetch(q.url) for q in book.sources), return_exceptions=True)
+    for q, page in zip(book.sources, pages, strict=True):
+        q.gone = not isinstance(page, BaseException) and page.reason == "not_found"
 
 
 def _broken_finds(book: Book, problems: Sequence[Problem], notes: Notes) -> None:

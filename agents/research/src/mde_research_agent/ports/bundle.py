@@ -17,6 +17,9 @@ class BookPorts:
         None  # the app store search: a SearchPort whose hits carry facts and pictures
     )
     pictures: PicturePort | None = None
+    site: FetchPort | None = (
+        None  # our own look at a site, to see whether a link of the book still opens
+    )
     notes: list[str] = field(
         default_factory=list
     )  # what the trace must say: "no key: the keyless address is used"

@@ -182,6 +182,17 @@ async def test_our_own_fetcher_reads_when_the_first_reader_gives_nothing(
     assert (own.asked == 1) is second and page.ok is second
 
 
+@pytest.mark.parametrize(
+    ("own", "used"),
+    [("not_found", False), (None, True), ("blocked", True), ("robots", True), ("timeout", True)],
+)
+async def test_a_copy_of_a_page_that_is_gone_is_not_used(own: str | None, used: bool) -> None:
+    """The first reader may answer from a copy it kept; only "not found" on the site itself counts against it."""
+    page = await ChainFetch(Reader(None, "a kept copy"), Reader(own)).fetch("https://a.example/p")
+    assert page.ok is used
+    assert page.reason == (None if used else "not_found")
+
+
 async def test_when_both_give_nothing_the_first_reason_stays() -> None:
     page = await ChainFetch(Reader("blocked"), Reader("robots")).fetch("https://a.example/p")
     assert page.reason == "blocked"

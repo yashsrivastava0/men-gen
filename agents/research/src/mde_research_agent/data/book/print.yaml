@@ -240,6 +240,7 @@ words:
   app: app
   published: published
   read: read
+  gone: no longer opens
   words_n: words
   search: search
   query: query

@@ -348,6 +348,7 @@ def _sources(out: Writer, book: b.Book) -> None:
         for f in book.finds:
             q = pages.get(f.page)
             where = f"{f.page} {link(q.url)}, {w['read']} {q.read}" if q else esc(f.page)
+            where += f", {w['gone']}" if q and q.gone else ""
             app = (
                 f", {w['app']} {esc(f.app)} {esc(f.app_name)}".rstrip()
                 if f.app or f.app_name
@@ -375,7 +376,7 @@ def _sources(out: Writer, book: b.Book) -> None:
                     [
                         q.id,
                         f"{esc(q.title)} ({esc(q.site)})",
-                        link(q.url),
+                        link(q.url) + (f" ({w['gone']})" if q.gone else ""),
                         all_["page_kinds"][q.kind],
                         esc(q.app),
                         f"{q.published or '?'} / {q.read} ({esc(q.language)}, {q.words} {w['words_n']})",
