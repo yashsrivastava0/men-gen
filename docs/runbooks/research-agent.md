@@ -16,6 +16,46 @@ uv run python scripts/research_app.py restart
 
 The app always runs in live mode: no switches are needed, and money is spent only when you click Run and confirm. Search keys (`TAVILY_API_KEY`, and `SERPER_API_KEY` for the bake-off and failover) are read from your environment or `.env` as before (`uv run mde doctor` shows which exist, never the values). If a search key is missing the app still starts and its front end says exactly what to set; it never runs on made-up content. Plain `just research-dev` runs the same server in the foreground.
 
+## The research book
+
+For an export with a complete package (`brief.package`), from the repository folder. Everything a run makes lies in one folder (`--out`, else `agents/research/.runtime/runs/<run id>`).
+
+Look first what the searches bring. It uses the real web and no model:
+
+```
+uv run python -m mde_research_agent.book run --package <export.json> --search-only --out <folder>
+```
+
+A whole book. `LLM_MODE` decides whether the model is the mock (made-up text, free) or live (costs money). The models come from `MODEL_ROUTES`, the limit from `RESEARCH_LIVE_BUDGET_USD`:
+
+```
+LLM_MODE=live RESEARCH_LIVE_BUDGET_USD=1.50 uv run python -m mde_research_agent.book run --package <export.json> --out <folder>
+```
+
+| Wish | How |
+| --- | --- |
+| Go on after a stop | the same command with the same `--out`: no search, page or model call is done twice |
+| A cheaper, thinner book | `--pages 60 --searches 60`; they only lower the limits of the app's size (`data/book/limits.yaml`) |
+| The money ran out | the book is written with what is there and says "partial"; run the same command again with a higher limit |
+| The package changed | a new folder and `--previous <old folder>`: only what changed is researched again |
+| Where does this line come from? | `uv run python -m mde_research_agent.book why <folder> S03.states.2` |
+| What did the run do, and what was wasted? | `uv run python -m mde_research_agent.book trace <folder>` |
+| Print the Markdown again | `uv run python -m mde_research_agent.book print <folder>` |
+| Look at it in the browser | start the app and open Books |
+
+**The search key.** `KEENABLE_API_KEY` or `keenable` in the environment. Without one, or when the key is refused, the keyless address is used: it works and is slower.
+
+**Without a model key: STAND-IN.** Every request is written to a file, somebody (a Claude Code subagent) answers it in a file, and the same command goes on. That is how the first two books were made:
+
+```
+uv run python -m evals.research_book.stand_in run   --package <export.json> --out <folder> [--only F01,P01,S01] [--pages 80]
+uv run python -m evals.research_book.stand_in check --out <folder>
+uv run python -m evals.research_book.stand_in after --package <export.json> --out <folder>
+uv run python -m evals.research_book.measure <folder> --package <export.json>
+```
+
+`run` is repeated until the book is there. `after` lets a fresh reader ask the builder's questions once more on the finished sheets. `measure` writes the numbers.
+
 ## Money
 
 USD 5.00 in total for the app, every cent recorded, never exceeded. There is no per-run cap and no call-count cap.

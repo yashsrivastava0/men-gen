@@ -1,5 +1,22 @@
 # Research agent (`mde_research_agent`)
 
+## Market Research: the research book
+
+Since 2026-12-25 this folder is agent 2, **Market Research**. From an export with a complete package (`brief.package`, agent 1) it writes one **research book**: for every feature, path and screen how the best apps solve it, what goes wrong there, how the screen is laid out, which words stand on it, and what is still open. `research_book.json` (`research.book.v1`) is for the next agents, `research_book.md` is the same printed by code for people. Its most important reader is agent 5, which writes the React Native code.
+
+```
+uv run python -m mde_research_agent.book run --package <export.json> --search-only   # real searches, no model
+uv run python -m mde_research_agent.book run --package <export.json> --out <folder>  # a whole book; LLM_MODE decides: mock or live
+uv run python -m mde_research_agent.book trace <folder>                              # the run as a tree
+uv run python -m mde_research_agent.book why <folder> S03.states.2                   # from a line back to page, search and order
+```
+
+How it works, step by step, and where it differs from its order: [AGENT-2-DESIGN.md](../../docs/frontend-engine/AGENT-2-DESIGN.md). How to run it: the runbook, section "The research book". Code: `book/` (the steps), `calls/book/` (the model calls), `domain/book*.py` (the shapes), `data/book/` (limits, search families, points of view, words).
+
+An export **without** a package gets the older playbook described below, unchanged; `RESEARCH_BOOK=off` gives it to every export.
+
+## The older playbook (`research.json`)
+
 The second agent of the Context Engine, now also a **standalone app**: one process, one address (`http://127.0.0.1:8120/`), its own front end (`apps/research-console/`), live models and the live web only. It does not call Compass and is not inside the Compass console. It reads approved Compass exports from a folder (`docs/compass/research-inputs/`, found automatically), searches the web, reads pages, extracts facts that **code** verifies against the page text, has a second model check every fact, and writes one playbook: `research.json` (`research.v5`), indexed by the Brief's ids, with evidence levels, norms (how common, how recent), suggestions, a confirm list, gaps, conflicts, lane quality and one digest per Spec lane; plus an evidence file (pages, quotes, offsets) and a readable Markdown report.
 
 Design: `docs/architecture-v3/13-research-agent-design.md` (v5) and `14-research-proof-plan.md`. Build prompts: `docs/build-prompts/`. HTTP contract: `docs/api/research-agent.md`. Package page: `docs/packages/research-agent.md`. Runbook (how the owner tests it): `docs/runbooks/research-agent.md`. Decisions: ADR 0018 and its addendum, `docs/implementation/DECISIONS.md`.
@@ -51,7 +68,7 @@ The test doubles (fake search and fetch, the in-memory store, a scripted gateway
 | `src/mde_research_agent/spend/` | the spend record, budget periods and the budget control |
 | `src/mde_research_agent/store/`, `api/` | file and PostgreSQL stores (one contract suite), FastAPI app, security middleware and SSE |
 | `src/mde_research_agent/eval/`, `tools.py` | the evaluation harness (planted errors, consumer probe) and the bake-off tool |
-| `contracts/` | generated JSON Schemas (`research.v5`, `research.event.v1`) with a drift test |
+| `contracts/` | generated JSON Schemas (`research.book.v1`, `research.v5`, `research.event.v1`) with a drift test |
 | `tests/` | unit, scenario, validator, determinism, generality, contract, store, API and CLI tests; `support/` (doubles), `e2e/` (the fake app), `fixtures/` |
 | `.runtime/` | the app's data (git-ignored): runs, spend record, uploads, spot-checks, logs |
 
@@ -59,7 +76,7 @@ The test doubles (fake search and fetch, the in-memory store, a scripted gateway
 
 ## Configuration (environment, never code)
 
-`TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `tavily`, `serper`), `RESEARCH_LIVE_BUDGET_USD` (5.00), `RESEARCH_TRIPWIRE_USD` (4.50), `RESEARCH_DATA_DIR`, `RESEARCH_INPUTS_DIR`, `RESEARCH_UI_DIR`, `RESEARCH_STORE` (`file` or `postgres`), `RESEARCH_MAX_CONCURRENT_RUNS` (1), `RESEARCH_STALE_AFTER_S` (600), `RESEARCH_DEV_TOKEN`, `MDE_ENV_FILE`. The gateway cap is raised by the app to at least USD 6.50 (see the runbook); the repo ceiling stays 8.00 (D-125).
+`KEENABLE_API_KEY` (or `keenable`; the search and page reader of the book, works without a key too), `TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_BOOK` (`on`, `off`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `keenable`, `tavily`, `serper`), `RESEARCH_LIVE_BUDGET_USD` (5.00), `RESEARCH_TRIPWIRE_USD` (4.50), `RESEARCH_DATA_DIR`, `RESEARCH_INPUTS_DIR`, `RESEARCH_UI_DIR`, `RESEARCH_STORE` (`file` or `postgres`), `RESEARCH_MAX_CONCURRENT_RUNS` (1), `RESEARCH_STALE_AFTER_S` (600), `RESEARCH_DEV_TOKEN`, `MDE_ENV_FILE`. The gateway cap is raised by the app to at least USD 6.50 (see the runbook); the repo ceiling stays 8.00 (D-125).
 
 ## Validators
 

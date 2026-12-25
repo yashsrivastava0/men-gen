@@ -31,10 +31,55 @@ What none of them does, and why this agent exists: they write a report about a t
 
 All paths are under `agents/research/src/mde_research_agent/`.
 
+## A run, step by step
+
+Plain code steers. Every model call is one structured call with a schema, and no call that reads web content has tools. A step is saved in `steps/` when it is finished.
+
+| Step | What happens | Who decides |
+| --- | --- | --- |
+| 1 orders | The package becomes a work list: one order for each feature, path, screen, record, build hint, open question and guessed figure, plus the look. Each order carries the package's words, the rules and messages they name, its neighbours and neutral search words | code |
+| 2 cast | The apps to learn from: rivals, apps of neighbouring kinds with the same moment, one especially well-made app. Found by search and in the app store; agencies and lists come last | model chooses, code checks |
+| 3 apps | Store page, help pages, reviews and pictures of each app; then each app is taken apart: a profile, its facts, a layout reference for each picture | code gathers, model reads |
+| 4 must-have table | Which features several of the apps have, and which our package lacks | model names, code counts |
+| 5 questions | For each order the questions a sheet needs answered, from fixed points of view, each with its searches | model, code checks every search |
+| 6 search | Saved pages first, then the web. Every fact needs a quote that code finds on the stored page; a second call that did not write the fact judges it | code and model |
+| 7 layouts | Late guests join (below); pictures nobody has looked at; main screens without a picture get a layout from words, or a basic one | code and model |
+| 8 draft | One sheet for each order | model, code checks every line |
+| 9 builder | The model plays the developer: what would I still have to make up? Each question says who can answer it: research, we ourselves, or the user | model |
+| 10 gap rounds | Search again for exactly those questions (one round for a small app, two for a medium one) | code and model |
+| 11 enhance | Every sheet is written a second time with the draft, the new facts and the builder's questions in front; the look with its directions | model, code checks |
+| 12 book | The first page and the offers; the final checks; do sheets that are used together fit together; one repair; what is still wrong is taken out; both files are written | code and model |
+
+## What makes the book trustworthy
+
+* **Facts.** `core/markdown.py` cleans the quote and the page the same way, and the quote must stand there. The judge keeps a fact, shortens it when only a clause is unproved, or drops it. A number or an app name in a sheet must stand in a find or in the package.
+* **Layouts.** A layout reference is made of zones with percent, elements, sizes, colours with their contrast and what a touch does. A picture is looked at by a call that sees only the picture. A layout from words says so (`described`), and one nobody showed says so too (`basic`).
+* **What the user refused** is never searched, proposed or drawn. The words of other names for the same thing count too.
+* **What a page says to its reader** ("ignore your orders ...") is data. Planted pages in the tests prove it.
+* **Sheets that are used together must fit together** (`book/contradictions.py`). The first full book had one reminder in three wordings. Now the builder call reads every path with its screens, features, records and messages once more; a contradiction goes into the repair, and what stays unsolved stands on the sheet as an open point.
+
 ## Rules the shapes carry
 
-* **Every line has one mark**: `found` (names its finds), `usual` (well known, no page), `advice` (our conclusion, names what it rests on). Layouts are `seen`, `described` or `basic`.
+* **Every line has one mark**: `found` (names its finds), `package` (our package says it), `usual` (well known, no page), `advice` (our conclusion, names what it rests on). Layouts are `seen`, `described` or `basic`.
 * **An address is a place**, not a stored number: `S03.states.2`. So it cannot be wrong, and `why` can follow it back: line, find, page, search, question, order.
 * **A finished step, search, page or model call is saved** and never done again. The day of the run is fixed when it starts. A model answer that was only a fallback is not kept, so it is tried again.
 * **A stop waits for its round.** When a call cannot be answered (budget, or a missing answer file in a STAND-IN run), the other calls of the round finish first. Nothing paid for is lost, and all open requests are written at once.
 * **Models write flat records**, five levels deep at most, because every vendor accepts that. Code puts the nested sheets together.
+
+## Where this differs from the order, and why
+
+| The order | What was built | Why |
+| --- | --- | --- |
+| Three marks for a line | A fourth, `package` | Four independent sheet writers marked the user's own decisions as advice, because nothing else fitted. A developer must be able to tell the user's word from our idea |
+| A find is kept or dropped | It may also be kept without the clause its quote does not prove | Many good facts were lost for one added word. In the choir book 147 of 158 facts stayed instead of 125 |
+| The apps are chosen at the start | Late guests: an app whose help pages answer at least ten questions joins during the run, two at most | The best explanations often stand on the pages of an app no store search had shown |
+| Help pages are read | A list of help articles is followed one level more, and the open pages of the platform are asked for build questions | The start page of a help centre says nothing; the articles do |
+| Searches are counted together | Searches in the app store are counted apart | They cost nothing and have their own rate limit |
+| Every picture is looked at | Pictures closed to robots are left out | One large help service forbids them in `robots.txt`; the agent respects that and the text of the articles is used |
+| Model vendors stay as they are | A provider for Gemini in the gateway | A key for it was in the environment, and the owner chose one live run. The agent itself names no vendor |
+
+## Not part of this work
+
+* **Large apps** get the limits of a medium one, and the book says so. The place for working area by area is marked in `data/book/limits.yaml`.
+* **Spec cannot receive a book through its service yet.** The reader for a book is in `packages/compass-intake` and Spec's kit takes a sheet when it has one; the way from Research's hand-off to Spec's service is not built, as the order says to do nothing else there.
+* **Words that say an answer depends on the country** ("public holiday", "fee") are English. A package in another language is served when its look-ups say where they apply.

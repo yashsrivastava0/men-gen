@@ -16,6 +16,22 @@ from mde_research_agent.run import run_export          # headless: export in, re
 
 `ResearchService.start_run / snapshot / events / skip / cancel_target / result / review / reject_item`. One active run per program (partial unique index). A committed result is immutable and hashed; rejections are an overlay.
 
+## The research book (agent 2, 2026-12-25)
+
+An export with a complete package gets a **research book** instead of the playbook: `research_book.json` (schema `agents/research/contracts/research.book.v1.schema.json`) and `research_book.md`. Design and steps: [AGENT-2-DESIGN](../frontend-engine/AGENT-2-DESIGN.md). Decision: [ADR 0021](../adr/0021-research-book-and-pictures-in-the-gateway.md).
+
+| Part | Where |
+| --- | --- |
+| Shapes | `domain/book.py` (the book), `domain/book_lines.py` (addresses), `domain/book_work.py` (orders, questions, finds, limits) |
+| Steps | `book/director.py` gives the order; one file for each step; `book/director_state.py` saves and goes on |
+| Model calls | `calls/book/`: `cast_words`, `cast`, `profile`, `features`, `questions`, `read_page`, `see_screen`, `describe_screen`, `check_finds`, `write_sheet.<kind>`, `enhance_sheet.<kind>`, `builder_check`, `look`, `summary`, all under `rsch.book.` with a mock handler and a fallback that never invents |
+| Data | `data/book/`: `limits.yaml` (apps, searches, pages, rounds for each size), `search_families.yaml`, `views.yaml`, `writing.yaml`, `page_kinds.yaml`, `country_names.yaml` and others |
+| Ports | `adapters/keenable.py`, `adapters/search/keenable.py`, `adapters/fetch/keenable.py`; `adapters/search/store.py` and `adapters/fetch/reviews.py` for the app store. Facts: [provider-facts](../research-agent/provider-facts.md) |
+| Python | `book/compose.py`: `open_run`, `make_book`, `finish_book`, `load_book`; the service calls them for an export with a package unless `RESEARCH_BOOK=off` |
+| HTTP | `GET /api/books`, `/api/books/{run_id}`, `/api/books/{run_id}/trail?address=`; the console shows them under Books |
+| For the next agents | `mde_compass_intake.book_reader` reads a book without importing this package; Spec's kit takes a sheet from it when it has one |
+| Measuring | `evals/research_book/`: `stand_in` (subagents play the model from files), `measure`, `judge`, `queries` |
+
 ## The complete package (D-285)
 
 Research also reads `brief.package` (`intake/package.py`; a broken record is left out). Refused, not picked and not possible things are never planned and a find that names one is left out (`core/refused.py`); a look-up carries the numbers it "helps"; a guess or open line is never Locked; the preview shows the package's size. The result then has `by_package` (package number to item ids). Without a package the output is unchanged. See [compass-contract](../research-agent/compass-contract.md).
