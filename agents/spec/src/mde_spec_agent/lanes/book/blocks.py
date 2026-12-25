@@ -235,18 +235,21 @@ def route_text(book: Book, screen: str) -> str:
     return f"{r.id} {r.name} {r.path}" + (f" (needs {needs})" if needs else "")
 
 
-def names_text(book: Book, screens: Sequence[str]) -> str:
+def names_text(book: Book, screens: Sequence[str], *, sheets: str = "") -> str:
     """The part of the name book these screens need: their routes in full, all other routes in one line each, the server
     calls and things of these screens, the calls no screen has claimed yet (signing in and the like), the shared state, the
-    components."""
+    components. ``sheets``: finished sheets; a call or a shared state they only speak of belongs to it too."""
     mine = set(screens)
-    ops = [o for o in book.operations if mine & set(o.screens) or not o.screens]
+    words = set(re.findall(r"\w+", sheets))
+    ops = [o for o in book.operations if mine & set(o.screens) or not o.screens or o.name in words]
     in_ops = {v.ref.partition(".")[0] for o in ops for v in (*o.ins, *o.outs) if v.ref}
     things = [t for t in book.things if mine & set(t.screens) or t.name in in_ops]
     shared = [
         x
         for x in book.shared
-        if mine & {*x.written_by, *x.read_by} or any(x.name in r.works_on for r in book.routes if r.id in mine)
+        if x.name in words
+        or mine & {*x.written_by, *x.read_by}
+        or any(x.name in r.works_on for r in book.routes if r.id in mine)
     ]  # fmt: skip
     said = " ".join(x.text for x in book.everywhere)
     beside = [

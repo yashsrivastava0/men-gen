@@ -19,7 +19,7 @@ from mde_spec_core.book.screens import ScreenLooks, ScreenWorks
 _PROMISES = ("sentence", "follows", "other_side", "not_part", "what_if", "done_when")
 _LAYOUT_HEAD = re.compile(r"^(?:LAYOUT |OUR LAYOUT )")
 _LINKS = re.compile(
-    r"^ *(?:read_by|written_by|opened_from|from_outside):\n(?: *- .*(?:\n|$))+", re.M
+    r"^( *)(?:read_by|written_by|opened_from|from_outside):\n(?:\1 *- .*(?:\n|$))+", re.M
 )
 _AFTER_LAYOUTS = ("neighbours:", "finds:")
 SOURCE = ("from_lines", "mark", "origin", "reason", "stand_in")
@@ -142,11 +142,11 @@ def everywhere_text(book: Book) -> str:
     return "\n".join([*lines, blocks.lines_text(book, records=["OFFLINE"])]).strip()
 
 
-def names_text(book: Book, screens: Sequence[str], *, links: bool = True) -> str:
+def names_text(book: Book, screens: Sequence[str], *, links: bool = True, sheets: str = "") -> str:  # fmt: skip
     """The part of the name book that belongs to the fixed half (the components belong to the layouts). Without ``links``
     it leaves out which other screens open a route or use a shared state: that follows from their sheets, and a change
     there is no reason to write this screen again."""
-    text = blocks.names_text(book, screens).split("\n\nComponents:\n")[0]
+    text = blocks.names_text(book, screens, sheets=sheets).split("\n\nComponents:\n")[0]
     return text if links else _LINKS.sub("", text)
 
 

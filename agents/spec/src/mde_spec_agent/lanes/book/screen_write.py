@@ -114,6 +114,7 @@ class Writer:
         run, book, g = self.run, self.book, screen_given
         rows = numbered(screens, questions)
         length, most = room(run, screens, "sheet", [book.work(s) for s in screens] if rows else ())
+        sheet = g.sheets_text(book, screens, sources=True) if rows else ""
         return ScreenWorksIn(
             order=f"{g.order_text(book, screens)}\n{length}",
             most=most,
@@ -127,10 +128,10 @@ class Writer:
             decisions=self.decisions(screens),
             refused=blocks.refused_text(book),
             research=g.research_text(run, screens),
-            names=g.names_text(book, screens, links=not later),
+            names=g.names_text(book, screens, links=not later, sheets=sheet),
             other_calls=blocks.other_calls_text(book, screens),
             neighbours=blocks.neighbours_text(book, screens),
-            sheet=g.sheets_text(book, screens, sources=True) if rows else "",
+            sheet=sheet,
             arrives=blocks.arrives_text(book, screens) if rows else "",
             questions=asked_text(rows),
             asked=[q for q, _, _ in rows],
@@ -151,7 +152,7 @@ class Writer:
         return "\n".join(out)
 
     def examples(self, screens: Sequence[str]) -> str:
-        """Two or three finished sheets of this run, the anchor of the same family first. A baseline is no example."""
+        """Finished sheets of this run (``examples_per_order``), the anchor of the same family first. A baseline is no example."""
         weak = {s for f in self.book.flags if f.code == "fallback" for s in f.where.split("+")}
         level = anchors(self.book)
         own = [level.get(self.family(s), "") for s in screens]

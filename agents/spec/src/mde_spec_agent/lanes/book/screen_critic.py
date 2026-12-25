@@ -5,6 +5,7 @@ the kind) is asked by code, so that the critic's few questions go to what only a
 
 from __future__ import annotations
 
+import re
 from collections.abc import Sequence
 
 from mde_spec_agent.lanes.book import blocks, screen_given, screen_write
@@ -16,13 +17,14 @@ from mde_spec_agent.lanes.book.sorting import chunks
 
 def _given(w: Writer, screens: list[str], found: Questions, asked: Questions) -> BuilderCheckIn:
     run, book, g = w.run, w.book, screen_given
-    rules = dict.fromkeys(r for s in screens for r in book.brief(s).rules)
+    sheets = g.sheets_text(book, screens)
+    rules = dict.fromkeys([*(r for s in screens for r in book.brief(s).rules), *re.findall(r"RUL-\d+", sheets)])  # fmt: skip
     rows = screen_write.numbered(screens, asked)
     return BuilderCheckIn(
         screens=screens,
         order=g.order_text(book, screens),
-        sheets=g.sheets_text(book, screens),
-        names=g.names_text(book, screens, links=False),
+        sheets=sheets,
+        names=g.names_text(book, screens, links=False, sheets=sheets),
         everywhere=w.everywhere,
         rules=blocks.rules_text(book, rules),
         decisions=w.decisions(screens),

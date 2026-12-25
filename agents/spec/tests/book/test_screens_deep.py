@@ -200,6 +200,22 @@ def test_the_layout_writer_hears_the_question_before_something_final(small, writ
     assert "asks first" not in screen_given.moments_text(works)
 
 
+def test_the_name_book_of_a_sheet_holds_the_calls_it_only_speaks_of_and_keeps_routes_apart(
+    small, written
+):
+    """The critic could not look up a call that stood in a moment only, and saw three routes run together as one."""
+    book = written(small, "book_anchors", "book_screens").book
+    pair = [w.id for w in book.works[:2]]
+    for r in book.routes:
+        r.opened_from = ["SCR-001.a", "SCR-002.b"]
+    text = screen_given.names_text(book, pair, links=False)
+    assert "opened_from" not in text and all(f"- id: {s}" in text for s in pair)
+    away = next(o for o in book.operations if o.screens and not set(o.screens) & set(pair))
+    assert f"\n{away.name} " not in text
+    told = screen_given.names_text(book, pair, links=False, sheets=f"It asks {away.name} first.")
+    assert f"{away.name} {away.method}" in told
+
+
 def test_what_goes_with_a_refused_thing_is_said_with_it(small, open_book):
     book = open_book(small).book
     book.refused = [Refused(id="NIN-001", what="Reminder", also_called=["Nudge"], falls_away=["a switch for it"])]  # fmt: skip
