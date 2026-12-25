@@ -8,6 +8,7 @@ from typing import Annotated
 from pydantic import Field
 
 from mde_spec_agent.lanes.book.maker import BookIn, BookOut
+from mde_spec_core.book.screens import DrawnAs
 
 Letter = Annotated[str, Field(description="A, B or C")]
 Percent = Annotated[int, Field(description="0 to 100, of the height of the first view")]
@@ -89,6 +90,8 @@ class PlaceRow(BookOut):
     colour_role: str
     content: str = Field(description="the real words and values that stand there")
     touch: str = Field(default="", description="what happens under the finger")
+    drawn_as: DrawnAs = Field(default="", description="what it is to the eye, for the drawing: rows = entries of a list, sentence = part of a running sentence, tag = a small label")  # fmt: skip
+    only_when: str = Field(default="", description="when it stands there at all, and instead of what; empty = always")  # fmt: skip
 
 
 class MotionRow(BookOut):

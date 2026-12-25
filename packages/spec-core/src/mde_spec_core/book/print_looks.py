@@ -208,6 +208,7 @@ def _layout(book: Book, screen: str, x: Layout) -> list[str]:
                 p.part.removeprefix(f"{screen}.") or "(only looks)",
                 p.component,
                 p.place,
+                p.only_when,
                 f"{p.width_percent}%" if p.width_percent else "",
                 p.height_points or "",
                 p.text_role,
@@ -222,7 +223,7 @@ def _layout(book: Book, screen: str, x: Layout) -> list[str]:
             f"**{z.from_percent} to {z.to_percent}% {clean(z.name)}{stays}**",
             "",
             *table(
-                ("Part", "Component", "Place", "Width", "Height pt", "Text role", "Colour role",
+                ("Part", "Component", "Place", "Only when", "Width", "Height pt", "Text role", "Colour role",
                  "Content", "On touch"),
                 rows,
             ),

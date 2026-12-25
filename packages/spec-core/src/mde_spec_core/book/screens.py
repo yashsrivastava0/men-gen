@@ -184,6 +184,11 @@ class ScreenWorks(Rec):
 
 
 # ------------------------------------------------------------------------------------------------- layouts and touches
+DrawnAs = Literal[
+    "", "text", "sentence", "rows", "picture", "button", "icon", "field", "choice", "switch", "counter", "message", "tag", "progress", "bar"
+]  # fmt: skip
+
+
 class Placed(Rec):
     """One component in a zone. ``part`` is the id of a part, input or action of the works, "" for something that only
     looks. Colours and letters are roles, so a layout works in all three looks. Percent of the screen's width; points for
@@ -198,6 +203,10 @@ class Placed(Rec):
     colour_role: str = ""
     content: str = ""  # with real content
     touch: str = ""  # what happens under the finger
+    drawn_as: DrawnAs = (
+        ""  # what it looks like in one word, for the drawing; empty: code guesses from the name
+    )
+    only_when: str = ""  # when it stands there at all; empty = always. The drawing shows the usual case without it
 
 
 class Zone(Rec):

@@ -7040,7 +7040,9 @@
          "text_role": "",
          "colour_role": "text",
          "content": "",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.morning",
@@ -7051,7 +7053,9 @@
          "text_role": "title",
          "colour_role": "text",
          "content": "For Saturday morning",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7070,7 +7074,9 @@
          "text_role": "body",
          "colour_role": "text",
          "content": "2 rye loaves 4.80 9.60; 40 rolls 0.55 22.00",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.choose_sliced",
@@ -7081,7 +7087,9 @@
          "text_role": "label",
          "colour_role": "second",
          "content": "Whole / Sliced",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.old_total",
@@ -7092,7 +7100,9 @@
          "text_role": "body",
          "colour_role": "quiet_text",
          "content": "26.40",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.total",
@@ -7103,7 +7113,9 @@
          "text_role": "display",
          "colour_role": "text",
          "content": "Total 31.60, You pay when you collect it",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7122,7 +7134,9 @@
          "text_role": "label",
          "colour_role": "text",
          "content": "On the bag: Anna",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7141,7 +7155,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Send order",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.sign_in",
@@ -7152,7 +7168,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Sign in to order",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.choose_other",
@@ -7163,7 +7181,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Choose other breads",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       }
@@ -7227,7 +7247,9 @@
          "text_role": "",
          "colour_role": "text",
          "content": "",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.morning",
@@ -7238,7 +7260,9 @@
          "text_role": "heading",
          "colour_role": "text",
          "content": "For Saturday morning",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7257,7 +7281,9 @@
          "text_role": "body",
          "colour_role": "text",
          "content": "rye loaf, 2, 9.60",
-         "touch": "opens the sheet with the counter"
+         "touch": "opens the sheet with the counter",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.choose_sliced",
@@ -7268,7 +7294,9 @@
          "text_role": "label",
          "colour_role": "second",
          "content": "Sliced: 1 of 2",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7287,7 +7315,9 @@
          "text_role": "label",
          "colour_role": "text",
          "content": "On the bag: Anna",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.old_total",
@@ -7298,7 +7328,9 @@
          "text_role": "body",
          "colour_role": "quiet_text",
          "content": "26.40",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.total",
@@ -7309,7 +7341,9 @@
          "text_role": "title",
          "colour_role": "text",
          "content": "31.60, You pay when you collect it",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7328,7 +7362,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Send order",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.sign_in",
@@ -7339,7 +7375,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Sign in to order",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.choose_other",
@@ -7350,7 +7388,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Choose other breads",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       }
@@ -7406,7 +7446,9 @@
          "text_role": "",
          "colour_role": "text",
          "content": "",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7425,7 +7467,9 @@
          "text_role": "display",
          "colour_role": "text",
          "content": "For Saturday morning",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.breads",
@@ -7436,7 +7480,9 @@
          "text_role": "display",
          "colour_role": "text",
          "content": "Anna takes 2 rye loaves, 1 of them sliced, and 40 rolls.",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.choose_sliced",
@@ -7447,7 +7493,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "1 of them sliced",
-         "touch": "opens a counter under the line"
+         "touch": "opens a counter under the line",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.old_total",
@@ -7458,7 +7506,9 @@
          "text_role": "body",
          "colour_role": "quiet_text",
          "content": "26.40",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.total",
@@ -7469,7 +7519,9 @@
          "text_role": "display",
          "colour_role": "text",
          "content": "That makes 31.60, and she pays when she collects it.",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.bag_name",
@@ -7480,7 +7532,9 @@
          "text_role": "display",
          "colour_role": "text",
          "content": "Anna",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7499,7 +7553,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Show as a list",
-         "touch": "opens in place"
+         "touch": "opens in place",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       },
@@ -7518,7 +7574,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Send order",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.sign_in",
@@ -7529,7 +7587,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Sign in to order",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         },
         {
          "part": "SCR-003.choose_other",
@@ -7540,7 +7600,9 @@
          "text_role": "label",
          "colour_role": "main",
          "content": "Choose other breads",
-         "touch": ""
+         "touch": "",
+         "drawn_as": "",
+         "only_when": ""
         }
        ]
       }

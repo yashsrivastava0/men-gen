@@ -115,3 +115,17 @@ def test_a_named_colour_that_is_hard_to_see_gets_an_edge_and_no_letters() -> Non
 def test_thin_layouts_still_give_a_picture(look: Look | None) -> None:
     for layout in (one(), one(put("Something")), Layout(id="SCR-001.layout.A", name="A", idea="")):
         assert ElementTree.fromstring(draw_layout(Book(), "SCR-001", layout, look)) is not None  # noqa: S314  # fmt: skip
+
+
+def test_the_writer_says_what_a_piece_looks_like_and_when_it_stands_there() -> None:
+    """With ``drawn_as`` the writer decides, not the name. A piece with ``only_when`` is not in the picture of the usual
+    case, but named in its description."""
+
+    def drawn(**more: str) -> str:
+        return draw_layout(EXAMPLE, "SCR-003", one(put("Thing", "Bring it back", "left", **more)), LOOK)  # fmt: skip
+
+    kinds = ("text", "button", "field", "message", "tag", "picture")
+    assert len({drawn(drawn_as=k) for k in kinds}) == len(kinds)
+    away = drawn(only_when="nobody is signed in; instead of Take it")
+    assert "Bring it back" in away and "Bring it back" not in words(away)
+    assert "Bring it back" in words(drawn())

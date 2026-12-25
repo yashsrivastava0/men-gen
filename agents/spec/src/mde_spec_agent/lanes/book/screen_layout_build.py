@@ -43,6 +43,8 @@ def _placed(row: Any) -> Placed:
         colour_role=_role(row.colour_role, COLOUR_ROLES),
         content=row.content,
         touch=row.touch,
+        drawn_as=row.drawn_as,
+        only_when=row.only_when.strip(),
     )
 
 

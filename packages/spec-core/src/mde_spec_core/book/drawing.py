@@ -79,11 +79,45 @@ class _Reader:
         self.other_mode = {p.id for p in works.parts if p.modes and normal and normal not in p.modes} if works else set()  # fmt: skip
 
     def seen(self, p: Placed) -> bool:
-        return p.part not in self.other_mode and not NOT_SEEN.search(p.place)
+        return p.part not in self.other_mode and not p.only_when and not NOT_SEEN.search(p.place)
+
+    def said(self, p: Placed, wide: float, on: str, room: float, options: list[str]) -> Block:
+        """As the writer of the layout says."""
+        s, items = self.sheet, [x for x in p.content.split(";") if x.strip()]
+        match p.drawn_as:
+            case "picture":
+                return pictures(s, p, wide, room)
+            case "button":
+                return button(s, p, wide)
+            case "icon":
+                return icon(s, p, wide)
+            case "field":
+                return entry(s, p, wide)
+            case "choice":
+                return choice(s, p, wide, options or items or [p.content])
+            case "switch":
+                return switch(s, p, wide)
+            case "counter":
+                return counter(s, p, wide)
+            case "message":
+                return message(s, p, wide)
+            case "tag":
+                return tag(s, p, wide)
+            case "progress":
+                return progress(s, p, wide)
+            case "bar":
+                return bar(s, [x for x in re.split(r"\s*[,;/|·]\s*", p.content) if x][:5])
+            case "rows":
+                again = bool(_REPEATS.search(p.place))
+                return rows(s, p, wide, ghosts=2 if again and len(items) <= 1 else 0, on=on)
+            case _:
+                return writing(s, p, wide, on=on)
 
     def block(self, p: Placed, wide: float, on: str, room: float) -> Block:
         s, words = self.sheet, words_of(p.component)
         options = options_of(p.content)
+        if p.drawn_as:
+            return self.said(p, wide, on, room, options)
         if words & ICONS and not words & PICTURES and not p.content.strip() and wide < 90:
             return icon(s, p, wide)
         if options and (words & CHOICES or p.part in self.actions | self.inputs):
@@ -134,9 +168,13 @@ def _margin(layout: Layout, look: Look | None) -> float:
 
 
 # ------------------------------------------------------------------------------------------------------ lines of a zone
+def _in_sentence(p: Placed) -> bool:
+    return p.drawn_as == "sentence" or (not p.drawn_as and bool(SENTENCE.search(p.place)))
+
+
 def _blocks(reader: _Reader, zone: Zone, margin: float, inner: float, on: str, hidden: list[str]) -> list[Block]:  # fmt: skip
     out: list[Block] = []
-    run = [p for p in zone.parts if reader.seen(p) and SENTENCE.search(p.place)]
+    run = [p for p in zone.parts if reader.seen(p) and _in_sentence(p)]
     if run:
         told = " ".join(p.content for p in run).casefold()
         run = [p for p in zone.parts if p in run or (reader.seen(p) and p.content and p.content.casefold() in told)]  # fmt: skip
