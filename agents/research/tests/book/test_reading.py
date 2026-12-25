@@ -24,6 +24,7 @@ from mde_research_agent.book.orders import make_orders
 from mde_research_agent.book.page_kinds import (
     Rarity,
     choose,
+    current_address,
     cut,
     help_root,
     kind_of,
@@ -460,6 +461,49 @@ async def test_the_gap_round_takes_along_what_was_never_searched(tmp_path: Path)
 )
 def test_kinds_of_pages(url: str, title: str, kind: str) -> None:
     assert kind_of(url, title) == kind
+
+
+@pytest.mark.parametrize(
+    ("found", "read"),
+    [
+        (
+            "https://docs.expo.dev/versions/v49.0.0/sdk/location",
+            "https://docs.expo.dev/versions/latest/sdk/location",
+        ),
+        (
+            "https://docs.expo.dev/versions/unversioned/sdk/map-view.md",
+            "https://docs.expo.dev/versions/latest/sdk/map-view.md",
+        ),
+        ("https://reactnative.dev/docs/0.63/linking#open", "https://reactnative.dev/docs/linking#open"),
+        ("https://reactnative.dev/docs/linking", "https://reactnative.dev/docs/linking"),
+        ("https://reactnavigation.org/docs/6.x/modal", "https://reactnavigation.org/docs/modal"),
+        (
+            "https://docs.swmansion.com/react-native-reanimated/docs/3.x/core/x",
+            "https://docs.swmansion.com/react-native-reanimated/docs/core/x",
+        ),
+        ("https://help.thing.com/versions/v2/borrow", "https://help.thing.com/versions/v2/borrow"),
+    ],
+)  # fmt: skip
+def test_a_manual_is_read_in_its_current_version(found: str, read: str) -> None:
+    assert current_address(found) == read
+
+
+async def test_two_old_versions_of_a_manual_are_one_page(tmp_path: Path) -> None:
+    text = (
+        "# Linking\n\nLinking.openSettings opens the settings of the phone at the page of this app. "
+        * 4
+    )
+    world = BookWorld()
+    for version in ("", "0.63/", "0.71/"):
+        world.add_page(
+            f"https://reactnative.dev/docs/{version}linking", text, title=f"Linking {version}"
+        )
+    ctx, state = begin(tmp_path, world)
+    state.questions = [question(1, *BORROW, "react native linking open settings of the phone")]
+    await answer(ctx, state, state.questions)
+    assert [u for u in world.fetched if "reactnative.dev" in u] == [
+        "https://reactnative.dev/docs/linking"
+    ]
 
 
 def test_the_own_site_of_an_app_is_the_makers() -> None:

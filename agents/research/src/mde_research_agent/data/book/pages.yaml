@@ -26,6 +26,12 @@ again: 3                      # what a second page of the same search loses agai
 gone_title: "^\\W*(?:deleted|removed) by (?:the )?(?:user|author|moderators?)\\b|^(?:page not found|404\\b|access denied|just a moment)"
 same_title: 0.75              # two hits whose titles share so many words are the same page
 never_open: [youtube.com, youtu.be, facebook.com, instagram.com, tiktok.com, pinterest.com, linkedin.com, x.com, twitter.com, vimeo.com, slideshare.net, scribd.com]
+# A manual that keeps its old versions is read in the current one: a search finds the page for v43 as easily as the one for today.
+current:
+  - {host: docs.expo.dev, old: "/versions/(?!latest/)[^/]+/", now: "/versions/latest/"}
+  - {host: reactnative.dev, old: "/docs/(?:\\d+\\.\\d+|next)/", now: "/docs/"}
+  - {host: reactnavigation.org, old: "/docs/\\d+\\.x/", now: "/docs/"}
+  - {host: docs.swmansion.com, old: "/docs/(?P<of>(?:[a-z][^/]*/)*)\\d+\\.[\\dx.]+/", now: "/docs/\\g<of>"}
 # Hosts on which everybody can have a page: a page there belongs to an app, its host and the pages beside it do not. A name counts
 # with everything in front of it ("name.wixsite.com"). The hosts of the rules above, except the docs, count as well.
 shared_hosts:

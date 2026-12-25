@@ -21,6 +21,7 @@ from mde_research_agent.book.page_kinds import (
     app_of,
     choose,
     cut,
+    in_current_version,
     kind_of,
     rank_hits,
     readable,
@@ -347,6 +348,7 @@ class Reader:
                 continue
             w.unsearched = ""
             w.tried.append(s.query)
+            hits = in_current_version(hits)
             for h in hits:
                 w.found.setdefault(h.url, rec)
             old = {r.hit.url for r in w.ranked}

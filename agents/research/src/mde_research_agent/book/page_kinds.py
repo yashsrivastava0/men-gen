@@ -8,7 +8,7 @@ import math
 import re
 from collections import Counter
 from collections.abc import Collection, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
 from urllib.parse import parse_qsl, unquote, urlsplit
 
@@ -35,6 +35,24 @@ def is_locale(segment: str) -> bool:
 
 def ends_with(host: str, domains: Iterable[str]) -> bool:
     return any(host == d or host.endswith(f".{d}") for d in domains)
+
+
+def current_address(url: str) -> str:
+    """The page of a manual in its current version, when the address names an old one."""
+    host = host_of(url)
+    for rule in load("pages")["current"]:
+        if ends_with(host, [rule["host"]]):
+            return re.sub(rule["old"], rule["now"], url, count=1)
+    return url
+
+
+def in_current_version(hits: Sequence[SearchHit]) -> list[SearchHit]:
+    """The hits with manuals in their current version; two old versions of one page are one hit."""
+    out: dict[str, SearchHit] = {}
+    for h in hits:
+        url = current_address(h.url)
+        out.setdefault(url, h if url == h.url else replace(h, url=url))
+    return list(out.values())
 
 
 def domain_of(host: str) -> str:
