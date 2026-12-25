@@ -11,6 +11,7 @@ from mde_spec_core.book.checking import CheckInput, Finding
 from mde_spec_core.book.checks_looks import CHECKS, differs_in
 from mde_spec_core.book.distance import fingerprints
 from mde_spec_core.book.look_colours import grow
+from mde_spec_core.book.look_tables import folds
 from mde_spec_core.book.looks import TEXT_ROLES, FontPair, FontUse, Look
 from mde_spec_core.book.screens import Layout, Placed, ScreenLooks, Zone
 
@@ -193,3 +194,22 @@ def test_the_example_of_the_order_has_no_holes() -> None:
     a, b, c = book.screen_looks[0].layouts
     actions = {x.id for w in book.works for x in w.actions}
     assert all(len(differs_in(x, y, actions)) >= 2 for x, y in ((a, b), (a, c), (b, c)))
+
+
+def test_a_list_that_stays_shut_is_not_the_one_in_which_everything_is_open() -> None:
+    """Every word of the short phrase stood somewhere in the long one ("opens One bread"), so the check called a shut list
+    and an open one the same, and a layout written anew was flagged as a copy."""
+    one, two = layout("One row, one bread"), layout("Laid on the paper")
+    one.zones = two.zones = []
+    for x in (one, two):
+        x.leads, x.grouping, x.action_place = "the breads", "by bread", "at the foot"
+    one.open_or_folded = "Everything is open in the row; name or picture opens One bread."
+    two.open_or_folded = (
+        "The list stays closed: no number, no Minus. A name or picture opens One bread in a row."
+    )
+    assert differs_in(one, two) == ["open_or_folded"]
+    for said in ("Nothing is folded.", "Never closed.", "Everything open, nothing hidden."):
+        assert not folds(said)
+        two.open_or_folded = f"{one.open_or_folded} {said}"
+        assert differs_in(one, two) == []
+    assert folds("Closed at first; a touch opens it.")

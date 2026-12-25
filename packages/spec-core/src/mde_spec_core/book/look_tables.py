@@ -82,6 +82,8 @@ class LookTables(Rec):
     empty_look_words: list[str]
     same_words: list[list[str]] = Field(default_factory=list)
     unimportant_words: list[str]
+    fold_words: tuple[str, ...]
+    nothing_words: tuple[str, ...]
 
 
 @cache
@@ -107,6 +109,15 @@ def meaning(text: str) -> frozenset[str]:
         )
         out.add(_same().get(word) or _same().get(plain) or plain)
     return frozenset(out)
+
+
+def folds(text: str) -> bool:
+    """Whether a layout has something folded at first. "Nothing is folded" and "never closed" fold nothing."""
+    words = re.findall(r"\w+", text.casefold())
+    return any(
+        w in tables().fold_words and not set(words[max(0, n - 3) : n]) & set(tables().nothing_words)
+        for n, w in enumerate(words)
+    )
 
 
 def overlap(a: Iterable[str], b: Iterable[str]) -> float:

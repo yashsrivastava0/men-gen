@@ -10,7 +10,7 @@ from .book import Book
 from .checking import Check, CheckInput, Finding
 from .distance import distance, fingerprints, in_words, shared
 from .look_colours import tidy, weak_pairs
-from .look_tables import meaning, overlap
+from .look_tables import folds, meaning, overlap
 from .looks import COLOUR_ROLES, TEXT_ROLES, ColourUse, Look
 from .screens import Layout, Placed
 from .typefaces import SYSTEM, missing_scripts, named_stand_ins, scripts_of, typeface
@@ -70,6 +70,8 @@ def differs_in(a: Layout, b: Layout, actions: Iterable[str] = ()) -> list[str]:
         if one and two and len(one & two) / max(len(one), len(two)) >= SAME_ZONES:
             return []  # other words for the same picture
     out = [k for k in WAYS if not _same_words(getattr(a, k), getattr(b, k))]
+    if folds(a.open_or_folded) != folds(b.open_or_folded) and "open_or_folded" not in out:
+        out.append("open_or_folded")  # the words of the one may all stand in the longer other one
     mine = set(actions)
     x, y = _action(a, mine), _action(b, mine)
     if x and y:

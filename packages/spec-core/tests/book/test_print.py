@@ -8,7 +8,7 @@ from pathlib import Path
 from mde_spec_core.book import Book, CheckInput, PackageLine, dumps, limits, load
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion, portion_files
-from mde_spec_core.book.print_common import cell, clean
+from mde_spec_core.book.print_common import bundled, cell, clean
 from mde_spec_core.book.print_looks import layouts_md
 from mde_spec_core.book.printer import print_book
 from mde_spec_core.book.texts import texts_of, with_words
@@ -357,3 +357,11 @@ def test_no_layout_is_the_default_and_the_others_are_told_in_short() -> None:
     short = layouts_md(book, looks, [first.id[-1]])
     assert f"## Layout {first.id[-1]}: {first.name}" in short
     assert f"## Layout {other.id[-1]}:" not in short and f"- **{other.name}** {other.idea}" in short
+
+
+def test_names_with_the_same_beginning_are_written_once() -> None:
+    """The largest sheet did not fit into one portion, and a third of its table was the same beginning said again."""
+    names = ["order.lines.name", "me.id", "order.lines.price", "order", "order.day", "me.id", ""]
+    assert bundled(names) == "order.lines.{name, price}, me.id, order, order.day"
+    assert bundled(["order.day", "order", "order.name"]) == "order, order.{day, name}"
+    assert bundled(["total"]) == "total" and bundled([]) == ""

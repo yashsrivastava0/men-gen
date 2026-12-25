@@ -82,4 +82,6 @@ same_words:
   - [large, big, huge, largest, biggest]
   - [map, maps]
   - [group, groups, grouped, section, sections, block, blocks]
+fold_words: [folded, folds, closed, shut, hidden, collapsed, tucked]   # said of a layout: something is not open at first
+nothing_words: [nothing, "no", not, none, never]                       # up to three words before it: then it is open
 unimportant_words: [the, a, an, of, at, in, "on", to, by, with, and, or, as, is, are, it, its, one, for, from, each, all, that, this, screen, there, into, be, own]

@@ -77,6 +77,24 @@ def joined(items: Iterable[object], sep: str = ", ") -> str:
     return sep.join(str(x) for x in items if str(x))
 
 
+def bundled(names: Iterable[str]) -> str:
+    """Names with dots, those with the same beginning once: ``order.lines.{name, price}, me.id``."""
+    groups: dict[str, list[str]] = {}
+    for name in dict.fromkeys(x for x in names if x):
+        head, _, last = name.rpartition(".")
+        groups.setdefault(head or name, []).append(last if head else "")
+    out: list[str] = []
+    for head, ends in groups.items():
+        inner = [x for x in ends if x]
+        if "" in ends:
+            out.append(head)
+        if len(inner) > 1:
+            out.append(f"{head}.{{{', '.join(inner)}}}")
+        elif inner:
+            out.append(f"{head}.{inner[0]}")
+    return ", ".join(out)
+
+
 def pairs(items: Iterable[tuple[str, object]]) -> list[str]:
     """``- **Label:** value`` for every value that is not empty."""
     return [f"- **{label}:** {clean(value)}" for label, value in items if str(value).strip()]

@@ -14,6 +14,7 @@ from .print_common import (
     ORIGIN_KEY,
     bare,
     bullets,
+    bundled,
     clean,
     doc,
     ended,
@@ -222,7 +223,7 @@ def _parts(w: ScreenWorks) -> list[str]:
             (f"In place of `{p.in_place_of.rpartition('.')[2]}`: " if p.in_place_of else "")
             + p.what,
             f"“{p.says}”" if p.says else "",
-            joined(p.sources),
+            bundled(p.sources),
             p.format,
             p.missing,
             p.longest,
