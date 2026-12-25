@@ -23,6 +23,7 @@ from mde_spec_agent.lanes.book import (
 from mde_spec_agent.lanes.book.builder_check import schema as bc
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.family_check import schema as fc
+from mde_spec_agent.lanes.book.judge.schema import JudgeOut
 from mde_spec_agent.lanes.book.judging import Verdict
 from mde_spec_agent.lanes.book.screen_layout_build import OF_COURSE, build_looks
 from mde_spec_agent.lanes.book.screen_layouts import mock as layouts_mock
@@ -440,6 +441,26 @@ def test_a_useful_touch_that_is_nothing_special_is_built_as_a_matter_of_course(s
     assert "The sound stops when the plug is pulled. Without it: It goes on." in course
     given = ls.ScreenLayoutsOut(screens=[], layouts=[], zones=[], places=[], motions=[], moments=[], same_in_all=[ls.SameRow(screen=looks.id, text="The bar stays.")], touches=[], needs_names=[], closed=[])  # fmt: skip
     assert build_looks(run, looks.id, given, looks).same_in_all == ["The bar stays.", course]
+    assert (
+        build_looks(run, looks.id, given, looks).touches == looks.touches
+    )  # nothing given: nothing changes
+    none = given.model_copy(update={"touches": [ls.TouchRow(screen=looks.id, idea="", without="", needs="")]})  # fmt: skip
+    assert (
+        build_looks(run, looks.id, none, looks).touches == []
+    )  # this screen is better without one
+
+
+def test_what_is_built_anyway_keeps_the_limits_of_the_judge(small, written):
+    looks = written(small, "book_anchors").book.screen_looks[0]
+    plug = Touch(id=f"{looks.id}.touch.1", idea="The phone stays lit in the queue.", without="It goes dark.")  # fmt: skip
+    looks.touches = [plug]
+    row = JudgeOut.model_validate({"verdicts": [{"label": "G1-A", "would_also_fit": "any shop", "nearest": "", "failed": ["swap"], "keep": False, "place": 1, "reason": "Any shop would.", "mend": "only while the counter is open", "do_anyway": True}]})  # fmt: skip
+    assert row.verdicts[0].do_anyway and row.verdicts[0].mend
+    w = Writer(written(small, "book_anchors"))
+    verdict = Verdict(id=plug.id, keep=False, reason="Any shop would.", mend="only while the counter is open", do_anyway=True)  # fmt: skip
+    screen_layout_write._send_back(w, looks.id, [(plug, verdict)])
+    [course] = [x for x in w.book.looks_of(looks.id).same_in_all if x.startswith(OF_COURSE)]
+    assert course.endswith("But: only while the counter is open")
 
 
 def test_a_question_the_check_asks_in_full_is_not_asked_twice(monkeypatch: pytest.MonkeyPatch):

@@ -146,8 +146,9 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
     if same:  # given again: they replace the old ones, but not what the judge put there
         course = [x for x in looks.same_in_all if x.startswith(OF_COURSE) and x not in same]
         looks.same_in_all = [*same, *course]
-    touches = [t for t in out.touches if t.screen == screen and t.idea.strip()]
-    if touches:
+    rows = [t for t in out.touches if t.screen == screen]
+    if rows:  # a row without an idea: this screen is better without one
+        touches = [t for t in rows if t.idea.strip()]
         looks.touches = [
             Touch(id=f"{screen}.touch.{n}", idea=t.idea, without=t.without, needs=t.needs)
             for n, t in enumerate(touches[: run.limits.looks.touches_max], 1)

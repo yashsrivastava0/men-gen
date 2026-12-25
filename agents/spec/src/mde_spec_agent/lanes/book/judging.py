@@ -115,5 +115,5 @@ def _settled(rows: Sequence[tuple[Candidate, VerdictRow | None]], keep: int) -> 
         excused = c.ordinary_is_fine and "swap" in row.failed and not failed
         stays = (row.keep or excused) and left > 0
         left -= stays
-        out.append(Verdict(c.id, keep=stays, reason=row.reason, failed=failed, place=place, mend=row.mend.strip() if stays else "", do_anyway=row.do_anyway and not stays))  # fmt: skip
+        out.append(Verdict(c.id, keep=stays, reason=row.reason, failed=failed, place=place, mend=row.mend.strip() if stays or row.do_anyway else "", do_anyway=row.do_anyway and not stays))  # fmt: skip
     return out

@@ -37,7 +37,7 @@ class VerdictRow(BookOut):
 
     mend: str = Field(
         default="",
-        description="only when it stays: its small faults, at most three, each in half a sentence with what to change; whoever builds it reads this. Empty when there is none",
+        description="when it stays: its small faults, at most three, each in half a sentence with what to change. With do_anyway: within which limits it is built. Whoever builds it reads this. Empty when there is none; never for anything else that goes back",
     )
     do_anyway: bool = Field(
         default=False,

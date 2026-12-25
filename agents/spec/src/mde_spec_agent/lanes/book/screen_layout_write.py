@@ -187,7 +187,7 @@ def _send_back(w: Writer, screen: str, back: Sequence[tuple[Layout | Touch, Verd
         name = item.name if isinstance(item, Layout) else item.idea
         looks.rejected.append(f"{item.id} “{name}”: {v.reason}")
         if v.do_anyway and isinstance(item, Touch):
-            course = f"{OF_COURSE} {item.idea} Without it: {item.without}"
+            course = f"{OF_COURSE} {item.idea} Without it: {item.without}" + (f" But: {v.mend}" if v.mend else "")  # fmt: skip
             looks.same_in_all += [course] if course not in looks.same_in_all else []
 
 
