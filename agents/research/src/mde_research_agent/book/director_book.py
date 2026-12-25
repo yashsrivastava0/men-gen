@@ -7,7 +7,6 @@ from collections.abc import Iterable
 
 from mde_research_agent.book.context import BookContext, Evidence, Sheets
 from mde_research_agent.book.director_state import Run
-from mde_research_agent.book.gather import DOWN
 from mde_research_agent.book.must_have import with_all_finds
 from mde_research_agent.book.part import ONLY
 from mde_research_agent.book.question_store import known_questions
@@ -39,7 +38,13 @@ SEARCH_ONLY = (
 )
 STOPPED = "Stopped early: {why}. What was found stays; sheets after that point were put together by plain code."
 FAILED = "{n} of {of} model calls gave no usable answer ({kinds}). What they would have brought is missing here."
-FAILED_SHARE = 10  # per cent of the calls: from here on the book is called partial
+FAILED_SHARE = (
+    10  # per cent of the calls, or of the searches: from here on the book is called partial
+)
+UNANSWERED = (
+    "{n} of {of} searches got no answer from any search service. This book rests on the others, and what is missing is "
+    "named as not found."
+)
 NOBODY_READ = "{name}: pages were looked for, and nobody has read them for facts yet."
 NOTHING = "Nothing was found for: {name}."
 
@@ -113,7 +118,11 @@ def about(run: Run, *, rounds: int, partial: bool = False) -> BookAbout:
     failed, made = failed_calls(ctx)
     n, of = failed.total(), made.total()
     thin = [FAILED.format(n=n, of=of, kinds=_by_kind(failed))] if n and not stopped else []
-    partial = partial or bool(stopped) or DOWN in ctx.notes or _is_partial(failed, made)
+    notes = desk_of(ctx).notes()
+    lost = sum(bool(x.problem) for x in notes)
+    unanswered = [UNANSWERED.format(n=lost, of=len(notes))] if lost else []
+    down = 100 * lost >= FAILED_SHARE * max(1, len(notes)) and lost > 0
+    partial = partial or bool(stopped) or down or _is_partial(failed, made)
     return BookAbout(
         run_id=str(raw.get("run_id", "")),
         label=ctx.label,
@@ -130,6 +139,7 @@ def about(run: Run, *, rounds: int, partial: bool = False) -> BookAbout:
                     *part,
                     *([STOPPED.format(why=stopped)] if stopped else []),
                     *thin,
+                    *unanswered,
                     *ctx.notes,
                 ]
             )

@@ -15,6 +15,7 @@ from mde_research_agent.book.pages import save_page_text
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.question_store import remember
 from mde_research_agent.calls.book.check_finds import CheckFindsIn, CheckFindsOut, Judged
+from mde_research_agent.core.markdown import quote_on_page
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book import Find
 from mde_research_agent.domain.book_work import FindNote, PageNote
@@ -202,11 +203,30 @@ async def test_other_figures_make_another_fact(tmp_path: Path) -> None:
     assert len(good) == 2 and not dropped
 
 
+async def test_a_quote_over_several_lines_is_kept_without_the_marks_of_its_lines(
+    tmp_path: Path,
+) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Toolnest")
+    page = await page_of(world, ev, BORROW)
+    text = "The message says:\n\n> Somebody was faster.\n\n## What to do\n\n1. Take another day."
+    save_page_text(world.ctx.folder, page, text)
+    said = "The message says: Somebody was faster. What to do 1. Take another day."
+    for quote in (
+        said,
+        "The message says: > Somebody was faster. ## What to do 1. Take another day.",
+        text,
+    ):
+        good, dropped = await check_finds(world.ctx, ev, [draft(page, quote)])
+        assert not dropped and good[0].find.quote == said
+        assert quote_on_page(text, good[0].find.quote), "whoever checks it again finds it"
+
+
 async def test_the_model_drops_and_puts_numbers_right(tmp_path: Path) -> None:
     def judge(inp: CheckFindsIn) -> CheckFindsOut:
         assert "Borrow a tool" in " ".join(inp.numbers) and inp.refused
         rows = [
-            Judged(n=1, verdict="wrong_question", helps=[]),
+            Judged(n=1, verdict="helps_nothing", helps=[]),
             Judged(n=2, verdict="keep", helps=["S02", "F99"]),
             Judged(n=3, verdict="contradicts_page", helps=["F02"]),
         ]

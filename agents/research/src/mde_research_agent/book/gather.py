@@ -28,10 +28,6 @@ from mde_research_agent.domain.book_work import (
     Question,
 )
 
-DOWN = (
-    "No search service answered for a part of the questions. This book rests on what was found before, and what is "
-    "missing is named as not found."
-)
 _NOT_ASKED_AGAIN = ("review", "agency", "list")
 
 
@@ -54,8 +50,6 @@ async def search_and_read(ctx: BookContext, ev: Evidence, questions: list[Questi
     save_dropped(ctx, f"07-dropped-r{questions[0].round}", dropped)
     count_finds(desk, ev)
     desk.save()
-    if any(n.problem for n in desk.notes()) and DOWN not in ctx.notes:
-        ctx.notes.append(DOWN)
     return len(ev.finds) - before
 
 

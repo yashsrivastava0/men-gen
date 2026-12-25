@@ -40,7 +40,7 @@ _SIGNS = re.compile(r"\*+|`+|~~+")
 _PIPE = re.compile(r"\|")
 # What is left of a mark when somebody writes a list or a table on one line, or cuts a link in the middle. It is no word.
 _HALF_LINK = re.compile(r"\]\([^()\s]*(?:\([^()\s]*\)[^()\s]*)*(?:\)|$)")
-_ALONE = re.compile(r"(?<!\S)[-–—*+•‣▪](?!\S)|[\[\]]")
+_ALONE = re.compile(r"(?<!\S)(?:[-–—*+•‣▪>]|#{1,6})(?!\S)|[\[\]]")
 _BLANK_LINES = re.compile(r"\n[ \t]*(?:\n[ \t]*)+")
 _SPACES = re.compile(r"[ \t]{2,}")
 
@@ -118,14 +118,16 @@ def _span(
 def locate(page: str, quote: str) -> tuple[int, int] | None:
     """``(start, end)`` of the quote in the stored page, or ``None`` when its words do not stand there in this order.
 
-    Tried three times: with the numbers of a numbered list; without them, because a quote over two steps often drops them;
-    and without the marks inside a line, because a list is often quoted on one line ("choose: - all - none")."""
+    Tried with the numbers of a numbered list; without them, because a quote over two steps often drops them; and both once
+    more without the marks inside a line, because a passage is often quoted on one line ("choose: - all - none", "said: >
+    Too late. ## How it works 1. Open it")."""
     if not quote.strip():
         return None
     return (
         _span(page, quote, numbers=False)
         or _span(page, quote, numbers=True)
         or _span(page, quote, numbers=True, on_one_line=True)
+        or _span(page, quote, numbers=False, on_one_line=True)
     )
 
 

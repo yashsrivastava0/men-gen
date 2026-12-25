@@ -21,7 +21,7 @@ TEMPLATES = Path(__file__).parent / "templates"
 Verdict = Literal[
     "keep",
     "wrong_kind_of_app",
-    "wrong_question",
+    "helps_nothing",
     "known_already",
     "contradicts_page",
     "left_out_topic",
@@ -56,10 +56,11 @@ class CheckFindsIn(W):
 
 class Judged(W):
     n: int = Field(description="The number of the find.")
-    verdict: Verdict
     helps: list[str] = Field(
-        description="Those of our numbers the find really helps, out of the whole list; empty when it is not kept."
+        description="First: those of our numbers the find helps, looked for in the whole list, not only among those it came "
+        "with; empty when there is none."
     )
+    verdict: Verdict
     shorter: str = Field(
         default="",
         description="Only for a kept note that adds something its quote does not say: the fact without that addition.",
@@ -110,7 +111,7 @@ def validate(inp: CheckFindsIn, out: CheckFindsOut) -> list[str]:
 SPEC: ResearchCallSpec[CheckFindsIn, CheckFindsOut] = ResearchCallSpec(
     spec=CallSpec(
         id="rsch.book.check_finds",
-        version=1,
+        version=2,
         input_model=CheckFindsIn,
         output_model=CheckFindsOut,
         system_template="check_finds.system.jinja",

@@ -103,7 +103,7 @@ def _proved_wrong(ctx: BookContext, ev: Evidence, guard: Guard, note: FindNote) 
     if page is None or place is None:
         return "quote_not_on_page", ""
     raw = text[place[0] : place[1]]
-    quote = plain(raw) if "](" in raw else " ".join(raw.split())
+    quote = plain(raw) if "](" in raw else " ".join(_LINE_MARK.sub("", raw).split())
     missing = missing_figures(figures(find.fact, claim_side=True), figures(quote))
     known = f"{page.title}\n{text}"
     if missing := [
@@ -121,6 +121,9 @@ def _proved_wrong(ctx: BookContext, ev: Evidence, guard: Guard, note: FindNote) 
     note.find = find.model_copy(update={"quote": quote})
     return None
 
+
+_LINE_MARK = re.compile(r"^[ \t]*(?:>[ \t]?|#{1,6}[ \t]+)+", re.M)
+"""A quote is kept on one line. The mark of a quoted line or a heading means something only where a line begins."""
 
 _QUOTED = re.compile(r"[\"“„«]([^\"“”„«»]{1,60})[\"”“»]|(?<!\w)['‘]([^'‘’]{1,60})['’](?!\w)")
 _SMALL = {"two": 2, "three": 3, "four": 4, "five": 5, "2": 2, "3": 3, "4": 4, "5": 5}
@@ -209,10 +212,10 @@ def _keeps(
     helps = [i for i in dict.fromkeys(judged.helps) if ctx.work.order(i)]
     if judged.verdict == "known_already" and note.find.app:
         return True  # how an app we look at does it is what the book is for, also when it does it as we do
-    if judged.verdict not in ("keep", "wrong_question"):
+    if judged.verdict not in ("keep", "helps_nothing"):
         dropped.append(drop(note, judged.verdict))
         return False
-    if judged.verdict == "wrong_question" and not helps:
+    if judged.verdict == "helps_nothing" and not helps:
         dropped.append(drop(note, "wrong_question"))
         return False
     if helps:

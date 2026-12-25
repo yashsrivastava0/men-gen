@@ -10,6 +10,8 @@ from __future__ import annotations
 import random
 from dataclasses import dataclass
 
+SPREAD_S = 4.0
+
 
 @dataclass(frozen=True)
 class RetryPolicy:
@@ -19,6 +21,9 @@ class RetryPolicy:
     multiplier: float = 2.0
     jitter: float = 0.25  # +/- fraction of the backoff
     max_total_seconds: float = 60.0  # give up when elapsed + next delay would exceed this
+    wait_out_limits: bool = False
+    """A 429 uses up no attempt: only ``max_total_seconds`` ends the waiting. For long work with many calls side by side,
+    where a limit per minute is met all the time and a call that is given up leaves a hole."""
 
     def __post_init__(self) -> None:
         if self.max_attempts < 1:
@@ -39,4 +44,8 @@ class RetryPolicy:
         delay = max(0.0, jittered)
         if retry_after is not None and retry_after > delay:
             delay = retry_after
+            if (
+                self.wait_out_limits
+            ):  # those who wait for the same moment do not all come back in the same second
+                delay += rng.uniform(0, SPREAD_S)
         return delay

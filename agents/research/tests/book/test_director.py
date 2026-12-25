@@ -17,7 +17,6 @@ from mde_core.errors import BudgetExceeded, CassetteMissing, ProviderError
 from mde_research_agent.book import profiles
 from mde_research_agent.book.compose import BOOK_JSON, finish_book, make_book, take_previous
 from mde_research_agent.book.director_update import NO_FINGERPRINTS, _row, without_refused
-from mde_research_agent.book.gather import DOWN
 from mde_research_agent.book.run_folder import OLD_ORDERS
 from mde_research_agent.book.tracing import read_trace
 from mde_research_agent.domain.book import MustHaveRow, ResearchBook
@@ -241,9 +240,25 @@ async def test_the_web_goes_down_after_the_apps_were_read(tmp_path: Path) -> Non
     web.fail = fail
     world = open_world(tmp_path, web=web)
     book = await make_book(world.run)
-    assert book.about.status == "partial" and DOWN in book.about.notes
+    assert book.about.status == "partial"
+    assert any("searches got no answer from any search service" in n for n in book.about.notes)
     assert book.features and book.finds, "what was read before is not lost"
     assert book.not_found, "the holes have names"
+
+
+async def test_one_lost_search_is_named_and_makes_no_partial_book(tmp_path: Path) -> None:
+    web, asked = BookWorld(), [0]
+
+    def fail(_: Any) -> SearchError | None:
+        asked[0] += 1
+        return SearchError("bad_request", "400") if asked[0] == 9 else None
+
+    web.fail = fail
+    world = open_world(tmp_path, web=web)
+    book = await make_book(world.run)
+    lost = [n for n in book.about.notes if "got no answer" in n]
+    assert len(lost) == 1 and lost[0].startswith("1 of ")
+    assert book.about.status == "complete"
 
 
 async def test_the_real_steps_of_the_others_are_called_through_their_modules(

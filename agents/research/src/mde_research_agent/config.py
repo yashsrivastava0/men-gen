@@ -148,7 +148,9 @@ def research_budget_config(core_cap_usd: Decimal | str, total_usd: Decimal | str
 BOOK_TIMEOUTS = {"fast": 90.0, "standard": 150.0, "deep": 300.0}
 """Seconds one answer of the research book may take: a sheet of a main screen is a long text. The older engine keeps the
 gateway's own, shorter times."""
-BOOK_RETRY = RetryPolicy(max_attempts=5, max_delay=40.0, max_total_seconds=330.0)
+BOOK_RETRY = RetryPolicy(
+    max_attempts=5, max_delay=40.0, max_total_seconds=330.0, wait_out_limits=True
+)
 """A long answer that hangs is asked for once more, and a limit per minute is waited out: a book has time, and a call that
 is given up leaves a hole in it."""
 

@@ -11,7 +11,7 @@ from support.book_world import BookWorld, WorldSearch
 
 from mde_core.errors import BudgetExceeded
 from mde_research_agent.book.context import BookPorts, Evidence
-from mde_research_agent.book.gather import DOWN, search_and_read
+from mde_research_agent.book.gather import search_and_read
 from mde_research_agent.book.page_kind import (
     app_of,
     kind_of,
@@ -207,7 +207,7 @@ async def test_the_reserve_answers_when_the_first_service_is_out_of_credits(tmp_
     assert await search_and_read(world.ctx, ev, some()) > 0
     assert len(web.web.requests) <= len(some()), "asked no more once it said so"
     assert {n.service for n in desk_of(world.ctx).notes()} == {"reserve"}
-    assert DOWN not in world.ctx.notes
+    assert not any(n.problem for n in desk_of(world.ctx).notes())
 
 
 async def test_nobody_answers_the_run_goes_on_and_says_so(tmp_path: Path) -> None:
@@ -215,7 +215,6 @@ async def test_nobody_answers_the_run_goes_on_and_says_so(tmp_path: Path) -> Non
     world = open_world(tmp_path, web=web)
     ev = with_cast(world, "Toolnest")
     assert await search_and_read(world.ctx, ev, some()) == 0
-    assert world.ctx.notes == [DOWN]
     assert all(n.problem for n in desk_of(world.ctx).notes()) and desk_of(world.ctx).used == 0
 
 
