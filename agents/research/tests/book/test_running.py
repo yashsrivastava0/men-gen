@@ -12,6 +12,7 @@ from mde_contracts.gateway import CallSpec
 from mde_core.errors import CassetteMissing
 from mde_research_agent.adapters.recording import key_payload
 from mde_research_agent.book.ask import Asker
+from mde_research_agent.book.cli import cheaper
 from mde_research_agent.book.context import Numbers
 from mde_research_agent.book.limits import limits_for
 from mde_research_agent.book.run_folder import RunFolder
@@ -164,3 +165,10 @@ def test_the_new_search_fields_do_not_change_recorded_searches() -> None:
 def test_every_call_has_its_own_id() -> None:
     ids = [cs.id for cs in all_specs()]
     assert len(ids) == len(set(ids))
+
+
+def test_the_command_line_only_makes_a_book_cheaper() -> None:
+    limits, _ = limits_for("small")
+    less = cheaper(limits, pages=60, searches=0)
+    assert (less.pages, less.searches) == (60, limits.searches)
+    assert cheaper(limits, pages=100_000, searches=100_000) == limits

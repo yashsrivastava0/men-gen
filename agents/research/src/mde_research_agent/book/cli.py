@@ -8,6 +8,7 @@
 ``run`` uses the model mode of the environment (``LLM_MODE``: mock or live) and the real web. ``--search-only`` asks no model:
 it searches and reads for real and makes a book without sheets. The same ``--out`` folder goes on where a run stopped.
 ``--previous <run folder>`` brings the book of an older run up to date: only what changed in the package runs again.
+``--pages N`` and ``--searches N`` lower the limits of the app's size for a cheaper, thinner book; they never raise them.
 """
 
 from __future__ import annotations
@@ -38,7 +39,18 @@ from mde_research_agent.book.run_folder import RunFolder
 from mde_research_agent.calls.base import CallRunner
 from mde_research_agent.config import data_dir, load_research_settings
 from mde_research_agent.domain.book import ResearchBook, RunLabel
+from mde_research_agent.domain.book_work import BookLimits
 from mde_research_agent.ids import UlidIds
+
+
+def cheaper(limits: BookLimits, *, pages: int, searches: int) -> BookLimits:
+    """The limits of the app's size, lowered. 0 leaves a limit as it is, and nothing here can raise one."""
+    return limits.model_copy(
+        update={
+            "pages": min(pages or limits.pages, limits.pages),
+            "searches": min(searches or limits.searches, limits.searches),
+        }
+    )
 
 
 async def run(
@@ -47,6 +59,8 @@ async def run(
     *,
     search_only: bool = False,
     previous: Path | None = None,
+    pages: int = 0,
+    searches: int = 0,
 ) -> tuple[ResearchBook, Path]:
     from mde_research_agent.compose import build_gateway
 
@@ -75,6 +89,7 @@ async def run(
             clock=clock,
             search_only=search_only,
         )
+        opened.ctx.limits = cheaper(opened.ctx.limits, pages=pages, searches=searches)
         if previous is not None:
             take_previous(opened, previous)
         return await finish_book(opened), folder
@@ -98,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         default=None,
         help="the folder of an older run of this app: only what changed in the package is researched again",
     )
+    p.add_argument("--pages", type=int, default=0, help="read fewer pages: a cheaper, thinner book")
+    p.add_argument("--searches", type=int, default=0, help="search less often")
     p = sub.add_parser("trace", help="the run as a tree")
     p.add_argument("run", type=Path)
     p = sub.add_parser("why", help="where a line of the book comes from")
@@ -110,7 +127,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.command == "run":
             export = json.loads(args.package.read_text(encoding="utf-8"))
             book, folder = asyncio.run(
-                run(export, args.out, search_only=args.search_only, previous=args.previous)
+                run(
+                    export,
+                    args.out,
+                    search_only=args.search_only,
+                    previous=args.previous,
+                    pages=args.pages,
+                    searches=args.searches,
+                )
             )
             c = book.about.counts
             sys.stdout.write(
