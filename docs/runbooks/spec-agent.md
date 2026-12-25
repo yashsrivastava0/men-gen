@@ -157,7 +157,7 @@ uv run python -m mde_spec_agent book trace <run_id>
 uv run python -m mde_spec_agent book take-back <run_id>
 ```
 
-- **What a builder gets** lies in `<run>/book/`: `START.md` first, then `build/plan.json` with the portion of each worker.
+- **What a builder gets** lies in `<run>/book/`: `START.md` first, then `build/plan.json`, and in `build/portions/` the ready text of each worker. A worker needs that one file and nothing else.
 - **Settings:** `SPEC_BOOK=off` sends exports with a package the old way. `SPEC_LOOKS_MEMORY=on` also keeps the looks of offline runs in the memory that keeps two apps from looking alike (`auto`: only live runs).
 - **A run in which people play the model** (nothing is called, the prompts and checks are the real ones):
 
@@ -165,7 +165,7 @@ uv run python -m mde_spec_agent book take-back <run_id>
 uv run python -m evals.spec_book.stand_in round --work <folder> --compass <export.json>
 ```
 
-  It writes the open questions to `<folder>/requests/`, takes the answers from `<folder>/answers/`, and is started again until nothing is pending. `check` tells which answers do not fit; `carry` takes over answers when only the wording of a prompt changed. Such a book says STAND-IN on every page that a person reads first.
+  It writes the open questions to `<folder>/requests/`, takes the answers from `<folder>/answers/`, and is started again until nothing is pending. `--ahead` does not stop at the first open question: what has no answer is asked and filled with placeholders, so that the questions of later steps can be seen and answered at the same time (D-378). `check` tells which answers do not fit; `carry` takes over answers when only the wording of a prompt changed. Such a book says STAND-IN on every page that a person reads first.
 
 ## Saving an output under docs/
 
