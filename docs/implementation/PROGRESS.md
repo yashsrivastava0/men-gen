@@ -482,7 +482,7 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] The role settled with the owner: how the best apps solve each feature, path and screen; one book; agent 5 is the reader that counts most
 - [x] Tried by hand: old queries against better ones, Keenable's search and page reader without a key, pictures in help articles and stores; the results stand in the prompt (sections 5.1 and 6)
 - [x] The build prompt for a cloud session: `docs/build-prompts/15-market-research-agent-prompt.md`
-- [x] **Built with prompt 15** on `claude/festive-dijkstra-88xua2` (start `10fa349`; D-302 to D-312, [ADR 0021](../adr/0021-research-book-and-pictures.md)): twelve steps and twelve calls in `agents/research/src/mde_research_agent/book/`, Keenable and the Apple store as search services, pictures through the gateway for two vendors, a trace with `why`, the book view in the app, the reader for Spec
+- [x] **Built with prompt 15** on `claude/festive-dijkstra-88xua2` (start `10fa349`; D-302 to D-309, D-312, D-314, D-315, [ADR 0021](../adr/0021-research-book-and-pictures.md)): twelve steps and twelve calls in `agents/research/src/mde_research_agent/book/`, Keenable and the Apple store as search services, pictures through the gateway for two vendors, a trace with `why`, the book view in the app, the reader for Spec
 - [x] Real searches, no model (`--search-only`): run C (trek partners, medium) 248 web searches, 304 pages, 38 pictures
 - [x] Two STAND-IN runs, labelled as such: run A (laundry room, the whole package) and run B (food rescue in Thessaloniki, a slice). Books and numbers: `docs/research-agent/outputs/stand-in-2026-12-25-book/`
 - [x] Fresh eyes: a bug hunt (12 findings, all fixed, D-312), four screens built with and without the book (21 against 41 things made up), 50 random finds judged (33 useful)
@@ -490,3 +490,13 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] One more real search run on the final code: 71 searches, 34 pages, 10 pictures, no error
 - [ ] **A live run with a real model** (needs a model key, small app, limit USD 1.50): `LLM_MODE=live uv run python -m mde_research_agent.book run --export docs/compass/outputs/stand-in-package-small-laundry-room.json --out data/book-runs/my-live-run`; then read the book and compare it with run A
 - [ ] Known limits: `docs/frontend-engine/AGENT-2-DESIGN.md`, section 8
+
+## Repairs carried over from the other build of agent 1 (2026-12-25, D-310, branch `claude/compass-fixes-on-main`)
+
+- [x] Colours said in words: refused, too loud, for the buttons (`engine/look_words.py`)
+- [x] The answer about the country reaches the line about the place; Spec reads the country out of it (`engine/package_change.py`, `mde_compass_intake/formats.py`)
+- [x] "No X" for something new is kept as refused; plain sentences are read without a model (`engine/package_typed.py`, `cmp.package_text` version 2)
+- [x] Offline on `29e0d48f`, no failure: Compass, intake, contract and security 4,470 passed; Spec, Verify and spec-core 1,619; apps 949; evals and the other cross-package tests 342; Research 2,272; the other packages 4,144; database and end-to-end 764. Agent 2's code of 2026-12-24 reads `pt` out of the saved small package after its country question is answered; before, nothing
+- [ ] Not proven with a real model: the new touch in the prompt of `cmp.package_text`
+- [x] Merged into `main` with `--no-ff` (owner: "Merge into main"); `main`'s agent 1 is the one that counts (D-311)
+- [ ] Agent 3 (`claude/sweet-shannon-8baen7`) is built on the other agent 1: its own commits move onto `main`, and its package reader learns `main`'s package

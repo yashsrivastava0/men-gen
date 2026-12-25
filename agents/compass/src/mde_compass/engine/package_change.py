@@ -58,10 +58,18 @@ from mde_compass.engine.package_plan import (
     word_rows,
 )
 from mde_compass.engine.package_repair import part_rows, put_part_lines, record_rows
-from mde_compass.engine.package_text import areas, content_words, fold, t
+from mde_compass.engine.package_text import (
+    areas,
+    content_words,
+    fact_words,
+    fold,
+    has_phrase,
+    t,
+)
 from mde_compass.engine.package_walk import (
     Spot,
     map_texts,
+    models,
     numbers_in,
     ref_spots,
     text_spots,
@@ -73,6 +81,9 @@ from mde_compass.engine.router import route, route_help
 from mde_compass.views.package_view import plain
 
 MAX_REPLY = 500  # letters
+PART_NAMES = frozenset(
+    {"app", "niche", "pretend_world", "offline"}
+)  # parts whose lines have no number
 
 MAX_RECORDS = 10  # what one call may write again
 MAX_CALLS = 3
@@ -338,6 +349,7 @@ def _answer_check(w: Work) -> None:
     check.answer = ready.id if ready else ""
     check.own_words, check.edited, check.mark = text, True, "said"
     check.words = [w.say(said, check.question)]
+    _part_line(w, check.question, said, check.words[0])
     if ready is not None and ready.id == check.proposal and not text:
         return  # the package already says so
     w.asked.append(w.t("change.answer", question=check.question, answer=said))
@@ -393,13 +405,48 @@ def _answer_open(w: Work) -> None:
     others = {a for o in w.pack.open_points if o.stand_in == point.stand_in for a in o.about}
     placed: set[str] = set()
     for spot in list(text_spots(w.pack)) if point.stand_in.strip() else []:
-        if spot.owner in point.about and point.stand_in in spot.value and spot.owner[0] not in "OC":
+        # the parts (app, niche, ...) have no number, so an open point seldom names them: the stand-in does
+        mine = spot.owner in point.about or spot.owner in PART_NAMES
+        if mine and point.stand_in in spot.value and spot.owner[0] not in "OC":
+            before = spot.value
             spot.put(spot.value.replace(point.stand_in, text))
             _said(w.pack, spot, number)
             placed.add(spot.owner)
+            _no_longer_asked(w.pack, before)
+    if not placed & PART_NAMES:
+        placed |= _part_line(w, point.question, text, number)
     w.asked.append(w.t("change.answer", question=point.question, answer=text))
     # where no stand-in stood, or where another question is still open, somebody has to write the sentence
     w.speak += [i for i in point.about if i not in placed or i in others]
+
+
+def _part_line(w: Work, question: str, text: str, number: str) -> set[str]:
+    """An open line of a part that this very question asks for: "Only you can know this: ...", or the one about the
+    place when the question asks for a country or a town. The answer is the line now."""
+    where = has_phrase(question, fact_words().place_words)
+    for owner, _, m in list(models(w.pack)):
+        if owner not in PART_NAMES or not isinstance(m, Line) or m.mark != "open":
+            continue
+        asked = question == w.t("ask.line", line=m.text)
+        if not asked and not (where and m is w.pack.app.place):
+            continue
+        before = m.text
+        gaps = [o for o in w.pack.open_points if o.stand_in.strip() and o.stand_in in m.text]
+        if asked and len(gaps) == 1:  # the answer fills the gap that another point asks for
+            m.text = m.text.replace(gaps[0].stand_in, text)
+            w.pack.open_points.remove(gaps[0])
+        else:  # a gap that is about something else stays, and stays asked
+            m.text = f"{text}. {m.text}" if gaps else text
+        m.mark, m.words, m.reason = "said", [number], ""
+        _no_longer_asked(w.pack, before)
+        return {owner}
+    return set()
+
+
+def _no_longer_asked(pack: Package, line: str) -> None:
+    """The point "Only you can know this: ..." goes with the open line it was made from."""
+    question = t(pack.language, "ask.line", line=line)
+    pack.open_points = [o for o in pack.open_points if o.question != question]
 
 
 def _said(pack: Package, spot: Spot, number: str) -> None:

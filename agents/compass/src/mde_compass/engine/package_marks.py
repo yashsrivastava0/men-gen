@@ -275,6 +275,8 @@ def open_lines(pack: Package, give: Give | None = None) -> None:
             isinstance(m, RuleRecord) and m.mark == "open"
         ):
             text = m.text
+        if any(o.stand_in.strip() and o.stand_in in text for o in pack.open_points):
+            continue  # the gap in the line is asked for already
         if text:
             add_open(pack, t(pack.language, "ask.line", line=text), "", [owner], give)
             asked.add(owner)

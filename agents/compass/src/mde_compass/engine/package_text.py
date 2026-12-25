@@ -91,9 +91,13 @@ class FactWords:
     empty_answers: frozenset[str]
     common: frozenset[str]
     english: frozenset[str]
+    place_words: tuple[str, ...]
     typed_no: tuple[str, ...]
     typed_later: tuple[str, ...]
     typed_filler: tuple[str, ...]
+    refuse_before: tuple[str, ...]
+    refuse_after: tuple[str, ...]
+    refuse_not: frozenset[str]
 
 
 @lru_cache(maxsize=1)
@@ -120,9 +124,13 @@ def fact_words() -> FactWords:
         empty_answers=frozenset(flat(raw["empty_answers"])),
         common=frozenset(flat(raw["common"])),
         english=frozenset(str(w) for w in raw["common"]["en"]),
+        place_words=flat(raw["place_words"]),
         typed_no=flat(raw["typed"]["no"]),
         typed_later=flat(raw["typed"]["later"]),
         typed_filler=flat(raw["typed"]["filler"]),
+        refuse_before=flat(raw["typed"]["refuse_before"]),
+        refuse_after=flat(raw["typed"]["refuse_after"]),
+        refuse_not=frozenset(flat(raw["typed"]["refuse_not"])),
     )
 
 
