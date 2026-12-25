@@ -201,12 +201,12 @@ The conductor, workers, context, tools, checks and history are shared. Only the 
 | Codex | strong sandbox | speaks only OpenAI's Responses protocol, so other vendors need a proxy |
 | Write our own loop | full control, obeys this repository's rules as they stand | streaming, tool calls and caching for three vendors, edit matching, compaction: weeks of work that users never see |
 
-**Recommendation (revised after the owner's questions of 2026-12-26): copy, do not build on top.** Not the Pi app and not a Pi extension. Copy the small inner parts into our own code and change them freely (MIT: keep the licence notice). Take only the model layer as a pinned package. Measured on the 1.12.0 sources:
+**Recommendation (revised on 2026-12-26, after the owner said the code will be vibe coded): build our own harness around Pi's engine; do not build or stitch together an engine.** Use `pi-agent-core` and `pi-ai` as pinned packages and change their behaviour from outside: `beforeToolCall` for file ownership, `afterToolCall` for checks after an edit, `transformContext` to forget finished screens, `followUp` to feed results back, `streamFn` for our own model gateway. Nothing planned here needs a change to the core. Copy a part into our code on the day something cannot be done from outside; the MIT licence allows that at any time (keep the notice). Study OpenCode, Codex and others for ideas, not for code: Codex is written in Rust and OpenCode is built on the Effect library, so their parts do not lift into Pi. Not the Pi app and not a Pi extension. Measured on the 1.12.0 sources:
 
 | Part of Pi | Lines | What we do |
 | --- | --- | --- |
-| Agent loop (`pi-agent-core`) | about 2,600 | copy, then ours |
-| `read`, `edit`, `write`, `grep` and truncation | about 2,500 | copy, then ours |
+| Agent loop (`pi-agent-core`) | about 2,600 | pinned package; copy only if needed |
+| `read`, `edit`, `write`, `grep` and truncation | about 2,500 | copy: small, few outside links, and their package is the whole app |
 | Compaction | about 1,700 | copy later if needed; our worker forgets finished screens itself |
 | Model layer (`pi-ai`: vendors, streaming, tool calls, caching) | about 31,000, with 211 test files | depend on it; do not copy or rewrite |
 | The coding-agent app | about 82,000 | leave |
@@ -290,7 +290,8 @@ From the token sizes of one sample and the list prices in `pricing.yaml` (Sonnet
 | Looks are average although all checks pass | golden screens, separate critic, the user sees them early |
 | Web preview differs from the phone | native pictures before approval |
 | Expo and libraries change faster than models know | pinned template, current docs for workers, type check as gate |
-| `pi-ai` changes its interface | pinned version; the loop takes any stream function |
+| Pi changes its interface | pinned versions, upgraded only on purpose |
+| Code written by AI that nobody reads | judge by tests and a sample app; before real customers, a person reviews customer isolation, keys and spending limits |
 | The book itself is wrong or thin | workers report "book is silent" with the record number; it goes back to agent 3. No real model has written a book yet |
 | Generated backend leaks data | row security denied by default, two-user tests block the release |
 
