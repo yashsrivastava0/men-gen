@@ -262,3 +262,18 @@ def test_search_words_are_content_words_of_the_order(tmp_path: Path) -> None:
 )
 def test_the_language_of_a_page_by_its_script_and_its_small_words(text: str, code: str) -> None:
     assert language_of(text) == code
+
+
+async def test_a_screen_and_its_feature_that_ask_the_same_share_one_question(
+    tmp_path: Path,
+) -> None:
+    ctx, state = begin(tmp_path)
+    same = "How far away may a tool be before nobody fetches it any more?"
+    answers(
+        ctx,
+        one("F01", same, "tool distance walk neighbours limit"),
+        one("S01", same.replace("any more?", "?"), "tool distance walk neighbours limit"),
+    )
+    questions = await ask(ctx, state, state.orders)
+    [asked] = [q for q in questions if q.text.startswith("How far away may a tool be")]
+    assert set(asked.orders) >= {"F01", "S01"} and asked.searches

@@ -18,6 +18,7 @@ REFUSED = ("Comments", "Payment", "Messages between members", "Chat", "Dark look
         "a payment screen",
         "MESSAGE between member",
         "Group chats",
+        "What was commented on yesterday",
         "It has a dark look",
     ],
 )
@@ -30,6 +31,7 @@ def test_a_refused_thing_is_found_with_its_endings(text: str) -> None:
     [
         "Reminders come before the start",
         "Looks dark when closed",
+        "The coming slot is the open one, and nobody has to come closer",
         "A message for every member",
         "In Shelfie.com one picks a day; shelfie.com shows it.",
         "",

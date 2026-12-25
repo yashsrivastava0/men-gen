@@ -8,10 +8,12 @@ from collections.abc import Iterable
 from mde_research_agent.core.text import STOP_WORDS, stem, tokens
 
 # A stem of three letters says little: "comments" and "come" both end as "com". Such words are the same only when they are
-# the stem with one of these endings ("pay", "paying", "payments"), or the same word. What is left ("coming") is refused too
-# often rather than too seldom.
+# the stem with one of these endings ("pay", "paying", "payments"), or the same word.
 _SHORT = 3
 _ENDINGS = frozenset(["", "s", "ing", "ings", "ed", "er", "ers", "ment", "ments"])
+# What is left of these is no word of its own: "comment" is not something one does to a "com", so "the coming slot" is not
+# about comments. They are the same only as whole words ("comments", "commented").
+_NO_ROOT = frozenset(["com", "mom"])
 
 
 _ADDRESS_END = re.compile(
@@ -26,6 +28,9 @@ def _words(text: str) -> list[tuple[str, str]]:
 def _same(a: tuple[str, str], b: tuple[str, str]) -> bool:
     if a[0] == b[0]:
         return True
+    if a[1] in _NO_ROOT or b[1] in _NO_ROOT:
+        short, long = sorted((a[0].rstrip("s"), b[0].rstrip("s")), key=len)
+        return len(short) > _SHORT + 1 and long.startswith(short)
     if a[1] != b[1]:
         return False
     at = len(a[1])

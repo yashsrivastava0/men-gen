@@ -33,7 +33,7 @@ from mde_research_agent.calls.book.questions import (
     from_patterns,
 )
 from mde_research_agent.core.refused import names_refused
-from mde_research_agent.core.text import tokens
+from mde_research_agent.core.text import jaccard, stem_set, tokens
 from mde_research_agent.core.urls import host_of
 from mde_research_agent.domain.book import AppProfile
 from mde_research_agent.domain.book_run import BookState, Order, PlannedSearch, Question
@@ -269,6 +269,8 @@ class _Maker:
             return False
         if not look_up and names_refused(text, left_out_words()):
             return False
+        if not pattern and self._asked(text, orders):
+            return True
         searches = self.searches(q, orders)
         if not searches and not pattern:
             spare = self._spare(orders[0], q)
@@ -285,6 +287,17 @@ class _Maker:
                 must=any(o.must or o.main for o in orders),
             )
         )
+        return True
+
+    def _asked(self, text: str, orders: Sequence[Order]) -> bool:
+        """A screen and its feature lie in two calls and often ask the same: then it is one question with both orders, for a
+        find can only answer one, and the searches go out once."""
+        mine = stem_set(text)
+        twin = next((x for x in self.out if jaccard(stem_set(x.text), mine) >= 0.8), None)
+        if twin is None:
+            return False
+        twin.orders = list(dict.fromkeys([*twin.orders, *(o.id for o in orders)]))
+        twin.must = twin.must or any(o.must or o.main for o in orders)
         return True
 
     def _spare(self, order: Order, q: QuestionOut) -> QuestionOut | None:
