@@ -8,7 +8,17 @@ from pathlib import Path
 import pytest
 
 from mde_spec_core import vocab
-from mde_spec_core.book import Book, CheckInput, Finding, Line, dumps, limits, load, loads
+from mde_spec_core.book import (
+    Book,
+    CheckInput,
+    Finding,
+    Line,
+    PackageLine,
+    dumps,
+    limits,
+    load,
+    loads,
+)
 from mde_spec_core.book import looks as lk
 from mde_spec_core.book import screens as sc
 from mde_spec_core.book import works as wk
@@ -18,6 +28,7 @@ from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.checks_screens import source_problem, touch_height
 from mde_spec_core.book.depth import anchors, asked_of, depth_of, first_and_last, written_order
 from mde_spec_core.book.questions import button_questions, kinds, questions_of, screen_questions
+from mde_spec_core.book.texts import texts_of
 
 APPENDIX = Path(__file__).parents[1] / "fixtures/book/appendix-a.json"
 S = "SCR-003"
@@ -177,6 +188,31 @@ def test_check_9_finds_a_new_fact_in_a_layout(book: Book):
     zones[1].parts[0].content = "2 rye loaves by Müllerbrot 7.77"
     notes = [f for f in run_checks(CheckInput(book=book), [9]) if "7.77" in f.what]
     assert notes and notes[0].severity == "note" and "Müllerbrot" in notes[0].what
+
+
+def test_an_example_for_a_value_of_the_moment_is_no_new_fact(book: Book):
+    """The sheet says "call {phone_number}"; a layout has to put some number in, and no source can hold it."""
+    looks, sheet = book.looks_of(S), next(w for w in book.works if w.id == S)
+    sheet.actions[
+        0
+    ].does += " Otherwise: “Only {left} left. If you need more, call the shop: {phone_number}.”"
+    placed = looks.layouts[0].zones[-1].parts[0]
+    placed.content = "Only 5 left. If you need more, call the shop: +1 555 010 0199.; Send order"
+    assert holes(book, 9) == []
+    placed.content += " and save 15%"  # beside the example a new promise is still found
+    assert [f.where for f in holes(book, 9)] == [f"{S}.layout.A"]
+
+
+def test_a_figure_a_decision_has_settled_may_stand_in_a_text(book: Book):
+    book.words = [w.model_copy(update={"text": w.text}) for w in texts_of(book)]
+    book.lines = book.lines or [PackageLine(id="X.1", record=S, kind="shows", text="One order.")]
+    word = book.words[0]
+    word.text = "More than 973 of one bread cannot be ordered."
+    assert any("973" in f.what for f in run_checks(CheckInput(book=book), [14]))
+    book.decisions.append(
+        wk.Decision(id="DEC-973", question="Where does it stop?", decision="At 973.", reason="So it fits.")
+    )  # fmt: skip
+    assert not any("973" in f.what for f in run_checks(CheckInput(book=book), [14]))
 
 
 def test_check_10_finds_a_missing_place_a_hole_and_a_small_target(book: Book):

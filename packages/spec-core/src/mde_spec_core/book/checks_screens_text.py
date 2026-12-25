@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 
 from pydantic import BaseModel
 
@@ -150,6 +150,31 @@ def _new_figures(text: str, known: set[str]) -> list[str]:
     return out
 
 
+_GAP = re.compile(r"\{[^{}]+\}")
+_SENTENCES = re.compile(r"[“”]|(?<=[.?!])\s+")
+
+
+def _with_gaps(sheet: ScreenWorks | None) -> list[re.Pattern[str]]:
+    """The sentences of a sheet that hold a value of the moment ("call {phone_number}"), as patterns: the values are the
+    groups."""
+    told = set(_strings(sheet.model_dump())) if sheet else set[str]()
+    out: list[re.Pattern[str]] = []
+    for text in sorted(x for t in told for x in _SENTENCES.split(t) if _GAP.search(x)):
+        words = _GAP.split(text.strip(" “”"))
+        if any(len(w.strip()) > 2 for w in words):
+            out.append(re.compile("(.{1,60}?)".join(map(re.escape, words)) + r"(?=$|[.;”\s])"))
+    return out
+
+
+def _fixed_words(content: str, gaps: Sequence[re.Pattern[str]]) -> str:
+    """The content without the examples a layout has put in for the values of the moment."""
+    for sentence in gaps:
+        for m in sentence.finditer(content):
+            for value in m.groups():
+                content = content.replace(value, " ", 1)
+    return content
+
+
 def _new_names(text: str, known: set[str]) -> list[str]:
     """Words with a capital letter in the middle of a sentence that stand nowhere else."""
     out: list[str] = []
@@ -170,11 +195,14 @@ def new_facts(book: Book) -> list[Finding]:
     out: list[Finding] = []
     for looks in book.screen_looks:
         sheet = works.get(looks.id)
+        gaps = _with_gaps(sheet)
         moving = {p.id for p in sheet.parts if any(s != "fixed" for s in p.sources)} if sheet else set[str]()  # fmt: skip
         for layout in looks.layouts:
             for placed in (p for z in layout.zones for p in z.parts):
                 new = _new_figures(placed.content, figures)
-                sure = bool(new) and placed.part not in moving
+                sure = placed.part not in moving and bool(
+                    new and _new_figures(_fixed_words(placed.content, gaps), figures)
+                )
                 new += _new_names(placed.content, words) if capitals else []
                 if not new:
                     continue

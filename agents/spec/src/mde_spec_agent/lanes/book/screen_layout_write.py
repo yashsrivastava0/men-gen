@@ -65,7 +65,7 @@ async def layouts(w: Writer, orders: Orders, *, round: int, wave: str, questions
     pairs = await w.ask(LAYOUTS, orders, lambda b: _given(w, b, asked), round)
     todo = [(w.keep.rest(got, batch), got) for batch, got in pairs]
     rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
-    names = await ask_names(w.run, [(r.screen, "component", r.needs, r.why) for _, r in rows], wave=wave)  # fmt: skip
+    names = await ask_names(w.run, [(r.screen, "component", r.needs, r.why, r.placeholder) for _, r in rows], wave=wave)  # fmt: skip
     for n, (mine, got) in enumerate(todo):
         made: list[str] = []
         for s in mine:
@@ -95,7 +95,9 @@ def _head(w: Writer, screen: str) -> str:
     out += [f"How many: {t.name}, {t.how_many}" for t in book.things if screen in t.screens and t.how_many]  # fmt: skip
     look = next((x for x in book.looks if x.recommended), None)
     fonts = look.fonts[0].uses if look and look.fonts else []
-    out += ["Letters in points: " + ", ".join(f"{u.role} {u.points}" for u in fonts)] if fonts else []
+    out += (
+        ["Letters in points: " + ", ".join(f"{u.role} {u.points}" for u in fonts)] if fonts else []
+    )
     return "\n".join(out)
 
 

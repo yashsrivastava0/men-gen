@@ -61,6 +61,9 @@ def _corpus(book: Book) -> str:
         texts += [r.example.expected, *r.example.inputs]
     for p in book.open_points:
         texts += [p.question, p.stand_in, p.answer, *[o.text for o in p.options]]
+    texts += [
+        x for d in book.decisions for x in (d.question, d.decision)
+    ]  # settled with a reason: no invented figure
     return "\n".join(texts)
 
 

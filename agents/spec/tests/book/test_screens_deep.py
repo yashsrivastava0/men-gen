@@ -121,6 +121,18 @@ def test_a_missing_component_gets_its_name(small, written, monkeypatch):
     assert "TimeStrip" in used and "NEW-1" not in used
 
 
+def test_a_request_points_at_another_one_by_its_number(small, open_book):
+    """Whoever gives the names sees requests only: "As NEW-1" told them nothing."""
+    run = open_book(small)
+    rows: list[screen_names.Row] = [
+        ("SCR-001", "field", "the colour", "it is shown", "NEW-1"),
+        ("SCR-002", "field", "the size", "the list needs it", "NEW-1"),
+        ("SCR-002", "field", "the weight", "As NEW-1, and like NEW-7", "NEW-2"),
+    ]
+    a, b, c = screen_names._requests(run, rows)
+    assert c.why == f"As {b.id}, and like NEW-7" and b.id != a.id
+
+
 def test_small_slips_are_closed_and_real_holes_are_written_once_more(small, written):
     def script(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
         out = layouts_mock.handle(given)

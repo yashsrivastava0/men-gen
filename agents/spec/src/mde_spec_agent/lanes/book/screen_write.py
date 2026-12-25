@@ -172,7 +172,7 @@ class Writer:
         pairs = await self.ask(WORKS, orders, lambda b: self._given(b, asked, later=round >= DEEPER), round)  # fmt: skip
         todo = [(self.keep.rest(got, batch), got) for batch, got in pairs]
         rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
-        names = await ask_names(self.run, [(r.screen, r.kind, r.needs, r.why) for _, r in rows], wave=wave)  # fmt: skip
+        names = await ask_names(self.run, [(r.screen, r.kind, r.needs, r.why, r.placeholder) for _, r in rows], wave=wave)  # fmt: skip
         for n, (mine, got) in enumerate(todo):
             made: list[str] = []
             for s in mine:  # NEW-1 is one thing on one screen and another on the next

@@ -16,12 +16,30 @@ from mde_spec_core.book.works import NameKind, NameRequest
 O = TypeVar("O", bound=BaseModel)  # noqa: E741
 
 
-def _requests(run: BookRun, rows: Sequence[tuple[str, NameKind, str, str]]) -> list[NameRequest]:
+Row = tuple[
+    str, NameKind, str, str, str
+]  # screen, kind, what it must hold, why, the writer's placeholder
+
+
+def _requests(run: BookRun, rows: Sequence[Row]) -> list[NameRequest]:
     taken = [int(m[1]) for r in run.book.name_requests if (m := re.fullmatch(r"REQ-(\d+)", r.id))]
     first = max(taken, default=0) + 1
+    ids = {(row[0], row[4]): f"REQ-{n:03d}" for n, row in enumerate(rows, first)}
+
+    def told(
+        screen: str, text: str
+    ) -> str:  # "As NEW-1" says nothing to somebody who sees requests only
+        return re.sub(r"\bNEW-\d+\b", lambda m: ids.get((screen, m[0]), m[0]), text)
+
     return [
-        NameRequest(id=f"REQ-{n:03d}", asked_by=screen, kind=kind, needs=needs, why=why)
-        for n, (screen, kind, needs, why) in enumerate(rows, first)
+        NameRequest(
+            id=f"REQ-{n:03d}",
+            asked_by=screen,
+            kind=kind,
+            needs=told(screen, needs),
+            why=told(screen, why),
+        )
+        for n, (screen, kind, needs, why, _) in enumerate(rows, first)
     ]
 
 
@@ -35,8 +53,8 @@ def _own_name(kind: NameKind, needs: str) -> str:
     return snake(needs, 3) or "new_name"
 
 
-async def ask_names(run: BookRun, rows: Sequence[tuple[str, NameKind, str, str]], *, wave: str) -> list[str]:  # fmt: skip
-    """The names for ``(screen, kind, what it must hold, why)``, in the same order. One call for all of them."""
+async def ask_names(run: BookRun, rows: Sequence[Row], *, wave: str) -> list[str]:
+    """The names for ``rows``, in the same order. One call for all of them."""
     if not rows:
         return []
     requests = _requests(run, rows)
