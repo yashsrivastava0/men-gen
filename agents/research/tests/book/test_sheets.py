@@ -11,7 +11,7 @@ from support.book_example import example_book
 from support.book_run import open_run
 
 from mde_research_agent.book.sheets import _groups, draft, enhance
-from mde_research_agent.book.writing import choose_finds, choose_layouts, order_in, words
+from mde_research_agent.book.writing import _shared, choose_finds, choose_layouts, order_in, words
 from mde_research_agent.calls.book import sheet_answers as a
 from mde_research_agent.calls.book import sheet_mocks as mocks
 from mde_research_agent.calls.book import write_sheet
@@ -496,3 +496,11 @@ async def test_samples_are_ours_and_may_have_made_up_dates(tmp_path: Path) -> No
     book.content = out.content
     [loose] = [p.where for p in check_book(ctx, book) if p.code == "loose_figure"]
     assert loose == "J02 words[0]"  # a made-up date is allowed in a sample only
+
+
+def test_the_states_of_every_screen_come_before_the_buttons_of_one() -> None:
+    """What one screen does not need another one gets; a screen with many states loses none while others have room left."""
+    rows = [["a1", "a2", "a3", "a4", "a5"], ["b1"], []]
+    assert _shared(rows, 6) == rows
+    assert _shared(rows, 4) == [["a1", "a2", "a3"], ["b1"], []]
+    assert _shared(rows, 0) == [[], [], []]

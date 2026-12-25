@@ -86,6 +86,8 @@ async def test_content_and_hints_are_written_with_the_final_screens_beside_them(
     first = [x.orders[0] for k in ("content", "hints") for x in runner.inputs(f"write_sheet.{k}")]
     assert first and not any(o.screen_facts for o in first)
     out = await enhance(ctx, state, orders)
+    days = {x.orders[0].card.splitlines()[0] for x in runner.inputs("write_sheet.content")}
+    assert len(days) == 1 and str(ctx.as_of.year) in days.pop(), "all samples are told on one day"
     for kind in ("content", "hints"):
         *_, inp = runner.inputs(f"write_sheet.{kind}")
         facts = "\n".join(inp.orders[0].screen_facts)

@@ -220,17 +220,28 @@ _FIND = re.compile(r"\bK\d+\b")
 _SAID = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
 
 
+def _shared(rows: Sequence[Sequence[str]], room: int) -> list[list[str]]:
+    """The first lines of each, so many as fit: everybody gets the same, and what one does not need the others get."""
+    out: dict[int, list[str]] = {}
+    for left, i in zip(
+        range(len(rows), 0, -1), sorted(range(len(rows)), key=lambda i: len(rows[i])), strict=True
+    ):
+        out[i] = list(rows[i][: room // left])
+        room -= len(out[i])
+    return [out[i] for i in range(len(rows))]
+
+
 def screen_facts(
     sheets: SheetSet, screens: Iterable[str], card: str, room: str = "screen_facts"
 ) -> list[str]:
     """What the finished sheets of these screens decided: every state and every button with what follows, and the words that
-    stand in the content, each text once. The screens share the room evenly, and a screen's states come first."""
+    stand in the content, each text once. States come first: they hold the words a feature, a sample or a hint has to share."""
     done = [s for n in screens if isinstance(s := sheets.sheet(n), ScreenSheet)]
-    share = most(room) // max(1, len(done))
-    out: list[str] = []
+    states, others = list[list[str]](), list[list[str]]()
     for s in done:
-        n, lines = s.number, list[str]()
-        lines += [f"{n}, {x.state}: {x.text} {x.way_out}" for x in s.states]
+        n = s.number
+        lines = [f"{n}, {x.state}: {x.text} {x.way_out}" for x in s.states]
+        states.append(list(lines))
         lines += [f"{n}, button {x.button}: {x.text} {x.follows}" for x in s.buttons]
         told = f"{card}\n" + "\n".join(lines)
         for c in s.content:
@@ -238,8 +249,15 @@ def screen_facts(
             told += "\n".join(new)
             if new:
                 lines.append(f"{n}, {c.part}: " + ", ".join(f'"{w}"' for w in new))
-        out += [cut(x, most("screen_fact_chars")) for x in lines[:share]]
-    return out
+        others.append(lines[len(states[-1]) :])
+    states = _shared(states, most(room))
+    others = _shared(others, most(room) - sum(map(len, states)))
+    return [
+        cut(x, most("screen_fact_chars"))
+        for rows in zip(states, others, strict=True)
+        for r in rows
+        for x in r
+    ]
 
 
 def cast_line(a: CastApp) -> str:

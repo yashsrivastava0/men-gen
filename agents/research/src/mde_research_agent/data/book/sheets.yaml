@@ -36,7 +36,7 @@ most:
   things_per_call: 6           # things of the content in one call
   line_chars: 700              # a longer line is cut at a sentence
   screen_facts: 150            # states, buttons and words of its finished screens that a feature or path gets
-  screen_facts_of_things: 90   # the same for the real content and for the build hints
+  screen_facts_of_things: 150  # the same for the real content and for the build hints
   screen_fact_chars: 480      # an app in two languages gives each sentence twice
   neighbour_chars: 420         # a neighbour in short
   profile_finds: 60
@@ -52,6 +52,7 @@ texts:
   no_app: No page and no picture showed this screen in another app.
   frame_open: The user said nothing about colours; they are open.
   frame_free: The user said nothing about the look.
+  sample_day: "Every sample is told on one and the same day: today is {day}. Other parts of the content are written beside this one from the same day."
   no_rival_line: No direct rival was found; neighbours and general patterns carry this book.
 
 # The user refused a dark look when one of these stands in the look of the package or among what was refused. A colour word

@@ -22,6 +22,7 @@ from mde_research_agent.book.writing import (
     most,
     order_in,
     screen_facts,
+    text_of,
     write_in,
 )
 from mde_research_agent.calls.book import builder_check, enhance_sheet, write_sheet
@@ -168,11 +169,14 @@ async def _content(
     served = {f.id for f in state.finds_for(*things, whole.id)}
     served |= {f.id for f in state.finds_for(*keepers) if f.kind in ("content", "figure", "words")}
     chosen = _finds_of(ctx, state, whole, served)
+    day = f"{ctx.as_of:%A}, {ctx.as_of.day} {ctx.as_of:%B %Y}"
     one = OrderIn(
         number=whole.id,
         kind="content",
         name=whole.name,
-        card="\n".join(card(ctx.pack, t) for t in things),
+        card="\n".join(
+            [text_of("sample_day").format(day=day), *(card(ctx.pack, t) for t in things)]
+        ),
         finds=[find_in(ctx, state, f) for f in chosen],
         guesses=[GuessIn(number=g.number, text=g.text) for g in whole.guesses],
         not_found=[z.question for z in state.not_found if {whole.id, *things} & set(z.about)],
