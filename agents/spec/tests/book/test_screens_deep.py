@@ -13,7 +13,13 @@ import pytest
 
 from mde_llm_gateway.render import PromptRenderer
 from mde_spec_agent.lanes import book as lane
-from mde_spec_agent.lanes.book import screen_given, screen_layout_write, screen_names, step_screens
+from mde_spec_agent.lanes.book import (
+    blocks,
+    screen_given,
+    screen_layout_write,
+    screen_names,
+    step_screens,
+)
 from mde_spec_agent.lanes.book.builder_check import schema as bc
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.family_check import schema as fc
@@ -26,9 +32,10 @@ from mde_spec_agent.lanes.book.screen_works import schema as ws
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.screen_write import Writer
-from mde_spec_core.book import CheckInput, Finding
+from mde_spec_core.book import CheckInput, Finding, Line
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.drawing import draw_layout
+from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.book.screens import Moment, Touch
 from mde_spec_core.book.trace import read_trace
 
@@ -119,6 +126,23 @@ def test_a_missing_component_gets_its_name(small, written, monkeypatch):
     run = written(small, "book_anchors", answers={L: script})
     used = {p.component for x in run.book.screen_looks for y in x.layouts for z in y.zones for p in z.parts}  # fmt: skip
     assert "TimeStrip" in used and "NEW-1" not in used
+
+
+def test_a_second_writing_hears_what_other_sheets_say_about_the_screen(small, written):
+    """The sheet of the last page of an account decided what the first screen says once; its writer never heard of it."""
+    run = written(small, "book_anchors", "book_screens")
+    book = run.book
+    one = next(w for w in book.works if any(a.leads_to for a in w.actions))
+    button = next(a for a in one.actions if a.leads_to)
+    there = button.leads_to
+    one.handover.append(Line(id="", text=f"arrival_note for {there}: “It is deleted.”", origin="decided", reason="nobody says it"))  # fmt: skip
+    told = blocks.arrives_text(book, [there])
+    assert f"{button.id} “{button.label}” opens {there}" in told and "“It is deleted.”" in told
+    assert f"{one.id} hands over" not in blocks.arrives_text(book, [one.id])
+    given = Writer(run)._given([there], {there: ["What is said first?"]}, later=True)
+    assert "“It is deleted.”" in given.arrives
+    assert Writer(run)._given([there], {}, later=True).arrives == ""
+    assert "arrives" in NOT_IN_KEY  # another word there is no reason to write this screen again
 
 
 def test_a_request_points_at_another_one_by_its_number(small, open_book):

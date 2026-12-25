@@ -64,6 +64,11 @@ THE SCREENS YOU WRITE
 
 THE SHEETS AS THEY STAND
 {{ sheet }}
+{% if arrives|striptags|trim %}
+
+WHAT THE SHEETS OF OTHER SCREENS SAY ABOUT THESE
+{{ arrives }}
+{% endif %}
 
 QUESTIONS THAT ARE STILL OPEN
 {{ questions }}

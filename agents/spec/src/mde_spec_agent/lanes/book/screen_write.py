@@ -131,6 +131,7 @@ class Writer:
             other_calls=blocks.other_calls_text(book, screens),
             neighbours=blocks.neighbours_text(book, screens),
             sheet=g.sheets_text(book, screens, sources=True) if rows else "",
+            arrives=blocks.arrives_text(book, screens) if rows else "",
             questions=asked_text(rows),
             asked=[q for q, _, _ in rows],
             examples="" if rows else self.examples(screens),

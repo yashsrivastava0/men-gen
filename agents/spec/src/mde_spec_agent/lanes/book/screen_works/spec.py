@@ -86,6 +86,7 @@ CALL = make(
         "other_calls",
         "neighbours",
         "sheet",
+        "arrives",
         "questions",
         "examples",
     ),

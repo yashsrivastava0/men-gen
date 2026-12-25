@@ -5,11 +5,12 @@ keys an answer by **what the call itself was given**: its input, prompt, schema,
 mechanism serves four cases: a stopped run, an offer taken, an answer to an open point, a later change of the package. Only
 calls whose own input changed run again, also from another run (``--from-run``).
 
-``reask``, ``already``, ``examples``, ``other_calls`` and ``other_rules`` do not count: the first is the same order asked
-twice, the second tells a writer which names of an earlier version must stay, the third shows how deep a finished sheet
+``reask``, ``already``, ``examples``, ``other_calls``, ``other_rules`` and ``arrives`` do not count: the first is the same
+order asked twice, the second tells a writer which names of an earlier version must stay, the third shows how deep a finished sheet
 goes, the fourth lists the server calls of other screens so that nobody asks for a name that exists, the fifth lists the
 rules other orders settle so that no decision goes against one. When an example changes, the sheets written after it stay as
-they are; when a rule changes, only the order that settles it is asked again: a decision elsewhere keeps its text.
+they are; when a rule changes, only the order that settles it is asked again: a decision elsewhere keeps its text. The last
+says what other sheets have settled about a screen: a second writing takes it in, and a new word there asks nobody again.
 """
 
 from __future__ import annotations
@@ -19,7 +20,7 @@ from typing import Any
 
 from mde_spec_core.canon import sha256_json
 
-NOT_IN_KEY = ("reask", "already", "examples", "other_calls", "other_rules")
+NOT_IN_KEY = ("reask", "already", "examples", "other_calls", "other_rules", "arrives")
 
 
 def book_key(

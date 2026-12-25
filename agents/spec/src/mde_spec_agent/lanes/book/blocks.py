@@ -145,6 +145,31 @@ def neighbours_text(book: Book, screens: Sequence[str]) -> str:
     return "\n".join(out)
 
 
+def arrives_text(book: Book, screens: Sequence[str]) -> str:
+    """What the finished sheets of other screens say about these: who opens them, with what in hand and with which words,
+    and what must be shown here because it happened there. Not in the key of the answer (``keys.NOT_IN_KEY``)."""
+    mine = set(screens)
+    out: list[str] = []
+
+    def names(*texts: str) -> bool:
+        return any(s in mine for t in texts for s in re.findall(r"SCR-\d+", t))
+
+    for w in book.works:
+        if w.id in mine:
+            continue
+        for a in w.actions:
+            if a.leads_to in mine:
+                more = [f"hands over {', '.join(a.hands_over)}" if a.hands_over else "", f"back from there: {a.back_from_there}" if a.back_from_there else ""]  # fmt: skip
+                out.append(
+                    "; ".join([f"{a.id} “{a.label}” opens {a.leads_to}", *filter(None, more)])
+                )
+            out += [f"{a.id} opens {x.leads_to} when {x.when}" + (f"; hands over {', '.join(x.hands_over)}" if x.hands_over else "") for x in a.other_ways if x.leads_to in mine]  # fmt: skip
+            out += [f"{f.id} opens {f.leads_to} and says “{f.says}”" for f in a.failures if f.leads_to in mine]  # fmt: skip
+        out += [f"{m.id} {m.moment} {m.happens}" + (f" “{m.says}”" if m.says else "") for m in w.moments if names(m.happens, m.can_do)]  # fmt: skip
+        out += [f"{w.id} hands over: {x.text}" for x in w.handover if names(x.text)]
+    return "\n".join(out)
+
+
 # ----------------------------------------------------------------------------------------------- the name book of an order
 def _type(x: Any) -> str:
     kind: FieldType = x.type

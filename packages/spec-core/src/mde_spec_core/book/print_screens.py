@@ -494,8 +494,8 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
     everybody = [f"- {clean(x.text)} {tag(x)}" for x in w.for_everybody]
     handover = [f"- {clean(x.text)} {tag(x)}" for x in w.handover]
     phone = [
-        f"- **{p.id}** {clean(p.ability)}: asked when {clean(p.asked_when or 'never')}; "
-        f"if refused {clean(p.if_refused or 'nothing changes')} {tag(p)}"
+        f"- **{p.id}** {clean(p.ability)}. Asked: {ended(clean(p.asked_when or 'never'))} "
+        f"If refused: {ended(clean(p.if_refused or 'nothing changes'))} {tag(p)}"
         for p in book.phone
         if screen in p.screens
     ]

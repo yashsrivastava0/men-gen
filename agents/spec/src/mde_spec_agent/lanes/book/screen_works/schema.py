@@ -39,6 +39,9 @@ class ScreenWorksIn(BookIn):
     other_calls: str = ""  # calls of other screens, one line each; not part of the key
     neighbours: str = ""
     sheet: str = ""  # second writing: the sheets as they stand
+    arrives: str = (
+        ""  # second writing: what the sheets of other screens say about these; not part of the key
+    )
     questions: str = ""  # second writing: what is still open, one line each: "Q1 SCR-003 ..."
     asked: list[str] = []  # their numbers: Q1, Q2 ...
     examples: str = ""  # finished sheets of this app; not part of the key
