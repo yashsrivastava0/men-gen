@@ -94,12 +94,15 @@ def _changed(before: ScreenLooks | None, after: ScreenLooks) -> list[str]:
 # ------------------------------------------------------------------------------------------------------------ the judge
 def _head(w: Writer, screen: str) -> str:
     """What holds for every layout of a screen: what the person came for, the fixed words of its buttons and what keeps
-    them safe, and how many there are of what it shows. No layout is to blame for any of it."""
+    them safe, how many there are of what it shows, and what the parts named in the layouts are. No layout is to blame for
+    any of it."""
     book = w.book
     b, looks, works = book.brief(screen), book.looks_of(screen), book.work(screen)
     out = [f"{screen} “{b.name}”. The person came for: {looks.came_for or works.job}"]
     out += [f"Fixed for all of them: “{a.label}”" + (f", safe because: {_labels(works, a.danger)}" if a.danger else "") for a in works.actions if a.label]  # fmt: skip
     out += [f"How many: {t.name}, {t.how_many}" for t in book.things if screen in t.screens and t.how_many]  # fmt: skip
+    used = {p.component for x in looks.layouts for z in x.zones for p in z.parts}
+    out += [f"The part {c.name}: {c.job}" for c in book.components if c.name in used and c.job]
     look = next((x for x in book.looks if x.recommended), None)
     fonts = look.fonts[0].uses if look and look.fonts else []
     out += (
