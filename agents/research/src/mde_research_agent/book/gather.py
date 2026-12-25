@@ -37,15 +37,17 @@ _NOT_ASKED_AGAIN = ("review", "agency", "list")
 
 async def search_and_read(ctx: BookContext, ev: Evidence, questions: list[Question]) -> int:
     """Adds pages, pictures and good finds (step 7 included) to ``ev``; returns how many NEW good finds came in."""
-    if not questions or ctx.ask.stopped:  # new pages nobody can read any more would only cost
+    if not questions:
         return 0
+    # after a stop nothing new is searched or fetched (the desk and the pool see to that), but what an earlier start has
+    # searched, read and judged comes back from the folder
     remember(ctx, questions)
     desk, before = desk_of(ctx), len(ev.finds)
     pool = Pool(ctx, ev, round=questions[0].round)
     dropped: list[DroppedFind] = []
     await _keep_good(ctx, ev, await read_pages(ctx, ev, _from_pool(ctx, ev, questions)), dropped)
     await _round(ctx, ev, desk, pool, questions, dropped)
-    if ctx.ask.has_model:
+    if ctx.ask.may_answer:
         # only who can read knows that there is a hole; the searches kept for holes are for main orders
         holes = [q for q in questions if q.must and not _finds_of(ev, q)]
         await _round(ctx, ev, desk, pool, holes, dropped, last=True)

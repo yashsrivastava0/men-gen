@@ -215,7 +215,7 @@ class Pool:
 def _kept(ctx: BookContext, round: int) -> int:
     """Pages that wait for the gap rounds after this one: without them a gap would be searched and nothing read."""
     limits = ctx.limits
-    coming = max(0, limits.gap_rounds + 1 - max(1, round)) if ctx.ask.has_model else 0
+    coming = max(0, limits.gap_rounds + 1 - max(1, round)) if ctx.ask.may_answer else 0
     share = int(step_number("read", "gap_share"))
     return limits.pages * share * coming // (100 * max(1, limits.gap_rounds))
 

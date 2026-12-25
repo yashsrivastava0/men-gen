@@ -16,7 +16,7 @@ from __future__ import annotations
 import asyncio
 import copy
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Generic, TypeVar
 
@@ -85,6 +85,7 @@ class RunResult(Generic[O]):
     latency_ms: int = 0
     live: bool = False
     model: str = ""
+    status: int = 0  # the HTTP status of a call the provider refused
     errors: list[str] = field(default_factory=list)
 
 
@@ -105,8 +106,12 @@ class CallRunner:
         ids: Ids | None = None,
         cancel: CancellationToken | None = None,
         extra_scopes: tuple[str, ...] = (),
+        attempt_s: Mapping[str, float] | None = None,
     ) -> None:
+        """``attempt_s``: how long the gateway lets one attempt of a route take. A call then gets the time for two of them,
+        so that an answer which hangs is asked for once more. Without it the time of the call spec holds for everything."""
         self._extra_scopes = extra_scopes
+        self._attempt_s = attempt_s
         self._gateway = gateway
         self._run_id = run_id
         self._tenant = tenant_id
@@ -141,7 +146,7 @@ class CallRunner:
         while True:
             try:
                 result = await asyncio.wait_for(
-                    self._gateway.run(cs.spec, inp, ctx), timeout=cs.timeout_s + 5.0
+                    self._gateway.run(cs.spec, inp, ctx), timeout=self._limit(cs)
                 )
                 break
             except PROPAGATE:
@@ -155,21 +160,20 @@ class CallRunner:
                     (getattr(exc, "details", None) or {}).get("retry_in_seconds", 0) or 0
                 )
                 if waits >= CIRCUIT_WAITS or retry_in > CIRCUIT_WAIT_CAP_S:
-                    return self._fallback(cs, inp, started, type(exc).__name__)
+                    return self._fallback(cs, inp, started, exc)
                 waits += 1
                 await asyncio.sleep(max(0.5, retry_in + 0.5))
                 self._cancel.check()
             except FALLBACK_ON as exc:
-                return self._fallback(cs, inp, started, type(exc).__name__)
-        output = result.output
+                return self._fallback(cs, inp, started, exc)
+        output, usage = result.output, result.usage
         if output is None:
-            return self._fallback(cs, inp, started, "empty_output")
+            return self._fallback(cs, inp, started, "empty_output", usage)
         errors: list[str] = []
         for validator in cs.validators:
             errors.extend(validator(inp, output))
         if errors:
-            return self._fallback(cs, inp, started, "; ".join(errors)[:300])
-        usage = result.usage
+            return self._fallback(cs, inp, started, "; ".join(errors)[:300], usage)
         tokens_in = int(getattr(usage, "input_tokens", 0) or 0)
         tokens_out = int(getattr(usage, "output_tokens", 0) or 0)
         live = result.mode == "live"
@@ -189,17 +193,38 @@ class CallRunner:
         self.calls.append((cs.id, res))
         return res
 
+    def _limit(self, cs: ResearchCallSpec[Any, Any]) -> float:
+        if self._attempt_s is None:
+            return cs.timeout_s + 5.0
+        return max(cs.timeout_s, 2 * self._attempt_s[cs.spec.route] + 30.0) + 5.0
+
     def _fallback(
-        self, cs: ResearchCallSpec[I, O], inp: I, started: float, reason: str
+        self,
+        cs: ResearchCallSpec[I, O],
+        inp: I,
+        started: float,
+        why: BaseException | str,
+        usage: Any = None,
     ) -> RunResult[O]:
+        """``usage``: what the unusable answer cost all the same. An error of the gateway carries it in its details."""
+        reason = why if isinstance(why, str) else type(why).__name__
+        details = getattr(why, "details", None) or {}
+        paid = {
+            k: int(details.get(k, 0) or getattr(usage, k, 0) or 0)
+            for k in ("input_tokens", "output_tokens", "cost_micros")
+        }
         log.warning("research_call_fallback", call=cs.id, reason=reason)
         res = RunResult(
             output=cs.fallback(inp),
             used_fallback=True,
             failed=True,
             reason=reason,
+            tokens_in=paid["input_tokens"],
+            tokens_out=paid["output_tokens"],
+            cost_micros=paid["cost_micros"],
             latency_ms=int((time.monotonic() - started) * 1000),
-            errors=[reason],
+            status=int(getattr(why, "status", 0) or 0),
+            errors=[reason if isinstance(why, str) else str(why)[:300] or reason],
         )
         self.calls.append((cs.id, res))
         return res

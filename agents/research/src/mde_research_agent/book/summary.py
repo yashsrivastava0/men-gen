@@ -93,9 +93,7 @@ def _input(ctx: BookContext, ev: Evidence, sheets: Sheets) -> SummaryIn:
         said=said,
         missing=missing,
         checks=checks,
-        finds=fit(
-            [find_row(ev, f) for f in finds.values()], FIRST_KINDS, w.sheet_chars // 2, behind
-        ),
+        finds=fit([find_row(ev, f) for f in finds.values()], FIRST_KINDS, w.sheet_chars, behind),
     )
 
 

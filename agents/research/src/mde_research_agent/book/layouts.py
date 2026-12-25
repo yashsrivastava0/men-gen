@@ -44,7 +44,7 @@ async def read_pictures(ctx: BookContext, ev: Evidence) -> list[LayoutReference]
     waiting = [p for p in ev.pictures if p.state == "saved"]
     if not waiting:
         return []
-    if not ctx.ask.has_model:
+    if not ctx.ask.may_answer:
         for picture in waiting:
             _close(picture, "not_opened", "no model to look at it")
         ctx.notes.append(
@@ -172,7 +172,7 @@ async def fill_layouts(ctx: BookContext, ev: Evidence) -> list[LayoutReference]:
         if len(have) >= APPS_WANTED:
             continue
         wanted.append((order, APPS_WANTED - len(have)))
-        if ctx.ask.has_model:
+        if ctx.ask.may_answer:
             groups = _groups(_words_about(ctx, ev, order), have)
             # one more than needed: some words place nothing
             jobs += [(order, app, finds) for app, finds in groups[: APPS_WANTED - len(have) + 1]]

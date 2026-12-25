@@ -90,7 +90,7 @@ class SearchDesk:
         """Searches a round of questions may use: a part is kept for every gap round that may still come. ``extra``: the
         ones for holes in main orders come on top."""
         limits = self._ctx.limits
-        coming = max(0, limits.gap_rounds + 1 - max(1, round)) if self._ctx.ask.has_model else 0
+        coming = max(0, limits.gap_rounds + 1 - max(1, round)) if self._ctx.ask.may_answer else 0
         share = int(step_number("questions", "gap_share"))
         keep = limits.searches * share * coming // (100 * max(1, limits.gap_rounds))
         return max(0, self.left(extra=extra) - keep)

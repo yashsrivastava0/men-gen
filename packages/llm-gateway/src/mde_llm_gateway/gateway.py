@@ -55,7 +55,13 @@ from mde_contracts.gateway import (
     Usage,
 )
 from mde_core.clock import Clock, SystemClock
-from mde_core.errors import ConfigError, MdeError, ProviderError, StructuredOutputError
+from mde_core.errors import (
+    ConfigError,
+    GatewayError,
+    MdeError,
+    ProviderError,
+    StructuredOutputError,
+)
 from mde_core.hashing import canonical_json, hash_json
 from mde_core.ids import new_id
 from mde_core.logging import get_logger, register_secrets
@@ -230,6 +236,11 @@ class Gateway:
         try:
             result = await self._run(any_spec, input, ctx, state, started)
         except BaseException as exc:
+            if isinstance(
+                exc, GatewayError
+            ):  # an answer that could not be used was paid all the same
+                for name in ("input_tokens", "output_tokens", "cost_micros"):
+                    exc.details.setdefault(name, getattr(state.usage, name))
             await self._finish_failed(state, exc, started)
             raise
         await self._finish_ok(state, result)

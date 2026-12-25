@@ -114,7 +114,7 @@ def _windows(text: str, size: int) -> list[str]:
 async def read_pages(ctx: BookContext, ev: Evidence, readings: Sequence[Reading]) -> list[FindNote]:
     """Ask every page once. The finds are drafts: nobody has checked them (``finds.check_finds``)."""
     readings = [r for r in readings if r.questions and r.page.file]
-    if not ctx.ask.has_model or not readings:
+    if not ctx.ask.may_answer or not readings:
         return []
     jobs = [
         ctx.ask.ask(

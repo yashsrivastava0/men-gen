@@ -63,7 +63,7 @@ async def make_questions(
         plain = [q for n, o in enumerate(missing) for q in _plain(ctx, ev, o, n, open_gaps)]
         questions += _checked(ctx, desk_of(ctx), plain, round)
     remember(ctx, questions)
-    if ctx.ask.has_model and not ctx.ask.stopped:
+    if ctx.ask.may_answer and not ctx.ask.stopped:
         keep_round(ctx, round, questions)
     return questions
 

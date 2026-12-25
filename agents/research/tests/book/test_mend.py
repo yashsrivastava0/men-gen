@@ -162,3 +162,40 @@ async def test_sheets_share_a_call_as_far_as_they_fit(
     monkeypatch.setattr("mde_research_agent.book.mend.writing", lambda: small)
     await mend(ctx, ev, known, sheets, {i: [f"{i}: “y” does not fit."] for i in sheets})
     assert groups() == [1] * len(sheets)
+
+
+async def test_a_line_that_two_notes_send_away_goes_once(tmp_path: Path) -> None:
+    """The second removal would hit the innocent line that moved up into its place."""
+    sheet = example().features[0]
+    twice = [ChangeRec(line="F01.steps.1", old="", new="")] * 2
+    ctx, ev, _, known, _ = _world(tmp_path, *twice)
+    out = await mend(ctx, ev, known, {"F01": sheet}, {"F01": ["F01: wrong"]})
+    new = out["F01"]
+    assert isinstance(new, FeatureSheet) and new.steps == sheet.steps[1:]
+
+
+def test_what_everybody_does_rests_on_nothing(tmp_path: Path) -> None:
+    _, _, book, known, _ = _world(tmp_path)
+    sheet = book.features[0]
+    assert sheet.steps[0].rests_on
+    words = "A household touches a tool in the list, and the page of this tool opens."
+    change = ChangeRec(line="F01.steps.1", old="", new=words, mark="usual")
+    new, said = apply(known, sheet, change)
+    assert not said, said
+    assert (new.steps[0].text, new.steps[0].mark, new.steps[0].rests_on) == (words, "usual", [])
+
+
+def test_a_word_is_a_whole_word_and_a_number_a_whole_number(tmp_path: Path) -> None:
+    _, _, book, known, _ = _world(tmp_path)
+    sheet = book.features[0]
+    line = sheet.steps[0].model_copy(
+        update={"text": "The unread rows stand first; read rows sink."}
+    )
+    sheet = sheet.model_copy(update={"steps": [line, *sheet.steps[1:]]})
+    new, said = apply(known, sheet, ChangeRec(line="F01.steps.1", old="read", new="old"))
+    assert not said and new.steps[0].text == "The unread rows stand first; old rows sink."
+    new, said = apply(known, sheet, ChangeRec(line="F01.steps.1", old="sin", new="shrin"))
+    assert not said and "shrink" in new.steps[0].text, "a part of a word only when no word fits"
+    line = line.model_copy(update={"text": "Page 24 of the list opens."})
+    sheet = sheet.model_copy(update={"steps": [line, *sheet.steps[1:]]})
+    assert apply(known, sheet, ChangeRec(line="F01.steps.1", old="4 ", new="5 "))[1]

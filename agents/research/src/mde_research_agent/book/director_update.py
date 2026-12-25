@@ -11,13 +11,17 @@ Without it only new orders and those with a new name can be told, and the book s
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import replace
+from typing import Any
 
+from mde_research_agent.book.check_known import Problem
+from mde_research_agent.book.check_remove import take_out
 from mde_research_agent.book.context import BookContext, Evidence
 from mde_research_agent.book.director import checked, research
 from mde_research_agent.book.director_book import SHEET_PLACES, about, put_together
 from mde_research_agent.book.director_state import Kept, Run
+from mde_research_agent.book.layout_check import cleaned
 from mde_research_agent.book.must_have import is_later
 from mde_research_agent.book.orders import keep_numbers
 from mde_research_agent.book.query_guard import Guard
@@ -26,7 +30,7 @@ from mde_research_agent.book.searching import desk_of
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import same_thing
 from mde_research_agent.domain.book import MustHaveRow, ResearchBook, Sheet
-from mde_research_agent.domain.book_lines import lines_of, records
+from mde_research_agent.domain.book_lines import all_lines, lines_of, records
 from mde_research_agent.domain.book_work import (
     LOOK_ORDER,
     CastApp,
@@ -52,10 +56,11 @@ async def update_book(ctx: BookContext, old: ResearchBook) -> ResearchBook:
             "build": {s.name: s.id for s in old.build_hints},
         },
     )
+    whole, before = old, _older_work(ctx)
     sheets = {s.id: s for place in SHEET_PLACES for s in getattr(old, place)}
-    before = _older_work(ctx)
     changed = changed_orders(ctx, old, sheets, before)
-    if not changed and set(sheets) <= {o.id for o in ctx.work.orders}:
+    old = without_refused(old, ctx.work.stop)  # what is refused by now is no evidence either
+    if not changed and old is whole and set(sheets) <= {o.id for o in ctx.work.orders}:
         ctx.trace.note("update", NOTHING_NEW)
         return old
     if before is None:
@@ -124,6 +129,39 @@ def changed_orders(
 
 def _speaks_of(sheet: Sheet, stop: Iterable[str]) -> bool:
     return any(names_refused(line.text, stop) for _, line in lines_of(sheet, sheet.id))
+
+
+def without_refused(book: ResearchBook, stop: Sequence[str]) -> ResearchBook:
+    """The older book without what the user has refused since: finds, layouts and every line that speaks of it or rests on
+    nothing else. The same object when there is nothing to take out."""
+    gone = {f.id for f in book.finds if names_refused(f"{f.fact} {f.quote}", stop)}
+    layouts = []
+    for y in book.layouts:
+        body = cleaned(y, stop)
+        same = body is not None and all(getattr(y, k) == v for k, v in dict(body).items())
+        if body is None or names_refused(y.screen, stop):
+            gone.add(y.id)
+        else:
+            layouts.append(y if same else y.model_copy(update=dict(body)))
+    bad = [
+        Problem(address, "refused", "the user refused this")
+        for address, line in all_lines(book)
+        if names_refused(line.text, stop) or (line.rests_on and set(line.rests_on) <= gone)
+    ]
+    if not gone and not bad and layouts == book.layouts:
+        return book
+    left = take_out(book.model_copy(update={"layouts": layouts}), bad)
+    left = left.model_copy(update={"finds": [f for f in book.finds if f.id not in gone]})
+    return ResearchBook.model_validate(_unnamed(left.model_dump(mode="json", by_alias=True), gone))
+
+
+def _unnamed(node: Any, gone: set[str]) -> Any:
+    """Nothing names a record that is gone."""
+    if isinstance(node, dict):
+        return {k: _unnamed(v, gone) for k, v in node.items()}
+    if isinstance(node, list):
+        return [_unnamed(x, gone) for x in node if not (isinstance(x, str) and x in gone)]
+    return node
 
 
 # ----------------------------------------------------------------------------------------------- what is known already
@@ -226,7 +264,8 @@ def _row(ctx: BookContext, row: MustHaveRow) -> MustHaveRow | None:
     elif is_later(row.feature, ctx.work.later):
         ours = "later"
     else:
-        ours = "missing" if row.ours in ("there", "refused") else row.ours
+        gone = row.ours == "refused" or (row.ours == "there" and bool(row.ours_ids))
+        ours = "missing" if gone else row.ours  # "there" without a number holds for the whole app
     if ours == row.ours and ids == row.ours_ids:
         return row
     return row.model_copy(update={"ours": ours, "ours_ids": ids})

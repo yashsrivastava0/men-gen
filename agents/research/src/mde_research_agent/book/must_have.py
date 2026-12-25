@@ -25,7 +25,9 @@ _SHOWS = ("steps", "feature", "rule", "state", "other")
 """Kinds of finds that show that an app has something. A complaint or a colour does not."""
 _TOLD = ("features", "main_path", "main_screens", "limits")
 """The parts of a profile that say what one can do in an app."""
-SAYS_CHARS = 320
+SAYS_CHARS = 900
+WHOLE_APP = "app"
+"""The number of what holds for the whole app, such as what works without internet: there, and in no one feature."""
 LATER, REFUSED = "later", "refused"
 """What we have only later and what was refused get numbers for the call: ``later1``, ``refused1``."""
 Level = Literal["must", "common", "special"]
@@ -48,6 +50,10 @@ async def must_have_table(ctx: BookContext, ev: Evidence) -> list[MustHaveRow]:
         app=ctx.work.app.sentence,
         apps=[f"{a.id} {a.name} ({a.kind})" for a in looked_into],
         ours=ours,
+        paths=[
+            f"{o.id} {o.name}: {' '.join(o.text.split())[:SAYS_CHARS]}" for o in ctx.work.of("path")
+        ],
+        whole=[f"{WHOLE_APP}: {x}" for x in ctx.work.app.offline],
         rules=[f"{n} {ctx.work.package_numbers[n]}" for n in _numbers(ctx, "R")],
         later=[f"{LATER}{n} {x}" for n, x in enumerate(ctx.work.later, 1)],
         refused=[f"{REFUSED}{n} {x}" for n, x in enumerate(ctx.work.stop, 1)],
@@ -113,7 +119,7 @@ def _row(
         return None
     seen = {lines[n].app for n in named}
     seen_in = [a.id for a in apps if a.id in seen]
-    known = {*_numbers(ctx, "F"), *_numbers(ctx, "R")}
+    known = {n for letter in "FPR" for n in _numbers(ctx, letter)}
     ids = [i for i in dict.fromkeys(row.ours) if i in known]
     return MustHaveRow(
         feature=name,
@@ -141,7 +147,7 @@ def _ours(
     marks = {f"{REFUSED}{n}" for n, _ in enumerate(ctx.work.stop, 1)}
     if guard.refused_in(name) or (marks & set(named) and not ids):
         return "refused"
-    if ids:
+    if ids or (WHOLE_APP in named and ctx.work.app.offline):
         return "there"
     planned = {f"{LATER}{n}" for n, _ in enumerate(ctx.work.later, 1)} & set(named)
     return "later" if planned or is_later(name, ctx.work.later) else "missing"

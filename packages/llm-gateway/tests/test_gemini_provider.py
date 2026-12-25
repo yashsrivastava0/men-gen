@@ -172,3 +172,47 @@ def test_a_route_to_it_names_its_key_when_it_is_missing() -> None:
     assert route_problems(settings)[0].startswith("GEMINI_API_KEY")
     ready = settings.model_copy(update={"gemini_api_key": SecretStr(KEY)})
     assert route_problems(ready) == []
+
+
+async def test_the_bounds_of_numbers_and_lists_are_not_sent() -> None:
+    """A schema with many bounds can be refused as too complex. A field that is called like a bound stays."""
+    sent: list[dict[str, Any]] = []
+
+    def handler(r: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(r.content))
+        return httpx.Response(200, json=answer())
+
+    number = {"type": "integer", "minimum": 0, "maximum": 100, "description": "How far."}
+    schema = {
+        "type": "object",
+        "properties": {"minimum": number, "rows": {"$ref": "#/$defs/maxItems"}},
+        "required": ["minimum", "rows"],
+        "$defs": {"maxItems": {"type": "array", "items": number, "maxItems": 5}},
+    }
+    await provider(handler).complete(request(schema=schema))
+    plain = {"type": "integer", "description": "How far."}
+    assert sent[0]["response_format"]["schema"] == {
+        "type": "object",
+        "properties": {"minimum": plain, "rows": {"$ref": "#/$defs/maxItems"}},
+        "required": ["minimum", "rows"],
+        "$defs": {"maxItems": {"type": "array", "items": plain}},
+    }
+    assert schema["properties"]["minimum"] is number and "minimum" in number, "ours is unchanged"
+
+
+@pytest.mark.parametrize(
+    ("error", "wait"),
+    [
+        ({"message": "Too many requests. Please retry in 34.5s."}, 34.5),
+        ({"message": "slow down", "details": [{"retryDelay": "21s"}]}, 21.0),
+        ({"message": "Please retry in 9000s."}, 300.0),
+        ({"message": "Too many requests, 15 per minute."}, None),
+    ],
+)
+async def test_the_wait_can_stand_in_the_words_of_the_error(
+    error: dict[str, Any], wait: float | None
+) -> None:
+    body = {"error": {"code": "rate_limit_exceeded", **error}}
+    with pytest.raises(ProviderCallError) as caught:
+        await provider(lambda r: httpx.Response(429, json=body)).complete(request())
+    assert caught.value.retry_after == wait

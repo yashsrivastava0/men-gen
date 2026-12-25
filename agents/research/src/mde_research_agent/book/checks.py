@@ -90,7 +90,7 @@ async def _written_again(
 ) -> ResearchBook:
     """A sheet that lacks a whole part (a state, a layout, a zone) is written again. For everything else single lines are
     put right, and the rest of the sheet stays as it is."""
-    if not ctx.ask.has_model:
+    if not ctx.ask.may_answer:
         return book
     wrong: dict[str, list[str]] = {}
     whole: set[str] = set()

@@ -18,7 +18,7 @@ from pydantic import AliasChoices, Field, SecretStr, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from mde_core.money import usd_to_micros
-from mde_llm_gateway import BudgetConfig, GatewayConfig
+from mde_llm_gateway import BudgetConfig, GatewayConfig, RetryPolicy
 from mde_research_agent.adapters import services as catalogue
 
 SearchProviderName = Literal["auto", "tavily", "serper", "keenable"]
@@ -148,6 +148,9 @@ def research_budget_config(core_cap_usd: Decimal | str, total_usd: Decimal | str
 BOOK_TIMEOUTS = {"fast": 90.0, "standard": 150.0, "deep": 300.0}
 """Seconds one answer of the research book may take: a sheet of a main screen is a long text. The older engine keeps the
 gateway's own, shorter times."""
+BOOK_RETRY = RetryPolicy(max_attempts=5, max_delay=40.0, max_total_seconds=330.0)
+"""A long answer that hangs is asked for once more, and a limit per minute is waited out: a book has time, and a call that
+is given up leaves a hole in it."""
 
 
 def gateway_config(
@@ -165,7 +168,7 @@ def gateway_config(
         else {"fast": 600, "standard": 240, "deep": 120},
         max_untrusted_chars=UNTRUSTED_CHARS,
     )
-    return replace(config, timeout_s=BOOK_TIMEOUTS) if for_book else config
+    return replace(config, timeout_s=BOOK_TIMEOUTS, retry=BOOK_RETRY) if for_book else config
 
 
 def repo_root() -> Path:

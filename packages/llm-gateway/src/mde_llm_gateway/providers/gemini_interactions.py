@@ -15,8 +15,9 @@ Request::
 
 * ``store: false`` is always sent: by default Google keeps every request and answer.
 * No ``temperature``: Google advises against changing it on these models.
-* The schema dialect ignores a few keywords (string lengths, unique items) and takes ``anyOf`` with ``null``. The gateway
-  checks every answer against its own model anyway.
+* The schema dialect ignores a few keywords (string lengths, unique items) and takes ``anyOf`` with ``null``. A schema with
+  many bounds can be refused as too complex, so the bounds of numbers and lists are not sent. The gateway checks every
+  answer against its own model anyway.
 * Thinking is billed as output and counts against ``max_output_tokens``, but is reported apart
   (``total_thought_tokens``), so the gateway's ``output_tokens`` is the sum of both.
 * ``status: "incomplete"`` is a stop at the token limit. A blocked answer comes as an error with one of the codes in
@@ -26,6 +27,7 @@ Request::
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Mapping
 from typing import Protocol, cast
 
@@ -43,6 +45,10 @@ API_REVISION = "2026-05-20"
 _MAX_RETRY_AFTER = 300.0
 # The gateway's scale has a "none"; every model in use thinks at least a little.
 _EFFORT = {"none": "low", "low": "low", "medium": "medium", "high": "high"}
+_BOUNDS = frozenset(
+    {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minItems", "maxItems"}
+)
+_WAIT = re.compile(r"retry(?:Delay|_delay| in| after)?\W{0,6}(\d+(?:\.\d+)?) ?s", re.IGNORECASE)
 _BLOCKED = frozenset(
     {
         "safety",
@@ -91,9 +97,22 @@ def build_body(req: ProviderRequest) -> dict[str, object]:
         body["response_format"] = {
             "type": "text",
             "mime_type": "application/json",
-            "schema": req.schema,
+            "schema": _without_bounds(req.schema),
         }
     return body
+
+
+def _without_bounds(schema: object, *, names: bool = False) -> object:
+    """``names``: the keys of this level are names of fields, not keywords."""
+    if isinstance(schema, list):
+        return [_without_bounds(x) for x in cast("list[object]", schema)]
+    if not isinstance(schema, dict):
+        return schema
+    return {
+        key: _without_bounds(value, names=not names and key in ("properties", "$defs"))
+        for key, value in cast("dict[str, object]", schema).items()
+        if names or key not in _BOUNDS
+    }
 
 
 def _obj(value: object) -> dict[str, object]:
@@ -165,9 +184,13 @@ def parse_body(body: Mapping[str, object]) -> ProviderResponse:
     return ProviderResponse(text=_answer(body), usage=usage, response_id=response_id)
 
 
-def _retry_after(headers: Mapping[str, str]) -> float | None:
+def _retry_after(headers: Mapping[str, str], body: str = "") -> float | None:
+    """How long to wait: from the header, else from the words of the error ("Please retry in 34.07s", "retryDelay")."""
+    said = headers.get("retry-after", "")
+    if not said and (found := _WAIT.search(body)):
+        said = found[1]
     try:
-        return min(max(float(headers.get("retry-after", "")), 0.0), _MAX_RETRY_AFTER)
+        return min(max(float(said), 0.0), _MAX_RETRY_AFTER)
     except ValueError:
         return None
 
@@ -190,7 +213,7 @@ def map_http_error(response: httpx.Response) -> ProviderCallError | ProviderResp
         f"Gemini returned HTTP {status} {code}: {message}"[:600],
         status=status,
         retryable=retryable,
-        retry_after=_retry_after(response.headers) if retryable else None,
+        retry_after=_retry_after(response.headers, response.text) if retryable else None,
         details={"code": code},
     )
 

@@ -124,8 +124,6 @@ async def keep_pictures(
     stores: Sequence[tuple[CastApp, PageNote | None]] = (),
 ) -> list[PictureNote]:
     """Choose, fetch and save new pictures of these pages (and stores); adds them to ``ev.pictures``."""
-    if ctx.ask.stopped:  # nobody could look at them
-        return []
     known = {_address(p.url) for p in ev.pictures}
     found = _candidates(ctx, pool, pages)
     for app, page in stores:
@@ -147,7 +145,7 @@ async def keep_pictures(
     )  # hosts that let nobody in: their places go to the other pictures of the app
     gate = asyncio.Semaphore(max(1, ctx.limits.side_by_side))
     for _ in range(int(step_number("apps", "picture_waves"))):
-        room = ctx.limits.pictures - sum(p.state == "saved" for p in [*ev.pictures, *out])
+        room = ctx.limits.pictures - sum(p.state in ("saved", "read") for p in [*ev.pictures, *out])
         wanted = _in_turn(
             [n for n in waiting if host_of(n.url) not in closed],
             per_app,
@@ -157,7 +155,13 @@ async def keep_pictures(
             break
         waiting = [n for n in waiting if n not in wanted]
         wave = [_known(ctx, note) for note in wanted]
-        await asyncio.gather(*(_open(ctx, note, gate) for note in wave if note.state == "new"))
+        new = [note for note in wave if note.state == "new"]
+        if ctx.ask.stopped:
+            # nobody could look at new ones; the saved ones may have been looked at by an earlier start
+            for note in new:
+                note.state, note.reason = "not_opened", ctx.ask.stopped
+        else:
+            await asyncio.gather(*(_open(ctx, note, gate) for note in new))
         opened.update(n.app for n in wave if n.state == "saved")
         closed |= {host_of(n.url) for n in wave if n.reason == "robots"}
         out += wave
@@ -187,7 +191,7 @@ async def pictures_for_bare_apps(ctx: BookContext, ev: Evidence) -> None:
     """An app without one picture so far gets those of its store page, also when only a later search found that page."""
     have = {p.app for p in ev.pictures if p.state in ("saved", "read")}
     bare = [a for a in ev.cast if a.id not in have]
-    if not bare or ctx.ask.stopped:
+    if not bare:
         return
     await store_of_chosen(ctx, desk_of(ctx), bare)
     await keep_pictures(ctx, ev, Pool(ctx, ev), [], stores=[(a, None) for a in bare if a.store])

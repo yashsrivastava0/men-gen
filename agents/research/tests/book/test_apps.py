@@ -13,10 +13,11 @@ from mde_research_agent.book.apps import _help_centre, gather_apps
 from mde_research_agent.book.layouts import read_pictures
 from mde_research_agent.book.pages import picture_bytes
 from mde_research_agent.book.pool import Pool
-from mde_research_agent.book.pool_pictures import pictures_for_bare_apps
+from mde_research_agent.book.pool_pictures import keep_pictures, pictures_for_bare_apps
 from mde_research_agent.book.question_store import known_questions
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.book.tracing import read_trace
+from mde_research_agent.domain.book_work import CastApp, PageNote, PictureNote
 from mde_research_agent.ports.fetch import FetchedPage
 
 
@@ -258,3 +259,17 @@ async def test_a_file_seen_under_another_address_is_not_looked_at_again(tmp_path
     ev.pictures.append(old.model_copy(update={"id": "I099", "state": "saved"}))
     assert await read_pictures(world.ctx, ev) == []
     assert ev.pictures[-1].state == old.state and old.id in ev.pictures[-1].reason
+
+
+async def test_the_limit_of_pictures_holds_for_the_whole_run(tmp_path: Path) -> None:
+    """A picture that was looked at in an earlier round counts like one that waits to be looked at."""
+    world = open_world(tmp_path)
+    world.ctx.limits.pictures = 3
+    ev = with_cast(world, "Toolnest", "Borrowbarn")
+    ev.pictures = [
+        PictureNote(id=f"I90{n}", url=f"https://x.example/{n}.png", kind="help", state="read")
+        for n in range(2)
+    ]
+    stores: list[tuple[CastApp, PageNote | None]] = [(a, None) for a in ev.cast]
+    new = await keep_pictures(world.ctx, ev, Pool(world.ctx, ev), [], stores=stores)
+    assert [p.state for p in new if p.state != "advert"] == ["saved"]

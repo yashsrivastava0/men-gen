@@ -107,9 +107,14 @@ async def test_free_text_web_search_returns_text_citations_and_search_calls() ->
 async def test_free_text_empty_answer_is_a_structured_output_error(clock: FakeClock) -> None:
     provider = _scripted(clock).queue("T4.search", "   ")
     gw = build_test_gateway(provider, clock=clock)
-    with pytest.raises(StructuredOutputError):
+    with pytest.raises(StructuredOutputError) as caught:
         await gw.run(SEARCH_SPEC, SearchIn(query="q"), make_ctx())
     assert len(provider.calls) == 1  # free text has no repair
+    details = (
+        caught.value.details
+    )  # an answer that cannot be used was paid: the error says what for
+    assert {"input_tokens", "output_tokens", "cost_micros"} <= set(details)
+    assert int(str(details["input_tokens"])) > 0
 
 
 async def test_free_text_carries_provider_citations(clock: FakeClock) -> None:

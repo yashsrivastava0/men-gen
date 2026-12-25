@@ -99,7 +99,8 @@ def _groups(rows: Iterable[MendSheet]) -> list[list[MendSheet]]:
 def _in_order(changes: Iterable[ChangeRec]) -> list[ChangeRec]:
     """New words first, then the lines that go, from the last one up: so every address still means the same line."""
     rows = list(changes)
-    gone = [c for c in rows if _goes(c)]
+    # two notes about one line bring its end twice: the second one would hit the line that moved up into its place
+    gone = list({c.line.strip(): c for c in rows if _goes(c)}.values())
     return [c for c in rows if not _goes(c)] + sorted(gone, key=_place, reverse=True)
 
 
@@ -172,7 +173,8 @@ def _changed(above: Any, line: dict[str, Any], change: ChangeRec) -> str:
         above.remove(line)
         return ""
     if old:  # a space at the edge of the words belongs to them: "day" -> "day when" must not become "daywhen"
-        if not (_replace(line, change.old, change.new) or _replace(line, old, new)):
+        ways = [(change.old, change.new), (old, new)]
+        if not any(_replace(line, rx, w[1]) for w in ways for rx in _patterns(w[0])):
             return "these words do not stand in this line"
     elif new:
         line["text"] = new
@@ -180,24 +182,36 @@ def _changed(above: Any, line: dict[str, Any], change: ChangeRec) -> str:
         line["rests_on"] = numbers
     if change.mark:
         line["mark"] = change.mark
+        if change.mark == "usual":  # what everybody does rests on nothing
+            line["rests_on"] = []
     return ""
 
 
-def _replace(node: Any, old: str, new: str) -> bool:
+def _patterns(words: str) -> list[re.Pattern[str]]:
+    """The words as whole words first: "4 " must not hit "24 ". Then inside a word too, but never inside a number."""
+    exact = re.escape(words)
+    edges = [r"(?<!\w)" if words[:1].isalnum() else "", r"(?!\w)" if words[-1:].isalnum() else ""]
+    digits = [r"(?<!\d)" if words[:1].isdigit() else "", r"(?!\d)" if words[-1:].isdigit() else ""]
+    return [re.compile(a + exact + b) for a, b in (edges, digits)]
+
+
+def _replace(node: Any, old: re.Pattern[str], new: str) -> bool:
     """Exchange the words everywhere in a line: in its text, the words on its button, its zones and touches."""
     hit = False
     if isinstance(node, list) and node and all(isinstance(x, str) for x in node):
         whole = _BETWEEN.join(
             node
         )  # printed like this, so the words may go over the border of two entries
-        if old in whole and not any(old in x for x in node):
-            node[:] = [x.strip() for x in whole.replace(old, new).split(_BETWEEN) if x.strip()]
+        if old.search(whole) and not any(old.search(x) for x in node):
+            node[:] = [
+                x.strip() for x in old.sub(lambda _: new, whole).split(_BETWEEN) if x.strip()
+            ]
             return True
     for key, value in list(node.items() if isinstance(node, dict) else enumerate(node)):
         if key in NO_WORDS:
             continue
-        if isinstance(value, str) and old in value:
-            node[key] = _SPACES.sub(" ", value.replace(old, new)).strip()
+        if isinstance(value, str) and old.search(value):
+            node[key] = _SPACES.sub(" ", old.sub(lambda _: new, value)).strip()
             hit = True
         elif isinstance(value, (dict, list)):
             hit = _replace(value, old, new) or hit

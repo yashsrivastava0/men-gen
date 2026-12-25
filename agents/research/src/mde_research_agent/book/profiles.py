@@ -11,6 +11,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
 from mde_research_agent.book.context import BookContext, Evidence, with_gist
+from mde_research_agent.book.finds import speaks_to_reader
 from mde_research_agent.book.pages import page_text
 from mde_research_agent.book.sheet_build import ids
 from mde_research_agent.book.sheet_data import writing
@@ -48,7 +49,7 @@ def read_reviews(ctx: BookContext, ev: Evidence, material: AppMaterial | None) -
     for page_id in material.review_pages if material else ():
         page = ev.page(page_id)
         for line in page_text(ctx.folder, page).splitlines() if page else ():
-            if (m := _REVIEW.match(line)) and page is not None:
+            if (m := _REVIEW.match(line)) and page is not None and not speaks_to_reader(m[4]):
                 out.append(Review(0, page, int(m[2]), m[3].strip()[:10], m[4].strip()))
     room = writing().review_chars
     kept: list[Review] = []
@@ -182,7 +183,7 @@ def _statement(
     by_n = {r.n: r for r in reviews}
     named = [by_n[n] for n in dict.fromkeys(rec.reviews) if n in by_n]
     text = rec.text.strip()
-    if not named or not text or names_refused(text, ctx.work.stop):
+    if not named or not text or names_refused(text, ctx.work.stop) or speaks_to_reader(text):
         ctx.trace.note(
             "record left out", f"{app.id}: a statement without a review, or refused: {text}"
         )

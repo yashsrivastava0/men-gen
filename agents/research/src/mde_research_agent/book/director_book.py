@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Iterable
 
 from mde_research_agent.book.context import BookContext, Evidence, Sheets
@@ -35,6 +36,8 @@ SEARCH_ONLY = (
     "yet: this book has apps, sources and searches, and no sheets."
 )
 STOPPED = "Stopped early: {why}. What was found stays; sheets after that point were put together by plain code."
+FAILED = "{n} of {of} model calls gave no usable answer ({kinds}). What they would have brought is missing here."
+FAILED_SHARE = 10  # per cent of the calls: from here on the book is called partial
 NOBODY_READ = "{name}: pages were looked for, and nobody has read them for facts yet."
 NOTHING = "Nothing was found for: {name}."
 
@@ -102,10 +105,14 @@ def about(run: Run, *, rounds: int, partial: bool = False) -> BookAbout:
     ctx, app = run.ctx, run.ctx.work.app
     raw = ctx.folder.read_json("run.json") or {}
     stopped = ctx.ask.stopped
+    failed, made = failed_calls(ctx)
+    n, of = failed.total(), made.total()
+    thin = [FAILED.format(n=n, of=of, kinds=_by_kind(failed))] if n and not stopped else []
+    partial = partial or bool(stopped) or DOWN in ctx.notes or _is_partial(failed, made)
     return BookAbout(
         run_id=str(raw.get("run_id", "")),
         label=ctx.label,
-        status="partial" if partial or stopped or DOWN in ctx.notes else "complete",
+        status="partial" if partial else "complete",
         made_on=ctx.today.isoformat(),
         app=app.sentence,
         size=app.size,
@@ -113,7 +120,7 @@ def about(run: Run, *, rounds: int, partial: bool = False) -> BookAbout:
         languages=app.languages,
         package_hash=str(raw.get("package_hash", "")),
         notes=list(
-            dict.fromkeys([*([STOPPED.format(why=stopped)] if stopped else []), *ctx.notes])
+            dict.fromkeys([*([STOPPED.format(why=stopped)] if stopped else []), *thin, *ctx.notes])
         ),
         counts=counts(ctx, run.ev, rounds),
     )
@@ -133,6 +140,27 @@ def counts(ctx: BookContext, ev: Evidence, rounds: int) -> BookCounts:
         finds_dropped=dropped_so_far(ctx),
         cost_micros=sum(x.cost_micros for x in trace),
     )
+
+
+def failed_calls(ctx: BookContext) -> tuple[Counter[str], Counter[str]]:
+    """The calls that never gave a usable answer, and all calls, both by their kind. A call that failed in one start and was
+    answered in a later one is no failure, and neither is one that a stop kept from being made."""
+    last: dict[tuple[str, str, str], str] = {}
+    for x in read_trace(ctx.folder):
+        if x.kind == "call" and x.gives:  # without an answer of any kind nobody was asked
+            last[(x.name, x.takes, " ".join(x.orders))] = x.error
+    failed = Counter(name for (name, _, _), error in last.items() if error)
+    return failed, Counter(name for name, _, _ in last)
+
+
+def _is_partial(failed: Counter[str], made: Counter[str]) -> bool:
+    """Too many calls failed, or one kind of call never gave an answer: then a whole step of the work is missing."""
+    many = 100 * failed.total() >= FAILED_SHARE * max(1, made.total())
+    return bool(failed) and (many or any(n == made[name] for name, n in failed.items()))
+
+
+def _by_kind(failed: Counter[str]) -> str:
+    return ", ".join(f"{name.rpartition('rsch.book.')[2]} {n}" for name, n in failed.most_common())
 
 
 def dropped_so_far(ctx: BookContext) -> int:

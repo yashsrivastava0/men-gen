@@ -40,6 +40,8 @@ class FeaturesIn(W):
     app: str
     apps: list[str]  # "X01 Name (rival)"
     ours: list[OurFeature]
+    paths: list[str] = Field(default_factory=list)  # "P01 Its name: its steps"
+    whole: list[str] = Field(default_factory=list)  # "app: Without internet ..."
     rules: list[str] = Field(
         default_factory=list
     )  # "R01 Its text": a rule of ours can be what they call a feature
@@ -56,7 +58,7 @@ class FeatureRow(W):
     )
     lines: list[int] = Field(description="The numbers of all lines that show it.")
     ours: list[str] = Field(
-        description="The ids that do the same: our features (F..), a rule of ours (R..), what we want later (later1), what was refused (refused1). Empty when we have nothing like it."
+        description="The ids that do the same: our features (F..), a path of ours in which it happens (P..), a rule of ours (R..), what holds for our whole app (app), what we want later (later1), what was refused (refused1). Empty when we have nothing like it."
     )
 
 
@@ -90,7 +92,7 @@ def validate(inp: FeaturesIn, out: FeaturesOut) -> list[str]:
 SPEC: ResearchCallSpec[FeaturesIn, FeaturesOut] = ResearchCallSpec(
     spec=CallSpec(
         id="rsch.book.features",
-        version=1,
+        version=2,
         input_model=FeaturesIn,
         output_model=FeaturesOut,
         system_template="features.system.jinja",

@@ -5,6 +5,18 @@ Our features:
 {{ f.id }} {{ f.name }}{% if f.says %}: {{ f.says }}{% endif %}
 
 {% endfor %}
+{% if paths %}
+Our paths:
+{% for p in paths %}
+{{ p }}
+{% endfor %}
+{% endif %}
+{% if whole %}
+What holds for our whole app:
+{% for w in whole %}
+{{ w }}
+{% endfor %}
+{% endif %}
 {% if rules %}
 Our rules:
 {% for r in rules %}

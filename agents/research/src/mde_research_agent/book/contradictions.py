@@ -40,7 +40,7 @@ _QUOTED = re.compile('[“"„«]([^”"“»]{2,})[”"“»]')
 
 async def contradictions(ctx: BookContext, sheets: dict[str, Sheet]) -> list[Problem]:
     """What two sheets say differently, each named on the sheet that has to change."""
-    if not ctx.ask.has_model:
+    if not ctx.ask.may_answer:
         return []
     most, about = writing().contradictions, about_app(ctx)
     groups = _groups(ctx, sheets)

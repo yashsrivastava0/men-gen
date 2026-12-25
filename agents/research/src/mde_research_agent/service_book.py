@@ -22,6 +22,7 @@ from mde_core.money import micros_to_usd
 from mde_research_agent.book.compose import BookRun, finish_book, has_package, open_run
 from mde_research_agent.book.context import BookPorts
 from mde_research_agent.calls.base import CallRunner
+from mde_research_agent.config import BOOK_TIMEOUTS
 from mde_research_agent.domain.book import SCHEMA, ResearchBook
 from mde_research_agent.domain.book_work import TraceLine
 
@@ -118,6 +119,7 @@ async def run_book_for(
                 clock=service.clock,
                 ids=service.ids,
                 extra_scopes=(period,) if period else (),
+                attempt_s=BOOK_TIMEOUTS,
             ),
             label="live" if service.mode == "live" else "mock",
             today=service.as_of,

@@ -37,10 +37,16 @@ from mde_research_agent.book.compose import (
 from mde_research_agent.book.ports import real_ports
 from mde_research_agent.book.run_folder import RunFolder
 from mde_research_agent.calls.base import CallRunner
-from mde_research_agent.config import data_dir, load_research_settings
+from mde_research_agent.config import BOOK_TIMEOUTS, data_dir, load_research_settings
 from mde_research_agent.domain.book import ResearchBook, RunLabel
 from mde_research_agent.domain.book_work import BookLimits
 from mde_research_agent.ids import UlidIds
+
+
+def run_number(folder: RunFolder, new: str) -> str:
+    """The number of the run in this folder. A run that goes on keeps its number: it is also the scope of its budget, so one
+    limit holds for all its starts together."""
+    return str((folder.read_json("run.json") or {}).get("run_id") or new)
 
 
 def cheaper(limits: BookLimits, *, pages: int, searches: int) -> BookLimits:
@@ -67,6 +73,7 @@ async def run(
     cfg, core, clock, ids = load_research_settings(), load_settings(), SystemClock(), UlidIds()
     run_id = ids.new("rrn")
     folder = out or data_dir(cfg) / "runs" / run_id
+    run_id = run_number(RunFolder(folder), run_id)
     ports, closers = real_ports(cfg)
     label: RunLabel = (
         "search-only" if search_only else "live" if core.llm_mode == "live" else "mock"
@@ -75,7 +82,11 @@ async def run(
         None
         if search_only
         else CallRunner(
-            build_gateway(core, cfg, clock, for_book=True), run_id=run_id, ids=ids, clock=clock
+            build_gateway(core, cfg, clock, for_book=True),
+            run_id=run_id,
+            ids=ids,
+            clock=clock,
+            attempt_s=BOOK_TIMEOUTS,
         )
     )
     try:

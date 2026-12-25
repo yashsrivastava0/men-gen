@@ -131,3 +131,28 @@ async def test_an_app_nobody_could_read_is_not_counted(tmp_path: Path) -> None:
     rows = await must_have_table(world.ctx, ev)
     assert rows and {r.of for r in rows} == {2}
     assert not {x for r in rows for x in r.not_seen_in} & {"X03", "X04"}
+
+
+async def test_the_paths_and_the_whole_app_can_already_have_it(tmp_path: Path) -> None:
+    """A thing that stands in the steps of a path, or holds for the whole app, is not missing."""
+    asked: list[FeaturesIn] = []
+
+    def group(inp: FeaturesIn) -> FeaturesOut:
+        asked.append(inp)
+        named = {"Alpha": ["P01"], "Beta": ["app"], "Gamma": ["P99"]}
+        return FeaturesOut(
+            rows=[
+                FeatureRow(feature=f"Something {word} quite else", lines=[1], ours=ids)
+                for word, ids in named.items()
+            ]
+        )
+
+    world = open_world(tmp_path, overrides={"rsch.book.features": group})
+    world.ctx.work.app.offline = ["Without internet the list opens as it was."]
+    rows = {r.feature.split()[1]: r for r in await must_have_table(world.ctx, seen(world))}
+    assert (rows["Alpha"].ours, rows["Alpha"].ours_ids) == ("there", ["P01"])
+    assert (rows["Beta"].ours, rows["Beta"].ours_ids) == ("there", [])
+    assert rows["Gamma"].ours == "missing"
+    path = world.ctx.work.of("path")[0]
+    assert asked[0].paths[0].startswith(f"{path.id} {path.name}: ") and "1." in asked[0].paths[0]
+    assert asked[0].whole == ["app: Without internet the list opens as it was."]

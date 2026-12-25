@@ -13,10 +13,10 @@ import pytest
 from support.book_run import World, export, open_world
 from support.book_world import BookWorld
 
-from mde_core.errors import BudgetExceeded, CassetteMissing
+from mde_core.errors import BudgetExceeded, CassetteMissing, ProviderError
 from mde_research_agent.book import profiles
 from mde_research_agent.book.compose import BOOK_JSON, finish_book, make_book, take_previous
-from mde_research_agent.book.director_update import NO_FINGERPRINTS, _row
+from mde_research_agent.book.director_update import NO_FINGERPRINTS, _row, without_refused
 from mde_research_agent.book.gather import DOWN
 from mde_research_agent.book.run_folder import OLD_ORDERS
 from mde_research_agent.book.tracing import read_trace
@@ -173,6 +173,41 @@ async def test_no_money_left_ends_in_a_partial_book_and_new_money_goes_on(
     whole_book = await make_book(again.run)
     same_content(whole_book, whole[1])
     assert whole_book.about.status == "complete" and before <= len(again.searches)
+
+
+@pytest.mark.parametrize("call", ["rsch.book.enhance_sheet.screen", "rsch.book.summary"])
+async def test_what_was_paid_before_the_money_ran_out_stays_in_the_book(
+    whole: tuple[World, ResearchBook], tmp_path: Path, call: str
+) -> None:
+    """The gap round was searched, read and judged before the stop: its finds are in the book all the same."""
+    world = open_world(tmp_path, overrides={call: lambda _: BudgetExceeded("used up")})
+    book = await finish_book(world.run)
+    assert book.about.status == "partial"
+    assert book.about.counts.gap_rounds == whole[1].about.counts.gap_rounds == 1
+    assert {f.id for f in book.finds} == {f.id for f in whole[1].finds}
+    assert {y.id for y in book.layouts} == {y.id for y in whole[1].layouts}
+
+
+@pytest.mark.parametrize(
+    ("call", "status", "stopped"),
+    [
+        ("rsch.book.builder_check", "partial", False),  # a whole step of the work is missing
+        ("rsch.book.read_page", "partial", True),  # nobody is there: nothing more is asked
+    ],
+)
+async def test_calls_that_fail_are_named_in_the_book(
+    tmp_path: Path, call: str, status: str, stopped: bool
+) -> None:
+    def fails(_: Any) -> ProviderError:
+        return ProviderError("the service said no", status=400)
+
+    world = open_world(tmp_path, overrides={call: fails})
+    book = await finish_book(world.run)
+    assert (book.about.status, bool(world.ctx.ask.stopped)) == (status, stopped)
+    notes = " ".join(book.about.notes)
+    assert "no usable answer" in notes and call.rpartition(".")[2] in notes
+    if stopped:
+        assert not (tmp_path / "steps" / "12-the-book.json").exists(), "it can go on"
 
 
 async def test_all_requests_of_a_round_are_written_before_a_missing_answer_stops_the_run(
@@ -337,6 +372,24 @@ async def test_a_newly_refused_thing_leaves_the_sheets_that_speak_of_it(
             assert gone not in sheet.model_dump_json(), sheet.id
             if sheet.id not in speaks:
                 assert sheet in getattr(old, place), "the others are untouched"
+
+
+def test_what_is_refused_later_leaves_every_part_of_the_older_book(
+    whole: tuple[World, ResearchBook],
+) -> None:
+    """Finds, layouts and lines: what the user refuses after the first book must not come back as evidence."""
+    old = whole[1]
+    word = "drawing of the bike"
+    told = [f.id for f in old.finds if word in f"{f.fact} {f.quote}"]
+    assert told, "the mock run has a find that speaks of it"
+    new = without_refused(old, ["Drawing of the bike"])
+    assert not {f.id for f in new.finds} & set(told)
+    assert word not in new.model_dump_json(exclude={"sources", "searches"})
+    assert not any(i in new.model_dump_json(exclude={"sources"}).split('"') for i in told)
+    assert len(new.finds) > len(old.finds) / 2 and [s.id for s in new.screens] == [
+        s.id for s in old.screens
+    ]
+    assert without_refused(old, ["A thing that nobody names"]) is old
 
 
 async def test_a_feature_that_went_away_leaves_the_book(
