@@ -72,13 +72,15 @@ def _broken_finds(book: Book, problems: Sequence[Problem], notes: Notes) -> None
 
 def _last_questions(book: Book, state: BookState) -> None:
     """What the developer still asked after the last pass is no secret of the run: it stands in its sheet as an open point,
-    without a safe answer, so that whoever writes the specification decides it."""
+    with the answer the developer would build with until whoever writes the specification has decided it."""
     sheets = {s.number: s for s in sheets_of(book)}
     for q in state.builder_last:
         sheet = sheets.get(q.order)
         if sheet is not None and all(p.question != q.text for p in sheet.open_points):
             owner = "user" if q.answer_by == "user" else "spec"
-            sheet.open_points.append(OpenPoint(question=q.text, belongs_to=owner))
+            sheet.open_points.append(
+                OpenPoint(question=q.text, belongs_to=owner, until_then=q.safe_answer)
+            )
 
 
 # ------------------------------------------------------------------------------------------------------- the one repair

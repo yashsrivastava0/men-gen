@@ -304,7 +304,14 @@ async def _ask(
         for q in kept[:limit]:
             if text := answers.clean(q.question):
                 searches = answers.cleaned(q.searches, 200) if q.answer_by == "research" else []
+                safe = answers.clean(q.safe_answer)
                 out.append(
-                    BuilderQuestion(order=o.id, text=text, answer_by=q.answer_by, searches=searches)
+                    BuilderQuestion(
+                        order=o.id,
+                        text=text,
+                        answer_by=q.answer_by,
+                        searches=searches,
+                        safe_answer="" if names_refused(safe, ctx.pack.refused()) else safe,
+                    )
                 )
     return out

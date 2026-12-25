@@ -49,6 +49,7 @@ class QuestionOut(W):
     question: str
     answer_by: Literal["research", "spec", "user"]
     searches: list[str] = Field(default_factory=list)
+    safe_answer: str = ""  # what is built when nobody answers
 
 
 class BuilderOut(W):
@@ -67,6 +68,7 @@ def mock_builder(inp: BuilderIn) -> BuilderOut:
                         question=q,
                         answer_by="research" if by == "research" else "spec",
                         searches=[f"{s.name} {part} mobile app"] if by == "research" else [],
+                        safe_answer=f"{s.name} says in one line what is going on with the {part}.",
                     )
                 )
     return BuilderOut(questions=out)

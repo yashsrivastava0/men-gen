@@ -55,3 +55,14 @@ async def test_nothing_to_ask_without_sheets_or_without_an_answer(tmp_path: Path
     assert await ask_builder(ctx, state, state.sheets, look) == []
     assert runner.asked == []
     assert await ask_builder(ctx, state, state.sheets, state.orders) == []
+
+
+async def test_the_safe_answer_comes_along_unless_it_brings_a_refused_thing(tmp_path: Path) -> None:
+    good = _q("S01", "What stands there while it loads?", "spec")
+    bad = _q("S01", "What stands there at the end?", "spec")
+    good.safe_answer = "Three grey shapes in the place of the list."
+    bad.safe_answer = "The Ratings of the people."
+    ctx, state = await run_with(tmp_path, Scripted(builder_check=BuilderOut(questions=[good, bad])))
+    order = [o for o in state.orders if o.id == "S01"]
+    out = await ask_builder(ctx, state, state.sheets, order)
+    assert [q.safe_answer for q in out] == [good.safe_answer, ""]

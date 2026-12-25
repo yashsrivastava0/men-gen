@@ -498,12 +498,18 @@ async def test_what_the_developer_still_asks_at_the_end_is_an_open_point_of_its_
     ctx, state, _ = await _book(tmp_path)
     number = state.sheets.screens[0].number
     state.builder_last += [
-        BuilderQuestion(order=number, text="What stands there while it loads?", answer_by="spec"),
+        BuilderQuestion(
+            order=number,
+            text="What stands there while it loads?",
+            answer_by="spec",
+            safe_answer="Three grey shapes.",
+        ),
         BuilderQuestion(order=number, text="Who may see it?", answer_by="user"),
     ]
     book = await finish(ctx, state)
     points = {p.question: p for s in book.screens if s.number == number for p in s.open_points}
     assert points["What stands there while it loads?"].belongs_to == "spec"
+    assert points["What stands there while it loads?"].until_then == "Three grey shapes."
     assert points["Who may see it?"].belongs_to == "user"
     assert points["Who may see it?"].until_then == ""  # nobody made up a safe answer
 

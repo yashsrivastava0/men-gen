@@ -227,6 +227,7 @@ class BuilderQuestion(Rec):
     text: str
     answer_by: Literal["research", "spec", "user"]
     searches: list[str] = Field(default_factory=list)  # proposals, checked by code like every query
+    safe_answer: str = ""  # what the developer builds when nobody answers
 
 
 class BookState(Rec):
