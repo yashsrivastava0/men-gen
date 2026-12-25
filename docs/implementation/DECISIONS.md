@@ -440,3 +440,23 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - D-344 The character of the app rests on approved lines only, never on what Spec decided later (2026-12-25, lead). Else a changed small decision would ask for the character and with it for every look again.
 
 - D-345 An answer to an earlier wording of the same question may be taken over in a STAND-IN run (2026-12-25, lead; `python -m evals.spec_book.stand_in carry`). Only when the call and every block of material are identical and just the wording of the prompt changed; each case is written down in `carried.txt`. It saves work while the prompts still move. A live run never does this: there a changed prompt asks again.
+
+- D-346 What the judge finds small in a look or a layout it keeps goes back to the writer once (2026-12-25, lead; `Verdict.mend`, `Look.mend`, `Layout.mend`). Before that it was a remark nobody acted on. After the second writing it is printed as "To mend while building". The judge is asked once more after a second writing, not again after that: each further round only finds something smaller.
+
+- D-347 In the second writing of a look its own colours go before the palette of the character (2026-12-25, lead; `look_record(again=...)`), unless the person fixed the colours. The mended colour stood in words only, because code put the old one back.
+
+- D-348 A change of state is asked of the order that holds the screen with its button (2026-12-25, lead; `OperationsIn.moves`), and only one order writes the calls for accounts (`OperationsIn.taken` tells the others). Two writers had invented the same call for registering a phone, and changes whose thing belonged to another order were written by nobody.
+
+- D-349 A value may come back only with an error (2026-12-25, lead; `Value.with_error`). "Only 3 left" needs the 3: without it the screen has to guess what to say. A code the call does not have is cleared by code.
+
+- D-350 A call may say "load everything again that brings this thing" (2026-12-25, lead; `_reloads`, `_brings`). The writer of one call does not see the calls of the others; code puts in all reading calls that bring the thing.
+
+- D-351 A zone from 100 to 100 percent lies below the first view (2026-12-25, lead; `Zone.below`). Writers squeezed what comes with scrolling into the first view or left it out.
+
+- D-352 The smallest letters are read clause by clause out of the rules (2026-12-25, lead; `character/lines.py`): "buttons at least 48 points high" was taken for the smallest letters.
+
+- D-353 The search for unwanted things in the build book looks closely (2026-12-25, lead; `Matcher(close=True)`): a small word between two words of a name counts, and words out of our own tables ("checkout" as the kind of a screen) are not searched. Six of seven findings in the bakery were false, and each would have started a repair. The other lanes and Verify search as before.
+
+- D-354 The judge of layouts is told once what no layout is to blame for (2026-12-25, lead): the words of the buttons, what keeps them safe, how many there are. A layout that lets a hand do harm by accident fails, however good it is otherwise.
+
+- D-355 In the STAND-IN runs a few answers were handed over by hand (2026-12-25, lead): when the material of a call changed only in a way that cannot change its answer (a line more in a list of other calls, for example), the earlier answer was copied and the case written down in `carried.txt` with its reason. No answer was edited.
