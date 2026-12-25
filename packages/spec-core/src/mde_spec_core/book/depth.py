@@ -11,7 +11,7 @@ from pydantic import Field
 
 from .base import Rec
 from .book import Book
-from .questions import answers, questions_of, screen_questions, value_questions
+from .questions import Question, answers, questions_of, screen_questions, value_questions
 from .screens import Action, Part, ScreenWorks
 
 
@@ -41,6 +41,38 @@ def changes(part: Part) -> bool:
     return any(s.strip() and s.strip() != "fixed" for s in part.sources) or not part.sources
 
 
+_SHORT = frozenset({"whole_number", "decimal", "money", "yes_no", "choice", "date", "time", "moment", "phone_number", "picture"})  # fmt: skip
+
+
+def _types(book: Book, works: ScreenWorks, source: str) -> set[str]:
+    """What sort of value a source gives; "list" for several, "" when the book does not say."""
+    head, _, path = (source.strip().split() or [""])[0].rstrip(".,;:").partition(".")
+    name = path.rpartition(".")[2]
+    if head == "typed":
+        return {i.type for i in works.inputs if i.id.rpartition(".")[2] == name} or {""}
+    if head == "phone":
+        return {"moment"} if name in ("clock", "time", "date") else {""}
+    op = book.operation(head)
+    fields = op.outs if op else [f for s in book.shared if s.name == head for f in s.fields]
+    return {"list" if f.many else f.type for f in fields if f.name == name} or {""}
+
+
+def asked_of(book: Book, works: ScreenWorks, part: Part) -> list[Question]:
+    """The questions of one value. Fixed words have none. How long it can get is asked of what somebody typed and of
+    lists: a number, a day or one of three states shows it in its example. A picture is not written in any way."""
+    if not changes(part):
+        return []
+    shown = [s for s in part.sources if s.strip() != "fixed"]
+    own = [s for s in shown if s.partition(".")[0] not in {x.name for x in book.shared}]
+    kinds = {
+        k for s in own or shown for k in _types(book, works, s)
+    }  # the shared copy says the same
+    left_out = {"longest"} if kinds and kinds <= _SHORT else set[str]()
+    if kinds == {"picture"}:
+        left_out.add("format")
+    return [q for q in value_questions() if q.key not in left_out]
+
+
 def button_open(book: Book, action: Action) -> list[str]:
     """The keys of the button questions nobody answered."""
     reasons = {n.what for n in action.not_needed if n.because}
@@ -63,7 +95,7 @@ def depth_of(book: Book, works: ScreenWorks) -> Depth:
     for q in screen_questions(works.kind):
         count(q.key, q.key in mine and q.key not in only_reason, q.key in only_reason)
     for p in works.parts:
-        for q in value_questions() if changes(p) else []:
+        for q in asked_of(book, works, p):
             count(f"{p.id}.{q.key}", answers(p, q), False)
     for a in works.actions:
         reasons = {n.what for n in a.not_needed if n.because}

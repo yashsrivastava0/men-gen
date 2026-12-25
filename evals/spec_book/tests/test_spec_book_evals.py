@@ -168,3 +168,20 @@ def test_a_field_the_answer_leaves_out_is_reported(tmp_path: Path) -> None:
     said = missing_fields(tmp_path)
     assert [x.split(": ")[1] for x in said] == ["drop", "rows.1.why"]
     assert all("loosen-main-1" in x for x in said), "an answer to an earlier wording may know less"
+
+
+def test_a_look_ahead_lists_every_question_and_still_ends_in_a_book(tmp_path: Path) -> None:
+    """What has no answer is asked and mocked, what has one uses it."""
+    from evals.spec_book.stand_in import round_of
+
+    compass = tmp_path / "small.json"
+    compass.write_text(json.dumps(mock_inputs.small()), encoding="utf-8")
+    first = asyncio.run(round_of(tmp_path, compass, ahead=True))
+    calls = {r["call"] for r in first["pending"]}
+    assert first["answered"] == 0 and first["mocked"] == len(first["pending"]) > 10
+    assert {"spec.book.loosen", "spec.book.screen_works", "spec.book.screen_layouts"} <= calls
+    stem = next(r["stem"] for r in first["pending"] if r["call"] == "spec.book.loosen")
+    empty = '{"kinds": [], "facts": [], "forms": [], "not_needed": []}'
+    (tmp_path / f"answers/{stem}.json").write_text(empty, encoding="utf-8")
+    second = asyncio.run(round_of(tmp_path, compass, ahead=True))
+    assert second["answered"] >= 1 and stem not in {r["stem"] for r in second["pending"]}

@@ -1,7 +1,7 @@
 """STAND-IN runs of the build book: the real agent, its prompts, checks and printer, with answers from files.
 
     uv run python -m evals.spec_book.stand_in round --work <dir> --compass <export.json> [--research <book.json>]
-        [--only SCR-001,SCR-002] [--mock-calls spec.book.things,...]
+        [--only SCR-001,SCR-002] [--mock-calls spec.book.things,...] [--ahead]
     uv run python -m evals.spec_book.stand_in check --work <dir>
     uv run python -m evals.spec_book.stand_in carry --work <dir>
 
@@ -9,6 +9,10 @@ One ``round`` goes as far as the answers allow and lists the requests that still
 answer goes to ``answers/<name>.json``). It is built on ``evals.spec.stand_in`` without a change there. The difference: each
 round starts from the round before (``--from-run`` of the agent), so nothing that was answered is asked again, not even when
 an example sheet changed. The book says STAND-IN.
+
+``--ahead`` looks past what is not answered yet: such a call gets its mock answer, its request is written and listed all
+the same, and the round goes on to the end. So the requests of later waves can be seen, and answered, at once. Use it in a
+work folder of its own: its book is half made up.
 
 ``carry``: a prompt was sharpened after its question had been answered. When the same call was given the same material, the
 answer to the earlier wording is taken over and noted in ``carried.txt``; one that no longer fits the schema is not.
@@ -36,6 +40,7 @@ from evals.spec.stand_in import (
 )
 from mde_core.logging import configure_logging
 from mde_core.settings import Settings
+from mde_llm_gateway.providers.base import ProviderRequest, ProviderResponse
 from mde_spec_agent.config import SpecSettings
 from mde_spec_agent.service import _run_to_end
 from mde_spec_core.book.keys import NOT_IN_KEY
@@ -56,6 +61,19 @@ class BookStandIn(StandInService):
         ctx.label = "STAND-IN"
 
 
+class Ahead(FileProvider):
+    """Answers from files; what has none yet is asked and mocked."""
+
+    async def complete(self, request: ProviderRequest) -> ProviderResponse:
+        stem = self.stem(request)
+        if (self.answers / f"{stem}.json").is_file():
+            return await super().complete(request)
+        if request.spec.id not in self.mock_calls:
+            self._write_request(stem, request)
+        self.mocked += 1
+        return await self._mock.complete(request)
+
+
 async def round_of(
     work: Path,
     compass: Path,
@@ -63,6 +81,7 @@ async def round_of(
     *,
     only: Sequence[str] = (),
     mock_calls: Collection[str] = (),
+    ahead: bool = False,
 ) -> dict[str, Any]:
     service = BookStandIn(
         SpecSettings(spec_data_dir=work / "data"),
@@ -70,10 +89,12 @@ async def round_of(
         research_runs_dir=work / "no-research",
         config=default_config(),
     )
-    service.provider = FileProvider(work, mock_calls=mock_calls)
+    service.provider = (Ahead if ahead else FileProvider)(work, mock_calls=mock_calls)
     service.recover()
     last = work / LAST
     before = last.read_text(encoding="utf-8").strip() if last.is_file() else None
+    if ahead:  # a mock answer that was saved would keep the real one out
+        before = None
     try:
         out = await _run_to_end(
             service,
@@ -186,6 +207,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--research", type=Path)
     r.add_argument("--only", type=_csv, default=[])
     r.add_argument("--mock-calls", type=_csv, default=[])
+    r.add_argument("--ahead", action="store_true", help="mock what has no answer yet and go on")
     c = sub.add_parser("check", help="check the answer files against their schemas")
     c.add_argument("--work", type=Path, required=True)
     k = sub.add_parser("carry", help="take over answers to an earlier wording of the same question")
@@ -206,6 +228,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.research,
             only=args.only,
             mock_calls=args.mock_calls,
+            ahead=args.ahead,
         )
     )
     sys.stdout.write(json.dumps(out, indent=1) + "\n")

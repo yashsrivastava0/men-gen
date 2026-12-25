@@ -9,6 +9,7 @@ from collections.abc import Collection
 from typing import Any
 
 from .book import Book
+from .checks_base import strings
 from .drawing import draw_layout
 from .looks import Look
 from .print_common import bullets, clean, doc, joined, pairs, section, table, tag
@@ -69,8 +70,9 @@ def character_md(book: Book) -> str:
 
 GROWTH = (
     "",
-    "With the largest letters set on the phone, body, label, small and number grow to twice their size; display, title "
-    "and heading by about a third, or a long word no longer fits into a line.",
+    "With the largest letters set on the phone, body, label and small grow to twice their size; display, title, heading "
+    "and number by about a third, or a long word no longer fits into a line, but never below the grown body: what is "
+    "largest stays largest.",
 )
 
 
@@ -281,7 +283,30 @@ def components_md(book: Book) -> str:
     )
 
 
+LONG_WORDS = (
+    48  # characters; a longer sentence that stands on the sheet too is only begun in a layout
+)
+
+
+def _said(book: Book, screen: str) -> str:
+    """Everything the sheet says, to look a sentence up in."""
+    works = next((w for w in book.works if w.id == screen), None)
+    return " ".join(strings(works.model_dump())).casefold() if works else ""
+
+
+def _begun(content: str, said: str) -> str:
+    """The words of one place. The programmer reads the sheet beside it: a sentence that stands there in full is begun
+    here, enough to know it by. The drawing shows it whole."""
+    out = []
+    for words in content.split(";"):
+        inner = words.strip().strip('“”"')
+        known = len(inner) > LONG_WORDS and inner.casefold() in said
+        out.append(f" “{' '.join(inner.split()[:4])} …”" if known else words)
+    return ";".join(out).strip()
+
+
 def _layout(book: Book, screen: str, x: Layout) -> list[str]:
+    said = _said(book, screen)
     zones: list[str] = []
     for z in x.zones:
         rows = [
@@ -294,7 +319,7 @@ def _layout(book: Book, screen: str, x: Layout) -> list[str]:
                 p.height_points or "",
                 p.text_role,
                 p.colour_role,
-                p.content,
+                _begun(p.content, said),
                 p.touch,
             )
             for p in z.parts

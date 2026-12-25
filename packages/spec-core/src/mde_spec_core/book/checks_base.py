@@ -166,7 +166,7 @@ def name_of(part: str, item: BaseModel) -> str:
 
 
 # "120 points high": a measure is no thing the app has
-_MEASURE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:points?|percent)\b", re.IGNORECASE)
+_MEASURE = re.compile(r"\b\d+(?:[.,]\d+)?[\s-]*(?:points?|percent)\b", re.IGNORECASE)
 
 
 def nothing_refused(ci: CheckInput) -> list[Finding]:
@@ -183,7 +183,7 @@ def nothing_refused(ci: CheckInput) -> list[Finding]:
                     check=8,
                     where=where,
                     what=f"The user does not want “{what}”, but it stands here: “{text[:200]}”.",
-                    fix="Write it without this thing. Do not mention it, not even as missing.",
+                    fix="Write it without this thing. Do not mention it, not even as missing. If only the word is the same and you mean something else, take another word.",
                     order=order,
                 ),
             )

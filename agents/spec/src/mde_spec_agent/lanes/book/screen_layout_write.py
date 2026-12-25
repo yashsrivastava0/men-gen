@@ -3,6 +3,7 @@ any app or does not fit this one."""
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 
 from mde_spec_agent.lanes.book import screen_given, screen_write
@@ -16,7 +17,7 @@ from mde_spec_agent.lanes.book.screen_names import ask_names, put_names
 from mde_spec_agent.lanes.book.screen_write import AGAIN, FIRST, Orders, Questions, Writer
 from mde_spec_agent.lanes.book.sorting import chunks
 from mde_spec_core.book.checks_screens import touch_height
-from mde_spec_core.book.screens import Layout, ScreenLooks, Touch
+from mde_spec_core.book.screens import Layout, Placed, ScreenLooks, ScreenWorks, Touch
 
 CHECKS = (10, 11)  # a place for everything; different in structure
 LEAST = 2  # layouts a screen always keeps
@@ -90,9 +91,27 @@ def _head(w: Writer, screen: str) -> str:
     book = w.book
     b, looks, works = book.brief(screen), book.looks_of(screen), book.work(screen)
     out = [f"{screen} “{b.name}”. The person came for: {looks.came_for or works.job}"]
-    out += [f"Fixed for all of them: “{a.label}”" + (f", safe because: {a.danger}" if a.danger else "") for a in works.actions if a.label]  # fmt: skip
+    out += [f"Fixed for all of them: “{a.label}”" + (f", safe because: {_labels(works, a.danger)}" if a.danger else "") for a in works.actions if a.label]  # fmt: skip
     out += [f"How many: {t.name}, {t.how_many}" for t in book.things if screen in t.screens and t.how_many]  # fmt: skip
+    look = next((x for x in book.looks if x.recommended), None)
+    fonts = look.fonts[0].uses if look and look.fonts else []
+    out += ["Letters in points: " + ", ".join(f"{u.role} {u.points}" for u in fonts)] if fonts else []
     return "\n".join(out)
+
+
+def _labels(works: ScreenWorks, text: str) -> str:
+    """A sheet points at its own rows with their keys ("as take_back"); the judge does not have the sheet."""
+    words = {a.id.rpartition(".")[2]: f"“{a.label}”" for a in works.actions if a.label}
+    return re.sub(r"[a-z]+(?:_[a-z0-9]+)+", lambda m: words.get(m[0], m[0].replace("_", " ")), text)
+
+
+def _placed(p: Placed) -> str:
+    """One piece as the judge reads it: what, where, its words and how large they are."""
+    large = f" in {p.text_role}" if p.text_role in ("display", "title", "heading", "number") else ""
+    words = p.content if p.content[:1] in '“"„«' else f"“{p.content}”"
+    out = f"{p.component} {p.place}".strip() + (f" {words}{large}" if p.content else "")
+    out += f" (only when {p.only_when})" if p.only_when else ""
+    return out + (f" (touch: {p.touch})" if p.touch else "")
 
 
 def _layout_words(x: Layout) -> str:
@@ -100,7 +119,7 @@ def _layout_words(x: Layout) -> str:
     out = [f"{x.name}: {x.idea}"]
     out.append(f"Leads: {x.leads}. Grouped: {x.grouping}. Main action: {x.action_place}. Open or folded: {x.open_or_folded}.")  # fmt: skip
     for z in x.zones:
-        shown = "; ".join(f"{p.component} {p.place} “{p.content}”" + (f" (only when {p.only_when})" if p.only_when else "") + (f" (touch: {p.touch})" if p.touch else "") for p in z.parts)  # fmt: skip
+        shown = "; ".join(map(_placed, z.parts))
         where = "below the first view" if z.below else f"{z.from_percent} to {z.to_percent}%"
         out.append(f"{where} {z.name}{' (stays)' if z.stays else ''}: {shown}")
     out += [f"Moves: {m.what} ({m.why})" for m in x.moves]

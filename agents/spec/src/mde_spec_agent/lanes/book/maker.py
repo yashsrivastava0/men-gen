@@ -42,11 +42,13 @@ class BookOut(BaseModel):
 
 
 def told(value: Any) -> int:
-    """How many characters of text somebody has to read. Names, numbers and sources have no blank and do not count."""
+    """How many characters of text somebody has to read. Names, numbers and sources have no blank and do not count, nor
+    does the content of a layout: it repeats the sheet, for the picture, and is printed shortened. The name of a zone
+    stands in every row of a layout and is no text either."""
     if isinstance(value, BaseModel):
         value = value.model_dump()
     if isinstance(value, dict):
-        return sum(map(told, value.values()))
+        return sum(told(v) for k, v in value.items() if k not in ("content", "zone"))
     if isinstance(value, list | tuple):
         return sum(map(told, value))
     return len(value) if isinstance(value, str) and " " in value.strip() else 0

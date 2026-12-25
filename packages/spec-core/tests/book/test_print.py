@@ -241,3 +241,14 @@ def test_a_worker_of_screens_does_not_read_what_the_foundation_built() -> None:
     assert "#134925" not in text  # the theme holds the colour values
     ready = portion_files(appendix(), plan, files)
     assert ready[builder["text"]] == text and len(ready) == len(plan["workers"])
+
+
+def test_a_layout_only_begins_a_long_sentence_the_sheet_has_in_full() -> None:
+    """The drawing for the user keeps it whole; what stands nowhere else is never cut."""
+    from mde_spec_core.book.print_looks import _begun
+
+    said = "there is no internet. your breads stay here. please touch it again when the internet is back."
+    long = "There is no internet. Your breads stay here. Please touch it again when the internet is back."
+    assert _begun(f"“{long}”", said) == "“There is no internet. …”"
+    assert _begun(f"Send order; {long}", said) == "Send order; “There is no internet. …”"
+    assert _begun(long, "") == long and _begun("Yes, send it", "yes, send it") == "Yes, send it"

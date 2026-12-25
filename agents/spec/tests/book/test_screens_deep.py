@@ -404,3 +404,19 @@ def test_a_useful_touch_that_is_nothing_special_is_built_as_a_matter_of_course(s
     assert "The sound stops when the plug is pulled. Without it: It goes on." in course
     given = ls.ScreenLayoutsOut(screens=[], layouts=[], zones=[], places=[], motions=[], moments=[], same_in_all=[ls.SameRow(screen=looks.id, text="The bar stays.")], touches=[], needs_names=[], closed=[])  # fmt: skip
     assert build_looks(run, looks.id, given, looks).same_in_all == ["The bar stays.", course]
+
+
+def test_a_question_the_check_asks_in_full_is_not_asked_twice(monkeypatch: pytest.MonkeyPatch):
+    from types import SimpleNamespace
+
+    from mde_spec_agent.lanes.book.screen_write import Writer
+    from mde_spec_core.book.questions import button_questions
+
+    ask = {q.key: q.ask for q in button_questions()}
+    w = Writer.__new__(Writer)
+    w.book = SimpleNamespace(work=lambda s: s)  # type: ignore[assignment]
+    rows = ["SCR-001: not said: empty: What?", "SCR-001.send: not said: never, locked", "SCR-001.back: not said: never"]  # fmt: skip
+    monkeypatch.setattr(Writer, "open", lambda self, works: rows)
+    found = [f"SCR-001.send: The button “Send” has no answer to: {ask['never']} Answer it.",
+             f"SCR-001.back: The button “Back” has no answer to: {ask['never']} Answer it."]  # fmt: skip
+    assert w.all_open("SCR-001", found) == [*found, rows[0], "SCR-001.send: not said: locked"]

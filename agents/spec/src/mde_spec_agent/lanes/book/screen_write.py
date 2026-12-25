@@ -25,6 +25,7 @@ from mde_spec_core.book import CheckInput
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.checks_screens import open_words
 from mde_spec_core.book.depth import anchors, depth_of
+from mde_spec_core.book.questions import button_questions
 from mde_spec_core.book.screens import ScreenWorks
 from mde_spec_core.book.works import Decision
 
@@ -65,7 +66,8 @@ def room(run: BookRun, screens: Sequence[str], half: str, standing: Sequence[Any
     size = run.limits.texts
     most = {s: getattr(size, f"{half}_{'main' if run.book.brief(s).main else 'ordinary'}") for s in screens}  # fmt: skip
     if not standing:
-        lines = [f"{s}: at most {n} characters of text, names and numbers not counted" for s, n in most.items()]  # fmt: skip
+        free = "names, numbers and content" if half == "layouts" else "names and numbers"
+        lines = [f"{s}: at most {n} characters of text, {free} not counted" for s, n in most.items()]  # fmt: skip
         return "\n".join(lines), sum(most.values())
     lines = [
         f"{x.id}: at most {most[x.id]} characters of text in all, it has {told(x)} now"
@@ -211,6 +213,18 @@ class Writer:
             else:
                 out.append(f"{works.id}{NOT_SAID}{words}")
         return [*out, *(f"{record}{NOT_SAID}{', '.join(keys)}" for record, keys in by.items())]
+
+    def all_open(self, screen: str, found: Sequence[str]) -> list[str]:
+        """What the checks found and what the list of questions leaves open, each once: a check asks in full."""
+        asks = {q.key: q.ask for q in button_questions()}
+        out = list(found)
+        for row in self.open(self.book.work(screen)):
+            record, _, keys = row.partition(NOT_SAID)
+            said = " ".join(f for f in found if f.startswith(f"{record}:"))
+            left = [k for k in keys.split(", ") if asks.get(k, NOT_SAID) not in said]
+            if record == screen or left:
+                out.append(row if record == screen else f"{record}{NOT_SAID}{', '.join(left)}")
+        return out
 
     def _decide(self, screen: str, out: ScreenWorksOut) -> list[str]:
         """What a writer had to settle goes to the decisions of the book. A decision made before keeps its number."""

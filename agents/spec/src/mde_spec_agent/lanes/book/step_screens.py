@@ -52,9 +52,7 @@ async def _wave(w: Writer, orders: Orders, name: str, *, careful: bool) -> None:
     await w.works(orders, round=FIRST, wave=name)
     screens = [s for o in orders for s in o if not w.keep.settled(s)]
     found = w.holes("screen_works", STRUCTURE if careful else FRESH, screens)
-    again = {
-        s: [*found.get(s, []), *w.open(w.book.work(s))] for s in screens if careful or w.thin(s)
-    }
+    again = {s: w.all_open(s, found.get(s, [])) for s in screens if careful or w.thin(s)}
     for s in (s for s in screens if not careful and again.get(s)):
         w.run.note("thin", "clearly fewer answers than its anchor: written once more", [s])
     if any(again.values()):
@@ -98,7 +96,7 @@ async def deepen_step(run: BookRun) -> None:
         return
     todo = [s for s in screens if not w.keep.settled(s)]
     holes = w.holes("screen_works", STRUCTURE, todo)
-    found = {s: [*holes.get(s, []), *w.open(w.book.work(s))] for s in todo}
+    found = {s: w.all_open(s, holes.get(s, [])) for s in todo}
     critic = await first_look(w, screens, found)
     questions = {s: [*critic.get(s, []), *found[s]] for s in todo}
     orders = with_questions(portions(run, screens), questions)

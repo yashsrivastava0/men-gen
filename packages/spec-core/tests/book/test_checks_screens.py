@@ -16,7 +16,7 @@ from mde_spec_core.book.base import Sourced
 from mde_spec_core.book.book import walk
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.checks_screens import source_problem, touch_height
-from mde_spec_core.book.depth import anchors, depth_of, first_and_last, written_order
+from mde_spec_core.book.depth import anchors, asked_of, depth_of, first_and_last, written_order
 from mde_spec_core.book.questions import button_questions, kinds, questions_of, screen_questions
 
 APPENDIX = Path(__file__).parents[1] / "fixtures/book/appendix-a.json"
@@ -271,6 +271,30 @@ def test_not_needed_counts_as_an_answer_but_is_counted_apart(book: Book):
     after = depth_of(book, works)
     assert after.answered == before.answered + 2 and after.not_needed == before.not_needed + 1
     assert "first_question" not in before.open
+
+
+def test_how_long_it_can_get_is_asked_only_of_what_can_get_long(book: Book):
+    """A number or a day shows its form in the example; what somebody typed, and a list, can run over. The phone's own
+    copy of a value says nothing else about it."""
+    works, op = book.work(S), book.operation("checkOrder")
+    assert op is not None
+    op.outs += [wk.Value(name="count_of_it", type="whole_number"), wk.Value(name="photo", type="picture"),
+                wk.Value(name="written", type="text"), wk.Value(name="rows", type="list", many=True)]  # fmt: skip
+    copy = book.shared[0].name
+
+    def asked(*sources: str) -> set[str]:
+        part = sc.Part(id=f"{S}.x", what="x", sources=list(sources))
+        return {q.key for q in asked_of(book, works, part)}
+
+    every = {"source", "format", "missing", "longest"}
+    assert asked("checkOrder.count_of_it", f"{copy}.{book.shared[0].fields[0].name}") == every - {
+        "longest"
+    }
+    assert asked("checkOrder.photo") == {"source", "missing"}
+    assert asked("checkOrder.written") == asked("checkOrder.rows") == asked("unknown.x") == every
+    assert (
+        asked("checkOrder.count_of_it", "checkOrder.written") == every and asked("fixed") == set()
+    )
 
 
 def test_every_kind_has_its_questions_and_nothing_older_is_lost():

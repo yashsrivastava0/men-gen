@@ -69,7 +69,7 @@ class PartRow(BookOut):
     sources: list[str] = Field(description="listItems.name, basket.day, route.item_id, typed.note, phone.clock or fixed")  # fmt: skip
     format: str = Field(description="how it is written, with one example")
     missing: str = Field(description="what stands there when the value is not there; empty when its words are fixed")  # fmt: skip
-    longest: str = Field(description="the longest or largest case and what happens then; empty when its words are fixed")  # fmt: skip
+    longest: str = Field(description="the longest typed text or the fullest list, and what happens then; empty for fixed words, numbers, days and states")  # fmt: skip
     modes: list[str] = Field(default=[], description="empty = always")
     rules: list[str] = Field(default=[], description="RUL numbers it obeys")
     from_lines: From
