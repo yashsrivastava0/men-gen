@@ -6,7 +6,6 @@ from collections.abc import Collection, Mapping
 
 from mde_spec_agent.lanes.book.blocks import (
     line_text,
-    names_text,
     points_text,
     refused_text,
     rules_text,
@@ -17,6 +16,7 @@ from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.paths.schema import PathsIn, PathsOut
 from mde_spec_agent.lanes.book.paths.spec import CALL as PATHS
+from mde_spec_agent.lanes.book.screen_given import names_text
 from mde_spec_agent.lanes.book.screen_keep import Keep, find
 from mde_spec_agent.lanes.book.side_common import add_decision, add_not_needed
 from mde_spec_core.book.base import Line
@@ -78,7 +78,7 @@ def _given(run: BookRun, paths: list[PathSheet], questions: str = "") -> PathsIn
         paths="\n\n".join(_path_block(run, p) for p in paths),
         screens="\n".join(_screen_block(run, s) for s in screens),
         rules=rules_text(book, {r for b in briefs for r in b.rules}),
-        names=names_text(book, screens),
+        names=names_text(book, screens),  # a path is no layout: without the components
         around="\n".join(x for x in around if x),
         refused=refused_text(book),
         questions=questions,
