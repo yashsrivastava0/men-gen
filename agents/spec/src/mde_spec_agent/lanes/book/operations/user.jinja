@@ -89,5 +89,10 @@ WHAT IS WRONG WITH WHAT STANDS NOW. Write every call these sentences speak about
 {% for f in faults %}
 {{ f }}
 {% endfor %}
+{% if now|striptags|trim %}
+
+THESE CALLS AS THEY STAND. Your answer takes their place, so give everything back that is still right, word for word, also each value with required, ref, of and means, and each error with when and status. Change only what the sentences above ask for:
+{{ now }}
+{% endif %}
 {% endif %}
 {% include "shared/reask.jinja" %}

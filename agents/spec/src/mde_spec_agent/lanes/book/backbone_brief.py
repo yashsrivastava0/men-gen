@@ -25,6 +25,7 @@ from mde_spec_agent.lanes.book.blocks import (
     refused_text,
     rules_text,
     words_text,
+    yaml_text,
 )
 from mde_spec_agent.lanes.book.deciding import decide, decided, earlier
 from mde_spec_agent.lanes.book.engine import Answer, BookRun, side_by_side
@@ -77,7 +78,18 @@ def _loosen_in(run: BookRun, briefs: Sequence[ScreenBrief], faults: list[str]) -
         parts += [line_text(x) for x in lines]
         said = words_text(run.book, [w for x in lines for w in x.words])
         parts.append(f"The user's own sentences behind it:\n{said}\n" if said else "")
-    return LoosenIn(screens="\n".join(parts).strip(), kinds=kinds_text(), faults=faults)
+    now = [
+        f"{f.id} ({f.topic}): {f.text}"
+        for b in briefs
+        for f in (*b.facts, *b.forms)
+        if not _added(f)
+    ]
+    return LoosenIn(
+        screens="\n".join(parts).strip(),
+        kinds=kinds_text(),
+        faults=faults,
+        now="\n".join(now) if faults else "",
+    )
 
 
 async def loosen(run: BookRun, screens: Sequence[str] = (), *, faults: dict[str, list[str]] | None = None, round: int = 1) -> None:  # fmt: skip
@@ -430,7 +442,8 @@ async def repair_settle(run: BookRun, findings: list[Finding]) -> None:
         rests = bad[f.where].from_lines if f.where in bad else [f.where]
         owner = next((k for k, v in owned.items() if set(rests) & set(v)), "")
         owner = owner or links.owner(n.partition(".")[0] for n in rests)
-        texts.setdefault(owner, []).append(said(f))
+        stands = yaml_text(bad[f.where], drop=("mark",)) if f.where in bad else ""
+        texts.setdefault(owner, []).append("\n".join([said(f), *([f"It stands so now:\n{stands}"] if stands else [])]))  # fmt: skip
     parts = await run.ask_all(
         SETTLE,
         [f for f in links.features if f in texts],

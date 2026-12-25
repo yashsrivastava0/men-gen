@@ -15,6 +15,9 @@ class LoosenIn(BookIn):
     screens: str = ""  # each screen with its numbered lines and the user's own sentences behind it
     kinds: str = ""  # the kinds of screens, from data
     faults: list[str] = []  # what a check found in the brief that stands now
+    now: str = (
+        ""  # the facts and forms of these screens as they stand, when something is wrong with them
+    )
 
 
 class FactRow(BookOut):

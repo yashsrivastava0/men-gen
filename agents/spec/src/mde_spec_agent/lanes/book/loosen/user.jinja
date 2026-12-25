@@ -8,5 +8,10 @@ WHAT IS WRONG WITH THE FACTS AND FORMS THAT STAND NOW. Write these screens once 
 {% for f in faults %}
 {{ f }}
 {% endfor %}
+{% if now|striptags|trim %}
+
+THEIR FACTS AND FORMS AS THEY STAND. Your answer takes their place, so give back word for word what is right, in the same order, and change only what the sentences above ask for:
+{{ now }}
+{% endif %}
 {% endif %}
 {% include "shared/reask.jinja" %}

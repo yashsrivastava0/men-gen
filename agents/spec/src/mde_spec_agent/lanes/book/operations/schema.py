@@ -32,6 +32,7 @@ class OperationsIn(BookIn):
     components: str = ""  # for requests: the parts of the screens that have a name already
     requests: str = ""  # one line each: REQ-001 ...
     faults: list[str] = []
+    now: str = ""  # the calls the faults speak about, complete, as they stand
 
 
 class CallRow(BookOut):

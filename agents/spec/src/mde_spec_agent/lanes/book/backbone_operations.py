@@ -16,7 +16,7 @@ from mde_spec_agent.lanes.book.backbone_links import (
     settled_text,
 )
 from mde_spec_agent.lanes.book.backbone_ways import signs_in, things_short
-from mde_spec_agent.lanes.book.blocks import route_text, rules_text
+from mde_spec_agent.lanes.book.blocks import route_text, rules_text, yaml_text
 from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.operations.mock import add_move
 from mde_spec_agent.lanes.book.operations.schema import OperationsIn, OperationsOut
@@ -303,6 +303,9 @@ async def repair_operations(run: BookRun, findings: list[Finding]) -> None:
         got = _area_in(run, links, things, screens, faults=texts[part[0]])
         mine = [o for o in book.operations if set(o.screens) & set(screens)]
         got.calls = "\n".join(call_line(o) for o in mine)
+        words = set(re.findall(r"[\w-]+", " ".join(texts[part[0]])))
+        named = [o for o in book.operations if words & {o.name, o.id}]
+        got.now = yaml_text(named, drop=("mark",)) if named else ""
         return got
 
     parts = await run.ask_all(

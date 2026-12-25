@@ -612,6 +612,11 @@ def test_what_a_check_found_wrong_is_written_again_and_nothing_else(small, open_
 
     def call(given):
         assert "giveBack DELETE" in given.calls and given.faults
+        # it answers with the whole call, so it has to see the whole call, and only this one
+        whole = next(o for o in run.book.operations if o.name == "giveBack")
+        assert (
+            f"second_call: {whole.second_call}" in given.now and "name: listItems" not in given.now
+        )
         out = good_calls(given)
         return OperationsOut(calls=[c for c in out.calls if c.name == "giveBack"], errors=[ErrorRow(call="giveBack", code="too_late", when="an hour before")])  # fmt: skip
 
@@ -621,6 +626,19 @@ def test_what_a_check_found_wrong_is_written_again_and_nothing_else(small, open_
     now = run.book.operation("giveBack")
     assert now is not None and now.id == "OP-03" and now.errors[0].when == "an hour before"
     assert len(run.book.operations) == len(before.operations)
+
+
+def test_whoever_mends_a_fact_or_a_decision_sees_what_stands(small, open_book):
+    """The answer takes the place of what stood: who does not see it, writes the rest anew as well, and other words."""
+    run = go(open_book(small))
+    first = run.book.briefs[0].facts[0]
+    asyncio.run(REPAIRS["loosen"](run, [Finding(check=2, where=first.id, what="wrong.", order="loosen")]))  # fmt: skip
+    facts = run.ctx.runner.given[-1]  # type: ignore[attr-defined]
+    assert f"{first.id} ({first.topic}): {first.text}" in facts.now
+    made = run.book.decisions[0]
+    asyncio.run(REPAIRS["settle"](run, [Finding(check=2, where=made.id, what="wrong.", order="settle")]))  # fmt: skip
+    settled = run.ctx.runner.given[-1]  # type: ignore[attr-defined]
+    assert "It stands so now:" in settled.faults[0] and made.decision in settled.faults[0]
 
 
 def test_a_wrong_shared_state_is_mended_alone(small, open_book):
