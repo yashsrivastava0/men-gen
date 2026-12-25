@@ -22,7 +22,7 @@ from mde_spec_agent.lanes.book import (
 )
 from mde_spec_agent.lanes.book.builder_check import schema as bc
 from mde_spec_agent.lanes.book.connecting import connect
-from mde_spec_agent.lanes.book.engine import BookRun
+from mde_spec_agent.lanes.book.engine import RECORDS, BookRun
 from mde_spec_agent.lanes.book.family_check import schema as fc
 from mde_spec_agent.lanes.book.judge.schema import JudgeOut
 from mde_spec_agent.lanes.book.judging import Verdict
@@ -35,7 +35,7 @@ from mde_spec_agent.lanes.book.screen_works import schema as ws
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.screen_write import Writer
-from mde_spec_core.book import CheckInput, Finding, Line, Refused
+from mde_spec_core.book import CheckInput, Finding, Line, Refused, dumps
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.drawing import draw_layout
 from mde_spec_core.book.keys import NOT_IN_KEY
@@ -465,11 +465,14 @@ def test_a_run_that_stopped_before_the_last_check_still_repairs_what_the_critic_
     one = written(small, answers={CRITIC: critic})
     store, first = one.ctx.store, one.ctx.run_id
     assert any(f.code == step_screens.CRITIC for f in one.book.flags)
+    one.book.decisions.append(Decision(id="DEC-901", question="Where?", decision="Here.", about=["SCR-002"], holds_on=["SCR-001"], decided_in="screens", reason="x"))  # fmt: skip
+    store.write_text(first, RECORDS, dumps(one.book))
     for last, repaired in (("book_family", True), ("book_check", False)):
         store.update_run(first, done_steps=[*BEFORE, *MINE, last])
         two = written(small, answers={CRITIC: critic}, from_run=first)
-        told = [f for f in step_screens.told_by_others(two) if "Which day?" in f.what]
-        assert bool(told) == repaired, last
+        two.book.decisions = [*two.book.decisions, one.book.decisions[-1]]
+        told = " ".join(f.what for f in step_screens.told_by_others(two))
+        assert ("Which day?" in told, "DEC-901" in told) == (repaired, repaired), last
 
 
 def test_a_small_fault_of_a_layout_that_stays_is_mended_by_its_writer(small, written):

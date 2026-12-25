@@ -25,8 +25,8 @@ from mde_spec_agent.lanes.book.why import why
 from mde_spec_core.book import Finding, Line, dumps, loads
 from mde_spec_core.book.checks_screens import unplaced
 from mde_spec_core.book.depth import depth_of
-from mde_spec_core.book.screens import ScreenLooks
 from mde_spec_core.book.print_screens import screen_sheet
+from mde_spec_core.book.screens import ScreenLooks
 from mde_spec_core.book.trace import read_trace
 from mde_spec_core.book.works import SharedField, SharedState, Value
 

@@ -151,9 +151,9 @@ CRITIC = "critic"  # the code of a flag that holds a question of the critic
 def told_by_others(run: BookRun) -> list[Finding]:
     """What no check of a book can see, for the last writing of a sheet: a decision that another writer made for this
     screen too, and what the critic still misses after the second writing."""
-    old = {d.id for d in run.final.decisions} if run.final else set()
     written = {w.id for w in run.book.works}
     keep = Keep(run)
+    old = {d.id for d in keep.before.decisions} if keep.finished else set()
     out: list[Finding] = []
     for d in run.book.decisions:
         for s in d.holds_on if d.decided_in == "screens" and d.id not in old else ():
