@@ -74,7 +74,9 @@ def row_problems(
         else:
             out.extend(_value_problems(f, value, known))
     for name, f in fields.items():
-        want = worked_out(f.formula, values) if f.formula and name in values else None
+        # a running number, "max(number) + 1", counts from the rows before it: one row alone does not know them
+        others = {k: v for k, v in values.items() if k != name}
+        want = worked_out(f.formula, others) if f.formula and name in values else None
         got = values.get(name)
         if want is not None and (not isinstance(got, int | float) or abs(got - want) > 1e-9):
             out.append(f"{name}: is {got!r}, but {f.formula} gives {want:g}")

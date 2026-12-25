@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from pathlib import Path
+from typing import get_args
 from xml.etree import ElementTree
 
 import pytest
@@ -12,7 +13,7 @@ from mde_spec_core.book import Book, loads
 from mde_spec_core.book.drawing import draw_layout
 from mde_spec_core.book.look_colours import grow
 from mde_spec_core.book.looks import Look
-from mde_spec_core.book.screens import Layout, Placed, ScreenBrief, Zone
+from mde_spec_core.book.screens import DrawnAs, Layout, Placed, ScreenBrief, Zone
 from mde_spec_core.book.works import Person
 
 EXAMPLE = loads(
@@ -81,6 +82,19 @@ def test_long_words_never_leave_the_phone() -> None:
     for t in ElementTree.fromstring(svg).iter(f"{SVG}text"):  # noqa: S314
         size, text = float(t.get("font-size", "0")), "".join(t.itertext())
         assert len(text) * size * 0.4 < 390
+
+
+@pytest.mark.parametrize("kind", get_args(DrawnAs))
+def test_no_part_is_too_small_or_too_empty_to_be_drawn(kind: str) -> None:
+    """An empty tag in a narrow place ended a finished run of twenty screens at the very last step."""
+    for content in ("", " ", ";", "a; ; b", "Rye loaf, 2 of them; Roll", "x" * 400):
+        for wide in (1, 8, 40, 100):
+            for text_role in ("", "display", "small"):
+                part = put("Tag", content, width_percent=wide, drawn_as=kind, text_role=text_role)
+                for layout in (one(part), one(part, part, part, stays=True)):
+                    svg = draw_layout(Book(), "SCR-001", layout, LOOK)
+                    assert not re.search(r"\b(nan|inf)\b", svg)
+                    ElementTree.fromstring(svg)  # noqa: S314 - our own drawing
 
 
 def test_the_main_places_stand_at_the_foot_when_the_layout_says_so() -> None:

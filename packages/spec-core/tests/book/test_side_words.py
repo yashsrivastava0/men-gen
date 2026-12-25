@@ -179,6 +179,8 @@ def test_pretend_data_that_fits_is_quiet_and_every_misfit_is_said(book):
     broken.set = "broken"
     assert row_problems(THING, broken.values, {}, broken=True) == []
     assert row_problems(THING, broken.values, {}) == ["photo: is needed and missing"]
+    running = THING.model_copy(update={"fields": [DataField(id="THG-001.number", name="number", type="whole_number", means="x", formula="max(number) + 1")]})  # fmt: skip
+    assert row_problems(running, {"number": 7}, {}) == []  # one row does not know those before it
     assert worked_out("sum(lines.quantity * lines.price)", _row().values) == 3160
     assert worked_out("__import__('os')", {}) is None
     # orders another thing points at can be counted, a list of numbers is still added up

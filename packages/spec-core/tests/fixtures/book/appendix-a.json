@@ -2048,7 +2048,7 @@
    "id": "LOOK.shape",
    "record": "LOOK",
    "kind": "shape",
-   "text": "balanced, corners softly rounded, light",
+   "text": "main screen as list, balanced, corners softly rounded, light",
    "case": "",
    "to": [],
    "mark": "guess",
@@ -2553,7 +2553,9 @@
     "Fixed order"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "skipping a single day of a weekly order"
+   ]
   },
   {
    "id": "NIN-002",
@@ -2569,7 +2571,10 @@
     "Block"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "a list of customers who are not allowed to order",
+    "a message that somebody may not order"
+   ]
   },
   {
    "id": "NIN-003",
@@ -2584,7 +2589,10 @@
     "Alarm"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "a switch for this message",
+    "a time at which it comes"
+   ]
   },
   {
    "id": "NIN-004",
@@ -2599,7 +2607,10 @@
     "Deposit"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "deposits",
+    "giving money back"
+   ]
   },
   {
    "id": "NIN-005",
@@ -2613,7 +2624,10 @@
     "Courier"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "addresses of customers",
+    "a list of doors"
+   ]
   },
   {
    "id": "NIN-006",
@@ -2627,7 +2641,9 @@
     "Pick another morning"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "a calendar when ordering"
+   ]
   },
   {
    "id": "NIN-007",
@@ -2641,7 +2657,9 @@
     "New order for a customer"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "orders without a phone number"
+   ]
   },
   {
    "id": "NIN-008",
@@ -2656,7 +2674,10 @@
     "Inbox"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "unread messages",
+    "sending pictures"
+   ]
   },
   {
    "id": "NIN-009",
@@ -2670,7 +2691,9 @@
     "Save as a file"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "a printer"
+   ]
   },
   {
    "id": "NIN-010",
@@ -2684,7 +2707,9 @@
     "Give up my bakery"
    ],
    "quote": "",
-   "falls_away": []
+   "falls_away": [
+    "two owners at once"
+   ]
   }
  ],
  "app": [
@@ -4817,7 +4842,7 @@
    "exceptions": "Closed days are skipped.",
    "figures": [
     "1 morning at a time",
-    "8 in the"
+    "8"
    ],
    "example": {
     "formula": "",

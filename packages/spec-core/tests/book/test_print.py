@@ -202,9 +202,17 @@ def test_a_step_that_is_still_too_big_says_what_it_leaves_out() -> None:
     plan = build_plan(book, files, small)
     assert any("SCR-003" in x for x in plan["findings"])
     shows, does = (w for w in plan["workers"] if w["screens"] == ["SCR-003"])
-    assert shows["left_out"]
-    sheet = {r["file"]: r for r in does["read"]}["works/screens/SCR-003.md"]
-    assert "only" not in sheet
+    assert shows["left_out"] and does["left_out"] == ["paths", "what stands there"]
+    second = portion(plan, files, does["id"]).partition("===== works/screens/SCR-003.md")[2]
+    second = second.partition("\n===== ")[0]
+    w = next(w for w in book.works if w.id == "SCR-003")
+    whole = files["works/screens/SCR-003.md"]
+    for (
+        p
+    ) in w.parts:  # built by the first step: here only its name, so that a sentence can speak of it
+        assert f"- `{p.id.partition('.')[2]}`" in second and f"| `{p.id.partition('.')[2]}` |" not in second  # fmt: skip
+    for title in ("Server calls", "Buttons", "States and special cases", "Rules that count here", "Done when"):  # fmt: skip
+        assert whole.partition(f"## {title}\n")[2].partition("\n## ")[0] in second
 
 
 def many(screens: int) -> Book:

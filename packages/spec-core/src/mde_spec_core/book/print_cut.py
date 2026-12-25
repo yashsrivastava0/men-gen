@@ -18,11 +18,12 @@ from .print_looks import (
     patterns_md,
     patterns_use_md,
 )
-from .print_screens import shows_sheet
+from .print_screens import does_sheet, shows_sheet
 from .print_start import start_md
 from .printer import GLOBAL, _tests
 
 SHOWS = "what stands there"  # the first of the two steps a very big screen is built in
+DOES = "what happens"  # the second, when it does not fit with the whole sheet: what stands there only by name
 _WORKS = re.compile(r"^works/screens/(SCR-\d+)\.md$")
 _SHEET = re.compile(r"^looks/screens/(SCR-\d+)\.md$")
 _LOOK = re.compile(r"^looks/look-(\d+)\.md$")
@@ -145,7 +146,7 @@ def render(
         return files.get(path, "")
     works = _WORKS.match(path)
     if works:
-        return shows_sheet(book, works[1])
+        return (does_sheet if DOES in only else shows_sheet)(book, works[1])
     sheet = _SHEET.match(path)
     if sheet:  # in full only the layout a worker starts from
         return layouts_md(book, book.looks_of(sheet[1]), only)

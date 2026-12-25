@@ -123,9 +123,9 @@ def edge_of(s: Sheet, role: str) -> dict[str, object]:
 def fitting(text: str, letters: Letters, room: float) -> Letters:
     """The letters a little smaller when one line would not hold the text, never below four fifths."""
     need = width(text, letters)
-    return (
-        letters if need <= room else letters.sized(round(letters.size * max(room / need, 0.8), 1))
-    )
+    if need <= max(room, 0):  # nothing written needs no room, not even where there is none
+        return letters
+    return letters.sized(round(letters.size * max(room / need, 0.8), 1))
 
 
 # -------------------------------------------------------------------------------------------------------------- the blocks

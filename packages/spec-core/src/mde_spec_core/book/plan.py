@@ -4,8 +4,8 @@ First the foundation (theme, routes, client, shared state, patterns, components)
 then groups of screens that belong together (a path, a family), as many as fit. A worker reads whole files or parts of them
 (``only``: record keys); the part is printed from the records, never cut out of a text. Tokens are counted on the exact
 text ``portion`` gives. A screen that does not fit alone is built in two steps, by two portions: first what stands there
-and how it looks, then what happens, with the whole sheet. Only a step that is still too big loses its background parts,
-and a finding says so."""
+and how it looks, then what happens, with the whole sheet. Only a step that is still too big loses its background parts
+(the second one at last also what the first has built, all but its names), and a finding says so."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from mde_spec_core.render import TokenCounter
 
 from .book import RECORDS_FILE, Book, loads
 from .limits import BookLimits, limits
-from .print_cut import SHOWS, keys_of, render
+from .print_cut import DOES, SHOWS, keys_of, render
 from .print_looks import chosen_number
 from .print_screens import screen_operations
 from .texts import with_words
@@ -184,7 +184,8 @@ class _Cutter:
         wanted: list[tuple[str, list[str] | None]] = []
         # who adds what a screen does gets the finished page: how it grows with large letters is built already
         topics = [x.topic for x in book.everywhere if step != "does" or x.topic != "large_text"]
-        wanted += [(p, [SHOWS] if step == "shows" else None) for p in sheets]
+        of_sheet = [SHOWS] if step == "shows" else [DOES] if SHOWS in left_out else None
+        wanted += [(p, of_sheet) for p in sheets]
         if "paths" not in left_out and step != "shows":
             wanted += [(f"works/paths/{p}.md", None) for p in paths]
         for s, path in zip(screens, layouts, strict=True) if step != "does" else ():
@@ -253,7 +254,10 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
 
     def alone(screen: str) -> None:
         """Two steps, one after the other; the second gets the code of the first."""
-        for step, spare in (("shows", ("other layouts", "patterns", "look")), ("does", ("paths",))):
+        for step, spare in (
+            ("shows", ("other layouts", "patterns", "look")),
+            ("does", ("paths", SHOWS)),
+        ):
             left: list[str] = []
             reads = cut.group([screen], step=step)
             for drop in spare:

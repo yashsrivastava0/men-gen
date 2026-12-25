@@ -240,6 +240,10 @@ def _parts(w: ScreenWorks) -> list[str]:
     )  # fmt: skip
 
 
+def _part_names(w: ScreenWorks) -> list[str]:
+    return [f"- `{p.id.rpartition('.')[2]}`" + (f" “{p.says}”" if p.says else "") for p in w.parts]
+
+
 def _inputs(w: ScreenWorks) -> list[str]:
     rows = [
         (
@@ -565,6 +569,13 @@ def screen_sheet(book: Book, screen: str) -> str:
     return _sheet(book, screen, _named(w.model_dump()) if w else set())
 
 
+def does_sheet(book: Book, screen: str) -> str:
+    """The whole sheet for the second step when it is still too big: what stands there was built by the first step, so
+    here it has only its names and words. Every touch, answer, failure, special case, rule and test stays."""
+    w = next(x for x in book.works if x.id == screen)
+    return _sheet(book, screen, _named(w.model_dump()), built=True)
+
+
 def _named(value: object) -> set[str]:
     """The numbers sentences name; a list of sources is no sentence."""
     if isinstance(value, dict):
@@ -577,7 +588,7 @@ def _named(value: object) -> set[str]:
     return set(re.findall(r"\b(?:RUL|DEC|CHK)-\d+\b", value)) if isinstance(value, str) else set()
 
 
-def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
+def _sheet(book: Book, screen: str, mentioned: set[str], built: bool = False) -> str:
     """A screen without a works sheet (a failed writer) still gets what the package asks of it."""
     brief = next((b for b in book.briefs if b.id == screen), None)
     w = next((x for x in book.works if x.id == screen), None)
@@ -637,13 +648,15 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
         [*_head(book, w, brief), ""],
         section("Modes", modes),
         section("Shared state used here", _shared(book, w, w.model_dump_json())),
-        section("What it shows, most important first", _parts(w)),
+        section("What it shows, built by the first step", _part_names(w))
+        if built
+        else section("What it shows, most important first", _parts(w)),
         section("What the person gives", _inputs(w)),
         section("Server calls", _calls(book, w)),
         section("Buttons", [x for a in w.actions for x in _button(a, _errors(book, a))]),
         section("States and special cases", _moments(w)),
         section("For everybody", everybody),
-        section("Read aloud in this order", _reader_order(w)),
+        section("Read aloud in this order", [] if built else _reader_order(w)),
         section("Hands over", handover),
         section("Phone", phone),
         section("Messages", _messages(book, screen)),
