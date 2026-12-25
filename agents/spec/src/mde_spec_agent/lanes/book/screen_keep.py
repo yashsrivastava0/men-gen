@@ -50,7 +50,8 @@ class Keep:
         self._same: dict[str, bool] = {}
 
     def _finished(self) -> bool:
-        """Only a book that went through all steps has sheets to keep; half a book is written on from its answers."""
+        """Only a book that went through the last check has sheets to keep: before it, what the critic and the checks found
+        still waits for its repair. Half a book is written on from its answers."""
         run = self.run
         if run.final is None or not run.same_version:
             return False
@@ -59,7 +60,7 @@ class Keep:
             return True
         except NotFound:
             done = run.ctx.store.get_run(run.from_run).get("done_steps") if run.from_run else []
-            return "book_family" in (done or [])
+            return "book_check" in (done or [])
 
     def tried(self) -> set[tuple[str, str, str]]:
         """The holes of the finished book before this one: its own repair could not close them."""

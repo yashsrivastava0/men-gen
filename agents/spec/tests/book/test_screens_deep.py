@@ -450,6 +450,28 @@ def test_what_the_critic_calls_wrong_goes_to_whoever_wrote_it(small, written):
     assert any(f.code == "decided_elsewhere" and f.where == there for f in book.flags)
 
 
+def test_a_run_that_stopped_before_the_last_check_still_repairs_what_the_critic_found(
+    small, written
+):
+    """The sheets of such a run looked finished: the next run kept them, and nobody repaired what was found."""
+
+    def critic(given: bc.BuilderCheckIn) -> bc.BuilderCheckOut:
+        if given.asked:
+            return bc.BuilderCheckOut(still=[bc.StillRow(question=q, answered=False, left="Which day?") for q in given.asked])  # fmt: skip
+        s = given.screens[0]
+        row = bc.QuestionRow(screen=s, about=s, kind="make_up", question="Which day?", breaks="Two days.")  # fmt: skip
+        return bc.BuilderCheckOut(questions=[row])
+
+    one = written(small, answers={CRITIC: critic})
+    store, first = one.ctx.store, one.ctx.run_id
+    assert any(f.code == step_screens.CRITIC for f in one.book.flags)
+    for last, repaired in (("book_family", True), ("book_check", False)):
+        store.update_run(first, done_steps=[*BEFORE, *MINE, last])
+        two = written(small, answers={CRITIC: critic}, from_run=first)
+        told = [f for f in step_screens.told_by_others(two) if "Which day?" in f.what]
+        assert bool(told) == repaired, last
+
+
 def test_a_small_fault_of_a_layout_that_stays_is_mended_by_its_writer(small, written):
     """The note named a height the layout did not have: whoever builds it read two numbers."""
     run = written(small, "book_anchors", "book_screens")
