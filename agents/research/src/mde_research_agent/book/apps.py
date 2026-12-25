@@ -231,6 +231,8 @@ async def pages_of(ctx: BookContext, app: CastApp, orders: Sequence[Order], room
         for u, k in ((app.store, "store"), (app.reviews, "reviews"), (app.site, "maker"))
         if u
     ]
+    if app.help:  # with little room the help centre is worth more than what the maker praises
+        fixed = fixed[: max(1, room // 3)]
     await ctx.together(
         ctx.pool.page(u, kind=k, app=app.id)  # type: ignore[arg-type]
         for u, k in fixed

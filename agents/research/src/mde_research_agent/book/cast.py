@@ -173,8 +173,10 @@ def _from_web(hit: SearchHit) -> Candidate | None:
     about = " ".join(hit.snippet.split())[: knob("cast", "about_chars")]
     if kind == "store":
         name = _short_name(hit.title).removesuffix(" App")  # how one store ends its page titles
+        found = _STORE_ID.search(hit.url)
         return Candidate(key=" ".join(tokens(name)), name=name, about=about, seen=0,
-                         platforms=_platforms(hit), store=hit.url) if name else None  # fmt: skip
+                         platforms=_platforms(hit), store=hit.url,
+                         store_id=found[1] if found else "") if name else None  # fmt: skip
     if kind not in ("other", "maker", "help") or is_shared_host(host):
         return None
     name = name_in_title(hit.title, host)
@@ -182,6 +184,9 @@ def _from_web(hit: SearchHit) -> Candidate | None:
         return None
     site = "" if kind == "help" else f"https://{host}/"  # a help host says nothing about the site
     return Candidate(key=" ".join(tokens(name)), name=name, about=about, seen=0, site=site)
+
+
+_STORE_ID = re.compile(r"(?:/id|[?&]id=)([\w.]{5,})")  # in the address of an app in a store
 
 
 def _core(c: Candidate) -> list[str]:
@@ -277,6 +282,7 @@ def _merged(a: Candidate, b: Candidate) -> Candidate:
         update={
             **data,
             "name": better.name if better.store else a.name,
+            "key": better.key if better.store else a.key,
             "ratings": max(a.ratings, b.ratings),
             "platforms": list(dict.fromkeys((*a.platforms, *b.platforms))),
             "pictures": better.pictures or a.pictures or b.pictures,

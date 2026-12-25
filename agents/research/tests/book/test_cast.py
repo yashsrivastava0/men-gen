@@ -11,6 +11,8 @@ from support.book_world import BookWorld, tool_shelf_export
 
 from mde_research_agent.book.cast import (
     _Found,
+    _from_web,
+    _merged,
     _twin,
     _with_reserves,
     choose_cast,
@@ -23,6 +25,7 @@ from mde_research_agent.calls.base import RunResult
 from mde_research_agent.calls.book import cast as call
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.domain.book_run import BookState, Candidate, CastApp
+from mde_research_agent.ports.search import SearchHit
 
 
 async def cast_of(
@@ -258,3 +261,25 @@ def test_two_versions_of_one_app_are_one_but_two_apps_of_a_maker_are_two() -> No
     assert _twin([row], new("Tubwash NEW", "Somebody else", "3")) is None
     docs = _Found(new("Tub Docs", "Tub Ltd", "4"))
     assert _twin([docs], new("Tub Maps", "Tub Ltd", "5")) is None
+
+
+def test_an_app_met_on_a_store_page_of_another_country_is_the_same_app() -> None:
+    page = SearchHit(
+        url="https://apps.apple.com/jp/app/id1060683933",
+        title="Tubwash:tarai wo App - App Store",
+        snippet="",
+        rank=1,
+    )
+    web = _from_web(page)
+    assert web is not None and web.store_id == "1060683933"
+    store = Candidate(
+        name="Tubwash",
+        key="tubwash",
+        store="https://apps.apple.com/us/app/tubwash/id1060683933",
+        store_id="1060683933",
+        ratings=900,
+    )
+    row = _Found(web)
+    assert _twin([row], store) is row
+    both = _merged(web, store)
+    assert both.name == "Tubwash" and both.key == "tubwash" and "/us/" in both.store

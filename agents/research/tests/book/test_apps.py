@@ -167,3 +167,17 @@ async def test_a_page_that_a_question_found_later_is_not_read_as_a_page_of_the_a
     page = await ctx.pool.page(hit.url, search=rec, kind="maker", app=app.id)
     assert page is not None
     assert page.id not in [p.id for p in apps._own_pages(ctx, app)]
+
+
+async def test_with_little_room_the_help_centre_comes_before_the_makers_site(
+    tmp_path: Path,
+) -> None:
+    ctx = open_run(tmp_path, world=BookWorld.made_up())
+    state = BookState()
+    state.orders, state.stop = make_orders(ctx)
+    await choose_cast(ctx, state)
+    app = next(a for a in state.cast if a.name == "Shedshare")
+    assert app.help and app.site
+    await apps.pages_of(ctx, app, state.orders, 4)
+    kinds = [p.kind for p in ctx.pool.pages(app=app.id)]
+    assert kinds.count("help") >= 2 and "maker" not in kinds
