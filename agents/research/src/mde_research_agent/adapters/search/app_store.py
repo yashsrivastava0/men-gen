@@ -9,6 +9,7 @@ calls a minute: both share one :class:`AppStoreService`, which waits instead of 
 from __future__ import annotations
 
 import asyncio
+import re
 import time
 from collections.abc import Awaitable, Callable
 from typing import Any
@@ -44,6 +45,7 @@ MAX_TRIES = 3
 BACKOFF_S = (5.0, 20.0)
 RETRY_AFTER_CAP_S = 60.0
 REVIEWS_TITLE = "Customer reviews"
+PICTURE_BOX = "600x1300"  # the longest sides a store picture is asked for in, in pixels
 _REVIEWS_PATH = "/rss/customerreviews/"
 
 
@@ -185,7 +187,7 @@ class AppStoreSearch:
                         item.get("currentVersionReleaseDate"), default_today()
                     ),
                     rank=len(hits) + 1,
-                    images=tuple(u for u in shots if isinstance(u, str))
+                    images=tuple(_readable_size(u) for u in shots if isinstance(u, str))
                     if isinstance(shots, list)
                     else (),
                     facts=facts,
@@ -194,6 +196,15 @@ class AppStoreSearch:
             if len(hits) >= limit:
                 break
         return tuple(hits)
+
+
+_THUMBNAIL = re.compile(r"/\d+x\d+bb(\.\w+)$")
+
+
+def _readable_size(url: str) -> str:
+    """The store names small thumbnails (221 x 480 for a phone) on which no button can be read. The same address with a larger
+    box brings the same picture in a size one can read; an address of another shape stays as it is."""
+    return _THUMBNAIL.sub(rf"/{PICTURE_BOX}bb\1", url)
 
 
 def _label(entry: dict[str, Any], key: str) -> str:

@@ -8,3 +8,19 @@ stop:
   es: [el, la, los, las, un, una, unos, unas, de, del, "y", o, pero, es, son, ha, han, puede, pueden, para, por, con, sin, sobre, en, al, a, que, qué, quién, cuándo, dónde, cómo, se, su, sus, "no", más, también, app, aplicación]
   pt: [o, a, os, as, um, uma, uns, umas, de, do, da, dos, das, e, ou, mas, é, são, tem, têm, pode, podem, para, por, com, sem, sobre, em, "no", na, nos, nas, ao, que, quem, quando, onde, como, se, seu, sua, seus, suas, não, mais, também, app, aplicativo, aplicação]
   hi: [का, की, के, को, में, से, पर, और, या, है, हैं, था, थे, एक, यह, वह, ये, वे, जो, कि, ने, भी, नहीं, लिए, ऐप]
+
+# Small words of more languages, only to tell in which language a page is written (book/wording.py). A language that stands
+# neither here nor above is not guessed.
+small:
+  sv: [och, att, det, som, en, på, är, av, för, med, till, den, har, de, inte, om, ett, men, var, sig, så, vi, kan, när, eller, från, du, din, ditt, dina, alla, vid]
+  da: [og, i, jeg, det, at, en, den, til, er, som, på, de, med, der, af, for, ikke, et, har, om, vi, kan, når, eller, fra, du, din, dit, alle, ved, hvad, også]
+  nb: [og, i, jeg, det, at, en, et, den, til, er, som, på, de, med, av, ikke, har, om, vi, kan, når, eller, fra, du, din, ditt, alle, ved, hva, også, hvis, etter]
+  nl: [de, het, een, en, van, ik, te, dat, die, in, je, is, niet, op, aan, met, als, voor, er, maar, om, dan, zou, wat, mijn, kan, ook, naar, bij, uw, zijn, wordt]
+  it: [il, lo, la, i, gli, le, di, che, e, un, una, per, non, con, si, del, della, dei, delle, da, al, alla, sono, come, più, nel, nella, anche, ma, puoi, se, è]
+  pl: [i, w, nie, na, do, się, z, że, to, jest, jak, o, od, po, za, dla, czy, lub, oraz, przez, ale, co, tym, są, może, można, tylko, już, przy, bez, ze, być]
+  fi: [ja, on, ei, että, se, oli, hän, mutta, kun, ovat, voi, myös, tai, jos, sen, niin, kuin, sekä, voit, ole, joka, tämä, olla, vain, nyt, kanssa, ovatko, mukaan, sitä, jossa]
+  tr: [ve, bir, bu, da, de, için, ile, çok, daha, ne, gibi, en, var, olarak, olan, veya, ya, sonra, kadar, ama, her, mi, değil, siz, sizin, nasıl, tüm, bunu, ise, hem]
+  cs: [a, v, na, se, je, že, to, s, z, do, o, i, k, pro, jako, za, by, ale, po, co, jsou, nebo, od, při, tak, si, může, jen, jak, které, už, také]
+  ro: [și, de, în, la, a, cu, pe, nu, un, o, care, că, din, este, pentru, mai, să, sau, se, sunt, dar, fi, prin, au, ce, poate, după, le, dacă, ca, îți, cum]
+  hu: [a, az, és, hogy, nem, is, egy, van, meg, ez, de, csak, vagy, ha, már, el, mint, még, ki, be, lehet, minden, után, kell, volt, azt, így, akkor, nincs, amely]
+  id: [yang, dan, di, ini, itu, dengan, untuk, dari, dalam, tidak, akan, ke, pada, adalah, juga, saya, anda, bisa, ada, atau, oleh, sudah, karena, lebih, dapat, saat, seperti, setelah, jika, semua]

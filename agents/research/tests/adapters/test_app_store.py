@@ -8,9 +8,11 @@ import httpx
 import pytest
 
 from mde_research_agent.adapters.search.app_store import (
+    PICTURE_BOX,
     AppStoreReviews,
     AppStoreSearch,
     AppStoreService,
+    _readable_size,
     parse_reviews,
 )
 from mde_research_agent.domain.reviews import parse
@@ -115,3 +117,9 @@ async def test_one_review_no_reviews_and_a_broken_feed() -> None:
     assert (await empty.fetch(url)).reason == "no_content"
     broken = AppStoreReviews(service(lambda _r: httpx.Response(200, text="<xml/>")))
     assert (await broken.fetch(url)).reason == "error"
+
+
+def test_store_pictures_are_asked_for_in_a_readable_size() -> None:
+    base = "https://is1-ssl.mzstatic.com/image/thumb/Purple/v4/a/1.png"
+    assert _readable_size(f"{base}/320x480bb.jpg") == f"{base}/{PICTURE_BOX}bb.jpg"
+    assert _readable_size("https://img.example/1.png") == "https://img.example/1.png"

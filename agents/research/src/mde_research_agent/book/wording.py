@@ -81,7 +81,10 @@ def language_of(text: str) -> str:
         for code, stop in _small_words().items()
     }
     best = max(counts, key=lambda c: counts[c])
-    return best if counts[best] >= 0.08 else ""
+    if counts[best] < 0.08 or counts[best] * len(words) < 3:
+        return ""  # too few small words to tell
+    others = [counts[c] for c in counts if c != best]
+    return best if counts[best] >= 1.25 * max(others, default=0.0) else ""
 
 
 @lru_cache(maxsize=1)
@@ -95,7 +98,9 @@ def _scripts() -> dict[str, str]:
 
 @lru_cache(maxsize=1)
 def _small_words() -> dict[str, frozenset[str]]:
-    return {k: frozenset(v) for k, v in load("words")["stop"].items() if k not in ("common", "hi")}
+    data = load("words")
+    lists = {k: v for k, v in data["stop"].items() if k not in ("common", "hi")} | data["small"]
+    return {k: frozenset(v) for k, v in lists.items()}
 
 
 # --- the place ------------------------------------------------------------------------------------------------------

@@ -252,6 +252,12 @@ def test_search_words_are_content_words_of_the_order(tmp_path: Path) -> None:
         ("Wie lange kann ich das Werkzeug behalten und wann muss es zurück sein", "de"),
         ("Κάθε μέλος μπορεί να δανειστεί έως 2 εργαλεία για 10 ημέρες.", "el"),
         ("12345 67890", ""),
+        (
+            "Bokningssystem för tvättstugan i er förening. Boende bokar tid i mobilen och ser direkt vilka tider som är lediga. "
+            "Ingen app att installera, alla får en länk och en kod.",
+            "sv",
+        ),
+        ("Vaskerom borettslag kalender beboere reservere maskin tidspunkt ledig oversikt", ""),
     ],
 )
 def test_the_language_of_a_page_by_its_script_and_its_small_words(text: str, code: str) -> None:

@@ -192,8 +192,15 @@ async def _design_stories(ctx: BookContext, app: CastApp, most: int) -> list[Pag
     rec, hits = await ctx.pool.search(
         SearchRequest(query=query, max_results=ctx.limits.hits_per_search), family="design"
     )
-    name = tokens(app.name)
-    about = [h for h in hits if set(name[:1]) <= set(tokens(f"{h.title} {h.snippet}"))]
+    name = f" {' '.join(tokens(app.name))} "  # the whole name: one word of it is often an ordinary word
+    own = domain_of(host_of(app.site)) if app.site else ""
+    about = [
+        h
+        for h in hits
+        if name in f" {' '.join(tokens(f'{h.title} {h.snippet}'))} "
+        # on the maker's own site a "case study" tells about a customer, not about the design
+        and not (domain_of(host_of(h.url)) == own and "case-stud" in h.url.casefold())
+    ]
     ranked = rank_hits(about, stem_set(query), family="design", refused=ctx.pack.refused())
     good = [r for r in ranked if r.kind == "design"][:most]
     pages = await ctx.together(
