@@ -37,11 +37,11 @@ nothing from `mde_flow`, `context-api`, `web` or any other agent. Design: `docs/
 | `POST /api/preview` | the same body as `POST /api/runs`. The zero-cost preview of an input **before any run exists**: nothing is created, reserved or called. Returns the run preview shape (below, `GET /api/runs/{id}/preview`) plus `mode` (`live` or `offline`, from the `offline` flag), `profile_id`, `remaining_micros`, `budget_state` and `live: {allowed, blocked}`; when a live run could not start now, `blocked` carries the code, message and fix the start would answer with (`budget_blocked`, `refused_estimate`, `not_ready`, with `missing` setting names only). The Bench shows this and asks for an explicit confirm before it starts a run |
 | `POST /api/runs` | `{compass_id, research_id?, consumer_profile?, offline: bool}` -> `202 {run_id}`. Refused with `refused_estimate` when the estimate's upper bound exceeds the remaining budget (plain message) |
 | `GET /api/runs` | run history |
-| `GET /api/runs/{id}` | snapshot: `{status: queued\|running\|paused_g15\|awaiting_g2\|approved\|partial\|failed, step, profile, gates{g15, g2}, spend_micros, estimate{low_micros, high_micros}, banners[], checked_by[], critic_vendor}` |
+| `GET /api/runs/{id}` | snapshot: `{status: queued\|running\|paused_g15\|awaiting_g2\|approved\|partial\|failed, step, profile, gates{g15, g2}, spend_micros (this run in every period), estimate{low_micros, high_micros}, banners[], checked_by[], critic_vendor}` |
 | `GET /api/runs/{id}/preview` | zero-cost preview (no model call): derived profile, inventory count, phases, estimated cost range, calls by step |
 | `GET /api/runs/{id}/events?after=<seq>` | resumable SSE of `spec.event.v1` (`id: <seq>`, `event: <type>`); cursor also via `Last-Event-ID`; keepalive comments |
 | `POST /api/runs/{id}/stop` | graceful stop (checkpoint, `partial`) |
-| `POST /api/runs/{id}/resume` | continue from the last checkpoint; ends with the same bytes as an uninterrupted run |
+| `POST /api/runs/{id}/resume` | continue from the last checkpoint; ends with the same bytes as an uninterrupted run. 409 `budget_blocked` when the period or this run has used its money |
 | `POST /api/runs/{id}/g15` | `{decision: approve\|change, moves[]?, everything_in_one_release?: bool}`. `moves` are `{item, to}`: `item` is a feature id or an inventory item the page lists (a screen stands for the features it serves, so moving it moves those features; a system screen cannot be moved), `to` is the first release (`in`, `Phase 1 (first release)`) or later (`later`, `Phase 2 (later)`). Unknown items or places are refused (400) and nothing changes. `change` APPLIES the moves: the release plan is derived again with them, the run goes back to `queued` and stops at G1.5 once more with the new split (`applied: true`); a move to later is the person's own deferral (`reason: user`), a move in pulls the feature's screens in. The requests are kept (`g15_changes`) and `approve` records every move in force in the gate record (the I-4 override record) |
 | `POST /api/runs/{id}/g2` | `{decision: approve, content_hash}`; binds the content hash; refused when the pack has a missing builder need When any check of the gate-3 report failed with blocker status the approval is refused (`gate_required`, with `blocking_checks`, up to 20, and `blocking_checks_total`) unless the body carries `acknowledge_blockers: true`; the acknowledgement is recorded in the gate record as `acknowledged_blockers` (code and where). `GET /views/g2` lists them as `blocking_checks`. |
 
@@ -75,15 +75,17 @@ Every event: `{seq, type, at, run_id, step?, data{}}`; `seq` is dense and starts
 ## A run that writes a build book (an export with a package)
 
 An export of agent 1 that holds a `package` gets a **build book** instead of a pack (ADR 0022; `SPEC_BOOK=off` brings the old way back).
-Its record carries `book: true` and `chosen_look` (0 until the yes). There is no gate in the middle: the run goes
+Its record carries `book: true`, `chosen_look` (0 until the yes) and `can_take_back` (a change ended without a new book; see below). There is no gate in the middle: the run goes
 `queued -> running -> awaiting_g2`. An app of more than 60 screens is refused before a run exists (400, with the reason).
 
 | Method and path | Purpose |
 | --- | --- |
 | `POST /api/runs` | also takes `only: ["SCR-001", ...]` (a partial book) and `from_run: <run id>` (saved answers whose input did not change are used again) |
-| `GET /api/runs/{id}/views/looks` | the page of the second yes: `{main_screen{id, name}, looks[{number, name, idea, sentence, recommended, relation, colours[{role, light, dark, yours}], typefaces[{name, families[]}], spoilers[], drawing}], recommended_look, chosen_look, look_chosen_by, picked_look, in_short, will_be_built[], offers[{id, title, what, why, costs, taken}], open_points[{id, question, options[{text, changes}], stand_in, expensive, answer}], answered[], differs[], holes[{where, text, count, code, details[]}], research_note, label, partial[], status, content_hash}`. At most 8 offers and 5 open points, the expensive ones first. `holes[].text` is written for a person, `details` for an engineer |
+| `GET /api/runs/{id}/views/looks` | the page of the second yes: `{main_screen{id, name}, looks[{number, name, idea, sentence, recommended, relation, colours[{role, light, dark, yours}], typefaces[{name, families[]}], spoilers[], drawing}], recommended_look, chosen_look, look_chosen_by, picked_look, in_short, will_be_built[], offers[{id, title, what, why, costs, taken}], open_points[{id, question, options[{text, changes}], stand_in, expensive, answer}], answered[], differs[], holes[{where, text, count, code, details[]}], research_note, label, partial[], status, content_hash, can_take_back}`. At most 8 offers and 5 open points, the expensive ones first. `holes[].text` is written for a person, `details` for an engineer |
 | `GET /api/runs/{id}/drawings/{SCR}.{A}.svg?look=&dark=` | one layout drawn in one look, `image/svg+xml`, with a policy that forbids scripts and loading |
-| `POST /api/runs/{id}/changes` | `{content_hash, offers{id: bool}, answers{id: text}, look?}`. Offers or answers that change something: 202 `{status: queued, rerun: true}`, the run goes on and waits again with a **new** hash; only the orders whose input changed are written again. A look alone: `{rerun: false}`, same hash. 409 with the new `content_hash` for an old hash, 409 for an approved book (start a new run with `from_run`), 400 for a number the book does not have |
+| `POST /api/runs/{id}/changes` | `{content_hash, offers{id: bool}, answers{id: text}, look?}`. Offers or answers that change something: 202 `{status: queued, rerun: true}`, the run goes on and waits again with a **new** hash; only the orders whose input changed are written again. A look alone: `{rerun: false}`, same hash. 409 with the new `content_hash` for an old hash, 409 for an approved book (start a new run with `from_run`), 400 for a number the book does not have. A live run is refused before it starts when the high end of the change's own estimate is more than what is left (422 `refused_estimate`, with `high_micros` and `remaining_micros`) |
+| `POST /api/runs/{id}/changes/preview` | the same body as `changes`; costs nothing and changes nothing. `{mode, rerun, estimate{low_micros, high_micros, minutes_low, minutes_high, priced}, calls_by_step, screens[], remaining_micros, limit_micros, refused, refusal_message?, refusal_fix?, live{allowed, blocked}}`. Only the calls that can be made again are counted. `low` counts the screens the points and offers name. `high` is the dearer of two cases: those screens at worst, or every screen that shows a thing they speak of at the expected size. `calls_by_step` belongs to the second case |
+| `POST /api/runs/{id}/take-back` | only when `can_take_back` is true. The book from before the change waits for the yes again, byte for byte and with its old `content_hash`; the event is `gate.opened` with `taken_back: true`. It costs nothing, and the answers already paid stay saved. 409 while the change is still being written (stop it first) and when there is no unfinished change |
 | `POST /api/runs/{id}/g2` | the yes: `{decision: "approve", content_hash, look: 1..3}`. Without `look` the recommended one is taken and the book says so. The final book holds the chosen look only; the record keeps the approved hash and the hash of the final book |
 | `GET /api/runs/{id}/views/progress` | `{status, step, screens[{id, name, main, written, layouts}]}` while the run goes on |
 | `GET /api/runs/{id}/views/plan` | `build/plan.json`: the workers, their order, and exactly what each reads |
@@ -93,7 +95,15 @@ Its record carries `book: true` and `chosen_look` (0 until the yes). There is no
 `pack/tree`, `pack/file` and the views `graph`, `data`, `g15`, `g2`, `journey`, `screen` answer a book run in their old shapes, made from
 the records. `views/looks`, `views/trace`, `views/why` and `changes` answer 409 for a run without a book. `simulate`, `probe` and `pack/tasks` know packs only.
 Files of a run: `book/` (the product), `book-checks.json` (findings and numbers of the twenty checks), `book-previous.json` and
-`changes.json` (after a change), `trace.jsonl` (what `book why` and `book trace` read).
+`changes.json` (after a change), `trace.jsonl` (what `book why` and `book trace` read), `before-change/`.
+
+**A change is safe to begin.** Before it starts, every file of the run is copied to `before-change/`, except the logs (`events.jsonl`,
+`trace.jsonl`) and what is only added to (`checkpoints/`, `looks-memory.jsonl`). When the change is stopped, runs out of money or breaks, the
+run is `partial` or `failed` and `can_take_back` is true. Then `resume` goes on (only from `partial`), or `take-back` puts the copy in its place.
+Until one of the two happens, `views/looks`, `graph`, `data`, `g15`, `g2` and the drawings show the book from before the change. `views/progress` shows the new one as far as it is.
+
+**Two limits of money, one setting.** `SPEC_LIVE_BUDGET_USD` holds for all runs of a budget period together, and once more for each run over
+all periods. A call must fit both. `remaining_micros` of a change is the smaller rest of the two.
 
 ## The mock front end's role (simulator and probe)
 | Method and path | Purpose |
@@ -104,7 +114,7 @@ Files of a run: `book/` (the product), `book-checks.json` (findings and numbers 
 ## Headless (Claude Code)
 `uv run python -m mde_spec_agent bench auto --size deep` prints the proposed pair; `bench run --input <path> [--research <path>] [--offline]`
 runs end to end and prints the run folder, gate results and the pack hash. For a build book: `[--from-run <run>] [--only SCR-001,SCR-002]`, and
-`book show|why|trace <run> ...` reads the trail ([runbook](../runbooks/spec-agent.md)). Both use the same auto-select function as the UI.
+`book show|why|trace <run> ...` reads the trail and `book take-back <run>` takes an unfinished change back ([runbook](../runbooks/spec-agent.md)). Both use the same auto-select function as the UI.
 `bench export --run <run_id> [--out <dir>] [--label <text>] [--mode live|mock|auto] [--allow-skip] [--no-index]` copies a finished run
 (found under the Spec data folder, or given as a run folder path) into `docs/spec-agent/outputs/<mode>-<date>/<run_id>/`: the manifest-listed pack files,
 the evidence, graph and run record, `report.json`, `summary.json` and a plain-words README. Before anything is written it scans every file with the

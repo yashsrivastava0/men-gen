@@ -145,7 +145,7 @@ const RULES: Rule[] = [
     says: (b) => b.decision === "approve" && isHash(b.content_hash) && isLook(b.look),
   }),
   // offers, answers and a look before the yes: about one book, named by its fingerprint
-  spec("POST", "/(changes)", {
+  spec("POST", "/(changes|changes/preview)", {
     largest: 64 * KB,
     patience: MINUTE,
     says: (b) =>
@@ -155,7 +155,7 @@ const RULES: Rule[] = [
       isChoice(b.offers ?? {}, /^OFF-[0-9]{1,4}$/, (v) => typeof v === "boolean") &&
       isChoice(b.answers ?? {}, /^CHK-[0-9]{1,4}$/, (v) => typeof v === "string" && v.length <= 2000),
   }),
-  spec("POST", "/(stop|resume)", { largest: KB, patience: MINUTE }),
+  spec("POST", "/(stop|resume|take-back)", { largest: KB, patience: MINUTE }),
   research("GET", ""),
   research("GET", "/events", STREAM),
   research("GET", "/result", { patience: MINUTE }),

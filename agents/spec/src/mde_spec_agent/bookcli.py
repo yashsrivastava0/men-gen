@@ -1,15 +1,17 @@
 """``python -m mde_spec_agent book show|why|trace <run>``: read a build book from a terminal. The API gives the same
-texts (``views/why``, ``views/trace``).
+texts (``views/why``, ``views/trace``). ``book take-back <run>`` takes back a change that ended without a new book.
 
 ``<run>`` is a run id, a run folder, a book folder or a ``records.json``."""
 
 from __future__ import annotations
 
 import argparse
+import asyncio
 import json
 import sys
 from pathlib import Path
 
+from mde_spec_agent import service_book
 from mde_spec_agent.config import data_dir
 from mde_spec_agent.lanes.book.engine import FOLDER
 from mde_spec_agent.lanes.book.research_in import ResearchIn
@@ -82,8 +84,22 @@ def trace_text(folder: Path) -> str:
     return tree(lines) if lines else "this run has no trace"
 
 
-def why_text(folder: Path, number: str) -> str:
-    return why(read_book(folder), number, trace=read_trace(folder), research=_research(folder))
+def why_text(folder: Path, number: str, book: Book | None = None) -> str:
+    book = book or read_book(folder)
+    return why(book, number, trace=read_trace(folder), research=_research(folder))
+
+
+def take_back(folder: Path) -> str:
+    from mde_spec_agent.service import SpecService, SpecServiceError
+
+    if folder.parent.name != "runs" or not (folder / "run.json").is_file():
+        raise NoBook(f"{folder} is no run of the app")
+    try:
+        service = SpecService(data=folder.parents[1])
+        snap = asyncio.run(service_book.take_back(service, folder.name))
+    except SpecServiceError as exc:
+        raise NoBook(f"{exc.message} {exc.fix}".rstrip()) from exc
+    return f"The change is taken back. The earlier book waits for your yes: {snap['content_hash']}"
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -93,6 +109,8 @@ def _run(args: argparse.Namespace) -> int:
             text = trace_text(folder)
         elif args.book_command == "why":
             text = why_text(folder, " ".join(args.number))
+        elif args.book_command == "take-back":
+            text = take_back(folder.resolve())
         else:
             text = show(folder, args.number or "")
     except NoBook as exc:
@@ -103,7 +121,7 @@ def _run(args: argparse.Namespace) -> int:
 
 
 def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None:  # pyright: ignore[reportPrivateUsage]
-    book = sub.add_parser("book", help="read a build book: show, why, trace")
+    book = sub.add_parser("book", help="a build book: show, why, trace, take-back")
     bsub = book.add_subparsers(dest="book_command", required=True)
     s = bsub.add_parser("show", help="the book in short, or one sheet or record")
     s.add_argument("run")
@@ -113,5 +131,7 @@ def add_parser(sub: argparse._SubParsersAction[argparse.ArgumentParser]) -> None
     w.add_argument("number", nargs="+", help="a number, or some words of the line")
     t = bsub.add_parser("trace", help="the run as a tree, with times, tokens and cost")
     t.add_argument("run")
-    for p in (s, w, t):
+    b = bsub.add_parser("take-back", help="the book from before a change that did not finish")
+    b.add_argument("run")
+    for p in (s, w, t, b):
         p.set_defaults(func=_run)

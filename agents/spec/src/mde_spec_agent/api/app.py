@@ -341,6 +341,14 @@ def _make_router() -> APIRouter:
     async def changes(run_id: str, body: ChangeBody, request: Request) -> dict[str, Any]:
         return service_book.change(_svc(request), run_id, body.model_dump())
 
+    @r.post("/runs/{run_id}/changes/preview")
+    async def preview_change(run_id: str, body: ChangeBody, request: Request) -> dict[str, Any]:
+        return service_book.preview_change(_svc(request), run_id, body.model_dump())
+
+    @r.post("/runs/{run_id}/take-back")
+    async def take_back(run_id: str, request: Request) -> dict[str, Any]:
+        return await service_book.take_back(_svc(request), run_id)
+
     @r.get("/runs/{run_id}/drawings/{name}")
     async def drawing(
         run_id: str, name: str, request: Request, look: int = 0, dark: bool = False
@@ -351,7 +359,7 @@ def _make_router() -> APIRouter:
 
     @r.get("/runs/{run_id}/views/progress")
     async def view_progress(run_id: str, request: Request) -> Any:
-        rec, book = book_of(request, run_id)
+        rec, book = service_book.book_of(_svc(request), run_id, being_written=True)
         return book_old.progress(book, rec["status"], str(rec.get("step") or ""))
 
     @r.get("/runs/{run_id}/views/plan")
@@ -373,9 +381,9 @@ def _make_router() -> APIRouter:
     async def view_why(
         run_id: str, request: Request, number: Annotated[str, Query(min_length=1, max_length=200)]
     ) -> Any:
-        book_of(request, run_id)
+        _, book = book_of(request, run_id)
         run_dir = _svc(request).store.run_dir(run_id)
-        return {"text": await asyncio.to_thread(bookcli.why_text, run_dir, number)}
+        return {"text": await asyncio.to_thread(bookcli.why_text, run_dir, number, book)}
 
     # ---- the pack -----------------------------------------------------------------------------------------
     def folder(request: Request, run_id: str) -> PackFolder:

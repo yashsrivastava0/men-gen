@@ -755,6 +755,8 @@ export type StudioCommand =
       answers: Record<string, string>;
       look?: number;
     }
+  /** A change of the plan that stopped half way: the plan from before it, and its yes, again. */
+  | { type: "take_back" }
   /** From the finished research to the plan. */
   | { type: "write_plan" }
   | { type: "stop" }
@@ -765,6 +767,13 @@ export type StudioCommand =
   | { type: "skip" };
 
 export type CommandType = StudioCommand["type"];
+export type ChangePlan = Extract<StudioCommand, { type: "change_plan" }>;
+
+/** What a change of the plan would cost, said before it starts. `fits`: false when it would be refused. */
+export interface ChangeCost {
+  fits: boolean;
+  text: string;
+}
 
 /** A command with the moment it was given; an example project is nothing more than a list of these. */
 export interface TimedCommand {
@@ -905,6 +914,8 @@ export interface Transport {
   file?(path: string): Promise<string | null>;
   /** The whole document of a version of the package, as markdown. */
   document?(version: number): Promise<string | null>;
+  /** What a change of the plan would cost. Null: it costs nothing, or nobody can say. */
+  cost?(change: ChangePlan): Promise<ChangeCost | null>;
 }
 
 /** What the phone and the map need to draw this project, whatever step it is in. */

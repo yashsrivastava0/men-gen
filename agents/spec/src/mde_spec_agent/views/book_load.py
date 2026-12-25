@@ -10,9 +10,10 @@ PLAN = "book/build/plan.json"
 CHECKS = "book-checks.json"
 
 
-def load_book(store: RunStore, run_id: str) -> Book | None:
+def load_book(store: RunStore, run_id: str, folder: str = "") -> Book | None:
+    """``folder``: a copy of the run's files inside its folder (``run/kept.py``)."""
     try:
-        return loads(store.read_text(run_id, RECORDS))
+        return loads(store.read_text(run_id, f"{folder}/{RECORDS}" if folder else RECORDS))
     except NotFound:
         return None
 

@@ -135,6 +135,8 @@ The site sends only some of the events Compass knows: the list is `EVENTS` and `
 | `GET .../{r}/drawings/{SCR}.{A}.svg?look=&dark=` | none | one layout drawn in one look, a picture. `look` is 1 to 3, `dark` true or false |
 | `POST .../{r}/changes` | `{content_hash, offers: {OFF-001: bool}, answers: {CHK-001: text}, look?}`, 64 KB, at most 20 of each | 202 `{rerun: true}` when something has to be written again: the run goes on and waits again with a new hash. A look alone: `{rerun: false}`, same hash |
 | `POST .../{r}/g2` | `{decision: "approve", content_hash, acknowledge_blockers, look?}` | `{status: "approved", content_hash}`. `look` (1 to 3) belongs to a build book; without it the recommended one is taken |
+| `POST .../{r}/changes/preview` | the same as `changes` | what the change would cost and what is left; nothing is changed. A refusal for money is told in the page's own words (`spec-book.ts`) |
+| `POST .../{r}/take-back` | none | the snapshot: a change that ended half way is gone, and the plan from before it waits for the yes with its old hash |
 | `POST .../{r}/stop`, `.../resume` | none | 202 |
 
 ## From an agent's events to the page
@@ -179,8 +181,9 @@ the last `idx` it has. It holds the person's side too, so a refresh and a second
 | `step.started` intake, plan / product, design, join, freeze / gloss, screens, hero / behav, copyl, assemble / verify, g2summary | the five phases of the plan |
 | `gate.opened` g15 | "What can wait for a later version?" (`views/g15`) |
 | `gate.opened` g2 | the plan (`views/g2`, `graph`, `data`, the journeys, `pack/tree`), offered only when all of it could be loaded. With a build book (`book: true` in the snapshot) also `views/looks`: three looks drawn on the main screen, small and in full size, light and dark, up to 8 offers and 5 open questions, and then the yes. An offer or an answer makes the run go on and the gate opens again with a new hash |
-| `run.partial` | stopped, or why the plan could not be finished |
-| `run.failed` | the work failed |
+| `gate.opened` g2 with `taken_back` | the same plan and version as before the change, and a line that says so |
+| `run.partial` | stopped, or why the plan could not be finished. During a change of a build book also "Take the change back" |
+| `run.failed` | the work failed. During a change the earlier plan is still there and can be taken back |
 | `gate.closed` g2 | approved, with the hash of the run |
 
 Spec writes its checks, differences and risks for builders. `spec-words.ts` says those its code can make in plain words, by the

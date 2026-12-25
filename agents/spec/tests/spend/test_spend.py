@@ -128,3 +128,35 @@ def test_two_processes_cannot_both_spend_the_last_money(tmp_path):
         p.join(60)
     r = SpendRecord(path, cap_micros=1000, tripwire_micros=900)
     assert r.spent_micros() == 1000  # exactly the cap, never above
+
+
+def test_a_run_has_the_same_limit_as_the_period_and_a_new_period_gives_it_no_second_one(tmp_path):
+    r = rec(tmp_path, cap=1000, trip=900)
+    r.commit(r.reserve(600, label="a", run_id="run_1"), 600)
+    assert r.left_for("run_1") == r.left_for("run_2") == 400  # what is left of the period
+    r.restart("the owner said so")
+    assert r.snapshot()["remaining_micros"] == 1000
+    assert r.left_for("run_1") == 400 and r.left_for("run_2") == 1000
+    assert r.by_run() == {"run_1": 600}  # what the run spent stays known
+    held = r.reserve(300, label="b", run_id="run_1")
+    assert r.left_for("run_1") == 100  # a call in flight counts
+    with pytest.raises(SpendRefused, match="one run") as e:
+        r.reserve(200, label="c", run_id="run_1")
+    assert e.value.reason == "budget_cap"
+    r.commit(held, 300)
+    # and the period's own cap holds as before, whatever a run has left
+    r.commit(r.reserve(600, label="d", run_id="run_2"), 600)
+    assert r.left_for("run_2") == 100 and r.left_for("run_1") == 100
+    with pytest.raises(SpendRefused, match="of the cap"):
+        r.reserve(200, label="e", run_id="run_2")
+    r.restart("again")
+    assert r.by_run() == {"run_1": 900, "run_2": 600}
+
+
+def test_a_record_from_before_runs_were_counted_is_read(tmp_path):
+    r = rec(tmp_path, cap=1000, trip=900)
+    r.commit(r.reserve(100, label="a", run_id="run_1"), 100)
+    data = r._load()
+    del data["runs"]
+    r._save(data)
+    assert r.left_for("run_1") == 900 and r.by_run() == {"run_1": 100}

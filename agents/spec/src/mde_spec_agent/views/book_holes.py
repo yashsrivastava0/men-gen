@@ -4,10 +4,12 @@ The exact finding stays beside it (``details``) for the consoles and for the eng
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable
 from typing import Any
 
 from mde_spec_core.book import Book
+from mde_spec_core.book.base import Flag
 
 # kind of hole -> what it means for the person who reads the page ({n} times, on {where})
 _SAID: dict[str, str] = {
@@ -30,11 +32,18 @@ _SAID: dict[str, str] = {
     "B-17": "These screens are described less thoroughly than the others: {where}.",
     "B-18": "Some sentences say too little: {where}.",
     "B-19": "The plan for building does not cover everything: {where}.",
+    "B-20": "The plan does not come out the same when it is written out twice: {where}.",
     "names": "Two things have one name, or a name was missing: {where}.",
     "fallback": "This part could not be written and holds only what you approved: {where}.",
+    "critic": "A question somebody would ask while building it has no answer yet: {where}.",
+    "judge": "Our own check was not convinced by a suggested layout, also after a second try: {where}.",
+    "look": "A look came out weaker than we want, also after a second try: {where}.",
+    "ideas": "The ideas behind the looks came out weaker than we want: {where}.",
 }
 _OTHER = "Something is still open: {where}."
 _MOST = 4  # places named in one sentence
+_WHOLE = "the plan as a whole"
+_NUMBER = re.compile(r"\b(?:SCR|ENT|FTR|FLW|RUL|MSG|ROL|LOOK)-\d+(?:\.\w+)*")
 
 
 def holes(book: Book, plain: Callable[[str], str]) -> list[dict[str, Any]]:
@@ -42,20 +51,34 @@ def holes(book: Book, plain: Callable[[str], str]) -> list[dict[str, Any]]:
     screens = {b.id: b.name for b in book.briefs}
     lines = {x.id: (f"{x.case}: {x.text}" if x.case else x.text) for x in book.lines}
     things = {t.id: t.label or t.name for t in book.things}
+    looks = {f"LOOK-{x.number}": f"the look “{x.name}”" for x in book.looks}
+    named_as = {**looks, **things, **screens}
 
-    def place(where: str) -> str:
-        if where in lines:
-            return f"“{lines[where].rstrip('.')}”"
-        top = where.partition(".")[0]
-        return screens.get(top) or things.get(top) or ""
+    def name(number: str) -> str:
+        """What a person calls it: the name of a screen or a thing, or what was approved, word for word."""
+        top = number.partition(".")[0]
+        line = number if number in lines else top
+        if line in lines and line not in named_as:
+            return f"“{lines[line].rstrip('.')}”"
+        return named_as.get(top, "")
 
-    kinds: dict[str, list[Any]] = {}
+    def places_of(flag: Flag) -> list[str]:
+        """An order that failed names all of its records: "SCR-001+SCR-002", "layouts of SCR-003", "texts from SCR-001.x".
+        Where the place says nothing to a person, the numbers behind the order do."""
+        for text in (flag.where, flag.order.partition(":")[2]):
+            found = [
+                n for p in text.split("+") for n in ([p] if p in lines else _NUMBER.findall(p))
+            ]
+            if places := [x for n in found if (x := name(n))]:
+                return places
+        return [_WHOLE]
+
+    kinds: dict[str, list[Flag]] = {}
     for f in book.flags:
         kinds.setdefault(f.code, []).append(f)
     out = []
     for code, flags in kinds.items():
-        # a screen, a sentence or a thing has a name to a person; "the plan" stands for the rest
-        places = list(dict.fromkeys(place(f.where) or "the plan as a whole" for f in flags))
+        places = list(dict.fromkeys(x for f in flags for x in places_of(f)))
         named = ", ".join(places[:_MOST])
         if len(places) > _MOST:
             named += f" and {len(places) - _MOST} more"

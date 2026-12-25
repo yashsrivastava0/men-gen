@@ -1,9 +1,9 @@
-import type { SendResult, StudioCommand } from "../types";
+import type { ChangeCost, ChangePlan, SendResult } from "../types";
 import type { AgentPart, AgentSink, LiveEvent, RunAgent } from "./agent";
 import { ask, type Reply, read } from "./http";
 import { codeIn, type Json, object, rows, text } from "./json";
 import { followRun } from "./run-feed";
-import { secondYesOf } from "./spec-book";
+import { costOf, secondYesOf, whyNoChange } from "./spec-book";
 import { filesToRead, NO_VIEWS, type SpecViews, screensWithoutKind } from "./spec-plan";
 import { isLast, needsOf, type SpecEvent, SpecStory, specEvent } from "./spec-story";
 
@@ -21,8 +21,6 @@ const START_MS = 5 * MINUTE;
 const VIEW_MS = 2 * MINUTE;
 /** So many questions at once; browsers allow six for one address, and one of those is the stream. */
 const AT_ONCE = 4;
-
-type ChangePlan = Extract<StudioCommand, { type: "change_plan" }>;
 
 const OK: SendResult = { ok: true };
 const no = (reply: Extract<Reply, { ok: false }>, words = reply.text): SendResult => ({
@@ -192,13 +190,22 @@ function follow(run: string, sink: AgentSink): AgentPart {
     return refused(object(object(reply.data).error), text(now?.content_hash), hash);
   }
 
+  const bodyOf = ({ hash, offers, answers, look: picked }: ChangePlan) => ({
+    content_hash: hash,
+    offers,
+    answers,
+    ...(picked ? { look: picked } : {}),
+  });
+
+  async function cost(command: ChangePlan): Promise<ChangeCost | null> {
+    const reply = await ask("POST", `${path}/changes/preview`, { body: bodyOf(command) });
+    return reply.ok ? costOf(reply.data) : null;
+  }
+
   /** Offers, answers and a look for a build book. Spec writes again what they touch, and then asks again. */
   async function change(command: ChangePlan): Promise<SendResult> {
-    const { hash, offers, answers, look: picked } = command;
-    const reply = await ask("POST", `${path}/changes`, {
-      body: { content_hash: hash, offers, answers, ...(picked ? { look: picked } : {}) },
-      timeoutMs: MINUTE,
-    });
+    const { hash } = command;
+    const reply = await ask("POST", `${path}/changes`, { body: bodyOf(command), timeoutMs: MINUTE });
     if (reply.ok) {
       feed.wake();
       return OK;
@@ -211,6 +218,8 @@ function follow(run: string, sink: AgentSink): AgentPart {
         ? OK
         : no(reply, now ? "Your choices did not arrive. Please send them again." : UNKNOWN);
     const error = object(object(reply.data).error);
+    const why = whyNoChange(error);
+    if (why) return no(reply, why);
     if ((text(error.content_hash) || text(now?.content_hash)) !== hash)
       return refused(error, text(now?.content_hash), hash);
     return no(reply);
@@ -256,6 +265,24 @@ function follow(run: string, sink: AgentSink): AgentPart {
     return OK;
   }
 
+  /** The change that ended half way goes; the plan from before it waits for the yes again. */
+  async function takeBack(): Promise<SendResult> {
+    const reply = await ask("POST", `${path}/take-back`, { body: {}, timeoutMs: MINUTE });
+    if (!reply.ok) {
+      const now = await look();
+      const status = text(now?.status);
+      if (["queued", "running"].includes(status))
+        return no(
+          reply,
+          "Your choices are still being written in. Stop that first, then take the change back.",
+        );
+      // another window may have done it already
+      if (status !== "awaiting_g2") return no(reply, reply.unsure && !now ? UNKNOWN : reply.text);
+    }
+    feed.wake();
+    return OK;
+  }
+
   async function stop(): Promise<SendResult> {
     const reply = await ask("POST", `${path}/stop`, { body: {}, timeoutMs: MINUTE });
     return reply.ok ? OK : no(reply);
@@ -286,6 +313,8 @@ function follow(run: string, sink: AgentSink): AgentPart {
           return Object.keys({ ...command.offers, ...command.answers }).length > 0
             ? once(() => change(command))
             : change(command);
+        case "take_back":
+          return story.canTakeBack ? once(takeBack) : null;
         case "stop":
           return story.running ? once(stop) : null;
         case "resume":
@@ -306,6 +335,7 @@ function follow(run: string, sink: AgentSink): AgentPart {
       texts.set(name, asked);
       return asked;
     },
+    cost,
     close: feed.close,
   };
 }

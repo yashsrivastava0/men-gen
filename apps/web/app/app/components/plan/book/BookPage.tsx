@@ -94,7 +94,7 @@ export function BookPage() {
         )}
         {book.holes.length > 0 && (
           <Part title="What is not settled yet">
-            <Lines lines={book.holes} />
+            <LongLines lines={book.holes} />
           </Part>
         )}
       </div>

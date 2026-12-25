@@ -99,6 +99,8 @@ export class SpecStory {
   private asked = 0;
   /** What is at work now: a change to a finished book has its own name. */
   private kind: "planning" | "updating_plan" = "planning";
+  /** A change was begun, and its new plan does not wait for the yes yet. */
+  private changing = false;
   private doing = "";
   private page = "";
   /** What the person let wait, sent but not told yet: the page follows Spec's word, not our own. */
@@ -123,6 +125,7 @@ export class SpecStory {
         // the person chose something at the second yes: the parts it touches are written again
         if (e.data.change === true) {
           this.kind = "updating_plan";
+          this.changing = true;
           this.phase = null;
           this.doing = "";
         }
@@ -157,7 +160,9 @@ export class SpecStory {
         return [];
 
       case "gate.opened": {
+        if (e.data.taken_back === true) return this.tookBack(at, views);
         const rest = this.rested(at);
+        this.changing = false;
         if (e.data.gate === "g2") {
           if (this.book) this.asked += 1;
           return [...rest, ...this.offer(at, views)];
@@ -205,6 +210,18 @@ export class SpecStory {
       case "run.failed":
         this.halted = false;
         this.work = "none";
+        // the plan from before the change is still there, and can be had back
+        if (this.changing)
+          return [
+            {
+              at,
+              type: "work.failed",
+              work: this.kind,
+              code: "change_failed",
+              text: "Something broke on our side while your choices were written in.",
+              retry: false,
+            },
+          ];
         return [
           {
             at,
@@ -234,6 +251,11 @@ export class SpecStory {
 
   get running(): boolean {
     return this.work === "running";
+  }
+
+  /** A change ended without a new plan, so the one from before it can be had back. */
+  get canTakeBack(): boolean {
+    return this.changing && this.work !== "running";
   }
 
   /** The page goes on after a failure of its own; Spec itself never stopped. */
@@ -272,6 +294,26 @@ export class SpecStory {
     if (was === "running") return [];
     if (was === "stopped") return [{ at, type: "work.resumed", work: this.kind }];
     return [this.again(at)];
+  }
+
+  /** The change is gone: the plan of before it waits for the yes, and is no new version. */
+  private tookBack(at: number, views: SpecViews): LiveEvent[] {
+    this.changing = false;
+    this.halted = false;
+    // what went wrong on the page goes away when something works, and this did
+    const works = this.work === "none" ? [this.again(at)] : [];
+    this.work = "running";
+    return [
+      ...works,
+      ...this.rested(at),
+      ...this.offer(at, views),
+      {
+        at,
+        type: "notice",
+        tone: "info",
+        text: "The change is taken back. Your plan is as it was before it, and you can approve it.",
+      },
+    ];
   }
 
   /** It is the person's turn. */
@@ -363,7 +405,7 @@ export class SpecStory {
     if (reason === "stop") {
       const was = this.work;
       this.work = "stopped";
-      const stopped: LiveEvent = { at, type: "work.stopped", work: "planning" };
+      const stopped: LiveEvent = { at, type: "work.stopped", work: this.kind };
       return was === "running" ? [stopped] : [this.again(at), stopped];
     }
     this.work = "none";
@@ -380,7 +422,7 @@ export class SpecStory {
     told.push({
       at,
       type: "work.failed",
-      work: "planning",
+      work: this.kind,
       code: reason || "run_failed",
       text: why,
       // going on would find the same thing missing

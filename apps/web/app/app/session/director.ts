@@ -203,6 +203,7 @@ class Director {
       case "retry":
       // a recorded example has no looks to choose from
       case "change_plan":
+      case "take_back":
         return;
     }
   }

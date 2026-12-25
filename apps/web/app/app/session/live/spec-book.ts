@@ -1,4 +1,5 @@
 import type { LookChoice, LookColour, Offer, OpenPoint, SecondYes } from "../second-yes";
+import type { ChangeCost } from "../types";
 import { AGENTS } from "./http";
 import { capital, type Json, number, object, rows, text, texts } from "./json";
 
@@ -7,7 +8,6 @@ import { capital, type Json, number, object, rows, text, texts } from "./json";
  * Pure: answer in, page out. What has not the expected shape is left out.
  */
 
-const HOLES_AT_MOST = 6;
 const HEX = /^#[0-9a-f]{6}$/i;
 /** Spec's address of a drawing. Only this shape is ever put into an image. */
 const DRAWING = /^\/api\/runs\/(run_[0-9A-Za-z]{1,40})\/drawings\/(SCR-\d+\.[A-Z]\.svg)\?look=([1-3])$/;
@@ -72,6 +72,40 @@ const pointOf = (p: Json): OpenPoint[] =>
       ]
     : [];
 
+const usd = (micros: number, round: (cents: number) => number) =>
+  `USD ${(round(Math.max(0, micros) / 10_000) / 100).toFixed(2)}`;
+
+/** Why Spec does not start a change, when it is about money or its keys; "" for every other reason. */
+export function whyNoChange(error: Json): string {
+  const [high, left] = [number(error.high_micros), number(error.remaining_micros)];
+  switch (text(error.code)) {
+    case "refused_estimate":
+      return high === null || left === null
+        ? "This change could cost more than what is left for this plan. You can still approve the plan as it is."
+        : `This change could cost up to ${usd(high, Math.ceil)}, but only ${usd(left, Math.floor)} is left for this plan. Choose less at once, or approve the plan as it is.`;
+    case "budget_blocked":
+      return "The spending limit is reached, so nothing can be written again. You can still approve the plan as it is.";
+    case "not_ready":
+      return "Mobigen cannot write at this moment. You can still approve the plan as it is.";
+  }
+  return "";
+}
+
+/** What Spec says a change would cost (POST .../changes/preview). Null: nothing, or it did not say. */
+export function costOf(answer: unknown): ChangeCost | null {
+  const a = object(answer);
+  const estimate = object(a.estimate);
+  const [low, high] = [number(estimate.low_micros), number(estimate.high_micros)];
+  const left = number(a.remaining_micros);
+  if (a.mode !== "live" || low === null || high === null || left === null) return null;
+  const why = whyNoChange(object(object(a.live).blocked));
+  if (why) return { fits: false, text: why };
+  return {
+    fits: true,
+    text: `This costs ${usd(low, Math.ceil)} to ${usd(high, Math.ceil)}. ${usd(left, Math.floor)} is left for this plan.`,
+  };
+}
+
 /** Null when the answer is not such a page at all. */
 export function secondYesOf(view: unknown): SecondYes | null {
   const v = object(view);
@@ -89,11 +123,10 @@ export function secondYesOf(view: unknown): SecondYes | null {
     answered: rows(v.answered)
       .filter((a) => text(a.id) && text(a.answer))
       .map((a) => ({ id: text(a.id), question: text(a.question), answer: text(a.answer) })),
-    // Spec groups them and words them for a person; a handful is enough on the page
+    // Spec groups them and words them for a person. None is left out: the page folds a long list
     holes: rows(v.holes)
       .map((h) => text(h.text))
-      .filter(Boolean)
-      .slice(0, HOLES_AT_MOST),
+      .filter(Boolean),
     researchNote: text(v.research_note),
     practice: text(v.label) === "MOCK",
   };

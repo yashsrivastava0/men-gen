@@ -6,11 +6,12 @@ import { Looks } from "~/components/plan/book/Looks";
 import { OfferRow, Question } from "~/components/plan/book/Parts";
 import type { AgentPart, LiveEvent } from "~/session/live/agent";
 import { spec } from "~/session/live/spec";
-import { secondYesOf } from "~/session/live/spec-book";
+import { costOf, secondYesOf, whyNoChange } from "~/session/live/spec-book";
 import { NO_VIEWS, type SpecViews } from "~/session/live/spec-plan";
 import { needsOf, type SpecEvent, SpecStory } from "~/session/live/spec-story";
 import { emptyState, reduce } from "~/session/reducer";
 import { statusLine } from "~/session/status";
+import { troubleOf } from "~/session/trouble";
 import type { StudioEvent } from "~/session/types";
 
 const HASH = "a".repeat(64);
@@ -66,7 +67,8 @@ describe("the page Spec sends", () => {
     expect(page?.offers[0]).toMatchObject({ title: "A reminder", taken: false });
     // the ready answer is offered once
     expect(page?.points[0]?.options.map((o) => o.text)).toEqual(["Tomorrow"]);
-    expect(page?.holes).toHaveLength(6);
+    // none is left out without a word: the page folds a long list
+    expect(page?.holes).toHaveLength(9);
     expect(page?.practice).toBe(true);
   });
 
@@ -226,6 +228,92 @@ describe("a build book, from the start to the yes with a change between", () => 
   });
 });
 
+describe("a change that ends half way", () => {
+  const FIRST = [
+    event("run.queued"),
+    event("step.started", {}, "book_print"),
+    event("gate.opened", { gate: "g2" }, "g2"),
+  ];
+  const CHANGE = [event("run.queued", { change: true }), event("step.started", {}, "book_backbone")];
+  const BACK = event("gate.opened", { gate: "g2", taken_back: true }, "g2");
+  const ends = {
+    "is stopped": event("run.partial", { reason: "stop" }),
+    "runs out of money": event("run.partial", { reason: "budget_cap" }),
+    breaks: event("run.failed", { error: "x" }),
+  };
+
+  it.each(Object.entries(ends))("that %s can be taken back, and is no new version", (_, end) => {
+    const story = new SpecStory();
+    const before = [...tell(story, FIRST, HASH), ...tell(story, CHANGE, HASH)];
+    expect(story.canTakeBack).toBe(false);
+    before.push(...tell(story, [end], HASH));
+    expect(story.canTakeBack).toBe(true);
+    const half = reduce(emptyState(), numbered(before));
+    expect(half.work?.stopped === true || half.failure?.work === "updating_plan").toBe(true);
+
+    const back = tell(story, [BACK], HASH);
+    expect(back.map((e) => e.type)).not.toContain("plan.changed");
+    const state = reduce(emptyState(), numbered([...before, ...back]));
+    expect(state).toMatchObject({ work: null, failure: null, plan: { doc: { version: 1, hash: HASH } } });
+    expect(state.chat.at(-1)).toMatchObject({ kind: "notice", text: expect.stringContaining("taken back") });
+    expect(story.canTakeBack).toBe(false);
+
+    // the next change counts on from there
+    const next = tell(story, [...CHANGE, event("gate.opened", { gate: "g2" }, "g2")], NEXT);
+    expect(next.at(-1)).toMatchObject({ type: "plan.changed", plan: { version: 2, hash: NEXT } });
+  });
+
+  it("goes on when it is asked to", () => {
+    const story = new SpecStory();
+    tell(story, [...FIRST, ...CHANGE, ends["is stopped"]], HASH);
+    const on = tell(story, [event("run.queued", { resume: true })], HASH);
+    expect(on).toEqual([{ at: 5, type: "work.resumed", work: "updating_plan" }]);
+    expect(story.canTakeBack).toBe(false);
+  });
+
+  it("is told without a dead end", () => {
+    const story = new SpecStory();
+    const told = tell(story, [...FIRST, ...CHANGE, ends.breaks], HASH);
+    const { failure } = reduce(emptyState(), numbered(told));
+    if (!failure) throw new Error("no failure");
+    const said = troubleOf(failure);
+    expect(said).toMatchObject({ title: "Your plan did not change", way: null });
+    expect(said.text).toContain("It is as it was before.");
+  });
+
+  it("is not offered for the first writing of a plan", () => {
+    const story = new SpecStory();
+    tell(story, [event("run.queued"), event("run.partial", { reason: "stop" })], HASH);
+    expect(story.canTakeBack).toBe(false);
+  });
+});
+
+describe("what a change costs", () => {
+  const PREVIEW = {
+    mode: "live",
+    estimate: { low_micros: 212_345, high_micros: 640_001 },
+    remaining_micros: 3_209_999,
+    live: { allowed: true, blocked: null },
+  };
+  it("is said with what is left, never too little and never too much", () => {
+    expect(costOf(PREVIEW)).toEqual({
+      fits: true,
+      text: "This costs USD 0.22 to USD 0.65. USD 3.20 is left for this plan.",
+    });
+    expect(costOf({ ...PREVIEW, mode: "offline" })).toBeNull();
+    expect(costOf(null)).toBeNull();
+  });
+  it("is refused in words of the page", () => {
+    const blocked = { code: "refused_estimate", high_micros: 640_001, remaining_micros: 300_000 };
+    const cost = costOf({ ...PREVIEW, live: { allowed: false, blocked } });
+    expect(cost?.fits).toBe(false);
+    expect(cost?.text).toContain("up to USD 0.65, but only USD 0.30 is left");
+    for (const code of ["refused_estimate", "budget_blocked", "not_ready"])
+      expect(whyNoChange({ code })).toContain("approve the plan as it is");
+    expect(whyNoChange({ code: "conflict" })).toBe("");
+  });
+});
+
 describe("what the page sends", () => {
   let asked: { method: string; path: string; body: Record<string, unknown> | null }[] = [];
   let hash = HASH;
@@ -234,7 +322,9 @@ describe("what the page sends", () => {
   let part: AgentPart | null = null;
   const json = (data: unknown, code = 200) =>
     new Response(JSON.stringify(data), { status: code, headers: { "content-type": "application/json" } });
-  const events = [
+  let refusal: Record<string, unknown> | null = null;
+  let events: { seq: number; type: string; step?: string; data?: Record<string, unknown> }[] = [];
+  const FIRST = [
     { seq: 1, type: "run.queued" },
     { seq: 2, type: "step.started", step: "book_print" },
     { seq: 3, type: "gate.opened", data: { gate: "g2" } },
@@ -245,6 +335,8 @@ describe("what the page sends", () => {
     told = [];
     hash = HASH;
     status = "awaiting_g2";
+    refusal = null;
+    events = [...FIRST];
     vi.stubGlobal("fetch", async (url: string, init: RequestInit) => {
       const path = url.replace("/agents/spec/runs/run_1", "").split("?")[0] ?? "";
       if (path === "/events") {
@@ -255,11 +347,19 @@ describe("what the page sends", () => {
       const sent = init.body ? (JSON.parse(String(init.body)) as Record<string, unknown>) : null;
       asked.push({ method, path, body: sent });
       if (method === "POST") {
+        if (refusal) return json({ error: refusal }, 409);
+        if (path === "/changes/preview")
+          return json({
+            mode: "live",
+            estimate: { low_micros: 100_000, high_micros: 200_000 },
+            remaining_micros: 1_000_000,
+          });
+        if (path === "/take-back") return json({ status: "awaiting_g2" });
         if (sent?.content_hash !== hash)
           return json({ error: { code: "conflict", content_hash: hash } }, 409);
         return json({ status: "queued" }, 202);
       }
-      if (path === "") return json({ book: true, status, last_seq: 3, content_hash: hash });
+      if (path === "") return json({ book: true, status, last_seq: events.length, content_hash: hash });
       if (path === "/views/looks") return json(PAGE);
       return json(views(hash)[path === "/views/g2" ? "g2" : path === "/pack/tree" ? "tree" : "data"]);
     });
@@ -291,6 +391,47 @@ describe("what the page sends", () => {
       part?.send({ type: "change_plan", hash: HASH, offers: { "OFF-01": true }, answers: {} }),
     ]);
     expect(posts()).toHaveLength(2);
+  });
+
+  it("takes back only a change that ended half way", async () => {
+    await offered();
+    expect(part?.send({ type: "take_back" })).toBeNull();
+    part?.close();
+    told = [];
+    events.push(
+      { seq: 4, type: "run.queued", data: { change: true } },
+      { seq: 5, type: "run.partial", data: { reason: "stop" } },
+    );
+    part = spec.follow("run_1", { events: (e) => told.push(...e), link: () => {} });
+    await vi.waitFor(() => expect(told.at(-1)?.type).toBe("work.stopped"), 5000);
+    expect(await part.send({ type: "take_back" })).toEqual({ ok: true });
+    expect(posts()).toEqual([["/take-back", {}]]);
+    // it goes on in another window: that has to stop first
+    refusal = { code: "conflict" };
+    status = "running";
+    expect(await part.send({ type: "take_back" })).toMatchObject({
+      text: expect.stringContaining("Stop that"),
+    });
+  });
+
+  it("asks what a change costs, and says why it is refused", async () => {
+    await offered();
+    const change = {
+      type: "change_plan" as const,
+      hash: HASH,
+      offers: { "OFF-01": true },
+      answers: {},
+    };
+    expect(await part?.cost?.(change)).toMatchObject({ fits: true });
+    expect(posts()).toEqual([
+      ["/changes/preview", { content_hash: HASH, offers: change.offers, answers: {} }],
+    ]);
+    refusal = { code: "budget_blocked" };
+    expect(await part?.send(change)).toMatchObject({
+      ok: false,
+      text: expect.stringContaining("spending limit"),
+    });
+    expect(await part?.cost?.(change)).toBeNull();
   });
 
   it("shows the newer plan when the one on the page is old", async () => {

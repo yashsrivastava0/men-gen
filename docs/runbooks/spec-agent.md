@@ -43,9 +43,10 @@ The meter at the top of every page says, for example: "Spent USD 1.23 of the USD
 
 | Word | What it means |
 | --- | --- |
-| Cap, USD 5.00 | The most the Spec agent may spend in total. The app checks every model call against it before the call is made. An independent check script reads the same numbers (see below). |
+| Cap, USD 5.00 | The most the Spec agent may spend in one budget period, all runs together. The app checks every model call against it before the call is made. An independent check script reads the same numbers (see below). |
+| Limit of one run, USD 5.00 | The same setting (`SPEC_LIVE_BUDGET_USD`), counted for each run by itself and over all periods. A new period gives a run no second budget. Both limits hold: a run in a period where USD 2.00 is spent already can spend USD 3.00, not 5.00. |
 | Tripwire, USD 4.50 | When the spend reaches it, work already started finishes, but no new step starts. |
-| Exhausted | The cap is used up. Nothing that costs money can start. Only the owner can raise the cap. |
+| Exhausted | The cap of the period is used up. Nothing that costs money can start. Only the owner can raise the cap. |
 
 The **Money** page shows the state, the amount used so far, the spend by run, and the **Stop all runs** button. Stop all runs costs nothing. It asks every running run to save its work and end as "partial". A partial run can be continued later.
 
@@ -94,6 +95,8 @@ Nothing starts until you press a second, explicit button. This is the order:
 5. The app opens **2. Preview** for the new run.
 
 If the highest possible cost is more than the money left, the app refuses to start the run and says why. An Offline run costs nothing, so it is always the fallback.
+
+The estimate of a build book counts the first writing of every sheet and what is written a second time: thin sheets, the builder's questions, layouts that are too alike, and what the checks at the end send back. Its numbers (`agents/spec/src/mde_spec_agent/views/data/estimate.yaml`) are judgements until a live run is measured. For the example packages it says USD 1.05 to 1.86 (20 screens) and USD 1.50 to 2.66 (30 screens). An app of 60 screens comes to USD 2.48 to 4.41. With many main screens the high end passes USD 5.00, and the run is then refused.
 
 From the terminal, one run with no model and no money is:
 
@@ -147,6 +150,13 @@ uv run python -m mde_spec_agent book trace <run_id>
 `show` prints the book in short, or one sheet or record. `why` says where a line comes from: the package line, the research, or the decision with its reason, and which call wrote it. `trace` prints the run as a tree with times, tokens and cost.
 
 - **The second yes** is a page in the website and in the Bench: the plan in plain words, three looks, the layouts of the main screens, what is still open. From the terminal the run waits at `awaiting_g2`; `POST /api/runs/{id}/g2` with the hash and the look is the yes ([api/spec-agent](../api/spec-agent.md)).
+- **A change at the second yes** (an offer taken, a point answered) is written again and costs money in a live run. Both pages say what it would cost and what is left for this run before you press the button. When the high end does not fit, the button is off and the page says why. You can still approve the book as it is.
+- **A change that stopped half way** (you stopped it, the money ran out, or something broke) does not cost you the earlier book. Both pages then offer **Go on**, which finishes the change, and **Take the change back**: the book from before the change waits for your yes again, unchanged and with its old hash. Taking back costs nothing. While the change is still being written, stop it first. From a terminal:
+
+```
+uv run python -m mde_spec_agent book take-back <run_id>
+```
+
 - **What a builder gets** lies in `<run>/book/`: `START.md` first, then `build/plan.json` with the portion of each worker.
 - **Settings:** `SPEC_BOOK=off` sends exports with a package the old way. `SPEC_LOOKS_MEMORY=on` also keeps the looks of offline runs in the memory that keeps two apps from looking alike (`auto`: only live runs).
 - **A run in which people play the model** (nothing is called, the prompts and checks are the real ones):
@@ -207,6 +217,8 @@ uv run --with playwright python agents/spec/tests/e2e/browser_check.py
 | The meter shows the tripwire was reached | No new step starts; work already started finishes. Choose Offline, or ask the owner about the cap. |
 | The meter shows the cap is used up | Nothing that costs money can start. Only the owner can raise the cap. |
 | A run ends as "partial" | Its work is saved. Open the run and press **Continue from the last saved point**. |
+| A change of a build book ended as "partial" or "failed" | Press **Take the change back** on the run page or on the page of the second yes: the book from before the change waits for your yes again. Or go on with it (only from "partial"). |
+| "This run has used the USD 5.00 that one run may spend" | The limit of this one run is reached, also when the period has money left. Start a new run with `--from-run <run_id>`: it takes over what is written and pays only the rest. |
 | Approve is off on 5. Spec review | Read the reason on the page. If it names failed checks, read them and tick the acceptance box. |
 | A saved report shows `validators ok` false but no failing check name | Reports made before the exporter show an empty by-check field (a bug in the report script, now fixed). The counts are under `counts` in `evidence/self-check.json` of the run folder. `validators.ok` was always right. |
 | The spend record and the ledgers disagree | `scripts/spec_spend_check.py` prints both and the higher one, which is the one that counts. The 2026-11-14 notes did not explain the gap ([HANDOFF](../spec-agent/HANDOFF.md), section 4.3). |

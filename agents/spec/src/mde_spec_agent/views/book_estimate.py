@@ -4,7 +4,7 @@ profile. Same shape as ``views.preview.preview``, so the price check before a li
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from mde_compass_intake.package import Package
@@ -48,51 +48,110 @@ def book_calls(
     if only:
         n = len(only)
         main = sum(1 for s in package.screens if s.id in only and main_screen(package, s)[0])
-    ordinary = max(0, n - main)
-    screen_calls = _up(main, p.main_screens) + _up(ordinary, p.ordinary_screens)
-    families = max(1, _share(n, t["families_percent"]))
+    orders = _up(main, p.main_screens) + _up(max(0, n - main), p.ordinary_screens)
     things = len(package.things)
-    ideas = 2
-    return {
+    settle = part(len(package.features), p.settle_features)
+    backbone = {
         "loosen": _up(whole, p.loosen_screens),
-        "settle": part(len(package.features), p.settle_features),
-        "settle_join": 1,
+        "settle": settle,
+        "settle_join": int(settle > 1),
         "things": part(things, p.things),
         "ways": 1,
-        "operations": part(things, p.operations_things),
-        "name_requests": t["waves"],
+        # a call for the app as a whole; more screens than one area holds are split into more
+        "operations": part(things, p.operations_things) + _up(whole, lim.area_screens_max) - 1,
+    }
+    looks = {
         "character": 1,
-        "look_ideas": ideas,
+        "look_ideas": 2,
         "look": lim.looks.looks,
+        "looks_again": lim.looks.looks,
         "patterns": 1,
-        "judge": 2 + main,
-        "screen_works": screen_calls,
-        "screen_layouts": screen_calls + _share(main, t["layouts_again_percent"]),
-        "second_writing": _share(screen_calls, t["second_writing_percent"]),
-        "builder_check": _up(n, p.critic_screens),
-        "family_check": families,
+    }
+    side = {
         "paths": part(len(package.paths), p.paths),
         "messages": 1,
         "words": _up(n * t["texts_per_screen"], p.words),
         "pretend_data": part(things, p.pretend_things),
-        "user_page": 1,
+    }
+    calls = {**backbone, **looks, **_sheets(orders, main, n), **side, "user_page": 1}
+    # looks: the ideas, the looks, the looks once more
+    calls["judge"] += 3
+    return _with_repairs(calls)
+
+
+def _sheets(orders: int, main: int, n: int) -> dict[str, int]:
+    """The calls that write and check the sheets of ``n`` screens, ``main`` of them main ones, in so many orders."""
+    t, p = estimate_table()["book"], limits().portions
+    waves = _up(orders, limits().wave_orders)
+    anchors = min(n, max(t["families_min"], _share(n, t["families_percent"])))
+    # layouts and touches of the anchors first, then of the other main screens
+    judged = 2 + _up(max(0, main - 1), t["judge_screens"])
+    return {
+        # the names asked for: twice by the anchors, once a wave, after the deepening and after the repair
+        "name_requests": 4 + waves,
+        "screen_works": orders,
+        "works_again": _share(orders, t["works_again_percent"]),
+        "works_deepened": _share(orders, t["works_deepened_percent"]),
+        "works_repaired": _share(orders, t["works_repaired_percent"]),
+        "screen_layouts": orders,
+        "layouts_again": _share(orders, t["layouts_again_percent"]),
+        "layouts_repaired": _share(orders, t["layouts_repaired_percent"]),
+        "judge": judged + _share(judged, t["judge_again_percent"]),
+        # asked once, and once more whether the questions are answered now
+        "builder_check": 2 * _up(n, p.critic_screens),
+        "family_check": anchors,
     }
 
 
-def book_estimate(
-    package: Package,
-    writer: ConsumerProfile,
-    *,
-    screens: int | None = None,
-    only: Collection[str] = (),
-) -> dict[str, Any]:
+_SHARED = ("things", "ways", "operations", "patterns", "paths", "messages", "words", "pretend_data")
+
+
+def _with_repairs(calls: dict[str, int]) -> dict[str, int]:
     t = estimate_table()
-    worst, tokens, tm = t["worst_case"], t["book"], t["time"]
+    shared = sum(calls.get(k, 0) for k in _SHARED)
+    calls["shared_repaired"] = _share(shared, t["book"]["shared_repaired_percent"])
+    calls["reasks"] = _share(sum(calls.values()), t["reasks_share_percent"])
+    return calls
+
+
+def change_calls(package: Package, screens: Collection[str], *, looks: bool = False) -> dict[str, int]:  # fmt: skip
+    """The calls a change can make again: what is shared by all screens, and the sheets of the screens it is about. The
+    saved answers bring back the rest. An order is written again as a whole, so every such screen may cost one."""
+    all_of = book_calls(package)
+    main = sum(1 for s in package.screens if s.id in screens and main_screen(package, s)[0])
+    orders = min(len(screens), all_of["screen_works"])
+    sheets = _sheets(orders, main, len(screens)) if screens else {}
+    shared = ("things", "ways", "operations", "paths", "messages", "pretend_data", "user_page")
+    texts = max(1, len(screens)) * estimate_table()["book"]["texts_per_screen"]
+    calls = {
+        "settle": min(2, all_of["settle"]),
+        "settle_join": all_of["settle_join"],
+        **{k: all_of[k] for k in shared},
+        "words": _up(texts, limits().portions.words),
+        **{k: min(v, all_of[k]) for k, v in sheets.items()},
+    }
+    if looks:
+        again = ("character", "look_ideas", "look", "looks_again", "patterns")
+        calls.update({k: all_of[k] for k in again})
+        calls["judge"] = calls.get("judge", 0) + 3
+    return _with_repairs(calls)
+
+
+def _tokens(kind: str) -> tuple[int, int]:
+    table = estimate_table()["book"]
+    row = table[table[kind].get("like", kind)]
+    return int(row["in"]), int(row["out"])
+
+
+def price(calls: Mapping[str, int], writer: ConsumerProfile) -> dict[str, Any]:
+    """What so many calls cost and how long they take: ``low`` as expected, ``high`` with more read and twice written."""
+    t = estimate_table()
+    worst, tm = t["worst_case"], t["time"]
     prices = prices_from_profile(writer)
-    calls = {k: n for k, n in book_calls(package, screens=screens, only=only).items() if n > 0}
+    calls = {k: n for k, n in calls.items() if n > 0}
     low = high = total_in = total_out = 0
     for kind, n in calls.items():
-        tin, tout = int(tokens[kind]["in"]), int(tokens[kind]["out"])
+        tin, tout = _tokens(kind)
         total_in, total_out = total_in + n * tin, total_out + n * tout
         if prices is None:
             continue
@@ -121,6 +180,21 @@ def book_estimate(
     }
 
 
+def book_estimate(
+    package: Package,
+    writer: ConsumerProfile,
+    *,
+    screens: int | None = None,
+    only: Collection[str] = (),
+) -> dict[str, Any]:
+    return price(book_calls(package, screens=screens, only=only), writer)
+
+
+def _shown(est: Mapping[str, Any]) -> dict[str, Any]:
+    keys = ("low_micros", "high_micros", "minutes_low", "minutes_high", "priced")
+    return {k: est[k] for k in keys}
+
+
 def book_preview(
     package: Package,
     writer: ConsumerProfile,
@@ -140,10 +214,7 @@ def book_preview(
         },
         "inventory_count": n,
         "phases": [{"name": "First version", "screens": n, "note": "everything you approved"}],
-        "estimate": {
-            k: est[k]
-            for k in ("low_micros", "high_micros", "minutes_low", "minutes_high", "priced")
-        },
+        "estimate": _shown(est),
         "calls_by_step": est["calls_by_step"],
         "release_screens": n,
         "consent_required": False,
@@ -157,4 +228,40 @@ def book_preview(
             f"{usd_text(max(0, remaining_micros or 0))} is left of the money cap. "
             "Choose a smaller app, or run it offline, which costs nothing."
         )
+    return out
+
+
+def change_preview(
+    package: Package,
+    writer: ConsumerProfile,
+    remaining_micros: int,
+    named: Collection[str],
+    reached: Collection[str],
+    *,
+    looks: bool = False,
+) -> dict[str, Any]:
+    """The same for a change of a book that waits for the yes: only what it can write again is counted. ``named`` are the
+    screens it is about, ``reached`` also those that show a thing it is about. The low end is the named ones; the high
+    end the dearer of two bad cases: the named ones at worst, or every screen it can reach as expected. Both at once is
+    next to a whole run and would refuse changes that cost a quarter of it."""
+    few = price(change_calls(package, named, looks=looks), writer)
+    many = price(change_calls(package, reached, looks=looks), writer)
+    est = {
+        **many,
+        "low_micros": few["low_micros"],
+        "high_micros": max(few["high_micros"], many["low_micros"]),
+        "minutes_low": few["minutes_low"],
+    }
+    out: dict[str, Any] = {
+        "screens": sorted(reached),
+        "estimate": _shown(est),
+        "calls_by_step": est["calls_by_step"],
+        "refused": est["high_micros"] > remaining_micros,
+    }
+    if out["refused"]:
+        out["refusal_message"] = (
+            f"This change could cost up to {usd_text(est['high_micros'], up=True)}, but only "
+            f"{usd_text(remaining_micros)} is left for this run. Nothing was changed: the book still waits for your yes."
+        )
+        out["refusal_fix"] = "Change less at once, or approve the book as it is."
     return out

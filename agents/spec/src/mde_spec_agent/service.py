@@ -73,9 +73,10 @@ from mde_spec_agent.run.pipeline import build_book_pipeline, build_pipeline
 from mde_spec_agent.run.store import ACTIVE, RunStore
 from mde_spec_agent.run.store import NotFound as StoreNotFound
 from mde_spec_agent.run.store import RunActive as StoreRunActive
-from mde_spec_agent.spend import SpendRecord, StopRequested
+from mde_spec_agent.spend import SpendRecord, SpendRefused, StopRequested
 from mde_spec_agent.views.book_estimate import book_preview
 from mde_spec_agent.views.load import LoadedRun, load_run
+from mde_spec_agent.views.names import usd_text
 from mde_spec_agent.views.preview import preview as build_preview
 from mde_spec_core.config import SpecConfig, default_config
 from mde_spec_core.graph import SpecGraph
@@ -85,6 +86,7 @@ from mde_spec_core.verify_port import (
     BriefView,
     CallOutcome,
     CanaryResult,
+    CriticVendor,
     FinalInput,
     PortCallSpec,
     RefusedRef,
@@ -695,8 +697,9 @@ class SpecService:
             compass_bytes,
         )
 
-    def _live_gate(self, preview: dict[str, Any] | None) -> None:
-        """The three refusals of a live run, in the order the owner would fix them: money state, estimate, keys."""
+    def _live_gate(self, preview: dict[str, Any] | None, run_id: str = "") -> None:
+        """The refusals of a live run, in the order the owner would fix them: money state, estimate, keys. ``run_id``: a
+        run that goes on also has its own limit, the same sum as the period's."""
         snap = self.record.snapshot()
         if snap["state"] in ("tripwire", "exhausted"):
             raise BudgetBlocked(
@@ -705,6 +708,12 @@ class SpecService:
                 + ": no new live run starts.",
                 "Run offline, or ask the owner to start a new budget period.",
             )
+        left = self.record.left_for(run_id) if run_id else snap["remaining_micros"]
+        if not left:
+            raise BudgetBlocked(
+                f"This run has used the {usd_text(self.record.cap_micros)} that one run may spend.",
+                "Start a new run from this one (from_run): it takes over what is written and pays only the rest.",
+            )
         if preview is not None and preview.get("refused"):
             high = int(preview["estimate"]["high_micros"])
             raise RefusedEstimate(
@@ -712,9 +721,10 @@ class SpecService:
                     preview.get("refusal_message")
                     or "This run was not started: its highest estimated cost is more than the money that is left."
                 ),
-                "Run offline, or ask the owner to raise SPEC_LIVE_BUDGET_USD and restart the app.",
+                str(preview.get("refusal_fix") or "")
+                or "Run offline, or ask the owner to raise SPEC_LIVE_BUDGET_USD and restart the app.",
                 high_micros=high,
-                remaining_micros=snap["remaining_micros"],
+                remaining_micros=left,
             )
         problems = self.readiness_problems()
         if problems:
@@ -723,6 +733,15 @@ class SpecService:
                 "Set the missing settings (names above) in the launch environment, or run offline.",
                 missing=problems,
             )
+
+    def live_says(self, preview: dict[str, Any], run_id: str = "") -> dict[str, Any]:
+        """The same refusals, told and not raised."""
+        try:
+            self._live_gate(preview, run_id)
+        except SpecServiceError as exc:
+            said = {"code": exc.code, "message": exc.message, "fix": exc.fix, **exc.extra}
+            return {"allowed": False, "blocked": said}
+        return {"allowed": True, "blocked": None}
 
     # ------------------------------------------------------------------------------------ the preview BEFORE a run
     def preview_input(
@@ -747,14 +766,7 @@ class SpecService:
             consumer_profile=consumer_profile,
             offline=offline,
         )
-        live: dict[str, Any] = {"allowed": True, "blocked": None}
-        try:
-            self._live_gate(plan.preview)
-        except SpecServiceError as exc:
-            live = {
-                "allowed": False,
-                "blocked": {"code": exc.code, "message": exc.message, "fix": exc.fix, **exc.extra},
-            }
+        live = self.live_says(plan.preview)
         snap = self.record.snapshot()
         out = dict(plan.preview)
         out.setdefault("estimate", plan.estimate)
@@ -832,15 +844,9 @@ class SpecService:
 
     def _spend_by_run(self) -> dict[str, int]:
         try:
-            data = json.loads(self.record.path.read_text(encoding="utf-8"))
-        except (OSError, ValueError):
+            return self.record.by_run()
+        except SpendRefused:  # an unreadable record: the money meter says so
             return {}
-        out: dict[str, int] = {}
-        for e in data.get("entries", []):
-            rid = e.get("run_id")
-            if rid:
-                out[rid] = out.get(rid, 0) + int(e.get("actual_micros", 0))
-        return out
 
     def _snapshot_of(self, rec: dict[str, Any], spend: dict[str, int]) -> dict[str, Any]:
         status = rec["status"]
@@ -875,7 +881,15 @@ class SpecService:
             "research_id": rec.get("research_id"),
             "consumer_profile": rec.get("consumer_profile"),
             "approved_hash": rec.get("approved_hash"),
-            **({"book": True, "chosen_look": rec.get("chosen_look", 0)} if rec.get("book") else {}),
+            **(
+                {
+                    "book": True,
+                    "chosen_look": rec.get("chosen_look", 0),
+                    "can_take_back": service_book.can_take_back(self, rec),
+                }
+                if rec.get("book")
+                else {}
+            ),
         }
 
     def _last_seq(self, run_id: str) -> int:
@@ -995,7 +1009,7 @@ class SpecService:
     CRITIC_ROUTES = ("standard",)
     WRITER_ROUTES = ("deep", "standard", "fast")
 
-    def critic_vendor(self) -> str:
+    def critic_vendor(self) -> CriticVendor:
         """``different`` only when NO writer route shares a vendor with a critic route; otherwise ``same``. Independence
         is never claimed falsely (a bigger or dearer route is not assumed to be a better critic, D-172). With the
         calls as built, the critic and the module writers both use the ``standard`` route, so this is ``same`` by
@@ -1272,7 +1286,7 @@ class SpecService:
                 "Start a new run instead." if rec["status"] in ("failed", "approved") else "",
             )
         if not rec.get("offline", True):
-            self._live_gate(None)
+            self._live_gate(None, run_id)
         self.store.update_run(run_id, status="queued", partial_reason=None)
         self.store.append_event(run_id, "run.queued", data={"resume": True})
         self._ctx.pop(run_id, None)

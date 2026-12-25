@@ -812,6 +812,14 @@ describe("the second yes of a build book", () => {
     expect(JSON.parse(seen[0]?.body.toString() ?? "")).toEqual(change);
   });
 
+  it("passes the question what a change costs, and the way back from one", async () => {
+    expect((await post(`${RUN}/changes/preview`, change)).status).toBe(200);
+    expect((await post(`${RUN}/take-back`, {})).status).toBe(200);
+    expect(seen.map((s) => s.url)).toEqual(["/api/runs/run_1/changes/preview", "/api/runs/run_1/take-back"]);
+    expect((await post(`${RUN}/changes/preview`, { ...change, look: 4 })).status).toBe(400);
+    expect((await post(`${RUN}/changes/other`, change)).status).toBe(404);
+  });
+
   it.each([
     ["no fingerprint", { ...change, content_hash: undefined }],
     ["a fourth look", { ...change, look: 4 }],
