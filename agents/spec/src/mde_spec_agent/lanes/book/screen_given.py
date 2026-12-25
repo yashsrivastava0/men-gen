@@ -225,7 +225,7 @@ def pieces(works: ScreenWorks) -> list[str]:
             "part",
             p.what,
             f"says “{p.says}”" if p.says else "",
-            f"in the same place by state: {'; '.join(f'“{x.says}”' if x.says else x.what for x in others)}"
+            f"in the same place by state: {'; '.join(f'{x.id} “{x.says}”' if x.says else f'{x.id} {x.what}' for x in others)}"
             if others
             else "",
             f"written: {p.format}" if p.format else "",

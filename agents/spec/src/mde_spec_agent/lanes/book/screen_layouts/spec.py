@@ -8,7 +8,7 @@ from __future__ import annotations
 import re
 
 from mde_spec_agent.lanes.book.maker import make, short_enough
-from mde_spec_agent.lanes.book.screen_layouts.mock import handle, pieces_of
+from mde_spec_agent.lanes.book.screen_layouts.mock import handle
 from mde_spec_agent.lanes.book.screen_layouts.schema import ScreenLayoutsIn, ScreenLayoutsOut
 
 NEW = re.compile(r"\bNEW-\d+\b")
@@ -25,7 +25,9 @@ def layouts_fit(given: ScreenLayoutsIn, out: ScreenLayoutsOut) -> list[str]:
                 errors.append(f"{table}: {row.screen!r} is none of the screens asked for ({', '.join(given.screens)})")  # fmt: skip
             if table in LAYOUT_TABLES and row.layout.strip().upper() not in ("A", "B", "C"):
                 errors.append(f"{table}: the layout {row.layout!r} is none of A, B, C")
-    known = {p.number for own in pieces_of(given.pieces).values() for p in own}
+    known = {
+        *re.findall(r"\bSCR-\d+\.\w+", "\n".join(given.pieces))
+    }  # also those that share a place
     for number in dict.fromkeys(p.piece for p in out.places if p.piece and p.piece not in known):
         errors.append(f"places: {number} is no part, input or button of these screens")
     zones = {(z.screen, z.layout, z.name) for z in out.zones}

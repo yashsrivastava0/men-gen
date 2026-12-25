@@ -17,6 +17,8 @@ from mde_spec_agent.lanes import book as lane
 from mde_spec_agent.lanes.book import screen_given, screen_names, step_screens
 from mde_spec_agent.lanes.book.blocks import names_text
 from mde_spec_agent.lanes.book.engine import BookRun
+from mde_spec_agent.lanes.book.screen_layouts import schema as sl
+from mde_spec_agent.lanes.book.screen_layouts.spec import layouts_fit
 from mde_spec_agent.lanes.book.screen_works import schema as ws
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
@@ -275,7 +277,17 @@ def test_wordings_of_one_text_share_its_place(small, written):
     first, *more = [p for p in works.parts if p.id == works.parts[0].id or p.what.startswith("when ")]  # fmt: skip
     assert [p.in_place_of for p in more] == [first.id, first.id, "", ""]
     rows = screen_given.pieces(works)
-    assert "“It says one_left.”; “It says two_left.”" in next(r for r in rows if r.startswith(first.id))  # fmt: skip
+    shown = f"{more[0].id} “It says one_left.”; {more[1].id} “It says two_left.”"
+    assert shown in next(r for r in rows if r.startswith(first.id))
+    place = sl.PlaceRow.model_construct(piece=more[0].id, screen="SCR-001", layout="A", zone="")
+    given = sl.ScreenLayoutsIn.model_construct(screens=["SCR-001"], pieces=["\n".join(rows)])
+    answer = sl.ScreenLayoutsOut.model_construct(
+        **{n: [] for n in sl.ScreenLayoutsOut.model_fields}
+    )
+    answer.places = [place]
+    assert not any(
+        "is no part" in e for e in layouts_fit(given, answer)
+    )  # it may be placed by its own name
     assert not any(r.startswith(more[0].id) for r in rows) and any(r.startswith(more[2].id) for r in rows)  # fmt: skip
     layout = run.book.looks_of("SCR-001").layouts[0].model_copy(deep=True)
     for z in layout.zones:
