@@ -42,7 +42,8 @@ def _design_sizes() -> tuple[re.Pattern[str], ...]:
 def _example_dates() -> re.Pattern[str]:
     months = "|".join(sorted(map(re.escape, checks()["months"]), key=len, reverse=True))
     return re.compile(
-        rf"\b\d{{1,2}}(?:\.|st|nd|rd|th)?\s+(?:de |of )?(?:{months})\w*|\b(?:{months})\w*\s+\d{{1,2}}\b",
+        rf"\b\d{{1,2}}(?:\.|st|nd|rd|th)?\s+(?:de |of )?(?:{months})\w*|\b(?:{months})\w*\s+\d{{1,2}}\b"
+        r"|\b\d{1,2}:\d{2}\b",
         re.IGNORECASE,
     )
 
@@ -51,6 +52,13 @@ def quoted_as_one_word(text: str) -> str:
     """The text with each text of the app in quotation marks as one word of its own, so that "It asks “A?”" and "It asks “B?”"
     stay different and a dialogue of three sentences is no sentence of the book."""
     return _QUOTED.sub(lambda m: f" shown{crc32(m[0].encode())} ", text)
+
+
+def as_written(sentence: str, text: str) -> str:
+    """A sentence of ``quoted_as_one_word(text)`` with the texts of the app back in it."""
+    for m in _QUOTED.finditer(text):
+        sentence = sentence.replace(f"shown{crc32(m[0].encode())}", m[0])
+    return " ".join(sentence.split())
 
 
 def without_numbers(text: str, numbers: Iterable[str] = ()) -> str:
@@ -66,7 +74,8 @@ def figures_missing(
     text: str, backing: Iterable[str], *, numbers: Iterable[str] = (), design: bool = False
 ) -> list[str]:
     """The figures of ``text`` that stand in none of the texts behind it, as they are written. ``design``: sizes in points,
-    milliseconds or percent of the screen are free, and so is the day in an example of what the app shows ("Friday, 15 May").
+    milliseconds or percent of the screen are free, and so are the day and the time in an example of what the app shows ("Friday,
+    15 May", "14:15").
     A colour is no figure."""
     text = _COLOUR.sub(" ", text)
     if design:

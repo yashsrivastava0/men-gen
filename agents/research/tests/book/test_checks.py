@@ -520,6 +520,11 @@ def test_a_colour_and_the_day_of_an_example_are_no_figures() -> None:
     assert not figures_missing("Above it stands “Friday, 15 May”", ["Friday"], design=True)
     assert not figures_missing("Πάνω γράφει «Παρασκευή, 15 Μαΐου»", [""], design=True)
     assert figures_missing("“Friday, 15 May”", [""])  # in a found line the page has to say it
+    assert not figures_missing("“You can try again at 14:15.”", [""], design=True)
+    assert figures_missing("One can try again at 14:15.", [""], design=True)
+    assert not figures_missing("Fields 47 points wide and 56 high", [""], design=True)
+    assert not figures_missing("Pale blue (#1D4ED8 at 15 percent on white)", [""], design=True)
+    assert figures_missing("15 percent of the flats wait", [""], design=True)
     assert figures_missing("Free until 15 May", [""], design=True)
     assert figures_missing("“Free up to 3 hours before”", [""], design=True)
 
@@ -609,3 +614,28 @@ async def test_every_link_is_opened_once_at_the_end_and_a_dead_one_is_named(tmp_
     assert sorted(asked) == sorted(q.url for q in done.sources)
     assert [q.url for q in done.sources if q.gone] == [dead]
     assert "no longer opens" in print_book(done).text
+
+
+async def test_columns_of_a_computer_screen_are_no_overlap(tmp_path: Path) -> None:
+    ctx, state, _ = await _book(tmp_path)
+    ref = state.layouts[0]
+    part = ref.zones[0].parts
+    ref.zones = [
+        b.Zone(name="Menu, left column", top=0, bottom=100, behaves="fixed", parts=part),
+        b.Zone(name="List", top=10, bottom=100, behaves="scrolls", parts=part),
+    ]
+    ref.idea = "A list beside a menu"
+    assert [p.root for p in check_book(ctx, assemble(ctx, state)) if p.code == "zones"] == [ref.id]
+    ref.idea = "On a computer: a list beside a menu"
+    assert not [p for p in check_book(ctx, assemble(ctx, state)) if p.code == "zones"]
+    assert ref.id in [y.id for y in (await finish(ctx, state)).layouts]
+
+
+async def test_a_repeated_sentence_is_named_as_it_is_written(tmp_path: Path) -> None:
+    ctx, _, book = await _book(tmp_path)
+    line = "“Not sent yet.” stands under the button until one touches it again."
+    book.screens[0].advice = [b.Line(text=line, mark="advice"), b.Line(text=line, mark="advice")]
+    [said] = [
+        p.text for p in check_book(ctx, book) if p.code == "repeated" and "advice[1]" in p.where
+    ]
+    assert "“Not sent yet.” stands under the button" in said and "shown" not in said

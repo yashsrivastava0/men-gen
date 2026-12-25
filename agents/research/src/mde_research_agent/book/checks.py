@@ -16,6 +16,7 @@ from mde_research_agent.book.assemble import assemble
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.house import house_rules
 from mde_research_agent.book.loose import (
+    as_written,
     checks,
     figures_missing,
     names_missing,
@@ -278,17 +279,19 @@ def repeated(book: Book) -> Iterator[tuple[Problem, bool]]:
                 if key in seen:
                     first = seen[key]
                     here = first.split(" ")[0] == root
-                    yield problem("repeated", t.where, s, f"first in {first}", s), here
+                    written = as_written(s, t.text)
+                    yield problem("repeated", t.where, written, f"first in {first}", s), here
                 else:
                     seen[key] = t.where
 
 
-def _zones(where: str, zones: Sequence[b.Zone]) -> Iterator[Problem]:
+def _zones(where: str, zones: Sequence[b.Zone], *, columns: bool = False) -> Iterator[Problem]:
+    """``columns``: a screen of a computer, where zones may stand side by side at the same height."""
     end = 0
     for z in zones:
         if z.bottom <= z.top:
             yield problem("zones", where, detail=f"{z.name}: {z.top} to {z.bottom}")
-        elif z.behaves != "floats":
+        elif z.behaves != "floats" and not columns:
             if z.top < end:
                 yield problem("zones", where, detail=f"{z.name} begins at {z.top}, above {end}")
             end = max(end, z.bottom)
@@ -310,7 +313,8 @@ def _layouts(ctx: BookContext, book: Book) -> Iterator[Problem]:
         parts = sum(len(z.parts) for z in y.zones)
         if parts < data["least_parts"]:
             yield problem("thin_layout", y.id, detail=f"{parts} parts")
-        yield from _zones(y.id, y.zones)
+        wide = y.idea.casefold().startswith(tuple(data["wide_screens"]))
+        yield from _zones(y.id, y.zones, columns=wide)
         if y.mark == "seen" and y.page not in pages and not {y.id, y.page, y.app} & seen:
             yield problem("seen_without_picture", y.id)
     for s in book.screens:

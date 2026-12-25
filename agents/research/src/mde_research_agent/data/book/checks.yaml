@@ -31,6 +31,11 @@ units: [second, seconds, minute, minutes, hour, hours, day, days, night, nights,
 design_sizes:
   - "\\b\\d+(?:[.,]\\d+)?(?: ?(?:to|-|–|x|by) ?\\d+(?:[.,]\\d+)?)?[ -]?(?:points?|pt|pts|px|dp|milliseconds|ms)\\b"
   - "\\b\\d+(?: ?(?:to|-|–|x|by) ?\\d+)? ?(?:%|percent)(?= (?:of the )?(?:screen|width|height|wide|high|line|row|zone))"
+  - "\\b\\d+ ?(?:%|percent)(?= (?:on|over) (?:white|black)\\b| (?:opacity|opaque|transparent|black|white|grey)\\b)"  # a tint
+  - "\\b\\d+(?:[.,]\\d+)?(?= (?:wide|high|tall)\\b)"  # "47 points wide and 56 high"
+
+# How the text of a layout reference begins when its picture shows no phone. There columns stand side by side.
+wide_screens: [on a computer, on a tablet, on a wall screen]
 
 # Names of months, their beginnings: "Friday, 15 May" in quotation marks is an example of a date, no figure.
 months: [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec, mär, mai, okt, dez, janv, févr, avr, juin, juil, août, déc, ene, abr, ago, dic, fev, set, out, dez, gen, mag, giu, lug, ott, mrt, mei, ιαν, φεβ, μαρ, απρ, μαΐ, μαι, μάι, ιουν, ιούν, ιουλ, ιούλ, αυγ, αύγ, σεπ, οκτ, νοε, δεκ, जन, फ़र, फर, मार्च, अप्रै, मई, जून, जुल, अग, सित, अक्तू, नव, दिस]
