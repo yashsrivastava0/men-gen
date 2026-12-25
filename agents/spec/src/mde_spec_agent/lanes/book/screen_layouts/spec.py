@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import re
 
-from mde_spec_agent.lanes.book.maker import make
+from mde_spec_agent.lanes.book.maker import make, short_enough
 from mde_spec_agent.lanes.book.screen_layouts.mock import handle, pieces_of
 from mde_spec_agent.lanes.book.screen_layouts.schema import ScreenLayoutsIn, ScreenLayoutsOut
 
@@ -69,7 +69,7 @@ CALL = make(
         "questions",
     ),
     fallback=handle,
-    validators=(layouts_fit, components_asked),
+    validators=(layouts_fit, components_asked, short_enough),
     max_output_tokens=32000,
     timeout_s=600.0,
 )

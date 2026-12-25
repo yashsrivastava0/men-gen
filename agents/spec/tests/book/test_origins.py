@@ -60,3 +60,17 @@ def test_the_validator_names_what_is_wrong():
     text = " | ".join(sources_hold(given, bad))
     assert "SCR-001.shows.2 (in a) is no number" in text
     assert "b: origin decided needs a reason" in text and "c: origin found needs" in text
+
+
+def test_a_stray_number_beside_a_right_one_costs_no_second_answer():
+    given = In(lines="SCR-001.shows.1 [usual] The day.")
+    out = Out(
+        rows=[
+            Row(key="a", from_lines=["RUL-904", "SCR-001.shows.1"]),
+            Row(key="b", from_lines=["RUL-904"], origin="decided", reason="it has to end"),
+        ]
+    )
+    assert sources_hold(given, out) == []
+    assert [r.from_lines for r in out.rows] == [["SCR-001.shows.1"], []]
+    only = Out(rows=[Row(key="c", from_lines=["K99"], origin="found")])
+    assert "c: origin found needs" in " | ".join(sources_hold(given, only))

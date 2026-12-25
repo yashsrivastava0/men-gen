@@ -49,7 +49,9 @@ class BookMeta(Rec):
     research: Literal["book", "facts", "none"] = "none"
     only: list[str] = Field(default_factory=list)  # a partial book: SCR ids; [] = every screen
     label: str = ""  # "MOCK", "STAND-IN"; "" for a live run
-    research_sheets: dict[str, str] = Field(default_factory=dict)  # what was found for a record, as a digest
+    research_sheets: dict[str, str] = Field(
+        default_factory=dict
+    )  # what was found for a record, as a digest
     chosen_look: int = 0  # 0 until the second yes
     look_chosen_by: str = ""  # "user", or "recommended" for the headless helper
 

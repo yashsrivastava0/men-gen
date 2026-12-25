@@ -228,7 +228,7 @@ def test_a_number_without_an_example_is_only_noted() -> None:
 
 
 def test_a_button_that_leads_to_several_screens_says_when() -> None:
-    """"Come in" leads a new person and a returning one to different screens. One of them was lost without a word."""
+    """ "Come in" leads a new person and a returning one to different screens. One of them was lost without a word."""
     book = shelf()
     book.lines[0].to.append("SCR-101")
     (one,) = found(book, 4)

@@ -101,7 +101,10 @@ class ResearchIn:
         """What an existing research book could not answer or does not hold, as the page should say it."""
         if self.mode != "book":
             return []
-        gaps = [s(x.get("text") or x.get("what")) if isinstance(x, dict) else s(x) for x in self.data.get("gaps") or []]
+        gaps = [
+            s(x.get("text") or x.get("what")) if isinstance(x, dict) else s(x)
+            for x in self.data.get("gaps") or []
+        ]
         open_ = [s(x.get("question")) for x in rows(self.data.get("not_found"), "id")]
         return [t for t in (*gaps, *open_) if t]
 

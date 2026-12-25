@@ -464,3 +464,33 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - D-356 Patterns and components are written after the shared half, as the first thing of `book_freeze` (2026-12-25, lead). Beside it they could not see what is settled for every screen, and both writers of the STAND-IN runs invented a second answer for "no connection". It costs one more call on the longest way of a run.
 
 - D-357 Whoever has ideas for a look is told which ideas apps about the same things have already (2026-12-25, lead; `ideas_alike`). Before that only the writer of a look knew the memory: a second bakery began with the ideas of the first and could only change the colours.
+
+- D-358 One rule for a stopped run, an answer at the second yes, an offer taken and a changed package (2026-12-25, lead; `BookRun.stays`, `touched`). A record stays byte for byte unless a line it rests on, an answer, an offer or the research behind it changed, or its call failed before. Of a changed rule or feature the things, calls and paths that belong to it are touched too, because they rest on it without naming the line. Before that each part had a rule of its own, and an answer never reached the things and server calls. Measured offline on 24 screens: one answer pays 18 of 112 calls and 3 of 16 orders of sheets.
+
+- D-359 The records are kept twice: as the freeze left them and as the book ended (2026-12-25, lead; `book-frozen.json`, `book-previous.json`). Later steps write into earlier records (names of a sheet, examples of a rule). A step that starts from the final state reads something else than the first time and would pay again.
+
+- D-360 Every part numbers its decisions in a range of its own and signs them (2026-12-25, lead; `deciding.py`, `Decision.decided_in`): settle from 1, ways 401, paths 501, messages 601, what the user took 701, screens 801. Sheets and paths are written side by side; with one common count the faster one got the lower number and the same input gave two different books.
+
+- D-361 A failed or cut-off call gets a new chance in the next round (2026-12-25, lead). Before that `--from-run` took over the stand-in text as if it had been written. A cut-off answer, also the second one, splits the order; an order that is one piece gets the stand-in and a flag, and the run goes on.
+
+- D-362 The distance of two looks no longer counts the patterns (2026-12-25, lead; the need stays 0.30). Patterns say how the app behaves and are the same for all looks of an app, so they made every pair look closer than it is and gave a writer nothing to change. The order (section 6.4) names colours, typefaces, shapes, idea and structure.
+
+- D-363 What the judge calls helpful but ordinary among the special touches is simply built (2026-12-25, lead; `Verdict.do_anyway`). Before that a good, plain idea ("the sound stops when the plug is pulled") was thrown away because other apps have it too.
+
+- D-364 A promise of a feature that no sheet used goes back to the screen it was told to (2026-12-25, lead; `homeless`). Being told counts as used only when the sheet cites it, because nobody prints the facts any more.
+
+- D-365 A row may rest on a decision of the book or on the behaviour everywhere (2026-12-25, lead; `DEC-012`, `EVW.loading` in `from_lines`). Writers had marked such rows as their own decisions, so the book looked more invented than it is. A wrong number beside a right one is taken out by code; it is no reason to pay for a whole sheet again.
+
+- D-366 A button may say why an error cannot come (2026-12-25, lead; `not_needed`: `<button>.<error>` or `<button>.<error>.says`). The check asked for rows about cases that cannot happen, and writers filled them with nonsense.
+
+- D-367 The page for the user is checked and mended before it is printed (2026-12-25, lead; `page_step`: the checks, then one mend). It was written last and never checked, although it is the only page the person reads.
+
+- D-368 One setting, two limits (2026-12-25, lead): `SPEC_LIVE_BUDGET_USD` counts per period over all runs, and per run over all periods. A run that was continued after the period had started anew could pass USD 5.00. There is no new switch and no limit was raised.
+
+- D-369 A change that ends without a book can be taken back (2026-12-25, lead; `take-back`, folder `before-change/`). The earlier book waits for the yes again, byte for byte, with its old hash; paid answers stay. While a change is written, the pages show the earlier book.
+
+- D-370 The estimate counts what second writings cost (2026-12-25, lead; `estimate.yaml`): thin sheets, questions of the critic, second layouts, second judging, repairs. Numbers are judgements made from the STAND-IN runs, not from live calls. Bakery with 30 screens: USD 1.50 to 2.66. The same package as 60 screens: up to USD 5.01, 1.3 cents above the limit, so such a run is refused at the start. The limit was not raised: that is for the owner to say.
+
+- D-371 A change has a price of its own, shown before it starts (2026-12-25, lead; `changes/preview`). It is cautious (38 calls estimated, 18 paid on the small mock) and refuses what would not fit.
+
+- D-372 `carry` looks past what is no part of a key (2026-12-25, lead), and `check` of the STAND-IN runs reports fields an answer leaves out. Two players found that the check called a damaged file good, because the model of a call fills missing fields with empty ones. All answers so far were checked again: no writing answer had a gap.

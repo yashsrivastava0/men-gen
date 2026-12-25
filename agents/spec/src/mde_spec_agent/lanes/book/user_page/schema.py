@@ -53,4 +53,6 @@ class UserPageOut(BookOut):
     differs: list[DiffRow] = []
     looks: list[LookRow] = []
     offers: list[OfferRow] = []
-    research_note: str = Field(default="", description="one line: that there was no research, or what it could not answer")
+    research_note: str = Field(
+        default="", description="one line: that there was no research, or what it could not answer"
+    )

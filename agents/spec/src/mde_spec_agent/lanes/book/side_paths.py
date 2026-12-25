@@ -107,7 +107,11 @@ def _without_kept(run: BookRun, paths: list[PathSheet]) -> list[PathSheet]:
     before = {p.id: p for p in run.final.paths} if run.final else {}
     for p in paths:
         old = before.get(p.id)
-        same = old is not None and bool(old.done_when or old.branches) and run.stays([p.id], call=PATHS.id)
+        same = (
+            old is not None
+            and bool(old.done_when or old.branches)
+            and run.stays([p.id], call=PATHS.id)
+        )
         if old is None or not same or not all(keep.untouched(s.screen) for s in (*p.steps, *old.steps) if find(run.book.briefs, s.screen)):  # fmt: skip
             out.append(p)
             continue

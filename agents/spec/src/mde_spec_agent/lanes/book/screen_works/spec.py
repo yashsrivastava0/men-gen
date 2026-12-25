@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from collections import Counter
 
-from mde_spec_agent.lanes.book.maker import make
+from mde_spec_agent.lanes.book.maker import make, short_enough
 from mde_spec_agent.lanes.book.origins import sources_hold
 from mde_spec_agent.lanes.book.screen_works.mock import handle
 from mde_spec_agent.lanes.book.screen_works.schema import ScreenWorksIn, ScreenWorksOut
@@ -90,7 +90,7 @@ CALL = make(
         "examples",
     ),
     fallback=handle,
-    validators=(rows_fit, names_asked, every_question, sources_hold),
+    validators=(rows_fit, names_asked, every_question, sources_hold, short_enough),
     max_output_tokens=32000,
     timeout_s=600.0,
 )

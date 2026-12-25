@@ -90,11 +90,15 @@ def _apply(run: BookRun, got: Answer[UserPageOut]) -> None:
         will_be_built=[x for x in out.will_be_built if not find.hits(x)],
         differs=[f"{d.decision}: {d.text}" for d in out.differs],
         looks=[sentences[n] for n in sorted(sentences)],
-        research_note=out.research_note if run.research.mode == "none" or run.research.not_there() else "",
+        research_note=out.research_note
+        if run.research.mode == "none" or run.research.not_there()
+        else "",
     )
     titles = {o.title.casefold() for o in book.offers}
     made: list[str] = []
-    given = {o.id for b in (book, run.final) if b for o in b.offers}  # a number is never given twice
+    given = {
+        o.id for b in (book, run.final) if b for o in b.offers
+    }  # a number is never given twice
     for x in out.offers:
         if len(book.offers) >= run.limits.page.offers_max:
             break

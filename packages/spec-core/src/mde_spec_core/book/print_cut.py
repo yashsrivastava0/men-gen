@@ -9,10 +9,12 @@ import re
 from collections.abc import Mapping, Sequence
 
 from .book import Book
-from .print_looks import layouts_md, patterns_md
+from .print_global import states_md, ways_md
+from .print_looks import layouts_md, look_of, look_use_md, patterns_md, patterns_use_md
 from .printer import GLOBAL, _tests
 
 _SHEET = re.compile(r"^looks/screens/(SCR-\d+)\.md$")
+_LOOK = re.compile(r"^looks/look-(\d+)\.md$")
 
 
 def keys_of(book: Book, path: str) -> list[str] | None:
@@ -99,9 +101,27 @@ def _cut(book: Book, path: str, only: set[str]) -> Book:
     return book.model_copy(update=change)
 
 
+# what a worker of screens needs of a file the foundation was built from
+SHORT = {
+    "works/global/navigation.md": ways_md,
+    "works/global/data.md": states_md,
+    "looks/patterns.md": patterns_use_md,
+}
+
+
 def render(
-    book: Book, files: Mapping[str, str], path: str, only: Sequence[str] | None = None
+    book: Book,
+    files: Mapping[str, str],
+    path: str,
+    only: Sequence[str] | None = None,
+    short: bool = False,
 ) -> str:
+    if short:
+        look = _LOOK.match(path)
+        if look:
+            own = look_of(book, int(look[1]))
+            return look_use_md(book, own, only or ()) if own else ""
+        return SHORT[path](_cut(book, path, set(only or ())))
     if only is None:
         return files.get(path, "")
     sheet = _SHEET.match(path)

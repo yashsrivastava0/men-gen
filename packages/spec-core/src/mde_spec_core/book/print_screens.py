@@ -6,12 +6,26 @@ so that a worker can build from the sheet and the few global files of its portio
 from __future__ import annotations
 
 import re
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Collection, Sequence
 
 from .book import Book
-from .print_common import ORIGIN_KEY, bullets, clean, doc, joined, pairs, section, table, tag
+from .print_common import (
+    ORIGIN_KEY,
+    bare,
+    bullets,
+    clean,
+    doc,
+    ended,
+    joined,
+    listed,
+    pairs,
+    section,
+    table,
+    tag,
+)
 from .screens import Action, ScreenBrief, ScreenWorks
-from .works import Operation, PathSheet, Route, Rule
+from .works import Operation, PathSheet, Route, Rule, Value
 
 
 def uses(w: ScreenWorks) -> dict[str, list[str]]:
@@ -95,7 +109,7 @@ def _head(book: Book, w: ScreenWorks, brief: ScreenBrief | None) -> list[str]:
                 ("Needs", needs or "no parameters"),
                 ("Starts from the shared state", joined(f"`{x}`" for x in r.works_on)),
                 ("Sign in", r.sign_in.replace("_", " ")),
-                ("Opened from", joined(r.opened_from)),
+                ("Opened from", joined(x for x in r.opened_from if x.startswith("SCR-"))),
                 ("Opened from outside", joined(r.from_outside)),
                 ("When something is missing", r.when_missing),
                 ("Not allowed", r.not_allowed),
@@ -107,29 +121,27 @@ def _head(book: Book, w: ScreenWorks, brief: ScreenBrief | None) -> list[str]:
     return out
 
 
-def _shared(book: Book, w: ScreenWorks) -> list[str]:
+def _shared(book: Book, w: ScreenWorks, said: str) -> list[str]:
+    """What this sheet works on: the fields it names with their meaning, the others by name. Who writes a state and when
+    it is emptied is the business of the foundation (``global/shared-state.md``); the buttons here say what they do."""
     r = _route(book, w.id)
     wanted = dict.fromkeys([*(r.works_on if r else []), *uses(w)["shared"]])
+    named = set(re.findall(r"\w+", said))
     out: list[str] = []
     for s in book.shared:
         if s.name not in wanted:
             continue
+        used = [f for f in s.fields if f.name in named]
         fields = joined(
-            f"`{f.name}` ({f.type}{' list' if f.many and f.type != 'list' else ''}: {clean(f.means)})"
-            for f in s.fields
+            f"`{f.name}` ({f.type}{' list' if f.many and f.type != 'list' else ''}: {bare(f.means)})"
+            for f in used
         )
-        out += [
-            f"- `{s.name}` {tag(s)}: {clean(s.means)}. Kept {clean(s.kept)}. Fields: {fields}.",
-            *(
-                f"  - {label}: {clean(value)}"
-                for label, value in (
-                    ("Written by", joined(s.written_by)),
-                    ("Emptied when", joined(s.emptied_when, "; ")),
-                    ("Loads again after", joined(s.reload_after, "; ")),
-                )
-                if value
-            ),
-        ]
+        rest = joined(f"`{f.name}`" for f in s.fields if f not in used)
+        out.append(
+            f"- `{s.name}`: {ended(s.means)} Kept: {ended(s.kept)}"
+            + (f" Fields: {fields}." if fields else "")
+            + (f" Also in it, not needed here: {rest}." if rest else "")
+        )
     return out
 
 
@@ -179,35 +191,60 @@ def _inputs(w: ScreenWorks) -> list[str]:
     )  # fmt: skip
 
 
+def _values(values: Sequence[Value]) -> str:
+    """``breads[] {bread, count (sliced and whole together), price?}``: what stands in a list or record stands in its
+    brackets once, not each time with its whole name."""
+    tops = {v.name for v in values if not v.of}
+
+    def one(v: Value) -> str:
+        inner = [one(x) for x in values if x.of == v.name and x is not v] if not v.of else []
+        return (
+            f"{v.name}{'[]' if v.many else ''}{'' if v.required else '?'}"
+            + (f" ({bare(v.means)})" if v.means else "")
+            + (f" {{{', '.join(inner)}}}" if inner else "")
+        )
+
+    return joined(
+        one(v) if not v.of else f"{v.of}.{one(v)}" for v in values if not v.of or v.of not in tops
+    )
+
+
 def _calls(book: Book, w: ScreenWorks) -> list[str]:
-    rows = []
+    """Each server call this screen makes: enough to use it, because the client exists already. What an error means here
+    stands at the button; only errors no button speaks of are explained."""
+    told = {f.code for a in w.actions for f in a.failures}
+    pressed = {a.operation for a in w.actions}
+    out: list[str] = []
     for o in screen_operations(book, w):
-        value = lambda v: (  # noqa: E731
-            f"{v.of + '.' if v.of else ''}{v.name}{'[]' if v.many else ''}"
-            f"{'' if v.required else '?'}"
-            + (f" ({v.means})" if v.means else "")
-            + (f" [only with {v.with_error}]" if v.with_error else "")
+        back = [v for v in o.outs if not v.with_error]
+        with_error: dict[str, list[Value]] = {}
+        for v in o.outs:
+            if v.with_error:
+                with_error.setdefault(v.with_error, []).append(v)
+        out.append(
+            f"- `{o.name}` {o.method} {o.path}{'' if o.sign_in else ', also without sign-in'} {tag(o)}: "
+            f"{ended(o.does)}"
         )
-        rows.append(
+        more = [
+            ("In", _values(o.ins)),
+            ("Back", _values(back)),
+            *((f"Back with `{code}`", _values(vs)) for code, vs in with_error.items()),
             (
-                f"`{o.name}` {o.method} {o.path}{'' if o.sign_in else ', also without sign-in'}",
-                joined([o.does, tag(o)], " "),
-                joined(map(value, o.ins)),
-                joined(map(value, o.outs)),
-                joined((f"{e.code}: {e.when}" for e in o.errors), "; "),
+                "Errors",
                 joined(
-                    [
-                        f"Second call: {o.second_call}" if o.second_call else "",
-                        o.all_or_nothing,
-                        f"Paging: {o.paging}" if o.paging else "",
-                        f"Live: {o.live}" if o.live else "",
-                        f"Old after it: {joined(o.reloads)}" if o.reloads else "",
-                    ],
-                    " ",
+                    (
+                        f"`{e.code}`" if e.code in told else f"`{e.code}` ({bare(e.when)})"
+                        for e in o.errors
+                    ),
                 ),
-            )
-        )
-    return table(("Server call", "Does", "In", "Back", "Errors", "More"), rows)
+            ),
+            ("Second call", o.second_call if o.name in pressed else ""),
+            ("All or nothing", o.all_or_nothing if o.name in pressed else ""),
+            ("Paging", o.paging),
+            ("Live", o.live),
+        ]
+        out += [f"  - {label}: {clean(text)}" for label, text in more if text]
+    return out
 
 
 def _errors(book: Book, a: Action) -> list[str]:
@@ -217,11 +254,14 @@ def _errors(book: Book, a: Action) -> list[str]:
 def _button(a: Action, errors: Sequence[str] = ()) -> list[str]:
     """``errors``: every code its server call can answer; one without a row of its own ends as everywhere."""
     works = [
-        f"{clean(c.condition)}"
+        f"{bare(c.condition)}"
         + (f" (otherwise: “{clean(c.says_otherwise)}”)" if c.says_otherwise else "")
         for c in a.works_when
     ]
-    sends = [f"`{s.name}` from {clean(s.comes_from)}" for s in a.sends]
+    sources: dict[str, list[str]] = {}
+    for s in a.sends:
+        sources.setdefault(clean(s.comes_from), []).append(f"`{s.name}`")
+    sends = [f"{', '.join(names)} from {source}" for source, names in sources.items()]
     success = [
         ("Success changes", a.changes),
         ("Success says", a.says),
@@ -249,7 +289,7 @@ def _button(a: Action, errors: Sequence[str] = ()) -> list[str]:
                 ("Works when", "; ".join(works)),
                 ("Server call", f"`{a.operation}`" if a.operation else ""),
                 ("Sends", "; ".join(sends)),
-                ("Never sends", "; ".join(a.never)),
+                ("Never sends", listed(a.never)),
                 ("Second press", a.second_press),
                 ("Locked while waiting", a.locked),
                 ("Before anything is lost", a.danger),
@@ -264,10 +304,12 @@ def _button(a: Action, errors: Sequence[str] = ()) -> list[str]:
             for n in a.not_needed
         ),
     ]
+    kept = Counter(clean(f.kept) for f in a.failures if f.kept).most_common(1)
+    usual = kept[0][0] if kept and kept[0][1] > 1 else ""
     failures = [
         (
             f"`{f.code}`" + (f", mode {f.mode}" if f.mode else ""),
-            f.kept,
+            "" if usual and clean(f.kept) == usual else f.kept,
             f"“{f.says}”" if f.says else "",
             f.next,
             f.leads_to,
@@ -276,7 +318,7 @@ def _button(a: Action, errors: Sequence[str] = ()) -> list[str]:
         for f in a.failures
     ]
     if failures:
-        out += ["", "It fails:", ""]
+        out += ["", f"It fails. Kept, unless the row says otherwise: {ended(usual)}" if usual else "It fails:", ""]  # fmt: skip
         out += table(("Error", "Kept", "Says", "Next", "Leads to", "Origin"), failures)
     rest = [e for e in errors if e not in {f.code for f in a.failures}]
     if rest:
@@ -287,7 +329,7 @@ def _button(a: Action, errors: Sequence[str] = ()) -> list[str]:
 def _moments(w: ScreenWorks) -> list[str]:
     rows = [
         (
-            m.moment,
+            f"`{m.id.partition('.')[2]}` {m.moment}",
             m.happens,
             f"“{m.says}”" if m.says else "",
             m.can_do,
@@ -298,16 +340,24 @@ def _moments(w: ScreenWorks) -> list[str]:
     return table(("Moment", "What happens", "Words", "What one can do", "Origin"), rows)
 
 
-def _rules(rules: list[Rule]) -> list[str]:
+def _digits(text: str) -> set[str]:
+    return set(re.findall(r"\d+", text))
+
+
+def _rules(rules: list[Rule], tested: Collection[str] = ()) -> list[str]:
+    """In full; an example only where no test of the sheet checks the rule, figures only where the text has them not."""
     out = []
     for r in rules:
+        figures = joined(r.figures, "; ")
+        known = _digits(f"{r.text} {r.exceptions}")
+        shown = r.id not in tested
         more = joined(
             [
                 f"Except: {clean(r.exceptions)}" if r.exceptions else "",
-                f"Figures: {clean(joined(r.figures, '; '))}" if r.figures else "",
-                f"Example: {clean(r.example.text)}" if r.example.text else "",
+                f"Figures: {clean(figures)}" if figures and not _digits(figures) <= known else "",
+                f"Example: {clean(r.example.text)}" if shown and r.example.text else "",
                 f"Formula: {clean(r.example.formula)} = {clean(r.example.expected)}"
-                if r.example.formula else "",
+                if r.example.formula and (shown or not r.example.text) else "",
             ],
             " ",
         )  # fmt: skip
@@ -316,21 +366,30 @@ def _rules(rules: list[Rule]) -> list[str]:
 
 
 def _open_here(book: Book, w: ScreenWorks, mentioned: set[str]) -> list[str]:
-    near = [w.id, *w.rules]
-    hit = lambda about: _about(w.id, about) or any(x in near for x in about)  # noqa: E731
-    out = [
-        f"- **{d.id}** (D) {clean(d.question)} {clean(d.decision)} Reason: {clean(d.reason)}"
-        + (f" The package said: {clean(d.was)}" if d.was else "")
-        for d in book.decisions
-        if hit(d.about) or d.id in mentioned
-    ]
+    """Decisions about this screen that no row of the sheet carries, and those a sentence names by number. A decision a
+    row rests on is told by that row: it stands here by its number only, with question and reason in
+    ``global/decisions.md``."""
+    carried = _carried(w)
+    here = [d for d in book.decisions if _about(w.id, d.about) or d.id in mentioned]
+    full = [d for d in here if d.id in mentioned or d.id not in carried]
+    out = [f"- **{d.id}** (D) {clean(d.question)} {ended(d.decision)}" for d in full]
     out += [
         f"- **{p.id}** (O) {clean(p.question)} "
         + (f"The user answered: {clean(p.answer)}" if p.answer else f"Until then: {clean(p.stand_in)}")
         for p in book.open_points
-        if hit(p.about) or p.id in mentioned
+        if _about(w.id, p.about) or p.id in mentioned or any(x in w.rules for x in p.about)
     ]  # fmt: skip
+    known = [d.id for d in here if d not in full]
+    if known:
+        out.append(f"- Already in the rows above: {', '.join(known)}.")
     return out
+
+
+def _carried(w: ScreenWorks) -> set[str]:
+    """Every number a row of the sheet gives as its source."""
+    rows = [*w.parts, *w.inputs, *w.actions, *w.moments, *w.for_everybody, *w.handover]
+    rows += [f for a in w.actions for f in a.failures]
+    return {x for r in rows for x in r.from_lines}
 
 
 def _messages(book: Book, screen: str) -> list[str]:
@@ -350,11 +409,19 @@ def _messages(book: Book, screen: str) -> list[str]:
 
 
 def screen_sheet(book: Book, screen: str) -> str:
-    """The works sheet. A rule, decision or open point that a sentence of the sheet names by its number stands on it in
-    full too, so that nothing has to be looked up elsewhere."""
-    text = _sheet(book, screen, set())
-    named = set(re.findall(r"\b(?:RUL|DEC|CHK)-\d+\b", text))
-    return _sheet(book, screen, named) if named else text
+    """The works sheet. A rule, decision or open point that a sentence of a row names by its number stands on it in full
+    too, so that nothing has to be looked up elsewhere."""
+    w = next((x for x in book.works if x.id == screen), None)
+    return _sheet(book, screen, _named(w.model_dump()) if w else set())
+
+
+def _named(value: object) -> set[str]:
+    """The numbers sentences name; a list of sources is no sentence."""
+    if isinstance(value, dict):
+        return {x for k, v in value.items() if k not in ("from_lines", "rules") for x in _named(v)}
+    if isinstance(value, list):
+        return {x for v in value for x in _named(v)}
+    return set(re.findall(r"\b(?:RUL|DEC|CHK)-\d+\b", value)) if isinstance(value, str) else set()
 
 
 def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
@@ -415,7 +482,7 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
          "below stands only what differs.", ""],
         [*_head(book, w, brief), ""],
         section("Modes", modes),
-        section("Shared state used here", _shared(book, w)),
+        section("Shared state used here", _shared(book, w, w.model_dump_json())),
         section("What it shows, most important first", _parts(w)),
         section("What the person gives", _inputs(w)),
         section("Server calls", _calls(book, w)),
@@ -426,7 +493,10 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
         section("Hands over", handover),
         section("Phone", phone),
         section("Messages", _messages(book, screen)),
-        section("Rules that count here", _rules(_all_rules(book, w, brief, mentioned))),
+        section(
+            "Rules that count here",
+            _rules(_all_rules(book, w, brief, mentioned), {r for t in w.tests for r in t.rules}),
+        ),
         section("Decided and open here", _open_here(book, w, mentioned)),
         section("The user said", said),
         section("Done when", tests),

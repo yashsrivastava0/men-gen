@@ -17,7 +17,7 @@ from .book import RECORDS_FILE, Book, loads
 from .limits import BookLimits, limits
 from .print_cut import keys_of, render
 from .print_looks import chosen_number
-from .print_screens import screen_operations, uses
+from .print_screens import screen_operations
 from .texts import with_words
 
 PLAN_FILE = "build/plan.json"
@@ -46,7 +46,7 @@ BACKGROUND = (
     ("looks/research/", "where the layouts come from"),
     ("works/global/routes.json", "the route table as data: import it; navigation.md says the same"),
     ("works/global/rules.md", "every sheet writes the rules that count there out in full"),
-    ("works/global/names.md", "each portion gets the names it uses"),
+    ("works/global/names.md", "every sheet says what a name means where it uses it"),
     ("looks/look-", "a look that is not chosen or recommended: offered for the user's choice"),
     ("looks/screens/", "a drawing or sheet of a screen that no worker builds"),
     ("words/", "the texts of this language are copied into the app as they are"),
@@ -82,33 +82,39 @@ class _Cutter:
     def __init__(self, book: Book, files: Mapping[str, str], lim: BookLimits) -> None:
         self.book, self.files, self.limits = book, files, lim
         self.counter = TokenCounter(lim.chars_per_token)
-        self.cache: dict[tuple[str, tuple[str, ...] | None], str] = {}
+        self.cache: dict[tuple[str, tuple[str, ...] | None, bool], str] = {}
 
-    def text(self, path: str, only: Sequence[str] | None) -> str:
-        key = (path, None if only is None else tuple(only))
+    def text(self, path: str, only: Sequence[str] | None, short: bool = False) -> str:
+        key = (path, None if only is None else tuple(only), short)
         if key not in self.cache:
-            self.cache[key] = render(self.book, self.files, path, only)
+            self.cache[key] = render(self.book, self.files, path, only, short)
         return self.cache[key]
 
-    def read(self, path: str, only: Sequence[str] | None = None) -> dict[str, Any] | None:
+    def read(
+        self, path: str, only: Sequence[str] | None = None, short: bool = False
+    ) -> dict[str, Any] | None:
         """One entry of a worker, ``None`` when there is nothing to read."""
         if path not in self.files:
             return None
-        if only is not None:
+        if only is not None and not short:
             every = keys_of(self.book, path)
             if every is not None and set(every) <= set(only):
                 only = None
-        text = self.text(path, only)
+        text = self.text(path, only, short)
         if not text:
             return None
         entry: dict[str, Any] = {"file": path}
         if only is not None:
             entry["only"] = list(only)
+        if short:
+            entry["short"] = True
         entry["tokens"] = self.counter.count(text)
         return entry
 
     def whole(self, reads: Sequence[dict[str, Any]]) -> int:
-        return self.counter.count(join((r, self.text(r["file"], r.get("only"))) for r in reads))
+        return self.counter.count(
+            join((r, self.text(r["file"], r.get("only"), r.get("short", False))) for r in reads)
+        )
 
     # ---- the foundation --------------------------------------------------------------------------------------
     def foundation(self) -> tuple[list[list[dict[str, Any]]], list[str]]:
@@ -157,9 +163,6 @@ class _Cutter:
         layouts = [f"looks/screens/{s}.md" for s in screens]
         said = "\n".join(self.files.get(p, "") for p in [*sheets, *layouts])
         words = tokens_of(said)
-        operations = [o.name for w in works for o in screen_operations(book, w)]
-        operations += [r.partition(".")[0] for w in works for a in w.actions for r in a.reloads]
-        ops = [o.name for o in book.operations if o.name in operations]
         linked = set(screens) | set(re.findall(r"SCR-\d+", said))
         paths = [
             p.id for p in book.paths if any(step.screen in screens for step in p.steps)
@@ -169,20 +172,9 @@ class _Cutter:
         components = {
             p.component for s in looks_of for x in s.layouts for z in x.zones for p in z.parts
         }
-        refs = {v.ref.partition(".")[0] for o in book.operations if o.name in ops for v in [*o.ins, *o.outs]}  # fmt: skip
-        things = [
-            t.name
-            for t in book.things
-            if t.name in words or t.name in refs or set(t.screens) & set(screens)
-        ]
-        shared = [s for w in works for s in uses(w)["shared"]]
-        shared += [x for r in book.routes if r.id in screens for x in r.works_on]
-        first = book.meta.language
-        texts = [
-            x.key
-            for x in book.words
-            if x.language == first and x.where.partition(".")[0] in screens
-        ]  # fmt: skip
+        used = [o for w in works for o in screen_operations(book, w)]
+        refs = {v.ref.partition(".")[0] for o in used for v in [*o.ins, *o.outs]}
+        things = [t.name for t in book.things if t.name in refs or t.name in words]
         wanted: list[tuple[str, list[str] | None]] = [("START.md", None)]
         wanted.append(("works/global/behaviour.md", None))
         wanted += [(p, None) for p in sheets]
@@ -195,23 +187,21 @@ class _Cutter:
                 top = [x for x in own.layouts if x.recommended] or own.layouts[:1] if own else []
                 best = [x.id.rpartition(".")[2] for x in top]
             wanted.append((path, best))
+        wanted.append(("looks/components.md", sorted(components - {""})))
+        # the theme, the client, the shared state and the routes exist when a screen is built, and the sheet says what it
+        # uses of them: the foundation reads contract.yaml, shared-state.md, data.md, navigation.md and the look in full
+        brief = [
+            ("works/global/navigation.md", [r.id for r in book.routes if r.id in linked]),
+            ("works/global/data.md", things),
+        ]
         if "look" not in left_out:
-            wanted.append((f"looks/look-{n}.md", None))
-            chosen = list(look.patterns) if look else []
-            wanted.append(("looks/patterns.md", chosen or None))
-        wanted.append(("looks/components.md", sorted(components)))
-        wanted.append(("works/global/navigation.md", [r.id for r in book.routes if r.id in linked]))
-        wanted.append(("works/global/data.md", things))
-        wanted.append(("works/global/contract.yaml", ops))
-        wanted.append(("works/global/shared-state.md", list(dict.fromkeys(shared))))
-        wanted.append(("works/global/messages.md", [m.id for m in book.messages if m.id in words]))
-        wanted.append(("works/global/phone.md", [p.id for p in book.phone if set(p.screens) & set(screens)]))  # fmt: skip
-        wanted.append((f"words/{first}.json", texts))
-        if "tests" not in left_out:
-            wanted.append(("tests.md", [*screens, *paths]))
-        names = [x.name for x in book.names if x.name in words]
-        wanted.append(("works/global/names.md", list(dict.fromkeys(names))))
-        got = (self.read(path, only) for path, only in wanted if only is None or only)
+            brief.append((f"looks/look-{n}.md", sorted(components)))
+        if "patterns" not in left_out:
+            brief.append(("looks/patterns.md", list(look.patterns) if look else []))
+        got = [
+            *(self.read(path, only) for path, only in wanted if only is None or only),
+            *(self.read(path, only, short=True) for path, only in brief),
+        ]
         return [x for x in got if x]
 
 
@@ -256,7 +246,7 @@ def build_plan(book: Book, files: dict[str, str], lim: BookLimits | None = None)
             group, left = [], []
             more = cut.group([screen])
         if not group:
-            for drop in ("paths", "tests", "other layouts", "look"):
+            for drop in ("paths", "patterns", "other layouts", "look"):
                 if cut.whole(more) <= top:
                     break
                 left.append(drop)
@@ -293,4 +283,6 @@ def portion(plan: Mapping[str, Any], files: Mapping[str, str], worker: str) -> s
     """The exact text one worker reads, in order: what the 28,000 tokens are counted on."""
     book = with_words(loads(files[RECORDS_FILE]))
     reads = next(w["read"] for w in plan["workers"] if w["id"] == worker)
-    return join((r, render(book, files, r["file"], r.get("only"))) for r in reads)
+    return join(
+        (r, render(book, files, r["file"], r.get("only"), r.get("short", False))) for r in reads
+    )

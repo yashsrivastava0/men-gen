@@ -101,7 +101,9 @@ async def repair(run: BookRun, findings: Sequence[Finding]) -> None:
     by_call: dict[str, list[Finding]] = {}
     tried = Keep(run).tried()
     for f in findings:
-        if (f"B-{f.check:02d}", f.where, f.what) in tried and f.where.partition(".")[0] not in run.touched:
+        if (f"B-{f.check:02d}", f.where, f.what) in tried and f.where.partition(".")[
+            0
+        ] not in run.touched:
             continue
         call = f.order.partition(":")[0]
         if f.severity == "hole" and call:

@@ -73,7 +73,10 @@ def _failures(
         if f.code not in known:
             what = f"“{a.label}” handles {f.code}, but {op.name} cannot answer it."
             out.append(_hole(2, f.id, what, f"Its errors are: {', '.join(e.code for e in op.errors) or 'none'}.", order))  # fmt: skip
-        missing = [n for n in ("kept", "says", "next") if not getattr(f, n).strip() and f"{f.code}.{n}" not in excused]  # fmt: skip
+        silent = (
+            {"says"} if f.code in everywhere else set[str]()
+        )  # its words are settled for every screen
+        missing = [n for n in ("kept", "says", "next") if n not in silent and not getattr(f, n).strip() and f"{f.code}.{n}" not in excused]  # fmt: skip
         if missing:
             what = f"The failure {f.code} of “{a.label}” does not say: {', '.join(missing)}."
             out.append(_hole(2, f.id, what, f"Add it, or say in not_needed ({key}.{f.code}.{missing[0]}) why there is none.", order))  # fmt: skip

@@ -136,7 +136,9 @@ def _build(run: BookRun, links: Links, t: str, got: Answer[ThingsOut], names: Ma
     was = {tuple(f.from_lines): f.name for f in old.fields if f.name in own and f.from_lines} if old else {}  # fmt: skip
     called = [(was.get(tuple(f.from_lines)) or snake(f.name), f) for f in rows]
     behind = {n: [x for name, f in called if name == n for x in f.from_lines] for n in sorted(own)}
-    fields = _fields(run, t, [f for name, f in called if name not in own], names, old, got, anew=anew)
+    fields = _fields(
+        run, t, [f for name, f in called if name not in own], names, old, got, anew=anew
+    )
     thing = Thing(
         id=t,
         name=names[t],
@@ -154,7 +156,9 @@ def _build(run: BookRun, links: Links, t: str, got: Answer[ThingsOut], names: Ma
         return
     thing.states = states
     thing.fields = _code_fields(run, t, fields, states, behind)
-    thing.moves = _moves(run, t, [m for m in out.moves if m.thing == t], states, old, got, anew=anew)
+    thing.moves = _moves(
+        run, t, [m for m in out.moves if m.thing == t], states, old, got, anew=anew
+    )
     put(book.things, thing)
 
 
@@ -307,7 +311,11 @@ def _examples(run: BookRun, got: Answer[ThingsOut], *, anew: bool) -> None:
     before = {r.id: r.example for r in (run.previous.rules if run.previous else [])}
     rows = {e.rule.strip(): e for e in out.examples}
     for r in run.book.rules:
-        if not anew and before.get(r.id) not in (None, RuleExample()) and run.stays([r.id], got, call=THINGS.id):
+        if (
+            not anew
+            and before.get(r.id) not in (None, RuleExample())
+            and run.stays([r.id], got, call=THINGS.id)
+        ):
             r.example = before[r.id]
         elif (e := rows.get(r.id)) and (anew or r.example == RuleExample()):
             r.example = RuleExample(formula=e.formula.strip(), inputs=e.inputs, expected=e.expected.strip(), text=e.text.strip())  # fmt: skip

@@ -70,7 +70,9 @@ async def write_patterns(run: BookRun, research: str, *, questions: str = "", ro
     got = await run.ask(CALL, patterns_in(run, research, questions), order=WHOLE, about=["PAT", "CMP"], round=round)  # fmt: skip
     book.patterns = _options(got.output, [x.number for x in book.looks], run.limits.looks.pattern_options_max)  # fmt: skip
     stays = run.stays([], got, call=CALL.id)
-    book.components = _components(got.output, old if round == 1 else book, anew=round > 1 or not stays)
+    book.components = _components(
+        got.output, old if round == 1 else book, anew=round > 1 or not stays
+    )
     if old and old.patterns and round == 1 and stays and [x.idea for x in old.looks] == [x.idea for x in book.looks]:  # fmt: skip
         book.patterns = [p.model_copy(deep=True) for p in old.patterns]  # a chosen pattern stays
     for x in book.looks:

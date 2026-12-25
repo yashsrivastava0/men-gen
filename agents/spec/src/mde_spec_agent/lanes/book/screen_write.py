@@ -13,6 +13,7 @@ from mde_spec_agent.lanes.book import blocks, screen_given
 from mde_spec_agent.lanes.book.connecting import connect
 from mde_spec_agent.lanes.book.deciding import decide
 from mde_spec_agent.lanes.book.engine import Answer, BookRun, side_by_side
+from mde_spec_agent.lanes.book.maker import told
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.screen_build import build, changed_ids
 from mde_spec_agent.lanes.book.screen_keep import Keep, find, put
@@ -58,6 +59,22 @@ def with_questions(orders: Orders, questions: Questions) -> list[list[str]]:
     return [part for o in orders if (part := [s for s in o if questions.get(s)])]
 
 
+def room(run: BookRun, screens: Sequence[str], half: str, standing: Sequence[Any] = ()) -> tuple[str, int]:  # fmt: skip
+    """How long the texts may be, for the writer, and how long the answer, for the check. ``half``: sheet or layouts;
+    ``standing``: what a second writing changes."""
+    size = run.limits.texts
+    most = {s: getattr(size, f"{half}_{'main' if run.book.brief(s).main else 'ordinary'}") for s in screens}  # fmt: skip
+    if not standing:
+        lines = [f"{s}: at most {n} characters of text, names and numbers not counted" for s, n in most.items()]  # fmt: skip
+        return "\n".join(lines), sum(most.values())
+    lines = [
+        f"{x.id}: at most {most[x.id]} characters of text in all, it has {told(x)} now"
+        + ("" if told(x) < most[x.id] * 0.9 else ": what you add must be shortened elsewhere")
+        for x in standing
+    ]
+    return "\n".join(lines), round(sum(most.values()) * size.again_share)
+
+
 class Writer:
     def __init__(self, run: BookRun) -> None:
         self.run, self.book = run, run.book
@@ -92,8 +109,10 @@ class Writer:
     def _given(self, screens: list[str], questions: Questions, *, later: bool) -> ScreenWorksIn:
         run, book, g = self.run, self.book, screen_given
         rows = numbered(screens, questions)
+        length, most = room(run, screens, "sheet", [book.work(s) for s in screens] if rows else ())
         return ScreenWorksIn(
-            order=g.order_text(book, screens),
+            order=f"{g.order_text(book, screens)}\n{length}",
+            most=most,
             screens=screens,
             buttons=g.button_asks(),
             asks=g.asks(book, screens),

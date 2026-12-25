@@ -70,9 +70,13 @@ class BookRun:
     book: Book
     trace: Trace
     limits: BookLimits = field(default_factory=limits)
-    previous: Book | None = None  # the earlier book as this step left it: up to the freeze the state of that time, so
+    previous: Book | None = (
+        None  # the earlier book as this step left it: up to the freeze the state of that time, so
+    )
     # that a kept record is what the next step read then, without what later steps added to it
-    final: Book | None = None  # the earlier book as it ended: every name and number that was ever given
+    final: Book | None = (
+        None  # the earlier book as it ended: every name and number that was ever given
+    )
     frozen: Book | None = None
     same_version: bool = True  # were the previous records written with today's prompts and schemas?
     changes: dict[str, Any] = field(
@@ -310,7 +314,9 @@ class BookRun:
             return False
         heads = {n.partition(".")[0] for n in (*rests, *owner)} | set(rests)
         failed = self.failed(call) if call else set()
-        if failed & (heads | {WHOLE}) or (failed and heads <= {"OFFLINE"}):  # it rests on no record of its own
+        if failed & (heads | {WHOLE}) or (
+            failed and heads <= {"OFFLINE"}
+        ):  # it rests on no record of its own
             return False
         if answer is not None and answer.earlier:
             return True
@@ -338,14 +344,18 @@ class BookRun:
         if "touched" not in self.memo:
             before = {p.id: p.answer for p in self.final.open_points}
             taken = {o.id for o in self.final.offers if o.taken}
-            rows = [{p.id, *p.about} for p in self.book.open_points if p.answer != before.get(p.id, "")]
+            rows = [
+                {p.id, *p.about} for p in self.book.open_points if p.answer != before.get(p.id, "")
+            ]
             rows += [{o.id, *o.about} for o in self.book.offers if o.taken and o.id not in taken]
             rows += [{n} for n in self.researched]
             rows += self._changed_records()
             own = {n for r in rows for n in r if n.startswith(("CHK-", "OFF-"))}
             rows += [set(d.about) for d in self.final.decisions if own & set(d.from_lines)]
             for r in rows:
-                if not any(n.startswith("ENT-") for n in r) and not (len(r) == 1 and "SCR-" in min(r)):
+                if not any(n.startswith("ENT-") for n in r) and not (
+                    len(r) == 1 and "SCR-" in min(r)
+                ):
                     near = self._features_of(r)
                     r |= {t for f in self.package.features if f.id in near for t in f.remembers}
                     r |= {t.id for t in self.package.things if near & set(t.features)}

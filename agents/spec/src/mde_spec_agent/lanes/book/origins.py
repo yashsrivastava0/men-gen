@@ -89,8 +89,9 @@ def _texts(value: Any) -> Iterator[str]:
 
 
 def sources_hold(given: Any, out: Any) -> list[str]:
-    """A validator for every call whose rows carry ``from_lines`` and ``origin``: only numbers that stand in the input;
-    ``decided`` with a reason, ``open`` with a stand-in, ``found`` with a research number."""
+    """A validator for every call whose rows carry ``from_lines`` and ``origin``: a row rests on numbers that stand in the
+    input; ``decided`` with a reason, ``open`` with a stand-in, ``found`` with a research number. A wrong number beside a
+    right one is no reason to pay for the whole answer again: it is taken out here."""
     seen = "\n".join(_texts(given.model_dump(mode="json")))
     out_of: dict[str, list[str]] = {}
     errors: list[str] = []
@@ -100,10 +101,13 @@ def sources_hold(given: Any, out: Any) -> list[str]:
             continue
         numbers = [str(n).strip() for n in getattr(row, "from_lines", [])]
         name = next((str(getattr(row, f)) for f in ("id", "key", "screen", "name") if getattr(row, f, "")), "a row")  # fmt: skip
-        for n in numbers:
-            if not n or not re.search(rf"(?<![\w.-]){re.escape(n)}(?![\w-])", seen):
-                out_of.setdefault(n or "(empty)", []).append(name)
         origin = str(getattr(row, "origin", "") or "")
+        wrong = [n for n in numbers if not n or not re.search(rf"(?<![\w.-]){re.escape(n)}(?![\w-])", seen)]  # fmt: skip
+        if len(wrong) == len(numbers) and not origin:
+            for n in wrong:
+                out_of.setdefault(n or "(empty)", []).append(name)
+        elif wrong:
+            numbers = row.from_lines = [n for n in numbers if n not in wrong]
         if origin and origin not in ORIGINS:
             errors.append(f"{name}: origin {origin!r} is none of {', '.join(ORIGINS)}")
         if origin == "decided" and not getattr(row, "reason", ""):

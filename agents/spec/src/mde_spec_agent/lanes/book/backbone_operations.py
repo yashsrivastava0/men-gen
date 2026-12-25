@@ -210,7 +210,9 @@ async def write_operations(run: BookRun) -> None:
         calls.append(as_calls(run, out))
         drop(run, out.not_needed)
     old = run.previous.operations if run.previous else []
-    rows = _kept(run, old, one_list(calls, old), [(set(got_about(part)), got) for part, got in parts])
+    rows = _kept(
+        run, old, one_list(calls, old), [(set(got_about(part)), got) for part, got in parts]
+    )
     last = run.final.operations if run.final else []
     book.operations = give_ids(rows + _always(run, rows), last, _op, same=_same_call)
     tidy(book)

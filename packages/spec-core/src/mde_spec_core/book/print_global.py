@@ -6,7 +6,7 @@ from __future__ import annotations
 from .book import Book
 from .contract import openapi_yaml, routes_json
 from .pretend import pretend_json
-from .print_common import bullets, clean, doc, joined, pairs, section, table, tag
+from .print_common import bare, bullets, clean, doc, joined, pairs, section, table, tag
 from .texts import words_json
 from .works import Thing
 
@@ -88,6 +88,30 @@ def navigation_md(book: Book) -> str:
             ),
         ),
     )
+
+
+def ways_md(book: Book) -> str:
+    """The routes as a screen needs them to lead somewhere: the full table is for whoever builds the navigation."""
+    rows = [
+        (
+            r.id,
+            f"`{r.name}`",
+            f"`{r.path}`",
+            joined(f"{p.name}{'' if p.required else '?'}" for p in r.needs),
+        )
+        for r in book.routes
+    ]
+    return doc("Where one can go from here", table(("Screen", "Route", "Address", "Needs"), rows))
+
+
+def states_md(book: Book) -> str:
+    """The states of things, in the word of the code and the word people read."""
+    lines = [
+        f"- `{t.name}.state`: " + joined(f"`{s.name}` ({bare(s.label)})" for s in t.states)
+        for t in book.things
+        if len(t.states) > 1
+    ]
+    return doc("States and the words people read for them", lines)
 
 
 def routes_file(book: Book) -> str:

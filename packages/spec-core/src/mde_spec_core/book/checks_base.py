@@ -43,7 +43,9 @@ def used_lines(book: Book) -> set[str]:
             used.update(n for n in rec.from_lines if number not in given or not _promise(n))
     for b in book.briefs:
         used.update([f"{b.id}.start", *b.features])  # copied into the brief as they are
-    cited = {n for w in book.works for _, x in walk(w) if isinstance(x, Sourced) for n in x.from_lines}
+    cited = {
+        n for w in book.works for _, x in walk(w) if isinstance(x, Sourced) for n in x.from_lines
+    }
     for f in told:
         if cited & set(f.from_lines):
             used.update(f.from_lines)
@@ -76,7 +78,9 @@ def homeless(book: Book) -> dict[str, list[str]]:
     used, written = used_lines(book), {w.id for w in book.works}
     out: dict[str, list[str]] = {}
     for b in book.briefs:
-        rows = dict.fromkeys(n for f in b.facts for n in f.from_lines if _promise(n) and n not in used)
+        rows = dict.fromkeys(
+            n for f in b.facts for n in f.from_lines if _promise(n) and n not in used
+        )
         if rows and b.id in written:
             out[b.id] = list(rows)
     return out

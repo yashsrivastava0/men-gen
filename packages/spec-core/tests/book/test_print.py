@@ -11,6 +11,7 @@ from mde_spec_core.book.plan import PLAN_FILE, build_plan, portion
 from mde_spec_core.book.print_common import cell, clean
 from mde_spec_core.book.printer import print_book
 from mde_spec_core.book.texts import texts_of, with_words
+from mde_spec_core.book.works import Decision
 from mde_spec_core.render import TokenCounter
 
 APPENDIX = Path(__file__).parents[1] / "fixtures" / "book" / "appendix-a.json"
@@ -54,8 +55,8 @@ def test_the_full_screen_reads_like_appendix_a() -> None:
         "## Modes",
         "`basket`",
         "## What it shows, most important first",
-        "| `checkOrder` POST /orders/check",
-        "| `getMyOrder` GET",
+        "- `checkOrder` POST /orders/check",
+        "- `getMyOrder` GET",
         "### Send order (`SCR-003.send_order`)",
         "- **Never sends:**",
         "- **The answer got lost:**",
@@ -150,8 +151,9 @@ def test_check_19_finds_the_faults() -> None:
 
     unexplained = json.loads(files[PLAN_FILE])
     for worker in unexplained["workers"]:
-        worker["read"] = [r for r in worker["read"] if r["file"] != "works/global/names.md"]
-    assert any("does not explain" in f.what for f in check(book, files, unexplained))
+        worker["read"] = [r for r in worker["read"] if r["file"] != "looks/components.md"]
+    lost = {f.what[:7] for f in check(book, files, unexplained) if "does not explain" in f.what}
+    assert lost == {w.id for w in book.works if any(s.id == w.id for s in book.screen_looks)}
 
     nobody = {**plan, "background": [x for x in plan["background"] if x["file"] != "records.json"]}
     assert [f.where for f in check(book, files, nobody)] == ["records.json"]
@@ -206,3 +208,34 @@ def test_a_screen_nobody_wrote_still_says_what_the_package_asks() -> None:
     book.works, book.briefs[2].facts = [], []
     sheet = print_book(book)["works/screens/SCR-003.md"]
     assert "This sheet was not written" in sheet and "Send order:" in sheet
+
+
+def test_a_sheet_says_a_thing_once() -> None:
+    """Rows that end the same share one line, a call lists what stands in a list once, a decision a row rests on is not
+    told again, and an example is left out where a test checks the rule."""
+    book = appendix()
+    works = book.work("SCR-003")
+    button = next(a for a in works.actions if a.id == "SCR-003.send_order")
+    for f in button.failures:
+        f.kept = "All breads."
+    decided = Decision(id="DEC-501", question="Which first?", decision="The older one.", reason="Fair.", about=["SCR-003"], decided_in="screens")  # fmt: skip
+    book.decisions.append(decided)
+    before = print_book(book)["works/screens/SCR-003.md"]
+    assert "It fails. Kept, unless the row says otherwise: All breads." in before
+    assert before.count("All breads.") == 1 and ".." not in before.replace("...", "")
+    assert "**DEC-501** (D) Which first? The older one." in before and "Fair." not in before
+    works.parts[0].from_lines.append("DEC-501")
+    after = print_book(book)["works/screens/SCR-003.md"]
+    assert "Already in the rows above: DEC-501." in after and "The older one." not in after
+
+
+def test_a_worker_of_screens_does_not_read_what_the_foundation_built() -> None:
+    files, plan = printed(appendix())
+    first = {r["file"] for w in plan["workers"] if not w["screens"] for r in w["read"]}
+    later = {r["file"] for w in plan["workers"] if w["screens"] for r in w["read"]}
+    whole = {"works/global/contract.yaml", "works/global/shared-state.md"}
+    assert whole <= first and not whole & later
+    builder = next(w for w in plan["workers"] if "SCR-003" in w["screens"])
+    text = portion(plan, files, builder["id"])
+    assert "# Where one can go from here" in text and "(for one screen;" in text
+    assert "#134925" not in text  # the theme holds the colour values

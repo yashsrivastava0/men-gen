@@ -62,6 +62,15 @@ class Contrast(Rec):
     controls: float
 
 
+class TextLimits(Rec):
+    sheet_main: int
+    sheet_ordinary: int
+    layouts_main: int
+    layouts_ordinary: int
+    again_share: float
+    slack: float
+
+
 class BookLimits(Rec):
     version: int
     portions: Portions
@@ -78,6 +87,7 @@ class BookLimits(Rec):
     names: NamesLimits
     rewrites: int
     page: PageLimits
+    texts: TextLimits
     portion_tokens_max: int
     chars_per_token: float
     chars_per_page: int

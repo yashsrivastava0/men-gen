@@ -272,7 +272,9 @@ def test_the_page_offers_only_what_fits_and_is_not_refused(small, open_book, res
     assert [o.title for o in run.book.offers] == ["Swap a time"]
     offer = run.book.offers[0]
     assert offer.id == "OFF-01" and offer.origin == "found" and offer.about
-    assert run.book.page.will_be_built and "did not answer" in run.book.page.research_note  # a hole is said
+    assert (
+        run.book.page.will_be_built and "did not answer" in run.book.page.research_note
+    )  # a hole is said
     bare = open_book(small)
     go(side_page.write(bare))
     assert bare.book.page.research_note and not bare.book.offers

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Collection
 from typing import Any
 
 from .book import Book
@@ -131,6 +132,63 @@ def look_md(book: Book, look: Look) -> str:
         section("Motion", table(("What moves", "Why", "How fast", "With motion switched off"), motion)),
         section("The main components in this look", table(("Component", "Looks", "States"), parts)),
         section("Three things that would spoil it", table(("Would spoil it", "Better"), spoilers)),
+    )  # fmt: skip
+
+
+def look_use_md(book: Book, look: Look, components: Collection[str]) -> str:
+    """The look for whoever builds one screen: the theme with its colours, typefaces and measures exists already, so this
+    says what each of them is for, how the components of this screen look, and what would spoil it."""
+    letters = [(u.role, u.points, u.note) for pair in look.fonts[:1] for u in pair.uses]
+    parts = [
+        (x.component, x.looks, x.states)
+        for x in look.parts
+        if set(re.findall(r"\w+", x.component)) & set(components)
+    ]
+    return doc(
+        f"Look {look.number}: {clean(look.name)} (for one screen; the whole look is in `look-{look.number}.md`)",
+        pairs([("Idea", look.idea), ("Shares", look.shares)]),
+        [""],
+        section(
+            "Colours by role",
+            table(("Role", "Used for"), [(u.role, u.used_for) for u in look.colours]),
+        ),
+        section(
+            "Colours only this look has",
+            table(("Name", "Used for"), [(c.name, c.used_for) for c in look.own_colours]),
+        ),
+        section("Letters by role", table(("Role", "Points", "Note"), letters)),
+        section(
+            "Shapes, depth, touch",
+            pairs(
+                [
+                    ("Shapes", look.shapes),
+                    ("Spacing", look.spacing),
+                    ("Depth", look.depth),
+                    ("Icons", look.icons),
+                    ("Touch feedback", look.touch_feedback),
+                ]
+            ),
+        ),
+        section(
+            "Motion",
+            table(
+                ("What moves", "How fast", "With motion switched off"),
+                [(m.what, m.how_fast, m.without_motion) for m in look.motion],
+            ),
+        ),
+        section("Components of this screen", table(("Component", "Looks", "States"), parts)),
+        section(
+            "What would spoil it",
+            table(("Would spoil it", "Better"), [(x.would_spoil, x.better) for x in look.spoilers]),
+        ),
+    )
+
+
+def patterns_use_md(book: Book) -> str:
+    """The chosen kinds only, without what speaks for or against them: they are chosen."""
+    return doc(
+        "Patterns, as chosen for the whole app",
+        [f"- **{p.topic.replace('_', ' ')}**, {p.id} {clean(p.name)}: {clean(p.how)}" for p in book.patterns],
     )  # fmt: skip
 
 

@@ -45,6 +45,16 @@ page:
   offers_max: 8
   points_max: 5
 
+# characters of text one answer may hold for one screen (names, numbers and sources do not count). A sheet with its look,
+# rules and server calls has to fit into the portion of one worker; answers go first, words are cut
+texts:
+  sheet_main: 26000
+  sheet_ordinary: 10000
+  layouts_main: 18000           # three together
+  layouts_ordinary: 8000        # two together
+  again_share: 0.4              # a second writing brings only rows that are new or changed
+  slack: 0.1                    # so much more is let through before the answer goes back
+
 portion_tokens_max: 28000       # what one worker of the front-end engine reads
 chars_per_token: 3.0
 chars_per_page: 3000

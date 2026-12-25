@@ -75,7 +75,9 @@ async def print_step(run: BookRun) -> None:
     run.book.research = research_sheets(run)
     files, plan = render_book(run.book)
     found = checked(run, files, plan)
-    if flag_holes(run, found):  # only the printed book shows them: said in it too, so it is printed once more
+    if flag_holes(
+        run, found
+    ):  # only the printed book shows them: said in it too, so it is printed once more
         run.number_flags()
         files, plan = render_book(run.book)
         found = checked(run, files, plan)

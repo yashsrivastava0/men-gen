@@ -30,10 +30,14 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
     many = [f"{s}: {n} layouts" for s, n in zip(screens, counts, strict=True)]
     sheets = [book.work(s) for s in screens]
     looks = [x for s in screens if (x := find(book.screen_looks, s))]
+    length, most = screen_write.room(run, screens, "layouts", looks if rows else ())
     return ScreenLayoutsIn(
         order="\n".join(
-            x for x in (g.order_text(book, screens), *many, g.places_text(book, screens)) if x
+            x
+            for x in (g.order_text(book, screens), *many, length, g.places_text(book, screens))
+            if x
         ),
+        most=most,
         screens=screens,
         counts=counts,
         pieces=["\n".join(g.pieces(x)) for x in sheets],

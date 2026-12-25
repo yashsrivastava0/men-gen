@@ -24,6 +24,7 @@ Safe = Annotated[str, Field(description="needed for open: what is built until so
 
 class ScreenWorksIn(BookIn):
     order: str = ""  # which screens, main or ordinary, their kind; the app's language
+    most: int = 0  # for code only: characters of text the whole answer may have
     screens: list[str] = []  # for code only: the ids
     buttons: list[str] = []  # the questions of a button
     asks: list[str] = []  # the questions of these screens and of their kinds

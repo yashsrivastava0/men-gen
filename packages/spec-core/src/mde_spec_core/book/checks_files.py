@@ -1,19 +1,38 @@
 """Check 19: every portion fits, every file is read by a worker or marked as background, every screen is built by
-somebody, and every name a sheet uses is explained in the portion that builds it."""
+somebody, and every server call, shared state and component a screen uses is explained in the portion that builds it."""
 
 from __future__ import annotations
 
 from mde_spec_core.render import TokenCounter
 
-from .book import RECORDS_FILE, loads
+from .book import RECORDS_FILE, Book, loads
 from .checking import Check, CheckInput, Finding
-from .plan import PLAN_FILE, join, tokens_of
+from .plan import PLAN_FILE, join
 from .print_cut import render
+from .print_screens import uses
 from .texts import with_words
 
 
 def _hole(where: str, what: str) -> Finding:
     return Finding(check=19, where=where, what=what)
+
+
+def _explained(book: Book, screen: str) -> dict[str, str]:
+    """Each name the screen cannot be built without, and how the line begins that explains it."""
+    out: dict[str, str] = {}
+    calls, shared = {o.name for o in book.operations}, {s.name for s in book.shared}
+    for w in book.works:
+        if w.id == screen:
+            used = uses(w)
+            again = {r.partition(".")[0] for a in w.actions for r in a.reloads}
+            out |= {n: f"- `{n}` " for n in used["calls"] if n in calls - again}
+            out |= {n: f"- `{n}`: " for n in used["shared"] if n in shared}
+    components = {c.name for c in book.components}
+    for s in book.screen_looks:
+        if s.id == screen:
+            placed = {p.component for x in s.layouts for z in x.zones for p in z.parts}
+            out |= {n: f"| `{n}` |" for n in placed & components}
+    return out
 
 
 def portions(ci: CheckInput) -> list[Finding]:
@@ -26,9 +45,11 @@ def portions(ci: CheckInput) -> list[Finding]:
     counter = TokenCounter(lim.chars_per_token)
     read: set[str] = set()
     built: set[str] = set()
-    known = {n.name for n in book.names}
     for worker in workers:
-        texts = [(r, render(book, files, r["file"], r.get("only"))) for r in worker["read"]]
+        texts = [
+            (r, render(book, files, r["file"], r.get("only"), r.get("short", False)))
+            for r in worker["read"]
+        ]
         text = join(texts)
         tokens = counter.count(text)
         if tokens > lim.portion_tokens_max:
@@ -38,11 +59,7 @@ def portions(ci: CheckInput) -> list[Finding]:
                 for r, _ in texts if r["file"] not in files]  # fmt: skip
         for screen in worker["screens"]:
             built.add(screen)
-            own = tokens_of(
-                files.get(f"works/screens/{screen}.md", "")
-                + files.get(f"looks/screens/{screen}.md", "")
-            )
-            lost = sorted(n for n in own & known if f"| `{n}` |" not in text)
+            lost = sorted(n for n, line in _explained(book, screen).items() if line not in text)
             if lost:
                 out.append(
                     _hole(worker["id"], f"{screen} uses names the portion does not explain: "

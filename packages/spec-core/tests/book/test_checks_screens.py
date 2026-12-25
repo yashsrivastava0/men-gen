@@ -299,6 +299,14 @@ def test_an_error_that_cannot_come_may_be_excused_with_a_reason(book: Book):
     assert holes(book, 2) == []
 
 
+def test_words_that_are_settled_everywhere_are_not_asked_again(book: Book):
+    f = next(f for f in button(book).failures if f.says)
+    f.says = ""
+    assert "does not say: says" in holes(book, 2)[0].what
+    book.everywhere.append(Line(id=f"EVW.{f.code}", topic=f.code, text="It says so.", origin="usual"))  # fmt: skip
+    assert holes(book, 2) == []
+
+
 def test_what_no_sheet_used_goes_back_to_the_screen_it_was_told_to(book: Book):
     """A promise of a feature that the writer of a screen was told counts as used only when the sheet rests on it."""
     from mde_spec_core.book.checks_base import homeless

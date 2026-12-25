@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 
 from mde_contracts.gateway import CallSpec
 from mde_spec_agent.calls.base import CallInput, SpecCallSpec, Validator
+from mde_spec_core.book.limits import limits
 from mde_spec_core.canon import canonical_json
 
 LANE = Path(__file__).parent
@@ -38,6 +39,30 @@ class BookOut(BaseModel):
     """Base of every answer and of every record inside it: closed."""
 
     model_config = ConfigDict(extra="forbid")
+
+
+def told(value: Any) -> int:
+    """How many characters of text somebody has to read. Names, numbers and sources have no blank and do not count."""
+    if isinstance(value, BaseModel):
+        value = value.model_dump()
+    if isinstance(value, dict):
+        return sum(map(told, value.values()))
+    if isinstance(value, list | tuple):
+        return sum(map(told, value))
+    return len(value) if isinstance(value, str) and " " in value.strip() else 0
+
+
+def short_enough(given: Any, out: BaseModel) -> list[str]:
+    """``given.most`` characters, 0 = no limit. What is longer does not fit into what one worker reads, and says things
+    more than once."""
+    size = told(out)
+    if not given.most or size <= given.most * (1 + limits().texts.slack):
+        return []
+    return [
+        f"the texts of the answer have {size} characters together, at most {given.most} are allowed. Say each fact once, "
+        "where it is looked up, and only its key elsewhere; join rows that end the same; write notes instead of sentences. "
+        "Lose no answer, no value, no name and no sentence the person reads"
+    ]
 
 
 def make(

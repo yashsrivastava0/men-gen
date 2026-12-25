@@ -77,7 +77,9 @@ def _before(run: BookRun, t: Thing) -> tuple[list[PretendRow], list[PretendRecip
     old = run.final
     if old is None:
         return [], []
-    return [r for r in old.pretend if r.thing == t.name], [r for r in old.recipes if r.thing == t.name]
+    return [r for r in old.pretend if r.thing == t.name], [
+        r for r in old.recipes if r.thing == t.name
+    ]
 
 
 def _as_before(run: BookRun, t: Thing) -> bool:
@@ -88,9 +90,13 @@ def _as_before(run: BookRun, t: Thing) -> bool:
     return (old.name, old.fields, old.states) == (t.name, t.fields, t.states)
 
 
-def _put(run: BookRun, t: Thing, rows: Sequence[PretendRow], recipes: Sequence[PretendRecipe]) -> None:
+def _put(
+    run: BookRun, t: Thing, rows: Sequence[PretendRow], recipes: Sequence[PretendRecipe]
+) -> None:
     book = run.book
-    book.pretend = [r for r in book.pretend if r.thing != t.name] + [r.model_copy(deep=True) for r in rows]
+    book.pretend = [r for r in book.pretend if r.thing != t.name] + [
+        r.model_copy(deep=True) for r in rows
+    ]
     book.recipes = [r for r in book.recipes if r.thing != t.name] + list(recipes[:1])
     book.pretend.sort(key=lambda r: (r.thing, ("typical", "full", "broken").index(r.set)))
     book.recipes.sort(key=lambda r: r.thing)

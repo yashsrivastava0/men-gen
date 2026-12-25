@@ -16,6 +16,7 @@ Percent = Annotated[int, Field(description="0 to 100, of the height of the first
 
 class ScreenLayoutsIn(BookIn):
     order: str = ""  # which screens, main or ordinary, how many layouts each
+    most: int = 0  # for code only: characters of text the whole answer may have
     screens: list[str] = []  # for code only
     counts: list[int] = []  # layouts per screen, in the order of ``screens``
     pieces: list[

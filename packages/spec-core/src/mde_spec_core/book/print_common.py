@@ -18,6 +18,23 @@ def clean(text: object) -> str:
     return " ".join(str(text).split()).replace("<", "&lt;")
 
 
+def bare(text: object) -> str:
+    """Without its full stop, to stand inside a list or a bracket."""
+    line = clean(text)
+    return line if line.endswith("...") else line.rstrip(".")
+
+
+def ended(text: object) -> str:
+    """With exactly one full stop at the end; nothing stays nothing."""
+    line = clean(text)
+    return line if not line or line[-1] in ".!?”" else f"{line}."
+
+
+def listed(items: Iterable[object]) -> str:
+    """Several sentences in one line: ``one; two.``"""
+    return ended("; ".join(b for x in items if (b := bare(x))))
+
+
 def cell(text: object) -> str:
     return clean(text).replace("|", "\\|")
 
