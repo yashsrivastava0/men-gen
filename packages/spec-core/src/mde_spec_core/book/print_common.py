@@ -50,6 +50,11 @@ def settled_in(reason: str) -> str:
     return found[1] if found else reason
 
 
+def mark(rec: Sourced) -> str:
+    """The origin of a line for somebody who builds: why something was decided stands in the shared files."""
+    return f"({LETTERS[rec.origin]})" if rec.origin == "decided" else tag(rec)
+
+
 def tag(rec: Sourced) -> str:
     """The origin in one letter, in brackets; a decided or open line says why or what stands in."""
     letter = LETTERS[rec.origin]

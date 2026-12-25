@@ -22,7 +22,8 @@ from mde_spec_agent.lanes.book.things.mock import field_of
 from mde_spec_agent.lanes.book.things.schema import FieldRow, MoveRow, StateRow, ThingsIn, ThingsOut
 from mde_spec_agent.lanes.book.things.spec import CALL as THINGS
 from mde_spec_agent.lanes.book.things.spec import lost_details
-from mde_spec_core.book import Finding, put
+from mde_spec_core.book import Book, Finding, put
+from mde_spec_core.book.print_global import thing_block
 from mde_spec_core.book.works import (
     DataField,
     DataState,
@@ -55,6 +56,12 @@ def names_that_exist(run: BookRun, things: Iterable[str]) -> str:
     return "\n".join(dict.fromkeys(out))
 
 
+def _beside(book: Book, part: Sequence[str]) -> list[str]:
+    """The things these refer to: a formula may use their fields, so a repair has to know the names."""
+    names = {f.refers_to for t in book.things if t.id in part for f in t.fields if f.refers_to}
+    return [t.id for t in book.things if t.name in names and t.id not in part]
+
+
 def _things_in(run: BookRun, links: Links, part: list[str], faults: list[str], examples: list[str] | None = None) -> ThingsIn:  # fmt: skip
     book = run.book
     rules = links.rules_of_things(part)
@@ -72,7 +79,10 @@ def _things_in(run: BookRun, links: Links, part: list[str], faults: list[str], e
         people="\n".join(f"{p.id} {p.name}" for p in book.people),
         examples_for=_examples_for(run, links, part) if examples is None else examples,
         faults=faults,
-        already=names_that_exist(run, part),
+        now="\n".join(x for t in book.things if t.id in part for x in thing_block(book, t))
+        if faults
+        else "",
+        already=names_that_exist(run, [*part, *(_beside(book, part) if faults else ())]),
     )
 
 

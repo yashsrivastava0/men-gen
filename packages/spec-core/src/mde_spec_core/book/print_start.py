@@ -8,7 +8,9 @@ from .print_common import ORIGIN_KEY, clean
 KEYS = """\
 `<route name>.<part or button>`, then `.done` (after success), `.not_1` (why it cannot be pressed), `.<error>`. A sentence
 in “…” inside a note has a key too: `.asks` (the question before something is lost, then its answers), `.waiting`, `.again`,
-`.answer_lost`, `.wrong`, `.missing`, `.then`; for a special case `<route name>.moment.<case>.also`.
+`.after`, `.no_internet`, `.answer_lost`, `.wrong`, `.missing`, `.then`; for a special case `<route name>.moment.<case>.also`.
+The second one of the same note ends in `_2`, the third in `_3`, in the order they stand there; what the sheet says in
+two places has the first key only. The name of a screen is `<route name>.title`, also as the words of a way back to it.
 """
 
 FOR_THE_LEAD = f"""\
@@ -39,10 +41,7 @@ Write your choices into `build/chosen.json` before the first screen:
 
 """
 
-FOR_A_SCREEN = f"""\
-You build screens of this app; others build the rest at the same time, from the same book. This text is all you need.
-- **Fixed** is all that comes from `works/`: every button, state, failure, route, field, server call, rule, name and word.
-  Two builders make screens that work the same.
+ARRANGE = """\
 - **Free** is what comes from `looks/`. Look and patterns were chosen for the whole app: keep them. **How this screen is
   arranged is your work, and one should see it.** The layouts show ways that hold; their order says nothing, and somebody
   else who builds from this text will take the first one. So, before you write code: say in one line each what the person
@@ -54,7 +53,18 @@ You build screens of this app; others build the rest at the same time, from the 
   place. Write what you decided in the first lines of the file.
 - **Seen at once** counts most, whatever the look: what the person came for fills at least half of the first view, what
   stands above it a quarter at most, and no button is cut through at the edge.
-- A key of a text is {KEYS}
+"""
+
+ARRANGED = """\
+- **Free** is what comes from `looks/`. It is built already: you get the code of this screen. Change its arrangement only
+  where something you add has no place.
+"""
+
+FOR_A_SCREEN = """\
+You build screens of this app; others build the rest at the same time, from the same book. This text is all you need.
+- **Fixed** is all that comes from `works/`: every button, state, failure, route, field, server call, rule, name and word.
+  Two builders make screens that work the same.
+{free}- A key of a text is {keys}
 """
 
 EVERYWHERE = """\
@@ -62,7 +72,13 @@ EVERYWHERE = """\
 - In calls and in shared state alike: a moment is text in UTC (`2027-01-05T18:40:00Z`), a date `2027-01-05`, a clock time
   `18:40`, money a whole number in the smallest unit, with the three-letter code of its currency beside it. A list kept on
   the phone has the rows and field names of the call that brought it; one the app fills itself, those of the thing named
-  beside it. A picture or a file is sent as the id its upload gave and comes back as the address to load it from.
+  beside it. What is kept “one for each” lies in a table from the id to the value. A picture or a file is sent as the id
+  its upload gave and comes back as the address to load it from.
+- An amount is shown with the sign of its currency, as the app's language writes it, also where an example has only the
+  number.
+- When a button cannot be pressed for several reasons at once, the first one in its list that holds is said.
+- A moment the app writes down itself, to count from it later, is by the clock of the server wherever the app knows it.
+- Words wait for a value that is not known yet: never an empty placeholder or a guess.
 - The mark against sending twice stays the same for the same try. After a clear answer, or when what is sent has changed,
   a new one is made.
 - Where two places differ, the sheet counts, and on it the row counts before a test. A look, a pattern or a layout says
@@ -74,10 +90,14 @@ The foundation gives every screen these, under these names:
   as **failed** in the behaviour everywhere. The sign-in is sent, renewed and emptied by the foundation, never by a screen.
 - `shared.<state>`: `get()` (`null` when empty), `set(part)` (changes only the fields it names), `empty()`; on a screen
   `useShared("<state>")`.
-- `say(key, values)`: a text of `words/`. `loadAgain(call, ...)`: all that shows the answer of this call loads it again.
+- `useLook()`: the chosen look, light or dark as the phone is set: `{colour, letters, space, corner, motion}`, each by the
+  names of the look (`colour.main`, `letters.title`). Patterns and components are imported by their names in the book.
+- `say(key, values)`: a text of `words/`. `loadAgain(call, ...)`: all that shows the answer of this call loads it again;
+  a screen hears it with `whenLoadAgain(call, handler)`.
 - `openedFrom()`: the route name of the screen that opened this one, or `message`, `link`, `start`. `useInternet()`: yes or
   no. `awaySince(moment)`: the longest time in seconds the app was out of sight since then, without end when it was closed.
-- `onMessage(handler)`: a message that arrives while the app is open, with its number and values. `newMark()`: a mark
+- `onMessage(handler)`: a message that arrives while the app is open: `{number, values}`, the values by the names of its
+  text and of the address it opens; it returns the function that ends it. `newMark()`: a mark
   against sending twice. `atNextStart(job)`: what failed and is done again when the app opens. `signInEnded()`: does what
   **signed_out** says.
 """
@@ -97,8 +117,10 @@ the choice of outside companies. There is no server yet: the app first runs on t
 """
 
 
-def start_md(book: Book, short: bool = False) -> str:
-    """``short`` is what somebody reads who builds screens and has this one text only."""
+def start_md(book: Book, short: bool = False, step: str = "") -> str:
+    """``short`` is what somebody reads who builds screens and has this one text only; who adds what a screen does
+    (``step`` "does") gets the arranged page and needs no word about arranging."""
+    screen = FOR_A_SCREEN.format(free=ARRANGED if step == "does" else ARRANGE, keys=KEYS)
     m = book.meta
     head = [f"# Build book: {clean(m.name)}", ""]
     if m.label:
@@ -124,8 +146,13 @@ def start_md(book: Book, short: bool = False) -> str:
         "\n".join(
             [
                 *head,
-                FOR_A_SCREEN + EVERYWHERE if short else FOR_THE_LEAD + EVERYWHERE + ORDER,
-                f"Letters behind a line say where it comes from: {ORIGIN_KEY}.",
+                screen + EVERYWHERE if short else FOR_THE_LEAD + EVERYWHERE + ORDER,
+                # every sheet says it again
+                *(
+                    []
+                    if short
+                    else [f"Letters behind a line say where it comes from: {ORIGIN_KEY}."]
+                ),
             ]
         )
         + "\n"

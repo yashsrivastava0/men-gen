@@ -7,11 +7,10 @@ from collections.abc import Iterator
 
 from pydantic import BaseModel
 
-from mde_spec_core.refused import CLAUSE, Matcher, Refusal, unambiguous
-
 from .base import PackageLine, Refused, Sourced
 from .book import Book, dumps, loads, walk
 from .checking import Check, CheckInput, Finding
+from .refused_names import CLAUSE, Matcher, Refusal, unambiguous
 from .works import Decision
 
 # which call can serve a line that nothing used, by the kind of its package record
@@ -116,7 +115,7 @@ def matcher(book: Book) -> Matcher:
     own = {x.id for x in refused}
     approved = [f"{x.case} {x.text} {x.reason}".strip() for x in book.lines if _approved(x, own)]
     asked = [Refusal(r.what, tuple(r.also_called)) for r in refused]
-    return Matcher(unambiguous(asked, approved, close=True), close=True)
+    return Matcher(unambiguous(asked, approved))
 
 
 def _approved(x: PackageLine, own: set[str]) -> bool:

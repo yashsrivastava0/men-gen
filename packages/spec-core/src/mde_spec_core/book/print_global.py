@@ -17,6 +17,7 @@ from .print_common import (
     ended,
     for_everybody,
     joined,
+    mark,
     pairs,
     section,
     table,
@@ -269,13 +270,15 @@ def rules_md(book: Book) -> str:
     return doc("Rules", out)
 
 
-def behaviour_md(book: Book) -> str:
+def behaviour_md(book: Book, short: bool = False) -> str:
+    """``short``: without the reasons, for somebody who builds screens."""
+    origin = mark if short else tag
     return doc(
         "Behaviour everywhere",
         ["Holds on every screen. A sheet says only where it differs.", ""]
         if book.everywhere
         else [],
-        [*bullets(f"**{x.topic}** {clean(x.text)} {tag(x)}" for x in book.everywhere), ""],
+        [*bullets(f"**{x.topic}** {clean(x.text)} {origin(x)}" for x in book.everywhere), ""],
         section(
             "Decided for every screen",
             bullets(

@@ -53,6 +53,7 @@ CALL = make(
         "messages",
         "people",
         "faults",
+        "now",
     ),
     fallback=handle,
     validators=(every_thing, sources_hold),

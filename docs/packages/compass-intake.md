@@ -19,4 +19,9 @@ Package `mde_compass_intake` (`packages/compass-intake/`). One tolerant reader f
 - **Package** (`package.py`, `SpecInput.package`): read tolerantly, None for older Briefs. Its rules become facts linked to their screens, its size wins over the interview budget, its "not included" lines are `SpecInput.refused` with their kind (`refused`, `later`, `offered`, `not_possible`) and other names.
 - **Approved means first version** (`marks.py`): a feature that stands in the package is not put off by an older "that can come later".
 
+## Changes of 2026-12-25 (the build book of agent 3, D-411)
+
+- **The whole package for the build book** (`book_package.py`: `package_of_export`, `read_book_package`): every line with its number, words, mark and reason. `package.py` stays the short reader of the older way; the two do not import each other.
+- **Two shapes of a package** (`book_package_short.py`): the agent 1 of this branch writes long numbers (`SCR-005`) and lists of lines; the agent 1 on `main` writes short ones (`S05`) and a field per line (`format_version: 1`). The second is brought into the first, also the numbers inside sentences. `long_number("S05")` is `SCR-005`.
+
 Test: `uv run pytest packages/compass-intake tests/contract`.

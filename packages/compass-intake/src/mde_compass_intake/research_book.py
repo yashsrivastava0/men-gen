@@ -216,6 +216,9 @@ def sheet_for(book: Mapping[str, Any], number: str) -> str:
         _layout(layout, out)
     neighbours = [short_line(book, n) or n for n in strs(sheet.get("neighbours"))]
     _block("neighbours", neighbours, out)
+    if part == "screens":  # each sheet is read alone, and these lines hold on every page
+        everywhere = [s(x.get("text")) for x in rows(book.get("everywhere"))]
+        _block("the same on every page, wherever the package says nothing else", everywhere, out)
     body = "\n".join(out)
     finds = _finds_lines(book, _FIND.findall(body))
     return "\n".join([body, *(["finds:", *finds] if finds else [])])

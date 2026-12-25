@@ -9,7 +9,7 @@ import re
 from collections.abc import Mapping, Sequence
 
 from .book import Book
-from .print_global import states_md, ways_md
+from .print_global import behaviour_md, states_md, ways_md
 from .print_looks import (
     components_use_md,
     layouts_md,
@@ -118,7 +118,7 @@ def _cut(book: Book, path: str, only: set[str]) -> Book:
 
 # what a worker of screens needs of a file the foundation was built from
 SHORT = {
-    "START.md": lambda book: start_md(book, short=True),
+    "works/global/behaviour.md": lambda book: behaviour_md(book, short=True),
     "works/global/navigation.md": ways_md,
     "works/global/data.md": states_md,
     "looks/patterns.md": patterns_use_md,
@@ -134,6 +134,8 @@ def render(
     short: bool = False,
 ) -> str:
     if short:
+        if path == "START.md":
+            return start_md(book, short=True, step=next(iter(only or ()), ""))
         look = _LOOK.match(path)
         if look:
             own = look_of(book, int(look[1]))

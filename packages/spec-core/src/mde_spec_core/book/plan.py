@@ -183,8 +183,7 @@ class _Cutter:
         things = [t.name for t in book.things if t.name in refs or t.name in words]
         wanted: list[tuple[str, list[str] | None]] = []
         # who adds what a screen does gets the finished page: how it grows with large letters is built already
-        topics = [x.topic for x in book.everywhere if x.topic != "large_text"]
-        wanted.append(("works/global/behaviour.md", topics if step == "does" else None))
+        topics = [x.topic for x in book.everywhere if step != "does" or x.topic != "large_text"]
         wanted += [(p, [SHOWS] if step == "shows" else None) for p in sheets]
         if "paths" not in left_out and step != "shows":
             wanted += [(f"works/paths/{p}.md", None) for p in paths]
@@ -208,7 +207,8 @@ class _Cutter:
         if "patterns" not in left_out and step != "does":
             brief.append(("looks/patterns.md", list(look.patterns) if look else []))
         got = [
-            self.read("START.md", None, short=True),
+            self.read("START.md", [step] if step == "does" else None, short=True),
+            self.read("works/global/behaviour.md", topics, short=True),
             *(self.read(path, only) for path, only in wanted if only is None or only),
             *(self.read(path, only, short=True) for path, only in brief),
         ]

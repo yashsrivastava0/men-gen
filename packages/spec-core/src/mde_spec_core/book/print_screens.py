@@ -20,6 +20,7 @@ from .print_common import (
     for_everybody,
     joined,
     listed,
+    mark,
     pairs,
     section,
     settled_in,
@@ -27,7 +28,17 @@ from .print_common import (
     tag,
 )
 from .screens import Action, ScreenBrief, ScreenWorks
-from .works import DataField, Decision, Operation, PathSheet, Route, Rule, SharedField, Value
+from .works import (
+    DataField,
+    Decision,
+    Operation,
+    PathSheet,
+    Route,
+    Rule,
+    SharedField,
+    SharedState,
+    Value,
+)
 
 
 def uses(w: ScreenWorks) -> dict[str, list[str]]:
@@ -133,12 +144,18 @@ def _shared(book: Book, w: ScreenWorks, said: str) -> list[str]:
     # a state named in a sentence only ("the sentence goes into arrival_note"); a name of one word may be a plain word
     wanted |= dict.fromkeys(s.name for s in book.shared if "_" in s.name and s.name in named)
     rows: dict[str, None] = {}
+    asks = {o.name for o in screen_operations(book, w)}
     out: list[str] = []
     for s in book.shared:
         if s.name not in wanted:
             continue
         used = [f for f in s.fields if f.name in named]
-        rows |= dict.fromkeys(f.refers_to for f in used if f.type == "list" and f.refers_to)
+        brought = {
+            f.name: _brought(book, s, f, asks, named)
+            for f in used
+            if f.type == "list" and f.refers_to
+        }
+        rows |= dict.fromkeys(f.refers_to for f in used if f.name in brought and not brought[f.name])  # fmt: skip
         fields = joined(f"`{f.name}` ({_holds(f)}: {bare(f.means)})" for f in used)
         rest = joined(
             f"`{f.name}` ({_holds(f)}{': ' + bare(f.means) if f.type == 'choice' else ''})"
@@ -149,12 +166,46 @@ def _shared(book: Book, w: ScreenWorks, said: str) -> list[str]:
             f"- `{s.name}`: {ended(s.means)} Kept: {ended(s.kept)}"
             + (f" Fields: {fields}." if fields else "")
             + (f" Also in it, not named on this sheet: {rest}." if rest else "")
+            + "".join(f" {ended(x)}" for x in brought.values() if x)
         )
     for t in book.things:
         if t.name in rows:
             told = joined(f"`{f.name}`" for f in t.fields if f.name in named)
             out.append(f"- Of a row of `{t.name}` this sheet needs: {told}.")
     return out
+
+
+def _brought(book: Book, state: SharedState, f: SharedField, asks: Collection[str], named: Collection[str]) -> str:  # fmt: skip
+    """The rows of a kept list under the names of the call that fills it: the answer calls a thing ``item_id`` where the
+    thing itself says ``id``, and two builders who read only one of the two would not find each other's rows."""
+    calls = [
+        (len({*o.screens} & {*state.written_by}), o)
+        for o in book.operations
+        if o.method == "GET"
+        and any(v.name == f.name and v.many and not v.with_error for v in o.outs)
+        and any(v.of == f.name and v.ref == f"{f.refers_to}.id" for v in o.outs)
+    ]
+    near, call = max(calls, key=lambda x: x[0], default=(0, None))
+    if call is None or not near:
+        return ""
+    if call.name in asks:  # its values stand below, with the server calls of this sheet
+        return f"A row of `{f.name}` has the names `{call.name}` gives it"
+    back = [v for v in call.outs if not v.with_error and (v.name in named or v.type in ("id", "reference"))]  # fmt: skip
+    names = [_short_value(book, v) for v in back if v.of == f.name]
+    of = {v.of for v in back}
+    inner = [v.name for v in back if v.of == f.name and v.name in of]  # the lines of an order
+    deep = [f"in {x}: {joined(_short_value(book, v) for v in back if v.of == x)}" for x in inner]
+    return f"A row of `{f.name}` has the names `{call.name}` gives it: {'; '.join([joined(names), *deep])}"
+
+
+def _short_value(book: Book, v: Value) -> str:
+    """The name; of a number also what it means, because two people read "count" in two ways."""
+    means = _in_short(book, v) if v.type == "whole_number" else ""
+    return f"`{v.name}`" + (f" ({means})" if means else "")
+
+
+def _in_short(book: Book, v: Value) -> str:
+    return re.split(r"[;,:(]", _means(book, v))[0].strip()
 
 
 def _holds(f: SharedField) -> str:
@@ -250,6 +301,15 @@ def _values(book: Book, values: Sequence[Value]) -> str:
     )
 
 
+def _other(book: Book, v: Value) -> str:
+    """A value the sheet does not name: its name; what cannot be told from the name stands beside it."""
+    name = f"{v.of}.{v.name}" if v.of else v.name
+    alone = v.type in ("id", "reference") and not v.name.endswith("id") and not v.means
+    if alone or (v.type == "whole_number" and v.means):
+        return f"{name} ({_in_short(book, v)})"
+    return name
+
+
 def _asked_for(o: Operation, values: Sequence[Value], said: str) -> tuple[list[Value], list[Value]]:
     """The values of an answer this sheet speaks of, and the others: ``getOrder.lines.name`` names a value and the list
     it stands in, ``getOrder.lines`` the list with all that is in it; a name of two words needs no call before it."""
@@ -297,7 +357,7 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
             ("Back", _values(book, mine)),
             (
                 "Also back, not named on this sheet",
-                joined(f"{v.of}.{v.name}" if v.of else v.name for v in others),
+                joined(_other(book, v) for v in others),
             ),
             *failed,
             (
@@ -416,7 +476,8 @@ def _digits(text: str) -> set[str]:
 
 
 def _rules(rules: list[Rule], tested: Collection[str] = ()) -> list[str]:
-    """In full; an example only where no test of the sheet checks the rule, figures only where the text has them not."""
+    """In full; an example only where no test of the sheet checks the rule, figures only where the text has them not. Why
+    a rule was decided stands in ``global/rules.md``."""
     out = []
     for r in rules:
         figures = joined(r.figures, "; ")
@@ -432,7 +493,7 @@ def _rules(rules: list[Rule], tested: Collection[str] = ()) -> list[str]:
             ],
             " ",
         )  # fmt: skip
-        out.append(f"- **{r.id}** {clean(r.text)} {tag(r)} {more}".rstrip())
+        out.append(f"- **{r.id}** {clean(r.text)} {mark(r)} {more}".rstrip())
     return out
 
 

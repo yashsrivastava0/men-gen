@@ -22,6 +22,7 @@ class ThingsIn(BookIn):
     people: str = ""
     examples_for: list[str] = []  # rules that need an example in numbers from this order
     faults: list[str] = []
+    now: str = ""  # with faults: the things as they stand, so that what is right stays
 
 
 class ThingRow(BookOut):
