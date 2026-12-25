@@ -161,6 +161,13 @@ def check_answers(work: Path) -> list[str]:
     return problems
 
 
+def without_answer(work: Path) -> list[str]:
+    """The requests of the last round that no file answers yet: a helper that forgets one must see it."""
+    path = work / "pending.json"
+    pending = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else []
+    return [r["stem"] for r in pending if not (work / "answers" / f"{r['stem']}.json").is_file()]
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Market Research with answers from files")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -181,7 +188,8 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = ap.parse_args(argv)
     if args.cmd == "check":
         problems = check_answers(args.work)
-        sys.stdout.write("\n".join(problems or ["ok"]) + "\n")
+        left = [f"no answer yet: {stem}" for stem in without_answer(args.work)]
+        sys.stdout.write("\n".join([*(problems or ["ok"]), *left]) + "\n")
         return 1 if problems else 0
     if args.cmd == "batches":
         sys.stdout.write("\n".join(json.dumps(b) for b in batches(args.work)) + "\n")

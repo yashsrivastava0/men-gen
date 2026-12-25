@@ -126,3 +126,14 @@ async def test_the_cases_run_over_the_made_up_web() -> None:
     (row,) = await queries.run(port, [case])
     assert row["good"] > row["bad"]["good"] and row["hits"] > 0
     assert "good hits in all" in queries.table([row])
+
+
+def test_the_check_names_a_request_nobody_answered(tmp_path: Path) -> None:
+    from evals.research_book.stand_in import without_answer
+
+    assert without_answer(tmp_path) == []
+    (tmp_path / "answers").mkdir()
+    (tmp_path / "answers" / "one.json").write_text("{}", encoding="utf-8")
+    pending = [{"stem": "one"}, {"stem": "two"}]
+    (tmp_path / "pending.json").write_text(json.dumps(pending), encoding="utf-8")
+    assert without_answer(tmp_path) == ["two"]
