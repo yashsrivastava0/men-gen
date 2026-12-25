@@ -178,6 +178,7 @@ words:
   helps: Helps
   zones: Zones from top to bottom
   zone: "{name}, {top} to {bottom}% of the height, {behaves}"
+  zone_without_height: "{name}, {behaves}"  # a page described it, nobody saw it
   above: lies above
   place: place
   wide: wide

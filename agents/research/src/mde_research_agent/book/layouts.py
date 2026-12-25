@@ -15,6 +15,7 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from functools import lru_cache
+from pathlib import Path
 from typing import Any
 
 import yaml
@@ -32,6 +33,7 @@ from mde_research_agent.calls.book.see_screen import (
     Source,
 )
 from mde_research_agent.core.refused import names_refused
+from mde_research_agent.core.safety import forbidden_in
 from mde_research_agent.core.text import jaccard, stem_set, tokens
 from mde_research_agent.core.urls import canonical_url
 from mde_research_agent.domain.book import ColourUse, LayoutMark, LayoutRef, Part, Zone
@@ -244,12 +246,13 @@ def _percent(value: int) -> int:
 def _clean(
     ctx: BookContext, out: ScreenOut, *, ref_id: str, app: CastApp, page: str, mark: LayoutMark
 ) -> LayoutRef:
-    """The answer as a record of the book: figures in range, refused features gone, only screen numbers we have. A
-    described layout has no sizes, whatever the answer said."""
+    """The answer as a record of the book: figures in range, refused features and orders to a machine gone, only screen
+    numbers we have. A described layout has no sizes, whatever the answer said."""
     refused = ctx.pack.refused()
 
     def ok(*texts: str) -> bool:
-        return not (refused and names_refused(" . ".join(texts), refused))
+        text = " . ".join(texts)
+        return not (forbidden_in(text) or (refused and names_refused(text, refused)))
 
     def keep(items: Iterable[str]) -> list[str]:
         return list(dict.fromkeys(t.strip() for t in items if t.strip() and ok(t)))
@@ -276,7 +279,7 @@ def _clean(
                 states=said(p.states),
             )
             for p in z.parts
-            if p.what.strip() and ok(p.what, p.content)
+            if p.what.strip() and ok(p.what, p.content, p.place, p.shape, p.text_style, p.colour)
         ]
         if not parts:
             continue
@@ -310,7 +313,7 @@ def _clean(
         colours=[
             ColourUse(role=c.role.strip(), colour=c.colour.strip())
             for c in out.colours
-            if c.role.strip() and c.colour.strip() and ok(c.role)
+            if c.role.strip() and c.colour.strip() and ok(c.role, c.colour)
         ],
         letters=said(out.letters),
         density=said(out.density),
@@ -322,6 +325,15 @@ def _clean(
 
 def _note(ctx: BookContext, text: str) -> None:
     ctx.trace.note("layouts", text)
+
+
+def made_from_pictures(folder: Path) -> set[str]:
+    """The references for which code loaded a picture and had it looked at."""
+    path = folder / SEEN_FILE
+    if not path.is_file():
+        return set()
+    entries = json.loads(path.read_text(encoding="utf-8")).get("pictures", {})
+    return {v["id"] for v in entries.values() if v["id"]}
 
 
 class _Book:

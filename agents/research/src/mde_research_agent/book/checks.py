@@ -15,6 +15,7 @@ from mde_research_agent.book import colour
 from mde_research_agent.book.assemble import assemble
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.house import house_rules
+from mde_research_agent.book.layouts import made_from_pictures
 from mde_research_agent.book.loose import (
     as_written,
     checks,
@@ -309,12 +310,14 @@ def _layouts(ctx: BookContext, book: Book) -> Iterator[Problem]:
     data = checks()
     pages = {p.id for p in ctx.pool.pages() if p.pictures}
     seen = {r for x in read_trace(ctx.folder) if x.kind == "picture" and not x.error for r in (*x.refs, *x.orders, x.parent) if r}  # fmt: skip
+    seen |= made_from_pictures(ctx.folder)  # also of a store page that nobody opened
     for y in book.layouts:
         parts = sum(len(z.parts) for z in y.zones)
         if parts < data["least_parts"]:
             yield problem("thin_layout", y.id, detail=f"{parts} parts")
         wide = y.idea.casefold().startswith(tuple(data["wide_screens"]))
-        yield from _zones(y.id, y.zones, columns=wide)
+        if y.mark != "described":  # a page tells the order of the zones, never their heights
+            yield from _zones(y.id, y.zones, columns=wide)
         if y.mark == "seen" and y.page not in pages and not {y.id, y.page, y.app} & seen:
             yield problem("seen_without_picture", y.id)
     for s in book.screens:

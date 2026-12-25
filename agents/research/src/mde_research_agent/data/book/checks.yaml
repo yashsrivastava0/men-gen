@@ -33,9 +33,12 @@ design_sizes:
   - "\\b\\d+(?: ?(?:to|-|–|x|by) ?\\d+)? ?(?:%|percent)(?= (?:of the )?(?:screen|width|height|wide|high|line|row|zone))"
   - "\\b\\d+ ?(?:%|percent)(?= (?:on|over) (?:white|black)\\b| (?:opacity|opaque|transparent|black|white|grey)\\b)"  # a tint
   - "\\b\\d+(?:[.,]\\d+)?(?= (?:wide|high|tall)\\b)"  # "47 points wide and 56 high"
+  - "\\b(?:strip|map|screen|sheet|height|width)(?: (?:of|up|to|by|at|about|the|its|is|map)){1,4} \\d+ ?(?:%|percent)"  # "a strip of map of 12 percent"
+  - "\\b\\d+ ?(?:%|percent)(?= of (?:the )?(?:map|sheet|list|page|photo|picture|card)\\b)"
+  - "\\b(?:words|text|letters|type) (?:of|in) \\d{1,2}\\b(?! ?(?:%|percent|words|letters|characters|languages))"  # "a drawing of 24 points and words of 17"
 
-# How the text of a layout reference begins when its picture shows no phone. There columns stand side by side.
-wide_screens: [on a computer, on a tablet, on a wall screen]
+# How the text of a layout reference begins when its picture shows no phone, or more than one. There columns stand side by side.
+wide_screens: [on a computer, on a tablet, on a wall screen, two phone screens, three phone screens, two screens, three screens]
 
 # Names of months, their beginnings: "Friday, 15 May" in quotation marks is an example of a date, no figure.
 months: [jan, feb, mar, apr, may, jun, jul, aug, sep, oct, nov, dec, mär, mai, okt, dez, janv, févr, avr, juin, juil, août, déc, ene, abr, ago, dic, fev, set, out, dez, gen, mag, giu, lug, ott, mrt, mei, ιαν, φεβ, μαρ, απρ, μαΐ, μαι, μάι, ιουν, ιούν, ιουλ, ιούλ, αυγ, αύγ, σεπ, οκτ, νοε, δεκ, जन, फ़र, फर, मार्च, अप्रै, मई, जून, जुल, अग, सित, अक्तू, नव, दिस]
@@ -49,7 +52,7 @@ no_app_names: [i, ios, android, iphone, ipad, expo, react, native, go, wi-fi, wi
 # A sentence with one of these and with nothing one could build says nothing.
 empty_words: [easy, easily, simple, simply, modern, intuitive, intuitively, seamless, seamlessly, user-friendly, friendly, clean, sleek, nice, beautiful, smooth, smoothly, engaging, delightful, best, great, good, clear, clearly, fast, quick, quickly, effortless, elegant, professional, attractive, convenient, appealing, state-of-the-art, frictionless]
 # Words that name nothing either.
-general_words: [app, apps, design, look, looks, feel, feels, experience, user, users, person, people, interface, screen, screens, everything, everyone, everybody, thing, things, should, must, make, makes, made, keep, keeps, provide, provides, offer, offers, give, gives, ensure, ensures, be, is, are, very, really, always, way, navigation, usability, use, using, feature, features, layout, style, overall, whole, helps, help, important, need, needs, want, wants]
+general_words: [ours, yours, theirs, another, others, app, apps, design, look, looks, feel, feels, experience, user, users, person, people, interface, screen, screens, everything, everyone, everybody, thing, things, should, must, make, makes, made, keep, keeps, provide, provides, offer, offers, give, gives, ensure, ensures, be, is, are, very, really, always, way, navigation, usability, use, using, feature, features, layout, style, overall, whole, helps, help, important, need, needs, want, wants]
 
 sentence_words: 6      # shorter sentences may stand twice
 # Fields that name a case, a person or a part. The same case may be named in the same words wherever it comes up.

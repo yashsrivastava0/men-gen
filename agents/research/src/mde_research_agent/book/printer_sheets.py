@@ -168,7 +168,8 @@ def layout_body(out: Writer, body: b.LayoutBody, at: str, path: str) -> None:
         out.label(w["zones"], f"{at} {path}zones".strip())
         for i, z in enumerate(body.zones):
             here = f"{at} {path}zones[{i}]"
-            head = w["zone"].format(
+            form = w["zone"] if z.bottom else w["zone_without_height"]
+            head = form.format(
                 name=esc(z.name), top=z.top, bottom=z.bottom, behaves=behaves[z.behaves]
             )
             above = f", {w['above']} {esc(z.above)}" if z.above else ""

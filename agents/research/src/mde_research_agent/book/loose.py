@@ -16,6 +16,9 @@ NUMBERED = re.compile(r"(?<![\w#])[A-Z]{1,3}\d+(?!\w)")  # S02, K17: names of re
 _WORD = re.compile(r"[^\W\d_][\w'’+-]*")
 _COLOUR = re.compile(r"#[0-9A-Fa-f]{6}\b")
 _QUOTED = re.compile(r"[\"“„«][^\"“”„«»\n]*[\"”“»]|\[[^\]\n]*\]")
+_MEANT = re.compile(
+    rf"(?:{_QUOTED.pattern})\s*\([^()\n]*\)"
+)  # “Αποθήκευση” (Save): a label and its meaning
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _WORDS = ("two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")  # fmt: skip
 
@@ -120,6 +123,7 @@ def names_missing(text: str, known: Iterable[str], others: Iterable[str] = ()) -
     seen = [_words_of(k) for k in known]
     out = [n for n in others if has_name(plain, n) and not any(n.casefold() in k for k, _ in seen)]
     data = checks()
+    plain = NUMBERED.sub(" ", _QUOTED.sub(" ", _MEANT.sub(" ", text)))
     for start, end in _capitals(plain):
         name = plain[start:end]
         if not _beside(plain, start, end, data):
