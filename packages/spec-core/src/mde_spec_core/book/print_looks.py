@@ -93,6 +93,7 @@ def look_md(book: Book, look: Look) -> str:
     head = pairs(
         [
             ("Idea", look.idea),
+            ("The main screen in it", look.first_sight),
             ("Against what the person chose", look.relation.replace("_", " ")),
             ("Recommended", "yes" if look.recommended else ""),
             ("Chosen", "yes" if book.meta.chosen_look == look.number else ""),

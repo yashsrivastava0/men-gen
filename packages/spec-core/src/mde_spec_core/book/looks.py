@@ -142,6 +142,7 @@ class Look(Rec):
     recommended: bool = False
     colours: list[ColourUse] = Field(default_factory=list)
     shares: str = ""  # how much of each on a screen
+    first_sight: str = ""  # the main screen in this look, from top to bottom, with heights that add up
     other_colours: list[ColourUse] = Field(default_factory=list)  # the tested alternative
     other_name: str = ""
     own_colours: list[OwnColour] = Field(default_factory=list)  # only this look has them

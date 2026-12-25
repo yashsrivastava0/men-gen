@@ -111,6 +111,10 @@ class SpoilerRow(BookOut):
 class LookOut(BookOut):
     idea: str = Field(description="the idea in one sentence, sharpened; everything below follows from it")  # fmt: skip
     name: str
+    first_sight: str = Field(
+        description="the most important screen in this look, from top to bottom with its real content and the height of each "
+        "piece in points; together they fit on a phone of 360 x 800 points or it says what scrolls"
+    )
     colours: list[ColourRow] = Field(
         description="for each set: ground, text, main, second, and card when it is not white; code computes all other roles"
     )

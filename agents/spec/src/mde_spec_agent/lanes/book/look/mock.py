@@ -125,6 +125,7 @@ def handle(given: LookIn) -> LookOut:
     return LookOut(
         idea=idea,
         name=name,
+        first_sight="",
         colours=rows,
         shares="ground about 85%, main at most 10%, second at most 5%",
         other_name="The other ground",

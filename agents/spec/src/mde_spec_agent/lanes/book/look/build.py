@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from typing import get_args
 
 from mde_spec_agent.lanes.book.look.schema import PART_NAMES, FontRow, LookOut, PartKey
-from mde_spec_core.book.look_colours import grow, is_dark, own_colour, tidy
+from mde_spec_core.book.look_colours import contrast, grow, is_dark, own_colour, tidy
 from mde_spec_core.book.look_tables import empty_words_in
 from mde_spec_core.book.looks import (
     TEXT_ROLES,
@@ -82,6 +82,7 @@ def look_record(
         colours=colours,
         own_colours=[c for c in own if c],
         shares=out.shares,
+        first_sight=out.first_sight.strip(),
         other_colours=_colours(out, "other", wishes, wishes.colours_rule, asks),
         other_name=out.other_name,
         fonts=fonts,
@@ -210,6 +211,12 @@ def _short(text: str) -> str:
 
 
 # ------------------------------------------------------------------------------------------- how a look is shown to others
+def _contrasts(light: Mapping[str, str]) -> str:
+    pairs = [(a, b) for a in ("text", "quiet_text", "main", "second", "button") for b in ("ground", "card")]  # fmt: skip
+    pairs += [("card", "ground")]
+    return ", ".join(f"{a} on {b} {contrast(light[a], light[b]):.1f}" for a, b in pairs if a in light and b in light)  # fmt: skip
+
+
 def look_text(look: Look, first_sight: str = "") -> str:
     """A look for the judge: what one would see, without the tables."""
     light = {c.role: c.light for c in look.colours}
@@ -226,12 +233,17 @@ def look_text(look: Look, first_sight: str = "") -> str:
     rows = [
         ("Name", look.name),
         ("Idea", look.idea),
-        ("What one sees first", first_sight),
+        (
+            "The first sight"
+            if look.first_sight
+            else "The first sight as the idea had it (the look counts where it says otherwise)",
+            look.first_sight or first_sight,
+        ),
         ("Colours by day", ", ".join(f"{r} {light[r]}" for r in (*EXACT, "button") if r in light)),
         ("Colours only this look has", ", ".join(f"{c.name} {c.light}" for c in look.own_colours)),
+        ("Contrast by day", _contrasts(light)),
         ("How much of each", look.shares),
-        ("Titles", letters("title")),
-        ("Reading text", letters("body")),
+        *((f"Letters: {role}", letters(role)) for role in TEXT_ROLES),
         ("Shapes", f"{look.shapes} (corners {look.corner_points} points)"),
         ("Spacing", look.spacing),
         ("Depth", look.depth),
