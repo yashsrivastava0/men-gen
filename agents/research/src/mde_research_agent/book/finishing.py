@@ -12,7 +12,7 @@ from mde_research_agent.book.mending import Notes, drop_finds, take_out
 from mde_research_agent.book.numbers import last_number, number
 from mde_research_agent.book.sheets import write_one
 from mde_research_agent.book.writing import SHEETS, text_of
-from mde_research_agent.domain.book import Book, NotFound, sheets_of
+from mde_research_agent.domain.book import Book, NotFound, OpenPoint, sheets_of
 from mde_research_agent.domain.book_run import BookState, Order, SheetSet
 
 
@@ -20,6 +20,7 @@ async def finish(ctx: BookContext, state: BookState) -> Book:
     book, notes = assemble(ctx, state), Notes()
     _broken_finds(book, check_book(ctx, book), notes)
     book = await _repair(ctx, state, book, check_book(ctx, book))
+    _last_questions(book, state)
     # a repeated sentence goes from its own sheet; in two sheets it stays, because each is read alone
     across = [p for p, here in repeated(book) if not here]
     take_out(book, [p for p in check_book(ctx, book) if p not in across], notes)
@@ -51,6 +52,17 @@ def _broken_finds(book: Book, problems: Sequence[Problem], notes: Notes) -> None
             notes.lines.append(f"{k} was taken out: {checks()['codes'][code]['taken']}.")
         if lines:
             notes.lines.append(f"{lines} lines that stood only on these finds went with them.")
+
+
+def _last_questions(book: Book, state: BookState) -> None:
+    """What the developer still asked after the last pass is no secret of the run: it stands in its sheet as an open point,
+    without a safe answer, so that whoever writes the specification decides it."""
+    sheets = {s.number: s for s in sheets_of(book)}
+    for q in state.builder_last:
+        sheet = sheets.get(q.order)
+        if sheet is not None and all(p.question != q.text for p in sheet.open_points):
+            owner = "user" if q.answer_by == "user" else "spec"
+            sheet.open_points.append(OpenPoint(question=q.text, belongs_to=owner))
 
 
 # ------------------------------------------------------------------------------------------------------- the one repair

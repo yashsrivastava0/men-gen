@@ -59,7 +59,8 @@ def unwritten(ctx: BookContext, state: BookState) -> list[str]:
 
 
 def assemble(ctx: BookContext, state: BookState) -> Book:
-    """The book from the state: sources, counts and stamps filled by code."""
+    """The book from the state: sources, counts and stamps filled by code. A layout that helps none of our screens and that
+    no sheet and no direction of the look names is left out: nobody would read it."""
     sheets, pack = state.sheets, ctx.pack
     gaps = [*state.gaps, *unwritten(ctx, state)]
     if ctx.search_only:
@@ -97,5 +98,9 @@ def assemble(ctx: BookContext, state: BookState) -> Book:
         refs={rec.ref: n for n, rec in pack.index().items() if getattr(rec, "ref", "")},
         counts=counts(ctx, state),
     )
+    if not ctx.search_only:
+        rest = book.model_dump_json(exclude={"layouts"})
+        book.layouts = [y for y in book.layouts if y.helps or f'"{y.id}"' in rest]
+        book.sources = sources(ctx, state.model_copy(update={"layouts": book.layouts}))
     # a deep copy: what the final checks take out of the book stays in the saved state
     return Book.model_validate(book.model_dump())

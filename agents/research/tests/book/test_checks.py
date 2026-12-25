@@ -24,7 +24,7 @@ from mde_research_agent.calls.book import sheet_mocks as mocks
 from mde_research_agent.calls.book.writing import WriteIn
 from mde_research_agent.domain import book as b
 from mde_research_agent.domain.book import Book
-from mde_research_agent.domain.book_run import BookState
+from mde_research_agent.domain.book_run import BookState, BuilderQuestion
 
 
 def _keys(problems: list[Problem]) -> set[tuple[str, str]]:
@@ -475,3 +475,29 @@ async def test_a_search_only_run_ends_with_an_honest_book(tmp_path: Path) -> Non
     assert any("No model wrote this book" in g for g in book.gaps)
     left = {p.code for p in check_book(ctx, book)}
     assert left <= {"few_layouts", "few_directions", "repeated"}
+
+
+async def test_a_layout_that_nobody_would_read_is_left_out(tmp_path: Path) -> None:
+    ctx, state, before = await _book(tmp_path)
+    first = before.layouts[0]
+    lone = first.model_copy(update={"id": "Y98", "helps": []}, deep=True)
+    named = first.model_copy(update={"id": "Y99", "helps": []}, deep=True)
+    state.layouts = [*state.layouts, lone, named]
+    state.sheets.screens[0].references = [*state.sheets.screens[0].references, "Y99"]
+    ids = [y.id for y in assemble(ctx, state).layouts]
+    assert "Y99" in ids
+    assert "Y98" not in ids
+
+
+async def test_what_the_developer_still_asks_at_the_end_is_an_open_point_of_its_sheet(
+    tmp_path: Path,
+) -> None:
+    ctx, state, _ = await _book(tmp_path)
+    number = state.sheets.screens[0].number
+    for by, text in (("spec", "What stands there while it loads?"), ("user", "Who may see it?")):
+        state.builder_last.append(BuilderQuestion(order=number, text=text, answer_by=by))
+    book = await finish(ctx, state)
+    points = {p.question: p for s in book.screens if s.number == number for p in s.open_points}
+    assert points["What stands there while it loads?"].belongs_to == "spec"
+    assert points["Who may see it?"].belongs_to == "user"
+    assert points["Who may see it?"].until_then == ""  # nobody made up a safe answer
