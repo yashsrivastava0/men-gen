@@ -15,6 +15,7 @@ from mde_spec_agent.lanes.book import backbone_brief as brief
 from mde_spec_agent.lanes.book import backbone_operations, backbone_things, backbone_ways, blocks
 from mde_spec_agent.lanes.book.backbone_join import one_list, tidy
 from mde_spec_agent.lanes.book.backbone_links import Links
+from mde_spec_agent.lanes.book.connecting import connect
 from mde_spec_agent.lanes.book.operations.mock import handle as calls_baseline
 from mde_spec_agent.lanes.book.operations.schema import (  # fmt: skip
     CallRow,
@@ -56,6 +57,7 @@ from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.contract import openapi
 from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.book.names import collect, doubles
+from mde_spec_core.book.screens import Action, ScreenWorks
 from mde_spec_core.book.works import Operation, OpError, SharedField, SharedState, Value
 from mde_spec_core.contract import validate_openapi
 
@@ -504,6 +506,30 @@ def test_a_change_keeps_every_name_and_every_record_it_does_not_touch(small, ope
     assert now.states == was.states and now.moves == was.moves
     assert [o.id for o in book.operations] == [o.id for o in first.operations]
     assert book.shared == first.shared and book.everywhere == first.everywhere
+
+
+def test_a_move_keeps_its_number_after_its_button_was_found(small, open_book):
+    """The first book says "SCR-002: Book it" until that sheet stands, then the number of the button. Written anew, all
+    these moves got new numbers."""
+    first = go(open_book(small, answers=GOOD)).book
+    thing = next(t for t in first.things if any(m.by.startswith("SCR-") for m in t.moves))
+    move = next(m for m in thing.moves if m.by.startswith("SCR-"))
+    screen, _, label = move.by.partition(": ")
+    first.works.append(
+        ScreenWorks(
+            id=screen,
+            job="It is booked.",
+            first_question="Can I have it?",
+            actions=[Action(id=f"{screen}.other_key", label=label, does="It is booked.")],
+        )
+    )
+    was = {m.id: (m.frm, m.to) for m in thing.moves}
+    connect(first)
+    assert move.by == f"{screen}.other_key"
+    run = open_book(small, answers=GOOD, previous=dumps(first))
+    run.same_version = False  # the prompts changed: everything is written anew
+    book = go(run).book
+    assert {m.id: (m.frm, m.to) for t in book.things if t.id == thing.id for m in t.moves} == was
 
 
 def test_the_same_package_again_gives_every_call_the_same_to_read(small, open_book):

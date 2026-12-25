@@ -15,6 +15,7 @@ from mde_spec_agent.lanes.book.backbone_links import (
 )
 from mde_spec_agent.lanes.book.backbone_text import given_lines, pascal, snake, unique
 from mde_spec_agent.lanes.book.blocks import rules_text
+from mde_spec_agent.lanes.book.connecting import linked
 from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.things.mock import field_of
@@ -278,10 +279,16 @@ def _moves(run: BookRun, t: str, rows: list[MoveRow], states: list[DataState], o
     before = old.moves if old is not None else []
     if not anew:
         new = merged(run, before, new, got, owner=[t], call=THINGS.id)
-    last = next((x for x in run.final.things if x.id == t), None) if run.final else None
-    return give_ids(
-        new, last.moves if last else before, lambda n: f"{t}.move.{n}", same=lambda a, b: (a.frm, a.to, a.by) == (b.frm, b.to, b.by)
-    )  # fmt: skip
+    final = run.final
+    last = next((x for x in final.things if x.id == t), None) if final else None
+
+    def same(
+        a: Move, b: Move
+    ) -> bool:  # the finished book names the button, the new row still says its words
+        by = {b.by, linked(final, b.by)} if final else {b.by}
+        return (a.frm, a.to) == (b.frm, b.to) and a.by in by
+
+    return give_ids(new, last.moves if last else before, lambda n: f"{t}.move.{n}", same=same)
 
 
 def _on_the_phone(run: BookRun, thing: Thing, fields: list[DataField], states: list[DataState]) -> None:  # fmt: skip

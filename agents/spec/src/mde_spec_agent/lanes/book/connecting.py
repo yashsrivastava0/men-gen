@@ -43,6 +43,12 @@ def action_of(works: ScreenWorks | None, words: str, *, to: str = "") -> str:
     return min(mine, key=lambda a: (not (to and to in a.targets), not a.operation)).id
 
 
+def linked(book: Book, by: str) -> str:
+    """``SCR-003: Send order`` as the number of that button, once the sheet of the screen stands; else as it is."""
+    m = _ON_SCREEN.match(by)
+    return (action_of(_screens_of(book).get(m[1]), m[2]) if m else "") or by
+
+
 def _screens_of(book: Book) -> dict[str, ScreenWorks]:
     return {w.id: w for w in book.works}
 
@@ -59,9 +65,7 @@ def connect(book: Book) -> None:
             step.action = step.action or action_of(works.get(step.screen), step.does, to=to)
     for thing in book.things:
         for move in thing.moves:
-            m = _ON_SCREEN.match(move.by)
-            if m and (found := action_of(works.get(m[1]), m[2])):
-                move.by = found
+            move.by = linked(book, move.by)
     _routes(book)
     _calls_and_state(book)
     book.names = collect(book)
