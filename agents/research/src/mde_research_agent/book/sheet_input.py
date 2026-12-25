@@ -23,7 +23,7 @@ from mde_research_agent.calls.book.wire import (
     SheetsIn,
 )
 from mde_research_agent.domain.book import Find, LayoutReference
-from mde_research_agent.domain.book_work import LookFrame, Order
+from mde_research_agent.domain.book_work import WHOLE_APP, LookFrame, Order
 
 KIND_OF: dict[str, Kind] = {
     "feature": "feature",
@@ -72,10 +72,12 @@ def about_app(ctx: BookContext) -> str:
         ),
         ("Phones", app.devices),
         ("Without internet", " ".join(app.offline)),
+        ("Places at the bottom", "; ".join(app.bottom)),
         ("Refused by the user, never to be mentioned", "; ".join(ctx.work.stop)),
         ("Wanted later, not in the first version", "; ".join(ctx.work.later)),
     ]
-    return "\n".join(f"{name}: {text}" for name, text in rows if text)
+    said = [f"{name}: {text}" for name, text in rows if text]
+    return "\n".join([f"(What stands here has the number {WHOLE_APP}.)", *said])
 
 
 def look_text(look: LookFrame) -> str:
@@ -175,8 +177,8 @@ def _near_rows(ctx: BookContext, ev: Evidence, order: Order, own: Sequence[Find]
 
 
 def short_layout_rows(ctx: BookContext, ev: Evidence, order: Order) -> list[LayoutRow]:
-    """For a feature or a path: the seen and described references of its screens, one line each. They say where a thing stands
-    on the screen; in full they belong to the screen's own sheet."""
+    """For a feature or a path: the seen and described references of its screens, one line each and one of each app before
+    a second one. They say where a thing stands on the screen; in full they belong to the screen's own sheet."""
     screens = [n for n in order.neighbours if (o := ctx.work.order(n)) and o.kind == "screen"]
     found: dict[str, LayoutReference] = {}
     for number in (order.id, *screens):
@@ -187,7 +189,19 @@ def short_layout_rows(ctx: BookContext, ev: Evidence, order: Order) -> list[Layo
                 and all(y.in_short != x.in_short for x in found.values())
             ):
                 found.setdefault(y.id, y)
-    return [_layout_row(ev, y, y.in_short) for y in list(found.values())[: writing().short_layouts]]
+    return [
+        _layout_row(ev, y, y.in_short) for y in _in_turns(found.values())[: writing().short_layouts]
+    ]
+
+
+def _in_turns(refs: Iterable[LayoutReference]) -> list[LayoutReference]:
+    """One of each app, then the second ones, and so on; else in the order they come."""
+    count: dict[str, int] = {}
+    turns: list[tuple[int, int, LayoutReference]] = []
+    for n, y in enumerate(refs):
+        count[y.app] = count.get(y.app, 0) + 1
+        turns.append((count[y.app], n, y))
+    return [y for _, _, y in sorted(turns, key=lambda t: t[:2])]
 
 
 def _layout_row(ev: Evidence, y: LayoutReference, text: str) -> LayoutRow:
@@ -198,18 +212,16 @@ def _layout_row(ev: Evidence, y: LayoutReference, text: str) -> LayoutRow:
 
 def layout_rows(ev: Evidence, order: Order) -> list[LayoutRow]:
     """The references of a screen in full: seen before described before basic, one of each app before a second one."""
-    count: dict[str, int] = {}
-    turns: list[tuple[int, int, LayoutReference]] = []
+    different: list[LayoutReference] = []
     shown: set[tuple[str, str]] = set()
-    for n, y in enumerate(ev.layouts_for(order.id)):
+    for y in ev.layouts_for(order.id):
         if (
             y.in_short and (y.app, y.in_short) in shown
         ):  # the same screen again, in dark or in another language
             continue
         shown.add((y.app, y.in_short))
-        count[y.app] = count.get(y.app, 0) + 1
-        turns.append((count[y.app], n, y))
-    chosen = [y for _, _, y in sorted(turns, key=lambda t: t[:2])][: writing().layouts_per_screen]
+        different.append(y)
+    chosen = _in_turns(different)[: writing().layouts_per_screen]
     return [_layout_row(ev, y, layout_text(y)) for y in chosen]
 
 

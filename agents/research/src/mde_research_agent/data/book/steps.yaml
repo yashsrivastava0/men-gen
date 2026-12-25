@@ -28,6 +28,10 @@ apps:
   pictures_later: 4      # more of one app from the pages that later rounds find
   picture_waves: 3       # when pictures of an app do not open, its next ones are tried
   near_chars: 320        # text around a picture that is kept with it
+guests:                  # apps that only turn up while the questions are searched
+  finds: 10              # so many facts from the pages of one site make it one of the apps
+  most: 2                # in one round
+  kinds: [help, maker, story, other]
 questions:
   orders_in_call: 6
   says_chars: 200        # of the package's own words beside a question a model reads
@@ -40,6 +44,7 @@ questions:
   other: 1
   gap_share: 25          # per cent of the searches kept for the gap rounds
   in_gap_call: 14
+  searches_normal: 2     # for one question; more are never offered, however many are left
 search:
   in_store: 50           # searches of the app store's own list; they are free and counted apart from the limit
   longest_query_words: 20
@@ -54,8 +59,9 @@ read:
   questions: 14          # for one page after the first reading
   orders: 40             # for one page of an app that is taken apart
   finds: 14              # from one page
-  pool_pages: 16         # pages of the pool that are asked again in one round
+  pool_pages: 10         # pages of the pool that are asked again in one round
   pool_score: 3          # so many shared words make a page of the pool worth a question
+  passage_score: 4       # so many of them must stand together in one passage of a page that is asked again
   gap_share: 15          # per cent of the pages kept for the gap rounds
   shortest_page: 80      # characters; less is no page
 check:

@@ -21,7 +21,7 @@ RESTS = (
     "advice: K.., Y.., X.. or a number of our package. package: the number of the package that says it. usual: empty."
 )
 MARK = (
-    "found = the named finds say it; package = our package says it, the user has decided it; usual = well known for this "
+    "found = the named finds say it; package = our package says it, the user has decided it or our package guessed it; usual = well known for this "
     "kind of app, no find says it; advice = our own conclusion or proposal from what is named."
 )
 

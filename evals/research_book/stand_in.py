@@ -2,6 +2,7 @@
 
     uv run python -m evals.research_book.stand_in run   --package <export.json> --out <folder> [--only F01,P01,S01] [--pages 80]
     uv run python -m evals.research_book.stand_in check --out <folder>
+    uv run python -m evals.research_book.stand_in after --package <export.json> --out <folder> [--only ..]
 
 Everything but the model is real: the web, the pages, the pictures, the checks, the printing. One ``run`` is one round: it
 goes as far as the answers allow, writes each missing request to ``<folder>/requests/<name>.md`` and stops with exit code 10;
@@ -9,6 +10,9 @@ write ``<folder>/answers/<name>.json`` and give the same command again. ``check`
 the validators of its call; a run with a broken answer does not start, so no step is saved from a fallback. ``--only`` takes
 a slice of the package (features, paths and screens by number) before the run; the cast and the look stay. ``--pages`` lowers
 the page limit, because every page is an answer somebody has to write; give the same number every round.
+
+``after`` is no part of the agent, it is a measurement: the builder reads the FINISHED sheets and asks again, without being
+told what was asked before. ``measure`` compares both counts. Whoever answers must not be the one who asked the first time.
 
 The book is labelled STAND-IN: it shows what the agent does, not how well a live model writes. No key, no cost, and the
 environment's ``LLM_MODE`` is not used.
@@ -26,17 +30,19 @@ from collections.abc import Awaitable, Callable, Collection, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from evals.research_book import judge
+from evals.research_book.measure import AFTER
 from evals.spec.stand_in import FileProvider
 from mde_core.clock import Clock, SystemClock
 from mde_core.errors import BudgetExceeded, CassetteMissing
 from mde_core.settings import load_settings
 from mde_llm_gateway import InProcessGatewayClient, StaticRegistry, create_gateway
 from mde_llm_gateway.providers.base import ProviderRequest, ProviderResponse
+from mde_research_agent.book.builder import builder_check
 from mde_research_agent.book.compose import BOOK_MD, BookRun, make_book, open_run
-from mde_research_agent.book.context import BookPorts
+from mde_research_agent.book.context import BookPorts, Evidence, Sheets
 from mde_research_agent.book.ports import real_ports
 from mde_research_agent.calls.base import CallRunner, ResearchCallSpec
 from mde_research_agent.calls.registry import all_specs
@@ -47,6 +53,7 @@ from mde_spec_core.callkit import json_candidates
 
 DRAIN_S = 180.0
 RUN_ID = "rrn_standin"  # the same every round, so a request keeps its name
+FINISHED = "12-the-book.json"
 SLICED = ("features", "paths", "screens")
 Maker = Callable[[BookRun], Awaitable[ResearchBook]]
 
@@ -232,6 +239,20 @@ async def run_round(
     return {"status": status, "answered": provider.answered, "pending": pending}
 
 
+async def builder_again(run: BookRun) -> ResearchBook:
+    """The builder's questions on the sheets of the finished book, kept beside it."""
+    raw = run.ctx.folder.read_json("steps", FINISHED)
+    if not isinstance(raw, dict) or not raw.get("sheets"):
+        raise ValueError(f"{run.ctx.folder.root}: no finished book here (steps/{FINISHED})")
+    book, sheets = (
+        ResearchBook.model_validate(raw["book"]),
+        TypeAdapter(Sheets).validate_python(raw["sheets"]),
+    )
+    asked = await builder_check(run.ctx, Evidence(), sheets, round=1)
+    run.ctx.folder.write_json([g.model_dump(mode="json") for g in asked], AFTER)
+    return book
+
+
 def report(result: Mapping[str, Any], out: Path) -> str:
     if result["status"] == "done":
         return f"done: {out / BOOK_MD}"
@@ -250,6 +271,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     r.add_argument("--out", type=Path, required=True)
     r.add_argument("--only", default="", help="numbers of features, paths, screens, with commas")
     r.add_argument("--pages", type=int, default=0, help="read at most so many pages")
+    a = sub.add_parser("after", help="the builder's questions on the finished sheets")
+    a.add_argument("--package", type=Path, required=True)
+    a.add_argument("--out", type=Path, required=True)
+    a.add_argument("--only", default="", help="the same as for the run")
     c = sub.add_parser("check", help="check the answer files")
     c.add_argument("--out", type=Path, required=True)
     args = ap.parse_args(argv)
@@ -259,7 +284,10 @@ def main(argv: Sequence[str] | None = None) -> int:
             sys.stdout.write("\n".join(problems or ["all answers fit their calls"]) + "\n")
             return 1 if problems else 0
         only = [x.strip() for x in args.only.split(",") if x.strip()]
-        result = asyncio.run(run_round(args.package, args.out, only=only, pages=args.pages))
+        if args.command == "after":
+            result = asyncio.run(run_round(args.package, args.out, only=only, make=builder_again))
+        else:
+            result = asyncio.run(run_round(args.package, args.out, only=only, pages=args.pages))
     except BudgetExceeded as exc:
         sys.stderr.write(f"stopped by the budget: {exc}\n")
         return 3

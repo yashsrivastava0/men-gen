@@ -10,7 +10,7 @@ import pytest
 from support.book_run import World, open_world, question, with_cast
 
 from mde_research_agent.book.context import Evidence
-from mde_research_agent.book.finds import _explained, check_finds, speaks_to_reader
+from mde_research_agent.book.finds import _explained, _part_of_a_name, check_finds, speaks_to_reader
 from mde_research_agent.book.pages import save_page_text
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.question_store import remember
@@ -95,6 +95,15 @@ async def test_quote_and_numbers_are_checked_by_code(
     assert len(good) == (0 if reason else 1)
     if reason:
         assert world.gateway.count("rsch.book.check_finds") == 0, "nothing left to ask a model"
+
+
+def test_a_number_that_belongs_to_a_name_is_no_figure() -> None:
+    page = "Frame Docs\nFrom Frame 57 on, a handler must answer in 3 seconds. After 30 days it ends, soon after."
+    assert _part_of_a_name("57", "Frame 57: the handler must answer.", page)
+    assert not _part_of_a_name("58", "Frame 58: the handler must answer.", page), "not on the page"
+    assert not _part_of_a_name("3", "The handler has 3 seconds.", page), "no name"
+    assert not _part_of_a_name("30", "After 30 days it ends.", page), "a common word is no name"
+    assert not _part_of_a_name("57", "Frame 57 waits 57 seconds.", page), "once it is a figure"
 
 
 async def test_trap_the_refused_chat_page(tmp_path: Path) -> None:

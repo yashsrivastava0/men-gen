@@ -9,7 +9,7 @@ from mde_research_agent.book.data_files import book_data, step_number
 from mde_research_agent.book.fill import planned, with_place
 from mde_research_agent.book.order_text import PREVIEW
 from mde_research_agent.book.question_plain import plain_gap, plain_questions, wanted
-from mde_research_agent.book.question_store import remember
+from mde_research_agent.book.question_store import asked_in, keep_round, remember
 from mde_research_agent.book.searching import SearchDesk, desk_of
 from mde_research_agent.calls.book.questions import (
     SPEC,
@@ -29,7 +29,11 @@ async def make_questions(
     ctx: BookContext, ev: Evidence, *, round: int, gaps: list[GapQuestion] | None = None
 ) -> list[Question]:
     """Round 1: for every order. Later rounds: only for ``gaps`` that research can answer, with the names and words
-    learned so far. Without a model: the patterns of ``data/book/search_families.yaml``."""
+    learned so far. Without a model: the patterns of ``data/book/search_families.yaml``. A round that stopped after
+    its questions goes on with the same ones."""
+    if (before := asked_in(ctx, round)) is not None:
+        ctx.numbers.seen(q.id for q in before)
+        return before
     open_gaps = None if gaps is None else [g for g in gaps if g.who == "research"]
     asked = None if open_gaps is None else {g.sheet for g in open_gaps}
     orders = [o for o in ctx.work.orders if asked is None or o.id in asked]
@@ -38,11 +42,16 @@ async def make_questions(
     sizes = {
         o.id: 1 if open_gaps is None else sum(g.sheet == o.id for g in open_gaps) for o in orders
     }
-    room, all_ = desk_of(ctx).left_for(round), sum(map(_weight, orders))
+    # a gap is a gap, on whatever sheet it stands: each one shall get its search before any gets a second
+    weights = {o.id: _weight(o) if open_gaps is None else sizes[o.id] for o in orders}
+    room, all_ = desk_of(ctx).left_for(round), sum(weights.values())
     inputs = []
     for group in _groups(orders, sizes, gap_round=open_gaps is not None):
         inp = _input(ctx, ev, group, round, open_gaps)
-        inp.searches = _share(room, group, all_)
+        enough = int(step_number("questions", "searches_normal")) * sum(
+            o.questions for o in inp.orders
+        )
+        inp.searches = min(enough, _share(room, group, weights, all_))
         inputs.append(inp)
     results = await ctx.ask.all(
         ctx.ask.ask(SPEC, inp, orders=[o.id for o in inp.orders], takes=f"{len(inp.orders)} orders")
@@ -54,6 +63,8 @@ async def make_questions(
         plain = [q for n, o in enumerate(missing) for q in _plain(ctx, ev, o, n, open_gaps)]
         questions += _checked(ctx, desk_of(ctx), plain, round)
     remember(ctx, questions)
+    if ctx.ask.has_model and not ctx.ask.stopped:
+        keep_round(ctx, round, questions)
     return questions
 
 
@@ -63,11 +74,11 @@ def _weight(order: Order) -> int:
     return int(step_number("questions", "weight_main")) if order.main else 1
 
 
-def _share(room: int, group: Sequence[Order], all_: int) -> int:
+def _share(room: int, group: Sequence[Order], weights: Mapping[str, int], all_: int) -> int:
     """How many searches a group of orders may write: its part of what is left, never less than two, and one at least
     for everything the package itself asks us to look up."""
     least = max(2, sum(o.kind == "look_up" for o in group))
-    return max(least, room * sum(map(_weight, group)) // max(1, all_))
+    return max(least, room * sum(weights[o.id] for o in group) // max(1, all_))
 
 
 # ------------------------------------------------------------------------------------------------------- the calls

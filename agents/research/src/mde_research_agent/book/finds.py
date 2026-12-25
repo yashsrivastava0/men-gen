@@ -105,7 +105,12 @@ def _proved_wrong(ctx: BookContext, ev: Evidence, guard: Guard, note: FindNote) 
     raw = text[place[0] : place[1]]
     quote = plain(raw) if "](" in raw else " ".join(raw.split())
     missing = missing_figures(figures(find.fact, claim_side=True), figures(quote))
-    if missing := [f.raw for f in missing if not _explained(f.raw, find.fact)]:
+    known = f"{page.title}\n{text}"
+    if missing := [
+        f.raw
+        for f in missing
+        if not _explained(f.raw, find.fact) and not _part_of_a_name(f.raw, find.fact, known)
+    ]:
         return "number_not_in_quote", ", ".join(missing)
     topic = page.title if page.kind in ("help", "docs") else ""  # such a page has one subject
     if refused := guard.refused_in(both) or guard.refused_in(topic):
@@ -119,6 +124,25 @@ def _proved_wrong(ctx: BookContext, ev: Evidence, guard: Guard, note: FindNote) 
 
 _QUOTED = re.compile(r"[\"“„«]([^\"“”„«»]{1,60})[\"”“»]|(?<!\w)['‘]([^'‘’]{1,60})['’](?!\w)")
 _SMALL = {"two": 2, "three": 3, "four": 4, "five": 5, "2": 2, "3": 3, "4": 4, "5": 5}
+
+
+def _part_of_a_name(number: str, fact: str, page: str) -> bool:
+    """The number belongs to a name that stands on the page ("SDK 57", "Android 13", "Material 3"): it says of what the
+    fact speaks, and the quote seldom repeats it. Only when it stands behind such a name everywhere in the fact."""
+    n = re.escape(number)
+    names = {w.strip("(\"'“‘") for w in re.findall(rf"(\S+)\s+{n}(?![\w.,]*\d)", fact)}
+    everywhere = len(re.findall(rf"(?<![\w.,]){n}(?![\w.,]*\d)", fact))
+    behind = len(re.findall(rf"\S+\s+{n}(?![\w.,]*\d)", fact))
+    return 0 < behind == everywhere and all(_is_name(w, n, page) for w in names)
+
+
+def _is_name(word: str, number: str, page: str) -> bool:
+    """A word with a capital letter that is not only the first word of a sentence ("After 30 days")."""
+    w = re.escape(word)
+    if not word[:1].isupper() or not re.search(rf"(?<!\w){w}\s+{number}(?!\d)", page):
+        return False
+    inside = re.search(rf"[^\W\d_A-Z][,;]?\s\(?{w}\s+{number}(?!\d)", page)
+    return bool(inside) or not re.search(rf"(?<!\w){re.escape(word.lower())}(?!\w)", page)
 
 
 def _explained(number: str, fact: str) -> bool:

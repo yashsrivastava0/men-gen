@@ -12,13 +12,13 @@ from collections import Counter, defaultdict
 from collections.abc import Sequence
 
 from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.data_files import step_number
+from mde_research_agent.book.data_files import book_data, step_number
 from mde_research_agent.book.finds import check_finds
 from mde_research_agent.book.gather_hits import choose_hits
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.pool_pictures import keep_pictures
 from mde_research_agent.book.question_store import remember
-from mde_research_agent.book.reading import Reading, fitting, read_pages
+from mde_research_agent.book.reading import Reading, best_passage, fitting, read_pages
 from mde_research_agent.book.searching import SavedSearch, SearchDesk, desk_of
 from mde_research_agent.domain.book_work import (
     DroppedFind,
@@ -66,36 +66,51 @@ async def _keep_good(
 
 
 def _finds_of(ev: Evidence, question: Question) -> list[FindNote]:
-    """Finds that help an order of the question and are of the kind it wants, or came as its answer."""
+    """Finds that came as the answer to a question. A question of the first rounds is wide: a find of the kind it wants
+    that helps one of its orders answers it too. The question of a gap round is exact: what was known before is the
+    reason why it is asked."""
+    wide = question.round <= 1
     return [
         n
         for n in ev.finds
         if n.question == question.id
-        or (n.find.kind == question.wants and set(n.find.about) & set(question.orders))
+        or (
+            wide
+            and n.find.kind == question.wants
+            and bool(set(n.find.about) & set(question.orders))
+        )
     ]
 
 
 # ------------------------------------------------------------------------------------------------------- the pool
 def _from_pool(ctx: BookContext, ev: Evidence, questions: Sequence[Question]) -> list[Reading]:
-    """Pages we have already, for the questions they were not asked: only the pages that fit best, and only questions
-    that no find answers yet. Every page of an app was read for all orders before, so more would only repeat it."""
+    """Pages we have already, for the questions they were not asked: only pages of the kind a question is looking for,
+    with a passage about it, and only questions that no find answers yet. The rest would be read again for nothing."""
     questions = [q for q in questions if not _finds_of(ev, q)]
-    rows = []
+    rows: list[tuple[int, Reading]] = []
     for page in ev.pages:
         if not page.file or page.kind in _NOT_ASKED_AGAIN:
             continue
-        fits = fitting(
-            ctx,
-            ev,
-            page,
-            questions,
-            most=int(step_number("read", "questions")),
-            score=int(step_number("read", "pool_score")),
+        wanted = [q for q in questions if _looks_for(q, page)]
+        most = int(step_number("read", "questions"))
+        fits = (
+            fitting(ctx, ev, page, wanted, most=most, score=int(step_number("read", "pool_score")))
+            if wanted
+            else []
         )
-        if fits:
-            rows.append(Reading(page, tuple(fits)))
-    rows.sort(key=lambda r: (-len(r.questions), r.page.id))
-    return sorted(rows[: int(step_number("read", "pool_pages"))], key=lambda r: r.page.id)
+        best = {q.id: best_passage(ctx, page, q) for q in fits}
+        if fits := [q for q in fits if best[q.id]]:
+            rows.append((max(best[q.id] for q in fits), Reading(page, tuple(fits))))
+    rows.sort(key=lambda r: (-r[0], r[1].page.id))
+    chosen = [reading for _, reading in rows[: int(step_number("read", "pool_pages"))]]
+    return sorted(chosen, key=lambda r: r.page.id)
+
+
+def _looks_for(question: Question, page: PageNote) -> bool:
+    """Is this the kind of page the searches of the question want? A question without a search takes any page."""
+    families = book_data("search_families")["families"]
+    kinds = {k for s in question.searches for k in families[s.family]["page"]}
+    return not kinds or page.kind in kinds
 
 
 # ------------------------------------------------------------------------------------------------- search and read

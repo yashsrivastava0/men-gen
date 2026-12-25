@@ -31,7 +31,7 @@ from mde_research_agent.book.order_words import (
 )
 from mde_research_agent.core.countries import parse_countries
 from mde_research_agent.core.privacy import build_private_terms
-from mde_research_agent.domain.book_work import LOOK_ORDER, Order, OrderKind, WorkList
+from mde_research_agent.domain.book_work import LOOK_ORDER, WHOLE_APP, Order, OrderKind, WorkList
 from mde_research_agent.domain.input import PrivateTerms
 from mde_research_agent.intake.package import Package, every_text, read_package, said
 from mde_research_agent.intake.tolerant import rows, s, strs
@@ -63,6 +63,7 @@ def read_work(brief: Mapping[str, Any]) -> WorkList:
     numbers = _numbers(pack)
     app_words = _Reader(pack, terms, numbers, app.countries)
     app.kind_words = app_words.kind_words(app.sentence)
+    app.bottom = [f"{place} {number} {numbers[number]}" for number, place in app_words.in_order()]
     orders = app_words.orders(", ".join(app.languages))
     stop, later = _not_included(pack)
     return WorkList(
@@ -72,7 +73,7 @@ def read_work(brief: Mapping[str, Any]) -> WorkList:
         later=later,
         left_out=[str(t["name"]) for t in book_data("left_out")["topics"]],
         package_text=_package_text(pack, numbers),
-        package_numbers=numbers,
+        package_numbers={**numbers, WHOLE_APP: app.sentence},
     )
 
 
@@ -159,6 +160,10 @@ class _Reader:
             if isinstance(p := r.get("main_place"), int) and not isinstance(p, bool) and p > 0
         }
         self.main_screens = self._main_screens()
+
+    def in_order(self) -> list[tuple[str, int]]:
+        """The screens with a place at the bottom, from left to right."""
+        return sorted(self.places.items(), key=lambda x: x[1])
 
     # ---------------------------------------------------------------------------------------------- what is main
     def _main_paths(self) -> set[str]:

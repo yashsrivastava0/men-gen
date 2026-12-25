@@ -95,6 +95,12 @@ def rank_of(kind: SourceKind, wanted: Iterable[str] = ()) -> int:
     return rank - (int(data["wanted_bonus"]) if kind in set(wanted) else 0)
 
 
+def of_another_version(kind: SourceKind, url: str) -> bool:
+    """A paper for developers about an old or a coming version: its names and settings may not exist in the one that is
+    used."""
+    return kind == "docs" and any(p.search(url) for p in patterns("page_kinds", "old_version"))
+
+
 def is_last(kind: SourceKind) -> bool:
     """Agencies, listicles and template shops: only read when nothing else came."""
     return kind in book_data("page_kinds")["last"]

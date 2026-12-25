@@ -12,6 +12,7 @@ from mde_research_agent.book.page_kind import (
     app_of,
     is_last,
     kind_of,
+    of_another_version,
     page_key,
     rank_of,
     site_of,
@@ -75,10 +76,11 @@ def _for_question(
     ctx: BookContext, ev: Evidence, desk: SearchDesk, answers: Sequence[SavedSearch], most: int
 ) -> list[_Ranked]:
     ranked = sorted(_ranked(ctx, ev, desk, answers), key=lambda r: r.rank)
-    good = [r for r in ranked if not is_last(r.kind)]
+    good = [r for r in ranked if not _is_last(r)]
     for r in ranked:
-        if good and is_last(r.kind):
-            desk.mark(r.hit.url, [r.search], why_not=f"{r.kind}: better pages came")
+        if good and _is_last(r):
+            why = r.kind if is_last(r.kind) else "of another version"
+            desk.mark(r.hit.url, [r.search], why_not=f"{why}: better pages came")
     out: dict[str, _Ranked] = {}
     sites: Counter[str] = Counter()
     for r in good or ranked:
@@ -93,6 +95,10 @@ def _for_question(
             sites[site] += 1
             out[r.key] = r
     return list(out.values())
+
+
+def _is_last(r: _Ranked) -> bool:
+    return is_last(r.kind) or of_another_version(r.kind, r.hit.url)
 
 
 def _ranked(

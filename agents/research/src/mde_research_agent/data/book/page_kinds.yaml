@@ -47,6 +47,7 @@ rules:
 # lower is read first
 rank: {help: 0, store: 2, maker: 1, people: 2, story: 1, docs: 1, public: 2, review: 2, other: 4, press: 5, list: 8, agency: 9}
 last: [list, agency]     # only read when nothing else came
+old_version: ["/v?\\d+(\\.(\\d+|x))+/", "/v\\d+/", "/(next|unversioned|canary|beta|legacy)/"]   # papers of another version than the current one: only read when nothing else came
 wanted_bonus: 3          # a page of the kind the search asked for moves up by so much
 store_title_tail_list:   # what a store or a help centre adds behind the name of the app
   - "\\s*(?:[-–—|:·]|\\bon the\\b|\\bon\\b|\\bhelp\\b|\\bsupport\\b|\\bapp\\b).*$"

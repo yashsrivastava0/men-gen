@@ -61,12 +61,16 @@ def read_reviews(ctx: BookContext, ev: Evidence, material: AppMaterial | None) -
     return kept
 
 
-async def write_profiles(ctx: BookContext, ev: Evidence) -> tuple[list[AppProfile], list[FindNote]]:
-    """The profiles for ``ev.cast``, and the new finds taken from reviews. Praise and hate are counted by code."""
+async def write_profiles(
+    ctx: BookContext, ev: Evidence, apps: Sequence[CastApp] | None = None
+) -> tuple[list[AppProfile], list[FindNote]]:
+    """The profiles for ``apps`` (all of them when nothing is said), and the new finds taken from reviews. Praise and
+    hate are counted by code."""
+    apps = ev.cast if apps is None else apps
     material = {m.app.id: m for m in ev.material}
-    reviews = {app.id: read_reviews(ctx, ev, material.get(app.id)) for app in ev.cast}
-    inputs = {app.id: _input(ctx, ev, app, reviews[app.id]) for app in ev.cast}
-    asked = [app for app in ev.cast if inputs[app.id].finds or inputs[app.id].reviews]
+    reviews = {app.id: read_reviews(ctx, ev, material.get(app.id)) for app in apps}
+    inputs = {app.id: _input(ctx, ev, app, reviews[app.id]) for app in apps}
+    asked = [app for app in apps if inputs[app.id].finds or inputs[app.id].reviews]
     results = await ctx.ask.all(
         ctx.ask.ask(
             SPEC,
@@ -78,7 +82,7 @@ async def write_profiles(ctx: BookContext, ev: Evidence) -> tuple[list[AppProfil
     answers = {app.id: r.output for app, r in zip(asked, results, strict=True)}
     profiles: list[AppProfile] = []
     new: list[FindNote] = []
-    for app in ev.cast:
+    for app in apps:
         profile, finds = _profile(
             ctx, ev, app, material.get(app.id), reviews[app.id], answers.get(app.id, ProfileOut())
         )

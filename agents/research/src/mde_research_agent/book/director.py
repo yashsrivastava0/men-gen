@@ -12,6 +12,7 @@ from mde_research_agent.book import (
     cast,
     checks,
     gather,
+    late_guests,
     layouts,
     look,
     must_have,
@@ -25,7 +26,7 @@ from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.data_files import meaning, shared
 from mde_research_agent.book.director_book import about, put_together, without_model
 from mde_research_agent.book.director_state import Run
-from mde_research_agent.book.question_store import known_questions
+from mde_research_agent.book.question_store import asked_in, known_questions
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.domain.book import ResearchBook
 from mde_research_agent.domain.book_work import LOOK_ORDER, GapQuestion
@@ -77,7 +78,17 @@ async def research(run: Run) -> int:
     Returns how many gap rounds were made."""
     await run.step(5, "questions", lambda: _questions(run), "questions")
     await run.step(6, "search", lambda: _search(run), *FOUND, "new_finds")
-    await run.step(7, "layouts", lambda: _layouts(run, fill=True), "cast", "layouts", "pictures")
+    await run.step(
+        7,
+        "layouts",
+        lambda: _all_layouts(run),
+        "cast",
+        "apps",
+        "pages",
+        "finds",
+        "layouts",
+        "pictures",
+    )
     await run.step(8, "draft", lambda: _draft(run), "sheets")
     await run.step(9, "builder", lambda: _builder(run), "gaps")
     rounds = await _gap_rounds(run)
@@ -122,6 +133,11 @@ async def _layouts(run: Run, *, fill: bool) -> None:
         run.ev.layouts.extend(await layouts.fill_layouts(run.ctx, run.ev))
 
 
+async def _all_layouts(run: Run) -> None:
+    await late_guests.take_in(run.ctx, run.ev)  # first: a guest may bring pictures too
+    await _layouts(run, fill=True)
+
+
 async def _must_have(run: Run) -> None:
     run.ev.must_have = await must_have.must_have_table(run.ctx, run.ev)
 
@@ -154,7 +170,8 @@ async def _gap_rounds(run: Run) -> int:
             ctx.trace.note("searching ends", f"the last round brought {run.new_finds} new finds")
             break
         gaps = open_gaps(run, most=desk_of(ctx).left_for(n + 1))
-        if not gaps:
+        # a round that stopped in the middle has used its searches, and still goes on
+        if not gaps and asked_in(ctx, n + 1) is None:
             ctx.trace.note("searching ends", "no open question, or no search left")
             break
         await run.step(
@@ -162,6 +179,8 @@ async def _gap_rounds(run: Run) -> int:
             f"gap-round-{n}",
             lambda n=n, gaps=gaps: _gap_round(run, n + 1, gaps),  # type: ignore[misc]
             *FOUND,
+            "cast",
+            "apps",
             "layouts",
             "new_finds",
         )
@@ -173,6 +192,7 @@ async def _gap_round(run: Run, round: int, gaps: list[GapQuestion]) -> None:
     ctx, ev = run.ctx, run.ev
     run.questions = await questions.make_questions(ctx, ev, round=round, gaps=gaps)
     run.new_finds = await gather.search_and_read(ctx, ev, run.questions)
+    await late_guests.take_in(ctx, ev)
     await _layouts(run, fill=False)
     run.searches = desk_of(ctx).notes()
 

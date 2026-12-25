@@ -17,6 +17,7 @@ from mde_research_agent.domain.book import AppKind, Find, FindKind, SourceKind
 OrderKind = Literal["feature", "path", "screen", "look", "content", "build", "figure", "look_up"]
 View = Literal["person", "other_side", "goes_wrong", "designer", "developer", "code"]
 """The five points of view a question is asked from; ``code`` marks a question made by plain code."""
+WHOLE_APP = "APP"  # the number of what the package says about the app as a whole
 LOOK_ORDER = "LOOK"
 
 
@@ -65,6 +66,7 @@ class AppBrief(W):
     offline: list[str] = Field(
         default_factory=list
     )  # what works without internet, and what does not
+    bottom: list[str] = Field(default_factory=list)  # the main places at the bottom, in their order
     size: Literal["small", "medium", "large"] = "small"
     look: LookFrame = Field(default_factory=LookFrame)
 

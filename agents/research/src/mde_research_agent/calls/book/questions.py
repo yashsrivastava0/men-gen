@@ -61,7 +61,7 @@ class WrittenQuestion(W):
     )
     wants: FindKind = Field(description="What kind of fact answers it.")
     searches: list[WrittenSearch] = Field(
-        description="Two, for a main order three: the third is only used when the first two bring nothing."
+        description="One is normal, two for a main order when the limit allows it. A third is only used when the first two bring nothing."
     )
 
 

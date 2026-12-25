@@ -132,7 +132,19 @@ async def test_a_gap_round_asks_only_what_research_can_answer(tmp_path: Path) ->
     camera = next(q for q in questions if q.orders == ["H01"])
     assert all(s.family == "build" and "Toolnest" not in s.query for s in camera.searches)
     assert set(known_questions(world.ctx)) == {q.id for q in questions}
-    assert await make_questions(world.ctx, with_cast(world), round=2, gaps=gaps[1:2]) == []
+    other = open_world(tmp_path / "other")
+    assert await make_questions(other.ctx, with_cast(other), round=2, gaps=gaps[1:2]) == []
+
+
+async def test_a_round_that_stopped_after_its_questions_goes_on_with_them(tmp_path: Path) -> None:
+    gaps = [GapQuestion(sheet="S01", question="What does a row show in repair?", who="research")]
+    first = open_world(tmp_path)
+    asked = await make_questions(first.ctx, with_cast(first, "Toolnest"), round=2, gaps=gaps)
+    again = open_world(tmp_path)  # a new start in the same folder, with fewer searches left
+    again.ctx.limits.searches = 1
+    assert await make_questions(again.ctx, with_cast(again), round=2, gaps=[]) == asked
+    assert again.gateway.count("rsch.book.questions") == 0
+    assert again.ctx.numbers.new("q") not in {q.id for q in asked}
 
 
 def test_a_model_reads_what_the_package_says_and_a_search_does_not(tmp_path: Path) -> None:

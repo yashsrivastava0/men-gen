@@ -16,7 +16,7 @@ families:
   story: {page: [story, maker], for: "why the makers drew it this way: a redesign, a design story"}
   picture: {page: [help, store], for: "a page with pictures of one screen of one app"}
   content: {page: [public, help, people, other], for: "real lists, names and usual figures of a thing the app keeps"}
-  build: {page: [docs], for: "the official page of the framework or of a library: what it offers, what it needs"}
+  build: {page: [docs], for: "an official page for those who build: of the framework, of a library, or the guidelines and developer pages of the phone's own system"}
 
 # Step 2: how the apps are found when no model writes the searches. {word1} to {word3} are the three strongest words.
 cast:

@@ -66,6 +66,33 @@ async def test_a_round_asks_stops_and_goes_on_with_the_answer(tmp_path: Path) ->
     assert json.loads((out / "run.json").read_text())["label"] == "stand-in"
 
 
+async def test_the_builder_reads_the_finished_sheets_once_more(tmp_path: Path) -> None:
+    out = tmp_path / "work"
+    args = {"ports": BookWorld().ports(), "make": stand_in.builder_again}
+    with pytest.raises(ValueError, match="no finished book"):
+        await stand_in.run_round(PACKAGE, out, **args)
+    book = json.loads(EXAMPLE_BOOK.read_text(encoding="utf-8"))
+    parts = ("features", "paths", "screens", "content", "build_hints", "answers", "figure_checks")
+    sheets = {p: book[p] for p in parts} | {"look": book["look"]}
+    (out / "steps").mkdir(parents=True, exist_ok=True)
+    finished = json.dumps({"book": book, "sheets": sheets})
+    (out / "steps" / stand_in.FINISHED).write_text(finished, encoding="utf-8")
+    first = await stand_in.run_round(PACKAGE, out, **args)
+    assert {r["call"] for r in first["pending"]} == {"rsch.book.builder_check"}
+    request = (out / "requests" / f"{first['pending'][0]['stem']}.md").read_text(encoding="utf-8")
+    assert "Asked before" not in request, "a fresh reader is not told what was asked"
+    sheet = next(s for s in ("S01", "F01", "F02") if f"SHEET {s}" in request)
+    question = {"sheet": sheet, "question": "How long is it shown?", "who": "research"}
+    text = json.dumps({"questions": [question | {"wants": "state"}]})
+    for r in first["pending"]:
+        empty = '{"questions": []}'
+        body = text if r is first["pending"][0] else empty
+        (out / "answers" / f"{r['stem']}.json").write_text(body, encoding="utf-8")
+    assert (await stand_in.run_round(PACKAGE, out, **args))["status"] == "done"
+    asked = json.loads((out / stand_in.AFTER).read_text(encoding="utf-8"))
+    assert [g["question"] for g in asked] == ["How long is it shown?"]
+
+
 def test_a_slice_keeps_only_what_belongs_to_the_numbers() -> None:
     export = json.loads(PACKAGE.read_text(encoding="utf-8"))
     pack = stand_in.sliced_export(export, ["F02", "S03"])["brief"]["package"]

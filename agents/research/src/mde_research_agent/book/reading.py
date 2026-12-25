@@ -49,14 +49,17 @@ def fitting(
     score: int,
 ) -> list[Question]:
     """The open questions a page may help, the best fit first. A question whose search found the page always counts;
-    one that the page has answered already, for the same order and with the same kind of fact, never does."""
+    one that the page has answered already, for the same order and with the same kind of fact, never does. The exact
+    question of a gap round is new to every page, also to one that said something about its order."""
     said = {(i, n.find.kind) for n in ev.finds if n.page == page.id for i in n.find.about}
     page_words = frozenset(meaning(f"{page.title} {page_text(ctx.folder, page)}"))
     desk = desk_of(ctx)
     found_for = {q for s in page.found_by if (n := desk.by_id(s)) for q in n.questions}
     ranked = []
     for n, q in enumerate(questions):
-        if q.id in page.answered or all((i, q.wants) in said for i in q.orders):
+        if q.id in page.answered:
+            continue
+        if q.round <= 1 and all((i, q.wants) in said for i in q.orders):
             continue
         fit = shared(question_words(ctx, q), page_words)
         if q.id in found_for or fit >= score:
@@ -81,6 +84,16 @@ def passages(text: str, words: Iterable[str], *, chars: int, window: int) -> str
     for i in sorted(chosen):
         out += ("" if not out else "\n\n" if i - 1 in chosen else CUT) + parts[i]
     return out
+
+
+def best_passage(ctx: BookContext, page: PageNote, question: Question) -> int:
+    """How many words of the question stand together in one passage, 0 when they are too few: a long page holds most
+    words somewhere. The words for this kind of app stand on nearly every page we have, so they do not count."""
+    want = question_words(ctx, question) - set(meaning(" ".join(ctx.work.app.kind_words)))
+    size, enough = (int(step_number("read", x)) for x in ("window_chars", "passage_score"))
+    parts = _windows(page_text(ctx.folder, page), size)
+    best = max((shared(meaning(x), want) for x in parts), default=0)
+    return best if best >= max(1, min(enough, len(want))) else 0
 
 
 def _windows(text: str, size: int) -> list[str]:

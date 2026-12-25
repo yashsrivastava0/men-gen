@@ -12,7 +12,12 @@ from support.book_world import BookWorld, WorldSearch
 from mde_core.errors import BudgetExceeded
 from mde_research_agent.book.context import BookPorts, Evidence
 from mde_research_agent.book.gather import DOWN, search_and_read
-from mde_research_agent.book.page_kind import app_of, kind_of, page_key
+from mde_research_agent.book.page_kind import (
+    app_of,
+    kind_of,
+    of_another_version,
+    page_key,
+)
 from mde_research_agent.book.pool import Pool
 from mde_research_agent.book.reading import passages
 from mde_research_agent.book.searching import desk_of
@@ -105,6 +110,41 @@ async def test_a_page_of_the_pool_is_asked_only_what_it_was_not_asked(tmp_path: 
     calls = world.gateway.count("rsch.book.read_page")
     await search_and_read(world.ctx, ev, [q])
     assert world.gateway.count("rsch.book.read_page") == calls
+
+
+async def test_an_exact_question_goes_to_a_page_that_said_something_else_about_its_order(
+    tmp_path: Path,
+) -> None:
+    world = open_world(tmp_path)
+    ev = with_cast(world, "Toolnest")
+    await Pool(world.ctx, ev).read("https://help.toolnest.example/borrow")
+    text = "Which button do I touch to borrow a tool, and how many tools at a time?"
+    await search_and_read(world.ctx, ev, [question("q001", ["F02"], text, wants="rule")])
+    calls = world.gateway.count("rsch.book.read_page")
+    again = question("q002", ["F02"], text, wants="rule")
+    await search_and_read(world.ctx, ev, [again])
+    assert world.gateway.count("rsch.book.read_page") == calls, (
+        "a wide question is answered already"
+    )
+    exact = again.model_copy(update={"id": "q003", "round": 2})
+    await search_and_read(world.ctx, ev, [exact])
+    assert world.gateway.count("rsch.book.read_page") == calls + 1
+
+
+async def test_a_page_of_the_pool_is_asked_when_its_kind_and_a_passage_fit(tmp_path: Path) -> None:
+    world = open_world(tmp_path)
+    world.ctx.limits.searches = 0
+    ev = with_cast(world, "Toolnest")
+    await Pool(world.ctx, ev).read("https://help.toolnest.example/borrow")
+    text = "Which button do I touch to borrow a tool, and how many tools at a time?"
+    official = PlannedSearch(query="button documentation", family="build")
+    await search_and_read(world.ctx, ev, [question("q001", ["F02"], text, searches=[official])])
+    assert world.gateway.count("rsch.book.read_page") == 0, "a help page is no official paper"
+    far = question(
+        "q002", ["F02"], "What does the picture of the camera show at night on the wall?"
+    )
+    await search_and_read(world.ctx, ev, [far])
+    assert world.gateway.count("rsch.book.read_page") == 0, "no passage speaks of it"
 
 
 async def test_the_extra_searches_are_for_holes_in_main_orders_only(tmp_path: Path) -> None:
@@ -253,6 +293,14 @@ def test_a_long_page_is_cut_to_the_passages_that_fit() -> None:
 )
 def test_the_kind_of_a_page(url: str, title: str, kind: str) -> None:
     assert kind_of(url, title) == kind
+
+
+def test_papers_of_another_version_are_known() -> None:
+    for old in ("0.62/access", "versions/v50.0.0/sdk/x", "next/access", "7.x/links", "v5/links"):
+        assert of_another_version("docs", f"https://docs.frame.example/{old}"), old
+    for current in ("access", "versions/latest/sdk/x", "guides/v1-of-the-api", "2/3"):
+        assert not of_another_version("docs", f"https://docs.frame.example/{current}"), current
+    assert not of_another_version("help", "https://shed.example/v2/help")
 
 
 def test_whose_page_it_is_also_on_the_site_of_a_help_service() -> None:

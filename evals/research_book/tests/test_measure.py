@@ -44,8 +44,7 @@ def make_run(root: Path) -> Path:
     gap = [
         {"sheet": "S01", "question": "q?", "who": "research", "round": 1},
         {"sheet": "S01", "question": "r?", "who": "research", "round": 1},
-        {"sheet": "S01", "question": "s?", "who": "research", "round": 2},
-        {"sheet": "S01", "question": "t?", "who": "user", "round": 2},
+        {"sheet": "S01", "question": "t?", "who": "user", "round": 1},
     ]
     folder.write_json([search], "steps", "02-s.json")
     folder.write_json(gap, "steps", "03-g.json")
@@ -62,7 +61,11 @@ def test_the_numbers_of_the_example_book(tmp_path: Path) -> None:
     assert m["quotes"]["not_on_page"] == [] and m["quotes"]["on_page"] >= 25
     assert m["searching"]["hits"] == 2 and m["searching"]["agency_hits"] == 1
     assert m["searching"]["families"]["help"]["useful_pages"] == 1
-    assert m["builder_questions"] == {"before": 2, "after": 1, "by_round": {"1": 2, "2": 1}}
+    asked = m["builder_questions"]
+    assert asked["before"] == 2 and asked["all_before"] == {"research": 2, "user": 1}
+    assert asked["after"] is None, "nobody has read the finished sheets yet"
+    (run / measure.AFTER).write_text('[{"who": "research"}, {"who": "spec"}]', encoding="utf-8")
+    assert measure.measure(run)["builder_questions"]["after"] == 1
     assert m["repeated"]["sentences"] > 50 and m["pages_of_the_book"] > 3
 
 

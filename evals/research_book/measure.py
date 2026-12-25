@@ -40,6 +40,8 @@ SHEET_PARTS = (
 _SENTENCE = re.compile(r"(?<=[.!?])\s+")
 _NUMBER = re.compile(r"(?<![A-Za-z0-9])\d+(?:[.,]\d+)*(?![A-Za-z0-9])")
 
+AFTER = "builder-after.json"  # the questions on the finished sheets, written by ``stand_in after``
+
 
 def share(part: int, whole: int) -> float | None:
     return round(part / whole, 3) if whole else None
@@ -242,17 +244,18 @@ def engine_check(run: Path, book: ResearchBook, notes: Notes) -> dict[str, Any] 
     }
 
 
-def gaps(notes: Notes) -> dict[str, Any]:
-    """Builder questions that research could answer, by the round of the draft they were asked on."""
-    rounds = Counter(g.round for g in notes.gaps.values() if g.who == "research")
-    if not rounds:
-        return {"before": None, "after": None, "by_round": {}}
-    first = min(rounds)
-    later = [n for r, n in rounds.items() if r != first]
+def gaps(run: Path, notes: Notes) -> dict[str, Any]:
+    """The builder's questions on the drafts and on the finished sheets (``stand_in after``), by who can answer them."""
+    first = min((g.round for g in notes.gaps.values()), default=0)
+    before = Counter(g.who for g in notes.gaps.values() if g.round == first)
+    file = run / AFTER
+    raw = json.loads(file.read_text(encoding="utf-8")) if file.is_file() else None
+    after = Counter(str(g.get("who")) for g in raw) if isinstance(raw, list) else None
     return {
-        "before": rounds[first],
-        "after": rounds[max(rounds)] if later else None,
-        "by_round": {str(k): v for k, v in sorted(rounds.items())},
+        "before": before["research"] if before else None,
+        "after": after["research"] if after is not None else None,
+        "all_before": dict(before),
+        "all_after": dict(after) if after is not None else None,
     }
 
 
@@ -277,7 +280,7 @@ def measure(run: Path, *, order_ids: Sequence[str] = ()) -> dict[str, Any]:
         "generic": generic(book, notes),
         "unfounded": unfounded(book, notes),
         "engine_check": engine_check(run, book, notes),
-        "builder_questions": gaps(notes),
+        "builder_questions": gaps(run, notes),
         "counts": book.about.counts.model_dump(),
     }
 
