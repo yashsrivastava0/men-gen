@@ -109,22 +109,28 @@ def _used(book: Book, line: str) -> list[str]:
 
 
 def _made_by(number: str, trace: Sequence[TraceLine]) -> list[str]:
-    """The last call that made the record, or the record it is part of (``SCR-003.total`` is part of ``SCR-003``)."""
+    """The calls that wrote the record, first to last, or the record it is part of (``SCR-003.total`` is part of
+    ``SCR-003``): a screen comes from its worker, and the call for the words may have touched it afterwards."""
     by_id = {x.id: x for x in trace}
     wanted = number
     while True:
-        for x in reversed(trace):
+        calls: dict[str, TraceLine] = {}  # one per call spec; what it said last counts
+        for x in trace:
             if wanted in x.refs:
                 call = by_id.get(x.parent, x)
-                about = f" for {', '.join(call.orders[:6])}" if call.orders else ""
-                note = ", its fallback" if call.flagged else ""
-                step = f", step {call.parent.removeprefix('step:')}" if call.kind == "call" else ""
-                return [
-                    f"  made by: {call.name} ({call.id}{step}, round {call.round}{note}){about}"
-                ]
+                calls[call.name] = call
+        if calls:
+            return [f"  {'then changed by' if n else 'made by'}: {_call(c)}" for n, c in enumerate(calls.values())]  # fmt: skip
         if "." not in wanted:
             return ["  made by: code, from the package"] if trace else []
         wanted = wanted.rsplit(".", 1)[0]
+
+
+def _call(call: TraceLine) -> str:
+    about = f" for {', '.join(call.orders[:6])}" if call.orders else ""
+    note = ", its fallback" if call.flagged else ""
+    step = f", step {call.parent.removeprefix('step:')}" if call.kind == "call" else ""
+    return f"{call.name} ({call.id}{step}, round {call.round}{note}){about}"
 
 
 # -------------------------------------------------------------------------------------------------------------- trace
