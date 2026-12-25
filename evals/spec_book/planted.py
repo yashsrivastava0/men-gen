@@ -1,4 +1,4 @@
-"""The planted faults of prompt 16, section 12: each breaks a good book (Appendix A by default) in one way, and code counts
+"""The planted faults of prompt 16, section 12, and one that a reader of the finished book found: each breaks a good book (Appendix A by default) in one way, and code counts
 which the checks find.
 
     uv run python -m evals.spec_book.planted [--book records.json]
@@ -102,6 +102,12 @@ def form_word_as_a_rule(b: Book) -> None:
     b.rules[0].origin = "decided"
 
 
+def words_of_another_sentence(b: Book) -> None:
+    """A sheet was mended after its texts were worded, and the old wording stayed under the key."""
+    b.words = [w.model_copy(update={"draft": w.text}) for w in b.words or texts_of(b)]
+    b.works[0].actions[0].works_when[0].says_otherwise = "Please wait until the shop has opened."
+
+
 def zone_with_a_hole(b: Book) -> None:
     b.screen_looks[0].layouts[0].zones[0].to_percent -= 5
 
@@ -131,6 +137,7 @@ FAULTS = (
     Fault("a state nobody can leave", state_nobody_can_leave, 5),
     Fault("a form word as a rule", form_word_as_a_rule, 9),
     Fault("a zone with a hole", zone_with_a_hole, 10),
+    Fault("words made from another sentence", words_of_another_sentence, 14),
 )
 
 

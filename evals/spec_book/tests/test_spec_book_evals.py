@@ -90,7 +90,7 @@ def test_appendix_a_is_a_good_answer_of_case_one_and_runs_compare(tmp_path: Path
 
 def test_the_planted_faults_that_have_their_check_are_found():
     rows = {f.check: found for f, found, _ in planted.run(loads(APPENDIX.read_text(encoding="utf-8")))}  # fmt: skip
-    assert len(planted.FAULTS) == 15
+    assert len(planted.FAULTS) == 16
     for check in (3, 8, 10, 11, 12, 14, 15, 17):
         assert rows[check], check
 

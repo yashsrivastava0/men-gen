@@ -20,7 +20,7 @@ A Brief with a complete package (`Brief.package`) becomes a **build book**: a fi
 - **The judge** (`judging.py`, `judge/`) never wrote what it judges, sees no names, and puts every idea, look and layout to four tests: does it fit any app, is it like another one, does it feel at home on a phone, does it fit this app. What fails goes back once with a reason; what stays may carry small faults (`mend`), which also go back once and are then printed for the builder (D-346, D-354).
 - **Second yes** (`views/book_looks.py`, `service_book.py`): the person sees the plan in plain words, three looks and the layouts of the most important screens. The yes binds the hash of the whole book and the chosen look; an approved book does not change.
 - **Reading a run**: `uv run python -m mde_spec_agent book show|why|trace <run>`; the same over HTTP in [api/spec-agent](../api/spec-agent.md).
-- **Quality without a model**: `evals/spec_book` holds 15 planted faults, the measures, the blind judge's sheet, five small apps for the looks, and `stand_in.py`: runs in which people or assistants write the answers to files. Such books say STAND-IN.
+- **Quality without a model**: `evals/spec_book` holds 16 planted faults, the measures, the blind judge's sheet, five small apps for the looks, and `stand_in.py`: runs in which people or assistants write the answers to files. Such books say STAND-IN.
 
 ## Changes of 2026-12-23 (Spec context repairs, [improvements page](../spec-agent/improvements-2026-12-23.md))
 
