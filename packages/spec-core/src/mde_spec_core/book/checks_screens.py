@@ -10,7 +10,16 @@ from .book import Book
 from .checking import Check, CheckInput, Finding
 from .checks_base import homeless
 from .checks_screens_text import form_in_rules, form_in_works, new_facts
-from .depth import Depth, anchors, button_open, depth_of, first_and_last, written_order
+from .depth import (  # fmt: skip
+    Depth,
+    anchors,
+    button_open,
+    depth_of,
+    everywhere_names,
+    excused_errors,
+    first_and_last,
+    written_order,
+)
 from .limits import BookLimits
 from .questions import button_questions, screen_questions
 from .screens import Action, Layout, Placed, ScreenLooks, ScreenWorks
@@ -48,10 +57,7 @@ def _failures(
     book: Book, works: ScreenWorks, a: Action, op: Operation, order: str
 ) -> list[Finding]:
     out: list[Finding] = []
-    everywhere = {x.topic for x in book.everywhere} | {
-        x.id.rpartition(".")[2] for x in book.everywhere
-    }
-    excused = {n.what.removeprefix("failures.") for n in a.not_needed if n.because}
+    everywhere, excused = everywhere_names(book), excused_errors(a)
     key = a.id.partition(".")[2]
     named = [m.name for m in works.modes if re.search(rf"\b{re.escape(m.name)}\b", a.stands)]
     there = named or [m.name for m in works.modes]  # the modes in which this button stands there

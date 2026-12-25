@@ -7,7 +7,7 @@ from collections.abc import Sequence
 from typing import Any
 
 from mde_spec_agent.lanes.book.engine import BookRun
-from mde_spec_agent.lanes.book.screen_layouts.schema import LayoutRow, ScreenLayoutsOut
+from mde_spec_agent.lanes.book.screen_layouts.schema import LayoutRow, SameRow, ScreenLayoutsOut
 from mde_spec_core.book.looks import COLOUR_ROLES, TEXT_ROLES
 from mde_spec_core.book.screens import (
     Layout,
@@ -101,6 +101,19 @@ def _put_places(layout: Layout, rows: Sequence[tuple[Zone, Placed]]) -> None:
         zone.parts.extend(n for n in late if n.part or n.width_percent)
 
 
+def _put_lines(lines: Sequence[str], rows: Sequence[SameRow]) -> list[str]:
+    """Single lines of what is the same in all layouts: replaced, taken away (no text), or new at the end."""
+    out = list(lines)
+    for r in rows:
+        first = " ".join(r.instead_of.split()).casefold()
+        at = next((n for n, x in enumerate(out) if first and " ".join(x.split()).casefold().startswith(first)), None)  # fmt: skip
+        if at is not None:
+            out[at] = r.text.strip()
+        else:
+            out.append(r.text.strip())
+    return list(dict.fromkeys(x for x in out if x))
+
+
 def _fields(run: BookRun, row: LayoutRow) -> dict[str, Any]:
     known = [y for y in row.takes_from if run.research.source_of(y)]
     return {**{f: getattr(row, f) for f in _PLAIN}, "takes_from": known}
@@ -144,8 +157,13 @@ def build_looks(run: BookRun, screen: str, out: ScreenLayoutsOut, base: ScreenLo
         by_letter[letter] = layout
     looks.layouts = [by_letter[k] for k in sorted(by_letter)]
     one_recommended(looks)
-    same = list(dict.fromkeys(r.text for r in out.same_in_all if r.screen == screen))
-    if same:  # given again: they replace the old ones, but not what the judge put there
+    given = [r for r in out.same_in_all if r.screen == screen]
+    same = list(dict.fromkeys(r.text for r in given if r.text.strip()))
+    if any(r.instead_of.strip() for r in given):
+        looks.same_in_all = _put_lines(looks.same_in_all, given)
+    elif (
+        same
+    ):  # all of them given again: they replace the old ones, but not what the judge put there
         course = [x for x in looks.same_in_all if x.startswith(OF_COURSE) and x not in same]
         looks.same_in_all = [*same, *course]
     rows = [t for t in out.touches if t.screen == screen]

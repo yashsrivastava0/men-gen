@@ -185,3 +185,17 @@ def test_a_look_ahead_lists_every_question_and_still_ends_in_a_book(tmp_path: Pa
     (tmp_path / f"answers/{stem}.json").write_text(empty, encoding="utf-8")
     second = asyncio.run(round_of(tmp_path, compass, ahead=True))
     assert second["answered"] >= 1 and stem not in {r["stem"] for r in second["pending"]}
+
+
+def test_the_check_tells_how_long_an_answer_is_and_what_is_too_long(tmp_path: Path) -> None:
+    from evals.spec_book.stand_in import lengths
+
+    (tmp_path / "requests").mkdir(), (tmp_path / "answers").mkdir()
+    texts = {"1": "word " * 30, "2": "word " * 10}
+    for n, text in texts.items():
+        ask = "# USER\n\nSCR-001: at most 60 characters of text, names not counted\nSCR-002: at most 40 characters of text, names not counted\n"
+        (tmp_path / "requests" / f"spec.book.screen_works-main-{n}.md").write_text(ask)
+        answer = {"parts": [{"key": "one", "what": text}], "closed": [{"how": "said " * 90}]}
+        (tmp_path / "answers" / f"spec.book.screen_works-main-{n}.json").write_text(json.dumps(answer))  # fmt: skip
+    long, every = lengths(tmp_path)
+    assert len(every) == 2 and long == ["spec.book.screen_works-main-1.json: 150 characters of text, at most 100: shorten it"]  # fmt: skip

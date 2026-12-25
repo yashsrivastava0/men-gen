@@ -118,6 +118,7 @@ class MomentRow(BookOut):
 class SameRow(BookOut):
     screen: str
     text: str = Field(description="what is the same in all layouts of the screen, with the numbers of the pieces")  # fmt: skip
+    instead_of: str = Field(default="", description="second writing: the first words of the line this one replaces; empty for a new line")  # fmt: skip
 
 
 class TouchRow(BookOut):

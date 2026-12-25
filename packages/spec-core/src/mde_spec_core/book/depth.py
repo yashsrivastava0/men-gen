@@ -90,9 +90,30 @@ def asked_of(book: Book, works: ScreenWorks, part: Part) -> list[Question]:
     return [q for q in value_questions() if q.key not in left_out]
 
 
+def everywhere_names(book: Book) -> set[str]:
+    """What the behaviour everywhere has settled for every screen, by topic and by the end of its number."""
+    return {x.topic for x in book.everywhere} | {x.id.rpartition(".")[2] for x in book.everywhere}
+
+
+def excused_errors(action: Action) -> set[str]:
+    return {n.what.removeprefix("failures.") for n in action.not_needed if n.because}
+
+
+def _reasons(book: Book, action: Action) -> set[str]:
+    """The button questions that are not needed here. When each error of the call has its reason or is settled for every
+    screen, no way to fail is left to be told."""
+    out = {n.what for n in action.not_needed if n.because}
+    op = book.operation(action.operation)
+    if op is not None and {e.code for e in op.errors} <= excused_errors(action) | everywhere_names(
+        book
+    ):
+        out.add("failures")
+    return out
+
+
 def button_open(book: Book, action: Action) -> list[str]:
     """The keys of the button questions nobody answered."""
-    reasons = {n.what for n in action.not_needed if n.because}
+    reasons = _reasons(book, action)
     asked = questions_of(action, book.operation(action.operation))
     return [q.key for q in asked if not answers(action, q) and q.key not in reasons]
 
@@ -115,7 +136,7 @@ def depth_of(book: Book, works: ScreenWorks) -> Depth:
         for q in asked_of(book, works, p):
             count(f"{p.id}.{q.key}", answers(p, q), False)
     for a in works.actions:
-        reasons = {n.what for n in a.not_needed if n.because}
+        reasons = _reasons(book, a)
         for q in questions_of(a, book.operation(a.operation)):
             count(f"{a.id}.{q.key}", answers(a, q), q.key in reasons)
     return out

@@ -27,7 +27,14 @@ from mde_spec_core.book.base import Sourced
 from mde_spec_core.book.book import walk
 from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.checks_screens import source_problem, touch_height
-from mde_spec_core.book.depth import anchors, asked_of, depth_of, first_and_last, written_order
+from mde_spec_core.book.depth import (  # fmt: skip
+    anchors,
+    asked_of,
+    button_open,
+    depth_of,
+    first_and_last,
+    written_order,
+)
 from mde_spec_core.book.questions import button_questions, kinds, questions_of, screen_questions
 from mde_spec_core.book.texts import texts_of
 
@@ -377,6 +384,24 @@ def test_an_error_that_cannot_come_may_be_excused_with_a_reason(book: Book):
     code = code.partition("happens at ")[2].partition(" ")[0]
     a.not_needed += [sc.NotNeeded(what=w, because="It cannot come here.") for w in (code, silent)]
     assert holes(book, 2) == []
+
+
+def test_a_button_whose_errors_all_have_a_reason_has_no_way_to_fail_left(book: Book):
+    """Three switches were asked for "every way to fail" though each error stood in not_needed."""
+    a, op = button(book), book.operation(button(book).operation)
+    assert op is not None
+    a.failures = []
+    assert "failures" in button_open(book, a)
+    a.not_needed += [
+        sc.NotNeeded(what=e.code, because="It cannot come here.") for e in op.errors[1:]
+    ]
+    assert "failures" in button_open(book, a)
+    a.not_needed.append(sc.NotNeeded(what=op.errors[0].code, because="Neither can this."))
+    assert (
+        "failures" not in button_open(book, a)
+        and f"{a.id}.failures" not in depth_of(book, book.work(S)).open
+    )
+    assert not [f for f in holes(book, 2) if f.where.startswith(a.id)]
 
 
 def test_words_that_are_settled_everywhere_are_not_asked_again(book: Book):

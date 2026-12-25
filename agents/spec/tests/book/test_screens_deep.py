@@ -424,6 +424,13 @@ def test_a_piece_that_stands_in_several_places_keeps_those_it_is_given_again(sma
     assert [p.place for z in now.zones for p in z.parts if p.part == piece] == ["left", "right", "last"]  # fmt: skip
     assert [(p.part, p.component, p.place) for z in now.zones for p in z.parts if p.part != piece] == names  # fmt: skip
     assert after.same_in_all == ["The bar stays."]
+    lines = [("The bar grows.", "the BAR"), ("The way back stays.", ""), ("Gone.", "")]
+    one = [ls.SameRow(screen=looks.id, text=x, instead_of=y) for x, y in lines]
+    same = build_looks(run, looks.id, out.model_copy(update={"same_in_all": one}), after)
+    assert same.same_in_all == ["The bar grows.", "The way back stays.", "Gone."]
+    no_more = [ls.SameRow(screen=looks.id, text="", instead_of="Gone")]
+    same = build_looks(run, looks.id, out.model_copy(update={"same_in_all": no_more}), same)
+    assert same.same_in_all == ["The bar grows.", "The way back stays."]
     assert after.layouts[1:] == looks.layouts[1:]
 
     paper = row(zone.name, "left of the number").model_copy(

@@ -42,8 +42,10 @@ from mde_core.logging import configure_logging
 from mde_core.settings import Settings
 from mde_llm_gateway.providers.base import ProviderRequest, ProviderResponse
 from mde_spec_agent.config import SpecSettings
+from mde_spec_agent.lanes.book.maker import told
 from mde_spec_agent.service import _run_to_end
 from mde_spec_core.book.keys import NOT_IN_KEY
+from mde_spec_core.book.limits import limits
 from mde_spec_core.config import default_config
 
 _BESIDE = re.compile(
@@ -181,6 +183,33 @@ def missing_fields(work: Path) -> list[str]:
     return problems
 
 
+def lengths(work: Path, newest: int = 6) -> tuple[list[str], list[str]]:
+    """The newest answers whose request sets a length, counted as the program counts them: what is too long, and all."""
+    long: list[str] = []
+    every: list[str] = []
+    noted = work / "carried.txt"
+    carried = set(noted.read_text(encoding="utf-8").split()) if noted.is_file() else set()
+    files = sorted((work / "answers").glob("*.json"), key=lambda p: p.stat().st_mtime, reverse=True)
+    for path in files[: newest * 5]:
+        request = work / "requests" / f"{path.stem}.md"
+        if len(every) == newest or path.stem in carried or not request.is_file():
+            continue
+        text = request.read_text(encoding="utf-8")
+        most = re.findall(r"^This answer, .*: at most (\d+) characters", text, re.M)
+        most = most or re.findall(r"^SCR-\d+: at most (\d+) characters of text, ", text, re.M)
+        if not most:
+            continue
+        try:
+            size = told(json.loads(path.read_text(encoding="utf-8-sig")))
+        except ValueError:
+            continue
+        top = sum(map(int, most))
+        every.append(f"{path.name}: {size} of {top} characters")
+        if size > top * (1 + limits().texts.slack):
+            long.append(f"{path.name}: {size} characters of text, at most {top}: shorten it")
+    return long, every
+
+
 def _left_out(value: Any, schema: dict[str, Any], defs: dict[str, Any], at: str) -> Iterator[str]:
     if "$ref" in schema:
         schema = defs[schema["$ref"].rsplit("/", 1)[-1]]
@@ -217,8 +246,9 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write("\n".join(carry(args.work) or ["nothing to take over"]) + "\n")
         return 0
     if args.cmd == "check":
-        problems = check_answers(args.work) + missing_fields(args.work)
-        sys.stdout.write("\n".join(problems or ["ok"]) + "\n")
+        long, every = lengths(args.work)
+        problems = check_answers(args.work) + missing_fields(args.work) + long
+        sys.stdout.write("\n".join([*(problems or ["ok"]), *every]) + "\n")
         return 1 if problems else 0
     configure_logging("ERROR")
     out = asyncio.run(
