@@ -435,3 +435,19 @@ def test_how_an_app_does_it_counts_under_its_number_and_under_its_name() -> None
     )
     assert [(w.app, len(w.steps)) for w in got] == [("X01", 2), ("X02", 1), ("Borrow Barn", 1)]
     assert got[0].good == "Two touches." and got[2].weak == "Needs a camera."
+
+
+def test_the_record_behind_a_message_may_stand_beside_its_words() -> None:
+    from mde_research_agent.book.answers import Shown
+    from mde_research_agent.calls.book.sheet_answers import MessageRow
+
+    shown = Shown(finds={}, numbers=frozenset({"R21"}))
+
+    def mark(when: str) -> str:
+        row = MessageRow(text="Your tool is due today.", mark="advice", when=when, to="Borrower")
+        line = shown.line(row)
+        assert line is not None
+        return line.mark
+
+    assert mark("One hour before (R21)") == "advice"
+    assert mark("One hour before") == "usual"

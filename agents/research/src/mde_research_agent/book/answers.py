@@ -102,8 +102,11 @@ class Shown:
         mark = row.mark
         if mark == "usual" and finds:
             mark = "advice"
-        elif mark == "advice" and not finds and not self.names_a_record(text):
-            mark = "usual"
+        elif mark == "advice" and not finds:
+            # a message holds only its own words, so its record is named beside it ("one hour before (R21)")
+            beside = " ".join(v for v in row.model_dump().values() if isinstance(v, str))
+            if not self.names_a_record(beside):
+                mark = "usual"
         return b.Line(text=text, mark=mark, finds=finds)
 
     def lines(self, rows: Iterable[a.Row]) -> list[b.Line]:
