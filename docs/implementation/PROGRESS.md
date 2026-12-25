@@ -483,9 +483,9 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] Tried by hand: old queries against better ones, Keenable's search and page reader without a key, pictures in help articles and stores; the results stand in the prompt (sections 5.1 and 6)
 - [x] The build prompt for a cloud session: `docs/build-prompts/15-market-research-agent-prompt.md`
 - [x] Build it with prompt 15: the owner sent it on 2026-12-24; see the next section
-- [ ] A live run with a real model: half done on 2026-12-25 (USD 0.22). Searching, reading, pictures and checks ran live; the sheets need a key with billing (the free tier allows 20 calls a day of the larger model)
+- [ ] A live run with a real model: half done on 2026-12-25 (USD 0.225). Searching, reading, pictures and checks ran live; no sheet yet. The larger model has 20 free calls a day; the small one, chosen by the owner for the sheets (D-307), 500, and they were used up at 09:35 UTC
 
-## Agent 2, Market Research: built with prompt 15 (2026-12-24 and 2026-12-25; D-302 to D-306)
+## Agent 2, Market Research: built with prompt 15 (2026-12-24 and 2026-12-25; D-302 to D-307)
 
 - [x] Wave 0, the shapes, the example book, the mock package, the command file (`ff9f33bc` and before)
 - [x] Wave 1, five builders side by side: services as data and Keenable; orders to finds; sheets; pictures in the gateway; printer, trace, console, measuring
@@ -495,6 +495,6 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] Contradictions between sheets, repair by lines, late guests, the fourth mark (D-303)
 - [x] Bug hunt by a fresh reader: 14 findings corrected (`144ab811`, D-304); a book for a part of the app (`c4e36c1d`, D-305); a limit for the day (`bca07ad0`)
 - [x] 50 facts judged, agent 5's test, one judge call for each book; two faults corrected (`e059d786`)
-- [x] The first half of the live run and the five faults it showed (`bbf92b83`, D-306)
-- [ ] Not reached: 60% useful facts (34%; the small live model 24%), half as many builder questions (33 to 21, 20 to 17)
+- [x] The first half of the live run and the five faults it showed (`bbf92b83`, D-306); the corrected check of facts tried live, a stopped run keeps the notes of its last steps (D-307)
+- [ ] Not reached: 60% useful facts (34%; the small live model 27%), half as many builder questions (33 to 21, 20 to 17)
 - [ ] Spec takes a book through its service: with the design of agent 3

@@ -14,20 +14,20 @@
   "package_hash": "d35a4241a5c24786614344a0c564b6deba8ad0bad3365fca6069e4c0e45c8440",
   "notes": [
    "Only a part of the package was researched: S02, S03, F01, F02, P02. The rest of the app is known by its words, and has no sheets.",
-   "Stopped early: the model gives no usable answer (rsch.book.write_sheet.screen: Gemini returned HTTP 429 too_many_requests: Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 23h42m53s or upgrade your tier at https://aistudio.google.com/rate-limit.). What was found stays; sheets after that point were put together by plain code.",
-   "No search service answered for a part of the questions. This book rests on what was found before, and what is missing is named as not found.",
+   "Stopped early: the free tier's 500 requests of the day for the small model were used up on 2026-12-25 at 09:35 UTC. What was found stays; sheets after that point were put together by plain code.",
+   "1 of 54 searches got no answer from any search service. This book rests on the others, and what is missing is named as not found.",
    "19 sheets were put together by plain code from the finds, because the model gave no usable answer: S02, S03, F01, F02, P02, L01, L02, L03, H02, J01, J02, J03, J04, R02, R04, R07, R14, R23, R25.",
    "The look was not written: the model gave no usable answer."
   ],
   "counts": {
    "searches": 53,
-   "pages_read": 36,
+   "pages_read": 57,
    "pictures_read": 20,
-   "model_calls": 71,
+   "model_calls": 78,
    "gap_rounds": 0,
-   "finds_kept": 21,
-   "finds_dropped": 14,
-   "cost_micros": 219080
+   "finds_kept": 30,
+   "finds_dropped": 8,
+   "cost_micros": 225060
   }
  },
  "summary": [
@@ -42,14 +42,14 @@
    "text": "Book a time to wash: Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
    "mark": "found",
    "rests_on": [
-    "K018"
+    "K023"
    ]
   },
   {
-   "text": "Book and give back: The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+   "text": "Book and give back: For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
    "mark": "found",
    "rests_on": [
-    "K013"
+    "K011"
    ]
   }
  ],
@@ -377,7 +377,7 @@
      "text": "Time slots that are already full will be disabled and greyed out.",
      "mark": "found",
      "rests_on": [
-      "K012"
+      "K014"
      ],
      "state": "full",
      "name": ""
@@ -386,7 +386,7 @@
      "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
      "mark": "found",
      "rests_on": [
-      "K016"
+      "K021"
      ],
      "state": "other",
      "name": ""
@@ -394,21 +394,43 @@
    ],
    "limits": [
     {
-     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "text": "The default booking limit is 60 days in advance.",
      "mark": "found",
      "rests_on": [
       "K015"
      ]
     },
     {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    },
+    {
      "text": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
      "mark": "found",
      "rests_on": [
-      "K017"
+      "K022"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
      ]
     }
    ],
-   "special_cases": [],
+   "special_cases": [
+    {
+     "text": "On the booking page a day is grey and cannot be picked when it has no bookable times.",
+     "mark": "found",
+     "rests_on": [
+      "K028"
+     ]
+    }
+   ],
    "goes_wrong": [],
    "other_side": [],
    "left_open": [],
@@ -429,7 +451,7 @@
     "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
     "mark": "found",
     "rests_on": [
-     "K018"
+     "K023"
     ]
    },
    "app_ways": [
@@ -451,10 +473,24 @@
    "states": [],
    "limits": [
     {
-     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "text": "The default booking limit is 60 days in advance.",
      "mark": "found",
      "rests_on": [
       "K015"
+     ]
+    },
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
      ]
     }
    ],
@@ -472,9 +508,24 @@
      "rests_on": [
       "K011"
      ]
+    },
+    {
+     "text": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+     "mark": "found",
+     "rests_on": [
+      "K017"
+     ]
     }
    ],
-   "goes_wrong": [],
+   "goes_wrong": [
+    {
+     "text": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+     "mark": "found",
+     "rests_on": [
+      "K016"
+     ]
+    }
+   ],
    "other_side": [],
    "left_open": [],
    "advice": []
@@ -494,15 +545,23 @@
    "open_points": [],
    "not_found": [],
    "in_short": {
-    "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+    "text": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
     "mark": "found",
     "rests_on": [
-     "K013"
+     "K011"
     ]
    },
    "steps": [],
    "app_ways": [],
-   "gives_up": [],
+   "gives_up": [
+    {
+     "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+     "mark": "found",
+     "rests_on": [
+      "K018"
+     ]
+    }
+   ],
    "what_ifs": [],
    "messages": [],
    "stories": [],
@@ -522,12 +581,12 @@
    ],
    "open_points": [],
    "not_found": [
-    "Z07",
     "Z08",
     "Z09",
     "Z10",
     "Z11",
-    "Z12"
+    "Z12",
+    "Z13"
    ],
    "first_question": {
     "text": "What the pages say about “Plan” stands below.",
@@ -536,24 +595,52 @@
    },
    "content": [
     {
-     "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+     "text": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
      "mark": "found",
      "rests_on": [
-      "K013"
+      "K011"
      ]
     },
     {
-     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "text": "The default booking limit is 60 days in advance.",
      "mark": "found",
      "rests_on": [
       "K015"
      ]
     },
     {
+     "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
+     "mark": "found",
+     "rests_on": [
+      "K018"
+     ]
+    },
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    },
+    {
      "text": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
      "mark": "found",
      "rests_on": [
-      "K017"
+      "K022"
+     ]
+    },
+    {
+     "text": "On the booking page a day is grey and cannot be picked when it has no bookable times.",
+     "mark": "found",
+     "rests_on": [
+      "K028"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
      ]
     }
    ],
@@ -581,7 +668,7 @@
      "text": "Time slots that are already full will be disabled and greyed out.",
      "mark": "found",
      "rests_on": [
-      "K012"
+      "K014"
      ],
      "state": "full",
      "name": ""
@@ -590,7 +677,7 @@
      "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
      "mark": "found",
      "rests_on": [
-      "K016"
+      "K021"
      ],
      "state": "other",
      "name": ""
@@ -620,12 +707,13 @@
    ],
    "open_points": [],
    "not_found": [
-    "Z13",
+    "Z06",
     "Z14",
     "Z15",
     "Z16",
     "Z17",
-    "Z18"
+    "Z18",
+    "Z19"
    ],
    "first_question": {
     "text": "What the pages say about “Book a slot” stands below.",
@@ -648,10 +736,45 @@
      ]
     },
     {
+     "text": "When a flat reaches its maximum bookings for the year, the booking button shows 'Reached Max Bookings for the Year'.",
+     "mark": "found",
+     "rests_on": [
+      "K012"
+     ]
+    },
+    {
+     "text": "When active bookings reach the limit, the button shows 'Reached Max Booking Limit.'.",
+     "mark": "found",
+     "rests_on": [
+      "K013"
+     ]
+    },
+    {
+     "text": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+     "mark": "found",
+     "rests_on": [
+      "K016"
+     ]
+    },
+    {
+     "text": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+     "mark": "found",
+     "rests_on": [
+      "K017"
+     ]
+    },
+    {
      "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
      "mark": "found",
      "rests_on": [
-      "K018"
+      "K023"
+     ]
+    },
+    {
+     "text": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+     "mark": "found",
+     "rests_on": [
+      "K029"
      ]
     }
    ],
@@ -662,6 +785,24 @@
      "mark": "found",
      "rests_on": [
       "K009"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "When a user reaches the active booking limit without the reschedule option, they see an error and cannot create another booking.",
+     "mark": "found",
+     "rests_on": [
+      "K026"
+     ],
+     "state": "full",
+     "name": ""
+    },
+    {
+     "text": "When a maximum limit is reached, the screen displays 'You have reached the maximum number of booking allowed. No further bookings can be made at this time'.",
+     "mark": "found",
+     "rests_on": [
+      "K030"
      ],
      "state": "full",
      "name": ""
@@ -3605,7 +3746,7 @@
      "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
      "mark": "found",
      "rests_on": [
-      "K018"
+      "K023"
      ],
      "field": "Booking",
      "kind": "usual",
@@ -3632,7 +3773,7 @@
      "text": "Bookings from the app are refused on a closed day, and the reason is shown.",
      "mark": "found",
      "rests_on": [
-      "K019"
+      "K024"
      ],
      "what": "Closed day",
      "low": "",
@@ -3686,7 +3827,7 @@
      "text": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
      "mark": "found",
      "rests_on": [
-      "K018"
+      "K023"
      ]
     }
    ],
@@ -3775,13 +3916,21 @@
    "open_points": [],
    "not_found": [],
    "in_short": {
-    "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+    "text": "The default booking limit is 60 days in advance.",
     "mark": "found",
     "rests_on": [
      "K015"
     ]
    },
-   "lines": [],
+   "lines": [
+    {
+     "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
+     "mark": "found",
+     "rests_on": [
+      "K020"
+     ]
+    }
+   ],
    "question": "Please look up: How many days ahead, and up to how long before the start, do laundry rooms in shared houses usually allow booking and cancelling? A good answer gives the figures of at least 5 houses or apps.\nWhere: Europe\nHelps: R07 The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be booked in a slot that has already begun, until that",
    "helps": [
     "R07",
@@ -3801,7 +3950,7 @@
     "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
     "mark": "found",
     "rests_on": [
-     "K016"
+     "K021"
     ]
    },
    "lines": [],
@@ -3850,6 +3999,20 @@
      "rests_on": [
       "K011"
      ]
+    },
+    {
+     "text": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+     "mark": "found",
+     "rests_on": [
+      "K016"
+     ]
+    },
+    {
+     "text": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+     "mark": "found",
+     "rests_on": [
+      "K017"
+     ]
     }
    ]
   },
@@ -3869,7 +4032,7 @@
      "text": "Canceled, rejected, pending and past bookings do not count toward the active booking limit.",
      "mark": "found",
      "rests_on": [
-      "K020"
+      "K025"
      ]
     }
    ]
@@ -3887,13 +4050,20 @@
    "open_points": [],
    "not_found": [],
    "ours": "Our guess: The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be booked in a slot that has already begun, until that slot ends.\nFigures: 14 days for shown and open for booking, today included\nFeatures: F01 See who washes when; F02 Book a time to wash\nScreens: S02 Plan; S03 Book a slot",
-   "verdict": "fits",
+   "verdict": "mixed",
    "lines": [
+    {
+     "text": "The default booking limit is 60 days in advance.",
+     "mark": "found",
+     "rests_on": [
+      "K015"
+     ]
+    },
     {
      "text": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
      "mark": "found",
      "rests_on": [
-      "K015"
+      "K020"
      ]
     }
    ]
@@ -3914,7 +4084,7 @@
      "text": "Bookings from the app are refused on a closed day, and the reason is shown.",
      "mark": "found",
      "rests_on": [
-      "K019"
+      "K024"
      ]
     }
    ]
@@ -3936,14 +4106,14 @@
      "text": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
      "mark": "found",
      "rests_on": [
-      "K016"
+      "K021"
      ]
     },
     {
      "text": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
      "mark": "found",
      "rests_on": [
-      "K017"
+      "K022"
      ]
     }
    ]
@@ -3974,14 +4144,14 @@
      "text": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
      "mark": "found",
      "rests_on": [
-      "K013"
+      "K018"
      ]
     },
     {
      "text": "Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change.",
      "mark": "found",
      "rests_on": [
-      "K021"
+      "K027"
      ]
     }
    ]
@@ -4044,17 +4214,24 @@
   {
    "id": "Z06",
    "about": [
-    "LOOK"
+    "S03"
    ],
-   "what": "Everything about “The look”",
-   "tried": []
+   "what": "Two apps that show how they lay out a screen like “Book a slot”. One of the apps looked at: no other picture and no page that describes one was found.",
+   "tried": [
+    "booking conflict slot already taken message",
+    "selected amenity item visual indicator",
+    "maximum booking limit reached message",
+    "daily time slots schedule hours",
+    "how to cancel laundry booking",
+    "shared laundry room booking app dryer status"
+   ]
   },
   {
    "id": "Z07",
    "about": [
-    "S02"
+    "LOOK"
    ],
-   "what": "The screen when it is: empty",
+   "what": "Everything about “The look”",
    "tried": []
   },
   {
@@ -4062,7 +4239,7 @@
    "about": [
     "S02"
    ],
-   "what": "The screen when it is: loading",
+   "what": "The screen when it is: empty",
    "tried": []
   },
   {
@@ -4070,7 +4247,7 @@
    "about": [
     "S02"
    ],
-   "what": "The screen when it is: loading has failed",
+   "what": "The screen when it is: loading",
    "tried": []
   },
   {
@@ -4078,7 +4255,7 @@
    "about": [
     "S02"
    ],
-   "what": "The screen when it is: without internet",
+   "what": "The screen when it is: loading has failed",
    "tried": []
   },
   {
@@ -4086,7 +4263,7 @@
    "about": [
     "S02"
    ],
-   "what": "The screen when it is: too late, or somebody was faster",
+   "what": "The screen when it is: without internet",
    "tried": []
   },
   {
@@ -4094,15 +4271,15 @@
    "about": [
     "S02"
    ],
-   "what": "Two layouts of our own for this screen",
+   "what": "The screen when it is: too late, or somebody was faster",
    "tried": []
   },
   {
    "id": "Z13",
    "about": [
-    "S03"
+    "S02"
    ],
-   "what": "The screen when it is: empty",
+   "what": "Two layouts of our own for this screen",
    "tried": []
   },
   {
@@ -4110,7 +4287,7 @@
    "about": [
     "S03"
    ],
-   "what": "The screen when it is: loading",
+   "what": "The screen when it is: empty",
    "tried": []
   },
   {
@@ -4118,7 +4295,7 @@
    "about": [
     "S03"
    ],
-   "what": "The screen when it is: loading has failed",
+   "what": "The screen when it is: loading",
    "tried": []
   },
   {
@@ -4126,7 +4303,7 @@
    "about": [
     "S03"
    ],
-   "what": "The screen when it is: without internet",
+   "what": "The screen when it is: loading has failed",
    "tried": []
   },
   {
@@ -4134,11 +4311,19 @@
    "about": [
     "S03"
    ],
-   "what": "The screen when it is: too late, or somebody was faster",
+   "what": "The screen when it is: without internet",
    "tried": []
   },
   {
    "id": "Z18",
+   "about": [
+    "S03"
+   ],
+   "what": "The screen when it is: too late, or somebody was faster",
+   "tried": []
+  },
+  {
+   "id": "Z19",
    "about": [
     "S03"
    ],
@@ -4307,14 +4492,16 @@
   {
    "id": "K011",
    "fact": "For free meetings, the second client sees an error message saying \"Sorry! The slot that you've selected already got booked by someone else. Please book another slot.\"",
-   "quote": "The error message will say: > “Sorry! The slot that you've selected already got booked by someone else. Please book another slot.”",
+   "quote": "The error message will say: “Sorry! The slot that you've selected already got booked by someone else. Please book another slot.”",
    "source": "Q023",
    "app": "",
    "kind": "words",
    "about": [
     "R02",
     "F02",
-    "S03"
+    "S03",
+    "P02",
+    "S02"
    ],
    "read_on": "2026-12-25",
    "published": "",
@@ -4323,6 +4510,36 @@
   },
   {
    "id": "K012",
+   "fact": "When a flat reaches its maximum bookings for the year, the booking button shows 'Reached Max Bookings for the Year'.",
+   "quote": "“Reached Max Bookings for the Year”",
+   "source": "Q026",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K013",
+   "fact": "When active bookings reach the limit, the button shows 'Reached Max Booking Limit.'.",
+   "quote": "“Reached Max Booking Limit.”",
+   "source": "Q026",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K014",
    "fact": "Time slots that are already full will be disabled and greyed out.",
    "quote": "Time slots that are already full will be **disabled** (greyed out).",
    "source": "Q026",
@@ -4338,7 +4555,60 @@
    "round": 1
   },
   {
-   "id": "K013",
+   "id": "K015",
+   "fact": "The default booking limit is 60 days in advance.",
+   "quote": "The default is 60 days.",
+   "source": "Q028",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "R07",
+    "S02",
+    "F01",
+    "F02",
+    "L02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-26",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K016",
+   "fact": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+   "quote": "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go.",
+   "source": "Q029",
+   "app": "",
+   "kind": "problem",
+   "about": [
+    "F02",
+    "S03",
+    "R02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-11",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K017",
+   "fact": "The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.”",
+   "quote": "In the booking form, a warning “This overlaps another booking (…). Pick another time or specialist.” appears before saving, and the booking won’t save: “This time is already booked. Pick another time or specialist.”",
+   "source": "Q029",
+   "app": "",
+   "kind": "words",
+   "about": [
+    "F02",
+    "S03",
+    "R02"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-11",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K018",
    "fact": "The check and save happen together, so even two saves for the same time at the same moment can’t both go through.",
    "quote": "The check and the save happen together, so even two saves for the same time at the same moment can’t both go through.",
    "source": "Q029",
@@ -4355,7 +4625,7 @@
    "round": 1
   },
   {
-   "id": "K014",
+   "id": "K019",
    "fact": "The typography style uses an oversized serif display with monospaced labels for a paper list appearance.",
    "quote": "oversized serif display with monospaced labels, hairline grids, indexed sections, strict asymmetric composition.",
    "source": "Q031",
@@ -4370,7 +4640,7 @@
    "round": 1
   },
   {
-   "id": "K015",
+   "id": "K020",
    "fact": "Laundry apps allow booking 7 or 14 days ahead according to the rules.",
    "quote": "Book ahead**: 7 or 14 days is plenty for laundry.",
    "source": "Q032",
@@ -4389,7 +4659,7 @@
    "round": 1
   },
   {
-   "id": "K016",
+   "id": "K021",
    "fact": "Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it.",
    "quote": "other residents only see that a time slot is unavailable, while authorized staff and management see the unit and contact details needed for operations.",
    "source": "Q033",
@@ -4407,7 +4677,7 @@
    "round": 1
   },
   {
-   "id": "K017",
+   "id": "K022",
    "fact": "The task to automatically anonymise past booking data runs every night at approximately midnight.",
    "quote": "When enabled, the system runs a task every night at approximately midnight.",
    "source": "Q034",
@@ -4424,7 +4694,7 @@
    "round": 1
   },
   {
-   "id": "K018",
+   "id": "K023",
    "fact": "Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
    "quote": "Choose a time slot under **Available Times**. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted.",
    "source": "Q036",
@@ -4442,7 +4712,7 @@
    "round": 1
   },
   {
-   "id": "K019",
+   "id": "K024",
    "fact": "Bookings from the app are refused on a closed day, and the reason is shown.",
    "quote": "Bookings from the app are refused on a closed day, and the reason is shown.",
    "source": "Q038",
@@ -4458,7 +4728,7 @@
    "round": 1
   },
   {
-   "id": "K020",
+   "id": "K025",
    "fact": "Canceled, rejected, pending and past bookings do not count toward the active booking limit.",
    "quote": "Canceled, rejected, pending and past bookings do not count.",
    "source": "Q039",
@@ -4473,9 +4743,24 @@
    "round": 1
   },
   {
-   "id": "K021",
+   "id": "K026",
+   "fact": "When a user reaches the active booking limit without the reschedule option, they see an error and cannot create another booking.",
+   "quote": "Without the reschedule option, someone who reaches the limit sees an error and cannot create another booking for that Link.",
+   "source": "Q039",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-11-10",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K027",
    "fact": "Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change.",
-   "quote": "When you create, update, or delete an event on a source calendar, the corresponding change appears on the destination calendar almost immediately. ## How it works 1. You create or modify an event on a connected Google Calendar. 2. Google notifies 2calendars that a change occurred. 3. 2calendars reads the updated event details from the source calendar. 4. A mirrored block is created, updated, or removed on the destination calendar. This process typically completes within a few seconds of the original change.",
+   "quote": "When you create, update, or delete an event on a source calendar, the corresponding change appears on the destination calendar almost immediately. How it works 1. You create or modify an event on a connected Google Calendar. 2. Google notifies 2calendars that a change occurred. 3. 2calendars reads the updated event details from the source calendar. 4. A mirrored block is created, updated, or removed on the destination calendar. This process typically completes within a few seconds of the original change.",
    "source": "Q040",
    "app": "",
    "kind": "rule",
@@ -4484,6 +4769,55 @@
    ],
    "read_on": "2026-12-25",
    "published": "",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K028",
+   "fact": "On the booking page a day is grey and cannot be picked when it has no bookable times.",
+   "quote": "On the booking page a day is grey and cannot be picked when it has no bookable times: a weekday without a shift, a day outside the shift's season, an exception that closes every shift, or a special period that closes the day or online booking.",
+   "source": "Q041",
+   "app": "",
+   "kind": "look",
+   "about": [
+    "S02",
+    "F01"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-12-02",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K029",
+   "fact": "Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot.",
+   "quote": "Slots already booked at capacity (based on `max_colliding_bookings`) are disabled. URBI re-checks availability immediately before confirming so two members cannot grab the same slot.",
+   "source": "Q044",
+   "app": "",
+   "kind": "rule",
+   "about": [
+    "F01",
+    "S02",
+    "F02",
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2026-08-13",
+   "language": "en",
+   "round": 1
+  },
+  {
+   "id": "K030",
+   "fact": "When a maximum limit is reached, the screen displays 'You have reached the maximum number of booking allowed. No further bookings can be made at this time'.",
+   "quote": "Once you reach the maximum limit, no additional bookings can be made online and \"*You have reached the maximum number of booking allowed. No further bookings can be made at this time*\" is displayed.",
+   "source": "Q047",
+   "app": "",
+   "kind": "state",
+   "about": [
+    "S03"
+   ],
+   "read_on": "2026-12-25",
+   "published": "2017-11-14",
    "language": "en",
    "round": 1
   }
@@ -4848,6 +5182,216 @@
    "language": "en",
    "read_on": "2026-12-25",
    "published": ""
+  },
+  {
+   "id": "Q041",
+   "url": "https://vendion.com/en/support/knowledge-base/table-booking/exceptions-closed-days",
+   "title": "Manage Exceptions & Closed Days | Vendion",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-12-02"
+  },
+  {
+   "id": "Q042",
+   "url": "https://resdiary.freshdesk.com/en/support/solutions/articles/4000124027-resdiary-plus-ios-offline-mode",
+   "title": "ResDiary Plus IOS - Switching to Offline Mode",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q043",
+   "url": "https://managego.com/help/amenities/how-to-use-shared-calendars",
+   "title": "How do I use shared calendars for amenities? – ManageGo",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q044",
+   "url": "https://myurbi.co/help/amenities/amenity-bookings-on-urbi-mobile-269",
+   "title": "Amenity bookings on URBI mobile",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-08-13"
+  },
+  {
+   "id": "Q045",
+   "url": "https://samsung.com/us/support/answer/ANS10001027",
+   "title": "Install a stacking kit on your Samsung washer and dryer",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2024-04-10"
+  },
+  {
+   "id": "Q046",
+   "url": "https://support.holidayhero.com/the-basics/amenities/guest-app",
+   "title": "Guest App",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2025-02-25"
+  },
+  {
+   "id": "Q047",
+   "url": "https://patientservices.helpscoutdocs.com/article/129-why-do-i-have-a-message-about-maximum-booking-allowed",
+   "title": "Why do I have a message about Maximum Booking Allowed?",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2017-11-14"
+  },
+  {
+   "id": "Q048",
+   "url": "https://cal.com/help/availabilities/multiple-slots",
+   "title": "Multiple time slots per day",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-05"
+  },
+  {
+   "id": "Q049",
+   "url": "https://cal.com/help/event-types/limit-future-bookings",
+   "title": "Limit future bookings",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-05"
+  },
+  {
+   "id": "Q050",
+   "url": "https://nizamos.ca/help/facility-booking-conflict",
+   "title": "A facility booking conflicts with another booking",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-10-16"
+  },
+  {
+   "id": "Q051",
+   "url": "https://easydaylaundry.com/help/booking-scheduling/change-cancel",
+   "title": "Can I Change or Cancel My Booking? | Easy Day Laundry Help",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q052",
+   "url": "https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/references/themes/newsprint.md",
+   "title": "hallmark/skills/hallmark/references/themes/newsprint.md at main · Nutlope/hallmark",
+   "kind": "docs",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q053",
+   "url": "https://bookpoint.app/en/help/share-common-rooms-fairly",
+   "title": "Sharing common rooms fairly in your building",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q054",
+   "url": "https://ping-services.ams3.cdn.digitaloceanspaces.com/Uploads/AmenityBookingApp/PrivacyPolicy.pdf",
+   "title": "ping-services.ams3.cdn.digitaloceanspaces.com/Uploads/AmenityBookingApp/PrivacyPolicy.pdf",
+   "kind": "other",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2024-11-07"
+  },
+  {
+   "id": "Q055",
+   "url": "https://help.simplybook.me/wiki/Clean_History_custom_feature/en",
+   "title": "Clean History custom feature - Clean History custom feature - SimplyBook.me",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q056",
+   "url": "https://reactnative.dev/docs/pushnotificationios.html",
+   "title": "React Native · Learn once, write anywhere",
+   "kind": "docs",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-12-09"
+  },
+  {
+   "id": "Q057",
+   "url": "https://maxcondoclub.com/help/resident-portal/cancel-an-amenity-booking",
+   "title": "Cancel an amenity booking",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-19"
+  },
+  {
+   "id": "Q058",
+   "url": "https://help.storedge.com/storable-edge/edge-product-guides/business-intelligence/business-intelligence-facility-tenant-lifecycle-data-model-best-practices~7618304661636511795",
+   "title": "Business Intelligence Facility Tenant Lifecycle Data Model Best Practices",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": ""
+  },
+  {
+   "id": "Q059",
+   "url": "https://help.officernd.com/en/articles/248514-flex-configure-your-space-s-closed-days",
+   "title": "Configure Your Space's Closed Days",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-08-06"
+  },
+  {
+   "id": "Q060",
+   "url": "https://help.tidycal.com/article/937-how-to-set-booking-limits-daily-weekly-monthly-caps",
+   "title": "How to Set Booking Limits (Per Day, Week, Month or Total)",
+   "kind": "help",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2026-11-26"
+  },
+  {
+   "id": "Q061",
+   "url": "https://calendhub.com/blog/real-time-calendar-synchronization-explained-2025",
+   "title": "Real-Time Calendar Synchronization Explained - 2025 Guide",
+   "kind": "other",
+   "app": "",
+   "language": "en",
+   "read_on": "2026-12-25",
+   "published": "2025-02-10"
   }
  ]
 }

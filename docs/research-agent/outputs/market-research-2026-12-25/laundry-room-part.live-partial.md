@@ -7,13 +7,13 @@ This is a research book: how the best existing apps solve the features, paths an
 **App:** An app for the 14 flats of one house, in which a flat books a time to wash in the shared laundry room.  
 **Size:** small; **place:** open; **languages:** en  
 **Run:** rrn_01MANZGTFDXWE3WV5VEGSKPT4D, live, partial, made on 2026-12-25  
-**Work:** 53 searches, 36 pages, 20 pictures, 71 model calls, 21 finds kept, 14 dropped
+**Work:** 53 searches, 57 pages, 20 pictures, 78 model calls, 30 finds kept, 8 dropped
 
 ## Notes
 
 - Only a part of the package was researched: S02, S03, F01, F02, P02. The rest of the app is known by its words, and has no sheets.
-- Stopped early: the model gives no usable answer (rsch.book.write_sheet.screen: Gemini returned HTTP 429 too_many_requests: Rate limit exceeded for model gemini-3.8-flash (limit: 20 requests per day on Free Tier). Please retry in 23h42m53s or upgrade your tier at https://aistudio.google.com/rate-limit.). What was found stays; sheets after that point were put together by plain code.
-- No search service answered for a part of the questions. This book rests on what was found before, and what is missing is named as not found.
+- Stopped early: the free tier's 500 requests of the day for the small model were used up on 2026-12-25 at 09:35 UTC. What was found stays; sheets after that point were put together by plain code.
+- 1 of 54 searches got no answer from any search service. This book rests on the others, and what is missing is named as not found.
 - 19 sheets were put together by plain code from the finds, because the model gave no usable answer: S02, S03, F01, F02, P02, L01, L02, L03, H02, J01, J02, J03, J04, R02, R04, R07, R14, R23, R25.
 - The look was not written: the model gave no usable answer.
 
@@ -37,17 +37,17 @@ Every line has an address: the number of the sheet, the word in `code` above its
 6. Screen sheets (sheets: 2, layout references: 21)
 7. Real content (sheets: 4)
 8. Build hints (hints: 3)
-9. Offers, checks and what was not found (offers: 0, figure checks: 7, answers: 3, not found: 18)
-10. Finds (finds: 21)
-11. Sources (pages: 36)
+9. Offers, checks and what was not found (offers: 0, figure checks: 7, answers: 3, not found: 19)
+10. Finds (finds: 30)
+11. Sources (pages: 57)
 
 ## 1. Summary
 
 **The first things to know** `summary`
 
 1. See who washes when: Pull down on the Amenities page or an amenity's calendar on a phone to refresh it. [Found K007]
-2. Book a time to wash: Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K018]
-3. Book and give back: The check and save happen together, so even two saves for the same time at the same moment can’t both go through. [Found K013]
+2. Book a time to wash: Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K023]
+3. Book and give back: For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." [Found K011]
 
 ## 2. App profiles
 
@@ -137,19 +137,25 @@ full sheet; next to F02, S02.
 
 1. Full: Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit. [Found K009]
 2. Other: When a slot is booked by someone, it shows as booked for other tenants before they try to reserve it. [Found K010]
-3. Full: Time slots that are already full will be disabled and greyed out. [Found K012]
-4. Other: Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K016]
+3. Full: Time slots that are already full will be disabled and greyed out. [Found K014]
+4. Other: Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K021]
 
 **Rules, limits, figures** `limits`
 
-1. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K015]
-2. The task to automatically anonymise past booking data runs every night at approximately midnight. [Found K017]
+1. The default booking limit is 60 days in advance. [Found K015]
+2. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K020]
+3. The task to automatically anonymise past booking data runs every night at approximately midnight. [Found K022]
+4. Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot. [Found K029]
+
+**Special cases** `special_cases`
+
+1. On the booking page a day is grey and cannot be picked when it has no bookable times. [Found K028]
 
 ### F02 Book a time to wash
 
 full sheet; next to F01, S02, S03.
 
-**In short** `in_short`: Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K018]
+**In short** `in_short`: Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K023]
 
 **How X01 LaundryShare does it** `app_ways.1`
 
@@ -159,12 +165,19 @@ full sheet; next to F01, S02, S03.
 
 **Rules, limits, figures** `limits`
 
-1. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K015]
+1. The default booking limit is 60 days in advance. [Found K015]
+2. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K020]
+3. Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot. [Found K029]
 
 **Special cases** `special_cases`
 
 1. If something goes wrong when you click Reserve, a Reservation Not Completed dialog explains why, such as someone booked the slot first. [Found K008]
 2. For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." [Found K011]
+3. The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.” [Found K017]
+
+**What goes wrong** `goes_wrong`
+
+1. When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go. [Found K016]
 
 ## 5. Journey sheets
 
@@ -172,7 +185,11 @@ full sheet; next to F01, S02, S03.
 
 full sheet; next to F01, F02, S02, S03.
 
-**In short** `in_short`: The check and save happen together, so even two saves for the same time at the same moment can’t both go through. [Found K013]
+**In short** `in_short`: For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." [Found K011]
+
+**Where people give up** `gives_up`
+
+1. The check and save happen together, so even two saves for the same time at the same moment can’t both go through. [Found K018]
 
 ## 6. Screen sheets
 
@@ -184,16 +201,20 @@ full sheet; main screen; next to F01, F02, S03.
 
 **Content, the most important first** `content`
 
-1. The check and save happen together, so even two saves for the same time at the same moment can’t both go through. [Found K013]
-2. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K015]
-3. The task to automatically anonymise past booking data runs every night at approximately midnight. [Found K017]
+1. For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." [Found K011]
+2. The default booking limit is 60 days in advance. [Found K015]
+3. The check and save happen together, so even two saves for the same time at the same moment can’t both go through. [Found K018]
+4. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K020]
+5. The task to automatically anonymise past booking data runs every night at approximately midnight. [Found K022]
+6. On the booking page a day is grey and cannot be picked when it has no bookable times. [Found K028]
+7. Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot. [Found K029]
 
 **States** `states`
 
 1. Full: Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit. [Found K009]
 2. Other: When a slot is booked by someone, it shows as booked for other tenants before they try to reserve it. [Found K010]
-3. Full: Time slots that are already full will be disabled and greyed out. [Found K012]
-4. Other: Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K016]
+3. Full: Time slots that are already full will be disabled and greyed out. [Found K014]
+4. Other: Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K021]
 
 #### Y01 LaundryShare, Laundry room schedule and booking screen, Seen, 2026-12-25
 
@@ -382,7 +403,7 @@ A monthly calendar screen featuring member filters, view toggles, and a detailed
 - Exact dates and event contents
 - App brand name
 
-Not found: Z07, Z08, Z09, Z10, Z11, Z12 (see what was not found).
+Not found: Z08, Z09, Z10, Z11, Z12, Z13 (see what was not found).
 
 ### S03 Book a slot
 
@@ -394,11 +415,18 @@ full sheet; main screen; next to F02, S02.
 
 1. If something goes wrong when you click Reserve, a Reservation Not Completed dialog explains why, such as someone booked the slot first. [Found K008]
 2. For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." [Found K011]
-3. Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K018]
+3. When a flat reaches its maximum bookings for the year, the booking button shows 'Reached Max Bookings for the Year'. [Found K012]
+4. When active bookings reach the limit, the button shows 'Reached Max Booking Limit.'. [Found K013]
+5. When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go. [Found K016]
+6. The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.” [Found K017]
+7. Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K023]
+8. Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot. [Found K029]
 
 **States** `states`
 
 1. Full: Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit. [Found K009]
+2. Full: When a user reaches the active booking limit without the reschedule option, they see an error and cannot create another booking. [Found K026]
+3. Full: When a maximum limit is reached, the screen displays 'You have reached the maximum number of booking allowed. No further bookings can be made at this time'. [Found K030]
 
 #### Y03 LaundryShare, Booking a washing machine time slot, Seen, 2026-12-25
 
@@ -497,7 +525,7 @@ A strip or grid of days at the top, what happens on the chosen day below.
 
 Also see the layout references Y08 (under S02).
 
-Not found: Z13, Z14, Z15, Z16, Z17, Z18 (see what was not found).
+Not found: Z06, Z14, Z15, Z16, Z17, Z18, Z19 (see what was not found).
 
 ### Other layout references
 
@@ -1132,7 +1160,7 @@ full sheet; about T05; next to F01, F02, S02, S03.
 **Values** `values`
 
 1. **Booking, usual value:** To cancel a reservation, tap on the Park tab, tap the reservation, tap Manage Reservation, and tap Cancel Reservation. [Found K006]
-2. **Booking, usual value:** Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K018]
+2. **Booking, usual value:** Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K023]
 
 ### J04 Closed day
 
@@ -1140,7 +1168,7 @@ full sheet; about T07; next to F01, S02.
 
 **Figures** `figures`
 
-1. **Closed day:** Bookings from the app are refused on a closed day, and the reason is shown. [Found K019]
+1. **Closed day:** Bookings from the app are refused on a closed day, and the reason is shown. [Found K024]
 
 ## 8. Build hints
 
@@ -1161,7 +1189,7 @@ A hint, not a fixed version: whether it runs in Expo Go is not stated; helps S02
 **What is offered** `offers`
 
 1. To cancel a reservation, tap on the Park tab, tap the reservation, tap Manage Reservation, and tap Cancel Reservation. [Found K006]
-2. Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K018]
+2. Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. [Found K023]
 
 ### H03 Keeping data on the phone
 
@@ -1188,6 +1216,8 @@ Ours: Our guess: In one slot a washing machine belongs to at most one flat. When
 **Found** `lines`
 
 1. For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." [Found K011]
+2. When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go. [Found K016]
+3. The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.” [Found K017]
 
 #### R04 A booking counts towards the 2 until its slot ends. One that is cancelled or has fallen away stops counting at: not found
 
@@ -1195,15 +1225,16 @@ Ours: Our guess: A booking counts towards the 2 until its slot ends. One that is
 
 **Found** `lines`
 
-1. Canceled, rejected, pending and past bookings do not count toward the active booking limit. [Found K020]
+1. Canceled, rejected, pending and past bookings do not count toward the active booking limit. [Found K025]
 
-#### R07 The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be b: fits
+#### R07 The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be b: mixed
 
 Ours: Our guess: The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be booked in a slot that has already begun, until that slot ends. Figures: 14 days for shown and open for booking, today included Features: F01 See who washes when; F02 Book a time to wash Screens: S02 Plan; S03 Book a slot
 
 **Found** `lines`
 
-1. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K015]
+1. The default booking limit is 60 days in advance. [Found K015]
+2. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K020]
 
 #### R14 The caretaker can close any day except Sundays, from today up to 365 days ahead, and open it again. On a close: not found
 
@@ -1211,7 +1242,7 @@ Ours: Our guess: The caretaker can close any day except Sundays, from today up t
 
 **Found** `lines`
 
-1. Bookings from the app are refused on a closed day, and the reason is shown. [Found K019]
+1. Bookings from the app are refused on a closed day, and the reason is shown. [Found K024]
 
 #### R23 The bookings of a day are deleted at midnight at the end of that day. Earlier days cannot be looked at.: not found
 
@@ -1219,8 +1250,8 @@ Ours: Our guess: The bookings of a day are deleted at midnight at the end of tha
 
 **Found** `lines`
 
-1. Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K016]
-2. The task to automatically anonymise past booking data runs every night at approximately midnight. [Found K017]
+1. Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K021]
+2. The task to automatically anonymise past booking data runs every night at approximately midnight. [Found K022]
 
 #### R25 A change made on one phone shows on every other phone that has the plan, a booking or a slot open within 10 se: fits
 
@@ -1229,8 +1260,8 @@ Ours: Our guess: A change made on one phone shows on every other phone that has 
 **Found** `lines`
 
 1. Tasks, lists, meals, and alerts update live for everyone. [Found K005]
-2. The check and save happen together, so even two saves for the same time at the same moment can’t both go through. [Found K013]
-3. Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change. [Found K021]
+2. The check and save happen together, so even two saves for the same time at the same moment can’t both go through. [Found K018]
+3. Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change. [Found K027]
 
 ### Answers to the look-ups
 
@@ -1250,7 +1281,11 @@ Helps S02, S03.
 
 Question: Please look up: How many days ahead, and up to how long before the start, do laundry rooms in shared houses usually allow booking and cancelling? A good answer gives the figures of at least 5 houses or apps. Where: Europe Helps: R07 The plan shows today and the 13 days after it, and only these days can be booked. A free machine can also be booked in a slot that has already begun, until that
 
-**In short** `in_short`: Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K015]
+**In short** `in_short`: The default booking limit is 60 days in advance. [Found K015]
+
+**Lines** `lines`
+
+1. Laundry apps allow booking 7 or 14 days ahead according to the rules. [Found K020]
 
 Helps R07, R10.
 
@@ -1258,7 +1293,7 @@ Helps R07, R10.
 
 Question: Please look up: What must an app say and do about personal data when it shows neighbours which flat washes when, without names? A good answer names the duty, the text needed and how long data may be kept. Where: \[country of the house\] Helps: R09 Everybody in the house sees which flat has booked which washing machine and which flat has the dryer. Names of persons appear nowhere.; R23 The bookings of a day are deleted at midnight at the end of that day. Earlier days cannot be looked at.
 
-**In short** `in_short`: Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K016]
+**In short** `in_short`: Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. [Found K021]
 
 Helps R09, R23.
 
@@ -1269,19 +1304,20 @@ Helps R09, R23.
 - **Z03** (J01): Nothing was found for: Flat. Searches tried: tenant list and equipment status data fields.
 - **Z04** (J02): Nothing was found for: Machine. Searches tried: tenant list and equipment status data fields.
 - **Z05** (R01): Nothing was found for: From Monday to Saturday there are five slots a day: 7 to 10, 10 to 13, 13 to 16, 16 to 19 and 19 to 22 o'clock. Searches tried: daily time slots schedule hours.
-- **Z06** (LOOK): Everything about “The look”
-- **Z07** (S02): The screen when it is: empty
-- **Z08** (S02): The screen when it is: loading
-- **Z09** (S02): The screen when it is: loading has failed
-- **Z10** (S02): The screen when it is: without internet
-- **Z11** (S02): The screen when it is: too late, or somebody was faster
-- **Z12** (S02): Two layouts of our own for this screen
-- **Z13** (S03): The screen when it is: empty
-- **Z14** (S03): The screen when it is: loading
-- **Z15** (S03): The screen when it is: loading has failed
-- **Z16** (S03): The screen when it is: without internet
-- **Z17** (S03): The screen when it is: too late, or somebody was faster
-- **Z18** (S03): Two layouts of our own for this screen
+- **Z06** (S03): Two apps that show how they lay out a screen like “Book a slot”. One of the apps looked at: no other picture and no page that describes one was found. Searches tried: booking conflict slot already taken message; selected amenity item visual indicator; maximum booking limit reached message; daily time slots schedule hours; how to cancel laundry booking; shared laundry room booking app dryer status.
+- **Z07** (LOOK): Everything about “The look”
+- **Z08** (S02): The screen when it is: empty
+- **Z09** (S02): The screen when it is: loading
+- **Z10** (S02): The screen when it is: loading has failed
+- **Z11** (S02): The screen when it is: without internet
+- **Z12** (S02): The screen when it is: too late, or somebody was faster
+- **Z13** (S02): Two layouts of our own for this screen
+- **Z14** (S03): The screen when it is: empty
+- **Z15** (S03): The screen when it is: loading
+- **Z16** (S03): The screen when it is: loading has failed
+- **Z17** (S03): The screen when it is: without internet
+- **Z18** (S03): The screen when it is: too late, or somebody was faster
+- **Z19** (S03): Two layouts of our own for this screen
 
 ## 10. Finds
 
@@ -1297,17 +1333,26 @@ Helps R09, R23.
 | K008 | If something goes wrong when you click Reserve, a Reservation Not Completed dialog explains why, such as someone booked the slot first. | "If something goes wrong when you click Reserve, a \*\*Reservation Not Completed\*\* dialog explains why. For example, your card was declined, someone booked the slot first, or there aren't enough spots left for your party." | - | [Q019](<https://support.communitrak.com/en/articles/16-browsing-and-reserving-amenities>) | 2026-05-27 |
 | K009 | Grayed-out slots can't be booked because the slot is taken, an event has blocked it, or your household has reached its limit. | "Grayed-out slots can't be booked. The slot is taken, an event has blocked it, or your household has reached its limit." | - | [Q019](<https://support.communitrak.com/en/articles/16-browsing-and-reserving-amenities>) | 2026-05-27 |
 | K010 | When a slot is booked by someone, it shows as booked for other tenants before they try to reserve it. | "if a tenant from Building A is reserving an amenity for 1:00 pm, it will show this slot as booked for the tenants from Building B even before they attempt to make a reservation." | - | [Q021](<https://managego.com/help/concierge/how-to-use-shared-calendars-for-amenity-bookings>) | 2026-12-25 |
-| K011 | For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." | "The error message will say: \> “Sorry! The slot that you've selected already got booked by someone else. Please book another slot.”" | - | [Q023](<https://help.neetocal.com/articles/slot-taken-error>) | 2026-12-25 |
-| K012 | Time slots that are already full will be disabled and greyed out. | "Time slots that are already full will be \*\*disabled\*\* (greyed out)." | - | [Q026](<https://myurbi.co/help/urbi-app-and-portal/understanding-amenity-booking-rules-in-the-urbi-app-265>) | 2026-08-13 |
-| K013 | The check and save happen together, so even two saves for the same time at the same moment can’t both go through. | "The check and the save happen together, so even two saves for the same time at the same moment can’t both go through." | - | [Q029](<https://bookly.me/help/calendar/booking-conflicts-and-warnings>) | 2026-11-11 |
-| K014 | The typography style uses an oversized serif display with monospaced labels for a paper list appearance. | "oversized serif display with monospaced labels, hairline grids, indexed sections, strict asymmetric composition." | - | [Q031](<https://github.com/madebymustafa/design-taste/blob/main/skills/editorial-minimal/SKILL.md>) | 2026-12-25 |
-| K015 | Laundry apps allow booking 7 or 14 days ahead according to the rules. | "Book ahead\*\*: 7 or 14 days is plenty for laundry." | - | [Q032](<https://bookpoint.app/en/help/laundry-room-rules>) | 2026-12-25 |
-| K016 | Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. | "other residents only see that a time slot is unavailable, while authorized staff and management see the unit and contact details needed for operations." | - | [Q033](<https://mycondobase.com/features/amenity-booking>) | 2026-12-25 |
-| K017 | The task to automatically anonymise past booking data runs every night at approximately midnight. | "When enabled, the system runs a task every night at approximately midnight." | - | [Q034](<https://help.mypcbooking.com/en/article/what-is-data-anonymisation>) | 2026-12-25 |
-| K018 | Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. | "Choose a time slot under \*\*Available Times\*\*. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted." | - | [Q036](<https://support.mybos.com/knowledge-base/resident-web-portal-creating-amenity-booking>) | 2026-12-25 |
-| K019 | Bookings from the app are refused on a closed day, and the reason is shown. | "Bookings from the app are refused on a closed day, and the reason is shown." | - | [Q038](<https://myurbi.co/help/amenities/how-to-edit-amenity-settings-208>) | 2026-08-13 |
-| K020 | Canceled, rejected, pending and past bookings do not count toward the active booking limit. | "Canceled, rejected, pending and past bookings do not count." | - | [Q039](<https://cal.com/help/event-types/booker-active-booking-limit>) | 2026-11-10 |
-| K021 | Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change. | "When you create, update, or delete an event on a source calendar, the corresponding change appears on the destination calendar almost immediately. ## How it works 1. You create or modify an event on a connected Google Calendar. 2. Google notifies 2calendars that a change occurred. 3. 2calendars reads the updated event details from the source calendar. 4. A mirrored block is created, updated, or removed on the destination calendar. This process typically completes within a few seconds of the original change." | - | [Q040](<https://2calendars.app/support/real-time-sync>) | 2026-12-25 |
+| K011 | For free meetings, the second client sees an error message saying "Sorry! The slot that you've selected already got booked by someone else. Please book another slot." | "The error message will say: “Sorry! The slot that you've selected already got booked by someone else. Please book another slot.”" | - | [Q023](<https://help.neetocal.com/articles/slot-taken-error>) | 2026-12-25 |
+| K012 | When a flat reaches its maximum bookings for the year, the booking button shows 'Reached Max Bookings for the Year'. | "“Reached Max Bookings for the Year”" | - | [Q026](<https://myurbi.co/help/urbi-app-and-portal/understanding-amenity-booking-rules-in-the-urbi-app-265>) | 2026-08-13 |
+| K013 | When active bookings reach the limit, the button shows 'Reached Max Booking Limit.'. | "“Reached Max Booking Limit.”" | - | [Q026](<https://myurbi.co/help/urbi-app-and-portal/understanding-amenity-booking-rules-in-the-urbi-app-265>) | 2026-08-13 |
+| K014 | Time slots that are already full will be disabled and greyed out. | "Time slots that are already full will be \*\*disabled\*\* (greyed out)." | - | [Q026](<https://myurbi.co/help/urbi-app-and-portal/understanding-amenity-booking-rules-in-the-urbi-app-265>) | 2026-08-13 |
+| K015 | The default booking limit is 60 days in advance. | "The default is 60 days." | - | [Q028](<https://help.tidycal.com/article/766-how-far-in-advance-can-clients-book-me>) | 2026-11-26 |
+| K016 | When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go. | "When you drag a booking onto a taken time, the frame turns red with “Time conflict” and “this slot is already booked”, and the booking goes back when you let go." | - | [Q029](<https://bookly.me/help/calendar/booking-conflicts-and-warnings>) | 2026-11-11 |
+| K017 | The booking form shows a warning “This overlaps another booking (…). Pick another time or specialist.” before saving, and the booking won’t save with the message: “This time is already booked. Pick another time or specialist.” | "In the booking form, a warning “This overlaps another booking (…). Pick another time or specialist.” appears before saving, and the booking won’t save: “This time is already booked. Pick another time or specialist.”" | - | [Q029](<https://bookly.me/help/calendar/booking-conflicts-and-warnings>) | 2026-11-11 |
+| K018 | The check and save happen together, so even two saves for the same time at the same moment can’t both go through. | "The check and the save happen together, so even two saves for the same time at the same moment can’t both go through." | - | [Q029](<https://bookly.me/help/calendar/booking-conflicts-and-warnings>) | 2026-11-11 |
+| K019 | The typography style uses an oversized serif display with monospaced labels for a paper list appearance. | "oversized serif display with monospaced labels, hairline grids, indexed sections, strict asymmetric composition." | - | [Q031](<https://github.com/madebymustafa/design-taste/blob/main/skills/editorial-minimal/SKILL.md>) | 2026-12-25 |
+| K020 | Laundry apps allow booking 7 or 14 days ahead according to the rules. | "Book ahead\*\*: 7 or 14 days is plenty for laundry." | - | [Q032](<https://bookpoint.app/en/help/laundry-room-rules>) | 2026-12-25 |
+| K021 | Other residents only see that a time slot is unavailable and do not see the name or unit number of the resident who booked it. | "other residents only see that a time slot is unavailable, while authorized staff and management see the unit and contact details needed for operations." | - | [Q033](<https://mycondobase.com/features/amenity-booking>) | 2026-12-25 |
+| K022 | The task to automatically anonymise past booking data runs every night at approximately midnight. | "When enabled, the system runs a task every night at approximately midnight." | - | [Q034](<https://help.mypcbooking.com/en/article/what-is-data-anonymisation>) | 2026-12-25 |
+| K023 | Step 4: Choose a time slot under Available Times. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted. | "Choose a time slot under \*\*Available Times\*\*. Each slot is shown as a start and end time, such as 12:00-13:00. The slot you pick is highlighted." | - | [Q036](<https://support.mybos.com/knowledge-base/resident-web-portal-creating-amenity-booking>) | 2026-12-25 |
+| K024 | Bookings from the app are refused on a closed day, and the reason is shown. | "Bookings from the app are refused on a closed day, and the reason is shown." | - | [Q038](<https://myurbi.co/help/amenities/how-to-edit-amenity-settings-208>) | 2026-08-13 |
+| K025 | Canceled, rejected, pending and past bookings do not count toward the active booking limit. | "Canceled, rejected, pending and past bookings do not count." | - | [Q039](<https://cal.com/help/event-types/booker-active-booking-limit>) | 2026-11-10 |
+| K026 | When a user reaches the active booking limit without the reschedule option, they see an error and cannot create another booking. | "Without the reschedule option, someone who reaches the limit sees an error and cannot create another booking for that Link." | - | [Q039](<https://cal.com/help/event-types/booker-active-booking-limit>) | 2026-11-10 |
+| K027 | Schedule changes mirror to destination calendars within seconds, typically completing within a few seconds of the original change. | "When you create, update, or delete an event on a source calendar, the corresponding change appears on the destination calendar almost immediately. How it works 1. You create or modify an event on a connected Google Calendar. 2. Google notifies 2calendars that a change occurred. 3. 2calendars reads the updated event details from the source calendar. 4. A mirrored block is created, updated, or removed on the destination calendar. This process typically completes within a few seconds of the original change." | - | [Q040](<https://2calendars.app/support/real-time-sync>) | 2026-12-25 |
+| K028 | On the booking page a day is grey and cannot be picked when it has no bookable times. | "On the booking page a day is grey and cannot be picked when it has no bookable times: a weekday without a shift, a day outside the shift's season, an exception that closes every shift, or a special period that closes the day or online booking." | - | [Q041](<https://vendion.com/en/support/knowledge-base/table-booking/exceptions-closed-days>) | 2026-12-02 |
+| K029 | Slots already booked at capacity are disabled, and availability is re-checked immediately before confirming so two members cannot grab the same slot. | "Slots already booked at capacity (based on \`max_colliding_bookings\`) are disabled. URBI re-checks availability immediately before confirming so two members cannot grab the same slot." | - | [Q044](<https://myurbi.co/help/amenities/amenity-bookings-on-urbi-mobile-269>) | 2026-08-13 |
+| K030 | When a maximum limit is reached, the screen displays 'You have reached the maximum number of booking allowed. No further bookings can be made at this time'. | "Once you reach the maximum limit, no additional bookings can be made online and "\*You have reached the maximum number of booking allowed. No further bookings can be made at this time\*" is displayed." | - | [Q047](<https://patientservices.helpscoutdocs.com/article/129-why-do-i-have-a-message-about-maximum-booking-allowed>) | 2017-11-14 |
 
 ## 11. Sources
 
@@ -1347,3 +1392,24 @@ Helps R09, R23.
 - Q038 [How to edit bookable resource settings](<https://myurbi.co/help/amenities/how-to-edit-amenity-settings-208>) (help, read 2026-12-25, published 2026-08-13)
 - Q039 [Booker Active Booking Limit](<https://cal.com/help/event-types/booker-active-booking-limit>) (help, read 2026-12-25, published 2026-11-10)
 - Q040 [How real-time sync works](<https://2calendars.app/support/real-time-sync>) (help, read 2026-12-25)
+- Q041 [Manage Exceptions & Closed Days \| Vendion](<https://vendion.com/en/support/knowledge-base/table-booking/exceptions-closed-days>) (help, read 2026-12-25, published 2026-12-02)
+- Q042 [ResDiary Plus IOS - Switching to Offline Mode](<https://resdiary.freshdesk.com/en/support/solutions/articles/4000124027-resdiary-plus-ios-offline-mode>) (help, read 2026-12-25)
+- Q043 [How do I use shared calendars for amenities? – ManageGo](<https://managego.com/help/amenities/how-to-use-shared-calendars>) (help, read 2026-12-25)
+- Q044 [Amenity bookings on URBI mobile](<https://myurbi.co/help/amenities/amenity-bookings-on-urbi-mobile-269>) (help, read 2026-12-25, published 2026-08-13)
+- Q045 [Install a stacking kit on your Samsung washer and dryer](<https://samsung.com/us/support/answer/ANS10001027>) (help, read 2026-12-25, published 2024-04-10)
+- Q046 [Guest App](<https://support.holidayhero.com/the-basics/amenities/guest-app>) (help, read 2026-12-25, published 2025-02-25)
+- Q047 [Why do I have a message about Maximum Booking Allowed?](<https://patientservices.helpscoutdocs.com/article/129-why-do-i-have-a-message-about-maximum-booking-allowed>) (help, read 2026-12-25, published 2017-11-14)
+- Q048 [Multiple time slots per day](<https://cal.com/help/availabilities/multiple-slots>) (help, read 2026-12-25, published 2026-11-05)
+- Q049 [Limit future bookings](<https://cal.com/help/event-types/limit-future-bookings>) (help, read 2026-12-25, published 2026-11-05)
+- Q050 [A facility booking conflicts with another booking](<https://nizamos.ca/help/facility-booking-conflict>) (help, read 2026-12-25, published 2026-10-16)
+- Q051 [Can I Change or Cancel My Booking? \| Easy Day Laundry Help](<https://easydaylaundry.com/help/booking-scheduling/change-cancel>) (help, read 2026-12-25)
+- Q052 [hallmark/skills/hallmark/references/themes/newsprint.md at main · Nutlope/hallmark](<https://github.com/Nutlope/hallmark/blob/main/skills/hallmark/references/themes/newsprint.md>) (docs, read 2026-12-25)
+- Q053 [Sharing common rooms fairly in your building](<https://bookpoint.app/en/help/share-common-rooms-fairly>) (help, read 2026-12-25)
+- Q054 [ping-services.ams3.cdn.digitaloceanspaces.com/Uploads/AmenityBookingApp/PrivacyPolicy.pdf](<https://ping-services.ams3.cdn.digitaloceanspaces.com/Uploads/AmenityBookingApp/PrivacyPolicy.pdf>) (other, read 2026-12-25, published 2024-11-07)
+- Q055 [Clean History custom feature - Clean History custom feature - SimplyBook.me](<https://help.simplybook.me/wiki/Clean_History_custom_feature/en>) (help, read 2026-12-25)
+- Q056 [React Native · Learn once, write anywhere](<https://reactnative.dev/docs/pushnotificationios.html>) (docs, read 2026-12-25, published 2026-12-09)
+- Q057 [Cancel an amenity booking](<https://maxcondoclub.com/help/resident-portal/cancel-an-amenity-booking>) (help, read 2026-12-25, published 2026-11-19)
+- Q058 [Business Intelligence Facility Tenant Lifecycle Data Model Best Practices](<https://help.storedge.com/storable-edge/edge-product-guides/business-intelligence/business-intelligence-facility-tenant-lifecycle-data-model-best-practices~7618304661636511795>) (help, read 2026-12-25)
+- Q059 [Configure Your Space's Closed Days](<https://help.officernd.com/en/articles/248514-flex-configure-your-space-s-closed-days>) (help, read 2026-12-25, published 2026-08-06)
+- Q060 [How to Set Booking Limits (Per Day, Week, Month or Total)](<https://help.tidycal.com/article/937-how-to-set-booking-limits-daily-weekly-monthly-caps>) (help, read 2026-12-25, published 2026-11-26)
+- Q061 [Real-Time Calendar Synchronization Explained - 2025 Guide](<https://calendhub.com/blog/real-time-calendar-synchronization-explained-2025>) (other, read 2026-12-25, published 2025-02-10)

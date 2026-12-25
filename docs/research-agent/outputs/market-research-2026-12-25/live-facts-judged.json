@@ -3,126 +3,180 @@
   "n": 1,
   "id": "K001",
   "verdict": "useful",
-  "why": "A direct comparable's booking flow with a tap count to hold F02's three touches against."
+  "why": "A laundry-room app's day-by-day view and two-tap booking is a direct flow to compare with the three-touch target."
  },
  {
   "n": 2,
   "id": "K002",
   "verdict": "weak",
-  "why": "Another dryer model (a separate later booking), but the user already fixed the tick in the same slot under R05."
+  "why": "Booking a dryer after the wash is another model, but the user's rule R05 already fixes the dryer to the same slot."
  },
  {
   "n": 3,
   "id": "K003",
-  "verdict": "weak",
-  "why": "A separate calendar and rules per appliance does not fit the single dryer tick and changes nothing."
+  "verdict": "noise",
+  "why": "It is about adding appliances with their own rules and quiet hours, and adding machines is ruled out."
  },
  {
   "n": 4,
   "id": "K004",
   "verdict": "weak",
-  "why": "Another app's onboarding by shared key and picking a flat, while the per-flat code and sending it are already decided."
+  "why": "Another laundry app's setup by shared key is near F06 and F09, but the code-per-flat flow is already decided."
  },
  {
   "n": 5,
   "id": "K005",
   "verdict": "noise",
-  "why": "A marketing line about a chore app with nothing on how to build the sync."
+  "why": "A marketing line from a chore app about live updates, with no figure or method."
  },
  {
   "n": 6,
   "id": "K006",
   "verdict": "weak",
-  "why": "Cancel steps of a parking app, longer than the flow already designed."
+  "why": "Four taps to cancel in a parking app changes nothing in the one-button cancel on S05."
  },
  {
   "n": 7,
   "id": "K007",
   "verdict": "weak",
-  "why": "Pull-to-refresh is already on S02 and the note adds nothing."
+  "why": "Pull to refresh is already specified on S02."
  },
  {
   "n": 8,
   "id": "K008",
-  "verdict": "weak",
-  "why": "The lost-race case is already specified under R02 with better wording."
+  "verdict": "useful",
+  "why": "It shows how a failed booking is explained, including the someone-booked-first case to check against S03."
  },
  {
   "n": 9,
   "id": "K009",
   "verdict": "useful",
-  "why": "Lists the reasons a slot is greyed, including the household limit, so one checks how the plan and S03 behave for a flat with 2 bookings."
+  "why": "It shows greying slots for taken, blocked and household limit, which prompts checking how the plan treats a flat at its limit."
  },
  {
   "n": 10,
   "id": "K010",
   "verdict": "weak",
-  "why": "That a booked slot shows as booked to others is self-evident."
+  "why": "That others see a booked slot as booked is the obvious base behaviour."
  },
  {
   "n": 11,
   "id": "K011",
   "verdict": "useful",
-  "why": "Gives the exact words of the slot-already-taken message to compare with the text on S03."
+  "why": "It gives the exact error wording of another app for the slot-taken race in R02."
  },
  {
   "n": 12,
   "id": "K012",
   "verdict": "weak",
-  "why": "Greying out full slots is generic and the design already shows names in them."
+  "why": "A yearly booking limit does not exist in this app, and only the button label is of slight interest."
  },
  {
   "n": 13,
   "id": "K013",
   "verdict": "useful",
-  "why": "Says check and save must happen together, which decides how R02 and the dryer tick are built on the server."
+  "why": "It gives the exact button state when active bookings reach the limit, which is F03's case."
  },
  {
   "n": 14,
   "id": "K014",
-  "verdict": "noise",
-  "why": "A style skill for editorial web design, not about this kind of app or screen."
+  "verdict": "weak",
+  "why": "Greying full slots is generic and already covered by the plan's states."
  },
  {
   "n": 15,
   "id": "K015",
-  "verdict": "useful",
-  "why": "Gives a booking horizon of 7 or 14 days to compare with R07."
+  "verdict": "weak",
+  "why": "A 60-day default from a client appointment tool says little against a 14-day window for a shared room."
  },
  {
   "n": 16,
   "id": "K016",
-  "verdict": "noise",
-  "why": "Hides the booker's flat from other residents, the opposite of what the user decided in R09."
+  "verdict": "weak",
+  "why": "Dragging a booking in a staff calendar does not exist here, so only the conflict words remain."
  },
  {
   "n": 17,
   "id": "K017",
   "verdict": "weak",
-  "why": "A nightly midnight anonymising job in another product is only loosely like the deletion in R23."
+  "why": "The wording is for a staff form with specialists and adds little to the existing race message."
  },
  {
   "n": 18,
   "id": "K018",
-  "verdict": "weak",
-  "why": "Showing start and end times and highlighting the choice is already obvious from the design."
+  "verdict": "useful",
+  "why": "It states that check and save must be one atomic step, which decides how R02 is built."
  },
  {
   "n": 19,
   "id": "K019",
-  "verdict": "weak",
-  "why": "Refusing bookings on a closed day with a reason is already in R14 and the plan's closed-day text."
+  "verdict": "noise",
+  "why": "An editorial web typography skill that is not about this app."
  },
  {
   "n": 20,
   "id": "K020",
-  "verdict": "weak",
-  "why": "Confirms that cancelled and past bookings do not count, which R04 already says."
+  "verdict": "useful",
+  "why": "A laundry-specific figure of 7 or 14 days to compare with R07."
  },
  {
   "n": 21,
   "id": "K021",
+  "verdict": "weak",
+  "why": "Hiding who booked is the opposite of the user's rule R09."
+ },
+ {
+  "n": 22,
+  "id": "K022",
+  "verdict": "weak",
+  "why": "A nightly anonymising job in another product changes nothing about R23's deletion."
+ },
+ {
+  "n": 23,
+  "id": "K023",
+  "verdict": "weak",
+  "why": "Start-end slot labels with a highlight are standard and already designed."
+ },
+ {
+  "n": 24,
+  "id": "K024",
+  "verdict": "weak",
+  "why": "Refusing bookings on a closed day with a reason is already specified."
+ },
+ {
+  "n": 25,
+  "id": "K025",
+  "verdict": "weak",
+  "why": "Cancelled and past bookings not counting merely repeats R04."
+ },
+ {
+  "n": 26,
+  "id": "K026",
+  "verdict": "weak",
+  "why": "An error at the booking limit without wording is too general."
+ },
+ {
+  "n": 27,
+  "id": "K027",
   "verdict": "noise",
-  "why": "Mirroring between Google calendars is another mechanism and says nothing on how to reach R25."
+  "why": "It is about mirroring Google calendars between accounts, not this app's updates."
+ },
+ {
+  "n": 28,
+  "id": "K028",
+  "verdict": "weak",
+  "why": "Grey unpickable days are already in the plan and calendar design."
+ },
+ {
+  "n": 29,
+  "id": "K029",
+  "verdict": "useful",
+  "why": "A booking app's disabled full slots and re-check before confirming is a concrete way to handle two flats tapping at once."
+ },
+ {
+  "n": 30,
+  "id": "K030",
+  "verdict": "weak",
+  "why": "A patient-portal limit message is wordy and adds little to the text already written for F03."
  }
 ]

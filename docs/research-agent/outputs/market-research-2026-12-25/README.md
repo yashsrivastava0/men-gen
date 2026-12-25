@@ -13,7 +13,7 @@ Two whole books, STAND-IN, and half a live one. Made by the Market Research agen
 
 Also here: `books-judged.json` (one judge call for each book), `fifty-facts-judged.json` (50 random facts), `agent-5-without-the-book.json` and `agent-5-with-the-book.json` (a fresh reader plans four screens and lists what had to be made up).
 
-**The live one** (`laundry-room-part.live-partial.md`, `.json`, numbers) is what a real run with a real model left behind for F01, F02, P02, S02 and S03: its apps, facts and layouts come from the small model, its sheets were put together by plain code, because the model that writes them gave no answer. Its note on the search service exaggerates: one of 57 searches was lost (corrected in the code since). `live-facts-judged.json`: its 21 facts judged.
+**The live one** (`laundry-room-part.live-partial.md`, `.json`, numbers) is what a real run with a real model left behind for F01, F02, P02, S02 and S03: its apps, facts and layouts come from the small model, its sheets were put together by plain code, because the key's free calls of the day were used up before the first sheet. `live-facts-judged.json`: its 30 facts judged (8 useful, 18 weak, 4 noise).
 
 No line of any book was changed by hand. Pictures and page texts are not stored here; a layout is described in words with the address and the day.
 

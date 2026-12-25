@@ -1,6 +1,6 @@
 """Read the saved notes of a run folder, whatever the steps are called.
 
-The steps of a run are saved as JSON under ``steps/``. This module walks every file and knows a record by its shape and the
+The steps of a run are saved as JSON under ``steps/`` (what a stopped run could not finish: ``unfinished/``). This module walks every file and knows a record by its shape and the
 letter of its number, not by the name of the file, so it keeps working when a step is renamed or split. Read only.
 """
 
@@ -15,6 +15,7 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from mde_research_agent.book.run_folder import UNFINISHED
 from mde_research_agent.book.tracing import FILE as TRACE_FILE
 from mde_research_agent.domain.book_work import (
     DroppedFind,
@@ -113,10 +114,11 @@ def _keep(notes: Notes, raw: dict[str, Any]) -> None:
 
 
 def load_notes(run: Path) -> Notes:
-    """The notes of every finished step, in the order of the steps. A broken file is left out."""
+    """The notes of every step, in the order of the steps; of a run that stopped early also those of the steps it could
+    not finish. A broken file is left out."""
     notes = Notes()
-    steps = run / "steps"
-    for path in sorted(steps.glob("*.json")) if steps.is_dir() else ():
+    files = {p.name: p for part in (UNFINISHED, "steps") for p in (run / part).glob("*.json")}
+    for path in (files[name] for name in sorted(files)):
         try:
             raw = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, ValueError):

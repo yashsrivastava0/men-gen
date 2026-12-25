@@ -37,7 +37,7 @@ LLM_MODE=live MODEL_ROUTES=fast=gemini-3.5-flash-lite,standard=gemini-3.5-flash-
 | Go on after a stop | the same command with the same `--out`: no search, page or model call is done twice |
 | A cheaper, thinner book | `--pages 60 --searches 60`; they only lower the limits of the app's size (`data/book/limits.yaml`) |
 | A book for a part of the app | `--only F01,P02,S03`: features, paths and screens; what belongs to them comes along. The same `--only` with every start |
-| The model service has a limit for the day | a key without billing often has one, and for the larger model it can be too small for any book (Gemini: 20 calls a day). The run stops at once with the words of the service. Use a key with billing, or name a smaller model for `deep` in `MODEL_ROUTES`, and run the same command again |
+| The model service has a limit for the day | a key without billing often has one, and for the larger model it can be too small for any book (Gemini: 20 calls a day; the small model 500, open again at 08:00 UTC, shared by everything that uses the same Google project). The run stops at once with the words of the service. Use a key with billing, or name a smaller model for `deep` in `MODEL_ROUTES`, and run the same command again |
 | The money ran out | the book is written with what is there and says "partial"; run the same command again with a higher limit. The limit counts for all starts of one run together |
 | The book says that calls failed | `trace` shows each one with the reason the service gave. Eight failures in a row, or a refused key, stop the run; put the cause right and run the same command again |
 | The package changed | a new folder and `--previous <old folder>`: only what changed is researched again |

@@ -33,7 +33,7 @@ All paths are under `agents/research/src/mde_research_agent/`.
 
 ## A run, step by step
 
-Plain code steers. Every model call is one structured call with a schema, and no call that reads web content has tools. A step is saved in `steps/` when it is finished.
+Plain code steers. Every model call is one structured call with a schema, and no call that reads web content has tools. A step is saved in `steps/` when it is finished. What a step has when the model is gone lies in `unfinished/`: only for `why`, `trace` and the measuring, the step is done again (D-307).
 
 | Step | What happens | Who decides |
 | --- | --- | --- |

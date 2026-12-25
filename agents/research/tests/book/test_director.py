@@ -19,6 +19,7 @@ from mde_research_agent.book.compose import BOOK_JSON, finish_book, make_book, t
 from mde_research_agent.book.director_update import NO_FINGERPRINTS, _row, without_refused
 from mde_research_agent.book.run_folder import OLD_ORDERS
 from mde_research_agent.book.tracing import read_trace
+from mde_research_agent.book.trail_notes import load_notes
 from mde_research_agent.domain.book import MustHaveRow, ResearchBook
 from mde_research_agent.domain.book_lines import records
 from mde_research_agent.domain.book_work import LOOK_ORDER
@@ -175,6 +176,9 @@ async def test_no_money_left_ends_in_a_partial_book_and_new_money_goes_on(
     assert book.about.status == "partial" and "Stopped early" in book.about.notes[0]
     assert book.apps and (book.finds or call == "rsch.book.read_page")
     assert not (tmp_path / "steps" / "12-the-book.json").exists()
+    notes = load_notes(tmp_path)
+    assert all(notes.pages[q.id].file for q in book.sources), "the trail of a partial book is whole"
+    assert notes.searches and {f.id for f in book.finds} <= set(notes.finds)
     before, fetched = len(first.searches), len(web.fetcher.fetched)
     nobody = open_world(tmp_path, web=web)
     nobody.ctx.ask.stop("skipped")
@@ -186,6 +190,7 @@ async def test_no_money_left_ends_in_a_partial_book_and_new_money_goes_on(
     whole_book = await make_book(again.run)
     same_content(whole_book, whole[1])
     assert whole_book.about.status == "complete" and before <= len(again.searches)
+    assert not list((tmp_path / "unfinished").glob("*.json"))
 
 
 @pytest.mark.parametrize("call", ["rsch.book.enhance_sheet.screen", "rsch.book.summary"])

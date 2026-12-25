@@ -42,22 +42,31 @@ A fresh reader looked for bugs in the code and found 14, all corrected with a te
 
 ## The live run
 
-One run with Gemini for five numbers of the laundry app (F01, F02, P02, S02, S03), limit USD 1.50, started three times in the same folder. **It got half way.** Steps 1 to 7 (apps, searches, reading, pictures, checking, layouts) ran with a real model. The sheets did not: the key belongs to the free tier, and the larger model that writes them allows 20 calls a day there. Not one of its calls was answered. The book is saved as "partial", and its sheets were put together by plain code from the facts.
+One run with Gemini for five numbers of the laundry app (F01, F02, P02, S02, S03), limit USD 1.50, started four times in the same folder. **It got half way.** Steps 1 to 6 (apps, searches, reading, pictures, checking) ran with a real model. **No sheet has been written by a real model.** The key belongs to the free tier:
+
+* the larger model allows 20 calls a day there, and not one of its calls was answered;
+* the owner then chose the small model for the sheets too (D-307). It allows 500 calls a day, and they were used up seconds after the start at 09:35 UTC. This run had sent at most 210 requests that day, refused ones included. What used the others cannot be seen from here; the limit belongs to the Google project of the key, not to this program. It opens again at 08:00 UTC.
+
+The book is saved as "partial"; its sheets were put together by plain code from the facts.
 
 | | Live, small model | STAND-IN, book A |
 | --- | --- | --- |
-| Spent | USD 0.22, the ledger and the book agree | nothing |
-| Facts kept / dropped | 21 / 14 from 36 pages | 460 / 125 from 105 pages |
-| Facts from the four pages both runs read | 13 | 75 |
-| Useful / weak / noise | 5 / 12 / 4 of 21: **24% useful** | 34% useful (17 of 50, both books) |
-| Quotes on their page | 21 of 21 | 460 of 460 |
+| Spent | USD 0.225, the ledger and the book agree | nothing |
+| Facts kept / dropped | 30 / 8 from 57 pages, 15 of which the model no longer read | 460 / 125 from 105 pages |
+| The four pages both runs read: facts read / kept | 13 / 5 | 87 / 49 |
+| Useful / weak / noise | 8 / 18 / 4 of 30: **27% useful** | 34% useful (17 of 50, both books) |
+| Quotes on their page | 30 of 30 | 460 of 460 |
 | Layouts from pictures: parts each, with a size in per cent, colours with a code | 7.8, 83%, none | 6.5, 85%, 83% |
+
+(The first version of this page gave "13 against 75" as facts from the four shared pages. That was the number of facts read, before the checks, and 75 was counted wrongly.)
 
 The comparison is not quite fair: the live run asked for five numbers, A for all 36. Still, it says that **book A shows more than the small model delivers.** It reads less from a page. Its descriptions of pictures are nearly as good, without colour codes.
 
-What the live run found in our own work, all corrected with a test (`bbf92b83`): a limit per minute counted as an outage and stopped the run; the small model dropped good facts as "wrong question" (the check now asks first which numbers a fact helps); one lost search of 57 called the book partial; two true quotes were stored with marks of the page in them. The corrected check has not met a real model yet.
+What the live run found in our own work, all corrected with a test: a limit per minute counted as an outage and stopped the run; the small model dropped good facts as "wrong question"; one lost search of 57 called the book partial; two true quotes were stored with marks of the page in them (all `bbf92b83`); a run that stopped early did not keep the notes of its last steps, so `why` and the measuring lost their pages.
 
-**To finish it:** the sheets need a key with billing, or a smaller model for them. With `gemini-3.8-flash` a whole small book costs at most about USD 8, an estimate from the lengths of the STAND-IN texts, four fifths of it for writing the sheets. The command is in the runbook; the same folder goes on where it stopped.
+**The corrected check of facts has now met the real model:** six facts it had dropped are back, one of them useful, five weak. But it dropped none of the 26 facts it was shown, and two of those are noise. With this model it no longer throws good facts away, and it does not sort out bad ones either. One fact says more than its quote (K020: a guide's advice became "laundry apps allow"); no check sees that.
+
+**To finish it:** the same command in the same folder, on a day when the 500 calls are free, or with a key with billing. With `gemini-3.8-flash` for the sheets a whole small book costs at most about USD 8, an estimate from the lengths of the STAND-IN texts, four fifths of it for writing the sheets. The command is in the runbook.
 
 ## Weak, or not proven
 

@@ -4,6 +4,7 @@ Layout::
 
     <run>/run.json                 what was asked for (label, day, hash of the package): a restart must match it
     <run>/steps/<nn>-<name>.json   the result of a finished step
+    <run>/unfinished/<same name>   what a step had when the model was gone: only for the trail, the step is done again
     <run>/calls/<call>-<key>.json  the answer of a finished model call
     <run>/searches/<key>.json      the answer of a search service
     <run>/pages/<key>.json         a page that was read (text, links, addresses of pictures)
@@ -28,6 +29,7 @@ from typing import Any, TypeVar
 from pydantic import BaseModel, TypeAdapter
 
 OLD_BOOK, OLD_ORDERS = "previous-book.json", "previous-orders.json"
+UNFINISHED = "unfinished"
 
 T = TypeVar("T")
 _NAME = re.compile(r"[^A-Za-z0-9._-]+")
@@ -92,6 +94,12 @@ class RunFolder:
             "steps",
             f"{number:02d}-{name}.json",
         )
+        self.path(UNFINISHED, f"{number:02d}-{name}.json").unlink(missing_ok=True)
+
+    def save_unfinished(self, number: int, name: str, value: Any, shape: Any) -> None:
+        """What a step had when its model was gone: for the trail of the partial book only, never read as a step."""
+        plain = TypeAdapter(shape).dump_python(value, mode="json", by_alias=True)
+        self.write_json(plain, UNFINISHED, f"{number:02d}-{name}.json")
 
     def claim(self, about: BaseModel) -> bool:
         """Write ``run.json`` once. ``False`` when the folder belongs to a run with other input."""

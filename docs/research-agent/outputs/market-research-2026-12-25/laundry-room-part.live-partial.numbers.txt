@@ -1,21 +1,21 @@
-Book                                                     live, partial, 28.1 pages
+Book                                                     live, partial, 31.7 pages
 Orders with a sheet / not found                          5 / 0 of 5
 Main screens with two apps                               1 of 2
 Layouts seen / described / basic                         95.2% / 0.0% / 4.8%
-Finds dropped                                            number_not_in_quote 1, wrong_question 12, refused 1
-Quotes on their page                                     21 of 21 (0 wrong, 0 not stored)
-Useful pages per search                                  0.315
+Finds dropped                                            number_not_in_quote 1, wrong_question 6, refused 1
+Quotes on their page                                     30 of 30 (0 wrong, 0 not stored)
+Useful pages per search                                  0.389
 Hits from agencies                                       0 of 529
-Repeated sentences                                       54.3%
-Sentences that fit any app                               1.4%
+Repeated sentences                                       58.5%
+Sentences that fit any app                               0.9%
 Numbers / app names without a find                       0 / 0
 Engine checks                                            0 problems
 Builder questions research could answer, before / after  n/a / n/a
   build: 0 useful pages from 2 searches
   content: 0 useful pages from 1 searches
-  help: 7 useful pages from 14 searches
+  help: 10 useful pages from 14 searches
   names: 1 useful pages from 21 searches
   picture: 0 useful pages from 1 searches
   problem: 4 useful pages from 3 searches
-  rule: 4 useful pages from 7 searches
+  rule: 5 useful pages from 7 searches
   story: 1 useful pages from 5 searches
