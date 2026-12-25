@@ -97,7 +97,9 @@ def character_in(book: Book) -> CharacterIn:
         for b in book.briefs
     ]
     things = [x.text for x in book.lines if x.kind == "thing"]
-    rules = [x.id for x in book.rules if ABOUT_LOOKS.search(x.text)]
+    # the rules of the package, not those that settling adds: how the app looks does not hang on them
+    approved = {x.record for x in book.lines if x.kind == "rule"}
+    rules = [x for x in book.rules if x.id in approved and ABOUT_LOOKS.search(x.text)]
     return CharacterIn(
         look=lines_text(book, records=[LOOK]),
         look_words=words_text(book, [w for x in look for w in x.words]),
@@ -105,7 +107,7 @@ def character_in(book: Book) -> CharacterIn:
         screens="\n".join(screens),
         things=", ".join(things),
         words=words_text(book, [x.id for x in book.lines if x.kind == "words"]),
-        rules="\n".join(f"{x.id} {x.text}" for x in book.rules if x.id in rules),
+        rules="\n".join(f"{x.id} {x.text}" for x in rules),
         points=points_text(book, [LOOK, *ABOUT]),
         refused=refused_text(book),
     )

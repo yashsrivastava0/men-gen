@@ -24,6 +24,7 @@ from mde_spec_agent.lanes.book.pretend_data.spec import CALL as PRETEND_DATA
 from mde_spec_agent.lanes.book.screen_layouts.spec import CALL as SCREEN_LAYOUTS
 from mde_spec_agent.lanes.book.screen_works.spec import CALL as SCREEN_WORKS
 from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
+from mde_spec_agent.lanes.book.settle_join.spec import CALL as SETTLE_JOIN
 from mde_spec_agent.lanes.book.step_backbone import backbone_step, loosen_step
 from mde_spec_agent.lanes.book.step_connect import check_step, connect_step, freeze_step, sort_step
 from mde_spec_agent.lanes.book.step_looks import looks_step
@@ -43,6 +44,7 @@ from mde_spec_agent.lanes.book.words.spec import CALL as WORDS
 CALLS: list[Any] = [
     LOOSEN,
     SETTLE,
+    SETTLE_JOIN,
     THINGS,
     WAYS,
     OPERATIONS,

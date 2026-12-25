@@ -4,6 +4,11 @@
 THE IDEA OF YOUR LOOK
 {{ idea }}
 
+{% if advice|striptags|trim %}
+WHAT SOMEBODY SAID WHO CHOSE THIS IDEA OUT OF MANY (keep what is praised, solve what is named as a fault)
+{{ advice }}
+
+{% endif %}
 THE IDEAS OF THE TWO OTHER LOOKS (stay away from them: other letters, other corners, another first sight)
 {{ others }}
 

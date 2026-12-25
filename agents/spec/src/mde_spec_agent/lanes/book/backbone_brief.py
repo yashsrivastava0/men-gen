@@ -15,6 +15,7 @@ from mde_spec_agent.lanes.book.backbone_links import (
     screens_text,
     things_lines,
 )
+from mde_spec_agent.lanes.book.backbone_once import gone, settle_once
 from mde_spec_agent.lanes.book.backbone_text import figures
 from mde_spec_agent.lanes.book.blocks import (
     line_text,
@@ -272,6 +273,9 @@ async def settle(run: BookRun) -> None:
         d, r, f = _read(run, got.output)
         decisions, rules, facts = [*decisions, *d], [*rules, *r], [*facts, *f]
         made.append((got, d, r, f))
+    once = await settle_once(run, [[*d, *r] for _, d, r, _ in made])
+    decisions = [d for d in decisions if not gone(d)]
+    rules = [r for r in rules if not gone(r)]
     for p in run.book.open_points:  # an open point nobody spoke about is built with its stand-in
         if not any(p.id in d.from_lines for d in decisions):
             decisions.append(_as_it_stands(run, p.id, p.question, p.answer or p.stand_in))
@@ -286,6 +290,8 @@ async def settle(run: BookRun) -> None:
     for got, d, r, f in made:
         run.made(got, [x.id for x in (*d, *r, *f) if x.id])
         drop(run, got.output.not_needed)
+    if once:
+        run.made(once, [])
 
 
 def _spec_rules(rules: Sequence[Rule]) -> list[Rule]:

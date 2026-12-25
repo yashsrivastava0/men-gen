@@ -50,6 +50,7 @@ class LookIn(BookIn):
     character: str = ""
     chosen: str = ""  # the lines about the look as the person knows them
     idea: str = ""
+    advice: str = ""  # what the judge said when it kept the idea: also its small faults
     others: str = ""  # the ideas of the other looks of this app
     palette: str = ""  # the colours that go with the person's choice
     languages: str = ""

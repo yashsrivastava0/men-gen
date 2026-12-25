@@ -51,6 +51,7 @@ def look_in(run: BookRun, wishes: Wishes, number: int, ideas: Mapping[int, LookI
         character=character_text(book.character),
         chosen=chosen,
         idea=idea_text(idea).replace("”: ", ": ", 1).replace("“", "", 1),
+        advice=idea.verdict if idea.kept else "",
         others="\n\n".join(idea_text(i) for n, i in sorted(ideas.items()) if n != number),
         palette=", ".join(f"{r} {c}" for r, c in wishes.palette.items()),
         languages="\n".join(_language(x) for x in book.meta.languages),

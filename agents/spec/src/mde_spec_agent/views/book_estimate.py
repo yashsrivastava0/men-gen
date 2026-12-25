@@ -56,6 +56,7 @@ def book_calls(
     return {
         "loosen": _up(whole, p.loosen_screens),
         "settle": part(len(package.features), p.settle_features),
+        "settle_join": 1,
         "things": part(things, p.things),
         "ways": 1,
         "operations": part(things, p.operations_things),

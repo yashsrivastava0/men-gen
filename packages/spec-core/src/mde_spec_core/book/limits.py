@@ -68,6 +68,8 @@ class BookLimits(Rec):
     screens_max: int
     area_screens_max: int
     main_places_max: int
+    settle_alike_min: float
+    settle_pairs_max: int
     field_chars_max: int
     wave_orders: int
     examples_per_order: int

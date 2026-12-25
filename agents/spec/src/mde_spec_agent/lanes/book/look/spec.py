@@ -33,6 +33,7 @@ CALL = make(
         "character",
         "chosen",
         "idea",
+        "advice",
         "others",
         "palette",
         "languages",

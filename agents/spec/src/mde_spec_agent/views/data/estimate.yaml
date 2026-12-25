@@ -59,7 +59,8 @@ time:
 # A run that writes a build book (prompt 16): tokens per call, [J] until measured. `out` is what one call writes.
 book:
   loosen:         {in: 9000,  out: 5000}
-  settle:         {in: 12000, out: 3500}
+  settle:         {in: 18000, out: 8500}
+  settle_join:    {in: 7000,  out: 2500}
   things:         {in: 10000, out: 6000}
   ways:           {in: 16000, out: 8000}
   operations:     {in: 12000, out: 7000}

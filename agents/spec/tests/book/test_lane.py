@@ -35,7 +35,7 @@ KINDS = re.compile(
 
 def test_every_call_and_step_is_registered():
     ids = [c.id for c in lane.CALLS]
-    assert len(ids) == len(set(ids)) == 19 and all(i.startswith("spec.book.") for i in ids)
+    assert len(ids) == len(set(ids)) == 20 and all(i.startswith("spec.book.") for i in ids)
     assert set(ids) <= {c.id for c in all_calls()}
     in_layout = [n for names in BOOK_LAYOUT for n in names]
     assert sorted(in_layout) == sorted(lane.STEPS) and set(in_layout) <= set(all_steps())
