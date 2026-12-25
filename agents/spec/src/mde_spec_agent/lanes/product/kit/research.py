@@ -376,10 +376,12 @@ def _sheet_index(book: Mapping[str, Any]) -> list[str]:
         for x in (summary if isinstance(summary, list) else [])
         if isinstance(x, Mapping) and x.get("text")
     ]
+    parts = [book.get(part) for part in ("features", "journeys", "screens")]
     every = [
         x
-        for part in ("features", "journeys", "screens")
-        for x in (book.get(part) if isinstance(book.get(part), list) else [])
+        for sheets in parts
+        if isinstance(sheets, list)
+        for x in sheets
         if isinstance(x, Mapping) and x.get("number")
     ]
     return [*lines, *(f"SHEET {short_line(book, str(x['number']))}" for x in every)]

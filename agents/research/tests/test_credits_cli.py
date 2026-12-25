@@ -6,6 +6,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 from types import ModuleType
 
@@ -17,7 +18,7 @@ SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "research_app.py"
 
 
 @pytest.fixture
-def app_script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> ModuleType:
+def app_script(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[ModuleType]:
     monkeypatch.setenv("RESEARCH_DATA_DIR", str(tmp_path / "data"))
     monkeypatch.setenv("MDE_ENV_FILE", "")  # the command never needs the dotenv file
     spec = importlib.util.spec_from_file_location("research_app_under_test", SCRIPT)
