@@ -74,6 +74,7 @@ browser  ->  /agents/... (same address as the site)  ->  scripts/agents-proxy.ts
 | `compass.ts`, `research.ts`, `spec.ts` (in `app/session/live/`) | one agent each: what is asked, and when |
 | `compass-story.ts`, `research-story.ts`, `spec-story.ts` | pure: the agent's events in, the page's events out |
 | `compass-brief.ts`, `spec-plan.ts`, `spec-words.ts` | pure: the agent's documents in the page's shape and in plain words |
+| `spec-book.ts` | pure: the second yes of a build book (`views/looks`) in the page's shape |
 | `run-feed.ts` | follows a run of Research or Spec |
 | `index.ts` | joins the three into one project: see [From one agent to the next](#from-one-agent-to-the-next) |
 
@@ -130,7 +131,10 @@ The site sends only some of the events Compass knows: the list is `EVENTS` and `
 | `GET .../{r}/views/journey/{id}` | none | one journey with its exceptions |
 | `GET .../{r}/pack/tree`, `.../pack/file?path=` | none | the files of the plan; a file is text and is fetched when someone opens it |
 | `POST .../{r}/g15` | `{decision: "approve", moves: [{item, to}], everything_in_one_release}` | `{recorded}`: what waits for a later version |
-| `POST .../{r}/g2` | `{decision: "approve", content_hash, acknowledge_blockers}` | `{status: "approved", content_hash}` |
+| `GET .../{r}/views/looks` | none | only for a run with a build book: the page of the second yes ([spec-agent.md](spec-agent.md)) |
+| `GET .../{r}/drawings/{SCR}.{A}.svg?look=&dark=` | none | one layout drawn in one look, a picture. `look` is 1 to 3, `dark` true or false |
+| `POST .../{r}/changes` | `{content_hash, offers: {OFF-001: bool}, answers: {CHK-001: text}, look?}`, 64 KB, at most 20 of each | 202 `{rerun: true}` when something has to be written again: the run goes on and waits again with a new hash. A look alone: `{rerun: false}`, same hash |
+| `POST .../{r}/g2` | `{decision: "approve", content_hash, acknowledge_blockers, look?}` | `{status: "approved", content_hash}`. `look` (1 to 3) belongs to a build book; without it the recommended one is taken |
 | `POST .../{r}/stop`, `.../resume` | none | 202 |
 
 ## From an agent's events to the page
@@ -174,7 +178,7 @@ the last `idx` it has. It holds the person's side too, so a refresh and a second
 | --- | --- |
 | `step.started` intake, plan / product, design, join, freeze / gloss, screens, hero / behav, copyl, assemble / verify, g2summary | the five phases of the plan |
 | `gate.opened` g15 | "What can wait for a later version?" (`views/g15`) |
-| `gate.opened` g2 | the plan (`views/g2`, `graph`, `data`, the journeys, `pack/tree`), offered only when all of it could be loaded |
+| `gate.opened` g2 | the plan (`views/g2`, `graph`, `data`, the journeys, `pack/tree`), offered only when all of it could be loaded. With a build book (`book: true` in the snapshot) also `views/looks`: three looks drawn on the main screen, small and in full size, light and dark, up to 8 offers and 5 open questions, and then the yes. An offer or an answer makes the run go on and the gate opens again with a new hash |
 | `run.partial` | stopped, or why the plan could not be finished |
 | `run.failed` | the work failed |
 | `gate.closed` g2 | approved, with the hash of the run |
