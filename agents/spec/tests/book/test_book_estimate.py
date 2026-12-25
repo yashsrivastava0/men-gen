@@ -22,7 +22,7 @@ from mde_spec_agent.views.book_estimate import (
 from mde_spec_core.book.trace import read_trace
 from mde_spec_core.profiles import load_profiles
 
-OUTPUTS = Path(__file__).resolve().parents[4] / "docs/compass/outputs"
+OUTPUTS = Path(__file__).resolve().parents[4] / "evals/spec_book/packages"
 WRITER = load_profiles().get("weak-default")
 # a kind of call and the rows that count it: the first writing and every later one
 ROWS = {
@@ -41,7 +41,7 @@ def package_of(export: dict[str, Any]) -> Package:
 
 @pytest.fixture
 def bakery() -> Package:
-    text = (OUTPUTS / "stand-in-package-medium-bakery.json").read_text(encoding="utf-8")
+    text = (OUTPUTS / "medium-bakery.json").read_text(encoding="utf-8")
     return package_of(json.loads(text))
 
 

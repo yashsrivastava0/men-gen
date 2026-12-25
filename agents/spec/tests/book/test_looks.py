@@ -33,7 +33,7 @@ from mde_spec_core.book.look_colours import fill_only, is_dark
 from mde_spec_core.book.looks import PATTERN_TOPICS, Look
 from mde_spec_core.book.screens import Layout, Placed, Zone
 
-OUTPUTS = Path(__file__).resolve().parents[4] / "docs/compass/outputs"
+OUTPUTS = Path(__file__).resolve().parents[4] / "evals/spec_book/packages"
 Open = Callable[..., BookRun]
 
 
@@ -42,7 +42,7 @@ def package(name: str) -> dict[str, Any]:
         return mock_inputs.small()
     if name in FIVE:
         return FIVE[name]()
-    path = OUTPUTS / f"stand-in-package-{name}.json"
+    path = OUTPUTS / f"{name}.json"
     return json.loads(path.read_text(encoding="utf-8"))
 
 

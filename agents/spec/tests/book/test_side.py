@@ -33,9 +33,7 @@ from mde_spec_core.book.screens import Action, ScreenWorks
 from mde_spec_core.book.texts import texts_of
 from mde_spec_core.book.works import DataField, Thing
 
-BAKERY = (
-    Path(__file__).resolve().parents[4] / "docs/compass/outputs/stand-in-package-medium-bakery.json"
-)
+BAKERY = Path(__file__).resolve().parents[4] / "evals/spec_book/packages/medium-bakery.json"
 
 
 def go(work):

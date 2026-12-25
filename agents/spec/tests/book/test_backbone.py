@@ -62,7 +62,7 @@ from mde_spec_core.book.screens import Action, ScreenWorks
 from mde_spec_core.book.works import Operation, OpError, SharedField, SharedState, Value
 from mde_spec_core.contract import validate_openapi
 
-OUTPUTS = Path(__file__).resolve().parents[4] / "docs" / "compass" / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[4] / "evals" / "spec_book" / "packages"
 
 
 async def backbone(run: Any) -> None:
@@ -78,7 +78,7 @@ def go(run: Any, work: Any = backbone) -> Any:
 
 
 def real(name: str):
-    return json.loads((OUTPUTS / f"stand-in-package-{name}.json").read_text(encoding="utf-8"))
+    return json.loads((OUTPUTS / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def every_name_holds(book) -> None:
@@ -384,7 +384,7 @@ def test_the_writer_of_calls_reads_the_values_of_a_shared_choice() -> None:
 def test_every_change_a_button_makes_is_asked_of_the_order_with_that_button(open_book, name):
     """The writer of the orders was asked for a call that belongs to a screen it did not have: it could only refuse or
     invent. The order that has the screen never heard of the change."""
-    path = Path(__file__).parents[4] / "docs/compass/outputs" / f"stand-in-package-{name}.json"
+    path = Path(__file__).parents[4] / "evals/spec_book/packages" / f"{name}.json"
     run = go(open_book(json.loads(path.read_text(encoding="utf-8"))))
     links, asked = Links(run), []
     for things, screens in links.areas(run.limits.portions.operations_things):
@@ -400,9 +400,7 @@ def test_every_change_a_button_makes_is_asked_of_the_order_with_that_button(open
 
 def test_only_one_order_writes_the_calls_for_accounts_and_the_others_know(open_book):
     """Two writers each invented a call that tells the server whether this phone lets messages through."""
-    export = json.loads(
-        (OUTPUTS / "stand-in-package-medium-bakery.json").read_text(encoding="utf-8")
-    )
+    export = json.loads((OUTPUTS / "medium-bakery.json").read_text(encoding="utf-8"))
     run = go(open_book(export))
     asked = [g for g in run.ctx.runner.given if type(g).__name__ == "OperationsIn"]
     assert len(asked) > 2

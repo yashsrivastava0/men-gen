@@ -7,7 +7,7 @@ cases:
     from: bread order, one shop (Appendix A)
     kind: screen
     target: SCR-003
-    package: docs/compass/outputs/stand-in-package-medium-bakery.json
+    package: evals/spec_book/packages/medium-bakery.json
     must:
       words: [order_check, sendOrder, Send order, basket, price_changed]
       numbers: ["26.80", "31.60"]

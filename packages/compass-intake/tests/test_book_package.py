@@ -15,7 +15,7 @@ from mde_compass_intake.book_package_short import as_long, is_short, long_number
 
 # the example of the other agent 1, copied unchanged to the path it has on ``main``
 SHORT_EXAMPLE = Path(__file__).parent / "fixtures" / "package" / "toolshelf-export.json"
-OUTPUTS = Path(__file__).resolve().parents[3] / "docs" / "compass" / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[3] / "evals" / "spec_book" / "packages"
 
 
 def _brief(name: str) -> dict[str, Any]:
@@ -23,7 +23,7 @@ def _brief(name: str) -> dict[str, Any]:
 
 
 def _bakery() -> dict[str, Any]:
-    return _brief("stand-in-package-medium-bakery")
+    return _brief("medium-bakery")
 
 
 def read(brief: dict[str, Any]) -> Package:

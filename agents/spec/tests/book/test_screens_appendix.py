@@ -36,7 +36,7 @@ def appendix() -> Book:
 
 @pytest.fixture
 def run(open_book: Callable[..., BookRun]) -> BookRun:
-    text = (ROOT / "docs/compass/outputs/stand-in-package-medium-bakery.json").read_text("utf-8")
+    text = (ROOT / "evals/spec_book/packages/medium-bakery.json").read_text("utf-8")
     run = open_book(json.loads(text), sort=False)
 
     async def go() -> None:

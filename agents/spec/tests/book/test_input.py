@@ -22,11 +22,11 @@ from mde_spec_agent.lanes.book.sorting import (
 from mde_spec_core.book import Book, dumps
 from mde_spec_core.book.works import Offer
 
-OUTPUTS = Path(__file__).resolve().parents[4] / "docs" / "compass" / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[4] / "evals" / "spec_book" / "packages"
 
 
 def package(name: str):
-    raw = json.loads((OUTPUTS / f"stand-in-package-{name}.json").read_text(encoding="utf-8"))
+    raw = json.loads((OUTPUTS / f"{name}.json").read_text(encoding="utf-8"))
     got = read_book_package(raw["brief"])
     assert got is not None
     return got

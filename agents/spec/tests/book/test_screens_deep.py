@@ -45,14 +45,14 @@ from mde_spec_core.book.trace import read_trace
 from mde_spec_core.book.works import Decision
 
 ROOT = Path(__file__).resolve().parents[4]
-OUTPUTS = ROOT / "docs/compass/outputs"
+OUTPUTS = ROOT / "evals/spec_book/packages"
 BEFORE = ("book_sort", "book_loosen", "book_backbone", "book_looks", "book_freeze")
 MINE = ("book_anchors", "book_screens", "book_deepen", "book_family")
 W, L, CRITIC, FAMILY = WORKS.id, LAYOUTS.id, "spec.book.builder_check", "spec.book.family_check"
 
 
 def package(name: str) -> dict[str, Any]:
-    return json.loads((OUTPUTS / f"stand-in-package-{name}.json").read_text(encoding="utf-8"))
+    return json.loads((OUTPUTS / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def steps(run: BookRun, *names: str) -> BookRun:

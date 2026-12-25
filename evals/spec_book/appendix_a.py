@@ -18,7 +18,7 @@ from mde_spec_core.book import screens as sc
 from mde_spec_core.book import works as wk
 
 ROOT = Path(__file__).resolve().parents[2]
-PACKAGE = ROOT / "docs/compass/outputs/stand-in-package-medium-bakery.json"
+PACKAGE = ROOT / "evals/spec_book/packages/medium-bakery.json"
 FIXTURE = ROOT / "packages/spec-core/tests/fixtures/book/appendix-a.json"
 S = "SCR-003"
 SCREENS = (

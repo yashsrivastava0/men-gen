@@ -35,7 +35,7 @@ from mde_spec_agent.lanes.book.settle.spec import every_line, what_does_not_work
 from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.checks import run_checks
 
-OUTPUTS = Path(__file__).resolve().parents[4] / "docs" / "compass" / "outputs"
+OUTPUTS = Path(__file__).resolve().parents[4] / "evals" / "spec_book" / "packages"
 MINE = ("SCR", "FTR", "RR", "NICHE", "APP", "GROUP", "SERVICE", "OFFLINE", "CHK")
 
 
@@ -44,7 +44,7 @@ def go(work):
 
 
 def real(name: str):
-    return json.loads((OUTPUTS / f"stand-in-package-{name}.json").read_text(encoding="utf-8"))
+    return json.loads((OUTPUTS / f"{name}.json").read_text(encoding="utf-8"))
 
 
 def unused(run) -> list[str]:
