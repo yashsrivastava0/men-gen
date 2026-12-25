@@ -474,3 +474,13 @@ Decisions D-285 to D-303. How it works: `docs/packages/compass.md`, "The package
 - [ ] The document is about twice as long as the design asks (117,000 characters for 20 screens). Every row is short; there are many rows. Shorter means fewer kinds of lines: the owner's choice (D-299)
 - [ ] There is no second reading after the repair: a contradiction the repair makes, or does not close, stays and is listed in `package.findings`
 
+## Agent 3, the build book (prompt 16, 2026-12-24, branch `claude/sweet-shannon-8baen7`)
+
+The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: ADR 0022. How it works: `docs/packages/spec-agent.md`, `spec-core.md`; how to run it: `docs/runbooks/spec-agent.md`. Decisions D-320 to D-383. Safe point: commit `877229c0` (the tag `pre/spec-book-20261224-2244` could not be pushed from the cloud session, D-338). `SPEC_BOOK=off` brings the old lane back.
+
+- [x] Wave 0, the shapes: records, store, keys, trail, empty lane, new optional fields of the package, made-up inputs (c5fa1b17, 8b0292c2)
+- [x] Wave 1: the calls of the backbone and the looks, both halves of every screen, the side works, 19 checks, the printed book and its portions, the second yes, API, test console and website, evals (454219f6 to 569a0f8f)
+- [ ] Wave 2, stand-in runs with subagents as the model: C (five characters, looks, layouts) finished and judged; A (the whole small app) and B (the backbone of the medium app and its main path) running
+- [ ] Wave 3, fresh eyes: a bug hunter (done, repaired), 15 planted faults (done, all found by the checks), builders and a blind judge (open)
+- [ ] Finish: books and looks saved under `docs/spec-agent/outputs/`, numbers, full test run, report
+- [ ] **Live proof, not run:** the cloud session has no key. Command and expected cost: `docs/runbooks/spec-agent.md`
