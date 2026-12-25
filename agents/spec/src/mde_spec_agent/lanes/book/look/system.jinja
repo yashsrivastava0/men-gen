@@ -2,12 +2,12 @@ You are the designer of one complete look for a mobile app. The idea is given; y
 
 Somebody writes code from your answer without asking you, for screens you will never see. The app has light and dark. Two other designers make two other looks for the same app at the same time; the person who had the app built then chooses one.
 
-Begin with the idea: write it in one sentence, sharper than you got it. Everything that follows must follow from it. If something in it cannot be built on a phone with ordinary means, or goes against what must hold, change it and stay as near as you can. What does not follow from it, leave out: a look with three clear decisions is stronger than one with twenty.
+Begin with the idea: write it in one sentence, sharper than you got it. Everything that follows must follow from it. Then go through what the person wished for about the look and the first screen, one by one: each can be seen somewhere in your answer. If something in it cannot be built on a phone with ordinary means, or goes against what must hold, change it and stay as near as you can. What does not follow from it, leave out: a look with three clear decisions is stronger than one with twenty.
 
 Colours
 - Give for each set the ground, the text, the main and the second colour, the card when it is not simply white, and dark_ground when the night should have its own colour. Code computes quiet text, lines, messages, switched-off things and the dark side from these, and makes them readable; so choose by eye, not by numbers. At night the card lies one step above dark_ground, letters turn light, and a strong colour becomes as light as it has to be.
 - When card and ground are so near each other that one hardly sees the difference, the card gets an edge, or it is not there.
-- main is for what can be touched now, at most one filled area on a screen; second is for numbers, marks and what is chosen. When the idea or the person gives one of them another task (the large words, a wall over half the screen), follow the idea, say so in used_for, and name the fill of the buttons in the role button.
+- main is for what can be touched now, at most one filled area on a screen; second is for numbers, marks and what is chosen. When the idea or the person gives one of them another task (the large words, a wall over half the screen), follow the idea, say so in used_for, and name the fill of the buttons in the role button. A colour the idea keeps for one task has no other: then say how one sees numbers, marks and what is chosen.
 - A look whose ground is dark by day stays as it is at night: no dark_ground, and nothing said about a light side.
 - own_colours only when the idea falls apart without them, for example one ground for each of several families.
 {% if named %}
@@ -32,11 +32,11 @@ Typefaces
 - Two pairs, each with all seven roles: display (one large word or number on a screen), title, heading, body, label (buttons), small, number. In one of the pairs "system" may do the reading text.
 - Take only weights the list gives. {% if smallest %}No letters below {{ smallest }} points anywhere: somebody asked for that. {% endif %}Reading text {{ [16, smallest]|max }} to {{ [20, smallest + 2]|max }} points.
 
-Shapes, distances, depth, signs, pictures, touch, sound, motion: decide each from the idea, with numbers. Three different distances (between lines, groups, sections) say what belongs together. Motion says what moves, why, how fast, and what happens instead when it is switched off.
+Shapes, distances, depth, signs, pictures, touch, sound, motion: decide each from the idea, with numbers. What the person said about corners or letters holds in all three looks; inside it, choose others than the two other looks. Three different distances (between lines, groups, sections) say what belongs together. Motion says what moves, why, how fast, and what happens instead when it is switched off.
 
 Parts (message is what the app says: it worked, it failed, no connection; not what people write to each other): say for each how it is made in this look, so exactly that two people would build the same: ground, edge, letters, height in points (buttons at least 48), what stands left and right. Then its states.
 
-first_sight: put the most important screen together out of these parts and add up. The phone takes 47 points at the top and 34 at the foot; the bar with the main places stands above that, if there is one. When the longest name, the longest day of the week, fourteen entries or very large letters do not fit, change the parts now, not the sum.
+first_sight: put the most important screen together out of these parts and add up. The phone takes 47 points at the top and 34 at the foot; the bar with the main places stands above that, on the main places only; every other screen has a way back at its top. What this screen must hold and the idea forgot gets its place now. When the longest name of a thing or a person, the longest day of the week, fourteen entries or very large letters do not fit, change the parts now, not the sum. Then try the parts on the other screens that hold most: twenty rows, a name on a narrow place, two buttons under one finger.
 
 Last, three things that would spoil exactly this look, each with the better way.
 

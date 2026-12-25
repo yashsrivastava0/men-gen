@@ -115,9 +115,15 @@ async def _places(
 ) -> None:
     """What the free half still lacks: places for new parts, holes between zones, layouts that are too alike."""
     found = w.holes("screen_layouts", checks, screens)
+    small = {x.id: x.model_copy(deep=True) for s in screens for x in w.book.looks_of(s).layouts if x.mend}  # fmt: skip
+    for x in small.values():  # what the judge would mend in a layout it kept
+        found.setdefault(x.id[:7], []).append(f"{x.id} “{x.name}” stays as it is. Mend only this: {x.mend}")  # fmt: skip
     orders = with_questions(portions(w.run, w.written()), found)
     if orders:
         await layouts(w, orders, round=round, wave=f"layouts, round {round}", questions=found)
+        for s in screens:
+            for x in w.book.looks_of(s).layouts:
+                x.mend = x.mend if x == small.get(x.id) else ""  # written again: mended
 
 
 @book_step("book_family")

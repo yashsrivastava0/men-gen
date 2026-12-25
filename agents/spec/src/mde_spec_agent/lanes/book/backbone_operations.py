@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Collection, Iterable, Sequence
 
 from mde_spec_agent.lanes.book.backbone_brief import REPAIR_ROUND, drop, said
 from mde_spec_agent.lanes.book.backbone_join import as_calls, melt, one_list, shape, tidy
@@ -31,14 +31,25 @@ from mde_spec_core.book.standard_calls import (
     common_errors,
     standard_calls,
 )
-from mde_spec_core.book.works import Operation, SharedState, Thing
+from mde_spec_core.book.works import Move, Operation, SharedState, Thing
 
 ACCOUNT_GROUPS = ("getting_in", "own_profile", "settings_account")  # groups of agent 1's features
 
 
 # ------------------------------------------------------------------------------------------------------ what it is given
-def thing_in_full(t: Thing) -> str:
-    """Every field with type, limits, writer and formula; the changes with their numbers, so that a call can name them."""
+def _change(m: Move) -> str:
+    sent = f" sends {m.message}," if m.message else ""
+    return f"  {m.id} {m.frm or 'new'} -> {m.to}: {m.who or 'somebody'},{sent} by {m.by}"
+
+
+def _from(m: Move) -> str:
+    """The screen whose button makes this change; "" for time and the outside."""
+    return found[1] if (found := re.match(r"(SCR-\d+):", m.by)) else ""
+
+
+def thing_in_full(t: Thing, elsewhere: Collection[str] = ()) -> str:
+    """Every field with type, limits, writer and formula; the changes with their numbers, so that a call can name them. A
+    change that a screen of another order sets off (``elsewhere``) is written there."""
     out = [f"{t.name} ({t.id}, “{t.label}”; on {', '.join(t.screens) or 'no screen'}): {t.means}"]
     if t.whose:
         out.append(f"  whose: {t.whose}")
@@ -54,8 +65,17 @@ def thing_in_full(t: Thing) -> str:
     if t.states:
         out.append("  states: " + "; ".join(f"{s.name} ({s.means.rstrip('.')})" for s in t.states))
     for m in t.moves:
-        sent = f" sends {m.message}," if m.message else ""
-        out.append(f"  {m.id} {m.frm or 'new'} -> {m.to}: {m.who or 'somebody'},{sent} by {m.by}")
+        other = _from(m) in elsewhere
+        out.append(f"  {m.frm or 'new'} -> {m.to}: on {_from(m)}, whose call is written elsewhere" if other else _change(m))  # fmt: skip
+    return "\n".join(out)
+
+
+def moves_text(things: Iterable[Thing], screens: Collection[str]) -> str:
+    """The changes of these things that a button of these screens makes."""
+    out: list[str] = []
+    for t in things:
+        if mine := [_change(m) for m in t.moves if _from(m) in screens]:
+            out += [f"{t.name} ({t.id}):", *mine]
     return "\n".join(out)
 
 
@@ -138,7 +158,8 @@ def _area_in(run: BookRun, links: Links, things: Sequence[str], screens: Sequenc
     old = run.previous.operations if run.previous else []
     return OperationsIn(
         task="area",
-        things="\n".join(thing_in_full(t) for t in mine),
+        things="\n".join(thing_in_full(t, set(links.screens) - set(screens)) for t in mine),
+        moves=moves_text([t for t in book.things if t.id not in things], screens),
         others=things_short(book, [t.id for t in book.things if t.id not in things] or ["none"]),
         screens=facts_text(book, screens),
         buttons=buttons_text(book, screens),

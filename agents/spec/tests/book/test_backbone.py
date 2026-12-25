@@ -24,7 +24,7 @@ from mde_spec_agent.lanes.book.operations.schema import (  # fmt: skip
     OutRow,
 )
 from mde_spec_agent.lanes.book.operations.spec import CALL as OPERATIONS
-from mde_spec_agent.lanes.book.operations.spec import calls_hold, every_change
+from mde_spec_agent.lanes.book.operations.spec import calls_hold, every_change, lost_moves
 from mde_spec_agent.lanes.book.settle.mock import handle as settle_baseline
 from mde_spec_agent.lanes.book.settle.schema import NewRuleRow
 from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
@@ -314,6 +314,8 @@ def good_calls(given) -> OperationsOut:
             OutRow(call="listTimes", name="begins_at", type="moment", of="times", ref="Booking.begins_at"),
             OutRow(call="listTimes", name="flat_number", type="text", of="times", required=False, ref="Neighbour.shoe_size"),
             OutRow(call="book_time", name="booking", type="reference", ref="Booking"),
+            OutRow(call="book_time", name="left", type="whole_number", with_error="TooMany"),
+            OutRow(call="book_time", name="until", type="time", with_error="nobody_wrote_it"),
         ],
         errors=[
             ErrorRow(call="book_time", code="TooMany", when="two times ahead already (RUL-001)"),
@@ -332,6 +334,8 @@ def test_calls_are_joined_and_every_name_in_them_exists(small, open_book):
     assert (book.id, book.path, book.reloads) == ("OP-02", "/bookings", ["listTimes"])
     assert [(v.name, v.type, v.ref) for v in book.ins] == [("machine", "id", "Machine.id"), ("begins_at", "moment", "Booking.begins_at")]  # fmt: skip
     assert [(e.code, e.status) for e in book.errors] == [("too_many", 409), ("signed_out", 401)]
+    assert [(v.name, v.with_error) for v in book.outs] == [("booking", ""), ("left", "too_many"), ("until", "")]  # fmt: skip
+    assert "left: whole_number (only with too_many)" in blocks.operation_text(book)
     times = calls["listTimes"]
     assert [v.name for v in times.ins] == ["day"]
     assert [(v.of, v.name, v.ref) for v in times.outs] == [("", "times", ""), ("times", "begins_at", "Booking.begins_at"), ("times", "flat_number", "")]  # fmt: skip
@@ -360,6 +364,24 @@ def test_a_change_of_state_without_a_call_gets_one(small, open_book):
     assert every_change(given, calls_baseline(given)) == []
     lonely = OperationsOut(outs=[OutRow(call="readAll", name="x", type="text")])
     assert "readAll" in calls_hold(given, lonely)[0] and calls_hold(given, good_calls(given)) == []
+
+
+@pytest.mark.parametrize("name", ["small-moving", "medium-bakery"])
+def test_every_change_a_button_makes_is_asked_of_the_order_with_that_button(open_book, name):
+    """The writer of the orders was asked for a call that belongs to a screen it did not have: it could only refuse or
+    invent. The order that has the screen never heard of the change."""
+    path = Path(__file__).parents[4] / "docs/compass/outputs" / f"stand-in-package-{name}.json"
+    run = go(open_book(json.loads(path.read_text(encoding="utf-8"))))
+    links, asked = Links(run), []
+    for things, screens in links.areas(run.limits.portions.operations_things):
+        given = backbone_operations._area_in(run, links, things, screens)
+        mine = lost_moves(given, OperationsOut())
+        assert {screen for _, _, screen, _ in mine} <= set(screens)
+        assert every_change(given, calls_baseline(given)) == []
+        asked += [n for n, *_ in mine]
+    known = set(links.screens)
+    made = [m.id for t in run.book.things for m in t.moves if m.by.partition(":")[0] in known]
+    assert sorted(asked) == sorted(made) and len(asked) > 5
 
 
 def _op(name: str, method: str, path: str, **more: Any) -> Operation:

@@ -10,6 +10,11 @@ THINGS NEAR THEM
 THE THINGS OF THIS ORDER
 {{ things }}
 {% endif %}
+{% if moves|striptags|trim %}
+
+CHANGES OF OTHER THINGS THAT BUTTONS OF THIS ORDER SET OFF. They belong to your calls: name them in moves
+{{ moves }}
+{% endif %}
 {% if others|striptags|trim %}
 
 THE OTHER THINGS OF THE APP. A call may bring their values; calls that change them are written elsewhere, except when a screen below needs one

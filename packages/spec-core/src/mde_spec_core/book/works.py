@@ -239,6 +239,7 @@ class Value(Rec):
     ref: str = ""
     means: str = ""
     of: str = ""  # the name of the list or record it stands in: "lines"; "" = the top
+    with_error: str = ""  # comes back only with this error: "left" with "too_many"
 
 
 class OpError(Rec):

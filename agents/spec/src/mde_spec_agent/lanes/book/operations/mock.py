@@ -54,6 +54,9 @@ def _area(given: OperationsIn) -> OperationsOut:
         for number_of_move, frm, _to, screen, button in MOVE.findall(given.things):
             if number_of_move.startswith(f"{thing}."):
                 add_move(out, name, (number_of_move, frm, screen, button), signed)
+    for name, rows in re.findall(r"^(\w+) \(ENT-\d+\):\n((?:  .*\n?)+)", given.moves, re.M):
+        for number_of_move, frm, _to, screen, button in MOVE.findall(rows):
+            add_move(out, name, (number_of_move, frm, screen, button), signed)
     for line in given.standard.splitlines():
         if m := re.match(r"^(\w+) (GET|POST|DELETE) (\S+): (.*)$", line):
             out.calls.append(

@@ -222,6 +222,32 @@ def test_the_critic_asks_the_second_writing_answers_and_the_rest_is_said(small, 
     assert inputs(run, CRITIC, 1)[0].already_found  # what code found is not asked a second time
 
 
+def test_a_small_fault_of_a_layout_that_stays_is_mended_by_its_writer(small, written):
+    """The note named a height the layout did not have: whoever builds it read two numbers."""
+    run = written(small, "book_anchors", "book_screens")
+    target = next(b.id for b in run.screens() if b.main)
+    first, second = run.book.looks_of(target).layouts[:2]
+    first.mend, second.mend = "Make the row 64 high.", "Say the day."
+
+    def script(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
+        assert "Make the row 64 high." in given.questions or target not in given.screens
+        out = layouts_mock.handle(given.model_copy(update={"asked": []}))
+        out.layouts = [x for x in out.layouts if x.layout == "A"]
+        out.zones = [x for x in out.zones if x.layout == "A"]
+        out.places = [x for x in out.places if x.layout == "A"]
+        for x in out.layouts:
+            x.idea = "The same with a row 64 high."
+        return out
+
+    run.ctx.runner.answers[L] = script  # type: ignore[union-attr]
+    steps(run, "book_deepen")
+    now = run.book.looks_of(target).layouts
+    assert (now[0].idea, now[0].mend) == ("The same with a row 64 high.", "")
+    assert (
+        now[1].mend == "Say the day."
+    )  # it did not come back: the note stays for whoever builds it
+
+
 # ----------------------------------------------------------------------------------------------------------- the family
 def test_the_family_changes_words_and_nothing_else(small, written):
     run = written(small, "book_anchors", "book_screens", "book_deepen")

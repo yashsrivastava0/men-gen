@@ -16,7 +16,7 @@ LOST_MOST = 2  # so many changes without a call are written by code, more are as
 def lost_moves(given: OperationsIn, out: OperationsOut) -> list[tuple[str, str, str, str]]:
     """Changes a button makes that no call carries out: ``(number, state before, screen, button)``."""
     done = {m.strip() for c in out.calls for m in c.moves}
-    return [(n, frm, screen, button) for n, frm, _to, screen, button in MOVE.findall(given.things) if n not in done]  # fmt: skip
+    return [(n, frm, screen, button) for n, frm, _to, screen, button in MOVE.findall(f"{given.things}\n{given.moves}") if n not in done]  # fmt: skip
 
 
 def every_change(given: OperationsIn, out: OperationsOut) -> list[str]:
@@ -58,6 +58,7 @@ CALL = make(
     effort="high",
     untrusted=(
         "things",
+        "moves",
         "others",
         "screens",
         "buttons",

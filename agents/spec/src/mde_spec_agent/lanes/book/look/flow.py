@@ -107,11 +107,14 @@ async def write_looks(run: BookRun, wishes: Wishes, ideas: Mapping[int, LookIdea
     asks, before = await _write(run, wishes, ideas, given, round=1)
     verdicts = await _judged(run, ideas, round=1)
     why = _reasons(run, asks, verdicts)
+    for n, v in verdicts.items():  # a small fault is mended in the look itself, or its numbers would contradict the note
+        if v.keep and v.mend:
+            why.setdefault(n, []).append(f"The look is good and stays as it is. Mend only this, and what follows from it: {v.mend}")  # fmt: skip
     if why:
         run.note("looks", f"written once more: {', '.join(f'LOOK-{n}' for n in why)}")
         again = {
             n: given[n].model_copy(update={"before": before[n], "questions": "\n".join(f"- {x}" for x in reasons)})
-            for n, reasons in why.items()
+            for n, reasons in sorted(why.items())
         }  # fmt: skip
         left, _ = await _write(run, wishes, ideas, again, round=2)
         for n, texts in left.items():

@@ -15,7 +15,8 @@ ROUTES, one for each screen that is asked for
 SHARED STATE: what more than one screen needs and no route hands over. Ask for each: who writes it, who reads it, how long does it live, when is it emptied (after success, when signing out, when it is too late), what loads again after which change?
 - When people sign in, the signed-in person is me, with id, name and what decides about rights.
 - Something that is sent and must not arrive twice carries a mark, made once for each try: the field the thing has for it, else send_id.
-- When a screen opens in place of another one and has to say why ("The thing is gone"), the sentence travels in one shared state, arrival_note, with for_screen and text.
+- When a screen opens in place of another one and has to say why ("Please sign in again"), the sentence travels in one shared state, arrival_note, with for_screen (the number of the screen that says it) and text. A page that stays and says itself that its thing is gone needs none.
+- written_by and read_by hold screens only. What the app itself writes, whatever screen is open (the sign-in ended), stands in means.
 - Do not store what a server call can answer. The exception is what WITHOUT INTERNET promises to show: that is a copy, with the time it was loaded.
 
 EVERYWHERE: one row for each of the eight topics. Say what happens on every screen, so that a screen has to say only where it differs: what stands there already while something loads; what is kept and what one can do when it failed; how the app finds out what holds when the answer of the server got lost, and that the same touch twice counts once; what works without internet; what happens when the session ends in the middle; when something came too late; how text grows; what the screen reader says after a change; how days, times and amounts are written. A rule that names no screen belongs here, with its number in from_lines. No places, no sizes of parts, no colours: those are chosen later.

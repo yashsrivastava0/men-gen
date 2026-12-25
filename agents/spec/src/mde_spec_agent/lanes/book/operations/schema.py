@@ -16,6 +16,7 @@ from mde_spec_core.book.works import FieldType
 class OperationsIn(BookIn):
     task: Literal["area", "requests"] = "area"
     things: str = ""  # the things of this order in full; for requests: the things near them
+    moves: str = ""  # changes of other things that the buttons of this order set off
     others: str = ""  # the other things: names and fields
     screens: str = ""  # the facts of the screens of this order
     buttons: str = ""
@@ -64,7 +65,7 @@ class InRow(BookOut):
 
 
 class OutRow(InRow):
-    pass
+    with_error: str = Field(default="", description="for a value that comes only with one error: its code. So the screen can say how many are left, or what else stands in the way")  # fmt: skip
 
 
 class ErrorRow(BookOut):

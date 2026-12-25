@@ -4400,7 +4400,8 @@
      "required": true,
      "ref": "Order.morning",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "lines",
@@ -4409,7 +4410,8 @@
      "required": true,
      "ref": "Order.lines",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     }
    ],
    "outs": [
@@ -4420,7 +4422,8 @@
      "required": true,
      "ref": "",
      "means": "stands for exactly what the person sees",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "morning",
@@ -4429,7 +4432,8 @@
      "required": true,
      "ref": "Order.morning",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "closes_at",
@@ -4438,7 +4442,8 @@
      "required": true,
      "ref": "",
      "means": "when ordering for this morning closes",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "server_time",
@@ -4447,7 +4452,8 @@
      "required": true,
      "ref": "",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "lines",
@@ -4456,7 +4462,8 @@
      "required": true,
      "ref": "Order.lines",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "name",
@@ -4465,7 +4472,8 @@
      "required": true,
      "ref": "",
      "means": "",
-     "of": "lines"
+     "of": "lines",
+     "with_error": ""
     },
     {
      "name": "price",
@@ -4474,7 +4482,8 @@
      "required": true,
      "ref": "",
      "means": "",
-     "of": "lines"
+     "of": "lines",
+     "with_error": ""
     },
     {
      "name": "possible",
@@ -4483,7 +4492,8 @@
      "required": true,
      "ref": "",
      "means": "how many can still be had; in a change the own loaves count as free (RUL-007)",
-     "of": "lines"
+     "of": "lines",
+     "with_error": ""
     },
     {
      "name": "can_be_sliced",
@@ -4492,7 +4502,8 @@
      "required": true,
      "ref": "",
      "means": "",
-     "of": "lines"
+     "of": "lines",
+     "with_error": ""
     },
     {
      "name": "why_missing",
@@ -4501,7 +4512,8 @@
      "required": false,
      "ref": "",
      "means": "",
-     "of": "lines"
+     "of": "lines",
+     "with_error": ""
     },
     {
      "name": "total",
@@ -4510,7 +4522,8 @@
      "required": true,
      "ref": "Order.total",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "existing_order",
@@ -4519,7 +4532,8 @@
      "required": false,
      "ref": "Order.id",
      "means": "with its total; only when signed in",
-     "of": ""
+     "of": "",
+     "with_error": ""
     }
    ],
    "errors": [
@@ -4569,7 +4583,8 @@
      "required": true,
      "ref": "",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "lines",
@@ -4578,7 +4593,8 @@
      "required": true,
      "ref": "Order.lines",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     },
     {
      "name": "send_id",
@@ -4587,7 +4603,8 @@
      "required": true,
      "ref": "Order.send_id",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     }
    ],
    "outs": [
@@ -4598,7 +4615,8 @@
      "required": true,
      "ref": "Order.id",
      "means": "as stored: state, lines, total",
-     "of": ""
+     "of": "",
+     "with_error": ""
     }
    ],
    "errors": [
@@ -4664,7 +4682,8 @@
      "required": false,
      "ref": "Order.id",
      "means": "",
-     "of": ""
+     "of": "",
+     "with_error": ""
     }
    ],
    "errors": [

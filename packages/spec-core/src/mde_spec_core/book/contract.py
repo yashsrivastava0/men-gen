@@ -253,7 +253,7 @@ def _call(book: Book, o: Operation) -> dict[str, Any]:
 
 
 def _answers(book: Book, o: Operation) -> dict[str, Any]:
-    rows = [v for v in o.outs if not v.of]
+    rows = [v for v in o.outs if not v.of and not v.with_error]
     if rows:
         schema = _record(book, rows, o.outs)
         out: dict[str, Any] = {"200": {"description": o.does or "It worked", "content": {"application/json": {"schema": schema}}}}  # fmt: skip
@@ -264,7 +264,10 @@ def _answers(book: Book, o: Operation) -> dict[str, Any]:
         by_status.setdefault(e.status, []).append(e)
     for status, errors in sorted(by_status.items()):
         said = "; ".join(f"{e.code}: {e.when}".rstrip(": ") for e in errors)
-        schema = {"allOf": [_pointer(ERROR), {"properties": {"code": {"enum": [e.code for e in errors]}}}]}  # fmt: skip
+        own: dict[str, Any] = {"code": {"enum": [e.code for e in errors]}}
+        if brings := [v for v in o.outs if not v.of and v.with_error in {e.code for e in errors}]:
+            own["details"] = _record(book, brings, o.outs)
+        schema = {"allOf": [_pointer(ERROR), {"properties": own}]}
         out[str(status)] = {
             "description": f"{_STATUS.get(status, 'It did not work')}. {said}",
             "content": {"application/json": {"schema": schema}},

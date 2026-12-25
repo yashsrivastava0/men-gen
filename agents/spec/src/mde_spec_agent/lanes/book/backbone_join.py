@@ -36,6 +36,7 @@ def _values(rows: Iterable[InRow], call: str) -> list[Value]:
             ref=r.ref.strip(),
             means=r.means.strip(),
             of=snake(r.of),
+            with_error=snake(getattr(r, "with_error", "")),
         )
         for r in rows
         if r.call == call and snake(r.name)
@@ -173,6 +174,8 @@ def tidy(book: Book) -> None:
             v.ref = field_name(book, v.ref) if v.ref else ""
         _path_values(book, o)
         o.ins, o.outs = _inside(o.ins), _inside(o.outs)
+        for v in o.outs:
+            v.with_error = v.with_error if v.with_error in {e.code for e in o.errors} else ""
         for v in (*o.ins, *o.outs):
             _type_of_field(book, v)
         if o.sign_in and SIGNED_OUT not in {e.code for e in o.errors}:

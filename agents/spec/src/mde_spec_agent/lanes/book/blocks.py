@@ -171,6 +171,7 @@ def operation_text(o: Operation) -> str:
     def values(rows: Sequence[Any]) -> str:
         shown = [
             f"{v.of + '.' if v.of else ''}{v.name}: {_type(v)}{'' if v.required else '?'}"
+            + (f" (only with {v.with_error})" if v.with_error else "")
             for v in rows
         ]
         return ", ".join(shown) or "nothing"

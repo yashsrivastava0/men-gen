@@ -184,6 +184,7 @@ def _calls(book: Book, w: ScreenWorks) -> list[str]:
         value = lambda v: (  # noqa: E731
             f"{v.of + '.' if v.of else ''}{v.name}{'[]' if v.many else ''}"
             f"{'' if v.required else '?'}" + (f" ({v.means})" if v.means else "")
+            + (f" [only with {v.with_error}]" if v.with_error else "")
         )
         rows.append(
             (

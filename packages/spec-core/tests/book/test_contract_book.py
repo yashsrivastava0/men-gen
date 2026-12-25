@@ -66,7 +66,7 @@ def shelf() -> Book:
                 Operation(
                     id="OP-02", name="takeItem", method="POST", path="/items/{item_id}/take", does="takes it", who=["ROL-101"], reloads=["listItems"], screens=["SCR-101"],
                     ins=[Value(name="item_id", type="id", ref="Item.id"), Value(name="days", type="whole_number")],
-                    outs=[Value(name="item", type="reference", ref="Item.id"), Value(name="holder", type="reference", ref="Item.holder"), Value(name="parts", type="list", many=True, ref="Item.parts")],
+                    outs=[Value(name="item", type="reference", ref="Item.id"), Value(name="holder", type="reference", ref="Item.holder"), Value(name="parts", type="list", many=True, ref="Item.parts"), Value(name="back_by", type="moment", with_error="already_taken")],
                     errors=[OpError(code="already_taken", when="somebody was faster"), OpError(code="too_many", when="three already"), common_errors()["not_found"]],
                 ),
                 *(o.model_copy(update={"id": f"OP-1{n}"}) for n, o in enumerate(ready.values())),
@@ -90,9 +90,11 @@ def test_the_contract_is_valid_and_says_everything() -> None:
     late = take["responses"]["409"]
     assert "already_taken: somebody was faster" in late["description"]
     assert late["content"]["application/json"]["schema"]["allOf"][1]["properties"]["code"]["enum"] == ["already_taken", "too_many"]  # fmt: skip
+    brought = late["content"]["application/json"]["schema"]["allOf"][1]["properties"]["details"]
+    assert list(brought["properties"]) == ["back_by"]
     assert "Rules: RUL-101" in take["description"] and "Old afterwards: listItems" in take["description"]  # fmt: skip
     back = take["responses"]["200"]["content"]["application/json"]["schema"]["properties"]
-    assert back["item"] == {"$ref": "#/components/schemas/Item"}
+    assert "back_by" not in back and back["item"] == {"$ref": "#/components/schemas/Item"}
     assert back["holder"]["x-refers-to"] == "Neighbour" and back["parts"]["type"] == "array"
     assert [p["name"] for p in calls["listItems"]["parameters"]] == ["after", "kinds"]
     assert "multipart/form-data" in calls["uploadFile"]["requestBody"]["content"]

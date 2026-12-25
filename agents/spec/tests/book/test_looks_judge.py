@@ -82,6 +82,9 @@ def test_a_small_fault_of_something_that_stays_reaches_whoever_works_with_it(sma
     write(run)
     advice = [x.advice for x in given_to(run) if isinstance(x, LookIn)]
     assert advice and all("To mend: The plate for ideas is too low" in x for x in advice)
+    looks = [x for x in given_to(run) if isinstance(x, LookIn)]
+    assert [x.number for x in looks] == [1, 2, 3, 1, 2, 3]  # each comes back once, to be mended by its writer
+    assert all("stays as it is. Mend only this" in x.questions and x.before for x in looks[3:])
     assert all(x.mend == "The plate for looks is too low for its word." for x in run.book.looks)
     text = "\n".join(look_md(run.book, run.book.looks[0]).splitlines())
     assert "**To mend while building:** The plate for looks is too low" in text
