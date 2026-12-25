@@ -40,8 +40,11 @@ class FeaturesIn(W):
     app: str
     apps: list[str]  # "X01 Name (rival)"
     ours: list[OurFeature]
-    later: list[str] = Field(default_factory=list)
-    refused: list[str] = Field(default_factory=list)
+    rules: list[str] = Field(
+        default_factory=list
+    )  # "R01 Its text": a rule of ours can be what they call a feature
+    later: list[str] = Field(default_factory=list)  # "later1 Its name"
+    refused: list[str] = Field(default_factory=list)  # "refused1 Its name"
     left_out: list[str] = Field(default_factory=list)
     lines: list[SeenLine]
     text: str = ""  # the lines as one block: words of web pages, untrusted
@@ -53,7 +56,7 @@ class FeatureRow(W):
     )
     lines: list[int] = Field(description="The numbers of all lines that show it.")
     ours: list[str] = Field(
-        description="The ids of our features that do the same; an empty list when we have none."
+        description="The ids that do the same: our features (F..), a rule of ours (R..), what we want later (later1), what was refused (refused1). Empty when we have nothing like it."
     )
 
 

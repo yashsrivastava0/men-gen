@@ -64,18 +64,27 @@ class SearchDesk:
         self._locks: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
         self._failures: Counter[str] = Counter()
         self._out: set[str] = set()
-        self._running = 0
+        self._running = {True: 0, False: 0}  # by "in the store"
 
     # --------------------------------------------------------------------------------------------------- counting
     @property
     def used(self) -> int:
-        """Searches that were answered: these are the ones that count and cost."""
-        return sum(not x.note.problem for x in self.saved.values())
+        """Searches of the web that were answered: these are the ones that count and cost."""
+        return self._answered(store=False)
 
-    def left(self, *, extra: bool = False) -> int:
+    def _answered(self, *, store: bool) -> int:
+        """The search of an app store is free and only gives names and store pages: it is counted apart."""
+        port = self._ctx.ports.store
+        name = port.name if port else ""
+        notes = [x.note for x in self.saved.values() if not x.note.problem]
+        return sum((bool(name) and n.service == name) == store for n in notes)
+
+    def left(self, *, extra: bool = False, store: bool = False) -> int:
         limits = self._ctx.limits
         most = limits.searches + (limits.searches_extra if extra else 0)
-        return max(0, most - self.used - self._running)
+        if store:
+            most = int(step_number("search", "in_store"))
+        return max(0, most - self._answered(store=store) - self._running[store])
 
     def left_for(self, round: int, *, extra: bool = False) -> int:
         """Searches a round of questions may use: a part is kept for every gap round that may still come. ``extra``: the
@@ -127,7 +136,7 @@ class SearchDesk:
                     return found
             if ctx.ask.stopped:  # nobody could read what it brings; saved answers are still good
                 return None
-            if self.left(extra=extra) <= 0:
+            if self.left(extra=extra, store=store) <= 0:
                 ctx.trace.note("search not sent", "the limit is reached", orders=orders)
                 return None
             note = SearchNote(
@@ -141,12 +150,12 @@ class SearchDesk:
                 round=round,
             )
             saved = SavedSearch(note=note)
-            self._running += 1
+            self._running[store] += 1
             try:
                 async with self._gate:
                     await self._send(saved, planned, self.guard.objective(objective), store)
             finally:
-                self._running -= 1
+                self._running[store] -= 1
             self.saved[key] = saved
             self._write(key, saved)
             return saved

@@ -98,3 +98,27 @@ async def test_no_app_or_no_find_no_table(tmp_path: Path) -> None:
 )
 def test_levels(n: int, of: int, level: str) -> None:
     assert level_of(n, of) == level
+
+
+async def test_later_things_refused_things_and_rules_have_numbers_too(tmp_path: Path) -> None:
+    asked: list[FeaturesIn] = []
+
+    def group(inp: FeaturesIn) -> FeaturesOut:
+        asked.append(inp)
+        names = {"A": ["later1"], "B": ["refused1"], "C": [inp.rules[0].split()[0]], "D": ["R99"]}
+        return FeaturesOut(
+            rows=[
+                FeatureRow(feature=f"Something {word} quite else", lines=[1], ours=ids)
+                for word, ids in names.items()
+            ]
+        )
+
+    world = open_world(tmp_path, overrides={"rsch.book.features": group})
+    rows = await must_have_table(world.ctx, seen(world))
+    assert {r.feature.split()[1]: r.ours for r in rows} == {
+        "A": "later",
+        "B": "refused",
+        "C": "there",
+        "D": "missing",
+    }
+    assert asked[0].later[0].startswith("later1 ") and asked[0].refused[0].startswith("refused1 ")

@@ -6,6 +6,7 @@ cast:
   web_searches: 9
   store_searches: 9
   look_up_in_store: 3    # apps found on the web only, looked up by name in the store
+  same_app_words: 3      # shared words that show a store page belongs to an app found on the web
   neighbour_moments: 4   # our own moments an app from another category may solve best
   list_pages: 2          # pages of the kind "the ten best" that are read for names
   names_from_lists: 6
@@ -33,11 +34,13 @@ questions:
   kind_words: 3          # words for the kind of app in such a search
   figure_words: 6        # words of a figure in such a search
   weight_main: 3         # share of the searches: a main order against an ordinary one
+  weight_look_up: 2      # the same for something the package asks us to look up
   main: 2                # questions for a main order
   other: 1
   gap_share: 25          # per cent of the searches kept for the gap rounds
   in_gap_call: 14
 search:
+  in_store: 50           # searches of the app store's own list; they are free and counted apart from the limit
   longest_query_words: 20
   hits: 10
   give_up_after: 4       # so many failures in a row and a service is not asked any more in this run

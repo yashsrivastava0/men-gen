@@ -116,6 +116,28 @@ def quote_on_page(page: str, quote: str) -> bool:
     return locate(page, quote) is not None
 
 
+_PICTURE_IN_LINK = re.compile(r"\[[ \t\n]*(!\[[^\[\]]*\]\(\))[ \t\n]*\]\([^()\n]*\)")
+_LINK_NOT_PICTURE = re.compile("(?<!!)" + _LINK.pattern)
+_ALT = re.compile(r"!\[([^\[\]]*)\]")
+
+
+def _short_picture(match: re.Match[str]) -> str:
+    alt = _ALT.match(match.group(0))
+    words = " ".join(alt[1].split()) if alt else ""
+    return f"![{words}]()" if words else ""
+
+
+def readable(text: str) -> str:
+    """The page as a model reads it: words, headings, lists and tables stay, the long addresses of links and pictures
+    go. A picture stays as ``![its words]()``, which ``locate`` takes out of a quote just like the full form."""
+    text = _DEFINITION.sub("", _COMMENT.sub("", text))
+    text = _IMAGE.sub(_short_picture, text)
+    text = _PICTURE_IN_LINK.sub(r"\1", text)
+    for _ in range(2):
+        text = _LINK_NOT_PICTURE.sub(lambda m: m["words"], text)
+    return re.sub(r"\n[ \t]*(?:\n[ \t]*){2,}", "\n\n", text).strip()
+
+
 _LINK_TO = re.compile(
     r"(?<!!)\[([^\[\]\n]{2,400})\]\((https?://[^\s()]+(?:\([^\s()]*\)[^\s()]*)?)[^)\n]*\)"
 )

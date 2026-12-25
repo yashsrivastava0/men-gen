@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from typing import Literal
 
@@ -21,7 +22,9 @@ from mde_research_agent.domain.book import MustHaveRow
 
 _SHOWS = ("steps", "feature", "rule", "state", "other")
 """Kinds of finds that show that an app has something. A complaint or a colour does not."""
-SAYS_CHARS = 160
+SAYS_CHARS = 320
+LATER, REFUSED = "later", "refused"
+"""What we have only later and what was refused get numbers for the call: ``later1``, ``refused1``."""
 Level = Literal["must", "common", "special"]
 Ours = Literal["there", "later", "refused", "missing"]
 
@@ -39,8 +42,9 @@ async def must_have_table(ctx: BookContext, ev: Evidence) -> list[MustHaveRow]:
         app=ctx.work.app.sentence,
         apps=[f"{a.id} {a.name} ({a.kind})" for a in ev.cast],
         ours=ours,
-        later=ctx.work.later,
-        refused=ctx.work.stop,
+        rules=[f"{n} {ctx.work.package_numbers[n]}" for n in _rules(ctx)],
+        later=[f"{LATER}{n} {x}" for n, x in enumerate(ctx.work.later, 1)],
+        refused=[f"{REFUSED}{n} {x}" for n, x in enumerate(ctx.work.stop, 1)],
         left_out=ctx.work.left_out,
         lines=lines,
         text=block(lines),
@@ -54,6 +58,10 @@ async def must_have_table(ctx: BookContext, ev: Evidence) -> list[MustHaveRow]:
     return sorted(
         _merged(rows), key=lambda r: (("must", "common", "special").index(r.level), -len(r.seen_in))
     )
+
+
+def _rules(ctx: BookContext) -> list[str]:
+    return [n for n in ctx.work.package_numbers if re.fullmatch(r"R\d+", n)]
 
 
 def _lines(ev: Evidence) -> tuple[list[SeenLine], dict[int, list[str]]]:
@@ -97,7 +105,7 @@ def _row(
         return None
     seen = {lines[n].app for n in named}
     seen_in = [a.id for a in ev.cast if a.id in seen]
-    known = {o.id for o in ctx.work.of("feature")}
+    known = {o.id for o in ctx.work.of("feature")} | set(_rules(ctx))
     ids = [i for i in dict.fromkeys(row.ours) if i in known]
     return MustHaveRow(
         feature=name,
@@ -105,7 +113,7 @@ def _row(
         seen_in=seen_in,
         not_seen_in=[a.id for a in ev.cast if a.id not in seen],
         of=len(ev.cast),
-        ours=_ours(ctx, guard, name, ids),
+        ours=_ours(ctx, guard, name, ids, row.ours),
         ours_ids=ids,
         finds=list(dict.fromkeys(k for n in named for k in finds[n])),
     )
@@ -118,20 +126,24 @@ def level_of(seen: int, of: int) -> Level:
     return "common" if seen >= 2 else "special"
 
 
-def _ours(ctx: BookContext, guard: Guard, name: str, ids: Sequence[str]) -> Ours:
+def _ours(
+    ctx: BookContext, guard: Guard, name: str, ids: Sequence[str], named: Sequence[str]
+) -> Ours:
     """Refused wins over everything: a refused thing is never called missing, and never offered."""
-    if guard.refused_in(name):
+    marks = {f"{REFUSED}{n}" for n, _ in enumerate(ctx.work.stop, 1)}
+    if guard.refused_in(name) or (marks & set(named) and not ids):
         return "refused"
     if ids:
         return "there"
-    return "later" if _is_later(name, ctx.work.later) else "missing"
+    planned = {f"{LATER}{n}" for n, _ in enumerate(ctx.work.later, 1)} & set(named)
+    return "later" if planned or _is_later(name, ctx.work.later) else "missing"
 
 
 def _is_later(name: str, later: Iterable[str]) -> bool:
     words = meaning(name)
     for x in later:
         both = shared(words, meaning(x))
-        if same_thing(name, x) or (both >= 2 and both * 2 >= len(set(words))):
+        if same_thing(name, x) or (both >= 2 and both * 3 >= 2 * len(set(words))):
             return True
     return False
 

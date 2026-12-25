@@ -37,12 +37,11 @@ async def make_questions(
     sizes = {
         o.id: 1 if open_gaps is None else sum(g.sheet == o.id for g in open_gaps) for o in orders
     }
-    room, heavy = desk_of(ctx).left_for(round), int(step_number("questions", "weight_main"))
-    all_ = sum(heavy if o.main else 1 for o in orders)
+    room, all_ = desk_of(ctx).left_for(round), sum(map(_weight, orders))
     inputs = []
     for group in _groups(orders, sizes, gap_round=open_gaps is not None):
         inp = _input(ctx, ev, group, round, open_gaps)
-        inp.searches = _share(room, sum(heavy if o.main else 1 for o in group), all_)
+        inp.searches = _share(room, group, all_)
         inputs.append(inp)
     results = await ctx.ask.all(
         ctx.ask.ask(SPEC, inp, orders=[o.id for o in inp.orders], takes=f"{len(inp.orders)} orders")
@@ -57,9 +56,17 @@ async def make_questions(
     return questions
 
 
-def _share(room: int, mine: int, all_: int) -> int:
-    """How many searches a group of orders may write: its part of what is left, and never less than two."""
-    return max(2, room * mine // max(1, all_))
+def _weight(order: Order) -> int:
+    if order.kind == "look_up":
+        return int(step_number("questions", "weight_look_up"))
+    return int(step_number("questions", "weight_main")) if order.main else 1
+
+
+def _share(room: int, group: Sequence[Order], all_: int) -> int:
+    """How many searches a group of orders may write: its part of what is left, never less than two, and one at least
+    for everything the package itself asks us to look up."""
+    least = max(2, sum(o.kind == "look_up" for o in group))
+    return max(least, room * sum(map(_weight, group)) // max(1, all_))
 
 
 # ------------------------------------------------------------------------------------------------------- the calls

@@ -5,6 +5,12 @@ Our features:
 {{ f.id }} {{ f.name }}{% if f.says %}: {{ f.says }}{% endif %}
 
 {% endfor %}
+{% if rules %}
+Our rules:
+{% for r in rules %}
+{{ r }}
+{% endfor %}
+{% endif %}
 {% if later %}
 Ours, but only later: {{ later | join("; ") }}
 {% endif %}

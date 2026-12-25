@@ -14,7 +14,13 @@ from collections.abc import Iterable, Sequence
 from urllib.parse import urlsplit
 
 from mde_research_agent.book.context import BookContext, Evidence
-from mde_research_agent.book.data_files import book_data, meaning, shared, step_number
+from mde_research_agent.book.data_files import (
+    book_data,
+    known_languages,
+    meaning,
+    shared,
+    step_number,
+)
 from mde_research_agent.book.fill import fill, in_words, planned, slots_for
 from mde_research_agent.book.finds import check_finds
 from mde_research_agent.book.gather import count_finds, save_dropped
@@ -52,7 +58,7 @@ async def gather_apps(ctx: BookContext, ev: Evidence) -> None:
     if not ev.cast:
         return
     desk, pool = desk_of(ctx), Pool(ctx, ev)
-    helps = await asyncio.gather(*(_find_help(ev, desk, app) for app in ev.cast))
+    helps = await asyncio.gather(*(_find_help(ctx, ev, desk, app) for app in ev.cast))
     # an app without a help centre leaves its places to those that have one
     places = ctx.limits.pages * int(step_number("apps", "pages_share")) // 100
     room = (places - BESIDES * len(ev.cast)) // max(1, sum(bool(a.help_url) for a in ev.cast))
@@ -177,13 +183,39 @@ def _path(url: str) -> str:
     return "/".join(parts)
 
 
-async def _find_help(ev: Evidence, desk: SearchDesk, app: CastApp) -> list[Hit]:
+async def _find_help(ctx: BookContext, ev: Evidence, desk: SearchDesk, app: CastApp) -> list[Hit]:
     """One search for the help centre of an app; its address goes into ``app.help_url``."""
     query = fill(book_data("search_families")["app"]["help"], {"app": app.name})
     await desk.ask(planned(query, "help"), round=0)
     hits = _hits_of(ev, desk, app, ("help",))
+    hits.sort(key=lambda h: _foreign(ctx, h.url))
     app.help_url = app.help_url or (hits[0].url if hits else "")
     return hits
+
+
+def _foreign(ctx: BookContext, url: str) -> bool:
+    """The address says that the page is written in a language that is neither English nor one of our app."""
+    ours = {"en", *(x.casefold().split("-")[0] for x in ctx.work.app.languages)}
+    code = _language_part(url)
+    return bool(code) and code not in ours
+
+
+def _language_part(url: str) -> str:
+    """ "es" of "https://opus.example/es/faq"; "" when no part of the address is a language."""
+    known = known_languages()
+    for part in urlsplit(url).path.split("/"):
+        code = part.casefold().replace("_", "-").split("-")[0]
+        if code in known and re.fullmatch(r"[a-z]{2}([-_][a-z]{2})?", part, re.I):
+            return code
+    return ""
+
+
+def _in_english(url: str) -> str:
+    """The same address with "en" in the place of its language."""
+    parts = urlsplit(url)
+    code = _language_part(url)
+    path = re.sub(rf"/{code}([-_][a-z]{{2}})?(?=/|$)", "/en", parts.path, count=1, flags=re.I)
+    return parts._replace(path=path).geturl()
 
 
 async def _help_centre(
@@ -196,8 +228,14 @@ async def _help_centre(
 ) -> list[PageNote | None]:
     """The first page of the help centre, and the pages it links to that stand in the same help centre, the ones that
     fit our orders best first. One level; only a page that is itself a list of articles is followed once more."""
-    start = _first_page(app.help_url)
-    index = await pool.read(start, kind="help", app=app.id, found_by=_found_by(desk, app.help_url))
+    start, by = _first_page(app.help_url), _found_by(desk, app.help_url)
+    index = None
+    if _foreign(ctx, start):  # most help centres stand in English under a sister address
+        index = await pool.read(_in_english(start), kind="help", app=app.id, found_by=by)
+    if index is None or not index.file:
+        index = await pool.read(start, kind="help", app=app.id, found_by=by)
+    else:
+        start = index.url
     links = dict[str, str]()
     if index is not None and index.file:
         app.help_url = index.url
@@ -296,8 +334,10 @@ def _best_links(
         fits = [shared(said, o) for o in orders]
         if max(fits, default=0) < least:
             continue
-        ranked.append((-max(fits, default=0), -sum(f > 0 for f in fits), n, url))
-    return [r[3] for r in sorted(ranked)]
+        ranked.append(
+            (_foreign(ctx, url), -max(fits, default=0), -sum(f > 0 for f in fits), n, url)
+        )
+    return [r[4] for r in sorted(ranked) if not r[0] or all(x[0] for x in ranked)]
 
 
 async def _story(

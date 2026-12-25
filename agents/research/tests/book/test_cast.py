@@ -8,7 +8,7 @@ import pytest
 from support.book_run import open_world
 from support.book_world import BookWorld
 
-from mde_research_agent.book.cast import NO_APPS, NO_RIVAL, _store_of_chosen, choose_cast
+from mde_research_agent.book.cast import NO_APPS, NO_RIVAL, _same_app, _store_of_chosen, choose_cast
 from mde_research_agent.book.cast_candidates import names_in_list, web_name
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.calls.book.cast import (
@@ -21,7 +21,7 @@ from mde_research_agent.calls.book.cast import (
     NeighbourIdea,
     plain_choice,
 )
-from mde_research_agent.domain.book_work import CastApp
+from mde_research_agent.domain.book_work import CastApp, StoreFacts
 from mde_research_agent.ports.search import SearchError
 
 
@@ -170,3 +170,13 @@ async def test_a_chosen_app_that_only_the_web_knew_gets_its_store_page(tmp_path:
     await _store_of_chosen(world.ctx, desk_of(world.ctx), [app, other])
     assert app.store and app.store.store_id == "9001"
     assert other.store is None, "another firm with the same name"
+
+
+def test_an_app_of_the_same_name_about_something_else_is_not_ours(tmp_path: Path) -> None:
+    ctx = open_world(tmp_path).ctx
+    page = StoreFacts(store="s", store_id="1", name="Toolnest!", url="https://apps.store.example/1")
+    about = "Neighbours borrow tools from the shed and see when they come back."
+    scanner = page.model_copy(update={"description": "Point the camera at a bar code: sugar, fat."})
+    same = page.model_copy(update={"description": "Borrow a tool from the shed of your street."})
+    assert not _same_app(ctx, scanner, "Toolnest", "https://toolnest.example/", about)
+    assert _same_app(ctx, same, "Toolnest", "https://toolnest.example/", about)

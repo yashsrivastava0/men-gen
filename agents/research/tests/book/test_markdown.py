@@ -3,7 +3,7 @@
 import pytest
 from support.book_world import EXAMPLE_BOOK, BookWorld
 
-from mde_research_agent.core.markdown import links_in, locate, plain, quote_on_page
+from mde_research_agent.core.markdown import links_in, locate, plain, quote_on_page, readable
 from mde_research_agent.domain.book import ResearchBook
 
 PAGE = """# How to **book**
@@ -90,3 +90,18 @@ def test_links_stand_in_the_text_of_a_page() -> None:
         ("https://help.toolnest.example/c/1", "Borrow a tool"),
         ("https://help.toolnest.example/a_(new)", "Give it back"),
     ]
+
+
+def test_a_model_reads_the_words_and_not_the_addresses() -> None:
+    page = (
+        "# Book a slot\n\n![A calendar with two rows](https://pics.example/a.png?x=1&y=(2))\n\n\n\n"
+        '1. Tap [a free slot](https://help.example/slot "Slot").\n2. Press **Book**.\n'
+        "[![Logo](https://pics.example/l.png)](https://help.example/)\n![](https://pics.example/none.png)\n"
+        "| Day | Slots |\n| --- | --- |\n| Monday | 4 |"
+    )
+    seen = readable(page)
+    assert "http" not in seen
+    assert "![A calendar with two rows]()" in seen and "![Logo]()" in seen
+    assert "1. Tap a free slot." in seen and "| Monday | 4 |" in seen and seen.startswith("# Book")
+    for quote in ("Tap a free slot.\n2. Press **Book**.", seen[: seen.index("Press")]):
+        assert locate(page, quote), "what a model copies from it is found on the stored page"

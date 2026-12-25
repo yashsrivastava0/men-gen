@@ -16,6 +16,7 @@ from mde_research_agent.book.page_kind import squeeze
 from mde_research_agent.book.pages import page_text
 from mde_research_agent.book.searching import desk_of
 from mde_research_agent.calls.book.read_page import SPEC, AskedOfPage, PageFind, ReadPageIn
+from mde_research_agent.core.markdown import readable
 from mde_research_agent.domain.book import Find
 from mde_research_agent.domain.book_work import FindNote, PageNote, Question
 
@@ -122,7 +123,7 @@ def _input(ctx: BookContext, ev: Evidence, r: Reading) -> ReadPageIn:
     page, wants = r.page, book_data("views")["wants"]
     words = {w for q in r.questions for w in question_words(ctx, q)}
     text = passages(
-        page_text(ctx.folder, page),
+        readable(page_text(ctx.folder, page)),
         words,
         chars=int(step_number("read", "page_chars")),
         window=int(step_number("read", "window_chars")),

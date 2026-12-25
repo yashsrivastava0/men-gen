@@ -18,6 +18,7 @@ from mde_research_agent.book.data_files import (
     book_data,
     known_languages,
     meaning,
+    shared,
     step_number,
 )
 from mde_research_agent.book.fill import fill, kind_phrase, planned, strong_words
@@ -35,7 +36,7 @@ from mde_research_agent.calls.book.cast import (
     block,
 )
 from mde_research_agent.core.text import stem
-from mde_research_agent.domain.book_work import Candidate, CastApp, Order
+from mde_research_agent.domain.book_work import Candidate, CastApp, Order, StoreFacts
 
 NO_RIVAL = (
     "No app that does the same for the same people was found. Leaders of the nearest category and apps from other "
@@ -222,7 +223,7 @@ async def _store_facts(ctx: BookContext, desk: SearchDesk, found: Candidates) ->
         bare, await _ask(ctx, desk, [Asked(c.name, True) for c in bare]), strict=True
     ):
         for hit in answer.hits if answer else ():
-            if hit.store and squeeze(hit.store.name).startswith(squeeze(c.name)):
+            if hit.store and _same_app(ctx, hit.store, c.name, c.url, c.says):
                 found.add_store(hit, answer.note.id if answer else "")
                 break
 
@@ -233,12 +234,22 @@ async def _store_of_chosen(ctx: BookContext, desk: SearchDesk, cast: Sequence[Ca
     answers = await _ask(ctx, desk, [Asked(a.name, True) for a in bare])
     for app, answer in zip(bare, answers, strict=True):
         for hit in answer.hits if answer else ():
-            store = hit.store
-            if store and squeeze(name_in_title(store.name)) == squeeze(app.name):
-                other = bool(store.site and app.home) and site_of(store.site) != site_of(app.home)
-                if not other:  # another firm may have the same name
-                    app.store = store
-                    break
+            if hit.store and _same_app(ctx, hit.store, app.name, app.home, app.why):
+                app.store = hit.store
+                break
+
+
+def _same_app(ctx: BookContext, store: StoreFacts, name: str, home: str, about: str) -> bool:
+    """Is this store page the app we know from the web? Another firm may have an app of the same name: the maker's site
+    decides, and where the store does not say it, what the two texts are about."""
+    if squeeze(name_in_title(store.name)) != squeeze(name):
+        return False
+    if store.site and home:
+        return site_of(store.site) == site_of(home)
+    ours = " ".join([about, *ctx.work.app.kind_words, *(o.name for o in moments_of(ctx))])
+    return shared(meaning(store.description), frozenset(meaning(ours))) >= int(
+        step_number("cast", "same_app_words")
+    )
 
 
 # ---------------------------------------------------------------------------------------------------------- choosing
