@@ -29,6 +29,9 @@ Four levels. Choose once, then keep:
 3. **Layout**, per screen: `looks/screens/<SCR>.md`, one drawing (`.svg`) per layout. None is the default.
 4. **Special touches**, per screen: one to three ideas, none is fine.
 
+What the person came for fills at least half of the first view of a screen, whatever the look: a face of its own shows in
+how things are made, never in how much room a title takes.
+
 At every level the engine may make its own, as long as the fixed half holds. Each option is complete in itself:
 do not mix loose parts of two options.
 Write your choices into `build/chosen.json` before the first screen:
@@ -40,9 +43,17 @@ FOR_A_SCREEN = f"""\
 You build screens of this app; others build the rest at the same time, from the same book. This text is all you need.
 - **Fixed** is all that comes from `works/`: every button, state, failure, route, field, server call, rule, name and word.
   Two builders make screens that work the same.
-- **Free** is what comes from `looks/`. Look and patterns were chosen for the whole app: keep them. How this screen is
-  arranged is your work. The layouts are starting points, none is the default: think what the person comes for and what
-  shows the things of this app best, then change one or make a better one. Every part and every button keeps a place.
+- **Free** is what comes from `looks/`. Look and patterns were chosen for the whole app: keep them. **How this screen is
+  arranged is your work, and one should see it.** The layouts show ways that hold; their order says nothing, and somebody
+  else who builds from this text will take the first one. So, before you write code: say in one line each what the person
+  comes for and what only this app can show here. Then arrange the screen so that this leads, and decide at least two of
+  these yourself, otherwise than the layout you started from: what stands first and largest; how things are grouped; the
+  form they are shown in (rows, columns, one large thing, a sentence, a drawing); where the main action stands; what is
+  open and what opens on a touch. It must be better for the person, not only different: more seen at once, or done with
+  fewer touches. If your own way is not better, keep the layout and change nothing. Every part and every button keeps a
+  place. Write what you decided in the first lines of the file.
+- **Seen at once** counts most, whatever the look: what the person came for fills at least half of the first view, what
+  stands above it a quarter at most, and no button is cut through at the edge.
 - A key of a text is {KEYS}
 """
 

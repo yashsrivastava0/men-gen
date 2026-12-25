@@ -173,8 +173,10 @@ def one_side(given: Mapping[str, str], keep: Collection[str] = ()) -> dict[str, 
     tone = t.meaning_dark if dark else t.meaning_light
     for name in MEANINGS:
         out[name], out[f"text_on_{name}"] = _meaning(name, out["main"], floors, tone)
-    hue, _, light = _okhsl(ground)
-    grey = _hex(hue, 0.06, light + t.disabled_step if dark else light - t.disabled_step)
+    hue, strong, light = _okhsl(ground)
+    # it takes the tone of the ground: a neutral grey on a warm or cold ground looks like a stain
+    tint = min(max(strong * t.disabled_tint, 0.06), 0.3)
+    grey = _hex(hue, tint, light + t.disabled_step if dark else light - t.disabled_step)
     out["disabled"] = grey
     out["text_on_disabled"] = moved(_between(out["text"], [grey], aim.on_fill), [grey], aim.on_fill)
     return {role: out[role] for role in COLOUR_ROLES}

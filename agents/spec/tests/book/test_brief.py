@@ -200,7 +200,8 @@ def test_decisions_rules_and_facts_become_records(small, open_book, research_fil
     d = next(d for d in book.decisions if d.kind == "cannot_work")
     assert d.show and d.was and d.about == ["SCR-003", "ENT-002"]
     find = next(d for d in book.decisions if d.kind == "find")
-    assert find.from_lines == ["RR-001", "L01"]
+    # the look-up and the find itself, so that ``book why`` leads to the page it was read on
+    assert (find.from_lines, find.origin) == (["RR-001", "K02"], "found")
     rule = next(r for r in book.rules if r.id == "RUL-901")
     assert (rule.origin, rule.screens, rule.figures) == ("approved", ["SCR-004"], ["24"])
     assert "RUL-901" in book.brief("SCR-004").rules

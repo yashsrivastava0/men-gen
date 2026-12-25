@@ -73,6 +73,9 @@ GROWTH = (
     "With the largest letters set on the phone, body, label and small grow to twice their size; display, title, heading "
     "and number by about a third, or a long word no longer fits into a line, but never below the grown body: what is "
     "largest stays largest.",
+    "",
+    "Every number, price, code and clock time is set with `fontVariant: ['lining-nums', 'tabular-nums']`: many typefaces "
+    "otherwise draw digits that stand higher and lower, or that change their width while they count.",
 )
 
 

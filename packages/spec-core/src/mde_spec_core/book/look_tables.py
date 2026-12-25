@@ -53,6 +53,7 @@ class ColourTable(Rec):
     meaning_light: MeaningTone
     meaning_dark: MeaningTone
     disabled_step: float
+    disabled_tint: float
     used_for: dict[str, str]
 
 

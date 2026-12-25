@@ -19,6 +19,7 @@ colours:
   meaning_light: {ground: 0.915, letters: 0.33, strength: 0.72}
   meaning_dark: {ground: 0.205, letters: 0.83, strength: 0.6}
   disabled_step: 0.10                               # away from the ground
+  disabled_tint: 0.45                               # how much of the ground's own tone the switched-off grey keeps
   used_for:
     ground: the floor of every screen
     card: what lies on the floor and belongs together
