@@ -7,6 +7,8 @@ saying it everywhere.
 
 from __future__ import annotations
 
+import re
+
 from pydantic import Field
 
 from .base import Rec
@@ -41,7 +43,9 @@ def changes(part: Part) -> bool:
     return any(s.strip() and s.strip() != "fixed" for s in part.sources) or not part.sources
 
 
-_SHORT = frozenset({"whole_number", "decimal", "money", "yes_no", "choice", "date", "time", "moment", "phone_number", "picture"})  # fmt: skip
+_VALUE = re.compile(r"\{(\w+)\}")
+_HELPS = re.compile(r"(?:currency|decimals|time_?zone|language|seconds_ahead)$")
+_SHORT = frozenset({"whole_number", "decimal", "money", "yes_no", "choice", "date", "time", "moment", "phone_number", "picture", "reference", "id"})  # fmt: skip
 
 
 def _types(book: Book, works: ScreenWorks, source: str) -> set[str]:
@@ -66,6 +70,14 @@ def _always_there(book: Book, source: str) -> bool:
     return bool(found) and all(v.required and not v.with_error for v in found)
 
 
+def _written_elsewhere(works: ScreenWorks, part: Part) -> bool:
+    """Its words are fixed, or how each {value} in them is written stands with another part of the screen."""
+    if not part.says.strip():
+        return False
+    told = {v for p in works.parts if p.id != part.id and p.format.strip() for v in _VALUE.findall(f"{p.says} {p.format}")}  # fmt: skip
+    return {*_VALUE.findall(part.says)} <= told
+
+
 def asked_of(book: Book, works: ScreenWorks, part: Part) -> list[Question]:
     """The questions of one value. Fixed words have none. How long it can get is asked of what somebody typed and of
     lists: a number, a day or one of three states shows it in its example. A picture is not written in any way. What
@@ -75,13 +87,14 @@ def asked_of(book: Book, works: ScreenWorks, part: Part) -> list[Question]:
         return []
     shown = [s for s in part.sources if s.strip() != "fixed"]
     own = [s for s in shown if s.partition(".")[0] not in {x.name for x in book.shared}]
-    kinds = {
-        k for s in own or shown for k in _types(book, works, s)
-    }  # the shared copy says the same
+    # the shared copy says the same; what only helps to write another value (the currency, the time zone) is not shown
+    kinds = {k for s in own or shown if not _HELPS.search(s) for k in _types(book, works, s)}
     left_out = {"longest"} if kinds and kinds <= _SHORT else set[str]()
     if part.in_place_of:  # the part whose place it takes answers these
         left_out |= {"missing", "longest"}
     if kinds == {"picture"}:
+        left_out.add("format")
+    if _written_elsewhere(works, part) or (part.says.strip() and kinds == {"whole_number"}):
         left_out.add("format")
     if (
         part.says.strip() and "{" not in part.says

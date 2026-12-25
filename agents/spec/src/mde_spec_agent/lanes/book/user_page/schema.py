@@ -50,7 +50,7 @@ class OfferRow(BookOut):
 class UserPageOut(BookOut):
     in_short: str = ""
     will_be_built: list[str] = []
-    differs: list[DiffRow] = []
+    differs: list[DiffRow] = Field(default=[], description="what this person would mind most comes first")  # fmt: skip
     looks: list[LookRow] = []
     offers: list[OfferRow] = []
     research_note: str = Field(

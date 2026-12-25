@@ -370,8 +370,27 @@ def test_what_cannot_be_missing_is_not_asked_about(book: Book):
     for source in ("checkOrder.note", "checkOrder.left", f"{book.shared[0].name}.x", "typed.x"):
         assert "missing" in asked(source)
     assert "missing" in asked("checkOrder.note", "Gone.")  # when does it stand there?
-    assert asked("checkOrder.note", "Gone.", ("gone",)) == {"source", "format"}  # the mode says it
+    # the mode says it; fixed words are written as they stand (book B asked how "Collected" is written)
+    assert asked("checkOrder.note", "Gone.", ("gone",)) == {"source"}
     assert "missing" in asked("checkOrder.note", "Note: {note}", ("gone",))
+
+
+def test_a_value_is_explained_once_and_a_helper_not_at_all(book: Book):
+    """The other wordings of a sentence do not say again how {day} is written; a currency only helps to write a price."""
+    works, op = book.work(S), book.operation("checkOrder")
+    assert op is not None
+    op.outs += [wk.Value(name="day", type="date"), wk.Value(name="cost", type="money"), wk.Value(name="currency"), wk.Value(name="who")]  # fmt: skip
+    first = sc.Part(id=f"{S}.a", what="x", sources=["checkOrder.day"], says="Waits on {day}.", format="“Saturday”")  # fmt: skip
+    works.parts.append(first)
+
+    def asked(says: str, *sources: str) -> set[str]:
+        part = sc.Part(id=f"{S}.b", what="x", sources=list(sources), says=says)
+        return {q.key for q in asked_of(book, works, part)}
+
+    assert "format" not in asked("Baked on {day}.", "checkOrder.day")
+    assert "format" in asked("Baked on {day} by {who}.", "checkOrder.day", "checkOrder.who")
+    assert "longest" not in asked("{cost}", "checkOrder.cost", "checkOrder.currency")
+    assert "longest" in asked("{who}", "checkOrder.who", "checkOrder.currency")
 
 
 def test_every_kind_has_its_questions_and_nothing_older_is_lost():

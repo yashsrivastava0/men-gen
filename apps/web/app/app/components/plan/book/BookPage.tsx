@@ -54,7 +54,7 @@ export function BookPage() {
         )}
         {book.differs.length > 0 && (
           <Part title="Different from what you approved">
-            <Lines lines={book.differs} />
+            <LongLines lines={book.differs} />
           </Part>
         )}
         {book.offers.length > 0 && (

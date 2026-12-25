@@ -123,8 +123,8 @@ def _approved(x: PackageLine, own: set[str]) -> bool:
     return x.record not in own and x.kind not in ("words", "open_point", "look_up", "group")
 
 
-# words out of our own tables: a screen of the kind "checkout" sells nothing
-_WORDS_OF_CODE = frozenset({"kind", "family", "type", "origin"})
+# words out of our own tables (a screen of the kind "checkout" sells nothing), and what the judge threw out
+_WORDS_OF_CODE = frozenset({"kind", "family", "type", "origin", "rejected"})
 
 
 def _texts(rec: BaseModel, owner: str = "") -> Iterator[tuple[str, str]]:
