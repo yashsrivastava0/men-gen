@@ -169,7 +169,7 @@ const views = (hash: string, looks: unknown = PAGE): SpecViews => ({
 });
 const tell = (story: SpecStory, list: SpecEvent[], hash: string) =>
   list.flatMap((e) => story.tell(e, needsOf(e) ? views(hash) : NO_VIEWS));
-const STARTED: LiveEvent = { at: 1, type: "project.started", idea: "A room", title: "Room", noSize: true };
+const STARTED: LiveEvent = { at: 1, type: "project.started", idea: "A room", title: "Room" };
 const numbered = (events: LiveEvent[]) =>
   [STARTED, ...events].map((e, i) => ({ ...e, seq: i + 1 }) as StudioEvent);
 
