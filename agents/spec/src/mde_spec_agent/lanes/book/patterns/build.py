@@ -48,7 +48,7 @@ def patterns_in(run: BookRun, research: str, questions: str = "") -> PatternsIn:
         f"Look {x.number}, “{x.name}”: {x.idea}\nFirst sight: {sight.get(x.from_idea, '')}\nShapes: {x.shapes}\nMotion: {'; '.join(m.what for m in x.motion)}"
         for x in book.looks
     ]  # fmt: skip
-    old = run.previous
+    old = run.final
     kept = [f"{p.topic}: {p.name}" for p in old.patterns] if old else []
     kept += [f"{c.name}: {c.job}" for c in old.components] if old else []
     return PatternsIn(
@@ -69,8 +69,9 @@ async def write_patterns(run: BookRun, research: str, *, questions: str = "", ro
     book, old = run.book, run.previous
     got = await run.ask(CALL, patterns_in(run, research, questions), order=WHOLE, about=["PAT", "CMP"], round=round)  # fmt: skip
     book.patterns = _options(got.output, [x.number for x in book.looks], run.limits.looks.pattern_options_max)  # fmt: skip
-    book.components = _components(got.output, old if round == 1 else book)
-    if old and old.patterns and round == 1 and [x.idea for x in old.looks] == [x.idea for x in book.looks]:  # fmt: skip
+    stays = run.stays([], got, call=CALL.id)
+    book.components = _components(got.output, old if round == 1 else book, anew=round > 1 or not stays)
+    if old and old.patterns and round == 1 and stays and [x.idea for x in old.looks] == [x.idea for x in book.looks]:  # fmt: skip
         book.patterns = [p.model_copy(deep=True) for p in old.patterns]  # a chosen pattern stays
     for x in book.looks:
         x.patterns = [p.id for p in book.patterns if x.number in p.for_looks]
@@ -96,14 +97,16 @@ def _options(out: PatternsOut, looks: Sequence[int], most: int) -> list[PatternO
     return result
 
 
-def _components(out: PatternsOut, old: Book | None) -> list[Component]:
-    """A name that exists keeps its number and its record; only the screens that use it may change."""
+def _components(out: PatternsOut, old: Book | None, *, anew: bool) -> list[Component]:
+    """A name that exists keeps its number and its record; only the screens that use it may change. ``anew``: the record
+    was found wrong or never written, so what is said now counts."""
     before = {c.name: c for c in old.components} if old else {}
     result = []
     for c in before.values():
         new = next((r for r in out.components if r.name == c.name), None)
         used = sorted(set(new.used_on)) if new else c.used_on
-        result.append(c.model_copy(update={"used_on": used}))
+        said = {"job": new.job, "holds": new.holds, "states": new.states, "reader": new.reader} if new and anew else {}  # fmt: skip
+        result.append(c.model_copy(update={"used_on": used, **said}))
     taken = max((int(c.id.rpartition("-")[2]) for c in before.values()), default=0)
     for r in out.components:
         if r.name in before:

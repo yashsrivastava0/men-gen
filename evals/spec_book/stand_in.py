@@ -19,20 +19,32 @@ from __future__ import annotations
 import argparse
 import asyncio
 import json
+import re
 import shutil
 import sys
 from collections import Counter
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
-from evals.spec.stand_in import DRAIN_S, FileProvider, StandInService, check_answers
+from evals.spec.stand_in import (
+    DRAIN_S,
+    FileProvider,
+    StandInService,
+    check_answers,
+    json_candidates,
+)
 from mde_core.logging import configure_logging
 from mde_core.settings import Settings
 from mde_spec_agent.config import SpecSettings
 from mde_spec_agent.service import _run_to_end
+from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.config import default_config
 
+_BESIDE = re.compile(
+    rf'<untrusted_content source="[\w.]+\.(?:{"|".join(set(NOT_IN_KEY) - {"reask"})})".*?</untrusted_content>',
+    re.S,
+)
 LAST = "last-run.txt"
 OPEN = "pending.txt"  # the requests the last round could not answer
 
@@ -85,9 +97,11 @@ async def round_of(
 
 
 def _material(request: Path) -> str:
-    """What a call was given, without the prompt around it."""
+    """What a call was given, without the prompt around it and without what is no part of its key either (what other
+    calls have said meanwhile)."""
     text = request.read_text(encoding="utf-8")
-    return text.partition("\n# USER\n")[2].partition("\n# OUTPUT JSON SCHEMA\n")[0]
+    text = text.partition("\n# USER\n")[2].partition("\n# OUTPUT JSON SCHEMA\n")[0]
+    return _BESIDE.sub("", text)
 
 
 def _question(request: Path) -> tuple[str, str]:
@@ -123,6 +137,42 @@ def carry(work: Path) -> list[str]:
     return out
 
 
+def missing_fields(work: Path) -> list[str]:
+    """What the schema of the request asks for and the answer leaves out. The model of a call fills such a field with its
+    empty value, so the schema check alone calls a damaged answer good; a provider would never have sent it."""
+    noted = work / "carried.txt"
+    carried = set(noted.read_text(encoding="utf-8").split()) if noted.is_file() else set()
+    problems: list[str] = []
+    for path in sorted((work / "answers").glob("*.json")):
+        request = work / "requests" / f"{path.stem}.md"
+        if (
+            not request.is_file() or path.stem in carried
+        ):  # an earlier wording may have asked for less
+            continue
+        rest = request.read_text(encoding="utf-8").partition("\n# OUTPUT JSON SCHEMA\n")[2]
+        schema = next((json.loads(c) for c in json_candidates(rest)), {})
+        try:
+            answer = json.loads(path.read_text(encoding="utf-8-sig"))
+        except ValueError:
+            continue  # said by the check of the schema
+        left = list(_left_out(answer, schema, schema.get("$defs", {}), ""))
+        problems += [f"{path.name}: {where}: the schema asks for it" for where in left[:6]]
+    return problems
+
+
+def _left_out(value: Any, schema: dict[str, Any], defs: dict[str, Any], at: str) -> Iterator[str]:
+    if "$ref" in schema:
+        schema = defs[schema["$ref"].rsplit("/", 1)[-1]]
+    if isinstance(value, dict):
+        yield from (f"{at}{name}" for name in schema.get("required", []) if name not in value)
+        for name, inner in schema.get("properties", {}).items():
+            if name in value:
+                yield from _left_out(value[name], inner, defs, f"{at}{name}.")
+    elif isinstance(value, list):
+        for i, x in enumerate(value):
+            yield from _left_out(x, schema.get("items", {}), defs, f"{at}{i}.")
+
+
 def _csv(value: str) -> list[str]:
     return [v.strip() for v in value.split(",") if v.strip()]
 
@@ -145,7 +195,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         sys.stdout.write("\n".join(carry(args.work) or ["nothing to take over"]) + "\n")
         return 0
     if args.cmd == "check":
-        problems = check_answers(args.work)
+        problems = check_answers(args.work) + missing_fields(args.work)
         sys.stdout.write("\n".join(problems or ["ok"]) + "\n")
         return 1 if problems else 0
     configure_logging("ERROR")

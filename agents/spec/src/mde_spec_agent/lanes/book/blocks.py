@@ -118,7 +118,7 @@ def _messages(book: Book, screen: str) -> str:
 
 def _steps(book: Book, screen: str) -> str:
     return "\n".join(
-        f"{p.id} {p.name}, step {n}: {s.does}"
+        f"{p.id}.step.{n} {p.name}: {s.does}"
         for p in book.paths
         for n, s in enumerate(p.steps, 1)
         if s.screen == screen
@@ -233,10 +233,17 @@ def names_text(book: Book, screens: Sequence[str]) -> str:
 
 
 def other_calls_text(book: Book, screens: Sequence[str]) -> str:
-    """Every call of other screens in one line, so that nobody asks for a name that exists. It is no part of a key
+    """Every call of other screens in one line, so that nobody asks for a name that exists, with what goes in and how it
+    fails, so that nobody guesses it. It is no part of a key
     (``keys.NOT_IN_KEY``): a call that is reworded elsewhere is no reason to write this screen again."""
     mine = set(screens)
-    return "\n".join(f"{o.name}: {o.does}" for o in book.operations if o.screens and not mine & set(o.screens))  # fmt: skip
+    out: list[str] = []
+    for o in book.operations:
+        if o.screens and not mine & set(o.screens):
+            gives = ", ".join(v.name for v in o.outs if not v.of)
+            fails = ", ".join(e.code for e in o.errors)
+            out.append(f"{o.name}({', '.join(v.name for v in o.ins)}): {o.does}" + (f" Comes back: {gives}." if gives else "") + (f" Errors: {fails}." if fails else ""))  # fmt: skip
+    return "\n".join(out)
 
 
 # --------------------------------------------------------------------------------------------------------- any record

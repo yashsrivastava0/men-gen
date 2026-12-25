@@ -46,7 +46,6 @@ distance:
   typefaces: 0.25
   shapes: 0.15
   idea: 0.10
-  patterns: 0.10
   structure: 0.05
   # inside colours: the share of a role and the difference (CIEDE2000) that counts as "another colour altogether"
   colour_roles:

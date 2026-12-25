@@ -10,8 +10,8 @@ from collections.abc import Callable, Mapping, Sequence
 from typing import Any
 
 from mde_spec_agent.lanes.book import blocks, screen_given
-from mde_spec_agent.lanes.book.backbone_keep import give_ids
 from mde_spec_agent.lanes.book.connecting import connect
+from mde_spec_agent.lanes.book.deciding import decide
 from mde_spec_agent.lanes.book.engine import Answer, BookRun, side_by_side
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.screen_build import build, changed_ids
@@ -119,7 +119,7 @@ class Writer:
         tests and the code that was made from it name them."""
         out: list[str] = []
         for s in screens:
-            old = find(self.run.previous.works, s) if self.run.previous else None
+            old = find(self.run.final.works, s) if self.run.final else None
             if old is not None:
                 out += [f"{x.id}: {x.what}" for x in (*old.parts, *old.inputs)]
                 out += [f"{x.id}: “{x.label}”" for x in old.actions]
@@ -145,15 +145,19 @@ class Writer:
     async def works(self, orders: Orders, *, round: int, wave: str, questions: Questions | None = None) -> None:  # fmt: skip
         """The sheets of a wave. With ``questions`` each order works on the sheets that stand, and only changes rows."""
         asked = questions or {}
+        orders = orders if asked else self.keep.without_kept(orders)
         pairs = await self.ask(WORKS, orders, lambda b: self._given(b, asked, later=round >= DEEPER), round)  # fmt: skip
         todo = [(self.keep.rest(got, batch), got) for batch, got in pairs]
         rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
         names = await ask_names(self.run, [(r.screen, r.kind, r.needs, r.why) for _, r in rows], wave=wave)  # fmt: skip
         for n, (mine, got) in enumerate(todo):
-            own = {r.placeholder: name for (k, r), name in zip(rows, names, strict=True) if k == n}
-            out: ScreenWorksOut = put_names(got.output, own)
-            made = [i for s in mine for i in self._sheet(s, out, again=bool(asked))]
-            made += self._decide(mine, out)
+            made: list[str] = []
+            for s in mine:  # NEW-1 is one thing on one screen and another on the next
+                own = {r.placeholder: name for (k, r), name in zip(rows, names, strict=True) if k == n and r.screen == s}  # fmt: skip
+                out: ScreenWorksOut = put_names(got.output, own)
+                gone = {x.strip() for x in out.drop}
+                self.book.decisions = [d for d in self.book.decisions if d.id not in gone or d.decided_in != "screens" or s not in d.about]  # fmt: skip
+                made += [*self._sheet(s, out, again=bool(asked)), *self._decide(s, out)]
             if made:
                 self.run.made(got, made)
             if asked and not got.flagged:
@@ -189,12 +193,12 @@ class Writer:
                 out.append(f"{works.id}{NOT_SAID}{words}")
         return [*out, *(f"{record}{NOT_SAID}{', '.join(keys)}" for record, keys in by.items())]
 
-    def _decide(self, screens: Sequence[str], out: ScreenWorksOut) -> list[str]:
+    def _decide(self, screen: str, out: ScreenWorksOut) -> list[str]:
         """What a writer had to settle goes to the decisions of the book. A decision made before keeps its number."""
         new: list[Decision] = []
         have = {(d.question, d.decision) for d in self.book.decisions}
         for r in out.decisions:
-            if r.screen not in screens or not r.decision.strip() or (r.question, r.decision) in have:  # fmt: skip
+            if r.screen != screen or not r.decision.strip() or (r.question, r.decision) in have:  # fmt: skip
                 continue
             source = sourced(self.run, r.from_lines, origin="decided", reason=r.reason)
             about = [r.screen, *(n.partition(".")[0] for n in source["from_lines"])]
@@ -211,16 +215,9 @@ class Writer:
                     **source,
                 )
             )
-        if new:
-            old = self.run.previous.decisions if self.run.previous else []
-            self.book.decisions = give_ids(
-                [*self.book.decisions, *new],
-                old,
-                lambda n: f"DEC-{n:03d}",
-                same=lambda a, b: (a.question, a.about) == (b.question, b.about),
-            )
-        self.decided |= {d.id for d in new}
-        return [d.id for d in new]
+        numbers = decide(self.run, "screens", new)
+        self.decided |= set(numbers)
+        return numbers
 
     # ---- what is wrong with what stands ----------------------------------------------------------------------------
     def holes(self, call: str, checks: Sequence[int], screens: Sequence[str]) -> dict[str, list[str]]:  # fmt: skip

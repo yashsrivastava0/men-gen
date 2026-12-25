@@ -9,7 +9,7 @@ import json
 from typing import Any
 
 from mde_spec_agent.lanes.book.engine import FOLDER, BookRun, book_step
-from mde_spec_agent.lanes.book.step_connect import checked
+from mde_spec_agent.lanes.book.step_connect import checked, flag_holes
 from mde_spec_agent.run.store import RunStore
 from mde_spec_core.book import Book, Finding
 from mde_spec_core.book.book import ResearchSheet
@@ -75,6 +75,10 @@ async def print_step(run: BookRun) -> None:
     run.book.research = research_sheets(run)
     files, plan = render_book(run.book)
     found = checked(run, files, plan)
+    if flag_holes(run, found):  # only the printed book shows them: said in it too, so it is printed once more
+        run.number_flags()
+        files, plan = render_book(run.book)
+        found = checked(run, files, plan)
     store, run_id = run.ctx.store, run.ctx.run_id
     write_book(store, run_id, files)
     store.write_text(run_id, SELF_CHECK, self_check(found))

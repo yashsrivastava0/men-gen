@@ -18,6 +18,7 @@ from mde_spec_core.book.base import ORIGIN_OF_MARK
 from mde_spec_core.book.languages import named_in
 from mde_spec_core.book.screens import ScreenBrief
 from mde_spec_core.book.works import (
+    Decision,
     Message,
     OpenPoint,
     PathSheet,
@@ -28,6 +29,7 @@ from mde_spec_core.book.works import (
 )
 
 T = TypeVar("T")
+USER_DECISIONS = 700  # DEC-701: the user took OFF-01
 APP_RECORDS = ("APP", "NICHE", "OFFLINE", "SERVICE", "GROUP")
 
 
@@ -154,13 +156,20 @@ def fill_from_package(book: Book, p: Package) -> None:
 
 def apply_changes(book: Book, previous: Book | None, changes: Mapping[str, Any]) -> None:
     """What the user answered and took at the second yes, as lines of the package said by the user: so every order that
-    reads the line runs again, and no other."""
+    reads the line runs again, and no other. What was answered and taken for the earlier book still holds, also in a new
+    run that goes on from it; an answer the package has by now goes first."""
+    before = {p.id: p for p in (previous.open_points if previous else [])}
     answers = {str(k): str(v) for k, v in dict(changes.get("answers") or {}).items() if v}
     for p in book.open_points:
-        if p.id in answers:
-            p.answer = answers[p.id]
+        old = before.get(p.id)
+        said = answers.get(p.id) or (old.answer if old and old.question == p.question else "")
+        if said and (p.id in answers or not p.answer):
+            p.answer = said
             head = book.line(p.id)
             head.mark, head.text = "said", f"{p.question} The user answered: {p.answer}"
+            for b in book.briefs:
+                if b.id in p.about and p.id not in b.lines:
+                    b.lines.append(p.id)
     taken = dict(changes.get("offers") or {})
     for offer in previous.offers if previous else []:
         book.offers.append(offer.model_copy(update={"taken": taken.get(offer.id, offer.taken)}))
@@ -176,6 +185,18 @@ def apply_changes(book: Book, previous: Book | None, changes: Mapping[str, Any])
                 mark="said",
                 about=list(offer.about),
             )  # fmt: skip
+        )
+        book.decisions.append(
+            Decision(
+                id=f"DEC-{USER_DECISIONS + int(offer.id[4:]):03d}",
+                kind="offer",
+                decided_in="user",
+                question=f"Is “{offer.title}” built? It was offered beside the package.",
+                decision=f"Yes: {offer.what}",
+                about=list(offer.about),
+                origin="said",
+                from_lines=[offer.id],
+            )
         )
         for b in book.briefs:
             if b.id in offer.about:

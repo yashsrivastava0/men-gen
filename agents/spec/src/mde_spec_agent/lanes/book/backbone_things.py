@@ -15,7 +15,7 @@ from mde_spec_agent.lanes.book.backbone_links import (
 )
 from mde_spec_agent.lanes.book.backbone_text import given_lines, pascal, snake, unique
 from mde_spec_agent.lanes.book.blocks import rules_text
-from mde_spec_agent.lanes.book.engine import BookRun
+from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.things.mock import field_of
 from mde_spec_agent.lanes.book.things.schema import FieldRow, MoveRow, StateRow, ThingsIn, ThingsOut
@@ -45,7 +45,7 @@ def _examples_for(run: BookRun, links: Links, things: Sequence[str]) -> list[str
 
 def names_that_exist(run: BookRun, things: Iterable[str]) -> str:
     """What the earlier book calls these things: shown to the writer, so that it uses the names again."""
-    old = run.previous.things if run.previous else []
+    old = run.final.things if run.final else []
     out: list[str] = []
     for t in (t for t in (*old, *run.book.things) if t.id in set(things)):
         fields = ", ".join(f.name for f in t.fields if f.name not in ("id", "state"))
@@ -93,8 +93,8 @@ async def write_things(run: BookRun, only: Sequence[str] = (), *, faults: Mappin
     for (part, got), (_, out) in zip(parts, outs, strict=True):
         lost = set(lost_details(_things_in(run, links, part, []), out))
         for t in part:
-            _build(run, links, t, out, names, lost, anew=bool(only))
-        _examples(run, out, anew=bool(only))
+            _build(run, links, t, got, names, lost, anew=bool(only))
+        _examples(run, got, anew=bool(only))
         drop(run, out.not_needed, only=[x.id for x in run.book.lines if x.record in part])
         run.made(got, [*part, *(e.rule for e in out.examples)])
     known = {t.name for t in run.book.things}
@@ -106,7 +106,7 @@ async def write_things(run: BookRun, only: Sequence[str] = (), *, faults: Mappin
 
 def _names(run: BookRun, links: Links, outs: list[tuple[list[str], ThingsOut]], anew: set[str]) -> dict[str, str]:  # fmt: skip
     """``{ENT-001: Order}``: one name for one thing, also when two portions chose the same; a name that exists stays."""
-    out = {t.id: t.name for t in (run.previous.things if run.previous else [])}
+    out = {t.id: t.name for t in (run.final.things if run.final else [])}
     out |= {t.id: t.name for t in run.book.things}
     chosen = {row.thing: row.name for _, o in outs for row in o.things}
     for t in links.things:
@@ -118,8 +118,8 @@ def _names(run: BookRun, links: Links, outs: list[tuple[list[str], ThingsOut]], 
 
 
 # ------------------------------------------------------------------------------------------------------- one thing
-def _build(run: BookRun, links: Links, t: str, out: ThingsOut, names: Mapping[str, str], lost: set[str], *, anew: bool) -> None:  # fmt: skip
-    book = run.book
+def _build(run: BookRun, links: Links, t: str, got: Answer[ThingsOut], names: Mapping[str, str], lost: set[str], *, anew: bool) -> None:  # fmt: skip
+    book, out = run.book, got.output
     head = book.line(t)
     row = next((x for x in out.things if x.thing == t), None)
     count = next((x for x in book.lines if x.record == t and x.kind == "how_many"), None)
@@ -130,13 +130,13 @@ def _build(run: BookRun, links: Links, t: str, out: ThingsOut, names: Mapping[st
         if x.id in lost and x.kind == "detail":
             rows.append(field_of(t, x, words))
             run.note("things", f"{x.id} was lost and became a field of its own", [t])
-    states = _states(run, t, [s for s in out.states if s.thing == t], old, anew=anew)
+    states = _states(run, t, [s for s in out.states if s.thing == t], old, got, anew=anew)
     # id and state are written by code; a row for one of them only says which lines are behind it
     own = {"id", "state"} if states else {"id"}
     was = {tuple(f.from_lines): f.name for f in old.fields if f.name in own and f.from_lines} if old else {}  # fmt: skip
     called = [(was.get(tuple(f.from_lines)) or snake(f.name), f) for f in rows]
     behind = {n: [x for name, f in called if name == n for x in f.from_lines] for n in sorted(own)}
-    fields = _fields(run, t, [f for name, f in called if name not in own], names, old, anew=anew)
+    fields = _fields(run, t, [f for name, f in called if name not in own], names, old, got, anew=anew)
     thing = Thing(
         id=t,
         name=names[t],
@@ -147,14 +147,14 @@ def _build(run: BookRun, links: Links, t: str, out: ThingsOut, names: Mapping[st
         screens=links.screens_of_thing(t),
         **sourced(run, [t, *([count.id] if count else []), *head.words]),
     )
-    if old is not None and not anew and run.same_lines([t]):
+    if old is not None and not anew and run.stays([t], got, call=THINGS.id):
         thing.means, thing.whose = old.means, old.whose
     if row and row.lives == "phone":
         _on_the_phone(run, thing, fields, states)
         return
     thing.states = states
     thing.fields = _code_fields(run, t, fields, states, behind)
-    thing.moves = _moves(run, t, [m for m in out.moves if m.thing == t], states, old, anew=anew)
+    thing.moves = _moves(run, t, [m for m in out.moves if m.thing == t], states, old, got, anew=anew)
     put(book.things, thing)
 
 
@@ -162,7 +162,7 @@ def _source(run: BookRun, x: FieldRow | StateRow | MoveRow) -> dict[str, object]
     return sourced(run, x.from_lines, origin=x.origin, reason=x.reason, stand_in=getattr(x, "stand_in", ""))  # fmt: skip
 
 
-def _fields(run: BookRun, t: str, rows: list[FieldRow], names: Mapping[str, str], old: Thing | None, *, anew: bool) -> list[DataField]:  # fmt: skip
+def _fields(run: BookRun, t: str, rows: list[FieldRow], names: Mapping[str, str], old: Thing | None, got: Answer[ThingsOut], *, anew: bool) -> list[DataField]:  # fmt: skip
     by_word = {run.book.line(k).text.casefold(): v for k, v in names.items() if k in {x.id for x in run.book.lines}}  # fmt: skip
     by_word |= {v.casefold(): v for v in names.values()}
     new: list[DataField] = []
@@ -194,7 +194,7 @@ def _fields(run: BookRun, t: str, rows: list[FieldRow], names: Mapping[str, str]
     if old is not None:
         before = [x for x in old.fields if x.name != "id" and not (old.states and x.name == "state")]  # fmt: skip
         _rename(new, before, t)
-        new = joined(run, before, new, anew=anew)
+        new = joined(run, before, new, got, anew=anew, owner=[t], call=THINGS.id)
     return new
 
 
@@ -208,7 +208,7 @@ def _rename(new: Sequence[DataField | DataState], old: Sequence[DataField | Data
     return back
 
 
-def _states(run: BookRun, t: str, rows: list[StateRow], old: Thing | None, *, anew: bool) -> list[DataState]:  # fmt: skip
+def _states(run: BookRun, t: str, rows: list[StateRow], old: Thing | None, got: Answer[ThingsOut], *, anew: bool) -> list[DataState]:  # fmt: skip
     labels = {x.id: x.case for x in run.book.lines if x.record == t and x.kind == "state"}
     new: list[DataState] = []
     for s in rows:
@@ -219,7 +219,7 @@ def _states(run: BookRun, t: str, rows: list[StateRow], old: Thing | None, *, an
         new.append(DataState(id=f"{t}.{name}", name=name, label=label, means=s.means.strip(), start=s.start, final=s.final, **_source(run, s)))  # type: ignore[arg-type]  # fmt: skip
     if old is not None:
         _rename(new, old.states, t)
-        new = joined(run, old.states, new, anew=anew)
+        new = joined(run, old.states, new, got, anew=anew, owner=[t], call=THINGS.id)
     if new and not any(s.start for s in new):
         new[0].start = True
     for extra in [s for s in new if s.start][1:]:  # one start: the first the package names
@@ -246,7 +246,7 @@ def _code_fields(run: BookRun, t: str, fields: list[DataField], states: list[Dat
     return [*out, *fields]
 
 
-def _moves(run: BookRun, t: str, rows: list[MoveRow], states: list[DataState], old: Thing | None, *, anew: bool) -> list[Move]:  # fmt: skip
+def _moves(run: BookRun, t: str, rows: list[MoveRow], states: list[DataState], old: Thing | None, got: Answer[ThingsOut], *, anew: bool) -> list[Move]:  # fmt: skip
     known = {s.name for s in states}
     by_label = {snake(s.label): s.name for s in states}
     messages = {m.id for m in run.book.messages}
@@ -273,9 +273,10 @@ def _moves(run: BookRun, t: str, rows: list[MoveRow], states: list[DataState], o
     ]
     before = old.moves if old is not None else []
     if not anew:
-        new = merged(run, before, new)
+        new = merged(run, before, new, got, owner=[t], call=THINGS.id)
+    last = next((x for x in run.final.things if x.id == t), None) if run.final else None
     return give_ids(
-        new, before, lambda n: f"{t}.move.{n}", same=lambda a, b: (a.frm, a.to, a.by) == (b.frm, b.to, b.by)
+        new, last.moves if last else before, lambda n: f"{t}.move.{n}", same=lambda a, b: (a.frm, a.to, a.by) == (b.frm, b.to, b.by)
     )  # fmt: skip
 
 
@@ -296,16 +297,17 @@ def _on_the_phone(run: BookRun, thing: Thing, fields: list[DataField], states: l
 
 
 def _give_shared_ids(run: BookRun) -> None:
-    before = run.previous.shared if run.previous else []
+    before = run.final.shared if run.final else []
     run.book.shared = give_ids(run.book.shared, before, lambda n: f"SHD-{n:02d}", same=lambda a, b: a.name == b.name)  # fmt: skip
 
 
 # -------------------------------------------------------------------------------------------------------- examples
-def _examples(run: BookRun, out: ThingsOut, *, anew: bool) -> None:
+def _examples(run: BookRun, got: Answer[ThingsOut], *, anew: bool) -> None:
+    out = got.output
     before = {r.id: r.example for r in (run.previous.rules if run.previous else [])}
     rows = {e.rule.strip(): e for e in out.examples}
     for r in run.book.rules:
-        if not anew and before.get(r.id) not in (None, RuleExample()) and run.same_lines([r.id]):
+        if not anew and before.get(r.id) not in (None, RuleExample()) and run.stays([r.id], got, call=THINGS.id):
             r.example = before[r.id]
         elif (e := rows.get(r.id)) and (anew or r.example == RuleExample()):
             r.example = RuleExample(formula=e.formula.strip(), inputs=e.inputs, expected=e.expected.strip(), text=e.text.strip())  # fmt: skip

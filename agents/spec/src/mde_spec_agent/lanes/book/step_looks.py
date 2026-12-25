@@ -44,7 +44,9 @@ def _kept(run: BookRun) -> bool:
     old, book = run.previous, run.book
     if old is None or not run.same_version or not old.looks:
         return False
-    if character_in(old) != character_in(book):
+    if character_in(old) != character_in(book) or LOOK in run.researched:
+        return False
+    if any(run.failed(f"spec.book.{call}") for call in ("character", "look_ideas", "look")):
         return False
     book.character = old.character.model_copy(deep=True)
     book.ideas = [i.model_copy(deep=True) for i in old.ideas]

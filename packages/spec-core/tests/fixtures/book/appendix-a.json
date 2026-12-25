@@ -10,6 +10,7 @@
   "research": "none",
   "only": [],
   "label": "",
+  "research_sheets": {},
   "chosen_look": 0,
   "look_chosen_by": ""
  },
@@ -3291,7 +3292,8 @@
     "SCR-003.special.3"
    ],
    "was": "“Your order did not arrive. Nothing is ordered yet.”",
-   "show": true
+   "show": true,
+   "decided_in": ""
   },
   {
    "origin": "decided",
@@ -3311,7 +3313,8 @@
     "RUL-030"
    ],
    "was": "",
-   "show": false
+   "show": false,
+   "decided_in": ""
   }
  ],
  "open_points": [

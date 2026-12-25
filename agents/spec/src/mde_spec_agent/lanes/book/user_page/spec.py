@@ -23,6 +23,8 @@ def whole(given: UserPageIn, out: UserPageOut) -> list[str]:
     mine = sorted(x.look for x in out.looks)
     if mine != sorted(given.look_numbers):
         errors.append(f"give exactly one sentence for each look: {given.look_numbers}")
+    if given.research_gaps.strip() and not out.research_note.strip():
+        errors.append("say in research_note what the research could not answer")
     if given.research == "none" and not out.research_note.strip():
         errors.append("say in research_note that no market research was used")
     return errors[:20]
@@ -46,6 +48,7 @@ CALL = make(
         "made_before",
         "refused",
         "language",
+        "research_gaps",
     ),  # fmt: skip
     fallback=handle,
     validators=(whole, sources_hold),

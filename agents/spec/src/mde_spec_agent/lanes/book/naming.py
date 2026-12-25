@@ -21,6 +21,7 @@ from mde_spec_agent.lanes.book.blocks import refused_text, route_text, rules_tex
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.operations.schema import NewFieldRow, OperationsIn, OperationsOut
 from mde_spec_agent.lanes.book.operations.spec import CALL as OPERATIONS
+from mde_spec_agent.lanes.book.screen_given import components_list
 from mde_spec_core.book import Book
 from mde_spec_core.book.looks import Component
 from mde_spec_core.book.names import collect
@@ -97,23 +98,27 @@ def _same(r: NameRequest) -> tuple[str, str]:
 
 def _answered(run: BookRun, r: NameRequest) -> str:
     """The name an equal request got in the book before this one or in an earlier wave, if it still stands."""
-    old = [*(run.previous.name_requests if run.previous else []), *run.book.name_requests]
+    old = [*(run.final.name_requests if run.final else []), *run.book.name_requests]
     match = next((x.answer for x in old if x.answer and _same(x) == _same(r)), "")
     return match if match and exists(run.book, r.kind, match) else ""
 
 
 def _requests_in(run: BookRun, requests: Sequence[NameRequest]) -> OperationsIn:
     book = run.book
+    asked = "\n".join(f"{r.id} {r.asked_by} needs a {r.kind}: {_line(r.needs)} Why: {_line(r.why)}" for r in requests)  # fmt: skip
+    parts = "\n".join(components_list(book))
+    no = refused_text(book)
+    refused = f"The user does not want:\n{no}" if no else ""
+    if all(r.kind == "component" for r in requests):  # a part of a screen: nothing about data helps
+        return OperationsIn(task="requests", requests=asked, components=parts, settled=refused)
     screens = {r.asked_by.partition(".")[0] for r in requests}
     near = [t for t in book.things if screens & set(t.screens)] or book.things
     ids = {t.id for t in near}
     rules = [r.id for r in book.rules if screens & set(r.screens)]
     return OperationsIn(
         task="requests",
-        requests="\n".join(
-            f"{r.id} {r.asked_by} needs a {r.kind}: {_line(r.needs)} Why: {_line(r.why)}"
-            for r in requests
-        ),
+        requests=asked,
+        components=parts if any(r.kind == "component" for r in requests) else "",
         things="\n".join(thing_in_full(t) for t in near),
         others=things_short(book, [t.id for t in book.things if t.id not in ids] or ["none"]),
         routes="\n".join(route_text(book, b.id) for b in book.briefs),
@@ -124,7 +129,7 @@ def _requests_in(run: BookRun, requests: Sequence[NameRequest]) -> OperationsIn:
         ),
         people=people_text(run),
         rules=rules_text(book, rules),
-        settled=f"The user does not want:\n{no}" if (no := refused_text(book)) else "",
+        settled=refused,
         calls="\n".join(call_line(o) for o in book.operations),
         codes=codes_text(book),
     )
@@ -207,7 +212,7 @@ def _new_thing(book: Book, name: str, means: str) -> None:
 
 
 def _new_shared(run: BookRun, name: str, means: str) -> None:
-    old = run.previous.shared if run.previous else []
+    old = run.final.shared if run.final else []
     row = SharedState(id="", name=name, means=means, kept="until the app is closed", emptied_when=["signing out"], reason=WHY)  # fmt: skip
     run.book.shared = give_ids([*run.book.shared, row], old, lambda n: f"SHD-{n:02d}", same=lambda a, b: a.name == b.name)  # fmt: skip
 

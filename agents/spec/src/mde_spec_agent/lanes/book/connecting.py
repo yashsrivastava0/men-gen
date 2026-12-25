@@ -12,7 +12,7 @@ from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_core.book import Book, CheckInput, Finding
 from mde_spec_core.book.checks import STRUCTURE, run_checks
 from mde_spec_core.book.names import collect
-from mde_spec_core.book.screens import ScreenWorks
+from mde_spec_core.book.screens import Action, ScreenWorks
 
 _ON_SCREEN = re.compile(r"^(SCR-\d+)\s*[:.]\s*(.+)$")
 
@@ -21,8 +21,9 @@ def _plain(text: str) -> str:
     return " ".join(re.findall(r"\w+", text.casefold()))
 
 
-def action_of(works: ScreenWorks | None, words: str) -> str:
-    """The number of the button these words mean: its number, its key, its label, or a label the words hold as a whole."""
+def action_of(works: ScreenWorks | None, words: str, *, to: str = "") -> str:
+    """The number of the button these words mean: its number, its key, its label, or a label the words hold as a whole. Of
+    two buttons with one label it is the one that leads ``to`` the next screen, else the first that calls the server."""
     if works is None or not words.strip():
         return ""
     by_id = {a.id: a for a in works.actions}
@@ -31,11 +32,15 @@ def action_of(works: ScreenWorks | None, words: str) -> str:
         if wanted in by_id:
             return wanted
     said = _plain(words)
-    labels = {_plain(a.label): a.id for a in works.actions if a.label}
-    if said in labels:
-        return labels[said]
-    inside = [(len(k), v) for k, v in labels.items() if k and re.search(rf"\b{re.escape(k)}\b", said)]  # fmt: skip
-    return max(inside)[1] if inside else ""
+    labels: dict[str, list[Action]] = {}
+    for a in works.actions:
+        if _plain(a.label):
+            labels.setdefault(_plain(a.label), []).append(a)
+    inside = [k for k in labels if re.search(rf"\b{re.escape(k)}\b", said)]
+    mine = labels.get(said) or (labels[max(inside, key=lambda k: (len(k), k))] if inside else [])
+    if not mine:
+        return ""
+    return min(mine, key=lambda a: (not (to and to in a.targets), not a.operation)).id
 
 
 def _screens_of(book: Book) -> dict[str, ScreenWorks]:
@@ -46,11 +51,12 @@ def connect(book: Book) -> None:
     """Fill in what follows from the sheets. Running it twice changes nothing."""
     works = _screens_of(book)
     for path in book.paths:
-        for step in path.steps:
-            step.action = action_of(works.get(step.screen), step.action) or (
+        for step, after in zip(path.steps, [*path.steps[1:], None], strict=True):
+            to = after.screen if after else ""
+            step.action = action_of(works.get(step.screen), step.action, to=to) or (
                 step.action if step.action.startswith("SCR-") else ""
             )
-            step.action = step.action or action_of(works.get(step.screen), step.does)
+            step.action = step.action or action_of(works.get(step.screen), step.does, to=to)
     for thing in book.things:
         for move in thing.moves:
             m = _ON_SCREEN.match(move.by)

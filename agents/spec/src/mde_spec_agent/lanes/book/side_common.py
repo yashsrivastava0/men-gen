@@ -4,14 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Sequence
 
+from mde_spec_agent.lanes.book.deciding import decide
 from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_core.book import Finding, NotNeeded
-from mde_spec_core.book.book import put
 from mde_spec_core.book.works import Decision
 
 
 def add_decision(
     run: BookRun,
+    part: str,
     question: str,
     decision: str,
     reason: str,
@@ -21,28 +22,19 @@ def add_decision(
     show: bool = False,
     lines: Sequence[str] = (),
 ) -> str:
-    """One decision, once: the same question about the same things keeps its number."""
-    for d in run.book.decisions:
-        if d.question == question and d.about == list(about):
-            put(run.book.decisions, d.model_copy(update={"decision": decision, "reason": reason, "show": show}))  # fmt: skip
-            return d.id
-    taken = {d.id for d in run.book.decisions}
-    number = next(f"DEC-{n:03d}" for n in range(1, len(taken) + 2) if f"DEC-{n:03d}" not in taken)
-    put(
-        run.book.decisions,
-        Decision(
-            id=number,
-            kind=kind,  # type: ignore[arg-type]
-            question=question,
-            decision=decision,
-            reason=reason,
-            about=list(about),
-            show=show,
-            origin="decided",
-            from_lines=list(lines),
-        ),
+    """One decision of ``part`` (paths, messages), once: the same question about the same things keeps its number."""
+    new = Decision(
+        id="",
+        kind=kind,  # type: ignore[arg-type]
+        question=question,
+        decision=decision,
+        reason=reason,
+        about=list(about),
+        show=show,
+        origin="decided",
+        from_lines=list(lines),
     )
-    return number
+    return decide(run, part, [new])[0]
 
 
 def add_not_needed(run: BookRun, rows: Iterable[tuple[str, str]]) -> None:

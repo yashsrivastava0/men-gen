@@ -40,6 +40,9 @@ O = TypeVar("O", bound=BaseModel)  # noqa: E741
 FOLDER = "book"
 RECORDS = f"{FOLDER}/records.json"
 PREVIOUS = "book-previous.json"  # the records before a change: names that exist never change
+FROZEN = "book-frozen.json"  # the records when the names were frozen: what the steps before that left behind
+BEFORE_FREEZE = ("book_sort", "book_loosen", "book_backbone", "book_looks", "book_freeze")
+WHOLE = "whole app"
 CHANGES = (
     "changes.json"  # {"answers": {"CHK-001": "..."}, "offers": {"OFF-01": true}} of the second yes
 )
@@ -55,6 +58,7 @@ class Answer(Generic[O]):
     trace_id: str
     flagged: bool = False  # the fallback: the caller keeps it, the flag is already in the book
     saved: bool = False  # not paid again
+    earlier: bool = False  # it was given before this change (or to the run before this one)
     reason: str = ""
 
 
@@ -66,13 +70,17 @@ class BookRun:
     book: Book
     trace: Trace
     limits: BookLimits = field(default_factory=limits)
-    previous: Book | None = None
+    previous: Book | None = None  # the earlier book as this step left it: up to the freeze the state of that time, so
+    # that a kept record is what the next step read then, without what later steps added to it
+    final: Book | None = None  # the earlier book as it ended: every name and number that was ever given
+    frozen: Book | None = None
     same_version: bool = True  # were the previous records written with today's prompts and schemas?
     changes: dict[str, Any] = field(
         default_factory=dict
     )  # what the user answered and took at the second yes
     from_run: str = ""
     step: str = ""  # the step that runs now; steps side by side set their own copy
+    memo: dict[str, Any] = field(default_factory=dict)  # worked out once for all steps
     memory_path: str = ""  # the looks already given out, this run's own copy (section 6.4)
 
     # ---- asking ----------------------------------------------------------------------------------------------
@@ -85,9 +93,19 @@ class BookRun:
         about: Sequence[str] = (),
         round: int = 1,
         parent: str = "",
+        splits: bool = False,
     ) -> Answer[O]:
-        """One call. ``order`` names what it writes (``SCR-003``, ``whole app``); together with ``round`` it is the unit of
+        """One call. An answer that is cut off is asked for in smaller parts by whoever can split the order (``splits``);
+        an order that is one piece gets the stand-in and says so, and the run goes on. ``order`` names what it writes (``SCR-003``, ``whole app``); together with ``round`` it is the unit of
         the one re-ask, so every round needs its own number. ``about`` holds the numbers for the trace."""
+        try:
+            return await self._ask(call, given, order=order, about=about, round=round, parent=parent, splits=splits)  # fmt: skip
+        except Truncated as exc:
+            if splits:
+                raise
+            return self._cut_off(call, given, order, round, exc)
+
+    async def _ask(self, call: SpecCallSpec[Any, O], given: CallInput, *, order: str, about: Sequence[str], round: int, parent: str, splits: bool) -> Answer[O]:  # fmt: skip
         self._fits(call, given)
         model = call.spec.output_model
         assert model is not None
@@ -109,7 +127,10 @@ class BookRun:
             "round": round,
             "went_in": _sizes(given),
         }
-        hit = self._saved(key)
+        hit = self._saved(key, one=not splits)
+        if hit is not None and hit.get("cut"):
+            self.trace.line("call", call.id, cached=True, error=f"cut off: {hit['reason']}", **said)
+            raise Truncated(str(hit["reason"]))
         if hit is not None:
             line = self.trace.line(
                 "call",
@@ -125,18 +146,24 @@ class BookRun:
                 trace_id=line.id,
                 flagged=bool(hit.get("flagged")),
                 saved=True,
+                earlier=hit.get("round_of") != self.round_of,
                 reason=str(hit.get("reason", "")),
             )
         else:
-            res = await self._pay(call, given, f"{call.id}:{order}:{round}", said)
+            paid = {"call": call.id, "order": order, "round": round, "round_of": self.round_of}
+            try:
+                res = await self._pay(call, given, f"{call.id}:{order}:{round}", said)
+            except Truncated as exc:  # paid for as well: a resumed run halves at once
+                cut = {**paid, "cut": True, "reason": str(exc)[:200]}
+                self.ctx.store.put_checkpoint(self.ctx.run_id, key, cut)
+                self.trace.line("call", call.id, error=f"cut off: {str(exc)[:200]}", **said)
+                raise
             came_out = _sizes(res.output)
             self.ctx.store.put_checkpoint(
                 self.ctx.run_id,
                 key,
                 {
-                    "call": call.id,
-                    "order": order,
-                    "round": round,
+                    **paid,
                     "output": res.output.model_dump(mode="json"),
                     "flagged": res.flagged,
                     "reason": res.reason,
@@ -162,9 +189,8 @@ class BookRun:
             )
         if got.flagged:
             why = got.reason or "no usable answer"
-            self.flag(
-                "fallback", order, f"{call.id} gave no usable answer ({why}).", f"{call.id}:{order}"
-            )
+            numbers = "+".join(dict.fromkeys([order, *about]))
+            self.flag("fallback", order, f"{call.id} gave no usable answer ({why}).", f"{call.id}:{numbers}")  # fmt: skip
         return got
 
     async def ask_all(
@@ -189,13 +215,12 @@ class BookRun:
                     order="+".join(name(x) for x in batch),
                     about=numbers,
                     round=round,
+                    splits=len(batch) > 1,
                 )
                 return [(batch, got)]
             except (Truncated, TooLong) as exc:
                 if len(batch) == 1:
-                    if isinstance(exc, TooLong):
-                        raise
-                    return [(batch, self._cut_off(call, make(batch), name(batch[0]), round, exc))]
+                    raise
                 half = (len(batch) + 1) // 2
                 self.note("portion", f"{type(exc).__name__}: halved", numbers)
                 return [*await part(batch[:half]), *await part(batch[half:])]
@@ -235,15 +260,30 @@ class BookRun:
                 self.trace.line("call", call.id, error=f"{type(exc).__name__}: {exc}", **said)
                 raise
 
-    def _saved(self, key: str) -> dict[str, Any] | None:
+    def _saved(self, key: str, *, one: bool) -> dict[str, Any] | None:
+        """What this very order gave before. A failure of an earlier round gets a new chance: a fallback always, an answer
+        that was cut off unless it can be halved right away (``one``: a single item cannot)."""
         store, run = self.ctx.store, self.ctx.run_id
         hit = store.get_checkpoint(run, key)
-        if hit is None and self.from_run:
+        taken = hit is None and bool(self.from_run)
+        if taken:
             hit = store.get_checkpoint(self.from_run, key)
-            if hit is None or hit.get("flagged"):  # an earlier failure gets a new chance
-                return None
+        if hit is None:
+            return None
+        failed = hit.get("flagged") or (hit.get("cut") and one)
+        if failed and (taken or hit.get("round_of", self.round_of) != self.round_of):
+            return None
+        if taken:
             store.put_checkpoint(run, key, hit)
         return hit
+
+    @property
+    def round_of(self) -> str:
+        """This run since its last change: what was asked in it is new, everything else was known before."""
+        if "round_of" not in self.memo:
+            changes = self.ctx.store.get_run(self.ctx.run_id).get("changes", 0)
+            self.memo["round_of"] = f"{self.ctx.run_id}:{changes}"
+        return str(self.memo["round_of"])
 
     def _fits(self, call: SpecCallSpec[Any, Any], given: CallInput) -> None:
         cap = self.limits.field_chars_max
@@ -258,10 +298,85 @@ class BookRun:
         """The screens this book writes, in the order of the package (``--only`` makes a partial book)."""
         return [b for b in self.book.briefs if self.book.in_scope(b.id)]
 
+    def stays(self, numbers: Iterable[str], answer: Answer[Any] | None = None, *, owner: Sequence[str] = (), call: str = "", wide: bool = True) -> bool:  # fmt: skip
+        """**Keep the previous record** instead of the new answer? ``numbers`` are the package lines or records it rests on.
+        Yes when they are word for word the same and nothing the user changed is about them: also when its order ran again
+        because of a neighbour in the same portion, so what a change does not touch stays byte for byte. An answer that
+        was given before the change brings nothing new. A call that failed then leaves nothing worth keeping.
+        ``owner``: the record it is a part of; a change about the owner is about the part, a changed line of the owner is
+        not. ``wide=False``: only the lines themselves and what research says about them count."""
+        rests = list(numbers) or list(owner)
+        if not self.same_lines(rests):
+            return False
+        heads = {n.partition(".")[0] for n in (*rests, *owner)} | set(rests)
+        failed = self.failed(call) if call else set()
+        if failed & (heads | {WHOLE}) or (failed and heads <= {"OFFLINE"}):  # it rests on no record of its own
+            return False
+        if answer is not None and answer.earlier:
+            return True
+        return not heads & (self.touched if wide else self.researched)
+
+    def failed(self, call: str) -> set[str]:
+        """The numbers of the orders of this call that ended in their fallback in the earlier book."""
+        flags = self.final.flags if self.final else []
+        rows = [f.order.partition(":") for f in flags if f.code == "fallback"]
+        return {n for name, _, order in rows if name == call for n in order.split("+")}
+
+    @property
+    def researched(self) -> set[str]:
+        """The records about which research says something else than it did for the earlier book."""
+        now, before = self.book.meta.research_sheets, self.final.meta.research_sheets if self.final else {}  # fmt: skip
+        return {n for n in {*now, *before} if now.get(n) != before.get(n)}
+
+    @property
+    def touched(self) -> set[str]:
+        """The records a change is about: points answered and offers taken since the earlier book, what they and the
+        decisions resting on them speak of, lines of the package that changed, and what research says something new about. Who speaks of a feature and of no
+        thing speaks of the things this feature remembers; of a rule or a screen alone, of those of its features."""
+        if self.final is None:
+            return set()
+        if "touched" not in self.memo:
+            before = {p.id: p.answer for p in self.final.open_points}
+            taken = {o.id for o in self.final.offers if o.taken}
+            rows = [{p.id, *p.about} for p in self.book.open_points if p.answer != before.get(p.id, "")]
+            rows += [{o.id, *o.about} for o in self.book.offers if o.taken and o.id not in taken]
+            rows += [{n} for n in self.researched]
+            rows += self._changed_records()
+            own = {n for r in rows for n in r if n.startswith(("CHK-", "OFF-"))}
+            rows += [set(d.about) for d in self.final.decisions if own & set(d.from_lines)]
+            for r in rows:
+                if not any(n.startswith("ENT-") for n in r) and not (len(r) == 1 and "SCR-" in min(r)):
+                    near = self._features_of(r)
+                    r |= {t for f in self.package.features if f.id in near for t in f.remembers}
+                    r |= {t.id for t in self.package.things if near & set(t.features)}
+            self.memo["touched"] = {n for r in rows for n in r}
+        return set(self.memo["touched"])
+
+    def _changed_records(self) -> list[set[str]]:
+        """The rules (with their screens) and features that read differently than for the earlier book: others rest on them
+        without naming the line. What rests on a line of a thing, a screen or a path names it, and ``same_lines`` sees it."""
+
+        def by_record(book: Book) -> dict[str, list[PackageLine]]:
+            out: dict[str, list[PackageLine]] = {}
+            for x in book.lines:
+                out.setdefault(x.record, []).append(x)
+            return out
+
+        assert self.final is not None
+        now, before = by_record(self.book), by_record(self.final)
+        own = {n for n, x in now.items() if x != before.get(n) and n.startswith(("RUL-", "FTR-"))}
+        on = {r.id: set(r.screens) for r in self.book.rules}
+        return [{n, *on.get(n, ())} for n in sorted(own)]
+
+    def _features_of(self, records: set[str]) -> set[str]:
+        """The features themselves, else those of the rules, else those of the screens among these records."""
+        rules = {f for x in self.package.rules if x.id in records for f in x.features}
+        screens = {f for b in self.book.briefs if b.id in records for f in b.features}
+        return {n for n in records if n.startswith("FTR-")} or rules or screens
+
     def same_lines(self, numbers: Iterable[str]) -> bool:
         """Are these package lines (or whole package records, ``ENT-001``) word for word what they were in the previous
-        book? **Then keep the previous record** instead of the new answer, also when its order ran again because of a
-        neighbour in the same portion: what a change does not touch stays byte for byte."""
+        book?"""
         if self.previous is None or not self.same_version:
             return False
         wanted = set(numbers)
@@ -290,12 +405,37 @@ class BookRun:
         n = next(i for i in range(1, len(taken) + 2) if f"FLG-{i:03d}" not in taken)
         flags.append(Flag(id=f"FLG-{n:03d}", code=code, where=where, text=text, order=order))
 
+    def number_flags(self) -> None:
+        """Flags are numbered by what they say, not by which call was faster."""
+        self.book.flags.sort(key=lambda f: (f.code, f.where, f.text))
+        for n, f in enumerate(self.book.flags, 1):
+            f.id = f"FLG-{n:03d}"
+
     def save(self) -> None:
+        self.number_flags()
         self.ctx.store.write_text(self.ctx.run_id, RECORDS, dumps(self.book))
 
     def for_step(self, name: str) -> BookRun:
         """The same run seen by one step: the book, the trace and the store are shared."""
-        return replace(self, step=name)
+        early = name in BEFORE_FREEZE and self.frozen is not None
+        return replace(self, step=name, previous=self.frozen if early else self.final)
+
+    def at_freeze(self) -> Book:
+        """The records when this run froze its names: for a step that runs beside the screens, which add names."""
+        if "at_freeze" not in self.memo:
+            try:
+                self.memo["at_freeze"] = loads(self.ctx.store.read_text(self.ctx.run_id, FROZEN))
+            except NotFound:
+                return self.book
+        return self.memo["at_freeze"]  # type: ignore[no-any-return]
+
+    def done(self) -> None:
+        """Save the records once every step that runs beside this one is through. A run that stops before that starts the
+        whole stage again from what stood before it, and finds each answer under the same key."""
+        finished: set[str] = self.memo.setdefault("finished", set())
+        finished.add(self.step)
+        if set(self.ctx.stage_steps) <= finished:
+            self.save()
 
 
 # ---------------------------------------------------------------------------------------------------------- the steps
@@ -312,7 +452,7 @@ def book_step(name: str) -> Callable[[BookStep], Callable[[RunContext], Awaitabl
             with run.trace.step(name) as out:
                 await fn(run)
                 out["came_out"] = _sizes(run.book)
-            run.save()
+            run.done()
 
         return step
 
@@ -339,8 +479,11 @@ def open_run(ctx: RunContext) -> BookRun:
     from_run = str(rec.get("from_run") or "")
     records = read(ctx.run_id, RECORDS) if rec.get("done_steps") else ""
     before, version = read(ctx.run_id, PREVIOUS), rec.get("book_version")
+    then = read(ctx.run_id, FROZEN) if before else ""
     if not before and from_run:
         before, version = read(from_run, RECORDS), store.get_run(from_run).get("book_version")
+        then = read(from_run, FROZEN)
+    final = loads(before) if before else None
     if not records:
         store.update_run(ctx.run_id, book_version=now)
     book = loads(records) if records else Book()
@@ -351,7 +494,9 @@ def open_run(ctx: RunContext) -> BookRun:
         package=package,
         research=ResearchIn.load(rec.get("research_path")),
         book=book,
-        previous=loads(before) if before else None,
+        previous=final,
+        final=final,
+        frozen=loads(then) if final and then else None,
         same_version=version == now,
         changes=json.loads(read(ctx.run_id, CHANGES) or "{}"),
         trace=Trace(store.run_dir(ctx.run_id), clock=store.clock),

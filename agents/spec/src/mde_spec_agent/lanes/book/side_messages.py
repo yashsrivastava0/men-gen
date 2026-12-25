@@ -77,7 +77,7 @@ def _given(run: BookRun, questions: str = "") -> MessagesIn:
         app=app_text(book),
         screens="\n".join(screens),
         people=people_text(book),
-        names="\n".join(thing_text(t) for t in book.things),
+        names="\n".join(thing_text(t) for t in run.at_freeze().things),
         abilities=_abilities(),
         hints="\n".join(hints),
         refused=refused_text(book),
@@ -115,12 +115,12 @@ def _part(run: BookRun, number: str, row: PhoneRow) -> PhonePart:
 
 
 def _apply(run: BookRun, got: Answer[MessagesOut], *, keep: bool) -> None:
-    out, book, before = got.output, run.book, run.previous
+    out, book, before = got.output, run.book, run.final
     made: list[str] = []
     for m in list(book.messages):
         old = next((x for x in before.messages if x.id == m.id), None) if before else None
-        if keep and old and old.channel and old.text_key and run.same_lines([m.id]):
-            put(book.messages, old)
+        if keep and old and old.channel and old.text_key and run.stays([m.id, *([m.opens] if m.opens else [])], got, call=MESSAGES.id):  # fmt: skip
+            put(book.messages, old.model_copy(deep=True))
             continue
         row = next((x for x in out.messages if x.id == m.id), None)
         if row is None:
@@ -152,9 +152,9 @@ def _apply(run: BookRun, got: Answer[MessagesOut], *, keep: bool) -> None:
     book.phone = sorted(parts, key=lambda p: p.id)
     made += [p.id for p in parts]
     for x in out.cannot:
-        made.append(add_decision(run, f"Can this be built: {x.wanted}?", x.instead, x.reason, about=x.about, kind="cannot_work", show=True))  # fmt: skip
+        made.append(add_decision(run, "messages", f"Can this be built: {x.wanted}?", x.instead, x.reason, about=x.about, kind="cannot_work", show=True))  # fmt: skip
     for p in parts:
         known = sheet().get(p.ability, {})
         if known.get("tier") == "C" and not any(p.ability in x.wanted for x in out.cannot):
-            made.append(add_decision(run, f"Can this be built: {known['label']}?", "It is left out; the screens work without it.", f"Expo cannot do it ({known['source_url']}).", about=p.screens, kind="cannot_work", show=True))  # fmt: skip
+            made.append(add_decision(run, "messages", f"Can this be built: {known['label']}?", "It is left out; the screens work without it.", f"Expo cannot do it ({known['source_url']}).", about=p.screens, kind="cannot_work", show=True))  # fmt: skip
     run.made(got, made)

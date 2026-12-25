@@ -66,7 +66,6 @@ class DistanceTable(Rec):
     typefaces: float
     shapes: float
     idea: float
-    patterns: float
     structure: float
     colour_roles: dict[str, ColourShare]
     typeface_roles: dict[str, float]

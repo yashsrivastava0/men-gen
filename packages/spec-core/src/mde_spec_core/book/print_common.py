@@ -62,7 +62,7 @@ def table(head: Sequence[str], rows: Iterable[Sequence[object]]) -> list[str]:
 
 
 def section(title: str, lines: Sequence[str], level: int = 2) -> list[str]:
-    return [f"{'#' * level} {title}", "", *lines, ""] if lines else []
+    return [f"{'#' * level} {clean(title)}", "", *lines, ""] if lines else []
 
 
 def doc(title: str, *blocks: Sequence[str]) -> str:
@@ -70,7 +70,7 @@ def doc(title: str, *blocks: Sequence[str]) -> str:
     body = [x for b in blocks for x in b]
     if not any(x.strip() for x in body):
         return ""
-    text = "\n".join([f"# {title}", "", *body]).rstrip()
+    text = "\n".join([f"# {clean(title)}", "", *body]).rstrip()
     while "\n\n\n" in text:
         text = text.replace("\n\n\n", "\n\n")
     return text + "\n"

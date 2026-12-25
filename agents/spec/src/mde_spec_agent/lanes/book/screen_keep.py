@@ -10,11 +10,13 @@ from typing import Any, TypeVar
 
 from pydantic import BaseModel
 
+from mde_spec_agent.lanes.book.deciding import BEFORE_SCREENS, bring_back
 from mde_spec_agent.lanes.book.engine import PREVIOUS, Answer, BookRun
 from mde_spec_agent.lanes.book.screen_given import lines_behind
 from mde_spec_agent.run.store import NotFound
 from mde_spec_core.book import Book
 from mde_spec_core.book.checks_screens import buttons_of, places_of, sources_of
+from mde_spec_core.book.names import collect
 from mde_spec_core.book.works import OpenPoint
 
 R = TypeVar("R", bound=BaseModel)
@@ -37,7 +39,7 @@ def _points(book: Book, numbers: set[str]) -> list[OpenPoint]:
 
 def _settled(book: Book, numbers: set[str]) -> set[tuple[str, str]]:
     """What was decided about these before a screen was written."""
-    rows = [d for d in book.decisions if d.kind not in ("gap", "cannot_work", "name")]
+    rows = [d for d in book.decisions if d.decided_in in BEFORE_SCREENS]
     return {(d.question, d.decision) for d in rows if numbers & {*d.about, *d.from_lines}}
 
 
@@ -50,7 +52,7 @@ class Keep:
     def _finished(self) -> bool:
         """Only a book that went through all steps has sheets to keep; half a book is written on from its answers."""
         run = self.run
-        if run.previous is None or not run.same_version:
+        if run.final is None or not run.same_version:
             return False
         try:
             run.ctx.store.read_text(run.ctx.run_id, PREVIOUS)
@@ -59,10 +61,14 @@ class Keep:
             done = run.ctx.store.get_run(run.from_run).get("done_steps") if run.from_run else []
             return "book_family" in (done or [])
 
+    def tried(self) -> set[tuple[str, str, str]]:
+        """The holes of the finished book before this one: its own repair could not close them."""
+        return {(f.code, f.where, f.text) for f in self.before.flags} if self.finished else set()
+
     @property
     def before(self) -> Book:
-        assert self.run.previous is not None
-        return self.run.previous
+        assert self.run.final is not None
+        return self.run.final
 
     def untouched(self, screen: str) -> bool:
         if screen not in self._same:
@@ -80,6 +86,8 @@ class Keep:
             return False
         numbers = lines_behind(now, screen)
         near = {*numbers, *new.features}
+        if self.run.researched & {screen, *new.features}:
+            return False
         if _points(before, near) != _points(now, near) or not _settled(now, near) <= _settled(before, near):  # fmt: skip
             return False
         return numbers == lines_behind(before, screen) and self.run.same_lines(numbers)
@@ -109,14 +117,21 @@ class Keep:
         put(now.screen_looks, before.looks_of(screen).model_copy(deep=True))
         lines, told = set(now.brief(screen).lines), {n.what for n in now.not_needed}
         now.not_needed += [n for n in before.not_needed if n.what in lines and n.what not in told]
-        ids = {d.id for d in now.decisions}
-        said = {(d.question, *d.about) for d in now.decisions}
-        for d in before.decisions:
-            if screen in d.about and d.id not in ids and (d.question, *d.about) not in said:
-                put(now.decisions, d.model_copy(deep=True))
+        bring_back(self.run, "screens", screen)
         for f in before.flags:
             if f.code in SAID and f.where.partition(".")[0] == screen:
                 self.run.flag(f.code, f.where, f.text, f.order)
+
+    def without_kept(self, orders: Iterable[Sequence[str]]) -> list[list[str]]:
+        """The orders without the screens nothing has changed about: their earlier sheet stands again and nobody is asked."""
+        out: list[list[str]] = []
+        for order in orders:
+            rest = [s for s in order if not self.untouched(s)]
+            for s in (s for s in order if s not in rest and not self.settled(s)):
+                self.restore(s)
+                self.run.note("kept", "nothing it rests on has changed", [s])
+            out += [rest] if rest else []
+        return out
 
     def rest(self, answer: Answer[Any], screens: Sequence[str]) -> list[str]:
         """Which of an order's screens take the new answer. When it was asked anew, the untouched ones get their earlier
@@ -134,3 +149,54 @@ class Keep:
             if self.untouched(b.id) and not self.settled(b.id):
                 self.restore(b.id)
                 self.run.note("kept", "nothing it rests on has changed", [b.id])
+
+
+# ------------------------------------------------------------------------------------------------- names given later
+def _missing(now: list[Any], then: Sequence[Any], last: Sequence[Any], key: str = "name") -> None:
+    """What the earlier book had at its end and not yet when its names were frozen: somebody asked for it in between."""
+    have = {getattr(x, key) for x in now}
+    old = {getattr(x, key) for x in then}
+    now += [x.model_copy(deep=True) for x in last if getattr(x, key) not in have | old]
+
+
+PARTS_OF = {
+    "things": (("fields", "name"), ("states", "name"), ("moves", "id")),
+    "shared": (("fields", "name"),),
+    "operations": (("errors", "code"),),
+}
+
+
+def names_given_later(run: BookRun) -> None:
+    """Names that exist never go away: what the writers of the earlier book asked for between two waves stands here from
+    the start, so that a sheet that stays finds it and a new one uses it instead of asking again."""
+    now, then, last = run.book, run.frozen, run.final
+    if then is None or last is None or not Keep(run).finished:
+        return
+    for part in ("things", "shared", "operations", "components"):
+        mine, old, end = getattr(now, part), getattr(then, part), getattr(last, part)
+        before = {x.name: x for x in old}
+        for x in mine:
+            y = next((e for e in end if e.name == x.name), None)
+            z = before.get(x.name)
+            if y is None or z is None:
+                continue
+            for rows, key in PARTS_OF.get(part, ()):
+                _missing(getattr(x, rows), getattr(z, rows), getattr(y, rows), key)
+            for rows in ("ins", "outs") if part == "operations" else ():
+                have = {(v.of, v.name) for v in (*getattr(x, rows), *getattr(z, rows))}
+                late = [v for v in getattr(y, rows) if (v.of, v.name) not in have]
+                getattr(x, rows).extend(v.model_copy(deep=True) for v in late)
+        _missing(mine, old, end)
+    for r in now.routes:
+        y, z = find(last.routes, r.id), find(then.routes, r.id)
+        if y is not None and z is not None:
+            _missing(r.needs, z.needs, y.needs)
+    for t in now.things:  # a state somebody asked for is one of the values of ``state``
+        state = next((f for f in t.fields if f.name == "state"), None)
+        if state is not None:
+            state.choices += [s.name for s in t.states if s.name not in state.choices]
+    now.name_requests = [r.model_copy(deep=True) for r in last.name_requests]
+    added = {(n.kind, n.name): n.added for n in last.names if n.added}
+    now.names = collect(now)
+    for n in now.names:
+        n.added = n.added or added.get((n.kind, n.name), "")

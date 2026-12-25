@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Collection, Mapping
+from collections.abc import Collection, Mapping, Sequence
 from typing import Any
 
 from mde_spec_agent.lanes.book.blocks import app_text, refused_text, thing_text
@@ -44,6 +44,12 @@ def _given(run: BookRun, things: list[Thing], questions: str) -> PretendDataIn:
 
 async def write(run: BookRun, only: Collection[str] = (), questions: Mapping[str, list[str]] | None = None, round: int = 1) -> None:  # fmt: skip
     things = [t for t in in_scope(run) if not only or t.id in only or t.name in only]
+    if not only:
+        kept = [t for t in things if _as_before(run, t)]
+        for t in kept:
+            _put(run, t, *_before(run, t))
+            run.note("kept", "nothing it rests on has changed", [t.id])
+        things = [t for t in things if t not in kept]
     asked = questions or {}
 
     def given(batch: list[Thing]) -> PretendDataIn:
@@ -67,15 +73,35 @@ def _sums(thing: Thing, values: dict[str, Any]) -> dict[str, Any]:
     return values
 
 
+def _before(run: BookRun, t: Thing) -> tuple[list[PretendRow], list[PretendRecipe]]:
+    old = run.final
+    if old is None:
+        return [], []
+    return [r for r in old.pretend if r.thing == t.name], [r for r in old.recipes if r.thing == t.name]
+
+
+def _as_before(run: BookRun, t: Thing) -> bool:
+    """Its records fit it still: the same values and states as in the earlier book."""
+    old = next((x for x in run.final.things if x.id == t.id), None) if run.final else None
+    if old is None or not _before(run, t)[0] or not run.stays([t.id], call=PRETEND.id):
+        return False
+    return (old.name, old.fields, old.states) == (t.name, t.fields, t.states)
+
+
+def _put(run: BookRun, t: Thing, rows: Sequence[PretendRow], recipes: Sequence[PretendRecipe]) -> None:
+    book = run.book
+    book.pretend = [r for r in book.pretend if r.thing != t.name] + [r.model_copy(deep=True) for r in rows]
+    book.recipes = [r for r in book.recipes if r.thing != t.name] + list(recipes[:1])
+    book.pretend.sort(key=lambda r: (r.thing, ("typical", "full", "broken").index(r.set)))
+    book.recipes.sort(key=lambda r: r.thing)
+
+
 def _apply(run: BookRun, batch: list[Thing], got: Answer[PretendDataOut], *, keep: bool) -> None:
-    out, before = got.output, run.previous
+    out = got.output
     made: list[str] = []
     for t in batch:
-        old = [r for r in before.pretend if r.thing == t.name] if before else []
-        if keep and old and run.same_lines([t.id]):
-            rows = old
-            recipes = [r for r in before.recipes if r.thing == t.name] if before else []
-        else:
+        rows, recipes = _before(run, t)
+        if not (keep and rows and run.stays([t.id], got, call=PRETEND.id)):
             rows = []
             for row in out.rows:
                 if row.thing != t.name:
@@ -87,9 +113,6 @@ def _apply(run: BookRun, batch: list[Thing], got: Answer[PretendDataOut], *, kee
                 if isinstance(values, dict):
                     rows.append(PretendRow(thing=t.name, set=row.set, values=_sums(t, values)))
             recipes = [PretendRecipe(thing=t.name, more=r.more, empty=r.empty) for r in out.recipes if r.thing == t.name]  # fmt: skip
-        run.book.pretend = [r for r in run.book.pretend if r.thing != t.name] + rows
-        run.book.recipes = [r for r in run.book.recipes if r.thing != t.name] + recipes[:1]
+        _put(run, t, rows, recipes)
         made.append(t.id)
-    run.book.pretend.sort(key=lambda r: (r.thing, ("typical", "full", "broken").index(r.set)))
-    run.book.recipes.sort(key=lambda r: r.thing)
     run.made(got, made)

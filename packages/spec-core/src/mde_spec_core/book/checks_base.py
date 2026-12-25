@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterator
 
 from pydantic import BaseModel
@@ -11,6 +12,7 @@ from mde_spec_core.refused import Matcher, Refusal, unambiguous
 from .base import PackageLine, Refused, Sourced
 from .book import Book, dumps, loads, walk
 from .checking import Check, CheckInput, Finding
+from .works import Decision
 
 # which call can serve a line that nothing used, by the kind of its package record
 _ORDER_OF = {
@@ -28,20 +30,31 @@ _QUOTES = {"lines", "refused", "not_needed", "open_points", "research", "flags",
 # ------------------------------------------------------------------------------------------------ 1 every line is used
 def used_lines(book: Book) -> set[str]:
     """The package lines some record rests on, copies, or calls not needed. A sentence of the user counts as used when a
-    used line carries it."""
+    used line carries it. A promise of a feature that was told to the writer of a screen (a fact of its brief) counts only
+    once the sheet rests on it, or on another line of the same fact: nobody prints the facts any more."""
     used = {n.what for n in book.not_needed}
+    told = [f for w in book.works for f in book.brief(w.id).facts]
+    given = {f.id for f in told}
     for number, rec in walk(book):
         if isinstance(rec, PackageLine):
             continue
         used.add(number)  # RUL-005, MSG-002, CHK-001 ... are copied under their own number
         if isinstance(rec, Sourced):
-            used.update(rec.from_lines)
+            used.update(n for n in rec.from_lines if number not in given or not _promise(n))
     for b in book.briefs:
         used.update([f"{b.id}.start", *b.features])  # copied into the brief as they are
+    cited = {n for w in book.works for _, x in walk(w) if isinstance(x, Sourced) for n in x.from_lines}
+    for f in told:
+        if cited & set(f.from_lines):
+            used.update(f.from_lines)
     for x in book.lines:
         if x.id in used:
             used.update(x.words)
     return used
+
+
+def _promise(line: str) -> bool:
+    return line.startswith("FTR-")
 
 
 def _scope(book: Book, x: PackageLine) -> bool:
@@ -58,8 +71,20 @@ def _scope(book: Book, x: PackageLine) -> bool:
     return True
 
 
+def homeless(book: Book) -> dict[str, list[str]]:
+    """``{screen: [lines]}``: what a feature promises, the writer of a screen was told, and its finished sheet left out."""
+    used, written = used_lines(book), {w.id for w in book.works}
+    out: dict[str, list[str]] = {}
+    for b in book.briefs:
+        rows = dict.fromkeys(n for f in b.facts for n in f.from_lines if _promise(n) and n not in used)
+        if rows and b.id in written:
+            out[b.id] = list(rows)
+    return out
+
+
 def every_line(ci: CheckInput) -> list[Finding]:
     book, used = ci.book, used_lines(ci.book)
+    home = {n: s for s, rows in homeless(book).items() for n in rows}
     out: list[Finding] = []
     for x in book.lines:
         if x.id in used or not _scope(book, x):
@@ -73,7 +98,7 @@ def every_line(ci: CheckInput) -> list[Finding]:
                 where=x.id,
                 what=f"This line of the package is in no record: “{text}”.{said}",
                 fix="Use it, or say in one sentence why the app does not need it.",
-                order=f"{call}:{x.record}",
+                order=f"screen_works:{home[x.id]}" if x.id in home else f"{call}:{x.record}",
             )
         )
     return out
@@ -108,8 +133,36 @@ def _texts(rec: BaseModel, owner: str = "") -> Iterator[tuple[str, str]]:
         for item in value if isinstance(value, list) else [value]:
             if isinstance(item, BaseModel):
                 yield from _texts(item, owner)
+            elif isinstance(item, dict):  # the values of a pretend record
+                yield from ((owner, text) for text in strings(item))
             elif isinstance(item, str) and item:
                 yield owner, item
+
+
+def strings(value: object) -> Iterator[str]:
+    """Every text inside plain data."""
+    if isinstance(value, str) and value:
+        yield value
+    elif isinstance(value, dict | list):
+        for x in value.values() if isinstance(value, dict) else value:
+            yield from strings(x)
+
+
+def name_of(part: str, item: BaseModel) -> str:
+    """What the writer of this part calls a record: its number, ``LOOK-2``, the key of a text, the thing of a pretend
+    record. An order that names anything else reaches nobody."""
+    if part == "looks":
+        return f"LOOK-{getattr(item, 'number', '')}"
+    if part == "page":
+        return "PAGE"
+    for name in ("id", "key", "thing"):
+        if value := getattr(item, name, ""):
+            return str(value)
+    return part
+
+
+# "120 points high": a measure is no thing the app has
+_MEASURE = re.compile(r"\b\d+(?:[.,]\d+)?\s*(?:points?|percent)\b", re.IGNORECASE)
 
 
 def nothing_refused(ci: CheckInput) -> list[Finding]:
@@ -119,7 +172,7 @@ def nothing_refused(ci: CheckInput) -> list[Finding]:
     out: dict[tuple[str, str], Finding] = {}
 
     def look(where: str, text: str, order: str) -> None:
-        for what in find.hits(text):
+        for what in find.hits(_MEASURE.sub(" ", text)):
             out.setdefault(
                 (where, what),
                 Finding(
@@ -138,17 +191,18 @@ def nothing_refused(ci: CheckInput) -> list[Finding]:
         for item in value if isinstance(value, list) else [value]:
             if not isinstance(item, BaseModel):
                 continue
-            top = str(getattr(item, "id", "") or getattr(item, "number", "") or part)
+            top = name_of(part, item)
             for where, text in _texts(item, top):
-                look(where, text, order_of(part, top))
+                look(where, text, order_for(part, item))
     said_no = {x.what for x in book.refused}
     for path, text in ci.files.items():
         if path.endswith("records.json"):
             continue  # its records were searched above, one by one
         for line in text.splitlines():
-            if "NIN-" in line or any(w in line for w in said_no if len(w) > 12):
-                continue  # the list of what is not built, printed for the engine
-            look(path, line, "")
+            if "NIN-" not in line and line.strip("-*| ") not in said_no:
+                look(
+                    path, line, ""
+                )  # all but the list of what is not built, printed for the engine
     return list(out.values())
 
 
@@ -177,6 +231,19 @@ _WRITER = {
     "rules": "settle",
     "briefs": "loosen",
 }
+
+
+# who can write a decision again: whoever made it
+_DECIDED_IN = {"screens": ("screen_works", "SCR-"), "paths": ("paths", "FLW-"), "messages": ("messages", "")}  # fmt: skip
+
+
+def order_for(part: str, item: BaseModel) -> str:
+    """The order that writes this record again; "" when no writer can (what the user said, what code settled)."""
+    if isinstance(item, Decision) and item.decided_in not in ("", "settle", "ways"):
+        call, about = _DECIDED_IN.get(item.decided_in, ("", ""))
+        number = next((n for n in item.about if n.startswith(about)), "") if about else "all"
+        return f"{call}:{number}" if call and number else ""
+    return order_of(part, name_of(part, item))
 
 
 def order_of(part: str, record: str) -> str:

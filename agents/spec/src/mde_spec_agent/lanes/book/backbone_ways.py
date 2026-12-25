@@ -16,7 +16,8 @@ from mde_spec_agent.lanes.book.backbone_text import (
     words_of,
 )
 from mde_spec_agent.lanes.book.blocks import lines_text, rules_text
-from mde_spec_agent.lanes.book.engine import BookRun
+from mde_spec_agent.lanes.book.deciding import decide
+from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.ways.schema import RouteRow, WaysIn, WaysOut
 from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS
@@ -128,8 +129,8 @@ def find_holes(run: BookRun) -> list[str]:
 
 
 def names_that_exist(run: BookRun) -> str:
-    routes = {r.id: r for r in (*(run.previous.routes if run.previous else []), *run.book.routes)}
-    shared = {s.name: s for s in (*(run.previous.shared if run.previous else []), *run.book.shared)}
+    routes = {r.id: r for r in (*(run.final.routes if run.final else []), *run.book.routes)}
+    shared = {s.name: s for s in (*(run.final.shared if run.final else []), *run.book.shared)}
     out = [f"{r.id} is {r.name} {r.path}" for r in routes.values()]
     out += [f"shared {s.name}: {', '.join(f.name for f in s.fields)}" for s in shared.values()]
     return "\n".join(out)
@@ -185,17 +186,17 @@ async def write_ways(run: BookRun, only: Sequence[str] = (), *, faults: Mapping[
         round=REPAIR_ROUND if only else 1,
     )
     again = {s for s in only if s} if only else set(screens)
-    rows = {r.screen: (r, got.output) for part, got in parts for r in got.output.routes if r.screen in part}  # fmt: skip
+    rows = {r.screen: (r, got) for part, got in parts for r in got.output.routes if r.screen in part}  # fmt: skip
     for b in book.briefs:
         if b.id in again and b.id in rows:
             _route(run, b, *rows[b.id], anew=bool(only))
-    first = parts[0][1].output
+    first = parts[0][1]
     if whole:
-        _main_places(run, first)
+        _main_places(run, first.output)
         _shared(run, first, anew=bool(only))
         _everywhere(run, first, anew=bool(only))
-        _holes(run, first)
-        drop(run, first.not_needed)
+        _holes(run, first.output)
+        drop(run, first.output.not_needed)
     _fill_routes(run)
     for part, got in parts:
         numbers = [s for s in part if s in again]
@@ -204,11 +205,11 @@ async def write_ways(run: BookRun, only: Sequence[str] = (), *, faults: Mapping[
         run.made(got, numbers)
 
 
-def _route(run: BookRun, b: ScreenBrief, row: RouteRow, out: WaysOut, *, anew: bool) -> None:
-    book = run.book
+def _route(run: BookRun, b: ScreenBrief, row: RouteRow, got: Answer[WaysOut], *, anew: bool) -> None:  # fmt: skip
+    book, out = run.book, got.output
     before = {r.id: r for r in (*(run.previous.routes if run.previous else []), *book.routes)}
     old = before.get(b.id)
-    if old is not None and not anew and run.same_lines([b.id]):
+    if old is not None and not anew and run.stays([b.id], got, call=WAYS.id):
         put(book.routes, old.model_copy(deep=True))
         return
     others = [r for r in (*before.values(), *book.routes) if r.id != b.id]
@@ -287,8 +288,8 @@ def _closed_by(book: Book, screen: str) -> list[str]:
 
 
 # ------------------------------------------------------------------------------------------------- shared, everywhere
-def _shared(run: BookRun, out: WaysOut, *, anew: bool) -> None:
-    book = run.book
+def _shared(run: BookRun, got: Answer[WaysOut], *, anew: bool) -> None:
+    book, out = run.book, got.output
     screens = {b.id for b in book.briefs}
     named = {t.id: t.name for t in book.things} | {t.name: t.name for t in book.things}
     mine = {s.name: s for s in book.shared}  # what the things call put on the phone
@@ -323,10 +324,11 @@ def _shared(run: BookRun, out: WaysOut, *, anew: bool) -> None:
     before = run.previous.shared if run.previous else []
     rows = [*new, *mine.values()]
     if before and not anew:
-        rows = joined(run, before, rows)
+        rows = joined(run, before, rows, got, owner=["OFFLINE"], call=WAYS.id)
     if signs_in(run) and not any(s.name == "me" for s in rows):
         rows.append(_me())
-    book.shared = give_ids(rows, before, lambda n: f"SHD-{n:02d}", same=lambda a, b: a.name == b.name)  # fmt: skip
+    last = run.final.shared if run.final else []
+    book.shared = give_ids(rows, last, lambda n: f"SHD-{n:02d}", same=lambda a, b: a.name == b.name)  # fmt: skip
 
 
 def _me() -> SharedState:
@@ -344,13 +346,14 @@ def _me() -> SharedState:
     )
 
 
-def _everywhere(run: BookRun, out: WaysOut, *, anew: bool) -> None:
+def _everywhere(run: BookRun, got: Answer[WaysOut], *, anew: bool) -> None:
+    out = got.output
     before = {e.id: e for e in run.previous.everywhere} if run.previous else {}
     lines: dict[str, Line] = {}
     for row in out.everywhere:
         number = f"EVW.{row.topic}"
         old = before.get(number)
-        if old is not None and not anew and run.same_version and run.same_lines(old.from_lines or ["OFFLINE"]):  # fmt: skip
+        if old is not None and not anew and run.stays(old.from_lines or ["OFFLINE"], got, call=WAYS.id):  # fmt: skip
             lines[number] = old
         elif row.text.strip() and number not in lines:
             lines[number] = Line(id=number, text=row.text.strip(), topic=row.topic, **sourced(run, row.from_lines, origin=row.origin, reason=row.reason))  # fmt: skip
@@ -377,9 +380,7 @@ def _holes(run: BookRun, out: WaysOut) -> None:
             Decision(id="", kind="gap", question=question, decision=row.decision.strip(), about=about,
                      **sourced(run, lines, origin="decided", reason=row.reason or "The package leaves it open."))
         )  # fmt: skip
-    before = run.previous.decisions if run.previous else []
-    kept = [d for d in book.decisions if d.kind != "gap" or d.question not in {n.question for n in new}]  # fmt: skip
-    book.decisions = give_ids([*kept, *new], before, lambda n: f"DEC-{n:03d}", same=lambda a, b: a.question == b.question)  # fmt: skip
+    decide(run, "ways", new, same=lambda a, b: a.question == b.question)
 
 
 # ------------------------------------------------------------------------------------------------------------- repair

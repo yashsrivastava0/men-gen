@@ -52,6 +52,7 @@ class RunContext:
     pack: Any = None  # the assembled Pack (set by the assemble step)
     check: Any = None  # the gate-3 CheckReport
     verify: Any = None  # the injected VerifyPort for deep packs, or None
+    stage_steps: tuple[str, ...] = ()  # the steps that run side by side right now (the orchestrator says so)
     book: Any = None  # the BookRun of a run that writes a build book (lanes/book/engine.py)
 
     # ---- events --------------------------------------------------------------------------------------------

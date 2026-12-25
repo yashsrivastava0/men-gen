@@ -31,13 +31,18 @@ def sourced(
 
     * ``open`` needs a stand-in and ``decided`` a reason; without one the line says what it rests on instead.
     * ``said`` and ``approved`` are never taken from the model: they follow from the package lines.
+    * A line may rest on a decision of this book or on the behaviour everywhere: it is decided, and names where.
     * ``found`` holds only with a number of the research book this run has."""
     lines = {x.id: x for x in run.book.lines}
+    settled = {x.id for x in (*run.book.decisions, *run.book.everywhere)}
     known = [
-        n for n in dict.fromkeys(s.strip() for s in from_lines) if n in lines or _is_found(run, n)
+        n
+        for n in dict.fromkeys(s.strip() for s in from_lines)
+        if n in lines or n in settled or _is_found(run, n)
     ]
     mine = [lines[n] for n in known if n in lines]
-    found = [n for n in known if n not in lines]
+    found = [n for n in known if n not in lines and n not in settled]
+    rules = [n for n in known if n in settled and n not in lines]
     base: dict[str, Any] = {"from_lines": known, "mark": "", "reason": "", "stand_in": ""}
     if origin == "open" and stand_in:
         return {**base, "origin": "open", "stand_in": stand_in, "reason": reason}
@@ -55,6 +60,8 @@ def sourced(
         return {**base, "origin": ORIGIN_OF_MARK[mark], "mark": kept, "reason": reason, "stand_in": until}  # fmt: skip
     if found:
         return {**base, "origin": "found", "reason": reason}
+    if rules:
+        return {**base, "origin": "decided", "reason": reason or f"settled in {', '.join(rules)}"}
     return {**base, "origin": "decided", "reason": reason or "the package does not say it"}
 
 

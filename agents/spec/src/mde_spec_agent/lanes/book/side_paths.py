@@ -12,10 +12,12 @@ from mde_spec_agent.lanes.book.blocks import (
     rules_text,
     words_text,
 )
+from mde_spec_agent.lanes.book.deciding import bring_back
 from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.origins import sourced
 from mde_spec_agent.lanes.book.paths.schema import PathsIn, PathsOut
 from mde_spec_agent.lanes.book.paths.spec import CALL as PATHS
+from mde_spec_agent.lanes.book.screen_keep import Keep, find
 from mde_spec_agent.lanes.book.side_common import add_decision, add_not_needed
 from mde_spec_core.book.base import Line
 from mde_spec_core.book.book import put
@@ -45,7 +47,8 @@ def _screen_block(run: BookRun, screen: str) -> str:
         return f"{screen}: no screen of the app"
     route = next((r for r in book.routes if r.id == screen), None)
     out = [f"{screen} {route.name if route else ''} “{brief.name}”"]
-    sheet = next((w for w in book.works if w.id == screen), None)
+    # the other screens are written while this runs: only what stood before both may be read
+    sheet = next((w for w in book.works if w.id == screen and brief.wave == 0), None)
     if sheet:
         out.append(f"  job: {sheet.job}")
         out.append("  buttons: " + "; ".join(f"“{a.label}”" for a in sheet.actions))
@@ -85,6 +88,8 @@ def _given(run: BookRun, paths: list[PathSheet], questions: str = "") -> PathsIn
 
 async def write(run: BookRun, ids: Collection[str] = (), questions: Mapping[str, list[str]] | None = None, round: int = 1) -> None:  # fmt: skip
     paths = [p for p in in_scope(run) if not ids or p.id in ids]
+    if not ids:
+        paths = _without_kept(run, paths)
     asked = questions or {}
 
     def given(batch: list[PathSheet]) -> PathsIn:
@@ -96,13 +101,32 @@ async def write(run: BookRun, ids: Collection[str] = (), questions: Mapping[str,
         _apply(run, batch, got, keep=not ids)
 
 
+def _without_kept(run: BookRun, paths: list[PathSheet]) -> list[PathSheet]:
+    """A path whose lines and whose screens are as they were keeps its sheet, and nobody is asked."""
+    keep, out = Keep(run), []
+    before = {p.id: p for p in run.final.paths} if run.final else {}
+    for p in paths:
+        old = before.get(p.id)
+        same = old is not None and bool(old.done_when or old.branches) and run.stays([p.id], call=PATHS.id)
+        if old is None or not same or not all(keep.untouched(s.screen) for s in (*p.steps, *old.steps) if find(run.book.briefs, s.screen)):  # fmt: skip
+            out.append(p)
+            continue
+        put(run.book.paths, old.model_copy(deep=True))
+        bring_back(run, "paths", p.id)
+        run.note("kept", "nothing it rests on has changed", [p.id])
+    return out
+
+
 def _apply(run: BookRun, batch: list[PathSheet], got: Answer[PathsOut], *, keep: bool) -> None:
     out = got.output
     made: list[str] = []
+    kept: list[str] = []
     for p in batch:
-        old = next((x for x in run.previous.paths if x.id == p.id), None) if run.previous else None
-        if keep and old and old.done_when + old.branches and run.same_lines([p.id]):
-            put(run.book.paths, old)
+        old = next((x for x in run.final.paths if x.id == p.id), None) if run.final else None
+        if keep and old and old.done_when + old.branches and run.stays([p.id, *(s.screen for s in p.steps)], got, call=PATHS.id):  # fmt: skip
+            put(run.book.paths, old.model_copy(deep=True))
+            bring_back(run, "paths", p.id)
+            kept.append(p.id)
             continue
         row = next((x for x in out.paths if x.path == p.id), None)
         steps = [x for x in out.steps if x.path == p.id]
@@ -149,9 +173,12 @@ def _apply(run: BookRun, batch: list[PathSheet], got: Answer[PathsOut], *, keep:
         put(run.book.paths, new)
         made += [p.id, *[b.id for b in new.branches], *[d.id for d in new.done_when]]
         for s in (s for s in steps if not s.package_step):
-            made.append(add_decision(run, f"Does {p.id} need a step on {s.screen}: {s.does}?", "The step is added.", s.reason, about=[p.id, s.screen]))  # fmt: skip
+            made.append(add_decision(run, "paths", f"Does {p.id} need a step on {s.screen}: {s.does}?", "The step is added.", s.reason, about=[p.id, s.screen]))  # fmt: skip
     for d in out.decisions:
-        made.append(add_decision(run, d.question, d.decision, d.reason or "the path needs it", about=d.about, kind="cannot_work" if d.show else "gap", show=d.show))  # fmt: skip
+        if kept and not got.earlier and not {*d.about} & {p.id for p in batch if p.id not in kept}:
+            continue  # it speaks of a path that stays as it was
+        own = [batch[0].id] if len(batch) == 1 and batch[0].id not in d.about else []
+        made.append(add_decision(run, "paths", d.question, d.decision, d.reason or "the path needs it", about=[*d.about, *own], kind="cannot_work" if d.show else "gap", show=d.show))  # fmt: skip
     add_not_needed(run, [(x.line, x.because) for x in out.not_needed])
     run.made(got, made)
 
@@ -164,8 +191,8 @@ def gaps(run: BookRun) -> None:
     known = {b.id for b in run.book.briefs}
     for b in run.screens():
         if b.id not in walked:
-            add_decision(run, f"No path walks {b.id} ({b.name}). Is it needed?", "It stays; it is reached by the buttons and links that open it.", "the package has it as a screen of the app", about=[b.id])  # fmt: skip
+            add_decision(run, "paths", f"No path walks {b.id} ({b.name}). Is it needed?", "It stays; it is reached by the buttons and links that open it.", "the package has it as a screen of the app", about=[b.id])  # fmt: skip
     for p in run.book.paths:
         for s in p.steps:
             if s.screen not in known:
-                add_decision(run, f"{p.id} walks over {s.screen}, which is no screen of the app.", "The step is left to the screen before it.", "there is nothing to build for it", about=[p.id, s.screen])  # fmt: skip
+                add_decision(run, "paths", f"{p.id} walks over {s.screen}, which is no screen of the app.", "The step is left to the screen before it.", "there is nothing to build for it", about=[p.id, s.screen])  # fmt: skip

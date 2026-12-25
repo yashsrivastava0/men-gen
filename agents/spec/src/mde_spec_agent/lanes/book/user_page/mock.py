@@ -20,6 +20,13 @@ def _rows(text: str) -> list[dict[str, Any]]:
     return [json.loads(x) for x in text.splitlines() if x.startswith("{")]
 
 
+def _note(given: UserPageIn) -> str:
+    if given.research == "none":
+        return NO_RESEARCH
+    gaps = [x for x in given.research_gaps.splitlines() if x]
+    return f"The market research did not answer: {' '.join(gaps)}" if gaps else ""
+
+
 def handle(given: UserPageIn) -> UserPageOut:
     sentences = [x for x in given.features.splitlines() if x]
     return UserPageOut(
@@ -43,5 +50,5 @@ def handle(given: UserPageIn) -> UserPageOut:
             for o in _rows(given.offers)
             if o["about"]
         ][: given.offers_max],
-        research_note=NO_RESEARCH if given.research == "none" else "",
+        research_note=_note(given),
     )

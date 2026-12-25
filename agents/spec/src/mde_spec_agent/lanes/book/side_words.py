@@ -47,7 +47,7 @@ def _given(run: BookRun, batch: list[Word], questions: str) -> WordsIn:
 
 def _kept(run: BookRun, drafts: list[Word]) -> list[Word]:
     """Texts whose draft did not change keep their words, in every language."""
-    before = run.previous
+    before = run.final
     if before is None or not run.same_version:
         return []
     old = {w.key: w.text for w in texts_of(before)}
@@ -55,6 +55,8 @@ def _kept(run: BookRun, drafts: list[Word]) -> list[Word]:
     for w in before.words:
         have.setdefault(w.key, []).append(w)
     wanted = set(run.book.meta.languages)
+    failed = run.failed(WORDS.id)
+    drafts = [w for w in drafts if w.where not in failed]
     return [
         x
         for w in drafts
@@ -74,7 +76,7 @@ async def write(run: BookRun, only: Collection[str] = (), questions: str = "", r
     async def part(batch: list[Word]) -> list[Word]:
         wheres = sorted({w.where for w in batch})
         try:
-            got = await run.ask(WORDS, _given(run, batch, questions), order=f"texts from {batch[0].key}", about=wheres, round=round)  # fmt: skip
+            got = await run.ask(WORDS, _given(run, batch, questions), order=f"texts from {batch[0].key}", about=wheres, round=round, splits=len(batch) > 1)  # fmt: skip
         except (Truncated, TooLong) as exc:
             if len(batch) == 1:
                 raise

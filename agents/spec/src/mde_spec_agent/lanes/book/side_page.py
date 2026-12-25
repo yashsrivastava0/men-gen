@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Collection
 
 from mde_spec_agent.lanes.book.blocks import refused_text
 from mde_spec_agent.lanes.book.engine import Answer, BookRun
@@ -63,6 +64,7 @@ def _given(run: BookRun, questions: str) -> UserPageIn:
         made_before="\n".join(f"{o.title}: {o.what}" for o in book.offers),
         refused=refused_text(book),
         research=run.research.mode,
+        research_gaps="\n".join(run.research.not_there()),
         questions=questions,
         offers_max=max(0, run.limits.page.offers_max - len(book.offers)),
         known_screens=[b.id for b in run.screens()],
@@ -71,9 +73,11 @@ def _given(run: BookRun, questions: str) -> UserPageIn:
     )
 
 
-async def write(run: BookRun, questions: str = "", round: int = 1) -> None:
+async def write(run: BookRun, questions: str = "", round: int = 1, *, instead: Collection[str] = ()) -> None:  # fmt: skip
+    """``instead``: offers a check found wrong. They go, unless the user took them; new ones may come in their place."""
     if not run.screens():
         return
+    run.book.offers = [o for o in run.book.offers if o.taken or o.id not in instead]
     got = await run.ask(PAGE, _given(run, questions), order="whole app", round=round)
     _apply(run, got)
 
@@ -82,21 +86,22 @@ def _apply(run: BookRun, got: Answer[UserPageOut]) -> None:
     out, book, find = got.output, run.book, matcher(run.book)
     sentences = {x.look: x.sentence for x in out.looks}
     book.page = UserPage(
-        in_short=out.in_short,
+        in_short=find.keep_sentences(out.in_short),
         will_be_built=[x for x in out.will_be_built if not find.hits(x)],
         differs=[f"{d.decision}: {d.text}" for d in out.differs],
         looks=[sentences[n] for n in sorted(sentences)],
-        research_note=out.research_note if run.research.mode == "none" else "",
+        research_note=out.research_note if run.research.mode == "none" or run.research.not_there() else "",
     )
     titles = {o.title.casefold() for o in book.offers}
     made: list[str] = []
+    given = {o.id for b in (book, run.final) if b for o in b.offers}  # a number is never given twice
     for x in out.offers:
         if len(book.offers) >= run.limits.page.offers_max:
             break
         about = [s for s in x.about if s in {b.id for b in book.briefs}]
         if x.title.casefold() in titles or not about or find.hits(f"{x.title}. {x.what}"):
             continue
-        number = next(f"OFF-{n:02d}" for n in range(1, 99) if f"OFF-{n:02d}" not in {o.id for o in book.offers})  # fmt: skip
+        number = next(f"OFF-{n:02d}" for n in range(1, 99) if f"OFF-{n:02d}" not in given)
         book.offers.append(
             Offer(
                 id=number,
@@ -115,4 +120,5 @@ def _apply(run: BookRun, got: Answer[UserPageOut]) -> None:
         )
         titles.add(x.title.casefold())
         made.append(number)
+        given.add(number)
     run.made(got, made)

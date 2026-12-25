@@ -29,6 +29,7 @@ class OperationsIn(BookIn):
     taken: str = ""  # the ready-made calls another order takes over
     calls: str = ""  # server calls that exist
     codes: str = ""  # error codes that exist
+    components: str = ""  # for requests: the parts of the screens that have a name already
     requests: str = ""  # one line each: REQ-001 ...
     faults: list[str] = []
 

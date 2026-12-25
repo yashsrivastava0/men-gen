@@ -4,10 +4,11 @@ that writes a screen can ask the same questions before it goes on."""
 from __future__ import annotations
 
 import re
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 
 from .book import Book
 from .checking import Check, CheckInput, Finding
+from .checks_base import homeless
 from .checks_screens_text import form_in_rules, form_in_works, new_facts
 from .depth import Depth, anchors, button_open, depth_of, first_and_last, written_order
 from .limits import BookLimits
@@ -255,8 +256,9 @@ def open_words(book: Book, works: ScreenWorks, depth: Depth) -> list[str]:
     return out
 
 
-def lines_left(book: Book, works: ScreenWorks) -> list[str]:
-    """Package lines of this screen that no record of its sheet rests on: something approved got lost on the way."""
+def lines_left(book: Book, works: ScreenWorks, promised: Sequence[str] = ()) -> list[str]:
+    """Package lines of this screen that no record of its sheet rests on: something approved got lost on the way.
+    ``promised``: lines of its features that stand nowhere (``homeless``)."""
     brief = next((b for b in book.briefs if b.id == works.id), None)
     if brief is None:
         return []
@@ -265,13 +267,16 @@ def lines_left(book: Book, works: ScreenWorks) -> list[str]:
         used.update(rec.from_lines)
     for a in works.actions:
         used.update(n for f in a.failures for n in f.from_lines)
+    # what the user took or answered has to be seen on the screen, not only in the list of decisions
+    answers = [x.id for x in book.lines if x.id in brief.lines and x.kind in ("offer", "open_point") and x.id not in used]  # fmt: skip
     for d in book.decisions:
         used.update([*d.from_lines, *d.about])
     count = ("shows", "action", "special")
-    return [x.id for x in book.lines if x.id in brief.lines and x.kind in count and x.id not in used]  # fmt: skip
+    own = [x.id for x in book.lines if x.id in brief.lines and x.kind in count and x.id not in used]
+    return [*own, *answers, *promised]
 
 
-def depth_against(book: Book, works: ScreenWorks, anchor: ScreenWorks | None, limits: BookLimits) -> list[Finding]:  # fmt: skip
+def depth_against(book: Book, works: ScreenWorks, anchor: ScreenWorks | None, limits: BookLimits, promised: Sequence[str] = ()) -> list[Finding]:  # fmt: skip
     order = f"{WORKS}:{works.id}"
     mine = depth_of(book, works)
     out: list[Finding] = []
@@ -281,7 +286,7 @@ def depth_against(book: Book, works: ScreenWorks, anchor: ScreenWorks | None, li
             left = "; ".join(open_words(book, works, mine)[:OPEN_SHOWN])
             what = f"This sheet answers {mine.answered} of {mine.asked} questions, its anchor {anchor.id} {level.answered} of {level.asked}. Open: {left}"
             out.append(_hole(17, works.id, what, "Answer them with the depth of the anchor.", order))  # fmt: skip
-    for number in lines_left(book, works):
+    for number in lines_left(book, works, promised):
         x = book.line(number)
         text = f"{x.case}: {x.text}" if x.case else x.text
         what = f"This approved line reached no row of the sheet: {number} “{text}”"
@@ -325,10 +330,11 @@ def _form(ci: CheckInput) -> list[Finding]:
 def _depth(ci: CheckInput) -> list[Finding]:
     level, works = anchors(ci.book), {w.id: w for w in ci.book.works}
     family = {b.id: b.family or b.kind or "other" for b in ci.book.briefs}
+    promised = homeless(ci.book)
     out = [
         f
         for w in ci.book.works
-        for f in depth_against(ci.book, w, works.get(level.get(family.get(w.id, ""), "")), ci.limits)
+        for f in depth_against(ci.book, w, works.get(level.get(family.get(w.id, ""), "")), ci.limits, promised.get(w.id, ()))
     ]  # fmt: skip
     return [*out, *last_against_first(ci.book, ci.limits)]
 

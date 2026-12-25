@@ -4,8 +4,16 @@
 THE REQUESTS
 {{ requests }}
 
+{% if things|striptags|trim %}
+
 THINGS NEAR THEM
 {{ things }}
+{% endif %}
+{% if components|striptags|trim %}
+
+COMPONENTS THAT EXIST
+{{ components }}
+{% endif %}
 {% else %}
 THE THINGS OF THIS ORDER
 {{ things }}

@@ -8,7 +8,7 @@ from itertools import combinations
 
 from .book import Book
 from .checking import Check, CheckInput, Finding
-from .distance import distance, fingerprints, shared
+from .distance import distance, fingerprints, in_words, shared
 from .look_colours import tidy, weak_pairs
 from .look_tables import meaning, overlap
 from .looks import COLOUR_ROLES, TEXT_ROLES, ColourUse, Look
@@ -196,8 +196,8 @@ def looks_far_apart(ci: CheckInput) -> list[Finding]:
             Finding(
                 check=13,
                 where=f"LOOK-{number}",
-                what=f"LOOK-{number} is too near to {other} ({far:.2f}, at least {need:.2f} is needed): {both}.",
-                fix="Keep what the person said and change the rest: other typefaces, other corners, another ground, another idea.",
+                what=f"LOOK-{number} is too near to {other} ({far:.2f}, at least {need:.2f} is needed): {both}. {other} has {in_words(b)}.",
+                fix="What the person said or chose stays, also when both have it. Change what is left of these: typefaces, corners, ground, second colour, idea.",
                 order=f"look:LOOK-{number}",
             )
         )

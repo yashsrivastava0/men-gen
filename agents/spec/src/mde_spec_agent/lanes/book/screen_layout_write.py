@@ -56,15 +56,16 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
 async def layouts(w: Writer, orders: Orders, *, round: int, wave: str, questions: Questions | None = None) -> None:  # fmt: skip
     """The free half of screens whose sheet stands. With ``questions`` only what is asked about changes."""
     asked = questions or {}
+    orders = orders if asked else w.keep.without_kept(orders)
     pairs = await w.ask(LAYOUTS, orders, lambda b: _given(w, b, asked), round)
     todo = [(w.keep.rest(got, batch), got) for batch, got in pairs]
     rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
     names = await ask_names(w.run, [(r.screen, "component", r.needs, r.why) for _, r in rows], wave=wave)  # fmt: skip
     for n, (mine, got) in enumerate(todo):
-        own = {r.placeholder: name for (k, r), name in zip(rows, names, strict=True) if k == n}
-        out: ScreenLayoutsOut = put_names(got.output, own)
         made: list[str] = []
         for s in mine:
+            own = {r.placeholder: name for (k, r), name in zip(rows, names, strict=True) if k == n and r.screen == s}  # fmt: skip
+            out: ScreenLayoutsOut = put_names(got.output, own)
             before = find(w.book.screen_looks, s)
             after = build_looks(w.run, s, out, before if asked else None)
             put(w.book.screen_looks, after)

@@ -26,7 +26,13 @@ from mde_spec_agent.lanes.book.screen_works.spec import CALL as SCREEN_WORKS
 from mde_spec_agent.lanes.book.settle.spec import CALL as SETTLE
 from mde_spec_agent.lanes.book.settle_join.spec import CALL as SETTLE_JOIN
 from mde_spec_agent.lanes.book.step_backbone import backbone_step, loosen_step
-from mde_spec_agent.lanes.book.step_connect import check_step, connect_step, freeze_step, sort_step
+from mde_spec_agent.lanes.book.step_connect import (
+    check_step,
+    connect_step,
+    freeze_step,
+    page_step,
+    sort_step,
+)
 from mde_spec_agent.lanes.book.step_looks import looks_step
 from mde_spec_agent.lanes.book.step_print import print_step
 from mde_spec_agent.lanes.book.step_screens import (
@@ -35,7 +41,7 @@ from mde_spec_agent.lanes.book.step_screens import (
     family_step,
     screens_step,
 )
-from mde_spec_agent.lanes.book.step_side import page_step, side_step, words_step
+from mde_spec_agent.lanes.book.step_side import side_step, words_step
 from mde_spec_agent.lanes.book.things.spec import CALL as THINGS
 from mde_spec_agent.lanes.book.user_page.spec import CALL as USER_PAGE
 from mde_spec_agent.lanes.book.ways.spec import CALL as WAYS

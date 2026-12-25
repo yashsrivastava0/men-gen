@@ -25,12 +25,17 @@ class Decision(Sourced):
     research contradicts it)."""
 
     id: str  # DEC-001
-    kind: Literal["guess", "find", "contradiction", "open", "cannot_work", "gap", "name"] = "guess"
+    kind: Literal[
+        "guess", "find", "contradiction", "open", "cannot_work", "gap", "name", "offer"
+    ] = "guess"
     question: str
     decision: str
     about: list[str] = Field(default_factory=list)  # ids of screens, rules, things ...
     was: str = ""  # what the package says, when it cannot work as written
     show: bool = False
+    decided_in: str = (
+        ""  # which part of the work made it: user, settle, ways, screens, paths, messages
+    )
 
 
 class PointOption(Rec):

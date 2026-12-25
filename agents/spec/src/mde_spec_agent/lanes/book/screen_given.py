@@ -121,15 +121,15 @@ def lines_behind(book: Book, screen: str) -> set[str]:
 
 def decisions_text(book: Book, screens: Sequence[str], ids: Collection[str]) -> str:
     """What was settled about these screens, their rules and their features, out of the decisions with these ``ids``.
-    Without their numbers and sorted by their words: steps that run side by side both write decisions, and who is first
-    must not change the input of a call."""
+    Each with its number: a row that rests on one names it. The numbers of a step do not depend on who was faster
+    (``deciding``), and neither does their order here."""
     near = set(screens)
     for s in screens:
         b = book.brief(s)
         near.update([*b.rules, *b.features, *b.lines])
     rows = [d for d in book.decisions if d.id in ids and near & {*d.about, *d.from_lines}]
     why = {d.id: f" (because {d.reason})" if d.reason else "" for d in rows}
-    return "\n".join(sorted(f"{d.question} {d.decision}{why[d.id]}" for d in rows))
+    return "\n".join(sorted(f"{d.id} {d.question} {d.decision}{why[d.id]}" for d in rows))
 
 
 def everywhere_text(book: Book) -> str:

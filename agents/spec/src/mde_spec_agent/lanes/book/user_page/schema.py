@@ -18,6 +18,7 @@ class UserPageIn(BookIn):
     made_before: str = ""  # offers that exist already
     refused: str = ""
     research: str = ""  # "none" when there was no research book
+    research_gaps: str = ""  # what the research book could not answer, one line each
     questions: str = ""  # what a check found in an earlier answer
     offers_max: int = 0
     known_screens: list[str] = []  # for code only
@@ -52,4 +53,4 @@ class UserPageOut(BookOut):
     differs: list[DiffRow] = []
     looks: list[LookRow] = []
     offers: list[OfferRow] = []
-    research_note: str = Field(default="", description="one line, only when there was no research")
+    research_note: str = Field(default="", description="one line: that there was no research, or what it could not answer")

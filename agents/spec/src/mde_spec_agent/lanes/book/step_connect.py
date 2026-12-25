@@ -3,19 +3,21 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from typing import Any
 
 from mde_spec_agent.lanes.book import (
+    side_page,
     step_backbone,
     step_looks,
     step_screens,
     step_side,
 )
 from mde_spec_agent.lanes.book.connecting import connect, gaps
-from mde_spec_agent.lanes.book.engine import BookRun, book_step
+from mde_spec_agent.lanes.book.engine import FROZEN, BookRun, book_step
+from mde_spec_agent.lanes.book.screen_keep import Keep, names_given_later
 from mde_spec_agent.lanes.book.sorting import apply_changes, check_size, fill_from_package
-from mde_spec_core.book import CheckInput, Finding
+from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.checks import numbers, run_checks
 from mde_spec_core.book.names import collect, doubles
 
@@ -28,7 +30,8 @@ async def sort_step(run: BookRun) -> None:
     """Every line of the package gets a number and a place; main or ordinary; what is refused."""
     check_size(len(run.package.screens))
     fill_from_package(run.book, run.package)
-    apply_changes(run.book, run.previous, run.changes)
+    apply_changes(run.book, run.final, run.changes)
+    run.book.meta.research_sheets = run.research.digests([x.record for x in run.book.lines])
     run.book.meta.research = run.research.mode
     run.book.meta.label = run.ctx.label or ("MOCK" if run.ctx.offline else "")
 
@@ -42,6 +45,8 @@ async def freeze_step(run: BookRun) -> None:
     for twice in doubles(run.book.names):
         run.flag("names", twice, f"The name {twice} stands for two things.")
     run.note("names", f"{len(run.book.names)} names frozen")
+    run.ctx.store.write_text(run.ctx.run_id, FROZEN, dumps(run.book))
+    names_given_later(run)
 
 
 @book_step("book_connect")
@@ -85,8 +90,19 @@ def checked(
 async def check_step(run: BookRun) -> None:
     """All checks, one repair, then what is still open is flagged: a flagged hole is honest, a hidden one is a bug."""
     connect(run.book)
+    await repair(run, checked(run))
+    connect(run.book)
+    flag_holes(run, checked(run))
+
+
+async def repair(run: BookRun, findings: Sequence[Finding]) -> None:
+    """Every hole goes back once to the call that wrote it. One that the earlier book had already said, after its own
+    repair, and that a change did not touch, is said again and not paid for again."""
     by_call: dict[str, list[Finding]] = {}
-    for f in checked(run):
+    tried = Keep(run).tried()
+    for f in findings:
+        if (f"B-{f.check:02d}", f.where, f.what) in tried and f.where.partition(".")[0] not in run.touched:
+            continue
         call = f.order.partition(":")[0]
         if f.severity == "hole" and call:
             by_call.setdefault(call, []).append(f)
@@ -97,7 +113,24 @@ async def check_step(run: BookRun) -> None:
         run.trace.line("repair", call, parent=f"step:{run.step}", orders=wheres, came_out=said)
         if call in can:
             await can[call](run, by_call[call])
-    connect(run.book)
-    for f in checked(run):
+
+
+def flag_holes(run: BookRun, findings: Sequence[Finding]) -> int:
+    """What is still open is said in the book. How many were not said yet."""
+    before = len(run.book.flags)
+    for f in findings:
         if f.severity == "hole":
             run.flag(f"B-{f.check:02d}", f.where, f.what, f.order)
+    return len(run.book.flags) - before
+
+
+@book_step("book_page")
+async def page_step(run: BookRun) -> None:
+    """What the user reads before the second yes, and the offers. Checked like the rest, with one repair."""
+    await side_page.write(run)
+
+    def of_the_page() -> list[Finding]:
+        return [f for f in checked(run) if f.order.startswith("user_page:")]
+
+    await repair(run, of_the_page())
+    flag_holes(run, of_the_page())

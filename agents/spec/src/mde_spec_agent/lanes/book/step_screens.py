@@ -37,7 +37,7 @@ FRESH = (2, 3)  # the checks of a sheet that do not depend on the steps beside t
 def anchors_of(run: BookRun) -> list[str]:
     """One screen for each family, the biggest family first: the one of the finished book before this one, else the main
     screen with most package lines."""
-    old = run.previous.briefs if run.previous and Keep(run).finished else []
+    old = run.final.briefs if run.final and Keep(run).finished else []
     before = {b.family or b.kind or "other": b.id for b in old if b.wave == 0}
     out: list[str] = []
     for name, briefs in families(run.screens()).items():

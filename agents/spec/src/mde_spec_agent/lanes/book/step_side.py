@@ -1,4 +1,4 @@
-"""The sheets beside the screens: paths, messages, pretend data; later all texts and the page of the second yes."""
+"""The sheets beside the screens: paths, messages, pretend data; later all texts."""
 
 from __future__ import annotations
 
@@ -21,12 +21,6 @@ async def side_step(run: BookRun) -> None:
 async def words_step(run: BookRun) -> None:
     """Every text in every language."""
     await side_words.write(run)
-
-
-@book_step("book_page")
-async def page_step(run: BookRun) -> None:
-    """What the user reads before the second yes, and the offers."""
-    await side_page.write(run)
 
 
 async def repair_paths(run: BookRun, findings: list[Finding]) -> None:
@@ -58,8 +52,8 @@ async def repair_pretend(run: BookRun, findings: list[Finding]) -> None:
 async def repair_page(run: BookRun, findings: list[Finding]) -> None:
     wanted = wanted_of(findings, "user_page")
     if wanted:
-        said = "\n".join(q for many in wanted.values() for q in many)
-        await side_page.write(run, questions=said, round=2)
+        said = "\n".join(f"{what}: {q}" for what, many in wanted.items() for q in many)
+        await side_page.write(run, questions=said, round=2, instead=set(wanted))
 
 
 # call -> async def repair(run, findings): writes those parts once more

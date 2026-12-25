@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from .book import Book, walk
 from .checking import Check, CheckInput, Finding
-from .checks_base import order_of
+from .checks_base import name_of, order_for, order_of
 from .pretend import row_problems
 from .texts import figures, placeholders, texts_of
 from .works import Word
@@ -125,10 +125,9 @@ def _shown(book: Book) -> Iterator[tuple[str, str, str]]:
     page = book.page
     for text in (page.in_short, *page.will_be_built, *page.differs, *page.looks):
         yield "page", "PAGE", text
-    for n, row in enumerate(book.pretend):
-        number = str(row.values.get("id") or f"{row.thing}-{n + 1}")
+    for row in book.pretend:
         for text in _strings(row.values):
-            yield "pretend", number, text
+            yield "pretend", row.thing, text
 
 
 def _marked(book: Book) -> set[str]:
@@ -149,7 +148,6 @@ def nothing_invented(ci: CheckInput) -> list[Finding]:
     out: dict[tuple[str, str], Finding] = {}
 
     def add(part: str, where: str, kind: str, value: str) -> None:
-        order = {"page": "user_page:PAGE", "pretend": f"pretend_data:{where.rsplit('-', 1)[0]}"}
         out.setdefault(
             (where, value),
             Finding(
@@ -157,7 +155,7 @@ def nothing_invented(ci: CheckInput) -> list[Finding]:
                 where=where,
                 what=f"The {kind} “{value}” stands in no line of the package and no research find.",
                 fix="Leave it out, take the package's, or mark it open or as an example (example.com, a number kept for fiction).",  # fmt: skip
-                order=order.get(part) or order_of(part, where),
+                order=order_of(part, where),
             ),
         )
 
@@ -223,16 +221,16 @@ def pretend_fits(ci: CheckInput) -> list[Finding]:
 
 # ------------------------------------------------------------------------------------------- 18 repeated and empty text
 def _written(book: Book) -> Iterator[tuple[str, str, str]]:
-    """``(part, record, text)`` for everything the writers wrote."""
+    """``(order, record, text)`` for everything the writers wrote."""
     for part in type(book).model_fields:
         if part in _NOT_WRITTEN:
             continue
         value = getattr(book, part)
         for item in value if isinstance(value, list) else [value]:
             if isinstance(item, BaseModel):
-                top = str(getattr(item, "id", "") or getattr(item, "number", "") or part)
+                top = name_of(part, item)
                 for text in _strings(item):
-                    yield part, top, text
+                    yield order_for(part, item), top, text
 
 
 def _norm(text: str) -> str:
@@ -252,7 +250,7 @@ def no_empty_text(ci: CheckInput) -> list[Finding]:
     sentences: list[str] = []
     said = " ".join(x.text for x in book.lines).casefold()
     copied = " ".join(_norm(x.text) for x in book.lines)
-    for part, where, text in _written(book):
+    for order, where, text in _written(book):
         for m in _empty_words().finditer(text):
             if m[0].casefold() in said:
                 continue  # the user's own word
@@ -263,7 +261,7 @@ def no_empty_text(ci: CheckInput) -> list[Finding]:
                     where=where,
                     what=f"“{m[0]}” says nothing about this app: “{text[:160]}”.",
                     fix="Say what one sees or does instead.",
-                    order=order_of(part, where),
+                    order=order,
                 ),
             )
         for piece in re.split(r"(?<=[.!?])\s+|\n", text):

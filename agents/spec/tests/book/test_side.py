@@ -16,6 +16,7 @@ from mde_spec_agent.lanes.book import (
     side_paths,
     side_pretend,
     side_words,
+    step_connect,
     step_side,
 )
 from mde_spec_agent.lanes.book.messages.mock import STAND_IN
@@ -271,7 +272,7 @@ def test_the_page_offers_only_what_fits_and_is_not_refused(small, open_book, res
     assert [o.title for o in run.book.offers] == ["Swap a time"]
     offer = run.book.offers[0]
     assert offer.id == "OFF-01" and offer.origin == "found" and offer.about
-    assert run.book.page.will_be_built and not run.book.page.research_note
+    assert run.book.page.will_be_built and "did not answer" in run.book.page.research_note  # a hole is said
     bare = open_book(small)
     go(side_page.write(bare))
     assert bare.book.page.research_note and not bare.book.offers
@@ -281,7 +282,7 @@ def test_an_empty_app_is_no_crash(small, open_book):
     run = open_book(small, only=("SCR-404",))
     go(step_side.side_step(run.ctx))
     go(step_side.words_step(run.ctx))
-    go(step_side.page_step(run.ctx))
+    go(step_connect.page_step(run.ctx))
 
 
 def test_the_real_package_runs_through_the_side_step(open_book):

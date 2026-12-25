@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable, Sequence
+from dataclasses import dataclass
+from typing import Any
 
 from mde_spec_agent.lanes.book.backbone_keep import give_ids, merged, number
 from mde_spec_agent.lanes.book.backbone_links import (
@@ -24,6 +26,7 @@ from mde_spec_agent.lanes.book.blocks import (
     rules_text,
     words_text,
 )
+from mde_spec_agent.lanes.book.deciding import decide, decided, earlier
 from mde_spec_agent.lanes.book.engine import Answer, BookRun, side_by_side
 from mde_spec_agent.lanes.book.loosen.mock import TOPICS
 from mde_spec_agent.lanes.book.loosen.schema import DropRow, LoosenIn, LoosenOut
@@ -102,7 +105,8 @@ async def loosen(run: BookRun, screens: Sequence[str] = (), *, faults: dict[str,
 def _kept_brief(run: BookRun, b: ScreenBrief) -> bool:
     """The earlier facts and forms of a screen whose lines are word for word the same."""
     before = next((x for x in run.previous.briefs if x.id == b.id), None) if run.previous else None
-    if before is None or not run.same_lines([b.id, *b.lines]) or set(before.lines) != set(b.lines):
+    stays = run.stays([b.id, *b.lines], call=LOOSEN.id, wide=False)
+    if before is None or not stays or set(before.lines) != set(b.lines):
         return False
     facts = [f.model_copy(deep=True) for f in before.facts if not _added(f)]
     if not facts:
@@ -171,7 +175,7 @@ def _by_feature(run: BookRun, links: Links) -> dict[str, list[str]]:
     for p in book.open_points:
         out.setdefault(links.owner(p.about), []).append(p.id)
     for x in book.lines:
-        if x.kind == "look_up":
+        if x.kind in ("look_up", "offer"):
             out.setdefault(links.owner(x.about), []).append(x.id)
     carried = {w for x in book.lines if x.kind != "words" for w in x.words}
     alone = [x.id for x in book.lines if x.record.startswith("WRD-") and x.id not in carried]
@@ -204,6 +208,9 @@ def _points(run: BookRun, ids: Sequence[str]) -> str:
             got = found.get(_bare(short_number(i))) or found.get(i)
             answer = " ".join(got["answer"].split()) if got else ""
             out.append(f"{i} {x.text}" + (f" Research answers in {got['from']}: {answer}" if got and answer else ""))  # fmt: skip
+        elif x.kind == "offer":
+            out.append(f"{i} {x.text}")
+            out.append(f"  about {', '.join(x.about)}")
         else:
             out.append(f"{i} the user said, and no line carries it: “{x.text}”")
     return "\n".join(out)
@@ -269,34 +276,55 @@ async def settle(run: BookRun) -> None:
         links.features,
         lambda part: _settle_in(run, links, part, owned, []),
         size=size,
+        about=lambda f: [f, *owned.get(f, [])],
     )
-    decisions: list[Decision] = []
-    rules: list[Rule] = []
-    facts: list[Fact] = []
     made: list[tuple[Answer[SettleOut], list[Decision], list[Rule], list[Fact]]] = []
     for _, got in parts:
-        d, r, f = _read(run, got.output)
-        decisions, rules, facts = [*decisions, *d], [*rules, *r], [*facts, *f]
-        made.append((got, d, r, f))
+        made.append((got, *_read(run, got.output)))
     once = await settle_once(run, [[*d, *r] for _, d, r, _ in made])
-    decisions = [d for d in decisions if not gone(d)]
-    rules = [r for r in rules if not gone(r)]
+    before = run.previous
+    # what an earlier order had settled stays with that order: another one that was asked anew says nothing about it
+    old = _Settled(
+        earlier(run, "settle") if before else [],
+        _without_examples(before.rules if before else []),
+        [f for b in before.briefs for f in b.facts if _added(f)] if before else [],
+    )
+    decisions, rules, facts = _kept_and_new(run, made, old)
     for p in run.book.open_points:  # an open point nobody spoke about is built with its stand-in
         if not any(p.id in d.from_lines for d in decisions):
             decisions.append(_as_it_stands(run, p.id, p.question, p.answer or p.stand_in))
-    before = run.previous
-    old_facts = [f for b in before.briefs for f in b.facts if _added(f)] if before else []
-    _write(
-        run,
-        merged(run, before.decisions if before else [], decisions),
-        merged(run, _without_examples(before.rules if before else []), rules),
-        merged(run, old_facts, facts),
-    )
+    _write(run, decisions, rules, facts)
     for got, d, r, f in made:
         run.made(got, [x.id for x in (*d, *r, *f) if x.id])
         drop(run, got.output.not_needed)
     if once:
         run.made(once, [])
+
+
+@dataclass
+class _Settled:
+    decisions: list[Decision]
+    rules: list[Rule]
+    facts: list[Fact]
+
+
+def _kept_and_new(
+    run: BookRun,
+    made: Sequence[tuple[Answer[SettleOut], list[Decision], list[Rule], list[Fact]]],
+    old: _Settled,
+) -> tuple[list[Decision], list[Rule], list[Fact]]:
+    anew = next((got for got, *_ in made if not got.earlier), None)
+    got = anew or (made[0][0] if made else None)
+
+    def both(before: Sequence[Any], new: Iterable[Any]) -> list[Any]:
+        rows = [x for x in new if not (isinstance(x, Decision | Rule) and gone(x))]
+        return merged(run, before, rows, got, call=SETTLE.id, wide=False)
+
+    return (
+        both(old.decisions, (x for _, d, _, _ in made for x in d)),
+        both(old.rules, (x for _, _, r, _ in made for x in r)),
+        both(old.facts, (x for _, _, _, f in made for x in f)),
+    )
 
 
 def _spec_rules(rules: Sequence[Rule]) -> list[Rule]:
@@ -365,13 +393,8 @@ def _same_lines(a: Sourced, b: Sourced) -> bool:
 
 
 def _write(run: BookRun, decisions: list[Decision], rules: list[Rule], facts: list[Fact]) -> None:
-    book, before = run.book, run.previous
-    book.decisions = give_ids(
-        decisions,
-        before.decisions if before else [],
-        lambda n: f"DEC-{n:03d}",
-        same=lambda a, b: a.question == b.question or _same_lines(a, b),
-    )
+    book, before = run.book, run.final
+    decide(run, "settle", decisions, same=lambda a, b: a.question == b.question or _same_lines(a, b), instead=True)  # fmt: skip
     own = give_ids(
         rules,
         _spec_rules(before.rules) if before else [],
@@ -399,7 +422,7 @@ async def repair_settle(run: BookRun, findings: list[Finding]) -> None:
     findings = [f for f in findings if f.where not in carried]
     wrong = {f.where for f in findings}
     facts = [f for b in book.briefs for f in b.facts if _added(f)]
-    mine = {x.id: x for x in (*book.decisions, *_spec_rules(book.rules), *facts)}
+    mine = {x.id: x for x in (*decided(run, "settle"), *_spec_rules(book.rules), *facts)}
     bad = {k: v for k, v in mine.items() if k in wrong}
     lines = {x.id for x in book.lines if x.id in wrong} | {n for x in bad.values() for n in x.from_lines}  # fmt: skip
     texts: dict[str, list[str]] = {}
@@ -415,7 +438,7 @@ async def repair_settle(run: BookRun, findings: list[Finding]) -> None:
         size=run.limits.portions.settle_features,
         round=REPAIR_ROUND,
     )
-    d = [x for x in book.decisions if x.id not in bad]
+    d = [x for x in decided(run, "settle") if x.id not in bad]
     r = [x for x in _spec_rules(book.rules) if x.id not in bad]
     f = [x for x in facts if x.id not in bad]
     given = {x.id for x in (*d, *r)}

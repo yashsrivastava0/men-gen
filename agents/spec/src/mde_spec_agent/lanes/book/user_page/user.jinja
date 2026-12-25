@@ -20,6 +20,11 @@ THE LOOKS
 
 RESEARCH BOOK
 {{ research }}
+{% if research_gaps|striptags|trim %}
+
+WHAT THE RESEARCH COULD NOT ANSWER
+{{ research_gaps }}
+{% endif %}
 
 FINDS THAT COULD BE OFFERS
 {{ offers }}

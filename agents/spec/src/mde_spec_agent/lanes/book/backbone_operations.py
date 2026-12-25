@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Collection, Iterable, Sequence
+from typing import Any
 
 from mde_spec_agent.lanes.book.backbone_brief import REPAIR_ROUND, drop, said
 from mde_spec_agent.lanes.book.backbone_join import as_calls, melt, one_list, shape, tidy
@@ -16,7 +17,7 @@ from mde_spec_agent.lanes.book.backbone_links import (
 )
 from mde_spec_agent.lanes.book.backbone_ways import signs_in, things_short
 from mde_spec_agent.lanes.book.blocks import route_text, rules_text
-from mde_spec_agent.lanes.book.engine import BookRun
+from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_agent.lanes.book.operations.mock import add_move
 from mde_spec_agent.lanes.book.operations.schema import OperationsIn, OperationsOut
 from mde_spec_agent.lanes.book.operations.spec import CALL as OPERATIONS
@@ -145,7 +146,7 @@ def _standard(run: BookRun, things: Sequence[str], account: bool) -> str:
 
 
 def names_that_exist(run: BookRun, wanted: Iterable[str] | None = None) -> str:
-    old = run.previous.operations if run.previous else []
+    old = run.final.operations if run.final else []
     rows = {o.name: o for o in (*old, *run.book.operations)}
     names = set(wanted) if wanted is not None else set(rows)
     return "\n".join(call_line(o) for n, o in rows.items() if n in names)
@@ -158,7 +159,7 @@ def _area_in(run: BookRun, links: Links, things: Sequence[str], screens: Sequenc
     features |= {f for s in screens for f in links.screen_features[s]}
     rules = [r.id for r in book.rules if set(r.screens) & set(screens)]
     rules += [r for r in links.rules_of_things(things) if r not in rules]
-    old = run.previous.operations if run.previous else []
+    old = run.final.operations if run.final else []
     return OperationsIn(
         task="area",
         things="\n".join(thing_in_full(t, set(links.screens) - set(screens)) for t in mine),
@@ -209,8 +210,9 @@ async def write_operations(run: BookRun) -> None:
         calls.append(as_calls(run, out))
         drop(run, out.not_needed)
     old = run.previous.operations if run.previous else []
-    rows = _kept(run, old, one_list(calls, old))
-    book.operations = give_ids(rows + _always(run, rows), old, _op, same=_same_call)
+    rows = _kept(run, old, one_list(calls, old), [(set(got_about(part)), got) for part, got in parts])
+    last = run.final.operations if run.final else []
+    book.operations = give_ids(rows + _always(run, rows), last, _op, same=_same_call)
     tidy(book)
     for (_, got), mine in zip(parts, calls, strict=True):
         names = {o.name for o in mine}
@@ -239,16 +241,28 @@ def _patch(run: BookRun, given: OperationsIn, out: OperationsOut) -> None:
         run.note("operations", f"{move[0]} had no call; code wrote a plain one", [thing])
 
 
-def _kept(run: BookRun, old: Sequence[Operation], new: list[Operation]) -> list[Operation]:
-    """A call whose lines did not change stays as it was; a name that exists stays while its lines do."""
+def got_about(part: Sequence[tuple[list[str], list[str]]]) -> list[str]:
+    return [n for things, screens in part for n in (*things, *screens)]
+
+
+def _kept(run: BookRun, old: Sequence[Operation], new: list[Operation], asked: Sequence[tuple[set[str], Answer[Any]]]) -> list[Operation]:  # fmt: skip
+    """A call whose lines did not change stays as it was; a name that exists stays while its lines do. ``asked``: which
+    answer spoke of which things and screens."""
     if not old:
         return new
-    keep = [o.model_copy(deep=True) for o in old if run.same_lines(o.from_lines)]
+
+    def stays(o: Operation) -> bool:
+        near = {n.partition(".")[0] for n in o.from_lines} | set(o.screens)
+        got = [answer for numbers, answer in asked if near & numbers]
+        anew = next((x for x in got if not x.earlier), got[0] if got else None)
+        return run.stays(o.from_lines, anew, call=OPERATIONS.id)
+
+    keep = [o.model_copy(deep=True) for o in old if stays(o)]
     held = {n for o in keep for n in o.from_lines}
     same = {o.name for o in keep} | {str(shape(o)) for o in keep}
     fresh = [o for o in new if o.name not in same and str(shape(o)) not in same]
     if keep:
-        fresh = [o for o in fresh if not run.same_lines(o.from_lines) or set(o.from_lines) - held]
+        fresh = [o for o in fresh if not stays(o) or set(o.from_lines) - held]
     rows = [*keep, *fresh]
     lines = {x.id for x in run.book.lines}
     have = {o.name for o in rows}
@@ -320,7 +334,7 @@ def add_calls(run: BookRun, new: Sequence[Operation], *, replace: bool = True) -
             book.operations[book.operations.index(old)] = o
         else:
             melt(old, o)
-    before = run.previous.operations if run.previous else []
+    before = run.final.operations if run.final else []
     book.operations = give_ids(book.operations, before, _op, same=_same_call)
     tidy(book)
     return names

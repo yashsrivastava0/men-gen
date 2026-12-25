@@ -7,6 +7,7 @@ package's look-ups are taken (``mode == "facts"``).
 
 from __future__ import annotations
 
+import hashlib
 import json
 from collections.abc import Iterable, Mapping
 from pathlib import Path
@@ -69,6 +70,19 @@ class ResearchIn:
         number = self._number(package_id) if self.mode == "book" else ""
         return sheet_for(self.data, number) if number else ""
 
+    def digests(self, records: Iterable[str]) -> dict[str, str]:
+        """``{record: digest}`` of what was found for each record, and for ``LOOK``: so that a later run sees which records
+        research says something new about."""
+        if self.mode != "book":
+            return {}
+        said = {n: f"{self.sheet(n)}{self._ideas([n]) or ''}" for n in dict.fromkeys(records)}
+        said["LOOK"] = str(self.look() or "")
+        for x in (*self.against(), *self.disagree()):
+            for n in x.get("numbers") or [x["number"]]:
+                for wanted in (r for r in said if n in (r, short_number(r))):
+                    said[wanted] += str(x["text"])
+        return {n: hashlib.sha256(t.encode()).hexdigest()[:8] for n, t in said.items() if t}
+
     def in_short(self, package_id: str) -> str:
         number = self._number(package_id) if self.mode == "book" else ""
         return short_line(self.data, number) if number else ""
@@ -82,6 +96,14 @@ class ResearchIn:
     def layouts(self, screen: str) -> list[dict[str, Any]]:
         """The layout references for this screen (``Y07`` ...), as they stand in the book."""
         return [dict(y) for y in m(self._ideas([screen]).get("layouts")).get("references", [])]
+
+    def not_there(self) -> list[str]:
+        """What an existing research book could not answer or does not hold, as the page should say it."""
+        if self.mode != "book":
+            return []
+        gaps = [s(x.get("text") or x.get("what")) if isinstance(x, dict) else s(x) for x in self.data.get("gaps") or []]
+        open_ = [s(x.get("question")) for x in rows(self.data.get("not_found"), "id")]
+        return [t for t in (*gaps, *open_) if t]
 
     def look(self) -> dict[str, Any]:
         """The look directions and what goes with them, as they stand."""

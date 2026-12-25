@@ -8,30 +8,34 @@ from __future__ import annotations
 
 import re
 from collections.abc import Callable, Iterable, Sequence
-from typing import TypeVar
+from typing import Any, TypeVar
 
-from mde_spec_agent.lanes.book.engine import BookRun
+from mde_spec_agent.lanes.book.engine import Answer, BookRun
 from mde_spec_core.book import Sourced
 
 R = TypeVar("R", bound=Sourced)
 
 
-def merged(run: BookRun, old: Sequence[R], new: Sequence[R]) -> list[R]:
-    """The earlier rows whose lines did not change, then the new rows that rest on a changed line or on a line no kept row
-    rests on."""
+def merged(run: BookRun, old: Sequence[R], new: Sequence[R], got: Answer[Any] | None = None, *, owner: Sequence[str] = (), call: str = "", wide: bool = True) -> list[R]:  # fmt: skip
+    """The earlier rows that stay (``BookRun.stays``), then the new rows that rest on something that changed or on a line
+    no kept row rests on. A row without lines of its own rests on ``owner``."""
     if run.previous is None or not run.same_version:
         return list(new)
-    kept = [x.model_copy(deep=True) for x in old if run.same_lines(x.from_lines)]
+
+    def stays(x: R) -> bool:
+        return run.stays(x.from_lines, got, owner=owner, call=call, wide=wide)
+
+    kept = [x.model_copy(deep=True) for x in old if stays(x)]
     held = {n for x in kept for n in x.from_lines}
-    fresh = [x for x in new if not run.same_lines(x.from_lines) or set(x.from_lines) - held]
+    fresh = [x for x in new if not stays(x) or set(x.from_lines) - held]
     return [*kept, *fresh]
 
 
-def joined(run: BookRun, old: Sequence[R], new: Sequence[R], *, anew: bool = False) -> list[R]:
+def joined(run: BookRun, old: Sequence[R], new: Sequence[R], got: Answer[Any] | None = None, *, anew: bool = False, owner: Sequence[str] = (), call: str = "") -> list[R]:  # fmt: skip
     """The same for rows with a name (fields, states, values of a thing that is written again): a new row takes the place of
     the earlier one of its name, and a name that exists never goes away while a line it rests on still stands. ``anew``: the
     record was found wrong, so nothing of it stays by itself."""
-    rows = [*new] if anew else merged(run, old, new)
+    rows = [*new] if anew else merged(run, old, new, got, owner=owner, call=call)
     fresh = {id(x) for x in new}
     by: dict[str, R] = {}
     for x in rows:

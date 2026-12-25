@@ -4,16 +4,16 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Collection, Iterable, Mapping
+from collections.abc import Collection, Mapping
 from typing import Any
 
 from .book import Book
 from .look_colours import colour_distance, tidy
 from .look_tables import meaning, overlap, tables
-from .looks import FontPair, Look, PatternOption
+from .looks import FontPair, Look
 from .typefaces import SYSTEM, typeface
 
-PARTS = ("colours", "typefaces", "shapes", "idea", "patterns", "structure")
+PARTS = ("colours", "typefaces", "shapes", "idea", "structure")
 NEAR = 0.35  # a part below this is named as shared
 
 
@@ -22,9 +22,9 @@ def _family(pair: FontPair | None, *roles: str) -> str:
     return next((by[r] for r in roles if by.get(r)), "")
 
 
-def fingerprint(look: Look, main_layout: str = "", patterns: Iterable[PatternOption] = ()) -> dict[str, Any]:  # fmt: skip
-    """Colours, typefaces, shapes, the idea in one line, the patterns, the structure of the main layout. ``main_layout`` is
-    one line in words; ``patterns`` are the options of the book, of which the look's own are taken."""
+def fingerprint(look: Look, main_layout: str = "") -> dict[str, Any]:
+    """Colours, typefaces, shapes, the idea in one line, the structure of the main layout (one line in words). Not the
+    patterns: they are chosen after the looks and for the whole app, and no look can move away by its own patterns."""
     pair = look.fonts[0] if look.fonts else None
     light = {c.role: c.light for c in look.colours}
     out: dict[str, Any] = {
@@ -35,7 +35,6 @@ def fingerprint(look: Look, main_layout: str = "", patterns: Iterable[PatternOpt
             "body": _family(pair, "body", "label", "title"),
         },
         "corners": look.corner_points,
-        "patterns": {p.topic: p.name for p in patterns if p.id in look.patterns},
         "structure": main_layout,
     }
     return {k: v for k, v in out.items() if v not in ("", {}, None)}
@@ -45,7 +44,7 @@ def fingerprints(book: Book) -> dict[int, dict[str, Any]]:
     """The looks of a book by number. Layouts work in all three looks, so what a look does to the main screen is the line
     its idea says about it."""
     seen = {i.id: i.shows_in for i in book.ideas}
-    return {x.number: fingerprint(x, seen.get(x.from_idea, ""), book.patterns) for x in book.looks}
+    return {x.number: fingerprint(x, seen.get(x.from_idea, "")) for x in book.looks}
 
 
 # ------------------------------------------------------------------------------------------------------------ measuring
@@ -79,13 +78,6 @@ def _words(a: str, b: str) -> float | None:
     return 1 - overlap(x, y) if x and y else None
 
 
-def _patterns(a: Mapping[str, str], b: Mapping[str, str]) -> float | None:
-    both = [t for t in a if t in b]
-    if not both:
-        return None
-    return sum(1.0 if (_words(a[t], b[t]) or 0) > 0.5 else 0.0 for t in both) / len(both)
-
-
 def part_distances(a: Mapping[str, Any], b: Mapping[str, Any]) -> dict[str, float]:
     """How far each part is apart; a part one of the two does not have is left out."""
     corners = None
@@ -96,7 +88,6 @@ def part_distances(a: Mapping[str, Any], b: Mapping[str, Any]) -> dict[str, floa
         "typefaces": _typefaces(a.get("typefaces", {}), b.get("typefaces", {})),
         "shapes": corners,
         "idea": _words(a.get("idea", ""), b.get("idea", "")),
-        "patterns": _patterns(a.get("patterns", {}), b.get("patterns", {})),
         "structure": _words(a.get("structure", ""), b.get("structure", "")),
     }
     return {k: round(v, 3) for k, v in found.items() if v is not None}
@@ -109,6 +100,18 @@ def distance(a: Mapping[str, Any], b: Mapping[str, Any]) -> float:
     return round(sum(share[k] * parts[k] for k in parts) / total, 3) if total else 1.0
 
 
+def in_words(a: Mapping[str, Any]) -> str:
+    """The measured parts of a look, for the writer of another one who has to move away from it."""
+    colours, faces = a.get("colours", {}), a.get("typefaces", {})
+    bits = [
+        ", ".join(f"{role} {c}" for role, c in colours.items()),
+        ", ".join(dict.fromkeys(faces.values())),
+        f"corners {a['corners']}" if "corners" in a else "",
+        f"idea: {a['idea']}" if a.get("idea") else "",
+    ]
+    return "; ".join(x for x in bits if x)
+
+
 def shared(a: Mapping[str, Any], b: Mapping[str, Any]) -> list[str]:
     """What two looks have in common, in words a writer can act on, the heaviest first."""
     names = {
@@ -116,7 +119,6 @@ def shared(a: Mapping[str, Any], b: Mapping[str, Any]) -> list[str]:
         "typefaces": f"the same kind of letters ({', '.join(dict.fromkeys(b.get('typefaces', {}).values()))})",
         "shapes": f"nearly the same corners ({b.get('corners', '')} points)",
         "idea": "the same idea",
-        "patterns": "mostly the same patterns",
         "structure": "the same first sight",
     }  # fmt: skip
     parts = part_distances(a, b)
