@@ -229,7 +229,7 @@ def _new_field(book: Book, row: NewFieldRow) -> None:
     shared = next((s for s in book.shared if s.name == snake(owner)), None)
     if shared is not None:
         if name not in {f.name for f in shared.fields}:
-            shared.fields.append(SharedField(name=name, type=row.type, many=row.many, means=row.means, refers_to=refers.name if refers else ""))  # fmt: skip
+            shared.fields.append(SharedField(name=name, type=row.type, many=row.many, means=row.means, refers_to=refers.name if refers else "", choices=[snake(c) for c in row.choices]))  # fmt: skip
         return
     route = next((r for r in book.routes if owner in (r.id, r.name)), None)
     if route is not None and name not in {p.name for p in route.needs}:

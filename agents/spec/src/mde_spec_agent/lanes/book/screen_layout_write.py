@@ -88,7 +88,8 @@ def _layout_words(x: Layout) -> str:
     out.append(f"Leads: {x.leads}. Grouped: {x.grouping}. Main action: {x.action_place}. Open or folded: {x.open_or_folded}.")  # fmt: skip
     for z in x.zones:
         shown = "; ".join(f"{p.component} {p.place} “{p.content}”" + (f" (only when {p.only_when})" if p.only_when else "") + (f" (touch: {p.touch})" if p.touch else "") for p in z.parts)  # fmt: skip
-        out.append(f"{z.from_percent} to {z.to_percent}% {z.name}{' (stays)' if z.stays else ''}: {shown}")  # fmt: skip
+        where = "below the first view" if z.below else f"{z.from_percent} to {z.to_percent}%"
+        out.append(f"{where} {z.name}{' (stays)' if z.stays else ''}: {shown}")
     out += [f"Moves: {m.what} ({m.why})" for m in x.moves]
     out += [f"Opens: {x.opens}"] if x.opens else []
     out += [f"Only a phone: {x.only_a_phone}"] if x.only_a_phone else []

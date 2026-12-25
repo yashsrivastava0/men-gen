@@ -289,7 +289,7 @@ def _on_the_phone(run: BookRun, thing: Thing, fields: list[DataField], states: l
         name=snake(thing.name),
         means=thing.means,
         kept="on this phone",
-        fields=[SharedField(name=f.name, type=f.type, many=f.many, means=f.means, refers_to=f.refers_to) for f in fields],
+        fields=[SharedField(name=f.name, type=f.type, many=f.many, means=f.means, refers_to=f.refers_to, choices=f.choices) for f in fields],
         **sourced(run, dict.fromkeys(lines)),
     )  # fmt: skip
     book.shared = [s for s in book.shared if s.name != shared.name] + [shared]

@@ -164,7 +164,14 @@ def shared_md(book: Book) -> str:
     out: list[str] = []
     for s in book.shared:
         fields = [
-            (f"`{f.name}`", f.type + (" (many)" if f.many else ""), f.means) for f in s.fields
+            (
+                f"`{f.name}`",
+                f.type
+                + (" (many)" if f.many else "")
+                + (f": {joined(f.choices, ' / ')}" if f.choices else ""),
+                f.means,
+            )
+            for f in s.fields
         ]
         out += section(
             f"`{s.name}` ({s.id}) {tag(s)}",

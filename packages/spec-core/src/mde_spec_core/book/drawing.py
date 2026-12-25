@@ -301,7 +301,7 @@ def draw_layout(book: Book, screen: str, layout: Layout, look: Look | None, *, d
     foot = 58.0 if places else 0.0
     room = HIGH - TOP - FOOT - foot
     zones: list[_Zone] = []
-    for z in layout.zones:
+    for z in (z for z in layout.zones if not z.below):
         surface = not z.stays and bool(_SURFACE.search(f"{z.name} {layout.grouping}")) and any(
             p.width_percent < 97 and not columns_of(p.place) for p in z.parts
         )  # fmt: skip
@@ -322,6 +322,8 @@ def draw_layout(book: Book, screen: str, layout: Layout, look: Look | None, *, d
     _phone(s)
     turn = ' direction="rtl"' if s.rtl else ""
     later = f" Not in the picture: {'; '.join(dict.fromkeys(hidden))}." if hidden else ""
+    if below := [z.name for z in layout.zones if z.below]:
+        later += f" Below the picture, when one scrolls: {'; '.join(below)}."
     told = f"<title>{clean(layout.name)}</title><desc>{clean(layout.idea + later)}</desc>"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WIDE} {HIGH}" width="{WIDE}" height="{HIGH}"{turn}>'

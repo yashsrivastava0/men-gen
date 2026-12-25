@@ -239,6 +239,11 @@ class Zone(Rec):
     stays: bool = False  # stays in place while the rest scrolls
     parts: list[Placed] = Field(default_factory=list)
 
+    @property
+    def below(self) -> bool:
+        """100 to 100: it lies below the first view, and one scrolls to it."""
+        return self.from_percent == 100
+
 
 class Motion(Rec):
     what: str

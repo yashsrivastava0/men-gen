@@ -298,7 +298,7 @@ def _shared(run: BookRun, out: WaysOut, *, anew: bool) -> None:
         if not name or any(s.name == name for s in new):
             continue
         fields = [
-            SharedField(name=snake(f.name), type=f.type, many=f.many, means=f.means.strip(), refers_to=named.get(f.refers_to.strip(), ""))
+            SharedField(name=snake(f.name), type=f.type, many=f.many, means=f.means.strip(), refers_to=named.get(f.refers_to.strip(), ""), choices=[snake(c) for c in f.choices] if f.type == "choice" else [])
             for f in out.shared_fields
             if snake(f.shared) == name and snake(f.name)
         ]  # fmt: skip

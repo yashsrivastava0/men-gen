@@ -27,6 +27,7 @@ from mde_spec_agent.lanes.book.screen_works.spec import CALL as WORKS
 from mde_spec_agent.lanes.book.screen_write import Writer
 from mde_spec_core.book import CheckInput, Finding
 from mde_spec_core.book.checks import run_checks
+from mde_spec_core.book.drawing import draw_layout
 from mde_spec_core.book.screens import Moment
 from mde_spec_core.book.trace import read_trace
 
@@ -137,6 +138,28 @@ def test_small_slips_are_closed_and_real_holes_are_written_once_more(small, writ
     assert holes(run, 10) == [] and inputs(run, L, 2)
     assert all("a hole between 62 and 82 percent" in g.questions for g in inputs(run, L, 2))
     assert all("layout.A" not in g.questions for g in inputs(run, L, 2))
+
+
+def test_what_lies_below_the_first_view_has_a_place_of_its_own(small, written):
+    """A long page was squeezed into the first view, or its end stood only in a sentence nobody builds."""
+
+    def script(given: ls.ScreenLayoutsIn) -> ls.ScreenLayoutsOut:
+        out = layouts_mock.handle(given)
+        for z in [z for z in out.zones if z.layout == "A" and z.from_percent == 0]:
+            out.zones.append(z.model_copy(update={"name": "the end of the page", "from_percent": 100, "to_percent": 140}))  # fmt: skip
+            p = next(p for p in out.places if p.screen == z.screen and p.layout == "A")
+            p.zone = "the end of the page"
+        return out
+
+    run = written(small, "book_anchors", answers={L: script})
+    assert holes(run, 10) == []
+    looks = run.book.screen_looks[0]
+    last = looks.layouts[0].zones[-1]
+    assert (last.name, last.from_percent, last.to_percent, last.below) == ("the end of the page", 100, 100, True)  # fmt: skip
+    assert looks.layouts[0].zones[-2].to_percent == 100 and last.parts
+    drawn = draw_layout(run.book, looks.id, looks.layouts[0], None)
+    assert "Below the picture, when one scrolls: the end of the page." in drawn
+    assert "below the first view the end of the page" in screen_layout_write._layout_words(looks.layouts[0])  # fmt: skip
 
 
 def test_a_button_that_comes_later_gets_its_place(small, written):

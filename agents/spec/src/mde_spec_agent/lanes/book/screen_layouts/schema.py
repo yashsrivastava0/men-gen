@@ -65,7 +65,8 @@ class LayoutRow(BookOut):
 
 
 class ZoneRow(BookOut):
-    """From top to bottom; the first begins at 0, each begins where the last ended, the last ends at 100."""
+    """From top to bottom; the first begins at 0, each begins where the last ended, the last ends at 100. What lies
+    below the first view and comes with scrolling is a zone from 100 to 100."""
 
     screen: str
     layout: Letter

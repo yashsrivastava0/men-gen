@@ -101,6 +101,7 @@ class SharedFieldRow(BookOut):
     many: bool = False
     means: str
     refers_to: str = Field(default="", description="name of a thing, when it holds one")
+    choices: list[str] = Field(default=[], description="for type choice: every value in snake_case")
 
 
 class EverywhereRow(BookOut):

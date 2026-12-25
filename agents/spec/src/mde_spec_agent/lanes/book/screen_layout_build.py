@@ -49,8 +49,8 @@ def _placed(row: Any) -> Placed:
 
 
 def _zones(rows: Sequence[Any]) -> list[Zone]:
-    """In the order of the screen; a slip of a few percent between two zones is closed."""
-    out = [
+    """In the order of the screen, last what lies below the first view; a slip of a few percent is closed."""
+    every = [
         Zone(
             name=r.name,
             from_percent=_percent(r.from_percent),
@@ -59,6 +59,9 @@ def _zones(rows: Sequence[Any]) -> list[Zone]:
         )
         for r in sorted(rows, key=lambda r: (r.from_percent, r.to_percent))
     ]
+    out, below = [z for z in every if not z.below], [z for z in every if z.below]
+    for z in below:
+        z.to_percent, z.stays = 100, False
     at = 0
     for z in out:
         if 0 < abs(z.from_percent - at) <= SMALL_GAP:
@@ -66,7 +69,7 @@ def _zones(rows: Sequence[Any]) -> list[Zone]:
         at = z.to_percent
     if out and 0 < 100 - out[-1].to_percent <= SMALL_GAP:
         out[-1].to_percent = 100
-    return out
+    return [*out, *below]
 
 
 def _put_place(layout: Layout, zone: Zone, new: Placed) -> None:

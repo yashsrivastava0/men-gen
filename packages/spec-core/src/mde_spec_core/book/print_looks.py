@@ -235,8 +235,9 @@ def _layout(book: Book, screen: str, x: Layout) -> list[str]:
             for p in z.parts
         ]
         stays = ", stays" if z.stays else ", scrolls"
+        where = "Below the first view:" if z.below else f"{z.from_percent} to {z.to_percent}%"
         zones += [
-            f"**{z.from_percent} to {z.to_percent}% {clean(z.name)}{stays}**",
+            f"**{where} {clean(z.name)}{stays}**",
             "",
             *table(
                 ("Part", "Component", "Place", "Only when", "Width", "Height pt", "Text role", "Colour role",

@@ -212,6 +212,7 @@ class SharedField(Rec):
     many: bool = False
     means: str
     refers_to: str = ""
+    choices: list[str] = Field(default_factory=list)
 
 
 class SharedState(Sourced):

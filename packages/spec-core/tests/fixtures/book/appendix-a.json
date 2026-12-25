@@ -4330,28 +4330,32 @@
      "type": "date",
      "many": false,
      "means": "the morning the breads are for",
-     "refers_to": ""
+     "refers_to": "",
+     "choices": []
     },
     {
      "name": "mode",
      "type": "choice",
      "many": false,
      "means": "new, or change when an order for this morning was already sent",
-     "refers_to": ""
+     "refers_to": "",
+     "choices": []
     },
     {
      "name": "lines",
      "type": "list",
      "many": true,
      "means": "bread_id, quantity, sliced, shown_price",
-     "refers_to": ""
+     "refers_to": "",
+     "choices": []
     },
     {
      "name": "send_id",
      "type": "id",
      "many": false,
      "means": "made once per try to order",
-     "refers_to": ""
+     "refers_to": "",
+     "choices": []
     }
    ],
    "kept": "on this phone, also when the app is closed",

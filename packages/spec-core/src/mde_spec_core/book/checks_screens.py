@@ -229,7 +229,7 @@ def _zone_faults(x: Layout) -> list[str]:
         return ["it has no zones."]
     out: list[str] = []
     at = 0
-    for z in x.zones:
+    for z in (z for z in x.zones if not z.below):
         if z.from_percent != at:
             word = "a hole" if z.from_percent > at else "an overlap"
             out.append(f"{word} between {at} and {z.from_percent} percent, before zone “{z.name}”.")

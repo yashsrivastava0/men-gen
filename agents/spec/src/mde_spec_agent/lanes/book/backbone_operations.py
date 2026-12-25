@@ -31,7 +31,7 @@ from mde_spec_core.book.standard_calls import (
     common_errors,
     standard_calls,
 )
-from mde_spec_core.book.works import Move, Operation, SharedState, Thing
+from mde_spec_core.book.works import Move, Operation, SharedField, SharedState, Thing
 
 ACCOUNT_GROUPS = ("getting_in", "own_profile", "settings_account")  # groups of agent 1's features
 
@@ -80,9 +80,11 @@ def moves_text(things: Iterable[Thing], screens: Collection[str]) -> str:
 
 
 def _shared_text(rows: Iterable[SharedState]) -> str:
-    return "\n".join(
-        f"{s.name}: {s.means}. " + ", ".join(f"{f.name} {f.type}" for f in s.fields) for s in rows
-    )
+    def words(f: SharedField) -> str:
+        values = " | ".join(f.choices) or f.means.rstrip(".") if f.type == "choice" else ""
+        return f"{f.name} {f.type}" + (f" ({values})" if values else "")
+
+    return "\n".join(f"{s.name}: {s.means.rstrip('.')}. {', '.join(map(words, s.fields))}" for s in rows)  # fmt: skip
 
 
 def call_line(o: Operation) -> str:
@@ -134,7 +136,8 @@ def _standard(run: BookRun, things: Sequence[str], account: bool) -> str:
         said += [f.name for f in run.package.features if f.group == "getting_in"]
         spoken = [way for way in SIGN_IN_WAYS if re.search(rf"\b{way}", " ".join(said), re.I)]
         others = {n for w, names in SIGN_IN_WAYS.items() if spoken and w not in spoken for n in names}  # fmt: skip
-        out += [o for n, o in standard_calls().items() if n not in {*others, REFRESH, DEVICE, UPLOAD}]  # fmt: skip
+        others |= {UPLOAD} if any(m.opens for m in run.book.messages) else {UPLOAD, DEVICE}
+        out += [o for n, o in standard_calls().items() if n not in others]
     held = [f.type for t in run.book.things if t.id in things for f in t.fields]
     if {"picture", "file"} & set(held):
         out.append(standard_calls()[UPLOAD])

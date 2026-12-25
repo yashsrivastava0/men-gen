@@ -56,7 +56,7 @@ from mde_spec_core.book.checks import run_checks
 from mde_spec_core.book.contract import openapi
 from mde_spec_core.book.keys import NOT_IN_KEY
 from mde_spec_core.book.names import collect, doubles
-from mde_spec_core.book.works import Operation, OpError, Value
+from mde_spec_core.book.works import Operation, OpError, SharedField, SharedState, Value
 from mde_spec_core.contract import validate_openapi
 
 OUTPUTS = Path(__file__).resolve().parents[4] / "docs" / "compass" / "outputs"
@@ -364,6 +364,17 @@ def test_a_change_of_state_without_a_call_gets_one(small, open_book):
     assert every_change(given, calls_baseline(given)) == []
     lonely = OperationsOut(outs=[OutRow(call="readAll", name="x", type="text")])
     assert "readAll" in calls_hold(given, lonely)[0] and calls_hold(given, good_calls(given)) == []
+
+
+def test_the_writer_of_calls_reads_the_values_of_a_shared_choice() -> None:
+    """Two writers of server calls guessed the values of a choice that the map had only described."""
+    rows = [
+        SharedField(name="kind", type="choice", means="failed or removed", choices=["failed", "removed"]),
+        SharedField(name="tick", type="choice", means="collected or taken_back."),
+        SharedField(name="note", means="what was typed"),
+    ]  # fmt: skip
+    text = backbone_operations._shared_text([SharedState(id="SHD-01", name="report", means="What is missing.", fields=rows)])  # fmt: skip
+    assert text == "report: What is missing. kind choice (failed | removed), tick choice (collected or taken_back), note text"  # fmt: skip
 
 
 @pytest.mark.parametrize("name", ["small-moving", "medium-bakery"])
