@@ -17,7 +17,7 @@ from mde_compass.engine.package_change import ChangePlan
 from mde_compass.engine.package_checks import run_checks
 from mde_compass.engine.package_join import mend_links
 from mde_compass.engine.package_marks import settle_marks
-from mde_compass.engine.package_text_change import MAX_TOUCHES, plan_text
+from mde_compass.engine.package_text_change import MAX_TOUCHES, plan_text, text_input
 from mde_compass.engine.package_typed import floor_text
 from mde_compass.engine.patch import apply_ops
 
@@ -399,3 +399,67 @@ def test_it_and_this_mean_the_line_they_look_at(example: Package) -> None:
 def test_nothing_typed_and_nothing_written(example: Package) -> None:
     assert typed(example, "  ").error
     assert typed(Package(), "take it out").error
+
+
+# ------------------------------------------------------------------ plain sentences, read without a model (D-310)
+def test_a_colour_for_the_buttons_is_read_without_a_model(example: Package) -> None:
+    before: Any = example.look.palette
+    out = applied(example, typed(example, "Please make the buttons green"))
+    after: Any = out.look.palette
+    assert after.main == "#2E7D32" and after.ground == before.ground
+    assert after.second == before.second
+    assert out.look.colours.mark == "said" and len(out.rules) == len(example.rules)
+    assert new_words(example, out) == ["Please make the buttons green"]
+
+
+def test_a_no_to_something_new_is_kept_as_a_refusal(example: Package) -> None:
+    out = applied(example, typed(example, "No waiting list please"))
+    entry = out.not_included[-1]
+    assert (entry.what, entry.kind, entry.mark) == ("Waiting list", "refused", "said")
+    assert entry.words == [out.words[-1].id]
+    assert len(out.features) == len(example.features)
+
+
+def test_the_model_can_name_a_new_refusal_too(example: Package) -> None:
+    text = "and nobody asked for a leaderboard, leave such things away"
+    touch = {
+        "said": "nobody asked for a leaderboard",
+        "action": "refuse_new",
+        "name": "leaderboard",
+    }
+    out = applied(example, typed(example, text, reads(touch)))
+    assert out.not_included[-1].what == "Leaderboard" and out.not_included[-1].kind == "refused"
+    # a name the person did not write is no refusal of theirs
+    other = typed(example, text, reads({**touch, "name": "points and badges"}))
+    assert other.ops == [] and other.notices
+
+
+def test_a_new_refusal_of_something_known_is_the_known_thing(example: Package) -> None:
+    text = "no stars for neighbours"
+    touch = {"said": text, "action": "refuse_new", "name": "stars for neighbours"}
+    out = applied(example, typed(example, text, reads(touch)))
+    assert len(out.not_included) == len(example.not_included)
+    known: Any = out.find("N04")
+    assert known.kind == "refused"
+
+
+@pytest.mark.parametrize(
+    ("text", "touches"),
+    [
+        ("make the buttons green and no waiting list", ["change_look", "refuse_new"]),
+        ("but green buttons, the orange is too loud", ["change_look"]),
+        ("We don't want a ranking", ["refuse_new"]),
+        ("रैंकिंग नहीं चाहिए", ["refuse_new"]),
+        ("late loans are red", []),
+        ("the cancel button should be red", []),
+        ("no loans before eight", []),
+        ("no idea", []),
+        ("no problem", []),
+        ("not good", []),
+        ("No thanks", []),
+    ],
+)
+def test_code_reads_only_what_is_plain(example: Package, text: str, touches: list[str]) -> None:
+    out = floor_text(text_input(example, text, "", []))
+    assert [x.action for x in out.touches] == touches
+    assert bool(out.unclear) is not bool(touches)

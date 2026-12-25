@@ -34,7 +34,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from mde_compass_intake.cleaning import load_cleaning
-from mde_compass_intake.countries import code_for_name
+from mde_compass_intake.countries import code_for_name, countries_in
 from mde_compass_intake.countries import languages as known_languages
 from mde_compass_intake.models import (
     Failure,
@@ -251,6 +251,38 @@ def _geo_from_text(text: str) -> dict[str, str]:
         "city": others[0] if others else "",
         "region": ", ".join(others[1:]),
     }
+
+
+def _with_place(brief: Mapping[str, Any]) -> Mapping[str, Any]:
+    """The place of a complete package, as the older section ``context.geo`` states it.
+
+    The package says it in a sentence ("Pune and Mumbai in India. Indian time, kilometres"), and Compass copies that
+    sentence into ``context.geo``, where it would be read as the name of a city. Only the countries in it are taken; it is
+    the person's word when a sentence of theirs names one. A place the person told in the talk itself stays as it is."""
+    context = m(brief.get("context"))
+    old = m(context.get("geo"))
+    ours = any(s(p.get("ref")) == "package" for p in rows(old.get("provenance"), "ref"))
+    line = m(m(m(brief.get("package")).get("app")).get("place"))
+    if not line or (slot_value(old) and not ours):
+        return brief
+    rest = {k: v for k, v in context.items() if k != "geo"}
+    named = countries_in(s(line.get("text"))) if s(line.get("mark")) != "open" else ()
+    if not named:
+        return {**brief, "context": rest} if ours else brief
+    cited = set(strs(line.get("words")))
+    said = [
+        {"type": "user_text", "ref": s(u.get("id")), "quote": s(u.get("text"))}
+        for u in rows(m(brief.get("package")).get("words"), "id", "text")
+        if s(u.get("id")) in cited and set(named) & set(countries_in(s(u.get("text"))))
+    ]
+    geo = {
+        "value": {"country": ", ".join(named)},
+        "tier": "Locked" if said else "Default",
+        "confidence": 1.0 if said else 0.5,
+        "status": "confirmed" if said else "assumed",
+        "provenance": said,
+    }
+    return {**brief, "context": {**rest, "geo": geo}}
 
 
 def _geo(brief: Mapping[str, Any], view: Mapping[str, Any]) -> GeoStated:
@@ -511,6 +543,7 @@ def normalise(
 
     brief_hash, version, binding, hash_flags = _binding(export, brief)
     flags += hash_flags
+    brief = _with_place(brief)
     codes, search, from_text, locale_source = _locales(brief, view, languages)
     if from_text:
         flags.append("locales_parsed_from_text")

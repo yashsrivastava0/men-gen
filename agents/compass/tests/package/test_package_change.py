@@ -11,10 +11,11 @@ import pytest
 from mde_compass.catalog.loader import load_catalog
 from mde_compass.domain.brief import Brief
 from mde_compass.domain.events import PackageAction
-from mde_compass.domain.package import Line, Package
+from mde_compass.domain.package import Line, OpenPoint, Package
 from mde_compass.engine import package_wire as wire
 from mde_compass.engine.package_change import ChangePlan, plan_change
 from mde_compass.engine.package_checks import run_checks
+from mde_compass.engine.package_marks import open_lines
 from mde_compass.engine.package_walk import numbers_in, pointed_at, text_spots
 from mde_compass.engine.patch import apply_ops
 
@@ -233,3 +234,55 @@ def test_no_sentence_speaks_of_a_number_that_left(example: Package) -> None:
     assert out.find("F05").does.text == "Sends the request."  # type: ignore[union-attr]
     known = {r.id for r in out.records()}
     assert all(n in known for s in text_spots(out) for n in numbers_in(s.value))
+
+
+PLACE = "One house in [town and country of the house]. All times are the local time of the house."
+
+
+def _open_place(example: Package, *points: dict[str, Any]) -> Package:
+    pack = example.model_copy(deep=True)
+    pack.app.place = Line(text=PLACE, mark="open")
+    pack.open_points = [OpenPoint(mark="open", **x) for x in points]
+    pack.last["O"] = 9
+    return pack
+
+
+def test_the_answer_about_the_country_stands_in_the_line_about_the_place(example: Package) -> None:
+    """Agent 2 reads the country out of this line, and only when it is not open (D-310)."""
+    gap = "[town and country of the house]"
+    where = {"id": "O01", "question": "In which town and country is it?", "stand_in": gap}
+    line = {"id": "O02", "question": f'Only you can know this: "{PLACE}"', "stand_in": ""}
+    pack = _open_place(example, {**where, "about": ["R01"]}, line)
+    for target in ("O01", "O02"):  # both ask for the same thing: one answer settles both
+        plan = touch(pack, action="answer_open", target=target, text="Porto, Portugal")
+        out = applied(pack, plan)
+        assert out.app.place.text.startswith("One house in Porto, Portugal. ")
+        assert out.app.place.mark != "open" and out.app.place.words == [out.words[-1].id]
+        assert out.open_points == []
+
+
+def test_a_country_question_without_a_gap_decides_the_open_line_too(example: Package) -> None:
+    pack = _open_place(
+        example, {"id": "O01", "question": "Which country do they live in?", "stand_in": ""}
+    )
+    pack.app.place.text = "Until a country is named, it names no office"
+    out = applied(pack, touch(pack, action="answer_open", target="O01", text="Portugal"))
+    assert (out.app.place.text, out.app.place.mark) == ("Portugal", "said")
+
+
+def test_another_question_leaves_the_line_about_the_place_alone(example: Package) -> None:
+    pack = _open_place(
+        example, {"id": "O01", "question": "Who opens the door?", "stand_in": "[a name]"}
+    )
+    out = applied(pack, touch(pack, action="answer_open", target="O01", text="The caretaker"))
+    assert out.app.place.text == PLACE and out.app.place.mark == "open"
+
+
+def test_a_gap_that_is_asked_for_is_not_asked_for_twice(example: Package) -> None:
+    gap = "[town and country of the house]"
+    pack = _open_place(
+        example,
+        {"id": "O01", "question": "In which town is it?", "stand_in": gap, "about": ["R01"]},
+    )
+    open_lines(pack)
+    assert [o.id for o in pack.open_points] == ["O01"]
