@@ -7,6 +7,7 @@ Since 2026-12-25 this folder is agent 2, **Market Research**. From an export wit
 ```
 uv run python -m mde_research_agent.book run --package <export.json> --search-only   # real searches, no model
 uv run python -m mde_research_agent.book run --package <export.json> --out <folder>  # a whole book; LLM_MODE decides: mock or live
+uv run python -m mde_research_agent.book run --package <export.json> --only F01,S03  # a cheap book for a part of the app
 uv run python -m mde_research_agent.book trace <folder>                              # the run as a tree
 uv run python -m mde_research_agent.book why <folder> S03.states.2                   # from a line back to page, search and order
 ```

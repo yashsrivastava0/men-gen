@@ -11,7 +11,7 @@ from support.testing import make_client
 from mde_research_agent.book.ask import Asker
 from mde_research_agent.book.context import BookContext, Evidence
 from mde_research_agent.book.layout_basic import basic_layout, kind_for, kinds
-from mde_research_agent.book.layout_check import cleaned
+from mde_research_agent.book.layout_check import LEFT_OUT, cleaned
 from mde_research_agent.book.layout_image import sniff
 from mde_research_agent.book.layouts import fill_layouts, read_pictures
 from mde_research_agent.book.pages import save_picture
@@ -203,6 +203,23 @@ def test_code_sorts_zones_cuts_overlaps_and_removes_refused_things() -> None:
     assert out.in_short == "" and out.states == ["empty"]
     assert out.not_to_take == ["Their deposit payment."]
     assert cleaned(LayoutBody(in_short="x", zones=[zone(0, 100)]), []) is None
+
+
+def test_a_button_keeps_its_place_when_only_its_words_are_refused() -> None:
+    button = Part(what="wide button", place="bottom", size="93%", content="reserve with the price")
+    body = LayoutBody(
+        in_short="A sheet.", zones=[Zone(name="End", from_pct=0, to_pct=100, holds=[button])]
+    )
+    assert cleaned(body, ["price"]) is None, "nothing else is left to learn from it"
+    title = Part(what="title", place="top", content="review booking")
+    body = body.model_copy(
+        update={"zones": [*body.zones, Zone(name="Head", from_pct=0, to_pct=9, holds=[title])]}
+    )
+    out = cleaned(body.model_copy(update={"zones": body.zones[::-1]}), ["price"])
+    assert out is not None
+    kept = out.zones[-1].holds[0]
+    assert (kept.what, kept.place, kept.size) == ("wide button", "bottom", "93%")
+    assert "price" not in kept.content and kept.content == LEFT_OUT
 
 
 def test_every_basic_kind_is_a_whole_screen_and_our_screens_find_theirs() -> None:
