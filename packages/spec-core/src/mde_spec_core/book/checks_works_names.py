@@ -14,7 +14,7 @@ from .checks_base import order_of
 from .names import collect, doubles
 from .screens import Action, ScreenWorks
 from .spelling import alike, shape_of, values_of
-from .works import DataField, Route, Thing
+from .works import DataField, Decision, Route, Thing
 
 PLACEHOLDER = re.compile(r"\bNEW-\d+\b")
 _CALL_OF = {
@@ -47,6 +47,7 @@ def only_known_names(ci: CheckInput) -> list[Finding]:
         *_messages(book),
         *_components(book),
         *_left_over(book),
+        *_leads_nowhere(book),
     ]
 
 
@@ -249,3 +250,23 @@ def _left_over(book: Book) -> Iterator[Finding]:
             text = json.dumps(x.model_dump(mode="json"), ensure_ascii=False)
             for name in sorted(set(PLACEHOLDER.findall(text))):
                 yield _hole(x.id, f"{name} stands in {x.id}: a name that was asked for and never came.", "Put the name of the name book in its place.", order_of(part, x.id))  # fmt: skip
+
+
+# a number of a record inside a sentence; the engine looks it up
+_NUMBER = re.compile(r"\b(?:DEC|SCR|RUL|MSG|FLW|ENT|FTR)-\d{3}\b")
+
+
+def _leads_nowhere(book: Book) -> Iterator[Finding]:
+    """“As in DEC-502”, and the book has no DEC-502. A cut-out of a book leaves other records out on purpose, no decision."""
+    known = {x.record for x in book.lines} | {f for b in book.briefs for f in b.features}
+    for part in ("decisions", "briefs", "routes", "rules", "messages", "paths", "things"):
+        known |= {x.id for x in getattr(book, part)}
+    for part in ("things", "routes", "shared", "operations", "rules", "decisions", "everywhere", "messages", "paths", "works"):  # fmt: skip
+        for x in getattr(book, part):
+            text = json.dumps(x.model_dump(mode="json", exclude={"was"}), ensure_ascii=False)
+            order = order_of(part, x.id)
+            if isinstance(x, Decision) and x.decided_in == "screens":
+                order = f"screen_works:{next((s for s in x.about if s.startswith('SCR-')), x.id)}"
+            for number in sorted(set(_NUMBER.findall(text)) - known):
+                if number.startswith("DEC-") or not book.meta.only:
+                    yield _hole(x.id, f"{x.id} points to {number}, which is not in the book.", "Say here what it says, or name the record that holds it.", order)  # fmt: skip

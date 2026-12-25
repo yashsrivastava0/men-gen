@@ -556,3 +556,9 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - D-402 A second writing may be 20 percent longer, not 15 (2026-12-25, lead; `texts.grown`). Three writers of run B dropped tests to stay below the length. Depth goes before length. The room comes from the sheet itself: what the judge still minds about a layout stands in the layout file now, not on the sheet of the fixed half.
 
 - D-403 A refused thing is reported where it stands (2026-12-25, lead; check 8). 17 of 23 findings in the book of run B were echoes: lines printed from a record that already had its finding, the list of known holes, the kind "checkout" of our own table, a row key read as a sentence. The others (a "fixed order" of buttons, "like an alarm") go back to their writer, who takes another word.
+
+- D-404 What a sheet leaves open is counted without the questions that answer themselves (2026-12-25, lead; `depth.asked_of`). The finished sheets of run B listed 76 values as "not said"; 66 were none. A sentence without a {placeholder} is written as it stands; a wording by state does not say again how {day} is written when another part of the screen does; the currency, its decimals and the time zone only help to write another value. One expectation of an older test changed with it.
+
+- D-405 The page of the second yes begins with what the person would mind most (2026-12-25, lead). It listed 30 differences in the order of their numbers. Nothing is left out: the website shows eight and folds the rest.
+
+- D-406 A decision of the paths belongs to its paths (2026-12-25, lead; `side_paths._speaks_of`). One that named only a screen was lost in the next round, when the paths stayed, while two sheets still said "settled in DEC-502". Check 7 now finds any number inside a sentence that leads nowhere.

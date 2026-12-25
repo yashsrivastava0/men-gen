@@ -275,3 +275,16 @@ def test_spelling() -> None:
     assert alike("listItems") == alike("list_item") == alike("ListItem") != alike("listDays")
     assert shape_of("/items/:item_id/") == shape_of("/items/{id}") == "/items/:"
     assert values_of("/a/:day/{slot_id}") == ["day", "slot_id"]
+
+
+def test_a_number_inside_a_sentence_leads_to_a_record() -> None:
+    """Three decisions of the paths were lost in a second round of run B, and two sheets still said "settled in DEC-502"."""
+    book = shelf()
+    book.works[0].job += " As settled in DEC-502."
+    found = run_checks(CheckInput(book=book), [7])
+    assert [(f.where, f.order) for f in found] == [(book.works[0].id, f"screen_works:{book.works[0].id}")]  # fmt: skip
+    assert "DEC-502" in found[0].what
+    book.meta.only = ["SCR-101"]  # a cut-out leaves records out on purpose, but no decision
+    assert len(run_checks(CheckInput(book=book), [7])) == 1
+    book.works[0].job = "As in SCR-109."
+    assert run_checks(CheckInput(book=book), [7]) == []

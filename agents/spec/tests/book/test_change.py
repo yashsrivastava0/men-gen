@@ -207,6 +207,9 @@ async def test_numbers_do_not_depend_on_who_is_faster(calls: Calls, service: Any
                 PathDecision(question=f"What if one stops half way in {x}?", decision="It goes on.", reason="needed", about=[x])
                 for x in dict.fromkeys(re.findall(r"FLW-\d+", given.paths))
             ]  # fmt: skip
+            # one that names no path: it was lost in the next round, and sheets still pointed at its number (run B)
+            screen = re.findall(r"SCR-\d+", given.paths)[0]
+            out.decisions.append(PathDecision(question=f"Who says it on {screen}?", decision="It does.", reason="needed", about=[screen]))  # fmt: skip
         return out
 
     calls.answer, calls.before = decides, wait

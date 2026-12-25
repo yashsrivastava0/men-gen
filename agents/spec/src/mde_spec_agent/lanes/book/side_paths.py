@@ -121,6 +121,14 @@ def _without_kept(run: BookRun, paths: list[PathSheet]) -> list[PathSheet]:
     return out
 
 
+def _speaks_of(batch: list[PathSheet], about: Collection[str]) -> list[str]:
+    """The paths a decision belongs to, so that it stays as long as one of them does: those it names, else those that walk
+    over a screen it names, else all that were written together."""
+    named = [p.id for p in batch if any(x.partition(".")[0] == p.id for x in about)]
+    walks = [p.id for p in batch if any(s.screen in about for s in p.steps)]
+    return named or walks or [p.id for p in batch]
+
+
 def _apply(run: BookRun, batch: list[PathSheet], got: Answer[PathsOut], *, keep: bool) -> None:
     out = got.output
     made: list[str] = []
@@ -181,7 +189,7 @@ def _apply(run: BookRun, batch: list[PathSheet], got: Answer[PathsOut], *, keep:
     for d in out.decisions:
         if kept and not got.earlier and not {*d.about} & {p.id for p in batch if p.id not in kept}:
             continue  # it speaks of a path that stays as it was
-        own = [batch[0].id] if len(batch) == 1 and batch[0].id not in d.about else []
+        own = [x for x in _speaks_of(batch, d.about) if x not in d.about]
         made.append(add_decision(run, "paths", d.question, d.decision, d.reason or "the path needs it", about=[*d.about, *own], kind="cannot_work" if d.show else "gap", show=d.show))  # fmt: skip
     add_not_needed(run, [(x.line, x.because) for x in out.not_needed])
     run.made(got, made)
