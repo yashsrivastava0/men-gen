@@ -87,7 +87,9 @@ class PlaceRow(BookOut):
     component: str = Field(description="a name of the component list; empty for plain words")
     place: str = Field(description="left; right-aligned at the edge; two columns; in the sentence")
     width_percent: int = Field(description="0 to 100 of the screen's width")
-    height_points: int = Field(description="height of the whole piece as drawn, all its lines together, in points; 0 only for what is not touched")
+    height_points: int = Field(
+        description="height of the whole piece as drawn, all its lines together, in points; 0 only for what is not touched"
+    )
     text_role: str
     colour_role: str = Field(description="of the letters; of a button or a card its area")
     content: str = Field(

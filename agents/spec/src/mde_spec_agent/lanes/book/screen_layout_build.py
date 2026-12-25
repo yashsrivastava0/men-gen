@@ -77,7 +77,8 @@ OF_COURSE = "As a matter of course, in every layout:"  # a touch that is useful 
 
 def _put_places(layout: Layout, rows: Sequence[tuple[Zone, Placed]]) -> None:
     """Single places into a layout that stands. A piece that is placed again leaves all its old places and comes back
-    where the rows say, in a zone it was in at its old position; what only looks is known by what it is and where."""
+    where the rows say, in a zone it was in at its old position; what only looks is known by what it is and where, and a
+    row of it without a width takes it away."""
 
     def key(p: Placed) -> tuple[str, ...]:
         return (p.part,) if p.part else ("", p.component, p.place)
@@ -91,12 +92,13 @@ def _put_places(layout: Layout, rows: Sequence[tuple[Zone, Placed]]) -> None:
         for p in zone.parts:
             here = (zone.name, key(p))
             if here in new:
-                parts += new.pop(here)
+                parts += [n for n in new.pop(here) if n.part or n.width_percent]
             elif key(p) not in given or not p.part:
                 parts.append(p)
         zone.parts = parts
     for (name, _), late in new.items():
-        next(z for z in layout.zones if z.name == name).parts.extend(late)
+        zone = next(z for z in layout.zones if z.name == name)
+        zone.parts.extend(n for n in late if n.part or n.width_percent)
 
 
 def _fields(run: BookRun, row: LayoutRow) -> dict[str, Any]:

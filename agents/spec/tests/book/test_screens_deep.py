@@ -426,6 +426,17 @@ def test_a_piece_that_stands_in_several_places_keeps_those_it_is_given_again(sma
     assert after.same_in_all == ["The bar stays."]
     assert after.layouts[1:] == looks.layouts[1:]
 
+    paper = row(zone.name, "left of the number").model_copy(
+        update={"piece": "", "component": "Paper"}
+    )
+    more = build_looks(run, looks.id, out.model_copy(update={"places": [paper]}), after)
+    gone = build_looks(run, looks.id, out.model_copy(update={"places": [paper.model_copy(update={"width_percent": 0})]}), more)  # fmt: skip
+
+    def papers(x: Any) -> int:
+        return sum(p.component == "Paper" for y in x.layouts for z in y.zones for p in z.parts)
+
+    assert (papers(after), papers(more), papers(gone)) == (0, 1, 0)
+
 
 def test_a_useful_touch_that_is_nothing_special_is_built_as_a_matter_of_course(small, written):
     """The judge sent back "the sound stops when the plug is pulled": nothing special, and then nobody would have done it."""
