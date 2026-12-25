@@ -23,15 +23,20 @@ REPAIR_ROUND = 9  # its own number, so that a repair has its own second try
 
 @book_step("book_looks")
 async def looks_step(run: BookRun) -> None:
-    """Character, six ideas, the judge, three looks, patterns and components."""
+    """Character, six ideas, the judge, three looks."""
     memory_of(run)  # this run's own copy, before anything rests on it
     if not _kept(run):
         await write_character(run)
         wishes, chosen = wishes_of(run), chosen_text(run)
         ideas = await write_ideas(run, wishes, chosen=chosen, research=research_text(run))
         await write_looks(run, wishes, ideas, chosen)
-    await write_patterns(run, research_text(run))
     remember(run)
+
+
+async def patterns_of_the_app(run: BookRun) -> None:
+    """Patterns and the family of components. They wait for the looks and for the shared half: what happens everywhere
+    without a connection, or when something fails, is settled there and not a second time here."""
+    await write_patterns(run, research_text(run))
 
 
 def _kept(run: BookRun) -> bool:
@@ -90,4 +95,4 @@ REPAIRS: dict[str, Any] = {
     "look": repair_look,
     "patterns": repair_patterns,
 }
-__all__ = ["REPAIRS", "looks_step", "memory_of"]
+__all__ = ["REPAIRS", "looks_step", "memory_of", "patterns_of_the_app"]

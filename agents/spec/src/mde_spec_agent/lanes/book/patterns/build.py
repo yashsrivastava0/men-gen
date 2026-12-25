@@ -9,6 +9,7 @@ from mde_spec_agent.lanes.book.engine import BookRun
 from mde_spec_agent.lanes.book.look.schema import PART_NAMES
 from mde_spec_agent.lanes.book.patterns.schema import OptionRow, PatternsIn, PatternsOut
 from mde_spec_agent.lanes.book.patterns.spec import CALL
+from mde_spec_agent.lanes.book.screen_given import places_text
 from mde_spec_core.book import Book
 from mde_spec_core.book.looks import PATTERN_TOPICS, Component, LookPart, PatternOption
 
@@ -56,6 +57,8 @@ def patterns_in(run: BookRun, research: str, questions: str = "") -> PatternsIn:
         screens=[b.id for b in book.briefs],
         character=character_text(book.character),
         facts=facts_text(run),
+        places=places_text(book, [b.id for b in book.briefs]),
+        everywhere="\n".join(f"{x.topic}: {x.text}" for x in book.everywhere),
         research=research,
         questions=questions,
         already="\n".join(kept),

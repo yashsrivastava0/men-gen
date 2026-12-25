@@ -31,6 +31,8 @@ from mde_spec_agent.lanes.book.look_ideas.spec import as_many_as_asked
 from mde_spec_agent.lanes.book.patterns.mock import handle as patterns_mock
 from mde_spec_agent.lanes.book.patterns.schema import PatternsIn
 from mde_spec_agent.lanes.book.patterns.spec import enough_options, names_of_components
+from mde_spec_agent.lanes.book.step_connect import freeze_step
+from mde_spec_core.book import Line
 from mde_spec_core.book.print_looks import look_md
 
 Open = Callable[..., BookRun]
@@ -40,6 +42,7 @@ MINE = ("character", "look_ideas", "look", "patterns", "judge")
 def write(run: BookRun) -> None:
     async def step() -> None:
         await step_looks.looks_step(run.ctx)
+        await freeze_step(run.ctx)  # patterns and components
 
     asyncio.run(step())
 
@@ -270,3 +273,16 @@ def test_no_template_has_words_about_quality_in_place_of_a_question() -> None:
 
 def test_the_character_answer_can_be_empty() -> None:
     assert isinstance(character_mock(CharacterIn()), CharacterOut)
+
+
+def test_the_patterns_know_what_is_settled_for_every_screen(
+    small: dict[str, Any], open_book: Open
+) -> None:
+    """Without that two writers invented what happens without a connection, although the shared half says it."""
+    run = open_book(small)
+    run.book.everywhere = [Line(id="EVW.no_internet", topic="no_internet", text="Every button that changes something is grey.", origin="decided", reason="r")]  # fmt: skip
+    run.book.people[0].main_places = [run.book.briefs[0].id, run.book.briefs[1].id]
+    write(run)
+    [asked] = [x for x in given_to(run) if isinstance(x, PatternsIn)]
+    assert asked.everywhere == "no_internet: Every button that changes something is grey."
+    assert f"({run.book.briefs[1].id})" in asked.places

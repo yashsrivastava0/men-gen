@@ -22,6 +22,7 @@ from mde_spec_agent.lanes.book.look.memory import FILE
 from mde_spec_agent.lanes.book.look.mock import handle as look_mock
 from mde_spec_agent.lanes.book.look_ideas.mock import handle as ideas_mock
 from mde_spec_agent.lanes.book.patterns.mock import handle as patterns_mock
+from mde_spec_agent.lanes.book.step_connect import freeze_step
 from mde_spec_core.book import CheckInput, Finding, dumps
 from mde_spec_core.book.checks_base import every_line
 from mde_spec_core.book.checks_looks import CHECKS
@@ -50,6 +51,7 @@ APPS = ("small", "medium-bakery", "small-moving", *FIVE)
 def write(run: BookRun) -> BookRun:
     async def step() -> None:
         await step_looks.looks_step(run.ctx)
+        await freeze_step(run.ctx)  # patterns and components
 
     asyncio.run(step())
     return run

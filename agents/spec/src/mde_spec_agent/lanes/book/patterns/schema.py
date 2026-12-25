@@ -20,6 +20,8 @@ class PatternsIn(BookIn):
     screens: list[str] = Field(default_factory=list)  # SCR ids
     character: str = ""
     facts: str = ""  # what every screen must show and do
+    places: str = ""  # the main places of each kind of person
+    everywhere: str = ""  # behaviour that is settled for the whole app
     research: str = ""
     questions: str = ""
 
@@ -47,4 +49,6 @@ class ComponentRow(BookOut):
 
 class PatternsOut(BookOut):
     options: list[OptionRow] = Field(description="2 or 3 for each of the eight topics")
-    components: list[ComponentRow] = Field(description="8 to 20")
+    components: list[ComponentRow] = Field(
+        description="8 to 20; up to 30 when the app has more than 15 screens"
+    )

@@ -35,7 +35,9 @@ async def sort_step(run: BookRun) -> None:
 
 @book_step("book_freeze")
 async def freeze_step(run: BookRun) -> None:
-    """Every name gets into the name book before the first screen is written; from here on names are only added."""
+    """Patterns and components, then every name gets into the name book before the first screen is written; from here on
+    names are only added."""
+    await step_looks.patterns_of_the_app(run)
     run.book.names = collect(run.book)
     for twice in doubles(run.book.names):
         run.flag("names", twice, f"The name {twice} stands for two things.")
