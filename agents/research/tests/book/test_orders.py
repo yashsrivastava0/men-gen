@@ -196,3 +196,24 @@ def test_a_rule_or_message_a_text_only_points_to_is_told_in_full() -> None:
     pack["messages"][0]["text"] = "Other words."
     changed = work(raw).order("S01")
     assert changed is not None and changed.fingerprint != order.fingerprint
+
+
+def test_a_screen_and_a_feature_know_what_the_paths_do_there() -> None:
+    """Sheets are written one by one: whoever writes the screen must see that a path chooses "3 days" on it."""
+    raw = export()
+    pack = package(raw)
+    path = next(r for r in pack["paths"] if any(x["screen"] == "S01" for x in r["steps"]))
+    step = next(x for x in path["steps"] if x["screen"] == "S01")
+    step["text"] = "Touches the tool and chooses 3 days."
+    pack["messages"][0]["opens"] = "S01"
+    feature = next(r for r in pack["features"] if "S01" in r["screens"])
+    elsewhere = next(r for r in pack["features"] if "S01" not in r["screens"])
+    read = work(raw)
+    for number in ("S01", feature["id"]):
+        order = read.order(number)
+        assert order is not None
+        assert step["text"] in order.named and path["id"] in order.named
+        assert pack["messages"][0]["text"] in order.named
+    far, itself = read.order(elsewhere["id"]), read.order(path["id"])
+    assert far is not None and step["text"] not in far.named
+    assert itself is not None and step["text"] not in itself.named, "a path tells its own steps"

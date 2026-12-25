@@ -10,7 +10,7 @@ from collections.abc import Iterator
 
 from pydantic import BaseModel
 
-from mde_research_agent.book.check_known import Known, Problem, strings
+from mde_research_agent.book.check_known import Known, Problem, in_our_words, strings
 from mde_research_agent.book.check_numbers import HEX, RECORD, bare, other_units, stated
 from mde_research_agent.book.sheet_data import writing
 from mde_research_agent.core.numbers import figures, missing_figures
@@ -169,7 +169,10 @@ def strange_names(known: Known, text: str) -> list[str]:
             before = words[n - 1].casefold().strip(",") if n else ""
             after = words[n + 1].casefold().strip(",") if n + 1 < len(words) else ""
             owner = match.group(0).endswith("'s")
-            if before in w.name_leads or after in w.name_verbs or owner:
+            doing = low.endswith(
+                "ing"
+            )  # "Folding groups with a count": two nouns, no app that groups
+            if before in w.name_leads or (after in w.name_verbs and not doing) or owner:
                 out.append(name)
     return out
 
@@ -257,9 +260,12 @@ def record_problems(
     known: Known, record: BaseModel, address: str, within: str = ""
 ) -> list[Problem]:
     """The problems of every line of a record."""
-    own = frozenset(
-        s for y in getattr(record, "our_layouts", []) for s in stems(y.name, stop=frozenset())
-    )
+    names = [y.name for y in getattr(record, "our_layouts", [])]
+    if known.translated:
+        names.append(in_our_words(record))
+    own = frozenset(s for name in names for s in stems(name, stop=STOP_WORDS)) - {
+        stem(w) for w in writing().common
+    }
     return [
         p
         for here, line, app in lines_within(record, address, within)

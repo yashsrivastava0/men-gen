@@ -363,3 +363,46 @@ def test_a_date_counts_nothing_and_a_record_number_is_no_name(tmp_path: Path) ->
     assert counted("Published 2026-12-25, 3 days later") == counted("Published ; 3 days later")
     assert strange_names(known, "It is done like K001 shows.") == []
     assert strange_names(known, "It is done like Zorbello shows.") == ["Zorbello"]
+
+
+def test_a_package_in_another_language_is_compared_in_the_language_of_the_sheets(
+    tmp_path: Path,
+) -> None:
+    """The package says "τρεις εβδομάδες" and "ποδήλατο", the sheet "weeks" and "bicycle": neither is an invention."""
+    ctx, ev, book = _world(tmp_path)
+    app = ctx.work.app.model_copy(update={"languages": ["el"]})
+    order = ctx.work.orders[0]
+    work = ctx.work.model_copy(
+        update={
+            "app": app,
+            "orders": [
+                order.model_copy(update={"text": "Κάθε ποδήλατο φαίνεται για 6 εβδομάδες."}),
+                *ctx.work.orders[1:],
+            ],
+        }
+    )
+    greek = replace(ctx, work=work)
+    about_all = Line(text="Each bicycle is shown for 6 weeks.", mark="package", rests_on=[order.id])
+    idea = Line(
+        text="Somebody polishing a bicycle hardly ever complains about dust and rust.",
+        mark="advice",
+        rests_on=[order.id],
+    )
+    with_both = _with_line(_with_line(book, about_all), idea)
+    ours = {"number", "fits_any_app"}
+    assert not _rules(check_book(greek, ev, with_both)) & ours
+    assert "fits_any_app" in _rules(check_book(greek, ev, _with_line(book, idea))), (
+        "the thing must be told by a line that rests on the package"
+    )
+    wrong = Line(text="Each bicycle is shown for 6 days.", mark="package", rests_on=[order.id])
+    assert "number" not in _rules(check_book(greek, ev, _with_line(book, wrong))), (
+        "in doubt nothing is refused"
+    )
+
+
+def test_titles_name_no_app(tmp_path: Path) -> None:
+    ctx, _, book = _world(tmp_path)
+    known = Known.of_book(ctx, book)
+    assert strange_names(known, "Folding groups with a count") == []
+    assert strange_names(known, "Tonight's page") == []
+    assert strange_names(known, "Hammerhive groups the tools by shed.") == ["Hammerhive"]

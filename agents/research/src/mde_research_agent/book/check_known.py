@@ -76,9 +76,18 @@ def _by_code(record: BaseModel) -> Iterator[str]:
         yield from (str(x) for x in items if isinstance(x, (str, int)))
 
 
+def in_our_words(record: BaseModel) -> str:
+    """What a record says about our app on the word of the package, in the language of the sheets."""
+    return "\n".join(line.text for _, line in lines_of(record, "") if line.mark == "package")
+
+
 def short_name(name: str) -> str:
     """The name people use: a store name loses its subtitle."""
     return _SUBTITLE.split(name.strip())[0].strip()
+
+
+SHEETS_IN = "en"
+"""The language every sheet is written in; the words on the screens stay in the language of the app."""
 
 
 @dataclass
@@ -96,6 +105,8 @@ class Known:
     vocabulary: frozenset[str] = frozenset()  # words that stand somewhere without a capital letter
     names: frozenset[str] = frozenset()  # every word of the evidence and the package, small
     things: frozenset[str] = frozenset()  # stems of what this app is about
+    translated: bool = False
+    """The package is written in another language than the sheets, so its own words cannot be compared with theirs."""
     table: tuple[MustHaveRow, ...] = ()  # the must-have table: its counts are made by code
     _figures: dict[str, list[Figure]] = field(default_factory=dict)
     _counted: dict[str, list[Counted]] = field(default_factory=dict)
@@ -172,6 +183,10 @@ class Known:
         )
         everything = _ADDRESS.sub(" ", "\n".join([*says.values(), package]))
         common = writing().common
+        translated = any(language != SHEETS_IN for language in work.app.languages)
+        things = "\n".join(
+            [package, *(in_our_words(r) for r in more.values())] if translated else [package]
+        )
         return cls(
             says=says,
             apps_of=about,
@@ -183,11 +198,10 @@ class Known:
             vocabulary=frozenset(re.findall(r"(?<!\w)[^\W\d_A-Z][\w'-]*", everything)),
             names=frozenset(tokens(everything)),
             things=frozenset(
-                s
-                for s in stems(package, stop=common | STOP_WORDS)
-                if len(s) > 2 and not s.isdigit()
+                s for s in stems(things, stop=common | STOP_WORDS) if len(s) > 2 and not s.isdigit()
             )
             - {stem(w) for w in common},
+            translated=translated,
         )
 
     # --- asked by the rules -------------------------------------------------------------------------------------
@@ -204,9 +218,14 @@ class Known:
         return self._figures[number]
 
     def counted_of(self, number: str) -> list[Counted]:
-        """The numbers behind a record with the words after them: what they count."""
+        """The numbers behind a record with the words after them: what they count. A foreign word after a number of our own
+        package is left out: nobody here can say whether it is the same unit."""
         if number not in self._counted:
-            self._counted[number] = counted(self._text(number))
+            found = counted(self._text(number))
+            if self.translated and (not number or number in self.package_numbers):
+                units = writing().units
+                found = [(f, after if after and after[0] in units else ()) for f, after in found]
+            self._counted[number] = found
         return self._counted[number]
 
     def counts_of(self, numbers: Iterable[str]) -> list[Figure]:

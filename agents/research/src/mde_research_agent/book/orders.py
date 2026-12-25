@@ -51,6 +51,7 @@ _RANKS: tuple[tuple[bool, OrderKind], ...] = (
 )
 _AND = re.compile(r"\s*(?:,|;|/|\band\b|\bor\b|&)\s*", re.I)
 _NEAREST = 8  # neighbours of a content sheet or a build hint
+_MOST_STEPS = 14  # steps of paths told to a screen or a feature
 _NAME_FIELDS = ("name", "what", "question", "text", "area")
 
 
@@ -243,16 +244,37 @@ class _Reader:
         names = {o.id: o.name for o in out if o.kind in ("feature", "path", "screen")}
         for o in out:
             o.neighbours = [n for n in dict.fromkeys(o.neighbours) if n in known and n != o.id]
-            o.named = self._named_in(o.text, self._opening(o))
+            around = (self._named_in(o.text, self._opening(o)), self._steps_on(o))
+            o.named = "\n".join(x for x in around if x)
             o.fingerprint = fingerprint(o, names)
         return out
 
+    def _screens_for(self, order: Order) -> set[str]:
+        """The screens an order is about: a screen itself, those a path goes through, those a feature lives on."""
+        if order.kind not in ("screen", "path", "feature"):
+            return set()
+        known = {str(x["id"]) for x in self.screens}
+        return known & ({order.id} if order.kind == "screen" else set(order.neighbours))
+
     def _opening(self, order: Order) -> list[str]:
-        """The messages that open this screen, or a screen this path goes through: their words belong there."""
-        screens = {order.id} if order.kind == "screen" else set[str]()
-        if order.kind == "path":
-            screens = {n for n in order.neighbours if any(x["id"] == n for x in self.screens)}
+        """The messages that open one of its screens: their words belong there."""
+        screens = self._screens_for(order)
         return [n for n, r in self.messages.items() if s(r.get("opens")) in screens]
+
+    def _steps_on(self, order: Order) -> str:
+        """What happens on its screens in the paths ("... and chooses 15 minutes"): sheets are written one by one, and a
+        screen that does not know the step would invent another one. The main paths come first."""
+        if order.kind == "path":
+            return ""
+        screens = self._screens_for(order)
+        paths = sorted(self.paths, key=lambda r: str(r["id"]) not in self.main_paths)
+        steps = [
+            f"{r['id']} {s(r.get('name'))}, on {s(x.get('screen'))}: {s(x.get('text'))}"
+            for r in paths
+            for x in rows(r.get("steps"), "text")
+            if s(x.get("screen")) in screens
+        ]
+        return "\n".join(steps[:_MOST_STEPS])
 
     def _named_in(self, text: str, more: Iterable[str] = ()) -> str:
         """The rules and messages a text points to ("as in R24", "M02 comes") without saying what they say."""
