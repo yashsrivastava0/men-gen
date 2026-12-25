@@ -170,7 +170,7 @@ class MustHave(Rec):
 class AppWay(Rec):
     """How one app does it."""
 
-    app: str  # an X id
+    app: str  # an X id, or the name of an app outside the cast whose own page was read
     steps: list[Line] = Field(default_factory=list)
     good: str = ""  # what is good about it, in one sentence
     weak: str = ""

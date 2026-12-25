@@ -394,3 +394,44 @@ def test_an_entry_of_the_content_is_only_the_entry() -> None:
     assert entry("“Flat 1” (T02, R09)") == "Flat 1"
     assert entry("Ladder, 3 steps (wood)") == "Ladder, 3 steps (wood)"
     assert entry("“Yes” and “No”") == "“Yes” and “No”"
+
+
+def test_how_an_app_does_it_counts_under_its_number_and_under_its_name() -> None:
+    from mde_research_agent.book.answers import Shown, ways
+    from mde_research_agent.calls.book.sheet_answers import WayNote, WayRow
+    from mde_research_agent.domain.book import Find
+
+    def find(k: str, **more: str) -> Find:
+        return Find.model_validate(
+            {"id": k, "fact": "f", "quote": "q", "page": "Q01", "orders": ["F01"], **more}
+        )
+
+    shown = Shown(
+        finds={
+            "K01": find("K01", app="X01", app_name="Shelf: share tools"),
+            "K02": find("K02", app="X02", app_name="Lendly"),
+            "K03": find("K03", app_name="Borrow Barn"),
+        },
+        apps={"X01": "Shelf: share tools", "X02": "Lendly"},
+    )
+
+    def row(app: str, k: str, text: str) -> WayRow:
+        return WayRow(app=app, text=text, mark="found", finds=[k])
+
+    got = ways(
+        [
+            row("Shelf", "K01", "One touches a tool."),
+            row("X01", "K01", "One picks the day."),
+            row("X02 Lendly", "K02", "One asks the owner."),
+            row("borrow barn", "K03", "One scans the shelf."),
+            row("Lendly", "K01", "The find speaks of another app."),
+            row("Nobody Knows", "K01", "No find speaks of this one."),
+        ],
+        [
+            WayNote(app="Shelf", good="Two touches."),
+            WayNote(app="Borrow Barn", weak="Needs a camera."),
+        ],
+        shown,
+    )
+    assert [(w.app, len(w.steps)) for w in got] == [("X01", 2), ("X02", 1), ("Borrow Barn", 1)]
+    assert got[0].good == "Two touches." and got[2].weak == "Needs a camera."

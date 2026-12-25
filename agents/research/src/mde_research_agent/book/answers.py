@@ -17,6 +17,7 @@ from mde_research_agent.book.writing import most, pages_by_id, text_of
 from mde_research_agent.calls.book import sheet_answers as a
 from mde_research_agent.calls.book.writing import OrderIn
 from mde_research_agent.core.safety import forbidden_in
+from mde_research_agent.core.text import tokens
 from mde_research_agent.domain import book as b
 from mde_research_agent.domain.book_run import BookState, Order, PageRecord, SheetSet
 from mde_research_agent.intake.pack import PPath
@@ -66,6 +67,26 @@ class Shown:
         known = (*self.numbers, *self.layouts)
         return any(re.search(rf"(?<!\w){re.escape(n)}(?!\w)", text) for n in known if n in text)
 
+    def app_id(self, said: str) -> str:
+        """The number of an app of the cast, whether the answer gives its number, its name or both ("X01 Name"); the name
+        itself for an app that only turned up in finds; "" when no find speaks of such an app."""
+        said = clean(said)
+        head = said.split(" ")[0].strip(":,.")
+        if head in self.apps:
+            return head
+        key = _bare_name(said)
+        for number, name in self.apps.items():
+            if key and key == _bare_name(name):
+                return number
+        near = (f.app_name for f in self.finds.values() if not f.app and f.app_name)
+        return next((clean(n) for n in near if key and key == _bare_name(n)), "")
+
+    def _speaks_of(self, find: str, app: str) -> bool:
+        f = self.finds[find]
+        if app in self.apps:
+            return f.app in ("", app)
+        return not f.app and (not f.app_name or _bare_name(f.app_name) == _bare_name(app))
+
     def line(self, row: a.Row, *, app: str = "") -> b.Line | None:
         """The line, or None when nothing is left of it. ``app``: finds of another app do not carry a line about this one.
 
@@ -77,7 +98,7 @@ class Shown:
             return None
         finds = self.refs([*row.finds, *inside])
         if app:
-            finds = [k for k in finds if self.finds[k].app in ("", app)]
+            finds = [k for k in finds if self._speaks_of(k, app)]
         mark = row.mark
         if mark == "usual" and finds:
             mark = "advice"
@@ -97,21 +118,28 @@ class Shown:
         return line or b.Line(text=text_of("not_known"), mark="usual")
 
 
+def _bare_name(name: str) -> str:
+    """ "OLIO: Share more" and "Olio" are one app."""
+    return " ".join(tokens(re.split(r"[:|(]| [-–] ", name)[0]))
+
+
 def fields_of(line: b.Line) -> dict[str, object]:
     return {"text": line.text, "mark": line.mark, "finds": line.finds}
 
 
 # ------------------------------------------------------------------------------------------------- parts of every sheet
 def ways(rows: Iterable[a.WayRow], notes: Iterable[a.WayNote], shown: Shown) -> list[b.AppWay]:
-    """Two to four apps, one by one; only apps of the cast, and only steps that a find of that app (or of none) carries."""
+    """Two to four apps, one by one: those of the cast and those whose own pages were read. Only steps that a find of that app
+    (or of none) carries."""
     out: dict[str, b.AppWay] = {}
     for row in rows:
-        line = shown.line(row, app=row.app) if row.app in shown.apps else None
+        app = shown.app_id(row.app)
+        line = shown.line(row, app=app) if app else None
         if line and line.finds:
             line.mark = "found" if row.mark == "found" else "advice"
-            out.setdefault(row.app, b.AppWay(app=row.app)).steps.append(line)
+            out.setdefault(app, b.AppWay(app=app)).steps.append(line)
     for note in notes:
-        if way := out.get(note.app):
+        if way := out.get(shown.app_id(note.app)):
             way.good, way.weak = clean(note.good), clean(note.weak)
     return list(out.values())[: most("ways")]
 

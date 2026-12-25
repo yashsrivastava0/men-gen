@@ -23,7 +23,7 @@ class Row(W):
 class WayRow(Row):
     """One step of how one app does it; the rows of an app stand in the order of the steps."""
 
-    app: str  # an X number that was shown
+    app: str  # the number of an app of the list, or the name of another app as its find has it
 
 
 class WayNote(W):
