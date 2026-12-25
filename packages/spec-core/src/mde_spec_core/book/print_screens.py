@@ -470,7 +470,9 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
         f"- {clean(f.text)} {tag(f)}" for f in (brief.forms if brief else []) if f.origin == "said"
     ]
     holes = list(dict.fromkeys(
-        f"- {clean(f.text)}" for f in book.flags if screen in re.split(r"[.+]", f.where)
+        f"- {clean(f.text)}"
+        for f in book.flags
+        if f.code != "judge" and screen in re.split(r"[.+]", f.where)
     ))  # fmt: skip  # one order may be about several screens
     if w is None:
         if brief is None:

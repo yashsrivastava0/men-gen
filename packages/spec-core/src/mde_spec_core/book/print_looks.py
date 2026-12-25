@@ -407,6 +407,7 @@ def layouts_md(book: Book, s: ScreenLooks) -> str:
         [x for layout in s.layouts for x in _layout(book, s.id, layout)],
         section("Special touches, free to ignore", touches),
         section("How the package described it (one offer among others)", offered),
+        section("What the judge still minds", bullets(clean(f.text) for f in book.flags if f.code == "judge" and f.where.startswith(f"{s.id}."))),
     )  # fmt: skip
 
 
