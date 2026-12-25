@@ -49,6 +49,7 @@ gaps:
 texts:                        # sentences code puts into the book when no model said them
   no_rival: No app that turned up does the same job for the same people. The book looks at the best known apps near it and at neighbours from other fields.
   no_app: No app could be found to learn from.
+  unchecked: "Finds that no second reader saw: {n}. Their words stand on the pages, but nobody checked that they mean what the find says; they are marked and answer no question."
   steps:                      # what a person sees while a run works
     orders: Sorting the package into pieces of work
     cast: Choosing the apps to learn from

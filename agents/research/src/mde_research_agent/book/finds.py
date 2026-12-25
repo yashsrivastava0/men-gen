@@ -14,10 +14,11 @@ from dataclasses import dataclass, field
 
 from mde_research_agent.book.context import BookContext
 from mde_research_agent.book.facts import in_one_line, order_lines, what_the_user_decided
+from mde_research_agent.book.guard import note_gap
 from mde_research_agent.book.numbers import last_number, number
-from mde_research_agent.book.page_kinds import readable
+from mde_research_agent.book.page_kinds import readable, same_name
 from mde_research_agent.book.quoting import plain, quote_on_page
-from mde_research_agent.book.steering import knob
+from mde_research_agent.book.steering import knob, load
 from mde_research_agent.book.wording import language_of, left_out_words
 from mde_research_agent.calls.book.check_finds import SPEC, CheckFindsIn, ItemIn, VerdictOut
 from mde_research_agent.calls.book.read_page import FindOut
@@ -54,14 +55,7 @@ class Checked:
 
 def app_named(cast: Sequence[CastApp], name: str) -> CastApp | None:
     """The app of the cast a page means, however it writes the name."""
-    want = "".join(tokens(name))
-    if not want:
-        return None
-    for app in cast:
-        have = "".join(tokens(app.name))
-        if want == have or (min(len(want), len(have)) >= 5 and (want in have or have in want)):
-            return app
-    return None
+    return next((app for app in cast if same_name(name, app.name)), None) if name else None
 
 
 def _around(page_text: str, quote: str) -> str:
@@ -228,15 +222,15 @@ async def check(
             app=item.app,
             app_name=item.app_name,
             orders=orders or raw.orders,
-            question=raw.question,
+            question=raw.question if v else "",  # what nobody checked answers no question
             language=raw.page.language,
             against=_against(v.against if v else [], state, ctx),
-            thin=bool(v and v.answers == "partly" and not raw.question),
+            thin=not v or (v.answers == "partly" and not raw.question),
             note="" if v else UNCHECKED,
         )
-        if raw.question:
+        if raw.question and v:
             result.touched.add(raw.question)
-            if not v or v.answers == "yes":
+            if v.answers == "yes":
                 result.answered.add(raw.question)
     _merge_doubles(state, result, kept, doubles)
     result.finds = list(kept.values())
@@ -263,10 +257,11 @@ def _merge_doubles(
         if old is None:
             continue  # its twin was dropped by the second reader
         fresh = [o for o in raw.orders if o not in old.orders]
+        asked = raw.question if old.note != UNCHECKED else ""
         new = old.model_copy(
-            update={"orders": [*old.orders, *fresh], "question": old.question or raw.question}
+            update={"orders": [*old.orders, *fresh], "question": old.question or asked}
         )
-        if raw.question:
+        if asked:
             result.answered.add(raw.question)
             result.touched.add(raw.question)
         if key in kept:
@@ -325,6 +320,11 @@ async def _second_reader(
 
 
 def take(state: BookState, got: Checked) -> None:
-    """The state with the new finds, the changed ones and what was dropped."""
+    """The state with the new finds, the changed ones and what was dropped. The gaps say how many finds nobody checked."""
     state.finds = [*(got.changed.get(f.id, f) for f in state.finds), *got.finds]
     state.dropped = [*state.dropped, *got.dropped]
+    text = load("steering")["texts"]["unchecked"]
+    before = text.split("{n}")[0]
+    state.gaps = [g for g in state.gaps if not g.startswith(before)]
+    if n := sum(1 for f in state.finds if f.note == UNCHECKED):
+        note_gap(state, text.format(n=n))

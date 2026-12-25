@@ -11,7 +11,14 @@ from support.book_run import open_run
 from support.book_world import BookWorld
 
 from mde_research_agent.book.context import BookContext
-from mde_research_agent.book.finds import Raw, check, numbers_missing, take
+from mde_research_agent.book.finds import (
+    UNCHECKED,
+    Raw,
+    app_named,
+    check,
+    numbers_missing,
+    take,
+)
 from mde_research_agent.book.gaps import never_searched, note_down, one_round
 from mde_research_agent.book.orders import make_orders
 from mde_research_agent.book.page_kinds import (
@@ -185,6 +192,44 @@ async def test_without_a_second_reader_a_find_stays_and_says_so(tmp_path: Path) 
     ctx, state = begin(tmp_path, model=False)
     got = await check(ctx, state, [raw(await page(ctx), FOUR)])
     assert got.finds[0].note and got.finds[0].quote == FOUR
+
+
+async def test_what_no_second_reader_saw_is_thin_and_answers_no_question(tmp_path: Path) -> None:
+    ctx, state = begin(tmp_path)
+    p, q = await page(ctx), question(1, *BORROW)
+    judge(ctx, n=99)  # the second reader leaves every find out
+    got = await check(ctx, state, [raw(p, FOUR, q="q001"), raw(p, FOUR, orders=("S02",), q="q001")], [q])  # fmt: skip
+    assert [(f.thin, f.note, f.question) for f in got.finds] == [(True, UNCHECKED, "")]
+    assert got.answered == got.touched == set()
+    take(state, got)
+    assert len(state.gaps) == 1 and "second reader saw: 1." in state.gaps[0]
+    grey = raw(p, "The tile turns grey and shows your name.")
+    take(state, await check(ctx, state, [grey]))
+    assert len(state.gaps) == 1 and "second reader saw: 2." in state.gaps[0]
+
+
+async def test_a_question_with_only_unchecked_finds_stays_open(tmp_path: Path) -> None:
+    ctx, state = begin(tmp_path)
+    real = ctx.call
+
+    async def call(cs: Any, inp: Any, **more: Any) -> RunResult[Any]:
+        silent = cs.id == check_finds.CALL_ID
+        return RunResult(output=check_finds.no_opinion(inp)) if silent else await real(cs, inp, **more)  # fmt: skip
+
+    ctx.call = call  # type: ignore[method-assign]
+    state.questions = [question(1, *BORROW, "Shedshare help borrow tools same time")]
+    out = await answer(ctx, state, state.questions)
+    assert state.finds and all(f.thin and f.note == UNCHECKED for f in state.finds)
+    assert out.answered == 0 and [z.question for z in state.not_found] == [BORROW[1]]
+
+
+async def test_a_page_about_an_app_that_begins_alike_is_not_ours(tmp_path: Path) -> None:
+    ctx, state = begin(tmp_path)
+    judge(ctx)
+    state.cast[1] = CastApp(id="X02", name="Borrow Buddy", kind="neighbour", why="")
+    assert app_named(state.cast, "Borrow") is None
+    assert app_named(state.cast, "Borrow Buddy app") is state.cast[1]
+    assert app_named(state.cast, "") is None
 
 
 async def test_a_find_belongs_to_the_app_the_page_speaks_of(tmp_path: Path) -> None:
