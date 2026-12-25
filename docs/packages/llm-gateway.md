@@ -34,7 +34,7 @@ result = await client.run(spec, spec.input_model(...), ctx)    # CallResult[O]
 | `strict_schema` | `to_strict_schema`, `check_strict` |
 | `pictures` | `Picture`: a picture a call may look at (section "Pictures" of the architecture page) |
 | `render`, `untrusted` | jinja rendering, `wrap_untrusted`, `UNTRUSTED_NOTICE` |
-| `retry`, `circuit`, `limits` | backoff policy, circuit breaker, concurrency and RPM limits |
+| `retry`, `circuit`, `limits` | backoff policy, circuit breaker, concurrency and RPM limits. A 429 never counts for the breaker (a limit is no outage); `RetryPolicy.wait_out_limits` lets it use up no attempt either (D-306) |
 | `gating`, `doctor` | live gating (`require_live`), `probe_model` for `scripts/doctor.py --live` |
 | `registry` | `SpecRegistry` protocol, `StaticRegistry` |
 | `testing`, `testing_specs`, `testing_fixtures/` | importable test helpers: multi-process workers, test call specs and templates, `build_test_gateway`, `make_ctx` (D-017) |

@@ -42,10 +42,26 @@ A fresh reader looked for bugs in the code and found 14, all corrected with a te
 
 ## The live run
 
-Started at 06:51 UTC on 2026-12-25 and stopped at its first call: the key belongs to the free tier of the service, and its 500 requests of the day for the small model were used up. Nothing was answered, searched or paid. The same run goes on after the limit starts again at 08:00 UTC.
+One run with Gemini for five numbers of the laundry app (F01, F02, P02, S02, S03), limit USD 1.50, started three times in the same folder. **It got half way.** Steps 1 to 7 (apps, searches, reading, pictures, checking, layouts) ran with a real model. The sheets did not: the key belongs to the free tier, and the larger model that writes them allows 20 calls a day there. Not one of its calls was answered. The book is saved as "partial", and its sheets were put together by plain code from the facts.
+
+| | Live, small model | STAND-IN, book A |
+| --- | --- | --- |
+| Spent | USD 0.22, the ledger and the book agree | nothing |
+| Facts kept / dropped | 21 / 14 from 36 pages | 460 / 125 from 105 pages |
+| Facts from the four pages both runs read | 13 | 75 |
+| Useful / weak / noise | 5 / 12 / 4 of 21: **24% useful** | 34% useful (17 of 50, both books) |
+| Quotes on their page | 21 of 21 | 460 of 460 |
+| Layouts from pictures: parts each, with a size in per cent, colours with a code | 7.8, 83%, none | 6.5, 85%, 83% |
+
+The comparison is not quite fair: the live run asked for five numbers, A for all 36. Still, it says that **book A shows more than the small model delivers.** It reads less from a page. Its descriptions of pictures are nearly as good, without colour codes.
+
+What the live run found in our own work, all corrected with a test (`bbf92b83`): a limit per minute counted as an outage and stopped the run; the small model dropped good facts as "wrong question" (the check now asks first which numbers a fact helps); one lost search of 57 called the book partial; two true quotes were stored with marks of the page in them. The corrected check has not met a real model yet.
+
+**To finish it:** the sheets need a key with billing, or a smaller model for them. With `gemini-3.8-flash` a whole small book costs at most about USD 8, an estimate from the lengths of the STAND-IN texts, four fifths of it for writing the sheets. The command is in the runbook; the same folder goes on where it stopped.
 
 ## Weak, or not proven
 
+* **No sheet has been written by a real model yet.** Everything about the depth of the sheets rests on STAND-IN.
 * **Length and repetition of thought.** 329 pages for a small app. Hardly a sentence is repeated, but sheets that touch each other tell the same moment in different words, and sometimes differently. Code looks for this (122 places in A) and repairs once; the readers still found about ten.
 * **The mass of weak facts.** Most facts are true and only confirm what the package says.
 * **Few reviews of the right apps.** The laundry apps have almost none; most complaints in A come from a sports-court app.
@@ -65,7 +81,7 @@ On this machine, on 2026-12-25:
 | --- | --- |
 | Whole offline suite, in six parts | 14,317 passed, 8 skipped, 46 expected failures, 2 failed |
 | The two that failed | `test_shapes` of the book, because the example book lacked two new fields: completed, passes. `test_a_run_plays_the_documented_event_sequence` of the website: its stand-in server says "finished" before it writes its last event. It passes alone, and this work did not touch it |
-| Again after the last changes | 780 tests of the book, the reader, the measuring tools and the console, then 117 around layouts: all passed |
+| Again after the last changes | 1,267 tests of the book, the gateway, the reader, the measuring tools and the console: all passed |
 | Integration with PostgreSQL (research, gateway, integration, security) | 57 passed |
 | `ruff check`, `ruff format --check` | clean |
 | pyright on the 203 changed files | 3 errors in a test of Spec, there before this work |

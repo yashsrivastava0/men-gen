@@ -243,5 +243,5 @@ The provider is `packages/llm-gateway/src/mde_llm_gateway/providers/gemini_inter
 | Schema | a part of JSON Schema. A schema with many bounds can be refused as too complex, so the bounds of numbers and lists are not sent; our own model checks them anyway | O |
 | Thinking | is billed as output and counts against the output limit; the gateway adds both | O |
 | Price for 1 million tokens, in / out | `gemini-3.5-flash-lite` 0.30 / 2.50 USD; `gemini-3.8-flash` 1.50 / 7.50 USD from 2027-01-01 | O |
-| Free tier | a key without billing has a limit for each model and day: 500 requests for `gemini-3.5-flash-lite`. It starts again at midnight Pacific time (08:00 UTC in winter) | R |
-| Limit reached | `429 too_many_requests` with "Please retry in 1h8m5s". More than five minutes is not waited for: the run stops and says so | R |
+| Free tier | a key without billing has a limit for each model: `gemini-3.5-flash-lite` 15 requests a minute and 500 a day, `gemini-3.8-flash` 5 a minute and 20 a day (too few for the sheets of even a small part of an app). The day starts again at midnight Pacific time (08:00 UTC in winter) | R |
+| Limit reached | `429 too_many_requests` with "Please retry in 28s" or "in 1h8m5s". A short wait is waited out; more than five minutes is not: the run stops and says so. `503 service_unavailable` ("high demand") also came for the larger model | R |

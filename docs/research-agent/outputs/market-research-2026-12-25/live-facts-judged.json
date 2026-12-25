@@ -1,0 +1,128 @@
+[
+ {
+  "n": 1,
+  "id": "K001",
+  "verdict": "useful",
+  "why": "A direct comparable's booking flow with a tap count to hold F02's three touches against."
+ },
+ {
+  "n": 2,
+  "id": "K002",
+  "verdict": "weak",
+  "why": "Another dryer model (a separate later booking), but the user already fixed the tick in the same slot under R05."
+ },
+ {
+  "n": 3,
+  "id": "K003",
+  "verdict": "weak",
+  "why": "A separate calendar and rules per appliance does not fit the single dryer tick and changes nothing."
+ },
+ {
+  "n": 4,
+  "id": "K004",
+  "verdict": "weak",
+  "why": "Another app's onboarding by shared key and picking a flat, while the per-flat code and sending it are already decided."
+ },
+ {
+  "n": 5,
+  "id": "K005",
+  "verdict": "noise",
+  "why": "A marketing line about a chore app with nothing on how to build the sync."
+ },
+ {
+  "n": 6,
+  "id": "K006",
+  "verdict": "weak",
+  "why": "Cancel steps of a parking app, longer than the flow already designed."
+ },
+ {
+  "n": 7,
+  "id": "K007",
+  "verdict": "weak",
+  "why": "Pull-to-refresh is already on S02 and the note adds nothing."
+ },
+ {
+  "n": 8,
+  "id": "K008",
+  "verdict": "weak",
+  "why": "The lost-race case is already specified under R02 with better wording."
+ },
+ {
+  "n": 9,
+  "id": "K009",
+  "verdict": "useful",
+  "why": "Lists the reasons a slot is greyed, including the household limit, so one checks how the plan and S03 behave for a flat with 2 bookings."
+ },
+ {
+  "n": 10,
+  "id": "K010",
+  "verdict": "weak",
+  "why": "That a booked slot shows as booked to others is self-evident."
+ },
+ {
+  "n": 11,
+  "id": "K011",
+  "verdict": "useful",
+  "why": "Gives the exact words of the slot-already-taken message to compare with the text on S03."
+ },
+ {
+  "n": 12,
+  "id": "K012",
+  "verdict": "weak",
+  "why": "Greying out full slots is generic and the design already shows names in them."
+ },
+ {
+  "n": 13,
+  "id": "K013",
+  "verdict": "useful",
+  "why": "Says check and save must happen together, which decides how R02 and the dryer tick are built on the server."
+ },
+ {
+  "n": 14,
+  "id": "K014",
+  "verdict": "noise",
+  "why": "A style skill for editorial web design, not about this kind of app or screen."
+ },
+ {
+  "n": 15,
+  "id": "K015",
+  "verdict": "useful",
+  "why": "Gives a booking horizon of 7 or 14 days to compare with R07."
+ },
+ {
+  "n": 16,
+  "id": "K016",
+  "verdict": "noise",
+  "why": "Hides the booker's flat from other residents, the opposite of what the user decided in R09."
+ },
+ {
+  "n": 17,
+  "id": "K017",
+  "verdict": "weak",
+  "why": "A nightly midnight anonymising job in another product is only loosely like the deletion in R23."
+ },
+ {
+  "n": 18,
+  "id": "K018",
+  "verdict": "weak",
+  "why": "Showing start and end times and highlighting the choice is already obvious from the design."
+ },
+ {
+  "n": 19,
+  "id": "K019",
+  "verdict": "weak",
+  "why": "Refusing bookings on a closed day with a reason is already in R14 and the plan's closed-day text."
+ },
+ {
+  "n": 20,
+  "id": "K020",
+  "verdict": "weak",
+  "why": "Confirms that cancelled and past bookings do not count, which R04 already says."
+ },
+ {
+  "n": 21,
+  "id": "K021",
+  "verdict": "noise",
+  "why": "Mirroring between Google calendars is another mechanism and says nothing on how to reach R25."
+ }
+]
