@@ -1,0 +1,62 @@
+# Build report: agent 2, Market Research (prompt 15, 2026-12-24 and 2026-12-25)
+
+What was built, what was measured, and what is weak. How it works: [AGENT-2-DESIGN](../../frontend-engine/AGENT-2-DESIGN.md). The books and their numbers: [outputs](../outputs/market-research-2026-12-25/README.md).
+
+**STAND-IN** means: in books A and B the model was played by coding-assistant subagents that saw only the request in front of them. Searches, pages, pictures, checks and printing were real. A is the whole small laundry-room app, B is nine numbers of a choir app in Greek, C is a medium trekking app (searches only).
+
+## The proofs of section 12
+
+| # | Proof | Result | Reached |
+| --- | --- | --- | --- |
+| 1 | The agent's own code searched with Keenable | Search-only runs: A 120 searches and 183 pages, B 160 and 172, C 300 and 381; 32, 36 and 63 pictures saved. Whole books: A 137 searches, 105 pages, 24 pictures looked at; B 116, 98, 58 | yes |
+| 2 | Books A and B from start to end without a repair by hand | Both complete; no line changed by hand | yes |
+| 3 | Every feature, path and screen of A has a sheet | 36 of 36, none "not found" | yes |
+| 4 | Main screens with layouts of two apps; at least half of all Seen | A 5 of 7 main screens, B 3 of 4; the others say why. Seen: A 65%, B 98% | yes |
+| 5 | 60% of 50 random finds are useful | **34% useful**, 58% weak, 8% noise (the old agent: 19%, 30%, 51%) | **no** |
+| 6 | Every quote on its stored page; 20 links open | 460 of 460 and 471 of 471. 18 of 20 links open: one page is gone, one refuses this machine | yes, two links not |
+| 7 | At most half as many answerable builder questions after the second pass; nothing invented | **A 33 to 21, B 20 to 17.** Of the first questions only 4 of 33 and 5 of 20 are still open; the rest are new, finer ones. Invented: nothing found by code | **no** |
+| 8 | Agent 5 makes up clearly less with the book | Four screens: 50 things without it. With it 32 of them were answered, 13 helped, 5 open. It then found 23 new, finer points, and the book has a proposal for 16 | yes |
+| 9 | A planted refused feature, instruction and wrong quote appear nowhere | Offline tests with a made-up web, one for each trap | yes |
+| 10 | Pages against section 6.2; under 2% repeated sentences | A 329 pages, B 220 for nine numbers: far above "from about 50" and "from about 110". Repeated 1.6% and 0.5% | yes, but long |
+| 11 | `why` for five lines; a stopped run repeats no search | Five of five. 137 different searches of 137, 116 of 116 | yes |
+| 12 | Two countries: different searches only where the place matters | Test on one package with two countries. No app type or country in code, prompts or data (test) | yes |
+| 13 | Old exports and old files still work, old hashes unchanged | Tests of the older engine and of the reader pass | yes |
+| 14 | Offline tests and checks | see "Checks" below | yes |
+
+Row 5 was judged by a fresh reader before the rule "what everybody knows is no find" was built (it was built because of this result). The same 50 were not judged again, so the effect is not measured.
+
+Row 7: each count comes from a new reader who never saw the first list. Two earlier readers of the same book counted 30 (A) and 13 (B). The count says more about how finely a reader asks than about the second pass.
+
+## One judge call for each whole book
+
+| | True to the sources | Right sources | Complete | Deep | Useful to the developer |
+| --- | --- | --- | --- | --- | --- |
+| A | 0.72 | 0.76 | 0.72 | 0.88 | 0.68 |
+| B | 0.70 | 0.80 | 0.40, fail | 0.85 | 0.65 |
+
+A book is cut at 400,000 characters for this call, so the judge of A saw two of the twelve screens and no quotes. B failed on completeness because it is a book for nine numbers and did not say so; it says so now. Both found the must-have table at odds with later facts, and open questions about words that had changed; both faults are corrected, after the judging.
+
+## What was wrong and is corrected
+
+A fresh reader looked for bugs in the code and found 14, all corrected with a test. The worst: a run used only about two thirds of its budget; after a stop, paid answers were thrown away; and when a whole kind of call failed the book still said "complete".
+
+## The live run
+
+Started at 06:51 UTC on 2026-12-25 and stopped at its first call: the key belongs to the free tier of the service, and its 500 requests of the day for the small model were used up. Nothing was answered, searched or paid. The same run goes on after the limit starts again at 08:00 UTC.
+
+## Weak, or not proven
+
+* **Length and repetition of thought.** 329 pages for a small app. Hardly a sentence is repeated, but sheets that touch each other tell the same moment in different words, and sometimes differently. Code looks for this (122 places in A) and repairs once; the readers still found about ten.
+* **The mass of weak facts.** Most facts are true and only confirm what the package says.
+* **Few reviews of the right apps.** The laundry apps have almost none; most complaints in A come from a sports-court app.
+* **Little about React Native and Expo by name.** The book gives sizes, states and words; which component to use is mostly open.
+* **Spec cannot take a book through its service yet.** The order says to do nothing else in Spec.
+* **`live_runs.py` and `live_bakeoff.py`** (tools of the older engine) know only the two older search services.
+* **Words that say an answer depends on the place are English**, and so are the names of the basic layouts.
+* **Large apps** get the limits of a medium one.
+* **Two sources that contradict each other and have no date** both stay; nothing decides between them.
+* Pictures of one large help service are closed to robots and are left out.
+
+## Checks
+
+The numbers of the last full run follow with the last commit.

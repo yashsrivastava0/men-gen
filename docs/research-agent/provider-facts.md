@@ -231,3 +231,17 @@ article are used, and the pictures of the app's store page come in their place.
 | Same name | several apps may have one name: a store page counts for an app from the web only when the maker's site or the subject fits | R |
 
 An app store search brings names, not explanations, so it is counted apart from the searches of the web.
+
+## Gemini (the model behind the live run of the research book)
+
+The provider is `packages/llm-gateway/src/mde_llm_gateway/providers/gemini_interactions.py`; the agent itself names no model and no vendor. Read on 2026-12-24 in the API reference, "Structured outputs" and "API errors" at `ai.google.dev`. Tag **[R]**: seen in our own live run of 2026-12-25.
+
+| Fact | Value | Tag |
+| --- | --- | --- |
+| Call | `POST https://generativelanguage.googleapis.com/v1beta/interactions`, key in the header `x-goog-api-key` (`GEMINI_API_KEY`) | O, R |
+| Kept by the service | by default every request; we always send `store: false` | O |
+| Schema | a part of JSON Schema. A schema with many bounds can be refused as too complex, so the bounds of numbers and lists are not sent; our own model checks them anyway | O |
+| Thinking | is billed as output and counts against the output limit; the gateway adds both | O |
+| Price for 1 million tokens, in / out | `gemini-3.5-flash-lite` 0.30 / 2.50 USD; `gemini-3.8-flash` 1.50 / 7.50 USD from 2027-01-01 | O |
+| Free tier | a key without billing has a limit for each model and day: 500 requests for `gemini-3.5-flash-lite`. It starts again at midnight Pacific time (08:00 UTC in winter) | R |
+| Limit reached | `429 too_many_requests` with "Please retry in 1h8m5s". More than five minutes is not waited for: the run stops and says so | R |

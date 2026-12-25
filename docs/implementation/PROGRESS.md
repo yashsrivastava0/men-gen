@@ -482,5 +482,18 @@ Offline only. **MOCK** = the scripted stand-in answers of the tests; **STAND-IN*
 - [x] The role settled with the owner: how the best apps solve each feature, path and screen; one book; agent 5 is the reader that counts most
 - [x] Tried by hand: old queries against better ones, Keenable's search and page reader without a key, pictures in help articles and stores; the results stand in the prompt (sections 5.1 and 6)
 - [x] The build prompt for a cloud session: `docs/build-prompts/15-market-research-agent-prompt.md`
-- [ ] Build it with prompt 15: the owner sends it
-- [ ] A live run with a real model: needs a model key
+- [x] Build it with prompt 15: the owner sent it on 2026-12-24; see the next section
+- [ ] A live run with a real model: started, waits for the daily limit of the free tier (08:00 UTC)
+
+## Agent 2, Market Research: built with prompt 15 (2026-12-24 and 2026-12-25; D-302 to D-305)
+
+- [x] Wave 0, the shapes, the example book, the mock package, the command file (`ff9f33bc` and before)
+- [x] Wave 1, five builders side by side: services as data and Keenable; orders to finds; sheets; pictures in the gateway; printer, trace, console, measuring
+- [x] Gemini in the gateway as a third vendor (D-302)
+- [x] Search-only runs A, B and C with the real key
+- [x] Book A (whole laundry app, 36 sheets) and book B (nine numbers of a choir app, in Greek), STAND-IN, no line changed by hand
+- [x] Contradictions between sheets, repair by lines, late guests, the fourth mark (D-303)
+- [x] Bug hunt by a fresh reader: 14 findings corrected (`144ab811`, D-304); a book for a part of the app (`c4e36c1d`, D-305); a limit for the day (`bca07ad0`)
+- [x] 50 facts judged, agent 5's test, one judge call for each book; two faults corrected (`e059d786`)
+- [ ] Not reached: 60% useful facts (34%), half as many builder questions (33 to 21, 20 to 17)
+- [ ] Spec takes a book through its service: with the design of agent 3

@@ -83,6 +83,17 @@ Plain code steers. Every model call is one structured call with a schema, and no
 | Every picture is looked at | Pictures closed to robots are left out | One large help service forbids them in `robots.txt`; the agent respects that and the text of the articles is used |
 | Model vendors stay as they are | A provider for Gemini in the gateway | A key for it was in the environment, and the owner chose one live run. The agent itself names no vendor |
 
+| The whole package is researched | `--only F01,P02,S03` makes a book for a part of the app | A live trial would otherwise cost as much as a whole book. The run knows the rest of the app by its words, so nothing ordered is called missing |
+| "Not seen in" follows from the table's own call | A row also has "Perhaps in", with the facts | The table is made before the gap rounds, and a call can miss a line. Two judges found rows that later facts contradict |
+
+## What the first two books showed
+
+The numbers, what was not reached and how the live run went: [the build report](../research-agent/reports/market-research-build-report-2026-12-25.md). The books: [outputs](../research-agent/outputs/market-research-2026-12-25/README.md). What agent 5 (a fresh reader who planned four screens in React Native, first without and then with the book) teaches for agent 3 and agent 5:
+
+* **`sheet_for` is enough for one screen.** `ideas_for` gives the layouts and components of the same sheet once more; asking for both for one number costs a seventh of the text twice. Use `ideas_for` for the look, the words and the build hints of several numbers.
+* **A sheet is still not a specification.** Sheets agree in the main points and differ in small ones (which day a button opens, where a line stands). Agent 3 has to decide these; the open points of a sheet name the ones the agent itself saw.
+* **Sizes are exact, code is not.** The book names zones, sizes, colours and states. It seldom names a component of React Native or a package of Expo, because the pages it reads are written for people who use apps.
+
 ## Not part of this work
 
 * **Large apps** get the limits of a medium one, and the book says so. The place for working area by area is marked in `data/book/limits.yaml`.

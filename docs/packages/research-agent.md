@@ -30,6 +30,7 @@ An export with a complete package gets a **research book** instead of the playbo
 | Python | `book/compose.py`: `open_run`, `make_book`, `finish_book`, `load_book`; the service calls them for an export with a package unless `RESEARCH_BOOK=off` |
 | HTTP | `GET /api/books`, `/api/books/{run_id}`, `/api/books/{run_id}/trail?address=`; the console shows them under Books |
 | For the next agents | `mde_compass_intake.book_reader` reads a book without importing this package; Spec's kit takes a sheet from it when it has one |
+| A part of the app | `book/part.py`: `--only F01,P02,S03`; the rest of the app is known by its words (`WorkList.outside`) |
 | Measuring | `evals/research_book/`: `stand_in` (subagents play the model from files), `measure`, `judge`, `queries` |
 
 ## The complete package (D-285)
@@ -47,6 +48,8 @@ Research also reads `brief.package` (`intake/package.py`; a broken record is lef
 ## Configuration (environment, never code)
 
 `TAVILY_API_KEY`, `SERPER_API_KEY` (booleans only through `keys_present()`), `RESEARCH_SEARCH_PROVIDER` (`auto`, `tavily`, `serper`, `fake`), `RESEARCH_LIVE_BUDGET_USD` (4.00, Research as a whole), `RESEARCH_RUN_CAP_USD` (2.50 per run; a `research_run` scope kind in the gateway's budget), `RESEARCH_DEV_TOKEN`, `RESEARCH_CORS_ORIGINS`, `MDE_ENV_FILE`. The repo-wide cap is `LLM_BUDGET_USD` (ceiling 8.00, D-125).
+
+For the research book: `KEENABLE_API_KEY` or `keenable` (search and page reader; works without one too), `RESEARCH_BOOK` (`off` gives every export the older playbook), `MODEL_ROUTES` (which models stand behind `fast`, `standard`, `deep`) and the key of that vendor. `RESEARCH_LIVE_BUDGET_USD` is the limit of a book run and counts for all its starts together.
 
 ## Store
 

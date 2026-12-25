@@ -1,0 +1,21 @@
+Book                                                     stand-in, complete, 220.0 pages
+Orders with a sheet / not found                          9 / 0 of 9
+Main screens with two apps                               3 of 4
+Layouts seen / described / basic                         97.9% / 0.0% / 2.1%
+Finds dropped                                            quote_not_on_page 6, contradicts_page 2, wrong_question 8, repeated 10, number_not_in_quote 10, refused 2
+Quotes on their page                                     471 of 471 (0 wrong, 0 not stored)
+Useful pages per search                                  0.836
+Hits from agencies                                       2 of 1119
+Repeated sentences                                       0.5%
+Sentences that fit any app                               0.9%
+Numbers / app names without a find                       8 / 0
+Engine checks                                            0 problems
+Builder questions research could answer, before / after  20 / 17
+  build: 18 useful pages from 16 searches
+  content: 9 useful pages from 6 searches
+  help: 59 useful pages from 51 searches
+  names: 0 useful pages from 25 searches
+  picture: 6 useful pages from 4 searches
+  problem: 0 useful pages from 2 searches
+  rule: 4 useful pages from 4 searches
+  story: 1 useful pages from 8 searches
