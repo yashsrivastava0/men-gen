@@ -182,6 +182,24 @@ def test_a_first_writing_sees_the_buttons_that_lead_here_and_the_way_back(small,
     assert "the way back" not in places_text(book, [here])
 
 
+def test_the_layout_writer_hears_the_question_before_something_final(small, written):
+    """The words of the question and of its two answers stood in the sheet only; the layout had brackets instead."""
+    run = written(small, "book_anchors")
+    works = run.book.works[0]
+    a = works.actions[0]
+    a.danger, a.says, a.no_internet = (
+        "“Delete it for both?”, “Yes, delete” or “No”.",
+        "It is gone.",
+        "Grey.",
+    )
+    told = screen_layout_write._given(Writer(run), [works.id], {}).moments
+    assert f"{a.id} asks first: “Delete it for both?”, “Yes, delete” or “No”." in told
+    assert "Says “It is gone.”" in told and f"{a.id} without internet: Grey." in told
+    assert "On every screen, no_internet: " in told
+    a.danger = "No question: nothing is lost."
+    assert "asks first" not in screen_given.moments_text(works)
+
+
 def test_what_goes_with_a_refused_thing_is_said_with_it(small, open_book):
     book = open_book(small).book
     book.refused = [Refused(id="NIN-001", what="Reminder", also_called=["Nudge"], falls_away=["a switch for it"])]  # fmt: skip

@@ -47,7 +47,9 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
         screens=screens,
         counts=counts,
         pieces=["\n".join(g.pieces(x)) for x in sheets],
-        moments="\n\n".join(g.moments_text(x) for x in sheets),
+        moments="\n\n".join(
+            x for x in (g.on_every_screen(book), *(g.moments_text(y) for y in sheets)) if x
+        ),
         content=g.content_text(run, screens),
         forms=g.forms_text(book, screens),
         character=character_text(book.character, wishes=True),
