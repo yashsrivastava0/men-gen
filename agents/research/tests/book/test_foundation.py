@@ -24,6 +24,7 @@ from mde_research_agent.book.places import country_in, language_codes, scripts_f
 from mde_research_agent.book.setup import read_book_input
 from mde_research_agent.book.steps import NAMES, STEPS, StepStore
 from mde_research_agent.book.trace import read_trace
+from mde_research_agent.book.wording import example_names
 from mde_research_agent.calls.base import ResearchCallSpec, RunResult
 from mde_research_agent.domain.book_run import BookState, SheetSet
 from mde_research_agent.intake.pack_cards import app_card, card, fixed_words, look_card
@@ -92,6 +93,15 @@ def test_the_real_packages_are_read(name: str) -> None:
     assert given is not None
     assert len(given.pack.features) > 10
     assert all(card(given.pack, s.id) for s in given.pack.screens)
+
+
+def test_people_of_the_little_stories_are_known_as_such() -> None:
+    path = REPO / "docs/compass/outputs/stand-in-package-medium-trek-partners.json"
+    given = read_book_input(json.loads(path.read_text(encoding="utf-8")))
+    assert given is not None
+    names = example_names(given.pack)
+    assert {"asha", "rohan"} <= names
+    assert not names & {"trek", "chat", "report", "profile"}
 
 
 def test_the_words_fixed_by_other_records_are_handed_on_once() -> None:

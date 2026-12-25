@@ -122,14 +122,16 @@ def _fits(c: CandidateIn, app: str) -> int:
 
 
 def choose_plainly(inp: CastIn) -> CastOut:
-    """The first candidates as they stand (code ranked them), neighbours from those found for one of our moments."""
+    """The candidates that share most words with our app, else in the order code ranked them; neighbours from those found for
+    one of our moments."""
     near = [c for c in inp.candidates if c.moments and not c.liked and _fits(c, inp.app) < 3]
     near = (near or [c for c in reversed(inp.candidates) if not c.liked])[: inp.neighbours]
     if len(inp.candidates) <= 1:
         near = []
     taken = {c.n for c in near}
     first = [c for c in inp.candidates if c.liked or c.n not in taken]
-    first = sorted(first, key=lambda c: (not c.liked, c.n))[: max(1, inp.want - len(near))]
+    first = sorted(first, key=lambda c: (not c.liked, -min(_fits(c, inp.app), 4), c.n))
+    first = first[: max(1, inp.want - len(near))]
     apps = [
         ChosenApp(
             candidate=c.n,

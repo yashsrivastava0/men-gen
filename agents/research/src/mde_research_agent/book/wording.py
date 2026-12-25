@@ -19,8 +19,10 @@ from mde_research_agent.core.language import dominant_script
 from mde_research_agent.core.refused import names_refused
 from mde_research_agent.core.text import jaccard, stem, stem_set, tokens
 from mde_research_agent.domain.book_run import Order
-from mde_research_agent.intake.pack import PLookUp
+from mde_research_agent.intake.pack import Pack, PLookUp
+from mde_research_agent.intake.pack_cards import card
 
+_IN_SENTENCE = re.compile(r"\b([a-zà-ÿ][\w'’-]*),? ([^\W\d_][\w-]+)")
 _BRACKETS = re.compile(r"\[[^\]]*\]")
 _CAPITAL = re.compile(r"\b[^\W\d_][\w'’-]*", re.UNICODE)
 
@@ -55,16 +57,44 @@ def runs(text: str, language: str, sizes: Sequence[int]) -> list[str]:
     return list(dict.fromkeys(out))
 
 
+def example_names(pack: Pack) -> frozenset[str]:
+    """Names that stand only in the little stories of the package ("Asha reads it"): written with a capital letter in the
+    middle of sentences, never small, and in no name of a record. They help no search. A language that writes every noun
+    with a capital tells nothing, then the set is empty."""
+    texts = tuple(card(pack, n) for n in pack.index())
+    names = " ".join(pack.name_of(n) for n in pack.index() if _short(pack, n))
+    return _never_small(texts) - frozenset(tokens(names))
+
+
+@lru_cache(maxsize=8)
+def _never_small(texts: tuple[str, ...]) -> frozenset[str]:
+    capital: set[str] = set()
+    small: set[str] = set()
+    for text in texts:
+        for before, word in _IN_SENTENCE.findall(text):
+            (capital if word[0].isupper() else small).add(word.casefold())
+            small.add(before.casefold())
+    if len(capital) > 0.2 * max(1, len(small)):
+        return frozenset()
+    return frozenset(capital - small)
+
+
+def _short(pack: Pack, number: str) -> bool:
+    """A name, not a sentence: features, paths, screens and things have one."""
+    return hasattr(pack.find(number), "name")
+
+
 def words_of(ctx: BookContext, order: Order, most: int = 4) -> str:
     """Up to ``most`` content words for an order: its name first, then its one line."""
     language = ctx.pack.language or "en"
     refused = ctx.pack.refused()
+    people = example_names(ctx.pack) if order.kind != "look_up" else frozenset[str]()
     picked: dict[str, str] = {}
     for text in (order.name, order.in_short, *(ctx.pack.name_of(n) for n in order.neighbours)):
         for word in content_words(text, language):
             if len(picked) >= most:
                 break
-            if not names_refused(word, refused):
+            if word not in people and not names_refused(word, refused):
                 picked.setdefault(stem(word), word)
     return " ".join(picked.values())
 
