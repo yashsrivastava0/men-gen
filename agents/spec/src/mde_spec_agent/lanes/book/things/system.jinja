@@ -11,13 +11,14 @@ FIELDS. For each thing ask: what must be known to show it, to find it again, to 
 - written_by: the person and the moment ("the holder when bringing it back"), or the server. Totals, amounts, rights and times are always written by the server, with a formula where something is worked out.
 - What must stay as it was when its origin changes later (a name, a price at that moment) is copied into this thing; say so in the reason.
 - limits hold the numbers of the rules. Give a text a longest length also when no rule names one.
+- What another thing already holds is not stored a second time: write no field for it, and name the detail in not_needed with the field that holds it.
 - Leave out id and state: code adds both to every thing.
 - A thing that only this phone needs (chosen and not sent yet) gets lives phone.
 
-STATES come from the package and all of them stay. Exactly one is the start; final means that nothing comes after it.
+STATES come from the package and all of them stay. Exactly one is the start; final means that nothing comes after it. A thing without states in the package gets none.
 CHANGES: one row for every way from one state to another, also when two ways lead to the same state. Every state needs a way in, and every state that is not final a way out. by names the button on its screen, a time, or something outside. Use only screens and buttons of the list below. others_see says what other people notice.
 
-EXAMPLES IN NUMBERS for the rules that are listed for this order, and for every rule behind a formula. Where something is worked out: a formula of plain arithmetic, the inputs, the result; code works it out again. Allowed are + - * / % ( ) min max round floor ceil sum count. Where a rule is a limit: formula empty, and in text the last case that is allowed and the first that is not.
+EXAMPLES IN NUMBERS for the rules that are listed for this order, and for every rule behind a formula. Where something is worked out: a formula of plain arithmetic, the inputs, the result; code works it out again. Allowed are + - * / % ( ) min max round floor ceil sum count. Where a rule is a limit: formula, inputs and expected empty, and in text the last case that is allowed and the first that is not.
 
 {% include "shared/origins.jinja" %}
 

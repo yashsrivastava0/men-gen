@@ -82,13 +82,13 @@ class PlaceRow(BookOut):
     layout: Letter
     zone: str = Field(description="name of the zone")
     piece: str = Field(description="number of the part, input or button: SCR-003.total; empty for something that only looks")  # fmt: skip
-    component: str = Field(description="a name of the component list")
+    component: str = Field(description="a name of the component list; empty for plain words")
     place: str = Field(description="left; right-aligned at the edge; two columns; in the sentence")
     width_percent: int = Field(description="0 to 100 of the screen's width")
     height_points: int = Field(description="height in points; 0 only for what is not touched")
     text_role: str
-    colour_role: str
-    content: str = Field(description="the real words and values that stand there")
+    colour_role: str = Field(description="of the letters; of a button or a card its area")
+    content: str = Field(description="the real words and values that stand there; empty for a picture: what it shows goes into place")
     touch: str = Field(default="", description="what happens under the finger")
     drawn_as: DrawnAs = Field(default="", description="what it is to the eye, for the drawing: rows = entries of a list, sentence = part of a running sentence, tag = a small label")  # fmt: skip
     only_when: str = Field(default="", description="when it stands there at all, and instead of what; empty = always")  # fmt: skip

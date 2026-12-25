@@ -41,6 +41,14 @@ def order_text(book: Book, screens: Sequence[str]) -> str:
     return "\n".join(out)
 
 
+def places_text(book: Book, screens: Sequence[str]) -> str:
+    """The row of main places these people have, in order: a layout has to draw it, not to guess it."""
+    people = {p for s in screens for p in book.brief(s).people}
+    name = {b.id: b.name for b in book.briefs}
+    rows = [(p.name, [f"{name.get(s, s)} ({s})" for s in p.main_places]) for p in book.people if p.id in people]
+    return "\n".join(f"Main places of {who}, in this order: {', '.join(row)}" for who, row in rows if row)
+
+
 def _numbers(line: Line) -> str:
     return ", ".join(line.from_lines) or line.id
 

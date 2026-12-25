@@ -15,7 +15,7 @@ WORK IN THIS ORDER
 3. For each layout one idea in one sentence, out of the character and the world of this app. What does not follow from the idea is left out. The layouts of one screen differ in structure: in at least two of what leads, how it is grouped, where the main action stands, what is open and what opens on a touch. The same list with another header is the same layout.
 4. The zones from top to bottom, from 0 to 100 percent of the first view, without a hole. What stays while the rest scrolls?
 5. Put every piece into a zone of every layout: every part, input and button, also those that stand there only sometimes (say when and instead of what in only_when: "nobody is signed in; instead of Take it"). The picture shows the usual case, without them. Go through the list once more at the end; in many designs one control is simply missing. What is the same in all layouts stands once in same_in_all, with the numbers of its pieces.
-6. The moments: loading, empty, very full, failed, not possible now, each mode, dark, and the cases of this screen. Where do the words of a failure stand, and what stays visible?
+6. The moments: loading, empty, very full, failed, not possible now, each mode, dark, and the cases of this screen. Where do the words of a failure stand, and what stays visible? A moment that looks the same in every layout stands once in same_in_all.
 7. A small phone, very large text, one thumb. How the screen opens, what moves and why, and what stands there without motion.
 8. One thing a person remembers. When is this layout good, when weak, and which one is better then?
 
@@ -23,9 +23,11 @@ A main screen gets three layouts; at least one uses something only a phone app c
 
 WHAT HAS TO HOLD
 - Colours and letters only as roles, so that a layout works in all three looks. Sizes in percent of the width; what is touched gets a height in points, at least {{ touch }}.
-- Components from the list, spelled exactly so. If none fits, write NEW-1 and explain it in needs_names.
+- Components from the list, spelled exactly so. Plain words (a title, a name, a sentence) need none: leave component empty. If something that does more has no fitting one, write NEW-1 and explain it in needs_names.
+- What opens over the screen (a sheet, a question) stands in the zones it covers, with only_when "the sheet is open".
+- What the screen shows and what can happen there goes before the character and the looks: where a look says otherwise, the fact stays and the look gives way.
 - content holds only what the person reads there: the words and values themselves, several entries divided by ";". Never a description of them ("a line that says how it works"). Say in drawn_as what it is to the eye: code draws your layout, and the person who had the app built chooses by that picture.
-- The content is real: the words of the sheet and the example values you are given. No new figure, price, name or promise, no new function.
+- The content is real: the words of the sheet, in the language of the sheet, and the example values you are given. Is there none for a value, write its name in brackets: [price]. No new figure, price, name or promise, no new function.
 - What the person typed about the form binds in every layout. Other suggestions about the form are one offer among others: use one where it is good, not in all layouts.
 - Say what one sees. "Clean", "modern" or "intuitive" cannot be drawn.
 

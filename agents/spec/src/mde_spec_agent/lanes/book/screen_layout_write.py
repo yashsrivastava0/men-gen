@@ -31,7 +31,7 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
     sheets = [book.work(s) for s in screens]
     looks = [x for s in screens if (x := find(book.screen_looks, s))]
     return ScreenLayoutsIn(
-        order="\n".join([g.order_text(book, screens), *many]),
+        order="\n".join(x for x in (g.order_text(book, screens), *many, g.places_text(book, screens)) if x),
         screens=screens,
         counts=counts,
         pieces=["\n".join(g.pieces(x)) for x in sheets],
