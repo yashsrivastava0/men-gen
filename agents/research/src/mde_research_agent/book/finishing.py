@@ -16,6 +16,8 @@ from mde_research_agent.book.writing import SHEETS, text_of
 from mde_research_agent.domain.book import Book, NotFound, OpenPoint, sheets_of
 from mde_research_agent.domain.book_run import BookState, Order, SheetSet
 
+LINK_SECONDS = 20.0  # a site that says nothing for so long is not called gone
+
 
 async def finish(ctx: BookContext, state: BookState) -> Book:
     book, notes = assemble(ctx, state), Notes()
@@ -48,7 +50,8 @@ async def _open_links(ctx: BookContext, book: Book) -> None:
     site = ctx.pool.ports.site
     if site is None:
         return
-    pages = await asyncio.gather(*(site.fetch(q.url) for q in book.sources), return_exceptions=True)
+    looks = (asyncio.wait_for(site.fetch(q.url), LINK_SECONDS) for q in book.sources)
+    pages = await asyncio.gather(*looks, return_exceptions=True)
     for q, page in zip(book.sources, pages, strict=True):
         q.gone = not isinstance(page, BaseException) and page.reason == "not_found"
 
