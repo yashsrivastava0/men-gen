@@ -408,3 +408,35 @@ Newest entries go at the bottom of each section. Format: date, decision, alterna
 - D-302 In Spec every rule of a screen arrives (2026-12-24, lead). The rules given to the step that writes a screen were cut at 4,000 characters; the main screen of a complete package (STAND-IN) has 38 rules with 8,300, so 21 did not arrive, and a line said only how many. Now 14,000 for the rules and for the sheet, and the rules that name the screen itself come first. The largest slot has 32,000 characters; a call may read 120,000 per block.
 
 - D-303 The country said on the approval page reaches Research and Spec (2026-12-24, lead). "In which country?" was the first point to check in both saved talks, but the answer became only a rule: the line about the place still said "until a country is named", and Research searched everywhere. Now the answer decides that line, and both readers (Spec's intake and Research's own copy) take the country from it, only from an answer of the person to that question. A country typed as a free sentence on the page is still only a rule. With a package, an empty `context` or `access` in the older part of the Brief is no drift.
+
+- D-330 The build book has a fixed half and a free half, and both stand in the same records (2026-12-24, lead; prompt 16; ADR 0022). Reason: a screen is one thing for a builder; two documents would drift apart. The printer cuts the records into `works` and `looks` files, and check 10 holds them together: every part, input and button has a place in every layout.
+
+- D-331 The key of an answer leaves out what may differ without changing the answer (2026-12-25, lead; `NOT_IN_KEY` in `book/keys.py`): the second asking, names that must stay, example sheets, the server calls of other screens, the rules other orders settle. Reason: with them in the key, one changed line would ask every screen again. The price: a decision that only leaned on a rule keeps its text when that rule changes; the order that owns the rule is asked again.
+
+- D-332 Every settle order sees all rules of the app, and each screen and rule is settled by exactly one order (2026-12-25, lead). In the STAND-IN run of the bakery an order without the rule "one number, one phone" decided that messages go to several phones, and one line of a screen shown to three orders was corrected three times.
+
+- D-333 Screens for getting in and for one's own account are never main because of a button alone (2026-12-24, lead; `never_main_groups` in `book-limits.yaml`). Every app has them; three layouts and a deeper writing belong to what this app is about.
+
+- D-334 A second writing adds and changes rows, it does not write the sheet anew (2026-12-24, lead). Whole rewrites lost answers that were already good.
+
+- D-335 `--only` writes the whole backbone and the looks, but only the chosen screens (2026-12-24, lead). The book says which screens are missing, and the checks do not count them as holes.
+
+- D-336 The writer of a layout says what a piece is to the eye (`drawn_as`) and when it stands there at all (`only_when`) (2026-12-25, lead). Code had guessed both from the names of components. Without the two words the guess still works, so older books draw as before.
+
+- D-337 The printed sheets carry the final wording, the records keep the drafts (2026-12-24, lead; `texts.with_words`). Checks and the plan read the same view as the printer.
+
+- D-338 The tag `pre/spec-book-20261224-2244` exists only in the session that made it: the remote refused it (2026-12-24, lead). The way back is the commit `877229c0`.
+
+- D-339 What two settle orders wrote about the same thing becomes one record (2026-12-25, lead). A twentieth call, `spec.book.settle_join`, sees only pairs that code found alike (shared words, shared package lines), at most 40, and says for each: the same, a contradiction, or rightly apart. In the bakery it found four contradictions that nobody else would have seen, because no writer reads another one's answer.
+
+- D-340 A rule that Spec decided belongs to the features, rules and things whose lines it rests on (2026-12-25, lead). Only feature lines counted before, so 5 of 26 decided rules of the small app and 3 of 31 of the medium app never reached the things or the server calls; "the server checks every change again when it arrives" was one of them.
+
+- D-341 A button may lead to several screens and says when (2026-12-25, lead; `Action.other_ways`). The package has it since D-301; the sheet had room for one target, and the others were lost without a word. A check names every screen the package promises and no button reaches.
+
+- D-342 A look may give the button its own colour, may have up to eight colours of its own, and adds up its main screen in points (2026-12-25, lead). The judge of the STAND-IN run could only guess whether a look fits on a phone, and two good looks were bent because the two brand colours had another task in them. Contrast is checked for these colours as for all others.
+
+- D-343 The ideas for the looks start at the screen the person chose (2026-12-25, lead; `screen_of_the_choice`). Without that, code took the main screen with the most lines, and the ideas of the bakery were written for the helper's list instead of the customer's page.
+
+- D-344 The character of the app rests on approved lines only, never on what Spec decided later (2026-12-25, lead). Else a changed small decision would ask for the character and with it for every look again.
+
+- D-345 An answer to an earlier wording of the same question may be taken over in a STAND-IN run (2026-12-25, lead; `python -m evals.spec_book.stand_in carry`). Only when the call and every block of material are identical and just the wording of the prompt changed; each case is written down in `carried.txt`. It saves work while the prompts still move. A live run never does this: there a changed prompt asks again.
