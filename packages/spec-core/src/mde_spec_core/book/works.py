@@ -36,6 +36,7 @@ class Decision(Sourced):
     decided_in: str = (
         ""  # which part of the work made it: user, settle, ways, screens, paths, messages
     )
+    holds_on: list[str] = Field(default_factory=list)  # other screens whose sheets must follow it
 
 
 class PointOption(Rec):

@@ -9,10 +9,18 @@ import re
 from collections.abc import Sequence
 
 from mde_spec_agent.lanes.book import blocks, screen_given, screen_write
-from mde_spec_agent.lanes.book.builder_check.schema import BuilderCheckIn, BuilderCheckOut
+from mde_spec_agent.lanes.book.builder_check.schema import (
+    BuilderCheckIn,
+    BuilderCheckOut,
+    QuestionRow,
+)
 from mde_spec_agent.lanes.book.builder_check.spec import CALL as CRITIC
 from mde_spec_agent.lanes.book.screen_write import AGAIN, FIRST, Questions, Writer
 from mde_spec_agent.lanes.book.sorting import chunks
+
+AGAINST_EACH_OTHER = (
+    2  # so many contradictions between finished sheets the second look may name for each screen
+)
 
 
 def _given(w: Writer, screens: list[str], found: Questions, asked: Questions) -> BuilderCheckIn:
@@ -35,6 +43,11 @@ def _given(w: Writer, screens: list[str], found: Questions, asked: Questions) ->
     )
 
 
+def _said(r: QuestionRow) -> str:
+    tied = "This ties hands for no reason. " if r.kind == "ties_hands" else ""
+    return f"{r.about}: {tied}{r.question} (If it stays open: {r.breaks})"
+
+
 async def first_look(w: Writer, screens: Sequence[str], found: Questions) -> dict[str, list[str]]:
     """``{screen: questions}``, at most six for each, the ones that break most first."""
     orders = chunks(list(screens), w.run.limits.portions.critic_screens)
@@ -47,15 +60,16 @@ async def first_look(w: Writer, screens: Sequence[str], found: Questions) -> dic
             if r.screen not in batch or w.keep.settled(r.screen) or not r.question.strip():
                 continue
             if len(mine) < w.run.limits.deepen.questions_per_screen:
-                tied = "This ties hands for no reason. " if r.kind == "ties_hands" else ""
-                mine.append(f"{r.about}: {tied}{r.question} (If it stays open: {r.breaks})")
+                mine.append(_said(r))
     return {s: rows for s, rows in out.items() if rows}
 
 
-async def second_look(w: Writer, asked: Questions) -> dict[str, list[str]]:
-    """Which of its questions the second writing did not close. When the critic cannot be asked, all of them."""
+async def second_look(w: Writer, asked: Questions) -> tuple[dict[str, list[str]], dict[str, list[str]]]:  # fmt: skip
+    """Which of its questions the second writing did not close, and where two sheets now say different things. When the
+    critic cannot be asked, all of its questions."""
     orders = chunks([s for s in w.written() if asked.get(s)], w.run.limits.portions.critic_screens)
     out: dict[str, list[str]] = {}
+    against: dict[str, list[str]] = {}
     for batch, got in await w.ask(CRITIC, orders, lambda b: _given(w, b, {}, asked), AGAIN):
         still = {r.question.strip(): r for r in got.output.still if not r.answered}
         for q, s, text in screen_write.numbered(batch, asked):
@@ -63,4 +77,8 @@ async def second_look(w: Writer, asked: Questions) -> dict[str, list[str]]:
                 left = still[q].left.strip()
                 told = left and left not in text and text not in left
                 out.setdefault(s, []).append(f"{text.partition(': ')[0]}: {left}" if told else text)
-    return out
+        for r in got.output.questions:
+            mine = against.setdefault(r.screen, [])
+            if r.screen in batch and r.question.strip() and len(mine) < AGAINST_EACH_OTHER:
+                mine.append(_said(r))
+    return out, against

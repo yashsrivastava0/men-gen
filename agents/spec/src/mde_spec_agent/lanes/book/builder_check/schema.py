@@ -40,5 +40,5 @@ class StillRow(BookOut):
 
 
 class BuilderCheckOut(BookOut):
-    questions: list[QuestionRow] = Field(default=[], description="first look: the ones that break most first")  # fmt: skip
+    questions: list[QuestionRow] = Field(default=[], description="first look: the ones that break most first; second look: only what contradicts each other")  # fmt: skip
     still: list[StillRow] = Field(default=[], description="second look: one row for every question of before")  # fmt: skip

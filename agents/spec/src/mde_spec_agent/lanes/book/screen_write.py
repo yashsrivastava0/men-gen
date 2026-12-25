@@ -169,12 +169,23 @@ class Writer:
                 return text
         return ""
 
-    async def works(self, orders: Orders, *, round: int, wave: str, questions: Questions | None = None) -> None:  # fmt: skip
-        """The sheets of a wave. With ``questions`` each order works on the sheets that stand, and only changes rows."""
+    async def works(self, orders: Orders, *, round: int, wave: str, questions: Questions | None = None) -> dict[str, list[str]]:  # fmt: skip
+        """The sheets of a wave. With ``questions`` each order works on the sheets that stand, and only changes rows; back
+        come the questions that were closed."""
         asked = questions or {}
+        closed: dict[str, list[str]] = {}
         orders = orders if asked else self.keep.without_kept(orders)
         pairs = await self.ask(WORKS, orders, lambda b: self._given(b, asked, later=round >= DEEPER), round)  # fmt: skip
         todo = [(self.keep.rest(got, batch), got) for batch, got in pairs]
+        for batch, got in pairs:
+            done = {
+                r.question.strip()
+                for r in got.output.closed
+                if (r.where or r.because) and not r.still_open
+            }
+            for q, s, text in numbered(batch, asked):
+                if q in done and not got.flagged:
+                    closed.setdefault(s, []).append(text)
         rows = [(n, r) for n, (mine, got) in enumerate(todo) for r in got.output.needs_names if r.screen in mine]  # fmt: skip
         names = await ask_names(self.run, [(r.screen, r.kind, r.needs, r.why, r.placeholder) for _, r in rows], wave=wave)  # fmt: skip
         for n, (mine, got) in enumerate(todo):
@@ -189,6 +200,7 @@ class Writer:
                 self.run.made(got, made)
             if asked and not got.flagged:
                 self._healed(mine)
+        return closed
 
     def _healed(self, screens: Sequence[str]) -> None:
         """A first writing that failed is no hole any more once a second one has answered everything."""
@@ -240,7 +252,8 @@ class Writer:
             if r.screen != screen or not r.decision.strip() or (r.question, r.decision) in have:  # fmt: skip
                 continue
             source = sourced(self.run, r.from_lines, origin="decided", reason=r.reason)
-            about = [r.screen, *(n.partition(".")[0] for n in source["from_lines"])]
+            also = [s for s in dict.fromkeys(r.also) if s != r.screen and find(self.book.briefs, s)]
+            about = [r.screen, *also, *(n.partition(".")[0] for n in source["from_lines"])]
             about = [n for n in dict.fromkeys(about) if not n.startswith("WRD-")]
             new.append(
                 Decision(
@@ -251,6 +264,7 @@ class Writer:
                     about=about,
                     was=r.was,
                     show=r.show,
+                    holds_on=also,
                     **source,
                 )
             )

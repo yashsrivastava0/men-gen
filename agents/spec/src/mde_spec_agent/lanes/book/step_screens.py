@@ -31,6 +31,7 @@ from mde_spec_agent.lanes.book.sorting import chunks, families
 from mde_spec_core.book import Finding
 from mde_spec_core.book.checks import STRUCTURE
 
+STILL = "Still open after the second writing: "
 FRESH = (2, 3)  # the checks of a sheet that do not depend on the steps beside this one
 
 
@@ -105,13 +106,14 @@ async def deepen_step(run: BookRun) -> None:
     for s in (s for o in orders for s in o):
         w.book.work(s).written = 2
     await _places(w, todo, DEEPER)
-    left = await second_look(w, critic)
+    left, against = await second_look(w, critic)
     for s in (s for s in todo if critic.get(s)):
         works = w.book.work(s)
-        works.still_open = [*w.open(works), *left.get(s, [])]
-        run.note("critic", f"before {len(critic[s])}, after {len(left.get(s, []))}", [s])
-        for q in left.get(s, []):
-            run.flag("critic", s, f"Still open after the second writing: {q}", f"screen_works:{s}")
+        works.still_open = [*w.open(works), *left.get(s, []), *against.get(s, [])]
+        two = f", sheets against each other {len(against[s])}" if against.get(s) else ""
+        run.note(CRITIC, f"before {len(critic[s])}, after {len(left.get(s, []))}{two}", [s])
+        for q in (*left.get(s, []), *against.get(s, [])):
+            run.flag(CRITIC, s, STILL + q, f"screen_works:{s}")
 
 
 async def _places(
@@ -143,6 +145,45 @@ def _asked(findings: Sequence[Finding]) -> dict[str, list[str]]:
     return out
 
 
+CRITIC = "critic"  # the code of a flag that holds a question of the critic
+
+
+def told_by_others(run: BookRun) -> list[Finding]:
+    """What no check of a book can see, for the last writing of a sheet: a decision that another writer made for this
+    screen too, and what the critic still misses after the second writing."""
+    old = {d.id for d in run.final.decisions} if run.final else set()
+    written = {w.id for w in run.book.works}
+    keep = Keep(run)
+    out: list[Finding] = []
+    for d in run.book.decisions:
+        for s in d.holds_on if d.decided_in == "screens" and d.id not in old else ():
+            if s in written and keep.untouched(
+                s
+            ):  # a change does not write it again: it is said there
+                run.flag("decided_elsewhere", s, f"{d.id}, decided with {d.about[0]}, is not yet followed here.")  # fmt: skip
+            elif s in written:
+                said = f"{d.id} was decided with {d.about[0]} and holds on this screen too: “{d.decision}”"
+                fix = "Bring every row of this sheet in line with it; if it is in line already, say in closed where."  # fmt: skip
+                out.append(Finding(check=7, where=s, what=said, fix=fix, order=f"screen_works:{s}"))
+    left = {f.text.removeprefix(STILL): f.where for f in run.book.flags if f.code == CRITIC}
+    for text, s in left.items():
+        if s in written and not keep.untouched(s):
+            where, _, what = text.partition(": ")
+            out.append(Finding(check=7, where=where, what=what, fix="", order=f"screen_works:{s}"))
+    return out
+
+
+def _closed(run: BookRun, closed: dict[str, list[str]]) -> None:
+    """A question of the critic that the last writing closed is open no more; the note says that nobody looked again."""
+    for s, texts in closed.items():
+        mine = [f for f in run.book.flags if f.code == CRITIC and f.where == s and f.text.removeprefix(STILL) in texts]  # fmt: skip
+        if mine:
+            run.book.flags = [f for f in run.book.flags if f not in mine]
+            works = run.book.work(s)
+            works.still_open = [q for q in works.still_open if q not in texts]
+            run.note(CRITIC, f"{len(mine)} closed in the last writing, not looked at again", [s])
+
+
 async def repair_works(run: BookRun, findings: list[Finding]) -> None:
     """The rows a check found wrong are written again; what comes new gets its place in the layouts."""
     w = Writer(run)
@@ -150,7 +191,7 @@ async def repair_works(run: BookRun, findings: list[Finding]) -> None:
     orders = with_questions(portions(run, w.written()), asked)
     if not orders:
         return
-    await w.works(orders, round=REPAIR, wave="repair", questions=asked)
+    _closed(run, await w.works(orders, round=REPAIR, wave="repair", questions=asked))
     await _places(w, list(asked), PLACES, checks=(10,))
 
 

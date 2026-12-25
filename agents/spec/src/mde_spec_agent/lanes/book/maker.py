@@ -41,7 +41,7 @@ class BookOut(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
-_NOT_ON_SHEET = ("content", "zone", "closed", "decisions", "needs_names")
+_NOT_ON_SHEET = {"content", "zone", "closed", "decisions", "needs_names", "rejected", "drawing"}
 
 
 def told(value: Any) -> int:

@@ -28,9 +28,11 @@ def _given(w: Writer, screens: list[str], questions: Questions) -> ScreenLayouts
     rows = screen_write.numbered(screens, questions)
     size = run.limits.looks
     counts = [size.layouts_main if book.brief(s).main else size.layouts_ordinary for s in screens]
-    many = [f"{s}: {n} layouts" for s, n in zip(screens, counts, strict=True)]
     sheets = [book.work(s) for s in screens]
     looks = [x for s in screens if (x := find(book.screen_looks, s))]
+    many = [f"{s}: {n} layouts" for s, n in zip(screens, counts, strict=True)]
+    if rows:  # one that went stays away: nobody has to write it again
+        many = [f"{x.id}: {len(x.layouts)} layouts stand, all of them below" for x in looks]
     length, most = screen_write.room(run, screens, "layouts", looks if rows else ())
     return ScreenLayoutsIn(
         order="\n".join(

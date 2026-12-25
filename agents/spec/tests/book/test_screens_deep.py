@@ -366,6 +366,42 @@ def test_the_critic_asks_the_second_writing_answers_and_the_rest_is_said(small, 
     assert inputs(run, CRITIC, 1)[0].already_found  # what code found is not asked a second time
 
 
+def test_a_decision_for_two_screens_and_a_contradiction_reach_the_other_sheet_in_the_repair(
+    small, written
+):
+    """One writer settled the words for all, the others kept theirs; and two sheets put the same mark into two places."""
+    here, there = "SCR-001", "SCR-002"
+    seen: list[str] = []
+
+    def critic(given: bc.BuilderCheckIn) -> bc.BuilderCheckOut:
+        if given.asked:
+            row = bc.QuestionRow(screen=there, about=f"{there}.y", question="Here it is left, there it is kept. Which?", breaks="It is lost.", kind="make_up")  # fmt: skip
+            return bc.BuilderCheckOut(still=[bc.StillRow(question=q, answered=True) for q in given.asked], questions=[row] * 3)  # fmt: skip
+        return bc.BuilderCheckOut(questions=[bc.QuestionRow(screen=s, about=f"{s}.x", question="What waits?", breaks="Two ways.", kind="make_up") for s in given.screens])  # fmt: skip
+
+    def script(given: ws.ScreenWorksIn) -> ws.ScreenWorksOut:
+        out = handle(given)
+        if "What waits?" in given.questions and here in given.screens:
+            out.decisions = [ws.DecisionRow(screen=here, question="Which words?", decision="It says “Nothing was lost today.”", reason="One wording.", also=[there, "SCR-999"], from_lines=[])]  # fmt: skip
+        if "holds on this screen too" in given.questions:
+            seen.append(given.questions)
+            out.closed = [ws.ClosedRow(question=q, where=["x"]) for q in given.asked]
+        return out
+
+    run = written(small, "book_anchors", "book_screens")
+    run.ctx.runner.answers.update({W: script, CRITIC: critic})  # type: ignore[union-attr]
+    steps(run, "book_deepen")
+    (made,) = [d for d in run.book.decisions if d.question == "Which words?"]
+    assert made.holds_on == [there] and made.about[:2] == [here, there]
+    assert (
+        len([q for q in run.book.work(there).still_open if "Here it is left" in q]) == 2
+    )  # no more than two
+    asyncio.run(step_screens.repair_works(run, step_screens.told_by_others(run)))
+    assert len(seen) == 1 and "Nothing was lost today." in seen[0] and "Here it is left" in seen[0]
+    assert not [q for q in run.book.work(there).still_open if "Here it is left" in q]
+    assert not [f for f in run.book.flags if f.code == "critic" and f.where == there]
+
+
 def test_a_small_fault_of_a_layout_that_stays_is_mended_by_its_writer(small, written):
     """The note named a height the layout did not have: whoever builds it read two numbers."""
     run = written(small, "book_anchors", "book_screens")

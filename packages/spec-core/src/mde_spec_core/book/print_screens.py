@@ -537,7 +537,7 @@ def _sheet(book: Book, screen: str, mentioned: set[str]) -> str:
         section("Also answered", answered),
         section("Not needed here, and why", not_needed),
         section("Still open (nobody could close it)", bullets(map(clean, w.still_open))),
-        section("Holes", holes),
+        section("Holes", [h for h in holes if not any(clean(x) in h for x in w.still_open)]),
     )  # fmt: skip
 
 
