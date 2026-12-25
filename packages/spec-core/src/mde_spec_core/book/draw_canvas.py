@@ -123,7 +123,7 @@ def width(text: str, letters: Letters) -> float:
 
 
 def shortened(text: str, letters: Letters, room: float) -> str:
-    if width(text, letters) <= room:
+    if not text.strip() or width(text, letters) <= room:
         return text
     while text and width(text.rstrip() + "…", letters) > room:
         text = text[:-1]

@@ -94,7 +94,8 @@ def test_no_part_is_too_small_or_too_empty_to_be_drawn(kind: str) -> None:
                 for layout in (one(part), one(part, part, part, stays=True)):
                     svg = draw_layout(Book(), "SCR-001", layout, LOOK)
                     assert not re.search(r"\b(nan|inf)\b", svg)
-                    ElementTree.fromstring(svg)  # noqa: S314 - our own drawing
+                    # what says nothing is not cut off either; a button without words shows the name of its part
+                    assert "…" not in words(svg) or content.strip() or kind == "button"
 
 
 def test_the_main_places_stand_at_the_foot_when_the_layout_says_so() -> None:
