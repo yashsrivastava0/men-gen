@@ -621,6 +621,12 @@ class Run:
             "usd": "0.31",
             "elapsed_s": int(self.sim_t),
         }
+        label = {"skipped": "Research stopped. We kept what was checked so far."}.get(
+            status, "Research finished"
+        )
+        # One lock for the status, the last event and `finished` (`emit` takes the same lock again, it is
+        # re-entrant): a reader sees all of them or none. The real service's commit has the same order (status,
+        # then event) in separate steps.
         with self.cond:
             if status == "skipped":
                 for t in self.targets:
@@ -636,28 +642,26 @@ class Run:
             self.content_hash = hashlib.sha256(
                 json.dumps(findings_file(self), sort_keys=True).encode()
             ).hexdigest()
-        label = {"skipped": "Research stopped. We kept what was checked so far."}.get(
-            status, "Research finished"
-        )
-        self.emit(
-            "run.skipped" if status == "skipped" else "run.finished", label, detail, phase="commit"
-        )
-        with self.cond:
+            self.emit(
+                "run.skipped" if status == "skipped" else "run.finished",
+                label,
+                detail,
+                phase="commit",
+            )
             self.finished = True
             self.cond.notify_all()
 
     def _fail(self) -> None:
-        with self.cond:
+        with self.cond:  # one lock for the status, the last event and `finished`, as in `_end`
             self.status = "failed"
             self.finished_at = now_iso()
             self.reason = "The search service stopped answering after several tries."
-        self.emit(
-            "run.failed",
-            "Research could not finish",
-            {"status": "failed", "reason": self.reason, "code": "provider_down"},
-            phase="commit",
-        )
-        with self.cond:
+            self.emit(
+                "run.failed",
+                "Research could not finish",
+                {"status": "failed", "reason": self.reason, "code": "provider_down"},
+                phase="commit",
+            )
             self.finished = True
             self.cond.notify_all()
 
