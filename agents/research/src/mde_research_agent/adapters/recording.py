@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from mde_research_agent.core.urls import canonical_url
-from mde_research_agent.ports.fetch import FetchedPage, FetchPort
+from mde_research_agent.ports.fetch import FetchedPage, FetchPort, PageImage, PageLink
 from mde_research_agent.ports.search import (
     Capabilities,
     SearchError,
@@ -81,6 +81,8 @@ def _hit(d: dict[str, Any]) -> SearchHit:
         published=date.fromisoformat(d["published"]) if d.get("published") else None,
         rank=d.get("rank", 0),
         provider_score=d.get("provider_score"),
+        images=tuple(d.get("images") or ()),
+        facts=dict(d.get("facts") or {}),
     )
 
 
@@ -161,4 +163,6 @@ class ReplayFetch:
             return FetchedPage(url=url, final_url=url, reason="error")
         d = _read(path)["page"]
         d["published"] = date.fromisoformat(d["published"]) if d.get("published") else None
+        d["images"] = tuple(PageImage(**i) for i in d.get("images") or ())
+        d["links"] = tuple(PageLink(**x) for x in d.get("links") or ())
         return FetchedPage(**d)

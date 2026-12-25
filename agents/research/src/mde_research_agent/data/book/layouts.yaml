@@ -1,0 +1,27 @@
+# How pictures and passages are chosen for layout references (book/layouts.py). Words and numbers, never topics.
+
+# A picture whose address or alt text holds one of these words is decoration, not a screen.
+skip_words: [icon, icons, logo, favicon, avatar, badge, sprite, emoji, flag]
+
+# Words that tell a passage is about what is on a screen (used to choose passages when no picture shows a screen). Words that
+# every advertising text has (see, open, choose, list, page) are not here: they brought lists of features, not screens.
+screen_words:
+  [tap, taps, tapping, click, press, swipe, scroll, button, buttons, screen, tab, tabs, menu, field, icon, header, card,
+   toggle, checkbox, dropdown, popup, "pop", corner, top, bottom, left, right, below, above, grey, greyed, highlighted]
+# Words beside a picture that tell it shows a screen, besides the ones above.
+picture_words: [screenshot, screenshots, open, opens, select, choose, shows, app, phone, mobile, calendar, form, map, dialog, view, page, list, settings]
+picture_score: 2     # or so many words shared with one of our main screens
+screen_words_least: 4   # so many different ones in one stretch of text
+
+# Which pages give passages, the best first.
+text_page_kinds: [help, design, maker, experience, other]
+
+passage_chars: 1800
+min_parts: 3        # a layout with fewer parts is too thin to keep
+strip: 3.5          # a picture so many times wider than high is a strip cut out of a page
+photo_endings: [.jpg, .jpeg]   # outside the store such a picture is mostly a photo: looked at last
+first_share: 0.6    # of all pictures, for the step that takes the apps apart; the rest waits for the pages of the questions
+min_side: 100       # a picture whose longer side is smaller than this is decoration
+words_chars: 600    # how much of the text beside a picture a call gets
+pictures_met: 4     # pictures of one app outside the cast, met in a search, where a main screen lacks a second app
+apps_wanted: 2      # a main screen should have references from so many apps

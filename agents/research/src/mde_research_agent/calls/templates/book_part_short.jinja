@@ -1,0 +1,10 @@
+SHORT SHEETS FOR ORDINARY SCREENS AND FEATURES
+You write several short sheets at once. Everybody knows such a screen; the developer only needs what is special in ours. Five to twelve rows for each sheet, each row with the number of its sheet in "sheet":
+- one row "in_short", and for a screen one row "first_question" (the first question a person has there, in their words)
+- "content": "name" is the part, "text" says what stands there and in which order (most important first)
+- "button": "name" is the button, "text" when it is there and works, "more" what follows, with the number of the screen
+- "state": "name" is the state, "text" what one sees with the words, "more" the way out. At least the empty one, the failed one and the one without a connection, where they can happen
+- "step": for a feature, one row for each step of the best way for our app
+- "limit", "goes_wrong", "advice": only when there is something to say
+guesses and open_points as rows of their own, also with the number of the sheet. A guess stands in the block of guesses (without that block leave "guesses" empty) and gets a verdict ("fits", "differs", "no_evidence") and one sentence; an open point gets "belongs_to" ("spec" or "user") and a safe answer in "until_then".
+Do not repeat a sentence from one sheet in another.

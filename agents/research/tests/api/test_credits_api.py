@@ -67,11 +67,12 @@ async def test_credits_start_unknown_with_the_expected_need_per_size(tmp_path: P
     async with client(make_app(svc, tmp_path)) as c:
         body = (await c.get("/api/credits")).json()
     assert body["enabled"] is True and body["per_run"] == [] and body["write_failed"] is False
-    tavily, serper = body["providers"]
+    tavily, serper, keenable = body["providers"]
     assert (tavily["provider"], tavily["label"], tavily["unit"]) == ("tavily", "Tavily", "credit")
     assert tavily["level"] == "unknown" and tavily["used"] is None and tavily["remaining"] is None
     assert tavily["source"] == "counted" and tavily["can_check"] is True
     assert serper["provider"] == "serper" and serper["can_check"] is False
+    assert keenable["provider"] == "keenable" and keenable["level"] == "unknown"
     # money-free: nothing in the body is a dollar amount
     assert "usd" not in str(body["providers"]).lower() and "micros" not in str(body["providers"])
     small = body["estimate_hint"]["small"]
@@ -117,7 +118,7 @@ async def test_the_owners_baselines_give_used_and_remaining(tmp_path: Path) -> N
         )
         body = (await c.get("/api/credits")).json()
     assert r1.status_code == 200 and r2.status_code == 200
-    tavily, serper = body["providers"]
+    tavily, serper, keenable = body["providers"]
     assert (tavily["used"], tavily["limit"], tavily["remaining"], tavily["level"]) == (
         93,
         1000,
@@ -126,6 +127,7 @@ async def test_the_owners_baselines_give_used_and_remaining(tmp_path: Path) -> N
     )
     assert tavily["baseline"]["kind"] == "used" and tavily["as_of"]
     assert (serper["remaining"], serper["used"], serper["level"]) == (2389, None, "ok")
+    assert keenable["used"] is None  # no baseline was entered for it
     await svc.aclose()
 
 

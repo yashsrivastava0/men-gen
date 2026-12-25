@@ -9,6 +9,9 @@ live in ``tests/support/``.
 
 from __future__ import annotations
 
+import contextlib
+from collections.abc import Callable
+from dataclasses import dataclass
 from datetime import date
 from decimal import ROUND_UP, Decimal
 from pathlib import Path
@@ -21,40 +24,36 @@ from mde_core.money import usd_to_micros
 from mde_core.settings import Settings, load_settings
 from mde_llm_gateway import InProcessGatewayClient, StaticRegistry, create_gateway
 from mde_llm_gateway.factory import route_problems, routes_share_vendor
+from mde_research_agent.adapters.proxy import open_client, proxy_set
+from mde_research_agent.adapters.services import (
+    book_services,
+    default_service,
+    engine_services,
+    keyless_title,
+    missing_engine_key,
+    services,
+)
 from mde_research_agent.calls.registry import all_specs
 from mde_research_agent.catalog import load_catalog
 from mde_research_agent.config import (
     ResearchSettings,
     choose_provider,
     data_dir,
+    engine_key_present,
     gateway_config,
-    keys_present,
     load_research_settings,
     research_budget_config,
 )
 from mde_research_agent.ids import Ids, UlidIds
+from mde_research_agent.ports.bundle import BookPorts
 from mde_research_agent.ports.fetch import FetchPort
 from mde_research_agent.ports.search import SearchPort
 from mde_research_agent.service import ResearchService
 from mde_research_agent.spend.credits import FILE_NAME as CREDITS_FILE
-from mde_research_agent.spend.credits import CreditLedger
+from mde_research_agent.spend.credits import CreditLedger, current_run_id
 from mde_research_agent.store.ports import Store
 
-
-def default_provider() -> str:
-    """The measured default search provider (``data/providers.yaml``, written by the bake-off)."""
-    import yaml
-
-    from mde_research_agent.catalog.loader import DATA_DIR
-
-    return str(
-        (yaml.safe_load((DATA_DIR / "providers.yaml").read_text(encoding="utf-8")) or {}).get(
-            "default", "tavily"
-        )
-    )
-
-
-DEFAULT_PROVIDER = default_provider()
+DEFAULT_PROVIDER = default_service()
 
 
 def guard_cap_usd(core: Settings, total_usd: Decimal) -> Decimal:
@@ -95,35 +94,129 @@ def build_ports(
     from mde_research_agent.adapters.search.metered import MeteredSearch
 
     closers: list[Any] = []
-    http = client or httpx.AsyncClient(timeout=15.0, trust_env=False)
+    proxy = proxy_set()
+    http = client or open_client(timeout=15.0, through_proxy=proxy)
     if client is None:
         closers.append(http.aclose)
-    fetch = HttpFetcher(client=http, user_agent=settings.research_user_agent)
-    if provider == "tavily" and settings.tavily_api_key:
-        from mde_research_agent.adapters.search.tavily import TavilyAdapter
+    fetch = HttpFetcher(
+        client=http, user_agent=settings.research_user_agent, resolve_names=not proxy
+    )
+    adapter = _engine_adapter(provider, settings, http)
+    if adapter is None:
+        return None, fetch, closers
+    ledger = credits if credits is not None else credit_ledger(settings)
+    return MeteredSearch(adapter, ledger, provider), fetch, closers
 
-        return (
-            MeteredSearch(
-                TavilyAdapter(settings.tavily_api_key.get_secret_value(), client=http),
-                credits if credits is not None else credit_ledger(settings),
-                "tavily",
-            ),
-            fetch,
-            closers,
-        )
-    if provider == "serper" and settings.serper_api_key:
-        from mde_research_agent.adapters.search.serper import SerperAdapter
 
-        return (
-            MeteredSearch(
-                SerperAdapter(settings.serper_api_key.get_secret_value(), client=http),
-                credits if credits is not None else credit_ledger(settings),
-                "serper",
-            ),
-            fetch,
-            closers,
-        )
-    return None, fetch, closers
+def _engine_adapter(
+    name: str, settings: ResearchSettings, client: httpx.AsyncClient
+) -> SearchPort | None:
+    """The adapter of one keyed service, or None (unknown, or no key)."""
+    from mde_research_agent.adapters.search.serper import SerperAdapter
+    from mde_research_agent.adapters.search.tavily import TavilyAdapter
+
+    builders: dict[str, Any] = {"tavily": TavilyAdapter, "serper": SerperAdapter}
+    service = next((s for s in services() if s.name == name), None)
+    if service is None or name not in builders:
+        return None
+    key = settings.key_of(service.key_field)
+    return builders[name](key, client=client) if key else None
+
+
+@dataclass
+class LivePorts(BookPorts):
+    """The real ports, plus the money the page reader paid from the service's prepaid balance."""
+
+    paid_fetch_micros: Callable[[], int] = lambda: 0
+
+
+def build_book_ports(
+    settings: ResearchSettings,
+    *,
+    clock: Clock | None = None,
+    client: httpx.AsyncClient | None = None,
+    credits: CreditLedger | None = None,
+) -> BookPorts:
+    """The outside world of a book run: the services of ``data/providers.yaml`` that have a key (or work without one),
+    in their order, each the reserve of the one before; the store search; the page reader and the picture reader. Never
+    raises for a missing key."""
+    from mde_research_agent.adapters.fetch.chain import ChainFetch
+    from mde_research_agent.adapters.fetch.http import HttpFetcher
+    from mde_research_agent.adapters.fetch.keenable import KeenableReader
+    from mde_research_agent.adapters.fetch.pictures import PictureFetcher
+    from mde_research_agent.adapters.search.app_store import (
+        AppStoreReviews,
+        AppStoreSearch,
+        AppStoreService,
+    )
+    from mde_research_agent.adapters.search.failover import FailoverSearch
+    from mde_research_agent.adapters.search.keenable import KeenableClient, KeenableSearch
+    from mde_research_agent.adapters.search.metered import MeteredSearch
+    from mde_research_agent.book.limits import limits_for
+
+    proxy = proxy_set()
+    notes: list[str] = []
+    closers: list[Any] = []
+    if client is None:
+        fixed = open_client(timeout=30.0, through_proxy=True)  # the fixed service hosts
+        free = open_client(timeout=15.0, through_proxy=proxy)  # any public address
+        closers += [fixed.aclose, free.aclose]
+    else:
+        fixed = free = client
+    ledger = credits if credits is not None else credit_ledger(settings, clock=clock)
+    fetch_own = HttpFetcher(client=free, user_agent=settings.book_agent, resolve_names=not proxy)
+    chain: list[SearchPort] = []
+    reader: KeenableReader | None = None
+    for service in book_services():
+        if service.keyless:  # Keenable: searches and reads pages
+            keenable = KeenableClient(
+                settings.key_of(service.key_field) or None,
+                client=fixed,
+                base_url=service.base_url,
+                title=keyless_title(),
+                on_note=notes.append,
+            )
+            chain.append(MeteredSearch(KeenableSearch(keenable), ledger, service.name))
+            reader = KeenableReader(
+                keenable, on_credits=_book_pages(ledger, service.name, keenable.fingerprint)
+            )
+        elif (adapter := _engine_adapter(service.name, settings, fixed)) is not None:
+            chain.append(MeteredSearch(adapter, ledger, service.name))
+    if not chain:  # only when the data names no service that works without a key
+        raise LiveNotReady([missing_engine_key()])
+    search = chain[-1]
+    for first in reversed(chain[:-1]):
+        # a reserve, not a second opinion: asked only when the one before fails
+        search = FailoverSearch(first, search, thin_below=0)
+    store = AppStoreService(fixed)
+    fetch: FetchPort = fetch_own
+    if reader is not None:
+        fetch = ChainFetch(reader, fetch_own, AppStoreReviews(store))
+    return LivePorts(
+        search=search,
+        fetch=fetch,
+        store=AppStoreSearch(store),
+        site=fetch_own,
+        pictures=PictureFetcher(
+            free,
+            resolve_names=not proxy,
+            max_bytes=limits_for("small").picture_bytes,
+            user_agent=settings.book_agent,
+        ),
+        notes=notes,
+        closers=closers,
+        paid_fetch_micros=(lambda: reader.paid_micros) if reader is not None else (lambda: 0),
+    )
+
+
+def _book_pages(
+    ledger: CreditLedger, provider: str, fingerprint: str | None
+) -> Callable[[int], None]:
+    def book(credits: int) -> None:
+        with contextlib.suppress(Exception):  # advisory: a ledger problem never breaks a read
+            ledger.add_credits(provider, credits, current_run_id(), fingerprint=fingerprint)
+
+    return book
 
 
 def build_gateway(
@@ -250,6 +343,7 @@ def build_live_service(
         ledger_path=ledger_path,
         live_budget_micros=live_budget_micros,
         credits=credits,
+        book_ports=lambda: build_book_ports(cfg, clock=the_clock, client=client, credits=credits),
     )
 
 
@@ -268,9 +362,8 @@ def readiness(cfg: ResearchSettings, core: Settings | None = None) -> list[str]:
     the gateway knows which vendor that is, the app does not (rule 14).
     """
     missing: list[str] = []
-    keys = keys_present(cfg)
-    if not any(keys.values()):
-        missing.append("TAVILY_API_KEY or SERPER_API_KEY")
+    if not engine_key_present(cfg):
+        missing.append(missing_engine_key())
     if core is not None:
         missing.extend(route_problems(core))
     return missing
@@ -336,13 +429,15 @@ def compose_app(
         return build_gateway(scoped, cfg, the_clock, cassette_dir=cassette_dir)
 
     missing = readiness(cfg, core)
+    if cfg.book_enabled:  # a book run needs no search key; an older export without one is refused
+        missing = [m for m in missing if m != missing_engine_key()]
     primary_pref = _saved_provider(data) or cfg.research_search_provider
     chosen = primary_pref if primary_pref != "auto" else choose_provider(cfg, DEFAULT_PROVIDER)
-    http = httpx.AsyncClient(timeout=15.0, trust_env=False)
+    http = open_client(timeout=15.0, through_proxy=proxy_set())
     credits = credit_ledger(cfg, clock=the_clock)  # global: one file, outside the budget periods
     search, fetch, _own = build_ports(chosen, cfg, client=http, credits=credits)
     closers: list[Any] = [http.aclose]
-    other = "serper" if chosen == "tavily" else "tavily"
+    other = next((s.name for s in engine_services() if s.name != chosen), "none")
     second, _f, _c = build_ports(other, cfg, client=http, credits=credits)
     if (
         search is not None and second is not None
@@ -380,12 +475,12 @@ def compose_app(
         credits=credits,
         credits_http=http,
         second_search=second,  # the other provider: one extra query on `engines: both` topics
+        book_ports=lambda: build_book_ports(cfg, clock=the_clock, credits=credits),
     )
 
     def providers(client: httpx.AsyncClient) -> list[SearchPort]:
         ports = [
-            build_ports(name, cfg, client=client, credits=credits)[0]
-            for name in ("tavily", "serper")
+            build_ports(s.name, cfg, client=client, credits=credits)[0] for s in engine_services()
         ]
         return [p for p in ports if p is not None]
 
@@ -405,4 +500,4 @@ def _saved_provider(data: Path) -> str | None:
         )
     except (OSError, ValueError):
         return None
-    return value if value in ("auto", "tavily", "serper") else None
+    return value if value in ("auto", *(s.name for s in engine_services())) else None

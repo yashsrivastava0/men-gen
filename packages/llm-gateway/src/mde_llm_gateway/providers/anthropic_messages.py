@@ -42,6 +42,7 @@ Parsing:
 
 from __future__ import annotations
 
+import base64
 import dataclasses
 import json
 import re
@@ -57,6 +58,7 @@ from mde_core.logging import register_secrets
 from mde_core.redact import redact_text
 from mde_core.settings import Settings
 from mde_llm_gateway.gating import require_live
+from mde_llm_gateway.pictures import hide_data
 from mde_llm_gateway.providers.base import ProviderCallError, ProviderRequest, ProviderResponse
 
 _MAX_RETRY_AFTER = 300.0
@@ -308,7 +310,7 @@ def build_create_kwargs(
             )
     kwargs: dict[str, object] = {
         "model": req.model,
-        "messages": [{"role": "user", "content": req.user}],
+        "messages": [{"role": "user", "content": _content(req)}],
         "max_tokens": req.max_output_tokens,
         "output_config": output_config,
         "timeout": req.timeout_s,
@@ -316,6 +318,28 @@ def build_create_kwargs(
     if system:
         kwargs["system"] = system
     return kwargs
+
+
+def _content(req: ProviderRequest) -> object:
+    """The user text alone, or with pictures: each as a base64 ``image`` block, then one ``text`` block.
+
+    https://platform.claude.com/docs/en/build-with-claude/vision, read 2026-12-24 (it shows the picture before the question).
+    """
+    if not req.pictures:
+        return req.user
+    blocks: list[dict[str, object]] = [
+        {
+            "type": "image",
+            "source": {
+                "type": "base64",
+                "media_type": p.media_type,
+                "data": base64.b64encode(p.load()).decode("ascii"),
+            },
+        }
+        for p in req.pictures
+    ]
+    blocks.append({"type": "text", "text": req.user})
+    return blocks
 
 
 _PROMPTED_JSON = (
@@ -429,7 +453,7 @@ def map_error(exc: Exception) -> ProviderCallError:
     A spent balance arrives as HTTP 402 or as a 400 whose message says so: it is reported as status 402,
     never retryable, and the gateway's circuit breaker counts it (one clear failure, not a storm).
     """
-    text = redact_text(str(exc))[0]
+    text = hide_data(redact_text(str(exc))[0])
     if isinstance(exc, (anthropic.APITimeoutError, TimeoutError)):
         return ProviderCallError(f"request timed out: {text}", retryable=True, maybe_billed=True)
     if isinstance(exc, (anthropic.APIConnectionError, OSError)):

@@ -454,7 +454,9 @@ class SpecService:
         if research_path is not None:
             path = Path(research_path)
             if path.is_dir():
-                path = path / "research.json"
+                folder, path = path, path / "research.json"
+                if not path.is_file():
+                    path = folder / "research_book.json"
             if not path.is_file():
                 raise BadRequest(f"The research file {research_path} was not found.")
             return research_id, path

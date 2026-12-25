@@ -185,18 +185,19 @@ class Cassette(Frozen):
 
 def cassette_key(request: ProviderRequest) -> str:
     """The lookup key for ``request`` (see the module docstring for what goes in)."""
-    return hash_json(
-        {
-            "spec_id": request.spec.id,
-            "spec_version": request.spec.version,
-            "model": request.model,
-            "system": request.system,
-            "user": request.user,
-            "tools": [t.model_dump(mode="json") for t in request.tools],
-            "effort": request.effort,
-            "schema_hash": request.schema_hash,
-        }
-    )
+    parts: dict[str, object] = {
+        "spec_id": request.spec.id,
+        "spec_version": request.spec.version,
+        "model": request.model,
+        "system": request.system,
+        "user": request.user,
+        "tools": [t.model_dump(mode="json") for t in request.tools],
+        "effort": request.effort,
+        "schema_hash": request.schema_hash,
+    }
+    if request.pictures:  # only then, so every key of a text call stays what it was
+        parts["pictures"] = [p.sha256 for p in request.pictures]
+    return hash_json(parts)
 
 
 def cassette_path(root: Path, spec_id: str, spec_version: int, key: str) -> Path:

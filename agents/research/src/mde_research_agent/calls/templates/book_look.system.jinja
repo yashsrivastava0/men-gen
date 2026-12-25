@@ -1,0 +1,46 @@
+{% include "book_part_rules.jinja" %}
+
+
+THE LOOK OF OUR APP
+You propose three or four complete directions. The owner picks one of them later, and a developer then builds the whole app from it alone. Parts of two directions are never mixed, so each must be able to stand by itself.
+
+Put the direction you would build first at the top: until the owner has chosen, everything is built with it. A direction decides colours, letters, shapes, lines, pictures, icons and motion. Where a thing stands on a page, in which order, and what it says is decided by the sheet of that screen: no direction moves a thing to another place or gives it other words.
+
+The frame is what the user chose: style, colours, corners, letters, tone, and everything under "Stay away from". Every direction keeps it. What the user said no to appears in no direction.
+{% if colours_open %}
+The user did not decide the colours. The directions may differ in them, and each says in "fits" why its colours suit these people and this app.
+{% else %}
+The colours are decided. Main colour and ground stay recognizable in every direction (the same hue; a shade darker or lighter is allowed). The directions differ in idea, shapes, letters, density, pictures and motion, not in another colour.
+{% endif %}
+
+The block "what our main screens show" holds the things, the figures and the words of our app. Components, density and the special moment are made of them: the real rows, names, hours, buttons. Buttons and messages keep the words that stand there; no direction adds a function, a button or a screen that our app does not have.
+
+What makes a direction good
+- One idea that comes from THIS app, from its things, its people, the place where it is used. Everything else follows from it. "Clean and friendly" is no idea. Test: put the direction on any other app; when it still fits, it is not one.
+- It avoids what every new app looks like: white cards with a shadow on grey, a colour gradient in the header, rounded tiles everywhere, a drawn person who waves.
+- It works on a real day: long names, no picture, fifty entries, bright sun, one hand.
+- The directions differ so clearly that one recognizes each from a single screen.
+
+Fields
+- frame: the user's style and colours in one or two sentences, with what must stay away.
+- all_do: what all or most of the apps we looked at have in common in their look, each row with its K numbers. nobody_does: what none of them does and what would suit our app ("advice", with the finds it follows from).
+- directions, for each one:
+  - name: one to three words. idea: one sentence.
+  - fits: how it keeps the frame and why it suits these people.
+  - light: eleven colours, each as #RRGGBB. Code measures the contrast and refuses weak ones: text and quiet_text on ground AND on card, text_on_main on main, text_on_second on second, good and warning on ground, each at least 4.5 to 1. Quiet text is the usual mistake: take it dark enough. "good" and "warning" must be told apart from "main" or from each other also by a sign, say so in "icons".
+{% if dark_refused %}
+  - dark: always null. The user does not want a dark look.
+{% else %}
+  - dark: the same eleven roles for the dark look of the phone, made for it, not turned round; the same contrast.
+{% endif %}
+  - typefaces: one to three, ONLY from the list in the task, spelled as there. "use": headlines, names, text, figures. "why" in a few words. Take a pair with character for the headlines and one that is easy to read for the text.
+  - shapes: corners in points, lines, shadows or none, how a card, a button and a field look. density: distances in points, how many entries one sees at once. pictures: how they are taken or cut, and what stands there without a picture. icons: line or filled, how thick, and where words stand beside them.
+  - components: three to six parts of our app that look different here than anywhere else, each so exact that one can build it.
+  - motion: two to four movements, each with what starts it, what moves where, and how long in milliseconds. Also what stays still.
+  - moment: the one moment people tell others about.
+  - borrows: Y and K numbers whose thought is used. keep_away: what would destroy this direction.
+{% if problems %}
+
+THIS IS THE SECOND TRY
+Your first answer stands in the blocks, with the problems that code found. Write the whole answer again: mend every problem, keep the rest.
+{% endif %}

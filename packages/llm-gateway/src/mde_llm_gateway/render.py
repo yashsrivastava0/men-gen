@@ -29,6 +29,7 @@ from pydantic import BaseModel, ValidationError
 
 from mde_core.errors import ConfigError, UntrustedWithTools, ValidationFailed
 from mde_core.hashing import canonical_json, sha256_hex
+from mde_llm_gateway.pictures import Picture, split_pictures
 from mde_llm_gateway.registry import AnySpec
 from mde_llm_gateway.untrusted import (
     DEFAULT_MAX_UNTRUSTED_CHARS,
@@ -42,6 +43,7 @@ class RenderedPrompt:
     system: str
     user: str
     untrusted_fields: tuple[str, ...] = ()
+    pictures: tuple[Picture, ...] = ()  # taken out of the input; never in the text
 
     @property
     def chars(self) -> int:
@@ -116,7 +118,8 @@ class PromptRenderer:
 
     def render(self, spec: AnySpec, input: BaseModel) -> RenderedPrompt:
         check_spec(spec)
-        data = cast("dict[str, object]", input.model_dump(mode="json"))
+        stripped, pictures = split_pictures(input, input.model_dump(mode="json"))
+        data = cast("dict[str, object]", stripped)
         for name in spec.untrusted_inputs:
             data[name] = self._wrap_field(f"{spec.id}.{name}", data.get(name))
         context: dict[str, object] = {
@@ -129,7 +132,9 @@ class PromptRenderer:
         user = self._render_one(spec, spec.user_template, context)
         if spec.untrusted_inputs:
             system = f"{system.rstrip()}\n\n{UNTRUSTED_NOTICE}"
-        return RenderedPrompt(system=system, user=user, untrusted_fields=spec.untrusted_inputs)
+        return RenderedPrompt(
+            system=system, user=user, untrusted_fields=spec.untrusted_inputs, pictures=pictures
+        )
 
     # ------------------------------------------------------------------ internals
     def _render_one(self, spec: AnySpec, template: str, context: dict[str, object]) -> str:

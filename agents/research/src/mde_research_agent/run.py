@@ -1,7 +1,8 @@
 """Headless run: ``python -m mde_research_agent.run --export <path> [--mock | --live] [--out DIR]``.
 
 Reads a Compass format-2 export, runs Research in process (in-memory store) and writes ``research.json``,
-``research_evidence.json`` and ``events.jsonl`` into ``--out``. ``--mock`` forces mock models and fake search and
+``research_evidence.json`` and ``events.jsonl`` into ``--out``. An export with a package gets a research book instead
+(``python -m mde_research_agent.book run``; ``RESEARCH_BOOK=off`` keeps it here). ``--mock`` forces mock models and fake search and
 fetch (no network, no key). ``--live`` refuses to start unless ``LLM_MODE=live`` is ALREADY in the process environment
 (this command never sets it) and a search key is present.
 """
@@ -18,7 +19,13 @@ from pathlib import Path
 from typing import Any
 
 from mde_core.settings import load_settings
-from mde_research_agent.config import keys_present, load_research_settings, model_route_problems
+from mde_research_agent.adapters.services import missing_engine_key
+from mde_research_agent.book.setup import read_book_input
+from mde_research_agent.config import (
+    engine_key_present,
+    load_research_settings,
+    model_route_problems,
+)
 from mde_research_agent.devtools import fake_world, script_service
 from mde_research_agent.intake import ExportRefused
 
@@ -31,8 +38,8 @@ def preflight_live(environ: dict[str, str] | None = None) -> list[str]:
         problems.append("the model mode must be live in the environment")
     if env.get("MDE_FORBID_LIVE", "").strip() in ("1", "true"):
         problems.append("MDE_FORBID_LIVE is set")
-    if not any(keys_present(load_research_settings()).values()):
-        problems.append("no search key is set (TAVILY_API_KEY or SERPER_API_KEY)")
+    if not engine_key_present(load_research_settings()):
+        problems.append(f"no search key is set ({missing_engine_key()})")
     if (
         environ is None
     ):  # the real process: the routes' models must be priced and their vendor keys set
@@ -105,6 +112,12 @@ def main(argv: list[str] | None = None) -> int:
         export = json.loads(args.export.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         sys.stderr.write(f"cannot read the export: {exc}\n")
+        return 2
+    if load_research_settings().book_enabled and read_book_input(export) is not None:
+        sys.stderr.write(
+            "this export has a package: it gets a research book, run "
+            f"python -m mde_research_agent.book run --export {args.export} --out {args.out or 'DIR'}\n"
+        )
         return 2
     try:
         res, evidence, events = asyncio.run(

@@ -1,0 +1,12 @@
+THE SHEET OF ONE SCREEN
+With it a developer builds this screen without inventing anything. Fill the fields like this:
+- in_short: what this screen is, in one sentence.
+- first_question: the first question the person has when the screen opens, in the words of that person.
+- content: every part of the screen in the order of importance, not of position. "part" names it. "text" says what stands there (which data, in which form, how many lines, how a long text is cut) and why it stands at this place of the order.
+- buttons: everything one can touch, also inside rows, also back, also gestures. "text": when it is there and when it works. "states": the states it can have (grey, active, waiting, done, with other words). "follows": what the person sees next, with the number of the screen.
+- states: every state of the screen. "text" is what one sees, with the words; "way_out" is what one can do. Go through this list and leave out only what cannot happen here: loading, the first time, empty, nothing fits, full, too late, failed, no connection, not allowed, all done.
+- filter_sort: in which order entries stand, how one filters and searches, what stays chosen when one comes back. Empty when the screen has no list.
+- components: for each important part two or three kinds of component one can build it with (a row, a tile, a sheet from below, a segmented switch, a full page ...). "part": the part; "option": the component; "text": how it works on this screen; "fits_when": when to take it.
+- references: the Y numbers of the layout references that help here, from at least two apps when they are there.
+- no_reference: only when references come from fewer than two apps: why, in one sentence.
+- advice: what else a developer should know before starting.

@@ -8,6 +8,7 @@ Baseline web hygiene, not a security boundary:
   again by the HTTP client when it connects, so a DNS server that changes its answer in between (DNS
   rebinding) is not caught. Accepted for this use; pin the connection to the checked address if the
   fetcher ever serves untrusted callers.
+* Behind a proxy (``resolve_names=False``) the proxy resolves the names: here only the URL's text is checked.
 * robots.txt is read once per host per fetcher and obeyed (see ``robots.py``). Crawl-delay is
   exposed through ``crawl_delay(host)``; the fetcher never sleeps.
 * No logins, no paywall or captcha bypass, no cookies kept. A wall is only ever labelled
@@ -88,7 +89,7 @@ async def system_resolver(host: str) -> list[str]:
     return [str(info[4][0]) for info in infos]
 
 
-def _address_is_public(raw: str) -> bool:
+def address_is_public(raw: str) -> bool:
     try:
         ip = ipaddress.ip_address(raw.split("%", 1)[0])  # drop an IPv6 zone id
     except ValueError:
@@ -190,6 +191,7 @@ class HttpFetcher:
         retry_backoff_s: float = 0.5,
         retry_after_cap_s: float = 10.0,
         sleeper: Callable[[float], Awaitable[None]] | None = None,
+        resolve_names: bool = True,
     ) -> None:
         self._owns_client = client is None
         if client is None:
@@ -198,6 +200,7 @@ class HttpFetcher:
             client.cookies.jar.set_policy(DefaultCookiePolicy(allowed_domains=[]))
         self._client = client
         self._resolver: Resolver = resolver or system_resolver
+        self._resolve_names = resolve_names  # False behind a proxy, which resolves the names itself
         self._user_agent = user_agent
         self._timeout = timeout  # each network request (connect, read); the page as a whole may take ``total_timeout``
         self._total_timeout = max(total_timeout, timeout)
@@ -410,8 +413,10 @@ class HttpFetcher:
         except ValueError:
             pass  # a name, not an IP literal: resolve it below
         else:
-            if not _address_is_public(host):
+            if not address_is_public(host):
                 raise _Skip("private")
+            return
+        if not self._resolve_names:
             return
         try:
             addresses = await self._resolver(_resolver_host(host))
@@ -419,7 +424,7 @@ class HttpFetcher:
             raise _Skip("error") from exc
         if not addresses:
             raise _Skip("error")
-        if not all(_address_is_public(address) for address in addresses):
+        if not all(address_is_public(address) for address in addresses):
             raise _Skip("private")
 
     async def _follow(

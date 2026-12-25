@@ -38,6 +38,17 @@ result = await client.run(spec, spec.input_model(...), ctx)    # CallResult[O]
 | `registry` | `SpecRegistry` protocol, `StaticRegistry` |
 | `testing`, `testing_specs`, `testing_fixtures/` | importable test helpers: multi-process workers, test call specs and templates, `build_test_gateway`, `make_ctx` (D-017) |
 
+## Pictures
+
+A call may carry pictures (only Research's `see_screen` does today). The input model holds `mde_llm_gateway.Picture` values (a field or a list of them): media type, sha256, width, height and either the bytes or a loader (`Picture.from_bytes`, `Picture.from_file`). `mde_contracts` is unchanged.
+
+* The renderer takes the pictures out of the input, so no template, log, `repr` or cassette sees them; the JSON form of an input holds only their hashes. They reach the provider as `ProviderRequest.pictures`, and each vendor provider writes its own request shape (documentation addresses and the date read are in the code).
+* Checked before anything is reserved or sent: png, jpeg, webp or non-animated gif; at most 5,000,000 bytes each, 8,000 px a side and 20 a call; the bytes must match the media type and the hash. Otherwise `PictureError` (a `GatewayError`, so the engine uses its fallback).
+* The hashes are part of the cache key and the cassette key, only when there are pictures: every older key is unchanged.
+* The reservation adds an upper bound of tokens per picture from the `pictures` section of `pricing.yaml`; a vendor without a rule is refused the call.
+* A spec with tools may not take pictures (they are untrusted data). `HttpGatewayClient` refuses them: there is no wire form.
+* `evals/spec/stand_in.py` saves each picture beside the request file and names it there.
+
 ## Commands
 
 ```powershell

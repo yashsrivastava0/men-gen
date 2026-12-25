@@ -1,0 +1,64 @@
+{
+ "schema": "research.book.search_only_numbers.v1",
+ "run": "c-trek-2",
+ "package": "docs/compass/outputs/stand-in-package-medium-trek-partners.json",
+ "label": "SEARCH-ONLY",
+ "searches": 273,
+ "searches_by_family": {
+  "store": 25,
+  "names": 13,
+  "help": 81,
+  "design": 29,
+  "rule": 56,
+  "goes_wrong": 37,
+  "picture": 23,
+  "content": 4,
+  "reviews": 1,
+  "docs": 4
+ },
+ "search_errors": {
+  "rate_limited": 2
+ },
+ "pages_asked": 341,
+ "pages_read": 322,
+ "page_errors": {
+  "paywall": 1,
+  "blocked": 2,
+  "timeout": 12,
+  "no_content": 2,
+  "not_found": 2
+ },
+ "pictures_loaded": 38,
+ "picture_errors": {
+  "icon": 6,
+  "unsupported": 5
+ },
+ "steps": [
+  {
+   "step": "orders",
+   "seconds": 0.1,
+   "result": "62 orders, 5 refused names"
+  },
+  {
+   "step": "cast",
+   "seconds": 88.7,
+   "result": "8 apps of 45 candidates"
+  },
+  {
+   "step": "apps",
+   "seconds": 72.1,
+   "result": "0 finds, 0 profiles, 0 layouts"
+  },
+  {
+   "step": "questions",
+   "seconds": 2.2,
+   "result": "179 questions"
+  },
+  {
+   "step": "finds",
+   "seconds": 147.6,
+   "result": "0 finds, 0 questions open"
+  }
+ ],
+ "cost_micros": 0
+}

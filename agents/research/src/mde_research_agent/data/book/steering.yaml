@@ -1,0 +1,76 @@
+# Shares and thresholds of steps 2 to 10 (book/cast.py ... book/gaps.py). Hard limits stand in limits.yaml.
+again:                        # a search, page or picture that failed for a reason that passes by itself (book/pool.py)
+  passing: [timeout, rate_limited, network, http_error, bad_response, error]
+  tries: 2                    # it is asked for so often, the first time included
+cast:
+  store_words: 12             # wordings for the store search
+  web_words: 6                # wordings for "app for ..." searches
+  moments: 6                  # moments of the package that are searched for on their own, for the neighbours
+  candidates: 45              # shown to the choosing call
+  places: {web: 0.4, moments: 0.25}  # shares of that list for what the web named and what only a moment brought
+  store_results: 12
+  about_chars: 700
+  reserves: 3                 # chosen beside the cast, for an app about which nothing can be read
+  own_pages: 3                # so many pages of its own site in a search for its help: one can learn from it
+  neighbours: {small: 1, medium: 2}
+apps:
+  share_of_pages: 0.45        # the most of all pages that go into taking the apps apart
+  design_stories: 2
+  few_links: 5                # an index with fewer fitting links gets searches inside the help centre as well
+  help_shelves: 4             # of a help centre sorted into collections: so many are opened for their articles
+  site_language: en           # a site with pages in this language is read in it, not in two
+  site_pages: 7               # pages of the maker's own site, for an app without a help centre
+  help_searches: 2
+must_have_from: 0.7           # seen in at least this share of the apps: a must-have; two or more: common; one: special
+questions:
+  share_of_searches: 0.8      # what is left for the first round; the rest belongs to the gap round
+  searches_each: 1.0          # what a question costs on average: many are answered by pages that were read already
+  weight: {main_screen: 4, screen: 2, must_feature: 3, feature: 2, main_path: 3, path: 2, look: 4, content: 3, hints: 3, look_up: 1, short: 1}
+  words: {least: 2, most: 12, chars: 110}
+  same_search: 0.85           # two searches with this share of common words are the same one
+reading:
+  pages_per_call: 4
+  questions_per_call: 8
+  block_chars: 19000          # one page in one call; longer ones are cut to their best passages
+  pool_fit: 0.6               # share of the words of a question one passage of a page must hold to be read again for it
+  passage_chars: 1200         # so long is that passage
+  pool_pages: 2
+  enough_pages: 2             # so many good pages end the searching for a question
+  good_hit: 0.34              # share of the words of a question in title, address and snippet
+  per_site: 2                 # pages of one site for one question
+  first_round: 0.8            # share of the searches and pages left; the rest belongs to the gap round
+  first_pass: 0.7             # share of the pages of a round that its first pass may open
+  tries: 2                    # how often a page that cannot be read is replaced by the next hit
+  passes: 2                   # searching, reading and checking for the same questions, then the gap round
+  snippet_chars: 400
+  down: {failed: 3, share: 0.5, waves: 2}  # the service is down: at least so many searches of a wave failed and more than this
+                              # share of it, or so many of whole waves in a row
+finds:
+  same_fact: 0.85
+  fact_words: 55
+gaps:
+  apps_to_look_at: 2          # a main screen needs layout references from so many apps
+  questions: 24               # the most questions of one gap round
+texts:                        # sentences code puts into the book when no model said them
+  no_rival: No app that turned up does the same job for the same people. The book looks at the best known apps near it and at neighbours from other fields.
+  no_app: No app could be found to learn from.
+  unchecked: "Finds that no second reader saw: {n}. Their words stand on the pages, but nobody checked that they mean what the find says; they are marked and answer no question."
+  steps:                      # what a person sees while a run works
+    orders: Sorting the package into pieces of work
+    cast: Choosing the apps to learn from
+    apps: Taking these apps apart
+    must_haves: Counting what most of them have
+    questions: Writing the questions
+    finds: Searching, reading and checking
+    drafts: Writing the first sheets
+    builder: Asking what a developer would still have to make up
+    gaps: Searching once more for what is missing
+    enhance: Writing the final sheets
+    look: Writing the look
+    summary: Writing the summary and the offers
+  not_done:                   # a run that had to stop: what the steps it did not reach mean for the book
+    builder: Nobody checked the first sheets for what is still missing.
+    gaps: There was no second search for what was missing.
+    enhance: Not every sheet was written again with everything found; the others are first drafts.
+    look: There are no look directions.
+    summary: There is no summary and there are no offers.

@@ -51,6 +51,9 @@ class CachingSearch:
             bucket,
             r.want_content,
             r.max_results,
+            r.objective,
+            tuple(sorted(r.exclude_domains)),
+            r.snippet_chars,
         )
 
     def _ttl(self, r: SearchRequest) -> int:

@@ -13,6 +13,7 @@ from mde_llm_gateway.client import InProcessGatewayClient
 from mde_llm_gateway.factory import create_gateway
 from mde_llm_gateway.gateway import Gateway, GatewayConfig
 from mde_llm_gateway.ledger import FileLedger, Ledger, MemoryLedger
+from mde_llm_gateway.pictures import Picture, PictureError
 from mde_llm_gateway.pricing import Pricing
 from mde_llm_gateway.registry import AnySpec, SpecRegistry, StaticRegistry
 from mde_llm_gateway.retry import RetryPolicy
@@ -32,6 +33,8 @@ __all__ = [
     "InProcessGatewayClient",
     "Ledger",
     "MemoryLedger",
+    "Picture",
+    "PictureError",
     "Pricing",
     "Reservation",
     "RetryPolicy",

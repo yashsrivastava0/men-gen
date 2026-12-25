@@ -14,16 +14,17 @@ from pathlib import Path
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from mde_core.errors import Conflict, NotFound
 from mde_research_agent import AGENT_NAME
+from mde_research_agent.adapters.services import engine_services, service_names
 from mde_research_agent.api.deps import Auth, Svc
 from mde_research_agent.config import data_dir
 from mde_research_agent.preflight import run_preflight
 
 MAX_UPLOAD = 25 * 1024 * 1024
-PROVIDERS = ("auto", "tavily", "serper")
+PROVIDERS = ("auto", *(x.name for x in engine_services()))  # the older engine's choice
 
 
 class StartRunBody(BaseModel):
@@ -55,10 +56,17 @@ class CreditBaselineBody(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    provider: Literal["tavily", "serper"]
+    provider: str
     kind: Literal["used", "remaining"]
     amount: int = Field(strict=True, ge=0, le=1_000_000_000)
     limit: int | None = Field(default=None, strict=True, ge=0, le=1_000_000_000)
+
+    @field_validator("provider")
+    @classmethod
+    def _known_service(cls, value: str) -> str:
+        if value not in service_names():
+            raise ValueError("unknown service")
+        return value
 
 
 def settings_path(request: Request) -> Path:

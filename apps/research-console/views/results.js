@@ -109,6 +109,10 @@ export async function mount(root, ctx, params) {
     return {};
   }
   run.runId = runId;
+  if (run.snap && run.snap.plan_source === "book" && run.snap.result_status) {
+    ctx.navigate("#/book/" + runId);
+    return {};
+  }
   root.append(h("div", { class: "page-head" }, h("h2", null, "What we found")), header(run));
   if (!run.overview) return {};
 

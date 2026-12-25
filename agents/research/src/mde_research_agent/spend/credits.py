@@ -51,6 +51,7 @@ from pathlib import Path
 from typing import Any
 
 from mde_core.clock import Clock, SystemClock
+from mde_research_agent.adapters.services import services
 
 try:  # POSIX only; elsewhere the thread lock is the only lock
     import fcntl as _fcntl
@@ -59,8 +60,12 @@ except ImportError:  # pragma: no cover - not POSIX
 
 SCHEMA = "research.credits.v1"
 FILE_NAME = "provider-credits.json"
-PROVIDERS = ("tavily", "serper")
-LABELS = {"tavily": "Tavily", "serper": "Serper"}
+# the older engine's services first (the console's order as it was), then the others
+PROVIDERS = tuple(
+    s.name for s in sorted(services(), key=lambda s: (s.engine is None, s.engine or 0))
+)
+LABELS = {s.name: s.label for s in services()}
+_ASKABLE = frozenset(s.name for s in services() if s.balance)
 KINDS = ("used", "remaining")
 SOURCES = ("provider", "counted", "unverified_endpoint")
 KEEP_RUNS = 50
@@ -464,15 +469,15 @@ def _note(
         parts.append(
             f"No count yet for {label}. Enter what your {label} account shows (below), "
             + (
-                "or let the app ask Tavily."
-                if name == "tavily"
+                f"or let the app ask {label}."
+                if name in _ASKABLE
                 else "and the app counts from there."
             )
         )
     elif view["source"] == "provider":
         parts.append(f"{label} itself reported this figure.")
-    elif name == "tavily":
-        parts.append("Counted by this app: Tavily has not been asked since, or did not answer.")
+    elif name in _ASKABLE:
+        parts.append(f"Counted by this app: {label} has not been asked since, or did not answer.")
     else:
         parts.append(
             f"{label} does not report its balance, so the app counts: the figure you entered minus what it has booked since."
@@ -525,7 +530,7 @@ def describe(
                 "key_present": bool((keys or {}).get(name, True)),
                 "key_fingerprint": rec.get("key_fingerprint"),
                 "key_changed_at": rec.get("key_changed_at"),
-                "can_check": name == "tavily",
+                "can_check": name in _ASKABLE,
                 "baseline": dict(baseline) if isinstance(baseline, dict) else None,
             }
         )

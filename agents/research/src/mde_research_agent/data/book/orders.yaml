@@ -1,0 +1,28 @@
+# How a package is cut into orders (book/orders.py). Lists and weights, never a word of an app type or a place.
+# Areas are the ten areas agent 1 sorts every app into; an area that is not named here weighs 0.
+short_areas: [settings]       # their screens and useful features get a short sheet
+short_names: [settings, preferences, help, about, terms, legal, imprint, licences, licenses, faq]
+area_weight: {main_thing: 3, between_people: 2, special: 2, own_profile: 1, money: 1, behind_the_scenes: -2}
+first_path_weight: 2          # a screen on the first path of a kind of people
+main_screens: {least: 5, share: 0.5, most: 9}   # at least 5, else half of all screens, at most 9; the bottom row always counts
+neighbours: 10                # the most package numbers named beside one order
+
+# "About which place" of a look-up: with one of these words the answer may come from anywhere.
+anywhere: [any, anywhere, everywhere, worldwide, global, globally, world, all, whichever]
+
+# The answer depends on the country when the words of an order name one of these. By the language of the package.
+place_words:
+  en: [price, prices, cost, costs, fee, fees, currency, tax, holiday, holidays, postcode, zip code, weather, season, local words, local names, public transport, phone number, phone numbers]
+  de: [preis, preise, kosten, gebühr, währung, steuer, feiertag, feiertage, postleitzahl, wetter, telefonnummer]
+  fr: [prix, coût, frais, devise, taxe, jour férié, jours fériés, code postal, météo, numéro de téléphone]
+  es: [precio, precios, coste, costo, tarifa, moneda, impuesto, día festivo, días festivos, código postal, clima, número de teléfono]
+  pt: [preço, preços, custo, taxa, moeda, imposto, feriado, feriados, código postal, clima, número de telefone]
+  hi: [कीमत, दाम, शुल्क, मुद्रा, छुट्टी, त्योहार, मौसम, फ़ोन नंबर]
+
+# Topics the book leaves out. A search or a find that names one of these words is dropped; a look-up of the package is the exception.
+left_out:
+  - {name: comparing payment providers, words: [payment gateway, payment gateways, payment provider, payment providers, payment processor, merchant account, payment api]}
+  - {name: law, words: [gdpr, data protection act, data protection law, legal requirements, legal requirement, legislation, statutory, regulatory compliance, court ruling]}
+  - {name: privacy, words: [privacy policy, privacy law, privacy laws, privacy regulation, data retention law]}
+  - {name: security, words: [penetration test, security audit, vulnerability, vulnerabilities, cybersecurity, cyber security, malware, encryption standard]}
+  - {name: market size, words: [market size, market share, market growth, market report, cagr, revenue forecast, total addressable market]}

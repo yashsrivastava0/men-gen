@@ -24,6 +24,7 @@ Parsing:
 
 from __future__ import annotations
 
+import base64
 import re
 from collections.abc import Mapping
 from contextlib import suppress
@@ -37,6 +38,7 @@ from mde_core.logging import register_secrets
 from mde_core.redact import redact_text
 from mde_core.settings import Settings
 from mde_llm_gateway.gating import require_live
+from mde_llm_gateway.pictures import hide_data
 from mde_llm_gateway.providers.base import ProviderCallError, ProviderRequest, ProviderResponse
 
 MAX_ALLOWED_DOMAINS = 100  # documented limit per list
@@ -72,7 +74,7 @@ def build_create_kwargs(
     kwargs: dict[str, object] = {
         "model": req.model,
         "instructions": req.system,
-        "input": req.user,
+        "input": _input(req),
         "max_output_tokens": req.max_output_tokens,
         "reasoning": {"effort": req.effort},
         "store": store,
@@ -95,6 +97,26 @@ def build_create_kwargs(
         if include_sources:
             kwargs["include"] = ["web_search_call.action.sources"]
     return kwargs
+
+
+def _input(req: ProviderRequest) -> object:
+    """The user text alone, or with pictures one user message: each picture as ``input_image`` with a data URL, then the text.
+
+    https://developers.openai.com/api/docs/guides/images-vision, read 2026-12-24. ``detail`` "high" keeps the number of
+    patches bounded and is a level every vision model of the guide knows ("auto" means full size on some).
+    """
+    if not req.pictures:
+        return req.user
+    content: list[dict[str, object]] = [
+        {
+            "type": "input_image",
+            "image_url": f"data:{p.media_type};base64,{base64.b64encode(p.load()).decode('ascii')}",
+            "detail": "high",
+        }
+        for p in req.pictures
+    ]
+    content.append({"type": "input_text", "text": req.user})
+    return [{"role": "user", "content": content}]
 
 
 def _tool_param(tool: ToolSpec) -> dict[str, object]:
@@ -226,7 +248,7 @@ def _retry_after_seconds(headers: Mapping[str, str]) -> float | None:
 def map_error(exc: Exception) -> ProviderCallError:
     """SDK exception -> :class:`ProviderCallError` (retryable only for 429, 5xx, 408, timeouts and
     connection errors; the message is scrubbed of key-like text)."""
-    text = redact_text(str(exc))[0]
+    text = hide_data(redact_text(str(exc))[0])
     if isinstance(exc, (openai.APITimeoutError, TimeoutError)):
         return ProviderCallError(f"request timed out: {text}", retryable=True, maybe_billed=True)
     if isinstance(exc, (openai.APIConnectionError, OSError)):

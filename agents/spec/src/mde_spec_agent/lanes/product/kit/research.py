@@ -20,7 +20,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
-from mde_compass_intake import ResearchView, pack, read_research
+from mde_compass_intake import (
+    ResearchView,
+    is_book,
+    numbers_for,
+    pack,
+    read_research,
+    sheet_for,
+    short_line,
+)
 from mde_spec_core.callkit.fusion import input_cap
 from mde_spec_core.callkit.prompt import chars_per_token
 from mde_spec_core.config import SpecConfig
@@ -47,6 +55,11 @@ NOTE_PARTIAL = (
     "Research stopped early (partial): only its verified and single-source findings are below, and what it did not "
     "cover is marked GAP; a single-source finding is never stated as fact, and anything on a gap is marked assumed."
 )
+# A research book (``research.book.v1``) is read sheet by sheet, not item by item.
+NOTE_BOOK = (
+    "The research lines are sheets of a research book: how other apps solve this, to take as ideas. They carry no "
+    "research id to cite, and what is taken from them is marked assumed."
+)
 
 
 @dataclass
@@ -70,6 +83,14 @@ def research_view(research: Any) -> ResearchView | None:
     if isinstance(view, ResearchView):
         return view
     return None
+
+
+def book_of(research: Any) -> Mapping[str, Any] | None:
+    """The research book in whatever ``ctx.research`` holds, or ``None`` for the older research file and for none."""
+    view = research_view(research)
+    if view is not None:
+        return view.book
+    return research if isinstance(research, Mapping) and is_book(research) else None
 
 
 def as_view(research: Any) -> ResearchView | None:
@@ -347,6 +368,37 @@ def _done(fill: _Filler, dropped: int) -> list[str]:
     return fill.lines
 
 
+def _sheet_index(book: Mapping[str, Any]) -> list[str]:
+    """The five things that matter most, then one line for every sheet."""
+    summary = book.get("summary")
+    lines = [
+        f"RESEARCH SUMMARY: {x['text']}"
+        for x in (summary if isinstance(summary, list) else [])
+        if isinstance(x, Mapping) and x.get("text")
+    ]
+    parts = [book.get(part) for part in ("features", "journeys", "screens")]
+    every = [
+        x
+        for sheets in parts
+        if isinstance(sheets, list)
+        for x in sheets
+        if isinstance(x, Mapping) and x.get("number")
+    ]
+    return [*lines, *(f"SHEET {short_line(book, str(x['number']))}" for x in every)]
+
+
+def _read_book(lines: Sequence[str], budget: int) -> ResearchRead:
+    """Whole lines of the book within the research share, the end left out first. Nothing to cite, so no ids."""
+    fill = _Filler(budget - LEFT_OUT_RESERVE)
+    dropped = sum(1 for line in lines if not fill.add(line))
+    shown = _done(fill, dropped)
+    if not shown:
+        note = "research has nothing for this need: mark every research-like claim assumed"
+    else:
+        note = NOTE_BOOK
+    return ResearchRead(lines=shown, thin=not shown, note=note, dropped=dropped)
+
+
 def read_for(
     research: Any,
     brief_ids: Sequence[str],
@@ -357,7 +409,13 @@ def read_for(
     max_index: int = 60,
 ) -> ResearchRead:
     """The research for one need, as whole lines within the call's research share. Never raises; thin research is an
-    empty read with a note."""
+    empty read with a note. A research book gives the sheets of the need's numbers, else its summary and sheet list."""
+    if (book := book_of(research)) is not None:
+        sheets = [sheet_for(book, n) for n in numbers_for(book, sorted(set(brief_ids)))]
+        lines = (
+            [line for text in sheets for line in text.split("\n")] if sheets else _sheet_index(book)
+        )
+        return _read_book(lines, research_chars(profile, config))
     mapping, left_out = _readable(research)
     if mapping is None:
         return _thin_read(research)
@@ -441,7 +499,9 @@ def data_text(data: Mapping[str, Any], limit: int = DIGEST_DATA_CHARS) -> str:
 def digest(research: Any, *, max_items: int, budget_chars: int | None = None) -> ResearchRead:
     """A short digest of the whole Research for the plan: the lane decisions (gaps named) and the best items by rank,
     each with its typed data in one compact clause; whole lines within `budget_chars` when given, the last ones left
-    out first."""
+    out first. A research book gives its summary and one line per sheet."""
+    if (book := book_of(research)) is not None:
+        return _read_book(_sheet_index(book), 10**9 if budget_chars is None else budget_chars)
     mapping, left_out = _readable(research)
     if mapping is None:
         return _thin_read(research)

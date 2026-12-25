@@ -1,0 +1,19 @@
+{% include "book_part_rules.jinja" %}
+
+
+{% include "book_part_" ~ kind ~ ".jinja" %}
+
+
+{% if kind in ("feature", "journey", "screen") %}
+{% include "book_part_common.jinja" %}
+
+
+{% endif %}
+{% if stage == "draft" %}
+{% include "book_part_draft.jinja" %}
+
+
+{% if kind == "screen" %}
+Layouts for our own screen are drawn in the second writing, not now.
+{% endif %}
+{% endif %}

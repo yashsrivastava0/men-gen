@@ -1,0 +1,138 @@
+{
+ "schema": "research.book.metrics.v1",
+ "label": "STAND-IN",
+ "status": "complete",
+ "orders": {
+  "orders": 44,
+  "with_sheet": 44,
+  "not_found": 0,
+  "neither": []
+ },
+ "main_screens": {
+  "main_screens": 6,
+  "with_two_apps": 3,
+  "say_why_not": 3,
+  "silent": []
+ },
+ "layouts": {
+  "seen": {
+   "count": 27,
+   "share": 1.0
+  },
+  "described": {
+   "count": 0,
+   "share": 0.0
+  },
+  "basic": {
+   "count": 0,
+   "share": 0.0
+  }
+ },
+ "finds": {
+  "kept": 309,
+  "dropped": 142,
+  "reasons": {
+   "double": 106,
+   "fact_not_in_quote": 15,
+   "instruction": 4,
+   "number_not_in_quote": 4,
+   "other_question": 7,
+   "refused": 6
+  }
+ },
+ "quotes": {
+  "checked": 310,
+  "not_on_page": [],
+  "page_not_stored": []
+ },
+ "searches": {
+  "searches": 158,
+  "useful_pages_per_search": 0.75,
+  "per_family": {
+   "content": {
+    "searches": 3,
+    "useful_pages_per_search": 0.33
+   },
+   "design": {
+    "searches": 17,
+    "useful_pages_per_search": 0.65
+   },
+   "docs": {
+    "searches": 15,
+    "useful_pages_per_search": 0.93
+   },
+   "goes_wrong": {
+    "searches": 14,
+    "useful_pages_per_search": 0.43
+   },
+   "help": {
+    "searches": 44,
+    "useful_pages_per_search": 0.95
+   },
+   "names": {
+    "searches": 12,
+    "useful_pages_per_search": 0.5
+   },
+   "picture": {
+    "searches": 14,
+    "useful_pages_per_search": 0.79
+   },
+   "reviews": {
+    "searches": 1,
+    "useful_pages_per_search": 0.0
+   },
+   "rule": {
+    "searches": 20,
+    "useful_pages_per_search": 1.15
+   },
+   "store": {
+    "searches": 18,
+    "useful_pages_per_search": 0.22
+   }
+  },
+  "hits": 1585,
+  "agency_hits": 0,
+  "agency_pages": 0
+ },
+ "wording": {
+  "sentences": 5004,
+  "repeated_share": 0.041,
+  "own_sentences": 4487,
+  "own_repeated_share": 0.011,
+  "generic_share": 0.03,
+  "generic_examples": [
+   "No page was found that says anything about this.",
+   "Every field carries a word.",
+   "All five rows stand in quiet letters and none has a bar.",
+   "The person reads this on opening, before any touch.",
+   "Somebody taps twice out of impatience.",
+   "Look at the mark of a request before counting.",
+   "People often learn of a limit only after they have chosen everything and touched the last button.",
+   "In the mobile app the client taps “Appointments”.",
+   "In the ReachLink mobile app the person taps Appointments and selects the session.",
+   "Additional notes can be written there, but are optional."
+  ]
+ },
+ "loose": {
+  "figures": [],
+  "names": []
+ },
+ "builder_questions": {
+  "before": 140,
+  "after": 68,
+  "answerable_before": 10,
+  "answerable_after": 2
+ },
+ "book_pages": 452.6,
+ "counts": {
+  "searches": 158,
+  "pages": 80,
+  "pictures": 40,
+  "calls": 241,
+  "fallbacks": 0,
+  "gap_rounds": 1,
+  "finds_kept": 309,
+  "finds_dropped": 143,
+  "cost_micros": 0
+ }
+}

@@ -153,6 +153,16 @@ def test_research_runs_are_read_as_plain_json(make_run: Any) -> None:
     assert c.status == "failed" and not c.has_research and not c.usable and c.research_path == ""
 
 
+def test_a_run_that_wrote_a_research_book_is_found(make_run: Any) -> None:
+    folder = make_run("rrn_book", export_hash="h1", research=False)
+    (folder / "research_book.json").write_text(
+        json.dumps({"schema": "research.book.v1", "status": "complete"}), encoding="utf-8"
+    )
+    (run,) = discover_research(make_run.runs_dir)
+    assert run.usable and run.has_research
+    assert Path(run.research_path).name == "research_book.json"
+
+
 def test_research_tolerates_a_missing_folder_and_broken_files(
     make_run: Any, tmp_path: Path
 ) -> None:

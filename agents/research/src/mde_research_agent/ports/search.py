@@ -41,6 +41,10 @@ class SearchRequest:
     recency_months: int | None = None  # only results from the last N months (None = any time)
     want_content: bool = False  # ask for page text in the same call when the provider can
     max_results: int = 10
+    # Added for the research book. Each keeps its default for the older engine, so recorded runs keep their keys (D-163).
+    objective: str = ""  # the question behind the query, for providers that rank by it
+    exclude_domains: tuple[str, ...] = ()
+    snippet_chars: int = 0  # how long a snippet may be; 0 = the provider's own length
 
 
 @dataclass(frozen=True)
@@ -52,6 +56,11 @@ class SearchHit:
     published: date | None = None
     rank: int = 0  # 1-based position in the provider's own order
     provider_score: float | None = None
+    # A store search answers with more than a page: the addresses of its pictures and plain facts under fixed names
+    # (``app_id``, ``name``, ``maker``, ``rating``, ``ratings``, ``country``, ``platforms``, ``site``, ``reviews``: the address of its
+    # reviews, readable through the FetchPort).
+    images: tuple[str, ...] = ()
+    facts: dict[str, str] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
