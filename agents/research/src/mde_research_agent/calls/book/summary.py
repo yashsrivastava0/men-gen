@@ -57,6 +57,7 @@ class SummaryIn(R):
     about: str
     lines: int  # at most this many on the first page
     offers: int  # at most this many feature offers
+    ours: list[str] = Field(default_factory=list)  # "F01 Its name": all our features and paths
     said: list[SaidRow] = Field(default_factory=list)
     missing: list[MissingRow] = Field(default_factory=list)
     checks: list[CheckRow] = Field(default_factory=list)
@@ -65,7 +66,7 @@ class SummaryIn(R):
 
     @model_validator(mode="after")
     def _build_text(self) -> SummaryIn:
-        out = ["OUR APP", self.about, "", "WHAT THE SHEETS SAY"]
+        out = ["OUR APP", self.about, "", "WHAT OUR APP HAS", *self.ours, "", "WHAT THE SHEETS SAY"]
         out += [
             f"{s.sheet} {s.name}{' (MAIN)' if s.main else ''} [{s.mark} {' '.join(s.rests_on)}]: {s.text}"
             for s in self.said
@@ -151,7 +152,7 @@ def handle(inp: SummaryIn) -> SummaryOut:
 SPEC: ResearchCallSpec[SummaryIn, SummaryOut] = ResearchCallSpec(
     spec=CallSpec(
         id="rsch.book.summary",
-        version=1,
+        version=2,
         input_model=SummaryIn,
         output_model=SummaryOut,
         system_template="summary.system.jinja",

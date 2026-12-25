@@ -364,26 +364,25 @@ def table(m: dict[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def export_of(package: Path, only: Sequence[str] = ()) -> dict[str, Any]:
-    """The export, or the part of it a trial run was made for."""
-    from evals.research_book.stand_in import read_export_file
-
-    return dict(read_export_file(package, only))
+def _brief_of(package: Path) -> dict[str, Any]:
+    export = json.loads(package.read_text(encoding="utf-8"))
+    return dict(export.get("brief", export))
 
 
 def order_ids_of(package: Path, only: Sequence[str] = ()) -> list[str]:
     """The numbers the package asks for: features, paths and screens."""
-    export = export_of(package, only)
-    pack = export.get("brief", export).get("package", {})
-    return [r["id"] for part in ("features", "paths", "screens") for r in pack.get(part, [])]
+    pack = _brief_of(package).get("package", {})
+    rows = [r["id"] for part in ("features", "paths", "screens") for r in pack.get(part, [])]
+    return [i for i in rows if not only or i in only]
 
 
 def work_of(package: Path, only: Sequence[str] = ()) -> Any:
     """The work list the engine makes of the package: its rules and numbers are what a line may rest on."""
     from mde_research_agent.book.orders import read_work
+    from mde_research_agent.book.part import part_of
 
-    export = export_of(package, only)
-    return read_work(export.get("brief", export))
+    brief = _brief_of(package)
+    return part_of(brief, only)[1] if only else read_work(brief)
 
 
 def main(argv: Sequence[str] | None = None) -> int:

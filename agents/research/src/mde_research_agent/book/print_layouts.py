@@ -7,6 +7,8 @@ from collections.abc import Sequence
 from mde_research_agent.book.print_md import LAYOUT_MARKS, block, esc, ids, mark
 from mde_research_agent.domain.book import LayoutReference, OurLayout, Part, Touch, Zone
 
+NOTHING_FOR_US = "nothing for us (not described, or something our app leaves out)"
+
 
 def _part(p: Part) -> str:
     bits = [esc(p.what), esc(p.place)]
@@ -19,7 +21,7 @@ def _part(p: Part) -> str:
 def zones(rows: Sequence[Zone]) -> list[str]:
     return [
         f"- **{esc(z.name)}, {z.from_pct} to {z.to_pct}% of the height:** "
-        + ("; ".join(_part(p) for p in z.holds) or "empty")
+        + ("; ".join(_part(p) for p in z.holds) or NOTHING_FOR_US)
         + "."
         for z in rows
     ]

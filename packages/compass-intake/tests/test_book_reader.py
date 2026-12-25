@@ -99,3 +99,21 @@ def test_a_broken_book_never_raises() -> None:
     book = {"schema": "research.book.v1", "features": "no", "finds": [None], "look": 3}
     assert sheet_for(book, "F01") is None
     assert ideas_for(book, ["F01"]).layouts == []
+
+
+def test_what_is_open_stands_at_the_end_of_a_sheet() -> None:
+    """The reader builds from the answers; a list of questions first would hide that most of the sheet is settled."""
+    book = {
+        "schema": "research.book.v1",
+        "screens": [
+            {
+                "id": "S01",
+                "name": "Tools",
+                "open_points": [{"question": "Who opens the shed?", "who": "user"}],
+                "first_question": {"text": "What is free now?", "mark": "package"},
+            }
+        ],
+    }
+    sheet = sheet_for(book, "S01")
+    assert sheet is not None
+    assert sheet.text.index("What is free now?") < sheet.text.index("Who opens the shed?")

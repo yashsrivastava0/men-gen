@@ -29,14 +29,15 @@ uv run python -m mde_research_agent.book run --package <export.json> --search-on
 A whole book. `LLM_MODE` decides whether the model is the mock (made-up text, free) or live (costs money). The models come from `MODEL_ROUTES`, the limit from `RESEARCH_LIVE_BUDGET_USD`:
 
 ```
-LLM_MODE=live RESEARCH_LIVE_BUDGET_USD=1.50 uv run python -m mde_research_agent.book run --package <export.json> --out <folder>
+LLM_MODE=live MODEL_ROUTES=fast=gemini-3.5-flash-lite,standard=gemini-3.5-flash-lite,deep=gemini-3.8-flash RESEARCH_LIVE_BUDGET_USD=1.50 uv run python -m mde_research_agent.book run --package <export.json> --out <folder>
 ```
 
 | Wish | How |
 | --- | --- |
 | Go on after a stop | the same command with the same `--out`: no search, page or model call is done twice |
 | A cheaper, thinner book | `--pages 60 --searches 60`; they only lower the limits of the app's size (`data/book/limits.yaml`) |
-| The money ran out | the book is written with what is there and says "partial"; run the same command again with a higher limit |
+| The money ran out | the book is written with what is there and says "partial"; run the same command again with a higher limit. The limit counts for all starts of one run together |
+| The book says that calls failed | `trace` shows each one with the reason the service gave. Eight failures in a row, or a refused key, stop the run; put the cause right and run the same command again |
 | The package changed | a new folder and `--previous <old folder>`: only what changed is researched again |
 | Where does this line come from? | `uv run python -m mde_research_agent.book why <folder> S03.states.2` |
 | What did the run do, and what was wasted? | `uv run python -m mde_research_agent.book trace <folder>` |

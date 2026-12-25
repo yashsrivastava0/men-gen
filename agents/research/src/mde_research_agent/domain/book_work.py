@@ -110,6 +110,9 @@ class WorkList(W):
         ""  # every word of the package: a number or a name that stands here needs no find
     )
     package_numbers: dict[str, str] = Field(default_factory=dict)  # number -> its one-line name
+    outside: dict[str, str] = Field(
+        default_factory=dict
+    )  # the features, paths and screens this run was not asked for: number -> their words
 
     def order(self, order_id: str) -> Order | None:
         return next((o for o in self.orders if o.id == order_id), None)

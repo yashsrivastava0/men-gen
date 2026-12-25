@@ -7,7 +7,7 @@ it was started on.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -23,6 +23,7 @@ from mde_research_agent.book.context import BookContext, BookPorts
 from mde_research_agent.book.director import run_book
 from mde_research_agent.book.limits import limits_for
 from mde_research_agent.book.orders import read_work
+from mde_research_agent.book.part import ONLY, part_of
 from mde_research_agent.book.printer import print_book
 from mde_research_agent.book.run_folder import OLD_BOOK, OLD_ORDERS, RunFolder
 from mde_research_agent.book.tracing import Trace
@@ -79,14 +80,20 @@ def open_run(
     today: date | None = None,
     clock: Clock | None = None,
     search_only: bool = False,
+    only: Collection[str] = (),
 ) -> BookRun:
-    """Everything a run needs. Raises ``NoPackage`` or ``OtherRun``; reads and writes only inside ``folder``."""
+    """``only``: the numbers of some features, paths and screens; then only this part of the package is researched.
+    Everything a run needs. Raises ``NoPackage`` or ``OtherRun``; reads and writes only inside ``folder``."""
     brief = _brief(export)
     package = brief.get("package")
     if not package:
         raise NoPackage("this export has no package; the research book is made from one")
     the_clock = clock or SystemClock()
-    work = read_work(brief)
+    if only:
+        brief, work = part_of(brief, only)
+        package = brief["package"]
+    else:
+        work = read_work(brief)
     limits, note = limits_for(work.app.size)
     files = RunFolder(folder)
     digest = hash_json(package)
@@ -118,7 +125,14 @@ def open_run(
         today=about.today,
         label=label,
         private=lambda query: bool(find_private(query, terms)),
-        notes=[note] if note else [],
+        notes=[
+            *([note] if note else []),
+            *(
+                [ONLY.format(ids=", ".join(o.id for o in work.of("feature", "path", "screen")))]
+                if only
+                else []
+            ),
+        ],
     )
     return BookRun(ctx=ctx, about=about)
 

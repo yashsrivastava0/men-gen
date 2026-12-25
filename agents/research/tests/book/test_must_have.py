@@ -139,7 +139,7 @@ async def test_the_paths_and_the_whole_app_can_already_have_it(tmp_path: Path) -
 
     def group(inp: FeaturesIn) -> FeaturesOut:
         asked.append(inp)
-        named = {"Alpha": ["P01"], "Beta": ["app"], "Gamma": ["P99"]}
+        named = {"Alpha": ["P01"], "Beta": ["APP"], "Gamma": ["P99"]}
         return FeaturesOut(
             rows=[
                 FeatureRow(feature=f"Something {word} quite else", lines=[1], ours=ids)
@@ -151,8 +151,8 @@ async def test_the_paths_and_the_whole_app_can_already_have_it(tmp_path: Path) -
     world.ctx.work.app.offline = ["Without internet the list opens as it was."]
     rows = {r.feature.split()[1]: r for r in await must_have_table(world.ctx, seen(world))}
     assert (rows["Alpha"].ours, rows["Alpha"].ours_ids) == ("there", ["P01"])
-    assert (rows["Beta"].ours, rows["Beta"].ours_ids) == ("there", [])
+    assert (rows["Beta"].ours, rows["Beta"].ours_ids) == ("there", ["APP"])
     assert rows["Gamma"].ours == "missing"
     path = world.ctx.work.of("path")[0]
     assert asked[0].paths[0].startswith(f"{path.id} {path.name}: ") and "1." in asked[0].paths[0]
-    assert asked[0].whole == ["app: Without internet the list opens as it was."]
+    assert asked[0].whole == ["APP: Without internet the list opens as it was."]

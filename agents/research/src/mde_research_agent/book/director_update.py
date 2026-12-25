@@ -264,8 +264,7 @@ def _row(ctx: BookContext, row: MustHaveRow) -> MustHaveRow | None:
     elif is_later(row.feature, ctx.work.later):
         ours = "later"
     else:
-        gone = row.ours == "refused" or (row.ours == "there" and bool(row.ours_ids))
-        ours = "missing" if gone else row.ours  # "there" without a number holds for the whole app
+        ours = "missing" if row.ours in ("there", "refused") else row.ours
     if ours == row.ours and ids == row.ours_ids:
         return row
     return row.model_copy(update={"ours": ours, "ours_ids": ids})

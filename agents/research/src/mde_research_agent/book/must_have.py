@@ -19,15 +19,13 @@ from mde_research_agent.calls.book.features import (
 )
 from mde_research_agent.core.text import same_thing
 from mde_research_agent.domain.book import MustHaveRow
-from mde_research_agent.domain.book_work import CastApp
+from mde_research_agent.domain.book_work import WHOLE_APP, CastApp
 
 _SHOWS = ("steps", "feature", "rule", "state", "other")
 """Kinds of finds that show that an app has something. A complaint or a colour does not."""
 _TOLD = ("features", "main_path", "main_screens", "limits")
 """The parts of a profile that say what one can do in an app."""
 SAYS_CHARS = 900
-WHOLE_APP = "app"
-"""The number of what holds for the whole app, such as what works without internet: there, and in no one feature."""
 LATER, REFUSED = "later", "refused"
 """What we have only later and what was refused get numbers for the call: ``later1``, ``refused1``."""
 Level = Literal["must", "common", "special"]
@@ -41,7 +39,8 @@ async def must_have_table(ctx: BookContext, ev: Evidence) -> list[MustHaveRow]:
     if not looked_into:  # an app of which nothing could be read says nothing about what apps have
         return []
     # every feature of the package, also the ones this run was not asked about: they are not missing in our app
-    texts = {o.id: " ".join(o.text.split())[:SAYS_CHARS] for o in ctx.work.of("feature")}
+    words = ctx.work.outside | {o.id: o.text for o in ctx.work.of("feature", "path")}
+    texts = {i: " ".join(text.split())[:SAYS_CHARS] for i, text in words.items()}
     ours = [
         OurFeature(id=n, name=ctx.work.package_numbers[n], says=texts.get(n, ""))
         for n in _numbers(ctx, "F")
@@ -51,7 +50,7 @@ async def must_have_table(ctx: BookContext, ev: Evidence) -> list[MustHaveRow]:
         apps=[f"{a.id} {a.name} ({a.kind})" for a in looked_into],
         ours=ours,
         paths=[
-            f"{o.id} {o.name}: {' '.join(o.text.split())[:SAYS_CHARS]}" for o in ctx.work.of("path")
+            f"{n} {ctx.work.package_numbers[n]}: {texts.get(n, '')}" for n in _numbers(ctx, "P")
         ],
         whole=[f"{WHOLE_APP}: {x}" for x in ctx.work.app.offline],
         rules=[f"{n} {ctx.work.package_numbers[n]}" for n in _numbers(ctx, "R")],
@@ -120,6 +119,7 @@ def _row(
     seen = {lines[n].app for n in named}
     seen_in = [a.id for a in apps if a.id in seen]
     known = {n for letter in "FPR" for n in _numbers(ctx, letter)}
+    known |= {WHOLE_APP} if ctx.work.app.offline else set()
     ids = [i for i in dict.fromkeys(row.ours) if i in known]
     return MustHaveRow(
         feature=name,
@@ -147,7 +147,7 @@ def _ours(
     marks = {f"{REFUSED}{n}" for n, _ in enumerate(ctx.work.stop, 1)}
     if guard.refused_in(name) or (marks & set(named) and not ids):
         return "refused"
-    if ids or (WHOLE_APP in named and ctx.work.app.offline):
+    if ids:
         return "there"
     planned = {f"{LATER}{n}" for n, _ in enumerate(ctx.work.later, 1)} & set(named)
     return "later" if planned or is_later(name, ctx.work.later) else "missing"

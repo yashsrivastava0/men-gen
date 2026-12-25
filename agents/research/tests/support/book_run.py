@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Collection, Mapping
 from copy import deepcopy
 from dataclasses import dataclass
 from pathlib import Path
@@ -50,6 +50,7 @@ def open_world(
     raw: dict[str, Any] | None = None,
     overrides: Mapping[str, Callable[[Any], Any]] | None = None,
     model: bool = True,
+    only: Collection[str] = (),
 ) -> World:
     """Open a run (or go on with one) on the made-up web. ``model=False`` is a run that only searches."""
     web = web or BookWorld()
@@ -65,6 +66,7 @@ def open_world(
         label="mock" if model else "search-only",
         today=TODAY,
         search_only=not model,
+        only=only,
     )
     return World(run, web, gateway)
 

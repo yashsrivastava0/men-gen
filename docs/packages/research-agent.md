@@ -24,7 +24,7 @@ An export with a complete package gets a **research book** instead of the playbo
 | --- | --- |
 | Shapes | `domain/book.py` (the book), `domain/book_lines.py` (addresses), `domain/book_work.py` (orders, questions, finds, limits) |
 | Steps | `book/director.py` gives the order; one file for each step; `book/director_state.py` saves and goes on |
-| Model calls | `calls/book/`: `cast_words`, `cast`, `profile`, `features`, `questions`, `read_page`, `see_screen`, `describe_screen`, `check_finds`, `write_sheet.<kind>`, `enhance_sheet.<kind>`, `builder_check`, `look`, `summary`, all under `rsch.book.` with a mock handler and a fallback that never invents |
+| Model calls | `calls/book/`: `cast_words`, `cast`, `profile`, `features`, `questions`, `read_page`, `see_screen`, `describe_screen`, `check_finds`, `write_sheet.<kind>`, `enhance_sheet.<kind>`, `builder_check`, `mend`, `look`, `summary`, all under `rsch.book.` with a mock handler and a fallback that never invents |
 | Data | `data/book/`: `limits.yaml` (apps, searches, pages, rounds for each size), `search_families.yaml`, `views.yaml`, `writing.yaml`, `page_kinds.yaml`, `country_names.yaml` and others |
 | Ports | `adapters/keenable.py`, `adapters/search/keenable.py`, `adapters/fetch/keenable.py`; `adapters/search/store.py` and `adapters/fetch/reviews.py` for the app store. Facts: [provider-facts](../research-agent/provider-facts.md) |
 | Python | `book/compose.py`: `open_run`, `make_book`, `finish_book`, `load_book`; the service calls them for an export with a package unless `RESEARCH_BOOK=off` |

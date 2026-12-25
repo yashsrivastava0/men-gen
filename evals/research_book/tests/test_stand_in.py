@@ -16,6 +16,7 @@ from support.book_world import (  # noqa: E402  # pyright: ignore[reportMissingI
 )
 
 from evals.research_book import judge, stand_in  # noqa: E402
+from evals.research_book.measure import order_ids_of, work_of  # noqa: E402
 from mde_core.errors import CassetteMissing  # noqa: E402
 from mde_research_agent.book.compose import BookRun  # noqa: E402
 
@@ -94,20 +95,11 @@ async def test_the_builder_reads_the_finished_sheets_once_more(tmp_path: Path) -
     assert [g["question"] for g in asked] == ["How long is it shown?"]
 
 
-def test_a_slice_keeps_only_what_belongs_to_the_numbers() -> None:
-    export = json.loads(PACKAGE.read_text(encoding="utf-8"))
-    pack = stand_in.sliced_export(export, ["F02", "S03"])["brief"]["package"]
-    assert [f["id"] for f in pack["features"]] == ["F02"] and [
-        s["id"] for s in pack["screens"]
-    ] == ["S03"]
-    assert pack["paths"] == []
-    assert pack["look"] == export["brief"]["package"]["look"]
-    assert pack["not_included"] == export["brief"]["package"]["not_included"]
-    assert "F01" not in json.dumps(pack) and "S01" not in json.dumps(pack["screens"])
-    assert pack["look_ups"], "the look-up that helps F02 stays"
-    assert export["brief"]["package"]["paths"], "the input is not changed"
-    with pytest.raises(ValueError, match="F99"):
-        stand_in.sliced_export(export, ["F99"])
+def test_a_part_of_the_package_is_measured_with_the_names_of_the_whole() -> None:
+    work = work_of(PACKAGE, ["F02", "S03"])
+    assert order_ids_of(PACKAGE, ["F02", "S03"]) == ["F02", "S03"]
+    assert {"F01", "F02", "P01"} <= set(work.package_numbers)
+    assert work_of(PACKAGE).package_numbers == work.package_numbers
 
 
 async def test_the_judge_waits_for_its_file_and_reads_it(tmp_path: Path) -> None:

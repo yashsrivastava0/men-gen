@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 
 from mde_research_agent.book.check_known import Known
@@ -90,6 +91,7 @@ def _input(ctx: BookContext, ev: Evidence, sheets: Sheets) -> SummaryIn:
         about=about_app(ctx),
         lines=w.summary_lines,
         offers=ctx.limits.offers,
+        ours=[f"{n} {x}" for n, x in ctx.work.package_numbers.items() if re.match(r"[FP]\d", n)],
         said=said,
         missing=missing,
         checks=checks,

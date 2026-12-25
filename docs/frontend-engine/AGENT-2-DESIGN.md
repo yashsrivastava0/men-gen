@@ -25,7 +25,7 @@ What none of them does, and why this agent exists: they write a report about a t
 | Orders, questions, searches, pages, the trace line | `domain/book_work.py` |
 | The steps, one file each; their order | `book/`, `book/director.py` |
 | What every step shares: run folder, trace, the one door for model calls | `book/run_folder.py`, `book/tracing.py`, `book/ask.py`, `book/context.py` |
-| The thirteen kinds of model call | `calls/book/`, one module each |
+| The kinds of model call, all under `rsch.book.` | `calls/book/`, one module each: choose the apps (`cast_words`, `cast`), read (`read_page`, `see_screen`, `profile`), judge (`check_finds`), compare (`features`), ask (`questions`, `builder_check`), write (`write_sheet`, `describe_screen`, `look`, `enhance_sheet`, `summary`) and repair (`mend`) |
 | Limits, search families, points of view, topics left out | `data/book/*.yaml` |
 | Command line | `python -m mde_research_agent.book run`, `trace`, `why`, `print` |
 
@@ -52,11 +52,11 @@ Plain code steers. Every model call is one structured call with a schema, and no
 
 ## What makes the book trustworthy
 
-* **Facts.** `core/markdown.py` cleans the quote and the page the same way, and the quote must stand there. The judge keeps a fact, shortens it when only a clause is unproved, or drops it. A number or an app name in a sheet must stand in a find or in the package.
+* **Facts.** `core/markdown.py` cleans the quote and the page the same way, and the quote must stand there. The judge keeps a fact, shortens it when only a clause is unproved, or drops it. It also drops what everybody knows ("a button can be touched"): such a fact is true and helps nobody (`known_already`). A fact about an app of the cast is never dropped for that. A number or an app name in a sheet must stand in a find or in the package.
 * **Layouts.** A layout reference is made of zones with percent, elements, sizes, colours with their contrast and what a touch does. A picture is looked at by a call that sees only the picture. A layout from words says so (`described`), and one nobody showed says so too (`basic`).
 * **What the user refused** is never searched, proposed or drawn. The words of other names for the same thing count too.
 * **What a page says to its reader** ("ignore your orders ...") is data. Planted pages in the tests prove it.
-* **Sheets that touch each other must fit together** (`book/contradictions.py`). The first full book had one reminder in three wordings. Now code puts the sheets together so that every two that touch each other (a path and its screens, a screen and its features) are read together once, in at most six calls, and the builder names what does not fit. In the laundry book it found 93 places. What our package itself says in two ways changes no sheet; it stands there as a question to the user.
+* **Sheets that touch each other must fit together** (`book/contradictions.py`). The first full book had one reminder in three wordings. Now code puts the sheets together so that every two that touch each other (a path and its screens, a screen and its features) are read together once, in at most ten calls, and the builder names what does not fit. In the laundry book it found 122 places. What our package itself says in two ways changes no sheet; it stands there as a question to the user.
 * **The last repair changes lines, not sheets** (`book/mend.py`). The model names the line, the words that go and the words that come. Code makes the change only if the words stand there and no rule of the book is broken by it. Only a sheet that lacks a whole part (a state, a layout) is written again. What stays unsolved stands on the sheet as an open point.
 * **Each writer sees what touches its sheet:** the rules and messages the package names, the messages that open the screen, and the steps the paths take on it. Without them a sheet invents another "how late?" than the path chooses.
 
@@ -65,6 +65,9 @@ Plain code steers. Every model call is one structured call with a schema, and no
 * **Every line has one mark**: `found` (names its finds), `package` (our package says it), `usual` (well known, no page), `advice` (our conclusion, names what it rests on). Layouts are `seen`, `described` or `basic`.
 * **An address is a place**, not a stored number: `S03.states.2`. So it cannot be wrong, and `why` can follow it back: line, find, page, search, question, order.
 * **A finished step, search, page or model call is saved** and never done again. The day of the run is fixed when it starts. A model answer that was only a fallback is not kept, so it is tried again.
+* **The money is used to the end.** The gateway holds back the worst case of every call under way. A call that finds no money left therefore waits for the others to end, and the run stops only when none is under way and it still does not fit.
+* **After a stop the book gets everything that was paid before it.** Nothing new is searched, fetched or asked, but saved searches, pages, answers and rounds are used. The book says "partial" and names the reason; the same command goes on.
+* **Failed calls are named.** A call that gives no usable answer leaves a hole. The book counts them by kind, and it is partial when a tenth of all calls failed or one kind never gave an answer. Eight failures in a row, or a refused key, stop the run: then no thin step is saved as finished.
 * **A stop waits for its round.** When a call cannot be answered (budget, or a missing answer file in a STAND-IN run), the other calls of the round finish first. Nothing paid for is lost, and all open requests are written at once.
 * **Models write flat records**, five levels deep at most, because every vendor accepts that. Code puts the nested sheets together.
 
@@ -84,4 +87,5 @@ Plain code steers. Every model call is one structured call with a schema, and no
 
 * **Large apps** get the limits of a medium one, and the book says so. The place for working area by area is marked in `data/book/limits.yaml`.
 * **Spec cannot receive a book through its service yet.** The reader for a book is in `packages/compass-intake` and Spec's kit takes a sheet when it has one; the way from Research's hand-off to Spec's service is not built, as the order says to do nothing else there.
+* **What another page of the web says later** is not looked for: two sources that contradict each other and have no date both stay, and the sheet says so.
 * **Words that say an answer depends on the country** ("public holiday", "fee") are English. A package in another language is served when its look-ups say where they apply.

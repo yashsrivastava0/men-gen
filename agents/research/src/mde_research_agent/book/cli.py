@@ -17,7 +17,7 @@ import argparse
 import asyncio
 import json
 import sys
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -67,6 +67,7 @@ async def run(
     previous: Path | None = None,
     pages: int = 0,
     searches: int = 0,
+    only: Collection[str] = (),
 ) -> tuple[ResearchBook, Path]:
     from mde_research_agent.compose import build_gateway
 
@@ -99,6 +100,7 @@ async def run(
             label=label,
             clock=clock,
             search_only=search_only,
+            only=only,
         )
         opened.ctx.limits = cheaper(opened.ctx.limits, pages=pages, searches=searches)
         if previous is not None:
@@ -126,6 +128,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     p.add_argument("--pages", type=int, default=0, help="read fewer pages: a cheaper, thinner book")
     p.add_argument("--searches", type=int, default=0, help="search less often")
+    p.add_argument(
+        "--only",
+        default="",
+        help="only these features, paths and screens, as F01,P02,S03: a cheap book for a part of the app",
+    )
     p = sub.add_parser("trace", help="the run as a tree")
     p.add_argument("run", type=Path)
     p = sub.add_parser("why", help="where a line of the book comes from")
@@ -145,6 +152,7 @@ def main(argv: list[str] | None = None) -> int:
                     previous=args.previous,
                     pages=args.pages,
                     searches=args.searches,
+                    only=[x.strip() for x in args.only.split(",") if x.strip()],
                 )
             )
             c = book.about.counts

@@ -22,7 +22,6 @@ from __future__ import annotations
 
 import argparse
 import asyncio
-import copy
 import json
 import sys
 from collections import Counter
@@ -55,7 +54,6 @@ from mde_spec_core.callkit import json_candidates
 DRAIN_S = 180.0
 RUN_ID = "rrn_standin"  # the same every round, so a request keeps its name
 FINISHED = "12-the-book.json"
-SLICED = ("features", "paths", "screens")
 Maker = Callable[[BookRun], Awaitable[ResearchBook]]
 
 
@@ -77,62 +75,6 @@ class BookProvider(FileProvider):
                 json.dumps(data, ensure_ascii=False), encoding="utf-8"
             )
             raise
-
-
-# ----------------------------------------------------------------------------------------------- a slice
-
-
-def _ids(rows: Any) -> set[str]:
-    return {str(r.get("id")) for r in rows or () if isinstance(r, Mapping)}
-
-
-def _points_at(record: Mapping[str, Any], fields: Sequence[str], numbers: Collection[str]) -> bool:
-    return any(set(record.get(f) or ()) & set(numbers) for f in fields)
-
-
-def _without(value: Any, gone: Collection[str]) -> Any:
-    """Take removed numbers out of every list; a single pointer to one becomes empty."""
-    if isinstance(value, Mapping):
-        return {k: v if k == "id" else _without(v, gone) for k, v in value.items()}
-    if isinstance(value, list):
-        return [_without(v, gone) for v in value if not (isinstance(v, str) and v in gone)]
-    return "" if isinstance(value, str) and value in gone else value
-
-
-def slice_package(package: Mapping[str, Any], only: Collection[str]) -> dict[str, Any]:
-    """The package with only these features, paths and screens, and with what belongs to them."""
-    out = copy.deepcopy(dict(package))
-    have = set().union(*(_ids(out.get(part)) for part in SLICED))
-    unknown = sorted(set(only) - have)
-    if unknown:
-        raise ValueError(f"--only names no feature, path or screen: {', '.join(unknown)}")
-    gone = have - set(only)
-    for part in SLICED:
-        out[part] = [r for r in out.get(part) or () if r.get("id") in only]
-    kept = set(only)
-    features = out.get("features") or []
-    out["rules"] = [
-        r
-        for r in out.get("rules") or ()
-        if _points_at(r, ("features", "screens"), kept)
-        or not (r.get("features") or r.get("screens"))
-    ]
-    kept |= _ids(out["rules"])
-    remembered = {t for f in features for t in f.get("remembers") or ()}
-    out["things"] = [t for t in out.get("things") or () if t.get("id") in remembered]
-    out["services"] = [s for s in out.get("services") or () if _points_at(s, ("features",), kept)]
-    out["look_ups"] = [x for x in out.get("look_ups") or () if _points_at(x, ("helps",), kept)]
-    out["assumed"] = [a for a in out.get("assumed") or () if _points_at(a, ("about",), kept)]
-    return _without(out, gone)
-
-
-def sliced_export(export: Mapping[str, Any], only: Collection[str]) -> dict[str, Any]:
-    out = copy.deepcopy(dict(export))
-    brief = out.get("brief", out)
-    if not brief.get("package"):
-        raise ValueError("this export has no package")
-    brief["package"] = slice_package(brief["package"], only)
-    return out
 
 
 # ----------------------------------------------------------------------------------------------- answers
@@ -184,9 +126,8 @@ def stand_in_gateway(provider: FileProvider, clock: Clock) -> InProcessGatewayCl
     )
 
 
-def read_export_file(package: Path, only: Collection[str]) -> dict[str, Any]:
-    export = json.loads(package.read_text(encoding="utf-8"))
-    return sliced_export(export, only) if only else export
+def read_export_file(package: Path) -> dict[str, Any]:
+    return json.loads(package.read_text(encoding="utf-8"))
 
 
 async def run_round(
@@ -199,7 +140,7 @@ async def run_round(
     pages: int = 0,
 ) -> dict[str, Any]:
     """One round. ``pending`` lists the requests that wait; empty with ``status`` "done" means the book is written."""
-    export = read_export_file(package, only)
+    export = read_export_file(package)
     closers: list[Any] = []
     if ports is None:
         ports, closers = real_ports(load_research_settings())
@@ -216,11 +157,8 @@ async def run_round(
             runner=runner,
             label="stand-in",
             clock=clock,
+            only=only,
         )
-        if only:  # what the slice leaves out is still part of our app: no table may call it missing
-            whole = read_export_file(package, ())["brief"]["package"]
-            names = {str(r["id"]): str(r.get("name") or "") for r in whole.get("features") or ()}
-            run.ctx.work.package_numbers = names | run.ctx.work.package_numbers
         if pages:
             run.ctx.limits = run.ctx.limits.model_copy(update={"pages": pages})
         try:

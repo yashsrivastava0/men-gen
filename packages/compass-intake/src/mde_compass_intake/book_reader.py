@@ -184,9 +184,11 @@ def sheet_for(book: Mapping[str, Any], number: str) -> BookSheet | None:
     row, kind = found
     name = _text(row.get("name"))
     body = [f"SHEET {number} {name} ({kind}, from the research book)"]
-    for key, value in row.items():
-        if key not in ("id", "name", "size", "main", "neighbours", "layout_refs"):
-            body += _say(key, value, 0)
+    fields = [
+        k for k in row if k not in ("id", "name", "size", "main", "neighbours", "layout_refs")
+    ]
+    for key in sorted(fields, key=lambda k: k == "open_points"):  # what is open comes last
+        body += _say(key, row[key], 0)
     neighbours = [t for n in _strings(row.get("neighbours")) if (t := _neighbour_line(book, n))]
     if neighbours:
         body += ["neighbours:", *(f"  - {t}" for t in neighbours)]
