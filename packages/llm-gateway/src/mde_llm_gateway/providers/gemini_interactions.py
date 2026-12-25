@@ -42,13 +42,16 @@ from mde_llm_gateway.providers.base import ProviderCallError, ProviderRequest, P
 
 URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 API_REVISION = "2026-05-20"
-_MAX_RETRY_AFTER = 300.0
+_MAX_RETRY_AFTER = 300.0  # a longer wait is a limit for the day: the caller must know at once
 # The gateway's scale has a "none"; every model in use thinks at least a little.
 _EFFORT = {"none": "low", "low": "low", "medium": "medium", "high": "high"}
 _BOUNDS = frozenset(
     {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "minItems", "maxItems"}
 )
-_WAIT = re.compile(r"retry(?:Delay|_delay| in| after)?\W{0,6}(\d+(?:\.\d+)?) ?s", re.IGNORECASE)
+_WAIT = re.compile(
+    r"retry(?:Delay|_delay| in| after)?\W{0,6}(?=\d)(?:(\d+) ?h)? ?(?:(\d+) ?m)? ?(?:(\d+(?:\.\d+)?) ?s)?(?!\w)",
+    re.IGNORECASE,
+)
 _BLOCKED = frozenset(
     {
         "safety",
@@ -185,14 +188,16 @@ def parse_body(body: Mapping[str, object]) -> ProviderResponse:
 
 
 def _retry_after(headers: Mapping[str, str], body: str = "") -> float | None:
-    """How long to wait: from the header, else from the words of the error ("Please retry in 34.07s", "retryDelay")."""
-    said = headers.get("retry-after", "")
-    if not said and (found := _WAIT.search(body)):
-        said = found[1]
+    """How long to wait, in seconds: from the header, else from the words of the error ("Please retry in 1h8m5s",
+    "retryDelay": "34s")."""
     try:
-        return min(max(float(said), 0.0), _MAX_RETRY_AFTER)
+        return max(float(headers.get("retry-after", "")), 0.0)
     except ValueError:
-        return None
+        pass
+    if found := _WAIT.search(body):
+        hours, minutes, seconds = (float(x or 0) for x in found.groups())
+        return hours * 3600 + minutes * 60 + seconds
+    return None
 
 
 def map_http_error(response: httpx.Response) -> ProviderCallError | ProviderResponse:
@@ -207,13 +212,15 @@ def map_http_error(response: httpx.Response) -> ProviderCallError | ProviderResp
         return ProviderResponse(
             text="", usage=None, refusal=f"the model declined to answer ({code})"
         )
-    retryable = (status in (408, 429) or status >= 500) and code != _DAILY
+    wait = _retry_after(response.headers, response.text)
+    soon = wait is None or wait <= _MAX_RETRY_AFTER
+    retryable = (status in (408, 429) or status >= 500) and code != _DAILY and soon
     message = redact_text(str(error.get("message") or ""))[0]
     return ProviderCallError(
         f"Gemini returned HTTP {status} {code}: {message}"[:600],
         status=status,
         retryable=retryable,
-        retry_after=_retry_after(response.headers, response.text) if retryable else None,
+        retry_after=wait if retryable else None,
         details={"code": code},
     )
 

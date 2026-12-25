@@ -230,9 +230,10 @@ async def test_a_model_that_always_fails_stops_the_run(tmp_path: Path) -> None:
     assert ask.may_answer, "what is saved is still good"
     errors = [x.error for x in read_trace(RunFolder(tmp_path)) if x.kind == "call"]
     assert errors[0] == "ProviderError: the service said no", "the trace says why"
-    refused = asker(tmp_path / "key", Broken(status=401))
-    await refused.ask(CALL, In(text="n"))
-    assert refused.stopped, "a refused key is refused for every call"
+    for status in (401, 429):
+        refused = asker(tmp_path / str(status), Broken(status=status))
+        await refused.ask(CALL, In(text="n"))
+        assert "the service said no" in refused.stopped, "the next call would get the same answer"
 
 
 async def test_a_single_failure_stops_nothing(tmp_path: Path) -> None:

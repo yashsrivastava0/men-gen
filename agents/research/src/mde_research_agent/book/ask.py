@@ -8,8 +8,8 @@
   run comes to its end with what it has, and the book says that it is partial.
 * The gateway holds back the worst case of every call that is under way. So a call that finds no money left waits for one of
   the others to end, and only when none is under way the money is really used up.
-* A model that fails again and again is not there (a wrong key, a used up quota, a request it refuses): the run stops, so
-  that nothing thin is saved as finished, and the same folder goes on when the model answers again.
+* A model that fails again and again is not there, and a service that gives no access (a wrong key, a used up quota) says so
+  at the first call: the run stops, so that nothing thin is saved as finished, and the same folder goes on later.
 * Without a runner (``--search-only``, no model key) every call gives its deterministic fallback, which never invents.
 """
 
@@ -32,7 +32,8 @@ T = TypeVar("T")
 
 FAILED_IN_A_ROW = 8
 """So many calls without one usable answer between them: the model is not there. As many as run side by side."""
-NO_ACCESS = (401, 403)
+NO_SERVICE = (401, 402, 403, 429)
+"""No key, no money, no access, or no more calls (the gateway has waited already): the next call gets the same answer."""
 NOT_THERE = "the model gives no usable answer ({why})"
 
 
@@ -96,8 +97,9 @@ class Asker:
                 self._failed = self._failed + 1 if result.used_fallback else 0
                 if not result.used_fallback:
                     self._folder.write_json(result.output, "calls", name)
-                elif self._failed >= FAILED_IN_A_ROW or result.status in NO_ACCESS:
-                    self.stop(NOT_THERE.format(why=f"{cs.id}: {result.reason}"))
+                elif self._failed >= FAILED_IN_A_ROW or result.status in NO_SERVICE:
+                    why = (result.errors or [result.reason])[0]
+                    self.stop(NOT_THERE.format(why=f"{cs.id}: {why}"))
                 return result
 
     async def _run(self, runner: CallRunner, cs: ResearchCallSpec[I, O], inp: I) -> RunResult[O]:

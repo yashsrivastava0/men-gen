@@ -205,7 +205,7 @@ async def test_the_bounds_of_numbers_and_lists_are_not_sent() -> None:
     [
         ({"message": "Too many requests. Please retry in 34.5s."}, 34.5),
         ({"message": "slow down", "details": [{"retryDelay": "21s"}]}, 21.0),
-        ({"message": "Please retry in 9000s."}, 300.0),
+        ({"message": "Please retry in 1m30s."}, 90.0),
         ({"message": "Too many requests, 15 per minute."}, None),
     ],
 )
@@ -216,3 +216,22 @@ async def test_the_wait_can_stand_in_the_words_of_the_error(
     with pytest.raises(ProviderCallError) as caught:
         await provider(lambda r: httpx.Response(429, json=body)).complete(request())
     assert caught.value.retry_after == wait
+
+
+@pytest.mark.parametrize(
+    ("words", "header"),
+    [
+        ("limit: 500 requests per day. Please retry in 1h8m5s or upgrade.", ""),
+        ("Please retry in 9000s.", ""),
+        ("slow down", "4085"),
+    ],
+)
+async def test_a_limit_for_the_day_is_said_at_once(words: str, header: str) -> None:
+    """Seen in the first live call: waiting five minutes for a limit that lasts an hour helps nobody."""
+    body = {"error": {"code": "too_many_requests", "message": words}}
+    headers = {"Retry-After": header} if header else {}
+    with pytest.raises(ProviderCallError) as caught:
+        await provider(lambda r: httpx.Response(429, json=body, headers=headers)).complete(
+            request()
+        )
+    assert (caught.value.status, caught.value.retryable) == (429, False)
