@@ -100,6 +100,6 @@ book:
   shared_repaired_percent: 20       # orders of things, ways, server calls, patterns, paths, texts sent back by the checks
   judge_again_percent: 50           # choices looked at once more after a second writing
   judge_screens: 4                  # main screens in one look of the judge at layouts and touches
-  texts_per_screen: 22
+  texts_per_screen: 42              # 1132 texts on 27 screens (run A: 36, seven screens of run B: 59)
   families_percent: 15              # families of two screens or more, per 100 screens
   families_min: 3
