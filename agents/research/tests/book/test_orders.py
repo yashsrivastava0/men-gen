@@ -125,6 +125,24 @@ def test_the_name_of_the_app_changes_no_stamp(tmp_path: Path) -> None:
     assert {k: o.stamp for k, o in a.items()} == {k: o.stamp for k, o in b.items()}
 
 
+def test_a_stamp_names_the_languages_and_where_it_counts_the_place(tmp_path: Path) -> None:
+    def stamps(folder: str, place: str, languages: str) -> dict[str, str]:
+        export = tool_shelf_export()
+        app = export["brief"]["package"]["app"]
+        app["place"] = {"text": place, "mark": "said"}
+        app["languages"] = {"text": languages, "mark": "said"}
+        return {k: o.stamp for k, o in orders_of(tmp_path / folder, export).items()}
+
+    first = stamps("a", "Norway, a street in Oslo.", "Greek and English.")
+    assert stamps("b", "A street in Oslo, Norway.", "Greek first, then English.") == first
+    moved = stamps("c", "Greece, a street in Athens.", "Greek and English.")
+    assert {k for k in first if first[k] != moved[k]} == {"content", "L01"}
+    # the first language leads, and one that our list does not know is a language too
+    for folder, languages in (("d", "English and Greek."), ("e", "Greek, English and Norwegian.")):
+        other = stamps(folder, "Norway, a street in Oslo.", languages)
+        assert not [k for k in first if first[k] == other[k]]
+
+
 def test_a_package_without_look_paths_and_look_ups(tmp_path: Path) -> None:
     export = tool_shelf_export()
     pack = export["brief"]["package"]

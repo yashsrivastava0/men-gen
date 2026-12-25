@@ -1,6 +1,7 @@
 """A run that builds on an earlier one: "one feature was added". The pool, the finished calls and all sheets are taken over,
 code finds the orders whose stamp is new or changed, and only those go through questions, searching, writing and the gap round.
 Look, summary and offers are written again. Numbers go on counting, so nothing in the old sheets changes its meaning.
+When the app gets other languages every order is new; when it moves to another place, those are whose answers belong to a place.
 
 What was taken over is written into ``later-run.json``, so this run can be stopped and gone on with like any other.
 """
@@ -9,21 +10,24 @@ from __future__ import annotations
 
 import json
 import shutil
-from collections.abc import Sequence
+from collections import Counter
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from mde_research_agent.book.context import BookContext
-from mde_research_agent.book.orders import make_orders
+from mde_research_agent.book.orders import make_orders, stamp_of_today
 from mde_research_agent.book.pool import Pool
+from mde_research_agent.book.pool_files import LOOKED_AT, looked_at
 from mde_research_agent.book.steps import StepStore
 from mde_research_agent.book.trace import TRACE_FILE, Trace
-from mde_research_agent.domain.book_run import BookState, Order, SheetSet
+from mde_research_agent.domain.book import BOOK_FILE
+from mde_research_agent.domain.book_run import BookState, Order, Question, SheetSet
 
 FILE = "later-run.json"
 TAKEN = ("pool/searches", "pool/pages", "calls")  # pictures are looked at once and never kept
-FILES = (TRACE_FILE, "layouts-seen.json")
+FILES = (TRACE_FILE, LOOKED_AT)
 KEPT = ("orders", "cast", "apps")  # steps that are finished with what was taken over
 
 
@@ -62,6 +66,29 @@ def _has_sheet(sheets: SheetSet, o: Order) -> bool:
     return o.kind == "look" or bool(sheets.content if o.kind == "content" else sheets.hints)
 
 
+def _with_stamps_of_today(ctx: BookContext, new: Sequence[Order], old: BookState) -> BookState:
+    """A run from before the stamps named languages and place: its book says for which languages and which country it was
+    written. Without a book nothing tells, and then they count as the same, so that nothing is paid for on a guess."""
+    if all("-" in o.stamp for o in old.orders):
+        return old
+    languages, country = list(ctx.languages), ctx.country_name or ctx.country
+    try:
+        book = json.loads((ctx.earlier / BOOK_FILE).read_text(encoding="utf-8")) if ctx.earlier else {}  # fmt: skip
+    except (OSError, ValueError):
+        book = {}
+        ctx.trace.note("earlier", "the earlier run does not say its languages and its country; they count as the same")  # fmt: skip
+    same = {
+        "languages": book.get("languages", languages) == languages,
+        "place": book.get("country", country) == country,
+    }
+    now = {o.id: o.stamp for o in new}
+    orders = [
+        o.model_copy(update={"stamp": stamp_of_today(o.stamp, now.get(o.id, ""), **same)})
+        for o in old.orders
+    ]
+    return old.model_copy(update={"orders": orders})
+
+
 def compare(new: Sequence[Order], old: BookState) -> tuple[list[str], list[str]]:
     """The orders that are new, changed or never got a sheet; and those that are gone."""
     stamps = {o.id: o.stamp for o in old.orders}
@@ -75,6 +102,10 @@ def _without(state: BookState, removed: Sequence[str]) -> BookState:
     gone = set(removed)
     if not gone:
         return state
+
+    def stays(about: Sequence[str]) -> bool:
+        return not about or bool(set(about) - gone)
+
     s = state.sheets
     sheets = s.model_copy(
         update={
@@ -82,15 +113,63 @@ def _without(state: BookState, removed: Sequence[str]) -> BookState:
             "journeys": [x for x in s.journeys if x.number not in gone],
             "screens": [x for x in s.screens if x.number not in gone],
             "look_ups": [x for x in s.look_ups if x.number not in gone],
+            "contradictions": [c for c in s.contradictions if stays(c.about)],
         }
     )
     return state.model_copy(
         update={
             "sheets": sheets,
-            "not_found": [z for z in state.not_found if not z.about or set(z.about) - gone],
+            "not_found": [z for z in state.not_found if stays(z.about)],
             "questions": [q for q in state.questions if set(q.orders) - gone],
+            "builder_last": [q for q in state.builder_last if q.order not in gone],
         }
     )
+
+
+def _moved(new: Sequence[Order], old: BookState) -> bool:
+    """Is the app for another place now?"""
+    before = {o.id: o.stamp.split("-")[2:] for o in old.orders}
+    return any(
+        before.get(o.id) and place and before[o.id] != place
+        for o in new
+        if (place := o.stamp.split("-")[2:])
+    )
+
+
+def _without_old_place(state: BookState, changed: Iterable[str]) -> BookState:
+    """What was asked about the old place, and what was found for it, serves no order that is new now. Its numbers stay, a
+    sheet that is kept may name them. A look-up says itself which place it means, so its questions stay as they are."""
+    new = set(changed)
+    look_ups = {o.id for o in state.orders if o.kind == "look_up"}
+
+    def about_it(q: Question) -> bool:
+        return any(s.place for s in q.searches) and not look_ups & set(q.orders)
+
+    def left(orders: Sequence[str]) -> list[str]:
+        return [o for o in orders if o not in new]
+
+    ids = {q.id for q in state.questions if about_it(q)}
+    texts = {q.text for q in state.questions if q.id in ids}
+    questions = [
+        q.model_copy(update={"orders": left(q.orders), "must": q.must and bool(left(q.orders))})
+        if q.id in ids
+        else q
+        for q in state.questions
+    ]
+    finds = [
+        f.model_copy(update={"orders": left(f.orders)}) if f.question in ids else f
+        for f in state.finds
+    ]
+    not_found = [z for z in state.not_found if z.question not in texts or left(z.about)]
+    return state.model_copy(update={"questions": questions, "finds": finds, "not_found": not_found})
+
+
+def _pictures_used(folder: Path, state: BookState) -> dict[str, int]:
+    """What the earlier run looked at, in all and for one app at most: it comes on top of both limits."""
+    known = {y.id for y in state.layouts}
+    seen = [x for x in looked_at(folder).values() if not x["id"] or x["id"] in known]
+    apps = Counter(x["app"] for x in seen)
+    return {"pictures": len(seen), "pictures_per_app": max(apps.values(), default=0)}
 
 
 def take_over(ctx: BookContext, store: StepStore) -> LaterRun | None:
@@ -107,16 +186,20 @@ def take_over(ctx: BookContext, store: StepStore) -> LaterRun | None:
         ctx.trace = Trace(ctx.folder)
         _open_pool(ctx, {})
         orders, stop = make_orders(ctx)
+        old = _with_stamps_of_today(ctx, orders, old)
         changed, removed = compare(orders, old)
         pool = ctx.pool
         used = {
             "searches": pool.searches_used,
             "store_searches": pool.store_searches_used,
             "pages": pool.pages_read,
+            **_pictures_used(ctx.folder, old),
         }
         state = _without(old, removed).model_copy(
             update={"orders": orders, "stop": stop, "gaps": [], "gap_rounds": 0}
         )
+        if _moved(orders, old):
+            state = _without_old_place(state, changed)
         state.drafts = state.sheets
         for name in KEPT:
             store.save(name, state)
@@ -139,7 +222,9 @@ def starting_state(folder: Path) -> BookState:
 
 
 def _open_pool(ctx: BookContext, used: dict[str, int]) -> None:
-    """The pool over the taken-over folder. What the earlier run used comes on top of the limits of this one."""
+    """The pool over the taken-over folder. What the earlier run used comes on top of the limits of this one. The files of its
+    pictures are not taken over, so the pool counts only those this run loads."""
+    own = {"pictures": ctx.limits.pictures}
     limits = ctx.limits.model_copy(
         update={name: getattr(ctx.limits, name) + n for name, n in used.items()}
     )
@@ -147,7 +232,7 @@ def _open_pool(ctx: BookContext, used: dict[str, int]) -> None:
     ctx.pool = Pool(
         ctx.folder,
         old.ports,
-        limits=limits,
+        limits=limits.model_copy(update=own),
         trace=ctx.trace,
         as_of=old.as_of,
         private=old.private,

@@ -7,10 +7,12 @@ The weights and word lists stand in ``data/book/orders.yaml``.
 from __future__ import annotations
 
 import hashlib
+import re
 from collections.abc import Iterable, Sequence
 from typing import Any
 
 from mde_research_agent.book.context import BookContext
+from mde_research_agent.book.places import language_codes
 from mde_research_agent.book.steering import load
 from mde_research_agent.book.wording import is_open_place, names_place
 from mde_research_agent.core.refused import names_refused
@@ -19,7 +21,9 @@ from mde_research_agent.domain.book_run import GuessedFigure, Order, StopList
 from mde_research_agent.intake.pack import SOFT, Pack, PFeature, PPath, PScreen
 from mde_research_agent.intake.pack_cards import card, look_card
 
+_WORD = re.compile(r"[^\W\d_]+")
 WHOLE = ("look", "content", "hints")  # the orders that belong to the whole app
+PLACED = ("content", "look_up")  # answered for the place of the app, whatever their words say
 
 
 def _unique(items: Iterable[str], most: int = 0, without: str = "") -> list[str]:
@@ -164,6 +168,31 @@ def _stamp_of(pack: Pack, number: str, *more: str) -> str:
     return _stamp(card(pack, number), *(_one_line(pack, n) for n in _pointed(rec)), *more)
 
 
+# A whole stamp is "text-languages-place": what the package says about the order, the languages of the app, and its place
+# where that counts.
+def _languages(ctx: BookContext) -> str:
+    """The languages in their order, the first one leads. Our list does not know every language: of those it lacks the names
+    count, words with a capital letter, and without any known one the whole sentence."""
+    text = ctx.pack.app.languages.text
+    names = {w for w in _WORD.findall(text) if w[:1].isupper() and len(w) > 2}
+    more = sorted(w.casefold() for w in names if not language_codes(w))
+    return " ".join((*ctx.languages, *more) if ctx.languages else tokens(text))
+
+
+def _place(ctx: BookContext) -> str:
+    """The words of the place, whatever their order. No list of words decides here: a longer list is no other place."""
+    place = ctx.pack.app.place
+    return " ".join(sorted(set(tokens(place.text)))) if place.mark != "open" else ""
+
+
+def stamp_of_today(old: str, now: str, *, languages: bool, place: bool) -> str:
+    """An old stamp that holds only the text part gets the other parts of ``now``, where languages and place are the same."""
+    if "-" in old:
+        return old
+    parts = zip(now.split("-")[1:], (languages, place), strict=False)
+    return "-".join((old, *(part if same else "other" for part, same in parts)))
+
+
 # --- the orders ------------------------------------------------------------------------------------------------------
 class _Maker:
     def __init__(self, ctx: BookContext) -> None:
@@ -173,6 +202,7 @@ class _Maker:
         self.main = main_screens(ctx.pack)
         self.first = first_paths(ctx.pack)
         self.guesses = guessed_figures(ctx.pack)
+        self.languages, self.place = _stamp(_languages(ctx))[:8], _stamp(_place(ctx))[:8]
 
     def order(self, id: str, kind: Any, name: str, **more: Any) -> Order:
         guesses = self.guesses.get(id, [])
@@ -180,6 +210,8 @@ class _Maker:
         words = " ".join((name, o.in_short, *(g.text for g in guesses)))
         if kind != "look_up" and names_place(words, self.language):
             o.place_matters = True
+        placed = o.place_matters or kind in PLACED
+        o.stamp = "-".join((o.stamp, self.languages, *((self.place,) if placed else ())))
         return o
 
     def feature(self, f: PFeature) -> Order:

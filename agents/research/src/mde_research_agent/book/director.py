@@ -32,7 +32,8 @@ from mde_research_agent.book.reading import DOWN, answer
 from mde_research_agent.book.steering import knob, load
 from mde_research_agent.book.steps import NAMES, StepStore
 from mde_research_agent.calls.base import CallRunner, ResearchCallSpec, RunResult
-from mde_research_agent.domain.book import Book
+from mde_research_agent.core.text import tokens
+from mde_research_agent.domain.book import Book, Contradiction
 from mde_research_agent.domain.book_run import BookState, Order, SheetSet
 
 log = get_logger(__name__)
@@ -158,10 +159,10 @@ async def _enhance(ctx: BookContext, state: BookState, todo: Sequence[Order]) ->
     )
     state.sheets = _in_place(state.drafts, new)
     work = sheets.ask_builder(ctx, state, state.sheets, todo)
-    state.builder_last = (
-        await guarded(ctx, state, "the last questions of the developer", work) or []
-    )
-    return f"{_count(new)} sheets, {len(state.builder_last)} questions left"
+    asked = await guarded(ctx, state, "the last questions of the developer", work) or []
+    written = {o.id for o in todo}  # what was asked about a sheet that stays is still open
+    state.builder_last = [*(q for q in state.builder_last if q.order not in written), *asked]
+    return f"{_count(new)} sheets, {len(asked)} questions left"
 
 
 async def _look(ctx: BookContext, state: BookState, todo: Sequence[Order]) -> str:
@@ -194,16 +195,29 @@ RUN: dict[str, Step] = {
 
 
 def _in_place(old: SheetSet, new: SheetSet) -> SheetSet:
-    """New sheets in the place of the old ones. Content, hints and contradictions are written as a whole, so their old
-    records go when there are new ones."""
+    """New sheets in the place of the old ones. Content and hints are written as a whole, so their old records go when there
+    are new ones."""
     out = old.merged(new)
     return out.model_copy(
         update={
             "content": new.content or old.content,
             "hints": new.hints or old.hints,
-            "contradictions": new.contradictions or old.contradictions,
+            "contradictions": _contradictions(old, new),
         }
     )
+
+
+def _contradictions(old: SheetSet, new: SheetSet) -> list[Contradiction]:
+    """Those about sheets that stay, then the new ones. One that is said again, with the same topic, stands once."""
+    sheets = [*new.features, *new.journeys, *new.screens]
+    written = {s.number for s in sheets if s != old.sheet(s.number)}
+    stay = [c for c in old.contradictions if not c.about or set(c.about) - written]
+    out = {tuple(tokens(c.topic)): c for c in stay}
+    for c in new.contradictions:
+        twin = out.get(key := tuple(tokens(c.topic)))
+        about = [*(twin.about if twin else ()), *c.about]
+        out[key] = c.model_copy(update={"about": list(dict.fromkeys(about))})
+    return list(out.values())
 
 
 def _count(s: SheetSet) -> int:
@@ -289,6 +303,8 @@ async def _partial(
             note_gap(state, texts[name])
     await _tell_gaps(ctx, [g for g in state.gaps if g not in before], step)
     if at < NAMES.index("enhance"):  # the drafts are newer than the sheets of an earlier run
+        same = {q.order for q in state.builder_last if drafts.sheet(q.order) == state.sheets.sheet(q.order)}  # fmt: skip
+        state.builder_last = [q for q in state.builder_last if q.order in same]
         state.sheets = drafts
     book = await checks.finish(_quiet(ctx), state)
     ctx.pool.forget_pictures()
