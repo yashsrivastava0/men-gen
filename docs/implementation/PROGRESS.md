@@ -526,3 +526,9 @@ The order word for word: `docs/build-prompts/16-spec-agent-prompt.md`. Design: A
 - [x] Merged: `feat/combined-work`, the web test fix, agent 3; recorded without files: the other builds of agents 1 and 2 (d60f2a86, 86cd0f8d, a7c4d468, c3e7839c, 8aa117e0)
 - [x] Brought over from the other agent 2: Gemini vendor (9268d802), limit fix (3759b657), books and report (df26f063)
 
+
+## Agent 5, the build harness: research (2026-12-26, D-435)
+
+- [x] Architecture proposal written from the build book, seven open-source code bases and current Expo pages: `docs/frontend-engine/AGENT-5-HARNESS.md`
+- [ ] Owner's answers to section 19 of that page
+- [ ] First experiment (section 18): not started

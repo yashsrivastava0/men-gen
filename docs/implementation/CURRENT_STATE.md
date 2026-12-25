@@ -75,7 +75,7 @@ Three things live side by side here:
 
 ## 2. What we are working on right now: the frontend engine (research stage)
 
-Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. Start with `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
+Agents 1 to 3 are in place (D-434). The next part is the frontend engine that builds the app from agent 3's build book. The work at this point is research on its architecture; nothing of it is built in this repository. A first proposal waits for the owner: `docs/frontend-engine/AGENT-5-HARNESS.md` (D-435; its section 19 lists the open decisions). Start there, then `docs/frontend-engine/README.md`, and `docs/packages/spec-agent.md`, "What agent 4 has to check in the new book".
 
 ## 2a. Earlier focus: the Spec agent as it stood on 2026-11-14 (before prompt 16 built it anew)
 
