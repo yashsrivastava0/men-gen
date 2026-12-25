@@ -55,6 +55,10 @@ def tag(rec: Sourced) -> str:
     if rec.origin == "decided" and rec.reason:
         return f"({letter}: {clean(settled_in(rec.reason))})"
     if rec.origin == "open" and rec.stand_in:
+        if clean(rec.stand_in) == clean(
+            getattr(rec, "text", "")
+        ):  # the line itself is what stands in
+            return f"({letter}: this counts until it is answered)"
         return f"({letter}: until answered, {clean(rec.stand_in)})"
     if rec.origin == "found":
         finds = [x for x in rec.from_lines if x[:1] in "KYDJHEX" and x[1:].isdigit()]

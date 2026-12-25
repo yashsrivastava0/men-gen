@@ -283,3 +283,24 @@ def test_a_layout_only_begins_a_long_sentence_the_sheet_has_in_full() -> None:
     assert _begun(f"“{long}”", said) == "“There is no internet. …”"
     assert _begun(f"Send order; {long}", said) == "Send order; “There is no internet. …”"
     assert _begun(long, "") == long and _begun("Yes, send it", "yes, send it") == "Yes, send it"
+
+
+def test_what_the_package_says_about_the_app_reads_as_a_list() -> None:
+    said = {"origin": "said"}
+    book = Book.model_validate(
+        {
+            "meta": {"name": "Shelf"},
+            "app": [
+                {"id": "APP.1", "topic": "place", "text": "One stairwell.", "origin": "open", "stand_in": "One stairwell."},
+                {"id": "APP.2", "topic": "follows", "text": "Nobody pays.", **said},
+                {"id": "APP.3", "topic": "follows", "text": "Things come back.", **said},
+            ],
+            "people": [{"id": "ROL-001", "name": "Neighbour", "lines": [{"id": "ROL-001.1", "topic": "never_sees", "text": "Phone numbers.", **said}]}],
+        }
+    )  # fmt: skip
+    app = print_book(book)["works/global/app.md"]
+    assert (
+        "- **Place:** One stairwell. (O: this counts until it is answered)" in app
+    )  # not the same sentence twice
+    assert "- **Follows:**\n  - Nobody pays. (S)\n  - Things come back. (S)" in app
+    assert "- **Never sees:** Phone numbers. (S)" in app

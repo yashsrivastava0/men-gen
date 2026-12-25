@@ -83,6 +83,7 @@ def every_text(ci: CheckInput) -> list[Finding]:
     base = by_lang.get(first, {})
     keys = list(dict.fromkeys([*(w.key for w in drafts), *base]))
     where = {w.key: w.where for w in [*drafts, *base.values()]}
+    now = {w.key: w.text for w in drafts}
     out: list[Finding] = []
 
     def add(key: str, what: str, fix: str) -> None:
@@ -99,6 +100,8 @@ def every_text(ci: CheckInput) -> list[Finding]:
         if mine is None:
             add(key, f"The text {key} has no words in {first}.", "Write it.")
             continue
+        if mine.draft and mine.draft != now.get(key, mine.draft):
+            add(key, f"The text {key} was worded from another sentence than the one that stands there now.", "Word it anew.")  # fmt: skip
         unknown = sorted(set(figures(mine.text)) - corpus) if book.lines else []
         if unknown:
             add(key, f"The text {key} holds the number {', '.join(unknown)}, which no rule or line of the package has.", "Use the figure of the rule, or a placeholder.")  # fmt: skip

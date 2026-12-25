@@ -3,6 +3,9 @@ nothing to say. A portion is cut by giving them a book that holds only the recor
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
+from .base import Line
 from .book import Book
 from .contract import openapi_yaml, routes_json
 from .pretend import pretend_json
@@ -13,14 +16,28 @@ from .works import Thing
 TYPE_NOTE = "Money is a whole number in the smallest unit. A moment carries its time zone."
 
 
-def app_md(book: Book) -> str:
+def _by_topic(lines: Sequence[Line]) -> list[str]:
+    """One line stands behind its topic; several stand below it."""
     said: dict[str, list[str]] = {}
-    for x in book.app:
-        said.setdefault(x.topic.replace("_", " "), []).append(f"{clean(x.text)} {tag(x)}")
-    about = [y for topic, items in said.items() for y in section(topic, bullets(items), 3)]
+    for x in lines:
+        topic = x.topic.replace("_", " ").strip()
+        said.setdefault(topic[:1].upper() + topic[1:], []).append(f"{clean(x.text)} {tag(x)}")
+    out: list[str] = []
+    for topic, items in said.items():
+        one = len(items) == 1
+        out += (
+            [f"- **{topic}:** {items[0]}"]
+            if one
+            else [f"- **{topic}:**", *(f"  - {x}" for x in items)]
+        )
+    return out
+
+
+def app_md(book: Book) -> str:
+    about = _by_topic(book.app)
     people: list[str] = []
     for p in book.people:
-        lines = [f"- {x.topic.replace('_', ' ')}: {clean(x.text)} {tag(x)}" for x in p.lines]
+        lines = _by_topic(p.lines)
         head = pairs(
             [
                 ("First screen", p.first_screen),
@@ -168,7 +185,7 @@ def thing_block(book: Book, t: Thing) -> list[str]:
                 fields,
             ),
             "",
-            *table(("State", "Word people read", "Means", "", "Origin"), states),
+            *table(("State", "Word people read", "Means", "Place", "Origin"), states),
             "",
             *table(("Move", "From", "To", "Who", "By", "Others see", "Message", "Origin"), moves),
         ],

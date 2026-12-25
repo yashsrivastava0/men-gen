@@ -45,33 +45,25 @@ def _given(run: BookRun, batch: list[Word], questions: str) -> WordsIn:
     )
 
 
-def _kept(run: BookRun, drafts: list[Word]) -> list[Word]:
-    """Texts whose draft did not change keep their words, in every language."""
-    before = run.final
-    if before is None or not run.same_version:
-        return []
-    old = {w.key: w.text for w in texts_of(before)}
-    have: dict[str, list[Word]] = {}
-    for w in before.words:
-        have.setdefault(w.key, []).append(w)
-    wanted = set(run.book.meta.languages)
+def _stands(run: BookRun, drafts: list[Word]) -> dict[tuple[str, str], Word]:
+    """Texts that were worded already, in every language, from the very sentence that stands in the book now."""
+    before = run.final if run.same_version else None
     failed = run.failed(WORDS.id)
-    drafts = [w for w in drafts if w.where not in failed]
-    return [
-        x
-        for w in drafts
-        if old.get(w.key) == w.text and wanted <= {y.language for y in have.get(w.key, [])}
-        for x in have[w.key]
-        if x.language in wanted
-    ]
+    old = [w for w in before.words if w.where not in failed] if before else []
+    have = {(w.key, w.language, w.draft): w for w in (*old, *run.book.words)}
+    out: dict[tuple[str, str], Word] = {}
+    for w in drafts:
+        mine = [have.get((w.key, x, w.text)) for x in run.book.meta.languages]
+        out |= {(x.key, x.language): x for x in mine if x} if all(mine) else {}
+    return out
 
 
 async def write(run: BookRun, only: Collection[str] = (), questions: str = "", round: int = 1) -> None:  # fmt: skip
-    """``only``: keys or record numbers to write again."""
-    drafts = texts_of(run.book)
-    kept = [] if only else _kept(run, drafts)
-    done = {w.key for w in kept}
-    wanted = [w for w in drafts if w.key not in done and (not only or w.key in only or w.where in only or w.where.partition(".")[0] in only)]  # fmt: skip
+    """Words every text that has none for its present sentence. ``only``: keys or record numbers to write again."""
+    drafts = texts_of(run.book, run.final.words if run.final and run.same_version else ())
+    rows = _stands(run, drafts)
+    done = {key for key, _ in rows}
+    wanted = [w for w in drafts if w.key not in done or {w.key, w.where, w.where.partition(".")[0]} & set(only)]  # fmt: skip
 
     async def part(batch: list[Word]) -> list[Word]:
         wheres = sorted({w.where for w in batch})
@@ -84,20 +76,24 @@ async def write(run: BookRun, only: Collection[str] = (), questions: str = "", r
             half = (len(batch) + 1) // 2
             return [*await part(batch[:half]), *await part(batch[half:])]
         run.made(got, wheres)
-        where = {w.key: w.where for w in batch}
+        of = {w.key: w for w in batch}
         return [
-            Word(key=r.key, language=r.language, text=r.text, where=where[r.key])
+            Word(
+                key=r.key,
+                language=r.language,
+                text=r.text,
+                where=of[r.key].where,
+                draft=of[r.key].text,
+            )
             for r in got.output.words
-            if r.key in where and r.language in run.book.meta.languages and r.text.strip()
+            if r.key in of and r.language in run.book.meta.languages and r.text.strip()
         ]
 
     size = max(1, run.limits.portions.words // max(1, len(run.book.meta.languages)))
     new = [w for got in await side_by_side(part(b) for b in chunks(wanted, size)) for w in got]
-    keys = {w.key for w in drafts}
-    stay = [w for w in run.book.words if only and w.key in keys and w.key not in {x.key for x in new}]  # fmt: skip
     order = {w.key: n for n, w in enumerate(drafts)}
     codes = run.book.meta.languages
-    rows = {(w.key, w.language): w for w in (*stay, *kept, *new)}
+    rows |= {(w.key, w.language): w for w in new}
     run.book.words = sorted(rows.values(), key=lambda w: (order[w.key], codes.index(w.language)))
     for m in run.book.messages:
         m.text_key = message_key(m.id)

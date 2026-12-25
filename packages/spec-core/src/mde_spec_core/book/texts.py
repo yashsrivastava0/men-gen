@@ -132,17 +132,42 @@ def _last(number: str) -> str:
 
 class Place(NamedTuple):
     """Where one text of the app stands in the records: ``setattr(record, field, text)`` puts another wording there. Without
-    a ``field`` it stands in “…” inside a note."""
+    a ``field`` it stands in “…” inside a note. ``first`` above 0: one of several under this key, not numbered yet; 1 counts
+    from ``_1``, 2 leaves the first one without a number."""
 
     key: str
     text: str
     where: str
     record: Any
     field: str
+    first: int = 0
 
 
-def places(book: Book) -> list[Place]:
-    """Every text a person reads, in the order of the book, as the records hold it. Keys are unique."""
+def _numbered(found: list[Place], worded: Iterable[Word]) -> list[Place]:
+    """Texts that have only a number of their own keep the one under which they were worded, also when another one
+    comes in before them; a new one takes the first number that is free."""
+    known = {(w.where, w.draft): w.key for w in worded if w.draft}
+
+    def own(p: Place) -> str:
+        key = known.get((p.where, p.text), "")
+        return key if re.fullmatch(rf"{re.escape(p.key)}(_\d+)?", key) else ""
+
+    used = {p.key for p in found if not p.first} | {own(p) for p in found if p.first}
+    out: list[Place] = []
+    for p in found:
+        key = own(p) if p.first else p.key
+        n, tried = 1, p.key if p.first == 2 else f"{p.key}_1"
+        while not key:
+            key, n = (tried if tried not in used else ""), n + 1
+            tried = f"{p.key}_{n}"
+        used.add(key)
+        out.append(p._replace(key=key, first=0))
+    return out
+
+
+def places(book: Book, worded: Iterable[Word] = ()) -> list[Place]:
+    """Every text a person reads, in the order of the book, as the records hold it. Keys are unique, and stay with their
+    text: ``worded`` are wordings of an earlier book, those of this one count anyway."""
     out: list[Place] = []
     used: set[str] = set()
 
@@ -160,11 +185,7 @@ def places(book: Book) -> list[Place]:
         here = [p.text for p in out if p.where[:7] == where[:7]]
         if text in here or text in buttons or any(_filled(x).fullmatch(text) for x in here if "{" in x and _PLACEHOLDER.sub("", x).strip()):  # fmt: skip
             return  # it is said there already, names a button, or is an example of a text
-        unique, n = key, 2
-        while unique in used:
-            unique, n = f"{key}_{n}", n + 1
-        used.add(unique)
-        out.append(Place(unique, text, where, None, ""))
+        out.append(Place(key, text, where, None, "", first=2))
 
     briefs = {b.id: b for b in book.briefs}
     buttons = {a.label for w in book.works for a in w.actions}
@@ -179,8 +200,9 @@ def places(book: Book) -> list[Place]:
             key = f"{screen}.{_last(a.id)}"
             add(key, a, "label", a.id)
             add(f"{key}.done", a, "says", a.id)
-            for n, check in enumerate(a.works_when, 1):
-                add(f"{key}.not_{n}", check, "says_otherwise", a.id)
+            for check in a.works_when:
+                if text := check.says_otherwise.strip():
+                    out.append(Place(f"{key}.not", text, a.id, check, "says_otherwise", first=1))
             for f in a.failures:
                 add(f"{key}.{_last(f.id)}", f, "says", f.id)
         for m in w.moments:
@@ -221,42 +243,41 @@ def places(book: Book) -> list[Place]:
         add(f"{message_key(msg.id)}.switch", msg, "switch", msg.id)
     for part in book.phone:
         add(permission_key(part.ability), part, "asks_with", part.id)
-    return out
+    return _numbered(out, [*worded, *book.words])
 
 
-def texts_of(book: Book) -> list[Word]:
+def texts_of(book: Book, worded: Iterable[Word] = ()) -> list[Word]:
     """The texts as the writers drafted them, in the app's first language."""
     lang = book.meta.language
-    return [Word(key=p.key, language=lang, text=p.text, where=p.where) for p in places(book)]
+    return [Word(key=p.key, language=lang, text=p.text, where=p.where) for p in places(book, worded)]  # fmt: skip
 
 
 def with_words(book: Book) -> Book:
     """The book as it is printed: every text in its final wording, so a sheet and ``words/<language>.json`` say the same.
     The name of a screen stays: it is also how the package and the paths call it."""
-    final = {w.key: w.text for w in book.words if w.language == book.meta.language}
+    final = {w.key: w for w in book.words if w.language == book.meta.language}
     if not final:
         return book
     out = book.model_copy(deep=True)
     changed: dict[str, dict[str, str]] = {}
     for p in places(out):
-        text = final.get(p.key)
+        text = final[p.key].text if p.key in final and final[p.key].draft in ("", p.text) else ""
         if text and p.field != "name" and text != p.text:
             if p.field:
                 setattr(p.record, p.field, text)
-            changed.setdefault(p.where[:7], {})[f"“{p.text}”"] = f"“{text}”"
+            changed.setdefault(p.where[:7], {}).setdefault(f"“{p.text}”", f"“{text}”")
     out.works = [_echo(w, changed[w.id]) if w.id in changed else w for w in out.works]
     return out
 
 
 def _echo(works: ScreenWorks, changed: dict[str, str]) -> ScreenWorks:
-    """What a note, a check or a test quotes reads as it reads on the screen."""
-    old = sorted(changed, key=len, reverse=True)
+    """What a note, a check or a test quotes reads as it reads on the screen. All at once: a new wording may be what
+    another text said before."""
+    old = re.compile("|".join(map(re.escape, sorted(changed, key=len, reverse=True))))
 
     def again(x: Any) -> Any:
         if isinstance(x, str):
-            for text in old if "“" in x else ():
-                x = x.replace(text, changed[text])
-            return x
+            return old.sub(lambda m: changed[m[0]], x) if "“" in x else x
         if isinstance(x, list):
             return [again(y) for y in x]
         return {k: again(v) for k, v in x.items()} if isinstance(x, dict) else x

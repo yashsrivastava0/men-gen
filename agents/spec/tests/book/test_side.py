@@ -224,6 +224,23 @@ def test_an_unchanged_draft_keeps_its_words_after_a_change(small, open_book):
     assert later.ctx.runner.asked == [] and later.book.words == run.book.words
 
 
+def test_a_sheet_mended_after_the_words_gets_new_words_only_for_what_changed(small, open_book):
+    """The checks send a sheet back after the texts were worded; what it says then was shown with the old words."""
+    run = open_book(small, answers={WORDS.id: _arabic})
+    run.book.meta.languages = ["en", "de"]
+    run.book.works = [_sheet()]
+    go(side_words.write(run))
+    before, asked = {(w.key, w.language): w for w in run.book.words}, len(run.ctx.runner.asked)
+    run.book.works[0].actions[0].says = "Quite another sentence."
+    go(side_words.write(run, round=2))
+    now = {(w.key, w.language): w for w in run.book.words}
+    changed = {key for key, _ in now if now[key, "en"] != before.get((key, "en"))}
+    assert len(run.ctx.runner.asked) == asked + 1 and len(changed) == 1
+    assert all(now[k].draft == "Quite another sentence." for k in now if k[0] in changed)
+    go(side_words.write(run, round=2))
+    assert len(run.ctx.runner.asked) == asked + 1  # nothing left to word
+
+
 THING = Thing(
     id="ENT-001",
     name="Booking",

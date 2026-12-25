@@ -8,6 +8,7 @@ from typing import Any
 
 from mde_spec_agent.lanes.book import (
     side_page,
+    side_words,
     step_backbone,
     step_looks,
     step_screens,
@@ -96,6 +97,8 @@ async def check_step(run: BookRun) -> None:
     stood = step_screens.in_name_book(run, told)
     await repair(run, [*checked(run), *told])
     step_screens.mended_names(run, stood)
+    if run.book.words:  # a repaired sheet says other sentences than the ones that were worded
+        await side_words.write(run, round=2)
     connect(run.book)
     flag_holes(run, checked(run))
 

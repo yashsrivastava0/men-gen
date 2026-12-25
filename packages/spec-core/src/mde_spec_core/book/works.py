@@ -379,3 +379,4 @@ class Word(Rec):
     language: str
     text: str
     where: str = ""  # the record id
+    draft: str = ""  # the text of the record it was worded from; when that changes, the wording no longer counts

@@ -227,3 +227,60 @@ def test_a_sentence_inside_a_note_has_a_key_and_gets_its_wording(book):
     book.words = [w.model_copy(update={"text": "Send now? There is no way back."}) if w.key == "order_check.send_order.asks" else w for w in texts_of(book)]  # fmt: skip
     shown = next(x for x in with_words(book).work("SCR-003").actions if x.id == a.id)
     assert shown.danger.startswith("“Send now? There is no way back.” “Yes, send it”")
+
+
+def _worded(book: Book) -> dict[str, str]:
+    """Word every text as its writer would: another wording, and the sentence it was made from."""
+    book.words = [
+        w.model_copy(update={"text": f"{w.text} ·", "draft": w.text}) for w in texts_of(book)
+    ]
+    return {w.key: w.draft for w in book.words}
+
+
+def test_a_text_keeps_its_key_when_another_comes_in_before_it(book):
+    """Keys were counted by position: with one more reason in front, every grey button after it gave the wrong reason."""
+    a = next(x for x in book.work("SCR-003").actions if x.id == "SCR-003.send_order")
+    a.danger = "“Send it now? It is final.” “Yes, send it”"
+    before = _worded(book)
+    first = a.works_when[0]
+    a.works_when.insert(0, first.model_copy(update={"id": "x", "says_otherwise": "Please wait a moment."}))  # fmt: skip
+    a.danger = "“You are not signed in.” Then: “Send it now? It is final.” “Yes, send it”"
+    now = {w.key: w.text for w in texts_of(book)}
+    assert {k: now[k] for k in before} == before  # not one key means something else now
+    assert {now[k] for k in set(now) - set(before)} == {
+        "Please wait a moment.",
+        "You are not signed in.",
+    }
+    shown = next(x for x in with_words(book).work("SCR-003").actions if x.id == a.id)
+    assert shown.works_when[0].says_otherwise == "Please wait a moment."  # has no words yet
+    assert shown.works_when[1].says_otherwise == f"{first.says_otherwise} ·"
+    assert (
+        shown.danger
+        == "“You are not signed in.” Then: “Send it now? It is final. ·” “Yes, send it ·”"
+    )
+    a.works_when[
+        0
+    ].says_otherwise = (
+        "One moment, please."  # said in other words: the place is the same, so is the key
+    )
+    assert {w.key for w in texts_of(book)} == set(now)
+
+
+def test_words_made_from_another_sentence_do_not_count(book):
+    a = next(x for x in book.work("SCR-003").actions if x.id == "SCR-003.send_order")
+    _worded(book)
+    a.says = "Something quite different."
+    shown = next(x for x in with_words(book).work("SCR-003").actions if x.id == a.id)
+    assert shown.says == "Something quite different."
+    assert [f.what for f in found(book, 14) if "another sentence" in f.what]
+
+
+def test_two_texts_that_change_places_are_not_put_into_each_other(book):
+    a = next(x for x in book.work("SCR-003").actions if x.id == "SCR-003.send_order")
+    a.danger = "“Is it right?” or “Is it so?”"
+    book.words = [w.model_copy(update={"draft": w.text}) for w in texts_of(book)]
+    turned = {"Is it right?": "Is it so?", "Is it so?": "Is that all?"}
+    for w in book.words:
+        w.text = turned.get(w.text, w.text)
+    shown = next(x for x in with_words(book).work("SCR-003").actions if x.id == a.id)
+    assert shown.danger == "“Is it so?” or “Is that all?”"
