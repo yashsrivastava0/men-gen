@@ -11,7 +11,7 @@
 3. **Build the shared parts once, then freeze them.** Only after that do screen workers run in parallel.
 4. **One worker per user path** (3 to 7 screens), writing one screen at a time and forgetting each finished one.
 5. **Nothing is "done" until checks pass:** types, house rules, every screen rendered in every state, path tests, a visual review.
-6. **Own the conductor, borrow the agent loop** (Pi's `pi-ai` and `pi-agent-core`).
+6. **Own the conductor and the agent loop** (loop and tools copied from Pi), and depend only on Pi's model layer, `pi-ai`.
 7. **One harness for frontend and backend**, with two rule packs. The backend starts only after the user approves the preview.
 
 ## 2. What the harness receives
@@ -201,7 +201,28 @@ The conductor, workers, context, tools, checks and history are shared. Only the 
 | Codex | strong sandbox | speaks only OpenAI's Responses protocol, so other vendors need a proxy |
 | Write our own loop | full control, obeys this repository's rules as they stand | streaming, tool calls and caching for three vendors, edit matching, compaction: weeks of work that users never see |
 
-**Recommendation:** Pi's lower layers, pinned to one version, behind our own `AgentRunner` interface so it can be replaced or copied in (MIT allows it). Model names stay in one settings file with the routes `fast`, `standard`, `deep`.
+**Recommendation (revised after the owner's questions of 2026-12-26): copy, do not build on top.** Not the Pi app and not a Pi extension. Copy the small inner parts into our own code and change them freely (MIT: keep the licence notice). Take only the model layer as a pinned package. Measured on the 1.12.0 sources:
+
+| Part of Pi | Lines | What we do |
+| --- | --- | --- |
+| Agent loop (`pi-agent-core`) | about 2,600 | copy, then ours |
+| `read`, `edit`, `write`, `grep` and truncation | about 2,500 | copy, then ours |
+| Compaction | about 1,700 | copy later if needed; our worker forgets finished screens itself |
+| Model layer (`pi-ai`: vendors, streaming, tool calls, caching) | about 31,000, with 211 test files | depend on it; do not copy or rewrite |
+| The coding-agent app | about 82,000 | leave |
+
+The loop takes any stream function per agent (`streamFn`), so the model layer can be swapped later (our own gateway, or the Vercel AI SDK) without touching the loop. Pi has no parallel generation; no runner gives the kind we need, where code (not a model) decides the fan-out. Each worker is one instance of the loop and the conductor starts several.
+
+### Many users at once
+
+- **The runner must live inside our server process.** The Claude Agent SDK starts a separate program for each agent; its hosting page suggests starting with 1 GiB of memory and one CPU per agent. 30 builds with 10 workers each would be 300 such programs. A loop that is only objects in memory needs a few MB each (our arithmetic from transcript size, not measured).
+- **Run the loop on our servers and the files in each project's sandbox.** Pi's file tools take an `operations` object, so they can work on a remote machine.
+- **Model rate limits are the first ceiling.** Anthropic's published output tokens per minute for Sonnet 5.6: 400,000 (Start tier), 1,000,000 (Build), 2,000,000 (Scale). If one build writes about 15,000 a minute (an estimate, not measured), that is about 25, 65 and 130 builds at the same moment.
+- **The monthly spend cap is the second.** USD 500 (Start), 1,000 (Build), 200,000 (Scale). At 15 to 35 per build, the Build tier is only about 30 to 65 builds a month.
+- **The sandbox is the server bill.** Bundler and type checker need far more than any loop. Start one per active build and stop idle ones.
+- So the conductor needs one shared queue for all customers, with a fair share per customer and a limit on builds running at once.
+
+Limits read on 2026-12-26 from [rate limits](https://platform.claude.com/docs/en/api/rate-limits) and [hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting). The other light choice is the [Vercel AI SDK](https://ai-sdk.dev/docs/reference/ai-sdk-core/tool-loop-agent): a loop and model adapters, without coding tools.
 
 **This collides with this repository's rules** ("no agent frameworks, ever", "only the gateway imports a vendor's library", "no agent loops"). Those rules were written for agents 1 to 4. Two ways:
 
@@ -269,7 +290,7 @@ From the token sizes of one sample and the list prices in `pricing.yaml` (Sonnet
 | Looks are average although all checks pass | golden screens, separate critic, the user sees them early |
 | Web preview differs from the phone | native pictures before approval |
 | Expo and libraries change faster than models know | pinned template, current docs for workers, type check as gate |
-| Pi changes its interface | pinned version behind `AgentRunner` |
+| `pi-ai` changes its interface | pinned version; the loop takes any stream function |
 | The book itself is wrong or thin | workers report "book is silent" with the record number; it goes back to agent 3. No real model has written a book yet |
 | Generated backend leaks data | row security denied by default, two-user tests block the release |
 
