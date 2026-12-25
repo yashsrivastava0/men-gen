@@ -105,8 +105,9 @@ def _reloads(run: BookRun, c: CallRow) -> list[str]:
     things = {t.id: t.name for t in run.book.things}
     known = set(things.values())
     named = [r if (r := x.strip()) in known else camel(x) for x in c.reloads]
-    changed = [things[t] for m in c.moves if (t := m.strip().partition(".")[0]) in things]
-    return [r for r in dict.fromkeys([*named, *(changed if c.method != "GET" else [])]) if r]
+    if c.method != "GET":
+        named += [things[t] for m in c.moves if (t := m.strip().partition(".")[0]) in things]
+    return [r for r in dict.fromkeys(named) if r]
 
 
 def _source(run: BookRun, c: CallRow, rules: Sequence[str]) -> dict[str, Any]:
