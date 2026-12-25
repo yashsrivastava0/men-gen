@@ -220,11 +220,13 @@ _FIND = re.compile(r"\bK\d+\b")
 _SAID = re.compile(r"[\"“„«]([^\"“”„«»\n]{2,160})[\"”“»]")
 
 
-def _screen_facts(sheets: SheetSet, rec: Any, card: str) -> list[str]:
-    """What the finished sheets of its screens decided: every state and every button with what follows, and the words that
+def screen_facts(
+    sheets: SheetSet, screens: Iterable[str], card: str, room: str = "screen_facts"
+) -> list[str]:
+    """What the finished sheets of these screens decided: every state and every button with what follows, and the words that
     stand in the content, each text once. The screens share the room evenly, and a screen's states come first."""
-    done = [s for n in getattr(rec, "screens", ()) if isinstance(s := sheets.sheet(n), ScreenSheet)]
-    share = most("screen_facts") // max(1, len(done))
+    done = [s for n in screens if isinstance(s := sheets.sheet(n), ScreenSheet)]
+    share = most(room) // max(1, len(done))
     out: list[str] = []
     for s in done:
         n, lines = s.number, list[str]()
@@ -306,7 +308,7 @@ def order_in(
         if more := rules_named(pack, asked, known=out.card):
             out.card += "\nRules named in the questions:\n" + "\n".join(f"- {x}" for x in more)
         if order.kind in ("feature", "path"):
-            out.screen_facts = _screen_facts(sheets, rec, out.card)
+            out.screen_facts = screen_facts(sheets, getattr(rec, "screens", ()), out.card)
     return OrderIn.model_validate(out.model_dump())
 
 

@@ -10,6 +10,7 @@ from mde_research_agent.intake.pack import Pack
 from mde_research_agent.intake.pack_cards import app_card
 
 TITLE = "The same on every page, wherever our package says nothing else"
+WORDS = "the sentences in quotation marks are meant in the languages of the app, translated the same way on every page"
 
 
 def house_rules() -> list[str]:
@@ -19,5 +20,5 @@ def house_rules() -> list[str]:
 def whole_app(pack: Pack) -> str:
     """The app card with everything that no single sheet may settle for itself."""
     return "\n".join(
-        [app_card(pack, offline=True), f"{TITLE}:", *(f"- {x}" for x in house_rules())]
+        [app_card(pack, offline=True), f"{TITLE} ({WORDS}):", *(f"- {x}" for x in house_rules())]
     )

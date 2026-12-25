@@ -200,6 +200,7 @@ words:
   frame: The frame every direction keeps
   colours_open: The colours are open too
   colours_fixed: The colours are the user's
+  first_direction: "Until one direction is chosen, build with {first}. A direction decides colours, letters, shapes, pictures, icons and motion. Where a thing stands, in which order, and what it says is decided by the sheet of its screen; where the two differ, the sheet wins."
   all_do: What all of them do
   nobody_does: What nobody does
   direction: Direction

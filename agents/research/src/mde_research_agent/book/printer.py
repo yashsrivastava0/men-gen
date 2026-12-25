@@ -195,6 +195,8 @@ def _look(out: Writer, book: b.Book) -> None:
     out.heading(2, all_["parts"]["look"])
     out.field(w["frame"], esc(look.frame), "look.frame")
     out.para(w["colours_open"] if look.colours_open else w["colours_fixed"], "look.colours_open")
+    if look.directions:
+        out.para(w["first_direction"].format(first=look.directions[0].id), "look.directions")
     for key in ("all_do", "nobody_does"):
         items = getattr(look, key)
         if items:

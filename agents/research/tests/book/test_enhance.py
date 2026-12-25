@@ -75,13 +75,31 @@ async def test_without_an_answer_the_draft_stays(tmp_path: Path) -> None:
         assert s == state.drafts.sheet(s.number)
 
 
-async def test_content_is_not_asked_again_without_new_finds(tmp_path: Path) -> None:
+async def test_content_and_hints_are_written_with_the_final_screens_beside_them(
+    tmp_path: Path,
+) -> None:
+    """A hint or a hard case never lets the app behave in another way than its page. A draft has no such page yet."""
+    runner = Scripted()
+    ctx, state = await run_with(tmp_path, runner)
+    orders = [o for o in state.orders if o.kind in ("content", "hints", "screen")]
+    await draft(ctx, state, orders)
+    first = [x.orders[0] for k in ("content", "hints") for x in runner.inputs(f"write_sheet.{k}")]
+    assert first and not any(o.screen_facts for o in first)
+    out = await enhance(ctx, state, orders)
+    for kind in ("content", "hints"):
+        *_, inp = runner.inputs(f"write_sheet.{kind}")
+        facts = "\n".join(inp.orders[0].screen_facts)
+        assert any(f"{s.number}, {x.state}: " in facts for s in out.screens for x in s.states)
+        assert "what its screens do and say" in "\n".join(inp.text)
+
+
+async def test_look_ups_are_not_asked_again_without_new_finds(tmp_path: Path) -> None:
     ctx, state = await run_with(tmp_path)
     state.sheets, state.drafts, state.builder_first = SheetSet(), SheetSet(), []
-    whole = [o for o in state.orders if o.kind in ("content", "hints", "look_up")]
+    whole = [o for o in state.orders if o.kind == "look_up"]
     first = await draft(ctx, state, whole)
     saved = sorted(p.name for p in (ctx.folder / "calls").glob("*.json"))
-    assert await enhance(ctx, state, whole) == first
+    assert first.look_ups and await enhance(ctx, state, whole) == first
     assert sorted(p.name for p in (ctx.folder / "calls").glob("*.json")) == saved
 
 

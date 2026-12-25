@@ -1,5 +1,6 @@
 BUILD HINTS FOR THE SPECIAL PARTS OF THIS APP
 A special part is one that an ordinary list, form or page does not cover: something with the camera, a map, a gesture, messages on the locked phone, a calendar, work without a connection, a file. Take the ones this app really has.
-- hints: one row for each special part: "part" in a few words, "about" the numbers of the package it belongs to, "runs_in" ("expo_go", "development_build" or "not_sure"; only what a find says, else "not_sure"), "runs_note" with the condition.
+- hints: one row for each special part: "part" in a few words, "about" the numbers of the package it belongs to, "runs_in" ("expo_go", "development_build" or "not_sure"). A part that needs nothing but our own code and the views and modules of React Native itself runs in Expo Go; for everything else only what a find says, else "not_sure", "runs_note" with the condition.
 - rows of kind "offer": what Expo or React Native offers for it: the name of the module and what it can do. Rows of kind "problem": known problems, differences between the two kinds of phones, permissions that must be asked for and what happens after a no. "part" is written exactly as in the hint.
+The block "what its screens do and say" is settled: a hint never lets the app wait, ask, say or show something else at that moment. It says how one builds exactly that, and takes the words from there.
 It is a hint: never a fixed version number. A part about which no find says anything gets a hint only when you are sure of the module, marked "usual", with "not_sure".

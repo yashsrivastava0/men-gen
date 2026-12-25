@@ -21,6 +21,7 @@ from mde_research_agent.book.writing import (
     find_in,
     most,
     order_in,
+    screen_facts,
     write_in,
 )
 from mde_research_agent.calls.book import builder_check, enhance_sheet, write_sheet
@@ -40,11 +41,11 @@ async def draft(ctx: BookContext, state: BookState, orders: Sequence[Order]) -> 
 
 async def enhance(ctx: BookContext, state: BookState, orders: Sequence[Order]) -> SheetSet:
     """The final sheets of these orders: ``state.drafts`` written again with everything found, neighbours beside them.
-    Content, hints and look-ups are written again by the same call as before; without new finds that costs nothing.
+    Look-ups are written again by the same call as before; without new finds that costs nothing.
 
-    The words on a screen are decided in the sheet of that screen. So the screens come first, and features and paths are
-    written with the final screens beside them."""
-    later = [o for o in orders if o.kind in ("feature", "path")]
+    The words on a screen are decided in the sheet of that screen. So the screens come first, and features, paths, content
+    and hints are written with the final screens beside them."""
+    later = [o for o in orders if o.kind in ("feature", "path", "content", "hints")]
     first = [o for o in orders if o not in later]
     screens = await write_sheets(ctx, state, first, final=True)
     before = state.drafts.merged(screens)
@@ -73,9 +74,10 @@ async def write_sheets(
     ]
     if any(o.kind == "content" for o in orders):
         things = [t.id for t in ctx.pack.things]
-        work += [_content(ctx, state, g) for g in batched(things, most("things_per_call"))]
+        done = before if final else SheetSet()
+        work += [_content(ctx, state, g, done) for g in batched(things, most("things_per_call"))]
     if hints := next((o for o in orders if o.kind == "hints"), None):
-        work.append(_hints(ctx, state, hints))
+        work.append(_hints(ctx, state, hints, before if final else SheetSet()))
     if look_ups := [o for o in orders if o.kind == "look_up"]:
         work.append(_look_ups(ctx, state, look_ups))
     return in_order(orders, await ctx.together(work))
@@ -156,7 +158,10 @@ async def _short(
     return answers.short(ctx, state, orders, res.output, Shown.of(ctx, state, many))
 
 
-async def _content(ctx: BookContext, state: BookState, things: Sequence[str]) -> SheetSet:
+async def _content(
+    ctx: BookContext, state: BookState, things: Sequence[str], done: SheetSet
+) -> SheetSet:
+    """``done``: the final screens; what they show of a thing and say about it is settled."""
     whole = state.order("content") or Order(id="content", kind="content", name="Real content")
     # what was found for the things and the content, and real entries, figures and words from the features that keep them
     keepers = [f.id for f in ctx.pack.features if set(things) & set(f.remembers)]
@@ -173,6 +178,8 @@ async def _content(ctx: BookContext, state: BookState, things: Sequence[str]) ->
         not_found=[z.question for z in state.not_found if {whole.id, *things} & set(z.about)],
         things=list(things),
     )
+    shown_on = dict.fromkeys(n for f in keepers for n in getattr(ctx.pack.find(f), "screens", ()))
+    one.screen_facts = screen_facts(done, shown_on, one.card, "screen_facts_of_things")
     res = await ctx.call(
         write_sheet.CONTENT, write_in(ctx, state, "content", [one]), orders=[whole.id], note="content"
     )  # fmt: skip
@@ -196,7 +203,8 @@ def _finds_of(ctx: BookContext, state: BookState, order: Order, served: set[str]
     return [known[f.id] for f, _ in chosen]
 
 
-async def _hints(ctx: BookContext, state: BookState, order: Order) -> SheetSet:
+async def _hints(ctx: BookContext, state: BookState, order: Order, done: SheetSet) -> SheetSet:
+    """``done``: the final screens, so that a hint never lets the app behave in another way than its page."""
     pack = ctx.pack
     names = [f"{x.id} {x.name}" for x in (*pack.features, *pack.screens)]
     services = [f"{x.id} {x.name}: {x.used_for}" for x in pack.services]
@@ -210,6 +218,8 @@ async def _hints(ctx: BookContext, state: BookState, order: Order) -> SheetSet:
         finds=[find_in(ctx, state, f) for f in chosen],
         not_found=[z.question for z in state.not_found if order.id in z.about],
     )
+    mains = [o.id for o in state.orders if o.kind == "screen" and o.main]
+    one.screen_facts = screen_facts(done, mains, one.card, "screen_facts_of_things")
     res = await ctx.call(
         write_sheet.HINTS, write_in(ctx, state, "hints", [one]), orders=[order.id], note="hints"
     )
