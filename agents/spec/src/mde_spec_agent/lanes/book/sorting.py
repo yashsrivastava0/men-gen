@@ -10,7 +10,7 @@ import re
 from collections.abc import Iterable, Mapping, Sequence
 from typing import Any, TypeVar
 
-from mde_compass_intake.package import Package, ScreenSheet
+from mde_compass_intake.book_package import Package, ScreenSheet
 from mde_spec_agent.lanes.book.backbone_text import SMALL_WORDS
 from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_core.book import Book, Line, PackageLine, Refused, limits

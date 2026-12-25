@@ -22,13 +22,15 @@ import hashlib
 import json
 import os
 import re
-from collections.abc import Awaitable, Callable, Sequence
+from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
 from mde_compass_intake import intake as read_intake
 from mde_compass_intake import read_research
+from mde_compass_intake.book_package import Package, package_of_export
+from mde_compass_intake.book_package_short import long_number
 from mde_core.clock import Clock, SystemClock
 from mde_core.errors import CircuitOpen
 from mde_core.logging import get_logger
@@ -547,18 +549,19 @@ class SpecService:
                     "Finish the interview in Compass, then export again.",
                 )
             compass_bytes = path.read_bytes()
-            got = read_intake(json.loads(compass_bytes))
+            export = json.loads(compass_bytes)
+            got = read_intake(export)
             if got.spec_input is None:
                 raise BadRequest(
                     "That export has no Brief Spec can read.", "Export it again from Compass."
                 )
             research_view = None
             rid, rpath = self._resolve_research(research_id, research_path)
-            if self.writes_a_book(got.spec_input):
+            if package := self.book_package(export):
                 return self._plan_book(
                     entry,
                     path,
-                    got.spec_input,
+                    package,
                     rid,
                     rpath,
                     compass_bytes=compass_bytes,
@@ -620,15 +623,15 @@ class SpecService:
 
     # ------------------------------------------------------------------------------------ refusals
     # ------------------------------------------------------------------------------------ the build book (prompt 16)
-    def writes_a_book(self, spec_input: Any) -> bool:
-        """An export with a package gets a build book; without one, or with SPEC_BOOK=off, the run goes the old way."""
-        return self.settings.spec_book == "on" and getattr(spec_input, "package", None) is not None
+    def book_package(self, export: Mapping[str, Any]) -> Package | None:
+        """The package a build book is written from; None without one, or with SPEC_BOOK=off: the run goes the old way."""
+        return package_of_export(export) if self.settings.spec_book == "on" else None
 
     def _plan_book(
         self,
         entry: CompassEntry,
         path: Path,
-        spec_input: Any,
+        package: Package,
         research_id: str | None,
         research_path: Path | None,
         *,
@@ -645,11 +648,12 @@ class SpecService:
                     f"{from_run} wrote no build book, so nothing of it can be used again.",
                     "Name a run that wrote a book, or start without one.",
                 )
+        only = [long_number(x) for x in only]  # the document of agent 1 may call SCR-003 "S03"
         try:
-            check_size(len(spec_input.package.screens))
+            check_size(len(package.screens))
         except TooManyScreens as exc:
             raise BadRequest(str(exc), "Split it into two versions with agent 1.") from exc
-        unknown = sorted(set(only) - {s.id for s in spec_input.package.screens})
+        unknown = sorted(set(only) - {s.id for s in package.screens})
         if unknown:
             raise BadRequest(
                 f"The package has no screen {', '.join(unknown)}.",
@@ -657,7 +661,7 @@ class SpecService:
             )
         remaining = self.record.snapshot()["remaining_micros"]
         profile = self.profiles.get("weak-default")
-        preview = book_preview(spec_input.package, profile, remaining, only=only)
+        preview = book_preview(package, profile, remaining, only=only)
         preview["research"] = research_path is not None
         if offline:
             preview["refused"] = False
@@ -1039,6 +1043,7 @@ class SpecService:
         export = json.loads(Path(rec["compass_path"]).read_text(encoding="utf-8"))
         got = read_intake(export)
         ctx.spec_input = got.spec_input
+        ctx.package = package_of_export(export)
         if rec.get("book"):
             return  # the lane reads the package and the research book itself; nothing is derived from the old sections
         rpath = rec.get("research_path")

@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any, Literal
 
+from mde_compass_intake.book_package_short import lengthen, short_numbers
 from mde_compass_intake.research_book import (
     ideas_for,
     is_book,
@@ -25,6 +27,8 @@ from mde_compass_intake.tolerant import m, rows, s, strs
 
 Mode = Literal["book", "facts", "none"]
 FACTS_MAX = 60
+WORD_FOR_WORD = ("quote", "url", "title", "site")  # of a page: an "S24" there is a phone, no screen
+_SHORT = re.compile(r"[SF]\d{2,}")
 
 
 def short_number(package_id: str) -> str:
@@ -39,8 +43,13 @@ def short_number(package_id: str) -> str:
 
 
 class ResearchIn:
-    def __init__(self, data: Any = None) -> None:
+    def __init__(self, data: Any = None, numbers: Iterable[str] = ()) -> None:
         self.data: Mapping[str, Any] = data if isinstance(data, Mapping) else {}
+        if is_book(self.data) and any(_SHORT.fullmatch(n) for n in sheet_numbers(self.data)):
+            # it counts the way the package did: write its numbers as this lane does. The map of still older numbers goes:
+            # FTR-014 there is not the feature 14 of the package
+            kept = {k: v for k, v in self.data.items() if k != "refs"}
+            self.data = lengthen(kept, short_numbers(numbers), WORD_FOR_WORD)
         self.mode: Mode = "none"
         if is_book(self.data) and sheet_numbers(self.data):
             self.mode = "book"
@@ -48,11 +57,12 @@ class ResearchIn:
             self.mode = "facts"
 
     @classmethod
-    def load(cls, path: Path | str | None) -> ResearchIn:
+    def load(cls, path: Path | str | None, numbers: Iterable[str] = ()) -> ResearchIn:
+        """``numbers``: those of the package, so that a book with short ones speaks of the same records."""
         if not path:
             return cls()
         try:
-            return cls(json.loads(Path(path).read_text(encoding="utf-8")))
+            return cls(json.loads(Path(path).read_text(encoding="utf-8")), numbers)
         except (OSError, ValueError):
             return cls()
 

@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import json
+import re
 from collections import Counter
 from pathlib import Path
 
 import pytest
 
 from evals.spec_book import mock_inputs
-from mde_compass_intake.package import read_package
+from mde_compass_intake.book_package import package_of_export, read_book_package
 from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_agent.lanes.book.research_in import ResearchIn, short_number
 from mde_spec_agent.lanes.book.sorting import (
@@ -26,7 +27,7 @@ OUTPUTS = Path(__file__).resolve().parents[4] / "docs" / "compass" / "outputs"
 
 def package(name: str):
     raw = json.loads((OUTPUTS / f"stand-in-package-{name}.json").read_text(encoding="utf-8"))
-    got = read_package(raw["brief"])
+    got = read_book_package(raw["brief"])
     assert got is not None
     return got
 
@@ -62,7 +63,7 @@ def test_main_or_ordinary_comes_from_data(name: str, low: int, high: int):
 
 
 def test_getting_in_is_not_main_by_a_button_alone(small):
-    p = read_package(small["brief"])
+    p = read_book_package(small["brief"])
     assert p is not None
     by_id = {s.id: main_screen(p, s)[0] for s in p.screens}
     assert by_id["SCR-001"] and by_id["SCR-005"]  # a main place; the first screen of a person
@@ -71,7 +72,7 @@ def test_getting_in_is_not_main_by_a_button_alone(small):
 
 
 def test_the_records_of_the_package_are_copied_word_for_word(small):
-    p = read_package(small["brief"])
+    p = read_book_package(small["brief"])
     assert p is not None
     book = Book()
     fill_from_package(book, p)
@@ -133,7 +134,7 @@ def test_without_a_research_book_every_question_has_an_empty_answer(tmp_path: Pa
 
 
 def test_the_big_package_is_made_by_code_and_holds_together():
-    p = read_package(mock_inputs.big()["brief"])
+    p = read_book_package(mock_inputs.big()["brief"])
     assert p is not None and len(p.screens) == 60
     known = {s.id for s in p.screens}
     assert all(t in known for s in p.screens for x in s.lines for t in (x.to, *x.or_to) if t)
@@ -154,7 +155,7 @@ def test_the_languages_of_the_app_come_from_its_own_line(small, text: str, want:
     package = small["brief"]["package"]
     package["language"] = "de"
     package["app"]["lines"] = [mock_inputs.line("languages", text)]
-    p = read_package(small["brief"])
+    p = read_book_package(small["brief"])
     assert p is not None
     book = Book()
     fill_from_package(book, p)
@@ -192,3 +193,21 @@ def test_a_book_written_by_the_code_of_agent_2_is_read_whole() -> None:
     assert two["numbers"] == ["R02"] and "7 days [K10, 2026-06-12] or 14 days [K14" in two["text"]
     for number in ("K01", "Y01", "J01", "H01", "E01"):
         assert r.source_of(number).startswith(number)
+
+
+def test_a_package_and_a_research_book_with_short_numbers_speak_of_the_same_records() -> None:
+    """Both as the other agent 1 and agent 2 write them (D-411). The book also maps still older numbers, where FTR-014 may
+    be a refused thing and not the feature F14; that map is never used."""
+    tools = Path(__file__).parents[4] / "packages/compass-intake/tests/fixtures/package"
+    p = package_of_export(json.loads((tools / "toolshelf-export.json").read_text("utf-8")))
+    assert p is not None
+    path = Path(__file__).parents[1] / "fixtures" / "book" / "research-book-by-agent-2.json"
+    data = json.loads(path.read_text("utf-8")) | {"refs": {"SCR-001": "S02"}}
+    r = ResearchIn(data, numbers=[x.id for x in package_lines(p)])
+    assert r.in_short("SCR-001").startswith("SCR-001 Shelf")
+    assert not re.search(r"\b[SFPRW]0\d\b", r.sheet("SCR-001").split("finds:")[0])
+    [two] = r.disagree()
+    assert two["numbers"] == ["RUL-002"]
+    data["finds"][0]["quote"] = "Works on the S02 phone"
+    r = ResearchIn(data, numbers=["SCR-002"])
+    assert "Works on the S02 phone" in json.dumps(r.data["finds"][0])

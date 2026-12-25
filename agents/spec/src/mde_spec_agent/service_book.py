@@ -17,8 +17,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-from mde_compass_intake import intake as read_intake
-from mde_compass_intake.package import Package
+from mde_compass_intake.book_package import Package, package_of_export
 from mde_spec_agent.lanes.book.engine import CHANGES, PREVIOUS
 from mde_spec_agent.lanes.book.step_print import (
     SELF_CHECK,
@@ -192,8 +191,7 @@ def _screens_about(asked: _Asked, package: Package) -> tuple[set[str], set[str],
 
 def _change_estimate(service: SpecService, run_id: str, asked: _Asked) -> dict[str, Any]:
     raw = (service.store.run_dir(run_id) / "input.json.gz").read_bytes()
-    given = read_intake(json.loads(gzip.decompress(raw))).spec_input
-    package = given.package if given else None
+    package = package_of_export(json.loads(gzip.decompress(raw)))
     assert package is not None  # a book run was started from one
     named, reached, looks = _screens_about(asked, package)
     writer, left = service.profiles.get("weak-default"), service.record.left_for(run_id)

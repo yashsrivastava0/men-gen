@@ -11,8 +11,8 @@ from collections import Counter
 from collections.abc import Iterable, Iterator
 from typing import cast
 
-from mde_compass_intake.package import Line as SourceLine
-from mde_compass_intake.package import Package, Pick
+from mde_compass_intake.book_package import Line as SourceLine
+from mde_compass_intake.book_package import Package, Pick
 from mde_spec_core.book import PackageLine
 from mde_spec_core.book.base import PackageMark
 
@@ -30,7 +30,13 @@ def package_lines(p: Package) -> list[PackageLine]:
 def _all(p: Package) -> Iterator[PackageLine]:
     if p.name:
         yield PackageLine(
-            id="APP.name", record="APP", kind="name", text=p.name, mark=_m(p.name_mark)
+            id="APP.name",
+            record="APP",
+            kind="name",
+            text=p.name,
+            mark=_m(p.name_mark),
+            words=list(p.name_words),
+            reason=p.name_reason,
         )
     yield from _lines("APP", p.app_lines)
     yield from _lines("NICHE", p.niche)

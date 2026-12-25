@@ -57,6 +57,7 @@ class RunContext:
     stage_steps: tuple[
         str, ...
     ] = ()  # the steps that run side by side right now (the orchestrator says so)
+    package: Any = None  # the package of agent 1 in full, read for a run that writes a build book
     book: Any = None  # the BookRun of a run that writes a build book (lanes/book/engine.py)
 
     # ---- events --------------------------------------------------------------------------------------------

@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from mde_compass_intake.package import read_package
+from mde_compass_intake.book_package import read_book_package
 from mde_spec_agent.lanes.book.sorting import fill_from_package
 from mde_spec_core.book import Book, Line, dumps
 from mde_spec_core.book import looks as lk
@@ -48,7 +48,7 @@ def SAID(*lines: str) -> dict[str, Any]:
 
 def _base() -> Book:
     book = Book()
-    package = read_package(json.loads(PACKAGE.read_text(encoding="utf-8"))["brief"])
+    package = read_book_package(json.loads(PACKAGE.read_text(encoding="utf-8"))["brief"])
     assert package is not None
     fill_from_package(book, package)
     book.briefs = [b for b in book.briefs if b.id in SCREENS]

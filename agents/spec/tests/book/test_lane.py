@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 
 from evals.spec_book import mock_inputs
-from mde_compass_intake.package import read_package
+from mde_compass_intake.book_package import read_book_package
 from mde_llm_gateway.render import PromptRenderer
 from mde_spec_agent.calls.registry import all_calls, all_steps
 from mde_spec_agent.lanes import book as lane
@@ -18,6 +18,7 @@ from mde_spec_agent.lanes.book.step_connect import repairs
 from mde_spec_agent.run.pipeline import BOOK_LAYOUT
 from mde_spec_agent.service import BadRequest
 from mde_spec_agent.views.book_estimate import book_calls, book_estimate
+from mde_spec_core.book import loads
 from mde_spec_core.book.trace import read_trace
 from mde_spec_core.callkit.schema_check import analyse_model, check_all
 from mde_spec_core.profiles import load_profiles
@@ -68,7 +69,7 @@ def test_no_vendor_and_no_kind_of_app_in_code_prompts_or_data(folder: Path):
 
 
 def test_the_estimate_counts_every_call_and_grows_with_the_app(small):
-    p = read_package(small["brief"])
+    p = read_book_package(small["brief"])
     assert p is not None
     kinds = {c.id.rsplit(".", 1)[-1] for c in lane.CALLS}
     assert kinds <= set(book_calls(p))
@@ -124,3 +125,21 @@ def test_an_empty_input_shows_no_block_about_earlier_names(call):
     kept = given.model_copy(update={"already": "Item.taken_at"})
     prompt = render(call.spec, kept).user
     assert "OTHER PARTS HOLD ON TO THESE NAMES" in prompt and "Item.taken_at" in prompt
+
+
+def test_the_package_of_the_other_agent_1_becomes_a_whole_book_too(whole_run):
+    """Short numbers, a field per line, and agent 2's book for the same app (D-411): nothing falls back, the book speaks
+    of long numbers only, and a screen may be named the short way."""
+    root = Path(__file__).parents[4]
+    tools = root / "packages/compass-intake/tests/fixtures/package/toolshelf-export.json"
+    research = Path(__file__).parents[1] / "fixtures/book/research-book-by-agent-2.json"
+    export = json.loads(tools.read_text(encoding="utf-8"))
+    folder = whole_run(export, research_path=research, only=["S05"])
+    book = loads((folder / "book" / "records.json").read_text(encoding="utf-8"))
+    # the app has two languages, and the answer without a model translates nothing: that one call says so
+    fell_back = [f.text for f in book.flags if f.code == "fallback"]
+    assert all(x.startswith("spec.book.words ") for x in fell_back), fell_back
+    assert book.meta.only == ["SCR-005"] and [w.id for w in book.works] == ["SCR-005"]
+    assert len(book.lines) > 300 and not [x for x in book.lines if re.match(r"[A-Z]\d", x.id)]
+    sheet = (folder / "book" / "works" / "screens" / "SCR-005.md").read_text(encoding="utf-8")
+    assert not re.search(r"\b[SFPRTM]\d{2}\b", sheet)

@@ -14,7 +14,7 @@ from evals.spec_book.cases.__main__ import main as cases_main
 from evals.spec_book.judge_book.run import judge, sample
 from evals.spec_book.judge_book.schema import CRITERIA
 from evals.spec_book.measure import measure, table
-from mde_compass_intake.package import read_package
+from mde_compass_intake.book_package import read_book_package
 from mde_spec_agent.service import run_to_end
 from mde_spec_core.book import loads
 
@@ -67,7 +67,7 @@ def test_about_twenty_cases_of_different_apps_open_with_the_real_reader():
     cases = build.load()
     assert len(cases) >= 20 and len({c["from"] for c in cases}) == len(cases)
     for case in cases:
-        package = read_package(build.export(case)["brief"])
+        package = read_book_package(build.export(case)["brief"])
         assert package is not None and package.screens, case["id"]
 
 

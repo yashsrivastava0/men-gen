@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
+import re
 
 from mde_spec_agent.lanes.book.messages.schema import MessageRow, MessagesIn, MessagesOut, PhoneRow
+from mde_spec_core.book.texts import snake
 
 STAND_IN = "It is shown inside the app the next time it is opened."
 ASK = "May this app send you messages?"  # a plain default; the words call translates it
@@ -23,7 +25,7 @@ def handle(given: MessagesIn) -> MessagesOut:
                 to=row["to"],
                 to_whom=row["to_whom"],
                 channel="push" if pushed else "text_message",
-                text=row["text"],
+                text=re.sub(r"\{([^{}]+)\}", lambda m: f"{{{snake(m[1])}}}", row["text"]),
                 opens=row["opens"],
                 with_values=[],
                 switch=row["switch"],

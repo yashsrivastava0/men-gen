@@ -7,7 +7,7 @@ from __future__ import annotations
 from collections.abc import Collection, Mapping
 from typing import Any
 
-from mde_compass_intake.package import Package
+from mde_compass_intake.book_package import Package
 from mde_spec_agent.lanes.book.sorting import main_screen
 from mde_spec_agent.spend.worst_case import worst_case_micros
 from mde_spec_core.book import limits

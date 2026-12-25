@@ -10,7 +10,7 @@ from typing import Any
 
 import pytest
 
-from mde_compass_intake.package import Package, read_package
+from mde_compass_intake.book_package import Package, read_book_package
 from mde_spec_agent.views._data import estimate_table
 from mde_spec_agent.views.book_estimate import (
     book_calls,
@@ -34,7 +34,7 @@ SHARED = {"things", "ways", "operations", "patterns", "paths", "messages", "word
 
 
 def package_of(export: dict[str, Any]) -> Package:
-    package = read_package(export["brief"])
+    package = read_book_package(export["brief"])
     assert package is not None
     return package
 

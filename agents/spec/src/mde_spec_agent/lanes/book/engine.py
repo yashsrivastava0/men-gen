@@ -22,9 +22,10 @@ from typing import Any, Generic, TypeVar
 
 from pydantic import BaseModel
 
-from mde_compass_intake.package import Package
+from mde_compass_intake.book_package import Package
 from mde_spec_agent.calls.base import CallInput, RunResult, SpecCallSpec, Truncated
 from mde_spec_agent.lanes.book.maker import lane_version, prompt_version, schema_version
+from mde_spec_agent.lanes.book.package_lines import package_lines
 from mde_spec_agent.lanes.book.research_in import ResearchIn
 from mde_spec_agent.lanes.book.sorting import chunks
 from mde_spec_agent.run.context import RunContext
@@ -474,7 +475,7 @@ def open_run(ctx: RunContext) -> BookRun:
     if isinstance(ctx.book, BookRun):
         return ctx.book
     rec = ctx.store.get_run(ctx.run_id)
-    package = getattr(ctx.spec_input, "package", None)
+    package = ctx.package
     if package is None:
         raise RuntimeError("this export has no package: it runs the old way")
 
@@ -502,7 +503,9 @@ def open_run(ctx: RunContext) -> BookRun:
     ctx.book = BookRun(
         ctx=ctx,
         package=package,
-        research=ResearchIn.load(rec.get("research_path")),
+        research=ResearchIn.load(
+            rec.get("research_path"), numbers=[x.id for x in package_lines(package)]
+        ),
         book=book,
         previous=final,
         final=final,

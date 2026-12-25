@@ -20,6 +20,7 @@ if str(ROOT) not in sys.path:  # the made-up inputs stand in evals/, which is no
 
 from evals.spec_book import mock_inputs  # noqa: E402
 from mde_compass_intake import intake as read_intake  # noqa: E402
+from mde_compass_intake.book_package import package_of_export  # noqa: E402
 from mde_spec_agent.calls.base import RunResult  # noqa: E402
 from mde_spec_agent.lanes.book.engine import BookRun, open_run  # noqa: E402
 from mde_spec_agent.lanes.book.maker import lane_version  # noqa: E402
@@ -86,6 +87,7 @@ def open_book(tmp_path: Path) -> Callable[..., BookRun]:
         if changes:
             ctx.store.write_text(ctx.run_id, "changes.json", json.dumps(changes))
         ctx.spec_input = read_intake(export).spec_input
+        ctx.package = package_of_export(export)
         ctx.runner = ScriptedRunner(answers)  # type: ignore[assignment]
         run = open_run(ctx).for_step("test")
         if sort:
