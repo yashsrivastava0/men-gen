@@ -57,6 +57,7 @@ def read_app(pack: Package) -> AppBrief:
         languages=languages_in(said(app.get("languages")).text, language),
         people=people,
         devices=said(app.get("devices")).text,
+        offline=[x.text for x in sayings(pack.raw.get("offline"))],
         size=_size(pack),
         look=read_look(pack),
     )

@@ -54,6 +54,10 @@ class Judged(W):
     helps: list[str] = Field(
         description="Those of our numbers the find really helps, out of the whole list; empty when it is not kept."
     )
+    shorter: str = Field(
+        default="",
+        description="Only for a kept note that adds something its quote does not say: the fact without that addition.",
+    )
 
 
 class CheckFindsOut(W):

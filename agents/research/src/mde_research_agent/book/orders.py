@@ -130,9 +130,10 @@ def fingerprint(order: Order, names: Mapping[str, str] | None = None) -> str:
     for number, name in (names or {}).items():
         if number != order.id:
             text = text.replace(f"{number} {name}", number)
-    return hash_json([order.kind, order.name, text, order.main, order.here, order.place_matters])[
-        :16
-    ]
+    said_too = [order.named] if order.named else []
+    return hash_json(
+        [order.kind, order.name, text, order.main, order.here, order.place_matters, *said_too]
+    )[:16]
 
 
 class _Reader:
@@ -146,6 +147,7 @@ class _Reader:
         self.numbers = numbers
         self.countries = countries
         self.rules = {str(r["id"]): r for r in pack.list("rules") if s(r.get("text"))}
+        self.messages = {str(r["id"]): r for r in pack.list("messages") if s(r.get("text"))}
         self.features = [r for r in pack.list("features") if s(r.get("name"))]
         self.paths = [r for r in pack.list("paths") if s(r.get("name"))]
         self.screens = [r for r in pack.list("screens") if s(r.get("name"))]
@@ -237,8 +239,18 @@ class _Reader:
         names = {o.id: o.name for o in out if o.kind in ("feature", "path", "screen")}
         for o in out:
             o.neighbours = [n for n in dict.fromkeys(o.neighbours) if n in known and n != o.id]
+            o.named = self._named_in(o.text)
             o.fingerprint = fingerprint(o, names)
         return out
+
+    def _named_in(self, text: str) -> str:
+        """The rules and messages a text points to ("as in R24", "M02 comes") without saying what they say."""
+        lines = {n: tell.rule_line(r) for n, r in self.rules.items()}
+        lines |= {n: tell.message_line(r) for n, r in self.messages.items()}
+        cited = dict.fromkeys(
+            n for n in re.findall(r"(?<!\w)[A-Z]{1,3}\d+(?!\w)", text) if n in lines
+        )
+        return "\n".join(lines[n] for n in cited if lines[n] not in text and f"{n} (" not in text)
 
     def _feature(self, r: Record) -> Order:
         number, name = str(r["id"]), s(r["name"])

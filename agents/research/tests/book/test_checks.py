@@ -127,6 +127,8 @@ async def test_a_planted_invention_is_found_and_taken_out(
         (Line(text="Grey shapes stand where the tools will be.", mark="usual", rests_on=["K001"]), "usual_with_number"),
         (Line(text="Grey shapes stand for 800 ms where the tools will be.", mark="usual"), "number"),
         (Line(text="Put the tools that are in first.", mark="advice"), "advice_on_nothing"),
+        (Line(text="The tool shows its day of return.", mark="package", rests_on=["K001"]), "package_without_number"),
+        (Line(text="A tool may stay away for 93 days.", mark="package", rests_on=["F01"]), "number"),
         (Line(text="Make everything easy to use and pleasant to look at.", mark="usual"), "fits_any_app"),
         (Line(text="Make sure that the design is consistent across all platforms.", mark="usual"), "fits_any_app"),
         (Line(text="Put the most important button where the thumb is.", mark="advice", rests_on=["S01"]), "fits_any_app"),

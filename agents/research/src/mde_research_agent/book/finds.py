@@ -191,7 +191,19 @@ def _keeps(
         return False
     if helps:
         note.find = note.find.model_copy(update={"about": helps})
+    if _only_less(judged.shorter, note.find.fact):
+        note.find = note.find.model_copy(update={"fact": judged.shorter.strip()})
     return True
+
+
+def _only_less(shorter: str, fact: str) -> bool:
+    """The checker may take something out of a fact, never put something in."""
+    old, new = (re.findall(r"\w+", x.casefold()) for x in (fact, shorter))
+    return (
+        4 <= len(new) < len(old)
+        and len(set(new) - set(old)) <= 1
+        and not missing_figures(figures(shorter, claim_side=True), figures(fact, claim_side=True))
+    )
 
 
 def _input(ctx: BookContext, ev: Evidence, group: Sequence[FindNote]) -> CheckFindsIn:

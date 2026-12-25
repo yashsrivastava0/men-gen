@@ -196,5 +196,4 @@ def with_gist(order: Order, chars: int = 110) -> str:
 
 def short_line(order: Order) -> str:
     """One line about an order, for the sheets next to it."""
-    first = " ".join(order.text.split())
-    return f"{order.id} {order.name}: {first[:160]}"
+    return f"{order.id} {with_gist(order, 220)}"

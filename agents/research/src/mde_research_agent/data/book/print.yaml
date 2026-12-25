@@ -10,5 +10,6 @@ marks:
   - "[Found K001]: read on a page; the numbers are the finds in the last part."
   - "[Usual]: well known for this kind of app; no page was found."
   - "[Our advice, rests on K001, F02]: our own conclusion, and what it rests on."
+  - "[Our package F02]: the user's own package says it, under that number; it is decided."
   - "Layouts are Seen (read from a picture), Described (from text) or Basic structure (our own thinking, not a picture of any app)."
 address_rule: "Every line has an address: the number of the sheet, the word in `code` above its list, and its place in that list, for example `S03.states.2`. `why <run folder> <address>` shows the pages and searches behind it. Numbers: F, P, S, L, R are the app's own; X app, K find, Y layout, D look direction, J content, H build hint, E offer, Z not found, Q page."

@@ -27,7 +27,7 @@ _PARTS = (
     ("answers", "answer"),
     ("figure_checks", "figure check"),
 )
-_MARKS = {"found": "Found", "usual": "Usual", "advice": "Our advice"}
+_MARKS = {"found": "Found", "usual": "Usual", "advice": "Our advice", "package": "Our package"}
 _LEAD = ("state", "name", "case", "moment", "what", "field", "word", "part", "option", "screen")
 _SKIP = ("id", "text", "mark", "rests_on", "neighbours", "layout_refs", "size", "main")
 

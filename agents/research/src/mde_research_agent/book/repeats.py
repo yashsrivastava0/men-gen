@@ -32,9 +32,13 @@ def known(find: Find) -> Known:
 
 
 def same(a: Known, b: Known) -> bool:
-    """The same fact about the same app: the same figures and nearly the same words. Where both rest on the same words
-    of the app, on whatever page, fewer common words are enough."""
-    if a.find.app != b.find.app or a.numbers != b.numbers:
+    """Does ``b`` say nothing that ``a`` has not said about the same app? The same figures and nearly the same words. Where
+    both rest on the same words of the app, on whatever page, fewer common words are enough."""
+    if a.find.app != b.find.app:
+        return False
+    if _within(a, b):
+        return True
+    if a.numbers != b.numbers:
         return False
     one_quote = a.quote in b.quote or b.quote in a.quote
     if min(len(a.quote), len(b.quote)) < SHORTEST_QUOTE:
@@ -46,11 +50,20 @@ def same(a: Known, b: Known) -> bool:
     )
 
 
+def _within(a: Known, b: Known) -> bool:
+    """``b`` is a part of ``a``: a piece of its quote, and hardly a word or a figure of its own."""
+    if len(b.quote) < SHORTEST_QUOTE or b.quote not in a.quote or not b.numbers <= a.numbers:
+        return False
+    return len(b.words) > 1 and len(b.words & a.words) >= len(b.words) - 1
+
+
 def once(finds: Iterable[Find]) -> list[Find]:
     """Without those that repeat an earlier one."""
     out: list[Known] = []
     for find in finds:
         new = known(find)
-        if not any(same(old, new) for old in out):
-            out.append(new)
+        if any(same(old, new) for old in out):
+            continue
+        out = [old for old in out if not _within(new, old)]
+        out.append(new)
     return [k.find for k in out]

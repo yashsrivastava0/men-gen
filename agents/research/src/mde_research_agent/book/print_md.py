@@ -18,7 +18,7 @@ import yaml
 from mde_research_agent.domain.book import Line
 
 WORDS = Path(__file__).resolve().parent.parent / "data" / "book" / "print.yaml"
-MARKS = {"found": "Found", "usual": "Usual", "advice": "Our advice"}
+MARKS = {"found": "Found", "usual": "Usual", "advice": "Our advice", "package": "Our package"}
 LAYOUT_MARKS = {"seen": "Seen", "described": "Described", "basic": "Basic structure"}
 _SPECIAL = re.compile(r"([\\`*\[\]<>|~]|(?<![0-9A-Za-z])_|_(?![0-9A-Za-z]))")
 _LINE_START = re.compile(r"^(#|[-+=](?=\s|$)|\d+(?=[.)](?:\s|$)))")

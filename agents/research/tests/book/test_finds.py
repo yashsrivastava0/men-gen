@@ -265,3 +265,24 @@ def test_a_number_in_a_name_or_a_count_of_quoted_words_needs_no_proof() -> None:
     assert not _explained("three", "The page has three tabs, 'Active' and 'Past' among them.")
     assert _explained("7", "In the Shed7 house a tool is given back at noon.")
     assert not _explained("7", "In the Shed7 house a tool is kept for 7 days.")
+
+
+async def test_the_checker_may_shorten_a_fact_but_add_nothing(tmp_path: Path) -> None:
+    long = "You see the next 14 days in one row, and a swipe opens the month."
+
+    def judge(inp: CheckFindsIn) -> CheckFindsOut:
+        words = ["You see the next 14 days in one row.", "You see 30 days in a round wheel."]
+        return CheckFindsOut(
+            finds=[
+                Judged(n=n, verdict="keep", helps=["F02"], shorter=w)
+                for n, w in enumerate(words[: len(inp.finds)], 1)
+            ]
+        )
+
+    world = open_world(tmp_path, overrides={"rsch.book.check_finds": judge})
+    ev = with_cast(world, "Toolnest")
+    page = await page_of(world, ev, BORROW)
+    quote = "You see the next 14 days in one row"
+    good, _ = await check_finds(world.ctx, ev, [draft(page, long, quote), draft(page, LIMIT)])
+    assert good[0].find.fact == "You see the next 14 days in one row."
+    assert good[1].find.fact == LIMIT, "a new claim is not taken"

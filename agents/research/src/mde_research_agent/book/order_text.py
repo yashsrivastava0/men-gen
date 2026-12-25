@@ -15,6 +15,7 @@ from mde_research_agent.intake.tolerant import m, rows, s, strs
 Name = Callable[[str], str]  # number -> "F02 Borrow a tool", "" when the package has no such record
 
 
+PURPOSE, SHOWS = "What one wants to know here", "Shows, in the order of importance"
 PREVIEW = "What the preview shows"
 """How the line begins that says what the preview pretends: the same for every thing an app keeps."""
 
@@ -44,6 +45,13 @@ def rule_line(rule: Mapping[str, Any]) -> str:
     """A rule with who decided it: the person's own rules are never judged."""
     who = "said by the user" if s(rule.get("mark")) == "said" else "our guess"
     return f"{rule['id']} ({who}): {s(rule.get('text'))}"
+
+
+def message_line(r: Mapping[str, Any]) -> str:
+    """A message of the app: its words, when it comes, and what it opens."""
+    parts = [f"“{s(r.get('text'))}”", s(r.get("when"))]
+    parts += [f"Opens {to}." if (to := s(r.get("opens"))) else ""]
+    return f"{r['id']} (message): " + " ".join(p for p in parts if p)
 
 
 def feature_text(r: Mapping[str, Any], name: Name, rules: Mapping[str, Mapping[str, Any]]) -> str:
@@ -97,11 +105,11 @@ def screen_text(r: Mapping[str, Any], name: Name, rules: Mapping[str, Mapping[st
     place = r.get("main_place")
     return _block(
         [
-            ("What one wants to know here", tell(said(r.get("purpose")))),
+            (PURPOSE, tell(said(r.get("purpose")))),
             ("Main place at the bottom", str(place) if isinstance(place, int) and place else ""),
             ("Who", _named(name, r.get("people"))),
             ("Opened from", _named(name, r.get("comes_from"))),
-            ("Shows, in the order of importance", _tells(r.get("shows"))),
+            (SHOWS, _tells(r.get("shows"))),
             ("What one can do", _list(_action(a, name) for a in rows(r.get("does"), "text"))),
             ("Special cases", _tells(r.get("special"))),
             ("Rules", _rules(r, rules)),

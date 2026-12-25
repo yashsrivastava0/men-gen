@@ -62,6 +62,9 @@ class AppBrief(W):
     languages: list[str] = Field(default_factory=list)  # ISO codes of the app's languages
     people: list[str] = Field(default_factory=list)  # one line per kind of person
     devices: str = ""
+    offline: list[str] = Field(
+        default_factory=list
+    )  # what works without internet, and what does not
     size: Literal["small", "medium", "large"] = "small"
     look: LookFrame = Field(default_factory=LookFrame)
 
@@ -73,6 +76,7 @@ class Order(W):
     kind: OrderKind
     name: str
     text: str = ""  # the package's words about it, ready to read; never in a search
+    named: str = ""  # the rules and messages the text only points to by number, in full
     main: bool = False  # a main screen, a must-have feature, a main path: gets the full sheet and the extra searches
     rank: int = 100  # 1 first
     about: list[str] = Field(default_factory=list)  # numbers it belongs to (T05, V01, F02 ...)

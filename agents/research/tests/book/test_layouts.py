@@ -215,6 +215,20 @@ def test_every_basic_kind_is_a_whole_screen_and_our_screens_find_theirs() -> Non
         assert cleaned(layout, []) is not None
 
 
+def test_a_basic_kind_is_not_chosen_by_what_else_can_be_done_from_a_screen() -> None:
+    ways = "; ".join(f"Touch line {n} -> It opens. [S0{n} Other {n}]" for n in range(2, 7))
+    text = (
+        "What one wants to know here: Does everything work?\n"
+        "Shows, in the order of importance: The machines; the closed days of the next 14 days.\n"
+        f"What one can do: {ways}\n"
+        "Rules: A slot of the calendar has a day, a time and a date."
+    )
+    house = Order(id="S01", kind="screen", name="House", text=text)
+    assert kind_for(house)["name"] == "Overview"
+    text = "Shows, in the order of importance: The seven days of the week; the free times of a day."
+    assert kind_for(Order(id="S01", kind="screen", name="Plan", text=text))["name"] == "Calendar"
+
+
 @pytest.mark.parametrize(
     ("raw", "expected"),
     [

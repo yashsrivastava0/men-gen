@@ -25,7 +25,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 SCHEMA = "research.book.v1"
 
-Mark = Literal["found", "usual", "advice"]
+Mark = Literal["found", "usual", "advice", "package"]
 LayoutMark = Literal["seen", "described", "basic"]
 SheetSize = Literal["full", "short"]
 AppKind = Literal["rival", "leader", "neighbour"]
@@ -91,12 +91,12 @@ class Line(B):
     )
     mark: Mark = Field(
         description="found = stands in the finds named in rests_on; usual = well known for this kind of app, "
-        "no find says it; advice = our conclusion from what rests_on names."
+        "no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it."
     )
     rests_on: list[str] = Field(
         default_factory=list,
         description="found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of "
-        "the package). usual: empty.",
+        "the package). package: the numbers of the package. usual: empty.",
     )
 
 

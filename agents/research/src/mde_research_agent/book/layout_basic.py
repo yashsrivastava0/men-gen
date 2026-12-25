@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import yaml
 
+from mde_research_agent.book.order_text import PURPOSE, SHOWS
 from mde_research_agent.core.text import stem_set
 from mde_research_agent.domain.book import LayoutReference, Part, Zone
 from mde_research_agent.domain.book_work import Order
@@ -21,13 +23,22 @@ def kinds() -> tuple[dict[str, Any], ...]:
 
 
 def kind_for(order: Order) -> dict[str, Any]:
-    """The kind whose words stand in the screen's name; when none does, most often in its text; else the last one. The name
-    says what a screen is, the text what else can be done from it."""
-    for words in (stem_set(order.name), stem_set(order.text)):
+    """The kind whose words stand in the screen's name; else the one that fits best what the screen is for and shows (two
+    words at least: one alone, "14 days", says little); else, for a screen that leads to many others, the overview; else
+    the last one."""
+    for words, least in ((stem_set(order.name), 1), (stem_set(_core(order)), 2)):
         counts = [len(stem_set(" ".join(kind["words"])) & words) for kind in kinds()]
-        if max(counts):
+        if max(counts) >= least:
             return kinds()[counts.index(max(counts))]
-    return kinds()[-1]
+    leads_to = len({*re.findall(r"\[(S\d+)", order.text)})
+    many = [k for k in kinds() if k.get("leads_to") and leads_to >= int(k["leads_to"])]
+    return many[0] if many else kinds()[-1]
+
+
+def _core(order: Order) -> str:
+    """What the screen is for and what it shows, without what else can be done from it, its rules and special cases."""
+    lines = [line.partition(": ") for line in order.text.splitlines()]
+    return " ".join(rest for label, _, rest in lines if label in (PURPOSE, SHOWS)) or order.text
 
 
 def basic_layout(order: Order, number: str) -> LayoutReference:

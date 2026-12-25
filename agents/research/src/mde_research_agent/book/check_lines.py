@@ -97,6 +97,8 @@ def _mark(known: Known, line: Line) -> Iterator[tuple[str, str]]:
         )
     elif line.mark == "advice" and not line.rests_on:
         yield "advice_on_nothing", "marked advice, but it does not name what it rests on"
+    elif line.mark == "package" and not known.package_numbers & set(line.rests_on):
+        yield "package_without_number", "marked package, but it names no number of our package"
 
 
 def _numbers(known: Known, line: Line) -> Iterator[tuple[str, str]]:
@@ -109,8 +111,9 @@ def _numbers(known: Known, line: Line) -> Iterator[tuple[str, str]]:
     texts = said(line)
     missing = missing_figures([f for t in texts for f in stated(t, known.has)], behind)
     if missing:
-        where = "our package" if line.mark == "usual" else "its finds nor in our package"
-        nor = "is not in" if line.mark == "usual" else "stands neither in"
+        alone = line.mark in ("usual", "package")
+        where = "our package" if alone else "its finds nor in our package"
+        nor = "is not in" if alone else "stands neither in"
         yield "number", f"the number {', '.join(f.raw for f in missing)} {nor} {where}"
     behind_texts = [known.package, *(known.says.get(n, "") for n in line.rests_on)]
     if other := other_units(
@@ -189,7 +192,7 @@ def _fits_any(known: Known, line: Line, own: frozenset[str]) -> bool:
 
     A usual line may be true for every app ("the keyboard covers the lower half, so the button moves up"): that is what usual
     means, and a developer needs it. It is only refused when it is made of words that say nothing."""
-    if line.mark == "found" or isinstance(
+    if line.mark in ("found", "package") or isinstance(
         line, (ReviewLine, ContentLine, OurLayout, DirectionBody)
     ):
         return False

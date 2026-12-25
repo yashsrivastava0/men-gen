@@ -103,6 +103,16 @@ async def test_a_call_sees_the_finds_the_package_and_the_neighbours(tmp_path: Pa
     assert "Refused by the user" in inp.text and "K001 | X01" in inp.text
 
 
+async def test_a_feature_sees_the_layouts_of_its_screens_in_one_line_each(tmp_path: Path) -> None:
+    ctx, ev, gateway = await _world(tmp_path)
+    await draft_sheets(ctx, ev)
+    jobs = {j.id: j for inp in _inputs(gateway, "rsch.book.write_sheet") for j in inp.jobs}
+    whole = {y.id: y for y in ev.layouts}
+    short = [y for j in jobs.values() if j.kind in ("feature", "path") for y in j.layouts]
+    assert short and all(y.text == whole[y.id].in_short and y.mark != "basic" for y in short)
+    assert any(len(y.text) > len(whole[y.id].in_short) for y in jobs["S01"].layouts)
+
+
 async def test_a_hundred_long_finds_still_fit_and_the_trace_says_what_was_left_out(
     tmp_path: Path,
 ) -> None:

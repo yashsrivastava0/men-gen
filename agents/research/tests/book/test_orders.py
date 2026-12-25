@@ -177,3 +177,22 @@ def test_a_greek_name_goes_whole_into_the_search_words() -> None:
     package(raw)["features"][0]["name"] = "Πρόβες"
     order = work(raw).order("F01")
     assert order is not None and order.search_words[0] == "πρόβες"
+
+
+def test_a_rule_or_message_a_text_only_points_to_is_told_in_full() -> None:
+    raw = export()
+    pack = package(raw)
+    rule, message = pack["rules"][0]["id"], pack["messages"][0]["id"]
+    before = work(raw).order("S01")
+    screen = next(r for r in pack["screens"] if r["id"] == "S01")
+    screen["rules"] = []
+    screen["special"] = [
+        {"text": f"Too many tools: see {rule}. Then {message} comes.", "mark": "said"}
+    ]
+    order = work(raw).order("S01")
+    assert order is not None and before is not None
+    assert pack["rules"][0]["text"] in order.named and pack["messages"][0]["text"] in order.named
+    assert pack["rules"][0]["text"] not in order.text
+    pack["messages"][0]["text"] = "Other words."
+    changed = work(raw).order("S01")
+    assert changed is not None and changed.fingerprint != order.fingerprint

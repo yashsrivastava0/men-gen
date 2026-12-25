@@ -71,6 +71,7 @@ def about_app(ctx: BookContext) -> str:
             app.place if not app.place_open else "open: no country is known, do not assume one",
         ),
         ("Phones", app.devices),
+        ("Without internet", " ".join(app.offline)),
         ("Refused by the user, never to be mentioned", "; ".join(ctx.work.stop)),
         ("Wanted later, not in the first version", "; ".join(ctx.work.later)),
     ]
@@ -114,6 +115,7 @@ def find_row(ev: Evidence, find: Find, *, near: str = "", new: bool = False) -> 
         id=find.id,
         app=find.app,
         app_name=ev.app_name(find.app),
+        page=page.title[:90] if page and not find.app else "",
         kind=find.kind,
         fact=find.fact,
         quote="" if quote == find.fact else quote,
@@ -167,15 +169,35 @@ def _near_rows(ctx: BookContext, ev: Evidence, order: Order, own: Sequence[Find]
             if find.id not in seen:
                 seen.add(find.id)
                 found[find.id] = find, near
-    fresh = once([*own, *(f for f, _ in found.values())])[len(own) :]
+    fresh = [f for f in once([*own, *(f for f, _ in found.values())]) if f.id in found]
     rows = [find_row(ev, f, near=found[f.id][1]) for f in fresh]
     return fit(rows, FIRST[KIND_OF[order.kind]], 10**9)[: writing().neighbour_finds]
 
 
+def short_layout_rows(ctx: BookContext, ev: Evidence, order: Order) -> list[LayoutRow]:
+    """For a feature or a path: the seen and described references of its screens, one line each. They say where a thing stands
+    on the screen; in full they belong to the screen's own sheet."""
+    screens = [n for n in order.neighbours if (o := ctx.work.order(n)) and o.kind == "screen"]
+    found: dict[str, LayoutReference] = {}
+    for number in (order.id, *screens):
+        for y in ev.layouts_for(number):
+            if (
+                y.mark != "basic"
+                and y.in_short
+                and all(y.in_short != x.in_short for x in found.values())
+            ):
+                found.setdefault(y.id, y)
+    return [_layout_row(ev, y, y.in_short) for y in list(found.values())[: writing().short_layouts]]
+
+
+def _layout_row(ev: Evidence, y: LayoutReference, text: str) -> LayoutRow:
+    return LayoutRow(
+        id=y.id, app=y.app, app_name=ev.app_name(y.app), screen=y.screen, mark=y.mark, text=text
+    )
+
+
 def layout_rows(ev: Evidence, order: Order) -> list[LayoutRow]:
     """The references of a screen in full: seen before described before basic, one of each app before a second one."""
-    if order.kind != "screen":
-        return []
     count: dict[str, int] = {}
     turns: list[tuple[int, int, LayoutReference]] = []
     shown: set[tuple[str, str]] = set()
@@ -188,17 +210,7 @@ def layout_rows(ev: Evidence, order: Order) -> list[LayoutRow]:
         count[y.app] = count.get(y.app, 0) + 1
         turns.append((count[y.app], n, y))
     chosen = [y for _, _, y in sorted(turns, key=lambda t: t[:2])][: writing().layouts_per_screen]
-    return [
-        LayoutRow(
-            id=y.id,
-            app=y.app,
-            app_name=ev.app_name(y.app),
-            screen=y.screen,
-            mark=y.mark,
-            text=layout_text(y),
-        )
-        for y in chosen
-    ]
+    return [_layout_row(ev, y, layout_text(y)) for y in chosen]
 
 
 def must_rows(ev: Evidence, order: Order) -> list[str]:
@@ -231,11 +243,16 @@ def make_job(
         name=order.name,
         main=order.main,
         says=order.text,
+        named=order.named,
         near=[
             near.get(o.id) or short_line(o) for o in others if o is not None and o.kind != "look"
         ],
         must_have=must_rows(ev, order),
-        layouts=layout_rows(ev, order),
+        layouts=layout_rows(ev, order)
+        if order.kind == "screen"
+        else short_layout_rows(ctx, ev, order)
+        if order.kind in ("feature", "path")
+        else [],
         draft=second.draft if second else "",
         asked=second.asked if second else [],
         wrong=second.wrong if second else [],

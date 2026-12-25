@@ -1,9 +1,9 @@
 # Plain structures of common KINDS of screen, used when no app can be shown or described for one of our main screens.
 # They are our own thinking (mark "basic") and never somebody's app. A kind is chosen by the words of our screen: first by its
-# name, then by its text; no match gives the last kind.
+# name, then by what it is for and shows; then a screen that leads to `leads_to` others or more is an overview; else the last.
 kinds:
   - name: Form
-    words: [form, enter, add, new, create, edit, choose, pick, send, write, sign, register, request]
+    words: [form, field, fields, type, code, enter, add, new, create, edit, choose, pick, send, write, sign, register, request]
     in_short: A title, the fields one under the other, one main button at the bottom.
     fixed: The title and the main button.
     scrolls: The fields, up and down.
@@ -61,6 +61,7 @@ kinds:
       - {name: Card, from: 70, to: 100, holds: [{what: card of the chosen point, place: bottom, content: "name, distance, one button"}]}
   - name: Overview
     words: [home, start, overview, today, dashboard]
+    leads_to: 4
     in_short: What needs doing now stands on top, the rest follows in short blocks.
     fixed: The bottom menu.
     scrolls: The blocks, up and down.

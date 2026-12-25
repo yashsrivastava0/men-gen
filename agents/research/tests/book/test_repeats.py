@@ -56,3 +56,13 @@ def test_other_figures_other_apps_and_other_voices_are_not_repeats() -> None:
         source="s009",
     )
     assert not same(known(one), known(two))
+
+
+def test_a_part_of_a_longer_fact_goes_whichever_came_first() -> None:
+    whole = find(
+        "A tool is lent with two taps, for 1 to 7 days.",
+        "Lend it in two taps. Keep it for 1 to 7 days.",
+    )
+    part = find("A tool is lent with two taps.", "Lend it in two taps.", n=2, source="s002")
+    assert [f.id for f in once([whole, part])] == ["K001"]
+    assert [f.id for f in once([part, whole])] == ["K001"]

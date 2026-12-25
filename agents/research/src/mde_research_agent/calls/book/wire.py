@@ -18,11 +18,11 @@ from mde_research_agent.domain.book import MUST_STATES, FindKind, Mark, StateKin
 SHEET = "The number of the sheet this belongs to, exactly as it stands in the task."
 RESTS = (
     "First decide this: the numbers this line rests on. found: finds (K..) or a seen or described layout (Y..). "
-    "advice: K.., Y.., X.. or a number of our package. usual: empty."
+    "advice: K.., Y.., X.. or a number of our package. package: the number of the package that says it. usual: empty."
 )
 MARK = (
-    "found = the named finds say it; usual = well known for this kind of app, no find says it, holds no number; "
-    "advice = our own conclusion from what is named."
+    "found = the named finds say it; package = our package says it, the user has decided it; usual = well known for this "
+    "kind of app, no find says it; advice = our own conclusion or proposal from what is named."
 )
 
 
@@ -39,6 +39,7 @@ class FindRow(R):
     id: str
     app: str = ""
     app_name: str = ""
+    page: str = ""  # the title of the page, when no app of ours speaks
     kind: FindKind = "other"
     fact: str
     quote: str = ""
@@ -47,7 +48,8 @@ class FindRow(R):
     new: bool = False  # not known yet when the draft was written
 
     def lines(self) -> list[str]:
-        who = f"{self.app} {self.app_name}".strip() or "no app"
+        who = f"{self.app} {self.app_name}".strip()
+        who = who or (f"none of our apps, a page called “{self.page}”" if self.page else "no app")
         tail = f" (found for {self.near})" if self.near else " (NEW)" if self.new else ""
         head = f"{self.id} | {who} | {self.kind}{tail} | {self.fact}"
         more = " | ".join(p for p in (f'"{self.quote}"' if self.quote else "", self.dates) if p)
@@ -80,6 +82,12 @@ class AskedRow(R):
     who: str
 
 
+_ANSWERS = {
+    "look_up": "a QUESTION our package wants looked up",
+    "figure": "a FIGURE our package guessed",
+}
+
+
 class SheetJob(R):
     """Everything one sheet is written from."""
 
@@ -88,6 +96,7 @@ class SheetJob(R):
     name: str
     main: bool = False
     says: str = ""  # the package's own words
+    named: str = ""  # rules and messages these words only point to
     near: list[str] = Field(default_factory=list)  # one line for each neighbour
     must_have: list[str] = Field(default_factory=list)
     finds: list[FindRow] = Field(default_factory=list)
@@ -98,15 +107,20 @@ class SheetJob(R):
 
     def block(self) -> str:
         """The job as the model reads it."""
-        out = [f"===== SHEET {self.id} | {self.name} | {'MAIN' if self.main else 'ordinary'} ====="]
+        size = _ANSWERS.get(self.kind) or ("MAIN" if self.main else "ordinary")
+        out = [f"===== SHEET {self.id} | {self.name} | {size} ====="]
 
         def part(title: str, rows: list[str]) -> None:
             if rows:
                 out.extend(["", title, *rows])
 
         part("What our package says about it:", [self.says] if self.says else [])
+        part("Rules and messages it names:", [self.named] if self.named else [])
         part("Next to it (these have their own sheets):", [f"- {n}" for n in self.near])
-        part("In how many of the apps it was seen:", [f"- {m}" for m in self.must_have])
+        part(
+            "In how many of the apps it was seen (counted early; a find may name more):",
+            [f"- {m}" for m in self.must_have],
+        )
         part("THE DRAFT, line by line:", [self.draft] if self.draft else [])
         part("Wrong in the draft, put it right:", [f"- {w}" for w in self.wrong])
         part(

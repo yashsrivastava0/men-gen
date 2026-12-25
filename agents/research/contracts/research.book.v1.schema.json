@@ -487,11 +487,12 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -502,7 +503,7 @@
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -578,17 +579,18 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -921,17 +923,18 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -1157,17 +1160,18 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -1344,17 +1348,18 @@
       "additionalProperties": false,
       "properties": {
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -1422,11 +1427,12 @@
           "$ref": "#/$defs/Palette"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -1450,7 +1456,7 @@
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -1524,11 +1530,12 @@
       "description": "``text``: the words of the message.",
       "properties": {
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -1539,7 +1546,7 @@
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -1694,17 +1701,18 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -1766,11 +1774,12 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -1786,7 +1795,7 @@
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -1829,11 +1838,12 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -1843,7 +1853,7 @@
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -2004,11 +2014,12 @@
           "type": "integer"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -2019,7 +2030,7 @@
           "type": "integer"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -2238,11 +2249,12 @@
       "description": "``text``: what the person sees in this state and what they can do.",
       "properties": {
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -2254,7 +2266,7 @@
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -2306,17 +2318,18 @@
           "type": "array"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -2401,17 +2414,18 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },
@@ -2442,11 +2456,12 @@
           "type": "string"
         },
         "mark": {
-          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names.",
+          "description": "found = stands in the finds named in rests_on; usual = well known for this kind of app, no find says it; advice = our conclusion from what rests_on names; package = the user's own package says it.",
           "enum": [
             "found",
             "usual",
-            "advice"
+            "advice",
+            "package"
           ],
           "title": "Mark",
           "type": "string"
@@ -2457,7 +2472,7 @@
           "type": "string"
         },
         "rests_on": {
-          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). usual: empty.",
+          "description": "found: the numbers of the finds (K..). advice: what it rests on (K.., Y.., X.. or a number of the package). package: the numbers of the package. usual: empty.",
           "items": {
             "type": "string"
           },

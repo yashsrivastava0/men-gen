@@ -7,6 +7,7 @@ request_chars: 70000       # one call, all its sheets together
 sheet_chars: 48000         # one sheet; finds that do not fit are left out, the best ones stay
 quote_chars: 320           # a longer quote is shortened for the call (the book keeps the whole one)
 layouts_per_screen: 5      # layout references written out in full for one screen
+short_layouts: 4           # layout references of its screens, one line each, for a feature or a path
 layouts_for_look: 24       # layout references whose colours and letters the look call sees
 neighbour_finds: 12        # finds of the neighbours shown to a screen or a path
 review_chars: 24000        # reviews of one app; the newest stay

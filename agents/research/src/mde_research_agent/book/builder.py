@@ -80,7 +80,7 @@ def _groups(ctx: BookContext, sheets: Sheets, before: list[GapQuestion]) -> list
             name=order.name,
             kind=order.kind,
             main=order.main,
-            says=order.text,
+            says="\n".join(x for x in (order.text, order.named) if x),
             sheet=sheet_text(sheet),
             empty=empty_parts(sheet),
             near=[near[n] for n in order.neighbours if n in near],

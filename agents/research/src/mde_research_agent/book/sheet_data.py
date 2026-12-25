@@ -24,6 +24,7 @@ class Writing(BaseModel):
     sheet_chars: int
     quote_chars: int
     layouts_per_screen: int
+    short_layouts: int
     layouts_for_look: int
     neighbour_finds: int
     review_chars: int

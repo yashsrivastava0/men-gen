@@ -3,7 +3,7 @@
 import { h, untrusted, link } from "../lib/dom.js";
 
 const NUMBER = /^(K|Y|X|Q|D|J|H|E|Z|F|P|S|L|R|T|V|W)\d+$/;
-const MARKS = { found: "Found", usual: "Usual", advice: "Our advice" };
+const MARKS = { found: "Found", usual: "Usual", advice: "Our advice", package: "Our package" };
 const LAYOUT_MARKS = { seen: "Seen", described: "Described", basic: "Basic structure" };
 const ADDRESSES = ["url", "store_url", "help_url"];
 const HIDDEN = ["id", "name", "schema"];
